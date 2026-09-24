@@ -9,6 +9,7 @@ import 'package:pdfrx/pdfrx.dart';
 import '../core/credits/credit_repository.dart';
 import '../core/database/database.dart';
 import '../core/files/document_repository.dart';
+import '../core/files/temporary_file_manager.dart';
 import '../core/providers.dart';
 import '../core/settings/app_settings.dart';
 import 'app.dart';
@@ -21,7 +22,7 @@ Future<void> bootstrap() async {
   final settings = await SettingsRepository(db).load();
   await CreditRepository(db).ensureInitialized();
   if (settings.autoPurgeTemp) {
-    unawaited(DocumentRepository(db).clearTemporaryFiles(includeIncoming: false).catchError((_) => 0));
+    unawaited(DocumentRepository(db).clearTemporaryFiles(olderThan: TemporaryFileManager.retention).catchError((_) => 0));
   }
 
   // Bundled assets that aren't Dart packages still need their notices on the licenses page.

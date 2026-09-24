@@ -339,7 +339,7 @@
   "settingsCloudProcessingSub": "KI und Cloud-Konvertierung erlauben, mit Nachfrage bei jeder Nutzung",
   "settingsCloudNote": "Dokumente werden auf diesem Gerät verarbeitet. Inhalte werden nur an den Paperly-Dienst gesendet, wenn du eine KI- oder Cloud-Konvertierungsfunktion startest und bestätigst.",
   "settingsAutoPurge": "Temporäre Dateien automatisch löschen",
-  "settingsAutoPurgeSub": "Entfernt Verarbeitungsreste bei jedem Start",
+  "settingsAutoPurgeSub": "Entfernt temporäre Paperly-Dateien, die älter als 24 Stunden sind, beim Start oder erneuten Öffnen",
   "settingsStorage": "Speicherbelegung",
   "settingsStorageSub": "{size} temporäre Dateien",
   "settingsClear": "Leeren",
@@ -933,5 +933,17 @@
   "cropAllPages": "Alle Seiten",
   "cropThisPage": "Diese Seite",
   "cropInfo": "Ziehe den Rahmen oder seine Ecken. Zuschneiden blendet aus, was außerhalb liegt; dieser Inhalt bleibt in der Datei.",
-  "cropReset": "Ganze Seite"
+  "cropReset": "Ganze Seite",
+  "settingsAiFeatures": "KI-Funktionen",
+  "settingsCloudAi": "Cloud-KI",
+  "settingsNotConfigured": "Nicht eingerichtet",
+  "settingsConfigured": "Verbunden",
+  "settingsLocalSearch": "Lokale Dokumentsuche",
+  "settingsAvailable": "Verfügbar",
+  "settingsAiExplain": "Die lokale Suche findet Passagen, Daten, Beträge und Aufgaben in deinen Dokumenten auf diesem Gerät. Cloud-KI ergänzt ausformulierte Zusammenfassungen, Antworten, Übersetzung und Lernwerkzeuge.",
+  "settingsCloudAiInfo": "Cloud-KI sendet nur die für deine Anfrage nötigen Teile eines Dokuments an den Paperly-Server – und nur mit deiner Zustimmung. In diesem Build ist kein Paperly-Server eingerichtet, daher werden Cloud-Funktionen als nicht verfügbar angezeigt. Alles auf dem Gerät funktioniert weiter.",
+  "settingsSaveLocationBoth": "Bibliothek + Downloads",
+  "settingsNeedsAndroid10": "Eine Kopie in Downloads zu speichern erfordert Android 10 oder neuer.",
+  "topUpgrade": "UPGRADE",
+  "topUpgradeSemantics": "Auf Paperly Premium upgraden"
 }

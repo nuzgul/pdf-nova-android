@@ -1,0 +1,15 @@
+{
+ "settingsAiFeatures": "ميزات الذكاء الاصطناعي",
+ "settingsCloudAi": "الذكاء الاصطناعي السحابي",
+ "settingsNotConfigured": "غير مهيأ",
+ "settingsConfigured": "متصل",
+ "settingsLocalSearch": "البحث المحلي في المستندات",
+ "settingsAvailable": "متاح",
+ "settingsAiExplain": "يعثر البحث المحلي على المقاطع والتواريخ والمبالغ والمهام في مستنداتك على هذا الجهاز. ويضيف الذكاء الاصطناعي السحابي ملخصات مكتوبة وإجابات وترجمة وأدوات دراسة.",
+ "settingsCloudAiInfo": "يرسل الذكاء الاصطناعي السحابي إلى خادم Paperly فقط أجزاء المستند اللازمة لطلبك، وبعد موافقتك فقط. لا يوجد خادم Paperly مهيأ في هذا الإصدار، لذا تظهر الميزات السحابية كغير متاحة. كل ما يعمل على الجهاز يبقى متاحًا.",
+ "settingsSaveLocationBoth": "المكتبة + التنزيلات",
+ "settingsNeedsAndroid10": "حفظ نسخة في التنزيلات يتطلب أندرويد 10 أو أحدث.",
+ "settingsAutoPurgeSub": "يحذف ملفات Paperly المؤقتة الأقدم من 24 ساعة عند تشغيل التطبيق أو إعادة فتحه",
+ "topUpgrade": "ترقية",
+ "topUpgradeSemantics": "الترقية إلى Paperly Premium"
+}

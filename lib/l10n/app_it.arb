@@ -339,7 +339,7 @@
   "settingsCloudProcessingSub": "Consenti IA e conversione cloud, chiedendo ogni volta",
   "settingsCloudNote": "I documenti vengono elaborati su questo dispositivo. Il contenuto viene inviato al servizio Paperly solo quando avvii una funzione di IA o di conversione cloud e confermi.",
   "settingsAutoPurge": "Elimina file temporanei",
-  "settingsAutoPurgeSub": "Rimuove i residui di elaborazione a ogni avvio",
+  "settingsAutoPurgeSub": "Rimuove i file temporanei di Paperly più vecchi di 24 ore all’avvio o alla riapertura",
   "settingsStorage": "Spazio occupato",
   "settingsStorageSub": "{size} di file temporanei",
   "settingsClear": "Svuota",
@@ -933,5 +933,17 @@
   "cropAllPages": "Tutte le pagine",
   "cropThisPage": "Questa pagina",
   "cropInfo": "Trascina la cornice o i suoi angoli. Il ritaglio nasconde ciò che è fuori dalla cornice; quel contenuto resta nel file.",
-  "cropReset": "Pagina intera"
+  "cropReset": "Pagina intera",
+  "settingsAiFeatures": "Funzioni IA",
+  "settingsCloudAi": "IA cloud",
+  "settingsNotConfigured": "Non configurata",
+  "settingsConfigured": "Connessa",
+  "settingsLocalSearch": "Ricerca locale",
+  "settingsAvailable": "Disponibile",
+  "settingsAiExplain": "La ricerca locale trova passaggi, date, importi e attività nei tuoi documenti su questo dispositivo. L’IA cloud aggiunge riassunti scritti, risposte, traduzione e strumenti di studio.",
+  "settingsCloudAiInfo": "L’IA cloud invia al server Paperly solo le parti del documento necessarie alla tua richiesta, e solo con il tuo consenso. Questa versione non ha un server Paperly configurato, quindi le funzioni cloud risultano non disponibili. Tutto ciò che funziona sul dispositivo resta disponibile.",
+  "settingsSaveLocationBoth": "Libreria + Download",
+  "settingsNeedsAndroid10": "Salvare una copia in Download richiede Android 10 o successivo.",
+  "topUpgrade": "UPGRADE",
+  "topUpgradeSemantics": "Passa a Paperly Premium"
 }

@@ -40,6 +40,36 @@ class MainActivity : FlutterFragmentActivity() {
                         val s = StatFs(filesDir.path)
                         result.success(mapOf("free" to s.availableBytes, "total" to s.totalBytes))
                     }
+                    "sdkInt" -> result.success(android.os.Build.VERSION.SDK_INT)
+                    // Copy an exported file into Downloads/Paperly via MediaStore (Android 10+, no storage permission).
+                    "saveToDownloads" -> {
+                        val path = call.argument<String>("path")
+                        val name = call.argument<String>("name")
+                        val mime = call.argument<String>("mime") ?: "application/octet-stream"
+                        if (path == null || name == null) return@setMethodCallHandler result.error("args", "missing", null)
+                        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) {
+                            return@setMethodCallHandler result.error("unsupported", "Android 10+ only", null)
+                        }
+                        ocrExecutor.execute {
+                            try {
+                                val values = android.content.ContentValues().apply {
+                                    put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name)
+                                    put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime)
+                                    put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/Paperly")
+                                    put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1)
+                                }
+                                val uri = contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                                    ?: throw IllegalStateException("insert failed")
+                                contentResolver.openOutputStream(uri)!!.use { out -> File(path).inputStream().use { it.copyTo(out) } }
+                                values.clear()
+                                values.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0)
+                                contentResolver.update(uri, values, null, null)
+                                runOnUiThread { result.success(uri.toString()) }
+                            } catch (e: Exception) {
+                                runOnUiThread { result.error("save", e.javaClass.simpleName, null) }
+                            }
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/design_system/design_system.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../files/document_actions.dart';
-import '../premium/profile_sheet.dart';
+import '../premium/main_top_bar.dart';
 import 'tool_registry.dart';
+import 'tool_search.dart';
 
 /// Filter chips group the ten categories like the Stitch "Tools Suite" (All / Create / Edit / Convert / …).
 enum _Chip { all, create, edit, convert, optimize, organize, security, smart }
@@ -49,12 +49,7 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.pc;
-    final q = _query.trim().toLowerCase();
-    final visible = allTools.where((t) {
-      if (_chip != _Chip.all && !_chipCategories[_chip]!.contains(t.category)) return false;
-      if (q.isEmpty) return true;
-      return toolTitle(l, t.id).toLowerCase().contains(q) || toolSubtitle(l, t.id).toLowerCase().contains(q) || t.id.contains(q);
-    }).toList();
+    final visible = searchTools(l, _query, within: allTools.where((t) => _chip == _Chip.all || _chipCategories[_chip]!.contains(t.category)));
     final byCat = <ToolCategory, List<ToolDef>>{};
     for (final t in visible) {
       (byCat[t.category] ??= []).add(t);
@@ -62,7 +57,7 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
     final dotColors = [c.brand, c.iris, c.success, c.warning, c.brand, c.iris, c.success, c.textTertiary, c.brand, c.iris];
 
     return Scaffold(
-      appBar: PaperlyTopBar(section: l.navTools, profileTooltip: l.profileTooltip, onSearch: () => context.push('/search'), onProfile: () => showProfileSheet(context, ref)),
+      appBar: MainTopBar(section: l.navTools),
       body: CustomScrollView(slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(PSpace.margin, PSpace.md, PSpace.margin, 0),

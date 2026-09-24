@@ -1,0 +1,15 @@
+{
+ "settingsAiFeatures": "Fonctions IA",
+ "settingsCloudAi": "IA cloud",
+ "settingsNotConfigured": "Non configurée",
+ "settingsConfigured": "Connectée",
+ "settingsLocalSearch": "Recherche locale",
+ "settingsAvailable": "Disponible",
+ "settingsAiExplain": "La recherche locale trouve les passages, dates, montants et tâches de vos documents sur cet appareil. L’IA cloud ajoute des résumés rédigés, des réponses, la traduction et les outils d’étude.",
+ "settingsCloudAiInfo": "L’IA cloud n’envoie au serveur Paperly que les parties du document nécessaires à votre demande, et seulement avec votre accord. Aucun serveur Paperly n’est configuré dans cette version : les fonctions cloud s’affichent comme indisponibles. Tout ce qui fonctionne sur l’appareil reste disponible.",
+ "settingsSaveLocationBoth": "Bibliothèque + Téléchargements",
+ "settingsNeedsAndroid10": "Enregistrer une copie dans Téléchargements nécessite Android 10 ou plus récent.",
+ "settingsAutoPurgeSub": "Supprime les fichiers temporaires de Paperly de plus de 24 heures au démarrage ou à la réouverture",
+ "topUpgrade": "PREMIUM",
+ "topUpgradeSemantics": "Passer à Paperly Premium"
+}

@@ -10,6 +10,8 @@ import 'package:uuid/uuid.dart';
 import '../config/app_config.dart';
 import '../database/database.dart';
 import '../errors/paperly_failure.dart';
+import '../search/search_text.dart';
+import 'temporary_file_manager.dart';
 
 String mimeFor(String path) => switch (p.extension(path).toLowerCase()) {
       '.pdf' => 'application/pdf',
@@ -45,7 +47,7 @@ class DocumentRepository {
     return _library = await Directory(p.join(root.path, 'library')).create(recursive: true);
   }
 
-  /// Scratch space for in-progress work; wiped by "Clear temporary files" and on startup.
+  /// Scratch space for in-progress work; see docs/TEMP_FILE_POLICY.md for when it is purged.
   Future<Directory> workDir() async {
     final root = _rootOverride ?? await getTemporaryDirectory();
     return Directory(p.join(root.path, 'work')).create(recursive: true);
@@ -204,10 +206,6 @@ class DocumentRepository {
         case DocFilter.favorites:
           e = t.favorite.equals(true);
       }
-      if (query.trim().isNotEmpty) {
-        final like = '%${query.trim().replaceAll('%', r'\%').replaceAll('_', r'\_')}%';
-        e = e & (t.displayName.like(like, escapeChar: r'\') | t.tags.like(like, escapeChar: r'\') | t.category.like(like, escapeChar: r'\'));
-      }
       if (folderId != null) e = e & t.folderId.equals(folderId);
       if (category != null) e = e & t.category.equals(category);
       return e;
@@ -222,7 +220,13 @@ class DocumentRepository {
         DocSort.smallest => (t) => OrderingTerm.asc(t.sizeBytes),
       },
     ]);
-    return q.watch();
+    final tokens = queryTokens(query);
+    if (tokens.isEmpty) return q.watch();
+    // Filtered in Dart: SQLite LIKE is only ASCII-case-insensitive, and "resume" must find "Résumé".
+    return q.watch().map((docs) => [
+          for (final d in docs)
+            if (matchesAll(tokens, [d.displayName, d.tags, d.category ?? ''])) d,
+        ]);
   }
 
   Stream<Map<DocFilter, int>> watchCounts() => _db.select(_db.documents).watch().map((all) => {
@@ -336,21 +340,15 @@ class DocumentRepository {
     return total;
   }
 
-  /// [includeIncoming] = false at startup: an "Open with" file may still be waiting to be imported.
-  Future<int> clearTemporaryFiles({bool includeIncoming = true}) async {
-    var freed = 0;
-    final roots = [await workDir(), if (includeIncoming && _rootOverride == null) Directory(p.join((await getTemporaryDirectory()).path, 'incoming'))];
-    for (final d in roots) {
-      if (!await d.exists()) continue;
-      await for (final e in d.list(recursive: true)) {
-        if (e is File) {
-          freed += await e.length();
-          await e.delete();
-        }
-      }
-    }
-    return freed;
-  }
+  /// Paperly's temporary files (see TemporaryFileManager / docs/TEMP_FILE_POLICY.md).
+  Future<TemporaryFileManager> tempFiles() async => TemporaryFileManager(_rootOverride ?? await getTemporaryDirectory());
+
+  /// Manual "Clear" removes every temporary file; automatic sweeps pass [olderThan] (24 h).
+  /// Deletes intermediates a task is done with (e.g. the picker plugin's copy after we've imported it).
+  /// Only paths inside the managed temp folders are touched; anything else is ignored.
+  Future<void> discardTemp(Iterable<String?> paths) async => (await tempFiles()).discard(paths.whereType<String>());
+
+  Future<int> clearTemporaryFiles({Duration olderThan = Duration.zero}) async => (await tempFiles()).purge(olderThan: olderThan);
 }
 
 class _DigestSink implements Sink<Digest> {

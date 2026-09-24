@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/design_system/design_system.dart';
+import '../core/files/temporary_file_manager.dart';
 import '../core/providers.dart';
 import '../core/services/platform_bridge.dart';
 import '../core/utilities/l10n_x.dart';
@@ -18,12 +19,24 @@ class PaperlyApp extends ConsumerStatefulWidget {
   ConsumerState<PaperlyApp> createState() => _PaperlyAppState();
 }
 
-class _PaperlyAppState extends ConsumerState<PaperlyApp> {
+class _PaperlyAppState extends ConsumerState<PaperlyApp> with WidgetsBindingObserver {
   StreamSubscription<String>? _incoming;
+  DateTime _lastTempSweep = DateTime.now(); // bootstrap just swept
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    // Throttled background sweep of Paperly-generated temp files older than 24 h (docs/TEMP_FILE_POLICY.md).
+    if (ref.read(settingsProvider).autoPurgeTemp && DateTime.now().difference(_lastTempSweep) > const Duration(hours: 1)) {
+      _lastTempSweep = DateTime.now();
+      unawaited(ref.read(documentRepositoryProvider).clearTemporaryFiles(olderThan: TemporaryFileManager.retention).catchError((_) => 0));
+    }
+  }
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _incoming = PlatformBridge.instance.incomingFiles.listen(_openIncoming);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final initial = await PlatformBridge.instance.consumeInitialFile();
@@ -54,6 +67,7 @@ class _PaperlyAppState extends ConsumerState<PaperlyApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _incoming?.cancel();
     super.dispose();
   }

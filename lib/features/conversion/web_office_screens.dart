@@ -109,6 +109,7 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
     final sink = dest.openWrite();
     await sink.addStream(f.readAsByteStream());
     await sink.close();
+    await ref.read(documentRepositoryProvider).discardTemp([f.path]);
     if (mounted) _set(dest, f.name);
   }
 

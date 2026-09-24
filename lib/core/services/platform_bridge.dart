@@ -37,4 +37,26 @@ class PlatformBridge {
       return null;
     }
   }
+
+  int? _sdk;
+
+  /// Android API level (0 elsewhere).
+  Future<int> sdkInt() async {
+    if (!Platform.isAndroid) return 0;
+    try {
+      return _sdk ??= await _ch.invokeMethod<int>('sdkInt') ?? 0;
+    } on PlatformException {
+      return 0;
+    }
+  }
+
+  /// Android 10+: copies [path] to Downloads/Paperly without any storage permission. Returns false on failure.
+  Future<bool> saveToDownloads(String path, String name, String mime) async {
+    if (await sdkInt() < 29) return false;
+    try {
+      return await _ch.invokeMethod<String>('saveToDownloads', {'path': path, 'name': name, 'mime': mime}) != null;
+    } on PlatformException {
+      return false;
+    }
+  }
 }

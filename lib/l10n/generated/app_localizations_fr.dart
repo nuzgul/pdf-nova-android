@@ -1117,7 +1117,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsAutoPurgeSub =>
-      'Supprime les restes de traitement à chaque démarrage';
+      'Supprime les fichiers temporaires de Paperly de plus de 24 heures au démarrage ou à la réouverture';
 
   @override
   String get settingsStorage => 'Espace occupé';
@@ -3225,4 +3225,43 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cropReset => 'Page entière';
+
+  @override
+  String get settingsAiFeatures => 'Fonctions IA';
+
+  @override
+  String get settingsCloudAi => 'IA cloud';
+
+  @override
+  String get settingsNotConfigured => 'Non configurée';
+
+  @override
+  String get settingsConfigured => 'Connectée';
+
+  @override
+  String get settingsLocalSearch => 'Recherche locale';
+
+  @override
+  String get settingsAvailable => 'Disponible';
+
+  @override
+  String get settingsAiExplain =>
+      'La recherche locale trouve les passages, dates, montants et tâches de vos documents sur cet appareil. L’IA cloud ajoute des résumés rédigés, des réponses, la traduction et les outils d’étude.';
+
+  @override
+  String get settingsCloudAiInfo =>
+      'L’IA cloud n’envoie au serveur Paperly que les parties du document nécessaires à votre demande, et seulement avec votre accord. Aucun serveur Paperly n’est configuré dans cette version : les fonctions cloud s’affichent comme indisponibles. Tout ce qui fonctionne sur l’appareil reste disponible.';
+
+  @override
+  String get settingsSaveLocationBoth => 'Bibliothèque + Téléchargements';
+
+  @override
+  String get settingsNeedsAndroid10 =>
+      'Enregistrer une copie dans Téléchargements nécessite Android 10 ou plus récent.';
+
+  @override
+  String get topUpgrade => 'PREMIUM';
+
+  @override
+  String get topUpgradeSemantics => 'Passer à Paperly Premium';
 }

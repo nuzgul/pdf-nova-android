@@ -161,10 +161,12 @@ class PaperlyIconTile extends StatelessWidget {
   }
 }
 
-/// Header: [mark] Paperly / Section ........ search  (avatar)
+/// Header: [mark] Paperly ..... [cta] search (avatar). The section name is not shown (the bottom nav already
+/// says where you are) but stays the screen-reader heading.
 class PaperlyTopBar extends StatelessWidget implements PreferredSizeWidget {
-  const PaperlyTopBar({super.key, required this.section, this.onSearch, this.onProfile, this.profileTooltip = 'Your Paperly'});
+  const PaperlyTopBar({super.key, required this.section, this.cta, this.onSearch, this.onProfile, this.profileTooltip = 'Your Paperly'});
   final String section;
+  final Widget? cta; // ✦ UPGRADE, or the PRO badge for Premium users
   final VoidCallback? onSearch;
   final VoidCallback? onProfile;
   final String profileTooltip;
@@ -192,17 +194,18 @@ class PaperlyTopBar extends StatelessWidget implements PreferredSizeWidget {
                 child: Row(children: [
                   const PaperlyBrandMark(size: 32),
                   const SizedBox(width: 10),
-                  Text('Paperly', style: PType.headlineSm.copyWith(color: c.textPrimary, fontWeight: FontWeight.w700)),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Text('/', style: PType.headlineSm.copyWith(color: c.disabled, fontWeight: FontWeight.w400)),
-                  ),
                   Expanded(
                     child: Semantics(
                       header: true,
-                      child: Text(section, overflow: TextOverflow.ellipsis, style: PType.headlineSm.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500)),
+                      label: 'Paperly, $section',
+                      excludeSemantics: true,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text('Paperly', maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.headlineSm.copyWith(color: c.textPrimary, fontWeight: FontWeight.w700)),
+                      ),
                     ),
                   ),
+                  if (cta != null) Padding(padding: const EdgeInsetsDirectional.only(end: 4), child: cta),
                   if (onSearch != null) PaperlyIconButton(icon: Icons.search_rounded, tooltip: MaterialLocalizations.of(context).searchFieldLabel, onPressed: onSearch),
                   if (onProfile != null) PaperlyIconButton(icon: Icons.person_outline_rounded, tooltip: profileTooltip, filled: true, size: 40, onPressed: onProfile),
                 ]),
@@ -581,9 +584,10 @@ class PaperlySettingsTile extends StatelessWidget {
             ),
             if (value != null) ...[
               const SizedBox(width: 8),
+              // One line: label left, value right, ellipsis when long (e.g. "Docum…").
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 150),
-                child: Text(value!, textAlign: TextAlign.end, maxLines: 2, overflow: TextOverflow.ellipsis, style: PType.bodyMd.copyWith(color: c.textSecondary)),
+                constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .38),
+                child: Text(value!, textAlign: TextAlign.end, maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false, style: PType.bodyMd.copyWith(color: c.textSecondary)),
               ),
             ],
             if (trailing != null) ...[const SizedBox(width: 8), trailing!]

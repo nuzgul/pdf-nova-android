@@ -1117,7 +1117,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsAutoPurgeSub =>
-      'Entfernt Verarbeitungsreste bei jedem Start';
+      'Entfernt temporäre Paperly-Dateien, die älter als 24 Stunden sind, beim Start oder erneuten Öffnen';
 
   @override
   String get settingsStorage => 'Speicherbelegung';
@@ -3216,4 +3216,43 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get cropReset => 'Ganze Seite';
+
+  @override
+  String get settingsAiFeatures => 'KI-Funktionen';
+
+  @override
+  String get settingsCloudAi => 'Cloud-KI';
+
+  @override
+  String get settingsNotConfigured => 'Nicht eingerichtet';
+
+  @override
+  String get settingsConfigured => 'Verbunden';
+
+  @override
+  String get settingsLocalSearch => 'Lokale Dokumentsuche';
+
+  @override
+  String get settingsAvailable => 'Verfügbar';
+
+  @override
+  String get settingsAiExplain =>
+      'Die lokale Suche findet Passagen, Daten, Beträge und Aufgaben in deinen Dokumenten auf diesem Gerät. Cloud-KI ergänzt ausformulierte Zusammenfassungen, Antworten, Übersetzung und Lernwerkzeuge.';
+
+  @override
+  String get settingsCloudAiInfo =>
+      'Cloud-KI sendet nur die für deine Anfrage nötigen Teile eines Dokuments an den Paperly-Server – und nur mit deiner Zustimmung. In diesem Build ist kein Paperly-Server eingerichtet, daher werden Cloud-Funktionen als nicht verfügbar angezeigt. Alles auf dem Gerät funktioniert weiter.';
+
+  @override
+  String get settingsSaveLocationBoth => 'Bibliothek + Downloads';
+
+  @override
+  String get settingsNeedsAndroid10 =>
+      'Eine Kopie in Downloads zu speichern erfordert Android 10 oder neuer.';
+
+  @override
+  String get topUpgrade => 'UPGRADE';
+
+  @override
+  String get topUpgradeSemantics => 'Auf Paperly Premium upgraden';
 }

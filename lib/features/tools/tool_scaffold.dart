@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 
 import '../../core/ads/interstitial_policy.dart';
 import '../../core/analytics/analytics.dart';
@@ -10,6 +11,7 @@ import '../../core/design_system/design_system.dart';
 import '../../core/errors/paperly_failure.dart';
 import '../../core/files/document_repository.dart';
 import '../../core/providers.dart';
+import '../../core/services/platform_bridge.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../files/document_actions.dart';
 import '../premium/reward_unlock_sheet.dart';
@@ -161,6 +163,12 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
       }
       if (widget.consumesCredit) {
         await ref.read(creditRepositoryProvider).recordSuccessfulExport(premium: ref.read(isPremiumProvider));
+      }
+      // Settings → Default save location → "Library + Downloads" (best effort; the library copy is authoritative).
+      if (ref.read(settingsProvider).saveCopyToDownloads) {
+        for (final d in saved) {
+          await PlatformBridge.instance.saveToDownloads(d.path, p.basename(d.path), d.mimeType);
+        }
       }
       Analytics.log(widget.analyticsEvent, toolId: widget.toolId);
       if (!mounted) return;

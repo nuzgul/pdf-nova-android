@@ -38,6 +38,7 @@ Future<List<Document>> importFromDevice(BuildContext context, WidgetRef ref, {bo
       if (context.mounted) showPaperlySnack(context, '${f.name}: ${failureMessage(l, e)}');
     }
   }
+  await repo.discardTemp(picked.map((f) => f.path));
   return out;
 }
 

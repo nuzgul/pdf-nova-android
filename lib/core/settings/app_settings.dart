@@ -26,6 +26,7 @@ class AppSettings {
     this.ttsRate = 1.0,
     this.nightReading = false,
     this.lockOrientation = false,
+    this.saveCopyToDownloads = false,
   });
 
   final ThemeMode themeMode;
@@ -43,6 +44,7 @@ class AppSettings {
   final double ttsRate;
   final bool nightReading;
   final bool lockOrientation;
+  final bool saveCopyToDownloads; // also write each export to Downloads/Paperly (Android 10+, MediaStore)
 
   Map<String, String> toMap() => {
         'themeMode': themeMode.name,
@@ -60,6 +62,7 @@ class AppSettings {
         'ttsRate': '$ttsRate',
         'nightReading': '$nightReading',
         'lockOrientation': '$lockOrientation',
+        'saveCopyToDownloads': '$saveCopyToDownloads',
       };
 
   static AppSettings fromMap(Map<String, String> m) {
@@ -81,6 +84,7 @@ class AppSettings {
       ttsRate: double.tryParse(m['ttsRate'] ?? '') ?? 1.0,
       nightReading: b('nightReading', false),
       lockOrientation: b('lockOrientation', false),
+      saveCopyToDownloads: b('saveCopyToDownloads', false),
     );
   }
 
@@ -100,6 +104,7 @@ class AppSettings {
     double? ttsRate,
     bool? nightReading,
     bool? lockOrientation,
+    bool? saveCopyToDownloads,
   }) =>
       AppSettings(
         themeMode: themeMode ?? this.themeMode,
@@ -117,6 +122,7 @@ class AppSettings {
         ttsRate: ttsRate ?? this.ttsRate,
         nightReading: nightReading ?? this.nightReading,
         lockOrientation: lockOrientation ?? this.lockOrientation,
+        saveCopyToDownloads: saveCopyToDownloads ?? this.saveCopyToDownloads,
       );
 }
 

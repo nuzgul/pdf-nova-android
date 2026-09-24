@@ -43,8 +43,9 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
 
 ### 8 · AI settings wording
 - **Now:** "AI engine — Not configured — on-device passage finder only".
-- **Fix:** section "AI features": *Cloud AI* — Not configured / provider name; *Local document search* — Available; explanatory line.
-- **Status:** [ ] · **Tests:** —
+- **Fix:** section "AI features": *Cloud AI* — Not configured / Configured (tap → what it means); *Local document search* — Available ✓; explanatory line. 6 languages.
+- **Files:** `settings_screen.dart` (`aiStatusLabel`), ARBs.
+- **Status:** [x] (device screenshot pending, Phase 10) · **Tests:** analyzer + l10n check
 
 ### 9–10 · Provider abstraction; no keys in the APK
 - **Now:** single `AiDocumentService` + `RemoteAiService` (backend only).
@@ -79,23 +80,27 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
 
 ### 19–20 · Settings rows wrap
 - **Now:** "Data retention policy" + "No training on your files" tag share one row → wraps; "Default save location" value + "On-device" tag wraps.
-- **Fix:** separate single-line rows (label left, status/action right, ellipsis); save-location row single line.
-- **Status:** [ ] · **Tests:** —
+- **Fix:** separate single-line rows: "Data retention policy ›" and "No training on your files ✓"; `PaperlySettingsTile` values are one line with ellipsis (max 38% width). "Default save location" now has a real choice: *Paperly library* or *Library + Downloads* (MediaStore copy to `Download/Paperly`, Android 10+, best effort after every successful save).
+- **Files:** `settings_screen.dart`, `surfaces.dart`, `app_settings.dart`, `tool_scaffold.dart`, `platform_bridge.dart`, `MainActivity.kt`.
+- **Status:** [x] (device screenshot pending, Phase 10) · **Tests:** full suite green
 
 ### 21–22 · Auto-purge temporary files
 - **Now:** at launch, if enabled, deletes **all** files in `cache/work` (no age rule); never on resume; ignores `cache/file_picker` copies and `cache/incoming`; no tests.
-- **Fix:** `TemporaryFileManager`: managed roots only (`cache/work`, `cache/incoming`, `cache/file_picker`), strict `isWithin` checks, no symlink following, age ≥ 24 h at launch/resume (throttled), immediate cleanup after tasks, toggle governs the automatic sweep, manual "Clear" removes everything in managed roots. Never touches library, signatures, database.
-- **Status:** [ ] · **Tests:** —
+- **Fix:** `TemporaryFileManager`: managed roots only (`cache/work`, `cache/incoming`, `cache/file_picker`), strict `isWithin` checks, no symlink following, age ≥ 24 h at launch/resume (throttled), immediate cleanup after tasks, toggle governs the automatic sweep, manual "Clear" removes everything in managed roots. Never touches library, signatures, database. Picker-plugin copies are discarded right after import. Settings shows the real temp size. Policy: `docs/TEMP_FILE_POLICY.md`.
+- **Files:** `temporary_file_manager.dart`, `document_repository.dart`, `bootstrap.dart`, `app.dart`, pick sites.
+- **Status:** [x] · **Tests:** `test/core/temporary_file_manager_test.dart` (5: age sweep, protected files, manual clear, traversal refused, symlinks)
 
 ### 23–25, 75 · Unified search with tool keywords
 - **Now:** tools matched by title/subtitle substring only; new DB stream on every keystroke; no accent folding.
-- **Fix:** `ToolSearchIndex` (id, localized title/subtitle + English/French/Arabic keywords, accent-folded), tools first and instant, files debounced 200 ms; Tools tab search uses the same index.
-- **Status:** [ ] · **Tests:** —
+- **Fix:** `foldText` (case/accent/Arabic-diacritic folding) + `searchTools` (localized title/subtitle + keywords in all 6 languages, ranked phrase→title→keyword). Unified search (Home, Files, Tools top bars): tools first and instant, files debounced 200 ms on one cached stream; Files tab search debounced; file matching is accent-insensitive (Dart filter instead of ASCII-only SQL LIKE); Tools tab uses the same ranking.
+- **Files:** `lib/core/search/search_text.dart`, `lib/features/tools/tool_search.dart`, `search_screen.dart`, `tools_screen.dart`, `files_screen.dart`, `document_repository.dart`.
+- **Status:** [x] · **Tests:** `test/core/search_test.dart` (merge/combine/shrink/scan/ocr/sign, cross-language, accents, ranking)
 
 ### 26–27 · Top bar: remove section names, add animated UPGRADE CTA
 - **Now:** "Paperly / Home".
-- **Fix:** `Paperly` + ✦ UPGRADE pill with occasional sparkle particles (every ~4.5 s, disabled with reduced motion); Premium users see a small PRO badge instead.
-- **Status:** [ ] · **Tests:** —
+- **Fix:** section names removed (kept as the screen-reader heading); `PaperlyUpgradeCta` ✦ UPGRADE pill → `/premium`, 4–5 sparkles every 3–6 s, none with reduced motion or on offstage tabs, 48 dp target; Premium users see the PRO badge. `MainTopBar` wires all four tabs.
+- **Files:** `upgrade_cta.dart`, `surfaces.dart`, `main_top_bar.dart`, 4 tab screens.
+- **Status:** [x] (device screenshot pending, Phase 10) · **Tests:** `test/widget/top_bar_test.dart`
 
 ---
 ## Editor

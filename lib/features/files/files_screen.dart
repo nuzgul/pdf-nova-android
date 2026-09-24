@@ -1,6 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/database/database.dart';
 import '../../core/design_system/design_system.dart';
@@ -8,7 +9,7 @@ import '../../core/files/document_repository.dart';
 import '../../core/providers.dart';
 import '../../core/services/platform_bridge.dart';
 import '../../core/utilities/l10n_x.dart';
-import '../premium/profile_sheet.dart';
+import '../premium/main_top_bar.dart';
 import '../tools/tool_registry.dart';
 import 'document_actions.dart';
 import 'document_thumbnail.dart';
@@ -55,11 +56,20 @@ class FilesScreen extends ConsumerStatefulWidget {
 
 class _FilesScreenState extends ConsumerState<FilesScreen> {
   final _search = TextEditingController();
+  Timer? _debounce;
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _search.dispose();
     super.dispose();
+  }
+
+  void _onSearch(String v) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 200), () {
+      if (mounted) _set((q) => q.copyWith(query: v));
+    });
   }
 
   void _set(_FilesQuery Function(_FilesQuery) f) => ref.read(_filesQueryProvider.notifier).set(f(ref.read(_filesQueryProvider)));
@@ -143,7 +153,7 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
     ];
 
     return Scaffold(
-      appBar: PaperlyTopBar(section: l.navFiles, profileTooltip: l.profileTooltip, onSearch: () => context.push('/search'), onProfile: () => showProfileSheet(context, ref)),
+      appBar: MainTopBar(section: l.navFiles),
       floatingActionButton: Padding(
         padding: EdgeInsets.only(bottom: width >= 840 ? 0 : 76),
         child: FloatingActionButton.extended(
@@ -179,7 +189,7 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
             PaperlySearchField(
               hint: l.filesSearchHint,
               controller: _search,
-              onChanged: (v) => _set((q) => q.copyWith(query: v)),
+              onChanged: _onSearch,
               onFilter: _pickSort,
             ),
             const SizedBox(height: PSpace.md),

@@ -9,7 +9,7 @@ import '../../core/providers.dart';
 import '../../core/services/platform_bridge.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../files/document_actions.dart';
-import '../premium/profile_sheet.dart';
+import '../premium/main_top_bar.dart';
 import '../tools/tool_registry.dart';
 
 final recentDocsProvider = StreamProvider.autoDispose<List<Document>>((ref) => ref.watch(documentRepositoryProvider).watch(sort: DocSort.recent));
@@ -37,12 +37,7 @@ class HomeScreen extends ConsumerWidget {
     void tool(String id) => launchTool(context, ref, toolById(id));
 
     return Scaffold(
-      appBar: PaperlyTopBar(
-        section: l.navHome,
-        profileTooltip: l.profileTooltip,
-        onSearch: () => context.push('/search'),
-        onProfile: () => showProfileSheet(context, ref),
-      ),
+      appBar: MainTopBar(section: l.navHome),
       body: CustomScrollView(slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(PSpace.margin, PSpace.md, PSpace.margin, 0),

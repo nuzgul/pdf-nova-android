@@ -1,1366 +1,1378 @@
 {
-  "@@locale": "en",
-  "appName": "Paperly",
-  "tagline": "Everything you need to work with documents.",
-  "navHome": "Home",
-  "navFiles": "Files",
-  "navTools": "Tools",
-  "navSettings": "Settings",
-  "commonCancel": "Cancel",
-  "commonSave": "Save",
-  "commonDone": "Done",
-  "commonOpen": "Open",
-  "commonShare": "Share",
-  "commonDelete": "Delete",
-  "commonRename": "Rename",
-  "commonRetry": "Try again",
-  "commonContinue": "Continue",
-  "commonClose": "Close",
-  "commonApply": "Apply",
-  "commonCopy": "Copy",
-  "commonCopied": "Copied to clipboard",
-  "commonSeeAll": "See all",
-  "commonManage": "Manage",
-  "commonSearch": "Search",
-  "commonNext": "Next",
-  "commonBack": "Back",
-  "commonUndo": "Undo",
-  "commonRedo": "Redo",
-  "commonSaveToDevice": "Save to device",
-  "commonSavedToDevice": "Saved to your device",
-  "commonAllPages": "All pages",
-  "commonPages": "{count, plural, =1{1 page} other{{count} pages}}",
-  "@commonPages": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "commonPageOf": "Page {page} of {total}",
-  "@commonPageOf": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "commonNotAvailable": "Not available yet",
-  "commonRequiresNetwork": "Requires internet",
-  "commonOnDevice": "On-device",
-  "commonLearnMore": "Learn more",
-  "commonYes": "Yes",
-  "commonNo": "No",
-  "commonOptional": "Optional",
-  "commonSelectDocument": "Choose a document",
-  "commonImportFromDevice": "Import from device",
-  "commonNoDocumentsYet": "No documents in your library yet",
-  "commonFilesSelected": "{count, plural, =1{1 selected} other{{count} selected}}",
-  "@commonFilesSelected": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "profileTooltip": "Your Paperly",
-  "profileTitle": "Your Paperly",
-  "profilePlanFree": "Free plan",
-  "profilePlanPremium": "Paperly Pro",
-  "profileCredits": "{count, plural, =0{No free operations left} =1{1 free operation left} other{{count} free operations left}}",
-  "@profileCredits": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "profileNoAccount": "No account needed. Your documents stay on this device unless you choose a cloud feature.",
-  "homeGreetingMorning": "Good morning",
-  "homeGreetingAfternoon": "Good afternoon",
-  "homeGreetingEvening": "Good evening",
-  "homeSearchHint": "Search documents, scans, notes…",
-  "homeQuickActions": "Quick actions",
-  "homeOnDevice": "On-device",
-  "qaScan": "Scan",
-  "qaOpenPdf": "Open PDF",
-  "qaImgToPdf": "Img to PDF",
-  "qaMerge": "Merge",
-  "qaSign": "Sign",
-  "qaEdit": "Edit PDF",
-  "qaCompress": "Compress",
-  "homeAskTitle": "Ask your PDF",
-  "homeAskBody": "Summarize complex files, extract clauses, or ask questions about any document.",
-  "homeAskSummarize": "Summarize document",
-  "homeAskActions": "Find action items",
-  "homeRecent": "Recent Documents",
-  "homePopularTools": "Popular Tools",
-  "homeUtilitySuite": "Utility Suite",
-  "homeStorageTitle": "Paperly Library",
-  "homeStorageUsed": "{size} used on this device",
-  "@homeStorageUsed": {
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
-  "homeEmptyTitle": "Your workspace is ready",
-  "homeEmptyBody": "Open a PDF or scan your first document. Everything stays on this device.",
-  "filesTitle": "Files",
-  "filesCount": "{count, plural, =1{1 file} other{{count} files}}",
-  "@filesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "filesSearchHint": "Search in files, folders, tags…",
-  "filesDeviceStorage": "Device storage ({free} free)",
-  "@filesDeviceStorage": {
-    "placeholders": {
-      "free": {
-        "type": "String"
-      }
-    }
-  },
-  "filesLocalOnly": "Local only",
-  "filterAll": "All",
-  "filterPdfs": "PDFs",
-  "filterScans": "Scans",
-  "filterConverted": "Converted",
-  "filterSigned": "Signed",
-  "filterFavorites": "Favorites",
-  "filesQuickFolders": "Quick folders",
-  "filesNewFolder": "New folder",
-  "filesFolderName": "Folder name",
-  "filesFolderFiles": "{count, plural, =0{Empty} =1{1 file} other{{count} files}}",
-  "@filesFolderFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "filesRecentDocuments": "Recent documents",
-  "filesAddDocument": "Add Document",
-  "filesListView": "List view",
-  "filesGridView": "Grid view",
-  "filesSort": "Sort",
-  "sortRecent": "Recently opened",
-  "sortOldest": "Oldest",
-  "sortNameAz": "Name A–Z",
-  "sortNameZa": "Name Z–A",
-  "sortLargest": "Largest",
-  "sortSmallest": "Smallest",
-  "filesEmptyTitle": "No files yet",
-  "filesEmptyBody": "Import a PDF from your device or scan a document to get started.",
-  "filesNoResultsTitle": "No matches",
-  "filesNoResultsBody": "Nothing matches “{query}”. Try another name, tag or category.",
-  "@filesNoResultsBody": {
-    "placeholders": {
-      "query": {
-        "type": "String"
-      }
-    }
-  },
-  "filesAllFolders": "All files",
-  "filesDeleteFolder": "Delete folder",
-  "filesDeleteFolderBody": "The folder is removed. Documents inside stay in your library.",
-  "docActionOpen": "Open",
-  "docActionRename": "Rename",
-  "docActionFavorite": "Add to favorites",
-  "docActionUnfavorite": "Remove from favorites",
-  "docActionShare": "Share",
-  "docActionDuplicate": "Duplicate",
-  "docActionMove": "Move to folder",
-  "docActionTags": "Category & tags",
-  "docActionDetails": "Details",
-  "docActionDelete": "Delete",
-  "docActionSaveToDevice": "Save a copy to device",
-  "docRenameTitle": "Rename document",
-  "docRenameHint": "Document name",
-  "docDeleteTitle": "Delete this document?",
-  "docDeleteBody": "“{name}” will be permanently removed from Paperly. Copies you saved elsewhere are not affected.",
-  "@docDeleteBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "docMoveTitle": "Move to folder",
-  "docMoveNone": "No folder",
-  "docDuplicated": "Copy created",
-  "docDetailsTitle": "Document details",
-  "docDetailsName": "Name",
-  "docDetailsSize": "Size",
-  "docDetailsPages": "Pages",
-  "docDetailsType": "Type",
-  "docDetailsCreated": "Added",
-  "docDetailsModified": "Modified",
-  "docDetailsOpened": "Last opened",
-  "docDetailsSource": "Source",
-  "docDetailsCategory": "Category",
-  "docDetailsTags": "Tags",
-  "docDetailsLocation": "Stored in",
-  "docDetailsLocationValue": "Paperly private library (this device)",
-  "docTagsTitle": "Category & tags",
-  "docTagsHint": "Add tags, separated by commas",
-  "docCategoryNone": "Uncategorized",
-  "docCategorySuggested": "Suggested: {category}",
-  "@docCategorySuggested": {
-    "placeholders": {
-      "category": {
-        "type": "String"
-      }
-    }
-  },
-  "tagEncrypted": "Encrypted",
-  "tagSigned": "Signed",
-  "tagOcr": "OCR Ready",
-  "tagScanned": "Scanned",
-  "tagConverted": "Converted",
-  "tagEdited": "Edited",
-  "categoryReceipts": "Receipts",
-  "categoryInvoices": "Invoices",
-  "categoryContracts": "Contracts",
-  "categoryIdDocuments": "ID Documents",
-  "categorySchool": "School",
-  "categoryWork": "Work",
-  "categoryForms": "Forms",
-  "categoryBooks": "Books",
-  "categoryOther": "Other",
-  "sourceImported": "Imported",
-  "sourceScan": "Scan",
-  "sourceConverted": "Converted",
-  "sourceSigned": "Signed",
-  "sourceEdited": "Edited",
-  "sourceMerged": "Merged",
-  "sourceSplit": "Split",
-  "sourceCompressed": "Compressed",
-  "sourceOcr": "OCR",
-  "sourceRedacted": "Redacted",
-  "sourceProtected": "Protected",
-  "toolsTitle": "All Tools",
-  "toolsSubtitle": "{count} document tools, offline first",
-  "@toolsSubtitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "toolsProFree": "PRO & FREE",
-  "toolsSearchHint": "Search tools (e.g. compress, sign, ocr)",
-  "toolsCount": "{count, plural, =1{1 TOOL} other{{count} TOOLS}}",
-  "@toolsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "toolsNoResults": "No tool matches your search",
-  "toolsRecent": "Recently used",
-  "toolDisabledNeedsBackend": "Needs the Paperly cloud service (not configured)",
-  "toolDisabledNotReady": "Coming soon",
-  "catRead": "Read",
-  "catCreate": "Create & Capture",
-  "catEdit": "Edit & Markup",
-  "catSign": "Sign & Fill",
-  "catOrganize": "Organize Pages",
-  "catOptimize": "Optimize & Repair",
-  "catConvert": "File Conversion",
-  "catSecurity": "Privacy & Security",
-  "catDesign": "Document Design",
-  "catSmart": "Smart AI & OCR",
-  "chipAll": "All",
-  "chipCreate": "Create",
-  "chipEdit": "Edit",
-  "chipConvert": "Convert",
-  "chipOptimize": "Optimize",
-  "chipOrganize": "Organize",
-  "chipSecurity": "Security",
-  "chipSmart": "Smart",
-  "toolReader": "PDF Reader",
-  "toolReaderSub": "Open and read any PDF",
-  "toolReadAloud": "Read Aloud",
-  "toolReadAloudSub": "Listen to a PDF with device voices",
-  "toolReadingMode": "Reading Mode",
-  "toolReadingModeSub": "Distraction-free reading",
-  "toolScan": "Scan to PDF",
-  "toolScanSub": "Scan multi-page documents with the camera",
-  "toolHighSpeedScan": "High-Speed Scan",
-  "toolHighSpeedScanSub": "Auto-capture a stack of pages",
-  "toolIdScan": "ID Scan",
-  "toolIdScanSub": "Front and back on one page",
-  "toolReceiptScan": "Receipt Scan",
-  "toolReceiptScanSub": "Capture receipts and extract totals",
-  "toolBookScan": "Book Scan",
-  "toolBookScanSub": "Scan book pages one by one",
-  "toolImageToPdf": "Image to PDF",
-  "toolImageToPdfSub": "Convert JPG, PNG, WEBP to PDF",
-  "toolTextToPdf": "Text to PDF",
-  "toolTextToPdfSub": "Type or paste text into a clean PDF",
-  "toolWebToPdf": "Web Page to PDF",
-  "toolWebToPdfSub": "Save a public web page as PDF",
-  "toolEditText": "Edit Text",
-  "toolEditTextSub": "Modify existing text or add new text",
-  "toolAnnotate": "Annotate PDF",
-  "toolAnnotateSub": "Highlight, draw, notes, shapes & stamps",
-  "toolAddImage": "Add Image",
-  "toolAddImageSub": "Place and resize images on pages",
-  "toolWhiteout": "Whiteout",
-  "toolWhiteoutSub": "Cover content visually (not secure redaction)",
-  "toolSign": "Sign PDF",
-  "toolSignSub": "Draw, type or import your signature",
-  "toolFillForms": "Fill Forms",
-  "toolFillFormsSub": "Complete interactive PDF forms",
-  "toolMerge": "Merge PDFs",
-  "toolMergeSub": "Combine multiple PDFs into one",
-  "toolSplit": "Split PDF",
-  "toolSplitSub": "Separate by pages or ranges",
-  "toolOrganize": "Organize Pages",
-  "toolOrganizeSub": "Reorder, rotate, duplicate or delete",
-  "toolExtractPages": "Extract Pages",
-  "toolExtractPagesSub": "Export selected pages to a new PDF",
-  "toolCompress": "Compress PDF",
-  "toolCompressSub": "Reduce file size",
-  "toolFlatten": "Flatten PDF",
-  "toolFlattenSub": "Merge annotations and forms into pages",
-  "toolRepair": "Repair PDF",
-  "toolRepairSub": "Rebuild a damaged file's structure",
-  "toolPdfToJpg": "PDF to JPG",
-  "toolPdfToJpgSub": "Export pages as JPEG images",
-  "toolPdfToPng": "PDF to PNG",
-  "toolPdfToPngSub": "Export pages as lossless PNG images",
-  "toolPdfToText": "PDF to Text",
-  "toolPdfToTextSub": "Export the text layer as TXT",
-  "toolOfficeToPdf": "Office to PDF",
-  "toolOfficeToPdfSub": "Word, Excel, PowerPoint to PDF",
-  "toolPdfToOffice": "PDF to Office",
-  "toolPdfToOfficeSub": "PDF to Word, Excel or PowerPoint",
-  "toolProtect": "Protect PDF",
-  "toolProtectSub": "Add AES-256 password encryption",
-  "toolUnlock": "Unlock PDF",
-  "toolUnlockSub": "Remove protection with the valid password",
-  "toolRedact": "Redact PDF",
-  "toolRedactSub": "Permanently remove sensitive content",
-  "toolMetadata": "Remove Metadata",
-  "toolMetadataSub": "Strip author, creator and other properties",
-  "toolWatermark": "Watermark",
-  "toolWatermarkSub": "Stamp CONFIDENTIAL, DRAFT or custom text",
-  "toolPageNumbers": "Page Numbers",
-  "toolPageNumbersSub": "Number pages in any corner",
-  "toolHeaderFooter": "Header & Footer",
-  "toolHeaderFooterSub": "Add text, date, file name, page number",
-  "toolStamp": "Stamps",
-  "toolStampSub": "Approved, Rejected, Reviewed and more",
-  "toolOcr": "OCR Text",
-  "toolOcrSub": "Extract editable text from scans",
-  "toolSearchable": "Searchable PDF",
-  "toolSearchableSub": "Add a hidden text layer to scans",
-  "toolTranslate": "Translate",
-  "toolTranslateSub": "Translate document text",
-  "toolAskPdf": "Ask PDF",
-  "toolAskPdfSub": "Questions with page citations",
-  "toolSummarize": "Summarize PDF",
-  "toolSummarizeSub": "Key sentences, dates and amounts with their pages",
-  "toolCompare": "Compare PDFs",
-  "toolCompareSub": "Find added, removed and changed text",
-  "toolExtractTables": "Extract Tables",
-  "toolExtractTablesSub": "Export tables to CSV",
-  "toolStudy": "AI Study Tools",
-  "toolStudySub": "Notes, flashcards, quizzes, glossary",
-  "toolMultiAi": "Ask Across PDFs",
-  "toolMultiAiSub": "Questions across several documents",
-  "toolReceiptExtract": "Receipt Extraction",
-  "toolReceiptExtractSub": "Vendor, date, total and tax to CSV",
-  "badgeHd": "HD",
-  "badgeEsign": "ESIGN",
-  "badgeOnDevice": "On-Device",
-  "badgeAes": "AES-256",
-  "badgeAi": "AI Copilot",
-  "badgeCloud": "Cloud",
-  "badgeNew": "NEW",
-  "settingsTitle": "Settings",
-  "settingsSubtitle": "Preferences, privacy and on-device processing",
-  "settingsPlanFree": "Free",
-  "settingsPlanPro": "Pro Member",
-  "settingsStatDocs": "Documents",
-  "settingsStatExports": "Exports",
-  "settingsStatCloud": "Cloud uploads",
-  "settingsStatCloudValue": "Off",
-  "settingsStatCloudOn": "Opt-in",
-  "settingsUpgrade": "Upgrade",
-  "settingsManage": "Manage",
-  "settingsAppearance": "Appearance",
-  "settingsTheme": "Interface theme",
-  "themeSystem": "System",
-  "themeLight": "Light",
-  "themeDark": "Dark",
-  "settingsDocuments": "Documents & conversion",
-  "settingsViewerMode": "Default viewer mode",
-  "viewerContinuous": "Continuous scroll",
-  "viewerHorizontal": "Horizontal pages",
-  "viewerSingle": "Single page",
-  "settingsSaveLocation": "Default save location",
-  "settingsSaveLocationValue": "Paperly library",
-  "settingsScanQuality": "Scan capture quality",
-  "scanQualityStandard": "Standard (150 DPI)",
-  "scanQualityHigh": "High (200 DPI)",
-  "scanQualityMax": "Maximum (300 DPI)",
-  "settingsCompression": "PDF compression default",
-  "compressionLight": "Light",
-  "compressionBalanced": "Balanced",
-  "compressionMaximum": "Maximum",
-  "settingsOcrLanguage": "OCR language",
-  "ocrAuto": "Automatic",
-  "langEnglish": "English",
-  "langFrench": "French",
-  "langArabic": "Arabic",
-  "langSpanish": "Spanish",
-  "langGerman": "German",
-  "langItalian": "Italian",
-  "settingsPrivacy": "Privacy & security",
-  "settingsLocalFirst": "Local-first",
-  "settingsCloudProcessing": "Cloud processing",
-  "settingsCloudProcessingSub": "Allow AI and cloud conversion after asking each time",
-  "settingsCloudNote": "Documents are processed on this device. Content is only sent to the Paperly service when you start an AI or cloud conversion feature and confirm.",
-  "settingsAutoPurge": "Auto-purge temporary files",
-  "settingsAutoPurgeSub": "Deletes processing leftovers on every launch",
-  "settingsStorage": "Storage footprint",
-  "settingsStorageSub": "{size} of temporary files",
-  "@settingsStorageSub": {
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsClear": "Clear",
-  "settingsCleared": "Freed {size}",
-  "@settingsCleared": {
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsSmartCategories": "Smart categories",
-  "settingsSmartCategoriesSub": "Suggest categories on-device from file names and text",
-  "settingsAdPrivacy": "Ad privacy choices",
-  "settingsAdPrivacySub": "Review your advertising consent",
-  "settingsAi": "AI copilot preferences",
-  "settingsAiEngine": "AI engine",
-  "settingsAiEngineCloud": "Paperly cloud (asks before sending)",
-  "settingsAiEngineOff": "Not configured — on-device passage finder only",
-  "settingsAiRetention": "Data retention policy",
-  "settingsAiRetentionValue": "No training on your files",
-  "settingsAiConsentReset": "Reset AI consent",
-  "settingsGeneral": "General & legal",
-  "settingsLanguage": "Language",
-  "settingsLanguageSystem": "System default",
-  "settingsHelp": "Help & support",
-  "settingsPrivacyPolicy": "Privacy policy",
-  "settingsTerms": "Terms of service",
-  "settingsAbout": "About Paperly",
-  "settingsReading": "Reading",
-  "settingsKeepAwake": "Keep screen awake while reading",
-  "settingsNightReading": "Night reading filter",
-  "settingsNightReadingSub": "Dims pages on screen; files are never altered",
-  "settingsVersion": "Paperly for Android • v{version}",
-  "@settingsVersion": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsFooter": "Local-first architecture • Your documents stay on your device",
-  "settingsPremiumState": "Ads & Premium",
-  "settingsPremiumActive": "Pro active — no ads, unlimited operations",
-  "settingsDebugPremium": "Developer: simulate Pro",
-  "aboutTitle": "About Paperly",
-  "aboutBody": "Paperly is a local-first document workspace for reading, scanning, editing, signing and converting PDFs.",
-  "aboutLicenses": "Open-source licenses",
-  "helpTitle": "Help & support",
-  "helpFaqOpen": "How do I open a PDF from another app?",
-  "helpFaqOpenA": "Choose “Open with” or “Share” in any app and pick Paperly. The file is copied into your private Paperly library.",
-  "helpFaqCredits": "What are free operations?",
-  "helpFaqCreditsA": "Reading, searching and bookmarking are always free. Creating a new document (scan, merge, compress…) uses one free operation. You get 3 to start; watch a short ad to unlock 2 more, or go Pro for unlimited.",
-  "helpFaqPrivacy": "Are my documents uploaded?",
-  "helpFaqPrivacyA": "No. Everything runs on your device. Only AI and cloud conversion send content, and only after you confirm.",
-  "helpFaqRedact": "Is redaction permanent?",
-  "helpFaqRedactA": "Yes. Redacted pages are rebuilt as images with the marked areas removed, then Paperly verifies the text can no longer be extracted.",
-  "helpContact": "Contact support",
-  "splashLoading": "Preparing your workspace",
-  "onbSkip": "Skip",
-  "onbGetStarted": "Get started",
-  "onbPrivacyTitle": "Your documents stay yours",
-  "onbPrivacyBody": "Paperly works on your device. Nothing is uploaded unless you choose a cloud feature, and you'll be asked first.",
-  "onbScanTitle": "Scan anything, instantly",
-  "onbScanBody": "Auto-detect page edges, fix perspective, clean up and export crisp multi-page PDFs.",
-  "onbAiTitle": "Ask your documents",
-  "onbAiBody": "Find answers with page citations, summarize long files and study smarter.",
-  "errFileNotFound": "The file could not be found. It may have been moved or deleted.",
-  "errPermissionDenied": "Paperly doesn't have permission to do that.",
-  "errUnsupportedFile": "This file type isn't supported.",
-  "errCorruptPdf": "This PDF appears to be damaged and couldn't be opened.",
-  "errEncryptedPdf": "This PDF is password protected.",
-  "errIncorrectPassword": "That password is incorrect.",
-  "errOutOfStorage": "Not enough storage space on this device.",
-  "errFileTooLarge": "This file is too large to process on this device.",
-  "errProcessingFailed": "Something went wrong while processing. Your original file is unchanged.",
-  "errConversionFailed": "The conversion didn't complete. Your original file is unchanged.",
-  "errOcrFailed": "Text recognition failed for this document.",
-  "errCameraUnavailable": "The camera isn't available right now.",
-  "errAiUnavailable": "AI is unavailable. The Paperly service isn't configured or reachable.",
-  "errAdUnavailable": "Ad unavailable.",
-  "errNetworkUnavailable": "No internet connection.",
-  "errNotSmaller": "This PDF is already well optimized — compression wouldn't make it smaller. Your file was kept as is.",
-  "errCancelled": "Cancelled.",
-  "errInsufficientCredits": "You're out of free operations.",
-  "errBillingUnavailable": "Subscriptions aren't available on this device right now.",
-  "errRedactionVerification": "Redaction could not be verified, so nothing was saved.",
-  "errTitle": "Something went wrong",
-  "permCameraTitle": "Camera access needed",
-  "permCameraBody": "Paperly uses the camera only to scan documents. Photos stay on this device.",
-  "permOpenSettings": "Open settings",
-  "permDeniedTitle": "Permission denied",
-  "pickerTitle": "Choose a document",
-  "pickerTitleMulti": "Choose documents",
-  "pickerLibrary": "From your library",
-  "pickerUseSelected": "Use {count, plural, =1{1 document} other{{count} documents}}",
-  "@pickerUseSelected": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "processingTitle": "Processing…",
-  "processingPage": "Processing page {page} of {total}",
-  "@processingPage": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "processingSaving": "Saving your document…",
-  "successTitle": "Done!",
-  "successSavedToLibrary": "Saved to your Paperly library",
-  "successFiles": "{count, plural, =1{1 file created} other{{count} files created}}",
-  "@successFiles": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "viewerGoToPage": "Go to page",
-  "viewerGo": "Go",
-  "viewerPages": "Pages",
-  "viewerBookmarks": "Bookmarks",
-  "viewerOutline": "Outline",
-  "viewerNoBookmarks": "No bookmarks yet",
-  "viewerNoBookmarksBody": "Tap the bookmark icon while reading to save a page.",
-  "viewerNoOutline": "This document has no outline",
-  "viewerExitReading": "Exit reading mode",
-  "viewerLockOrientation": "Lock orientation",
-  "viewerMoreTools": "More tools",
-  "viewerPrint": "Print",
-  "viewerOpenLink": "Open external link?",
-  "viewerReadingProgress": "Reading progress",
-  "viewerAddBookmark": "Bookmark this page",
-  "viewerRemoveBookmark": "Remove bookmark",
-  "viewerMore": "More options",
-  "viewerSearchHint": "Search in document",
-  "viewerNoMatches": "No matches",
-  "viewerPrevMatch": "Previous match",
-  "viewerNextMatch": "Next match",
-  "viewerAnnotate": "Annotate",
-  "viewerAskAi": "Ask AI",
-  "passwordTitle": "Password required",
-  "passwordBody": "This PDF is protected. Enter its password to open it. Paperly never stores it.",
-  "passwordHint": "Password",
-  "passwordShow": "Show password",
-  "passwordHide": "Hide password",
-  "premiumAccess": "PAPERLY PRO ACCESS",
-  "premiumHeadline": "Do more with your documents.",
-  "premiumSub": "Unlimited document operations, no ads, and AI copilot access.",
-  "premiumBenefitNoAds": "No ads, ever",
-  "premiumBenefitNoAdsBody": "No rewarded unlocks and no interstitials — just your work.",
-  "premiumBenefitUnlimited": "Unlimited operations",
-  "premiumBenefitUnlimitedBody": "Scan, merge, compress, sign, convert and export as often as you like.",
-  "premiumBenefitAi": "AI Copilot",
-  "premiumBenefitAiBody": "Summaries, Q&A with page citations, study tools and multi-PDF questions (fair-use limits apply).",
-  "premiumBenefitOcr": "OCR & searchable PDFs",
-  "premiumBenefitOcrBody": "Turn scans into searchable, selectable documents on-device.",
-  "premiumBenefitSign": "Unlimited signing",
-  "premiumBenefitSignBody": "Sign, initial and date as many documents as you need.",
-  "premiumYearly": "Yearly",
-  "premiumMonthly": "Monthly",
-  "premiumPerYear": "{price} / year",
-  "@premiumPerYear": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "premiumPerMonth": "{price} / month",
-  "@premiumPerMonth": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "premiumSave": "SAVE {percent}%",
-  "@premiumSave": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "premiumCancelAnytime": "Cancel anytime in Google Play.",
-  "premiumSubscribe": "Subscribe",
-  "premiumProcessing": "Processing…",
-  "premiumContinueFree": "Continue with Free Version",
-  "premiumRestore": "Restore Purchases",
-  "premiumUnavailable": "Subscriptions aren't available yet on this build or device. Paperly stays fully usable for free.",
-  "premiumWelcome": "Welcome to Paperly Pro",
-  "premiumWelcomeBody": "Ads are gone and your operations are unlimited.",
-  "premiumFailed": "The purchase didn't go through. You were not charged.",
-  "premiumCancelled": "Purchase cancelled.",
-  "premiumNothingToRestore": "No previous purchase was found for this Google account.",
-  "rewardTitle": "You've used your free operations",
-  "rewardBody": "Watch a short ad to unlock {count} more document operations. Reading, searching and bookmarking stay free.",
-  "@rewardBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "rewardWatch": "Watch ad • unlock {count}",
-  "@rewardWatch": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "rewardViewPremium": "View Premium",
-  "rewardFootnote": "Ad-supported Paperly • your document stays open and unchanged",
-  "rewardLoading": "Loading ad…",
-  "rewardLoadingBody": "The ad is provided by Google. Its length and close button are controlled by the ad.",
-  "rewardGranted": "+{count} operations unlocked",
-  "@rewardGranted": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "rewardGrantedBody": "Thanks for supporting Paperly. Your export will continue now.",
-  "rewardDismissed": "Ad closed early",
-  "rewardDismissedBody": "The ad was closed before it finished, so no operations were unlocked.",
-  "rewardUnavailableBody": "No ad could be loaded right now. Your document and edits are kept — try again, or go Pro for unlimited operations.",
-  "creditHint": "{count, plural, =0{No free operations left — watch an ad to unlock more} =1{Uses 1 free operation • 1 left} other{Uses 1 free operation • {count} left}}",
-  "@creditHint": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "outputName": "Output file name",
-  "originalsUntouched": "Your original files are never modified — Paperly writes a new document.",
-  "reorderHandle": "Drag to reorder",
-  "selectAll": "Select all",
-  "selectNone": "Clear",
-  "pagesLabel": "Pages",
-  "mergeAction": "{count, plural, =0{Merge PDFs} =1{Add one more file} other{Merge {count} files}}",
-  "@mergeAction": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "mergeSuccess": "PDFs merged",
-  "mergeFiles": "Files",
-  "mergeOrder": "Merge order",
-  "mergeDragHint": "Drag to reorder",
-  "mergeEmpty": "Add at least two PDFs",
-  "mergeEmptyBody": "Pick documents from your library or import them from your device.",
-  "mergeRemove": "Remove from merge",
-  "mergeAddFiles": "Add files",
-  "splitRanges": "Page ranges",
-  "splitEveryN": "Every N pages",
-  "splitEveryPage": "Every page",
-  "splitSelected": "Selected pages",
-  "splitRangesLabel": "Ranges",
-  "splitRangesHelp": "Each range becomes a separate PDF",
-  "splitEveryLabel": "Pages per file",
-  "splitEveryInvalid": "Enter a number of 1 or more",
-  "splitSelectPages": "Select at least one page",
-  "splitTapPages": "Tap pages to select them",
-  "splitPreview": "{count, plural, =1{1 file will be created} other{{count} files will be created}}",
-  "@splitPreview": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "splitAction": "{count, plural, =1{Create 1 PDF} other{Create {count} PDFs}}",
-  "@splitAction": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "rangeSyntax": "Use numbers and ranges like 1-3, 5, 8-12",
-  "rangeOutOfBounds": "Pages must be between 1 and {count}",
-  "@rangeOutOfBounds": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "rangeReversed": "A range must go from low to high (e.g. 3-7)",
-  "organizeHint": "Tap to select • long-press and drag to reorder",
-  "organizeSave": "Save organized PDF",
-  "organizeExtract": "{count, plural, =0{Select pages to extract} =1{Extract 1 page} other{Extract {count} pages}}",
-  "@organizeExtract": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "organizeExtractOnly": "Export only the selected pages",
-  "organizeKeepOne": "A PDF needs at least one page.",
-  "organizeRotateLeft": "Rotate left",
-  "organizeRotateRight": "Rotate right",
-  "organizeDuplicate": "Duplicate",
-  "imgCount": "{count, plural, =0{No images} =1{1 image} other{{count} images}}",
-  "@imgCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "imgCreate": "Create PDF",
-  "imgEmpty": "Add images",
-  "imgEmptyBody": "JPG, PNG and WEBP images become one page each.",
-  "imgAdd": "Add images",
-  "imgReorderHint": "Long-press and drag to reorder",
-  "imgPaper": "Paper size",
-  "imgFitImage": "Fit to image",
-  "imgOrientation": "Orientation",
-  "imgAuto": "Auto",
-  "imgPortrait": "Portrait",
-  "imgLandscape": "Landscape",
-  "imgMargin": "Margin",
-  "imgNone": "None",
-  "imgSmall": "Small",
-  "imgMedium": "Medium",
-  "imgLarge": "Large",
-  "imgFit": "Image fit",
-  "imgFitContain": "Fit",
-  "imgFitCover": "Fill page",
-  "imgFitStretch": "Stretch",
-  "imgQuality": "Quality",
-  "imgQualityHigh": "High",
-  "imgQualityBalanced": "Balanced",
-  "imgQualitySmall": "Smaller file",
-  "p2iExport": "Export images",
-  "p2iExportCount": "{count, plural, =1{Export 1 image} other{Export {count} images}}",
-  "@p2iExportCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "p2iFormat": "Format",
-  "p2iPages": "Pages",
-  "p2iCurrent": "Current page ({page})",
-  "@p2iCurrent": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
-  "p2iResolution": "Resolution",
-  "p2iScreen": "Screen",
-  "p2iStandard": "Standard",
-  "p2iPrint": "Print",
-  "compressAbout": "How compression works",
-  "compressAboutBody": "Light re-packs the file losslessly, so text stays selectable. Recommended and Maximum re-draw each page as an optimized image — much smaller, but text is no longer selectable or searchable. You always see the real final size, and if a file can't be made smaller, it's left untouched.",
-  "compressAction": "Compress PDF",
-  "compressSuccess": "PDF compressed",
-  "compressOriginal": "Original: {size}",
-  "@compressOriginal": {
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
-  "compressMode": "Select compression mode",
-  "compressLight": "Light",
-  "compressRecommended": "Recommended",
-  "compressMaximum": "Maximum",
-  "compressLightBody": "Lossless re-packing. Best for printing and documents you still need to search or copy from.",
-  "compressBalancedBody": "Best balance for email and uploads without visible degradation on screen.",
-  "compressMaximumBody": "Aggressive reduction for strict upload limits and slow connections.",
-  "compressKeepsText": "Keeps text",
-  "compressRasterTag": "Pages as images",
-  "compressLightDetail": "Maximum stream compression • structure rebuilt",
-  "compressBalancedDetail": "150 DPI page images • JPEG quality 70",
-  "compressMaximumDetail": "100 DPI page images • JPEG quality 50",
-  "compressRasterWarning": "Text will no longer be selectable or searchable, and links, bookmarks, forms and password protection won't be carried over. Your original file is kept.",
-  "compressAdvanced": "Advanced compression rules",
-  "compressStripMetadata": "Strip metadata",
-  "compressStripMetadataBody": "Removes author, creator and producer information",
-  "compressSavedPct": "{pct}% saved",
-  "@compressSavedPct": {
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      }
-    }
-  },
-  "compressFreed": "{size} freed ({pct}% reduction)",
-  "@compressFreed": {
-    "placeholders": {
-      "size": {
-        "type": "String"
-      },
-      "pct": {
-        "type": "String"
-      }
-    }
-  },
-  "compressNewDoc": "New document",
-  "compressReclaimed": "Storage reclaimed",
-  "protectAction": "Protect PDF",
-  "protectInfo": "Encrypts a new copy with AES-256. Anyone opening it will need the password.",
-  "protectPassword": "Password",
-  "protectMinLength": "At least 6 characters",
-  "protectConfirm": "Confirm password",
-  "protectMismatch": "Passwords don't match",
-  "protectWeak": "Weak",
-  "protectFair": "Fair",
-  "protectStrong": "Strong",
-  "protectAllowPrint": "Allow printing",
-  "protectAllowCopy": "Allow copying text",
-  "protectNoRecovery": "Paperly never stores this password and can't recover it. Keep it somewhere safe.",
-  "unlockAction": "Remove password",
-  "unlockInfo": "You entered the correct password. Paperly will save an unprotected copy; the protected original is kept.",
-  "unlockNotProtected": "This PDF isn't password protected",
-  "unlockNotProtectedBody": "There's nothing to unlock.",
-  "metaAction": "Remove metadata",
-  "metaBefore": "Current properties",
-  "metaAfter": "Properties after cleaning",
-  "metaNone": "No identifying properties found.",
-  "metaInfo": "Removes title, author, subject, keywords, creator, producer and modification date from a new copy. Some viewers require a creation date, so it may remain.",
-  "metaTitle": "Title",
-  "metaAuthor": "Author",
-  "metaSubject": "Subject",
-  "metaKeywords": "Keywords",
-  "metaCreator": "Creator",
-  "metaProducer": "Producer",
-  "metaCreated": "Created",
-  "metaModified": "Modified",
-  "designApply": "Apply & save copy",
-  "designPageWord": "Page",
-  "designPreset": "Preset",
-  "designCustomText": "Custom text",
-  "designAddDate": "Add today's date",
-  "designColor": "Color",
-  "designPosition": "Position",
-  "designOpacity": "Opacity",
-  "designAngle": "Angle",
-  "designFontSize": "Size",
-  "designFormat": "Format",
-  "designStartPage": "Start on page",
-  "designStartNumber": "First number",
-  "designHeader": "Header text",
-  "designFooter": "Footer text",
-  "designTokenPage": "+ Page number",
-  "designTokenTotal": "+ Page count",
-  "designTokenDate": "+ Date",
-  "designTokenFile": "+ File name",
-  "designAlignment": "Alignment",
-  "alignLeft": "Left",
-  "alignCenter": "Center",
-  "alignRight": "Right",
-  "posTopLeft": "Top left",
-  "posTopCenter": "Top center",
-  "posTopRight": "Top right",
-  "posCenter": "Center",
-  "posBottomLeft": "Bottom left",
-  "posBottomCenter": "Bottom center",
-  "posBottomRight": "Bottom right",
-  "flattenAction": "Flatten & save copy",
-  "flattenInfo": "Merges form fields, annotations and signatures into the page so they look the same everywhere and can't be changed.",
-  "flattenWarning": "Flattening reduces editability: fields can no longer be filled and annotations can't be edited. Paperly saves a new copy and keeps your original.",
-  "repairAction": "Repair & save copy",
-  "repairInfo": "Paperly re-reads the file with a tolerant PDF engine and writes a clean new structure. This fixes many damaged files (broken cross-reference tables, truncated saves). Files that can't be opened at all can't be repaired on-device.",
-  "pdfToTextAction": "Export text",
-  "pdfToTextInfo": "Exports the document's text layer to a .txt file, page by page. Scanned pages without a text layer need OCR first.",
-  "textToPdfHint": "Type or paste your text…",
-  "textToPdfPaste": "Paste",
-  "alignJustify": "Justify",
-  "errAlreadySearchable": "This document already has selectable text on the selected pages — no OCR needed.",
-  "errNoTextFound": "No text was found. Try another language, or scan the page again with better light.",
-  "scanModeDocument": "Document",
-  "scanModeBatch": "Batch / Multi-Page",
-  "scanModeReceipt": "Receipt",
-  "scanModeId": "ID Card",
-  "scanModeBook": "Book",
-  "scanModeBusinessCard": "Business Card",
-  "scanModeWhiteboard": "Whiteboard",
-  "scanFlashAuto": "AUTO",
-  "scanFlashOn": "ON",
-  "scanFlashOff": "OFF",
-  "scanAutoScan": "Auto Scan",
-  "scanGrid": "Grid",
-  "scanCapture": "Capture page",
-  "scanImportGallery": "Import from gallery",
-  "scanImportInstead": "Import photos instead",
-  "scanReview": "{count, plural, =1{Review (1)} other{Review ({count})}}",
-  "@scanReview": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "scanLookingForEdges": "Point at a document",
-  "scanAlign": "Hold steady…",
-  "scanDocumentDetected": "Document detected (Page {page})",
-  "@scanDocumentDetected": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
-  "scanHoldSteadyAuto": "Hold steady • capturing page {page}",
-  "@scanHoldSteadyAuto": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
-  "scanIdFront": "Place the FRONT of the card inside the frame",
-  "scanIdBack": "Now flip the card: place the BACK inside the frame",
-  "scanIdFrontLabel": "Front",
-  "scanIdBackLabel": "Back",
-  "scanDiscardTitle": "Discard this scan?",
-  "scanDiscardBody": "{count, plural, =1{1 captured page will be deleted.} other{{count} captured pages will be deleted.}}",
-  "@scanDiscardBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "scanDiscard": "Discard",
-  "scanReviewTitle": "Review scan",
-  "scanNoPages": "No pages yet",
-  "scanRetake": "Retake",
-  "scanSmartFilters": "Smart Filters",
-  "scanAdjust": "Adjust",
-  "scanBrightness": "Brightness",
-  "scanContrast": "Contrast",
-  "scanSharpen": "Sharpen text",
-  "scanReset": "Reset",
-  "filterOriginal": "Original",
-  "filterEnhanced": "Enhanced",
-  "filterBw": "B&W Doc",
-  "filterGrayscale": "Grayscale",
-  "filterColor": "Magic Color",
-  "scanFilterAppliedAll": "Filter applied to all pages",
-  "scanCrop": "Crop",
-  "scanRotate": "Rotate",
-  "scanCleanUp": "Clean Up",
-  "scanAddPage": "Add Page",
-  "scanExportPdf": "Export as PDF",
-  "scanDeletePageTitle": "Delete this page?",
-  "scanDeletePageBody": "The captured photo will be removed from this scan.",
-  "scanAutoRectified": "Auto-Rectified",
-  "scanPinchHint": "Pinch or double tap to inspect",
-  "scanCorner": "Corner {n}",
-  "@scanCorner": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "scanFullPage": "Full page",
-  "scanDetectEdges": "Detect edges",
-  "scanNoEdges": "No page edges found — adjust the corners manually.",
-  "scanExportTitle": "Save scan",
-  "scanIdLayout": "Layout",
-  "scanIdOnePage": "Both sides on one page",
-  "scanIdTwoPages": "Two pages",
-  "scanIdPrivacy": "ID scans stay on this device. Paperly never uploads or reads identity data from them.",
-  "scanMakeSearchable": "Make searchable (OCR)",
-  "scanMakeSearchableBody": "Adds hidden, selectable text so you can search and copy.",
-  "scanOcrNotForIdCompose": "Not available for the combined ID layout.",
-  "scanOnDeviceNote": "Processing and text recognition run on this device.",
-  "scanExtractReceipt": "Extract vendor, date, total and tax",
-  "ocrRecognizing": "Recognizing text…",
-  "ocrAddingLayer": "Adding searchable text layer…",
-  "ocrCreateSearchable": "Create searchable PDF",
-  "ocrExtractText": "Extract text",
-  "ocrModeText": "Extract text",
-  "ocrModeSearchable": "Searchable PDF",
-  "ocrTextInfo": "Recognizes text on each page and saves it as a .txt file you can copy, share or search.",
-  "ocrSearchableInfo": "Keeps every page exactly as it looks and adds an invisible text layer, so the PDF becomes searchable and selectable. Paperly checks the result before saving.",
-  "ocrOnDevice": "Runs on this device — nothing is uploaded. English and French use Google ML Kit; Arabic uses Tesseract.",
-  "ocrVerified": "Search & selection verified",
-  "ocrSummary": "{recognized, plural, =1{1 page recognized} other{{recognized} pages recognized}} • {skipped} already had text",
-  "@ocrSummary": {
-    "placeholders": {
-      "recognized": {
-        "type": "int"
-      },
-      "skipped": {
-        "type": "int"
-      }
-    }
-  },
-  "ocrResult": "Recognized text",
-  "receiptExportCsv": "Export CSV",
-  "receiptReading": "Reading the receipt…",
-  "receiptReview": "Check the extracted fields and correct anything that's off. They're suggestions, not verified data.",
-  "receiptNothingFound": "Paperly couldn't find receipt fields. You can type them in and export anyway.",
-  "receiptVendor": "Vendor",
-  "receiptDate": "Date",
-  "receiptTotal": "Total",
-  "receiptTax": "Tax",
-  "receiptCurrency": "Currency",
-  "receiptInvoiceNo": "Invoice number",
-  "annHighlight": "Highlight",
-  "annUnderline": "Underline",
-  "annStrike": "Strikethrough",
-  "annPen": "Pen",
-  "annMarker": "Marker",
-  "annNote": "Note",
-  "annTextBox": "Text box",
-  "annRect": "Rectangle",
-  "annCircle": "Ellipse",
-  "annLine": "Line",
-  "annArrow": "Arrow",
-  "annStamp": "Stamp",
-  "annWidth": "Width",
-  "annHintMarkup": "Drag across text to mark it. On scanned pages the dragged area is marked.",
-  "annHintDraw": "Draw with your finger.",
-  "annHintTap": "Tap the page where it should go.",
-  "annHintWhiteout": "Drag to cover an area with white.",
-  "annHintShape": "Drag on the page to draw.",
-  "editTabEditText": "Edit text",
-  "editTabAddText": "Add text",
-  "editTabImage": "Image",
-  "editTabErase": "Erase",
-  "editTabShape": "Shape",
-  "editTabSelect": "Move",
-  "editAddTextTitle": "Add text",
-  "editTextHint": "Type your text",
-  "editNoteTitle": "Sticky note",
-  "editNoteHint": "Write a comment",
-  "editExistingTitle": "Edit text",
-  "editExistingBody": "Changes replace this text in the PDF. Characters the original font doesn't include are drawn in Inter.",
-  "editDeleteText": "Delete this text",
-  "editExistingHint": "Tap outlined text to change it, or drag it to move.",
-  "editLoadingText": "Finding editable text…",
-  "editNoTextObjects": "No editable text on this page (it may be a scan). Use Add text instead.",
-  "editWhiteoutWarning": "Whiteout only covers content visually. To remove it for good, use Redact.",
-  "editSave": "Save as new PDF",
-  "editSelectionHint": "Drag to move, drag the corner handle to resize.",
-  "editTypography": "Typography",
-  "editEditText": "Edit",
-  "editBold": "Bold",
-  "editItalic": "Italic",
-  "editSmaller": "Smaller",
-  "editLarger": "Larger",
-  "editPrevPage": "Previous page",
-  "editNextPage": "Next page",
-  "formsSave": "Save filled PDF",
-  "formsFlatten": "Flatten after filling",
-  "formsFlattenBody": "Fields become part of the page and can no longer be edited.",
-  "formsNoneTitle": "No fillable fields",
-  "formsNoneBody": "This PDF has no form fields. You can still type onto it with Add text.",
-  "formsOther": "Other fields",
-  "formsReadOnly": "Read-only field",
-  "formsCount": "{count, plural, =1{1 fillable field} other{{count} fillable fields}}",
-  "@formsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "commonPageN": "Page {n}",
-  "@commonPageN": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "redactInfo": "Marked areas are removed for good. Pages with marks are rebuilt as images, so their text is no longer selectable.",
-  "redactSearchHint": "Find text to redact (name, number…)",
-  "redactMarkAll": "Mark all matches",
-  "redactClearAll": "Clear all marks",
-  "redactHint": "Drag to mark an area. Tap a mark to remove it.",
-  "redactArea": "Redacted area",
-  "redactProcessing": "Redacting pages…",
-  "redactVerifying": "Verifying redaction…",
-  "redactApply": "{count, plural, =0{Redact} =1{Redact 1 area} other{Redact {count} areas}}",
-  "@redactApply": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "redactMatches": "{count, plural, =1{1 match for “{term}” marked} other{{count} matches for “{term}” marked}}",
-  "@redactMatches": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "term": {
-        "type": "String"
-      }
-    }
-  },
-  "redactNoMatches": "No selectable text matches “{term}”. Scanned pages need OCR first, or mark the area by hand.",
-  "@redactNoMatches": {
-    "placeholders": {
-      "term": {
-        "type": "String"
-      }
-    }
-  },
-  "signApply": "Apply & save",
-  "signSaved": "Saved",
-  "signDraw": "Draw new",
-  "signType": "Type",
-  "signImport": "Import photo",
-  "signClear": "Clear",
-  "signUse": "Place on page",
-  "signTypeHint": "Type your name",
-  "signPadLabel": "Signature pad. Draw your signature with one finger.",
-  "signInkColor": "Ink colour",
-  "signKindSignature": "Signature",
-  "signKindInitials": "Initials",
-  "signKeep": "Save for reuse on this device",
-  "signKeepBody": "Stored privately in Paperly. Off by default.",
-  "signDateStamp": "Add today's date under the signature",
-  "signAddField": "Add a field",
-  "signFieldDate": "Date",
-  "signFieldText": "Text",
-  "signFieldCheck": "Checkmark",
-  "signDeleteSaved": "Delete saved signature?",
-  "signDeleteSavedBody": "It is removed from this device. Documents already signed are not changed.",
-  "signAddNew": "Add new",
-  "signAddNewBody": "Draw, type or photo",
-  "signNotDigital": "Image signature — not a certificate-based digital signature.",
-  "editDiscardTitle": "Discard your changes?",
-  "editDiscardBody": "Your edits haven't been saved. The original PDF is never changed.",
-  "readPlay": "Play",
-  "readPause": "Pause",
-  "readPrevSentence": "Previous sentence",
-  "readNextSentence": "Next sentence",
-  "readNoText": "This page has no text layer (it may be a scan). Run OCR to make it readable.",
-  "readNoVoice": "No voice for “{lang}” is installed. Add one in Android settings → Text-to-speech.",
-  "@readNoVoice": {
-    "placeholders": {
-      "lang": {
-        "type": "String"
-      }
-    }
-  },
-  "readSentenceOf": "Sentence {n} of {total}",
-  "@readSentenceOf": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "compareOriginal": "Original",
-  "compareRevised": "Revised",
-  "compareChoose": "Choose a PDF",
-  "compareRun": "Compare",
-  "comparePagesChanged": "Pages changed",
-  "compareWordsAdded": "Words added",
-  "compareWordsRemoved": "Words removed",
-  "compareIdentical": "No text differences",
-  "compareIdenticalBody": "The text on every page matches. Images and layout are not compared.",
-  "compareNoTextTitle": "Nothing to compare",
-  "compareNoTextBody": "At least one PDF has no text layer (it may be a scan). Run OCR on it first.",
-  "compareOnlyOriginal": "Only in original",
-  "compareOnlyRevised": "Only in revised",
-  "compareChanges": "{count, plural, =1{1 change} other{{count} changes}}",
-  "@compareChanges": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "compareSemantics": "Differences: added text is highlighted green, removed text is struck through in red.",
-  "tablesScanning": "Looking for tables… page {n} of {total}",
-  "@tablesScanning": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "tablesExport": "{count, plural, =0{Export CSV} =1{Export 1 table as CSV} other{Export {count} tables as CSV}}",
-  "@tablesExport": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "tablesTableLabel": "Page {page} · {rows} rows × {cols} columns",
-  "@tablesTableLabel": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      },
-      "rows": {
-        "type": "int"
-      },
-      "cols": {
-        "type": "int"
-      }
-    }
-  },
-  "tablesMoreRows": "+{count} more rows in the CSV",
-  "@tablesMoreRows": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "tablesHint": "Tables are detected from text alignment. Check the preview; tap a table to include or exclude it.",
-  "tablesNoneTitle": "No tables found",
-  "tablesNoneBody": "No aligned rows and columns were detected in this PDF's text.",
-  "tablesNoTextTitle": "No text to analyse",
-  "tablesNoTextBody": "This PDF has no text layer (it may be a scan). Run OCR first, then try again.",
-  "aiTitle": "Ask your PDF",
-  "aiSubtitle": "Search, cite and summarise",
-  "aiName": "Paperly Intelligence",
-  "aiIndexed": "Text indexed",
-  "aiNoTextLayer": "No text layer",
-  "aiIndexing": "Reading pages… {n} of {total}",
-  "@aiIndexing": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "aiModeLocal": "Private on-device search",
-  "aiModeLocalBody": "Nothing leaves your phone. Answers are passages quoted from the document with their page numbers — not AI-generated text.",
-  "aiModeLocalBodyCanEnable": "Nothing leaves your phone. Answers are quoted passages with page numbers. Turn on Paperly AI for written answers.",
-  "aiModeCloud": "Paperly AI is on",
-  "aiModeCloudBody": "Only the passages relevant to your question are sent to Paperly's server to write a cited answer. They are not stored or used for training. Turn off anytime in Settings.",
-  "aiEnableCloud": "Turn on Paperly AI",
-  "aiConsentTitle": "Send passages to Paperly AI?",
-  "aiConsentBody": "To write answers, Paperly sends the parts of your document that match your question (not the whole file) to Paperly's server, which uses an AI model to reply. Nothing is kept after the answer is returned, and nothing is used for training or ads. You can turn this off in Settings.",
-  "aiConsentAllow": "Allow",
-  "aiConsentNotNow": "Not now",
-  "aiInsights": "Document insights",
-  "aiSummarize": "Summarize",
-  "aiKeyRisks": "Key risks",
-  "aiStudyCards": "Study cards",
-  "aiTranslate": "Translate",
-  "aiKeySentences": "Key sentences",
-  "aiFindDates": "Find dates",
-  "aiFindAmounts": "Find amounts",
-  "aiFindNone": "Nothing found.",
-  "aiPromptSummary": "Summarize this document in a few short paragraphs.",
-  "aiPromptRisks": "What are the key risks, obligations and deadlines in this document?",
-  "aiPromptStudy": "Create study flashcards (question and answer) from this document.",
-  "aiPromptTranslate": "Translate the key content of this document.",
-  "aiInputHint": "Ask anything about this document",
-  "aiInputHintLocal": "Search this document (e.g. late payment)",
-  "aiSend": "Send",
-  "aiTagLocal": "On-device",
-  "aiTagCloud": "Paperly AI",
-  "aiPassagesIntro": "Best matching passages:",
-  "aiNoMatches": "No passage matches those words. Try other terms.",
-  "aiNoTextTitle": "No text to search",
-  "aiNoTextBody": "This PDF has no text layer (it may be a scan). Run OCR first.",
-  "aiGeneratedNote": "Generated by AI from the cited pages. Check important details in the document.",
-  "aiListen": "Listen",
-  "aiOpenPage": "Open {label}",
-  "@aiOpenPage": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
-  "webConvert": "Save page as PDF",
-  "webDownloading": "Downloading and rendering the page…",
-  "webInvalidUrl": "Enter a web address, like example.com/page",
-  "webPrivacy": "Your phone downloads the page directly. Paperly's servers are not involved.",
-  "webLimits": "Pages that need a login or build their content with scripts may not render completely. Check the result before sharing.",
-  "convertRun": "Convert",
-  "convertUploading": "Uploading and converting…",
-  "convertChooseOffice": "Choose a Word, Excel or PowerPoint file",
-  "convertConsentTitle": "Upload this file for conversion?",
-  "convertConsentBody": "Office conversion runs on Paperly's server. The file is sent over an encrypted connection, converted, returned to you and deleted from the server right away. It is never used for anything else.",
-  "convertPrivacy": "Conversion happens on Paperly's server after you agree to upload. Everything else in Paperly stays on your phone.",
-  "toolCropPages": "Crop Pages",
-  "toolCropPagesSub": "Trim margins on one or all pages",
-  "cropApply": "Crop & save copy",
-  "cropAllPages": "All pages",
-  "cropThisPage": "This page",
-  "cropInfo": "Drag the frame or its corners. Cropping hides what's outside the frame; that content stays in the file.",
-  "cropReset": "Full page"
+ "@@locale": "en",
+ "appName": "Paperly",
+ "tagline": "Everything you need to work with documents.",
+ "navHome": "Home",
+ "navFiles": "Files",
+ "navTools": "Tools",
+ "navSettings": "Settings",
+ "commonCancel": "Cancel",
+ "commonSave": "Save",
+ "commonDone": "Done",
+ "commonOpen": "Open",
+ "commonShare": "Share",
+ "commonDelete": "Delete",
+ "commonRename": "Rename",
+ "commonRetry": "Try again",
+ "commonContinue": "Continue",
+ "commonClose": "Close",
+ "commonApply": "Apply",
+ "commonCopy": "Copy",
+ "commonCopied": "Copied to clipboard",
+ "commonSeeAll": "See all",
+ "commonManage": "Manage",
+ "commonSearch": "Search",
+ "commonNext": "Next",
+ "commonBack": "Back",
+ "commonUndo": "Undo",
+ "commonRedo": "Redo",
+ "commonSaveToDevice": "Save to device",
+ "commonSavedToDevice": "Saved to your device",
+ "commonAllPages": "All pages",
+ "commonPages": "{count, plural, =1{1 page} other{{count} pages}}",
+ "@commonPages": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "commonPageOf": "Page {page} of {total}",
+ "@commonPageOf": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "commonNotAvailable": "Not available yet",
+ "commonRequiresNetwork": "Requires internet",
+ "commonOnDevice": "On-device",
+ "commonLearnMore": "Learn more",
+ "commonYes": "Yes",
+ "commonNo": "No",
+ "commonOptional": "Optional",
+ "commonSelectDocument": "Choose a document",
+ "commonImportFromDevice": "Import from device",
+ "commonNoDocumentsYet": "No documents in your library yet",
+ "commonFilesSelected": "{count, plural, =1{1 selected} other{{count} selected}}",
+ "@commonFilesSelected": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "profileTooltip": "Your Paperly",
+ "profileTitle": "Your Paperly",
+ "profilePlanFree": "Free plan",
+ "profilePlanPremium": "Paperly Pro",
+ "profileCredits": "{count, plural, =0{No free operations left} =1{1 free operation left} other{{count} free operations left}}",
+ "@profileCredits": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "profileNoAccount": "No account needed. Your documents stay on this device unless you choose a cloud feature.",
+ "homeGreetingMorning": "Good morning",
+ "homeGreetingAfternoon": "Good afternoon",
+ "homeGreetingEvening": "Good evening",
+ "homeSearchHint": "Search documents, scans, notes…",
+ "homeQuickActions": "Quick actions",
+ "homeOnDevice": "On-device",
+ "qaScan": "Scan",
+ "qaOpenPdf": "Open PDF",
+ "qaImgToPdf": "Img to PDF",
+ "qaMerge": "Merge",
+ "qaSign": "Sign",
+ "qaEdit": "Edit PDF",
+ "qaCompress": "Compress",
+ "homeAskTitle": "Ask your PDF",
+ "homeAskBody": "Summarize complex files, extract clauses, or ask questions about any document.",
+ "homeAskSummarize": "Summarize document",
+ "homeAskActions": "Find action items",
+ "homeRecent": "Recent Documents",
+ "homePopularTools": "Popular Tools",
+ "homeUtilitySuite": "Utility Suite",
+ "homeStorageTitle": "Paperly Library",
+ "homeStorageUsed": "{size} used on this device",
+ "@homeStorageUsed": {
+  "placeholders": {
+   "size": {
+    "type": "String"
+   }
+  }
+ },
+ "homeEmptyTitle": "Your workspace is ready",
+ "homeEmptyBody": "Open a PDF or scan your first document. Everything stays on this device.",
+ "filesTitle": "Files",
+ "filesCount": "{count, plural, =1{1 file} other{{count} files}}",
+ "@filesCount": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "filesSearchHint": "Search in files, folders, tags…",
+ "filesDeviceStorage": "Device storage ({free} free)",
+ "@filesDeviceStorage": {
+  "placeholders": {
+   "free": {
+    "type": "String"
+   }
+  }
+ },
+ "filesLocalOnly": "Local only",
+ "filterAll": "All",
+ "filterPdfs": "PDFs",
+ "filterScans": "Scans",
+ "filterConverted": "Converted",
+ "filterSigned": "Signed",
+ "filterFavorites": "Favorites",
+ "filesQuickFolders": "Quick folders",
+ "filesNewFolder": "New folder",
+ "filesFolderName": "Folder name",
+ "filesFolderFiles": "{count, plural, =0{Empty} =1{1 file} other{{count} files}}",
+ "@filesFolderFiles": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "filesRecentDocuments": "Recent documents",
+ "filesAddDocument": "Add Document",
+ "filesListView": "List view",
+ "filesGridView": "Grid view",
+ "filesSort": "Sort",
+ "sortRecent": "Recently opened",
+ "sortOldest": "Oldest",
+ "sortNameAz": "Name A–Z",
+ "sortNameZa": "Name Z–A",
+ "sortLargest": "Largest",
+ "sortSmallest": "Smallest",
+ "filesEmptyTitle": "No files yet",
+ "filesEmptyBody": "Import a PDF from your device or scan a document to get started.",
+ "filesNoResultsTitle": "No matches",
+ "filesNoResultsBody": "Nothing matches “{query}”. Try another name, tag or category.",
+ "@filesNoResultsBody": {
+  "placeholders": {
+   "query": {
+    "type": "String"
+   }
+  }
+ },
+ "filesAllFolders": "All files",
+ "filesDeleteFolder": "Delete folder",
+ "filesDeleteFolderBody": "The folder is removed. Documents inside stay in your library.",
+ "docActionOpen": "Open",
+ "docActionRename": "Rename",
+ "docActionFavorite": "Add to favorites",
+ "docActionUnfavorite": "Remove from favorites",
+ "docActionShare": "Share",
+ "docActionDuplicate": "Duplicate",
+ "docActionMove": "Move to folder",
+ "docActionTags": "Category & tags",
+ "docActionDetails": "Details",
+ "docActionDelete": "Delete",
+ "docActionSaveToDevice": "Save a copy to device",
+ "docRenameTitle": "Rename document",
+ "docRenameHint": "Document name",
+ "docDeleteTitle": "Delete this document?",
+ "docDeleteBody": "“{name}” will be permanently removed from Paperly. Copies you saved elsewhere are not affected.",
+ "@docDeleteBody": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "docMoveTitle": "Move to folder",
+ "docMoveNone": "No folder",
+ "docDuplicated": "Copy created",
+ "docDetailsTitle": "Document details",
+ "docDetailsName": "Name",
+ "docDetailsSize": "Size",
+ "docDetailsPages": "Pages",
+ "docDetailsType": "Type",
+ "docDetailsCreated": "Added",
+ "docDetailsModified": "Modified",
+ "docDetailsOpened": "Last opened",
+ "docDetailsSource": "Source",
+ "docDetailsCategory": "Category",
+ "docDetailsTags": "Tags",
+ "docDetailsLocation": "Stored in",
+ "docDetailsLocationValue": "Paperly private library (this device)",
+ "docTagsTitle": "Category & tags",
+ "docTagsHint": "Add tags, separated by commas",
+ "docCategoryNone": "Uncategorized",
+ "docCategorySuggested": "Suggested: {category}",
+ "@docCategorySuggested": {
+  "placeholders": {
+   "category": {
+    "type": "String"
+   }
+  }
+ },
+ "tagEncrypted": "Encrypted",
+ "tagSigned": "Signed",
+ "tagOcr": "OCR Ready",
+ "tagScanned": "Scanned",
+ "tagConverted": "Converted",
+ "tagEdited": "Edited",
+ "categoryReceipts": "Receipts",
+ "categoryInvoices": "Invoices",
+ "categoryContracts": "Contracts",
+ "categoryIdDocuments": "ID Documents",
+ "categorySchool": "School",
+ "categoryWork": "Work",
+ "categoryForms": "Forms",
+ "categoryBooks": "Books",
+ "categoryOther": "Other",
+ "sourceImported": "Imported",
+ "sourceScan": "Scan",
+ "sourceConverted": "Converted",
+ "sourceSigned": "Signed",
+ "sourceEdited": "Edited",
+ "sourceMerged": "Merged",
+ "sourceSplit": "Split",
+ "sourceCompressed": "Compressed",
+ "sourceOcr": "OCR",
+ "sourceRedacted": "Redacted",
+ "sourceProtected": "Protected",
+ "toolsTitle": "All Tools",
+ "toolsSubtitle": "{count} document tools, offline first",
+ "@toolsSubtitle": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "toolsProFree": "PRO & FREE",
+ "toolsSearchHint": "Search tools (e.g. compress, sign, ocr)",
+ "toolsCount": "{count, plural, =1{1 TOOL} other{{count} TOOLS}}",
+ "@toolsCount": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "toolsNoResults": "No tool matches your search",
+ "toolsRecent": "Recently used",
+ "toolDisabledNeedsBackend": "Needs the Paperly cloud service (not configured)",
+ "toolDisabledNotReady": "Coming soon",
+ "catRead": "Read",
+ "catCreate": "Create & Capture",
+ "catEdit": "Edit & Markup",
+ "catSign": "Sign & Fill",
+ "catOrganize": "Organize Pages",
+ "catOptimize": "Optimize & Repair",
+ "catConvert": "File Conversion",
+ "catSecurity": "Privacy & Security",
+ "catDesign": "Document Design",
+ "catSmart": "Smart AI & OCR",
+ "chipAll": "All",
+ "chipCreate": "Create",
+ "chipEdit": "Edit",
+ "chipConvert": "Convert",
+ "chipOptimize": "Optimize",
+ "chipOrganize": "Organize",
+ "chipSecurity": "Security",
+ "chipSmart": "Smart",
+ "toolReader": "PDF Reader",
+ "toolReaderSub": "Open and read any PDF",
+ "toolReadAloud": "Read Aloud",
+ "toolReadAloudSub": "Listen to a PDF with device voices",
+ "toolReadingMode": "Reading Mode",
+ "toolReadingModeSub": "Distraction-free reading",
+ "toolScan": "Scan to PDF",
+ "toolScanSub": "Scan multi-page documents with the camera",
+ "toolHighSpeedScan": "High-Speed Scan",
+ "toolHighSpeedScanSub": "Auto-capture a stack of pages",
+ "toolIdScan": "ID Scan",
+ "toolIdScanSub": "Front and back on one page",
+ "toolReceiptScan": "Receipt Scan",
+ "toolReceiptScanSub": "Capture receipts and extract totals",
+ "toolBookScan": "Book Scan",
+ "toolBookScanSub": "Scan book pages one by one",
+ "toolImageToPdf": "Image to PDF",
+ "toolImageToPdfSub": "Convert JPG, PNG, WEBP to PDF",
+ "toolTextToPdf": "Text to PDF",
+ "toolTextToPdfSub": "Type or paste text into a clean PDF",
+ "toolWebToPdf": "Web Page to PDF",
+ "toolWebToPdfSub": "Save a public web page as PDF",
+ "toolEditText": "Edit Text",
+ "toolEditTextSub": "Modify existing text or add new text",
+ "toolAnnotate": "Annotate PDF",
+ "toolAnnotateSub": "Highlight, draw, notes, shapes & stamps",
+ "toolAddImage": "Add Image",
+ "toolAddImageSub": "Place and resize images on pages",
+ "toolWhiteout": "Whiteout",
+ "toolWhiteoutSub": "Cover content visually (not secure redaction)",
+ "toolSign": "Sign PDF",
+ "toolSignSub": "Draw, type or import your signature",
+ "toolFillForms": "Fill Forms",
+ "toolFillFormsSub": "Complete interactive PDF forms",
+ "toolMerge": "Merge PDFs",
+ "toolMergeSub": "Combine multiple PDFs into one",
+ "toolSplit": "Split PDF",
+ "toolSplitSub": "Separate by pages or ranges",
+ "toolOrganize": "Organize Pages",
+ "toolOrganizeSub": "Reorder, rotate, duplicate or delete",
+ "toolExtractPages": "Extract Pages",
+ "toolExtractPagesSub": "Export selected pages to a new PDF",
+ "toolCompress": "Compress PDF",
+ "toolCompressSub": "Reduce file size",
+ "toolFlatten": "Flatten PDF",
+ "toolFlattenSub": "Merge annotations and forms into pages",
+ "toolRepair": "Repair PDF",
+ "toolRepairSub": "Rebuild a damaged file's structure",
+ "toolPdfToJpg": "PDF to JPG",
+ "toolPdfToJpgSub": "Export pages as JPEG images",
+ "toolPdfToPng": "PDF to PNG",
+ "toolPdfToPngSub": "Export pages as lossless PNG images",
+ "toolPdfToText": "PDF to Text",
+ "toolPdfToTextSub": "Export the text layer as TXT",
+ "toolOfficeToPdf": "Office to PDF",
+ "toolOfficeToPdfSub": "Word, Excel, PowerPoint to PDF",
+ "toolPdfToOffice": "PDF to Office",
+ "toolPdfToOfficeSub": "PDF to Word, Excel or PowerPoint",
+ "toolProtect": "Protect PDF",
+ "toolProtectSub": "Add AES-256 password encryption",
+ "toolUnlock": "Unlock PDF",
+ "toolUnlockSub": "Remove protection with the valid password",
+ "toolRedact": "Redact PDF",
+ "toolRedactSub": "Permanently remove sensitive content",
+ "toolMetadata": "Remove Metadata",
+ "toolMetadataSub": "Strip author, creator and other properties",
+ "toolWatermark": "Watermark",
+ "toolWatermarkSub": "Stamp CONFIDENTIAL, DRAFT or custom text",
+ "toolPageNumbers": "Page Numbers",
+ "toolPageNumbersSub": "Number pages in any corner",
+ "toolHeaderFooter": "Header & Footer",
+ "toolHeaderFooterSub": "Add text, date, file name, page number",
+ "toolStamp": "Stamps",
+ "toolStampSub": "Approved, Rejected, Reviewed and more",
+ "toolOcr": "OCR Text",
+ "toolOcrSub": "Extract editable text from scans",
+ "toolSearchable": "Searchable PDF",
+ "toolSearchableSub": "Add a hidden text layer to scans",
+ "toolTranslate": "Translate",
+ "toolTranslateSub": "Translate document text",
+ "toolAskPdf": "Ask PDF",
+ "toolAskPdfSub": "Questions with page citations",
+ "toolSummarize": "Summarize PDF",
+ "toolSummarizeSub": "Key sentences, dates and amounts with their pages",
+ "toolCompare": "Compare PDFs",
+ "toolCompareSub": "Find added, removed and changed text",
+ "toolExtractTables": "Extract Tables",
+ "toolExtractTablesSub": "Export tables to CSV",
+ "toolStudy": "AI Study Tools",
+ "toolStudySub": "Notes, flashcards, quizzes, glossary",
+ "toolMultiAi": "Ask Across PDFs",
+ "toolMultiAiSub": "Questions across several documents",
+ "toolReceiptExtract": "Receipt Extraction",
+ "toolReceiptExtractSub": "Vendor, date, total and tax to CSV",
+ "badgeHd": "HD",
+ "badgeEsign": "ESIGN",
+ "badgeOnDevice": "On-Device",
+ "badgeAes": "AES-256",
+ "badgeAi": "AI Copilot",
+ "badgeCloud": "Cloud",
+ "badgeNew": "NEW",
+ "settingsTitle": "Settings",
+ "settingsSubtitle": "Preferences, privacy and on-device processing",
+ "settingsPlanFree": "Free",
+ "settingsPlanPro": "Pro Member",
+ "settingsStatDocs": "Documents",
+ "settingsStatExports": "Exports",
+ "settingsStatCloud": "Cloud uploads",
+ "settingsStatCloudValue": "Off",
+ "settingsStatCloudOn": "Opt-in",
+ "settingsUpgrade": "Upgrade",
+ "settingsManage": "Manage",
+ "settingsAppearance": "Appearance",
+ "settingsTheme": "Interface theme",
+ "themeSystem": "System",
+ "themeLight": "Light",
+ "themeDark": "Dark",
+ "settingsDocuments": "Documents & conversion",
+ "settingsViewerMode": "Default viewer mode",
+ "viewerContinuous": "Continuous scroll",
+ "viewerHorizontal": "Horizontal pages",
+ "viewerSingle": "Single page",
+ "settingsSaveLocation": "Default save location",
+ "settingsSaveLocationValue": "Paperly library",
+ "settingsScanQuality": "Scan capture quality",
+ "scanQualityStandard": "Standard (150 DPI)",
+ "scanQualityHigh": "High (200 DPI)",
+ "scanQualityMax": "Maximum (300 DPI)",
+ "settingsCompression": "PDF compression default",
+ "compressionLight": "Light",
+ "compressionBalanced": "Balanced",
+ "compressionMaximum": "Maximum",
+ "settingsOcrLanguage": "OCR language",
+ "ocrAuto": "Automatic",
+ "langEnglish": "English",
+ "langFrench": "French",
+ "langArabic": "Arabic",
+ "langSpanish": "Spanish",
+ "langGerman": "German",
+ "langItalian": "Italian",
+ "settingsPrivacy": "Privacy & security",
+ "settingsLocalFirst": "Local-first",
+ "settingsCloudProcessing": "Cloud processing",
+ "settingsCloudProcessingSub": "Allow AI and cloud conversion after asking each time",
+ "settingsCloudNote": "Documents are processed on this device. Content is only sent to the Paperly service when you start an AI or cloud conversion feature and confirm.",
+ "settingsAutoPurge": "Auto-purge temporary files",
+ "settingsAutoPurgeSub": "Removes Paperly's temporary files older than 24 hours when the app starts or reopens",
+ "settingsStorage": "Storage footprint",
+ "settingsStorageSub": "{size} of temporary files",
+ "@settingsStorageSub": {
+  "placeholders": {
+   "size": {
+    "type": "String"
+   }
+  }
+ },
+ "settingsClear": "Clear",
+ "settingsCleared": "Freed {size}",
+ "@settingsCleared": {
+  "placeholders": {
+   "size": {
+    "type": "String"
+   }
+  }
+ },
+ "settingsSmartCategories": "Smart categories",
+ "settingsSmartCategoriesSub": "Suggest categories on-device from file names and text",
+ "settingsAdPrivacy": "Ad privacy choices",
+ "settingsAdPrivacySub": "Review your advertising consent",
+ "settingsAi": "AI copilot preferences",
+ "settingsAiEngine": "AI engine",
+ "settingsAiEngineCloud": "Paperly cloud (asks before sending)",
+ "settingsAiEngineOff": "Not configured — on-device passage finder only",
+ "settingsAiRetention": "Data retention policy",
+ "settingsAiRetentionValue": "No training on your files",
+ "settingsAiConsentReset": "Reset AI consent",
+ "settingsGeneral": "General & legal",
+ "settingsLanguage": "Language",
+ "settingsLanguageSystem": "System default",
+ "settingsHelp": "Help & support",
+ "settingsPrivacyPolicy": "Privacy policy",
+ "settingsTerms": "Terms of service",
+ "settingsAbout": "About Paperly",
+ "settingsReading": "Reading",
+ "settingsKeepAwake": "Keep screen awake while reading",
+ "settingsNightReading": "Night reading filter",
+ "settingsNightReadingSub": "Dims pages on screen; files are never altered",
+ "settingsVersion": "Paperly for Android • v{version}",
+ "@settingsVersion": {
+  "placeholders": {
+   "version": {
+    "type": "String"
+   }
+  }
+ },
+ "settingsFooter": "Local-first architecture • Your documents stay on your device",
+ "settingsPremiumState": "Ads & Premium",
+ "settingsPremiumActive": "Pro active — no ads, unlimited operations",
+ "settingsDebugPremium": "Developer: simulate Pro",
+ "aboutTitle": "About Paperly",
+ "aboutBody": "Paperly is a local-first document workspace for reading, scanning, editing, signing and converting PDFs.",
+ "aboutLicenses": "Open-source licenses",
+ "helpTitle": "Help & support",
+ "helpFaqOpen": "How do I open a PDF from another app?",
+ "helpFaqOpenA": "Choose “Open with” or “Share” in any app and pick Paperly. The file is copied into your private Paperly library.",
+ "helpFaqCredits": "What are free operations?",
+ "helpFaqCreditsA": "Reading, searching and bookmarking are always free. Creating a new document (scan, merge, compress…) uses one free operation. You get 3 to start; watch a short ad to unlock 2 more, or go Pro for unlimited.",
+ "helpFaqPrivacy": "Are my documents uploaded?",
+ "helpFaqPrivacyA": "No. Everything runs on your device. Only AI and cloud conversion send content, and only after you confirm.",
+ "helpFaqRedact": "Is redaction permanent?",
+ "helpFaqRedactA": "Yes. Redacted pages are rebuilt as images with the marked areas removed, then Paperly verifies the text can no longer be extracted.",
+ "helpContact": "Contact support",
+ "splashLoading": "Preparing your workspace",
+ "onbSkip": "Skip",
+ "onbGetStarted": "Get started",
+ "onbPrivacyTitle": "Your documents stay yours",
+ "onbPrivacyBody": "Paperly works on your device. Nothing is uploaded unless you choose a cloud feature, and you'll be asked first.",
+ "onbScanTitle": "Scan anything, instantly",
+ "onbScanBody": "Auto-detect page edges, fix perspective, clean up and export crisp multi-page PDFs.",
+ "onbAiTitle": "Ask your documents",
+ "onbAiBody": "Find answers with page citations, summarize long files and study smarter.",
+ "errFileNotFound": "The file could not be found. It may have been moved or deleted.",
+ "errPermissionDenied": "Paperly doesn't have permission to do that.",
+ "errUnsupportedFile": "This file type isn't supported.",
+ "errCorruptPdf": "This PDF appears to be damaged and couldn't be opened.",
+ "errEncryptedPdf": "This PDF is password protected.",
+ "errIncorrectPassword": "That password is incorrect.",
+ "errOutOfStorage": "Not enough storage space on this device.",
+ "errFileTooLarge": "This file is too large to process on this device.",
+ "errProcessingFailed": "Something went wrong while processing. Your original file is unchanged.",
+ "errConversionFailed": "The conversion didn't complete. Your original file is unchanged.",
+ "errOcrFailed": "Text recognition failed for this document.",
+ "errCameraUnavailable": "The camera isn't available right now.",
+ "errAiUnavailable": "AI is unavailable. The Paperly service isn't configured or reachable.",
+ "errAdUnavailable": "Ad unavailable.",
+ "errNetworkUnavailable": "No internet connection.",
+ "errNotSmaller": "This PDF is already well optimized — compression wouldn't make it smaller. Your file was kept as is.",
+ "errCancelled": "Cancelled.",
+ "errInsufficientCredits": "You're out of free operations.",
+ "errBillingUnavailable": "Subscriptions aren't available on this device right now.",
+ "errRedactionVerification": "Redaction could not be verified, so nothing was saved.",
+ "errTitle": "Something went wrong",
+ "permCameraTitle": "Camera access needed",
+ "permCameraBody": "Paperly uses the camera only to scan documents. Photos stay on this device.",
+ "permOpenSettings": "Open settings",
+ "permDeniedTitle": "Permission denied",
+ "pickerTitle": "Choose a document",
+ "pickerTitleMulti": "Choose documents",
+ "pickerLibrary": "From your library",
+ "pickerUseSelected": "Use {count, plural, =1{1 document} other{{count} documents}}",
+ "@pickerUseSelected": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "processingTitle": "Processing…",
+ "processingPage": "Processing page {page} of {total}",
+ "@processingPage": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "processingSaving": "Saving your document…",
+ "successTitle": "Done!",
+ "successSavedToLibrary": "Saved to your Paperly library",
+ "successFiles": "{count, plural, =1{1 file created} other{{count} files created}}",
+ "@successFiles": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "viewerGoToPage": "Go to page",
+ "viewerGo": "Go",
+ "viewerPages": "Pages",
+ "viewerBookmarks": "Bookmarks",
+ "viewerOutline": "Outline",
+ "viewerNoBookmarks": "No bookmarks yet",
+ "viewerNoBookmarksBody": "Tap the bookmark icon while reading to save a page.",
+ "viewerNoOutline": "This document has no outline",
+ "viewerExitReading": "Exit reading mode",
+ "viewerLockOrientation": "Lock orientation",
+ "viewerMoreTools": "More tools",
+ "viewerPrint": "Print",
+ "viewerOpenLink": "Open external link?",
+ "viewerReadingProgress": "Reading progress",
+ "viewerAddBookmark": "Bookmark this page",
+ "viewerRemoveBookmark": "Remove bookmark",
+ "viewerMore": "More options",
+ "viewerSearchHint": "Search in document",
+ "viewerNoMatches": "No matches",
+ "viewerPrevMatch": "Previous match",
+ "viewerNextMatch": "Next match",
+ "viewerAnnotate": "Annotate",
+ "viewerAskAi": "Ask AI",
+ "passwordTitle": "Password required",
+ "passwordBody": "This PDF is protected. Enter its password to open it. Paperly never stores it.",
+ "passwordHint": "Password",
+ "passwordShow": "Show password",
+ "passwordHide": "Hide password",
+ "premiumAccess": "PAPERLY PRO ACCESS",
+ "premiumHeadline": "Do more with your documents.",
+ "premiumSub": "Unlimited document operations, no ads, and AI copilot access.",
+ "premiumBenefitNoAds": "No ads, ever",
+ "premiumBenefitNoAdsBody": "No rewarded unlocks and no interstitials — just your work.",
+ "premiumBenefitUnlimited": "Unlimited operations",
+ "premiumBenefitUnlimitedBody": "Scan, merge, compress, sign, convert and export as often as you like.",
+ "premiumBenefitAi": "AI Copilot",
+ "premiumBenefitAiBody": "Summaries, Q&A with page citations, study tools and multi-PDF questions (fair-use limits apply).",
+ "premiumBenefitOcr": "OCR & searchable PDFs",
+ "premiumBenefitOcrBody": "Turn scans into searchable, selectable documents on-device.",
+ "premiumBenefitSign": "Unlimited signing",
+ "premiumBenefitSignBody": "Sign, initial and date as many documents as you need.",
+ "premiumYearly": "Yearly",
+ "premiumMonthly": "Monthly",
+ "premiumPerYear": "{price} / year",
+ "@premiumPerYear": {
+  "placeholders": {
+   "price": {
+    "type": "String"
+   }
+  }
+ },
+ "premiumPerMonth": "{price} / month",
+ "@premiumPerMonth": {
+  "placeholders": {
+   "price": {
+    "type": "String"
+   }
+  }
+ },
+ "premiumSave": "SAVE {percent}%",
+ "@premiumSave": {
+  "placeholders": {
+   "percent": {
+    "type": "int"
+   }
+  }
+ },
+ "premiumCancelAnytime": "Cancel anytime in Google Play.",
+ "premiumSubscribe": "Subscribe",
+ "premiumProcessing": "Processing…",
+ "premiumContinueFree": "Continue with Free Version",
+ "premiumRestore": "Restore Purchases",
+ "premiumUnavailable": "Subscriptions aren't available yet on this build or device. Paperly stays fully usable for free.",
+ "premiumWelcome": "Welcome to Paperly Pro",
+ "premiumWelcomeBody": "Ads are gone and your operations are unlimited.",
+ "premiumFailed": "The purchase didn't go through. You were not charged.",
+ "premiumCancelled": "Purchase cancelled.",
+ "premiumNothingToRestore": "No previous purchase was found for this Google account.",
+ "rewardTitle": "You've used your free operations",
+ "rewardBody": "Watch a short ad to unlock {count} more document operations. Reading, searching and bookmarking stay free.",
+ "@rewardBody": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "rewardWatch": "Watch ad • unlock {count}",
+ "@rewardWatch": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "rewardViewPremium": "View Premium",
+ "rewardFootnote": "Ad-supported Paperly • your document stays open and unchanged",
+ "rewardLoading": "Loading ad…",
+ "rewardLoadingBody": "The ad is provided by Google. Its length and close button are controlled by the ad.",
+ "rewardGranted": "+{count} operations unlocked",
+ "@rewardGranted": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "rewardGrantedBody": "Thanks for supporting Paperly. Your export will continue now.",
+ "rewardDismissed": "Ad closed early",
+ "rewardDismissedBody": "The ad was closed before it finished, so no operations were unlocked.",
+ "rewardUnavailableBody": "No ad could be loaded right now. Your document and edits are kept — try again, or go Pro for unlimited operations.",
+ "creditHint": "{count, plural, =0{No free operations left — watch an ad to unlock more} =1{Uses 1 free operation • 1 left} other{Uses 1 free operation • {count} left}}",
+ "@creditHint": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "outputName": "Output file name",
+ "originalsUntouched": "Your original files are never modified — Paperly writes a new document.",
+ "reorderHandle": "Drag to reorder",
+ "selectAll": "Select all",
+ "selectNone": "Clear",
+ "pagesLabel": "Pages",
+ "mergeAction": "{count, plural, =0{Merge PDFs} =1{Add one more file} other{Merge {count} files}}",
+ "@mergeAction": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "mergeSuccess": "PDFs merged",
+ "mergeFiles": "Files",
+ "mergeOrder": "Merge order",
+ "mergeDragHint": "Drag to reorder",
+ "mergeEmpty": "Add at least two PDFs",
+ "mergeEmptyBody": "Pick documents from your library or import them from your device.",
+ "mergeRemove": "Remove from merge",
+ "mergeAddFiles": "Add files",
+ "splitRanges": "Page ranges",
+ "splitEveryN": "Every N pages",
+ "splitEveryPage": "Every page",
+ "splitSelected": "Selected pages",
+ "splitRangesLabel": "Ranges",
+ "splitRangesHelp": "Each range becomes a separate PDF",
+ "splitEveryLabel": "Pages per file",
+ "splitEveryInvalid": "Enter a number of 1 or more",
+ "splitSelectPages": "Select at least one page",
+ "splitTapPages": "Tap pages to select them",
+ "splitPreview": "{count, plural, =1{1 file will be created} other{{count} files will be created}}",
+ "@splitPreview": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "splitAction": "{count, plural, =1{Create 1 PDF} other{Create {count} PDFs}}",
+ "@splitAction": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "rangeSyntax": "Use numbers and ranges like 1-3, 5, 8-12",
+ "rangeOutOfBounds": "Pages must be between 1 and {count}",
+ "@rangeOutOfBounds": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "rangeReversed": "A range must go from low to high (e.g. 3-7)",
+ "organizeHint": "Tap to select • long-press and drag to reorder",
+ "organizeSave": "Save organized PDF",
+ "organizeExtract": "{count, plural, =0{Select pages to extract} =1{Extract 1 page} other{Extract {count} pages}}",
+ "@organizeExtract": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "organizeExtractOnly": "Export only the selected pages",
+ "organizeKeepOne": "A PDF needs at least one page.",
+ "organizeRotateLeft": "Rotate left",
+ "organizeRotateRight": "Rotate right",
+ "organizeDuplicate": "Duplicate",
+ "imgCount": "{count, plural, =0{No images} =1{1 image} other{{count} images}}",
+ "@imgCount": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "imgCreate": "Create PDF",
+ "imgEmpty": "Add images",
+ "imgEmptyBody": "JPG, PNG and WEBP images become one page each.",
+ "imgAdd": "Add images",
+ "imgReorderHint": "Long-press and drag to reorder",
+ "imgPaper": "Paper size",
+ "imgFitImage": "Fit to image",
+ "imgOrientation": "Orientation",
+ "imgAuto": "Auto",
+ "imgPortrait": "Portrait",
+ "imgLandscape": "Landscape",
+ "imgMargin": "Margin",
+ "imgNone": "None",
+ "imgSmall": "Small",
+ "imgMedium": "Medium",
+ "imgLarge": "Large",
+ "imgFit": "Image fit",
+ "imgFitContain": "Fit",
+ "imgFitCover": "Fill page",
+ "imgFitStretch": "Stretch",
+ "imgQuality": "Quality",
+ "imgQualityHigh": "High",
+ "imgQualityBalanced": "Balanced",
+ "imgQualitySmall": "Smaller file",
+ "p2iExport": "Export images",
+ "p2iExportCount": "{count, plural, =1{Export 1 image} other{Export {count} images}}",
+ "@p2iExportCount": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "p2iFormat": "Format",
+ "p2iPages": "Pages",
+ "p2iCurrent": "Current page ({page})",
+ "@p2iCurrent": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   }
+  }
+ },
+ "p2iResolution": "Resolution",
+ "p2iScreen": "Screen",
+ "p2iStandard": "Standard",
+ "p2iPrint": "Print",
+ "compressAbout": "How compression works",
+ "compressAboutBody": "Light re-packs the file losslessly, so text stays selectable. Recommended and Maximum re-draw each page as an optimized image — much smaller, but text is no longer selectable or searchable. You always see the real final size, and if a file can't be made smaller, it's left untouched.",
+ "compressAction": "Compress PDF",
+ "compressSuccess": "PDF compressed",
+ "compressOriginal": "Original: {size}",
+ "@compressOriginal": {
+  "placeholders": {
+   "size": {
+    "type": "String"
+   }
+  }
+ },
+ "compressMode": "Select compression mode",
+ "compressLight": "Light",
+ "compressRecommended": "Recommended",
+ "compressMaximum": "Maximum",
+ "compressLightBody": "Lossless re-packing. Best for printing and documents you still need to search or copy from.",
+ "compressBalancedBody": "Best balance for email and uploads without visible degradation on screen.",
+ "compressMaximumBody": "Aggressive reduction for strict upload limits and slow connections.",
+ "compressKeepsText": "Keeps text",
+ "compressRasterTag": "Pages as images",
+ "compressLightDetail": "Maximum stream compression • structure rebuilt",
+ "compressBalancedDetail": "150 DPI page images • JPEG quality 70",
+ "compressMaximumDetail": "100 DPI page images • JPEG quality 50",
+ "compressRasterWarning": "Text will no longer be selectable or searchable, and links, bookmarks, forms and password protection won't be carried over. Your original file is kept.",
+ "compressAdvanced": "Advanced compression rules",
+ "compressStripMetadata": "Strip metadata",
+ "compressStripMetadataBody": "Removes author, creator and producer information",
+ "compressSavedPct": "{pct}% saved",
+ "@compressSavedPct": {
+  "placeholders": {
+   "pct": {
+    "type": "int"
+   }
+  }
+ },
+ "compressFreed": "{size} freed ({pct}% reduction)",
+ "@compressFreed": {
+  "placeholders": {
+   "size": {
+    "type": "String"
+   },
+   "pct": {
+    "type": "String"
+   }
+  }
+ },
+ "compressNewDoc": "New document",
+ "compressReclaimed": "Storage reclaimed",
+ "protectAction": "Protect PDF",
+ "protectInfo": "Encrypts a new copy with AES-256. Anyone opening it will need the password.",
+ "protectPassword": "Password",
+ "protectMinLength": "At least 6 characters",
+ "protectConfirm": "Confirm password",
+ "protectMismatch": "Passwords don't match",
+ "protectWeak": "Weak",
+ "protectFair": "Fair",
+ "protectStrong": "Strong",
+ "protectAllowPrint": "Allow printing",
+ "protectAllowCopy": "Allow copying text",
+ "protectNoRecovery": "Paperly never stores this password and can't recover it. Keep it somewhere safe.",
+ "unlockAction": "Remove password",
+ "unlockInfo": "You entered the correct password. Paperly will save an unprotected copy; the protected original is kept.",
+ "unlockNotProtected": "This PDF isn't password protected",
+ "unlockNotProtectedBody": "There's nothing to unlock.",
+ "metaAction": "Remove metadata",
+ "metaBefore": "Current properties",
+ "metaAfter": "Properties after cleaning",
+ "metaNone": "No identifying properties found.",
+ "metaInfo": "Removes title, author, subject, keywords, creator, producer and modification date from a new copy. Some viewers require a creation date, so it may remain.",
+ "metaTitle": "Title",
+ "metaAuthor": "Author",
+ "metaSubject": "Subject",
+ "metaKeywords": "Keywords",
+ "metaCreator": "Creator",
+ "metaProducer": "Producer",
+ "metaCreated": "Created",
+ "metaModified": "Modified",
+ "designApply": "Apply & save copy",
+ "designPageWord": "Page",
+ "designPreset": "Preset",
+ "designCustomText": "Custom text",
+ "designAddDate": "Add today's date",
+ "designColor": "Color",
+ "designPosition": "Position",
+ "designOpacity": "Opacity",
+ "designAngle": "Angle",
+ "designFontSize": "Size",
+ "designFormat": "Format",
+ "designStartPage": "Start on page",
+ "designStartNumber": "First number",
+ "designHeader": "Header text",
+ "designFooter": "Footer text",
+ "designTokenPage": "+ Page number",
+ "designTokenTotal": "+ Page count",
+ "designTokenDate": "+ Date",
+ "designTokenFile": "+ File name",
+ "designAlignment": "Alignment",
+ "alignLeft": "Left",
+ "alignCenter": "Center",
+ "alignRight": "Right",
+ "posTopLeft": "Top left",
+ "posTopCenter": "Top center",
+ "posTopRight": "Top right",
+ "posCenter": "Center",
+ "posBottomLeft": "Bottom left",
+ "posBottomCenter": "Bottom center",
+ "posBottomRight": "Bottom right",
+ "flattenAction": "Flatten & save copy",
+ "flattenInfo": "Merges form fields, annotations and signatures into the page so they look the same everywhere and can't be changed.",
+ "flattenWarning": "Flattening reduces editability: fields can no longer be filled and annotations can't be edited. Paperly saves a new copy and keeps your original.",
+ "repairAction": "Repair & save copy",
+ "repairInfo": "Paperly re-reads the file with a tolerant PDF engine and writes a clean new structure. This fixes many damaged files (broken cross-reference tables, truncated saves). Files that can't be opened at all can't be repaired on-device.",
+ "pdfToTextAction": "Export text",
+ "pdfToTextInfo": "Exports the document's text layer to a .txt file, page by page. Scanned pages without a text layer need OCR first.",
+ "textToPdfHint": "Type or paste your text…",
+ "textToPdfPaste": "Paste",
+ "alignJustify": "Justify",
+ "errAlreadySearchable": "This document already has selectable text on the selected pages — no OCR needed.",
+ "errNoTextFound": "No text was found. Try another language, or scan the page again with better light.",
+ "scanModeDocument": "Document",
+ "scanModeBatch": "Batch / Multi-Page",
+ "scanModeReceipt": "Receipt",
+ "scanModeId": "ID Card",
+ "scanModeBook": "Book",
+ "scanModeBusinessCard": "Business Card",
+ "scanModeWhiteboard": "Whiteboard",
+ "scanFlashAuto": "AUTO",
+ "scanFlashOn": "ON",
+ "scanFlashOff": "OFF",
+ "scanAutoScan": "Auto Scan",
+ "scanGrid": "Grid",
+ "scanCapture": "Capture page",
+ "scanImportGallery": "Import from gallery",
+ "scanImportInstead": "Import photos instead",
+ "scanReview": "{count, plural, =1{Review (1)} other{Review ({count})}}",
+ "@scanReview": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "scanLookingForEdges": "Point at a document",
+ "scanAlign": "Hold steady…",
+ "scanDocumentDetected": "Document detected (Page {page})",
+ "@scanDocumentDetected": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   }
+  }
+ },
+ "scanHoldSteadyAuto": "Hold steady • capturing page {page}",
+ "@scanHoldSteadyAuto": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   }
+  }
+ },
+ "scanIdFront": "Place the FRONT of the card inside the frame",
+ "scanIdBack": "Now flip the card: place the BACK inside the frame",
+ "scanIdFrontLabel": "Front",
+ "scanIdBackLabel": "Back",
+ "scanDiscardTitle": "Discard this scan?",
+ "scanDiscardBody": "{count, plural, =1{1 captured page will be deleted.} other{{count} captured pages will be deleted.}}",
+ "@scanDiscardBody": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "scanDiscard": "Discard",
+ "scanReviewTitle": "Review scan",
+ "scanNoPages": "No pages yet",
+ "scanRetake": "Retake",
+ "scanSmartFilters": "Smart Filters",
+ "scanAdjust": "Adjust",
+ "scanBrightness": "Brightness",
+ "scanContrast": "Contrast",
+ "scanSharpen": "Sharpen text",
+ "scanReset": "Reset",
+ "filterOriginal": "Original",
+ "filterEnhanced": "Enhanced",
+ "filterBw": "B&W Doc",
+ "filterGrayscale": "Grayscale",
+ "filterColor": "Magic Color",
+ "scanFilterAppliedAll": "Filter applied to all pages",
+ "scanCrop": "Crop",
+ "scanRotate": "Rotate",
+ "scanCleanUp": "Clean Up",
+ "scanAddPage": "Add Page",
+ "scanExportPdf": "Export as PDF",
+ "scanDeletePageTitle": "Delete this page?",
+ "scanDeletePageBody": "The captured photo will be removed from this scan.",
+ "scanAutoRectified": "Auto-Rectified",
+ "scanPinchHint": "Pinch or double tap to inspect",
+ "scanCorner": "Corner {n}",
+ "@scanCorner": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "scanFullPage": "Full page",
+ "scanDetectEdges": "Detect edges",
+ "scanNoEdges": "No page edges found — adjust the corners manually.",
+ "scanExportTitle": "Save scan",
+ "scanIdLayout": "Layout",
+ "scanIdOnePage": "Both sides on one page",
+ "scanIdTwoPages": "Two pages",
+ "scanIdPrivacy": "ID scans stay on this device. Paperly never uploads or reads identity data from them.",
+ "scanMakeSearchable": "Make searchable (OCR)",
+ "scanMakeSearchableBody": "Adds hidden, selectable text so you can search and copy.",
+ "scanOcrNotForIdCompose": "Not available for the combined ID layout.",
+ "scanOnDeviceNote": "Processing and text recognition run on this device.",
+ "scanExtractReceipt": "Extract vendor, date, total and tax",
+ "ocrRecognizing": "Recognizing text…",
+ "ocrAddingLayer": "Adding searchable text layer…",
+ "ocrCreateSearchable": "Create searchable PDF",
+ "ocrExtractText": "Extract text",
+ "ocrModeText": "Extract text",
+ "ocrModeSearchable": "Searchable PDF",
+ "ocrTextInfo": "Recognizes text on each page and saves it as a .txt file you can copy, share or search.",
+ "ocrSearchableInfo": "Keeps every page exactly as it looks and adds an invisible text layer, so the PDF becomes searchable and selectable. Paperly checks the result before saving.",
+ "ocrOnDevice": "Runs on this device — nothing is uploaded. English and French use Google ML Kit; Arabic uses Tesseract.",
+ "ocrVerified": "Search & selection verified",
+ "ocrSummary": "{recognized, plural, =1{1 page recognized} other{{recognized} pages recognized}} • {skipped} already had text",
+ "@ocrSummary": {
+  "placeholders": {
+   "recognized": {
+    "type": "int"
+   },
+   "skipped": {
+    "type": "int"
+   }
+  }
+ },
+ "ocrResult": "Recognized text",
+ "receiptExportCsv": "Export CSV",
+ "receiptReading": "Reading the receipt…",
+ "receiptReview": "Check the extracted fields and correct anything that's off. They're suggestions, not verified data.",
+ "receiptNothingFound": "Paperly couldn't find receipt fields. You can type them in and export anyway.",
+ "receiptVendor": "Vendor",
+ "receiptDate": "Date",
+ "receiptTotal": "Total",
+ "receiptTax": "Tax",
+ "receiptCurrency": "Currency",
+ "receiptInvoiceNo": "Invoice number",
+ "annHighlight": "Highlight",
+ "annUnderline": "Underline",
+ "annStrike": "Strikethrough",
+ "annPen": "Pen",
+ "annMarker": "Marker",
+ "annNote": "Note",
+ "annTextBox": "Text box",
+ "annRect": "Rectangle",
+ "annCircle": "Ellipse",
+ "annLine": "Line",
+ "annArrow": "Arrow",
+ "annStamp": "Stamp",
+ "annWidth": "Width",
+ "annHintMarkup": "Drag across text to mark it. On scanned pages the dragged area is marked.",
+ "annHintDraw": "Draw with your finger.",
+ "annHintTap": "Tap the page where it should go.",
+ "annHintWhiteout": "Drag to cover an area with white.",
+ "annHintShape": "Drag on the page to draw.",
+ "editTabEditText": "Edit text",
+ "editTabAddText": "Add text",
+ "editTabImage": "Image",
+ "editTabErase": "Erase",
+ "editTabShape": "Shape",
+ "editTabSelect": "Move",
+ "editAddTextTitle": "Add text",
+ "editTextHint": "Type your text",
+ "editNoteTitle": "Sticky note",
+ "editNoteHint": "Write a comment",
+ "editExistingTitle": "Edit text",
+ "editExistingBody": "Changes replace this text in the PDF. Characters the original font doesn't include are drawn in Inter.",
+ "editDeleteText": "Delete this text",
+ "editExistingHint": "Tap outlined text to change it, or drag it to move.",
+ "editLoadingText": "Finding editable text…",
+ "editNoTextObjects": "No editable text on this page (it may be a scan). Use Add text instead.",
+ "editWhiteoutWarning": "Whiteout only covers content visually. To remove it for good, use Redact.",
+ "editSave": "Save as new PDF",
+ "editSelectionHint": "Drag to move, drag the corner handle to resize.",
+ "editTypography": "Typography",
+ "editEditText": "Edit",
+ "editBold": "Bold",
+ "editItalic": "Italic",
+ "editSmaller": "Smaller",
+ "editLarger": "Larger",
+ "editPrevPage": "Previous page",
+ "editNextPage": "Next page",
+ "formsSave": "Save filled PDF",
+ "formsFlatten": "Flatten after filling",
+ "formsFlattenBody": "Fields become part of the page and can no longer be edited.",
+ "formsNoneTitle": "No fillable fields",
+ "formsNoneBody": "This PDF has no form fields. You can still type onto it with Add text.",
+ "formsOther": "Other fields",
+ "formsReadOnly": "Read-only field",
+ "formsCount": "{count, plural, =1{1 fillable field} other{{count} fillable fields}}",
+ "@formsCount": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "commonPageN": "Page {n}",
+ "@commonPageN": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "redactInfo": "Marked areas are removed for good. Pages with marks are rebuilt as images, so their text is no longer selectable.",
+ "redactSearchHint": "Find text to redact (name, number…)",
+ "redactMarkAll": "Mark all matches",
+ "redactClearAll": "Clear all marks",
+ "redactHint": "Drag to mark an area. Tap a mark to remove it.",
+ "redactArea": "Redacted area",
+ "redactProcessing": "Redacting pages…",
+ "redactVerifying": "Verifying redaction…",
+ "redactApply": "{count, plural, =0{Redact} =1{Redact 1 area} other{Redact {count} areas}}",
+ "@redactApply": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "redactMatches": "{count, plural, =1{1 match for “{term}” marked} other{{count} matches for “{term}” marked}}",
+ "@redactMatches": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   },
+   "term": {
+    "type": "String"
+   }
+  }
+ },
+ "redactNoMatches": "No selectable text matches “{term}”. Scanned pages need OCR first, or mark the area by hand.",
+ "@redactNoMatches": {
+  "placeholders": {
+   "term": {
+    "type": "String"
+   }
+  }
+ },
+ "signApply": "Apply & save",
+ "signSaved": "Saved",
+ "signDraw": "Draw new",
+ "signType": "Type",
+ "signImport": "Import photo",
+ "signClear": "Clear",
+ "signUse": "Place on page",
+ "signTypeHint": "Type your name",
+ "signPadLabel": "Signature pad. Draw your signature with one finger.",
+ "signInkColor": "Ink colour",
+ "signKindSignature": "Signature",
+ "signKindInitials": "Initials",
+ "signKeep": "Save for reuse on this device",
+ "signKeepBody": "Stored privately in Paperly. Off by default.",
+ "signDateStamp": "Add today's date under the signature",
+ "signAddField": "Add a field",
+ "signFieldDate": "Date",
+ "signFieldText": "Text",
+ "signFieldCheck": "Checkmark",
+ "signDeleteSaved": "Delete saved signature?",
+ "signDeleteSavedBody": "It is removed from this device. Documents already signed are not changed.",
+ "signAddNew": "Add new",
+ "signAddNewBody": "Draw, type or photo",
+ "signNotDigital": "Image signature — not a certificate-based digital signature.",
+ "editDiscardTitle": "Discard your changes?",
+ "editDiscardBody": "Your edits haven't been saved. The original PDF is never changed.",
+ "readPlay": "Play",
+ "readPause": "Pause",
+ "readPrevSentence": "Previous sentence",
+ "readNextSentence": "Next sentence",
+ "readNoText": "This page has no text layer (it may be a scan). Run OCR to make it readable.",
+ "readNoVoice": "No voice for “{lang}” is installed. Add one in Android settings → Text-to-speech.",
+ "@readNoVoice": {
+  "placeholders": {
+   "lang": {
+    "type": "String"
+   }
+  }
+ },
+ "readSentenceOf": "Sentence {n} of {total}",
+ "@readSentenceOf": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "compareOriginal": "Original",
+ "compareRevised": "Revised",
+ "compareChoose": "Choose a PDF",
+ "compareRun": "Compare",
+ "comparePagesChanged": "Pages changed",
+ "compareWordsAdded": "Words added",
+ "compareWordsRemoved": "Words removed",
+ "compareIdentical": "No text differences",
+ "compareIdenticalBody": "The text on every page matches. Images and layout are not compared.",
+ "compareNoTextTitle": "Nothing to compare",
+ "compareNoTextBody": "At least one PDF has no text layer (it may be a scan). Run OCR on it first.",
+ "compareOnlyOriginal": "Only in original",
+ "compareOnlyRevised": "Only in revised",
+ "compareChanges": "{count, plural, =1{1 change} other{{count} changes}}",
+ "@compareChanges": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "compareSemantics": "Differences: added text is highlighted green, removed text is struck through in red.",
+ "tablesScanning": "Looking for tables… page {n} of {total}",
+ "@tablesScanning": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "tablesExport": "{count, plural, =0{Export CSV} =1{Export 1 table as CSV} other{Export {count} tables as CSV}}",
+ "@tablesExport": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "tablesTableLabel": "Page {page} · {rows} rows × {cols} columns",
+ "@tablesTableLabel": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   },
+   "rows": {
+    "type": "int"
+   },
+   "cols": {
+    "type": "int"
+   }
+  }
+ },
+ "tablesMoreRows": "+{count} more rows in the CSV",
+ "@tablesMoreRows": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "tablesHint": "Tables are detected from text alignment. Check the preview; tap a table to include or exclude it.",
+ "tablesNoneTitle": "No tables found",
+ "tablesNoneBody": "No aligned rows and columns were detected in this PDF's text.",
+ "tablesNoTextTitle": "No text to analyse",
+ "tablesNoTextBody": "This PDF has no text layer (it may be a scan). Run OCR first, then try again.",
+ "aiTitle": "Ask your PDF",
+ "aiSubtitle": "Search, cite and summarise",
+ "aiName": "Paperly Intelligence",
+ "aiIndexed": "Text indexed",
+ "aiNoTextLayer": "No text layer",
+ "aiIndexing": "Reading pages… {n} of {total}",
+ "@aiIndexing": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "aiModeLocal": "Private on-device search",
+ "aiModeLocalBody": "Nothing leaves your phone. Answers are passages quoted from the document with their page numbers — not AI-generated text.",
+ "aiModeLocalBodyCanEnable": "Nothing leaves your phone. Answers are quoted passages with page numbers. Turn on Paperly AI for written answers.",
+ "aiModeCloud": "Paperly AI is on",
+ "aiModeCloudBody": "Only the passages relevant to your question are sent to Paperly's server to write a cited answer. They are not stored or used for training. Turn off anytime in Settings.",
+ "aiEnableCloud": "Turn on Paperly AI",
+ "aiConsentTitle": "Send passages to Paperly AI?",
+ "aiConsentBody": "To write answers, Paperly sends the parts of your document that match your question (not the whole file) to Paperly's server, which uses an AI model to reply. Nothing is kept after the answer is returned, and nothing is used for training or ads. You can turn this off in Settings.",
+ "aiConsentAllow": "Allow",
+ "aiConsentNotNow": "Not now",
+ "aiInsights": "Document insights",
+ "aiSummarize": "Summarize",
+ "aiKeyRisks": "Key risks",
+ "aiStudyCards": "Study cards",
+ "aiTranslate": "Translate",
+ "aiKeySentences": "Key sentences",
+ "aiFindDates": "Find dates",
+ "aiFindAmounts": "Find amounts",
+ "aiFindNone": "Nothing found.",
+ "aiPromptSummary": "Summarize this document in a few short paragraphs.",
+ "aiPromptRisks": "What are the key risks, obligations and deadlines in this document?",
+ "aiPromptStudy": "Create study flashcards (question and answer) from this document.",
+ "aiPromptTranslate": "Translate the key content of this document.",
+ "aiInputHint": "Ask anything about this document",
+ "aiInputHintLocal": "Search this document (e.g. late payment)",
+ "aiSend": "Send",
+ "aiTagLocal": "On-device",
+ "aiTagCloud": "Paperly AI",
+ "aiPassagesIntro": "Best matching passages:",
+ "aiNoMatches": "No passage matches those words. Try other terms.",
+ "aiNoTextTitle": "No text to search",
+ "aiNoTextBody": "This PDF has no text layer (it may be a scan). Run OCR first.",
+ "aiGeneratedNote": "Generated by AI from the cited pages. Check important details in the document.",
+ "aiListen": "Listen",
+ "aiOpenPage": "Open {label}",
+ "@aiOpenPage": {
+  "placeholders": {
+   "label": {
+    "type": "String"
+   }
+  }
+ },
+ "webConvert": "Save page as PDF",
+ "webDownloading": "Downloading and rendering the page…",
+ "webInvalidUrl": "Enter a web address, like example.com/page",
+ "webPrivacy": "Your phone downloads the page directly. Paperly's servers are not involved.",
+ "webLimits": "Pages that need a login or build their content with scripts may not render completely. Check the result before sharing.",
+ "convertRun": "Convert",
+ "convertUploading": "Uploading and converting…",
+ "convertChooseOffice": "Choose a Word, Excel or PowerPoint file",
+ "convertConsentTitle": "Upload this file for conversion?",
+ "convertConsentBody": "Office conversion runs on Paperly's server. The file is sent over an encrypted connection, converted, returned to you and deleted from the server right away. It is never used for anything else.",
+ "convertPrivacy": "Conversion happens on Paperly's server after you agree to upload. Everything else in Paperly stays on your phone.",
+ "toolCropPages": "Crop Pages",
+ "toolCropPagesSub": "Trim margins on one or all pages",
+ "cropApply": "Crop & save copy",
+ "cropAllPages": "All pages",
+ "cropThisPage": "This page",
+ "cropInfo": "Drag the frame or its corners. Cropping hides what's outside the frame; that content stays in the file.",
+ "cropReset": "Full page",
+ "settingsAiFeatures": "AI features",
+ "settingsCloudAi": "Cloud AI",
+ "settingsNotConfigured": "Not configured",
+ "settingsConfigured": "Connected",
+ "settingsLocalSearch": "Local document search",
+ "settingsAvailable": "Available",
+ "settingsAiExplain": "Local search finds passages, dates, amounts and tasks in your documents on this device. Cloud AI adds written summaries, answers, translation and study tools.",
+ "settingsCloudAiInfo": "Cloud AI sends only the parts of a document needed for your request to the Paperly server, and only after you agree. This build has no Paperly server configured, so cloud features show as unavailable. Everything on this device keeps working.",
+ "settingsSaveLocationBoth": "Library + Downloads",
+ "settingsNeedsAndroid10": "Saving a copy to Downloads needs Android 10 or later.",
+ "topUpgrade": "UPGRADE",
+ "topUpgradeSemantics": "Upgrade to Paperly Premium"
 }

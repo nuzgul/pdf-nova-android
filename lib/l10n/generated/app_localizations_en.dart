@@ -1102,7 +1102,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAutoPurgeSub =>
-      'Deletes processing leftovers on every launch';
+      'Removes Paperly\'s temporary files older than 24 hours when the app starts or reopens';
 
   @override
   String get settingsStorage => 'Storage footprint';
@@ -3186,4 +3186,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cropReset => 'Full page';
+
+  @override
+  String get settingsAiFeatures => 'AI features';
+
+  @override
+  String get settingsCloudAi => 'Cloud AI';
+
+  @override
+  String get settingsNotConfigured => 'Not configured';
+
+  @override
+  String get settingsConfigured => 'Connected';
+
+  @override
+  String get settingsLocalSearch => 'Local document search';
+
+  @override
+  String get settingsAvailable => 'Available';
+
+  @override
+  String get settingsAiExplain =>
+      'Local search finds passages, dates, amounts and tasks in your documents on this device. Cloud AI adds written summaries, answers, translation and study tools.';
+
+  @override
+  String get settingsCloudAiInfo =>
+      'Cloud AI sends only the parts of a document needed for your request to the Paperly server, and only after you agree. This build has no Paperly server configured, so cloud features show as unavailable. Everything on this device keeps working.';
+
+  @override
+  String get settingsSaveLocationBoth => 'Library + Downloads';
+
+  @override
+  String get settingsNeedsAndroid10 =>
+      'Saving a copy to Downloads needs Android 10 or later.';
+
+  @override
+  String get topUpgrade => 'UPGRADE';
+
+  @override
+  String get topUpgradeSemantics => 'Upgrade to Paperly Premium';
 }

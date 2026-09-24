@@ -1113,7 +1113,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsAutoPurge => 'حذف الملفات المؤقتة تلقائيًا';
 
   @override
-  String get settingsAutoPurgeSub => 'يحذف بقايا المعالجة عند كل تشغيل';
+  String get settingsAutoPurgeSub =>
+      'يحذف ملفات Paperly المؤقتة الأقدم من 24 ساعة عند تشغيل التطبيق أو إعادة فتحه';
 
   @override
   String get settingsStorage => 'المساحة المستخدمة';
@@ -3214,4 +3215,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cropReset => 'الصفحة كاملة';
+
+  @override
+  String get settingsAiFeatures => 'ميزات الذكاء الاصطناعي';
+
+  @override
+  String get settingsCloudAi => 'الذكاء الاصطناعي السحابي';
+
+  @override
+  String get settingsNotConfigured => 'غير مهيأ';
+
+  @override
+  String get settingsConfigured => 'متصل';
+
+  @override
+  String get settingsLocalSearch => 'البحث المحلي في المستندات';
+
+  @override
+  String get settingsAvailable => 'متاح';
+
+  @override
+  String get settingsAiExplain =>
+      'يعثر البحث المحلي على المقاطع والتواريخ والمبالغ والمهام في مستنداتك على هذا الجهاز. ويضيف الذكاء الاصطناعي السحابي ملخصات مكتوبة وإجابات وترجمة وأدوات دراسة.';
+
+  @override
+  String get settingsCloudAiInfo =>
+      'يرسل الذكاء الاصطناعي السحابي إلى خادم Paperly فقط أجزاء المستند اللازمة لطلبك، وبعد موافقتك فقط. لا يوجد خادم Paperly مهيأ في هذا الإصدار، لذا تظهر الميزات السحابية كغير متاحة. كل ما يعمل على الجهاز يبقى متاحًا.';
+
+  @override
+  String get settingsSaveLocationBoth => 'المكتبة + التنزيلات';
+
+  @override
+  String get settingsNeedsAndroid10 =>
+      'حفظ نسخة في التنزيلات يتطلب أندرويد 10 أو أحدث.';
+
+  @override
+  String get topUpgrade => 'ترقية';
+
+  @override
+  String get topUpgradeSemantics => 'الترقية إلى Paperly Premium';
 }

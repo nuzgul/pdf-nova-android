@@ -2143,7 +2143,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAutoPurgeSub.
   ///
   /// In en, this message translates to:
-  /// **'Deletes processing leftovers on every launch'**
+  /// **'Removes Paperly\'s temporary files older than 24 hours when the app starts or reopens'**
   String get settingsAutoPurgeSub;
 
   /// No description provided for @settingsStorage.
@@ -5709,6 +5709,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Full page'**
   String get cropReset;
+
+  /// No description provided for @settingsAiFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'AI features'**
+  String get settingsAiFeatures;
+
+  /// No description provided for @settingsCloudAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI'**
+  String get settingsCloudAi;
+
+  /// No description provided for @settingsNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Not configured'**
+  String get settingsNotConfigured;
+
+  /// No description provided for @settingsConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get settingsConfigured;
+
+  /// No description provided for @settingsLocalSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Local document search'**
+  String get settingsLocalSearch;
+
+  /// No description provided for @settingsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get settingsAvailable;
+
+  /// No description provided for @settingsAiExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Local search finds passages, dates, amounts and tasks in your documents on this device. Cloud AI adds written summaries, answers, translation and study tools.'**
+  String get settingsAiExplain;
+
+  /// No description provided for @settingsCloudAiInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI sends only the parts of a document needed for your request to the Paperly server, and only after you agree. This build has no Paperly server configured, so cloud features show as unavailable. Everything on this device keeps working.'**
+  String get settingsCloudAiInfo;
+
+  /// No description provided for @settingsSaveLocationBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Library + Downloads'**
+  String get settingsSaveLocationBoth;
+
+  /// No description provided for @settingsNeedsAndroid10.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving a copy to Downloads needs Android 10 or later.'**
+  String get settingsNeedsAndroid10;
+
+  /// No description provided for @topUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'UPGRADE'**
+  String get topUpgrade;
+
+  /// No description provided for @topUpgradeSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Paperly Premium'**
+  String get topUpgradeSemantics;
 }
 
 class _AppLocalizationsDelegate

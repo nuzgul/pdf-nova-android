@@ -9,10 +9,11 @@ import '../../core/design_system/design_system.dart';
 import '../../core/files/document_repository.dart';
 import '../../core/providers.dart';
 import '../../core/settings/app_settings.dart';
+import '../../core/services/platform_bridge.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../files/document_thumbnail.dart';
-import '../premium/profile_sheet.dart';
+import '../premium/main_top_bar.dart';
 
 final _docCountProvider = StreamProvider.autoDispose((ref) => ref.watch(documentRepositoryProvider).watchCounts().map((m) => m[DocFilter.all] ?? 0));
 final _adPrivacyRequiredProvider = FutureProvider.autoDispose((ref) => ref.watch(consentServiceProvider).privacyOptionsRequired().catchError((_) => false));
@@ -28,6 +29,9 @@ String languageName(AppLocalizations l, String? code) => switch (code) {
       'it' => 'Italiano',
       _ => code,
     };
+
+/// Cloud AI status shown in Settings (see docs/AI_CURRENT_STATE.md).
+String aiStatusLabel(AppLocalizations l) => AppConfig.aiBaseUrl.isEmpty ? l.settingsNotConfigured : l.settingsConfigured;
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -85,7 +89,7 @@ class SettingsScreen extends ConsumerWidget {
         );
 
     return Scaffold(
-      appBar: PaperlyTopBar(section: l.navSettings, profileTooltip: l.profileTooltip, onSearch: () => context.push('/search'), onProfile: () => showProfileSheet(context, ref)),
+      appBar: MainTopBar(section: l.navSettings),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(PSpace.margin, PSpace.md, PSpace.margin, 140),
         children: [
@@ -159,7 +163,24 @@ class SettingsScreen extends ConsumerWidget {
                 if (v != null) ctl.update((s) => s.copyWith(viewerMode: v));
               },
             ),
-            PaperlySettingsTile(icon: Icons.folder_special_outlined, title: l.settingsSaveLocation, value: l.settingsSaveLocationValue, trailing: PaperlyTag(l.commonOnDevice, icon: Icons.lock_outline_rounded, tone: TagTone.brand)),
+            PaperlySettingsTile(
+              icon: Icons.folder_special_outlined,
+              title: l.settingsSaveLocation,
+              value: s.saveCopyToDownloads ? l.settingsSaveLocationBoth : l.settingsSaveLocationValue,
+              onTap: () async {
+                final v = await _choose<bool>(context,
+                    title: l.settingsSaveLocation,
+                    icon: Icons.folder_special_outlined,
+                    current: s.saveCopyToDownloads,
+                    options: [(false, l.settingsSaveLocationValue), (true, l.settingsSaveLocationBoth)]);
+                if (v == null || !context.mounted) return;
+                if (v && await PlatformBridge.instance.sdkInt() < 29) {
+                  if (context.mounted) showPaperlySnack(context, l.settingsNeedsAndroid10);
+                  return;
+                }
+                ctl.update((s) => s.copyWith(saveCopyToDownloads: v));
+              },
+            ),
             PaperlySettingsTile(
               icon: Icons.photo_camera_outlined,
               title: l.settingsScanQuality,
@@ -248,15 +269,30 @@ class SettingsScreen extends ConsumerWidget {
                 onTap: () => ref.read(consentServiceProvider).showPrivacyOptions(),
               ),
           ]),
-          section(l.settingsAi, icon: Icons.auto_awesome),
+          section(l.settingsAiFeatures, icon: Icons.auto_awesome),
           PaperlySettingsGroup(children: [
             PaperlySettingsTile(
-              icon: Icons.psychology_outlined,
-              title: l.settingsAiEngine,
-              subtitle: AppConfig.aiBaseUrl.isEmpty ? l.settingsAiEngineOff : l.settingsAiEngineCloud,
+              icon: Icons.cloud_outlined,
+              title: l.settingsCloudAi,
+              value: aiStatusLabel(l),
               iconColor: c.brand,
+              onTap: () => showPaperlySheet<void>(
+                context,
+                builder: (ctx) => PaperlySheetBody(
+                  icon: Icons.cloud_outlined,
+                  title: l.settingsCloudAi,
+                  message: l.settingsCloudAiInfo,
+                  primary: PaperlySecondaryButton(label: l.commonClose, onPressed: () => Navigator.pop(ctx)),
+                ),
+              ),
             ),
-            PaperlySettingsTile(icon: Icons.policy_outlined, title: l.settingsAiRetention, trailing: PaperlyTag(l.settingsAiRetentionValue, tone: TagTone.success), iconColor: c.success),
+            PaperlySettingsTile(icon: Icons.manage_search_rounded, title: l.settingsLocalSearch, value: l.settingsAvailable, iconColor: c.success, trailing: Icon(Icons.check_circle_rounded, color: c.success, size: 20)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(PSpace.md, 0, PSpace.md, PSpace.md),
+              child: Text(l.settingsAiExplain, style: PType.bodySm.copyWith(color: c.textSecondary)),
+            ),
+            PaperlySettingsTile(icon: Icons.policy_outlined, title: l.settingsAiRetention, iconColor: c.success, onTap: () => context.push('/settings/privacy')),
+            PaperlySettingsTile(icon: Icons.school_outlined, title: l.settingsAiRetentionValue, iconColor: c.success, trailing: Icon(Icons.check_rounded, color: c.success)),
             if (s.aiConsent)
               PaperlySettingsTile(icon: Icons.restart_alt_rounded, title: l.settingsAiConsentReset, onTap: () => ctl.update((s) => s.copyWith(aiConsent: false))),
           ]),
@@ -340,6 +376,18 @@ class _StorageFootprintTile extends ConsumerStatefulWidget {
 
 class _StorageFootprintTileState extends ConsumerState<_StorageFootprintTile> {
   bool _busy = false;
+  int? _size;
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+  }
+
+  Future<void> _refresh() async {
+    final size = await (await ref.read(documentRepositoryProvider).tempFiles()).sizeBytes();
+    if (mounted) setState(() => _size = size);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -349,7 +397,7 @@ class _StorageFootprintTileState extends ConsumerState<_StorageFootprintTile> {
       icon: Icons.cleaning_services_outlined,
       iconColor: c.error,
       title: l.settingsStorage,
-      subtitle: l.settingsAutoPurgeSub,
+      subtitle: _size == null ? null : l.settingsStorageSub(formatBytes(_size!)),
       trailing: PaperlySecondaryButton(
         label: l.settingsClear,
         icon: Icons.delete_sweep_outlined,
@@ -362,6 +410,7 @@ class _StorageFootprintTileState extends ConsumerState<_StorageFootprintTile> {
                 await ThumbnailCache.instance.clear();
                 if (!mounted) return;
                 setState(() => _busy = false);
+                _refresh();
                 showPaperlySnack(this.context, l.settingsCleared(formatBytes(freed)));
               },
       ),

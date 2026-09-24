@@ -186,6 +186,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
       await sink.close();
       await ref.read(scanSessionProvider.notifier).addPhoto(tmp.path, side: _nextSide);
     }
+    await ref.read(documentRepositoryProvider).discardTemp(files.map((f) => f.path));
     if (mounted) setState(() {});
   }
 

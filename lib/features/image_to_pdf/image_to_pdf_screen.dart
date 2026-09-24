@@ -26,6 +26,7 @@ Future<List<String>> pickImagesToWork(BuildContext context, WidgetRef ref) async
     await sink.close();
     out.add(dest.path);
   }
+  await ref.read(documentRepositoryProvider).discardTemp(files.map((f) => f.path));
   return out;
 }
 
