@@ -1,4 +1,5 @@
 import 'dart:ffi' as ffi;
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' show Rect, Offset;
 
@@ -93,37 +94,98 @@ class PdfiumPage {
   Offset toView(double px, double py) {
     final x = px - origin.dx, y = py - origin.dy;
     return switch (rotation) {
-        1 => Offset(y, x),
-        2 => Offset(width - x, y),
-        3 => Offset(height - y, width - x),
-        _ => Offset(x, height - y),
-      };
+      1 => Offset(y, x),
+      2 => Offset(width - x, y),
+      3 => Offset(height - y, width - x),
+      _ => Offset(x, height - y),
+    };
   }
 
   Rect rectToView(Rect r) => Rect.fromPoints(toView(r.left, r.top), toView(r.right, r.bottom));
 
-  /// Text written left-to-right in the *displayed* page with its baseline at view point ([x], [baseline]).
-  /// [font]: 'sans' (Inter, embedded) | 'serif' (Times) | 'mono' (Courier) | 'arabic' (Noto Naskh, embedded).
-  void addViewText(String text, double x, double baseline, double size, int argb, {String font = 'sans', bool bold = false, bool italic = false}) {
+  /// View space (top-left origin, y down, displayed page) → page space, as an affine map.
+  Affine get viewToPage {
+    final (ox, oy) = (origin.dx, origin.dy);
+    return switch (rotation) {
+      1 => Affine(0, 1, 1, 0, ox, oy),
+      2 => Affine(-1, 0, 0, 1, width + ox, oy),
+      3 => Affine(0, -1, -1, 0, width + ox, height + oy),
+      _ => Affine(1, 0, 0, -1, ox, height + oy),
+    };
+  }
+
+  /// Text written left-to-right in the *displayed* page with its baseline at view point ([x], [baseline]),
+  /// turned [rotation] degrees clockwise about [pivot] (view space).
+  /// [font]: 'sans' (Inter, embedded) | 'serif' (Times) | 'mono' (Courier). Arabic text always uses the embedded
+  /// Noto Naskh; text the standard fonts can't encode falls back to Inter.
+  void addViewText(String text, double x, double baseline, double size, int argb, {String font = 'sans', bool bold = false, bool italic = false, double rotation = 0, Offset? pivot}) {
     if (text.isEmpty) return;
     final lib = _e._lib;
-    final f = _e._fontFor(font, bold);
-    if (f == ffi.nullptr) throw const PaperlyFailure(FailureKind.processingFailed, detail: 'font');
-    final obj = lib.FPDFPageObj_CreateTextObj(_e.doc, f, size);
+    final pick = _e._pickFont(text, family: font, bold: bold, italic: italic);
+    final obj = lib.FPDFPageObj_CreateTextObj(_e.doc, pick.font, size);
     lib.FPDFText_SetText(obj, _e._wide(text));
     lib.FPDFPageObj_SetFillColor(obj, (argb >> 16) & 0xff, (argb >> 8) & 0xff, argb & 0xff, (argb >> 24) & 0xff);
-    if (italic) lib.FPDFPageObj_Transform(obj, 1, 0, .21, 1, 0, 0); // synthetic oblique
-    final o = fromView(x, baseline);
-    switch (rotation) {
-      case 1:
-        lib.FPDFPageObj_Transform(obj, 0, 1, -1, 0, o.dx, o.dy);
-      case 2:
-        lib.FPDFPageObj_Transform(obj, -1, 0, 0, -1, o.dx, o.dy);
-      case 3:
-        lib.FPDFPageObj_Transform(obj, 0, -1, 1, 0, o.dx, o.dy);
-      default:
-        lib.FPDFPageObj_Transform(obj, 1, 0, 0, 1, o.dx, o.dy);
+    // glyph space (y up) → view (y down) at the baseline → rotated about the pivot → page
+    var m = pick.fakeItalic ? Affine.skewX(.21) : Affine.identity;
+    m = m.then(Affine(1, 0, 0, -1, x, baseline));
+    if (rotation != 0) m = m.then(Affine.rotationAbout(pivot ?? Offset(x, baseline), rotation));
+    _transform(obj, m.then(viewToPage));
+    lib.FPDFPage_InsertObject(handle, obj);
+    dirty = true;
+  }
+
+  /// BGRA image filling the view-space [box], turned [rotation] degrees clockwise about its centre.
+  void addViewImage(Uint8List bgra, int w, int h, Rect box, {double rotation = 0}) {
+    // Image space is the unit square with its top row at y = 1.
+    var m = Affine(box.width, 0, 0, -box.height, box.left, box.top + box.height);
+    if (rotation != 0) m = m.then(Affine.rotationAbout(box.center, rotation));
+    _insertImage(bgra, w, h, m.then(viewToPage));
+  }
+
+  /// Vector path given in view space (shapes, rotated bars). Null colours mean no stroke / no fill.
+  void addViewPath(List<(PathVerb, List<Offset>)> ops, {int? strokeArgb, double strokeWidth = 1, int? fillArgb}) {
+    if (ops.isEmpty || (strokeArgb == null && fillArgb == null)) return;
+    final lib = _e._lib;
+    final v = viewToPage;
+    final first = v.apply(ops.first.$2.first);
+    final obj = lib.FPDFPageObj_CreateNewPath(first.dx, first.dy);
+    for (final (verb, pts) in ops.skip(1)) {
+      final q = [for (final pt in pts) v.apply(pt)];
+      switch (verb) {
+        case PathVerb.move:
+          lib.FPDFPath_MoveTo(obj, q[0].dx, q[0].dy);
+        case PathVerb.line:
+          lib.FPDFPath_LineTo(obj, q[0].dx, q[0].dy);
+        case PathVerb.cubic:
+          lib.FPDFPath_BezierTo(obj, q[0].dx, q[0].dy, q[1].dx, q[1].dy, q[2].dx, q[2].dy);
+        case PathVerb.close:
+          lib.FPDFPath_Close(obj);
+      }
     }
+    if (fillArgb != null) lib.FPDFPageObj_SetFillColor(obj, (fillArgb >> 16) & 0xff, (fillArgb >> 8) & 0xff, fillArgb & 0xff, (fillArgb >> 24) & 0xff);
+    if (strokeArgb != null) {
+      lib.FPDFPageObj_SetStrokeColor(obj, (strokeArgb >> 16) & 0xff, (strokeArgb >> 8) & 0xff, strokeArgb & 0xff, (strokeArgb >> 24) & 0xff);
+      lib.FPDFPageObj_SetStrokeWidth(obj, strokeWidth);
+      lib.FPDFPageObj_SetLineCap(obj, pd.FPDF_LINECAP_ROUND);
+      lib.FPDFPageObj_SetLineJoin(obj, pd.FPDF_LINEJOIN_ROUND);
+    }
+    lib.FPDFPath_SetDrawMode(obj, fillArgb != null ? pd.FPDF_FILLMODE_WINDING : pd.FPDF_FILLMODE_NONE, strokeArgb != null ? 1 : 0);
+    lib.FPDFPage_InsertObject(handle, obj);
+    dirty = true;
+  }
+
+  void _transform(pd.FPDF_PAGEOBJECT obj, Affine m) => _e._lib.FPDFPageObj_Transform(obj, m.a, m.b, m.c, m.d, m.e, m.f);
+
+  void _insertImage(Uint8List bgra, int w, int h, Affine m) {
+    final lib = _e._lib;
+    final buf = _e._arenaAlloc<ffi.Uint8>(bgra.length);
+    buf.asTypedList(bgra.length).setAll(0, bgra);
+    final bmp = lib.FPDFBitmap_CreateEx(w, h, pd.FPDFBitmap_BGRA, buf.cast(), w * 4);
+    final obj = lib.FPDFPageObj_NewImageObj(_e.doc);
+    final pages = _e._arenaAlloc<pd.FPDF_PAGE>(1)..value = handle;
+    lib.FPDFImageObj_SetBitmap(pages, 1, obj, bmp);
+    lib.FPDFBitmap_Destroy(bmp);
+    _e._setMatrix(obj, m);
     lib.FPDFPage_InsertObject(handle, obj);
     dirty = true;
   }
@@ -190,27 +252,7 @@ class PdfiumPage {
   }
 
   /// BGRA image drawn into [r] (page space).
-  void addImage(Uint8List bgra, int w, int h, Rect r) {
-    final lib = _e._lib;
-    final buf = _e._arenaAlloc<ffi.Uint8>(bgra.length);
-    buf.asTypedList(bgra.length).setAll(0, bgra);
-    final bmp = lib.FPDFBitmap_CreateEx(w, h, pd.FPDFBitmap_BGRA, buf.cast(), w * 4);
-    final obj = lib.FPDFPageObj_NewImageObj(_e.doc);
-    final pages = _e._arenaAlloc<pd.FPDF_PAGE>(1)..value = handle;
-    lib.FPDFImageObj_SetBitmap(pages, 1, obj, bmp);
-    lib.FPDFBitmap_Destroy(bmp);
-    final m = _e._arenaAlloc<pd.FS_MATRIX>(1);
-    m.ref
-      ..a = r.width
-      ..b = 0
-      ..c = 0
-      ..d = r.height
-      ..e = r.left
-      ..f = r.top;
-    lib.FPDFPageObj_SetMatrix(obj, m);
-    lib.FPDFPage_InsertObject(handle, obj);
-    dirty = true;
-  }
+  void addImage(Uint8List bgra, int w, int h, Rect r) => _insertImage(bgra, w, h, Affine(r.width, 0, 0, r.height, r.left, r.top));
 
   /// Ink annotation (freehand) with page-space strokes.
   void addInk(List<List<Offset>> strokes, int argb, double width) {
@@ -285,7 +327,7 @@ class PdfiumPage {
     dirty = true;
   }
 
-  /// Text objects on the page with their page-space bounds (for the text editor).
+  /// Text objects on the page with their page-space bounds and style (for the text editor).
   List<PdfTextObject> textObjects() {
     final lib = _e._lib;
     final textPage = lib.FPDFText_LoadPage(handle);
@@ -297,9 +339,9 @@ class PdfiumPage {
         if (lib.FPDFPageObj_GetType(obj) != pd.FPDF_PAGEOBJ_TEXT) continue;
         final text = _e._objText(obj, textPage);
         if (text.isEmpty) continue;
-        final size = _e._arenaAlloc<ffi.Float>(1);
-        lib.FPDFTextObj_GetFontSize(obj, size);
-        out.add(PdfTextObject(i, text, _e._bounds(obj), size.value));
+        final st = _e._textStyle(obj);
+        final m = _e._matrix(obj);
+        out.add(PdfTextObject(i, text, _e._bounds(obj), st.size, fontName: st.name, traits: st.traits, argb: st.argb, effectiveSize: st.size * math.sqrt(m.c * m.c + m.d * m.d)));
       }
       return out;
     } finally {
@@ -308,10 +350,11 @@ class PdfiumPage {
   }
 
   /// Replaces the text of object #[index] (edit existing text).
-  /// If [newText] only reuses characters the object already shows, the original (often subset) font is
-  /// kept. Otherwise those glyphs may be missing from the subset, so the text is redrawn in an embedded
-  /// full font with the same matrix, size and colour, appended as a new object — and this returns true:
-  /// the caller must then remove the original object (after all index-based edits on the page).
+  /// If [newText] only reuses characters the object already shows, the original (often subset) font is kept
+  /// untouched. Otherwise those glyphs may be missing from the subset, so the text is redrawn with the closest
+  /// available font (same family class sans/serif/mono, weight and slant) at the same size, colour, render mode
+  /// and matrix, appended as a new object, and this returns true: the caller must then remove the original
+  /// object (after all index-based edits on the page).
   bool replaceText(int index, String newText) {
     final lib = _e._lib;
     final obj = lib.FPDFPage_GetObject(handle, index);
@@ -321,18 +364,15 @@ class PdfiumPage {
     lib.FPDFText_ClosePage(textPage);
     dirty = true;
     if (newText.runes.every((r) => r == 0x20 || old.contains(r)) && lib.FPDFText_SetText(obj, _e._wide(newText)) != 0) return false;
-    final m = _e._arenaAlloc<pd.FS_MATRIX>(1);
-    lib.FPDFPageObj_GetMatrix(obj, m);
-    final size = _e._arenaAlloc<ffi.Float>(1);
-    lib.FPDFTextObj_GetFontSize(obj, size);
-    final rgba = _e._arenaAlloc<ffi.UnsignedInt>(4);
-    lib.FPDFPageObj_GetFillColor(obj, rgba, rgba + 1, rgba + 2, rgba + 3);
-    final font = _e._fontFor(RegExp('[؀-ۿ]').hasMatch(newText) ? 'arabic' : 'sans', false);
-    if (font == ffi.nullptr) throw const PaperlyFailure(FailureKind.processingFailed, detail: 'font');
-    final n = lib.FPDFPageObj_CreateTextObj(_e.doc, font, size.value);
+    final st = _e._textStyle(obj);
+    final pick = _e._pickFont(newText, family: st.traits.family, bold: st.traits.bold, italic: st.traits.italic);
+    final n = lib.FPDFPageObj_CreateTextObj(_e.doc, pick.font, st.size);
     lib.FPDFText_SetText(n, _e._wide(newText));
-    lib.FPDFPageObj_SetFillColor(n, rgba[0], rgba[1], rgba[2], rgba[3]);
-    lib.FPDFPageObj_SetMatrix(n, m);
+    final a = st.argb;
+    lib.FPDFPageObj_SetFillColor(n, (a >> 16) & 0xff, (a >> 8) & 0xff, a & 0xff, (a >> 24) & 0xff);
+    lib.FPDFTextObj_SetTextRenderMode(n, lib.FPDFTextObj_GetTextRenderMode(obj)); // invisible OCR layers stay invisible
+    final m = _e._matrix(obj);
+    _e._setMatrix(n, pick.fakeItalic ? Affine.skewX(.21).then(m) : m);
     lib.FPDFPage_InsertObject(handle, n);
     return true;
   }
@@ -357,12 +397,62 @@ class PdfiumPage {
 }
 
 class PdfTextObject {
-  const PdfTextObject(this.index, this.text, this.bounds, this.fontSize);
+  const PdfTextObject(this.index, this.text, this.bounds, this.fontSize, {this.fontName = '', this.traits = const FontTraits('sans', false, false), this.argb = 0xFF000000, double? effectiveSize})
+    : effectiveSize = effectiveSize ?? fontSize;
   final int index;
   final String text;
   final Rect bounds; // page space
   final double fontSize;
+  final double effectiveSize; // font size x vertical matrix scale = what the reader sees, in points
+  final String fontName;
+  final FontTraits traits;
+  final int argb;
 }
+
+/// Font class used to pick a replacement when a subset font can't render edited text.
+class FontTraits {
+  const FontTraits(this.family, this.bold, this.italic);
+  final String family; // sans | serif | mono
+  final bool bold, italic;
+}
+
+final _subsetPrefix = RegExp(r'^[A-Z]{6}\+');
+
+/// Derives [FontTraits] from what PDFium reports: base font name (subset prefix allowed), weight (-1 unknown),
+/// italic angle and the PDF font-descriptor flags. Names win over flags because many producers set flags badly.
+FontTraits fontTraits(String name, {int weight = -1, int italicAngle = 0, int flags = 0}) {
+  final n = name.replaceFirst(_subsetPrefix, '').toLowerCase();
+  final sansName = RegExp(r'sans|arial|helvetica|calibri|verdana|tahoma|segoe|roboto|inter|dejavu|liberation ?sans|gotham|futura|avenir').hasMatch(n);
+  final mono = RegExp(r'courier|mono|consol|menlo|inconsolata|lucida ?console|typewriter|fixed').hasMatch(n) || (flags & 1) != 0;
+  final serifName = RegExp(r'times|georgia|garamond|cambria|minion|palatino|book ?antiqua|baskerville|bodoni|caslon|century|bookman|didot|charter|constantia|serif').hasMatch(n);
+  final serif = !mono && !sansName && (serifName || (flags & 2) != 0);
+  final bold = RegExp(r'bold|black|heavy|semibold|demi').hasMatch(n) || weight >= 600 || (flags & (1 << 18)) != 0;
+  final italic = RegExp(r'italic|oblique|slanted').hasMatch(n) || italicAngle != 0 || (flags & (1 << 6)) != 0;
+  return FontTraits(mono ? 'mono' : (serif ? 'serif' : 'sans'), bold, italic);
+}
+
+/// 2-D affine map in PDF convention: x' = a*x + c*y + e, y' = b*x + d*y + f.
+class Affine {
+  const Affine(this.a, this.b, this.c, this.d, this.e, this.f);
+  final double a, b, c, d, e, f;
+  static const identity = Affine(1, 0, 0, 1, 0, 0);
+  factory Affine.skewX(double k) => Affine(1, 0, k, 1, 0, 0);
+
+  /// Clockwise in view space (y down).
+  factory Affine.rotationAbout(Offset p, double degrees) {
+    final r = degrees * math.pi / 180, cs = math.cos(r), sn = math.sin(r);
+    return Affine(cs, sn, -sn, cs, p.dx - (cs * p.dx - sn * p.dy), p.dy - (sn * p.dx + cs * p.dy));
+  }
+
+  Offset apply(Offset p) => Offset(a * p.dx + c * p.dy + e, b * p.dx + d * p.dy + f);
+
+  /// This map first, then [o].
+  Affine then(Affine o) => Affine(o.a * a + o.c * b, o.b * a + o.d * b, o.a * c + o.c * d, o.b * c + o.d * d, o.a * e + o.c * f + o.e, o.b * e + o.d * f + o.f);
+}
+
+enum PathVerb { move, line, cubic, close }
+
+typedef PathOp = (PathVerb, List<Offset>);
 
 class PdfiumEditor {
   PdfiumEditor._(this._lib, this.doc, this._arenaAlloc);
@@ -376,12 +466,65 @@ class PdfiumEditor {
   pd.FPDF_FONT? _latin, _latinBold, _arabicF, _helv;
   final _std = <String, pd.FPDF_FONT>{};
 
-  pd.FPDF_FONT _fontFor(String kind, bool bold) => switch (kind) {
-        'serif' => _std.putIfAbsent(bold ? 'Times-Bold' : 'Times-Roman', () => _lib.FPDFText_LoadStandardFont(doc, _bytes(bold ? 'Times-Bold' : 'Times-Roman'))),
-        'mono' => _std.putIfAbsent(bold ? 'Courier-Bold' : 'Courier', () => _lib.FPDFText_LoadStandardFont(doc, _bytes(bold ? 'Courier-Bold' : 'Courier'))),
-        'arabic' => _arabicFont,
-        _ => bold ? (_latinBold ??= _loadTtf(latinBoldFontBytes ?? latinFontBytes)) : _latinFont,
-      };
+  /// Chooses the font for [text]: Arabic -> embedded Noto Naskh; serif/mono -> the standard Times/Courier faces
+  /// (real bold/italic variants) when every character is WinAnsi-encodable; otherwise embedded Inter, with a
+  /// synthetic slant for italics.
+  ({pd.FPDF_FONT font, bool fakeItalic}) _pickFont(String text, {required String family, required bool bold, required bool italic}) {
+    if (_arabicRe.hasMatch(text)) return (font: _check(_arabicFont), fakeItalic: false);
+    if ((family == 'serif' || family == 'mono') && _winAnsi(text)) {
+      final v = (bold ? 1 : 0) + (italic ? 2 : 0);
+      final name = family == 'serif' ? const ['Times-Roman', 'Times-Bold', 'Times-Italic', 'Times-BoldItalic'][v] : const ['Courier', 'Courier-Bold', 'Courier-Oblique', 'Courier-BoldOblique'][v];
+      return (font: _check(_std.putIfAbsent(name, () => _lib.FPDFText_LoadStandardFont(doc, _bytes(name)))), fakeItalic: false);
+    }
+    return (font: _check(bold ? (_latinBold ??= _loadTtf(latinBoldFontBytes ?? latinFontBytes)) : _latinFont), fakeItalic: italic);
+  }
+
+  static final _arabicRe = RegExp('[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]');
+
+  static pd.FPDF_FONT _check(pd.FPDF_FONT f) => f == ffi.nullptr ? throw const PaperlyFailure(FailureKind.processingFailed, detail: 'font') : f;
+
+  /// Latin-1 plus the WinAnsi extras in 0x80-0x9F (euro, quotes, dashes, bullet, trademark, ...).
+  static final _winAnsiExtras = '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ'.runes.toSet();
+  static bool _winAnsi(String s) => s.runes.every((r) => r < 0x80 || (r >= 0xA0 && r <= 0xFF) || _winAnsiExtras.contains(r));
+
+  ({double size, int argb, String name, FontTraits traits}) _textStyle(pd.FPDF_PAGEOBJECT obj) {
+    final size = _arenaAlloc<ffi.Float>(1);
+    _lib.FPDFTextObj_GetFontSize(obj, size);
+    final rgba = _arenaAlloc<ffi.UnsignedInt>(4);
+    _lib.FPDFPageObj_GetFillColor(obj, rgba, rgba + 1, rgba + 2, rgba + 3);
+    final argb = (rgba[3] << 24) | (rgba[0] << 16) | (rgba[1] << 8) | rgba[2];
+    final font = _lib.FPDFTextObj_GetFont(obj);
+    if (font == ffi.nullptr) return (size: size.value, argb: argb, name: '', traits: const FontTraits('sans', false, false));
+    var name = '';
+    final len = _lib.FPDFFont_GetBaseFontName(font, ffi.nullptr, 0);
+    if (len > 1) {
+      final buf = _arenaAlloc<ffi.Char>(len);
+      _lib.FPDFFont_GetBaseFontName(font, buf, len);
+      name = buf.cast<Utf8>().toDartString();
+    }
+    final angle = _arenaAlloc<ffi.Int>(1)..value = 0;
+    _lib.FPDFFont_GetItalicAngle(font, angle);
+    final traits = fontTraits(name, weight: _lib.FPDFFont_GetWeight(font), italicAngle: angle.value, flags: _lib.FPDFFont_GetFlags(font));
+    return (size: size.value, argb: argb, name: name.replaceFirst(_subsetPrefix, ''), traits: traits);
+  }
+
+  Affine _matrix(pd.FPDF_PAGEOBJECT obj) {
+    final m = _arenaAlloc<pd.FS_MATRIX>(1);
+    _lib.FPDFPageObj_GetMatrix(obj, m);
+    return Affine(m.ref.a, m.ref.b, m.ref.c, m.ref.d, m.ref.e, m.ref.f);
+  }
+
+  void _setMatrix(pd.FPDF_PAGEOBJECT obj, Affine a) {
+    final m = _arenaAlloc<pd.FS_MATRIX>(1);
+    m.ref
+      ..a = a.a
+      ..b = a.b
+      ..c = a.c
+      ..d = a.d
+      ..e = a.e
+      ..f = a.f;
+    _lib.FPDFPageObj_SetMatrix(obj, m);
+  }
 
   int get pageCount => _lib.FPDF_GetPageCount(doc);
 

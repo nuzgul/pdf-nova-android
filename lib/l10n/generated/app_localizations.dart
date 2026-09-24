@@ -4843,7 +4843,7 @@ abstract class AppLocalizations {
   /// No description provided for @editSelectionHint.
   ///
   /// In en, this message translates to:
-  /// **'Drag to move, drag the corner handle to resize.'**
+  /// **'Drag to move. Handles resize and rotate.'**
   String get editSelectionHint;
 
   /// No description provided for @editTypography.
@@ -5781,6 +5781,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upgrade to Paperly Premium'**
   String get topUpgradeSemantics;
+
+  /// No description provided for @shapeRoundRect.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounded'**
+  String get shapeRoundRect;
+
+  /// No description provided for @shapeTriangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Triangle'**
+  String get shapeTriangle;
+
+  /// No description provided for @shapeCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get shapeCheck;
+
+  /// No description provided for @shapeCross.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross'**
+  String get shapeCross;
+
+  /// No description provided for @editStroke.
+  ///
+  /// In en, this message translates to:
+  /// **'Stroke'**
+  String get editStroke;
+
+  /// No description provided for @editFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get editFill;
+
+  /// No description provided for @editNoFill.
+  ///
+  /// In en, this message translates to:
+  /// **'No fill'**
+  String get editNoFill;
+
+  /// No description provided for @editBringForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring forward'**
+  String get editBringForward;
+
+  /// No description provided for @editSendBackward.
+  ///
+  /// In en, this message translates to:
+  /// **'Send backward'**
+  String get editSendBackward;
 }
 
 class _AppLocalizationsDelegate

@@ -2685,7 +2685,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get editSelectionHint =>
-      'Trascina per spostare, trascina la maniglia d’angolo per ridimensionare.';
+      'Trascina per spostare. Maniglie: dimensione e rotazione.';
 
   @override
   String get editTypography => 'Tipografia';
@@ -3250,4 +3250,31 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get topUpgradeSemantics => 'Passa a Paperly Premium';
+
+  @override
+  String get shapeRoundRect => 'Arrotondato';
+
+  @override
+  String get shapeTriangle => 'Triangolo';
+
+  @override
+  String get shapeCheck => 'Spunta';
+
+  @override
+  String get shapeCross => 'Croce';
+
+  @override
+  String get editStroke => 'Contorno';
+
+  @override
+  String get editFill => 'Riempimento';
+
+  @override
+  String get editNoFill => 'Nessun riempimento';
+
+  @override
+  String get editBringForward => 'Porta avanti';
+
+  @override
+  String get editSendBackward => 'Porta indietro';
 }

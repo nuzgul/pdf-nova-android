@@ -789,7 +789,7 @@
   "editNoTextObjects": "Kein bearbeitbarer Text auf dieser Seite (vielleicht ein Scan). Nutze stattdessen Text hinzufügen.",
   "editWhiteoutWarning": "Abdecken verdeckt Inhalte nur optisch. Zum endgültigen Entfernen nutze Schwärzen.",
   "editSave": "Als neues PDF speichern",
-  "editSelectionHint": "Zum Verschieben ziehen, zum Skalieren den Eckgriff ziehen.",
+  "editSelectionHint": "Ziehen zum Verschieben. Griffe: Größe und Drehung.",
   "editTypography": "Typografie",
   "editEditText": "Bearbeiten",
   "editBold": "Fett",
@@ -945,5 +945,14 @@
   "settingsSaveLocationBoth": "Bibliothek + Downloads",
   "settingsNeedsAndroid10": "Eine Kopie in Downloads zu speichern erfordert Android 10 oder neuer.",
   "topUpgrade": "UPGRADE",
-  "topUpgradeSemantics": "Auf Paperly Premium upgraden"
+  "topUpgradeSemantics": "Auf Paperly Premium upgraden",
+  "shapeRoundRect": "Abgerundet",
+  "shapeTriangle": "Dreieck",
+  "shapeCheck": "Haken",
+  "shapeCross": "Kreuz",
+  "editStroke": "Kontur",
+  "editFill": "Füllung",
+  "editNoFill": "Keine Füllung",
+  "editBringForward": "Nach vorne",
+  "editSendBackward": "Nach hinten"
 }

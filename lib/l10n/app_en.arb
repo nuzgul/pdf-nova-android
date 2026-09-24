@@ -1102,7 +1102,7 @@
  "editNoTextObjects": "No editable text on this page (it may be a scan). Use Add text instead.",
  "editWhiteoutWarning": "Whiteout only covers content visually. To remove it for good, use Redact.",
  "editSave": "Save as new PDF",
- "editSelectionHint": "Drag to move, drag the corner handle to resize.",
+ "editSelectionHint": "Drag to move. Handles resize and rotate.",
  "editTypography": "Typography",
  "editEditText": "Edit",
  "editBold": "Bold",
@@ -1374,5 +1374,14 @@
  "settingsSaveLocationBoth": "Library + Downloads",
  "settingsNeedsAndroid10": "Saving a copy to Downloads needs Android 10 or later.",
  "topUpgrade": "UPGRADE",
- "topUpgradeSemantics": "Upgrade to Paperly Premium"
+ "topUpgradeSemantics": "Upgrade to Paperly Premium",
+ "shapeRoundRect": "Rounded",
+ "shapeTriangle": "Triangle",
+ "shapeCheck": "Check",
+ "shapeCross": "Cross",
+ "editStroke": "Stroke",
+ "editFill": "Fill",
+ "editNoFill": "No fill",
+ "editBringForward": "Bring forward",
+ "editSendBackward": "Send backward"
 }

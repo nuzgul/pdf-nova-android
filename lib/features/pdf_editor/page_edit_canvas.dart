@@ -5,38 +5,42 @@ import 'package:flutter/material.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/design_system/design_system.dart';
+import '../../core/pdf/pdfium_edit.dart' show PathVerb, PathOp;
 import '../../core/utilities/l10n_x.dart';
 import 'edit_items.dart';
 
-enum CanvasTool { select, text, pen, highlighterPen, highlight, underline, strikeout, note, rect, circle, line, arrow, whiteout, stamp, editText }
+enum CanvasTool { select, text, pen, highlighterPen, highlight, underline, strikeout, note, shape, whiteout, stamp, editText }
 
 /// Live style for new items.
 class ToolStyle {
-  const ToolStyle({this.color = 0xFF3525CD, this.width = 3, this.opacity = 1, this.fontSize = 14, this.font = FontKind.sans, this.stampText = 'APPROVED'});
+  const ToolStyle({this.color = 0xFF3525CD, this.fill = 0, this.width = 3, this.opacity = 1, this.fontSize = 14, this.font = FontKind.sans, this.stampText = 'APPROVED', this.shape = ShapeKind.rect});
   final int color;
+  final int fill; // 0 = none
   final double width;
   final double opacity;
   final double fontSize;
   final FontKind font;
   final String stampText;
-  ToolStyle copyWith({int? color, double? width, double? opacity, double? fontSize, FontKind? font, String? stampText}) => ToolStyle(
+  final ShapeKind shape;
+  ToolStyle copyWith({int? color, int? fill, double? width, double? opacity, double? fontSize, FontKind? font, String? stampText, ShapeKind? shape}) => ToolStyle(
     color: color ?? this.color,
+    fill: fill ?? this.fill,
     width: width ?? this.width,
     opacity: opacity ?? this.opacity,
     fontSize: fontSize ?? this.fontSize,
     font: font ?? this.font,
     stampText: stampText ?? this.stampText,
+    shape: shape ?? this.shape,
   );
-  int get argb => (color & 0x00FFFFFF) | ((opacity * 255).round() << 24);
 }
 
 /// A text object that already exists in the PDF, shown for "Edit existing text".
 class ExistingText {
-  const ExistingText(this.index, this.text, this.viewRect, this.fontSize);
+  const ExistingText(this.index, this.text, this.viewRect, this.style);
   final int index;
   final String text;
   final Rect viewRect;
-  final double fontSize;
+  final SourceTextStyle style;
 }
 
 /// View-points rect → PDF page-space rect (y up, unrotated) for a pdfrx page.
@@ -52,42 +56,54 @@ Rect viewRectToPage(Rect r, PdfPage page) {
   return Rect.fromPoints(f(r.left, r.top), f(r.right, r.bottom));
 }
 
+String fontFamilyFor(FontKind f) => switch (f) {
+  FontKind.sans => 'Inter',
+  FontKind.serif => 'serif',
+  FontKind.mono => 'monospace',
+};
+
+/// What a drag on the canvas is doing.
+enum _DragKind { move, resize, rotate, endA, endB, existing }
+
+class _Drag {
+  _Drag(this.kind, this.start, this.item, {this.handle});
+  final _DragKind kind;
+  final Offset start; // view point where the drag began
+  final EditItem item; // item as it was when the drag began (absolute updates → no drift)
+  final Handle? handle;
+}
+
+/// One page of the editor. Reads and writes [history] directly; every drag/resize/rotate is one undo step.
 class PageEditCanvas extends StatefulWidget {
   const PageEditCanvas({
     super.key,
     required this.doc,
     required this.pageIndex,
-    required this.items,
+    required this.history,
+    required this.onChanged,
     required this.tool,
     required this.style,
-    required this.onAdd,
-    required this.onUpdate,
     required this.onSelect,
     this.selectedId,
     this.onRequestText,
     this.existingText = const [],
-    this.existingEdits = const {},
     this.onTapExisting,
-    this.onMoveExisting,
   });
 
   final PdfDocument doc;
   final int pageIndex;
-  final List<EditItem> items; // this page's items
+  final EditHistory history;
+  final VoidCallback onChanged; // host setState
   final CanvasTool tool;
   final ToolStyle style;
   final String? selectedId;
-  final void Function(EditItem) onAdd;
-  final void Function(EditItem) onUpdate;
   final void Function(String?) onSelect;
 
   /// Asks the host for text (new text box / sticky note); returns null when cancelled.
   final Future<String?> Function({String? initial, bool note})? onRequestText;
 
   final List<ExistingText> existingText;
-  final Map<int, ({Offset delta, String? text, bool deleted})> existingEdits;
   final void Function(ExistingText)? onTapExisting;
-  final void Function(ExistingText, Offset delta)? onMoveExisting;
 
   @override
   State<PageEditCanvas> createState() => _PageEditCanvasState();
@@ -97,12 +113,25 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
   PdfPageText? _text;
   List<Offset>? _stroke;
   Offset? _dragStart, _dragNow;
-  String? _moving; // item id being dragged
-  bool _resizing = false;
-  int? _movingExisting;
-  Offset _existingDelta = Offset.zero;
+  _Drag? _drag;
+  double _k = 1; // screen px per view point (set in build)
 
   PdfPage get _page => widget.doc.pages[widget.pageIndex];
+  EditHistory get _h => widget.history;
+
+  /// This page's new content (text-object edits are drawn by the Edit Text overlay instead).
+  List<EditItem> get _items => [
+    for (final i in _h.items)
+      if (i.page == widget.pageIndex && i is! TextObjectEdit) i,
+  ];
+  EditItem? get _selected => _items.where((i) => i.id == widget.selectedId).firstOrNull;
+  Map<int, TextObjectEdit> get _objectEdits => {
+    for (final e in _h.items.whereType<TextObjectEdit>())
+      if (e.page == widget.pageIndex) e.index: e,
+  };
+
+  double get _touch => 22 / _k; // handle hit radius in view points
+  double get _rotateGap => 30 / _k;
 
   @override
   void initState() {
@@ -129,10 +158,20 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
   }
 
   EditItem? _hit(Offset p) {
-    for (final i in widget.items.reversed) {
-      if (i.bounds.inflate(8).contains(p)) return i;
+    for (final i in _items.reversed) {
+      if (itemContains(i, p, tolerance: 6 / _k + 2)) return i;
     }
     return null;
+  }
+
+  ExistingText? _hitExisting(Offset p) => widget.tool == CanvasTool.editText
+      ? widget.existingText.where((e) => !(_objectEdits[e.index]?.deleted ?? false) && e.viewRect.shift(_objectEdits[e.index]?.delta ?? Offset.zero).inflate(4).contains(p)).lastOrNull
+      : null;
+
+  void _add(EditItem item, {bool select = true}) {
+    _h.add(item);
+    widget.onChanged();
+    if (select) widget.onSelect(item.id);
   }
 
   /// Character boxes under a drag rectangle, grouped into line rects (view + page space).
@@ -170,104 +209,128 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
 
   Future<void> _tap(Offset p) async {
     final s = widget.style;
+    // Objects win over tools: tapping an item selects it in every tool.
+    final hit = _hit(p);
+    if (hit != null) {
+      widget.onSelect(hit.id);
+      return;
+    }
+    final existing = _hitExisting(p);
+    if (existing != null) {
+      widget.onSelect(null);
+      widget.onTapExisting?.call(existing);
+      return;
+    }
+    if (widget.selectedId != null) {
+      widget.onSelect(null); // first tap on empty page just deselects
+      return;
+    }
     switch (widget.tool) {
-      case CanvasTool.select:
-        widget.onSelect(_hit(p)?.id);
-      case CanvasTool.editText:
-        final hit = widget.existingText.where((e) => e.viewRect.inflate(4).contains(p)).lastOrNull;
-        if (hit != null) widget.onTapExisting?.call(hit);
       case CanvasTool.text:
         final text = await widget.onRequestText?.call();
         if (text == null || text.trim().isEmpty) return;
         final lines = text.split('\n');
-        final w = lines.map((l) => l.length).reduce(math.max) * s.fontSize * .55 + 8;
-        final item = TextItem(
-          page: widget.pageIndex,
-          box: Rect.fromLTWH(p.dx, p.dy, w.clamp(40, _page.width - p.dx), lines.length * s.fontSize * 1.25 + 4),
-          text: text,
-          size: s.fontSize,
-          color: s.color,
-          font: s.font,
+        final w = lines.map((l) => approxTextWidth(l, s.fontSize, s.font)).reduce(math.max) + 8;
+        _add(
+          TextItem(
+            page: widget.pageIndex,
+            box: Rect.fromLTWH(p.dx, p.dy, w.clamp(40, math.max(40, _page.width - p.dx)).toDouble(), lines.length * s.fontSize * 1.25 + 4),
+            text: text,
+            size: s.fontSize,
+            color: s.color,
+            font: s.font,
+          ),
         );
-        widget.onAdd(item);
-        widget.onSelect(item.id);
       case CanvasTool.note:
         final text = await widget.onRequestText?.call(note: true);
         if (text == null || text.trim().isEmpty) return;
-        widget.onAdd(NoteItem(page: widget.pageIndex, at: p, text: text, color: s.color));
+        _add(NoteItem(page: widget.pageIndex, at: p, text: text, color: s.color));
       case CanvasTool.stamp:
         final size = s.fontSize.clamp(14, 40).toDouble();
         final w = s.stampText.length * size * .68 + size;
-        final item = TextItem(
-          page: widget.pageIndex,
-          box: Rect.fromCenter(center: p, width: w, height: size * 2),
-          text: s.stampText,
-          size: size,
-          color: s.color,
-          bold: true,
-          border: true,
+        _add(
+          TextItem(
+            page: widget.pageIndex,
+            box: Rect.fromCenter(center: p, width: w, height: size * 2),
+            text: s.stampText,
+            size: size,
+            color: s.color,
+            bold: true,
+            border: true,
+          ),
         );
-        widget.onAdd(item);
-        widget.onSelect(item.id);
       default:
         break;
     }
   }
 
-  void _panStart(Offset p) {
-    if (widget.tool == CanvasTool.select) {
-      final sel = widget.items.where((i) => i.id == widget.selectedId).firstOrNull;
-      if (sel != null && (p - sel.bounds.bottomRight).distance < 28) {
-        _resizing = true;
-        _moving = sel.id;
-        return;
-      }
-      final hit = _hit(p);
-      if (hit != null) {
-        _moving = hit.id;
-        widget.onSelect(hit.id);
-      }
-      return;
-    }
-    if (widget.tool == CanvasTool.editText) {
-      final hit = widget.existingText.where((e) => e.viewRect.inflate(4).contains(p)).lastOrNull;
-      if (hit != null) {
-        _movingExisting = hit.index;
-        _existingDelta = Offset.zero;
-      }
-      return;
-    }
-    if (widget.tool == CanvasTool.pen || widget.tool == CanvasTool.highlighterPen) {
-      setState(() => _stroke = [p]);
+  /// Handle under [p] for the selected item, if any.
+  _Drag? _grabSelected(EditItem sel, Offset p) {
+    if (sel is ShapeItem && sel.isSegment) {
+      if ((p - sel.a).distance <= _touch) return _Drag(_DragKind.endA, p, sel);
+      if ((p - sel.b).distance <= _touch) return _Drag(_DragKind.endB, p, sel);
     } else {
-      setState(() {
-        _dragStart = p;
-        _dragNow = p;
-      });
+      if (sel.canRotate && (p - rotateHandlePoint(sel.bounds, sel.rotation, _rotateGap)).distance <= _touch) return _Drag(_DragKind.rotate, p, sel);
+      if (sel.canResize) {
+        // Corners first so small items still get corner behaviour.
+        for (final h in [...Handle.values.where((h) => h.isCorner), ...Handle.values.where((h) => !h.isCorner)]) {
+          if ((p - handlePoint(sel.bounds, sel.rotation, h)).distance <= _touch) return _Drag(_DragKind.resize, p, sel, handle: h);
+        }
+      }
+    }
+    if (sel is! MarkupItem && itemContains(sel, p, tolerance: 6 / _k + 2)) return _Drag(_DragKind.move, p, sel);
+    return null;
+  }
+
+  void _panStart(Offset p) {
+    final sel = _selected;
+    var drag = sel == null ? null : _grabSelected(sel, p);
+    if (drag == null && widget.tool == CanvasTool.select) {
+      final hit = _hit(p);
+      if (hit != null && hit is! MarkupItem) {
+        widget.onSelect(hit.id);
+        drag = _Drag(_DragKind.move, p, hit);
+      }
+    }
+    if (drag == null && widget.tool == CanvasTool.editText) {
+      final e = _hitExisting(p);
+      if (e != null) {
+        final edit = _objectEdits[e.index] ?? TextObjectEdit(page: widget.pageIndex, index: e.index, original: e.viewRect, originalText: e.text, style: e.style);
+        drag = _Drag(_DragKind.existing, p, edit);
+      }
+    }
+    if (drag != null) {
+      _drag = drag;
+      _h.beginGesture();
+      return;
+    }
+    if (sel != null) widget.onSelect(null);
+    switch (widget.tool) {
+      case CanvasTool.pen || CanvasTool.highlighterPen:
+        setState(() => _stroke = [p]);
+      case CanvasTool.select || CanvasTool.editText || CanvasTool.text || CanvasTool.note || CanvasTool.stamp:
+        break;
+      default:
+        setState(() {
+          _dragStart = p;
+          _dragNow = p;
+        });
     }
   }
 
-  void _panUpdate(Offset p, Offset delta) {
-    if (_moving != null) {
-      final it = widget.items.firstWhere((i) => i.id == _moving);
-      if (_resizing) {
-        final b = it.bounds;
-        final nb = Rect.fromLTRB(b.left, b.top, math.max(b.left + 16, p.dx), math.max(b.top + 12, p.dy));
-        if (it is ImageItem) {
-          final ratio = b.width / b.height; // keep aspect for images/signatures
-          widget.onUpdate(it.resized(Rect.fromLTWH(b.left, b.top, nb.width, nb.width / ratio)));
-        } else if (it is TextItem) {
-          widget.onUpdate(it.copy(box: nb, size: it.size * (nb.height / b.height)));
-        } else {
-          widget.onUpdate(it.resized(nb));
-        }
-      } else {
-        widget.onUpdate(it.moved(delta));
-      }
-      return;
-    }
-    if (_movingExisting != null) {
-      setState(() => _existingDelta += delta);
+  void _panUpdate(Offset p) {
+    final d = _drag;
+    if (d != null) {
+      final it = d.item;
+      final EditItem next = switch (d.kind) {
+        _DragKind.move || _DragKind.existing => it.moved(p - d.start),
+        _DragKind.rotate => it.rotatedTo(rotationFor(it.bounds.center, p)),
+        _DragKind.endA => (it as ShapeItem).copy(a: p),
+        _DragKind.endB => (it as ShapeItem).copy(b: p),
+        _DragKind.resize => _resized(it, d.handle!, p),
+      };
+      _h.liveReplace(next);
+      widget.onChanged();
       return;
     }
     if (_stroke != null) {
@@ -277,26 +340,26 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
     }
   }
 
+  EditItem _resized(EditItem it, Handle h, Offset p) {
+    final nb = resizeFrame(it.bounds, it.rotation, h, p, keepAspect: it.keepAspect, min: 8);
+    // Text scales its font with corner drags; edge drags only change the frame.
+    if (it is TextItem && h.isCorner && it.bounds.height > 0) return it.copy(box: nb, size: (it.size * nb.height / it.bounds.height).clamp(4, 200).toDouble());
+    return it.resized(nb);
+  }
+
   void _panEnd() {
     final s = widget.style;
-    if (_moving != null) {
-      _moving = null;
-      _resizing = false;
-      return;
-    }
-    if (_movingExisting != null) {
-      final e = widget.existingText.firstWhere((x) => x.index == _movingExisting);
-      widget.onMoveExisting?.call(e, _existingDelta);
-      setState(() {
-        _movingExisting = null;
-        _existingDelta = Offset.zero;
-      });
+    if (_drag != null) {
+      _drag = null;
+      _h.endGesture();
+      widget.onChanged();
       return;
     }
     if (_stroke != null) {
       if (_stroke!.length > 1) {
         final hl = widget.tool == CanvasTool.highlighterPen;
-        widget.onAdd(InkItem(page: widget.pageIndex, strokes: [_stroke!], color: s.color, width: hl ? math.max(s.width, 12) : s.width, highlighter: hl));
+        // Ink isn't auto-selected: the next stroke often starts on the previous one.
+        _add(InkItem(page: widget.pageIndex, strokes: [_stroke!], color: s.color, width: hl ? math.max(s.width, 12) : s.width, highlighter: hl), select: false);
       }
       setState(() => _stroke = null);
       return;
@@ -314,17 +377,12 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
           _ => MarkupKind.highlight,
         };
         // Scanned pages have no text boxes: fall back to the dragged area.
-        widget.onAdd(MarkupItem(page: widget.pageIndex, kind: kind, viewRects: view.isEmpty ? [r] : view, pageRects: pageR.isEmpty ? [viewRectToPage(r, _page)] : pageR, color: s.color));
-      case CanvasTool.rect:
-        widget.onAdd(ShapeItem(page: widget.pageIndex, kind: ShapeKind.rect, a: a, b: b, color: s.color, width: s.width));
-      case CanvasTool.circle:
-        widget.onAdd(ShapeItem(page: widget.pageIndex, kind: ShapeKind.circle, a: a, b: b, color: s.color, width: s.width));
-      case CanvasTool.line:
-        widget.onAdd(ShapeItem(page: widget.pageIndex, kind: ShapeKind.line, a: a, b: b, color: s.color, width: s.width));
-      case CanvasTool.arrow:
-        widget.onAdd(ShapeItem(page: widget.pageIndex, kind: ShapeKind.arrow, a: a, b: b, color: s.color, width: s.width));
+        _add(MarkupItem(page: widget.pageIndex, kind: kind, viewRects: view.isEmpty ? [r] : view, pageRects: pageR.isEmpty ? [viewRectToPage(r, _page)] : pageR, color: s.color), select: false);
+      case CanvasTool.shape:
+        final seg = s.shape == ShapeKind.line || s.shape == ShapeKind.arrow;
+        _add(ShapeItem(page: widget.pageIndex, kind: s.shape, a: seg ? a : r.topLeft, b: seg ? b : r.bottomRight, color: s.color, fill: s.fill, width: s.width, opacity: s.opacity));
       case CanvasTool.whiteout:
-        widget.onAdd(WhiteoutItem(page: widget.pageIndex, box: r));
+        _add(WhiteoutItem(page: widget.pageIndex, box: r));
       default:
         break;
     }
@@ -334,6 +392,8 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
   Widget build(BuildContext context) {
     final c = context.pc;
     final page = _page;
+    final items = _items;
+    final edits = _objectEdits;
     return Semantics(
       container: true,
       label: context.l10n.commonPageOf(widget.pageIndex + 1, widget.doc.pages.length),
@@ -341,9 +401,10 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
         aspectRatio: page.width / page.height,
         child: LayoutBuilder(
           builder: (context, box) {
-            final k = box.maxWidth / page.width;
+            final k = _k = box.maxWidth / page.width;
             Offset toPt(Offset px) => px / k;
-            final canvas = Stack(
+            Rect px(Rect r) => Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
+            return Stack(
               clipBehavior: Clip.none,
               children: [
                 Positioned.fill(
@@ -355,261 +416,319 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
                 // existing text objects (Edit Text)
                 if (widget.tool == CanvasTool.editText)
                   for (final e in widget.existingText)
-                    Builder(
-                      builder: (context) {
-                        final ed = widget.existingEdits[e.index];
-                        if (ed?.deleted ?? false) return const SizedBox();
-                        final d = (ed?.delta ?? Offset.zero) + (e.index == _movingExisting ? _existingDelta : Offset.zero);
-                        final r = e.viewRect.shift(d);
-                        return Positioned(
-                          left: r.left * k - 2,
-                          top: r.top * k - 2,
-                          width: r.width * k + 4,
-                          height: r.height * k + 4,
-                          child: IgnorePointer(
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: ed?.text != null ? Colors.white : c.brand.withValues(alpha: .06),
-                                border: Border.all(
-                                  color: c.brand.withValues(alpha: ed != null ? .9 : .35),
-                                  width: ed != null ? 2 : 1,
-                                ),
-                                borderRadius: BorderRadius.circular(3),
-                              ),
-                              child: ed?.text == null
-                                  ? null
-                                  : FittedBox(
-                                      alignment: Alignment.centerLeft,
-                                      child: Text(
-                                        ed!.text!,
-                                        style: TextStyle(fontSize: e.fontSize * k, color: Colors.black),
-                                      ),
-                                    ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                    if (!(edits[e.index]?.deleted ?? false)) _existingOverlay(e, edits[e.index], k, c),
+                // new content, in z-order (what the export writes)
+                for (final i in items) _itemWidget(i, k, px),
+                for (final i in items.where((i) => i.id == widget.selectedId)) _selectionChrome(i, k, c),
                 Positioned.fill(
                   child: IgnorePointer(
                     child: CustomPaint(
-                      painter: _ItemsPainter(
-                        items: widget.items,
+                      painter: _DraftPainter(
                         k: k,
-                        selectedId: widget.selectedId,
                         brand: c.brand,
-                        draftStroke: _stroke,
-                        draftRect: _dragStart == null || _dragNow == null ? null : Rect.fromPoints(_dragStart!, _dragNow!),
-                        draftTool: widget.tool,
+                        stroke: _stroke,
+                        rect: _dragStart == null || _dragNow == null ? null : (_dragStart!, _dragNow!),
+                        tool: widget.tool,
                         style: widget.style,
                       ),
                     ),
                   ),
                 ),
-                for (final i in widget.items)
-                  if (i is TextItem)
-                    Positioned(
-                      left: i.box.left * k,
-                      top: i.box.top * k,
-                      width: i.box.width * k,
-                      height: i.box.height * k,
-                      child: IgnorePointer(
-                        child: Container(
-                          padding: i.border ? EdgeInsets.all(i.size * .5 * k) : EdgeInsets.zero,
-                          decoration: i.border
-                              ? BoxDecoration(
-                                  border: Border.all(color: Color(i.color), width: 2.4 * k),
-                                )
-                              : null,
-                          child: Text(
-                            i.text,
-                            textAlign: switch (i.align) {
-                              TextAlignKind.left => TextAlign.left,
-                              TextAlignKind.center => TextAlign.center,
-                              TextAlignKind.right => TextAlign.right,
-                            },
-                            style: TextStyle(
-                              fontFamily: switch (i.font) {
-                                FontKind.sans => 'Inter',
-                                FontKind.serif => 'serif',
-                                FontKind.mono => 'monospace',
-                              },
-                              fontSize: i.size * k,
-                              height: 1.25,
-                              color: Color(i.color),
-                              fontWeight: i.bold ? FontWeight.w700 : FontWeight.w400,
-                              fontStyle: i.italic ? FontStyle.italic : FontStyle.normal,
-                              decoration: TextDecoration.combine([if (i.underline) TextDecoration.underline, if (i.strike) TextDecoration.lineThrough]),
-                              decorationColor: Color(i.color),
-                            ),
-                          ),
-                        ),
-                      ),
-                    )
-                  else if (i is ImageItem)
-                    Positioned(
-                      left: i.box.left * k,
-                      top: i.box.top * k,
-                      width: i.box.width * k,
-                      height: i.box.height * k,
-                      child: IgnorePointer(
-                        child: RotatedBox(
-                          quarterTurns: i.turns,
-                          child: Image.file(File(i.path), fit: BoxFit.fill),
-                        ),
-                      ),
-                    ),
-                // selection chrome
-                for (final i in widget.items.where((i) => i.id == widget.selectedId))
-                  Positioned(
-                    left: i.bounds.left * k - 4,
-                    top: i.bounds.top * k - 4,
-                    width: i.bounds.width * k + 8,
-                    height: i.bounds.height * k + 8,
-                    child: IgnorePointer(
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Positioned.fill(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                border: Border.all(color: c.brand, width: 2),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                            ),
-                          ),
-                          for (final a in [Alignment.topLeft, Alignment.topRight, Alignment.bottomLeft])
-                            Align(
-                              alignment: a,
-                              child: Transform.translate(
-                                offset: Offset(a.x * 6, a.y * 6),
-                                child: Container(
-                                  width: 12,
-                                  height: 12,
-                                  decoration: BoxDecoration(color: c.brand, shape: BoxShape.circle),
-                                ),
-                              ),
-                            ),
-                          Align(
-                            alignment: Alignment.bottomRight,
-                            child: Transform.translate(
-                              offset: const Offset(8, 8),
-                              child: Container(
-                                width: 22,
-                                height: 22,
-                                decoration: BoxDecoration(
-                                  color: c.brand,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: Colors.white, width: 2),
-                                ),
-                                child: const Icon(Icons.open_in_full_rounded, size: 12, color: Colors.white),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
                 Positioned.fill(
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTapUp: (d) => _tap(toPt(d.localPosition)),
                     onPanStart: (d) => _panStart(toPt(d.localPosition)),
-                    onPanUpdate: (d) => _panUpdate(toPt(d.localPosition), d.delta / k),
+                    onPanUpdate: (d) => _panUpdate(toPt(d.localPosition)),
                     onPanEnd: (_) => _panEnd(),
+                    onPanCancel: _panEnd,
                   ),
                 ),
               ],
             );
-            return canvas;
           },
         ),
       ),
     );
   }
+
+  Widget _existingOverlay(ExistingText e, TextObjectEdit? ed, double k, PaperlyColors c) {
+    final r = e.viewRect.shift(ed?.delta ?? Offset.zero);
+    final st = e.style;
+    return Positioned(
+      left: r.left * k - 2,
+      top: r.top * k - 2,
+      child: IgnorePointer(
+        child: Container(
+          constraints: BoxConstraints(minWidth: r.width * k + 4, minHeight: r.height * k + 4),
+          decoration: BoxDecoration(
+            color: ed?.text != null ? Colors.white : c.brand.withValues(alpha: .06),
+            border: Border.all(
+              color: c.brand.withValues(alpha: ed != null ? .9 : .35),
+              width: ed != null ? 2 : 1,
+            ),
+            borderRadius: BorderRadius.circular(3),
+          ),
+          padding: const EdgeInsets.all(2),
+          // Replaced text previews in the source style (family class, weight, slant, colour, effective size).
+          child: ed?.text == null
+              ? null
+              : Text(
+                  ed!.text!,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontFamily: fontFamilyFor(st.font),
+                    fontSize: st.size * k,
+                    height: 1.0,
+                    color: Color(st.color | 0xFF000000),
+                    fontWeight: st.bold ? FontWeight.w700 : FontWeight.w400,
+                    fontStyle: st.italic ? FontStyle.italic : FontStyle.normal,
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+
+  Widget _itemWidget(EditItem i, double k, Rect Function(Rect) px) {
+    Widget rotated(Rect b, double deg, Widget child) {
+      final r = px(b);
+      return Positioned(
+        left: r.left,
+        top: r.top,
+        width: r.width,
+        height: r.height,
+        child: IgnorePointer(
+          child: Transform.rotate(angle: deg * math.pi / 180, child: child),
+        ),
+      );
+    }
+
+    return switch (i) {
+      TextItem() => rotated(
+        i.box,
+        i.rotation,
+        Container(
+          padding: i.border ? EdgeInsets.all(i.size * .5 * k) : EdgeInsets.zero,
+          decoration: i.border
+              ? BoxDecoration(
+                  border: Border.all(color: Color(i.color), width: 2.4 * k),
+                )
+              : null,
+          child: Text(
+            i.text,
+            softWrap: false,
+            overflow: TextOverflow.visible,
+            textAlign: switch (i.align) {
+              TextAlignKind.left => TextAlign.left,
+              TextAlignKind.center => TextAlign.center,
+              TextAlignKind.right => TextAlign.right,
+            },
+            style: TextStyle(
+              fontFamily: fontFamilyFor(i.font),
+              fontSize: i.size * k,
+              height: 1.25,
+              color: Color(i.color),
+              fontWeight: i.bold ? FontWeight.w700 : FontWeight.w400,
+              fontStyle: i.italic ? FontStyle.italic : FontStyle.normal,
+              decoration: TextDecoration.combine([if (i.underline) TextDecoration.underline, if (i.strike) TextDecoration.lineThrough]),
+              decorationColor: Color(i.color),
+            ),
+          ),
+        ),
+      ),
+      ImageItem() => rotated(i.box, i.rotation, Image.file(File(i.path), fit: BoxFit.fill, gaplessPlayback: true)),
+      _ => Positioned.fill(
+        child: IgnorePointer(
+          child: RepaintBoundary(child: CustomPaint(painter: _ItemPainter(i, k))),
+        ),
+      ),
+    };
+  }
+
+  Widget _selectionChrome(EditItem i, double k, PaperlyColors c) {
+    Widget dot(Offset view, {double size = 14, IconData? icon}) => Positioned(
+      left: view.dx * k - size / 2,
+      top: view.dy * k - size / 2,
+      width: size,
+      height: size,
+      child: IgnorePointer(
+        child: Container(
+          decoration: BoxDecoration(
+            color: icon == null ? Colors.white : c.brand,
+            shape: BoxShape.circle,
+            border: Border.all(color: c.brand, width: 2),
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .15), blurRadius: 3)],
+          ),
+          child: icon == null ? null : Icon(icon, size: size * .6, color: Colors.white),
+        ),
+      ),
+    );
+
+    if (i is ShapeItem && i.isSegment) {
+      return Positioned.fill(
+        child: Stack(clipBehavior: Clip.none, children: [dot(i.a, size: 18), dot(i.b, size: 18)]),
+      );
+    }
+    final b = i.bounds;
+    final frame = Rect.fromLTRB(b.left * k - 3, b.top * k - 3, b.right * k + 3, b.bottom * k + 3);
+    return Positioned.fill(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fromRect(
+            rect: frame,
+            child: IgnorePointer(
+              child: Transform.rotate(
+                angle: i.rotation * math.pi / 180,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: c.brand, width: 1.5),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (i.canRotate) ...[
+            Positioned.fill(
+              child: IgnorePointer(child: CustomPaint(painter: _StemPainter(handlePoint(b, i.rotation, Handle.top) * k, rotateHandlePoint(b, i.rotation, _rotateGap) * k, c.brand))),
+            ),
+            dot(rotateHandlePoint(b, i.rotation, _rotateGap), size: 24, icon: Icons.rotate_right_rounded),
+          ],
+          if (i.canResize)
+            for (final h in Handle.values) dot(handlePoint(b, i.rotation, h), size: h.isCorner ? 16 : 12),
+        ],
+      ),
+    );
+  }
 }
 
-class _ItemsPainter extends CustomPainter {
-  _ItemsPainter({required this.items, required this.k, required this.selectedId, required this.brand, this.draftStroke, this.draftRect, required this.draftTool, required this.style});
-  final List<EditItem> items;
-  final double k;
-  final String? selectedId;
-  final Color brand;
-  final List<Offset>? draftStroke;
-  final Rect? draftRect;
-  final CanvasTool draftTool;
-  final ToolStyle style;
+class _StemPainter extends CustomPainter {
+  _StemPainter(this.a, this.b, this.color);
+  final Offset a, b;
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawLine(
+    a,
+    b,
+    Paint()
+      ..color = color
+      ..strokeWidth = 1.5,
+  );
+  @override
+  bool shouldRepaint(_StemPainter o) => o.a != a || o.b != b;
+}
 
-  Rect _s(Rect r) => Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
-
-  void _path(Canvas canvas, List<Offset> pts, Paint p) {
-    if (pts.length < 2) return;
-    final path = Path()..moveTo(pts.first.dx * k, pts.first.dy * k);
-    for (final q in pts.skip(1)) {
-      path.lineTo(q.dx * k, q.dy * k);
+Path pathFromOps(List<PathOp> ops, double k) {
+  final path = Path();
+  for (final (verb, pts) in ops) {
+    switch (verb) {
+      case PathVerb.move:
+        path.moveTo(pts[0].dx * k, pts[0].dy * k);
+      case PathVerb.line:
+        path.lineTo(pts[0].dx * k, pts[0].dy * k);
+      case PathVerb.cubic:
+        path.cubicTo(pts[0].dx * k, pts[0].dy * k, pts[1].dx * k, pts[1].dy * k, pts[2].dx * k, pts[2].dy * k);
+      case PathVerb.close:
+        path.close();
     }
-    canvas.drawPath(path, p);
   }
+  return path;
+}
+
+void _polyline(Canvas canvas, List<Offset> pts, double k, Paint p) {
+  if (pts.length < 2) return;
+  final path = Path()..moveTo(pts.first.dx * k, pts.first.dy * k);
+  for (final q in pts.skip(1)) {
+    path.lineTo(q.dx * k, q.dy * k);
+  }
+  canvas.drawPath(path, p);
+}
+
+/// Paints one non-widget item; repaints only when that item changes.
+class _ItemPainter extends CustomPainter {
+  _ItemPainter(this.item, this.k);
+  final EditItem item;
+  final double k;
 
   @override
   void paint(Canvas canvas, Size size) {
-    for (final i in items) {
-      switch (i) {
-        case WhiteoutItem():
-          canvas.drawRect(_s(i.box), Paint()..color = Color(i.color));
-        case InkItem():
-          final p = Paint()
-            ..color = i.highlighter ? Color(i.color).withValues(alpha: .4) : Color(i.color)
-            ..strokeWidth = i.width * k
-            ..style = PaintingStyle.stroke
-            ..strokeCap = StrokeCap.round
-            ..strokeJoin = StrokeJoin.round;
-          for (final s in i.strokes) {
-            _path(canvas, s, p);
-          }
-        case ShapeItem():
-          final p = Paint()
-            ..color = Color(i.color)
-            ..strokeWidth = i.width * k
-            ..style = PaintingStyle.stroke
-            ..strokeCap = StrokeCap.round;
+    final i = item;
+    switch (i) {
+      case WhiteoutItem():
+        canvas.drawRect(Rect.fromLTRB(i.box.left * k, i.box.top * k, i.box.right * k, i.box.bottom * k), Paint()..color = Color(i.color));
+      case InkItem():
+        final p = Paint()
+          ..color = i.highlighter ? Color(i.color).withValues(alpha: .4) : Color(i.color)
+          ..strokeWidth = i.width * k
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round;
+        for (final s in i.strokes) {
+          _polyline(canvas, s, k, p);
+        }
+      case ShapeItem():
+        paintShape(canvas, i, k);
+      case MarkupItem():
+        for (final r in i.viewRects) {
+          final s = Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
           switch (i.kind) {
-            case ShapeKind.rect:
-              canvas.drawRect(_s(Rect.fromPoints(i.a, i.b)), p);
-            case ShapeKind.circle:
-              canvas.drawOval(_s(Rect.fromPoints(i.a, i.b)), p);
-            case ShapeKind.line:
-              _path(canvas, [i.a, i.b], p);
-            case ShapeKind.arrow:
-              _path(canvas, [i.a, i.b], p);
-              _path(canvas, arrowHead(i.a, i.b, 14 + i.width * 2), p);
+            case MarkupKind.highlight:
+              canvas.drawRect(s, Paint()..color = Color(i.color).withValues(alpha: .38));
+            case MarkupKind.underline:
+              canvas.drawRect(Rect.fromLTWH(s.left, s.bottom - 1.5 * k, s.width, 1.5 * k), Paint()..color = Color(i.color));
+            case MarkupKind.strikeout:
+              canvas.drawRect(Rect.fromLTWH(s.left, s.center.dy - .75 * k, s.width, 1.5 * k), Paint()..color = Color(i.color));
           }
-        case MarkupItem():
-          for (final r in i.viewRects) {
-            final s = _s(r);
-            switch (i.kind) {
-              case MarkupKind.highlight:
-                canvas.drawRect(s, Paint()..color = Color(i.color).withValues(alpha: .38));
-              case MarkupKind.underline:
-                canvas.drawRect(Rect.fromLTWH(s.left, s.bottom - 1.5 * k, s.width, 1.5 * k), Paint()..color = Color(i.color));
-              case MarkupKind.strikeout:
-                canvas.drawRect(Rect.fromLTWH(s.left, s.center.dy - .75 * k, s.width, 1.5 * k), Paint()..color = Color(i.color));
-            }
-          }
-        case NoteItem():
-          final c = Offset(i.at.dx * k, i.at.dy * k);
-          canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: c, width: 22 * k, height: 22 * k), Radius.circular(4 * k)), Paint()..color = Color(i.color));
-          canvas.drawRect(Rect.fromCenter(center: c, width: 12 * k, height: 2 * k), Paint()..color = Colors.white);
-        case TextItem() || ImageItem():
-          break;
-      }
+        }
+      case NoteItem():
+        final c = Offset(i.at.dx * k, i.at.dy * k);
+        canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: c, width: 22 * k, height: 22 * k), Radius.circular(4 * k)), Paint()..color = Color(i.color));
+        canvas.drawRect(Rect.fromCenter(center: c, width: 12 * k, height: 2 * k), Paint()..color = Colors.white);
+      case TextItem() || ImageItem() || TextObjectEdit():
+        break;
     }
-    final ds = draftStroke;
+  }
+
+  @override
+  bool shouldRepaint(_ItemPainter old) => !identical(old.item, item) || old.k != k;
+}
+
+void paintShape(Canvas canvas, ShapeItem s, double k) {
+  final path = pathFromOps(shapeOutline(s), k);
+  final fill = s.fillArgb;
+  if (fill != null) canvas.drawPath(path, Paint()..color = Color(fill));
+  canvas.drawPath(
+    path,
+    Paint()
+      ..color = Color(s.strokeArgb)
+      ..strokeWidth = s.width * k
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round,
+  );
+}
+
+/// In-progress stroke or drag rectangle.
+class _DraftPainter extends CustomPainter {
+  _DraftPainter({required this.k, required this.brand, this.stroke, this.rect, required this.tool, required this.style});
+  final double k;
+  final Color brand;
+  final List<Offset>? stroke;
+  final (Offset, Offset)? rect;
+  final CanvasTool tool;
+  final ToolStyle style;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ds = stroke;
     if (ds != null) {
-      final hl = draftTool == CanvasTool.highlighterPen;
-      _path(
+      final hl = tool == CanvasTool.highlighterPen;
+      _polyline(
         canvas,
         ds,
+        k,
         Paint()
           ..color = hl ? Color(style.color).withValues(alpha: .4) : Color(style.color)
           ..strokeWidth = (hl ? math.max(style.width, 12) : style.width) * k
@@ -617,40 +736,33 @@ class _ItemsPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round,
       );
     }
-    final dr = draftRect;
-    if (dr != null) {
-      final s = _s(dr);
-      final p = Paint()
-        ..color = Color(style.color)
-        ..strokeWidth = style.width * k
-        ..style = PaintingStyle.stroke;
-      switch (draftTool) {
-        case CanvasTool.circle:
-          canvas.drawOval(s, p);
-        case CanvasTool.line || CanvasTool.arrow:
-          canvas.drawLine(Offset(dr.left, dr.top) * k, Offset(dr.right, dr.bottom) * k, p);
-        case CanvasTool.whiteout:
-          canvas.drawRect(s, Paint()..color = Colors.white);
-          canvas.drawRect(
-            s,
-            Paint()
-              ..color = brand
-              ..style = PaintingStyle.stroke,
-          );
-        case CanvasTool.highlight || CanvasTool.underline || CanvasTool.strikeout:
-          canvas.drawRect(s, Paint()..color = brand.withValues(alpha: .12));
-          canvas.drawRect(
-            s,
-            Paint()
-              ..color = brand
-              ..style = PaintingStyle.stroke,
-          );
-        default:
-          canvas.drawRect(s, p);
-      }
+    final dr = rect;
+    if (dr == null) return;
+    final (a, b) = dr;
+    final s = Rect.fromPoints(a * k, b * k);
+    final outline = Paint()
+      ..color = brand
+      ..style = PaintingStyle.stroke;
+    switch (tool) {
+      case CanvasTool.shape:
+        final seg = style.shape == ShapeKind.line || style.shape == ShapeKind.arrow;
+        final r = Rect.fromPoints(a, b);
+        paintShape(
+          canvas,
+          ShapeItem(id: 'draft', page: 0, kind: style.shape, a: seg ? a : r.topLeft, b: seg ? b : r.bottomRight, color: style.color, fill: style.fill, width: style.width, opacity: style.opacity),
+          k,
+        );
+      case CanvasTool.whiteout:
+        canvas.drawRect(s, Paint()..color = Colors.white);
+        canvas.drawRect(s, outline);
+      case CanvasTool.highlight || CanvasTool.underline || CanvasTool.strikeout:
+        canvas.drawRect(s, Paint()..color = brand.withValues(alpha: .12));
+        canvas.drawRect(s, outline);
+      default:
+        break;
     }
   }
 
   @override
-  bool shouldRepaint(_ItemsPainter old) => true;
+  bool shouldRepaint(_DraftPainter old) => true;
 }

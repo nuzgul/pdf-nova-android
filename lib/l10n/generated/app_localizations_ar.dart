@@ -2687,7 +2687,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get editSelectionHint =>
-      'اسحب للنقل، واسحب مقبض الزاوية لتغيير الحجم.';
+      'اسحب للتحريك. المقابض لتغيير الحجم والتدوير.';
 
   @override
   String get editTypography => 'الطباعة';
@@ -3254,4 +3254,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get topUpgradeSemantics => 'الترقية إلى Paperly Premium';
+
+  @override
+  String get shapeRoundRect => 'مستدير';
+
+  @override
+  String get shapeTriangle => 'مثلث';
+
+  @override
+  String get shapeCheck => 'علامة صح';
+
+  @override
+  String get shapeCross => 'علامة خطأ';
+
+  @override
+  String get editStroke => 'الحدود';
+
+  @override
+  String get editFill => 'التعبئة';
+
+  @override
+  String get editNoFill => 'بلا تعبئة';
+
+  @override
+  String get editBringForward => 'إحضار للأمام';
+
+  @override
+  String get editSendBackward => 'إرسال للخلف';
 }

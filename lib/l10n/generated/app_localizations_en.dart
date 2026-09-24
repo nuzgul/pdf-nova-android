@@ -2664,8 +2664,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editSave => 'Save as new PDF';
 
   @override
-  String get editSelectionHint =>
-      'Drag to move, drag the corner handle to resize.';
+  String get editSelectionHint => 'Drag to move. Handles resize and rotate.';
 
   @override
   String get editTypography => 'Typography';
@@ -3225,4 +3224,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get topUpgradeSemantics => 'Upgrade to Paperly Premium';
+
+  @override
+  String get shapeRoundRect => 'Rounded';
+
+  @override
+  String get shapeTriangle => 'Triangle';
+
+  @override
+  String get shapeCheck => 'Check';
+
+  @override
+  String get shapeCross => 'Cross';
+
+  @override
+  String get editStroke => 'Stroke';
+
+  @override
+  String get editFill => 'Fill';
+
+  @override
+  String get editNoFill => 'No fill';
+
+  @override
+  String get editBringForward => 'Bring forward';
+
+  @override
+  String get editSendBackward => 'Send backward';
 }

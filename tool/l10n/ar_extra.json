@@ -11,5 +11,15 @@
  "settingsNeedsAndroid10": "حفظ نسخة في التنزيلات يتطلب أندرويد 10 أو أحدث.",
  "settingsAutoPurgeSub": "يحذف ملفات Paperly المؤقتة الأقدم من 24 ساعة عند تشغيل التطبيق أو إعادة فتحه",
  "topUpgrade": "ترقية",
- "topUpgradeSemantics": "الترقية إلى Paperly Premium"
+ "topUpgradeSemantics": "الترقية إلى Paperly Premium",
+ "shapeRoundRect": "مستدير",
+ "shapeTriangle": "مثلث",
+ "shapeCheck": "علامة صح",
+ "shapeCross": "علامة خطأ",
+ "editStroke": "الحدود",
+ "editFill": "التعبئة",
+ "editNoFill": "بلا تعبئة",
+ "editBringForward": "إحضار للأمام",
+ "editSendBackward": "إرسال للخلف",
+ "editSelectionHint": "اسحب للتحريك. المقابض لتغيير الحجم والتدوير."
 }

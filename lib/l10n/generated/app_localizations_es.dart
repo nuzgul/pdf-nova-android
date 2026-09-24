@@ -2680,7 +2680,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get editSelectionHint =>
-      'Arrastra para mover y usa el tirador de la esquina para cambiar el tamaño.';
+      'Arrastra para mover. Tiradores: tamaño y giro.';
 
   @override
   String get editTypography => 'Tipografía';
@@ -3247,4 +3247,31 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get topUpgradeSemantics => 'Mejorar a Paperly Premium';
+
+  @override
+  String get shapeRoundRect => 'Redondeado';
+
+  @override
+  String get shapeTriangle => 'Triángulo';
+
+  @override
+  String get shapeCheck => 'Marca';
+
+  @override
+  String get shapeCross => 'Cruz';
+
+  @override
+  String get editStroke => 'Trazo';
+
+  @override
+  String get editFill => 'Relleno';
+
+  @override
+  String get editNoFill => 'Sin relleno';
+
+  @override
+  String get editBringForward => 'Traer adelante';
+
+  @override
+  String get editSendBackward => 'Enviar atrás';
 }

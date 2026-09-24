@@ -107,22 +107,25 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
 
 ### 28–29 · Preserve original text style; font fallback
 - **Now:** replaced text keeps the original font only if it reuses existing glyphs; otherwise Inter Regular, colour kept, weight/italic lost.
-- **Fix:** read font name/weight/italic/flags/colour via PDFium; reuse the embedded font when glyphs exist; otherwise map to the closest bundled/standard family (sans/serif/mono × bold/italic); canvas preview uses the same style.
-- **Status:** [ ] · **Tests:** —
+- **Fix:** PDFium reads base font name, weight, italic angle, descriptor flags, fill colour and matrix of every text object (`textObjects()` → `SourceTextStyle`). Replacement keeps the original font untouched when the new text only reuses its glyphs; otherwise `fontTraits()` maps it to the closest face: Times / Courier standard fonts with real Bold/Italic/BoldItalic variants for serif/mono WinAnsi text, embedded Inter Regular/Bold (+ synthetic slant) for sans or non-WinAnsi text, Noto Naskh for Arabic. Same size, colour, matrix and **text render mode** (invisible OCR layers stay invisible). The canvas previews replaced text in the source family class, weight, slant, colour and effective size.
+- **Limits (honest):** exact original typeface only when the subset font has the glyphs; character/word spacing and paragraph alignment aren't recoverable from a PDF text object, so the replacement keeps the original origin (left edge).
+- **Files:** `pdfium_edit.dart` (`fontTraits`, `_pickFont`, `_textStyle`, `replaceText`), `edit_items.dart`, `page_edit_canvas.dart`.
+- **Status:** [~] host-tested; device export check (`integration_test/engine_test.dart`) runs in Phase 10 · **Tests:** `test/core/editor_model_test.dart` (font traits)
 
 ### 30–33, 35–36 · Direct manipulation
 - **Now:** only text/image become selected after insertion; move needs the "Move" tab; only a bottom-right resize handle; no rotation.
-- **Fix:** every inserted object is selected immediately; drag anywhere on a selected object moves it in any tool; corner + edge handles; rotation handle (text, image, signature, stamp, shapes); coordinates stay in page points; remove the redundant "Move" tab; contextual Delete / Duplicate / Bring forward / Send backward.
-- **Status:** [ ] · **Tests:** —
+- **Fix:** text boxes, images, signatures, stamps, shapes and whiteouts are selected as soon as they're placed (ink and markup aren't, so the next stroke can start on the last one); tapping any object selects it in every tool; dragging a selected object moves it in any tool; 4 corner + 4 edge handles (corners keep aspect for images/signatures, scale the font for text) and a rotation handle (snaps to 45°) that work on rotated objects — the opposite handle stays fixed on screen; line/arrow get endpoint handles; all geometry in page points (`resizeFrame`, `rotationFor`, `itemContains`). Export writes rotation for text (affine text matrix), images (image matrix) and shapes (path points), valid on rotated pages too (one `viewToPage` affine replaces per-rotation special cases). Redundant "Move" tab removed from Edit and Annotate. Contextual bar: Rotate 90° (images), Duplicate, Bring forward, Send backward, Delete. Preview now renders in true z-order (previously text/images always drew above shapes regardless of export order).
+- **Files:** `edit_items.dart`, `page_edit_canvas.dart`, `editor_workspace.dart`, `sign_screen.dart`, `pdfium_edit.dart`.
+- **Status:** [~] host-tested; device check in Phase 10 · **Tests:** `test/core/editor_model_test.dart` (anchored resize at 0/30/90/215°, aspect, min size, snapping, rotated hit tests, z-order, duplicate)
 
 ### 34 · More shapes with fill/stroke/opacity
-- **Fix:** rectangle, rounded rectangle, ellipse, line, arrow, triangle, check mark, cross; stroke colour, fill colour / none, stroke width, opacity.
-- **Status:** [ ] · **Tests:** —
+- **Fix:** one "Shape" tool with a picker: rectangle, rounded rectangle, ellipse, triangle, line, arrow, check, cross; stroke colour, fill colour or "No fill" (closed shapes), width, opacity — for new shapes and for the selected one. Preview and export draw from the same outline (`shapeOutline`), exported as PDF path objects (round caps/joins, alpha via ExtGState). Note: shapes used to be Square/Circle/Ink *annotations*; they are now page content, so fill/opacity/rotation look identical in every viewer.
+- **Status:** [~] host-tested; device check in Phase 10 · **Tests:** `test/core/editor_model_test.dart` (outlines, fill/opacity), `integration_test/engine_test.dart` (all 8 kinds exported rotated + filled)
 
 ### 37 · Undo/redo covers every action
 - **Now:** each drag frame is a separate undo step (history floods).
-- **Fix:** gesture transactions (begin/commit) so a drag/resize/rotate is one step; text edits, colour/style changes all go through history.
-- **Status:** [ ] · **Tests:** —
+- **Fix:** `EditHistory.beginGesture / live / endGesture`: a drag, resize, rotate or slider scrub is one undo step, a no-op gesture records nothing. Edits to existing PDF text (move / replace / delete) are now `TextObjectEdit` entries in the same history (they previously bypassed undo). Duplicate, reorder, style changes, image rotation go through history too.
+- **Status:** [x] · **Tests:** `test/core/editor_model_test.dart` (30-frame drag = 1 step, empty gesture, existing-text edits undo)
 
 ---
 ## Ads & monetization

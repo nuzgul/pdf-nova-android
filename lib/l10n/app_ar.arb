@@ -789,7 +789,7 @@
   "editNoTextObjects": "لا يوجد نص قابل للتعديل في هذه الصفحة (قد تكون ممسوحة). استخدم «إضافة نص» بدلاً من ذلك.",
   "editWhiteoutWarning": "التغطية بالأبيض تخفي المحتوى بصريًا فقط. لإزالته نهائيًا استخدم التنقيح.",
   "editSave": "حفظ كملف PDF جديد",
-  "editSelectionHint": "اسحب للنقل، واسحب مقبض الزاوية لتغيير الحجم.",
+  "editSelectionHint": "اسحب للتحريك. المقابض لتغيير الحجم والتدوير.",
   "editTypography": "الطباعة",
   "editEditText": "تعديل",
   "editBold": "غامق",
@@ -945,5 +945,14 @@
   "settingsSaveLocationBoth": "المكتبة + التنزيلات",
   "settingsNeedsAndroid10": "حفظ نسخة في التنزيلات يتطلب أندرويد 10 أو أحدث.",
   "topUpgrade": "ترقية",
-  "topUpgradeSemantics": "الترقية إلى Paperly Premium"
+  "topUpgradeSemantics": "الترقية إلى Paperly Premium",
+  "shapeRoundRect": "مستدير",
+  "shapeTriangle": "مثلث",
+  "shapeCheck": "علامة صح",
+  "shapeCross": "علامة خطأ",
+  "editStroke": "الحدود",
+  "editFill": "التعبئة",
+  "editNoFill": "بلا تعبئة",
+  "editBringForward": "إحضار للأمام",
+  "editSendBackward": "إرسال للخلف"
 }

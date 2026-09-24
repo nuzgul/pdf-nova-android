@@ -789,7 +789,7 @@
   "editNoTextObjects": "Nessun testo modificabile in questa pagina (potrebbe essere una scansione). Usa invece Aggiungi testo.",
   "editWhiteoutWarning": "Il bianchetto copre il contenuto solo visivamente. Per rimuoverlo davvero, usa Oscura.",
   "editSave": "Salva come nuovo PDF",
-  "editSelectionHint": "Trascina per spostare, trascina la maniglia d’angolo per ridimensionare.",
+  "editSelectionHint": "Trascina per spostare. Maniglie: dimensione e rotazione.",
   "editTypography": "Tipografia",
   "editEditText": "Modifica",
   "editBold": "Grassetto",
@@ -945,5 +945,14 @@
   "settingsSaveLocationBoth": "Libreria + Download",
   "settingsNeedsAndroid10": "Salvare una copia in Download richiede Android 10 o successivo.",
   "topUpgrade": "UPGRADE",
-  "topUpgradeSemantics": "Passa a Paperly Premium"
+  "topUpgradeSemantics": "Passa a Paperly Premium",
+  "shapeRoundRect": "Arrotondato",
+  "shapeTriangle": "Triangolo",
+  "shapeCheck": "Spunta",
+  "shapeCross": "Croce",
+  "editStroke": "Contorno",
+  "editFill": "Riempimento",
+  "editNoFill": "Nessun riempimento",
+  "editBringForward": "Porta avanti",
+  "editSendBackward": "Porta indietro"
 }

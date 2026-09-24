@@ -11,5 +11,15 @@
  "settingsNeedsAndroid10": "Salvare una copia in Download richiede Android 10 o successivo.",
  "settingsAutoPurgeSub": "Rimuove i file temporanei di Paperly più vecchi di 24 ore all’avvio o alla riapertura",
  "topUpgrade": "UPGRADE",
- "topUpgradeSemantics": "Passa a Paperly Premium"
+ "topUpgradeSemantics": "Passa a Paperly Premium",
+ "shapeRoundRect": "Arrotondato",
+ "shapeTriangle": "Triangolo",
+ "shapeCheck": "Spunta",
+ "shapeCross": "Croce",
+ "editStroke": "Contorno",
+ "editFill": "Riempimento",
+ "editNoFill": "Nessun riempimento",
+ "editBringForward": "Porta avanti",
+ "editSendBackward": "Porta indietro",
+ "editSelectionHint": "Trascina per spostare. Maniglie: dimensione e rotazione."
 }

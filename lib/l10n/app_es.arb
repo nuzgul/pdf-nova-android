@@ -789,7 +789,7 @@
   "editNoTextObjects": "No hay texto editable en esta página (puede ser un escaneo). Usa Añadir texto.",
   "editWhiteoutWarning": "El corrector blanco solo tapa el contenido visualmente. Para eliminarlo de verdad, usa Censurar.",
   "editSave": "Guardar como PDF nuevo",
-  "editSelectionHint": "Arrastra para mover y usa el tirador de la esquina para cambiar el tamaño.",
+  "editSelectionHint": "Arrastra para mover. Tiradores: tamaño y giro.",
   "editTypography": "Tipografía",
   "editEditText": "Editar",
   "editBold": "Negrita",
@@ -945,5 +945,14 @@
   "settingsSaveLocationBoth": "Biblioteca + Descargas",
   "settingsNeedsAndroid10": "Guardar una copia en Descargas requiere Android 10 o posterior.",
   "topUpgrade": "MEJORAR",
-  "topUpgradeSemantics": "Mejorar a Paperly Premium"
+  "topUpgradeSemantics": "Mejorar a Paperly Premium",
+  "shapeRoundRect": "Redondeado",
+  "shapeTriangle": "Triángulo",
+  "shapeCheck": "Marca",
+  "shapeCross": "Cruz",
+  "editStroke": "Trazo",
+  "editFill": "Relleno",
+  "editNoFill": "Sin relleno",
+  "editBringForward": "Traer adelante",
+  "editSendBackward": "Enviar atrás"
 }

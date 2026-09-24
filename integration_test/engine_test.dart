@@ -36,7 +36,12 @@ Future<String> write(String name, List<int> bytes) async {
 Future<String> textPdf(String name, int pages) async {
   final doc = pw.Document();
   for (var i = 1; i <= pages; i++) {
-    doc.addPage(pw.Page(pageFormat: PdfPageFormat.a4, build: (_) => pw.Text('Page $i marker invoice', style: const pw.TextStyle(fontSize: 24))));
+    doc.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat.a4,
+        build: (_) => pw.Text('Page $i marker invoice', style: const pw.TextStyle(fontSize: 24)),
+      ),
+    );
   }
   return write(name, await doc.save());
 }
@@ -116,10 +121,7 @@ void main() {
 
   testWidgets('design marks, protection, unlock, metadata, flatten', (t) async {
     final src = await textPdf('d.pdf', 2);
-    final fonts = Fonts(
-      (await rootBundle.load('assets/fonts/Inter-Regular.ttf')).buffer.asUint8List(),
-      (await rootBundle.load('assets/fonts/NotoNaskhArabic-Regular.ttf')).buffer.asUint8List(),
-    );
+    final fonts = Fonts((await rootBundle.load('assets/fonts/Inter-Regular.ttf')).buffer.asUint8List(), (await rootBundle.load('assets/fonts/NotoNaskhArabic-Regular.ttf')).buffer.asUint8List());
     final wm = await applyDesign(await File(src).readAsBytes(), fonts, const DesignSpec(kind: DesignKind.pageNumbers, numberFormat: NumberFormatKind.nOfTotal));
     final wt = await texts(wm);
     expect(wt[1], contains('2 / 2'));
@@ -167,12 +169,37 @@ void main() {
       TextItem(page: 0, box: const Rect.fromLTWH(50, 300, 300, 20), text: 'Added PAPERLY note', size: 14),
       WhiteoutItem(page: 0, box: const Rect.fromLTWH(40, 500, 100, 40)),
       MarkupItem(page: 0, kind: MarkupKind.highlight, viewRects: const [Rect.fromLTWH(40, 40, 100, 20)], pageRects: const [Rect.fromLTRB(40, 780, 140, 800)]),
-      InkItem(page: 0, strokes: const [[Offset(60, 600), Offset(120, 650), Offset(200, 610)]]),
-    ], objectEdits: [ObjectEdit(page: 0, index: target.$1, newText: 'Page 1 shifted by Zhivago')]);
+      InkItem(
+        page: 0,
+        strokes: const [
+          [Offset(60, 600), Offset(120, 650), Offset(200, 610)],
+        ],
+      ),
+      TextObjectEdit(page: 0, index: target.$1, original: Rect.zero, originalText: target.$2, style: const SourceTextStyle(), text: 'Page 1 shifted by Zhivago'),
+    ]);
     final text = (await texts(out)).single;
     expect(text, contains('Added PAPERLY note'));
     expect(text, contains('Zhivago'), reason: text);
     expect(text, isNot(contains('marker')));
+  });
+
+  testWidgets('editor: source text style is read; rotated text/image/shapes export', (t) async {
+    final src = await textPdf('s.pdf', 1);
+    final objs = await readTextObjects(src, 0);
+    final marker = objs.firstWhere((o) => o.text.contains('marker'));
+    expect(marker.style.font, FontKind.sans, reason: marker.style.fontName); // pdf package default = Helvetica
+    expect(marker.style.bold, isFalse);
+    expect(marker.style.size, closeTo(24, 1));
+    final png = File('${(await getTemporaryDirectory()).path}/px.png')..writeAsBytesSync(img.encodePng(img.Image(width: 8, height: 4)..clear(img.ColorRgb8(200, 30, 30))));
+    final out = await applyEdits(src, [
+      TextItem(page: 0, box: const Rect.fromLTWH(100, 300, 200, 20), text: 'Rotated PAPERLY', size: 14, rotation: 30),
+      ImageItem(page: 0, box: const Rect.fromLTWH(100, 400, 80, 40), path: png.path, rotation: 45),
+      for (final k in ShapeKind.values) ShapeItem(page: 0, kind: k, a: const Offset(50, 500), b: const Offset(150, 560), fill: 0xFF3525CD, opacity: .5, rotation: 15),
+    ]);
+    expect((await texts(out)).single, contains('Rotated PAPERLY'));
+    final doc = await PdfDocument.openData(out);
+    expect(doc.pages.length, 1);
+    await doc.dispose();
   });
 
   testWidgets('true redaction removes text and verifies; untouched pages keep text', (t) async {
@@ -186,7 +213,9 @@ void main() {
     expect(all.length, 2);
     expect(all.join(' ').toLowerCase(), isNot(contains('invoice')));
 
-    final one = await redactPdf(src, {0: const [Rect.fromLTWH(0, 0, 100, 100)]}, dpi: 100);
+    final one = await redactPdf(src, {
+      0: const [Rect.fromLTWH(0, 0, 100, 100)],
+    }, dpi: 100);
     final ot = await texts(one);
     expect(ot[0].trim(), isEmpty);
     expect(ot[1], contains('Page 2 marker'));

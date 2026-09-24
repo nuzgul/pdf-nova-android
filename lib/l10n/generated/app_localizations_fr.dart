@@ -2696,7 +2696,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get editSelectionHint =>
-      'Faites glisser pour déplacer, tirez la poignée d’angle pour redimensionner.';
+      'Glissez pour déplacer. Poignées : taille et rotation.';
 
   @override
   String get editTypography => 'Typographie';
@@ -3264,4 +3264,31 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get topUpgradeSemantics => 'Passer à Paperly Premium';
+
+  @override
+  String get shapeRoundRect => 'Arrondi';
+
+  @override
+  String get shapeTriangle => 'Triangle';
+
+  @override
+  String get shapeCheck => 'Coche';
+
+  @override
+  String get shapeCross => 'Croix';
+
+  @override
+  String get editStroke => 'Contour';
+
+  @override
+  String get editFill => 'Remplissage';
+
+  @override
+  String get editNoFill => 'Sans remplissage';
+
+  @override
+  String get editBringForward => 'Avancer';
+
+  @override
+  String get editSendBackward => 'Reculer';
 }

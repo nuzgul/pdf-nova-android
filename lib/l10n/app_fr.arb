@@ -789,7 +789,7 @@
   "editNoTextObjects": "Aucun texte modifiable sur cette page (c’est peut-être un scan). Utilisez plutôt Ajouter du texte.",
   "editWhiteoutWarning": "Le masquage en blanc ne fait que couvrir le contenu visuellement. Pour le supprimer définitivement, utilisez Caviarder.",
   "editSave": "Enregistrer comme nouveau PDF",
-  "editSelectionHint": "Faites glisser pour déplacer, tirez la poignée d’angle pour redimensionner.",
+  "editSelectionHint": "Glissez pour déplacer. Poignées : taille et rotation.",
   "editTypography": "Typographie",
   "editEditText": "Modifier",
   "editBold": "Gras",
@@ -945,5 +945,14 @@
   "settingsSaveLocationBoth": "Bibliothèque + Téléchargements",
   "settingsNeedsAndroid10": "Enregistrer une copie dans Téléchargements nécessite Android 10 ou plus récent.",
   "topUpgrade": "PREMIUM",
-  "topUpgradeSemantics": "Passer à Paperly Premium"
+  "topUpgradeSemantics": "Passer à Paperly Premium",
+  "shapeRoundRect": "Arrondi",
+  "shapeTriangle": "Triangle",
+  "shapeCheck": "Coche",
+  "shapeCross": "Croix",
+  "editStroke": "Contour",
+  "editFill": "Remplissage",
+  "editNoFill": "Sans remplissage",
+  "editBringForward": "Avancer",
+  "editSendBackward": "Reculer"
 }

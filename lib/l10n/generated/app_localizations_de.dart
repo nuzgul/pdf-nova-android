@@ -2688,7 +2688,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get editSelectionHint =>
-      'Zum Verschieben ziehen, zum Skalieren den Eckgriff ziehen.';
+      'Ziehen zum Verschieben. Griffe: Größe und Drehung.';
 
   @override
   String get editTypography => 'Typografie';
@@ -3255,4 +3255,31 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get topUpgradeSemantics => 'Auf Paperly Premium upgraden';
+
+  @override
+  String get shapeRoundRect => 'Abgerundet';
+
+  @override
+  String get shapeTriangle => 'Dreieck';
+
+  @override
+  String get shapeCheck => 'Haken';
+
+  @override
+  String get shapeCross => 'Kreuz';
+
+  @override
+  String get editStroke => 'Kontur';
+
+  @override
+  String get editFill => 'Füllung';
+
+  @override
+  String get editNoFill => 'Keine Füllung';
+
+  @override
+  String get editBringForward => 'Nach vorne';
+
+  @override
+  String get editSendBackward => 'Nach hinten';
 }
