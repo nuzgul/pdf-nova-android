@@ -1,0 +1,174 @@
+# Paperly — audit & fixes tracker
+
+Legend: `[ ]` Pending · `[~]` In progress · `[x]` Fixed (verified) · `[!]` Blocked (external credential/service)
+
+Baseline (2026-09-25, before any change): `flutter analyze` clean · 61 unit/widget tests pass · git checkpoint
+`7a30f51` · emulator engine suite 9/9 (last run 2026-09-24).
+Supporting docs: `docs/AI_CURRENT_STATE.md`, `docs/ADS_AUDIT.md`, `docs/FEATURE_MATRIX.md`.
+
+Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · **Status** · **Tests**.
+
+---
+## AI
+
+### 1–2 · Summary copies the document instead of summarising; no document-aware format
+- **Now:** "Summarize" shows 7 verbatim sentences picked by TF-IDF.
+- **Cause:** no AI provider exists; the only summary path is `DocIndex.keySentences()` (extractive).
+- **Fix:** `DocumentAnalyzer` (local, offline): document-type classifier (invoice, receipt, contract, CV, letter,
+  report, bank statement, spec, meeting notes, academic, legal, generic) + field extractors (parties, numbers,
+  dates, amounts, totals, tax, currency, due date) with page provenance → structured `DocumentSummary` rendered as a
+  typed card + a plain-language sentence built only from extracted fields ("Not specified" when absent). Cloud
+  providers return the same `DocumentSummary` schema (JSON) when configured.
+- **Files:** `lib/core/ai/…` (new analyzer, models, providers), `lib/features/ai/…` (new result views).
+- **Status:** [ ] · **Tests:** —
+
+### 3 · Large documents: whole-document understanding
+- **Now:** cloud path would send the first 24 passages only; local path indexes all pages.
+- **Fix:** `DocumentChunk{doc, pageStart, pageEnd, text}` chunker over every page; map-reduce summarisation
+  (per-chunk → merged → final) for cloud; local analyzer scans all pages.
+- **Status:** [ ] · **Tests:** —
+
+### 4 · Source references
+- **Now:** passages carry pages; summary items don't.
+- **Fix:** every extracted field/task/answer carries `SourceRef{doc, page}` → tappable chip opens the viewer at that page. Cloud citations validated against sent chunks (existing `parseAiResponse` rule).
+- **Status:** [ ] · **Tests:** —
+
+### 5–6 · "Find action items" unclear and identical to summary
+- **Now:** Home chip "Find action items" → same screen/card as summary (keyword sentence filter).
+- **Fix:** rename to **"Tasks & Deadlines"**; dedicated `TaskExtractor` returning `DocumentTask{task, responsible, deadline, amount, source}`; dedicated result view; "No explicit tasks or deadlines were found in this document." when empty.
+- **Status:** [ ] · **Tests:** —
+
+### 7 · AI audit
+- **Status:** [x] `docs/AI_CURRENT_STATE.md` written (no provider/model was ever configured). · **Tests:** n/a
+
+### 8 · AI settings wording
+- **Now:** "AI engine — Not configured — on-device passage finder only".
+- **Fix:** section "AI features": *Cloud AI* — Not configured / provider name; *Local document search* — Available; explanatory line.
+- **Status:** [ ] · **Tests:** —
+
+### 9–10 · Provider abstraction; no keys in the APK
+- **Now:** single `AiDocumentService` + `RemoteAiService` (backend only).
+- **Fix:** `AiProvider` interface (summarize, extractTasks, askDocument, translate, generateStudyMaterial, askAcrossDocuments); `PaperlyBackendProvider` (production), `DirectDevProvider` for OpenAI/Anthropic/Gemini **debug builds only** (key via `--dart-define`, compiled out of release), `LocalAnalysisProvider` (offline), `MockAiProvider` (tests).
+- **Status:** [ ] · **Tests:** —
+
+### 11 · Exact setup requirements
+- **Fix:** `docs/AI_SETUP_REQUIRED.md` with the exact variables, endpoints and provider recommendation.
+- **Status:** [ ] · **Tests:** n/a
+
+### 12 · Ask PDF genuine Q&A
+- **Now:** passages only.
+- **Fix:** chunk → BM25 retrieve top-k → provider answer with citations; offline: best passages + a direct extracted answer for field questions (due date, total, parties) from the local analyzer.
+- **Status:** [ ] · **Tests:** —
+
+### 13–15, 46 · Translate, AI Study, Ask Across Documents, diagnostics
+- **Now:** greyed out "Needs cloud service".
+- **Fix:** real screens wired to `AiProvider`; clickable with an honest "Cloud AI isn't configured yet" state; Ask Across indexes each document with doc id/name/page; developer diagnostics screen (debug builds) listing service/status/requirement.
+- **Status:** [ ] · **Tests:** —
+
+---
+## Conversion
+
+### 16–18 · Office ↔ PDF disabled
+- **Now:** both tools greyed out; only an HTTP client to a server that doesn't exist.
+- **Cause:** no local converter; availability gated on the AI base URL.
+- **Fix:** `DocumentConversionProvider` with capability flags. **Local:** DOCX→PDF, XLSX→PDF, PPTX→PDF (text, headings, tables, images; "basic layout" label), PDF→XLSX (from table extraction), PDF→DOCX (editable text reflow, "text-only" label), PDF→PPTX (one slide per page image, "not editable" label). **Remote** (`RemoteDocumentConversionProvider`): legacy DOC/XLS/PPT and high-fidelity conversions when a server is configured. Tools always clickable; unavailable directions explain "This conversion requires Paperly Cloud".
+- **Status:** [ ] · **Tests:** —
+
+---
+## Settings / search / top bar / temp files
+
+### 19–20 · Settings rows wrap
+- **Now:** "Data retention policy" + "No training on your files" tag share one row → wraps; "Default save location" value + "On-device" tag wraps.
+- **Fix:** separate single-line rows (label left, status/action right, ellipsis); save-location row single line.
+- **Status:** [ ] · **Tests:** —
+
+### 21–22 · Auto-purge temporary files
+- **Now:** at launch, if enabled, deletes **all** files in `cache/work` (no age rule); never on resume; ignores `cache/file_picker` copies and `cache/incoming`; no tests.
+- **Fix:** `TemporaryFileManager`: managed roots only (`cache/work`, `cache/incoming`, `cache/file_picker`), strict `isWithin` checks, no symlink following, age ≥ 24 h at launch/resume (throttled), immediate cleanup after tasks, toggle governs the automatic sweep, manual "Clear" removes everything in managed roots. Never touches library, signatures, database.
+- **Status:** [ ] · **Tests:** —
+
+### 23–25, 75 · Unified search with tool keywords
+- **Now:** tools matched by title/subtitle substring only; new DB stream on every keystroke; no accent folding.
+- **Fix:** `ToolSearchIndex` (id, localized title/subtitle + English/French/Arabic keywords, accent-folded), tools first and instant, files debounced 200 ms; Tools tab search uses the same index.
+- **Status:** [ ] · **Tests:** —
+
+### 26–27 · Top bar: remove section names, add animated UPGRADE CTA
+- **Now:** "Paperly / Home".
+- **Fix:** `Paperly` + ✦ UPGRADE pill with occasional sparkle particles (every ~4.5 s, disabled with reduced motion); Premium users see a small PRO badge instead.
+- **Status:** [ ] · **Tests:** —
+
+---
+## Editor
+
+### 28–29 · Preserve original text style; font fallback
+- **Now:** replaced text keeps the original font only if it reuses existing glyphs; otherwise Inter Regular, colour kept, weight/italic lost.
+- **Fix:** read font name/weight/italic/flags/colour via PDFium; reuse the embedded font when glyphs exist; otherwise map to the closest bundled/standard family (sans/serif/mono × bold/italic); canvas preview uses the same style.
+- **Status:** [ ] · **Tests:** —
+
+### 30–33, 35–36 · Direct manipulation
+- **Now:** only text/image become selected after insertion; move needs the "Move" tab; only a bottom-right resize handle; no rotation.
+- **Fix:** every inserted object is selected immediately; drag anywhere on a selected object moves it in any tool; corner + edge handles; rotation handle (text, image, signature, stamp, shapes); coordinates stay in page points; remove the redundant "Move" tab; contextual Delete / Duplicate / Bring forward / Send backward.
+- **Status:** [ ] · **Tests:** —
+
+### 34 · More shapes with fill/stroke/opacity
+- **Fix:** rectangle, rounded rectangle, ellipse, line, arrow, triangle, check mark, cross; stroke colour, fill colour / none, stroke width, opacity.
+- **Status:** [ ] · **Tests:** —
+
+### 37 · Undo/redo covers every action
+- **Now:** each drag frame is a separate undo step (history floods).
+- **Fix:** gesture transactions (begin/commit) so a drag/resize/rotate is one step; text edits, colour/style changes all go through history.
+- **Status:** [ ] · **Tests:** —
+
+---
+## Ads & monetization
+
+### 38 · Ads not appearing
+- **Status:** [x] audited — root causes in `docs/ADS_AUDIT.md`. · **Tests:** n/a
+
+### 39–45 · New schedule, safe points, premium, logs, rewarded cooldown
+- **Fix:** `MonetizationCoordinator` (single decision point): 30-second session rule shown at the next safe transition; document-count rule (3, 5, 7, …) after a committed save; premium/config suppression; rewarded→interstitial cooldown; debug-only `[ads]` logs; SDK init after onboarding and preloading.
+- **Status:** [ ] · **Tests:** —
+
+---
+## Scanner
+
+### 48–53, 69–70 · Live detection, quad scoring, smoothing, auto/manual capture, performance, fallback
+- **Now:** Otsu + largest bright region + extreme points; stability gate; no smoothing; manual capture + corner editor exist.
+- **Fix:** edge-based detector (blur → gradient → edges → contour/hull → quad fit → scoring on area, rectangularity, convexity, edge support, aspect, coverage) with the region method as a second candidate; exponential smoothing of corners; analysis throttled (~6–8 fps, downscaled frame); manual shutter always available.
+- **Status:** [ ] · **Tests:** —
+
+### 54–58, 62–63, 68 · Perspective, crop, orientation, enhancement, shadows, whiteboard, full-resolution output
+- **Now:** rectify + filters + background normalisation exist; rectify runs on the full-resolution original.
+- **Fix:** homography warp verified at full resolution; filter set Original / Auto / Document / Color / Grayscale / B&W + Whiteboard; gentle shadow normalisation that preserves signatures/photos.
+- **Status:** [ ] · **Tests:** —
+
+### 59 · Book mode
+- **Fix:** page detection + perspective + shadow correction; **no dewarping claimed** unless implemented.
+- **Status:** [ ] · **Tests:** —
+
+### 60–61 · Gallery import through the same pipeline; batch
+- **Now:** gallery import exists in the scanner; detection on stills exists.
+- **Fix:** single `DocumentImageProcessor` for camera and gallery; multi-select import → detect/crop/enhance each → review.
+- **Status:** [ ] · **Tests:** —
+
+### 64–67, 71–73 · OCR after scan, receipt, ID, business card, AI actions, cleanup
+- **Fix:** keep OCR option; receipt aspect handling; ID front/back; business-card fields with "Copy contact"; post-scan actions (Summarize, Tasks & Deadlines, Translate, Receipt data, Ask PDF — none auto-run); scanner intermediates purged, originals never touched.
+- **Status:** [ ] · **Tests:** —
+
+---
+## Quality
+
+### 74–79 · Performance, viewer cache, save safety, crash safety, progress wording
+- **Status:** [ ] · **Tests:** —
+
+### 80–81 · Meaningful errors; no silent/dead controls
+- **Status:** [ ] · **Tests:** —
+
+### 82 · Feature matrix
+- **Status:** [~] baseline written (`docs/FEATURE_MATRIX.md`), final column updated at the end. · **Tests:** n/a
+
+### 83–88 · Tests & acceptance scenarios
+- **Status:** [ ] (see `docs/TEST_REPORT.md` at the end)
+
+### 89–90 · Visual consistency, no regressions
+- **Status:** [ ] (regression run at the end)
