@@ -58,65 +58,93 @@ class _CropEditorState extends State<CropEditor> {
         backgroundColor: const Color(0xFF0B0F19),
         foregroundColor: Colors.white,
         title: Text(l.scanCrop, style: PType.headlineSm.copyWith(color: Colors.white)),
-        actions: [TextButton(onPressed: valid ? () => Navigator.pop(context, quad) : null, child: Text(l.commonApply, style: const TextStyle(color: Colors.white)))],
+        actions: [
+          TextButton(
+            onPressed: valid ? () => Navigator.pop(context, quad) : null,
+            child: Text(l.commonApply, style: const TextStyle(color: Colors.white)),
+          ),
+        ],
       ),
-      body: Column(children: [
-        Expanded(
-          child: _imgSize == null
-              ? const Center(child: CircularProgressIndicator())
-              : LayoutBuilder(builder: (context, box) {
-                  final fitted = applyBoxFit(BoxFit.contain, _imgSize!, Size(box.maxWidth - 32, box.maxHeight - 32));
-                  final r = Alignment.center.inscribe(fitted.destination, Offset.zero & box.biggest);
-                  Offset toPx(NPoint p) => Offset(r.left + p.x * r.width, r.top + p.y * r.height);
-                  NPoint toN(Offset o) => NPoint(((o.dx - r.left) / r.width).clamp(0, 1), ((o.dy - r.top) / r.height).clamp(0, 1));
-                  return Stack(children: [
-                    Positioned.fromRect(rect: r, child: Image.file(File(widget.photoPath), fit: BoxFit.fill)),
-                    Positioned.fill(child: CustomPaint(painter: _CropPainter([for (final p in _pts) toPx(p)], valid: valid, dimRect: r))),
-                    for (var i = 0; i < 4; i++)
-                      Positioned(
-                        left: toPx(_pts[i]).dx - 24,
-                        top: toPx(_pts[i]).dy - 24,
-                        child: Semantics(
-                          label: l.scanCorner(i + 1),
-                          child: GestureDetector(
-                            onPanStart: (_) => setState(() => _dragging = i),
-                            onPanUpdate: (d) => setState(() => _pts = [..._pts]..[i] = toN(toPx(_pts[i]) + d.delta)),
-                            onPanEnd: (_) => setState(() => _dragging = null),
-                            child: Container(
-                              width: 48,
-                              height: 48,
-                              alignment: Alignment.center,
-                              child: Container(
-                                width: _dragging == i ? 30 : 24,
-                                height: _dragging == i ? 30 : 24,
-                                decoration: BoxDecoration(color: c.brand, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3)),
-                              ),
+      body: Column(
+        children: [
+          Expanded(
+            child: _imgSize == null
+                ? const Center(child: CircularProgressIndicator())
+                : LayoutBuilder(
+                    builder: (context, box) {
+                      final fitted = applyBoxFit(BoxFit.contain, _imgSize!, Size(box.maxWidth - 32, box.maxHeight - 32));
+                      final r = Alignment.center.inscribe(fitted.destination, Offset.zero & box.biggest);
+                      Offset toPx(NPoint p) => Offset(r.left + p.x * r.width, r.top + p.y * r.height);
+                      NPoint toN(Offset o) => NPoint(((o.dx - r.left) / r.width).clamp(0, 1), ((o.dy - r.top) / r.height).clamp(0, 1));
+                      return Stack(
+                        children: [
+                          Positioned.fromRect(
+                            rect: r,
+                            child: Image.file(File(widget.photoPath), fit: BoxFit.fill),
+                          ),
+                          Positioned.fill(
+                            child: CustomPaint(
+                              painter: _CropPainter([for (final p in _pts) toPx(p)], valid: valid, dimRect: r),
                             ),
                           ),
-                        ),
-                      ),
-                    if (_dragging != null)
-                      Positioned(
-                        top: 12,
-                        left: toPx(_pts[_dragging!]).dx < box.maxWidth / 2 ? null : 12,
-                        right: toPx(_pts[_dragging!]).dx < box.maxWidth / 2 ? 12 : null,
-                        child: _Magnifier(path: widget.photoPath, point: _pts[_dragging!]),
-                      ),
-                  ]);
-                }),
-        ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.all(PSpace.md),
-            child: Row(children: [
-              Expanded(child: _DarkButton(icon: Icons.crop_free_rounded, label: l.scanFullPage, onTap: () => setState(() => _pts = Quad.full.points))),
-              const SizedBox(width: PSpace.sm),
-              Expanded(child: _DarkButton(icon: Icons.auto_fix_high_rounded, label: _detecting ? '…' : l.scanDetectEdges, onTap: _detecting ? null : _autoDetect)),
-            ]),
+                          for (var i = 0; i < 4; i++)
+                            Positioned(
+                              left: toPx(_pts[i]).dx - 24,
+                              top: toPx(_pts[i]).dy - 24,
+                              child: Semantics(
+                                label: l.scanCorner(i + 1),
+                                child: GestureDetector(
+                                  onPanStart: (_) => setState(() => _dragging = i),
+                                  onPanUpdate: (d) => setState(() => _pts = [..._pts]..[i] = toN(toPx(_pts[i]) + d.delta)),
+                                  onPanEnd: (_) => setState(() => _dragging = null),
+                                  child: Container(
+                                    width: 48,
+                                    height: 48,
+                                    alignment: Alignment.center,
+                                    child: Container(
+                                      width: _dragging == i ? 30 : 24,
+                                      height: _dragging == i ? 30 : 24,
+                                      decoration: BoxDecoration(
+                                        color: c.brand,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(color: Colors.white, width: 3),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          if (_dragging != null)
+                            Positioned(
+                              top: 12,
+                              left: toPx(_pts[_dragging!]).dx < box.maxWidth / 2 ? null : 12,
+                              right: toPx(_pts[_dragging!]).dx < box.maxWidth / 2 ? 12 : null,
+                              child: _Magnifier(path: widget.photoPath, point: _pts[_dragging!]),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
           ),
-        ),
-      ]),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.all(PSpace.md),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _DarkButton(icon: Icons.crop_free_rounded, label: l.scanFullPage, onTap: () => setState(() => _pts = Quad.full.points)),
+                  ),
+                  const SizedBox(width: PSpace.sm),
+                  Expanded(
+                    child: _DarkButton(icon: Icons.auto_fix_high_rounded, label: _detecting ? '…' : l.scanDetectEdges, onTap: _detecting ? null : _autoDetect),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -128,11 +156,14 @@ class _DarkButton extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) => OutlinedButton.icon(
-        onPressed: onTap,
-        icon: Icon(icon, color: Colors.white),
-        label: Text(label, style: const TextStyle(color: Colors.white)),
-        style: OutlinedButton.styleFrom(side: const BorderSide(color: Colors.white24), minimumSize: const Size(0, 52)),
-      );
+    onPressed: onTap,
+    icon: Icon(icon, color: Colors.white),
+    label: Text(label, style: const TextStyle(color: Colors.white)),
+    style: OutlinedButton.styleFrom(
+      side: const BorderSide(color: Colors.white24),
+      minimumSize: const Size(0, 52),
+    ),
+  );
 }
 
 class _CropPainter extends CustomPainter {
@@ -168,7 +199,10 @@ class _Magnifier extends StatelessWidget {
     return Container(
       width: 120,
       height: 120,
-      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3)),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 3),
+      ),
       clipBehavior: Clip.antiAlias,
       child: FittedBox(
         fit: BoxFit.cover,

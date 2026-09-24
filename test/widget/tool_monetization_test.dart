@@ -75,11 +75,18 @@ Future<_Harness> _pump(WidgetTester t, {required int credits, RewardOutcome? ad,
   return h;
 }
 
-/// Pumps while letting real async work (drift, file IO) complete.
+/// Pumps while letting real async work (drift, file IO) complete. Real time is involved, so under a busy test
+/// runner a fixed number of rounds is flaky: keep going until nothing on screen has changed for 5 rounds.
 Future<void> _settle(WidgetTester t) async {
-  for (var i = 0; i < 12; i++) {
+  String snapshot() => find.byType(Text).evaluate().map((e) => (e.widget as Text).data).join('|');
+  var last = '', stable = 0;
+  for (var i = 0; i < 120 && stable < 5; i++) {
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
     await t.pump(const Duration(milliseconds: 50));
+    final now = snapshot();
+    final busy = find.byType(PaperlyProgressView).evaluate().isNotEmpty; // "Saving…" can sit still while IO runs
+    stable = now == last && !busy ? stable + 1 : 0;
+    last = now;
   }
 }
 

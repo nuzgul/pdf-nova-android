@@ -21,5 +21,13 @@
  "editNoFill": "Keine Füllung",
  "editBringForward": "Nach vorne",
  "editSendBackward": "Nach hinten",
- "editSelectionHint": "Ziehen zum Verschieben. Griffe: Größe und Drehung."
+ "editSelectionHint": "Ziehen zum Verschieben. Griffe: Größe und Drehung.",
+ "filterAuto": "Auto",
+ "filterDocument": "Dokument",
+ "scanCapturing": "Aufnahme…",
+ "scanNextSteps": "Optionale nächste Schritte",
+ "scanContactTitle": "Kontaktdaten",
+ "scanCopyContact": "Kontakt kopieren",
+ "scanContactCopied": "Kontakt kopiert. In der Kontakte-App einfügen.",
+ "scanNoContactFields": "Auf dieser Karte wurden keine Kontaktdaten erkannt."
 }

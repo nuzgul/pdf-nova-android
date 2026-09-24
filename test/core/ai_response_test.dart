@@ -4,10 +4,7 @@ import 'package:paperly/core/ai/doc_index.dart';
 import 'package:paperly/core/errors/paperly_failure.dart';
 
 void main() {
-  const sent = [
-    Passage(doc: 0, page: 4, text: 'Late payments accrue interest of 2% per month.'),
-    Passage(doc: 1, page: 0, text: 'Notice must be sent by registered mail.'),
-  ];
+  const sent = [Passage(doc: 0, page: 4, text: 'Late payments accrue interest of 2% per month.'), Passage(doc: 1, page: 0, text: 'Notice must be sent by registered mail.')];
 
   test('valid citations map back to the pages that were sent', () {
     final a = parseAiResponse('{"answer":"2% per month.","citations":[{"id":0,"quote":"interest of 2% per month"},{"id":1}]}', sent);

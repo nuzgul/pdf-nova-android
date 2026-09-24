@@ -142,26 +142,26 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
 
 ### 48–53, 69–70 · Live detection, quad scoring, smoothing, auto/manual capture, performance, fallback
 - **Now:** Otsu + largest bright region + extreme points; stability gate; no smoothing; manual capture + corner editor exist.
-- **Fix:** edge-based detector (blur → gradient → edges → contour/hull → quad fit → scoring on area, rectangularity, convexity, edge support, aspect, coverage) with the region method as a second candidate; exponential smoothing of corners; analysis throttled (~6–8 fps, downscaled frame); manual shutter always available.
-- **Status:** [ ] · **Tests:** —
+- **Fix:** edge-based detector: blur ×2 → Sobel → percentile edge threshold → Hough with orientation-constrained votes → strongest horizontal/vertical line families → pair×pair quads, plus the old bright-region quad as a candidate. Every quad is gated on convexity, area, side length, 45–135° corners and aspect, then scored on per-side evidence (gradient + consistent inside/outside contrast, weakest side weighted) and size. Mode options (receipt: elongated, small; ID/card: small). `QuadSmoother` (EMA, snap on jump, 2-frame hold). Analysis 150 ms throttle (~6.7 fps) on a ~320 px luma frame in an isolate; 15–19 ms per frame on host. Manual shutter always available; "Hold steady…" → "Capturing…" status. OpenCV evaluated and not adopted (see `docs/SCANNER_ARCHITECTURE.md`).
+- **Status:** [x] detector/smoother (host tests); [~] live camera feel to confirm on device in Phase 10 · **Tests:** `edge_detect_test.dart`, `edge_detect_robust_test.dart` (low contrast + lighting gradient, thumb over edge + text lines, textured desk, receipt vs document options, noise-only frame, time budget, smoother)
 
 ### 54–58, 62–63, 68 · Perspective, crop, orientation, enhancement, shadows, whiteboard, full-resolution output
 - **Now:** rectify + filters + background normalisation exist; rectify runs on the full-resolution original.
-- **Fix:** homography warp verified at full resolution; filter set Original / Auto / Document / Color / Grayscale / B&W + Whiteboard; gentle shadow normalisation that preserves signatures/photos.
-- **Status:** [ ] · **Tests:** —
+- **Fix:** output is always warped from the full-resolution original (unchanged, verified). Filters: Original / Auto / **Document** (new: white paper, shadows removed, coloured ink kept) / Color / Grayscale / B&W. Background normalisation now fades to a global correction where the background estimate is far darker than paper, so photos, dark boxes and large signatures aren't washed out. Whiteboard mode = Color + normalisation.
+- **Status:** [x] · **Tests:** `scan_processing_test.dart` (every filter through the full pipeline; Document filter: shadow → white, ink dark, photo keeps tones)
 
 ### 59 · Book mode
-- **Fix:** page detection + perspective + shadow correction; **no dewarping claimed** unless implemented.
-- **Status:** [ ] · **Tests:** —
+- **Fix:** Book mode defaults to Document filter + cleanup (shadow near the spine). No page-curl dewarping, and no string claims it.
+- **Status:** [x] · **Tests:** covered by the filter tests
 
 ### 60–61 · Gallery import through the same pipeline; batch
 - **Now:** gallery import exists in the scanner; detection on stills exists.
-- **Fix:** single `DocumentImageProcessor` for camera and gallery; multi-select import → detect/crop/enhance each → review.
-- **Status:** [ ] · **Tests:** —
+- **Fix:** camera and gallery photos share one processor (`scan_processing.dart`: `detectOnStill` with the same detector and mode options + `processScan`). Gallery import is multi-select (`pickFiles` allows multiple) and each photo is detected, then cropped/enhanced in review. The picker's cached copy is discarded right away; the user's gallery original is never touched.
+- **Status:** [x] · **Tests:** `scan_processing_test.dart` (still detection → full pipeline)
 
 ### 64–67, 71–73 · OCR after scan, receipt, ID, business card, AI actions, cleanup
-- **Fix:** keep OCR option; receipt aspect handling; ID front/back; business-card fields with "Copy contact"; post-scan actions (Summarize, Tasks & Deadlines, Translate, Receipt data, Ask PDF — none auto-run); scanner intermediates purged, originals never touched.
-- **Status:** [ ] · **Tests:** —
+- **Fix:** OCR after scan kept (verified invisible text layer = image + text + boxes, searchable). Receipt: elongated detection + receipt data shortcut. ID: front/back (existing). **Business card:** on-device OCR → `parseBusinessCard` (name, title, company, phones without fax, emails, websites, address; missing fields stay empty) → "Copy contact" puts a vCard on the clipboard; no contacts permission, nothing saved automatically. Post-scan panel with optional Summarize / Ask PDF (Tasks & Deadlines added in Phase 5); nothing runs without a tap. Camera captures are moved out of the camera cache immediately, session files are deleted at session end, and the 24 h sweep catches leftovers.
+- **Status:** [x] logic; [~] on-device OCR of a real card in Phase 10 · **Tests:** `business_card_test.dart`
 
 ---
 ## Quality

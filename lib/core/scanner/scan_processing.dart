@@ -6,19 +6,13 @@ import 'package:image/image.dart' as img;
 
 import 'edge_detect.dart';
 
-enum ScanFilter { original, enhanced, color, grayscale, bw }
+/// original: untouched colours · enhanced ("Auto"): levels + sharpen · document: white paper, shadows removed,
+/// ink kept in colour · color: vivid · grayscale · bw: adaptive threshold.
+enum ScanFilter { original, enhanced, document, color, grayscale, bw }
 
 /// Everything needed to (re)produce a processed page from its original photo. Plain data → isolate-safe.
 class ScanEdit {
-  const ScanEdit({
-    this.quad = Quad.full,
-    this.turns = 0,
-    this.filter = ScanFilter.enhanced,
-    this.brightness = 0,
-    this.contrast = 1,
-    this.sharpen = false,
-    this.cleanup = false,
-  });
+  const ScanEdit({this.quad = Quad.full, this.turns = 0, this.filter = ScanFilter.enhanced, this.brightness = 0, this.contrast = 1, this.sharpen = false, this.cleanup = false});
   final Quad quad;
   final int turns; // clockwise quarter turns
   final ScanFilter filter;
@@ -28,14 +22,14 @@ class ScanEdit {
   final bool cleanup; // shadow / uneven-light / background noise removal
 
   ScanEdit copyWith({Quad? quad, int? turns, ScanFilter? filter, double? brightness, double? contrast, bool? sharpen, bool? cleanup}) => ScanEdit(
-        quad: quad ?? this.quad,
-        turns: turns ?? this.turns,
-        filter: filter ?? this.filter,
-        brightness: brightness ?? this.brightness,
-        contrast: contrast ?? this.contrast,
-        sharpen: sharpen ?? this.sharpen,
-        cleanup: cleanup ?? this.cleanup,
-      );
+    quad: quad ?? this.quad,
+    turns: turns ?? this.turns,
+    filter: filter ?? this.filter,
+    brightness: brightness ?? this.brightness,
+    contrast: contrast ?? this.contrast,
+    sharpen: sharpen ?? this.sharpen,
+    cleanup: cleanup ?? this.cleanup,
+  );
 
   String get cacheKey => '${quad.toList().map((v) => v.toStringAsFixed(3)).join(',')}|$turns|${filter.name}|${brightness.toStringAsFixed(2)}|${contrast.toStringAsFixed(2)}|$sharpen|$cleanup';
 }
@@ -47,17 +41,18 @@ img.Image decodeUpright(Uint8List bytes) {
   return img.bakeOrientation(im);
 }
 
-/// Detects the page quad on a captured still (runs on a ~400px copy).
-Future<Detection?> detectOnStill(Uint8List bytes) => Isolate.run(() {
-      final im = decodeUpright(bytes);
-      final small = img.copyResize(im, width: 400, interpolation: img.Interpolation.average);
-      final gray = Uint8List(small.width * small.height);
-      var i = 0;
-      for (final p in small) {
-        gray[i++] = p.luminance.toInt();
-      }
-      return detectDocument(gray, small.width, small.height);
-    });
+/// Detects the page quad on a captured still or gallery photo (runs on a ~400px copy) — the same detector the
+/// live camera uses, so camera and gallery pages go through one pipeline (docs/SCANNER_ARCHITECTURE.md).
+Future<Detection?> detectOnStill(Uint8List bytes, {DetectOptions options = DetectOptions.document}) => Isolate.run(() {
+  final im = decodeUpright(bytes);
+  final small = img.copyResize(im, width: 400, interpolation: img.Interpolation.average);
+  final gray = Uint8List(small.width * small.height);
+  var i = 0;
+  for (final p in small) {
+    gray[i++] = p.luminance.toInt();
+  }
+  return detectDocument(gray, small.width, small.height, options: options);
+});
 
 /// Full pipeline: rectify → rotate → cleanup → filter → adjustments → resize → JPEG.
 Future<({Uint8List jpeg, int width, int height})> processScan(Uint8List original, ScanEdit e, {int maxLongEdge = 2339, int quality = 85}) {
@@ -66,12 +61,15 @@ Future<({Uint8List jpeg, int width, int height})> processScan(Uint8List original
     im = _rectify(im, e.quad, maxLongEdge);
     if (e.turns % 4 != 0) im = img.copyRotate(im, angle: 90 * (e.turns % 4));
     if (im.numChannels == 4) im = im.convert(numChannels: 3);
-    if (e.cleanup || e.filter == ScanFilter.bw) _normalizeBackground(im);
+    if (e.cleanup || e.filter == ScanFilter.bw || e.filter == ScanFilter.document) _normalizeBackground(im);
     switch (e.filter) {
       case ScanFilter.original:
         break;
       case ScanFilter.enhanced:
         _autoLevels(im);
+      case ScanFilter.document:
+        _autoLevels(im);
+        img.adjustColor(im, contrast: 1.12, saturation: 1.1);
       case ScanFilter.color:
         _autoLevels(im);
         img.adjustColor(im, saturation: 1.35, contrast: 1.08);
@@ -83,7 +81,7 @@ Future<({Uint8List jpeg, int width, int height})> processScan(Uint8List original
         _adaptiveThreshold(im);
     }
     if (e.brightness != 0 || e.contrast != 1) img.adjustColor(im, brightness: 1 + e.brightness, contrast: e.contrast);
-    if (e.sharpen || e.filter == ScanFilter.enhanced) img.convolution(im, filter: const [0, -.5, 0, -.5, 3, -.5, 0, -.5, 0], div: 1);
+    if (e.sharpen || e.filter == ScanFilter.enhanced || e.filter == ScanFilter.document) img.convolution(im, filter: const [0, -.5, 0, -.5, 3, -.5, 0, -.5, 0], div: 1);
     return (jpeg: img.encodeJpg(im, quality: quality), width: im.width, height: im.height);
   });
 }
@@ -112,7 +110,9 @@ img.Image _rectify(img.Image im, Quad q, int maxLongEdge) {
   }
   final long = math.max(out.width, out.height);
   if (long > maxLongEdge) {
-    out = out.width >= out.height ? img.copyResize(out, width: maxLongEdge, interpolation: img.Interpolation.average) : img.copyResize(out, height: maxLongEdge, interpolation: img.Interpolation.average);
+    out = out.width >= out.height
+        ? img.copyResize(out, width: maxLongEdge, interpolation: img.Interpolation.average)
+        : img.copyResize(out, height: maxLongEdge, interpolation: img.Interpolation.average);
   }
   return out;
 }
@@ -156,6 +156,8 @@ void _autoLevels(img.Image im) {
 }
 
 /// Divides by a heavily blurred luminance estimate: flattens shadows, gradients and paper texture.
+/// Areas whose "background" is far darker than the paper (photos, dark boxes, large signatures) fade from
+/// local correction to a global exposure correction, so they aren't washed out.
 void _normalizeBackground(img.Image im) {
   final small = img.copyResize(im, width: math.max(8, im.width ~/ 16), interpolation: img.Interpolation.average);
   // "Closing" towards the paper colour: a max filter then blur keeps ink out of the background estimate.
@@ -164,14 +166,32 @@ void _normalizeBackground(img.Image im) {
   final ch = im.numChannels.clamp(1, 3);
   final bytes = im.getBytes(order: ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb);
   final bgBytes = bgFull.getBytes(order: img.ChannelOrder.red);
+  final paper = math.max(_percentile(bgBytes, .9), 48);
   for (var p = 0; p < bgBytes.length; p++) {
     final b = math.max(bgBytes[p], 24);
+    // weight 1 = paper-like background (full local correction), 0 = content-dark (global only)
+    final wLocal = ((b - .45 * paper) / (.2 * paper)).clamp(0.0, 1.0);
+    final gain = wLocal * 245 / b + (1 - wLocal) * 245 / paper;
     for (var c = 0; c < ch; c++) {
       final i = p * ch + c;
-      bytes[i] = (bytes[i] * 245 ~/ b).clamp(0, 255);
+      bytes[i] = (bytes[i] * gain).round().clamp(0, 255);
     }
   }
   _writeBack(im, bytes, ch);
+}
+
+int _percentile(Uint8List v, double q) {
+  final hist = List<int>.filled(256, 0);
+  for (final x in v) {
+    hist[x]++;
+  }
+  final target = (v.length * q).round();
+  var acc = 0;
+  for (var i = 0; i < 256; i++) {
+    acc += hist[i];
+    if (acc >= target) return i;
+  }
+  return 255;
 }
 
 img.Image _maxFilter(img.Image g, int r) {

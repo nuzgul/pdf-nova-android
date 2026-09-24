@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'dart:isolate';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -17,6 +17,7 @@ import '../../core/files/document_repository.dart';
 import '../../core/ocr/ocr_service.dart';
 import '../../core/ocr/searchable_pdf.dart';
 import '../../core/providers.dart';
+import '../../core/scanner/business_card.dart';
 import '../../core/scanner/scan_processing.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../scanner/scan_session.dart';
@@ -67,6 +68,7 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
     // 3. Optional OCR → invisible text layer on the same pages, verified before saving.
     var out = pdfBytes;
     var sourceType = SourceType.scan;
+    final ocrText = StringBuffer();
     if (_ocr && !idCompose) {
       final work = await ref.read(documentRepositoryProvider).workDir();
       final service = ref.read(ocrServiceProvider);
@@ -76,7 +78,9 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
         final f = File(p.join(work.path, 'scanocr_${const Uuid().v4()}.jpg'));
         await f.writeAsBytes(pg.jpeg);
         try {
-          results.add(PageOcr(i, await service.recognize(f.path, _lang), 72 / dpi));
+          final r = await service.recognize(f.path, _lang);
+          results.add(PageOcr(i, r, 72 / dpi));
+          ocrText.writeln(r.text);
         } finally {
           await f.delete();
         }
@@ -95,19 +99,27 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
       }
     }
     final name = _name.text.trim().isEmpty ? 'Scan' : _name.text.trim();
-    return ToolOutput([
-      ToolResultFile(
-        name: '$name.pdf',
-        sourceType: sourceType,
-        bytes: out,
-        category: switch (session.mode) {
-          ScanMode.receipt => 'receipts',
-          ScanMode.id => 'id_documents',
-          ScanMode.book => 'books',
-          _ => null,
-        },
+    return ToolOutput(
+      [
+        ToolResultFile(
+          name: '$name.pdf',
+          sourceType: sourceType,
+          bytes: out,
+          category: switch (session.mode) {
+            ScanMode.receipt => 'receipts',
+            ScanMode.id => 'id_documents',
+            ScanMode.book => 'books',
+            _ => null,
+          },
+        ),
+      ],
+      details: (context, saved) => _AfterScan(
+        docId: saved.first.id,
+        mode: session.mode,
+        hasText: ocrText.toString().trim().isNotEmpty,
+        contact: session.mode == ScanMode.businessCard && _ocr ? parseBusinessCard(ocrText.toString()) : null,
       ),
-    ], details: session.mode == ScanMode.receipt ? (context, saved) => _ReceiptCta(docId: saved.first.id) : null);
+    );
   }
 
   @override
@@ -245,21 +257,103 @@ Future<Uint8List> _buildPdf(List<({Uint8List jpeg, int width, int height})> page
   return doc.save();
 }
 
-class _ReceiptCta extends StatelessWidget {
-  const _ReceiptCta({required this.docId});
+/// Optional next steps after a scan. Nothing here runs by itself: each action waits for a tap.
+class _AfterScan extends StatelessWidget {
+  const _AfterScan({required this.docId, required this.mode, required this.hasText, this.contact});
   final String docId;
+  final ScanMode mode;
+  final bool hasText;
+  final ContactCard? contact;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return PaperlyCard(
-      onTap: () => context.push('/receipt?doc=$docId'),
-      child: Row(
-        children: [
-          PaperlyIconTile(icon: Icons.receipt_long_outlined, color: context.pc.success),
-          const SizedBox(width: 14),
-          Expanded(child: Text(l.scanExtractReceipt, style: PType.titleMd)),
-          Icon(Icons.chevron_right_rounded, color: context.pc.disabled),
+    final c = context.pc;
+    Widget action(IconData icon, String label, String route, Color color) => Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: PaperlyCard(
+        onTap: () => context.push(route),
+        child: Row(
+          children: [
+            PaperlyIconTile(icon: icon, color: color),
+            const SizedBox(width: 14),
+            Expanded(child: Text(label, style: PType.titleMd)),
+            Icon(Icons.chevron_right_rounded, color: c.disabled),
+          ],
+        ),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (contact != null) _ContactCardView(contact: contact!),
+        if (mode == ScanMode.receipt) action(Icons.receipt_long_outlined, l.scanExtractReceipt, '/receipt?doc=$docId', c.success),
+        if (hasText) ...[
+          Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 8),
+            child: Text(l.scanNextSteps, style: PType.labelMd.copyWith(color: c.textTertiary)),
+          ),
+          action(Icons.summarize_outlined, l.toolSummarize, '/ai/summary?doc=$docId', c.iris),
+          action(Icons.chat_bubble_outline_rounded, l.toolAskPdf, '/ai/ask?doc=$docId', c.brand),
         ],
+      ],
+    );
+  }
+}
+
+/// Business card fields read on-device. "Copy contact" puts a vCard on the clipboard; nothing is saved to the
+/// address book (no contacts permission is requested).
+class _ContactCardView extends StatelessWidget {
+  const _ContactCardView({required this.contact});
+  final ContactCard contact;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.pc;
+    final k = contact;
+    final rows = <(IconData, String)>[
+      if (k.name != null) (Icons.person_outline_rounded, k.name!),
+      if (k.title != null) (Icons.work_outline_rounded, k.title!),
+      if (k.company != null) (Icons.business_outlined, k.company!),
+      for (final p in k.phones) (Icons.phone_outlined, p),
+      for (final e in k.emails) (Icons.alternate_email_rounded, e),
+      for (final w in k.websites) (Icons.public_rounded, w),
+      if (k.address != null) (Icons.place_outlined, k.address!),
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: PaperlyCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l.scanContactTitle, style: PType.titleMd),
+            const SizedBox(height: 8),
+            if (rows.isEmpty) Text(l.scanNoContactFields, style: PType.bodySm.copyWith(color: c.textSecondary)),
+            for (final (icon, text) in rows)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(
+                  children: [
+                    Icon(icon, size: 18, color: c.textSecondary),
+                    const SizedBox(width: 10),
+                    Expanded(child: SelectableText(text, style: PType.bodyMd)),
+                  ],
+                ),
+              ),
+            if (rows.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              PaperlySecondaryButton(
+                label: l.scanCopyContact,
+                icon: Icons.contact_page_outlined,
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: k.toVCard()));
+                  if (context.mounted) showPaperlySnack(context, l.scanContactCopied);
+                },
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

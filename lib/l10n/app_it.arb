@@ -954,5 +954,13 @@
   "editFill": "Riempimento",
   "editNoFill": "Nessun riempimento",
   "editBringForward": "Porta avanti",
-  "editSendBackward": "Porta indietro"
+  "editSendBackward": "Porta indietro",
+  "filterAuto": "Auto",
+  "filterDocument": "Documento",
+  "scanCapturing": "Acquisizione…",
+  "scanNextSteps": "Passaggi successivi facoltativi",
+  "scanContactTitle": "Dati di contatto",
+  "scanCopyContact": "Copia contatto",
+  "scanContactCopied": "Contatto copiato. Incollalo nell'app Contatti.",
+  "scanNoContactFields": "Nessun dato di contatto riconosciuto su questo biglietto."
 }

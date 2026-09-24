@@ -3291,4 +3291,30 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get editSendBackward => 'Reculer';
+
+  @override
+  String get filterAuto => 'Auto';
+
+  @override
+  String get filterDocument => 'Document';
+
+  @override
+  String get scanCapturing => 'Capture…';
+
+  @override
+  String get scanNextSteps => 'Étapes suivantes (facultatif)';
+
+  @override
+  String get scanContactTitle => 'Coordonnées';
+
+  @override
+  String get scanCopyContact => 'Copier le contact';
+
+  @override
+  String get scanContactCopied =>
+      'Contact copié. Collez-le dans votre application Contacts.';
+
+  @override
+  String get scanNoContactFields =>
+      'Aucune coordonnée reconnue sur cette carte.';
 }

@@ -3251,4 +3251,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editSendBackward => 'Send backward';
+
+  @override
+  String get filterAuto => 'Auto';
+
+  @override
+  String get filterDocument => 'Document';
+
+  @override
+  String get scanCapturing => 'Capturing…';
+
+  @override
+  String get scanNextSteps => 'Optional next steps';
+
+  @override
+  String get scanContactTitle => 'Contact details';
+
+  @override
+  String get scanCopyContact => 'Copy contact';
+
+  @override
+  String get scanContactCopied =>
+      'Contact copied. Paste it into your contacts app.';
+
+  @override
+  String get scanNoContactFields =>
+      'No contact details were recognised on this card.';
 }

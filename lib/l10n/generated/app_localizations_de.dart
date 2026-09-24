@@ -3282,4 +3282,30 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get editSendBackward => 'Nach hinten';
+
+  @override
+  String get filterAuto => 'Auto';
+
+  @override
+  String get filterDocument => 'Dokument';
+
+  @override
+  String get scanCapturing => 'Aufnahme…';
+
+  @override
+  String get scanNextSteps => 'Optionale nächste Schritte';
+
+  @override
+  String get scanContactTitle => 'Kontaktdaten';
+
+  @override
+  String get scanCopyContact => 'Kontakt kopieren';
+
+  @override
+  String get scanContactCopied =>
+      'Kontakt kopiert. In der Kontakte-App einfügen.';
+
+  @override
+  String get scanNoContactFields =>
+      'Auf dieser Karte wurden keine Kontaktdaten erkannt.';
 }

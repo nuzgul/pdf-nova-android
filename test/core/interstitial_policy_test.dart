@@ -22,8 +22,26 @@ void main() {
 
   test('session cap and time spacing apply when more interstitials are configured', () {
     const loose = MonetizationConfig(minimumExportsBetweenInterstitials: 3, maximumInterstitialsPerSession: 2, minimumMinutesBetweenInterstitials: 30);
-    expect(shouldShowInterstitial(config: loose, credits: snap(exports: 9, seen: true, since: 3, last: now.subtract(const Duration(hours: 1))), premium: false, shownThisSession: 0, now: now), isTrue);
-    expect(shouldShowInterstitial(config: loose, credits: snap(exports: 9, seen: true, since: 3, last: now.subtract(const Duration(minutes: 5))), premium: false, shownThisSession: 0, now: now), isFalse);
+    expect(
+      shouldShowInterstitial(
+        config: loose,
+        credits: snap(exports: 9, seen: true, since: 3, last: now.subtract(const Duration(hours: 1))),
+        premium: false,
+        shownThisSession: 0,
+        now: now,
+      ),
+      isTrue,
+    );
+    expect(
+      shouldShowInterstitial(
+        config: loose,
+        credits: snap(exports: 9, seen: true, since: 3, last: now.subtract(const Duration(minutes: 5))),
+        premium: false,
+        shownThisSession: 0,
+        now: now,
+      ),
+      isFalse,
+    );
     expect(shouldShowInterstitial(config: loose, credits: snap(exports: 9, seen: true, since: 3), premium: false, shownThisSession: 2, now: now), isFalse);
   });
 }

@@ -1383,5 +1383,13 @@
  "editFill": "Fill",
  "editNoFill": "No fill",
  "editBringForward": "Bring forward",
- "editSendBackward": "Send backward"
+ "editSendBackward": "Send backward",
+ "filterAuto": "Auto",
+ "filterDocument": "Document",
+ "scanCapturing": "Capturing…",
+ "scanNextSteps": "Optional next steps",
+ "scanContactTitle": "Contact details",
+ "scanCopyContact": "Copy contact",
+ "scanContactCopied": "Contact copied. Paste it into your contacts app.",
+ "scanNoContactFields": "No contact details were recognised on this card."
 }

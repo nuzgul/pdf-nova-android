@@ -43,6 +43,39 @@ void main() {
     expect(r.width, greaterThan(r.height));
   });
 
+  test('Document filter: shadow flattened to white paper, ink dark, a printed photo is not washed out', () async {
+    final im = img.Image(width: 600, height: 800);
+    img.fill(im, color: img.ColorRgb8(210, 208, 204));
+    for (var y = 0; y < 800; y++) {
+      for (var x = 0; x < 300; x++) {
+        final k = .55 + .45 * x / 300; // shadow on the left half
+        final p = im.getPixel(x, y);
+        im.setPixelRgb(x, y, (p.r * k).toInt(), (p.g * k).toInt(), (p.b * k).toInt());
+      }
+    }
+    img.fillRect(im, x1: 330, y1: 420, x2: 560, y2: 640, color: img.ColorRgb8(70, 80, 95)); // "photo"
+    for (var y = 80; y < 380; y += 30) {
+      img.drawLine(im, x1: 40, y1: y, x2: 560, y2: y, color: img.ColorRgb8(35, 35, 35), thickness: 3);
+    }
+    final r = await processScan(img.encodePng(im), const ScanEdit(filter: ScanFilter.document), maxLongEdge: 800, quality: 100);
+    final out = img.decodeJpg(r.jpeg)!;
+    double mean(int x0, int y0, int x1, int y1) {
+      var s = 0.0, n = 0;
+      for (var y = y0; y < y1; y++) {
+        for (var x = x0; x < x1; x++) {
+          s += out.getPixel(x, y).luminance;
+          n++;
+        }
+      }
+      return s / n;
+    }
+
+    expect(mean(20, 700, 120, 780), greaterThan(225), reason: 'shadowed paper becomes white');
+    expect(mean(420, 700, 560, 780), greaterThan(225), reason: 'lit paper stays white');
+    expect(mean(380, 470, 510, 600), lessThan(150), reason: 'photo keeps its tones');
+    expect(out.getPixel(200, 110).luminance, lessThan(110), reason: 'ink in the shadow stays dark');
+  });
+
   test('B&W output is binary', () async {
     final r = await processScan(photo(), const ScanEdit(filter: ScanFilter.bw), maxLongEdge: 400, quality: 100);
     final im = img.decodeJpg(r.jpeg)!;

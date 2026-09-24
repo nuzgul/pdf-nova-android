@@ -3281,4 +3281,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get editSendBackward => 'إرسال للخلف';
+
+  @override
+  String get filterAuto => 'تلقائي';
+
+  @override
+  String get filterDocument => 'مستند';
+
+  @override
+  String get scanCapturing => 'جارٍ الالتقاط…';
+
+  @override
+  String get scanNextSteps => 'خطوات تالية اختيارية';
+
+  @override
+  String get scanContactTitle => 'بيانات الاتصال';
+
+  @override
+  String get scanCopyContact => 'نسخ جهة الاتصال';
+
+  @override
+  String get scanContactCopied =>
+      'تم نسخ جهة الاتصال. الصقها في تطبيق جهات الاتصال.';
+
+  @override
+  String get scanNoContactFields =>
+      'لم يتم التعرف على بيانات اتصال في هذه البطاقة.';
 }

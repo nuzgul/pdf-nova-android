@@ -21,5 +21,13 @@
  "editNoFill": "Sans remplissage",
  "editBringForward": "Avancer",
  "editSendBackward": "Reculer",
- "editSelectionHint": "Glissez pour déplacer. Poignées : taille et rotation."
+ "editSelectionHint": "Glissez pour déplacer. Poignées : taille et rotation.",
+ "filterAuto": "Auto",
+ "filterDocument": "Document",
+ "scanCapturing": "Capture…",
+ "scanNextSteps": "Étapes suivantes (facultatif)",
+ "scanContactTitle": "Coordonnées",
+ "scanCopyContact": "Copier le contact",
+ "scanContactCopied": "Contact copié. Collez-le dans votre application Contacts.",
+ "scanNoContactFields": "Aucune coordonnée reconnue sur cette carte."
 }

@@ -3277,4 +3277,30 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get editSendBackward => 'Porta indietro';
+
+  @override
+  String get filterAuto => 'Auto';
+
+  @override
+  String get filterDocument => 'Documento';
+
+  @override
+  String get scanCapturing => 'Acquisizione…';
+
+  @override
+  String get scanNextSteps => 'Passaggi successivi facoltativi';
+
+  @override
+  String get scanContactTitle => 'Dati di contatto';
+
+  @override
+  String get scanCopyContact => 'Copia contatto';
+
+  @override
+  String get scanContactCopied =>
+      'Contatto copiato. Incollalo nell\'app Contatti.';
+
+  @override
+  String get scanNoContactFields =>
+      'Nessun dato di contatto riconosciuto su questo biglietto.';
 }

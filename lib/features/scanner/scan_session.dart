@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
 import '../../core/providers.dart';
+import '../../core/scanner/edge_detect.dart';
 import '../../core/scanner/scan_processing.dart';
 import '../../core/settings/app_settings.dart';
 
@@ -13,24 +14,33 @@ enum ScanMode { document, batch, receipt, id, book, businessCard, whiteboard }
 ScanMode scanModeFrom(String? s) => ScanMode.values.where((m) => m.name == s).firstOrNull ?? ScanMode.document;
 
 ScanEdit defaultEditFor(ScanMode m) => switch (m) {
-      ScanMode.receipt => const ScanEdit(filter: ScanFilter.grayscale, cleanup: true),
-      ScanMode.whiteboard => const ScanEdit(filter: ScanFilter.color, cleanup: true),
-      ScanMode.id || ScanMode.businessCard => const ScanEdit(filter: ScanFilter.color),
-      _ => const ScanEdit(filter: ScanFilter.enhanced),
-    };
+  ScanMode.receipt => const ScanEdit(filter: ScanFilter.grayscale, cleanup: true),
+  ScanMode.whiteboard => const ScanEdit(filter: ScanFilter.color, cleanup: true),
+  ScanMode.id || ScanMode.businessCard => const ScanEdit(filter: ScanFilter.color),
+  // Book: page outline + perspective + shadow flattening near the spine. No page-curl dewarping.
+  ScanMode.book => const ScanEdit(filter: ScanFilter.document, cleanup: true),
+  _ => const ScanEdit(filter: ScanFilter.document),
+};
+
+/// Receipts are long and narrow; cards are small in the frame.
+DetectOptions detectOptionsFor(ScanMode m) => switch (m) {
+  ScanMode.receipt => DetectOptions.receipt,
+  ScanMode.id || ScanMode.businessCard => DetectOptions.card,
+  _ => DetectOptions.document,
+};
 
 /// Target resolution for output pages (long edge of an A4 page at the chosen DPI).
 int longEdgeFor(ScanQuality q) => switch (q) {
-      ScanQuality.standard => 1754, // 150 DPI
-      ScanQuality.high => 2339, // 200 DPI
-      ScanQuality.max => 3508, // 300 DPI
-    };
+  ScanQuality.standard => 1754, // 150 DPI
+  ScanQuality.high => 2339, // 200 DPI
+  ScanQuality.max => 3508, // 300 DPI
+};
 
 int dpiFor(ScanQuality q) => switch (q) {
-      ScanQuality.standard => 150,
-      ScanQuality.high => 200,
-      ScanQuality.max => 300,
-    };
+  ScanQuality.standard => 150,
+  ScanQuality.high => 200,
+  ScanQuality.max => 300,
+};
 
 class ScanPage {
   const ScanPage({required this.id, required this.photoPath, required this.edit, this.autoDetected = false, this.side});
@@ -88,7 +98,7 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
 
   Future<void> _detect(String id, String path) async {
     try {
-      final d = await detectOnStill(await File(path).readAsBytes());
+      final d = await detectOnStill(await File(path).readAsBytes(), options: detectOptionsFor(state.mode));
       if (d == null) return;
       final i = state.pages.indexWhere((e) => e.id == id);
       if (i < 0 || state.pages[i].photoPath != path) return;
@@ -104,7 +114,9 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
     state = state.copyWith(pages: [for (final pg in state.pages) pg.id == id ? pg.copyWith(edit: f(pg.edit)) : pg]);
   }
 
-  void applyFilterToAll(ScanFilter f) => state = state.copyWith(pages: [for (final pg in state.pages) pg.copyWith(edit: pg.edit.copyWith(filter: f))]);
+  void applyFilterToAll(ScanFilter f) => state = state.copyWith(
+    pages: [for (final pg in state.pages) pg.copyWith(edit: pg.edit.copyWith(filter: f))],
+  );
 
   void remove(String id) {
     final pg = state.pages.where((e) => e.id == id).firstOrNull;

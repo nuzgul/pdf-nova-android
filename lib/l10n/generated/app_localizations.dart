@@ -5835,6 +5835,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send backward'**
   String get editSendBackward;
+
+  /// No description provided for @filterAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get filterAuto;
+
+  /// No description provided for @filterDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get filterDocument;
+
+  /// No description provided for @scanCapturing.
+  ///
+  /// In en, this message translates to:
+  /// **'Capturing…'**
+  String get scanCapturing;
+
+  /// No description provided for @scanNextSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional next steps'**
+  String get scanNextSteps;
+
+  /// No description provided for @scanContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact details'**
+  String get scanContactTitle;
+
+  /// No description provided for @scanCopyContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy contact'**
+  String get scanCopyContact;
+
+  /// No description provided for @scanContactCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact copied. Paste it into your contacts app.'**
+  String get scanContactCopied;
+
+  /// No description provided for @scanNoContactFields.
+  ///
+  /// In en, this message translates to:
+  /// **'No contact details were recognised on this card.'**
+  String get scanNoContactFields;
 }
 
 class _AppLocalizationsDelegate

@@ -21,5 +21,13 @@
  "editNoFill": "Sin relleno",
  "editBringForward": "Traer adelante",
  "editSendBackward": "Enviar atrás",
- "editSelectionHint": "Arrastra para mover. Tiradores: tamaño y giro."
+ "editSelectionHint": "Arrastra para mover. Tiradores: tamaño y giro.",
+ "filterAuto": "Auto",
+ "filterDocument": "Documento",
+ "scanCapturing": "Capturando…",
+ "scanNextSteps": "Pasos siguientes opcionales",
+ "scanContactTitle": "Datos de contacto",
+ "scanCopyContact": "Copiar contacto",
+ "scanContactCopied": "Contacto copiado. Pégalo en tu app de contactos.",
+ "scanNoContactFields": "No se reconocieron datos de contacto en esta tarjeta."
 }

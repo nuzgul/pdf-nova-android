@@ -954,5 +954,13 @@
   "editFill": "التعبئة",
   "editNoFill": "بلا تعبئة",
   "editBringForward": "إحضار للأمام",
-  "editSendBackward": "إرسال للخلف"
+  "editSendBackward": "إرسال للخلف",
+  "filterAuto": "تلقائي",
+  "filterDocument": "مستند",
+  "scanCapturing": "جارٍ الالتقاط…",
+  "scanNextSteps": "خطوات تالية اختيارية",
+  "scanContactTitle": "بيانات الاتصال",
+  "scanCopyContact": "نسخ جهة الاتصال",
+  "scanContactCopied": "تم نسخ جهة الاتصال. الصقها في تطبيق جهات الاتصال.",
+  "scanNoContactFields": "لم يتم التعرف على بيانات اتصال في هذه البطاقة."
 }

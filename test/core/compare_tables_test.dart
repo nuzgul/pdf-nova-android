@@ -54,11 +54,7 @@ void main() {
     });
 
     test('centred header over left-aligned data keeps its columns', () {
-      final words = [
-        w('Region', 60, 60), w('Q1', 232, 60), w('Q2', 332, 60),
-        w('North', 40, 80), w('1200', 190, 80), w('1350', 290, 80),
-        w('South', 40, 100), w('980', 190, 100), w('1010', 290, 100),
-      ];
+      final words = [w('Region', 60, 60), w('Q1', 232, 60), w('Q2', 332, 60), w('North', 40, 80), w('1200', 190, 80), w('1350', 290, 80), w('South', 40, 100), w('980', 190, 100), w('1010', 290, 100)];
       expect(extractTables(words).single, [
         ['Region', 'Q1', 'Q2'],
         ['North', '1200', '1350'],
