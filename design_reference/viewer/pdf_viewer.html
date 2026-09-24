@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;min-height:100%;margin:0;padding:0;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,16px);}.pt-safe{padding-top:env(safe-area-inset-top,20px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "inverse-on-surface": "#eef0ff", "outline": "#777587", "on-surface": "#171b26", "surface-container-high": "#e5e7f6", "on-tertiary": "#ffffff", "on-surface-variant": "#464555", "surface-tint": "#4d44e3", "secondary": "#5b4cc2", "inverse-primary": "#c3c0ff", "outline-variant": "#c7c4d8", "secondary-container": "#9386ff", "tertiary-fixed-dim": "#4edea3", "surface": "#faf8ff", "surface-container-highest": "#dfe2f1", "on-primary": "#ffffff", "error": "#ba1a1a", "on-tertiary-fixed-variant": "#005236", "on-secondary-container": "#290b92", "on-tertiary-fixed": "#002113", "error-container": "#ffdad6", "secondary-fixed": "#e4dfff", "surface-container-lowest": "#ffffff", "tertiary-container": "#006e4b", "secondary-fixed-dim": "#c7bfff", "inverse-surface": "#2c303b", "surface-bright": "#faf8ff", "primary": "#3525cd", "surface-variant": "#dfe2f1", "background": "#faf8ff", "primary-fixed-dim": "#c3c0ff", "on-primary-fixed": "#0f0069", "on-error": "#ffffff", "surface-container": "#ebedfc", "on-secondary": "#ffffff", "surface-container-low": "#f2f3ff", "on-tertiary-container": "#67f4b7", "on-background": "#171b26", "tertiary-fixed": "#6ffbbe", "primary-container": "#4f46e5", "surface-dim": "#d7d9e8", "tertiary": "#005338", "on-primary-fixed-variant": "#3323cc", "on-secondary-fixed": "#170065", "on-primary-container": "#dad7ff", "primary-fixed": "#e2dfff", "on-secondary-fixed-variant": "#4331a9", "on-error-container": "#93000a" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin": "1.25rem", "gutter-sm": "0.75rem", "gutter": "1rem", "margin-lg": "2rem", "space-xl": "2rem", "margin-sm": "1rem", "space-xs": "0.25rem", "space-md": "1rem", "space-sm": "0.5rem", "space-lg": "1.5rem" }, "fontFamily": { "label-md": ["Inter"], "body-sm": ["Inter"], "headline-sm": ["Inter"], "headline-lg": ["Inter"], "display-lg": ["Inter"], "label-sm": ["Inter"], "micro-caption": ["Inter"], "headline-md": ["Inter"], "body-lg": ["Inter"], "body-md": ["Inter"], "label-lg": ["Inter"], "display-lg-mobile": ["Inter"], "title-md": ["Inter"] }, "fontSize": { "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "body-sm": ["13px", { "lineHeight": "18px", "letterSpacing": "0.005em", "fontWeight": "400" }], "headline-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-lg": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.025em", "fontWeight": "700" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600" }], "micro-caption": ["10px", { "lineHeight": "12px", "letterSpacing": "0.04em", "fontWeight": "600" }], "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }], "display-lg-mobile": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "title-md": ["16px", { "lineHeight": "22px", "letterSpacing": "-0.01em", "fontWeight": "600" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-margin flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="Paperly Brand Mark" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1V2OMOs8Sg_jgv3GvbQioXEZLvR2B2OSFOfGO2qPCKXxMhrSSCBkOj2LYLhC82qPpfBlkgn06skyTYz549QgLQN8W8xPuzwu6mZChMR6AAb7Nr1cjInySLqu49-rTqmJ8KxnDlPDDmeFNkqfH8btiWchQKBtma-QRPp1xTd7_QFAbWS7SO8VQ580qIs0Rb12hnRkszGSF6Eg6GyuG2FDXEhFtRH9QZEftoPoYrNhfW6_AfXhv2Kd83IUOE"/><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface">Paperly</span><span class="text-outline-variant font-body-sm text-body-sm px-space-xs">/</span><span class="font-title-md text-title-md text-on-surface-variant truncate max-w-[130px]">Tools</span></div><div class="flex items-center gap-space-sm"><button aria-label="Search Documents" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high active:scale-95 transition-all"><span class="material-symbols-outlined text-[22px]">search</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-[0_2px_8px_-2px_rgba(79,70,229,0.35)]"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-surface"><div class="flex flex-col w-full relative select-none">
+<!-- Top Document Context Bar -->
+<div class="sticky top-0 z-30 w-full px-margin-sm py-space-xs bg-surface/90 backdrop-blur-md shadow-sm">
+<div class="flex items-center justify-between gap-space-xs">
+<!-- Back Action -->
+<button aria-label="Go back to document library" class="w-12 h-12 flex items-center justify-center rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[24px]">arrow_back</span>
+</button>
+<!-- Center Document Metadata -->
+<div class="flex-1 min-w-0 px-space-xs text-center flex flex-col items-center">
+<div class="flex items-center gap-1.5 max-w-full">
+<span class="material-symbols-outlined text-primary text-[16px] shrink-0">description</span>
+<h1 class="font-title-md text-title-md text-on-surface truncate tracking-tight">Q3_Financial_Report_Final.pdf</h1>
+</div>
+<div class="flex items-center justify-center gap-2 mt-0.5">
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface-variant">12 / 48</span>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-tertiary-container/15 text-tertiary font-micro-caption text-micro-caption">
+<span class="material-symbols-outlined text-[11px]" style="font-variation-settings: 'FILL' 1;">lock</span>
+            Encrypted
+          </span>
+</div>
+</div>
+<!-- Right Actions -->
+<div class="flex items-center">
+<button aria-label="Search within document" class="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface active:scale-90 transition-all" type="button">
+<span class="material-symbols-outlined text-[22px]">search</span>
+</button>
+<button aria-label="Remove bookmark" class="w-10 h-10 flex items-center justify-center rounded-full text-primary active:scale-90 transition-all" id="bookmarkBtn" type="button">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">bookmark</span>
+</button>
+<button aria-label="More document options" class="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface active:scale-90 transition-all" type="button">
+<span class="material-symbols-outlined text-[22px]">more_vert</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Document Viewport Canvas -->
+<div class="relative w-full px-space-sm py-space-md flex flex-col items-center justify-start bg-surface-container-low min-h-[740px]">
+<!-- Scrubber Quick Indicator Floating Tab (Right) -->
+<div class="fixed right-2 top-32 z-20 flex flex-col items-center gap-1 py-2 px-1.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md shadow-md text-on-surface-variant active:scale-95 transition-all cursor-pointer">
+<span class="material-symbols-outlined text-[16px]">unfold_more</span>
+<span class="font-micro-caption text-micro-caption font-semibold writing-vertical tracking-wide text-primary">P. 12</span>
+<div class="w-1.5 h-12 bg-surface-container rounded-full relative overflow-hidden my-0.5">
+<div class="absolute top-1/4 w-full h-3 bg-primary rounded-full"></div>
+</div>
+<span class="font-micro-caption text-micro-caption opacity-60">48</span>
+</div>
+<!-- The Paper Document Sheet (Page 12) -->
+<article class="relative w-full max-w-[440px] bg-surface-container-lowest rounded-xl shadow-xl shadow-on-surface/5 p-6 flex flex-col overflow-hidden transition-transform">
+<!-- Top Letterhead Strip -->
+<div class="flex items-center justify-between pb-4 border-b border-surface-container-high/60">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded bg-primary-container flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[14px]">account_balance</span>
+</div>
+<span class="font-micro-caption text-micro-caption uppercase tracking-wider text-outline">Apex Ledger Global Inc.</span>
+</div>
+<span class="font-micro-caption text-micro-caption text-outline">CONFIDENTIAL • SEC-FILING</span>
+</div>
+<!-- Document Header -->
+<div class="mt-4 mb-3">
+<div class="inline-block px-2 py-0.5 rounded bg-surface-container font-micro-caption text-micro-caption text-on-surface-variant tracking-wider uppercase mb-1">Section 4.3 • Q3 Audit</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface tracking-tight">EXECUTIVE FINANCIAL SUMMARY</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Fiscal Period: July 1 - September 30 • Currency in USD ($M)</p>
+</div>
+<!-- Highlighted Paragraph (Yellow Highlight Interaction) -->
+<div class="relative my-2 font-body-sm text-body-sm text-on-surface leading-relaxed">
+<span>Operating cash flow surged by </span>
+<mark class="bg-amber-200/90 text-on-surface px-1 py-0.5 rounded cursor-pointer selection:bg-amber-300">28.4% quarter-over-quarter</mark>
+<span>, primarily driven by enterprise contract renewals and improved receivables collection latency across EMEA operations. Total net liquidity expanded to </span>
+<!-- Purple/Indigo Highlight with Note Pin -->
+<mark class="relative inline-block bg-primary-fixed text-on-surface px-1 py-0.5 rounded cursor-pointer group">
+<span>$412.8M versus prior consensus</span>
+<span class="absolute -top-3 -right-2 w-4 h-4 rounded-full bg-primary text-on-primary flex items-center justify-center text-[10px] shadow-sm">
+<span class="material-symbols-outlined text-[10px]">chat_bubble</span>
+</span>
+</mark>
+<span>, positioning capital reserves for targeted Q4 strategic infrastructure expansion.</span>
+</div>
+<!-- Financial Metric Cards & Micro Sparkbars -->
+<div class="my-3 p-3 rounded-lg bg-surface-container-low flex flex-col gap-2.5">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Adjusted EBITDA Margin</span>
+<span class="font-title-md text-title-md text-primary font-bold">34.2%</span>
+</div>
+<!-- Inline Visual Bar Chart Representation -->
+<div class="w-full space-y-1.5 pt-1">
+<div class="flex items-center justify-between font-micro-caption text-micro-caption text-on-surface-variant">
+<span>Q1 '24</span>
+<div class="w-3/5 bg-surface-container-highest rounded-full h-2 overflow-hidden flex">
+<div class="bg-primary/50 h-full rounded-full" style="width: 62%;"></div>
+</div>
+<span class="font-semibold">$142.0M</span>
+</div>
+<div class="flex items-center justify-between font-micro-caption text-micro-caption text-on-surface-variant">
+<span>Q2 '24</span>
+<div class="w-3/5 bg-surface-container-highest rounded-full h-2 overflow-hidden flex">
+<div class="bg-primary/70 h-full rounded-full" style="width: 78%;"></div>
+</div>
+<span class="font-semibold">$178.5M</span>
+</div>
+<div class="flex items-center justify-between font-micro-caption text-micro-caption text-on-surface">
+<span class="font-bold text-primary">Q3 '24</span>
+<div class="w-3/5 bg-surface-container-highest rounded-full h-2 overflow-hidden flex relative">
+<div class="bg-primary h-full rounded-full" style="width: 93%;"></div>
+</div>
+<span class="font-bold text-primary">$214.2M</span>
+</div>
+</div>
+</div>
+<!-- Annotated Freehand Drawing / Pen Layer Simulation -->
+<div class="relative my-2 py-1">
+<!-- SVG Doodle Underline & Pen Annotation Arrow -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" fill="none" viewbox="0 0 360 80">
+<!-- Curled emphasis arrow pointing to variance figure -->
+<path d="M 285 24 C 270 5, 230 10, 205 28 C 190 38, 175 42, 140 38" stroke="#4f46e5" stroke-dasharray="3 3" stroke-linecap="round" stroke-width="2"></path>
+<path d="M 144 32 L 138 39 L 146 43" stroke="#4f46e5" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<div class="flex items-baseline justify-between">
+<p class="font-label-md text-label-md text-on-surface font-semibold">Net Recurring Revenue (ARR):</p>
+<div class="relative">
+<span class="font-title-md text-title-md font-bold text-tertiary">$842.1M</span>
+<span class="inline-block -rotate-6 ml-1 px-1.5 py-0.2 rounded bg-tertiary-fixed font-micro-caption text-micro-caption text-on-tertiary-fixed font-bold">+18.6%</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Consolidated retention rate preserved at 97.4%, representing top-decile performance benchmarks.</p>
+</div>
+<!-- Document Sign-off stamp watermark / validation badge -->
+<div class="mt-4 pt-3 flex items-center justify-between border-t border-surface-container-high/60">
+<div class="flex items-center gap-2">
+<div class="w-5 h-5 rounded-full bg-tertiary flex items-center justify-center text-on-tertiary">
+<span class="material-symbols-outlined text-[13px]">verified_user</span>
+</div>
+<span class="font-micro-caption text-micro-caption text-on-surface-variant font-medium">Cryptographically Certified Hash</span>
+</div>
+<span class="font-micro-caption text-micro-caption font-mono text-outline">pg_0012_rev4</span>
+</div>
+<!-- Page Fold / Tactile Aesthetic Edge Corner -->
+<div class="absolute bottom-0 right-0 w-5 h-5 bg-gradient-to-tl from-surface-container-high via-surface-container to-transparent pointer-events-none rounded-tl"></div>
+</article>
+<!-- Visual Page Peeks (Next page preview hint) -->
+<div class="w-full max-w-[420px] h-3 bg-surface-container-highest/60 rounded-b-xl -mt-1 shadow-sm opacity-70"></div>
+</div>
+<!-- FLOATING ANNOTATION CONTROLS (Sticky / Docked near thumb-reach bottom) -->
+<div class="fixed bottom-20 inset-x-0 z-40 px-margin-sm pointer-events-none flex flex-col items-center">
+<!-- SUB-TOOLBAR: Annotation Style Options (Visible when Annotate mode is active) -->
+<div class="pointer-events-auto mb-2 w-full max-w-sm rounded-2xl bg-surface-container-lowest/95 backdrop-blur-xl shadow-xl shadow-on-surface/10 p-2 flex flex-col gap-2 transition-all duration-200" id="annotationSubBar">
+<!-- Top Row: Annotation Tool Types -->
+<div class="flex items-center justify-between gap-1 px-1">
+<!-- Highlight Tool (Selected) -->
+<button aria-label="Highlighter Tool" class="tool-btn flex flex-col items-center justify-center w-11 h-11 rounded-xl bg-primary-fixed text-primary shadow-sm transition-transform active:scale-90" type="button">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">ink_highlighter</span>
+<div class="w-1.5 h-1.5 rounded-full bg-amber-400 mt-0.5"></div>
+</button>
+<!-- Underline Tool -->
+<button aria-label="Underline Tool" class="tool-btn flex flex-col items-center justify-center w-11 h-11 rounded-xl text-on-surface-variant hover:bg-surface-container active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-[20px]">format_underlined</span>
+<div class="w-1.5 h-1.5 rounded-full opacity-0 mt-0.5"></div>
+</button>
+<!-- Strike Tool -->
+<button aria-label="Strikethrough Tool" class="tool-btn flex flex-col items-center justify-center w-11 h-11 rounded-xl text-on-surface-variant hover:bg-surface-container active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-[20px]">strikethrough_s</span>
+<div class="w-1.5 h-1.5 rounded-full opacity-0 mt-0.5"></div>
+</button>
+<!-- Pen / Freehand Tool -->
+<button aria-label="Pen Drawing Tool" class="tool-btn flex flex-col items-center justify-center w-11 h-11 rounded-xl text-on-surface-variant hover:bg-surface-container active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+<div class="w-1.5 h-1.5 rounded-full opacity-0 mt-0.5"></div>
+</button>
+<!-- Note / Comment Tool -->
+<button aria-label="Comment Note Tool" class="tool-btn flex flex-col items-center justify-center w-11 h-11 rounded-xl text-on-surface-variant hover:bg-surface-container active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-[20px]">sticky_note_2</span>
+<div class="w-1.5 h-1.5 rounded-full opacity-0 mt-0.5"></div>
+</button>
+<!-- Stamp Tool -->
+<button aria-label="Document Stamp Tool" class="tool-btn flex flex-col items-center justify-center w-11 h-11 rounded-xl text-on-surface-variant hover:bg-surface-container active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-[20px]">approval</span>
+<div class="w-1.5 h-1.5 rounded-full opacity-0 mt-0.5"></div>
+</button>
+</div>
+<!-- Bottom Row: Color Swatches + History (Undo/Redo) -->
+<div class="flex items-center justify-between pt-1 px-1 border-t border-surface-container-high/60">
+<!-- Palette Switcher -->
+<div class="flex items-center gap-2">
+<!-- Yellow Dot (Active) -->
+<button aria-label="Color Yellow" class="w-7 h-7 rounded-full bg-amber-300 ring-2 ring-primary ring-offset-2 ring-offset-surface-container-lowest flex items-center justify-center active:scale-90 transition-all" type="button">
+<span class="material-symbols-outlined text-on-surface text-[14px] font-bold">check</span>
+</button>
+<!-- Indigo Dot -->
+<button aria-label="Color Indigo" class="w-7 h-7 rounded-full bg-primary active:scale-90 transition-all" type="button"></button>
+<!-- Mint Dot -->
+<button aria-label="Color Mint Green" class="w-7 h-7 rounded-full bg-tertiary-fixed-dim active:scale-90 transition-all" type="button"></button>
+<!-- Coral Dot -->
+<button aria-label="Color Coral Red" class="w-7 h-7 rounded-full bg-rose-400 active:scale-90 transition-all" type="button"></button>
+</div>
+<!-- History Triggers: Undo & Redo (Strict 44px tap targets) -->
+<div class="flex items-center gap-0.5">
+<button aria-label="Undo Annotation" class="w-11 h-11 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container active:scale-90 transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">undo</span>
+</button>
+<button aria-label="Redo Annotation" class="w-11 h-11 rounded-lg flex items-center justify-center text-outline-variant hover:bg-surface-container active:scale-90 transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">redo</span>
+</button>
+</div>
+</div>
+</div>
+<!-- PRIMARY FLOATING BOTTOM DOCK -->
+<nav aria-label="Document Reader Actions" class="pointer-events-auto w-full max-w-sm h-14 rounded-full bg-surface-container-lowest/90 backdrop-blur-xl shadow-2xl shadow-on-surface/15 px-2 flex items-center justify-between">
+<!-- 1. Pages / Thumbnails Grid Modal Trigger -->
+<button aria-label="View all pages thumbnail grid" class="flex flex-col items-center justify-center w-12 h-11 rounded-full text-on-surface-variant hover:text-on-surface active:scale-90 transition-all" type="button">
+<span class="material-symbols-outlined text-[22px]">thumbnail_bar</span>
+<span class="font-micro-caption text-micro-caption">Pages</span>
+</button>
+<!-- 2. Annotate (ACTIVE State: Deep Indigo Pill Fill) -->
+<button aria-label="Toggle Annotation mode (Active)" class="flex items-center gap-1.5 px-3.5 h-10 rounded-full bg-primary text-on-primary shadow-md shadow-primary/30 active:scale-95 transition-all" id="toggleAnnotateBtn" type="button">
+<span class="material-symbols-outlined text-[20px]">draw</span>
+<span class="font-label-sm text-label-sm font-semibold">Annotate</span>
+</button>
+<!-- 3. eSign Stamp Action -->
+<button aria-label="Insert digital signature" class="flex flex-col items-center justify-center w-12 h-11 rounded-full text-on-surface-variant hover:text-on-surface active:scale-90 transition-all" type="button">
+<span class="material-symbols-outlined text-[22px]">signature</span>
+<span class="font-micro-caption text-micro-caption">Sign</span>
+</button>
+<!-- 4. Ask AI Quick Assist -->
+<button aria-label="Paperly AI Document Summary" class="relative flex flex-col items-center justify-center w-12 h-11 rounded-full text-on-surface-variant hover:text-primary active:scale-90 transition-all group" type="button">
+<span class="material-symbols-outlined text-[22px] group-hover:text-primary">smart_toy</span>
+<span class="font-micro-caption text-micro-caption">Ask AI</span>
+<!-- Sparkle Micro Badge -->
+<span class="absolute top-1 right-2 w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span>
+</button>
+<!-- 5. Share / Export Action -->
+<button aria-label="Share or export PDF" class="flex flex-col items-center justify-center w-12 h-11 rounded-full text-on-surface-variant hover:text-on-surface active:scale-90 transition-all" type="button">
+<span class="material-symbols-outlined text-[22px]">ios_share</span>
+<span class="font-micro-caption text-micro-caption">Share</span>
+</button>
+</nav>
+</div>
+</div>
+<script>
+  (function() {
+    // Quick interactive toggle for the floating annotation sub-toolbar
+    const toggleAnnotateBtn = document.getElementById('toggleAnnotateBtn');
+    const annotationSubBar = document.getElementById('annotationSubBar');
+    const bookmarkBtn = document.getElementById('bookmarkBtn');
+
+    if (toggleAnnotateBtn && annotationSubBar) {
+      toggleAnnotateBtn.addEventListener('click', () => {
+        const isHidden = annotationSubBar.classList.contains('hidden');
+        if (isHidden) {
+          annotationSubBar.classList.remove('hidden');
+          toggleAnnotateBtn.classList.add('bg-primary', 'text-on-primary', 'shadow-primary/30');
+          toggleAnnotateBtn.classList.remove('text-on-surface-variant');
+        } else {
+          annotationSubBar.classList.add('hidden');
+          toggleAnnotateBtn.classList.remove('bg-primary', 'text-on-primary', 'shadow-primary/30');
+          toggleAnnotateBtn.classList.add('text-on-surface-variant');
+        }
+      });
+    }
+
+    if (bookmarkBtn) {
+      bookmarkBtn.addEventListener('click', () => {
+        const icon = bookmarkBtn.querySelector('.material-symbols-outlined');
+        const isFilled = icon.style.fontVariationSettings.includes("'FILL' 1");
+        if (isFilled) {
+          icon.style.fontVariationSettings = "'FILL' 0";
+          bookmarkBtn.classList.remove('text-primary');
+          bookmarkBtn.classList.add('text-on-surface-variant');
+        } else {
+          icon.style.fontVariationSettings = "'FILL' 1";
+          bookmarkBtn.classList.add('text-primary');
+          bookmarkBtn.classList.remove('text-on-surface-variant');
+        }
+      });
+    }
+
+    // Interactive switch for tools
+    const toolButtons = document.querySelectorAll('.tool-btn');
+    toolButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        toolButtons.forEach(b => {
+          b.classList.remove('bg-primary-fixed', 'text-primary');
+          b.classList.add('text-on-surface-variant');
+          const indicator = b.querySelector('div');
+          if (indicator) indicator.classList.add('opacity-0');
+        });
+        btn.classList.add('bg-primary-fixed', 'text-primary');
+        btn.classList.remove('text-on-surface-variant');
+        const activeIndicator = btn.querySelector('div');
+        if (activeIndicator) activeIndicator.classList.remove('opacity-0');
+      });
+    });
+  })();
+</script></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.03)]" data-active-classes="text-primary font-semibold"><div class="flex justify-around items-center h-16 px-space-sm"><a class="group flex flex-col items-center justify-center min-w-[64px] h-11 text-on-surface-variant hover:text-on-surface active:scale-95 transition-all" data-path="home" href="#"><span class="material-symbols-outlined text-[24px]">grid_view</span><span class="font-label-sm text-label-sm mt-0.5">Home</span><span class="w-4 h-[3px] rounded-full bg-primary opacity-0 group-[.active]:opacity-100 shadow-[0_0_8px_rgba(79,70,229,0.5)] mt-0.5 transition-opacity"></span></a><a class="group flex flex-col items-center justify-center min-w-[64px] h-11 text-on-surface-variant hover:text-on-surface active:scale-95 transition-all" data-path="files" href="#"><span class="material-symbols-outlined text-[24px]">folder_copy</span><span class="font-label-sm text-label-sm mt-0.5">Files</span><span class="w-4 h-[3px] rounded-full bg-primary opacity-0 group-[.active]:opacity-100 shadow-[0_0_8px_rgba(79,70,229,0.5)] mt-0.5 transition-opacity"></span></a><a class="group flex flex-col items-center justify-center min-w-[64px] h-11 text-on-surface-variant hover:text-on-surface active:scale-95 transition-all" data-path="tools" href="#"><span class="material-symbols-outlined text-[24px]">auto_fix_high</span><span class="font-label-sm text-label-sm mt-0.5">Tools</span><span class="w-4 h-[3px] rounded-full bg-primary opacity-0 group-[.active]:opacity-100 shadow-[0_0_8px_rgba(79,70,229,0.5)] mt-0.5 transition-opacity"></span></a><a class="group flex flex-col items-center justify-center min-w-[64px] h-11 text-on-surface-variant hover:text-on-surface active:scale-95 transition-all" data-path="settings" href="#"><span class="material-symbols-outlined text-[24px]">tune</span><span class="font-label-sm text-label-sm mt-0.5">Settings</span><span class="w-4 h-[3px] rounded-full bg-primary opacity-0 group-[.active]:opacity-100 shadow-[0_0_8px_rgba(79,70,229,0.5)] mt-0.5 transition-opacity"></span></a></div></nav></body></html>

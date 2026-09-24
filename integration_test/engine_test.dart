@@ -1,0 +1,232 @@
+// On-device verification of the real PDF / OCR engines (PDFium, Syncfusion, ML Kit, Tesseract).
+// Run: flutter test integration_test/engine_test.dart -d <device>
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+import 'package:integration_test/integration_test.dart';
+import 'package:paperly/core/ocr/ocr_service.dart';
+import 'package:paperly/core/ocr/searchable_pdf.dart';
+import 'package:paperly/core/pdf/image_pdf.dart';
+import 'package:paperly/core/pdf/pdfium_edit.dart';
+import 'package:paperly/core/pdf/redaction.dart';
+import 'package:paperly/core/pdf/pdf_ops.dart';
+import 'package:paperly/core/pdf/sf_ops.dart';
+import 'package:paperly/features/pdf_editor/edit_items.dart';
+import 'package:paperly/features/page_organizer/crop_screen.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:pdf/pdf.dart' show PdfPageFormat;
+import 'package:pdf/widgets.dart' as pw;
+import 'package:pdfrx/pdfrx.dart';
+import 'package:syncfusion_flutter_pdf/pdf.dart' as sf;
+
+import 'arabic_sample.dart';
+
+late Directory tmp;
+
+Future<String> write(String name, List<int> bytes) async {
+  final f = File('${tmp.path}/$name');
+  await f.writeAsBytes(bytes);
+  return f.path;
+}
+
+/// Text PDF with [pages] pages; page N contains "Page N marker".
+Future<String> textPdf(String name, int pages) async {
+  final doc = pw.Document();
+  for (var i = 1; i <= pages; i++) {
+    doc.addPage(pw.Page(pageFormat: PdfPageFormat.a4, build: (_) => pw.Text('Page $i marker invoice', style: const pw.TextStyle(fontSize: 24))));
+  }
+  return write(name, await doc.save());
+}
+
+Future<List<String>> texts(Uint8List pdf, {String? password}) async {
+  final d = await PdfDocument.openData(pdf, passwordProvider: password == null ? null : () => password, firstAttemptByEmptyPassword: password == null);
+  try {
+    return [for (final p in d.pages) await pageText(p)];
+  } finally {
+    await d.dispose();
+  }
+}
+
+/// Image-only "scan": large black text on white, rendered with the image package's bitmap font.
+Future<String> scanPdf() async {
+  final im = img.Image(width: 1240, height: 1754);
+  img.fill(im, color: img.ColorRgb8(255, 255, 255));
+  var y = 120;
+  for (final line in ['PAPERLY INVOICE', 'TOTAL 1893.87', 'TERMINATION CLAUSE SEVEN']) {
+    img.drawString(im, line, font: img.arial48, x: 100, y: y, color: img.ColorRgb8(0, 0, 0));
+    y += 110;
+  }
+  final big = img.copyResize(im, width: 2480); // ~300 DPI glyph size for the recogniser
+  final jpg = await write('scan.jpg', img.encodeJpg(big, quality: 92));
+  return write('scan.pdf', await imagesToPdf([ImageInput(jpg)], const ImagePdfOptions(marginPt: 0, paper: PaperSize.fitImage)));
+}
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    await pdfrxFlutterInitialize();
+    tmp = await Directory('${(await getTemporaryDirectory()).path}/engine_test').create(recursive: true);
+  });
+
+  testWidgets('merge, split, reorganize keep text and page order', (t) async {
+    final a = await textPdf('a.pdf', 3), b = await textPdf('b.pdf', 2);
+    final merged = await mergePdfs([(path: a, password: null), (path: b, password: null)]);
+    final mt = await texts(merged);
+    expect(mt.length, 5);
+    expect(mt[3], contains('Page 1 marker'));
+
+    final m = await write('m.pdf', merged);
+    final parts = await splitPdf(m, [
+      [1, 2],
+      [5],
+    ]);
+    expect(parts.length, 2);
+    expect((await texts(parts[1])).single, contains('Page 2 marker'));
+
+    final re = await reorganizePdf(m, const [PageSpec(3), PageSpec(1, quarterTurns: 1), PageSpec(1)]);
+    final rt = await texts(re);
+    expect(rt.length, 3);
+    expect(rt.first, contains('Page 3 marker'));
+    final d = await PdfDocument.openData(re);
+    expect(d.pages[1].rotation, PdfPageRotation.clockwise90);
+    await d.dispose();
+  });
+
+  testWidgets('compression reports real sizes; light keeps text', (t) async {
+    final src = await textPdf('c.pdf', 4);
+    final light = await recompressPdf(await File(src).readAsBytes());
+    expect((await texts(light)).first, contains('Page 1 marker'));
+    final raster = await () async {
+      final doc = await openForProcessing(src);
+      try {
+        return await jpegPagesToPdf(doc.pages.length, (i) async {
+          final r = await renderPageBgra(doc.pages[i], 100);
+          return (jpeg: await encodeBgra(r.bgra, r.width, r.height, quality: 50), widthPt: doc.pages[i].width, heightPt: doc.pages[i].height);
+        });
+      } finally {
+        await doc.dispose();
+      }
+    }();
+    expect((await texts(raster)).length, 4);
+  });
+
+  testWidgets('design marks, protection, unlock, metadata, flatten', (t) async {
+    final src = await textPdf('d.pdf', 2);
+    final fonts = Fonts(
+      (await rootBundle.load('assets/fonts/Inter-Regular.ttf')).buffer.asUint8List(),
+      (await rootBundle.load('assets/fonts/NotoNaskhArabic-Regular.ttf')).buffer.asUint8List(),
+    );
+    final wm = await applyDesign(await File(src).readAsBytes(), fonts, const DesignSpec(kind: DesignKind.pageNumbers, numberFormat: NumberFormatKind.nOfTotal));
+    final wt = await texts(wm);
+    expect(wt[1], contains('2 / 2'));
+
+    final prot = await protectPdf(await File(src).readAsBytes(), userPassword: 'secret-123');
+    final protPath = await write('p.pdf', prot);
+    await expectLater(PdfDocument.openFile(protPath, passwordProvider: () => null), throwsA(isA<PdfPasswordException>()));
+    expect((await texts(prot, password: 'secret-123')).first, contains('Page 1 marker'));
+    final unlocked = await resavePdf(protPath, password: 'secret-123', removeSecurity: true);
+    expect((await texts(unlocked)).first, contains('Page 1 marker'));
+
+    final meta = await readMetadata(await File(src).readAsBytes());
+    final clean = await readMetadata(await removeMetadata(await File(src).readAsBytes()));
+    expect(clean.fields.containsKey('producer') && clean.fields['producer']!.isNotEmpty, isFalse, reason: 'producer removed (was ${meta.fields})');
+
+    final flat = await flattenPdf(await File(src).readAsBytes());
+    expect((await texts(flat)).length, 2);
+  });
+
+  testWidgets('OCR (ML Kit) + invisible text layer makes a scan searchable', (t) async {
+    final scan = await scanPdf();
+    expect((await texts(await File(scan).readAsBytes())).first.trim(), isEmpty, reason: 'image-only input');
+    final r = await ocrPdf(scan, service: OcrService(), language: OcrLanguage.en, workDir: tmp);
+    expect(r.pages.single.ocr.text.toUpperCase(), contains('INVOICE'));
+    final out = await applyTextLayer(scan, r.pages);
+    await verifySearchable(out, r.pages);
+    final text = (await texts(out)).first.toUpperCase();
+    expect(text, contains('INVOICE'));
+    expect(text, contains('TERMINATION'));
+  });
+
+  testWidgets('Arabic OCR via Tesseract (ara+eng) returns Arabic words with boxes', (t) async {
+    final path = await write('ar.jpg', base64Decode(arabicSampleJpegBase64));
+    final page = await TesseractEngine().recognize(path);
+    expect(page.lines, isNotEmpty);
+    expect(isArabicText(page.text), isTrue, reason: page.text);
+    expect(page.lines.expand((l) => l.words).every((w) => w.box.width > 0), isTrue);
+  });
+
+  testWidgets('editor: add text, replace existing text (new glyphs), whiteout, markup, ink', (t) async {
+    final src = await textPdf('e.pdf', 1);
+    final objs = await pdfiumRead(src, (e) => e.withPage(0, (p) => [for (final o in p.textObjects()) (o.index, o.text)]));
+    final target = objs.firstWhere((o) => o.$2.contains('marker'));
+    final out = await applyEdits(src, [
+      TextItem(page: 0, box: const Rect.fromLTWH(50, 300, 300, 20), text: 'Added PAPERLY note', size: 14),
+      WhiteoutItem(page: 0, box: const Rect.fromLTWH(40, 500, 100, 40)),
+      MarkupItem(page: 0, kind: MarkupKind.highlight, viewRects: const [Rect.fromLTWH(40, 40, 100, 20)], pageRects: const [Rect.fromLTRB(40, 780, 140, 800)]),
+      InkItem(page: 0, strokes: const [[Offset(60, 600), Offset(120, 650), Offset(200, 610)]]),
+    ], objectEdits: [ObjectEdit(page: 0, index: target.$1, newText: 'Page 1 shifted by Zhivago')]);
+    final text = (await texts(out)).single;
+    expect(text, contains('Added PAPERLY note'));
+    expect(text, contains('Zhivago'), reason: text);
+    expect(text, isNot(contains('marker')));
+  });
+
+  testWidgets('true redaction removes text and verifies; untouched pages keep text', (t) async {
+    final src = await textPdf('r.pdf', 2);
+    final doc = await PdfDocument.openFile(src);
+    final boxes = await findTermRects(doc, 'invoice');
+    await doc.dispose();
+    expect(boxes.keys.toSet(), {0, 1});
+    final out = await redactPdf(src, boxes, mustNotContain: const ['invoice'], dpi: 120);
+    final all = await texts(out);
+    expect(all.length, 2);
+    expect(all.join(' ').toLowerCase(), isNot(contains('invoice')));
+
+    final one = await redactPdf(src, {0: const [Rect.fromLTWH(0, 0, 100, 100)]}, dpi: 100);
+    final ot = await texts(one);
+    expect(ot[0].trim(), isEmpty);
+    expect(ot[1], contains('Page 2 marker'));
+  });
+
+  testWidgets('forms: read AcroForm fields, fill + flatten', (t) async {
+    final d = sf.PdfDocument();
+    final page = d.pages.add();
+    d.form.fields.add(sf.PdfTextBoxField(page, 'full_name', const Rect.fromLTWH(50, 50, 250, 24)));
+    d.form.fields.add(sf.PdfCheckBoxField(page, 'agree', const Rect.fromLTWH(50, 100, 18, 18)));
+    final bytes = Uint8List.fromList(await d.save());
+    d.dispose();
+    final fields = await readFormFields(bytes);
+    expect(fields.map((f) => f.kind), [FormFieldKind.text, FormFieldKind.checkbox]);
+    final filled = await fillFormFields(bytes, {0: 'Alice Example', 1: true});
+    final again = await readFormFields(filled);
+    expect(again.first.text, 'Alice Example');
+    expect(again[1].checked, isTrue);
+    final flat = await fillFormFields(bytes, {0: 'Alice Example'}, flatten: true);
+    expect((await texts(flat)).single, contains('Alice Example'));
+  });
+
+  testWidgets('crop pages, then edits land where placed on a page with an offset box', (t) async {
+    final src = await textPdf('crop.pdf', 2);
+    final cropped = await cropPdf(src, const Rect.fromLTRB(.1, .05, .9, .5));
+    final d = await PdfDocument.openData(cropped);
+    expect(d.pages.first.width, closeTo(PdfPageFormat.a4.width * .8, 2));
+    expect(d.pages.first.height, closeTo(PdfPageFormat.a4.height * .45, 2));
+    await d.dispose();
+
+    final cpath = await write('cropped.pdf', cropped);
+    final out = await applyEdits(cpath, [TextItem(page: 0, box: const Rect.fromLTWH(20, 30, 220, 20), text: 'ORIGINTEST', size: 14)]);
+    final od = await PdfDocument.openData(out);
+    final page = od.pages.first;
+    final text = await page.loadStructuredText();
+    final i = text.fullText.indexOf('ORIGINTEST');
+    expect(i, greaterThanOrEqualTo(0), reason: text.fullText);
+    final r = text.charRects[i].toRect(page: page, scaledPageSize: Size(page.width, page.height));
+    expect(r.left, closeTo(20, 4), reason: 'x relative to the visible (cropped) page');
+    expect(r.bottom, closeTo(30 + 14 * .9, 5), reason: 'baseline relative to the visible page');
+    await od.dispose();
+  });
+}

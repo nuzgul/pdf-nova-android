@@ -1,0 +1,169 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../core/design_system/design_system.dart';
+import '../core/providers.dart';
+import '../core/utilities/l10n_x.dart';
+import '../core/pdf/sf_ops.dart' show DesignKind;
+import '../core/ai/ai_service.dart' show AiTask;
+import '../features/ai/ai_assistant_screen.dart';
+import '../features/compare/compare_screen.dart';
+import '../features/compression/compress_screen.dart';
+import '../features/conversion/simple_tools.dart';
+import '../features/conversion/web_office_screens.dart';
+import '../features/files/files_screen.dart';
+import '../features/forms/forms_screen.dart';
+import '../features/image_to_pdf/image_to_pdf_screen.dart';
+import '../features/merge/merge_screen.dart';
+import '../features/ocr/ocr_screen.dart';
+import '../features/ocr/receipt_screen.dart';
+import '../features/scan_review/scan_export_screen.dart';
+import '../features/scan_review/scan_review_screen.dart';
+import '../features/scanner/scan_session.dart';
+import '../features/scanner/scanner_screen.dart';
+import '../features/page_organizer/crop_screen.dart';
+import '../features/page_organizer/organize_screen.dart';
+import '../features/pdf_editor/editor_workspace.dart';
+import '../features/pdf_editor/page_edit_canvas.dart' show CanvasTool;
+import '../features/pdf_to_image/pdf_to_image_screen.dart';
+import '../features/protection/protection_screens.dart';
+import '../features/read_aloud/read_aloud_screen.dart';
+import '../features/redaction/redact_screen.dart';
+import '../features/sign/sign_screen.dart';
+import '../features/split/split_screen.dart';
+import '../features/tables/tables_screen.dart';
+import '../features/watermark/design_screen.dart';
+import '../features/home/home_screen.dart';
+import '../features/home/search_screen.dart';
+import '../features/onboarding/onboarding_screen.dart';
+import '../features/premium/premium_screen.dart';
+import '../features/settings/info_screens.dart';
+import '../features/settings/settings_screen.dart';
+import '../features/tools/tools_screen.dart';
+import '../features/viewer/pdf_viewer_screen.dart';
+import 'shell.dart';
+
+final rootNavigatorKey = GlobalKey<NavigatorState>();
+
+String? _doc(GoRouterState s) => s.uri.queryParameters['doc'];
+String _q(GoRouterState s, String k) => s.uri.queryParameters[k] ?? '';
+
+/// Root-navigator route (full screen, tab state preserved underneath).
+GoRoute _flow(String path, Widget Function(GoRouterState s) build) =>
+    GoRoute(path: path, parentNavigatorKey: rootNavigatorKey, builder: (_, s) => build(s));
+
+final routerProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    navigatorKey: rootNavigatorKey,
+    initialLocation: '/home',
+    redirect: (context, state) {
+      final done = ref.read(settingsProvider).onboardingDone;
+      if (!done && state.matchedLocation != '/onboarding') return '/onboarding';
+      return null;
+    },
+    routes: [
+      GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => PaperlyShell(navigationShell: shell),
+        branches: [
+          StatefulShellBranch(routes: [GoRoute(path: '/home', builder: (_, _) => const HomeScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: '/files', builder: (_, _) => const FilesScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: '/tools', builder: (_, _) => const ToolsScreen())]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen(), routes: [
+              GoRoute(path: 'help', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const HelpScreen()),
+              GoRoute(path: 'about', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const AboutScreen()),
+              GoRoute(path: 'privacy', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const PrivacyScreen()),
+            ]),
+          ]),
+        ],
+      ),
+      GoRoute(path: '/search', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const SearchScreen()),
+      GoRoute(path: '/premium', parentNavigatorKey: rootNavigatorKey, pageBuilder: (_, s) => MaterialPage(fullscreenDialog: true, key: s.pageKey, child: const PremiumScreen())),
+      GoRoute(
+        path: '/viewer',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, s) => PdfViewerScreen(
+          docId: _doc(s) ?? '',
+          readingMode: s.uri.queryParameters['reading'] == '1',
+          initialPage: int.tryParse(s.uri.queryParameters['page'] ?? ''),
+        ),
+      ),
+      GoRoute(path: '/image', parentNavigatorKey: rootNavigatorKey, builder: (_, s) => _ImageViewer(docId: _doc(s) ?? '')),
+      _flow('/merge', (s) => MergeScreen(initialDocId: _doc(s))),
+      _flow('/scanner', (s) => ScannerScreen(
+            mode: scanModeFrom(_q(s, 'mode')),
+            autoCapture: _q(s, 'auto') == '1',
+            replacePageId: s.uri.queryParameters['replace'],
+            fromReview: _q(s, 'fromReview') == '1',
+          )),
+      _flow('/scan-review', (s) => const ScanReviewScreen()),
+      _flow('/scan-export', (s) => const ScanExportScreen()),
+      _flow('/ocr', (s) => OcrScreen(docId: _doc(s) ?? '', searchable: _q(s, 'searchable') == '1')),
+      _flow('/receipt', (s) => ReceiptScreen(docId: _doc(s) ?? '')),
+      _flow('/split', (s) => SplitScreen(docId: _doc(s) ?? '', extract: _q(s, 'mode') == 'extract')),
+      _flow('/crop', (s) => CropScreen(docId: _doc(s) ?? '')),
+      _flow('/organize', (s) => OrganizeScreen(docId: _doc(s) ?? '')),
+      _flow('/image-to-pdf', (s) => const ImageToPdfScreen()),
+      _flow('/pdf-to-image', (s) => PdfToImageScreen(docId: _doc(s) ?? '', png: _q(s, 'format') == 'png', currentPage: int.tryParse(_q(s, 'page')))),
+      _flow('/pdf-to-text', (s) => PdfToTextScreen(docId: _doc(s) ?? '')),
+      _flow('/text-to-pdf', (s) => const TextToPdfScreen()),
+      _flow('/compress', (s) => CompressScreen(docId: _doc(s) ?? '')),
+      _flow('/protect', (s) => ProtectScreen(docId: _doc(s) ?? '')),
+      _flow('/unlock', (s) => UnlockScreen(docId: _doc(s) ?? '')),
+      _flow('/metadata', (s) => MetadataScreen(docId: _doc(s) ?? '')),
+      _flow('/flatten', (s) => FlattenScreen(docId: _doc(s) ?? '')),
+      _flow('/repair', (s) => RepairScreen(docId: _doc(s) ?? '')),
+      _flow('/editor', (s) => EditorWorkspace(docId: _doc(s) ?? '', mode: EditorMode.editor, pickImage: _q(s, 'tab') == 'image')),
+      _flow('/annotate', (s) => EditorWorkspace(docId: _doc(s) ?? '', mode: EditorMode.annotate, initialTool: _q(s, 'tool') == 'whiteout' ? CanvasTool.whiteout : null)),
+      _flow('/sign', (s) => SignScreen(docId: _doc(s) ?? '')),
+      _flow('/forms', (s) => FormsScreen(docId: _doc(s) ?? '')),
+      _flow('/redact', (s) => RedactScreen(docId: _doc(s) ?? '')),
+      _flow('/read-aloud', (s) => ReadAloudScreen(docId: _doc(s) ?? '', initialPage: (int.tryParse(_q(s, 'page')) ?? 1) - 1)),
+      _flow('/ai/:task', (s) => AiAssistantScreen(
+            docIds: [?_doc(s)],
+            task: AiTask.values.asNameMap()[s.pathParameters['task']] ?? AiTask.ask,
+            focusActions: _q(s, 'focus') == 'actions',
+          )),
+      _flow('/web-to-pdf', (s) => const WebToPdfScreen()),
+      _flow('/convert', (s) => OfficeConvertScreen(fromPdf: _q(s, 'dir') == 'from_pdf', docId: _doc(s))),
+      _flow('/compare', (s) => CompareScreen(initialDocId: _doc(s))),
+      _flow('/tables', (s) => TablesScreen(docId: _doc(s) ?? '')),
+      _flow('/design', (s) => DesignScreen(
+            docId: _doc(s) ?? '',
+            kind: switch (_q(s, 'type')) {
+              'page_numbers' => DesignKind.pageNumbers,
+              'header_footer' => DesignKind.headerFooter,
+              'stamp' => DesignKind.stamp,
+              _ => DesignKind.watermark,
+            },
+          )),
+    ],
+    errorBuilder: (context, state) => Scaffold(
+      appBar: PaperlyFlowHeader(title: context.l10n.appName),
+      body: PaperlyErrorState(title: context.l10n.errTitle, message: context.l10n.toolDisabledNotReady),
+    ),
+  );
+});
+
+class _ImageViewer extends ConsumerWidget {
+  const _ImageViewer({required this.docId});
+  final String docId;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return FutureBuilder(
+      future: ref.read(documentRepositoryProvider).byId(docId),
+      builder: (context, snap) {
+        final d = snap.data;
+        return Scaffold(
+          backgroundColor: Colors.black,
+          appBar: PaperlyFlowHeader(title: d?.displayName ?? ''),
+          body: d == null ? const SizedBox() : InteractiveViewer(maxScale: 8, child: Center(child: Image.file(File(d.path)))),
+        );
+      },
+    );
+  }
+}

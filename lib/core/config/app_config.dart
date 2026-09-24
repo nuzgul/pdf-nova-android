@@ -1,0 +1,66 @@
+import 'package:flutter/foundation.dart';
+
+/// Build-time configuration via --dart-define. Nothing secret lives in the APK:
+/// the AI provider key stays on the Paperly backend (see docs/AI_ARCHITECTURE.md).
+abstract final class AppConfig {
+  /// HTTPS base URL of the Paperly backend. Empty = cloud AI/conversion unavailable (UI says so).
+  static const aiBaseUrl = String.fromEnvironment('PAPERLY_API_BASE_URL');
+
+  /// Google Play subscription product ids. Empty = billing not configured (no fake prices).
+  static const proMonthlyId = String.fromEnvironment('PAPERLY_PRO_MONTHLY_ID');
+  static const proYearlyId = String.fromEnvironment('PAPERLY_PRO_YEARLY_ID');
+
+  // Google's official test ad units. Release builds must supply real ids via dart-define;
+  // if they don't, ads are disabled in release rather than serving test ads.
+  static const _testRewarded = 'ca-app-pub-3940256099942544/5224354917';
+  static const _testInterstitial = 'ca-app-pub-3940256099942544/1033173712';
+  static const _rewarded = String.fromEnvironment('PAPERLY_ADMOB_REWARDED_ID');
+  static const _interstitial = String.fromEnvironment('PAPERLY_ADMOB_INTERSTITIAL_ID');
+
+  static String? get rewardedUnitId => _rewarded.isNotEmpty ? _rewarded : (kReleaseMode ? null : _testRewarded);
+  static String? get interstitialUnitId => _interstitial.isNotEmpty ? _interstitial : (kReleaseMode ? null : _testInterstitial);
+  static bool get usingTestAds => _rewarded.isEmpty;
+
+  static const privacyPolicyUrl = String.fromEnvironment('PAPERLY_PRIVACY_URL', defaultValue: 'https://paperly.app/privacy');
+  static const termsUrl = String.fromEnvironment('PAPERLY_TERMS_URL', defaultValue: 'https://paperly.app/terms');
+  static const supportEmail = String.fromEnvironment('PAPERLY_SUPPORT_EMAIL', defaultValue: 'support@paperly.app');
+
+  static const freeCreditsOnInstall = 3;
+  static const creditsPerReward = 2;
+
+  /// Guard against memory blow-ups: files above this are refused with a clear message.
+  static const maxImportBytes = 512 * 1024 * 1024;
+}
+
+/// Local monetization config (a remote source can override later). Conservative defaults.
+class MonetizationConfig {
+  const MonetizationConfig({
+    this.interstitialEnabled = true,
+    this.initialInterstitialEnabled = true,
+    this.minimumExportsBetweenInterstitials = 1000000, // only the one initial interstitial
+    this.maximumInterstitialsPerSession = 1,
+    this.minimumMinutesBetweenInterstitials = 60,
+    this.rewardedEnabled = true,
+  });
+  final bool interstitialEnabled;
+  final bool initialInterstitialEnabled;
+  final int minimumExportsBetweenInterstitials;
+  final int maximumInterstitialsPerSession;
+  final int minimumMinutesBetweenInterstitials;
+  final bool rewardedEnabled;
+}
+
+/// Centralized feature flags. A flag that is off hides/disables the entry point; nothing pretends to work.
+abstract final class FeatureFlags {
+  static bool get enableAi => AppConfig.aiBaseUrl.isNotEmpty; // generative features need the backend
+  static const enableLocalPassageFinder = true; // on-device retrieval, always honest about being non-AI
+  static bool get enableCloudConversion => AppConfig.aiBaseUrl.isNotEmpty;
+  static const enableComparePdf = true;
+  static const enableTableExtraction = true;
+  static const enableSmartCleanup = false; // needs a cloud model; not shipped
+  static bool get enablePremium => AppConfig.proMonthlyId.isNotEmpty || AppConfig.proYearlyId.isNotEmpty;
+  static const enableInterstitialAds = true;
+  static const enableRewardedAds = true;
+  static const enableCloudStorage = false; // provider interfaces only
+  static const enableWebToPdf = true;
+}

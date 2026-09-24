@@ -1,0 +1,3211 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Spanish Castilian (`es`).
+class AppLocalizationsEs extends AppLocalizations {
+  AppLocalizationsEs([String locale = 'es']) : super(locale);
+
+  @override
+  String get appName => 'Paperly';
+
+  @override
+  String get tagline => 'Todo lo que necesitas para trabajar con documentos.';
+
+  @override
+  String get navHome => 'Inicio';
+
+  @override
+  String get navFiles => 'Archivos';
+
+  @override
+  String get navTools => 'Herramientas';
+
+  @override
+  String get navSettings => 'Ajustes';
+
+  @override
+  String get commonCancel => 'Cancelar';
+
+  @override
+  String get commonSave => 'Guardar';
+
+  @override
+  String get commonDone => 'Listo';
+
+  @override
+  String get commonOpen => 'Abrir';
+
+  @override
+  String get commonShare => 'Compartir';
+
+  @override
+  String get commonDelete => 'Eliminar';
+
+  @override
+  String get commonRename => 'Cambiar nombre';
+
+  @override
+  String get commonRetry => 'Reintentar';
+
+  @override
+  String get commonContinue => 'Continuar';
+
+  @override
+  String get commonClose => 'Cerrar';
+
+  @override
+  String get commonApply => 'Aplicar';
+
+  @override
+  String get commonCopy => 'Copiar';
+
+  @override
+  String get commonCopied => 'Copiado al portapapeles';
+
+  @override
+  String get commonSeeAll => 'Ver todo';
+
+  @override
+  String get commonManage => 'Gestionar';
+
+  @override
+  String get commonSearch => 'Buscar';
+
+  @override
+  String get commonNext => 'Siguiente';
+
+  @override
+  String get commonBack => 'Atrás';
+
+  @override
+  String get commonUndo => 'Deshacer';
+
+  @override
+  String get commonRedo => 'Rehacer';
+
+  @override
+  String get commonSaveToDevice => 'Guardar en el dispositivo';
+
+  @override
+  String get commonSavedToDevice => 'Guardado en tu dispositivo';
+
+  @override
+  String get commonAllPages => 'Todas las páginas';
+
+  @override
+  String commonPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas',
+      one: '1 página',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonPageOf(int page, int total) {
+    return 'Página $page de $total';
+  }
+
+  @override
+  String get commonNotAvailable => 'Aún no disponible';
+
+  @override
+  String get commonRequiresNetwork => 'Requiere internet';
+
+  @override
+  String get commonOnDevice => 'En el dispositivo';
+
+  @override
+  String get commonLearnMore => 'Más información';
+
+  @override
+  String get commonYes => 'Sí';
+
+  @override
+  String get commonNo => 'No';
+
+  @override
+  String get commonOptional => 'Opcional';
+
+  @override
+  String get commonSelectDocument => 'Elige un documento';
+
+  @override
+  String get commonImportFromDevice => 'Importar del dispositivo';
+
+  @override
+  String get commonNoDocumentsYet => 'Aún no hay documentos en tu biblioteca';
+
+  @override
+  String commonFilesSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seleccionados',
+      one: '1 seleccionado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileTooltip => 'Tu Paperly';
+
+  @override
+  String get profileTitle => 'Tu Paperly';
+
+  @override
+  String get profilePlanFree => 'Plan gratuito';
+
+  @override
+  String get profilePlanPremium => 'Paperly Pro';
+
+  @override
+  String profileCredits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count operaciones gratis',
+      one: 'Queda 1 operación gratis',
+      zero: 'No quedan operaciones gratis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileNoAccount =>
+      'No necesitas cuenta. Tus documentos se quedan en este dispositivo salvo que elijas una función en la nube.';
+
+  @override
+  String get homeGreetingMorning => 'Buenos días';
+
+  @override
+  String get homeGreetingAfternoon => 'Buenas tardes';
+
+  @override
+  String get homeGreetingEvening => 'Buenas noches';
+
+  @override
+  String get homeSearchHint => 'Buscar documentos, escaneos, notas…';
+
+  @override
+  String get homeQuickActions => 'Acciones rápidas';
+
+  @override
+  String get homeOnDevice => 'En el dispositivo';
+
+  @override
+  String get qaScan => 'Escanear';
+
+  @override
+  String get qaOpenPdf => 'Abrir PDF';
+
+  @override
+  String get qaImgToPdf => 'Imagen a PDF';
+
+  @override
+  String get qaMerge => 'Unir';
+
+  @override
+  String get qaSign => 'Firmar';
+
+  @override
+  String get qaEdit => 'Editar PDF';
+
+  @override
+  String get qaCompress => 'Comprimir';
+
+  @override
+  String get homeAskTitle => 'Pregunta a tu PDF';
+
+  @override
+  String get homeAskBody =>
+      'Resume archivos complejos, localiza cláusulas o haz preguntas sobre cualquier documento.';
+
+  @override
+  String get homeAskSummarize => 'Resumir documento';
+
+  @override
+  String get homeAskActions => 'Buscar tareas pendientes';
+
+  @override
+  String get homeRecent => 'Documentos recientes';
+
+  @override
+  String get homePopularTools => 'Herramientas populares';
+
+  @override
+  String get homeUtilitySuite => 'Caja de herramientas';
+
+  @override
+  String get homeStorageTitle => 'Biblioteca de Paperly';
+
+  @override
+  String homeStorageUsed(String size) {
+    return '$size usados en este dispositivo';
+  }
+
+  @override
+  String get homeEmptyTitle => 'Tu espacio de trabajo está listo';
+
+  @override
+  String get homeEmptyBody =>
+      'Abre un PDF o escanea tu primer documento. Todo se queda en este dispositivo.';
+
+  @override
+  String get filesTitle => 'Archivos';
+
+  @override
+  String filesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos',
+      one: '1 archivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesSearchHint => 'Buscar archivos, carpetas, etiquetas…';
+
+  @override
+  String filesDeviceStorage(String free) {
+    return 'Almacenamiento del dispositivo ($free libres)';
+  }
+
+  @override
+  String get filesLocalOnly => 'Solo local';
+
+  @override
+  String get filterAll => 'Todos';
+
+  @override
+  String get filterPdfs => 'PDF';
+
+  @override
+  String get filterScans => 'Escaneos';
+
+  @override
+  String get filterConverted => 'Convertidos';
+
+  @override
+  String get filterSigned => 'Firmados';
+
+  @override
+  String get filterFavorites => 'Favoritos';
+
+  @override
+  String get filesQuickFolders => 'Carpetas rápidas';
+
+  @override
+  String get filesNewFolder => 'Nueva carpeta';
+
+  @override
+  String get filesFolderName => 'Nombre de la carpeta';
+
+  @override
+  String filesFolderFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos',
+      one: '1 archivo',
+      zero: 'Vacía',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesRecentDocuments => 'Documentos recientes';
+
+  @override
+  String get filesAddDocument => 'Añadir documento';
+
+  @override
+  String get filesListView => 'Vista de lista';
+
+  @override
+  String get filesGridView => 'Vista de cuadrícula';
+
+  @override
+  String get filesSort => 'Ordenar';
+
+  @override
+  String get sortRecent => 'Abiertos recientemente';
+
+  @override
+  String get sortOldest => 'Más antiguos';
+
+  @override
+  String get sortNameAz => 'Nombre A–Z';
+
+  @override
+  String get sortNameZa => 'Nombre Z–A';
+
+  @override
+  String get sortLargest => 'Más grandes';
+
+  @override
+  String get sortSmallest => 'Más pequeños';
+
+  @override
+  String get filesEmptyTitle => 'Aún no hay archivos';
+
+  @override
+  String get filesEmptyBody =>
+      'Importa un PDF desde tu dispositivo o escanea un documento para empezar.';
+
+  @override
+  String get filesNoResultsTitle => 'Sin resultados';
+
+  @override
+  String filesNoResultsBody(String query) {
+    return 'Nada coincide con «$query». Prueba otro nombre, etiqueta o categoría.';
+  }
+
+  @override
+  String get filesAllFolders => 'Todos los archivos';
+
+  @override
+  String get filesDeleteFolder => 'Eliminar carpeta';
+
+  @override
+  String get filesDeleteFolderBody =>
+      'Se elimina la carpeta. Los documentos que contiene siguen en tu biblioteca.';
+
+  @override
+  String get docActionOpen => 'Abrir';
+
+  @override
+  String get docActionRename => 'Cambiar nombre';
+
+  @override
+  String get docActionFavorite => 'Añadir a favoritos';
+
+  @override
+  String get docActionUnfavorite => 'Quitar de favoritos';
+
+  @override
+  String get docActionShare => 'Compartir';
+
+  @override
+  String get docActionDuplicate => 'Duplicar';
+
+  @override
+  String get docActionMove => 'Mover a carpeta';
+
+  @override
+  String get docActionTags => 'Categoría y etiquetas';
+
+  @override
+  String get docActionDetails => 'Detalles';
+
+  @override
+  String get docActionDelete => 'Eliminar';
+
+  @override
+  String get docActionSaveToDevice => 'Guardar una copia en el dispositivo';
+
+  @override
+  String get docRenameTitle => 'Cambiar nombre del documento';
+
+  @override
+  String get docRenameHint => 'Nombre del documento';
+
+  @override
+  String get docDeleteTitle => '¿Eliminar este documento?';
+
+  @override
+  String docDeleteBody(String name) {
+    return '«$name» se eliminará de Paperly de forma permanente. Las copias guardadas en otros lugares no se ven afectadas.';
+  }
+
+  @override
+  String get docMoveTitle => 'Mover a carpeta';
+
+  @override
+  String get docMoveNone => 'Sin carpeta';
+
+  @override
+  String get docDuplicated => 'Copia creada';
+
+  @override
+  String get docDetailsTitle => 'Detalles del documento';
+
+  @override
+  String get docDetailsName => 'Nombre';
+
+  @override
+  String get docDetailsSize => 'Tamaño';
+
+  @override
+  String get docDetailsPages => 'Páginas';
+
+  @override
+  String get docDetailsType => 'Tipo';
+
+  @override
+  String get docDetailsCreated => 'Añadido';
+
+  @override
+  String get docDetailsModified => 'Modificado';
+
+  @override
+  String get docDetailsOpened => 'Última apertura';
+
+  @override
+  String get docDetailsSource => 'Origen';
+
+  @override
+  String get docDetailsCategory => 'Categoría';
+
+  @override
+  String get docDetailsTags => 'Etiquetas';
+
+  @override
+  String get docDetailsLocation => 'Guardado en';
+
+  @override
+  String get docDetailsLocationValue =>
+      'Biblioteca privada de Paperly (este dispositivo)';
+
+  @override
+  String get docTagsTitle => 'Categoría y etiquetas';
+
+  @override
+  String get docTagsHint => 'Añade etiquetas separadas por comas';
+
+  @override
+  String get docCategoryNone => 'Sin categoría';
+
+  @override
+  String docCategorySuggested(String category) {
+    return 'Sugerencia: $category';
+  }
+
+  @override
+  String get tagEncrypted => 'Cifrado';
+
+  @override
+  String get tagSigned => 'Firmado';
+
+  @override
+  String get tagOcr => 'OCR listo';
+
+  @override
+  String get tagScanned => 'Escaneado';
+
+  @override
+  String get tagConverted => 'Convertido';
+
+  @override
+  String get tagEdited => 'Editado';
+
+  @override
+  String get categoryReceipts => 'Recibos';
+
+  @override
+  String get categoryInvoices => 'Facturas';
+
+  @override
+  String get categoryContracts => 'Contratos';
+
+  @override
+  String get categoryIdDocuments => 'Documentos de identidad';
+
+  @override
+  String get categorySchool => 'Estudios';
+
+  @override
+  String get categoryWork => 'Trabajo';
+
+  @override
+  String get categoryForms => 'Formularios';
+
+  @override
+  String get categoryBooks => 'Libros';
+
+  @override
+  String get categoryOther => 'Otros';
+
+  @override
+  String get sourceImported => 'Importado';
+
+  @override
+  String get sourceScan => 'Escaneo';
+
+  @override
+  String get sourceConverted => 'Convertido';
+
+  @override
+  String get sourceSigned => 'Firmado';
+
+  @override
+  String get sourceEdited => 'Editado';
+
+  @override
+  String get sourceMerged => 'Unido';
+
+  @override
+  String get sourceSplit => 'Dividido';
+
+  @override
+  String get sourceCompressed => 'Comprimido';
+
+  @override
+  String get sourceOcr => 'OCR';
+
+  @override
+  String get sourceRedacted => 'Censurado';
+
+  @override
+  String get sourceProtected => 'Protegido';
+
+  @override
+  String get toolsTitle => 'Todas las herramientas';
+
+  @override
+  String toolsSubtitle(int count) {
+    return '$count herramientas de documentos, sin conexión primero';
+  }
+
+  @override
+  String get toolsProFree => 'PRO Y GRATIS';
+
+  @override
+  String get toolsSearchHint =>
+      'Buscar herramientas (p. ej. comprimir, firmar, ocr)';
+
+  @override
+  String toolsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count HERRAMIENTAS',
+      one: '1 HERRAMIENTA',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get toolsNoResults => 'Ninguna herramienta coincide con tu búsqueda';
+
+  @override
+  String get toolsRecent => 'Usadas recientemente';
+
+  @override
+  String get toolDisabledNeedsBackend =>
+      'Requiere el servicio en la nube de Paperly (no configurado)';
+
+  @override
+  String get toolDisabledNotReady => 'Próximamente';
+
+  @override
+  String get catRead => 'Leer';
+
+  @override
+  String get catCreate => 'Crear y capturar';
+
+  @override
+  String get catEdit => 'Editar y marcar';
+
+  @override
+  String get catSign => 'Firmar y rellenar';
+
+  @override
+  String get catOrganize => 'Organizar páginas';
+
+  @override
+  String get catOptimize => 'Optimizar y reparar';
+
+  @override
+  String get catConvert => 'Conversión de archivos';
+
+  @override
+  String get catSecurity => 'Privacidad y seguridad';
+
+  @override
+  String get catDesign => 'Diseño del documento';
+
+  @override
+  String get catSmart => 'IA y OCR';
+
+  @override
+  String get chipAll => 'Todas';
+
+  @override
+  String get chipCreate => 'Crear';
+
+  @override
+  String get chipEdit => 'Editar';
+
+  @override
+  String get chipConvert => 'Convertir';
+
+  @override
+  String get chipOptimize => 'Optimizar';
+
+  @override
+  String get chipOrganize => 'Organizar';
+
+  @override
+  String get chipSecurity => 'Seguridad';
+
+  @override
+  String get chipSmart => 'Inteligente';
+
+  @override
+  String get toolReader => 'Lector de PDF';
+
+  @override
+  String get toolReaderSub => 'Abre y lee cualquier PDF';
+
+  @override
+  String get toolReadAloud => 'Leer en voz alta';
+
+  @override
+  String get toolReadAloudSub => 'Escucha un PDF con las voces del dispositivo';
+
+  @override
+  String get toolReadingMode => 'Modo lectura';
+
+  @override
+  String get toolReadingModeSub => 'Lectura sin distracciones';
+
+  @override
+  String get toolScan => 'Escanear a PDF';
+
+  @override
+  String get toolScanSub =>
+      'Escanea documentos de varias páginas con la cámara';
+
+  @override
+  String get toolHighSpeedScan => 'Escaneo rápido';
+
+  @override
+  String get toolHighSpeedScanSub =>
+      'Captura automática de un montón de páginas';
+
+  @override
+  String get toolIdScan => 'Escanear identificación';
+
+  @override
+  String get toolIdScanSub => 'Anverso y reverso en una página';
+
+  @override
+  String get toolReceiptScan => 'Escanear recibo';
+
+  @override
+  String get toolReceiptScanSub => 'Captura recibos y extrae los totales';
+
+  @override
+  String get toolBookScan => 'Escanear libro';
+
+  @override
+  String get toolBookScanSub => 'Escanea las páginas de un libro una a una';
+
+  @override
+  String get toolImageToPdf => 'Imagen a PDF';
+
+  @override
+  String get toolImageToPdfSub => 'Convierte JPG, PNG y WEBP a PDF';
+
+  @override
+  String get toolTextToPdf => 'Texto a PDF';
+
+  @override
+  String get toolTextToPdfSub => 'Escribe o pega texto en un PDF limpio';
+
+  @override
+  String get toolWebToPdf => 'Página web a PDF';
+
+  @override
+  String get toolWebToPdfSub => 'Guarda una página web pública como PDF';
+
+  @override
+  String get toolEditText => 'Editar texto';
+
+  @override
+  String get toolEditTextSub =>
+      'Modifica el texto existente o añade texto nuevo';
+
+  @override
+  String get toolAnnotate => 'Anotar PDF';
+
+  @override
+  String get toolAnnotateSub => 'Resaltar, dibujar, notas, formas y sellos';
+
+  @override
+  String get toolAddImage => 'Añadir imagen';
+
+  @override
+  String get toolAddImageSub => 'Coloca y redimensiona imágenes en las páginas';
+
+  @override
+  String get toolWhiteout => 'Corrector blanco';
+
+  @override
+  String get toolWhiteoutSub =>
+      'Tapa contenido visualmente (no es una censura segura)';
+
+  @override
+  String get toolSign => 'Firmar PDF';
+
+  @override
+  String get toolSignSub => 'Dibuja, escribe o importa tu firma';
+
+  @override
+  String get toolFillForms => 'Rellenar formularios';
+
+  @override
+  String get toolFillFormsSub => 'Completa formularios PDF interactivos';
+
+  @override
+  String get toolMerge => 'Unir PDF';
+
+  @override
+  String get toolMergeSub => 'Combina varios PDF en uno';
+
+  @override
+  String get toolSplit => 'Dividir PDF';
+
+  @override
+  String get toolSplitSub => 'Separa por páginas o intervalos';
+
+  @override
+  String get toolOrganize => 'Organizar páginas';
+
+  @override
+  String get toolOrganizeSub => 'Reordena, gira, duplica o elimina';
+
+  @override
+  String get toolExtractPages => 'Extraer páginas';
+
+  @override
+  String get toolExtractPagesSub =>
+      'Exporta las páginas elegidas a un nuevo PDF';
+
+  @override
+  String get toolCompress => 'Comprimir PDF';
+
+  @override
+  String get toolCompressSub => 'Reduce el tamaño del archivo';
+
+  @override
+  String get toolFlatten => 'Aplanar PDF';
+
+  @override
+  String get toolFlattenSub =>
+      'Integra anotaciones y formularios en las páginas';
+
+  @override
+  String get toolRepair => 'Reparar PDF';
+
+  @override
+  String get toolRepairSub => 'Reconstruye la estructura de un archivo dañado';
+
+  @override
+  String get toolPdfToJpg => 'PDF a JPG';
+
+  @override
+  String get toolPdfToJpgSub => 'Exporta las páginas como imágenes JPEG';
+
+  @override
+  String get toolPdfToPng => 'PDF a PNG';
+
+  @override
+  String get toolPdfToPngSub => 'Exporta las páginas como PNG sin pérdida';
+
+  @override
+  String get toolPdfToText => 'PDF a texto';
+
+  @override
+  String get toolPdfToTextSub => 'Exporta la capa de texto como TXT';
+
+  @override
+  String get toolOfficeToPdf => 'Office a PDF';
+
+  @override
+  String get toolOfficeToPdfSub => 'Word, Excel y PowerPoint a PDF';
+
+  @override
+  String get toolPdfToOffice => 'PDF a Office';
+
+  @override
+  String get toolPdfToOfficeSub => 'PDF a Word, Excel o PowerPoint';
+
+  @override
+  String get toolProtect => 'Proteger PDF';
+
+  @override
+  String get toolProtectSub => 'Añade cifrado AES-256 con contraseña';
+
+  @override
+  String get toolUnlock => 'Desbloquear PDF';
+
+  @override
+  String get toolUnlockSub => 'Quita la protección con la contraseña correcta';
+
+  @override
+  String get toolRedact => 'Censurar PDF';
+
+  @override
+  String get toolRedactSub => 'Elimina contenido sensible para siempre';
+
+  @override
+  String get toolMetadata => 'Quitar metadatos';
+
+  @override
+  String get toolMetadataSub => 'Elimina autor, creador y otras propiedades';
+
+  @override
+  String get toolWatermark => 'Marca de agua';
+
+  @override
+  String get toolWatermarkSub =>
+      'Estampa CONFIDENCIAL, BORRADOR o un texto propio';
+
+  @override
+  String get toolPageNumbers => 'Números de página';
+
+  @override
+  String get toolPageNumbersSub => 'Numera las páginas en cualquier esquina';
+
+  @override
+  String get toolHeaderFooter => 'Encabezado y pie';
+
+  @override
+  String get toolHeaderFooterSub =>
+      'Añade texto, fecha, nombre de archivo y número de página';
+
+  @override
+  String get toolStamp => 'Sellos';
+
+  @override
+  String get toolStampSub => 'Aprobado, Rechazado, Revisado y más';
+
+  @override
+  String get toolOcr => 'Texto OCR';
+
+  @override
+  String get toolOcrSub => 'Extrae texto editable de los escaneos';
+
+  @override
+  String get toolSearchable => 'PDF con búsqueda';
+
+  @override
+  String get toolSearchableSub =>
+      'Añade una capa de texto oculta a los escaneos';
+
+  @override
+  String get toolTranslate => 'Traducir';
+
+  @override
+  String get toolTranslateSub => 'Traduce el texto del documento';
+
+  @override
+  String get toolAskPdf => 'Preguntar al PDF';
+
+  @override
+  String get toolAskPdfSub => 'Preguntas con referencias de página';
+
+  @override
+  String get toolSummarize => 'Resumir PDF';
+
+  @override
+  String get toolSummarizeSub =>
+      'Frases clave, fechas e importes con sus páginas';
+
+  @override
+  String get toolCompare => 'Comparar PDF';
+
+  @override
+  String get toolCompareSub => 'Encuentra texto añadido, eliminado y cambiado';
+
+  @override
+  String get toolExtractTables => 'Extraer tablas';
+
+  @override
+  String get toolExtractTablesSub => 'Exporta tablas a CSV';
+
+  @override
+  String get toolStudy => 'Herramientas de estudio con IA';
+
+  @override
+  String get toolStudySub => 'Notas, tarjetas, cuestionarios, glosario';
+
+  @override
+  String get toolMultiAi => 'Preguntar a varios PDF';
+
+  @override
+  String get toolMultiAiSub => 'Preguntas sobre varios documentos';
+
+  @override
+  String get toolReceiptExtract => 'Extracción de recibos';
+
+  @override
+  String get toolReceiptExtractSub => 'Comercio, fecha, total e impuesto a CSV';
+
+  @override
+  String get badgeHd => 'HD';
+
+  @override
+  String get badgeEsign => 'FIRMA';
+
+  @override
+  String get badgeOnDevice => 'En el dispositivo';
+
+  @override
+  String get badgeAes => 'AES-256';
+
+  @override
+  String get badgeAi => 'Copiloto IA';
+
+  @override
+  String get badgeCloud => 'Nube';
+
+  @override
+  String get badgeNew => 'NUEVO';
+
+  @override
+  String get settingsTitle => 'Ajustes';
+
+  @override
+  String get settingsSubtitle =>
+      'Preferencias, privacidad y procesamiento en el dispositivo';
+
+  @override
+  String get settingsPlanFree => 'Gratis';
+
+  @override
+  String get settingsPlanPro => 'Miembro Pro';
+
+  @override
+  String get settingsStatDocs => 'Documentos';
+
+  @override
+  String get settingsStatExports => 'Exportaciones';
+
+  @override
+  String get settingsStatCloud => 'Subidas a la nube';
+
+  @override
+  String get settingsStatCloudValue => 'Desactivadas';
+
+  @override
+  String get settingsStatCloudOn => 'Con permiso';
+
+  @override
+  String get settingsUpgrade => 'Mejorar';
+
+  @override
+  String get settingsManage => 'Gestionar';
+
+  @override
+  String get settingsAppearance => 'Apariencia';
+
+  @override
+  String get settingsTheme => 'Tema de la interfaz';
+
+  @override
+  String get themeSystem => 'Sistema';
+
+  @override
+  String get themeLight => 'Claro';
+
+  @override
+  String get themeDark => 'Oscuro';
+
+  @override
+  String get settingsDocuments => 'Documentos y conversión';
+
+  @override
+  String get settingsViewerMode => 'Modo de visualización';
+
+  @override
+  String get viewerContinuous => 'Desplazamiento continuo';
+
+  @override
+  String get viewerHorizontal => 'Páginas horizontales';
+
+  @override
+  String get viewerSingle => 'Una página';
+
+  @override
+  String get settingsSaveLocation => 'Ubicación de guardado';
+
+  @override
+  String get settingsSaveLocationValue => 'Biblioteca de Paperly';
+
+  @override
+  String get settingsScanQuality => 'Calidad de captura';
+
+  @override
+  String get scanQualityStandard => 'Estándar (150 DPI)';
+
+  @override
+  String get scanQualityHigh => 'Alta (200 DPI)';
+
+  @override
+  String get scanQualityMax => 'Máxima (300 DPI)';
+
+  @override
+  String get settingsCompression => 'Compresión PDF predeterminada';
+
+  @override
+  String get compressionLight => 'Ligera';
+
+  @override
+  String get compressionBalanced => 'Equilibrada';
+
+  @override
+  String get compressionMaximum => 'Máxima';
+
+  @override
+  String get settingsOcrLanguage => 'Idioma del OCR';
+
+  @override
+  String get ocrAuto => 'Automático';
+
+  @override
+  String get langEnglish => 'Inglés';
+
+  @override
+  String get langFrench => 'Francés';
+
+  @override
+  String get langArabic => 'Árabe';
+
+  @override
+  String get langSpanish => 'Español';
+
+  @override
+  String get langGerman => 'Alemán';
+
+  @override
+  String get langItalian => 'Italiano';
+
+  @override
+  String get settingsPrivacy => 'Privacidad y seguridad';
+
+  @override
+  String get settingsLocalFirst => 'Local primero';
+
+  @override
+  String get settingsCloudProcessing => 'Procesamiento en la nube';
+
+  @override
+  String get settingsCloudProcessingSub =>
+      'Permitir IA y conversión en la nube, preguntando cada vez';
+
+  @override
+  String get settingsCloudNote =>
+      'Los documentos se procesan en este dispositivo. Solo se envía contenido al servicio de Paperly cuando inicias una función de IA o de conversión en la nube y lo confirmas.';
+
+  @override
+  String get settingsAutoPurge => 'Borrar archivos temporales';
+
+  @override
+  String get settingsAutoPurgeSub =>
+      'Elimina restos de procesamiento en cada inicio';
+
+  @override
+  String get settingsStorage => 'Espacio ocupado';
+
+  @override
+  String settingsStorageSub(String size) {
+    return '$size de archivos temporales';
+  }
+
+  @override
+  String get settingsClear => 'Borrar';
+
+  @override
+  String settingsCleared(String size) {
+    return 'Se liberaron $size';
+  }
+
+  @override
+  String get settingsSmartCategories => 'Categorías inteligentes';
+
+  @override
+  String get settingsSmartCategoriesSub =>
+      'Sugiere categorías en el dispositivo a partir de nombres y texto';
+
+  @override
+  String get settingsAdPrivacy => 'Opciones de privacidad de anuncios';
+
+  @override
+  String get settingsAdPrivacySub => 'Revisa tu consentimiento publicitario';
+
+  @override
+  String get settingsAi => 'Preferencias del copiloto IA';
+
+  @override
+  String get settingsAiEngine => 'Motor de IA';
+
+  @override
+  String get settingsAiEngineCloud =>
+      'Nube de Paperly (pregunta antes de enviar)';
+
+  @override
+  String get settingsAiEngineOff =>
+      'No configurado — solo búsqueda de pasajes en el dispositivo';
+
+  @override
+  String get settingsAiRetention => 'Política de retención de datos';
+
+  @override
+  String get settingsAiRetentionValue => 'Sin entrenamiento con tus archivos';
+
+  @override
+  String get settingsAiConsentReset => 'Restablecer consentimiento de IA';
+
+  @override
+  String get settingsGeneral => 'General y legal';
+
+  @override
+  String get settingsLanguage => 'Idioma';
+
+  @override
+  String get settingsLanguageSystem => 'Idioma del sistema';
+
+  @override
+  String get settingsHelp => 'Ayuda y soporte';
+
+  @override
+  String get settingsPrivacyPolicy => 'Política de privacidad';
+
+  @override
+  String get settingsTerms => 'Condiciones del servicio';
+
+  @override
+  String get settingsAbout => 'Acerca de Paperly';
+
+  @override
+  String get settingsReading => 'Lectura';
+
+  @override
+  String get settingsKeepAwake => 'Mantener la pantalla encendida al leer';
+
+  @override
+  String get settingsNightReading => 'Filtro de lectura nocturna';
+
+  @override
+  String get settingsNightReadingSub =>
+      'Oscurece las páginas en pantalla; los archivos nunca se modifican';
+
+  @override
+  String settingsVersion(String version) {
+    return 'Paperly para Android • v$version';
+  }
+
+  @override
+  String get settingsFooter =>
+      'Arquitectura local primero • Tus documentos se quedan en tu dispositivo';
+
+  @override
+  String get settingsPremiumState => 'Anuncios y Premium';
+
+  @override
+  String get settingsPremiumActive =>
+      'Pro activo — sin anuncios y operaciones ilimitadas';
+
+  @override
+  String get settingsDebugPremium => 'Desarrollador: simular Pro';
+
+  @override
+  String get aboutTitle => 'Acerca de Paperly';
+
+  @override
+  String get aboutBody =>
+      'Paperly es un espacio de trabajo documental local para leer, escanear, editar, firmar y convertir PDF.';
+
+  @override
+  String get aboutLicenses => 'Licencias de código abierto';
+
+  @override
+  String get helpTitle => 'Ayuda y soporte';
+
+  @override
+  String get helpFaqOpen => '¿Cómo abro un PDF desde otra app?';
+
+  @override
+  String get helpFaqOpenA =>
+      'Elige «Abrir con» o «Compartir» en cualquier app y selecciona Paperly. El archivo se copia en tu biblioteca privada de Paperly.';
+
+  @override
+  String get helpFaqCredits => '¿Qué son las operaciones gratis?';
+
+  @override
+  String get helpFaqCreditsA =>
+      'Leer, buscar y añadir marcadores siempre es gratis. Crear un documento nuevo (escanear, unir, comprimir…) usa una operación gratis. Empiezas con 3; mira un anuncio corto para desbloquear 2 más o hazte Pro para uso ilimitado.';
+
+  @override
+  String get helpFaqPrivacy => '¿Se suben mis documentos?';
+
+  @override
+  String get helpFaqPrivacyA =>
+      'No. Todo funciona en tu dispositivo. Solo la IA y la conversión en la nube envían contenido, y únicamente después de que lo confirmes.';
+
+  @override
+  String get helpFaqRedact => '¿La censura es permanente?';
+
+  @override
+  String get helpFaqRedactA =>
+      'Sí. Las páginas censuradas se reconstruyen como imágenes sin las zonas marcadas y Paperly comprueba que el texto ya no se puede extraer.';
+
+  @override
+  String get helpContact => 'Contactar con soporte';
+
+  @override
+  String get splashLoading => 'Preparando tu espacio de trabajo';
+
+  @override
+  String get onbSkip => 'Omitir';
+
+  @override
+  String get onbGetStarted => 'Empezar';
+
+  @override
+  String get onbPrivacyTitle => 'Tus documentos son tuyos';
+
+  @override
+  String get onbPrivacyBody =>
+      'Paperly funciona en tu dispositivo. No se sube nada salvo que elijas una función en la nube, y antes se te preguntará.';
+
+  @override
+  String get onbScanTitle => 'Escanea lo que sea al instante';
+
+  @override
+  String get onbScanBody =>
+      'Detecta los bordes, corrige la perspectiva, limpia y exporta PDF nítidos de varias páginas.';
+
+  @override
+  String get onbAiTitle => 'Pregunta a tus documentos';
+
+  @override
+  String get onbAiBody =>
+      'Encuentra respuestas con número de página, resume archivos largos y estudia mejor.';
+
+  @override
+  String get errFileNotFound =>
+      'No se encontró el archivo. Puede que se haya movido o eliminado.';
+
+  @override
+  String get errPermissionDenied => 'Paperly no tiene permiso para hacer eso.';
+
+  @override
+  String get errUnsupportedFile => 'Este tipo de archivo no es compatible.';
+
+  @override
+  String get errCorruptPdf => 'Este PDF parece dañado y no se pudo abrir.';
+
+  @override
+  String get errEncryptedPdf => 'Este PDF está protegido con contraseña.';
+
+  @override
+  String get errIncorrectPassword => 'La contraseña es incorrecta.';
+
+  @override
+  String get errOutOfStorage =>
+      'No hay suficiente espacio en este dispositivo.';
+
+  @override
+  String get errFileTooLarge =>
+      'Este archivo es demasiado grande para procesarlo en este dispositivo.';
+
+  @override
+  String get errProcessingFailed =>
+      'Algo salió mal durante el procesamiento. Tu archivo original no ha cambiado.';
+
+  @override
+  String get errConversionFailed =>
+      'La conversión no se completó. Tu archivo original no ha cambiado.';
+
+  @override
+  String get errOcrFailed => 'No se pudo reconocer el texto de este documento.';
+
+  @override
+  String get errCameraUnavailable => 'La cámara no está disponible ahora.';
+
+  @override
+  String get errAiUnavailable =>
+      'La IA no está disponible. El servicio de Paperly no está configurado o no responde.';
+
+  @override
+  String get errAdUnavailable => 'Anuncio no disponible.';
+
+  @override
+  String get errNetworkUnavailable => 'Sin conexión a internet.';
+
+  @override
+  String get errNotSmaller =>
+      'Este PDF ya está bien optimizado; comprimirlo no lo haría más pequeño. Se conservó tu archivo tal cual.';
+
+  @override
+  String get errCancelled => 'Cancelado.';
+
+  @override
+  String get errInsufficientCredits => 'Te has quedado sin operaciones gratis.';
+
+  @override
+  String get errBillingUnavailable =>
+      'Las suscripciones no están disponibles en este dispositivo ahora mismo.';
+
+  @override
+  String get errRedactionVerification =>
+      'No se pudo verificar la censura, así que no se guardó nada.';
+
+  @override
+  String get errTitle => 'Algo salió mal';
+
+  @override
+  String get permCameraTitle => 'Se necesita acceso a la cámara';
+
+  @override
+  String get permCameraBody =>
+      'Paperly usa la cámara solo para escanear documentos. Las fotos se quedan en este dispositivo.';
+
+  @override
+  String get permOpenSettings => 'Abrir ajustes';
+
+  @override
+  String get permDeniedTitle => 'Permiso denegado';
+
+  @override
+  String get pickerTitle => 'Elige un documento';
+
+  @override
+  String get pickerTitleMulti => 'Elige documentos';
+
+  @override
+  String get pickerLibrary => 'De tu biblioteca';
+
+  @override
+  String pickerUseSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documentos',
+      one: '1 documento',
+    );
+    return 'Usar $_temp0';
+  }
+
+  @override
+  String get processingTitle => 'Procesando…';
+
+  @override
+  String processingPage(int page, int total) {
+    return 'Procesando página $page de $total';
+  }
+
+  @override
+  String get processingSaving => 'Guardando tu documento…';
+
+  @override
+  String get successTitle => '¡Listo!';
+
+  @override
+  String get successSavedToLibrary => 'Guardado en tu biblioteca de Paperly';
+
+  @override
+  String successFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos creados',
+      one: '1 archivo creado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get viewerGoToPage => 'Ir a la página';
+
+  @override
+  String get viewerGo => 'Ir';
+
+  @override
+  String get viewerPages => 'Páginas';
+
+  @override
+  String get viewerBookmarks => 'Marcadores';
+
+  @override
+  String get viewerOutline => 'Índice';
+
+  @override
+  String get viewerNoBookmarks => 'Aún no hay marcadores';
+
+  @override
+  String get viewerNoBookmarksBody =>
+      'Toca el icono de marcador mientras lees para guardar una página.';
+
+  @override
+  String get viewerNoOutline => 'Este documento no tiene índice';
+
+  @override
+  String get viewerExitReading => 'Salir del modo lectura';
+
+  @override
+  String get viewerLockOrientation => 'Bloquear orientación';
+
+  @override
+  String get viewerMoreTools => 'Más herramientas';
+
+  @override
+  String get viewerPrint => 'Imprimir';
+
+  @override
+  String get viewerOpenLink => '¿Abrir enlace externo?';
+
+  @override
+  String get viewerReadingProgress => 'Progreso de lectura';
+
+  @override
+  String get viewerAddBookmark => 'Marcar esta página';
+
+  @override
+  String get viewerRemoveBookmark => 'Quitar marcador';
+
+  @override
+  String get viewerMore => 'Más opciones';
+
+  @override
+  String get viewerSearchHint => 'Buscar en el documento';
+
+  @override
+  String get viewerNoMatches => 'Sin coincidencias';
+
+  @override
+  String get viewerPrevMatch => 'Coincidencia anterior';
+
+  @override
+  String get viewerNextMatch => 'Coincidencia siguiente';
+
+  @override
+  String get viewerAnnotate => 'Anotar';
+
+  @override
+  String get viewerAskAi => 'Preguntar a la IA';
+
+  @override
+  String get passwordTitle => 'Se requiere contraseña';
+
+  @override
+  String get passwordBody =>
+      'Este PDF está protegido. Introduce su contraseña para abrirlo. Paperly nunca la guarda.';
+
+  @override
+  String get passwordHint => 'Contraseña';
+
+  @override
+  String get passwordShow => 'Mostrar contraseña';
+
+  @override
+  String get passwordHide => 'Ocultar contraseña';
+
+  @override
+  String get premiumAccess => 'ACCESO PAPERLY PRO';
+
+  @override
+  String get premiumHeadline => 'Haz más con tus documentos.';
+
+  @override
+  String get premiumSub =>
+      'Operaciones ilimitadas, sin anuncios y con acceso al copiloto IA.';
+
+  @override
+  String get premiumBenefitNoAds => 'Sin anuncios, nunca';
+
+  @override
+  String get premiumBenefitNoAdsBody =>
+      'Sin desbloqueos con anuncios ni intersticiales: solo tu trabajo.';
+
+  @override
+  String get premiumBenefitUnlimited => 'Operaciones ilimitadas';
+
+  @override
+  String get premiumBenefitUnlimitedBody =>
+      'Escanea, une, comprime, firma, convierte y exporta tanto como quieras.';
+
+  @override
+  String get premiumBenefitAi => 'Copiloto IA';
+
+  @override
+  String get premiumBenefitAiBody =>
+      'Resúmenes, preguntas con referencias de página, herramientas de estudio y preguntas sobre varios PDF (con uso razonable).';
+
+  @override
+  String get premiumBenefitOcr => 'OCR y PDF con búsqueda';
+
+  @override
+  String get premiumBenefitOcrBody =>
+      'Convierte escaneos en documentos con búsqueda y selección, en el dispositivo.';
+
+  @override
+  String get premiumBenefitSign => 'Firmas ilimitadas';
+
+  @override
+  String get premiumBenefitSignBody =>
+      'Firma, rubrica y pon fecha a todos los documentos que necesites.';
+
+  @override
+  String get premiumYearly => 'Anual';
+
+  @override
+  String get premiumMonthly => 'Mensual';
+
+  @override
+  String premiumPerYear(String price) {
+    return '$price / año';
+  }
+
+  @override
+  String premiumPerMonth(String price) {
+    return '$price / mes';
+  }
+
+  @override
+  String premiumSave(int percent) {
+    return 'AHORRA UN $percent %';
+  }
+
+  @override
+  String get premiumCancelAnytime => 'Cancela cuando quieras en Google Play.';
+
+  @override
+  String get premiumSubscribe => 'Suscribirse';
+
+  @override
+  String get premiumProcessing => 'Procesando…';
+
+  @override
+  String get premiumContinueFree => 'Seguir con la versión gratis';
+
+  @override
+  String get premiumRestore => 'Restaurar compras';
+
+  @override
+  String get premiumUnavailable =>
+      'Las suscripciones aún no están disponibles en esta versión o dispositivo. Paperly sigue siendo totalmente gratis de usar.';
+
+  @override
+  String get premiumWelcome => 'Te damos la bienvenida a Paperly Pro';
+
+  @override
+  String get premiumWelcomeBody =>
+      'Se acabaron los anuncios y tus operaciones son ilimitadas.';
+
+  @override
+  String get premiumFailed => 'La compra no se completó. No se te ha cobrado.';
+
+  @override
+  String get premiumCancelled => 'Compra cancelada.';
+
+  @override
+  String get premiumNothingToRestore =>
+      'No se encontró ninguna compra anterior para esta cuenta de Google.';
+
+  @override
+  String get rewardTitle => 'Has usado tus operaciones gratis';
+
+  @override
+  String rewardBody(int count) {
+    return 'Mira un anuncio corto para desbloquear $count operaciones más. Leer, buscar y añadir marcadores sigue siendo gratis.';
+  }
+
+  @override
+  String rewardWatch(int count) {
+    return 'Ver anuncio • desbloquear $count';
+  }
+
+  @override
+  String get rewardViewPremium => 'Ver Premium';
+
+  @override
+  String get rewardFootnote =>
+      'Paperly con anuncios • tu documento sigue abierto y sin cambios';
+
+  @override
+  String get rewardLoading => 'Cargando anuncio…';
+
+  @override
+  String get rewardLoadingBody =>
+      'El anuncio lo proporciona Google. Su duración y su botón de cierre dependen del anuncio.';
+
+  @override
+  String rewardGranted(int count) {
+    return '+$count operaciones desbloqueadas';
+  }
+
+  @override
+  String get rewardGrantedBody =>
+      'Gracias por apoyar a Paperly. Tu exportación continuará ahora.';
+
+  @override
+  String get rewardDismissed => 'Anuncio cerrado antes de tiempo';
+
+  @override
+  String get rewardDismissedBody =>
+      'El anuncio se cerró antes de terminar, así que no se desbloquearon operaciones.';
+
+  @override
+  String get rewardUnavailableBody =>
+      'No se pudo cargar ningún anuncio. Tu documento y tus cambios se conservan: vuelve a intentarlo o hazte Pro para operaciones ilimitadas.';
+
+  @override
+  String creditHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Usa 1 operación gratis • quedan $count',
+      one: 'Usa 1 operación gratis • queda 1',
+      zero:
+          'No quedan operaciones gratis: mira un anuncio para desbloquear más',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get outputName => 'Nombre del archivo de salida';
+
+  @override
+  String get originalsUntouched =>
+      'Tus archivos originales nunca se modifican: Paperly crea un documento nuevo.';
+
+  @override
+  String get reorderHandle => 'Arrastra para reordenar';
+
+  @override
+  String get selectAll => 'Seleccionar todo';
+
+  @override
+  String get selectNone => 'Borrar';
+
+  @override
+  String get pagesLabel => 'Páginas';
+
+  @override
+  String mergeAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Unir $count archivos',
+      one: 'Añade un archivo más',
+      zero: 'Unir PDF',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mergeSuccess => 'PDF unidos';
+
+  @override
+  String get mergeFiles => 'Archivos';
+
+  @override
+  String get mergeOrder => 'Orden de unión';
+
+  @override
+  String get mergeDragHint => 'Arrastra para reordenar';
+
+  @override
+  String get mergeEmpty => 'Añade al menos dos PDF';
+
+  @override
+  String get mergeEmptyBody =>
+      'Elige documentos de tu biblioteca o impórtalos desde tu dispositivo.';
+
+  @override
+  String get mergeRemove => 'Quitar de la unión';
+
+  @override
+  String get mergeAddFiles => 'Añadir archivos';
+
+  @override
+  String get splitRanges => 'Intervalos de páginas';
+
+  @override
+  String get splitEveryN => 'Cada N páginas';
+
+  @override
+  String get splitEveryPage => 'Cada página';
+
+  @override
+  String get splitSelected => 'Páginas seleccionadas';
+
+  @override
+  String get splitRangesLabel => 'Intervalos';
+
+  @override
+  String get splitRangesHelp =>
+      'Cada intervalo se convierte en un PDF distinto';
+
+  @override
+  String get splitEveryLabel => 'Páginas por archivo';
+
+  @override
+  String get splitEveryInvalid => 'Introduce un número igual o mayor que 1';
+
+  @override
+  String get splitSelectPages => 'Selecciona al menos una página';
+
+  @override
+  String get splitTapPages => 'Toca las páginas para seleccionarlas';
+
+  @override
+  String splitPreview(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se crearán $count archivos',
+      one: 'Se creará 1 archivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String splitAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Crear $count PDF',
+      one: 'Crear 1 PDF',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rangeSyntax => 'Usa números e intervalos como 1-3, 5, 8-12';
+
+  @override
+  String rangeOutOfBounds(int count) {
+    return 'Las páginas deben estar entre 1 y $count';
+  }
+
+  @override
+  String get rangeReversed => 'Un intervalo va de menor a mayor (p. ej. 3-7)';
+
+  @override
+  String get organizeHint =>
+      'Toca para seleccionar • mantén pulsado y arrastra para reordenar';
+
+  @override
+  String get organizeSave => 'Guardar PDF organizado';
+
+  @override
+  String organizeExtract(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Extraer $count páginas',
+      one: 'Extraer 1 página',
+      zero: 'Selecciona páginas para extraer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get organizeExtractOnly => 'Exportar solo las páginas seleccionadas';
+
+  @override
+  String get organizeKeepOne => 'Un PDF necesita al menos una página.';
+
+  @override
+  String get organizeRotateLeft => 'Girar a la izquierda';
+
+  @override
+  String get organizeRotateRight => 'Girar a la derecha';
+
+  @override
+  String get organizeDuplicate => 'Duplicar';
+
+  @override
+  String imgCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count imágenes',
+      one: '1 imagen',
+      zero: 'Sin imágenes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get imgCreate => 'Crear PDF';
+
+  @override
+  String get imgEmpty => 'Añade imágenes';
+
+  @override
+  String get imgEmptyBody =>
+      'Cada imagen JPG, PNG o WEBP se convierte en una página.';
+
+  @override
+  String get imgAdd => 'Añadir imágenes';
+
+  @override
+  String get imgReorderHint => 'Mantén pulsado y arrastra para reordenar';
+
+  @override
+  String get imgPaper => 'Tamaño de papel';
+
+  @override
+  String get imgFitImage => 'Ajustar a la imagen';
+
+  @override
+  String get imgOrientation => 'Orientación';
+
+  @override
+  String get imgAuto => 'Automática';
+
+  @override
+  String get imgPortrait => 'Vertical';
+
+  @override
+  String get imgLandscape => 'Horizontal';
+
+  @override
+  String get imgMargin => 'Margen';
+
+  @override
+  String get imgNone => 'Ninguno';
+
+  @override
+  String get imgSmall => 'Pequeño';
+
+  @override
+  String get imgMedium => 'Mediano';
+
+  @override
+  String get imgLarge => 'Grande';
+
+  @override
+  String get imgFit => 'Ajuste de imagen';
+
+  @override
+  String get imgFitContain => 'Encajar';
+
+  @override
+  String get imgFitCover => 'Llenar la página';
+
+  @override
+  String get imgFitStretch => 'Estirar';
+
+  @override
+  String get imgQuality => 'Calidad';
+
+  @override
+  String get imgQualityHigh => 'Alta';
+
+  @override
+  String get imgQualityBalanced => 'Equilibrada';
+
+  @override
+  String get imgQualitySmall => 'Archivo más pequeño';
+
+  @override
+  String get p2iExport => 'Exportar imágenes';
+
+  @override
+  String p2iExportCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exportar $count imágenes',
+      one: 'Exportar 1 imagen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get p2iFormat => 'Formato';
+
+  @override
+  String get p2iPages => 'Páginas';
+
+  @override
+  String p2iCurrent(int page) {
+    return 'Página actual ($page)';
+  }
+
+  @override
+  String get p2iResolution => 'Resolución';
+
+  @override
+  String get p2iScreen => 'Pantalla';
+
+  @override
+  String get p2iStandard => 'Estándar';
+
+  @override
+  String get p2iPrint => 'Impresión';
+
+  @override
+  String get compressAbout => 'Cómo funciona la compresión';
+
+  @override
+  String get compressAboutBody =>
+      'Ligera reempaqueta el archivo sin pérdida, así que el texto sigue siendo seleccionable. Recomendada y Máxima vuelven a dibujar cada página como una imagen optimizada: mucho más pequeño, pero el texto ya no se puede seleccionar ni buscar. Siempre ves el tamaño final real y, si un archivo no puede reducirse, se deja intacto.';
+
+  @override
+  String get compressAction => 'Comprimir PDF';
+
+  @override
+  String get compressSuccess => 'PDF comprimido';
+
+  @override
+  String compressOriginal(String size) {
+    return 'Original: $size';
+  }
+
+  @override
+  String get compressMode => 'Elige el modo de compresión';
+
+  @override
+  String get compressLight => 'Ligera';
+
+  @override
+  String get compressRecommended => 'Recomendada';
+
+  @override
+  String get compressMaximum => 'Máxima';
+
+  @override
+  String get compressLightBody =>
+      'Reempaquetado sin pérdida. Ideal para imprimir y para documentos en los que aún necesitas buscar o copiar.';
+
+  @override
+  String get compressBalancedBody =>
+      'El mejor equilibrio para correo y subidas sin pérdida visible en pantalla.';
+
+  @override
+  String get compressMaximumBody =>
+      'Reducción agresiva para límites de subida estrictos y conexiones lentas.';
+
+  @override
+  String get compressKeepsText => 'Mantiene el texto';
+
+  @override
+  String get compressRasterTag => 'Páginas como imágenes';
+
+  @override
+  String get compressLightDetail =>
+      'Compresión máxima de flujos • estructura reconstruida';
+
+  @override
+  String get compressBalancedDetail => 'Páginas a 150 DPI • calidad JPEG 70';
+
+  @override
+  String get compressMaximumDetail => 'Páginas a 100 DPI • calidad JPEG 50';
+
+  @override
+  String get compressRasterWarning =>
+      'El texto dejará de ser seleccionable y buscable, y no se conservarán enlaces, marcadores, formularios ni protección con contraseña. Se conserva tu archivo original.';
+
+  @override
+  String get compressAdvanced => 'Reglas avanzadas de compresión';
+
+  @override
+  String get compressStripMetadata => 'Quitar metadatos';
+
+  @override
+  String get compressStripMetadataBody =>
+      'Elimina la información de autor, creador y productor';
+
+  @override
+  String compressSavedPct(int pct) {
+    return '$pct % ahorrado';
+  }
+
+  @override
+  String compressFreed(String size, String pct) {
+    return '$size liberados ($pct % de reducción)';
+  }
+
+  @override
+  String get compressNewDoc => 'Documento nuevo';
+
+  @override
+  String get compressReclaimed => 'Espacio recuperado';
+
+  @override
+  String get protectAction => 'Proteger PDF';
+
+  @override
+  String get protectInfo =>
+      'Cifra una copia nueva con AES-256. Quien la abra necesitará la contraseña.';
+
+  @override
+  String get protectPassword => 'Contraseña';
+
+  @override
+  String get protectMinLength => 'Al menos 6 caracteres';
+
+  @override
+  String get protectConfirm => 'Confirmar contraseña';
+
+  @override
+  String get protectMismatch => 'Las contraseñas no coinciden';
+
+  @override
+  String get protectWeak => 'Débil';
+
+  @override
+  String get protectFair => 'Aceptable';
+
+  @override
+  String get protectStrong => 'Fuerte';
+
+  @override
+  String get protectAllowPrint => 'Permitir imprimir';
+
+  @override
+  String get protectAllowCopy => 'Permitir copiar texto';
+
+  @override
+  String get protectNoRecovery =>
+      'Paperly nunca guarda esta contraseña y no puede recuperarla. Guárdala en un lugar seguro.';
+
+  @override
+  String get unlockAction => 'Quitar contraseña';
+
+  @override
+  String get unlockInfo =>
+      'Has introducido la contraseña correcta. Paperly guardará una copia sin protección; se conserva el original protegido.';
+
+  @override
+  String get unlockNotProtected => 'Este PDF no está protegido con contraseña';
+
+  @override
+  String get unlockNotProtectedBody => 'No hay nada que desbloquear.';
+
+  @override
+  String get metaAction => 'Quitar metadatos';
+
+  @override
+  String get metaBefore => 'Propiedades actuales';
+
+  @override
+  String get metaAfter => 'Propiedades tras la limpieza';
+
+  @override
+  String get metaNone => 'No se encontraron propiedades identificativas.';
+
+  @override
+  String get metaInfo =>
+      'Elimina título, autor, asunto, palabras clave, creador, productor y fecha de modificación de una copia nueva. Algunos visores exigen la fecha de creación, así que puede mantenerse.';
+
+  @override
+  String get metaTitle => 'Título';
+
+  @override
+  String get metaAuthor => 'Autor';
+
+  @override
+  String get metaSubject => 'Asunto';
+
+  @override
+  String get metaKeywords => 'Palabras clave';
+
+  @override
+  String get metaCreator => 'Creador';
+
+  @override
+  String get metaProducer => 'Productor';
+
+  @override
+  String get metaCreated => 'Creado';
+
+  @override
+  String get metaModified => 'Modificado';
+
+  @override
+  String get designApply => 'Aplicar y guardar copia';
+
+  @override
+  String get designPageWord => 'Página';
+
+  @override
+  String get designPreset => 'Plantilla';
+
+  @override
+  String get designCustomText => 'Texto propio';
+
+  @override
+  String get designAddDate => 'Añadir la fecha de hoy';
+
+  @override
+  String get designColor => 'Color';
+
+  @override
+  String get designPosition => 'Posición';
+
+  @override
+  String get designOpacity => 'Opacidad';
+
+  @override
+  String get designAngle => 'Ángulo';
+
+  @override
+  String get designFontSize => 'Tamaño';
+
+  @override
+  String get designFormat => 'Formato';
+
+  @override
+  String get designStartPage => 'Empezar en la página';
+
+  @override
+  String get designStartNumber => 'Primer número';
+
+  @override
+  String get designHeader => 'Texto del encabezado';
+
+  @override
+  String get designFooter => 'Texto del pie';
+
+  @override
+  String get designTokenPage => '+ Número de página';
+
+  @override
+  String get designTokenTotal => '+ Total de páginas';
+
+  @override
+  String get designTokenDate => '+ Fecha';
+
+  @override
+  String get designTokenFile => '+ Nombre de archivo';
+
+  @override
+  String get designAlignment => 'Alineación';
+
+  @override
+  String get alignLeft => 'Izquierda';
+
+  @override
+  String get alignCenter => 'Centro';
+
+  @override
+  String get alignRight => 'Derecha';
+
+  @override
+  String get posTopLeft => 'Arriba a la izquierda';
+
+  @override
+  String get posTopCenter => 'Arriba en el centro';
+
+  @override
+  String get posTopRight => 'Arriba a la derecha';
+
+  @override
+  String get posCenter => 'Centro';
+
+  @override
+  String get posBottomLeft => 'Abajo a la izquierda';
+
+  @override
+  String get posBottomCenter => 'Abajo en el centro';
+
+  @override
+  String get posBottomRight => 'Abajo a la derecha';
+
+  @override
+  String get flattenAction => 'Aplanar y guardar copia';
+
+  @override
+  String get flattenInfo =>
+      'Integra campos de formulario, anotaciones y firmas en la página para que se vean igual en todas partes y no puedan cambiarse.';
+
+  @override
+  String get flattenWarning =>
+      'Aplanar reduce la edición: los campos ya no se pueden rellenar ni las anotaciones editar. Paperly guarda una copia nueva y conserva el original.';
+
+  @override
+  String get repairAction => 'Reparar y guardar copia';
+
+  @override
+  String get repairInfo =>
+      'Paperly vuelve a leer el archivo con un motor PDF tolerante y escribe una estructura nueva y limpia. Así se arreglan muchos archivos dañados (tablas de referencias rotas, guardados incompletos). Los archivos que no se pueden abrir en absoluto no se pueden reparar en el dispositivo.';
+
+  @override
+  String get pdfToTextAction => 'Exportar texto';
+
+  @override
+  String get pdfToTextInfo =>
+      'Exporta la capa de texto del documento a un archivo .txt, página por página. Las páginas escaneadas sin capa de texto necesitan OCR primero.';
+
+  @override
+  String get textToPdfHint => 'Escribe o pega tu texto…';
+
+  @override
+  String get textToPdfPaste => 'Pegar';
+
+  @override
+  String get alignJustify => 'Justificar';
+
+  @override
+  String get errAlreadySearchable =>
+      'Este documento ya tiene texto seleccionable en las páginas elegidas; no hace falta OCR.';
+
+  @override
+  String get errNoTextFound =>
+      'No se encontró texto. Prueba con otro idioma o vuelve a escanear la página con mejor luz.';
+
+  @override
+  String get scanModeDocument => 'Documento';
+
+  @override
+  String get scanModeBatch => 'Lote / Varias páginas';
+
+  @override
+  String get scanModeReceipt => 'Recibo';
+
+  @override
+  String get scanModeId => 'Documento de identidad';
+
+  @override
+  String get scanModeBook => 'Libro';
+
+  @override
+  String get scanModeBusinessCard => 'Tarjeta de visita';
+
+  @override
+  String get scanModeWhiteboard => 'Pizarra';
+
+  @override
+  String get scanFlashAuto => 'AUTO';
+
+  @override
+  String get scanFlashOn => 'SÍ';
+
+  @override
+  String get scanFlashOff => 'NO';
+
+  @override
+  String get scanAutoScan => 'Escaneo automático';
+
+  @override
+  String get scanGrid => 'Cuadrícula';
+
+  @override
+  String get scanCapture => 'Capturar página';
+
+  @override
+  String get scanImportGallery => 'Importar de la galería';
+
+  @override
+  String get scanImportInstead => 'Importar fotos en su lugar';
+
+  @override
+  String scanReview(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Revisar ($count)',
+      one: 'Revisar (1)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scanLookingForEdges => 'Apunta a un documento';
+
+  @override
+  String get scanAlign => 'No te muevas…';
+
+  @override
+  String scanDocumentDetected(int page) {
+    return 'Documento detectado (página $page)';
+  }
+
+  @override
+  String scanHoldSteadyAuto(int page) {
+    return 'No te muevas • capturando la página $page';
+  }
+
+  @override
+  String get scanIdFront => 'Coloca el ANVERSO de la tarjeta dentro del marco';
+
+  @override
+  String get scanIdBack =>
+      'Da la vuelta a la tarjeta: coloca el REVERSO dentro del marco';
+
+  @override
+  String get scanIdFrontLabel => 'Anverso';
+
+  @override
+  String get scanIdBackLabel => 'Reverso';
+
+  @override
+  String get scanDiscardTitle => '¿Descartar este escaneo?';
+
+  @override
+  String scanDiscardBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se eliminarán $count páginas capturadas.',
+      one: 'Se eliminará 1 página capturada.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scanDiscard => 'Descartar';
+
+  @override
+  String get scanReviewTitle => 'Revisar escaneo';
+
+  @override
+  String get scanNoPages => 'Aún no hay páginas';
+
+  @override
+  String get scanRetake => 'Repetir';
+
+  @override
+  String get scanSmartFilters => 'Filtros inteligentes';
+
+  @override
+  String get scanAdjust => 'Ajustar';
+
+  @override
+  String get scanBrightness => 'Brillo';
+
+  @override
+  String get scanContrast => 'Contraste';
+
+  @override
+  String get scanSharpen => 'Enfocar texto';
+
+  @override
+  String get scanReset => 'Restablecer';
+
+  @override
+  String get filterOriginal => 'Original';
+
+  @override
+  String get filterEnhanced => 'Mejorado';
+
+  @override
+  String get filterBw => 'Doc. B/N';
+
+  @override
+  String get filterGrayscale => 'Escala de grises';
+
+  @override
+  String get filterColor => 'Color mágico';
+
+  @override
+  String get scanFilterAppliedAll => 'Filtro aplicado a todas las páginas';
+
+  @override
+  String get scanCrop => 'Recortar';
+
+  @override
+  String get scanRotate => 'Girar';
+
+  @override
+  String get scanCleanUp => 'Limpiar';
+
+  @override
+  String get scanAddPage => 'Añadir página';
+
+  @override
+  String get scanExportPdf => 'Exportar como PDF';
+
+  @override
+  String get scanDeletePageTitle => '¿Eliminar esta página?';
+
+  @override
+  String get scanDeletePageBody =>
+      'La foto capturada se quitará de este escaneo.';
+
+  @override
+  String get scanAutoRectified => 'Enderezado automático';
+
+  @override
+  String get scanPinchHint => 'Pellizca o toca dos veces para ampliar';
+
+  @override
+  String scanCorner(int n) {
+    return 'Esquina $n';
+  }
+
+  @override
+  String get scanFullPage => 'Página completa';
+
+  @override
+  String get scanDetectEdges => 'Detectar bordes';
+
+  @override
+  String get scanNoEdges =>
+      'No se encontraron bordes: ajusta las esquinas a mano.';
+
+  @override
+  String get scanExportTitle => 'Guardar escaneo';
+
+  @override
+  String get scanIdLayout => 'Diseño';
+
+  @override
+  String get scanIdOnePage => 'Ambas caras en una página';
+
+  @override
+  String get scanIdTwoPages => 'Dos páginas';
+
+  @override
+  String get scanIdPrivacy =>
+      'Los escaneos de identidad se quedan en este dispositivo. Paperly nunca sube ni lee datos de identidad de ellos.';
+
+  @override
+  String get scanMakeSearchable => 'Hacer buscable (OCR)';
+
+  @override
+  String get scanMakeSearchableBody =>
+      'Añade texto oculto y seleccionable para buscar y copiar.';
+
+  @override
+  String get scanOcrNotForIdCompose =>
+      'No disponible para el diseño combinado de identidad.';
+
+  @override
+  String get scanOnDeviceNote =>
+      'El procesamiento y el reconocimiento de texto se hacen en este dispositivo.';
+
+  @override
+  String get scanExtractReceipt => 'Extraer comercio, fecha, total e impuesto';
+
+  @override
+  String get ocrRecognizing => 'Reconociendo texto…';
+
+  @override
+  String get ocrAddingLayer => 'Añadiendo capa de texto buscable…';
+
+  @override
+  String get ocrCreateSearchable => 'Crear PDF con búsqueda';
+
+  @override
+  String get ocrExtractText => 'Extraer texto';
+
+  @override
+  String get ocrModeText => 'Extraer texto';
+
+  @override
+  String get ocrModeSearchable => 'PDF con búsqueda';
+
+  @override
+  String get ocrTextInfo =>
+      'Reconoce el texto de cada página y lo guarda en un archivo .txt que puedes copiar, compartir o buscar.';
+
+  @override
+  String get ocrSearchableInfo =>
+      'Mantiene cada página tal cual y añade una capa de texto invisible, para que el PDF se pueda buscar y seleccionar. Paperly comprueba el resultado antes de guardar.';
+
+  @override
+  String get ocrOnDevice =>
+      'Funciona en este dispositivo: no se sube nada. El inglés y el francés usan Google ML Kit; el árabe usa Tesseract.';
+
+  @override
+  String get ocrVerified => 'Búsqueda y selección verificadas';
+
+  @override
+  String ocrSummary(int recognized, int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      recognized,
+      locale: localeName,
+      other: '$recognized páginas reconocidas',
+      one: '1 página reconocida',
+    );
+    return '$_temp0 • $skipped ya tenían texto';
+  }
+
+  @override
+  String get ocrResult => 'Texto reconocido';
+
+  @override
+  String get receiptExportCsv => 'Exportar CSV';
+
+  @override
+  String get receiptReading => 'Leyendo el recibo…';
+
+  @override
+  String get receiptReview =>
+      'Revisa los campos extraídos y corrige lo que no esté bien. Son sugerencias, no datos verificados.';
+
+  @override
+  String get receiptNothingFound =>
+      'Paperly no encontró campos de recibo. Puedes escribirlos y exportar igualmente.';
+
+  @override
+  String get receiptVendor => 'Comercio';
+
+  @override
+  String get receiptDate => 'Fecha';
+
+  @override
+  String get receiptTotal => 'Total';
+
+  @override
+  String get receiptTax => 'Impuesto';
+
+  @override
+  String get receiptCurrency => 'Moneda';
+
+  @override
+  String get receiptInvoiceNo => 'N.º de factura';
+
+  @override
+  String get annHighlight => 'Resaltar';
+
+  @override
+  String get annUnderline => 'Subrayar';
+
+  @override
+  String get annStrike => 'Tachar';
+
+  @override
+  String get annPen => 'Bolígrafo';
+
+  @override
+  String get annMarker => 'Marcador';
+
+  @override
+  String get annNote => 'Nota';
+
+  @override
+  String get annTextBox => 'Cuadro de texto';
+
+  @override
+  String get annRect => 'Rectángulo';
+
+  @override
+  String get annCircle => 'Elipse';
+
+  @override
+  String get annLine => 'Línea';
+
+  @override
+  String get annArrow => 'Flecha';
+
+  @override
+  String get annStamp => 'Sello';
+
+  @override
+  String get annWidth => 'Grosor';
+
+  @override
+  String get annHintMarkup =>
+      'Arrastra sobre el texto para marcarlo. En páginas escaneadas se marca la zona arrastrada.';
+
+  @override
+  String get annHintDraw => 'Dibuja con el dedo.';
+
+  @override
+  String get annHintTap => 'Toca la página donde quieras colocarlo.';
+
+  @override
+  String get annHintWhiteout => 'Arrastra para cubrir una zona de blanco.';
+
+  @override
+  String get annHintShape => 'Arrastra sobre la página para dibujar.';
+
+  @override
+  String get editTabEditText => 'Editar texto';
+
+  @override
+  String get editTabAddText => 'Añadir texto';
+
+  @override
+  String get editTabImage => 'Imagen';
+
+  @override
+  String get editTabErase => 'Borrar';
+
+  @override
+  String get editTabShape => 'Forma';
+
+  @override
+  String get editTabSelect => 'Mover';
+
+  @override
+  String get editAddTextTitle => 'Añadir texto';
+
+  @override
+  String get editTextHint => 'Escribe tu texto';
+
+  @override
+  String get editNoteTitle => 'Nota adhesiva';
+
+  @override
+  String get editNoteHint => 'Escribe un comentario';
+
+  @override
+  String get editExistingTitle => 'Editar texto';
+
+  @override
+  String get editExistingBody =>
+      'Los cambios sustituyen este texto en el PDF. Los caracteres que no incluye la fuente original se dibujan con Inter.';
+
+  @override
+  String get editDeleteText => 'Eliminar este texto';
+
+  @override
+  String get editExistingHint =>
+      'Toca un texto enmarcado para cambiarlo o arrástralo para moverlo.';
+
+  @override
+  String get editLoadingText => 'Buscando texto editable…';
+
+  @override
+  String get editNoTextObjects =>
+      'No hay texto editable en esta página (puede ser un escaneo). Usa Añadir texto.';
+
+  @override
+  String get editWhiteoutWarning =>
+      'El corrector blanco solo tapa el contenido visualmente. Para eliminarlo de verdad, usa Censurar.';
+
+  @override
+  String get editSave => 'Guardar como PDF nuevo';
+
+  @override
+  String get editSelectionHint =>
+      'Arrastra para mover y usa el tirador de la esquina para cambiar el tamaño.';
+
+  @override
+  String get editTypography => 'Tipografía';
+
+  @override
+  String get editEditText => 'Editar';
+
+  @override
+  String get editBold => 'Negrita';
+
+  @override
+  String get editItalic => 'Cursiva';
+
+  @override
+  String get editSmaller => 'Más pequeño';
+
+  @override
+  String get editLarger => 'Más grande';
+
+  @override
+  String get editPrevPage => 'Página anterior';
+
+  @override
+  String get editNextPage => 'Página siguiente';
+
+  @override
+  String get formsSave => 'Guardar PDF rellenado';
+
+  @override
+  String get formsFlatten => 'Aplanar tras rellenar';
+
+  @override
+  String get formsFlattenBody =>
+      'Los campos pasan a formar parte de la página y ya no se pueden editar.';
+
+  @override
+  String get formsNoneTitle => 'No hay campos rellenables';
+
+  @override
+  String get formsNoneBody =>
+      'Este PDF no tiene campos de formulario. Aun así puedes escribir encima con Añadir texto.';
+
+  @override
+  String get formsOther => 'Otros campos';
+
+  @override
+  String get formsReadOnly => 'Campo de solo lectura';
+
+  @override
+  String formsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count campos rellenables',
+      one: '1 campo rellenable',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonPageN(int n) {
+    return 'Página $n';
+  }
+
+  @override
+  String get redactInfo =>
+      'Las zonas marcadas se eliminan para siempre. Las páginas con marcas se reconstruyen como imágenes, así que su texto deja de ser seleccionable.';
+
+  @override
+  String get redactSearchHint => 'Texto que censurar (nombre, número…)';
+
+  @override
+  String get redactMarkAll => 'Marcar todas las coincidencias';
+
+  @override
+  String get redactClearAll => 'Borrar todas las marcas';
+
+  @override
+  String get redactHint =>
+      'Arrastra para marcar una zona. Toca una marca para quitarla.';
+
+  @override
+  String get redactArea => 'Zona censurada';
+
+  @override
+  String get redactProcessing => 'Censurando páginas…';
+
+  @override
+  String get redactVerifying => 'Verificando la censura…';
+
+  @override
+  String redactApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Censurar $count zonas',
+      one: 'Censurar 1 zona',
+      zero: 'Censurar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String redactMatches(int count, String term) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count coincidencias de «$term» marcadas',
+      one: '1 coincidencia de «$term» marcada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String redactNoMatches(String term) {
+    return 'Ningún texto seleccionable coincide con «$term». Las páginas escaneadas necesitan OCR primero, o marca la zona a mano.';
+  }
+
+  @override
+  String get signApply => 'Aplicar y guardar';
+
+  @override
+  String get signSaved => 'Guardadas';
+
+  @override
+  String get signDraw => 'Dibujar';
+
+  @override
+  String get signType => 'Escribir';
+
+  @override
+  String get signImport => 'Importar foto';
+
+  @override
+  String get signClear => 'Borrar';
+
+  @override
+  String get signUse => 'Colocar en la página';
+
+  @override
+  String get signTypeHint => 'Escribe tu nombre';
+
+  @override
+  String get signPadLabel => 'Área de firma. Dibuja tu firma con un dedo.';
+
+  @override
+  String get signInkColor => 'Color de tinta';
+
+  @override
+  String get signKindSignature => 'Firma';
+
+  @override
+  String get signKindInitials => 'Iniciales';
+
+  @override
+  String get signKeep => 'Guardar para reutilizar en este dispositivo';
+
+  @override
+  String get signKeepBody =>
+      'Se guarda de forma privada en Paperly. Desactivado por defecto.';
+
+  @override
+  String get signDateStamp => 'Añadir la fecha de hoy bajo la firma';
+
+  @override
+  String get signAddField => 'Añadir un campo';
+
+  @override
+  String get signFieldDate => 'Fecha';
+
+  @override
+  String get signFieldText => 'Texto';
+
+  @override
+  String get signFieldCheck => 'Marca de verificación';
+
+  @override
+  String get signDeleteSaved => '¿Eliminar la firma guardada?';
+
+  @override
+  String get signDeleteSavedBody =>
+      'Se elimina de este dispositivo. Los documentos ya firmados no cambian.';
+
+  @override
+  String get signAddNew => 'Añadir nueva';
+
+  @override
+  String get signAddNewBody => 'Dibujo, texto o foto';
+
+  @override
+  String get signNotDigital =>
+      'Firma como imagen, no una firma digital con certificado.';
+
+  @override
+  String get editDiscardTitle => '¿Descartar los cambios?';
+
+  @override
+  String get editDiscardBody =>
+      'Tus cambios no se han guardado. El PDF original nunca se modifica.';
+
+  @override
+  String get readPlay => 'Reproducir';
+
+  @override
+  String get readPause => 'Pausa';
+
+  @override
+  String get readPrevSentence => 'Frase anterior';
+
+  @override
+  String get readNextSentence => 'Frase siguiente';
+
+  @override
+  String get readNoText =>
+      'Esta página no tiene capa de texto (puede ser un escaneo). Ejecuta el OCR para poder leerla.';
+
+  @override
+  String readNoVoice(String lang) {
+    return 'No hay ninguna voz instalada para «$lang». Añade una en Ajustes de Android → Texto a voz.';
+  }
+
+  @override
+  String readSentenceOf(int n, int total) {
+    return 'Frase $n de $total';
+  }
+
+  @override
+  String get compareOriginal => 'Original';
+
+  @override
+  String get compareRevised => 'Revisado';
+
+  @override
+  String get compareChoose => 'Elige un PDF';
+
+  @override
+  String get compareRun => 'Comparar';
+
+  @override
+  String get comparePagesChanged => 'Páginas cambiadas';
+
+  @override
+  String get compareWordsAdded => 'Palabras añadidas';
+
+  @override
+  String get compareWordsRemoved => 'Palabras eliminadas';
+
+  @override
+  String get compareIdentical => 'Sin diferencias de texto';
+
+  @override
+  String get compareIdenticalBody =>
+      'El texto de todas las páginas coincide. No se comparan imágenes ni diseño.';
+
+  @override
+  String get compareNoTextTitle => 'No hay nada que comparar';
+
+  @override
+  String get compareNoTextBody =>
+      'Al menos uno de los PDF no tiene capa de texto (puede ser un escaneo). Ejecuta el OCR primero.';
+
+  @override
+  String get compareOnlyOriginal => 'Solo en el original';
+
+  @override
+  String get compareOnlyRevised => 'Solo en el revisado';
+
+  @override
+  String compareChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cambios',
+      one: '1 cambio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get compareSemantics =>
+      'Diferencias: el texto añadido se resalta en verde y el eliminado aparece tachado en rojo.';
+
+  @override
+  String tablesScanning(int n, int total) {
+    return 'Buscando tablas… página $n de $total';
+  }
+
+  @override
+  String tablesExport(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exportar $count tablas como CSV',
+      one: 'Exportar 1 tabla como CSV',
+      zero: 'Exportar CSV',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tablesTableLabel(int page, int rows, int cols) {
+    return 'Página $page · $rows filas × $cols columnas';
+  }
+
+  @override
+  String tablesMoreRows(int count) {
+    return '+$count filas más en el CSV';
+  }
+
+  @override
+  String get tablesHint =>
+      'Las tablas se detectan por la alineación del texto. Revisa la vista previa y toca una tabla para incluirla o excluirla.';
+
+  @override
+  String get tablesNoneTitle => 'No se encontraron tablas';
+
+  @override
+  String get tablesNoneBody =>
+      'No se detectaron filas ni columnas alineadas en el texto de este PDF.';
+
+  @override
+  String get tablesNoTextTitle => 'No hay texto que analizar';
+
+  @override
+  String get tablesNoTextBody =>
+      'Este PDF no tiene capa de texto (puede ser un escaneo). Ejecuta el OCR primero y vuelve a intentarlo.';
+
+  @override
+  String get aiTitle => 'Pregunta a tu PDF';
+
+  @override
+  String get aiSubtitle => 'Busca, cita y resume';
+
+  @override
+  String get aiName => 'Paperly Intelligence';
+
+  @override
+  String get aiIndexed => 'Texto indexado';
+
+  @override
+  String get aiNoTextLayer => 'Sin capa de texto';
+
+  @override
+  String aiIndexing(int n, int total) {
+    return 'Leyendo páginas… $n de $total';
+  }
+
+  @override
+  String get aiModeLocal => 'Búsqueda privada en el dispositivo';
+
+  @override
+  String get aiModeLocalBody =>
+      'Nada sale de tu teléfono. Las respuestas son pasajes citados del documento con su número de página, no texto generado por IA.';
+
+  @override
+  String get aiModeLocalBodyCanEnable =>
+      'Nada sale de tu teléfono. Las respuestas son pasajes citados con su número de página. Activa Paperly AI para obtener respuestas redactadas.';
+
+  @override
+  String get aiModeCloud => 'Paperly AI está activado';
+
+  @override
+  String get aiModeCloudBody =>
+      'Solo se envían al servidor de Paperly los pasajes relevantes para tu pregunta, para redactar una respuesta con citas. No se guardan ni se usan para entrenar. Puedes desactivarlo en Ajustes.';
+
+  @override
+  String get aiEnableCloud => 'Activar Paperly AI';
+
+  @override
+  String get aiConsentTitle => '¿Enviar pasajes a Paperly AI?';
+
+  @override
+  String get aiConsentBody =>
+      'Para redactar respuestas, Paperly envía las partes de tu documento que coinciden con tu pregunta (no el archivo completo) al servidor de Paperly, que usa un modelo de IA para responder. No se guarda nada después de devolver la respuesta y nada se usa para entrenar ni para anuncios. Puedes desactivarlo en Ajustes.';
+
+  @override
+  String get aiConsentAllow => 'Permitir';
+
+  @override
+  String get aiConsentNotNow => 'Ahora no';
+
+  @override
+  String get aiInsights => 'Información del documento';
+
+  @override
+  String get aiSummarize => 'Resumir';
+
+  @override
+  String get aiKeyRisks => 'Riesgos clave';
+
+  @override
+  String get aiStudyCards => 'Tarjetas de estudio';
+
+  @override
+  String get aiTranslate => 'Traducir';
+
+  @override
+  String get aiKeySentences => 'Frases clave';
+
+  @override
+  String get aiFindDates => 'Buscar fechas';
+
+  @override
+  String get aiFindAmounts => 'Buscar importes';
+
+  @override
+  String get aiFindNone => 'No se encontró nada.';
+
+  @override
+  String get aiPromptSummary =>
+      'Resume este documento en unos pocos párrafos breves.';
+
+  @override
+  String get aiPromptRisks =>
+      '¿Cuáles son los principales riesgos, obligaciones y plazos de este documento?';
+
+  @override
+  String get aiPromptStudy =>
+      'Crea tarjetas de estudio (pregunta y respuesta) a partir de este documento.';
+
+  @override
+  String get aiPromptTranslate =>
+      'Traduce el contenido esencial de este documento.';
+
+  @override
+  String get aiInputHint => 'Pregunta lo que quieras sobre este documento';
+
+  @override
+  String get aiInputHintLocal =>
+      'Busca en este documento (p. ej. pago atrasado)';
+
+  @override
+  String get aiSend => 'Enviar';
+
+  @override
+  String get aiTagLocal => 'En el dispositivo';
+
+  @override
+  String get aiTagCloud => 'Paperly AI';
+
+  @override
+  String get aiPassagesIntro => 'Pasajes más relevantes:';
+
+  @override
+  String get aiNoMatches =>
+      'Ningún pasaje contiene esas palabras. Prueba con otros términos.';
+
+  @override
+  String get aiNoTextTitle => 'No hay texto que buscar';
+
+  @override
+  String get aiNoTextBody =>
+      'Este PDF no tiene capa de texto (puede ser un escaneo). Ejecuta el OCR primero.';
+
+  @override
+  String get aiGeneratedNote =>
+      'Generado por IA a partir de las páginas citadas. Comprueba los detalles importantes en el documento.';
+
+  @override
+  String get aiListen => 'Escuchar';
+
+  @override
+  String aiOpenPage(String label) {
+    return 'Abrir $label';
+  }
+
+  @override
+  String get webConvert => 'Guardar página como PDF';
+
+  @override
+  String get webDownloading => 'Descargando y renderizando la página…';
+
+  @override
+  String get webInvalidUrl =>
+      'Introduce una dirección web, como example.com/pagina';
+
+  @override
+  String get webPrivacy =>
+      'Tu teléfono descarga la página directamente. Los servidores de Paperly no intervienen.';
+
+  @override
+  String get webLimits =>
+      'Las páginas que requieren iniciar sesión o crean su contenido con scripts pueden no mostrarse completas. Revisa el resultado antes de compartirlo.';
+
+  @override
+  String get convertRun => 'Convertir';
+
+  @override
+  String get convertUploading => 'Subiendo y convirtiendo…';
+
+  @override
+  String get convertChooseOffice =>
+      'Elige un archivo de Word, Excel o PowerPoint';
+
+  @override
+  String get convertConsentTitle => '¿Subir este archivo para convertirlo?';
+
+  @override
+  String get convertConsentBody =>
+      'La conversión de Office se hace en el servidor de Paperly. El archivo se envía por una conexión cifrada, se convierte, se te devuelve y se elimina del servidor de inmediato. Nunca se usa para nada más.';
+
+  @override
+  String get convertPrivacy =>
+      'La conversión se hace en el servidor de Paperly después de que aceptes la subida. Todo lo demás de Paperly se queda en tu teléfono.';
+
+  @override
+  String get toolCropPages => 'Recortar páginas';
+
+  @override
+  String get toolCropPagesSub =>
+      'Recorta los márgenes de una o todas las páginas';
+
+  @override
+  String get cropApply => 'Recortar y guardar copia';
+
+  @override
+  String get cropAllPages => 'Todas las páginas';
+
+  @override
+  String get cropThisPage => 'Esta página';
+
+  @override
+  String get cropInfo =>
+      'Arrastra el marco o sus esquinas. Recortar oculta lo que queda fuera del marco; ese contenido sigue en el archivo.';
+
+  @override
+  String get cropReset => 'Página completa';
+}

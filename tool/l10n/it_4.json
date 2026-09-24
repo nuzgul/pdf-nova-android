@@ -1,0 +1,9 @@
+{
+ "toolCropPages": "Ritaglia pagine",
+ "toolCropPagesSub": "Rifila i margini di una o di tutte le pagine",
+ "cropApply": "Ritaglia e salva copia",
+ "cropAllPages": "Tutte le pagine",
+ "cropThisPage": "Questa pagina",
+ "cropInfo": "Trascina la cornice o i suoi angoli. Il ritaglio nasconde ciò che è fuori dalla cornice; quel contenuto resta nel file.",
+ "cropReset": "Pagina intera"
+}

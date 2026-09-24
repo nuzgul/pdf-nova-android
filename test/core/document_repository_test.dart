@@ -1,0 +1,77 @@
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:paperly/core/database/database.dart';
+import 'package:paperly/core/files/document_repository.dart';
+
+void main() {
+  late Directory tmp;
+  late PaperlyDatabase db;
+  late DocumentRepository repo;
+
+  setUp(() {
+    tmp = Directory.systemTemp.createTempSync('paperly_repo');
+    db = PaperlyDatabase(NativeDatabase.memory());
+    repo = DocumentRepository(db, rootOverride: tmp);
+  });
+  tearDown(() async {
+    await db.close();
+    tmp.deleteSync(recursive: true);
+  });
+
+  File src(String name, String content) => File('${tmp.path}/$name')..writeAsStringSync(content);
+
+  test('sanitizeFileName blocks traversal, control and reserved characters', () {
+    expect(DocumentRepository.sanitizeFileName('../../etc/passwd'), 'passwd');
+    expect(DocumentRepository.sanitizeFileName(r'..\..\evil.pdf'), 'evil.pdf');
+    expect(DocumentRepository.sanitizeFileName('a<b>c:d|e?.pdf'), 'a_b_c_d_e_.pdf');
+    expect(DocumentRepository.sanitizeFileName('...hidden'), 'hidden');
+    expect(DocumentRepository.sanitizeFileName(''), 'document');
+    expect(DocumentRepository.sanitizeFileName('${'x' * 300}.pdf').length, 120);
+  });
+
+  test('import copies into the library, never touches the source, and de-duplicates identical bytes', () async {
+    final a = src('notes.txt', 'hello');
+    final d1 = await repo.importFile(a);
+    expect(File(d1.path).existsSync(), isTrue);
+    expect(d1.path, isNot(a.path));
+    expect(a.readAsStringSync(), 'hello');
+    expect(d1.mimeType, 'text/plain');
+
+    final d2 = await repo.importFile(src('notes-again.txt', 'hello'));
+    expect(d2.id, d1.id, reason: 'same content returns the existing document');
+
+    final d3 = await repo.importFile(src('other.txt', 'different'));
+    expect(d3.id, isNot(d1.id));
+    expect((await repo.watch().first).length, 2);
+  });
+
+  test('duplicate makes a real copy; rename keeps extension and unique names', () async {
+    final d = await repo.importFile(src('report.txt', 'x'));
+    final copy = await repo.duplicate(d);
+    expect(copy.id, isNot(d.id));
+    expect(copy.displayName, 'report copy.txt');
+
+    final renamed = await repo.rename(d, 'report copy');
+    expect(renamed.displayName, 'report copy (2).txt', reason: 'name collision gets a suffix');
+    expect(File(renamed.path).existsSync(), isTrue);
+  });
+
+  test('delete removes file and metadata (bookmarks cascade)', () async {
+    final d = await repo.importFile(src('b.txt', 'y'));
+    await repo.toggleBookmark(d.id, 3);
+    await repo.delete(d);
+    expect(File(d.path).existsSync(), isFalse);
+    expect(await repo.byId(d.id), isNull);
+    expect(await db.select(db.bookmarks).get(), isEmpty);
+  });
+
+  test('favorites filter and name sort', () async {
+    final a = await repo.importFile(src('b.txt', '1'));
+    await repo.importFile(src('a.txt', '2'));
+    await repo.setFavorite(a.id, true);
+    expect((await repo.watch(filter: DocFilter.favorites).first).map((d) => d.id), [a.id]);
+    expect((await repo.watch(sort: DocSort.nameAz).first).map((d) => d.displayName), ['a.txt', 'b.txt']);
+  });
+}

@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;min-height:100%;margin:0;padding:0;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,16px);}.pt-safe{padding-top:env(safe-area-inset-top,20px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "inverse-on-surface": "#eef0ff", "outline": "#777587", "on-surface": "#171b26", "surface-container-high": "#e5e7f6", "on-tertiary": "#ffffff", "on-surface-variant": "#464555", "surface-tint": "#4d44e3", "secondary": "#5b4cc2", "inverse-primary": "#c3c0ff", "outline-variant": "#c7c4d8", "secondary-container": "#9386ff", "tertiary-fixed-dim": "#4edea3", "surface": "#faf8ff", "surface-container-highest": "#dfe2f1", "on-primary": "#ffffff", "error": "#ba1a1a", "on-tertiary-fixed-variant": "#005236", "on-secondary-container": "#290b92", "on-tertiary-fixed": "#002113", "error-container": "#ffdad6", "secondary-fixed": "#e4dfff", "surface-container-lowest": "#ffffff", "tertiary-container": "#006e4b", "secondary-fixed-dim": "#c7bfff", "inverse-surface": "#2c303b", "surface-bright": "#faf8ff", "primary": "#3525cd", "surface-variant": "#dfe2f1", "background": "#faf8ff", "primary-fixed-dim": "#c3c0ff", "on-primary-fixed": "#0f0069", "on-error": "#ffffff", "surface-container": "#ebedfc", "on-secondary": "#ffffff", "surface-container-low": "#f2f3ff", "on-tertiary-container": "#67f4b7", "on-background": "#171b26", "tertiary-fixed": "#6ffbbe", "primary-container": "#4f46e5", "surface-dim": "#d7d9e8", "tertiary": "#005338", "on-primary-fixed-variant": "#3323cc", "on-secondary-fixed": "#170065", "on-primary-container": "#dad7ff", "primary-fixed": "#e2dfff", "on-secondary-fixed-variant": "#4331a9", "on-error-container": "#93000a" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin": "1.25rem", "gutter-sm": "0.75rem", "gutter": "1rem", "margin-lg": "2rem", "space-xl": "2rem", "margin-sm": "1rem", "space-xs": "0.25rem", "space-md": "1rem", "space-sm": "0.5rem", "space-lg": "1.5rem" }, "fontFamily": { "label-md": ["Inter"], "body-sm": ["Inter"], "headline-sm": ["Inter"], "headline-lg": ["Inter"], "display-lg": ["Inter"], "label-sm": ["Inter"], "micro-caption": ["Inter"], "headline-md": ["Inter"], "body-lg": ["Inter"], "body-md": ["Inter"], "label-lg": ["Inter"], "display-lg-mobile": ["Inter"], "title-md": ["Inter"] }, "fontSize": { "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "body-sm": ["13px", { "lineHeight": "18px", "letterSpacing": "0.005em", "fontWeight": "400" }], "headline-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-lg": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.025em", "fontWeight": "700" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600" }], "micro-caption": ["10px", { "lineHeight": "12px", "letterSpacing": "0.04em", "fontWeight": "600" }], "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }], "display-lg-mobile": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "title-md": ["16px", { "lineHeight": "22px", "letterSpacing": "-0.01em", "fontWeight": "600" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-margin flex items-center justify-between"><div class="flex items-center gap-space-sm"><img alt="Paperly Brand Mark" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1V2OMOs8Sg_jgv3GvbQioXEZLvR2B2OSFOfGO2qPCKXxMhrSSCBkOj2LYLhC82qPpfBlkgn06skyTYz549QgLQN8W8xPuzwu6mZChMR6AAb7Nr1cjInySLqu49-rTqmJ8KxnDlPDDmeFNkqfH8btiWchQKBtma-QRPp1xTd7_QFAbWS7SO8VQ580qIs0Rb12hnRkszGSF6Eg6GyuG2FDXEhFtRH9QZEftoPoYrNhfW6_AfXhv2Kd83IUOE"/><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface">Paperly</span><span class="text-outline-variant font-body-sm text-body-sm px-space-xs">/</span><span class="font-title-md text-title-md text-on-surface-variant truncate max-w-[130px]">Tools</span></div><div class="flex items-center gap-space-sm"><button aria-label="Search Documents" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high active:scale-95 transition-all"><span class="material-symbols-outlined text-[22px]">search</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-[0_2px_8px_-2px_rgba(79,70,229,0.35)]"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-surface"><div class="flex flex-col w-full px-margin pb-10">
+<!-- Page Header Subtitle & Quick Overview -->
+<div class="pt-space-md pb-space-sm flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<h1 class="font-headline-md text-headline-md text-on-surface">All Tools</h1>
+<span class="font-micro-caption text-micro-caption uppercase px-2 py-0.5 rounded-full bg-primary/10 text-primary font-semibold tracking-wider">PRO &amp; FREE</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">24 offline &amp; cloud document utilities</p>
+</div>
+<!-- Search Tools Field -->
+<div class="pt-space-xs pb-space-md">
+<div class="relative flex items-center w-full bg-surface-container rounded-xl shadow-sm focus-within:bg-surface-container-lowest focus-within:shadow-[0_4px_16px_rgba(79,70,229,0.12)] transition-all">
+<span class="material-symbols-outlined text-outline absolute left-3.5 text-[20px] pointer-events-none">search</span>
+<input class="w-full h-12 pl-10 pr-10 bg-transparent text-on-surface placeholder:text-outline font-body-md text-body-md focus:outline-none" id="toolSearchInput" placeholder="Search tools (e.g. compress, sign, ocr)..." type="search"/>
+<button aria-label="Clear search" class="hidden absolute right-3 w-6 h-6 items-center justify-center rounded-full bg-surface-variant text-on-surface-variant hover:text-on-surface active:scale-95" id="clearSearchBtn">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</div>
+<!-- Category Pills (Horizontal Scrolling) -->
+<div class="pb-space-lg overflow-x-auto -mx-margin px-margin flex items-center gap-space-xs no-scrollbar">
+<button class="cat-pill active px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label-md text-label-md font-semibold whitespace-nowrap shadow-sm transition-all active:scale-95" data-cat="all">All (24)</button>
+<button class="cat-pill px-3.5 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-high transition-all active:scale-95" data-cat="create">Create</button>
+<button class="cat-pill px-3.5 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-high transition-all active:scale-95" data-cat="edit">Edit</button>
+<button class="cat-pill px-3.5 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-high transition-all active:scale-95" data-cat="convert">Convert</button>
+<button class="cat-pill px-3.5 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-high transition-all active:scale-95" data-cat="optimize">Optimize</button>
+<button class="cat-pill px-3.5 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-high transition-all active:scale-95 flex items-center gap-1" data-cat="smart ai">
+<span class="material-symbols-outlined text-[14px] text-primary">auto_awesome</span>Smart AI
+    </button>
+<button class="cat-pill px-3.5 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-high transition-all active:scale-95" data-cat="security">Security</button>
+</div>
+<!-- Tools Container -->
+<div class="flex flex-col gap-space-lg" id="toolsSectionsContainer">
+<!-- Section: CREATE -->
+<section class="flex flex-col gap-space-sm tool-section" data-section="create">
+<div class="flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>Create &amp; Capture
+        </h2>
+<span class="font-micro-caption text-micro-caption text-outline">3 TOOLS</span>
+</div>
+<div class="grid grid-cols-1 gap-2.5">
+<!-- 1. Scan to PDF -->
+<div class="tool-card group p-3.5 rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(79,70,229,0.18)] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between" data-keywords="scan camera capture pdf document paper">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary transition-colors">
+<span class="material-symbols-outlined text-primary group-hover:text-on-primary text-[22px] transition-colors">photo_camera</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md text-on-surface truncate">Scan to PDF</span>
+<span class="font-micro-caption text-micro-caption px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-semibold">HD</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Scan multi-page documents via camera</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 ml-2">chevron_right</span>
+</div>
+<!-- 2. Image to PDF -->
+<div class="tool-card group p-3.5 rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(79,70,229,0.18)] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between" data-keywords="image to pdf convert jpg png heic photos gallery">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-secondary/10 flex items-center justify-center shrink-0 group-hover:bg-secondary transition-colors">
+<span class="material-symbols-outlined text-secondary group-hover:text-on-secondary text-[22px] transition-colors">photo_library</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate">Image to PDF</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Convert JPG, PNG, HEIC to PDF</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 ml-2">chevron_right</span>
+</div>
+<!-- 3. Text to PDF -->
+<div class="tool-card group p-3.5 rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(79,70,229,0.18)] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between" data-keywords="text to pdf raw notes txt generate write markdown">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-primary-fixed-dim/30 flex items-center justify-center shrink-0 group-hover:bg-primary transition-colors">
+<span class="material-symbols-outlined text-primary group-hover:text-on-primary text-[22px] transition-colors">text_snippet</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate">Text to PDF</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Generate PDF from raw notes or TXT</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 ml-2">chevron_right</span>
+</div>
+</div>
+</section>
+<!-- Section: EDIT -->
+<section class="flex flex-col gap-space-sm tool-section" data-section="edit">
+<div class="flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>Edit &amp; Markup
+        </h2>
+<span class="font-micro-caption text-micro-caption text-outline">4 TOOLS</span>
+</div>
+<div class="grid grid-cols-1 gap-2.5">
+<!-- 4. Annotate PDF -->
+<div class="tool-card group p-3.5 rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(79,70,229,0.18)] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between" data-keywords="annotate markup draw highlight stamps notes edit">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-amber-500/10 flex items-center justify-center shrink-0 group-hover:bg-amber-600 transition-colors">
+<span class="material-symbols-outlined text-amber-600 group-hover:text-white text-[22px] transition-colors">ink_highlighter</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate">Annotate PDF</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Mark up, draw, highlight &amp; add stamps</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 ml-2">chevron_right</span>
+</div>
+<!-- 5. Sign PDF -->
+<div class="tool-card group p-3.5 rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(79,70,229,0.18)] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between" data-keywords="sign signature contract legal autograph form">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-tertiary-fixed-dim/20 flex items-center justify-center shrink-0 group-hover:bg-tertiary transition-colors">
+<span class="material-symbols-outlined text-tertiary group-hover:text-on-tertiary text-[22px] transition-colors">draw</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md text-on-surface truncate">Sign PDF</span>
+<span class="font-micro-caption text-micro-caption px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-semibold">ESIGN</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Create signatures &amp; sign contracts legally</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 ml-2">chevron_right</span>
+</div>
+<!-- 6. Organize Pages -->
+<div class="tool-card group p-3.5 rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(79,70,229,0.18)] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between" data-keywords="organize rearrange rotate duplicate delete order pages">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-cyan-500/10 flex items-center justify-center shrink-0 group-hover:bg-cyan-600 transition-colors">
+<span class="material-symbols-outlined text-cyan-700 group-hover:text-white text-[22px] transition-colors">grid_view</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate">Organize Pages</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Rearrange, rotate, duplicate or delete pages</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 ml-2">chevron_right</span>
+</div>
+<!-- 7. Extract Pages -->
+<div class="tool-card group p-3.5 rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(79,70,229,0.18)] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between" data-keywords="extract split pages range select new file separate">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-teal-500/10 flex items-center justify-center shrink-0 group-hover:bg-teal-700 transition-colors">
+<span class="material-symbols-outlined text-teal-700 group-hover:text-white text-[22px] transition-colors">content_cut</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate">Extract Pages</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Export specific page ranges to new file</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 ml-2">chevron_right</span>
+</div>
+</div>
+</section>
+<!-- Section: CONVERT -->
+<section class="flex flex-col gap-space-sm tool-section" data-section="convert">
+<div class="flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>File Conversion
+        </h2>
+<span class="font-micro-caption text-micro-caption text-outline">3 TOOLS</span>
+</div>
+<div class="grid grid-cols-1 gap-2.5">
+<!-- 8. PDF to Images -->
+<div class="tool-card group p-3.5 rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(79,70,229,0.18)] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between" data-keywords="pdf to images export png jpeg photo converter">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-pink-500/10 flex items-center justify-center shrink-0 group-hover:bg-pink-600 transition-colors">
+<span class="material-symbols-outlined text-pink-600 group-hover:text-white text-[22px] transition-colors">image</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate">PDF to Images</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Export high-res PNG or JPEG per page</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 ml-2">chevron_right</span>
+</div>
+<!-- 9. Doc to PDF -->
+<div class="tool-card group p-3.5 rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(79,70,229,0.18)] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between" data-keywords="doc to pdf word docx rtf document convert">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-blue-500/10 flex items-center justify-center shrink-0 group-hover:bg-blue-600 transition-colors">
+<span class="material-symbols-outlined text-blue-600 group-hover:text-white text-[22px] transition-colors">description</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate">Doc to PDF</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Word DOCX, RTF to formatted PDF</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 ml-2">chevron_right</span>
+</div>
+<!-- 10. Spreadsheet to PDF -->
+<div class="tool-card group p-3.5 rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(79,70,229,0.18)] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between" data-keywords="spreadsheet to pdf excel xlsx csv sheets table sheet">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-emerald-500/10 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 transition-colors">
+<span class="material-symbols-outlined text-emerald-600 group-hover:text-white text-[22px] transition-colors">table_chart</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate">Spreadsheet to PDF</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Excel XLSX, CSV sheets to clean PDF</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 ml-2">chevron_right</span>
+</div>
+</div>
+</section>
+<!-- Section: OPTIMIZE & UTILITY -->
+<section class="flex flex-col gap-space-sm tool-section" data-section="optimize">
+<div class="flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>Optimize &amp; Utility
+        </h2>
+<span class="font-micro-caption text-micro-caption text-outline">3 TOOLS</span>
+</div>
+<div class="grid grid-cols-1 gap-2.5">
+<!-- 11. Compress PDF -->
+<div class="tool-card group p-3.5 rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(79,70,229,0.18)] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between" data-keywords="compress pdf reduction shrink size reduce file">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-tertiary-fixed-dim/20 flex items-center justify-center shrink-0 group-hover:bg-tertiary transition-colors">
+<span class="material-symbols-outlined text-tertiary group-hover:text-on-tertiary text-[22px] transition-colors">unfold_less</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md text-on-surface truncate">Compress PDF</span>
+<span class="font-micro-caption text-micro-caption px-1.5 py-0.5 rounded bg-tertiary text-on-tertiary font-bold tracking-tight">-80%</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Reduce file size while preserving quality</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 ml-2">chevron_right</span>
+</div>
+<!-- 12. Merge PDFs -->
+<div class="tool-card group p-3.5 rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(79,70,229,0.18)] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between" data-keywords="merge pdf combine join multiple documents">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary transition-colors">
+<span class="material-symbols-outlined text-primary group-hover:text-on-primary text-[22px] transition-colors">call_merge</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate">Merge PDFs</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Combine multiple PDFs into single document</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 ml-2">chevron_right</span>
+</div>
+<!-- 13. Split PDF -->
+<div class="tool-card group p-3.5 rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(79,70,229,0.18)] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between" data-keywords="split pdf cut slice range separate break divide">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-secondary/10 flex items-center justify-center shrink-0 group-hover:bg-secondary transition-colors">
+<span class="material-symbols-outlined text-secondary group-hover:text-on-secondary text-[22px] transition-colors">call_split</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate">Split PDF</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Separate document by pages or ranges</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 ml-2">chevron_right</span>
+</div>
+</div>
+</section>
+<!-- Section: SMART AI & OCR -->
+<section class="flex flex-col gap-space-sm tool-section" data-section="smart ai">
+<div class="flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">auto_awesome</span>Smart AI &amp; OCR
+        </h2>
+<span class="font-micro-caption text-micro-caption text-outline">3 TOOLS</span>
+</div>
+<div class="grid grid-cols-1 gap-2.5">
+<!-- 14. OCR Text -->
+<div class="tool-card group p-3.5 rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(79,70,229,0.18)] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between" data-keywords="ocr text scanner recognize optical character extract editable">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary transition-colors">
+<span class="material-symbols-outlined text-primary group-hover:text-on-primary text-[22px] transition-colors">document_scanner</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md text-on-surface truncate">OCR Text</span>
+<span class="font-micro-caption text-micro-caption px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-medium">On-Device</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Extract editable text from scanned pages</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 ml-2">chevron_right</span>
+</div>
+<!-- 15. Summarize PDF -->
+<div class="tool-card group p-3.5 rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(79,70,229,0.18)] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between" data-keywords="summarize pdf instant executive summary takeaway ai copilot">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-secondary/10 flex items-center justify-center shrink-0 group-hover:bg-secondary transition-colors">
+<span class="material-symbols-outlined text-secondary group-hover:text-on-secondary text-[22px] transition-colors">summarize</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md text-on-surface truncate">Summarize PDF</span>
+<span class="font-micro-caption text-micro-caption px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[10px]">auto_awesome</span>AI Copilot
+                </span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Instant executive summaries &amp; takeaways</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 ml-2">chevron_right</span>
+</div>
+<!-- 16. Ask PDF -->
+<div class="tool-card group p-3.5 rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(79,70,229,0.18)] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between" data-keywords="ask pdf chat document interactive qa questions copilot">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary transition-colors">
+<span class="material-symbols-outlined text-primary group-hover:text-on-primary text-[22px] transition-colors">chat_bubble</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md text-on-surface truncate">Ask PDF</span>
+<span class="font-micro-caption text-micro-caption px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[10px]">auto_awesome</span>AI Copilot
+                </span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Interactive Q&amp;A on any complex document</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 ml-2">chevron_right</span>
+</div>
+</div>
+</section>
+<!-- Section: PRIVACY & SECURITY -->
+<section class="flex flex-col gap-space-sm tool-section" data-section="security">
+<div class="flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-outline"></span>Privacy &amp; Security
+        </h2>
+<span class="font-micro-caption text-micro-caption text-outline">2 TOOLS</span>
+</div>
+<div class="grid grid-cols-1 gap-2.5">
+<!-- 17. Protect PDF -->
+<div class="tool-card group p-3.5 rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(79,70,229,0.18)] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between" data-keywords="protect pdf lock shield password aes-256 encryption encrypt security">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-outline/10 flex items-center justify-center shrink-0 group-hover:bg-inverse-surface transition-colors">
+<span class="material-symbols-outlined text-outline group-hover:text-inverse-on-surface text-[22px] transition-colors">lock</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md text-on-surface truncate">Protect PDF</span>
+<span class="font-micro-caption text-micro-caption px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-medium">AES-256</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Add AES-256 password encryption</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 ml-2">chevron_right</span>
+</div>
+<!-- 18. Remove Password -->
+<div class="tool-card group p-3.5 rounded-2xl bg-surface-container-lowest shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(79,70,229,0.18)] transition-all cursor-pointer active:scale-[0.99] flex items-center justify-between" data-keywords="remove password unlock decrypt security strip protection authorized key">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-11 h-11 rounded-xl bg-surface-variant flex items-center justify-center shrink-0 group-hover:bg-on-surface-variant transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-surface text-[22px] transition-colors">lock_open</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate">Remove Password</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Strip protection with authorized key</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 ml-2">chevron_right</span>
+</div>
+</div>
+</section>
+</div>
+<!-- Empty Search State -->
+<div class="hidden flex-col items-center justify-center py-12 px-4 text-center" id="noResultsState">
+<div class="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center mb-3 text-outline">
+<span class="material-symbols-outlined text-[32px]">manage_search</span>
+</div>
+<p class="font-title-md text-title-md text-on-surface">No utilities found</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 max-w-[240px]">Try searching for "scan", "sign", "merge", or "protect"</p>
+<button class="mt-4 px-4 py-2 rounded-xl bg-primary text-on-primary font-label-md text-label-md active:scale-95 transition-transform" id="resetSearchBtn">Reset Search</button>
+</div>
+<!-- Interactive Logic for Filtering & Search -->
+<script>
+    (function initPaperlyTools() {
+      const searchInput = document.getElementById('toolSearchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const resetBtn = document.getElementById('resetSearchBtn');
+      const categoryPills = document.querySelectorAll('.cat-pill');
+      const toolCards = document.querySelectorAll('.tool-card');
+      const sections = document.querySelectorAll('.tool-section');
+      const noResults = document.getElementById('noResultsState');
+
+      let currentCategory = 'all';
+
+      // Update active nav state in shell for Tools tab
+      try {
+        const toolsNavLink = document.querySelector('nav a[data-path="tools"]');
+        if (toolsNavLink) {
+          document.querySelectorAll('nav a').forEach(a => {
+            a.classList.remove('active', 'text-primary', 'font-semibold');
+            const bar = a.querySelector('span.rounded-full');
+            if (bar) bar.classList.remove('opacity-100');
+          });
+          toolsNavLink.classList.add('active', 'text-primary', 'font-semibold');
+          const activeBar = toolsNavLink.querySelector('span.rounded-full');
+          if (activeBar) activeBar.classList.add('opacity-100');
+        }
+      } catch (e) {
+        // Safe fail
+      }
+
+      function filterTools() {
+        const query = (searchInput.value || '').trim().toLowerCase();
+        let totalVisibleCards = 0;
+
+        sections.forEach(section => {
+          const secCategory = section.getAttribute('data-section');
+          const cardsInSection = section.querySelectorAll('.tool-card');
+          let visibleInSection = 0;
+
+          // Check category filter
+          const categoryMatches = (currentCategory === 'all' || currentCategory === secCategory);
+
+          cardsInSection.forEach(card => {
+            const keywords = (card.getAttribute('data-keywords') || '').toLowerCase();
+            const textContent = card.innerText.toLowerCase();
+            const searchMatches = !query || keywords.includes(query) || textContent.includes(query);
+
+            if (categoryMatches && searchMatches) {
+              card.style.display = 'flex';
+              visibleInSection++;
+              totalVisibleCards++;
+            } else {
+              card.style.display = 'none';
+            }
+          });
+
+          // Show or hide section header based on visible children
+          if (visibleInSection > 0) {
+            section.style.display = 'flex';
+          } else {
+            section.style.display = 'none';
+          }
+        });
+
+        // Show/hide empty state
+        if (totalVisibleCards === 0) {
+          noResults.classList.remove('hidden');
+          noResults.classList.add('flex');
+        } else {
+          noResults.classList.add('hidden');
+          noResults.classList.remove('flex');
+        }
+
+        // Toggle clear search button
+        if (query.length > 0) {
+          clearBtn.classList.remove('hidden');
+          clearBtn.classList.add('flex');
+        } else {
+          clearBtn.classList.add('hidden');
+          clearBtn.classList.remove('flex');
+        }
+      }
+
+      // Input event listener
+      searchInput.addEventListener('input', filterTools);
+
+      // Clear button listener
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        searchInput.focus();
+        filterTools();
+      });
+
+      // Reset button in empty state
+      resetBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        currentCategory = 'all';
+        categoryPills.forEach(p => {
+          p.classList.remove('bg-primary', 'text-on-primary', 'font-semibold');
+          p.classList.add('bg-surface-container', 'text-on-surface-variant');
+        });
+        const allPill = document.querySelector('.cat-pill[data-cat="all"]');
+        if (allPill) {
+          allPill.classList.remove('bg-surface-container', 'text-on-surface-variant');
+          allPill.classList.add('bg-primary', 'text-on-primary', 'font-semibold');
+        }
+        filterTools();
+      });
+
+      // Category Pill Click
+      categoryPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          categoryPills.forEach(p => {
+            p.classList.remove('bg-primary', 'text-on-primary', 'font-semibold');
+            p.classList.add('bg-surface-container', 'text-on-surface-variant');
+          });
+          pill.classList.remove('bg-surface-container', 'text-on-surface-variant');
+          pill.classList.add('bg-primary', 'text-on-primary', 'font-semibold');
+
+          currentCategory = pill.getAttribute('data-cat');
+          filterTools();
+        });
+      });
+
+      // Card click micro-feedback
+      toolCards.forEach(card => {
+        card.addEventListener('click', () => {
+          const toolTitle = card.querySelector('.font-title-md')?.innerText || 'Tool';
+          card.classList.add('ring-2', 'ring-primary/20');
+          setTimeout(() => card.classList.remove('ring-2', 'ring-primary/20'), 300);
+        });
+      });
+    })();
+  </script>
+</div></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.03)]" data-active-classes="text-primary font-semibold"><div class="flex justify-around items-center h-16 px-space-sm"><a class="group flex flex-col items-center justify-center min-w-[64px] h-11 text-on-surface-variant hover:text-on-surface active:scale-95 transition-all" data-path="home" href="#"><span class="material-symbols-outlined text-[24px]">grid_view</span><span class="font-label-sm text-label-sm mt-0.5">Home</span><span class="w-4 h-[3px] rounded-full bg-primary opacity-0 group-[.active]:opacity-100 shadow-[0_0_8px_rgba(79,70,229,0.5)] mt-0.5 transition-opacity"></span></a><a class="group flex flex-col items-center justify-center min-w-[64px] h-11 text-on-surface-variant hover:text-on-surface active:scale-95 transition-all" data-path="files" href="#"><span class="material-symbols-outlined text-[24px]">folder_copy</span><span class="font-label-sm text-label-sm mt-0.5">Files</span><span class="w-4 h-[3px] rounded-full bg-primary opacity-0 group-[.active]:opacity-100 shadow-[0_0_8px_rgba(79,70,229,0.5)] mt-0.5 transition-opacity"></span></a><a aria-current="page" class="group flex flex-col items-center justify-center min-w-[64px] h-11 active:scale-95 transition-all text-primary font-semibold" data-path="tools" href="#"><span class="material-symbols-outlined text-[24px]">auto_fix_high</span><span class="font-label-sm text-label-sm mt-0.5">Tools</span><span class="w-4 h-[3px] rounded-full bg-primary opacity-0 group-[.active]:opacity-100 shadow-[0_0_8px_rgba(79,70,229,0.5)] mt-0.5 transition-opacity"></span></a><a class="group flex flex-col items-center justify-center min-w-[64px] h-11 text-on-surface-variant hover:text-on-surface active:scale-95 transition-all" data-path="settings" href="#"><span class="material-symbols-outlined text-[24px]">tune</span><span class="font-label-sm text-label-sm mt-0.5">Settings</span><span class="w-4 h-[3px] rounded-full bg-primary opacity-0 group-[.active]:opacity-100 shadow-[0_0_8px_rgba(79,70,229,0.5)] mt-0.5 transition-opacity"></span></a></div></nav></body></html>

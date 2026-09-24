@@ -1,0 +1,55 @@
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+import 'package:paperly/core/scanner/edge_detect.dart';
+import 'package:paperly/core/scanner/scan_processing.dart';
+
+/// 800×1000 "photo": dark desk, a light sheet (with a soft shadow gradient) and some "ink" lines.
+Uint8List photo() {
+  final im = img.Image(width: 800, height: 1000);
+  img.fill(im, color: img.ColorRgb8(60, 55, 50));
+  img.fillPolygon(im, vertices: [img.Point(100, 120), img.Point(700, 90), img.Point(730, 900), img.Point(80, 930)], color: img.ColorRgb8(235, 235, 230));
+  for (var y = 200; y < 850; y += 40) {
+    img.drawLine(im, x1: 160, y1: y, x2: 640, y2: y, color: img.ColorRgb8(30, 30, 30), thickness: 3);
+  }
+  // shadow across the lower part of the sheet
+  for (var y = 600; y < 930; y++) {
+    for (var x = 80; x < 730; x++) {
+      final p = im.getPixel(x, y);
+      if (p.r > 200) im.setPixelRgb(x, y, (p.r * .7).toInt(), (p.g * .7).toInt(), (p.b * .7).toInt());
+    }
+  }
+  return img.encodeJpg(im, quality: 90);
+}
+
+void main() {
+  test('detects the sheet on a still and rectifies it for every filter', () async {
+    final bytes = photo();
+    final d = await detectOnStill(bytes);
+    expect(d, isNotNull);
+    expect(d!.quad.tl.dist(const NPoint(100 / 800, 120 / 1000)), lessThan(.04));
+
+    for (final f in ScanFilter.values) {
+      final r = await processScan(bytes, ScanEdit(quad: d.quad, filter: f, cleanup: true), maxLongEdge: 900);
+      expect(r.width, lessThan(r.height), reason: '$f keeps portrait orientation');
+      expect(r.height, lessThanOrEqualTo(900));
+      expect(img.decodeJpg(r.jpeg), isNotNull, reason: '$f produces a valid JPEG');
+    }
+  });
+
+  test('rotation turns portrait into landscape', () async {
+    final r = await processScan(photo(), const ScanEdit(turns: 1, filter: ScanFilter.original), maxLongEdge: 500);
+    expect(r.width, greaterThan(r.height));
+  });
+
+  test('B&W output is binary', () async {
+    final r = await processScan(photo(), const ScanEdit(filter: ScanFilter.bw), maxLongEdge: 400, quality: 100);
+    final im = img.decodeJpg(r.jpeg)!;
+    var mid = 0;
+    for (final p in im) {
+      if (p.r > 60 && p.r < 195) mid++;
+    }
+    expect(mid / (im.width * im.height), lessThan(.05));
+  });
+}

@@ -1,0 +1,203 @@
+import 'dart:io';
+import 'dart:isolate';
+import 'dart:ui' as ui;
+
+import 'package:drift/drift.dart' hide Column;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image/image.dart' as img;
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../core/database/database.dart';
+import '../../core/providers.dart';
+
+/// Signatures the user explicitly chose to keep. Images live in app-private storage (never backed up:
+/// allowBackup=false + data-extraction rules), and are deleted with the row.
+final savedSignaturesProvider = StreamProvider<List<SavedSignature>>((ref) {
+  final db = ref.watch(databaseProvider);
+  return (db.select(db.savedSignatures)..orderBy([(t) => OrderingTerm.desc(t.createdAt)])).watch();
+});
+
+Future<Directory> _sigDir() async => Directory(p.join((await getApplicationSupportDirectory()).path, 'signatures')).create(recursive: true);
+
+/// Writes PNG bytes to a private file. [keep] = saved for reuse (DB row) vs. one-off (work dir, purged).
+Future<String> storeSignature(WidgetRef ref, Uint8List png, {required bool keep, String kind = 'signature'}) async {
+  final id = const Uuid().v4();
+  final dir = keep ? await _sigDir() : await ref.read(documentRepositoryProvider).workDir();
+  final f = File(p.join(dir.path, 'sig_$id.png'));
+  await f.writeAsBytes(png, flush: true);
+  if (keep) {
+    final db = ref.read(databaseProvider);
+    await db.into(db.savedSignatures).insert(SavedSignaturesCompanion.insert(id: id, kind: kind, path: f.path, createdAt: DateTime.now()));
+  }
+  return f.path;
+}
+
+Future<void> deleteSavedSignature(WidgetRef ref, SavedSignature s) async {
+  final db = ref.read(databaseProvider);
+  await (db.delete(db.savedSignatures)..where((t) => t.id.equals(s.id))).go();
+  try {
+    await File(s.path).delete();
+  } on FileSystemException {
+    // already gone
+  }
+}
+
+/// Strokes → tightly cropped transparent PNG at 3× for crisp output.
+Future<Uint8List?> strokesToPng(List<List<Offset>> strokes, Color color, double width) async {
+  final pts = strokes.expand((s) => s).toList();
+  if (pts.length < 2) return null;
+  var bounds = Rect.fromPoints(pts.first, pts.first);
+  for (final q in pts) {
+    bounds = bounds.expandToInclude(Rect.fromPoints(q, q));
+  }
+  bounds = bounds.inflate(width + 4);
+  const scale = 3.0;
+  final rec = ui.PictureRecorder();
+  final canvas = Canvas(rec)
+    ..scale(scale)
+    ..translate(-bounds.left, -bounds.top);
+  final paint = Paint()
+    ..color = color
+    ..strokeWidth = width
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round;
+  for (final s in strokes) {
+    if (s.length == 1) {
+      canvas.drawCircle(s.first, width / 2, paint..style = PaintingStyle.fill);
+      paint.style = PaintingStyle.stroke;
+      continue;
+    }
+    final path = Path()..moveTo(s.first.dx, s.first.dy);
+    for (var i = 1; i < s.length - 1; i++) {
+      final mid = Offset((s[i].dx + s[i + 1].dx) / 2, (s[i].dy + s[i + 1].dy) / 2);
+      path.quadraticBezierTo(s[i].dx, s[i].dy, mid.dx, mid.dy);
+    }
+    path.lineTo(s.last.dx, s.last.dy);
+    canvas.drawPath(path, paint);
+  }
+  final image = await rec.endRecording().toImage((bounds.width * scale).ceil(), (bounds.height * scale).ceil());
+  try {
+    return (await image.toByteData(format: ui.ImageByteFormat.png))?.buffer.asUint8List();
+  } finally {
+    image.dispose();
+  }
+}
+
+/// Typed name rendered as a transparent PNG.
+Future<Uint8List> typedToPng(String text, TextStyle style) async {
+  const scale = 3.0;
+  final tp = TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.ltr)..layout();
+  final rec = ui.PictureRecorder();
+  final canvas = Canvas(rec)..scale(scale);
+  tp.paint(canvas, const Offset(6, 4));
+  final image = await rec.endRecording().toImage(((tp.width + 12) * scale).ceil(), ((tp.height + 8) * scale).ceil());
+  try {
+    return (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+  } finally {
+    image.dispose();
+  }
+}
+
+/// Photo of a signature on paper → ink on transparent background, cropped. Pure pixel threshold.
+Future<Uint8List> cleanSignaturePhoto(String path) async {
+  final bytes = await File(path).readAsBytes();
+  return Isolate.run(() {
+    var im = img.bakeOrientation(img.decodeImage(bytes)!);
+    if (im.width > 1600) im = img.copyResize(im, width: 1600);
+    im = im.convert(numChannels: 4);
+    var minX = im.width, minY = im.height, maxX = -1, maxY = -1;
+    for (final px in im) {
+      final l = img.getLuminance(px);
+      // Soft ramp: paper → transparent, ink keeps its colour.
+      final a = l >= 190 ? 0 : (l <= 120 ? 255 : ((190 - l) / 70 * 255).round());
+      px.a = a;
+      if (a > 40) {
+        if (px.x < minX) minX = px.x;
+        if (px.y < minY) minY = px.y;
+        if (px.x > maxX) maxX = px.x;
+        if (px.y > maxY) maxY = px.y;
+      }
+    }
+    if (maxX > minX && maxY > minY) {
+      im = img.copyCrop(im, x: (minX - 8).clamp(0, im.width), y: (minY - 8).clamp(0, im.height), width: (maxX - minX + 16).clamp(1, im.width), height: (maxY - minY + 16).clamp(1, im.height));
+    }
+    return img.encodePng(im);
+  });
+}
+
+class SignaturePadController extends ChangeNotifier {
+  final strokes = <List<Offset>>[];
+  bool get isEmpty => strokes.isEmpty;
+  void start(Offset p) {
+    strokes.add([p]);
+    notifyListeners();
+  }
+
+  void extend(Offset p) {
+    strokes.last.add(p);
+    notifyListeners();
+  }
+
+  void clear() {
+    strokes.clear();
+    notifyListeners();
+  }
+
+  void undo() {
+    if (strokes.isNotEmpty) strokes.removeLast();
+    notifyListeners();
+  }
+}
+
+class SignaturePad extends StatelessWidget {
+  const SignaturePad({super.key, required this.controller, required this.color, required this.width, required this.semanticLabel});
+  final SignaturePadController controller;
+  final Color color;
+  final double width;
+  final String semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: semanticLabel,
+      child: GestureDetector(
+        onPanStart: (d) => controller.start(d.localPosition),
+        onPanUpdate: (d) => controller.extend(d.localPosition),
+        child: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) => CustomPaint(painter: _PadPainter(controller.strokes, color, width), size: Size.infinite),
+        ),
+      ),
+    );
+  }
+}
+
+class _PadPainter extends CustomPainter {
+  _PadPainter(this.strokes, this.color, this.width);
+  final List<List<Offset>> strokes;
+  final Color color;
+  final double width;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = width
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    for (final s in strokes) {
+      if (s.length == 1) {
+        canvas.drawCircle(s.first, width / 2, Paint()..color = color);
+        continue;
+      }
+      canvas.drawPath(Path()..addPolygon(s, false), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PadPainter old) => true;
+}

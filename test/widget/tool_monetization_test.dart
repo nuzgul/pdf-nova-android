@@ -1,0 +1,173 @@
+// Widget-level acceptance for the credit gate + rewarded ad UX (spec Sections 102–104):
+// credits are consumed only after a successful export, rewards are granted only from the ad SDK's
+// reward callback, and an early close / no fill never unlocks anything or loses the user's work.
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:paperly/core/ads/ad_provider.dart';
+import 'package:paperly/core/ads/consent_service.dart';
+import 'package:paperly/core/credits/credit_repository.dart';
+import 'package:paperly/core/database/database.dart';
+import 'package:paperly/core/design_system/design_system.dart';
+import 'package:paperly/core/errors/paperly_failure.dart';
+import 'package:paperly/core/files/document_repository.dart';
+import 'package:paperly/core/providers.dart';
+import 'package:paperly/features/tools/tool_scaffold.dart';
+import 'package:paperly/l10n/generated/app_localizations.dart';
+
+class _Consent extends ConsentService {
+  @override
+  bool get canRequestAds => true;
+  @override
+  Future<void> gatherAndInitialize() async {}
+}
+
+class _Harness {
+  _Harness(this.db, this.ads, this.dir);
+  final PaperlyDatabase db;
+  final TestAdProvider ads;
+  final Directory dir;
+  int runs = 0;
+  late final credits = CreditRepository(db);
+}
+
+Future<_Harness> _pump(WidgetTester t, {required int credits, RewardOutcome? ad, bool premium = false, bool failRun = false}) async {
+  final dir = Directory.systemTemp.createTempSync('paperly_widget');
+  final db = PaperlyDatabase(NativeDatabase.memory());
+  final h = _Harness(db, TestAdProvider(next: ad ?? const RewardEarned('tok')), dir);
+  await t.runAsync(() async {
+    await h.credits.ensureInitialized();
+    for (var i = 3; i > credits; i--) {
+      await h.credits.recordSuccessfulExport(premium: false);
+    }
+  });
+  addTearDown(() => dir.deleteSync(recursive: true));
+  await t.pumpWidget(ProviderScope(
+    overrides: [
+      databaseProvider.overrideWithValue(db),
+      documentRepositoryProvider.overrideWithValue(DocumentRepository(db, rootOverride: dir)),
+      adProviderProvider.overrideWithValue(h.ads),
+      consentServiceProvider.overrideWithValue(_Consent()),
+      isPremiumProvider.overrideWithValue(premium),
+    ],
+    child: MaterialApp(
+      theme: buildPaperlyTheme(Brightness.light),
+      localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: ToolScaffold(
+        toolId: 'test_tool',
+        title: 'Test tool',
+        actionLabel: 'Export',
+        body: const TextField(key: Key('userInput')),
+        run: (p) async {
+          h.runs++;
+          if (failRun) throw const PaperlyFailure(FailureKind.processingFailed);
+          return const ToolOutput([ToolResultFile(name: 'out.txt', sourceType: SourceType.converted, bytes: [104, 105])]);
+        },
+      ),
+    ),
+  ));
+  await t.pump();
+  return h;
+}
+
+/// Pumps while letting real async work (drift, file IO) complete.
+Future<void> _settle(WidgetTester t) async {
+  for (var i = 0; i < 12; i++) {
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+    await t.pump(const Duration(milliseconds: 50));
+  }
+}
+
+Future<int> _credits(WidgetTester t, _Harness h) async => (await t.runAsync(() => h.credits.read()))!.credits;
+
+/// Unmount first so drift's stream-cancel timers fire inside the test, then close the database.
+Future<void> _end(WidgetTester t, _Harness h) async {
+  await t.pumpWidget(const SizedBox());
+  await t.pump(Duration.zero);
+  await t.runAsync(h.db.close);
+}
+
+void main() {
+  testWidgets('with credits: exports directly, consumes exactly one, shows no ad', (t) async {
+    final h = await _pump(t, credits: 3);
+    await t.tap(find.text('Export'));
+    await _settle(t);
+    expect(h.runs, 1);
+    expect(h.ads.rewardedShows, 0);
+    expect(await _credits(t, h), 2);
+    expect(find.text('Done!'), findsOneWidget);
+    await _end(t, h);
+  });
+
+  testWidgets('out of credits: reward callback grants +2, export continues, then one is consumed', (t) async {
+    final h = await _pump(t, credits: 0);
+    await t.enterText(find.byKey(const Key('userInput')), 'my edits');
+    await t.tap(find.text('Export'));
+    await _settle(t);
+    expect(h.runs, 0, reason: 'nothing runs before the unlock');
+    await t.tap(find.textContaining('Watch ad'));
+    await _settle(t);
+    expect(h.ads.rewardedShows, 1);
+    expect(find.text('+2 operations unlocked'), findsOneWidget);
+    await t.tap(find.text('Continue'));
+    await _settle(t);
+    expect(h.runs, 1);
+    expect(await _credits(t, h), 1, reason: '0 + 2 reward − 1 export');
+    await _end(t, h);
+  });
+
+  testWidgets('ad closed early: nothing unlocked, nothing exported, input kept', (t) async {
+    final h = await _pump(t, credits: 0, ad: const RewardDismissed());
+    await t.enterText(find.byKey(const Key('userInput')), 'my edits');
+    await t.tap(find.text('Export'));
+    await _settle(t);
+    await t.tap(find.textContaining('Watch ad'));
+    await _settle(t);
+    expect(find.text('Ad closed early'), findsOneWidget);
+    await t.tap(find.text('Cancel'));
+    await _settle(t);
+    expect(h.runs, 0);
+    expect(await _credits(t, h), 0);
+    expect(find.text('my edits'), findsOneWidget, reason: 'the configure screen and user input survive');
+    await _end(t, h);
+  });
+
+  testWidgets('no ad available: honest message, no grant, no export', (t) async {
+    final h = await _pump(t, credits: 0, ad: const RewardUnavailable('no_fill'));
+    await t.tap(find.text('Export'));
+    await _settle(t);
+    await t.tap(find.textContaining('Watch ad'));
+    await _settle(t);
+    expect(find.text('Ad unavailable.'), findsOneWidget);
+    await t.tap(find.text('Cancel'));
+    await _settle(t);
+    expect(h.runs, 0);
+    expect(await _credits(t, h), 0);
+    await _end(t, h);
+  });
+
+  testWidgets('failed export never consumes a credit', (t) async {
+    final h = await _pump(t, credits: 2, failRun: true);
+    await t.tap(find.text('Export'));
+    await _settle(t);
+    expect(h.runs, 1);
+    expect(find.text('Something went wrong'), findsOneWidget);
+    expect(await _credits(t, h), 2);
+    await _end(t, h);
+  });
+
+  testWidgets('premium: no gate, no ad, no credit change', (t) async {
+    final h = await _pump(t, credits: 0, premium: true);
+    await t.tap(find.text('Export'));
+    await _settle(t);
+    expect(h.runs, 1);
+    expect(h.ads.rewardedShows, 0);
+    expect(await _credits(t, h), 0);
+    await _end(t, h);
+  });
+}

@@ -1,0 +1,9 @@
+{
+ "toolCropPages": "Rogner les pages",
+ "toolCropPagesSub": "Rogner les marges d’une ou de toutes les pages",
+ "cropApply": "Rogner et enregistrer une copie",
+ "cropAllPages": "Toutes les pages",
+ "cropThisPage": "Cette page",
+ "cropInfo": "Faites glisser le cadre ou ses coins. Le rognage masque ce qui est hors du cadre ; ce contenu reste dans le fichier.",
+ "cropReset": "Page entière"
+}

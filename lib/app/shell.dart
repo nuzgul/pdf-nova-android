@@ -1,0 +1,119 @@
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../core/design_system/design_system.dart';
+import '../core/utilities/l10n_x.dart';
+
+/// Home / Files / Tools / Settings. Phones: frosted bottom dock (Stitch). ≥840dp: navigation rail
+/// so the bar never stretches across a tablet.
+class PaperlyShell extends StatelessWidget {
+  const PaperlyShell({super.key, required this.navigationShell});
+  final StatefulNavigationShell navigationShell;
+
+  void _go(int i) => navigationShell.goBranch(i, initialLocation: i == navigationShell.currentIndex);
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final items = [
+      (Icons.grid_view_outlined, Icons.grid_view_rounded, l.navHome),
+      (Icons.folder_copy_outlined, Icons.folder_copy_rounded, l.navFiles),
+      (Icons.auto_fix_high_outlined, Icons.auto_fix_high_rounded, l.navTools),
+      (Icons.tune_outlined, Icons.tune_rounded, l.navSettings),
+    ];
+    final wide = MediaQuery.sizeOf(context).width >= 840;
+    if (wide) {
+      return Scaffold(
+        body: Row(children: [
+          SafeArea(
+            child: NavigationRail(
+              selectedIndex: navigationShell.currentIndex,
+              onDestinationSelected: _go,
+              labelType: NavigationRailLabelType.all,
+              leading: const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: PaperlyBrandMark(size: 40)),
+              destinations: [
+                for (final (icon, sel, label) in items) NavigationRailDestination(icon: Icon(icon), selectedIcon: Icon(sel), label: Text(label)),
+              ],
+            ),
+          ),
+          VerticalDivider(width: 1, color: context.pc.divider),
+          Expanded(child: navigationShell),
+        ]),
+      );
+    }
+    return Scaffold(
+      extendBody: true,
+      body: navigationShell,
+      bottomNavigationBar: _GlassDock(
+        index: navigationShell.currentIndex,
+        onTap: _go,
+        items: items,
+      ),
+    );
+  }
+}
+
+class _GlassDock extends StatelessWidget {
+  const _GlassDock({required this.index, required this.onTap, required this.items});
+  final int index;
+  final ValueChanged<int> onTap;
+  final List<(IconData, IconData, String)> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.pc;
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+        child: Container(
+          decoration: BoxDecoration(color: c.glass, border: Border(top: BorderSide(color: c.border))),
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: 68,
+              child: Row(children: [
+                for (var i = 0; i < items.length; i++)
+                  Expanded(
+                    child: Semantics(
+                      selected: i == index,
+                      button: true,
+                      label: items[i].$3,
+                      excludeSemantics: true,
+                      child: InkResponse(
+                        onTap: () => onTap(i),
+                        radius: 40,
+                        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          AnimatedSwitcher(
+                            duration: PMotion.fast,
+                            child: Icon(i == index ? items[i].$2 : items[i].$1, key: ValueKey(i == index), color: i == index ? c.brand : c.textSecondary, size: 26),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(items[i].$3,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: PType.labelMd.copyWith(
+                                fontSize: 13,
+                                color: i == index ? c.brand : c.textSecondary,
+                                fontWeight: i == index ? FontWeight.w600 : FontWeight.w500,
+                              )),
+                          const SizedBox(height: 3),
+                          AnimatedContainer(
+                            duration: PMotion.base,
+                            width: i == index ? 16 : 0,
+                            height: 3,
+                            decoration: BoxDecoration(color: c.brand, borderRadius: BorderRadius.circular(PRadius.pill)),
+                          ),
+                        ]),
+                      ),
+                    ),
+                  ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

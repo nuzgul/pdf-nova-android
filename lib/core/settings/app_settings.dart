@@ -1,0 +1,144 @@
+import 'package:flutter/material.dart';
+
+import '../database/database.dart';
+
+enum ViewerMode { continuous, horizontal, single }
+
+enum ScanQuality { standard, high, max }
+
+enum CompressionLevel { light, balanced, maximum }
+
+@immutable
+class AppSettings {
+  const AppSettings({
+    this.themeMode = ThemeMode.system,
+    this.localeCode,
+    this.viewerMode = ViewerMode.continuous,
+    this.scanQuality = ScanQuality.high,
+    this.compression = CompressionLevel.balanced,
+    this.ocrLanguage = 'auto',
+    this.keepScreenAwake = false,
+    this.onboardingDone = false,
+    this.aiConsent = false,
+    this.cloudConversionConsent = false,
+    this.autoPurgeTemp = true,
+    this.smartCategories = true,
+    this.ttsRate = 1.0,
+    this.nightReading = false,
+    this.lockOrientation = false,
+  });
+
+  final ThemeMode themeMode;
+  final String? localeCode; // null = follow system
+  final ViewerMode viewerMode;
+  final ScanQuality scanQuality;
+  final CompressionLevel compression;
+  final String ocrLanguage; // auto | en | fr | ar
+  final bool keepScreenAwake;
+  final bool onboardingDone;
+  final bool aiConsent; // explicit opt-in before any document text is sent to the Paperly backend
+  final bool cloudConversionConsent;
+  final bool autoPurgeTemp;
+  final bool smartCategories; // on-device keyword categorisation
+  final double ttsRate;
+  final bool nightReading;
+  final bool lockOrientation;
+
+  Map<String, String> toMap() => {
+        'themeMode': themeMode.name,
+        'localeCode': localeCode ?? '',
+        'viewerMode': viewerMode.name,
+        'scanQuality': scanQuality.name,
+        'compression': compression.name,
+        'ocrLanguage': ocrLanguage,
+        'keepScreenAwake': '$keepScreenAwake',
+        'onboardingDone': '$onboardingDone',
+        'aiConsent': '$aiConsent',
+        'cloudConversionConsent': '$cloudConversionConsent',
+        'autoPurgeTemp': '$autoPurgeTemp',
+        'smartCategories': '$smartCategories',
+        'ttsRate': '$ttsRate',
+        'nightReading': '$nightReading',
+        'lockOrientation': '$lockOrientation',
+      };
+
+  static AppSettings fromMap(Map<String, String> m) {
+    T pick<T extends Enum>(List<T> values, String? v, T d) => values.where((e) => e.name == v).firstOrNull ?? d;
+    bool b(String k, bool d) => m[k] == null ? d : m[k] == 'true';
+    return AppSettings(
+      themeMode: pick(ThemeMode.values, m['themeMode'], ThemeMode.system),
+      localeCode: (m['localeCode'] ?? '').isEmpty ? null : m['localeCode'],
+      viewerMode: pick(ViewerMode.values, m['viewerMode'], ViewerMode.continuous),
+      scanQuality: pick(ScanQuality.values, m['scanQuality'], ScanQuality.high),
+      compression: pick(CompressionLevel.values, m['compression'], CompressionLevel.balanced),
+      ocrLanguage: m['ocrLanguage'] ?? 'auto',
+      keepScreenAwake: b('keepScreenAwake', false),
+      onboardingDone: b('onboardingDone', false),
+      aiConsent: b('aiConsent', false),
+      cloudConversionConsent: b('cloudConversionConsent', false),
+      autoPurgeTemp: b('autoPurgeTemp', true),
+      smartCategories: b('smartCategories', true),
+      ttsRate: double.tryParse(m['ttsRate'] ?? '') ?? 1.0,
+      nightReading: b('nightReading', false),
+      lockOrientation: b('lockOrientation', false),
+    );
+  }
+
+  AppSettings copyWith({
+    ThemeMode? themeMode,
+    String? Function()? localeCode,
+    ViewerMode? viewerMode,
+    ScanQuality? scanQuality,
+    CompressionLevel? compression,
+    String? ocrLanguage,
+    bool? keepScreenAwake,
+    bool? onboardingDone,
+    bool? aiConsent,
+    bool? cloudConversionConsent,
+    bool? autoPurgeTemp,
+    bool? smartCategories,
+    double? ttsRate,
+    bool? nightReading,
+    bool? lockOrientation,
+  }) =>
+      AppSettings(
+        themeMode: themeMode ?? this.themeMode,
+        localeCode: localeCode == null ? this.localeCode : localeCode(),
+        viewerMode: viewerMode ?? this.viewerMode,
+        scanQuality: scanQuality ?? this.scanQuality,
+        compression: compression ?? this.compression,
+        ocrLanguage: ocrLanguage ?? this.ocrLanguage,
+        keepScreenAwake: keepScreenAwake ?? this.keepScreenAwake,
+        onboardingDone: onboardingDone ?? this.onboardingDone,
+        aiConsent: aiConsent ?? this.aiConsent,
+        cloudConversionConsent: cloudConversionConsent ?? this.cloudConversionConsent,
+        autoPurgeTemp: autoPurgeTemp ?? this.autoPurgeTemp,
+        smartCategories: smartCategories ?? this.smartCategories,
+        ttsRate: ttsRate ?? this.ttsRate,
+        nightReading: nightReading ?? this.nightReading,
+        lockOrientation: lockOrientation ?? this.lockOrientation,
+      );
+}
+
+class SettingsRepository {
+  SettingsRepository(this._db);
+  final PaperlyDatabase _db;
+
+  Future<AppSettings> load() async {
+    final rows = await _db.select(_db.settings).get();
+    return AppSettings.fromMap({for (final r in rows) r.key: r.value});
+  }
+
+  Future<void> save(AppSettings s) => _db.batch((b) {
+        b.insertAllOnConflictUpdate(_db.settings, [
+          for (final e in s.toMap().entries) SettingsCompanion.insert(key: e.key, value: e.value),
+        ]);
+      });
+
+  Future<void> wipeAllLocalData() => _db.transaction(() async {
+        for (final t in _db.allTables) {
+          if (t.actualTableName == 'credit_state' || t.actualTableName == 'reward_grants') continue; // credits survive a reset
+          await _db.delete(t).go();
+        }
+      });
+}

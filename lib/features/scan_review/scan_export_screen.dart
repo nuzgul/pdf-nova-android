@@ -1,0 +1,266 @@
+import 'dart:io';
+import 'dart:isolate';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:path/path.dart' as p;
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:uuid/uuid.dart';
+
+import '../../core/analytics/analytics.dart';
+import '../../core/design_system/design_system.dart';
+import '../../core/files/document_repository.dart';
+import '../../core/ocr/ocr_service.dart';
+import '../../core/ocr/searchable_pdf.dart';
+import '../../core/providers.dart';
+import '../../core/scanner/scan_processing.dart';
+import '../../core/utilities/l10n_x.dart';
+import '../scanner/scan_session.dart';
+import '../tools/tool_scaffold.dart';
+
+final ocrServiceProvider = Provider((ref) => OcrService());
+
+/// Builds the final PDF from the scan session: process each page, optional OCR text layer, save.
+class ScanExportScreen extends ConsumerStatefulWidget {
+  const ScanExportScreen({super.key});
+  @override
+  ConsumerState<ScanExportScreen> createState() => _ScanExportScreenState();
+}
+
+class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
+  late final _name = TextEditingController(text: 'Scan ${DateFormat('yyyy-MM-dd HH.mm').format(DateTime.now())}');
+  bool _ocr = true;
+  late OcrLanguage _lang = ocrLanguageFromSetting(ref.read(settingsProvider).ocrLanguage);
+  bool _idOnePage = true;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<ToolOutput> _run(ToolProgress progress) async {
+    final recognizing = context.l10n.ocrRecognizing;
+    final session = ref.read(scanSessionProvider);
+    final quality = ref.read(settingsProvider).scanQuality;
+    final longEdge = longEdgeFor(quality), dpi = dpiFor(quality);
+    final pages = session.pages;
+    final total = pages.length + (_ocr ? pages.length : 0) + 1;
+    var step = 0;
+
+    // 1. Process every page (rectify, filter, resize) in background isolates.
+    final processed = <({Uint8List jpeg, int width, int height})>[];
+    for (final pg in pages) {
+      progress.report(step++, total);
+      processed.add(await processScan(await File(pg.photoPath).readAsBytes(), pg.edit, maxLongEdge: longEdge));
+    }
+
+    // 2. Assemble the PDF (page size = image size at the chosen DPI; ID cards at true ID-1 size).
+    final idCompose = session.mode == ScanMode.id && _idOnePage && processed.length >= 2;
+    progress.report(step++, total);
+    final pdfBytes = await Isolate.run(() => _buildPdf(processed, dpi, idCompose: idCompose));
+
+    // 3. Optional OCR → invisible text layer on the same pages, verified before saving.
+    var out = pdfBytes;
+    var sourceType = SourceType.scan;
+    if (_ocr && !idCompose) {
+      final work = await ref.read(documentRepositoryProvider).workDir();
+      final service = ref.read(ocrServiceProvider);
+      final results = <PageOcr>[];
+      for (final (i, pg) in processed.indexed) {
+        progress.report(step++, total, label: recognizing);
+        final f = File(p.join(work.path, 'scanocr_${const Uuid().v4()}.jpg'));
+        await f.writeAsBytes(pg.jpeg);
+        try {
+          results.add(PageOcr(i, await service.recognize(f.path, _lang), 72 / dpi));
+        } finally {
+          await f.delete();
+        }
+      }
+      if (results.any((r) => !r.ocr.isEmpty)) {
+        final tmp = File(p.join(work.path, 'scan_${const Uuid().v4()}.pdf'));
+        await tmp.writeAsBytes(pdfBytes);
+        try {
+          out = await applyTextLayer(tmp.path, results);
+          await verifySearchable(out, results);
+          sourceType = SourceType.ocr;
+          Analytics.log(AnalyticsEvent.ocrCompleted);
+        } finally {
+          await tmp.delete();
+        }
+      }
+    }
+    final name = _name.text.trim().isEmpty ? 'Scan' : _name.text.trim();
+    return ToolOutput([
+      ToolResultFile(
+        name: '$name.pdf',
+        sourceType: sourceType,
+        bytes: out,
+        category: switch (session.mode) {
+          ScanMode.receipt => 'receipts',
+          ScanMode.id => 'id_documents',
+          ScanMode.book => 'books',
+          _ => null,
+        },
+      ),
+    ], details: session.mode == ScanMode.receipt ? (context, saved) => _ReceiptCta(docId: saved.first.id) : null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.pc;
+    final session = ref.watch(scanSessionProvider);
+    final isId = session.mode == ScanMode.id;
+    return ToolScaffold(
+      toolId: 'scan',
+      title: l.scanExportTitle,
+      subtitle: Text(l.commonPages(session.pages.length), style: PType.bodySm.copyWith(color: c.textSecondary)),
+      actionLabel: l.scanExportPdf,
+      actionIcon: Icons.picture_as_pdf_outlined,
+      analyticsEvent: AnalyticsEvent.scanCompleted,
+      canRun: session.pages.isNotEmpty,
+      run: _run,
+      onDone: () async {
+        await ref.read(scanSessionProvider.notifier).clear();
+        if (context.mounted) context.go('/files');
+      },
+      body: ListView(
+        padding: const EdgeInsets.all(PSpace.margin),
+        children: [
+          TextField(
+            controller: _name,
+            decoration: InputDecoration(labelText: l.outputName, suffixText: '.pdf'),
+          ),
+          const SizedBox(height: PSpace.lg),
+          if (isId) ...[
+            Text(l.scanIdLayout, style: PType.labelLg.copyWith(color: c.textSecondary)),
+            const SizedBox(height: 8),
+            PaperlySegmented<bool>(
+              value: _idOnePage,
+              onChanged: (v) => setState(() => _idOnePage = v),
+              segments: [(value: true, label: l.scanIdOnePage, icon: Icons.article_outlined), (value: false, label: l.scanIdTwoPages, icon: Icons.library_books_outlined)],
+            ),
+            const SizedBox(height: PSpace.md),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.shield_outlined, size: 18, color: c.success),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(l.scanIdPrivacy, style: PType.bodySm.copyWith(color: c.textSecondary)),
+                ),
+              ],
+            ),
+            const SizedBox(height: PSpace.lg),
+          ],
+          PaperlyCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                SwitchListTile(
+                  secondary: PaperlyIconTile(icon: Icons.manage_search_rounded, color: c.brand, size: 40),
+                  title: Text(l.scanMakeSearchable, style: PType.titleMd),
+                  subtitle: Text(isId && _idOnePage ? l.scanOcrNotForIdCompose : l.scanMakeSearchableBody),
+                  value: _ocr && !(isId && _idOnePage),
+                  onChanged: isId && _idOnePage ? null : (v) => setState(() => _ocr = v),
+                ),
+                if (_ocr && !(isId && _idOnePage))
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(PSpace.md, 0, PSpace.md, PSpace.md),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final (lg, label) in [(OcrLanguage.auto, l.ocrAuto), (OcrLanguage.en, l.langEnglish), (OcrLanguage.fr, l.langFrench), (OcrLanguage.ar, l.langArabic)])
+                          PaperlyFilterChip(label: label, selected: _lang == lg, onTap: () => setState(() => _lang = lg)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: PSpace.md),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.phonelink_lock_outlined, size: 18, color: c.success),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(l.scanOnDeviceNote, style: PType.bodySm.copyWith(color: c.textSecondary)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// PDF assembly (runs in an isolate): one image per page at [dpi], or ID front+back on one A4 page at 85.6×54 mm.
+Future<Uint8List> _buildPdf(List<({Uint8List jpeg, int width, int height})> pages, int dpi, {required bool idCompose}) async {
+  final doc = pw.Document(compress: true);
+  if (idCompose) {
+    const card = PdfPoint(85.6 * PdfPageFormat.mm, 54 * PdfPageFormat.mm);
+    doc.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat.a4,
+        build: (_) => pw.Column(
+          mainAxisAlignment: pw.MainAxisAlignment.spaceEvenly,
+          children: [
+            for (final pg in pages.take(2))
+              pw.SizedBox(
+                width: card.x,
+                height: card.y,
+                child: pw.Image(pw.MemoryImage(pg.jpeg), fit: pw.BoxFit.contain),
+              ),
+          ],
+        ),
+      ),
+    );
+    for (final pg in pages.skip(2)) {
+      doc.addPage(
+        pw.Page(
+          pageFormat: PdfPageFormat(pg.width * 72 / dpi, pg.height * 72 / dpi),
+          margin: pw.EdgeInsets.zero,
+          build: (_) => pw.Image(pw.MemoryImage(pg.jpeg), fit: pw.BoxFit.fill),
+        ),
+      );
+    }
+  } else {
+    for (final pg in pages) {
+      doc.addPage(
+        pw.Page(
+          pageFormat: PdfPageFormat(pg.width * 72 / dpi, pg.height * 72 / dpi),
+          margin: pw.EdgeInsets.zero,
+          build: (_) => pw.Image(pw.MemoryImage(pg.jpeg), fit: pw.BoxFit.fill),
+        ),
+      );
+    }
+  }
+  return doc.save();
+}
+
+class _ReceiptCta extends StatelessWidget {
+  const _ReceiptCta({required this.docId});
+  final String docId;
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return PaperlyCard(
+      onTap: () => context.push('/receipt?doc=$docId'),
+      child: Row(
+        children: [
+          PaperlyIconTile(icon: Icons.receipt_long_outlined, color: context.pc.success),
+          const SizedBox(width: 14),
+          Expanded(child: Text(l.scanExtractReceipt, style: PType.titleMd)),
+          Icon(Icons.chevron_right_rounded, color: context.pc.disabled),
+        ],
+      ),
+    );
+  }
+}

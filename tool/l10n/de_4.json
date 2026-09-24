@@ -1,0 +1,9 @@
+{
+ "toolCropPages": "Seiten zuschneiden",
+ "toolCropPagesSub": "Ränder einer oder aller Seiten beschneiden",
+ "cropApply": "Zuschneiden & Kopie speichern",
+ "cropAllPages": "Alle Seiten",
+ "cropThisPage": "Diese Seite",
+ "cropInfo": "Ziehe den Rahmen oder seine Ecken. Zuschneiden blendet aus, was außerhalb liegt; dieser Inhalt bleibt in der Datei.",
+ "cropReset": "Ganze Seite"
+}

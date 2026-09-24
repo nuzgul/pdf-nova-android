@@ -1,0 +1,9 @@
+{
+ "toolCropPages": "Recortar páginas",
+ "toolCropPagesSub": "Recorta los márgenes de una o todas las páginas",
+ "cropApply": "Recortar y guardar copia",
+ "cropAllPages": "Todas las páginas",
+ "cropThisPage": "Esta página",
+ "cropInfo": "Arrastra el marco o sus esquinas. Recortar oculta lo que queda fuera del marco; ese contenido sigue en el archivo.",
+ "cropReset": "Página completa"
+}
