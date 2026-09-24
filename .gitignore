@@ -54,3 +54,4 @@ test_assets/
 android/key.properties
 *.jks
 *.keystore
+android/build/
