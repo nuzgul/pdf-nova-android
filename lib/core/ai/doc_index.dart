@@ -23,9 +23,9 @@ const _stop = {
 final _token = RegExp(r'[\p{L}\p{N}]+', unicode: true);
 
 List<String> tokenize(String s) => [
-      for (final m in _token.allMatches(s.toLowerCase()))
-        if (m.group(0)!.length > 1 && !_stop.contains(m.group(0))) m.group(0)!,
-    ];
+  for (final m in _token.allMatches(s.toLowerCase()))
+    if (m.group(0)!.length > 1 && !_stop.contains(m.group(0))) m.group(0)!,
+];
 
 /// On-device lexical index (BM25) over page passages. Answers "where does the document talk about X",
 /// with real page numbers. It never generates text.
@@ -123,4 +123,22 @@ class DocIndex {
     picked.sort((a, b) => a.order.compareTo(b.order));
     return [for (final p in picked) (passage: p.passage, sentence: p.sentence)];
   }
+}
+
+/// Documents prepared for AI features: raw page text (line breaks kept, for field and list extraction) plus the
+/// passage index (for retrieval, key sentences and cloud context). [names] are display names, one per document.
+class AiCorpus {
+  AiCorpus(this.names, this.pageTexts)
+    : index = DocIndex([
+        for (final (d, pages) in pageTexts.indexed)
+          for (final (p, text) in pages.indexed) ...DocIndex.chunk(d, p, text),
+      ]);
+
+  final List<String> names;
+  final List<List<String>> pageTexts; // [doc][page]
+  final DocIndex index;
+
+  List<Passage> get passages => index.passages;
+  bool get isEmpty => index.isEmpty;
+  int pageCount(int doc) => pageTexts[doc].length;
 }

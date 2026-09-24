@@ -52,8 +52,7 @@ String? _doc(GoRouterState s) => s.uri.queryParameters['doc'];
 String _q(GoRouterState s, String k) => s.uri.queryParameters[k] ?? '';
 
 /// Root-navigator route (full screen, tab state preserved underneath).
-GoRoute _flow(String path, Widget Function(GoRouterState s) build) =>
-    GoRoute(path: path, parentNavigatorKey: rootNavigatorKey, builder: (_, s) => build(s));
+GoRoute _flow(String path, Widget Function(GoRouterState s) build) => GoRoute(path: path, parentNavigatorKey: rootNavigatorKey, builder: (_, s) => build(s));
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -69,37 +68,51 @@ final routerProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => PaperlyShell(navigationShell: shell),
         branches: [
-          StatefulShellBranch(routes: [GoRoute(path: '/home', builder: (_, _) => const HomeScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/files', builder: (_, _) => const FilesScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/tools', builder: (_, _) => const ToolsScreen())]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen(), routes: [
-              GoRoute(path: 'help', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const HelpScreen()),
-              GoRoute(path: 'about', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const AboutScreen()),
-              GoRoute(path: 'privacy', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const PrivacyScreen()),
-            ]),
-          ]),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/home', builder: (_, _) => const HomeScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/files', builder: (_, _) => const FilesScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/tools', builder: (_, _) => const ToolsScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/settings',
+                builder: (_, _) => const SettingsScreen(),
+                routes: [
+                  GoRoute(path: 'help', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const HelpScreen()),
+                  GoRoute(path: 'about', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const AboutScreen()),
+                  GoRoute(path: 'privacy', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const PrivacyScreen()),
+                ],
+              ),
+            ],
+          ),
         ],
       ),
       GoRoute(path: '/search', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const SearchScreen()),
-      GoRoute(path: '/premium', parentNavigatorKey: rootNavigatorKey, pageBuilder: (_, s) => MaterialPage(fullscreenDialog: true, key: s.pageKey, child: const PremiumScreen())),
+      GoRoute(
+        path: '/premium',
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (_, s) => MaterialPage(fullscreenDialog: true, key: s.pageKey, child: const PremiumScreen()),
+      ),
       GoRoute(
         path: '/viewer',
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, s) => PdfViewerScreen(
-          docId: _doc(s) ?? '',
-          readingMode: s.uri.queryParameters['reading'] == '1',
-          initialPage: int.tryParse(s.uri.queryParameters['page'] ?? ''),
-        ),
+        builder: (_, s) => PdfViewerScreen(docId: _doc(s) ?? '', readingMode: s.uri.queryParameters['reading'] == '1', initialPage: int.tryParse(s.uri.queryParameters['page'] ?? '')),
       ),
-      GoRoute(path: '/image', parentNavigatorKey: rootNavigatorKey, builder: (_, s) => _ImageViewer(docId: _doc(s) ?? '')),
+      GoRoute(
+        path: '/image',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, s) => _ImageViewer(docId: _doc(s) ?? ''),
+      ),
       _flow('/merge', (s) => MergeScreen(initialDocId: _doc(s))),
-      _flow('/scanner', (s) => ScannerScreen(
-            mode: scanModeFrom(_q(s, 'mode')),
-            autoCapture: _q(s, 'auto') == '1',
-            replacePageId: s.uri.queryParameters['replace'],
-            fromReview: _q(s, 'fromReview') == '1',
-          )),
+      _flow(
+        '/scanner',
+        (s) => ScannerScreen(mode: scanModeFrom(_q(s, 'mode')), autoCapture: _q(s, 'auto') == '1', replacePageId: s.uri.queryParameters['replace'], fromReview: _q(s, 'fromReview') == '1'),
+      ),
       _flow('/scan-review', (s) => const ScanReviewScreen()),
       _flow('/scan-export', (s) => const ScanExportScreen()),
       _flow('/ocr', (s) => OcrScreen(docId: _doc(s) ?? '', searchable: _q(s, 'searchable') == '1')),
@@ -123,24 +136,23 @@ final routerProvider = Provider<GoRouter>((ref) {
       _flow('/forms', (s) => FormsScreen(docId: _doc(s) ?? '')),
       _flow('/redact', (s) => RedactScreen(docId: _doc(s) ?? '')),
       _flow('/read-aloud', (s) => ReadAloudScreen(docId: _doc(s) ?? '', initialPage: (int.tryParse(_q(s, 'page')) ?? 1) - 1)),
-      _flow('/ai/:task', (s) => AiAssistantScreen(
-            docIds: [?_doc(s)],
-            task: AiTask.values.asNameMap()[s.pathParameters['task']] ?? AiTask.ask,
-            focusActions: _q(s, 'focus') == 'actions',
-          )),
+      _flow('/ai/:task', (s) => AiAssistantScreen(docIds: [?_doc(s)], task: AiTask.values.asNameMap()[s.pathParameters['task']] ?? AiTask.ask)),
       _flow('/web-to-pdf', (s) => const WebToPdfScreen()),
       _flow('/convert', (s) => OfficeConvertScreen(fromPdf: _q(s, 'dir') == 'from_pdf', docId: _doc(s))),
       _flow('/compare', (s) => CompareScreen(initialDocId: _doc(s))),
       _flow('/tables', (s) => TablesScreen(docId: _doc(s) ?? '')),
-      _flow('/design', (s) => DesignScreen(
-            docId: _doc(s) ?? '',
-            kind: switch (_q(s, 'type')) {
-              'page_numbers' => DesignKind.pageNumbers,
-              'header_footer' => DesignKind.headerFooter,
-              'stamp' => DesignKind.stamp,
-              _ => DesignKind.watermark,
-            },
-          )),
+      _flow(
+        '/design',
+        (s) => DesignScreen(
+          docId: _doc(s) ?? '',
+          kind: switch (_q(s, 'type')) {
+            'page_numbers' => DesignKind.pageNumbers,
+            'header_footer' => DesignKind.headerFooter,
+            'stamp' => DesignKind.stamp,
+            _ => DesignKind.watermark,
+          },
+        ),
+      ),
     ],
     errorBuilder: (context, state) => Scaffold(
       appBar: PaperlyFlowHeader(title: context.l10n.appName),

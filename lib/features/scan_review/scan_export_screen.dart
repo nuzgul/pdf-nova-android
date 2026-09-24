@@ -294,6 +294,7 @@ class _AfterScan extends StatelessWidget {
             child: Text(l.scanNextSteps, style: PType.labelMd.copyWith(color: c.textTertiary)),
           ),
           action(Icons.summarize_outlined, l.toolSummarize, '/ai/summary?doc=$docId', c.iris),
+          action(Icons.checklist_rounded, l.toolTasks, '/ai/tasks?doc=$docId', c.success),
           action(Icons.chat_bubble_outline_rounded, l.toolAskPdf, '/ai/ask?doc=$docId', c.brand),
         ],
       ],

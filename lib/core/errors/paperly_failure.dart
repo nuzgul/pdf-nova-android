@@ -14,6 +14,7 @@ enum FailureKind {
   ocrFailed,
   cameraUnavailable,
   aiUnavailable,
+  cloudNotConfigured, // feature needs Cloud AI and none is configured in this build
   adUnavailable,
   networkUnavailable,
   notSmaller,

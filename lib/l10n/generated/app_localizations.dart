@@ -66,8 +66,7 @@ import 'app_localizations_it.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -75,8 +74,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -88,23 +86,15 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('ar'),
-    Locale('de'),
-    Locale('en'),
-    Locale('es'),
-    Locale('fr'),
-    Locale('it'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('ar'), Locale('de'), Locale('en'), Locale('es'), Locale('fr'), Locale('it')];
 
   /// No description provided for @appName.
   ///
@@ -5883,10 +5873,129 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No contact details were recognised on this card.'**
   String get scanNoContactFields;
+
+  /// No description provided for @errCloudNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs Cloud AI, which isn\'t configured in this version of Paperly yet.'**
+  String get errCloudNotConfigured;
+
+  /// No description provided for @toolTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks & Deadlines'**
+  String get toolTasks;
+
+  /// No description provided for @toolTasksSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Who has to do what, and by when'**
+  String get toolTasksSub;
+
+  /// No description provided for @aiDocType.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, invoice{Invoice} receipt{Receipt} contract{Contract} cv{CV / Résumé} letter{Letter} report{Report} bankStatement{Bank statement} specification{Specification} meetingNotes{Meeting notes} academic{Academic paper} legal{Legal document} other{Document}}'**
+  String aiDocType(String type);
+
+  /// No description provided for @aiField.
+  ///
+  /// In en, this message translates to:
+  /// **'{key, select, title{Title} docDate{Date} author{Author} pages{Pages} invoiceNumber{Invoice no.} issueDate{Issue date} dueDate{Due date} seller{Seller} buyer{Billed to} subtotal{Subtotal} tax{Tax} total{Total} currency{Currency} paymentTerms{Payment terms} merchant{Merchant} paymentMethod{Payment method} parties{Parties} effectiveDate{Effective date} term{Term} termination{Termination} governingLaw{Governing law} payment{Payment} name{Name} email{Email} phone{Phone} role{Role} skills{Skills} education{Education} experience{Experience} sender{Sender} recipient{Recipient} subject{Subject} accountHolder{Account holder} accountNumber{Account} period{Period} openingBalance{Opening balance} closingBalance{Closing balance} attendees{Attendees} decisions{Decisions} abstract{Abstract} keywords{Keywords} court{Court} caseNumber{Case no.} other{Field}}'**
+  String aiField(String key);
+
+  /// No description provided for @aiNotSpecified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not specified'**
+  String get aiNotSpecified;
+
+  /// No description provided for @aiOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get aiOverview;
+
+  /// No description provided for @aiKeyFacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Key facts'**
+  String get aiKeyFacts;
+
+  /// No description provided for @aiKeyPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Key points'**
+  String get aiKeyPoints;
+
+  /// No description provided for @aiFactFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Found in the document'**
+  String get aiFactFound;
+
+  /// No description provided for @aiTasksNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No explicit tasks or deadlines were found in this document.'**
+  String get aiTasksNone;
+
+  /// No description provided for @aiTasksCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task found} other{{count} tasks found}}'**
+  String aiTasksCount(int count);
+
+  /// No description provided for @aiTaskResponsible.
+  ///
+  /// In en, this message translates to:
+  /// **'Responsible'**
+  String get aiTaskResponsible;
+
+  /// No description provided for @aiTaskDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline'**
+  String get aiTaskDeadline;
+
+  /// No description provided for @aiTaskAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get aiTaskAmount;
+
+  /// No description provided for @aiTaskSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get aiTaskSource;
+
+  /// No description provided for @aiSummaryLocalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Read on your device: facts and sentences found in the document, with their pages. Turn on Paperly AI for a written summary.'**
+  String get aiSummaryLocalNote;
+
+  /// No description provided for @aiSummaryLocalNoCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read on your device: facts and sentences found in the document, with their pages. A written summary needs Cloud AI, which isn\'t configured yet.'**
+  String get aiSummaryLocalNoCloud;
+
+  /// No description provided for @aiInputHintMulti.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask across these documents'**
+  String get aiInputHintMulti;
+
+  /// No description provided for @settingsDevKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer key (insecure)'**
+  String get settingsDevKey;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -5895,14 +6004,7 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) => <String>[
-    'ar',
-    'de',
-    'en',
-    'es',
-    'fr',
-    'it',
-  ].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['ar', 'de', 'en', 'es', 'fr', 'it'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

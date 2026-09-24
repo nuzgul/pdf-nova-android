@@ -1391,5 +1391,46 @@
  "scanContactTitle": "Contact details",
  "scanCopyContact": "Copy contact",
  "scanContactCopied": "Contact copied. Paste it into your contacts app.",
- "scanNoContactFields": "No contact details were recognised on this card."
+ "scanNoContactFields": "No contact details were recognised on this card.",
+ "errCloudNotConfigured": "This needs Cloud AI, which isn't configured in this version of Paperly yet.",
+ "toolTasks": "Tasks & Deadlines",
+ "toolTasksSub": "Who has to do what, and by when",
+ "aiDocType": "{type, select, invoice{Invoice} receipt{Receipt} contract{Contract} cv{CV / Résumé} letter{Letter} report{Report} bankStatement{Bank statement} specification{Specification} meetingNotes{Meeting notes} academic{Academic paper} legal{Legal document} other{Document}}",
+ "@aiDocType": {
+  "placeholders": {
+   "type": {
+    "type": "String"
+   }
+  }
+ },
+ "aiField": "{key, select, title{Title} docDate{Date} author{Author} pages{Pages} invoiceNumber{Invoice no.} issueDate{Issue date} dueDate{Due date} seller{Seller} buyer{Billed to} subtotal{Subtotal} tax{Tax} total{Total} currency{Currency} paymentTerms{Payment terms} merchant{Merchant} paymentMethod{Payment method} parties{Parties} effectiveDate{Effective date} term{Term} termination{Termination} governingLaw{Governing law} payment{Payment} name{Name} email{Email} phone{Phone} role{Role} skills{Skills} education{Education} experience{Experience} sender{Sender} recipient{Recipient} subject{Subject} accountHolder{Account holder} accountNumber{Account} period{Period} openingBalance{Opening balance} closingBalance{Closing balance} attendees{Attendees} decisions{Decisions} abstract{Abstract} keywords{Keywords} court{Court} caseNumber{Case no.} other{Field}}",
+ "@aiField": {
+  "placeholders": {
+   "key": {
+    "type": "String"
+   }
+  }
+ },
+ "aiNotSpecified": "Not specified",
+ "aiOverview": "Overview",
+ "aiKeyFacts": "Key facts",
+ "aiKeyPoints": "Key points",
+ "aiFactFound": "Found in the document",
+ "aiTasksNone": "No explicit tasks or deadlines were found in this document.",
+ "aiTasksCount": "{count, plural, =1{1 task found} other{{count} tasks found}}",
+ "@aiTasksCount": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "aiTaskResponsible": "Responsible",
+ "aiTaskDeadline": "Deadline",
+ "aiTaskAmount": "Amount",
+ "aiTaskSource": "Source",
+ "aiSummaryLocalNote": "Read on your device: facts and sentences found in the document, with their pages. Turn on Paperly AI for a written summary.",
+ "aiSummaryLocalNoCloud": "Read on your device: facts and sentences found in the document, with their pages. A written summary needs Cloud AI, which isn't configured yet.",
+ "aiInputHintMulti": "Ask across these documents",
+ "settingsDevKey": "Developer key (insecure)"
 }

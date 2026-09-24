@@ -24,7 +24,10 @@ final _date = RegExp(
   r'\b(\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}[/.\-]\d{1,2}[/.\-]\d{1,2}|\d{1,2}\s+(?:jan|feb|fév|fev|mar|apr|avr|may|mai|jun|juin|jul|juil|aug|aoû|aou|sep|oct|nov|dec|déc)[a-zéû]*\.?\s+\d{2,4}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2},?\s+\d{4})\b',
   caseSensitive: false,
 );
-final _totalKw = RegExp(r'(grand\s*total|total\s*(?:ttc|due|à payer|a payer|amount)?|amount\s*due|balance\s*due|net\s*à\s*payer|montant\s*(?:total|ttc)?|الإجمالي|المجموع|المبلغ)', caseSensitive: false);
+final _totalKw = RegExp(
+  r'(grand\s*total|total\s*(?:ttc|due|à payer|a payer|amount)?|amount\s*due|balance\s*due|net\s*à\s*payer|montant\s*(?:total|ttc)?|الإجمالي|المجموع|المبلغ)',
+  caseSensitive: false,
+);
 final _subtotalKw = RegExp(r'(sub\s*-?\s*total|sous[- ]total|total\s*ht|hors\s*taxe)', caseSensitive: false);
 final _taxKw = RegExp(r'(\bvat\b|\btva\b|\btax\b|\bgst\b|\bhst\b|taxe|الضريبة|ضريبة)', caseSensitive: false);
 final _invoiceKw = RegExp(r'(?:invoice|inv\.?|facture|receipt|reçu|bill|order|n[°º]|no\.?|#|رقم)\s*(?:no\.?|number|n[°º]|#)?\s*[:#]?\s*([A-Z0-9][A-Z0-9\-/]{2,})', caseSensitive: false);
@@ -96,8 +99,8 @@ ReceiptFields parseReceipt(String text) {
     }
   }
 
-  final inv = _invoiceKw.firstMatch(text);
-  if (inv != null && RegExp(r'\d').hasMatch(inv.group(1)!)) f.invoiceNumber = inv.group(1);
+  // First keyword match whose value has a digit (an "INVOICE" heading above "Invoice No: 42" must not stop it).
+  f.invoiceNumber = _invoiceKw.allMatches(text).map((m) => m.group(1)!).where((v) => RegExp(r'\d').hasMatch(v)).firstOrNull;
 
   final totalLine = lines.where((l) => f.total != null && l.contains(f.total!)).firstOrNull ?? '';
   final cur = _currency.firstMatch(totalLine) ?? _currency.firstMatch(text);

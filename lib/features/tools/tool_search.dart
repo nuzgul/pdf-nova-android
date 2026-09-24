@@ -47,6 +47,7 @@ const Map<String, List<String>> toolKeywords = {
   'searchable_pdf': ['ocr', 'search', 'recherche', 'بحث', 'buscar', 'durchsuchbar'],
   'ask_pdf': ['ai', 'chat', 'question', 'answer', 'ia', 'poser', 'réponse', 'ذكاء', 'سؤال', 'pregunta', 'frage', 'domanda'],
   'summarize': ['ai', 'summary', 'tldr', 'overview', 'ia', 'résumé', 'résumer', 'ملخص', 'تلخيص', 'resumen', 'zusammenfassung', 'riassunto'],
+  'tasks': ['action items', 'to do', 'todo', 'deadline', 'due', 'obligations', 'follow up', 'tâches', 'échéance', 'à faire', 'tareas', 'plazo', 'aufgaben', 'frist', 'scadenza', 'المهام', 'موعد'],
   'compare': ['diff', 'difference', 'changes', 'versions', 'comparer', 'différences', 'مقارنة', 'comparar', 'vergleichen', 'confrontare'],
   'extract_tables': ['table', 'excel', 'csv', 'spreadsheet', 'tableau', 'جدول', 'tabla', 'tabelle', 'tabella'],
   'receipt_extract': ['receipt', 'total', 'expense', 'invoice', 'reçu', 'facture', 'dépense', 'إيصال', 'فاتورة', 'recibo', 'rechnung', 'fattura'],

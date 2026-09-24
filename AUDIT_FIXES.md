@@ -19,24 +19,24 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
   dates, amounts, totals, tax, currency, due date) with page provenance → structured `DocumentSummary` rendered as a
   typed card + a plain-language sentence built only from extracted fields ("Not specified" when absent). Cloud
   providers return the same `DocumentSummary` schema (JSON) when configured.
-- **Files:** `lib/core/ai/…` (new analyzer, models, providers), `lib/features/ai/…` (new result views).
-- **Status:** [ ] · **Tests:** —
+- **Done:** `DocumentAnalyzer` classifies 12 types (multilingual cue scoring, first pages weighted) and extracts type-specific fields from the raw page text (labels, dates, amounts, parties, law, term, balances; account numbers masked), each with the page it was found on. `DocumentSummary` renders as a typed card: type, Key facts ("Not specified" when absent), key points with page chips, and a note saying it was read on-device. With Cloud AI configured and consented, the model returns the same schema plus an overview and key points in its own words (`ai_prompts.dart`). On-device mode doesn't pretend to write prose: its key points are labelled "Key sentences" (quotes).
+- **Files:** `lib/core/ai/ai_models.dart`, `document_analyzer.dart`, `ai_service.dart`, `ai_prompts.dart`, `lib/features/ai/ai_assistant_screen.dart`.
+- **Status:** [x] on-device + cloud contract (mock-tested); [!] written summaries need a cloud key/backend · **Tests:** `document_analyzer_test.dart` (invoice, contract, CV, FR letter, meeting notes, bank statement, generic; field values + pages; masking; missing → null), `ai_provider_test.dart`
 
 ### 3 · Large documents: whole-document understanding
 - **Now:** cloud path would send the first 24 passages only; local path indexes all pages.
-- **Fix:** `DocumentChunk{doc, pageStart, pageEnd, text}` chunker over every page; map-reduce summarisation
-  (per-chunk → merged → final) for cloud; local analyzer scans all pages.
-- **Status:** [ ] · **Tests:** —
+- **Done:** `AiCorpus` keeps raw page text for every page plus page-aware passages (~700 chars, sentence boundaries). Cloud summaries over ~60k characters are split into parts (map), each part's key points keep their real pages, then a merge request (reduce) runs over those points, so the whole document is covered and citations stay valid. Tasks run per part and are deduplicated. The local analyzer reads all pages.
+- **Status:** [x] · **Tests:** `ai_provider_test.dart` (12-page doc → several map calls + reduce; final ref points to page 12)
 
 ### 4 · Source references
 - **Now:** passages carry pages; summary items don't.
-- **Fix:** every extracted field/task/answer carries `SourceRef{doc, page}` → tappable chip opens the viewer at that page. Cloud citations validated against sent chunks (existing `parseAiResponse` rule).
-- **Status:** [ ] · **Tests:** —
+- **Done:** every field, key point, task and answer citation carries a `SourceRef` that is built only from a chunk that was actually sent (`refFor`). Unknown ids are dropped and a quote is kept only if it occurs in the chunk. Page chips open the viewer at that page (multi-document: "name · Page n").
+- **Status:** [x] · **Tests:** `ai_provider_test.dart`, `ai_response_test.dart`
 
 ### 5–6 · "Find action items" unclear and identical to summary
 - **Now:** Home chip "Find action items" → same screen/card as summary (keyword sentence filter).
-- **Fix:** rename to **"Tasks & Deadlines"**; dedicated `TaskExtractor` returning `DocumentTask{task, responsible, deadline, amount, source}`; dedicated result view; "No explicit tasks or deadlines were found in this document." when empty.
-- **Status:** [ ] · **Tests:** —
+- **Done:** new tool **Tasks & Deadlines** (`/ai/tasks`, Tools tab, search keywords, Home chip, post-scan action). On-device `extractTasks`: obligation/request/deadline cues in 6 languages, legal boilerplate excluded, items under "Action items / Next steps / To do" headings, paragraph rebuilding for PDF line breaks; responsible party ("The Provider shall…", "Owner: X", "Sarah to…", @name), deadline (dates or relative: "within 30 days", "no later than…", "avant le…"), amount, page. Cloud returns the same `DocumentTask` schema. Dedicated view: Task / Responsible / Deadline / Amount / Source; empty state reads exactly "No explicit tasks or deadlines were found in this document."
+- **Status:** [x] · **Tests:** `document_analyzer_test.dart` (contract obligations, meeting action items, French deadline, empty), `ai_provider_test.dart`
 
 ### 7 · AI audit
 - **Status:** [x] `docs/AI_CURRENT_STATE.md` written (no provider/model was ever configured). · **Tests:** n/a
@@ -49,8 +49,8 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
 
 ### 9–10 · Provider abstraction; no keys in the APK
 - **Now:** single `AiDocumentService` + `RemoteAiService` (backend only).
-- **Fix:** `AiProvider` interface (summarize, extractTasks, askDocument, translate, generateStudyMaterial, askAcrossDocuments); `PaperlyBackendProvider` (production), `DirectDevProvider` for OpenAI/Anthropic/Gemini **debug builds only** (key via `--dart-define`, compiled out of release), `LocalAnalysisProvider` (offline), `MockAiProvider` (tests).
-- **Status:** [ ] · **Tests:** —
+- **Done:** `AiProvider` (summarize, extractTasks, askDocument, translate, generateStudyMaterial, askAcrossDocuments) with `LocalAnalysisProvider` (offline) and `CloudAiProvider` over an `AiTransport`: `BackendTransport` (production: App → HTTPS → Paperly backend → model), `DirectDevTransport` for Anthropic (Messages API, `claude-opus-5`, `fallbacks: "default"`, refusal handled) / OpenAI / Gemini (**debug builds only**: `DevAiConfig` is a compile-time constant that is empty in release, so a key can't end up in a release APK even if the define is passed), and `MockAiTransport` for tests. Keys never go in URLs (Gemini uses a header).
+- **Status:** [x] · **Tests:** `ai_provider_test.dart` (no provider without credentials; malformed output rejected)
 
 ### 11 · Exact setup requirements
 - **Fix:** `docs/AI_SETUP_REQUIRED.md` with the exact variables, endpoints and provider recommendation.
@@ -58,8 +58,8 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
 
 ### 12 · Ask PDF genuine Q&A
 - **Now:** passages only.
-- **Fix:** chunk → BM25 retrieve top-k → provider answer with citations; offline: best passages + a direct extracted answer for field questions (due date, total, parties) from the local analyzer.
-- **Status:** [ ] · **Tests:** —
+- **Done:** retrieval (BM25 top-8, falls back to the opening chunks) → provider answer with validated citations; conversation history (last 6 turns). Offline: "Found in the document" fact card for field questions (total, due date, invoice number, tax, parties, law, termination, term, sender, email, phone), then the best passages with highlights and page chips. Multi-document questions go to `askAcrossDocuments`.
+- **Status:** [x] on-device; [!] generated answers need a cloud key/backend · **Tests:** `ai_provider_test.dart`, `document_analyzer_test.dart`
 
 ### 13–15, 46 · Translate, AI Study, Ask Across Documents, diagnostics
 - **Now:** greyed out "Needs cloud service".
