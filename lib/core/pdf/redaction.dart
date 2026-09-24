@@ -41,10 +41,7 @@ Future<Uint8List> redactPdf(String path, RedactionMap boxes, {String? password, 
     final rasterPdf = await jpegPagesToPdf(pages.length, (n) async {
       final page = src.pages[pages[n]];
       final r = await renderPageBgra(page, dpi);
-      final black = [
-        for (final b in boxes[pages[n]]!)
-          (x: (b.left * k).floor(), y: (b.top * k).floor(), w: (b.width * k).ceil() + 1, h: (b.height * k).ceil() + 1),
-      ];
+      final black = [for (final b in boxes[pages[n]]!) (x: (b.left * k).floor(), y: (b.top * k).floor(), w: (b.width * k).ceil() + 1, h: (b.height * k).ceil() + 1)];
       return (jpeg: await encodeBgra(r.bgra, r.width, r.height, quality: 90, blackBoxes: black), widthPt: page.width, heightPt: page.height);
     }, onProgress: onProgress);
     raster = await PdfDocument.openData(rasterPdf);

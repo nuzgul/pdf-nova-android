@@ -29,8 +29,7 @@ class ConsentService {
     }
   }
 
-  Future<bool> privacyOptionsRequired() async =>
-      await ConsentInformation.instance.getPrivacyOptionsRequirementStatus() == PrivacyOptionsRequirementStatus.required;
+  Future<bool> privacyOptionsRequired() async => await ConsentInformation.instance.getPrivacyOptionsRequirementStatus() == PrivacyOptionsRequirementStatus.required;
 
   Future<void> showPrivacyOptions() async {
     final c = Completer<void>();

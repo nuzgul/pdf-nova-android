@@ -83,7 +83,10 @@ List<List<List<String>>> extractTables(List<PositionedWord> words, {double gapFa
 List<List<String>> _grid(List<List<(double, double, String)>> block) {
   // Column intervals from the body (first row may be a differently aligned header).
   final body = block.length >= 3 ? block.skip(1) : block;
-  final spans = [for (final r in body) for (final c in r) (c.$1, c.$2)]..sort((a, b) => a.$1.compareTo(b.$1));
+  final spans = [
+    for (final r in body)
+      for (final c in r) (c.$1, c.$2),
+  ]..sort((a, b) => a.$1.compareTo(b.$1));
   final cols = <(double, double)>[];
   for (final s in spans) {
     if (cols.isNotEmpty && s.$1 <= cols.last.$2) {

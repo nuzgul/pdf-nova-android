@@ -24,30 +24,45 @@ class _ProfileSheet extends ConsumerWidget {
     final credits = ref.watch(creditsProvider).value?.credits ?? AppConfig.freeCreditsOnInstall;
     return PaperlySheetBody(
       title: l.profileTitle,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        PaperlyCard(
-          child: Row(children: [
-            const PaperlyBrandMark(size: 48),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Text(premium ? l.profilePlanPremium : l.profilePlanFree, style: PType.titleMd.copyWith(color: c.textPrimary)),
-                  if (premium) ...[const SizedBox(width: 8), const PaperlyPremiumBadge()],
-                ]),
-                const SizedBox(height: 2),
-                Text(premium ? l.settingsPremiumActive : l.profileCredits(credits), style: PType.bodySm.copyWith(color: c.textSecondary)),
-              ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PaperlyCard(
+            child: Row(
+              children: [
+                const PaperlyBrandMark(size: 48),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(premium ? l.profilePlanPremium : l.profilePlanFree, style: PType.titleMd.copyWith(color: c.textPrimary)),
+                          if (premium) ...[const SizedBox(width: 8), const PaperlyPremiumBadge()],
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(premium ? l.settingsPremiumActive : l.profileCredits(credits), style: PType.bodySm.copyWith(color: c.textSecondary)),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ]),
-        ),
-        const SizedBox(height: PSpace.md),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.verified_user_outlined, color: c.success, size: 20),
-          const SizedBox(width: 10),
-          Expanded(child: Text(l.profileNoAccount, style: PType.bodyMd.copyWith(color: c.textSecondary))),
-        ]),
-      ]),
+          ),
+          const SizedBox(height: PSpace.md),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.verified_user_outlined, color: c.success, size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(l.profileNoAccount, style: PType.bodyMd.copyWith(color: c.textSecondary)),
+              ),
+            ],
+          ),
+        ],
+      ),
       primary: premium
           ? null
           : PaperlyPrimaryButton(

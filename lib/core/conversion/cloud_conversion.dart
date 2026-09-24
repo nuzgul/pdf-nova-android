@@ -26,8 +26,7 @@ class RemoteConversionProvider implements ConversionProvider {
 
   @override
   Future<Uint8List> convert(File file, OfficeTarget target) async {
-    final req = http.MultipartRequest('POST', Uri.parse('$baseUrl/v1/convert?to=${target.name}'))
-      ..files.add(await http.MultipartFile.fromPath('file', file.path, filename: p.basename(file.path)));
+    final req = http.MultipartRequest('POST', Uri.parse('$baseUrl/v1/convert?to=${target.name}'))..files.add(await http.MultipartFile.fromPath('file', file.path, filename: p.basename(file.path)));
     try {
       final res = await http.Response.fromStream(await _client.send(req).timeout(const Duration(minutes: 3)));
       if (res.statusCode == 413) throw const PaperlyFailure(FailureKind.fileTooLarge);

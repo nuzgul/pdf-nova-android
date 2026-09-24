@@ -13,10 +13,13 @@ class PaperlyBrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: 'Paperly',
-        image: true,
-        child: CustomPaint(size: Size.square(size), painter: BrandMarkPainter(withTile: withTile)),
-      );
+    label: 'Paperly',
+    image: true,
+    child: CustomPaint(
+      size: Size.square(size),
+      painter: BrandMarkPainter(withTile: withTile),
+    ),
+  );
 }
 
 class BrandMarkPainter extends CustomPainter {
@@ -30,10 +33,7 @@ class BrandMarkPainter extends CustomPainter {
     final s = size.shortestSide / 120;
     canvas.scale(s);
     if (withTile) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 120, 120), const Radius.circular(28)),
-        Paint()..color = indigo,
-      );
+      canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 120, 120), const Radius.circular(28)), Paint()..color = indigo);
     }
     // Sheet: M34 26 C34 22 37 19 41 19 L68 19 C71 19 73 20.5 75 22.5 L86.5 34 C88.5 36 90 38 90 41
     // L90 89 C90 93 87 96 83 96 L41 96 C37 96 34 93 34 89 Z
@@ -58,18 +58,9 @@ class BrandMarkPainter extends CustomPainter {
       ..cubicTo(68, 38, 71, 41, 74, 41)
       ..lineTo(90, 41)
       ..close();
-    canvas.drawPath(
-      fold,
-      Paint()
-        ..shader = const LinearGradient(
-          colors: [Color(0xE6A5B4FC), Color(0x99818CF8)],
-        ).createShader(const Rect.fromLTWH(68, 19, 22, 22)),
-    );
+    canvas.drawPath(fold, Paint()..shader = const LinearGradient(colors: [Color(0xE6A5B4FC), Color(0x99818CF8)]).createShader(const Rect.fromLTWH(68, 19, 22, 22)));
 
-    void bar(double y, double w, Color c) => canvas.drawRRect(
-          RRect.fromRectAndRadius(Rect.fromLTWH(46, y, w, 5), const Radius.circular(2.5)),
-          Paint()..color = c,
-        );
+    void bar(double y, double w, Color c) => canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(46, y, w, 5), const Radius.circular(2.5)), Paint()..color = c);
     bar(52, 28, indigo.withValues(alpha: .85));
     bar(63, 20, const Color(0xFF6366F1).withValues(alpha: .6));
     bar(74, 24, const Color(0xFF818CF8).withValues(alpha: .4));

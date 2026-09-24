@@ -63,10 +63,13 @@ class PaperlyTag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(PRadius.badge)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) ...[Icon(icon, size: 12, color: foreground), const SizedBox(width: 4)],
-        Text(label, style: PType.labelSm.copyWith(color: foreground)),
-      ]),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[Icon(icon, size: 12, color: foreground), const SizedBox(width: 4)],
+          Text(label, style: PType.labelSm.copyWith(color: foreground)),
+        ],
+      ),
     );
   }
 }
@@ -101,36 +104,46 @@ class PaperlySectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.pc;
-    final style = caps
-        ? PType.labelMd.copyWith(color: c.textTertiary, letterSpacing: 1.2, fontWeight: FontWeight.w600)
-        : PType.headlineSm.copyWith(color: c.textPrimary);
+    final style = caps ? PType.labelMd.copyWith(color: c.textTertiary, letterSpacing: 1.2, fontWeight: FontWeight.w600) : PType.headlineSm.copyWith(color: c.textPrimary);
     return Semantics(
       header: true,
       child: Padding(
         padding: const EdgeInsets.only(bottom: PSpace.gutterSm),
-        child: Row(children: [
-          if (dotColor != null) ...[
-            Container(width: 8, height: 8, decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle)),
-            const SizedBox(width: 10),
+        child: Row(
+          children: [
+            if (dotColor != null) ...[
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 10),
+            ],
+            if (leadingIcon != null) ...[Icon(leadingIcon, size: 18, color: c.brand), const SizedBox(width: 8)],
+            Expanded(
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(caps ? title.toUpperCase() : title, style: style, overflow: TextOverflow.ellipsis),
+                  ),
+                  if (count != null) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(color: c.containerHigh, borderRadius: BorderRadius.circular(PRadius.pill)),
+                      child: Text(
+                        '$count',
+                        style: PType.labelMd.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (trailingText != null) Text(trailingText!, style: PType.micro.copyWith(color: c.textTertiary, letterSpacing: 1)),
+            if (actionLabel != null) TextButton(onPressed: onAction, child: Text(actionLabel!)),
           ],
-          if (leadingIcon != null) ...[Icon(leadingIcon, size: 18, color: c.brand), const SizedBox(width: 8)],
-          Expanded(
-            child: Row(children: [
-              Flexible(child: Text(caps ? title.toUpperCase() : title, style: style, overflow: TextOverflow.ellipsis)),
-              if (count != null) ...[
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(color: c.containerHigh, borderRadius: BorderRadius.circular(PRadius.pill)),
-                  child: Text('$count', style: PType.labelMd.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600)),
-                ),
-              ],
-            ]),
-          ),
-          if (trailingText != null) Text(trailingText!, style: PType.micro.copyWith(color: c.textTertiary, letterSpacing: 1)),
-          if (actionLabel != null)
-            TextButton(onPressed: onAction, child: Text(actionLabel!)),
-        ]),
+        ),
       ),
     );
   }
@@ -152,10 +165,7 @@ class PaperlyIconTile extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        color: background ?? fg.withValues(alpha: .10),
-        borderRadius: BorderRadius.circular(size * .28),
-      ),
+      decoration: BoxDecoration(color: background ?? fg.withValues(alpha: .10), borderRadius: BorderRadius.circular(size * .28)),
       child: Icon(icon, color: fg, size: iconSize ?? size * .48),
     );
   }
@@ -191,24 +201,31 @@ class PaperlyTopBar extends StatelessWidget implements PreferredSizeWidget {
               height: 64,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: PSpace.margin - 4),
-                child: Row(children: [
-                  const PaperlyBrandMark(size: 32),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      label: 'Paperly, $section',
-                      excludeSemantics: true,
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text('Paperly', maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.headlineSm.copyWith(color: c.textPrimary, fontWeight: FontWeight.w700)),
+                child: Row(
+                  children: [
+                    const PaperlyBrandMark(size: 32),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        label: 'Paperly, $section',
+                        excludeSemantics: true,
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            'Paperly',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: PType.headlineSm.copyWith(color: c.textPrimary, fontWeight: FontWeight.w700),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                  if (cta != null) Padding(padding: const EdgeInsetsDirectional.only(end: 4), child: cta),
-                  if (onSearch != null) PaperlyIconButton(icon: Icons.search_rounded, tooltip: MaterialLocalizations.of(context).searchFieldLabel, onPressed: onSearch),
-                  if (onProfile != null) PaperlyIconButton(icon: Icons.person_outline_rounded, tooltip: profileTooltip, filled: true, size: 40, onPressed: onProfile),
-                ]),
+                    if (cta != null) Padding(padding: const EdgeInsetsDirectional.only(end: 4), child: cta),
+                    if (onSearch != null) PaperlyIconButton(icon: Icons.search_rounded, tooltip: MaterialLocalizations.of(context).searchFieldLabel, onPressed: onSearch),
+                    if (onProfile != null) PaperlyIconButton(icon: Icons.person_outline_rounded, tooltip: profileTooltip, filled: true, size: 40, onPressed: onProfile),
+                  ],
+                ),
               ),
             ),
           ),
@@ -242,30 +259,38 @@ class PaperlyFlowHeader extends StatelessWidget implements PreferredSizeWidget {
           height: 72,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Row(children: [
-              PaperlyIconButton(
-                icon: backIcon,
-                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                color: c.textPrimary,
-                onPressed: onBack ?? () => Navigator.of(context).maybePop(),
-              ),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Flexible(
-                      child: Semantics(
-                        header: true,
-                        child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.headlineSm.copyWith(color: c.textPrimary, fontSize: 20)),
+            child: Row(
+              children: [
+                PaperlyIconButton(icon: backIcon, tooltip: MaterialLocalizations.of(context).backButtonTooltip, color: c.textPrimary, onPressed: onBack ?? () => Navigator.of(context).maybePop()),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Semantics(
+                              header: true,
+                              child: Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: PType.headlineSm.copyWith(color: c.textPrimary, fontSize: 20),
+                              ),
+                            ),
+                          ),
+                          if (titleBadge != null) ...[const SizedBox(width: 8), titleBadge!],
+                        ],
                       ),
-                    ),
-                    if (titleBadge != null) ...[const SizedBox(width: 8), titleBadge!],
-                  ]),
-                  if (subtitle != null) Padding(padding: const EdgeInsets.only(top: 2), child: subtitle!),
-                ]),
-              ),
-              ...actions,
-            ]),
+                      if (subtitle != null) Padding(padding: const EdgeInsets.only(top: 2), child: subtitle!),
+                    ],
+                  ),
+                ),
+                ...actions,
+              ],
+            ),
           ),
         ),
       ),
@@ -286,20 +311,34 @@ class PaperlyThumbPlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.pc;
     final a = accent ?? c.iris;
-    Widget line(double w) => Container(width: width * w, height: 3, margin: const EdgeInsets.only(top: 5), decoration: BoxDecoration(color: c.containerHigh, borderRadius: BorderRadius.circular(2)));
+    Widget line(double w) => Container(
+      width: width * w,
+      height: 3,
+      margin: const EdgeInsets.only(top: 5),
+      decoration: BoxDecoration(color: c.containerHigh, borderRadius: BorderRadius.circular(2)),
+    );
     return Container(
       width: width,
       height: height,
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
       decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.badge)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(height: 8, decoration: BoxDecoration(color: a.withValues(alpha: .7), borderRadius: BorderRadius.circular(3))),
-        line(.6),
-        line(.5),
-        line(.35),
-        const Spacer(),
-        Align(alignment: Alignment.centerRight, child: Text(label, style: PType.micro.copyWith(color: c.brand, fontSize: 9))),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            height: 8,
+            decoration: BoxDecoration(color: a.withValues(alpha: .7), borderRadius: BorderRadius.circular(3)),
+          ),
+          line(.6),
+          line(.5),
+          line(.35),
+          const Spacer(),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Text(label, style: PType.micro.copyWith(color: c.brand, fontSize: 9)),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -343,37 +382,63 @@ class PaperlyDocumentRow extends StatelessWidget {
       selected: selected,
       semanticLabel: '$title. $meta',
       padding: const EdgeInsets.fromLTRB(PSpace.md, 14, 4, 14),
-      child: Row(children: [
-        ClipRRect(borderRadius: BorderRadius.circular(PRadius.badge), child: SizedBox(width: 56, height: 64, child: thumbnail)),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.titleMd.copyWith(color: c.textPrimary, fontSize: 17)),
-            const SizedBox(height: 3),
-            Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.bodySm.copyWith(color: c.textSecondary, fontSize: 14)),
-            if (tags.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Wrap(spacing: 6, runSpacing: 4, children: tags),
-            ],
-          ]),
-        ),
-        if (onFavorite != null)
-          PaperlyIconButton(
-            icon: favorite ? Icons.star_rounded : Icons.star_outline_rounded,
-            tooltip: favoriteTooltip,
-            color: favorite ? c.warning : c.textTertiary,
-            onPressed: onFavorite,
-            size: 40,
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(PRadius.badge),
+            child: SizedBox(width: 56, height: 64, child: thumbnail),
           ),
-        if (onMore != null) PaperlyIconButton(icon: Icons.more_vert_rounded, tooltip: moreTooltip, onPressed: onMore, size: 40),
-      ]),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: PType.titleMd.copyWith(color: c.textPrimary, fontSize: 17),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  meta,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: PType.bodySm.copyWith(color: c.textSecondary, fontSize: 14),
+                ),
+                if (tags.isNotEmpty) ...[const SizedBox(height: 6), Wrap(spacing: 6, runSpacing: 4, children: tags)],
+              ],
+            ),
+          ),
+          if (onFavorite != null)
+            PaperlyIconButton(
+              icon: favorite ? Icons.star_rounded : Icons.star_outline_rounded,
+              tooltip: favoriteTooltip,
+              color: favorite ? c.warning : c.textTertiary,
+              onPressed: onFavorite,
+              size: 40,
+            ),
+          if (onMore != null) PaperlyIconButton(icon: Icons.more_vert_rounded, tooltip: moreTooltip, onPressed: onMore, size: 40),
+        ],
+      ),
     );
   }
 }
 
 /// Grid card variant of a document (Files grid mode).
 class PaperlyDocumentCard extends StatelessWidget {
-  const PaperlyDocumentCard({super.key, required this.title, required this.meta, required this.thumbnail, this.favorite = false, this.onTap, this.onMore, this.onLongPress, this.selected = false, this.moreTooltip = 'More options'});
+  const PaperlyDocumentCard({
+    super.key,
+    required this.title,
+    required this.meta,
+    required this.thumbnail,
+    this.favorite = false,
+    this.onTap,
+    this.onMore,
+    this.onLongPress,
+    this.selected = false,
+    this.moreTooltip = 'More options',
+  });
   final String moreTooltip;
   final String title;
   final String meta;
@@ -393,24 +458,46 @@ class PaperlyDocumentCard extends StatelessWidget {
       selected: selected,
       semanticLabel: '$title. $meta',
       padding: const EdgeInsets.all(10),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(
-          child: Stack(children: [
-            Positioned.fill(child: ClipRRect(borderRadius: BorderRadius.circular(PRadius.sm), child: thumbnail)),
-            if (favorite) Positioned(top: 6, right: 6, child: Icon(Icons.star_rounded, color: c.warning, size: 20)),
-          ]),
-        ),
-        const SizedBox(height: 8),
-        Row(children: [
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.labelLg.copyWith(color: c.textPrimary, fontWeight: FontWeight.w600)),
-              Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.labelMd.copyWith(color: c.textTertiary)),
-            ]),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: ClipRRect(borderRadius: BorderRadius.circular(PRadius.sm), child: thumbnail),
+                ),
+                if (favorite) Positioned(top: 6, right: 6, child: Icon(Icons.star_rounded, color: c.warning, size: 20)),
+              ],
+            ),
           ),
-          if (onMore != null) PaperlyIconButton(icon: Icons.more_vert_rounded, tooltip: moreTooltip, onPressed: onMore, size: 36),
-        ]),
-      ]),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: PType.labelLg.copyWith(color: c.textPrimary, fontWeight: FontWeight.w600),
+                    ),
+                    Text(
+                      meta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: PType.labelMd.copyWith(color: c.textTertiary),
+                    ),
+                  ],
+                ),
+              ),
+              if (onMore != null) PaperlyIconButton(icon: Icons.more_vert_rounded, tooltip: moreTooltip, onPressed: onMore, size: 36),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -436,21 +523,40 @@ class PaperlyToolRow extends StatelessWidget {
         onTap: onTap,
         semanticLabel: enabled ? '$title. $subtitle' : '$title. ${disabledReason ?? ''}',
         padding: const EdgeInsets.symmetric(horizontal: PSpace.md, vertical: 14),
-        child: Row(children: [
-          PaperlyIconTile(icon: icon, color: color, size: 48),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Flexible(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.titleMd.copyWith(color: c.textPrimary))),
-                if (badge != null) ...[const SizedBox(width: 8), badge!],
-              ]),
-              const SizedBox(height: 2),
-              Text(enabled ? subtitle : (disabledReason ?? subtitle), maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.bodySm.copyWith(color: c.textSecondary)),
-            ]),
-          ),
-          Icon(enabled ? Icons.chevron_right_rounded : Icons.lock_outline_rounded, color: c.disabled),
-        ]),
+        child: Row(
+          children: [
+            PaperlyIconTile(icon: icon, color: color, size: 48),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: PType.titleMd.copyWith(color: c.textPrimary),
+                        ),
+                      ),
+                      if (badge != null) ...[const SizedBox(width: 8), badge!],
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    enabled ? subtitle : (disabledReason ?? subtitle),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: PType.bodySm.copyWith(color: c.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+            Icon(enabled ? Icons.chevron_right_rounded : Icons.lock_outline_rounded, color: c.disabled),
+          ],
+        ),
       ),
     );
   }
@@ -473,17 +579,33 @@ class PaperlyToolCard extends StatelessWidget {
       onTap: onTap,
       semanticLabel: '$title. $subtitle',
       padding: const EdgeInsets.all(PSpace.md + 2),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          PaperlyIconTile(icon: icon, color: color, size: 48),
-          const Spacer(),
-          ?badge,
-        ]),
-        const SizedBox(height: 20),
-        Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.titleMd.copyWith(color: c.textPrimary, fontSize: 17)),
-        const SizedBox(height: 2),
-        Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.bodyMd.copyWith(color: c.textSecondary)),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              PaperlyIconTile(icon: icon, color: color, size: 48),
+              const Spacer(),
+              ?badge,
+            ],
+          ),
+          const SizedBox(height: 20),
+          Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: PType.titleMd.copyWith(color: c.textPrimary, fontSize: 17),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            subtitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: PType.bodyMd.copyWith(color: c.textSecondary),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -509,22 +631,29 @@ class PaperlyQuickAction extends StatelessWidget {
         borderRadius: BorderRadius.circular(PRadius.card + 4),
         child: SizedBox(
           width: 84,
-          child: Column(children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                gradient: primary ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF4F46E5), Color(0xFF7C6EE6)]) : null,
-                color: primary ? null : c.card,
-                borderRadius: BorderRadius.circular(PRadius.card + 4),
-                border: primary ? null : Border.all(color: c.border),
-                boxShadow: primary ? PShadow.bloom(c) : PShadow.card(c),
+          child: Column(
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  gradient: primary ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF4F46E5), Color(0xFF7C6EE6)]) : null,
+                  color: primary ? null : c.card,
+                  borderRadius: BorderRadius.circular(PRadius.card + 4),
+                  border: primary ? null : Border.all(color: c.border),
+                  boxShadow: primary ? PShadow.bloom(c) : PShadow.card(c),
+                ),
+                child: Icon(icon, color: primary ? Colors.white : (color ?? c.brand), size: 30),
               ),
-              child: Icon(icon, color: primary ? Colors.white : (color ?? c.brand), size: 30),
-            ),
-            const SizedBox(height: 8),
-            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.labelLg.copyWith(color: c.textPrimary)),
-          ]),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: PType.labelLg.copyWith(color: c.textPrimary),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -540,12 +669,11 @@ class PaperlySettingsGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     return PaperlyCard(
       padding: EdgeInsets.zero,
-      child: Column(children: [
-        for (var i = 0; i < children.length; i++) ...[
-          if (i > 0) const Divider(indent: PSpace.md, endIndent: PSpace.md),
-          children[i],
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[if (i > 0) const Divider(indent: PSpace.md, endIndent: PSpace.md), children[i]],
         ],
-      ]),
+      ),
     );
   }
 }
@@ -570,29 +698,37 @@ class PaperlySettingsTile extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 60),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: PSpace.md, vertical: 12),
-          child: Row(children: [
-            PaperlyIconTile(icon: icon, size: 36, color: iconColor ?? c.textSecondary, background: (iconColor ?? c.brand).withValues(alpha: .08)),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: PType.titleMd.copyWith(color: c.textPrimary)),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 2),
-                  Text(subtitle!, style: PType.bodySm.copyWith(color: c.textSecondary)),
-                ],
-              ]),
-            ),
-            if (value != null) ...[
-              const SizedBox(width: 8),
-              // One line: label left, value right, ellipsis when long (e.g. "Docum…").
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .38),
-                child: Text(value!, textAlign: TextAlign.end, maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false, style: PType.bodyMd.copyWith(color: c.textSecondary)),
+          child: Row(
+            children: [
+              PaperlyIconTile(icon: icon, size: 36, color: iconColor ?? c.textSecondary, background: (iconColor ?? c.brand).withValues(alpha: .08)),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: PType.titleMd.copyWith(color: c.textPrimary)),
+                    if (subtitle != null) ...[const SizedBox(height: 2), Text(subtitle!, style: PType.bodySm.copyWith(color: c.textSecondary))],
+                  ],
+                ),
               ),
+              if (value != null) ...[
+                const SizedBox(width: 8),
+                // One line: label left, value right, ellipsis when long (e.g. "Docum…").
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .38),
+                  child: Text(
+                    value!,
+                    textAlign: TextAlign.end,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    softWrap: false,
+                    style: PType.bodyMd.copyWith(color: c.textSecondary),
+                  ),
+                ),
+              ],
+              if (trailing != null) ...[const SizedBox(width: 8), trailing!] else if (onTap != null) Icon(Icons.chevron_right_rounded, color: c.disabled),
             ],
-            if (trailing != null) ...[const SizedBox(width: 8), trailing!]
-            else if (onTap != null) Icon(Icons.chevron_right_rounded, color: c.disabled),
-          ]),
+          ),
         ),
       ),
     );

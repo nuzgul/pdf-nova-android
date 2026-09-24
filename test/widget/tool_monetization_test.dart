@@ -46,31 +46,35 @@ Future<_Harness> _pump(WidgetTester t, {required int credits, RewardOutcome? ad,
     }
   });
   addTearDown(() => dir.deleteSync(recursive: true));
-  await t.pumpWidget(ProviderScope(
-    overrides: [
-      databaseProvider.overrideWithValue(db),
-      documentRepositoryProvider.overrideWithValue(DocumentRepository(db, rootOverride: dir)),
-      adProviderProvider.overrideWithValue(h.ads),
-      consentServiceProvider.overrideWithValue(_Consent()),
-      isPremiumProvider.overrideWithValue(premium),
-    ],
-    child: MaterialApp(
-      theme: buildPaperlyTheme(Brightness.light),
-      localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: ToolScaffold(
-        toolId: 'test_tool',
-        title: 'Test tool',
-        actionLabel: 'Export',
-        body: const TextField(key: Key('userInput')),
-        run: (p) async {
-          h.runs++;
-          if (failRun) throw const PaperlyFailure(FailureKind.processingFailed);
-          return const ToolOutput([ToolResultFile(name: 'out.txt', sourceType: SourceType.converted, bytes: [104, 105])]);
-        },
+  await t.pumpWidget(
+    ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        documentRepositoryProvider.overrideWithValue(DocumentRepository(db, rootOverride: dir)),
+        adProviderProvider.overrideWithValue(h.ads),
+        consentServiceProvider.overrideWithValue(_Consent()),
+        isPremiumProvider.overrideWithValue(premium),
+      ],
+      child: MaterialApp(
+        theme: buildPaperlyTheme(Brightness.light),
+        localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ToolScaffold(
+          toolId: 'test_tool',
+          title: 'Test tool',
+          actionLabel: 'Export',
+          body: const TextField(key: Key('userInput')),
+          run: (p) async {
+            h.runs++;
+            if (failRun) throw const PaperlyFailure(FailureKind.processingFailed);
+            return const ToolOutput([
+              ToolResultFile(name: 'out.txt', sourceType: SourceType.converted, bytes: [104, 105]),
+            ]);
+          },
+        ),
       ),
     ),
-  ));
+  );
   await t.pump();
   return h;
 }

@@ -33,9 +33,8 @@ class EntitlementService {
 
   Future<bool> isPremium() async => (await (_db.select(_db.premiumState)..where((t) => t.id.equals(1))).getSingleOrNull())?.isPremium ?? false;
 
-  Future<void> _setPremium(bool value, {String? productId}) => _db.into(_db.premiumState).insertOnConflictUpdate(
-        PremiumStateCompanion.insert(id: const Value(1), isPremium: value, productId: Value(productId), updatedAt: DateTime.now()),
-      );
+  Future<void> _setPremium(bool value, {String? productId}) =>
+      _db.into(_db.premiumState).insertOnConflictUpdate(PremiumStateCompanion.insert(id: const Value(1), isPremium: value, productId: Value(productId), updatedAt: DateTime.now()));
 
   Future<void> start() async {
     if (!configured) return;

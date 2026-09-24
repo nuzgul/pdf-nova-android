@@ -83,15 +83,20 @@ class _ImageToPdfScreenState extends ConsumerState<ImageToPdfScreen> {
     final l = context.l10n;
     final c = context.pc;
     Widget seg<T>(String label, T value, List<(T, String)> options, ValueChanged<T> onChanged) => Padding(
-          padding: const EdgeInsets.only(bottom: PSpace.md),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label, style: PType.labelLg.copyWith(color: c.textSecondary)),
-            const SizedBox(height: 8),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final (v, t) in options) PaperlyFilterChip(label: t, selected: v == value, onTap: () => onChanged(v)),
-            ]),
-          ]),
-        );
+      padding: const EdgeInsets.only(bottom: PSpace.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: PType.labelLg.copyWith(color: c.textSecondary)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [for (final (v, t) in options) PaperlyFilterChip(label: t, selected: v == value, onTap: () => onChanged(v))],
+          ),
+        ],
+      ),
+    );
     return ToolScaffold(
       toolId: 'image_to_pdf',
       title: l.toolImageToPdf,
@@ -108,74 +113,98 @@ class _ImageToPdfScreenState extends ConsumerState<ImageToPdfScreen> {
         final name = _name.text.trim().isEmpty ? 'Images' : _name.text.trim();
         return ToolOutput([ToolResultFile(name: '$name.pdf', sourceType: SourceType.converted, bytes: bytes)]);
       },
-      body: ListView(padding: const EdgeInsets.all(PSpace.margin), children: [
-        if (_images.isEmpty)
-          // No fixed height: the state view scrolls internally, so a small box silently clipped the button.
-          PaperlyEmptyState(
-            icon: Icons.add_photo_alternate_outlined,
-            title: l.imgEmpty,
-            message: l.imgEmptyBody,
-            actions: [PaperlyPrimaryButton(label: l.imgAdd, icon: Icons.add_rounded, expand: false, loading: _picking, onPressed: _add)],
-          )
-        else ...[
-          SizedBox(
-            height: 176,
-            child: ReorderableListView.builder(
-              scrollDirection: Axis.horizontal,
-              buildDefaultDragHandles: false,
-              itemCount: _images.length,
-              onReorderItem: (a, b) => setState(() => _images.insert(b, _images.removeAt(a))),
-              footer: Padding(
-                padding: const EdgeInsets.only(left: 4),
-                child: SizedBox(
-                  width: 96,
-                  child: PaperlyCard(
-                    onTap: _add,
-                    semanticLabel: l.imgAdd,
-                    child: Center(child: Icon(Icons.add_rounded, color: c.brand, size: 32)),
-                  ),
-                ),
-              ),
-              itemBuilder: (_, i) {
-                final im = _images[i];
-                return ReorderableDelayedDragStartListener(
-                  key: ValueKey(im),
-                  index: i,
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 10),
-                    child: SizedBox(
-                      width: 110,
-                      child: Column(children: [
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(PRadius.sm),
-                            child: RotatedBox(quarterTurns: im.turns, child: Image.file(File(im.path), fit: BoxFit.cover, cacheWidth: 240, width: double.infinity)),
-                          ),
-                        ),
-                        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                          Text('${i + 1}', style: PType.labelLg.copyWith(color: c.textSecondary)),
-                          PaperlyIconButton(icon: Icons.rotate_right_rounded, tooltip: l.organizeRotateRight, size: 32, onPressed: () => setState(() => im.turns = (im.turns + 1) % 4)),
-                          PaperlyIconButton(icon: Icons.close_rounded, tooltip: l.mergeRemove, size: 32, onPressed: () => setState(() => _images.removeAt(i))),
-                        ]),
-                      ]),
+      body: ListView(
+        padding: const EdgeInsets.all(PSpace.margin),
+        children: [
+          if (_images.isEmpty)
+            // No fixed height: the state view scrolls internally, so a small box silently clipped the button.
+            PaperlyEmptyState(
+              icon: Icons.add_photo_alternate_outlined,
+              title: l.imgEmpty,
+              message: l.imgEmptyBody,
+              actions: [PaperlyPrimaryButton(label: l.imgAdd, icon: Icons.add_rounded, expand: false, loading: _picking, onPressed: _add)],
+            )
+          else ...[
+            SizedBox(
+              height: 176,
+              child: ReorderableListView.builder(
+                scrollDirection: Axis.horizontal,
+                buildDefaultDragHandles: false,
+                itemCount: _images.length,
+                onReorderItem: (a, b) => setState(() => _images.insert(b, _images.removeAt(a))),
+                footer: Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: SizedBox(
+                    width: 96,
+                    child: PaperlyCard(
+                      onTap: _add,
+                      semanticLabel: l.imgAdd,
+                      child: Center(child: Icon(Icons.add_rounded, color: c.brand, size: 32)),
                     ),
                   ),
-                );
-              },
+                ),
+                itemBuilder: (_, i) {
+                  final im = _images[i];
+                  return ReorderableDelayedDragStartListener(
+                    key: ValueKey(im),
+                    index: i,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 10),
+                      child: SizedBox(
+                        width: 110,
+                        child: Column(
+                          children: [
+                            Expanded(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(PRadius.sm),
+                                child: RotatedBox(
+                                  quarterTurns: im.turns,
+                                  child: Image.file(File(im.path), fit: BoxFit.cover, cacheWidth: 240, width: double.infinity),
+                                ),
+                              ),
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text('${i + 1}', style: PType.labelLg.copyWith(color: c.textSecondary)),
+                                PaperlyIconButton(icon: Icons.rotate_right_rounded, tooltip: l.organizeRotateRight, size: 32, onPressed: () => setState(() => im.turns = (im.turns + 1) % 4)),
+                                PaperlyIconButton(icon: Icons.close_rounded, tooltip: l.mergeRemove, size: 32, onPressed: () => setState(() => _images.removeAt(i))),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
+            Text(l.imgReorderHint, style: PType.bodySm.copyWith(color: c.textTertiary)),
+          ],
+          const SizedBox(height: PSpace.lg),
+          TextField(
+            controller: _name,
+            decoration: InputDecoration(labelText: l.outputName, suffixText: '.pdf'),
           ),
-          Text(l.imgReorderHint, style: PType.bodySm.copyWith(color: c.textTertiary)),
+          const SizedBox(height: PSpace.lg),
+          seg(l.imgPaper, _paper, [
+            (PaperSize.a4, 'A4'),
+            (PaperSize.letter, 'Letter'),
+            (PaperSize.legal, 'Legal'),
+            (PaperSize.a5, 'A5'),
+            (PaperSize.fitImage, l.imgFitImage),
+          ], (v) => setState(() => _paper = v)),
+          if (_paper != PaperSize.fitImage)
+            seg(l.imgOrientation, _orientation, [
+              (PageOrientation.auto, l.imgAuto),
+              (PageOrientation.portrait, l.imgPortrait),
+              (PageOrientation.landscape, l.imgLandscape),
+            ], (v) => setState(() => _orientation = v)),
+          seg(l.imgMargin, _margin, [(0.0, l.imgNone), (12.0, l.imgSmall), (24.0, l.imgMedium), (48.0, l.imgLarge)], (v) => setState(() => _margin = v)),
+          seg(l.imgFit, _fit, [(ImageFit.contain, l.imgFitContain), (ImageFit.cover, l.imgFitCover), (ImageFit.fill, l.imgFitStretch)], (v) => setState(() => _fit = v)),
+          seg(l.imgQuality, _quality, [(95, l.imgQualityHigh), (85, l.imgQualityBalanced), (65, l.imgQualitySmall)], (v) => setState(() => _quality = v)),
         ],
-        const SizedBox(height: PSpace.lg),
-        TextField(controller: _name, decoration: InputDecoration(labelText: l.outputName, suffixText: '.pdf')),
-        const SizedBox(height: PSpace.lg),
-        seg(l.imgPaper, _paper, [(PaperSize.a4, 'A4'), (PaperSize.letter, 'Letter'), (PaperSize.legal, 'Legal'), (PaperSize.a5, 'A5'), (PaperSize.fitImage, l.imgFitImage)], (v) => setState(() => _paper = v)),
-        if (_paper != PaperSize.fitImage)
-          seg(l.imgOrientation, _orientation, [(PageOrientation.auto, l.imgAuto), (PageOrientation.portrait, l.imgPortrait), (PageOrientation.landscape, l.imgLandscape)], (v) => setState(() => _orientation = v)),
-        seg(l.imgMargin, _margin, [(0.0, l.imgNone), (12.0, l.imgSmall), (24.0, l.imgMedium), (48.0, l.imgLarge)], (v) => setState(() => _margin = v)),
-        seg(l.imgFit, _fit, [(ImageFit.contain, l.imgFitContain), (ImageFit.cover, l.imgFitCover), (ImageFit.fill, l.imgFitStretch)], (v) => setState(() => _fit = v)),
-        seg(l.imgQuality, _quality, [(95, l.imgQualityHigh), (85, l.imgQualityBalanced), (65, l.imgQualitySmall)], (v) => setState(() => _quality = v)),
-      ]),
+      ),
     );
   }
 }

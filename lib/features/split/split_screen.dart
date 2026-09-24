@@ -48,12 +48,15 @@ class _SplitScreenState extends ConsumerState<SplitScreen> {
       };
     } on FormatException catch (e) {
       if (_mode == SplitMode.ranges && _ranges.text.trim().isEmpty) return (null, null);
-      return (null, switch (e.message) {
-        'out_of_range' => l.rangeOutOfBounds(pageCount),
-        'reversed' => l.rangeReversed,
-        'every' => l.splitEveryInvalid,
-        _ => l.rangeSyntax,
-      });
+      return (
+        null,
+        switch (e.message) {
+          'out_of_range' => l.rangeOutOfBounds(pageCount),
+          'reversed' => l.rangeReversed,
+          'every' => l.splitEveryInvalid,
+          _ => l.rangeSyntax,
+        },
+      );
     }
   }
 
@@ -73,7 +76,12 @@ class _SplitScreenState extends ConsumerState<SplitScreen> {
           return ToolScaffold(
             toolId: widget.extract ? 'extract_pages' : 'split',
             title: widget.extract ? l.toolExtractPages : l.toolSplit,
-            subtitle: Text(doc.displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.bodySm.copyWith(color: c.textSecondary)),
+            subtitle: Text(
+              doc.displayName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: PType.bodySm.copyWith(color: c.textSecondary),
+            ),
             actionLabel: groups == null ? (widget.extract ? l.toolExtractPages : l.toolSplit) : l.splitAction(groups.length),
             actionIcon: Icons.call_split_rounded,
             canRun: groups != null && groups.isNotEmpty,
@@ -88,75 +96,96 @@ class _SplitScreenState extends ConsumerState<SplitScreen> {
                   ),
               ]);
             },
-            body: CustomScrollView(slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.all(PSpace.margin),
-                sliver: SliverList.list(children: [
-                  Wrap(spacing: 8, runSpacing: 8, children: [
-                    for (final m in SplitMode.values)
-                      PaperlyFilterChip(
-                        label: switch (m) {
-                          SplitMode.ranges => l.splitRanges,
-                          SplitMode.everyN => l.splitEveryN,
-                          SplitMode.everyPage => l.splitEveryPage,
-                          SplitMode.selected => l.splitSelected,
-                        },
-                        selected: _mode == m,
-                        onTap: () => setState(() => _mode = m),
+            body: CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.all(PSpace.margin),
+                  sliver: SliverList.list(
+                    children: [
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final m in SplitMode.values)
+                            PaperlyFilterChip(
+                              label: switch (m) {
+                                SplitMode.ranges => l.splitRanges,
+                                SplitMode.everyN => l.splitEveryN,
+                                SplitMode.everyPage => l.splitEveryPage,
+                                SplitMode.selected => l.splitSelected,
+                              },
+                              selected: _mode == m,
+                              onTap: () => setState(() => _mode = m),
+                            ),
+                        ],
                       ),
-                  ]),
-                  const SizedBox(height: PSpace.md),
-                  if (_mode == SplitMode.ranges)
-                    TextField(
-                      controller: _ranges,
-                      onChanged: (_) => setState(() {}),
-                      keyboardType: TextInputType.visiblePassword, // digits, comma and dash without autocorrect
-                      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,\- ]'))],
-                      decoration: InputDecoration(labelText: l.splitRangesLabel, hintText: '1-3, 5, 8-12', errorText: error, helperText: l.splitRangesHelp),
-                    ),
-                  if (_mode == SplitMode.everyN)
-                    TextField(
-                      controller: _every,
-                      onChanged: (_) => setState(() {}),
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      decoration: InputDecoration(labelText: l.splitEveryLabel, errorText: error),
-                    ),
-                  if (_mode == SplitMode.selected) ...[
-                    Row(children: [
-                      Expanded(child: Text(_selected.isEmpty ? l.splitTapPages : '${l.commonFilesSelected(_selected.length)}: ${formatPageList(_selected.toList())}', style: PType.bodyMd.copyWith(color: error != null && _selected.isEmpty ? c.textSecondary : c.textPrimary))),
-                      TextButton(onPressed: () => setState(() => _selected.length == count ? _selected.clear() : _selected.addAll([for (var i = 1; i <= count; i++) i])), child: Text(_selected.length == count ? l.selectNone : l.selectAll)),
-                    ]),
-                  ],
-                  if (groups != null && _mode != SplitMode.selected) ...[
-                    const SizedBox(height: PSpace.md),
-                    PaperlyCard(
-                      color: c.container,
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(l.splitPreview(groups.length), style: PType.titleMd.copyWith(color: c.textPrimary)),
-                        const SizedBox(height: 6),
-                        for (final (i, g) in groups.take(6).indexed) Text('${i + 1}. ${l.pagesLabel} ${formatPageList(g)}', style: PType.bodySm.copyWith(color: c.textSecondary)),
-                        if (groups.length > 6) Text('…', style: PType.bodySm.copyWith(color: c.textSecondary)),
-                      ]),
-                    ),
-                  ],
-                  const SizedBox(height: PSpace.md),
-                ]),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, PSpace.xl),
-                sliver: SliverGrid.builder(
-                  gridDelegate: pageGridDelegate,
-                  itemCount: count,
-                  itemBuilder: (_, i) => PageTile(
-                    doc: pdf,
-                    page: i + 1,
-                    selected: _mode == SplitMode.selected ? _selected.contains(i + 1) : (groups?.any((g) => g.contains(i + 1)) ?? false),
-                    onTap: _mode != SplitMode.selected ? null : () => setState(() => _selected.contains(i + 1) ? _selected.remove(i + 1) : _selected.add(i + 1)),
+                      const SizedBox(height: PSpace.md),
+                      if (_mode == SplitMode.ranges)
+                        TextField(
+                          controller: _ranges,
+                          onChanged: (_) => setState(() {}),
+                          keyboardType: TextInputType.visiblePassword, // digits, comma and dash without autocorrect
+                          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,\- ]'))],
+                          decoration: InputDecoration(labelText: l.splitRangesLabel, hintText: '1-3, 5, 8-12', errorText: error, helperText: l.splitRangesHelp),
+                        ),
+                      if (_mode == SplitMode.everyN)
+                        TextField(
+                          controller: _every,
+                          onChanged: (_) => setState(() {}),
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                          decoration: InputDecoration(labelText: l.splitEveryLabel, errorText: error),
+                        ),
+                      if (_mode == SplitMode.selected) ...[
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                _selected.isEmpty ? l.splitTapPages : '${l.commonFilesSelected(_selected.length)}: ${formatPageList(_selected.toList())}',
+                                style: PType.bodyMd.copyWith(color: error != null && _selected.isEmpty ? c.textSecondary : c.textPrimary),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () => setState(() => _selected.length == count ? _selected.clear() : _selected.addAll([for (var i = 1; i <= count; i++) i])),
+                              child: Text(_selected.length == count ? l.selectNone : l.selectAll),
+                            ),
+                          ],
+                        ),
+                      ],
+                      if (groups != null && _mode != SplitMode.selected) ...[
+                        const SizedBox(height: PSpace.md),
+                        PaperlyCard(
+                          color: c.container,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(l.splitPreview(groups.length), style: PType.titleMd.copyWith(color: c.textPrimary)),
+                              const SizedBox(height: 6),
+                              for (final (i, g) in groups.take(6).indexed) Text('${i + 1}. ${l.pagesLabel} ${formatPageList(g)}', style: PType.bodySm.copyWith(color: c.textSecondary)),
+                              if (groups.length > 6) Text('…', style: PType.bodySm.copyWith(color: c.textSecondary)),
+                            ],
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: PSpace.md),
+                    ],
                   ),
                 ),
-              ),
-            ]),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, PSpace.xl),
+                  sliver: SliverGrid.builder(
+                    gridDelegate: pageGridDelegate,
+                    itemCount: count,
+                    itemBuilder: (_, i) => PageTile(
+                      doc: pdf,
+                      page: i + 1,
+                      selected: _mode == SplitMode.selected ? _selected.contains(i + 1) : (groups?.any((g) => g.contains(i + 1)) ?? false),
+                      onTap: _mode != SplitMode.selected ? null : () => setState(() => _selected.contains(i + 1) ? _selected.remove(i + 1) : _selected.add(i + 1)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           );
         },
       ),

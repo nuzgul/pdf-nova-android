@@ -9,8 +9,7 @@ List<(int, int)> splitSentences(String text, {int maxLen = 280}) {
     for (final m in RegExp(r'(?<!(?:^|\s)\d{1,3})[.!?؟。…]+["”’)\]]*(?=\s)|\n{2,}').allMatches(text)) m.end,
     for (final m in RegExp(r'\n(?=\s*[A-Z0-9؀-ۿ])').allMatches(text))
       if (m.start - (text.lastIndexOf('\n', m.start - 1) + 1) < 50) m.end,
-  }.toList()
-    ..sort();
+  }.toList()..sort();
   var start = 0;
   void emit(int end) {
     // trim whitespace inside the span

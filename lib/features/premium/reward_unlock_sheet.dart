@@ -67,55 +67,71 @@ class _RewardUnlockSheetState extends ConsumerState<_RewardUnlockSheet> {
       margin: const EdgeInsets.only(top: PSpace.md),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.pill)),
-      child: Row(children: [
-        Icon(Icons.lock_outline_rounded, size: 18, color: c.brand),
-        const SizedBox(width: 10),
-        Expanded(child: Text(l.rewardFootnote, style: PType.labelMd.copyWith(color: c.textSecondary))),
-      ]),
+      child: Row(
+        children: [
+          Icon(Icons.lock_outline_rounded, size: 18, color: c.brand),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(l.rewardFootnote, style: PType.labelMd.copyWith(color: c.textSecondary)),
+          ),
+        ],
+      ),
     );
     return switch (_phase) {
       _Phase.offer => PaperlySheetBody(
-          icon: Icons.lock_open_rounded,
-          title: l.rewardTitle,
-          message: l.rewardBody(AppConfig.creditsPerReward),
-          child: adFootnote,
-          primary: PaperlyPrimaryButton(label: l.rewardWatch(AppConfig.creditsPerReward), icon: Icons.play_circle_outline_rounded, onPressed: _watch),
-          secondary: Row(children: [
-            Expanded(child: PaperlySecondaryButton(label: l.rewardViewPremium, icon: Icons.workspace_premium_outlined, onPressed: _premium)),
+        icon: Icons.lock_open_rounded,
+        title: l.rewardTitle,
+        message: l.rewardBody(AppConfig.creditsPerReward),
+        child: adFootnote,
+        primary: PaperlyPrimaryButton(label: l.rewardWatch(AppConfig.creditsPerReward), icon: Icons.play_circle_outline_rounded, onPressed: _watch),
+        secondary: Row(
+          children: [
+            Expanded(
+              child: PaperlySecondaryButton(label: l.rewardViewPremium, icon: Icons.workspace_premium_outlined, onPressed: _premium),
+            ),
             const SizedBox(width: PSpace.sm),
-            Expanded(child: PaperlySecondaryButton(label: l.commonCancel, onPressed: () => Navigator.pop(context, false))),
-          ]),
+            Expanded(
+              child: PaperlySecondaryButton(label: l.commonCancel, onPressed: () => Navigator.pop(context, false)),
+            ),
+          ],
         ),
+      ),
       _Phase.loading => SizedBox(
-          height: 280,
-          child: PaperlyProgressView(title: l.rewardLoading, detail: l.rewardLoadingBody),
-        ),
+        height: 280,
+        child: PaperlyProgressView(title: l.rewardLoading, detail: l.rewardLoadingBody),
+      ),
       _Phase.granted => PaperlySheetBody(
-          icon: Icons.celebration_outlined,
-          iconColor: c.success,
-          title: l.rewardGranted(AppConfig.creditsPerReward),
-          message: l.rewardGrantedBody,
-          primary: PaperlyPrimaryButton(label: l.commonContinue, onPressed: () => Navigator.pop(context, true)),
-        ),
+        icon: Icons.celebration_outlined,
+        iconColor: c.success,
+        title: l.rewardGranted(AppConfig.creditsPerReward),
+        message: l.rewardGrantedBody,
+        primary: PaperlyPrimaryButton(label: l.commonContinue, onPressed: () => Navigator.pop(context, true)),
+      ),
       _Phase.dismissed => PaperlySheetBody(
-          icon: Icons.info_outline_rounded,
-          title: l.rewardDismissed,
-          message: l.rewardDismissedBody,
-          primary: PaperlyPrimaryButton(label: l.commonRetry, onPressed: _watch),
-          secondary: PaperlySecondaryButton(label: l.commonCancel, onPressed: () => Navigator.pop(context, false)),
-        ),
+        icon: Icons.info_outline_rounded,
+        title: l.rewardDismissed,
+        message: l.rewardDismissedBody,
+        primary: PaperlyPrimaryButton(label: l.commonRetry, onPressed: _watch),
+        secondary: PaperlySecondaryButton(label: l.commonCancel, onPressed: () => Navigator.pop(context, false)),
+      ),
       _Phase.unavailable => PaperlySheetBody(
-          icon: Icons.signal_wifi_statusbar_connected_no_internet_4_outlined,
-          iconColor: c.warning,
-          title: l.errAdUnavailable,
-          message: l.rewardUnavailableBody,
-          primary: PaperlyPrimaryButton(label: l.commonRetry, onPressed: _watch),
-          secondary: Row(children: [
-            Expanded(child: PaperlySecondaryButton(label: l.rewardViewPremium, onPressed: _premium)),
+        icon: Icons.signal_wifi_statusbar_connected_no_internet_4_outlined,
+        iconColor: c.warning,
+        title: l.errAdUnavailable,
+        message: l.rewardUnavailableBody,
+        primary: PaperlyPrimaryButton(label: l.commonRetry, onPressed: _watch),
+        secondary: Row(
+          children: [
+            Expanded(
+              child: PaperlySecondaryButton(label: l.rewardViewPremium, onPressed: _premium),
+            ),
             const SizedBox(width: PSpace.sm),
-            Expanded(child: PaperlySecondaryButton(label: l.commonCancel, onPressed: () => Navigator.pop(context, false))),
-          ]),
+            Expanded(
+              child: PaperlySecondaryButton(label: l.commonCancel, onPressed: () => Navigator.pop(context, false)),
+            ),
+          ],
         ),
+      ),
     };
   }
 }

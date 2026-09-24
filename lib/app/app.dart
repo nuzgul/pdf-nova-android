@@ -83,12 +83,7 @@ class _PaperlyAppState extends ConsumerState<PaperlyApp> with WidgetsBindingObse
       themeMode: settings.themeMode,
       locale: settings.localeCode == null ? null : Locale(settings.localeCode!),
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
       routerConfig: ref.watch(routerProvider),
     );
   }

@@ -70,44 +70,51 @@ class PageTile extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         onLongPress: onLongPress,
-        child: Column(children: [
-          Expanded(
-            child: Stack(children: [
-              Positioned.fill(
-                child: AnimatedContainer(
-                  duration: PMotion.fast,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(PRadius.sm),
-                    border: Border.all(color: selected ? c.brand : c.border, width: selected ? 2.5 : 1),
-                    boxShadow: PShadow.card(c),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Opacity(
-                    opacity: dimmed ? .35 : 1,
-                    child: AnimatedRotation(
-                      turns: quarterTurns / 4,
-                      duration: PMotion.base,
-                      child: PdfPageView(document: doc, pageNumber: page, maximumDpi: 60),
+        child: Column(
+          children: [
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: AnimatedContainer(
+                      duration: PMotion.fast,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(PRadius.sm),
+                        border: Border.all(color: selected ? c.brand : c.border, width: selected ? 2.5 : 1),
+                        boxShadow: PShadow.card(c),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Opacity(
+                        opacity: dimmed ? .35 : 1,
+                        child: AnimatedRotation(
+                          turns: quarterTurns / 4,
+                          duration: PMotion.base,
+                          child: PdfPageView(document: doc, pageNumber: page, maximumDpi: 60),
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                  if (selected)
+                    Positioned(
+                      top: 6,
+                      right: 6,
+                      child: Container(
+                        decoration: BoxDecoration(color: c.brand, shape: BoxShape.circle),
+                        padding: const EdgeInsets.all(2),
+                        child: const Icon(Icons.check_rounded, size: 16, color: Colors.white),
+                      ),
+                    ),
+                ],
               ),
-              if (selected)
-                Positioned(
-                  top: 6,
-                  right: 6,
-                  child: Container(
-                    decoration: BoxDecoration(color: c.brand, shape: BoxShape.circle),
-                    padding: const EdgeInsets.all(2),
-                    child: const Icon(Icons.check_rounded, size: 16, color: Colors.white),
-                  ),
-                ),
-            ]),
-          ),
-          const SizedBox(height: 4),
-          Text(label ?? '$page', style: PType.labelMd.copyWith(color: selected ? c.brand : c.textSecondary, fontWeight: FontWeight.w600)),
-        ]),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label ?? '$page',
+              style: PType.labelMd.copyWith(color: selected ? c.brand : c.textSecondary, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
       ),
     );
   }

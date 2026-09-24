@@ -53,19 +53,19 @@ class _OrganizeScreenState extends ConsumerState<OrganizeScreen> {
   List<_Item> get _targets => _selected.isEmpty ? const [] : _items!.where((i) => _selected.contains(i.id)).toList();
 
   void _rotate(int delta) => setState(() {
-        _snapshot();
-        for (final i in _targets) {
-          i.turns = (i.turns + delta) % 4;
-        }
-      });
+    _snapshot();
+    for (final i in _targets) {
+      i.turns = (i.turns + delta) % 4;
+    }
+  });
 
   void _duplicate() => setState(() {
-        _snapshot();
-        for (final t in _targets.reversed) {
-          final idx = _items!.indexOf(t);
-          _items!.insert(idx + 1, _Item(_nextId++, t.page, t.turns));
-        }
-      });
+    _snapshot();
+    for (final t in _targets.reversed) {
+      final idx = _items!.indexOf(t);
+      _items!.insert(idx + 1, _Item(_nextId++, t.page, t.turns));
+    }
+  });
 
   void _delete() {
     if (_targets.length >= _items!.length) {
@@ -120,31 +120,37 @@ class _OrganizeScreenState extends ConsumerState<OrganizeScreen> {
                 onToggleExtract: (v) => setState(() => _extractOnly = v),
               ),
             ),
-            body: Column(children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(PSpace.margin, PSpace.sm, PSpace.sm, 0),
-                child: Row(children: [
-                  Expanded(child: Text(hasSel ? l.commonFilesSelected(_selected.length) : l.organizeHint, style: PType.bodyMd.copyWith(color: c.textSecondary))),
-                  TextButton(
-                    onPressed: () => setState(() => _selected.length == items.length ? _selected.clear() : _selected.addAll(items.map((i) => i.id))),
-                    child: Text(_selected.length == items.length ? l.selectNone : l.selectAll),
+            body: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(PSpace.margin, PSpace.sm, PSpace.sm, 0),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(hasSel ? l.commonFilesSelected(_selected.length) : l.organizeHint, style: PType.bodyMd.copyWith(color: c.textSecondary)),
+                      ),
+                      TextButton(
+                        onPressed: () => setState(() => _selected.length == items.length ? _selected.clear() : _selected.addAll(items.map((i) => i.id))),
+                        child: Text(_selected.length == items.length ? l.selectNone : l.selectAll),
+                      ),
+                    ],
                   ),
-                ]),
-              ),
-              Expanded(
-                child: _ReorderGrid(
-                  pdf: pdf,
-                  items: items,
-                  selected: _selected,
-                  onTap: (it) => setState(() => _selected.contains(it.id) ? _selected.remove(it.id) : _selected.add(it.id)),
-                  onMove: (from, to) => setState(() {
-                    _snapshot();
-                    final it = items.removeAt(from);
-                    items.insert(to, it);
-                  }),
                 ),
-              ),
-            ]),
+                Expanded(
+                  child: _ReorderGrid(
+                    pdf: pdf,
+                    items: items,
+                    selected: _selected,
+                    onTap: (it) => setState(() => _selected.contains(it.id) ? _selected.remove(it.id) : _selected.add(it.id)),
+                    onMove: (from, to) => setState(() {
+                      _snapshot();
+                      final it = items.removeAt(from);
+                      items.insert(to, it);
+                    }),
+                  ),
+                ),
+              ],
+            ),
           );
         },
       ),
@@ -176,12 +182,24 @@ class _ReorderGrid extends StatelessWidget {
           onAcceptWithDetails: (d) => onMove(d.data, i),
           builder: (context, candidates, _) => LongPressDraggable<int>(
             data: i,
-            feedback: SizedBox(width: 90, height: 130, child: Material(color: Colors.transparent, child: Opacity(opacity: .85, child: PageTile(doc: pdf, page: it.page, quarterTurns: it.turns)))),
+            feedback: SizedBox(
+              width: 90,
+              height: 130,
+              child: Material(
+                color: Colors.transparent,
+                child: Opacity(
+                  opacity: .85,
+                  child: PageTile(doc: pdf, page: it.page, quarterTurns: it.turns),
+                ),
+              ),
+            ),
             childWhenDragging: Opacity(opacity: .3, child: tile),
             child: AnimatedContainer(
               duration: PMotion.fast,
               padding: EdgeInsets.only(left: candidates.isNotEmpty ? 6 : 0),
-              decoration: BoxDecoration(border: candidates.isNotEmpty ? Border(left: BorderSide(color: c.brand, width: 3)) : null),
+              decoration: BoxDecoration(
+                border: candidates.isNotEmpty ? Border(left: BorderSide(color: c.brand, width: 3)) : null,
+              ),
               child: tile,
             ),
           ),
@@ -205,23 +223,29 @@ class _SelectionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.pc;
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      Container(
-        decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.card)),
-        child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-          PaperlyIconButton(icon: Icons.rotate_left_rounded, tooltip: l.organizeRotateLeft, onPressed: onRotateLeft),
-          PaperlyIconButton(icon: Icons.rotate_right_rounded, tooltip: l.organizeRotateRight, onPressed: onRotateRight),
-          PaperlyIconButton(icon: Icons.control_point_duplicate_rounded, tooltip: l.organizeDuplicate, onPressed: onDuplicate),
-          PaperlyIconButton(icon: Icons.delete_outline_rounded, tooltip: l.commonDelete, color: onDelete == null ? null : c.error, onPressed: onDelete),
-        ]),
-      ),
-      SwitchListTile(
-        dense: true,
-        contentPadding: EdgeInsets.zero,
-        title: Text(l.organizeExtractOnly, style: PType.bodyMd),
-        value: extractOnly,
-        onChanged: onToggleExtract,
-      ),
-    ]);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.card)),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              PaperlyIconButton(icon: Icons.rotate_left_rounded, tooltip: l.organizeRotateLeft, onPressed: onRotateLeft),
+              PaperlyIconButton(icon: Icons.rotate_right_rounded, tooltip: l.organizeRotateRight, onPressed: onRotateRight),
+              PaperlyIconButton(icon: Icons.control_point_duplicate_rounded, tooltip: l.organizeDuplicate, onPressed: onDuplicate),
+              PaperlyIconButton(icon: Icons.delete_outline_rounded, tooltip: l.commonDelete, color: onDelete == null ? null : c.error, onPressed: onDelete),
+            ],
+          ),
+        ),
+        SwitchListTile(
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          title: Text(l.organizeExtractOnly, style: PType.bodyMd),
+          value: extractOnly,
+          onChanged: onToggleExtract,
+        ),
+      ],
+    );
   }
 }

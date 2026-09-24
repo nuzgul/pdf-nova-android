@@ -113,10 +113,10 @@ class PaperlyDatabase extends _$PaperlyDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) => m.createAll(),
-        onUpgrade: (m, from, to) async {
-          if (from < 2) await m.addColumn(documents, documents.contentHash);
-        },
-        beforeOpen: (details) async => customStatement('PRAGMA foreign_keys = ON'),
-      );
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.addColumn(documents, documents.contentHash);
+    },
+    beforeOpen: (details) async => customStatement('PRAGMA foreign_keys = ON'),
+  );
 }

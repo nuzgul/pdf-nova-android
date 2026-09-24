@@ -15,14 +15,7 @@ enum PageOrientation { auto, portrait, landscape }
 enum ImageFit { contain, cover, fill }
 
 class ImagePdfOptions {
-  const ImagePdfOptions({
-    this.paper = PaperSize.a4,
-    this.orientation = PageOrientation.auto,
-    this.marginPt = 24,
-    this.fit = ImageFit.contain,
-    this.jpegQuality = 85,
-    this.maxLongEdgePx = 3000,
-  });
+  const ImagePdfOptions({this.paper = PaperSize.a4, this.orientation = PageOrientation.auto, this.marginPt = 24, this.fit = ImageFit.contain, this.jpegQuality = 85, this.maxLongEdgePx = 3000});
   final PaperSize paper;
   final PageOrientation orientation;
   final double marginPt;
@@ -39,15 +32,21 @@ class ImageInput {
 }
 
 PdfPageFormat _format(PaperSize s) => switch (s) {
-      PaperSize.a4 => PdfPageFormat.a4,
-      PaperSize.letter => PdfPageFormat.letter,
-      PaperSize.legal => PdfPageFormat.legal,
-      PaperSize.a5 => PdfPageFormat.a5,
-      PaperSize.fitImage => PdfPageFormat.a4,
-    };
+  PaperSize.a4 => PdfPageFormat.a4,
+  PaperSize.letter => PdfPageFormat.letter,
+  PaperSize.legal => PdfPageFormat.legal,
+  PaperSize.a5 => PdfPageFormat.a5,
+  PaperSize.fitImage => PdfPageFormat.a4,
+};
 
 /// Decodes, orients (EXIF), rotates, crops, downsizes and re-encodes one image to JPEG. Isolate-safe.
-({Uint8List jpeg, int width, int height}) prepareJpeg(Uint8List bytes, {int quarterTurns = 0, ({double left, double top, double right, double bottom})? crop, int quality = 85, int maxLongEdgePx = 3000}) {
+({Uint8List jpeg, int width, int height}) prepareJpeg(
+  Uint8List bytes, {
+  int quarterTurns = 0,
+  ({double left, double top, double right, double bottom})? crop,
+  int quality = 85,
+  int maxLongEdgePx = 3000,
+}) {
   var im = img.decodeImage(bytes);
   if (im == null) throw const PaperlyFailure(FailureKind.unsupportedFile);
   im = img.bakeOrientation(im);
@@ -61,7 +60,9 @@ PdfPageFormat _format(PaperSize s) => switch (s) {
   if (quarterTurns % 4 != 0) im = img.copyRotate(im, angle: 90 * (quarterTurns % 4));
   final longEdge = im.width > im.height ? im.width : im.height;
   if (longEdge > maxLongEdgePx) {
-    im = im.width >= im.height ? img.copyResize(im, width: maxLongEdgePx, interpolation: img.Interpolation.average) : img.copyResize(im, height: maxLongEdgePx, interpolation: img.Interpolation.average);
+    im = im.width >= im.height
+        ? img.copyResize(im, width: maxLongEdgePx, interpolation: img.Interpolation.average)
+        : img.copyResize(im, height: maxLongEdgePx, interpolation: img.Interpolation.average);
   }
   return (jpeg: img.encodeJpg(im.numChannels == 4 ? im.convert(numChannels: 3) : im, quality: quality), width: im.width, height: im.height);
 }
@@ -93,13 +94,22 @@ Future<Uint8List> imagesToPdf(List<ImageInput> inputs, ImagePdfOptions o, {void 
         f = wantLandscape ? f.landscape : f.portrait;
       }
       final image = pw.MemoryImage(jpeg);
-      doc.addPage(pw.Page(
-        pageFormat: f,
-        margin: pw.EdgeInsets.all(o.marginPt),
-        build: (_) => pw.SizedBox.expand(
-          child: pw.Image(image, fit: switch (o.fit) { ImageFit.contain => pw.BoxFit.contain, ImageFit.cover => pw.BoxFit.cover, ImageFit.fill => pw.BoxFit.fill }),
+      doc.addPage(
+        pw.Page(
+          pageFormat: f,
+          margin: pw.EdgeInsets.all(o.marginPt),
+          build: (_) => pw.SizedBox.expand(
+            child: pw.Image(
+              image,
+              fit: switch (o.fit) {
+                ImageFit.contain => pw.BoxFit.contain,
+                ImageFit.cover => pw.BoxFit.cover,
+                ImageFit.fill => pw.BoxFit.fill,
+              },
+            ),
+          ),
         ),
-      ));
+      );
     }
     return doc.save();
   });

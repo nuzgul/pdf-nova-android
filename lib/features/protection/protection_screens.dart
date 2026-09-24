@@ -58,7 +58,12 @@ class _ProtectScreenState extends ConsumerState<ProtectScreen> {
         return ToolScaffold(
           toolId: 'protect',
           title: l.toolProtect,
-          subtitle: Text(doc.displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.bodySm.copyWith(color: c.textSecondary)),
+          subtitle: Text(
+            doc.displayName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: PType.bodySm.copyWith(color: c.textSecondary),
+          ),
           actionLabel: l.protectAction,
           actionIcon: Icons.lock_outline_rounded,
           canRun: ok,
@@ -67,60 +72,90 @@ class _ProtectScreenState extends ConsumerState<ProtectScreen> {
             final bytes = await protectPdf(await File(doc.path).readAsBytes(), userPassword: _pw.text, currentPassword: password, allowPrint: _allowPrint, allowCopy: _allowCopy);
             return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} protected.pdf', sourceType: SourceType.protected, bytes: bytes)]);
           },
-          body: ListView(padding: const EdgeInsets.all(PSpace.margin), children: [
-            PaperlyCard(
-              color: c.aiTint,
-              child: Row(children: [
-                PaperlyIconTile(icon: Icons.enhanced_encryption_outlined, color: c.brand),
-                const SizedBox(width: 14),
-                Expanded(child: Text(l.protectInfo, style: PType.bodyMd.copyWith(color: c.textSecondary))),
-              ]),
-            ),
-            const SizedBox(height: PSpace.lg),
-            TextField(
-              controller: _pw,
-              obscureText: _obscure,
-              autocorrect: false,
-              enableSuggestions: false,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                labelText: l.protectPassword,
-                helperText: l.protectMinLength,
-                suffixIcon: IconButton(tooltip: _obscure ? l.passwordShow : l.passwordHide, icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined), onPressed: () => setState(() => _obscure = !_obscure)),
+          body: ListView(
+            padding: const EdgeInsets.all(PSpace.margin),
+            children: [
+              PaperlyCard(
+                color: c.aiTint,
+                child: Row(
+                  children: [
+                    PaperlyIconTile(icon: Icons.enhanced_encryption_outlined, color: c.brand),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(l.protectInfo, style: PType.bodyMd.copyWith(color: c.textSecondary)),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            Row(children: [
-              for (var i = 0; i < 4; i++)
-                Expanded(child: Container(height: 5, margin: const EdgeInsets.only(right: 4), decoration: BoxDecoration(color: i < strength ? colors[strength] : c.containerHigh, borderRadius: BorderRadius.circular(3)))),
-            ]),
-            const SizedBox(height: 4),
-            Text(switch (strength) { 0 || 1 => l.protectWeak, 2 => l.protectFair, _ => l.protectStrong }, style: PType.labelMd.copyWith(color: colors[strength])),
-            const SizedBox(height: PSpace.md),
-            TextField(
-              controller: _confirm,
-              obscureText: _obscure,
-              autocorrect: false,
-              enableSuggestions: false,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(labelText: l.protectConfirm, errorText: mismatch ? l.protectMismatch : null),
-            ),
-            const SizedBox(height: PSpace.lg),
-            PaperlyCard(
-              padding: EdgeInsets.zero,
-              child: Column(children: [
-                SwitchListTile(title: Text(l.protectAllowPrint), value: _allowPrint, onChanged: (v) => setState(() => _allowPrint = v)),
-                const Divider(indent: 16, endIndent: 16),
-                SwitchListTile(title: Text(l.protectAllowCopy), value: _allowCopy, onChanged: (v) => setState(() => _allowCopy = v)),
-              ]),
-            ),
-            const SizedBox(height: PSpace.md),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(Icons.warning_amber_rounded, size: 18, color: c.warning),
-              const SizedBox(width: 8),
-              Expanded(child: Text(l.protectNoRecovery, style: PType.bodySm.copyWith(color: c.textSecondary))),
-            ]),
-          ]),
+              const SizedBox(height: PSpace.lg),
+              TextField(
+                controller: _pw,
+                obscureText: _obscure,
+                autocorrect: false,
+                enableSuggestions: false,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: l.protectPassword,
+                  helperText: l.protectMinLength,
+                  suffixIcon: IconButton(
+                    tooltip: _obscure ? l.passwordShow : l.passwordHide,
+                    icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                    onPressed: () => setState(() => _obscure = !_obscure),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  for (var i = 0; i < 4; i++)
+                    Expanded(
+                      child: Container(
+                        height: 5,
+                        margin: const EdgeInsets.only(right: 4),
+                        decoration: BoxDecoration(color: i < strength ? colors[strength] : c.containerHigh, borderRadius: BorderRadius.circular(3)),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(switch (strength) {
+                0 || 1 => l.protectWeak,
+                2 => l.protectFair,
+                _ => l.protectStrong,
+              }, style: PType.labelMd.copyWith(color: colors[strength])),
+              const SizedBox(height: PSpace.md),
+              TextField(
+                controller: _confirm,
+                obscureText: _obscure,
+                autocorrect: false,
+                enableSuggestions: false,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(labelText: l.protectConfirm, errorText: mismatch ? l.protectMismatch : null),
+              ),
+              const SizedBox(height: PSpace.lg),
+              PaperlyCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    SwitchListTile(title: Text(l.protectAllowPrint), value: _allowPrint, onChanged: (v) => setState(() => _allowPrint = v)),
+                    const Divider(indent: 16, endIndent: 16),
+                    SwitchListTile(title: Text(l.protectAllowCopy), value: _allowCopy, onChanged: (v) => setState(() => _allowCopy = v)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: PSpace.md),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.warning_amber_rounded, size: 18, color: c.warning),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(l.protectNoRecovery, style: PType.bodySm.copyWith(color: c.textSecondary)),
+                  ),
+                ],
+              ),
+            ],
+          ),
         );
       },
     );
@@ -148,7 +183,12 @@ class UnlockScreen extends ConsumerWidget {
         return ToolScaffold(
           toolId: 'unlock',
           title: l.toolUnlock,
-          subtitle: Text(doc.displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.bodySm.copyWith(color: c.textSecondary)),
+          subtitle: Text(
+            doc.displayName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: PType.bodySm.copyWith(color: c.textSecondary),
+          ),
           actionLabel: l.unlockAction,
           actionIcon: Icons.lock_open_rounded,
           run: (progress) async {
@@ -156,15 +196,22 @@ class UnlockScreen extends ConsumerWidget {
             final bytes = await resavePdf(doc.path, password: password, removeSecurity: true);
             return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} unlocked.pdf', sourceType: SourceType.edited, bytes: bytes)]);
           },
-          body: ListView(padding: const EdgeInsets.all(PSpace.margin), children: [
-            PaperlyCard(
-              child: Row(children: [
-                PaperlyIconTile(icon: Icons.verified_user_outlined, color: c.success),
-                const SizedBox(width: 14),
-                Expanded(child: Text(l.unlockInfo, style: PType.bodyMd.copyWith(color: c.textSecondary))),
-              ]),
-            ),
-          ]),
+          body: ListView(
+            padding: const EdgeInsets.all(PSpace.margin),
+            children: [
+              PaperlyCard(
+                child: Row(
+                  children: [
+                    PaperlyIconTile(icon: Icons.verified_user_outlined, color: c.success),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(l.unlockInfo, style: PType.bodyMd.copyWith(color: c.textSecondary)),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         );
       },
     );
@@ -201,16 +248,26 @@ class _MetadataScreenState extends ConsumerState<MetadataScreen> {
     final c = context.pc;
     final l = context.l10n;
     if (m.fields.isEmpty) return Text(l.metaNone, style: PType.bodyMd.copyWith(color: c.textSecondary));
-    return Column(children: [
-      for (final e in m.fields.entries)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(width: 110, child: Text(_label(e.key), style: PType.bodySm.copyWith(color: c.textTertiary))),
-            Expanded(child: Text(e.value, style: PType.bodyMd.copyWith(color: c.textPrimary))),
-          ]),
-        ),
-    ]);
+    return Column(
+      children: [
+        for (final e in m.fields.entries)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 110,
+                  child: Text(_label(e.key), style: PType.bodySm.copyWith(color: c.textTertiary)),
+                ),
+                Expanded(
+                  child: Text(e.value, style: PType.bodyMd.copyWith(color: c.textPrimary)),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
   }
 
   @override
@@ -224,7 +281,12 @@ class _MetadataScreenState extends ConsumerState<MetadataScreen> {
         return ToolScaffold(
           toolId: 'metadata',
           title: l.toolMetadata,
-          subtitle: Text(doc.displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.bodySm.copyWith(color: c.textSecondary)),
+          subtitle: Text(
+            doc.displayName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: PType.bodySm.copyWith(color: c.textSecondary),
+          ),
           actionLabel: l.metaAction,
           actionIcon: Icons.cleaning_services_outlined,
           run: (progress) async {
@@ -234,32 +296,41 @@ class _MetadataScreenState extends ConsumerState<MetadataScreen> {
             return ToolOutput(
               [ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} clean.pdf', sourceType: SourceType.edited, bytes: bytes)],
               details: (context, _) => PaperlyCard(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(l.metaAfter, style: PType.titleMd.copyWith(color: c.textPrimary)),
-                  const SizedBox(height: 8),
-                  _table(after),
-                ]),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.metaAfter, style: PType.titleMd.copyWith(color: c.textPrimary)),
+                    const SizedBox(height: 8),
+                    _table(after),
+                  ],
+                ),
               ),
             );
           },
-          body: ListView(padding: const EdgeInsets.all(PSpace.margin), children: [
-            PaperlyCard(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(l.metaBefore, style: PType.titleMd.copyWith(color: c.textPrimary)),
-                const SizedBox(height: 8),
-                FutureBuilder<PdfMetadata>(
-                  future: _before,
-                  builder: (_, s) => s.hasError
-                      ? Text(failureMessage(l, s.error!), style: PType.bodyMd.copyWith(color: c.error))
-                      : s.hasData
+          body: ListView(
+            padding: const EdgeInsets.all(PSpace.margin),
+            children: [
+              PaperlyCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.metaBefore, style: PType.titleMd.copyWith(color: c.textPrimary)),
+                    const SizedBox(height: 8),
+                    FutureBuilder<PdfMetadata>(
+                      future: _before,
+                      builder: (_, s) => s.hasError
+                          ? Text(failureMessage(l, s.error!), style: PType.bodyMd.copyWith(color: c.error))
+                          : s.hasData
                           ? _table(s.data!)
                           : const LinearProgressIndicator(),
+                    ),
+                  ],
                 ),
-              ]),
-            ),
-            const SizedBox(height: PSpace.md),
-            Text(l.metaInfo, style: PType.bodySm.copyWith(color: c.textSecondary)),
-          ]),
+              ),
+              const SizedBox(height: PSpace.md),
+              Text(l.metaInfo, style: PType.bodySm.copyWith(color: c.textSecondary)),
+            ],
+          ),
         );
       },
     );

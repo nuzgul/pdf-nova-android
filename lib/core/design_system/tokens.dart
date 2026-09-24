@@ -204,15 +204,11 @@ abstract final class PType {
 
 abstract final class PShadow {
   static List<BoxShadow> card(PaperlyColors c) => [
-        BoxShadow(color: c.shadow.withValues(alpha: .04), blurRadius: 8, offset: const Offset(0, 2), spreadRadius: -2),
-        BoxShadow(color: c.shadow.withValues(alpha: .06), blurRadius: 24, offset: const Offset(0, 8), spreadRadius: -4),
-      ];
-  static List<BoxShadow> modal(PaperlyColors c) => [
-        BoxShadow(color: c.shadow.withValues(alpha: .16), blurRadius: 36, offset: const Offset(0, 16), spreadRadius: -8),
-      ];
-  static List<BoxShadow> bloom(PaperlyColors c) => [
-        BoxShadow(color: const Color(0xFF4F46E5).withValues(alpha: .35), blurRadius: 20, offset: const Offset(0, 8), spreadRadius: -4),
-      ];
+    BoxShadow(color: c.shadow.withValues(alpha: .04), blurRadius: 8, offset: const Offset(0, 2), spreadRadius: -2),
+    BoxShadow(color: c.shadow.withValues(alpha: .06), blurRadius: 24, offset: const Offset(0, 8), spreadRadius: -4),
+  ];
+  static List<BoxShadow> modal(PaperlyColors c) => [BoxShadow(color: c.shadow.withValues(alpha: .16), blurRadius: 36, offset: const Offset(0, 16), spreadRadius: -8)];
+  static List<BoxShadow> bloom(PaperlyColors c) => [BoxShadow(color: const Color(0xFF4F46E5).withValues(alpha: .35), blurRadius: 20, offset: const Offset(0, 8), spreadRadius: -4)];
 }
 
 extension PaperlyThemeX on BuildContext {

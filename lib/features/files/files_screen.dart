@@ -22,13 +22,8 @@ class _FilesQuery {
   final String? folderId;
   final bool grid;
 
-  _FilesQuery copyWith({DocFilter? filter, DocSort? sort, String? query, String? Function()? folderId, bool? grid}) => _FilesQuery(
-        filter: filter ?? this.filter,
-        sort: sort ?? this.sort,
-        query: query ?? this.query,
-        folderId: folderId == null ? this.folderId : folderId(),
-        grid: grid ?? this.grid,
-      );
+  _FilesQuery copyWith({DocFilter? filter, DocSort? sort, String? query, String? Function()? folderId, bool? grid}) =>
+      _FilesQuery(filter: filter ?? this.filter, sort: sort ?? this.sort, query: query ?? this.query, folderId: folderId == null ? this.folderId : folderId(), grid: grid ?? this.grid);
 }
 
 class _FilesQueryNotifier extends Notifier<_FilesQuery> {
@@ -97,7 +92,9 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
         child: RadioGroup<DocSort>(
           groupValue: current,
           onChanged: (v) => Navigator.pop(ctx, v),
-          child: Column(children: [for (final s in DocSort.values) RadioListTile<DocSort>(value: s, title: Text(_sortLabel(s)))]),
+          child: Column(
+            children: [for (final s in DocSort.values) RadioListTile<DocSort>(value: s, title: Text(_sortLabel(s)))],
+          ),
         ),
       ),
     );
@@ -110,12 +107,14 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
       context,
       builder: (ctx) => PaperlySheetBody(
         title: l.filesAddDocument,
-        child: Column(children: [
-          ListTile(leading: const Icon(Icons.upload_file_rounded), title: Text(l.commonImportFromDevice), minTileHeight: 56, onTap: () => Navigator.pop(ctx, 'import')),
-          ListTile(leading: const Icon(Icons.document_scanner_outlined), title: Text(l.toolScan), minTileHeight: 56, onTap: () => Navigator.pop(ctx, 'scan')),
-          ListTile(leading: const Icon(Icons.photo_library_outlined), title: Text(l.toolImageToPdf), minTileHeight: 56, onTap: () => Navigator.pop(ctx, 'image_to_pdf')),
-          ListTile(leading: const Icon(Icons.description_outlined), title: Text(l.toolTextToPdf), minTileHeight: 56, onTap: () => Navigator.pop(ctx, 'text_to_pdf')),
-        ]),
+        child: Column(
+          children: [
+            ListTile(leading: const Icon(Icons.upload_file_rounded), title: Text(l.commonImportFromDevice), minTileHeight: 56, onTap: () => Navigator.pop(ctx, 'import')),
+            ListTile(leading: const Icon(Icons.document_scanner_outlined), title: Text(l.toolScan), minTileHeight: 56, onTap: () => Navigator.pop(ctx, 'scan')),
+            ListTile(leading: const Icon(Icons.photo_library_outlined), title: Text(l.toolImageToPdf), minTileHeight: 56, onTap: () => Navigator.pop(ctx, 'image_to_pdf')),
+            ListTile(leading: const Icon(Icons.description_outlined), title: Text(l.toolTextToPdf), minTileHeight: 56, onTap: () => Navigator.pop(ctx, 'text_to_pdf')),
+          ],
+        ),
       ),
     );
     if (!mounted || choice == null) return;
@@ -165,177 +164,207 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
           label: Text(l.filesAddDocument, style: PType.titleMd.copyWith(color: Colors.white)),
         ),
       ),
-      body: CustomScrollView(slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(PSpace.margin, PSpace.md, PSpace.margin, 0),
-          sliver: SliverList.list(children: [
-            Row(children: [
-              Semantics(header: true, child: Text(l.filesTitle, style: PType.displayLg.copyWith(color: c.textPrimary, fontSize: 32))),
-              const SizedBox(width: 10),
-              PaperlyTag(l.filesCount(counts[DocFilter.all] ?? 0), tone: TagTone.brand),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.card)),
-                child: Row(children: [
-                  _ToggleIcon(icon: Icons.view_list_rounded, tooltip: l.filesListView, selected: !q.grid, onTap: () => _set((q) => q.copyWith(grid: false))),
-                  _ToggleIcon(icon: Icons.grid_view_rounded, tooltip: l.filesGridView, selected: q.grid, onTap: () => _set((q) => q.copyWith(grid: true))),
-                  Container(width: 1, height: 24, color: c.divider, margin: const EdgeInsets.symmetric(horizontal: 4)),
-                  _ToggleIcon(icon: Icons.swap_vert_rounded, tooltip: l.filesSort, selected: false, onTap: _pickSort),
-                ]),
-              ),
-            ]),
-            const SizedBox(height: PSpace.md),
-            PaperlySearchField(
-              hint: l.filesSearchHint,
-              controller: _search,
-              onChanged: _onSearch,
-              onFilter: _pickSort,
-            ),
-            const SizedBox(height: PSpace.md),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: PSpace.margin, vertical: 12),
-              decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.card)),
-              child: Row(children: [
-                Container(width: 10, height: 10, decoration: BoxDecoration(color: c.success, shape: BoxShape.circle)),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    (free == null ? l.commonOnDevice : l.filesDeviceStorage(formatBytes(free))).toUpperCase(),
-                    style: PType.labelMd.copyWith(color: c.textSecondary, letterSpacing: 1, fontWeight: FontWeight.w600),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                Icon(Icons.phonelink_lock_outlined, size: 18, color: c.successOn),
-                const SizedBox(width: 6),
-                Text(l.filesLocalOnly, style: PType.labelLg.copyWith(color: c.successOn, fontWeight: FontWeight.w600)),
-              ]),
-            ),
-            const SizedBox(height: PSpace.md),
-          ]),
-        ),
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: 48,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: PSpace.margin),
-              itemCount: filters.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
-              itemBuilder: (_, i) {
-                final (f, label, icon) = filters[i];
-                return PaperlyFilterChip(label: label, icon: icon, count: counts[f], selected: q.filter == f, onTap: () => _set((q) => q.copyWith(filter: f)));
-              },
-            ),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(PSpace.margin, PSpace.lg, PSpace.margin, 0),
-          sliver: SliverToBoxAdapter(
-            child: PaperlySectionHeader(
-              title: l.filesQuickFolders,
-              caps: true,
-              actionLabel: l.filesNewFolder,
-              onAction: () async {
-                final name = await promptFolderName(context);
-                if (name != null) await ref.read(documentRepositoryProvider).createFolder(name);
-              },
-            ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: 132,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: PSpace.margin),
+      body: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(PSpace.margin, PSpace.md, PSpace.margin, 0),
+            sliver: SliverList.list(
               children: [
-                _FolderCard(
-                  name: l.filesAllFolders,
-                  count: counts[DocFilter.all] ?? 0,
-                  color: c.brand,
-                  selected: q.folderId == null,
-                  onTap: () => _set((q) => q.copyWith(folderId: () => null)),
+                Row(
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(l.filesTitle, style: PType.displayLg.copyWith(color: c.textPrimary, fontSize: 32)),
+                    ),
+                    const SizedBox(width: 10),
+                    PaperlyTag(l.filesCount(counts[DocFilter.all] ?? 0), tone: TagTone.brand),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.card)),
+                      child: Row(
+                        children: [
+                          _ToggleIcon(icon: Icons.view_list_rounded, tooltip: l.filesListView, selected: !q.grid, onTap: () => _set((q) => q.copyWith(grid: false))),
+                          _ToggleIcon(icon: Icons.grid_view_rounded, tooltip: l.filesGridView, selected: q.grid, onTap: () => _set((q) => q.copyWith(grid: true))),
+                          Container(width: 1, height: 24, color: c.divider, margin: const EdgeInsets.symmetric(horizontal: 4)),
+                          _ToggleIcon(icon: Icons.swap_vert_rounded, tooltip: l.filesSort, selected: false, onTap: _pickSort),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                for (final (i, f) in folders.indexed)
-                  _FolderCard(
-                    name: f.name,
-                    count: folderCounts[f.id] ?? 0,
-                    color: [c.brand, c.success, c.iris, c.warning][i % 4],
-                    selected: q.folderId == f.id,
-                    onTap: () => _set((q) => q.copyWith(folderId: () => f.id)),
-                    onLongPress: () async {
-                      final ok = await showPaperlyConfirm(context, title: l.filesDeleteFolder, message: l.filesDeleteFolderBody, confirmLabel: l.commonDelete, destructive: true);
-                      if (ok) {
-                        await ref.read(documentRepositoryProvider).deleteFolder(f.id);
-                        if (q.folderId == f.id) _set((q) => q.copyWith(folderId: () => null));
-                      }
-                    },
+                const SizedBox(height: PSpace.md),
+                PaperlySearchField(hint: l.filesSearchHint, controller: _search, onChanged: _onSearch, onFilter: _pickSort),
+                const SizedBox(height: PSpace.md),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: PSpace.margin, vertical: 12),
+                  decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.card)),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(color: c.success, shape: BoxShape.circle),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          (free == null ? l.commonOnDevice : l.filesDeviceStorage(formatBytes(free))).toUpperCase(),
+                          style: PType.labelMd.copyWith(color: c.textSecondary, letterSpacing: 1, fontWeight: FontWeight.w600),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Icon(Icons.phonelink_lock_outlined, size: 18, color: c.successOn),
+                      const SizedBox(width: 6),
+                      Text(
+                        l.filesLocalOnly,
+                        style: PType.labelLg.copyWith(color: c.successOn, fontWeight: FontWeight.w600),
+                      ),
+                    ],
                   ),
+                ),
+                const SizedBox(height: PSpace.md),
               ],
             ),
           ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(PSpace.margin, PSpace.lg, PSpace.margin, 0),
-          sliver: SliverToBoxAdapter(
-            child: Row(children: [
-              Expanded(child: PaperlySectionHeader(title: l.filesRecentDocuments, caps: true)),
-              TextButton.icon(
-                onPressed: _pickSort,
-                icon: Icon(Icons.arrow_downward_rounded, size: 16, color: c.textTertiary),
-                label: Text(_sortLabel(q.sort), style: PType.labelLg.copyWith(color: c.textTertiary)),
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: 48,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: PSpace.margin),
+                itemCount: filters.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemBuilder: (_, i) {
+                  final (f, label, icon) = filters[i];
+                  return PaperlyFilterChip(
+                    label: label,
+                    icon: icon,
+                    count: counts[f],
+                    selected: q.filter == f,
+                    onTap: () => _set((q) => q.copyWith(filter: f)),
+                  );
+                },
               ),
-            ]),
+            ),
           ),
-        ),
-        files.when(
-          loading: () => const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))),
-          error: (e, _) => SliverToBoxAdapter(child: PaperlyErrorState(title: l.errTitle, message: failureMessage(l, e))),
-          data: (list) {
-            if (list.isEmpty) {
-              return SliverToBoxAdapter(
-                child: SizedBox(
-                  child: q.query.isNotEmpty
-                      ? PaperlyEmptyState(icon: Icons.search_off_rounded, title: l.filesNoResultsTitle, message: l.filesNoResultsBody(q.query))
-                      : PaperlyEmptyState(
-                          icon: Icons.folder_open_outlined,
-                          title: l.filesEmptyTitle,
-                          message: l.filesEmptyBody,
-                          actions: [PaperlyPrimaryButton(label: l.commonImportFromDevice, icon: Icons.upload_file_rounded, expand: false, onPressed: () => importFromDevice(context, ref))],
-                        ),
-                ),
-              );
-            }
-            if (q.grid) {
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(PSpace.margin, PSpace.lg, PSpace.margin, 0),
+            sliver: SliverToBoxAdapter(
+              child: PaperlySectionHeader(
+                title: l.filesQuickFolders,
+                caps: true,
+                actionLabel: l.filesNewFolder,
+                onAction: () async {
+                  final name = await promptFolderName(context);
+                  if (name != null) await ref.read(documentRepositoryProvider).createFolder(name);
+                },
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: 132,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: PSpace.margin),
+                children: [
+                  _FolderCard(
+                    name: l.filesAllFolders,
+                    count: counts[DocFilter.all] ?? 0,
+                    color: c.brand,
+                    selected: q.folderId == null,
+                    onTap: () => _set((q) => q.copyWith(folderId: () => null)),
+                  ),
+                  for (final (i, f) in folders.indexed)
+                    _FolderCard(
+                      name: f.name,
+                      count: folderCounts[f.id] ?? 0,
+                      color: [c.brand, c.success, c.iris, c.warning][i % 4],
+                      selected: q.folderId == f.id,
+                      onTap: () => _set((q) => q.copyWith(folderId: () => f.id)),
+                      onLongPress: () async {
+                        final ok = await showPaperlyConfirm(context, title: l.filesDeleteFolder, message: l.filesDeleteFolderBody, confirmLabel: l.commonDelete, destructive: true);
+                        if (ok) {
+                          await ref.read(documentRepositoryProvider).deleteFolder(f.id);
+                          if (q.folderId == f.id) _set((q) => q.copyWith(folderId: () => null));
+                        }
+                      },
+                    ),
+                ],
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(PSpace.margin, PSpace.lg, PSpace.margin, 0),
+            sliver: SliverToBoxAdapter(
+              child: Row(
+                children: [
+                  Expanded(child: PaperlySectionHeader(title: l.filesRecentDocuments, caps: true)),
+                  TextButton.icon(
+                    onPressed: _pickSort,
+                    icon: Icon(Icons.arrow_downward_rounded, size: 16, color: c.textTertiary),
+                    label: Text(_sortLabel(q.sort), style: PType.labelLg.copyWith(color: c.textTertiary)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          files.when(
+            loading: () => const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.all(32),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            ),
+            error: (e, _) => SliverToBoxAdapter(
+              child: PaperlyErrorState(title: l.errTitle, message: failureMessage(l, e)),
+            ),
+            data: (list) {
+              if (list.isEmpty) {
+                return SliverToBoxAdapter(
+                  child: SizedBox(
+                    child: q.query.isNotEmpty
+                        ? PaperlyEmptyState(icon: Icons.search_off_rounded, title: l.filesNoResultsTitle, message: l.filesNoResultsBody(q.query))
+                        : PaperlyEmptyState(
+                            icon: Icons.folder_open_outlined,
+                            title: l.filesEmptyTitle,
+                            message: l.filesEmptyBody,
+                            actions: [PaperlyPrimaryButton(label: l.commonImportFromDevice, icon: Icons.upload_file_rounded, expand: false, onPressed: () => importFromDevice(context, ref))],
+                          ),
+                  ),
+                );
+              }
+              if (q.grid) {
+                return SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, 160),
+                  sliver: SliverGrid.builder(
+                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 200, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: .72),
+                    itemCount: list.length,
+                    itemBuilder: (_, i) => PaperlyDocumentCard(
+                      title: list[i].displayName,
+                      meta: documentMeta(context, list[i]),
+                      thumbnail: DocumentThumbnail(doc: list[i]),
+                      favorite: list[i].favorite,
+                      onTap: () => openDocument(context, list[i]),
+                      onMore: () => showDocumentActions(context, ref, list[i]),
+                      moreTooltip: l.viewerMore,
+                    ),
+                  ),
+                );
+              }
               return SliverPadding(
                 padding: const EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, 160),
-                sliver: SliverGrid.builder(
-                  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 200, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: .72),
+                sliver: SliverList.separated(
                   itemCount: list.length,
-                  itemBuilder: (_, i) => PaperlyDocumentCard(
-                    title: list[i].displayName,
-                    meta: documentMeta(context, list[i]),
-                    thumbnail: DocumentThumbnail(doc: list[i]),
-                    favorite: list[i].favorite,
-                    onTap: () => openDocument(context, list[i]),
-                    onMore: () => showDocumentActions(context, ref, list[i]),
-                    moreTooltip: l.viewerMore,
-                  ),
+                  separatorBuilder: (_, _) => const SizedBox(height: PSpace.gutterSm),
+                  itemBuilder: (_, i) => DocumentListRow(doc: list[i]),
                 ),
               );
-            }
-            return SliverPadding(
-              padding: const EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, 160),
-              sliver: SliverList.separated(
-                itemCount: list.length,
-                separatorBuilder: (_, _) => const SizedBox(height: PSpace.gutterSm),
-                itemBuilder: (_, i) => DocumentListRow(doc: list[i]),
-              ),
-            );
-          },
-        ),
-      ]),
+            },
+          ),
+        ],
+      ),
     );
   }
 }
@@ -395,15 +424,25 @@ class _FolderCard extends StatelessWidget {
           onLongPress: onLongPress,
           selected: selected,
           semanticLabel: '$name, ${l.filesFolderFiles(count)}',
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              PaperlyIconTile(icon: Icons.folder_outlined, color: color, size: 40),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  PaperlyIconTile(icon: Icons.folder_outlined, color: color, size: 40),
+                  const Spacer(),
+                  Text(l.filesFolderFiles(count), style: PType.labelMd.copyWith(color: c.textTertiary)),
+                ],
+              ),
               const Spacer(),
-              Text(l.filesFolderFiles(count), style: PType.labelMd.copyWith(color: c.textTertiary)),
-            ]),
-            const Spacer(),
-            Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.titleMd.copyWith(color: c.textPrimary)),
-          ]),
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: PType.titleMd.copyWith(color: c.textPrimary),
+              ),
+            ],
+          ),
         ),
       ),
     );

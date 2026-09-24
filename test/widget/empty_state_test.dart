@@ -8,20 +8,25 @@ void main() {
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
     var taps = 0;
-    await t.pumpWidget(MaterialApp(
-      theme: buildPaperlyTheme(Brightness.light),
-      home: Scaffold(
-        body: ListView(padding: const EdgeInsets.all(20), children: [
-          PaperlyEmptyState(
-            icon: Icons.add_photo_alternate_outlined,
-            title: 'Add images',
-            message: 'JPG, PNG and WEBP images become one page each.',
-            actions: [PaperlyPrimaryButton(label: 'Pick', expand: false, onPressed: () => taps++)],
+    await t.pumpWidget(
+      MaterialApp(
+        theme: buildPaperlyTheme(Brightness.light),
+        home: Scaffold(
+          body: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              PaperlyEmptyState(
+                icon: Icons.add_photo_alternate_outlined,
+                title: 'Add images',
+                message: 'JPG, PNG and WEBP images become one page each.',
+                actions: [PaperlyPrimaryButton(label: 'Pick', expand: false, onPressed: () => taps++)],
+              ),
+              const SizedBox(height: 400, child: Placeholder()),
+            ],
           ),
-          const SizedBox(height: 400, child: Placeholder()),
-        ]),
+        ),
       ),
-    ));
+    );
     final button = find.text('Pick');
     expect(t.getRect(button).bottom, lessThan(800), reason: 'button must be on screen, not clipped');
     await t.tap(button);

@@ -60,10 +60,7 @@ class AdMobProvider implements AdProvider {
     RewardedAd.load(
       adUnitId: id,
       request: const AdRequest(), // no keywords / content URLs: document content never reaches ad networks
-      rewardedAdLoadCallback: RewardedAdLoadCallback(
-        onAdLoaded: (ad) => c.complete(ad),
-        onAdFailedToLoad: (_) => c.complete(null),
-      ),
+      rewardedAdLoadCallback: RewardedAdLoadCallback(onAdLoaded: (ad) => c.complete(ad), onAdFailedToLoad: (_) => c.complete(null)),
     );
     return c.future.timeout(const Duration(seconds: 20), onTimeout: () => null);
   }

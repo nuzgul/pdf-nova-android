@@ -51,7 +51,12 @@ class _CropScreenState extends State<CropScreen> {
         builder: (context, pdf) => ToolScaffold(
           toolId: 'crop_pages',
           title: l.toolCropPages,
-          subtitle: Text(doc.displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.bodySm.copyWith(color: c.textSecondary)),
+          subtitle: Text(
+            doc.displayName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: PType.bodySm.copyWith(color: c.textSecondary),
+          ),
           actionLabel: l.cropApply,
           actionIcon: Icons.crop_rounded,
           canRun: _frac.width > .02 && _frac.height > .02,
@@ -68,19 +73,24 @@ class _CropScreenState extends State<CropScreen> {
             final bytes = await cropPdf(doc.path, _frac, pages: _all ? null : [_page], password: password);
             return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} cropped.pdf', sourceType: SourceType.edited, bytes: bytes)]);
           },
-          body: Column(children: [
-            EditorInfoBar(icon: Icons.info_outline_rounded, text: l.cropInfo),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(PSpace.lg),
-                child: Center(child: _CropCanvas(doc: pdf, pageIndex: _page, frac: _frac, onChanged: (f) => setState(() => _frac = f))),
+          body: Column(
+            children: [
+              EditorInfoBar(icon: Icons.info_outline_rounded, text: l.cropInfo),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(PSpace.lg),
+                  child: Center(
+                    child: _CropCanvas(doc: pdf, pageIndex: _page, frac: _frac, onChanged: (f) => setState(() => _frac = f)),
+                  ),
+                ),
               ),
-            ),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              TextButton.icon(onPressed: () => setState(() => _frac = const Rect.fromLTRB(0, 0, 1, 1)), icon: const Icon(Icons.fullscreen_rounded), label: Text(l.cropReset)),
-            ]),
-            EditorPageBar(page: _page, count: pdf.pages.length, onPage: (v) => setState(() => _page = v)),
-          ]),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [TextButton.icon(onPressed: () => setState(() => _frac = const Rect.fromLTRB(0, 0, 1, 1)), icon: const Icon(Icons.fullscreen_rounded), label: Text(l.cropReset))],
+              ),
+              EditorPageBar(page: _page, count: pdf.pages.length, onPage: (v) => setState(() => _page = v)),
+            ],
+          ),
         ),
       ),
     );
@@ -107,49 +117,65 @@ class _CropCanvasState extends State<_CropCanvas> {
     final page = widget.doc.pages[widget.pageIndex];
     return AspectRatio(
       aspectRatio: page.width / page.height,
-      child: LayoutBuilder(builder: (context, box) {
-        final size = Size(box.maxWidth, box.maxHeight);
-        final f = widget.frac;
-        final r = Rect.fromLTRB(f.left * size.width, f.top * size.height, f.right * size.width, f.bottom * size.height);
-        final corners = [r.topLeft, r.topRight, r.bottomLeft, r.bottomRight];
-        return GestureDetector(
-          onPanStart: (d) {
-            final hit = corners.indexWhere((p) => (p - d.localPosition).distance < 32);
-            _corner = hit < 0 ? null : hit;
-          },
-          onPanUpdate: (d) {
-            final dx = d.delta.dx / size.width, dy = d.delta.dy / size.height;
-            var n = switch (_corner) {
-              0 => Rect.fromLTRB(f.left + dx, f.top + dy, f.right, f.bottom),
-              1 => Rect.fromLTRB(f.left, f.top + dy, f.right + dx, f.bottom),
-              2 => Rect.fromLTRB(f.left + dx, f.top, f.right, f.bottom + dy),
-              3 => Rect.fromLTRB(f.left, f.top, f.right + dx, f.bottom + dy),
-              _ => f.shift(Offset(dx, dy)),
-            };
-            if (_corner == null) {
-              // keep the frame inside the page when moving
-              n = n.shift(Offset((-n.left).clamp(0, 1) - (n.right - 1).clamp(0, 1), (-n.top).clamp(0, 1) - (n.bottom - 1).clamp(0, 1)));
-            }
-            n = Rect.fromLTRB(n.left.clamp(0, 1), n.top.clamp(0, 1), n.right.clamp(0, 1), n.bottom.clamp(0, 1));
-            if (n.width > .05 && n.height > .05) widget.onChanged(n);
-          },
-          child: Stack(children: [
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(color: Colors.white, boxShadow: PShadow.modal(c)),
-                child: PdfPageView(document: widget.doc, pageNumber: widget.pageIndex + 1, maximumDpi: 200),
-              ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final size = Size(box.maxWidth, box.maxHeight);
+          final f = widget.frac;
+          final r = Rect.fromLTRB(f.left * size.width, f.top * size.height, f.right * size.width, f.bottom * size.height);
+          final corners = [r.topLeft, r.topRight, r.bottomLeft, r.bottomRight];
+          return GestureDetector(
+            onPanStart: (d) {
+              final hit = corners.indexWhere((p) => (p - d.localPosition).distance < 32);
+              _corner = hit < 0 ? null : hit;
+            },
+            onPanUpdate: (d) {
+              final dx = d.delta.dx / size.width, dy = d.delta.dy / size.height;
+              var n = switch (_corner) {
+                0 => Rect.fromLTRB(f.left + dx, f.top + dy, f.right, f.bottom),
+                1 => Rect.fromLTRB(f.left, f.top + dy, f.right + dx, f.bottom),
+                2 => Rect.fromLTRB(f.left + dx, f.top, f.right, f.bottom + dy),
+                3 => Rect.fromLTRB(f.left, f.top, f.right + dx, f.bottom + dy),
+                _ => f.shift(Offset(dx, dy)),
+              };
+              if (_corner == null) {
+                // keep the frame inside the page when moving
+                n = n.shift(Offset((-n.left).clamp(0, 1) - (n.right - 1).clamp(0, 1), (-n.top).clamp(0, 1) - (n.bottom - 1).clamp(0, 1)));
+              }
+              n = Rect.fromLTRB(n.left.clamp(0, 1), n.top.clamp(0, 1), n.right.clamp(0, 1), n.bottom.clamp(0, 1));
+              if (n.width > .05 && n.height > .05) widget.onChanged(n);
+            },
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(color: Colors.white, boxShadow: PShadow.modal(c)),
+                    child: PdfPageView(document: widget.doc, pageNumber: widget.pageIndex + 1, maximumDpi: 200),
+                  ),
+                ),
+                Positioned.fill(
+                  child: IgnorePointer(child: CustomPaint(painter: _ShadePainter(r, c.brand))),
+                ),
+                for (final p in corners)
+                  Positioned(
+                    left: p.dx - 12,
+                    top: p.dy - 12,
+                    child: IgnorePointer(
+                      child: Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: c.brand, width: 3),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
-            Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _ShadePainter(r, c.brand)))),
-            for (final p in corners)
-              Positioned(
-                left: p.dx - 12,
-                top: p.dy - 12,
-                child: IgnorePointer(child: Container(width: 24, height: 24, decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: c.brand, width: 3)))),
-              ),
-          ]),
-        );
-      }),
+          );
+        },
+      ),
     );
   }
 }
@@ -165,10 +191,13 @@ class _ShadePainter extends CustomPainter {
       ..addRect(Offset.zero & size)
       ..addRect(r);
     canvas.drawPath(outside, Paint()..color = Colors.black.withValues(alpha: .45));
-    canvas.drawRect(r, Paint()
-      ..color = brand
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2);
+    canvas.drawRect(
+      r,
+      Paint()
+        ..color = brand
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
   }
 
   @override

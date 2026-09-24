@@ -25,13 +25,13 @@ class TablesScreen extends StatelessWidget {
   final String docId;
   @override
   Widget build(BuildContext context) => ToolDocument(
-        docId: docId,
-        builder: (context, doc, password) => PdfDocLoader(
-          path: doc.path,
-          password: password,
-          builder: (context, pdf) => _TablesBody(pdf: pdf, docId: doc.id, name: doc.displayName),
-        ),
-      );
+    docId: docId,
+    builder: (context, doc, password) => PdfDocLoader(
+      path: doc.path,
+      password: password,
+      builder: (context, pdf) => _TablesBody(pdf: pdf, docId: doc.id, name: doc.displayName),
+    ),
+  );
 }
 
 class _TablesBody extends StatefulWidget {
@@ -90,13 +90,21 @@ class _TablesBodyState extends State<_TablesBody> {
     return ToolScaffold(
       toolId: 'extract_tables',
       title: l.toolExtractTables,
-      subtitle: Text(widget.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.bodySm.copyWith(color: c.textSecondary)),
+      subtitle: Text(
+        widget.name,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: PType.bodySm.copyWith(color: c.textSecondary),
+      ),
       actionLabel: l.tablesExport(_selected.length),
       actionIcon: Icons.table_view_rounded,
       canRun: done && _selected.isNotEmpty,
       run: (progress) async {
         final base = p.basenameWithoutExtension(widget.name);
-        final picked = [for (final (i, t) in _tables.indexed) if (_selected.contains(i)) t];
+        final picked = [
+          for (final (i, t) in _tables.indexed)
+            if (_selected.contains(i)) t,
+        ];
         return ToolOutput([
           for (final (n, t) in picked.indexed)
             ToolResultFile(
@@ -132,35 +140,47 @@ class _TablesBodyState extends State<_TablesBody> {
                 selected: _selected.contains(i),
                 onTap: () => setState(() => _selected.contains(i) ? _selected.remove(i) : _selected.add(i)),
                 semanticLabel: l.tablesTableLabel(t.page + 1, t.rows.length, t.rows.first.length),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Icon(_selected.contains(i) ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, color: _selected.contains(i) ? c.brand : c.textTertiary),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(l.tablesTableLabel(t.page + 1, t.rows.length, t.rows.first.length), style: PType.titleMd)),
-                  ]),
-                  const SizedBox(height: PSpace.sm),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Table(
-                      defaultColumnWidth: const IntrinsicColumnWidth(),
-                      border: TableBorder.all(color: c.divider),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        for (final (r, row) in t.rows.take(8).indexed)
-                          TableRow(
-                            decoration: BoxDecoration(color: r == 0 ? c.container : null),
-                            children: [
-                              for (final cell in row)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                                  child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 180), child: Text(cell, style: r == 0 ? PType.labelMd.copyWith(fontWeight: FontWeight.w600) : PType.bodySm)),
-                                ),
-                            ],
-                          ),
+                        Icon(_selected.contains(i) ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, color: _selected.contains(i) ? c.brand : c.textTertiary),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(l.tablesTableLabel(t.page + 1, t.rows.length, t.rows.first.length), style: PType.titleMd)),
                       ],
                     ),
-                  ),
-                  if (t.rows.length > 8) Padding(padding: const EdgeInsets.only(top: 6), child: Text(l.tablesMoreRows(t.rows.length - 8), style: PType.labelMd.copyWith(color: c.textTertiary))),
-                ]),
+                    const SizedBox(height: PSpace.sm),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Table(
+                        defaultColumnWidth: const IntrinsicColumnWidth(),
+                        border: TableBorder.all(color: c.divider),
+                        children: [
+                          for (final (r, row) in t.rows.take(8).indexed)
+                            TableRow(
+                              decoration: BoxDecoration(color: r == 0 ? c.container : null),
+                              children: [
+                                for (final cell in row)
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(maxWidth: 180),
+                                      child: Text(cell, style: r == 0 ? PType.labelMd.copyWith(fontWeight: FontWeight.w600) : PType.bodySm),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                        ],
+                      ),
+                    ),
+                    if (t.rows.length > 8)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(l.tablesMoreRows(t.rows.length - 8), style: PType.labelMd.copyWith(color: c.textTertiary)),
+                      ),
+                  ],
+                ),
               ),
             ],
           ],

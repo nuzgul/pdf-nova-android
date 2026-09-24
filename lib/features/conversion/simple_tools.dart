@@ -18,17 +18,26 @@ import '../../core/utilities/l10n_x.dart';
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
 
-Widget _docSubtitle(BuildContext context, String name) =>
-    Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.bodySm.copyWith(color: context.pc.textSecondary));
+Widget _docSubtitle(BuildContext context, String name) => Text(
+  name,
+  maxLines: 1,
+  overflow: TextOverflow.ellipsis,
+  style: PType.bodySm.copyWith(color: context.pc.textSecondary),
+);
 
 Widget _infoCard(BuildContext context, IconData icon, String text, {Color? color}) {
   final c = context.pc;
   return PaperlyCard(
-    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      PaperlyIconTile(icon: icon, color: color ?? c.brand),
-      const SizedBox(width: 14),
-      Expanded(child: Text(text, style: PType.bodyMd.copyWith(color: c.textSecondary))),
-    ]),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        PaperlyIconTile(icon: icon, color: color ?? c.brand),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Text(text, style: PType.bodyMd.copyWith(color: c.textSecondary)),
+        ),
+      ],
+    ),
   );
 }
 
@@ -51,11 +60,14 @@ class FlattenScreen extends ConsumerWidget {
           final bytes = await flattenPdf(await File(doc.path).readAsBytes(), password: password);
           return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} flattened.pdf', sourceType: SourceType.edited, bytes: bytes)]);
         },
-        body: ListView(padding: const EdgeInsets.all(PSpace.margin), children: [
-          _infoCard(context, Icons.layers_outlined, l.flattenInfo),
-          const SizedBox(height: PSpace.md),
-          _infoCard(context, Icons.warning_amber_rounded, l.flattenWarning, color: context.pc.warning),
-        ]),
+        body: ListView(
+          padding: const EdgeInsets.all(PSpace.margin),
+          children: [
+            _infoCard(context, Icons.layers_outlined, l.flattenInfo),
+            const SizedBox(height: PSpace.md),
+            _infoCard(context, Icons.warning_amber_rounded, l.flattenWarning, color: context.pc.warning),
+          ],
+        ),
       ),
     );
   }
@@ -167,44 +179,53 @@ class _TextToPdfScreenState extends ConsumerState<TextToPdfScreen> {
         final name = _name.text.trim().isEmpty ? 'Notes' : _name.text.trim();
         return ToolOutput([ToolResultFile(name: '$name.pdf', sourceType: SourceType.converted, bytes: bytes)]);
       },
-      body: ListView(padding: const EdgeInsets.all(PSpace.margin), children: [
-        TextField(controller: _name, decoration: InputDecoration(labelText: l.outputName, suffixText: '.pdf')),
-        const SizedBox(height: PSpace.md),
-        TextField(
-          controller: _text,
-          onChanged: (_) => setState(() {}),
-          minLines: 10,
-          maxLines: 20,
-          keyboardType: TextInputType.multiline,
-          decoration: InputDecoration(hintText: l.textToPdfHint, alignLabelWithHint: true),
-        ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton.icon(
-            icon: const Icon(Icons.content_paste_rounded),
-            label: Text(l.textToPdfPaste),
-            onPressed: () async {
-              final d = await Clipboard.getData(Clipboard.kTextPlain);
-              if (d?.text != null) setState(() => _text.text = '${_text.text}${d!.text}');
-            },
+      body: ListView(
+        padding: const EdgeInsets.all(PSpace.margin),
+        children: [
+          TextField(
+            controller: _name,
+            decoration: InputDecoration(labelText: l.outputName, suffixText: '.pdf'),
           ),
-        ),
-        const SizedBox(height: PSpace.sm),
-        Text(l.imgPaper, style: PType.labelLg.copyWith(color: c.textSecondary)),
-        const SizedBox(height: 8),
-        PaperlySegmented<bool>(value: _letter, onChanged: (v) => setState(() => _letter = v), segments: [(value: false, label: 'A4', icon: null), (value: true, label: 'Letter', icon: null)]),
-        const SizedBox(height: PSpace.md),
-        Text('${l.designFontSize}: ${_fontSize.round()} pt', style: PType.labelLg.copyWith(color: c.textSecondary)),
-        Slider(value: _fontSize, min: 8, max: 24, divisions: 16, onChanged: (v) => setState(() => _fontSize = v)),
-        Text('${l.imgMargin}: ${(_margin / 72 * 25.4).round()} mm', style: PType.labelLg.copyWith(color: c.textSecondary)),
-        Slider(value: _margin, min: 18, max: 108, onChanged: (v) => setState(() => _margin = v)),
-        Text(l.designAlignment, style: PType.labelLg.copyWith(color: c.textSecondary)),
-        const SizedBox(height: 8),
-        Wrap(spacing: 8, children: [
-          for (final (a, t) in [(_Align.left, l.alignLeft), (_Align.center, l.alignCenter), (_Align.right, l.alignRight), (_Align.justify, l.alignJustify)])
-            PaperlyFilterChip(label: t, selected: _align == a, onTap: () => setState(() => _align = a)),
-        ]),
-      ]),
+          const SizedBox(height: PSpace.md),
+          TextField(
+            controller: _text,
+            onChanged: (_) => setState(() {}),
+            minLines: 10,
+            maxLines: 20,
+            keyboardType: TextInputType.multiline,
+            decoration: InputDecoration(hintText: l.textToPdfHint, alignLabelWithHint: true),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              icon: const Icon(Icons.content_paste_rounded),
+              label: Text(l.textToPdfPaste),
+              onPressed: () async {
+                final d = await Clipboard.getData(Clipboard.kTextPlain);
+                if (d?.text != null) setState(() => _text.text = '${_text.text}${d!.text}');
+              },
+            ),
+          ),
+          const SizedBox(height: PSpace.sm),
+          Text(l.imgPaper, style: PType.labelLg.copyWith(color: c.textSecondary)),
+          const SizedBox(height: 8),
+          PaperlySegmented<bool>(value: _letter, onChanged: (v) => setState(() => _letter = v), segments: [(value: false, label: 'A4', icon: null), (value: true, label: 'Letter', icon: null)]),
+          const SizedBox(height: PSpace.md),
+          Text('${l.designFontSize}: ${_fontSize.round()} pt', style: PType.labelLg.copyWith(color: c.textSecondary)),
+          Slider(value: _fontSize, min: 8, max: 24, divisions: 16, onChanged: (v) => setState(() => _fontSize = v)),
+          Text('${l.imgMargin}: ${(_margin / 72 * 25.4).round()} mm', style: PType.labelLg.copyWith(color: c.textSecondary)),
+          Slider(value: _margin, min: 18, max: 108, onChanged: (v) => setState(() => _margin = v)),
+          Text(l.designAlignment, style: PType.labelLg.copyWith(color: c.textSecondary)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final (a, t) in [(_Align.left, l.alignLeft), (_Align.center, l.alignCenter), (_Align.right, l.alignRight), (_Align.justify, l.alignJustify)])
+                PaperlyFilterChip(label: t, selected: _align == a, onTap: () => setState(() => _align = a)),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -218,23 +239,25 @@ Future<Uint8List> textToPdf(String text, Fonts fonts, {bool letter = false, doub
     final arabic = pw.Font.ttf(fonts.arabic.buffer.asByteData());
     final doc = pw.Document(compress: true);
     final paragraphs = text.replaceAll('\r\n', '\n').split('\n');
-    doc.addPage(pw.MultiPage(
-      pageFormat: letter ? PdfPageFormat.letter : PdfPageFormat.a4,
-      margin: pw.EdgeInsets.all(margin),
-      theme: pw.ThemeData.withFont(base: latin, fontFallback: [arabic]),
-      build: (_) => [
-        for (final para in paragraphs)
-          pw.Padding(
-            padding: pw.EdgeInsets.only(bottom: fontSize * .5),
-            child: pw.Text(
-              para.isEmpty ? ' ' : para,
-              textDirection: _arabicRe.hasMatch(para) ? pw.TextDirection.rtl : pw.TextDirection.ltr,
-              textAlign: [pw.TextAlign.left, pw.TextAlign.center, pw.TextAlign.right, pw.TextAlign.justify][align],
-              style: pw.TextStyle(fontSize: fontSize, lineSpacing: fontSize * .35),
+    doc.addPage(
+      pw.MultiPage(
+        pageFormat: letter ? PdfPageFormat.letter : PdfPageFormat.a4,
+        margin: pw.EdgeInsets.all(margin),
+        theme: pw.ThemeData.withFont(base: latin, fontFallback: [arabic]),
+        build: (_) => [
+          for (final para in paragraphs)
+            pw.Padding(
+              padding: pw.EdgeInsets.only(bottom: fontSize * .5),
+              child: pw.Text(
+                para.isEmpty ? ' ' : para,
+                textDirection: _arabicRe.hasMatch(para) ? pw.TextDirection.rtl : pw.TextDirection.ltr,
+                textAlign: [pw.TextAlign.left, pw.TextAlign.center, pw.TextAlign.right, pw.TextAlign.justify][align],
+                style: pw.TextStyle(fontSize: fontSize, lineSpacing: fontSize * .35),
+              ),
             ),
-          ),
-      ],
-    ));
+        ],
+      ),
+    );
     return doc.save();
   });
 }

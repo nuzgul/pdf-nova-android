@@ -26,31 +26,27 @@ class PaperlyShell extends StatelessWidget {
     final wide = MediaQuery.sizeOf(context).width >= 840;
     if (wide) {
       return Scaffold(
-        body: Row(children: [
-          SafeArea(
-            child: NavigationRail(
-              selectedIndex: navigationShell.currentIndex,
-              onDestinationSelected: _go,
-              labelType: NavigationRailLabelType.all,
-              leading: const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: PaperlyBrandMark(size: 40)),
-              destinations: [
-                for (final (icon, sel, label) in items) NavigationRailDestination(icon: Icon(icon), selectedIcon: Icon(sel), label: Text(label)),
-              ],
+        body: Row(
+          children: [
+            SafeArea(
+              child: NavigationRail(
+                selectedIndex: navigationShell.currentIndex,
+                onDestinationSelected: _go,
+                labelType: NavigationRailLabelType.all,
+                leading: const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: PaperlyBrandMark(size: 40)),
+                destinations: [for (final (icon, sel, label) in items) NavigationRailDestination(icon: Icon(icon), selectedIcon: Icon(sel), label: Text(label))],
+              ),
             ),
-          ),
-          VerticalDivider(width: 1, color: context.pc.divider),
-          Expanded(child: navigationShell),
-        ]),
+            VerticalDivider(width: 1, color: context.pc.divider),
+            Expanded(child: navigationShell),
+          ],
+        ),
       );
     }
     return Scaffold(
       extendBody: true,
       body: navigationShell,
-      bottomNavigationBar: _GlassDock(
-        index: navigationShell.currentIndex,
-        onTap: _go,
-        items: items,
-      ),
+      bottomNavigationBar: _GlassDock(index: navigationShell.currentIndex, onTap: _go, items: items),
     );
   }
 }
@@ -68,48 +64,54 @@ class _GlassDock extends StatelessWidget {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: Container(
-          decoration: BoxDecoration(color: c.glass, border: Border(top: BorderSide(color: c.border))),
+          decoration: BoxDecoration(
+            color: c.glass,
+            border: Border(top: BorderSide(color: c.border)),
+          ),
           child: SafeArea(
             top: false,
             child: SizedBox(
               height: 68,
-              child: Row(children: [
-                for (var i = 0; i < items.length; i++)
-                  Expanded(
-                    child: Semantics(
-                      selected: i == index,
-                      button: true,
-                      label: items[i].$3,
-                      excludeSemantics: true,
-                      child: InkResponse(
-                        onTap: () => onTap(i),
-                        radius: 40,
-                        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                          AnimatedSwitcher(
-                            duration: PMotion.fast,
-                            child: Icon(i == index ? items[i].$2 : items[i].$1, key: ValueKey(i == index), color: i == index ? c.brand : c.textSecondary, size: 26),
+              child: Row(
+                children: [
+                  for (var i = 0; i < items.length; i++)
+                    Expanded(
+                      child: Semantics(
+                        selected: i == index,
+                        button: true,
+                        label: items[i].$3,
+                        excludeSemantics: true,
+                        child: InkResponse(
+                          onTap: () => onTap(i),
+                          radius: 40,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              AnimatedSwitcher(
+                                duration: PMotion.fast,
+                                child: Icon(i == index ? items[i].$2 : items[i].$1, key: ValueKey(i == index), color: i == index ? c.brand : c.textSecondary, size: 26),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                items[i].$3,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: PType.labelMd.copyWith(fontSize: 13, color: i == index ? c.brand : c.textSecondary, fontWeight: i == index ? FontWeight.w600 : FontWeight.w500),
+                              ),
+                              const SizedBox(height: 3),
+                              AnimatedContainer(
+                                duration: PMotion.base,
+                                width: i == index ? 16 : 0,
+                                height: 3,
+                                decoration: BoxDecoration(color: c.brand, borderRadius: BorderRadius.circular(PRadius.pill)),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 4),
-                          Text(items[i].$3,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: PType.labelMd.copyWith(
-                                fontSize: 13,
-                                color: i == index ? c.brand : c.textSecondary,
-                                fontWeight: i == index ? FontWeight.w600 : FontWeight.w500,
-                              )),
-                          const SizedBox(height: 3),
-                          AnimatedContainer(
-                            duration: PMotion.base,
-                            width: i == index ? 16 : 0,
-                            height: 3,
-                            decoration: BoxDecoration(color: c.brand, borderRadius: BorderRadius.circular(PRadius.pill)),
-                          ),
-                        ]),
+                        ),
                       ),
                     ),
-                  ),
-              ]),
+                ],
+              ),
             ),
           ),
         ),

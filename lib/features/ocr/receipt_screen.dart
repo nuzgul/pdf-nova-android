@@ -71,13 +71,13 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
   }
 
   ReceiptFields get _current => ReceiptFields(
-        vendor: _ctrls['vendor']!.text,
-        date: _ctrls['date']!.text,
-        total: _ctrls['total']!.text,
-        tax: _ctrls['tax']!.text,
-        currency: _ctrls['currency']!.text,
-        invoiceNumber: _ctrls['invoice_number']!.text,
-      );
+    vendor: _ctrls['vendor']!.text,
+    date: _ctrls['date']!.text,
+    total: _ctrls['total']!.text,
+    tax: _ctrls['tax']!.text,
+    currency: _ctrls['currency']!.text,
+    invoiceNumber: _ctrls['invoice_number']!.text,
+  );
 
   String _label(String k) {
     final l = context.l10n;
@@ -102,12 +102,16 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
         return ToolScaffold(
           toolId: 'receipt_extract',
           title: l.toolReceiptExtract,
-          subtitle: Text(doc.displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.bodySm.copyWith(color: c.textSecondary)),
+          subtitle: Text(
+            doc.displayName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: PType.bodySm.copyWith(color: c.textSecondary),
+          ),
           actionLabel: l.receiptExportCsv,
           actionIcon: Icons.table_view_outlined,
-          run: (progress) async => ToolOutput([
-            ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} fields.csv', sourceType: SourceType.converted, bytes: utf8.encode(_current.toCsv())),
-          ]),
+          run: (progress) async =>
+              ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} fields.csv', sourceType: SourceType.converted, bytes: utf8.encode(_current.toCsv()))]),
           actions: [
             PaperlyIconButton(
               icon: Icons.content_copy_rounded,
@@ -118,38 +122,58 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                 showPaperlySnack(context, l.commonCopied);
               },
             ),
-            PaperlyIconButton(icon: Icons.ios_share_rounded, tooltip: l.commonShare, onPressed: () => SharePlus.instance.share(ShareParams(text: _current.toCsv()))),
+            PaperlyIconButton(
+              icon: Icons.ios_share_rounded,
+              tooltip: l.commonShare,
+              onPressed: () => SharePlus.instance.share(ShareParams(text: _current.toCsv())),
+            ),
           ],
           body: FutureBuilder<ReceiptFields>(
             future: _future,
             builder: (context, snap) {
               if (snap.connectionState != ConnectionState.done) return PaperlyProgressView(title: l.receiptReading);
               if (snap.hasError) return PaperlyErrorState(title: l.errTitle, message: failureMessage(l, snap.error!));
-              return ListView(padding: const EdgeInsets.all(PSpace.margin), children: [
-                PaperlyCard(
-                  color: c.aiTint,
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Icon(Icons.fact_check_outlined, color: c.brand),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(snap.data!.isEmpty ? l.receiptNothingFound : l.receiptReview, style: PType.bodyMd.copyWith(color: c.textSecondary))),
-                  ]),
-                ),
-                const SizedBox(height: PSpace.lg),
-                for (final k in ReceiptFields.headers)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: PSpace.md),
-                    child: TextField(
-                      controller: _ctrls[k],
-                      keyboardType: k == 'total' || k == 'tax' ? const TextInputType.numberWithOptions(decimal: true) : TextInputType.text,
-                      decoration: InputDecoration(labelText: _label(k), suffixIcon: _ctrls[k]!.text.isEmpty ? Icon(Icons.help_outline_rounded, color: c.disabled) : Icon(Icons.check_rounded, color: c.success)),
+              return ListView(
+                padding: const EdgeInsets.all(PSpace.margin),
+                children: [
+                  PaperlyCard(
+                    color: c.aiTint,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.fact_check_outlined, color: c.brand),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(snap.data!.isEmpty ? l.receiptNothingFound : l.receiptReview, style: PType.bodyMd.copyWith(color: c.textSecondary)),
+                        ),
+                      ],
                     ),
                   ),
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Icon(Icons.phonelink_lock_outlined, size: 18, color: c.success),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(l.ocrOnDevice, style: PType.bodySm.copyWith(color: c.textSecondary))),
-                ]),
-              ]);
+                  const SizedBox(height: PSpace.lg),
+                  for (final k in ReceiptFields.headers)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: PSpace.md),
+                      child: TextField(
+                        controller: _ctrls[k],
+                        keyboardType: k == 'total' || k == 'tax' ? const TextInputType.numberWithOptions(decimal: true) : TextInputType.text,
+                        decoration: InputDecoration(
+                          labelText: _label(k),
+                          suffixIcon: _ctrls[k]!.text.isEmpty ? Icon(Icons.help_outline_rounded, color: c.disabled) : Icon(Icons.check_rounded, color: c.success),
+                        ),
+                      ),
+                    ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.phonelink_lock_outlined, size: 18, color: c.success),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(l.ocrOnDevice, style: PType.bodySm.copyWith(color: c.textSecondary)),
+                      ),
+                    ],
+                  ),
+                ],
+              );
             },
           ),
         );

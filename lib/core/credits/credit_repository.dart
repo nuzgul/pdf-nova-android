@@ -24,11 +24,11 @@ class CreditRepository {
   static const _row = 1;
 
   Future<void> ensureInitialized() => _db.transaction(() async {
-        final existing = await (_db.select(_db.creditState)..where((t) => t.id.equals(_row))).getSingleOrNull();
-        if (existing == null) {
-          await _db.into(_db.creditState).insert(CreditStateCompanion.insert(id: const Value(_row), credits: AppConfig.freeCreditsOnInstall));
-        }
-      });
+    final existing = await (_db.select(_db.creditState)..where((t) => t.id.equals(_row))).getSingleOrNull();
+    if (existing == null) {
+      await _db.into(_db.creditState).insert(CreditStateCompanion.insert(id: const Value(_row), credits: AppConfig.freeCreditsOnInstall));
+    }
+  });
 
   Stream<CreditSnapshot> watch() => (_db.select(_db.creditState)..where((t) => t.id.equals(_row))).watchSingleOrNull().map(_toSnapshot);
 
@@ -51,11 +51,13 @@ class CreditRepository {
     await ensureInitialized();
     await _db.transaction(() async {
       final r = await (_db.select(_db.creditState)..where((t) => t.id.equals(_row))).getSingle();
-      await (_db.update(_db.creditState)..where((t) => t.id.equals(_row))).write(CreditStateCompanion(
-        credits: Value(premium ? r.credits : (r.credits - 1).clamp(0, 1 << 30)),
-        lifetimeExports: Value(r.lifetimeExports + 1),
-        exportsSinceInterstitial: Value(r.exportsSinceInterstitial + 1),
-      ));
+      await (_db.update(_db.creditState)..where((t) => t.id.equals(_row))).write(
+        CreditStateCompanion(
+          credits: Value(premium ? r.credits : (r.credits - 1).clamp(0, 1 << 30)),
+          lifetimeExports: Value(r.lifetimeExports + 1),
+          exportsSinceInterstitial: Value(r.exportsSinceInterstitial + 1),
+        ),
+      );
     });
     return read();
   }
@@ -75,10 +77,8 @@ class CreditRepository {
 
   Future<void> markInterstitialShown(DateTime at) async {
     await ensureInitialized();
-    await (_db.update(_db.creditState)..where((t) => t.id.equals(_row))).write(CreditStateCompanion(
-      hasSeenInitialInterstitial: const Value(true),
-      exportsSinceInterstitial: const Value(0),
-      lastInterstitialAt: Value(at),
-    ));
+    await (_db.update(
+      _db.creditState,
+    )..where((t) => t.id.equals(_row))).write(CreditStateCompanion(hasSeenInitialInterstitial: const Value(true), exportsSinceInterstitial: const Value(0), lastInterstitialAt: Value(at)));
   }
 }

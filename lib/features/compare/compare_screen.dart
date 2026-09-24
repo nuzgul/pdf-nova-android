@@ -118,41 +118,29 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
           const SizedBox(height: PSpace.sm),
           _slot(context, l.compareRevised, _b, () => _pick(false)),
           const SizedBox(height: PSpace.md),
-          PaperlyPrimaryButton(
-            label: l.compareRun,
-            icon: Icons.compare_arrows_rounded,
-            loading: _running,
-            onPressed: _a != null && _b != null && !_running && _a!.id != _b!.id ? _compare : null,
-          ),
-          if (_running && _total > 0) ...[
-            const SizedBox(height: PSpace.md),
-            LinearProgressIndicator(value: (_done / _total).clamp(0, 1)),
-          ],
-          if (_error != null) ...[
-            const SizedBox(height: PSpace.md),
-            PaperlyErrorState(title: l.errTitle, message: failureMessage(l, _error!)),
-          ],
+          PaperlyPrimaryButton(label: l.compareRun, icon: Icons.compare_arrows_rounded, loading: _running, onPressed: _a != null && _b != null && !_running && _a!.id != _b!.id ? _compare : null),
+          if (_running && _total > 0) ...[const SizedBox(height: PSpace.md), LinearProgressIndicator(value: (_done / _total).clamp(0, 1))],
+          if (_error != null) ...[const SizedBox(height: PSpace.md), PaperlyErrorState(title: l.errTitle, message: failureMessage(l, _error!))],
           if (result != null) ...[
             const SizedBox(height: PSpace.lg),
             if (_noText)
               PaperlyEmptyState(icon: Icons.document_scanner_outlined, title: l.compareNoTextTitle, message: l.compareNoTextBody)
             else ...[
               PaperlyCard(
-                child: Row(children: [
-                  Expanded(child: _metric(context, '${changed.length}/${result.length}', l.comparePagesChanged)),
-                  Expanded(child: _metric(context, '+${words(DiffOp.added)}', l.compareWordsAdded, color: c.success)),
-                  Expanded(child: _metric(context, '−${words(DiffOp.removed)}', l.compareWordsRemoved, color: c.error)),
-                ]),
+                child: Row(
+                  children: [
+                    Expanded(child: _metric(context, '${changed.length}/${result.length}', l.comparePagesChanged)),
+                    Expanded(child: _metric(context, '+${words(DiffOp.added)}', l.compareWordsAdded, color: c.success)),
+                    Expanded(child: _metric(context, '−${words(DiffOp.removed)}', l.compareWordsRemoved, color: c.error)),
+                  ],
+                ),
               ),
               const SizedBox(height: PSpace.md),
               if (changed.isEmpty)
                 PaperlySuccessState(title: l.compareIdentical, message: l.compareIdenticalBody)
               else
                 for (final p in changed) ...[
-                  PaperlySectionHeader(
-                    title: l.commonPageN(p.page + 1),
-                    trailingText: p.onlyA ? l.compareOnlyOriginal : (p.onlyB ? l.compareOnlyRevised : l.compareChanges(changeCount(p.parts))),
-                  ),
+                  PaperlySectionHeader(title: l.commonPageN(p.page + 1), trailingText: p.onlyA ? l.compareOnlyOriginal : (p.onlyB ? l.compareOnlyRevised : l.compareChanges(changeCount(p.parts)))),
                   const SizedBox(height: PSpace.sm),
                   PaperlyCard(child: _DiffText(parts: p.parts)),
                   const SizedBox(height: PSpace.md),
@@ -166,31 +154,47 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
 
   Widget _metric(BuildContext context, String value, String label, {Color? color}) {
     final c = context.pc;
-    return Column(children: [
-      Text(value, style: PType.metric.copyWith(fontSize: 22, color: color ?? c.textPrimary)),
-      const SizedBox(height: 2),
-      Text(label, textAlign: TextAlign.center, style: PType.labelSm.copyWith(color: c.textSecondary)),
-    ]);
+    return Column(
+      children: [
+        Text(value, style: PType.metric.copyWith(fontSize: 22, color: color ?? c.textPrimary)),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: PType.labelSm.copyWith(color: c.textSecondary),
+        ),
+      ],
+    );
   }
 
   Widget _slot(BuildContext context, String label, Document? d, VoidCallback onPick) {
     final l = context.l10n;
     final c = context.pc;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(label, style: PType.labelLg.copyWith(color: c.textSecondary)),
-      const SizedBox(height: 6),
-      d == null
-          ? PaperlyCard(
-              onTap: onPick,
-              color: c.container,
-              child: Row(children: [
-                PaperlyIconTile(icon: Icons.add_rounded, size: 40, color: c.brand),
-                const SizedBox(width: PSpace.md),
-                Expanded(child: Text(l.compareChoose, style: PType.titleMd)),
-              ]),
-            )
-          : PaperlyDocumentRow(title: d.displayName, meta: documentMeta(context, d), thumbnail: DocumentThumbnail(doc: d), onTap: onPick),
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: PType.labelLg.copyWith(color: c.textSecondary)),
+        const SizedBox(height: 6),
+        d == null
+            ? PaperlyCard(
+                onTap: onPick,
+                color: c.container,
+                child: Row(
+                  children: [
+                    PaperlyIconTile(icon: Icons.add_rounded, size: 40, color: c.brand),
+                    const SizedBox(width: PSpace.md),
+                    Expanded(child: Text(l.compareChoose, style: PType.titleMd)),
+                  ],
+                ),
+              )
+            : PaperlyDocumentRow(
+                title: d.displayName,
+                meta: documentMeta(context, d),
+                thumbnail: DocumentThumbnail(doc: d),
+                onTap: onPick,
+              ),
+      ],
+    );
   }
 }
 
@@ -210,14 +214,25 @@ class _DiffText extends StatelessWidget {
     return Semantics(
       label: l.compareSemantics,
       child: Text.rich(
-        TextSpan(children: [
-          for (final p in parts)
-            switch (p.op) {
-              DiffOp.same => TextSpan(text: '${trim(p.text)} ', style: TextStyle(color: c.textSecondary)),
-              DiffOp.added => TextSpan(text: '${p.text} ', style: TextStyle(color: c.successOn, backgroundColor: c.successTint, fontWeight: FontWeight.w600)),
-              DiffOp.removed => TextSpan(text: '${p.text} ', style: TextStyle(color: c.error, backgroundColor: c.errorTint, decoration: TextDecoration.lineThrough)),
-            },
-        ]),
+        TextSpan(
+          children: [
+            for (final p in parts)
+              switch (p.op) {
+                DiffOp.same => TextSpan(
+                  text: '${trim(p.text)} ',
+                  style: TextStyle(color: c.textSecondary),
+                ),
+                DiffOp.added => TextSpan(
+                  text: '${p.text} ',
+                  style: TextStyle(color: c.successOn, backgroundColor: c.successTint, fontWeight: FontWeight.w600),
+                ),
+                DiffOp.removed => TextSpan(
+                  text: '${p.text} ',
+                  style: TextStyle(color: c.error, backgroundColor: c.errorTint, decoration: TextDecoration.lineThrough),
+                ),
+              },
+          ],
+        ),
         style: PType.bodyMd.copyWith(height: 1.5),
       ),
     );

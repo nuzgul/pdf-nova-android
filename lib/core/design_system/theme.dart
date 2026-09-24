@@ -168,9 +168,6 @@ ThemeData buildPaperlyTheme(Brightness brightness) {
       side: BorderSide(color: c.textTertiary.withValues(alpha: .5), width: 2),
     ),
     iconTheme: IconThemeData(color: c.textSecondary, size: 24),
-    pageTransitionsTheme: const PageTransitionsTheme(builders: {
-      TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
-      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-    }),
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: PredictiveBackPageTransitionsBuilder(), TargetPlatform.iOS: CupertinoPageTransitionsBuilder()}),
   );
 }

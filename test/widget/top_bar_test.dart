@@ -4,19 +4,19 @@ import 'package:paperly/core/design_system/design_system.dart';
 
 void main() {
   Widget app({required bool reduceMotion, required VoidCallback onUpgrade}) => MaterialApp(
-        theme: buildPaperlyTheme(Brightness.light),
-        home: MediaQuery(
-          data: MediaQueryData(size: const Size(360, 800), disableAnimations: reduceMotion),
-          child: Scaffold(
-            appBar: PaperlyTopBar(
-              section: 'Home',
-              cta: PaperlyUpgradeCta(label: 'UPGRADE', semanticLabel: 'Upgrade to Paperly Premium', onPressed: onUpgrade),
-              onSearch: () {},
-              onProfile: () {},
-            ),
-          ),
+    theme: buildPaperlyTheme(Brightness.light),
+    home: MediaQuery(
+      data: MediaQueryData(size: const Size(360, 800), disableAnimations: reduceMotion),
+      child: Scaffold(
+        appBar: PaperlyTopBar(
+          section: 'Home',
+          cta: PaperlyUpgradeCta(label: 'UPGRADE', semanticLabel: 'Upgrade to Paperly Premium', onPressed: onUpgrade),
+          onSearch: () {},
+          onProfile: () {},
         ),
-      );
+      ),
+    ),
+  );
 
   testWidgets('top bar shows the brand and UPGRADE, not the section name; CTA opens premium', (t) async {
     var taps = 0;

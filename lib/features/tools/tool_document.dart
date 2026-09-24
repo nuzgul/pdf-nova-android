@@ -56,7 +56,10 @@ class _ToolDocumentState extends ConsumerState<ToolDocument> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     if (_missing) {
-      return Scaffold(appBar: PaperlyFlowHeader(title: l.appName), body: PaperlyErrorState(title: l.errTitle, message: l.errFileNotFound));
+      return Scaffold(
+        appBar: PaperlyFlowHeader(title: l.appName),
+        body: PaperlyErrorState(title: l.errTitle, message: l.errFileNotFound),
+      );
     }
     if (!_ready) return const Scaffold(body: Center(child: CircularProgressIndicator()));
     return widget.builder(context, _doc!, _password);

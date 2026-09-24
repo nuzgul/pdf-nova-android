@@ -47,23 +47,23 @@ class AppSettings {
   final bool saveCopyToDownloads; // also write each export to Downloads/Paperly (Android 10+, MediaStore)
 
   Map<String, String> toMap() => {
-        'themeMode': themeMode.name,
-        'localeCode': localeCode ?? '',
-        'viewerMode': viewerMode.name,
-        'scanQuality': scanQuality.name,
-        'compression': compression.name,
-        'ocrLanguage': ocrLanguage,
-        'keepScreenAwake': '$keepScreenAwake',
-        'onboardingDone': '$onboardingDone',
-        'aiConsent': '$aiConsent',
-        'cloudConversionConsent': '$cloudConversionConsent',
-        'autoPurgeTemp': '$autoPurgeTemp',
-        'smartCategories': '$smartCategories',
-        'ttsRate': '$ttsRate',
-        'nightReading': '$nightReading',
-        'lockOrientation': '$lockOrientation',
-        'saveCopyToDownloads': '$saveCopyToDownloads',
-      };
+    'themeMode': themeMode.name,
+    'localeCode': localeCode ?? '',
+    'viewerMode': viewerMode.name,
+    'scanQuality': scanQuality.name,
+    'compression': compression.name,
+    'ocrLanguage': ocrLanguage,
+    'keepScreenAwake': '$keepScreenAwake',
+    'onboardingDone': '$onboardingDone',
+    'aiConsent': '$aiConsent',
+    'cloudConversionConsent': '$cloudConversionConsent',
+    'autoPurgeTemp': '$autoPurgeTemp',
+    'smartCategories': '$smartCategories',
+    'ttsRate': '$ttsRate',
+    'nightReading': '$nightReading',
+    'lockOrientation': '$lockOrientation',
+    'saveCopyToDownloads': '$saveCopyToDownloads',
+  };
 
   static AppSettings fromMap(Map<String, String> m) {
     T pick<T extends Enum>(List<T> values, String? v, T d) => values.where((e) => e.name == v).firstOrNull ?? d;
@@ -105,25 +105,24 @@ class AppSettings {
     bool? nightReading,
     bool? lockOrientation,
     bool? saveCopyToDownloads,
-  }) =>
-      AppSettings(
-        themeMode: themeMode ?? this.themeMode,
-        localeCode: localeCode == null ? this.localeCode : localeCode(),
-        viewerMode: viewerMode ?? this.viewerMode,
-        scanQuality: scanQuality ?? this.scanQuality,
-        compression: compression ?? this.compression,
-        ocrLanguage: ocrLanguage ?? this.ocrLanguage,
-        keepScreenAwake: keepScreenAwake ?? this.keepScreenAwake,
-        onboardingDone: onboardingDone ?? this.onboardingDone,
-        aiConsent: aiConsent ?? this.aiConsent,
-        cloudConversionConsent: cloudConversionConsent ?? this.cloudConversionConsent,
-        autoPurgeTemp: autoPurgeTemp ?? this.autoPurgeTemp,
-        smartCategories: smartCategories ?? this.smartCategories,
-        ttsRate: ttsRate ?? this.ttsRate,
-        nightReading: nightReading ?? this.nightReading,
-        lockOrientation: lockOrientation ?? this.lockOrientation,
-        saveCopyToDownloads: saveCopyToDownloads ?? this.saveCopyToDownloads,
-      );
+  }) => AppSettings(
+    themeMode: themeMode ?? this.themeMode,
+    localeCode: localeCode == null ? this.localeCode : localeCode(),
+    viewerMode: viewerMode ?? this.viewerMode,
+    scanQuality: scanQuality ?? this.scanQuality,
+    compression: compression ?? this.compression,
+    ocrLanguage: ocrLanguage ?? this.ocrLanguage,
+    keepScreenAwake: keepScreenAwake ?? this.keepScreenAwake,
+    onboardingDone: onboardingDone ?? this.onboardingDone,
+    aiConsent: aiConsent ?? this.aiConsent,
+    cloudConversionConsent: cloudConversionConsent ?? this.cloudConversionConsent,
+    autoPurgeTemp: autoPurgeTemp ?? this.autoPurgeTemp,
+    smartCategories: smartCategories ?? this.smartCategories,
+    ttsRate: ttsRate ?? this.ttsRate,
+    nightReading: nightReading ?? this.nightReading,
+    lockOrientation: lockOrientation ?? this.lockOrientation,
+    saveCopyToDownloads: saveCopyToDownloads ?? this.saveCopyToDownloads,
+  );
 }
 
 class SettingsRepository {
@@ -136,15 +135,13 @@ class SettingsRepository {
   }
 
   Future<void> save(AppSettings s) => _db.batch((b) {
-        b.insertAllOnConflictUpdate(_db.settings, [
-          for (final e in s.toMap().entries) SettingsCompanion.insert(key: e.key, value: e.value),
-        ]);
-      });
+    b.insertAllOnConflictUpdate(_db.settings, [for (final e in s.toMap().entries) SettingsCompanion.insert(key: e.key, value: e.value)]);
+  });
 
   Future<void> wipeAllLocalData() => _db.transaction(() async {
-        for (final t in _db.allTables) {
-          if (t.actualTableName == 'credit_state' || t.actualTableName == 'reward_grants') continue; // credits survive a reset
-          await _db.delete(t).go();
-        }
-      });
+    for (final t in _db.allTables) {
+      if (t.actualTableName == 'credit_state' || t.actualTableName == 'reward_grants') continue; // credits survive a reset
+      await _db.delete(t).go();
+    }
+  });
 }

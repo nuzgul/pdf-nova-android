@@ -24,13 +24,13 @@ class ReadAloudScreen extends StatelessWidget {
   final int initialPage;
   @override
   Widget build(BuildContext context) => ToolDocument(
-        docId: docId,
-        builder: (context, doc, password) => PdfDocLoader(
-          path: doc.path,
-          password: password,
-          builder: (context, pdf) => _Reader(pdf: pdf, docId: doc.id, title: doc.displayName, initialPage: initialPage.clamp(0, pdf.pages.length - 1)),
-        ),
-      );
+    docId: docId,
+    builder: (context, doc, password) => PdfDocLoader(
+      path: doc.path,
+      password: password,
+      builder: (context, pdf) => _Reader(pdf: pdf, docId: doc.id, title: doc.displayName, initialPage: initialPage.clamp(0, pdf.pages.length - 1)),
+    ),
+  );
 }
 
 class _Reader extends ConsumerStatefulWidget {
@@ -98,7 +98,14 @@ class _ReaderState extends ConsumerState<_Reader> {
 
   String get _preferredLang {
     final code = ref.read(settingsProvider).localeCode ?? Localizations.localeOf(context).languageCode;
-    return switch (code) { 'fr' => 'fr-FR', 'ar' => 'ar', 'es' => 'es-ES', 'de' => 'de-DE', 'it' => 'it-IT', _ => 'en-US' };
+    return switch (code) {
+      'fr' => 'fr-FR',
+      'ar' => 'ar',
+      'es' => 'es-ES',
+      'de' => 'de-DE',
+      'it' => 'it-IT',
+      _ => 'en-US',
+    };
   }
 
   Future<void> _play() async {
@@ -194,104 +201,148 @@ class _ReaderState extends ConsumerState<_Reader> {
     return Scaffold(
       appBar: PaperlyFlowHeader(
         title: l.toolReadAloud,
-        subtitle: Text('${widget.title} • ${l.commonPageOf(_page + 1, widget.pdf.pages.length)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.bodySm.copyWith(color: c.textSecondary)),
+        subtitle: Text(
+          '${widget.title} • ${l.commonPageOf(_page + 1, widget.pdf.pages.length)}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: PType.bodySm.copyWith(color: c.textSecondary),
+        ),
       ),
-      body: Column(children: [
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(PSpace.md),
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: page.width / page.height,
-                child: LayoutBuilder(builder: (context, box) {
-                  final size = Size(box.maxWidth, box.maxHeight);
-                  return Stack(children: [
-                    Positioned.fill(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(color: Colors.white, boxShadow: PShadow.modal(c)),
-                        child: PdfPageView(document: widget.pdf, pageNumber: _page + 1, maximumDpi: 200),
-                      ),
-                    ),
-                    if (current != null)
-                      for (final r in _rectsFor(current.$1, current.$2, size)) Positioned.fromRect(rect: r.inflate(1), child: IgnorePointer(child: ColoredBox(color: c.brand.withValues(alpha: .16)))),
-                    if (_word != null)
-                      for (final r in _rectsFor(_word!.$1, _word!.$2, size)) Positioned.fromRect(rect: r.inflate(1.5), child: IgnorePointer(child: ColoredBox(color: const Color(0xFFFDE047).withValues(alpha: .55)))),
-                  ]);
-                }),
+      body: Column(
+        children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(PSpace.md),
+              child: Center(
+                child: AspectRatio(
+                  aspectRatio: page.width / page.height,
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      final size = Size(box.maxWidth, box.maxHeight);
+                      return Stack(
+                        children: [
+                          Positioned.fill(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(color: Colors.white, boxShadow: PShadow.modal(c)),
+                              child: PdfPageView(document: widget.pdf, pageNumber: _page + 1, maximumDpi: 200),
+                            ),
+                          ),
+                          if (current != null)
+                            for (final r in _rectsFor(current.$1, current.$2, size))
+                              Positioned.fromRect(
+                                rect: r.inflate(1),
+                                child: IgnorePointer(child: ColoredBox(color: c.brand.withValues(alpha: .16))),
+                              ),
+                          if (_word != null)
+                            for (final r in _rectsFor(_word!.$1, _word!.$2, size))
+                              Positioned.fromRect(
+                                rect: r.inflate(1.5),
+                                child: IgnorePointer(child: ColoredBox(color: const Color(0xFFFDE047).withValues(alpha: .55))),
+                              ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-        Container(
-          padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.md, PSpace.md, PSpace.sm),
-          decoration: BoxDecoration(color: c.card, boxShadow: PShadow.modal(c), borderRadius: const BorderRadius.vertical(top: Radius.circular(PRadius.sheet))),
-          child: SafeArea(
-            top: false,
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              if (_loading)
-                const Padding(padding: EdgeInsets.all(PSpace.md), child: Center(child: CircularProgressIndicator()))
-              else if (!hasText)
-                Column(children: [
-                  Text(l.readNoText, textAlign: TextAlign.center, style: PType.bodyMd.copyWith(color: c.textSecondary)),
+          Container(
+            padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.md, PSpace.md, PSpace.sm),
+            decoration: BoxDecoration(
+              color: c.card,
+              boxShadow: PShadow.modal(c),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(PRadius.sheet)),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_loading)
+                    const Padding(
+                      padding: EdgeInsets.all(PSpace.md),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (!hasText)
+                    Column(
+                      children: [
+                        Text(
+                          l.readNoText,
+                          textAlign: TextAlign.center,
+                          style: PType.bodyMd.copyWith(color: c.textSecondary),
+                        ),
+                        const SizedBox(height: PSpace.sm),
+                        PaperlySecondaryButton(label: l.toolOcr, icon: Icons.document_scanner_outlined, onPressed: () => context.push('/ocr?doc=${widget.docId}&searchable=1')),
+                      ],
+                    )
+                  else
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 96),
+                      child: SingleChildScrollView(
+                        child: Semantics(liveRegion: true, child: Text(_text!.fullText.substring(current!.$1, current.$2), style: PType.bodyLg.copyWith(height: 1.45))),
+                      ),
+                    ),
                   const SizedBox(height: PSpace.sm),
-                  PaperlySecondaryButton(label: l.toolOcr, icon: Icons.document_scanner_outlined, onPressed: () => context.push('/ocr?doc=${widget.docId}&searchable=1')),
-                ])
-              else
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 96),
-                  child: SingleChildScrollView(
-                    child: Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        _text!.fullText.substring(current!.$1, current.$2),
-                        style: PType.bodyLg.copyWith(height: 1.45),
+                  if (hasText)
+                    Text(
+                      l.readSentenceOf(_sentence + 1, _sentences.length),
+                      textAlign: TextAlign.center,
+                      style: PType.labelMd.copyWith(color: c.textTertiary),
+                    ),
+                  const SizedBox(height: PSpace.sm),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      PaperlyIconButton(icon: Icons.first_page_rounded, tooltip: l.editPrevPage, onPressed: _page > 0 ? () => _goPage(_page - 1) : null),
+                      PaperlyIconButton(icon: Icons.skip_previous_rounded, tooltip: l.readPrevSentence, onPressed: hasText && _sentence > 0 ? () => _seek(_sentence - 1) : null),
+                      PaperlyIconButton(
+                        icon: _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                        tooltip: _playing ? l.readPause : l.readPlay,
+                        filled: true,
+                        size: 64,
+                        onPressed: hasText ? (_playing ? _pause : _play) : null,
+                      ),
+                      PaperlyIconButton(icon: Icons.skip_next_rounded, tooltip: l.readNextSentence, onPressed: hasText && _sentence < _sentences.length - 1 ? () => _seek(_sentence + 1) : null),
+                      PaperlyIconButton(icon: Icons.last_page_rounded, tooltip: l.editNextPage, onPressed: _page < widget.pdf.pages.length - 1 ? () => _goPage(_page + 1) : null),
+                    ],
+                  ),
+                  const SizedBox(height: PSpace.sm),
+                  SizedBox(
+                    height: 44,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.speed_rounded, size: 18, color: c.textSecondary),
+                          const SizedBox(width: 8),
+                          for (final sp in _speeds)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 6),
+                              child: PaperlyFilterChip(
+                                label: '${sp}x'.replaceAll('.0x', 'x'),
+                                selected: (rate - sp).abs() < .01,
+                                onTap: () async {
+                                  ref.read(settingsProvider.notifier).update((s) => s.copyWith(ttsRate: sp));
+                                  if (_playing) {
+                                    await _pause();
+                                    _play();
+                                  }
+                                },
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ),
-                ),
-              const SizedBox(height: PSpace.sm),
-              if (hasText) Text(l.readSentenceOf(_sentence + 1, _sentences.length), textAlign: TextAlign.center, style: PType.labelMd.copyWith(color: c.textTertiary)),
-              const SizedBox(height: PSpace.sm),
-              Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                PaperlyIconButton(icon: Icons.first_page_rounded, tooltip: l.editPrevPage, onPressed: _page > 0 ? () => _goPage(_page - 1) : null),
-                PaperlyIconButton(icon: Icons.skip_previous_rounded, tooltip: l.readPrevSentence, onPressed: hasText && _sentence > 0 ? () => _seek(_sentence - 1) : null),
-                PaperlyIconButton(
-                  icon: _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                  tooltip: _playing ? l.readPause : l.readPlay,
-                  filled: true,
-                  size: 64,
-                  onPressed: hasText ? (_playing ? _pause : _play) : null,
-                ),
-                PaperlyIconButton(icon: Icons.skip_next_rounded, tooltip: l.readNextSentence, onPressed: hasText && _sentence < _sentences.length - 1 ? () => _seek(_sentence + 1) : null),
-                PaperlyIconButton(icon: Icons.last_page_rounded, tooltip: l.editNextPage, onPressed: _page < widget.pdf.pages.length - 1 ? () => _goPage(_page + 1) : null),
-              ]),
-              const SizedBox(height: PSpace.sm),
-              SizedBox(
-                height: 44,
-                child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.speed_rounded, size: 18, color: c.textSecondary),
-                  const SizedBox(width: 8),
-                  for (final sp in _speeds)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: PaperlyFilterChip(
-                        label: '${sp}x'.replaceAll('.0x', 'x'),
-                        selected: (rate - sp).abs() < .01,
-                        onTap: () async {
-                          ref.read(settingsProvider.notifier).update((s) => s.copyWith(ttsRate: sp));
-                          if (_playing) {
-                            await _pause();
-                            _play();
-                          }
-                        },
-                      ),
-                    ),
-                ])),
+                ],
               ),
-            ]),
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }

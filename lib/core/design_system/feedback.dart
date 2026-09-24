@@ -20,24 +20,39 @@ class _StateView extends StatelessWidget {
         padding: const EdgeInsets.all(PSpace.xl),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-              width: 88,
-              height: 88,
-              decoration: BoxDecoration(color: color.withValues(alpha: .12), shape: BoxShape.circle),
-              child: Icon(icon, size: 40, color: color),
-            ),
-            const SizedBox(height: PSpace.lg),
-            Text(title, textAlign: TextAlign.center, style: PType.headlineSm.copyWith(color: c.textPrimary)),
-            if (message != null) ...[
-              const SizedBox(height: PSpace.sm),
-              Text(message!, textAlign: TextAlign.center, style: PType.bodyMd.copyWith(color: c.textSecondary)),
-            ],
-            if (actions.isNotEmpty) ...[
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 88,
+                height: 88,
+                decoration: BoxDecoration(color: color.withValues(alpha: .12), shape: BoxShape.circle),
+                child: Icon(icon, size: 40, color: color),
+              ),
               const SizedBox(height: PSpace.lg),
-              for (final a in actions) Padding(padding: const EdgeInsets.only(bottom: PSpace.sm), child: a),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: PType.headlineSm.copyWith(color: c.textPrimary),
+              ),
+              if (message != null) ...[
+                const SizedBox(height: PSpace.sm),
+                Text(
+                  message!,
+                  textAlign: TextAlign.center,
+                  style: PType.bodyMd.copyWith(color: c.textSecondary),
+                ),
+              ],
+              if (actions.isNotEmpty) ...[
+                const SizedBox(height: PSpace.lg),
+                for (final a in actions)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: PSpace.sm),
+                    child: a,
+                  ),
+              ],
             ],
-          ]),
+          ),
         ),
       ),
     );
@@ -79,29 +94,47 @@ class PaperlySuccessState extends StatelessWidget {
         padding: const EdgeInsets.all(PSpace.lg),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 460),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            TweenAnimationBuilder<double>(
-              tween: Tween(begin: .6, end: 1),
-              duration: PMotion.slow,
-              curve: PMotion.spring,
-              builder: (_, v, child) => Transform.scale(scale: v, child: child),
-              child: Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(color: c.success.withValues(alpha: .14), shape: BoxShape.circle),
-                child: Icon(Icons.check_circle_rounded, size: 52, color: c.success),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: .6, end: 1),
+                duration: PMotion.slow,
+                curve: PMotion.spring,
+                builder: (_, v, child) => Transform.scale(scale: v, child: child),
+                child: Container(
+                  width: 96,
+                  height: 96,
+                  decoration: BoxDecoration(color: c.success.withValues(alpha: .14), shape: BoxShape.circle),
+                  child: Icon(Icons.check_circle_rounded, size: 52, color: c.success),
+                ),
               ),
-            ),
-            const SizedBox(height: PSpace.lg),
-            Semantics(liveRegion: true, child: Text(title, textAlign: TextAlign.center, style: PType.headlineMd.copyWith(color: c.textPrimary))),
-            if (message != null) ...[
-              const SizedBox(height: PSpace.sm),
-              Text(message!, textAlign: TextAlign.center, style: PType.bodyMd.copyWith(color: c.textSecondary)),
+              const SizedBox(height: PSpace.lg),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: PType.headlineMd.copyWith(color: c.textPrimary),
+                ),
+              ),
+              if (message != null) ...[
+                const SizedBox(height: PSpace.sm),
+                Text(
+                  message!,
+                  textAlign: TextAlign.center,
+                  style: PType.bodyMd.copyWith(color: c.textSecondary),
+                ),
+              ],
+              if (details != null) ...[const SizedBox(height: PSpace.lg), details!],
+              const SizedBox(height: PSpace.lg),
+              for (final a in actions)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: PSpace.sm),
+                  child: a,
+                ),
             ],
-            if (details != null) ...[const SizedBox(height: PSpace.lg), details!],
-            const SizedBox(height: PSpace.lg),
-            for (final a in actions) Padding(padding: const EdgeInsets.only(bottom: PSpace.sm), child: a),
-          ]),
+          ),
         ),
       ),
     );
@@ -125,28 +158,48 @@ class PaperlyProgressView extends StatelessWidget {
         padding: const EdgeInsets.all(PSpace.xl),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            SizedBox.square(
-              dimension: 88,
-              child: Stack(alignment: Alignment.center, children: [
-                SizedBox.expand(child: CircularProgressIndicator(value: fraction, strokeWidth: 6, backgroundColor: c.containerHigh)),
-                if (fraction != null) Text('${(fraction! * 100).round()}%', style: PType.titleMd.copyWith(color: c.textPrimary, fontFeatures: const [FontFeature.tabularFigures()])),
-              ]),
-            ),
-            const SizedBox(height: PSpace.lg),
-            Semantics(
-              liveRegion: true,
-              child: Text(title, textAlign: TextAlign.center, style: PType.headlineSm.copyWith(color: c.textPrimary)),
-            ),
-            if (detail != null) ...[
-              const SizedBox(height: PSpace.sm),
-              Text(detail!, textAlign: TextAlign.center, style: PType.bodyMd.copyWith(color: c.textSecondary, fontFeatures: const [FontFeature.tabularFigures()])),
-            ],
-            if (onCancel != null) ...[
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox.square(
+                dimension: 88,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SizedBox.expand(
+                      child: CircularProgressIndicator(value: fraction, strokeWidth: 6, backgroundColor: c.containerHigh),
+                    ),
+                    if (fraction != null)
+                      Text(
+                        '${(fraction! * 100).round()}%',
+                        style: PType.titleMd.copyWith(color: c.textPrimary, fontFeatures: const [FontFeature.tabularFigures()]),
+                      ),
+                  ],
+                ),
+              ),
               const SizedBox(height: PSpace.lg),
-              PaperlySecondaryButton(label: cancelLabel ?? MaterialLocalizations.of(context).cancelButtonLabel, onPressed: onCancel, expand: false),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: PType.headlineSm.copyWith(color: c.textPrimary),
+                ),
+              ),
+              if (detail != null) ...[
+                const SizedBox(height: PSpace.sm),
+                Text(
+                  detail!,
+                  textAlign: TextAlign.center,
+                  style: PType.bodyMd.copyWith(color: c.textSecondary, fontFeatures: const [FontFeature.tabularFigures()]),
+                ),
+              ],
+              if (onCancel != null) ...[
+                const SizedBox(height: PSpace.lg),
+                PaperlySecondaryButton(label: cancelLabel ?? MaterialLocalizations.of(context).cancelButtonLabel, onPressed: onCancel, expand: false),
+              ],
             ],
-          ]),
+          ),
         ),
       ),
     );
@@ -183,20 +236,27 @@ class PaperlySheetBody extends StatelessWidget {
     final c = context.pc;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, PSpace.lg),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (icon != null) ...[
-          Align(alignment: Alignment.centerLeft, child: PaperlyIconTile(icon: icon!, color: iconColor ?? c.brand, size: 52)),
-          const SizedBox(height: PSpace.md),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (icon != null) ...[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: PaperlyIconTile(icon: icon!, color: iconColor ?? c.brand, size: 52),
+            ),
+            const SizedBox(height: PSpace.md),
+          ],
+          Semantics(
+            header: true,
+            child: Text(title, style: PType.headlineSm.copyWith(color: c.textPrimary, fontSize: 20)),
+          ),
+          if (message != null) ...[const SizedBox(height: PSpace.sm), Text(message!, style: PType.bodyMd.copyWith(color: c.textSecondary))],
+          if (child != null) ...[const SizedBox(height: PSpace.md), child!],
+          if (primary != null) ...[const SizedBox(height: PSpace.lg), primary!],
+          if (secondary != null) ...[const SizedBox(height: PSpace.sm), secondary!],
         ],
-        Semantics(header: true, child: Text(title, style: PType.headlineSm.copyWith(color: c.textPrimary, fontSize: 20))),
-        if (message != null) ...[
-          const SizedBox(height: PSpace.sm),
-          Text(message!, style: PType.bodyMd.copyWith(color: c.textSecondary)),
-        ],
-        if (child != null) ...[const SizedBox(height: PSpace.md), child!],
-        if (primary != null) ...[const SizedBox(height: PSpace.lg), primary!],
-        if (secondary != null) ...[const SizedBox(height: PSpace.sm), secondary!],
-      ]),
+      ),
     );
   }
 }
@@ -228,8 +288,10 @@ Future<bool> showPaperlyConfirm(
 void showPaperlySnack(BuildContext context, String message, {String? actionLabel, VoidCallback? onAction}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: Text(message),
-      action: actionLabel == null ? null : SnackBarAction(label: actionLabel, onPressed: onAction ?? () {}),
-    ));
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message),
+        action: actionLabel == null ? null : SnackBarAction(label: actionLabel, onPressed: onAction ?? () {}),
+      ),
+    );
 }

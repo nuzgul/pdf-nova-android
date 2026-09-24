@@ -90,7 +90,10 @@ Future<Uint8List?> strokesToPng(List<List<Offset>> strokes, Color color, double 
 /// Typed name rendered as a transparent PNG.
 Future<Uint8List> typedToPng(String text, TextStyle style) async {
   const scale = 3.0;
-  final tp = TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.ltr)..layout();
+  final tp = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: TextDirection.ltr,
+  )..layout();
   final rec = ui.PictureRecorder();
   final canvas = Canvas(rec)..scale(scale);
   tp.paint(canvas, const Offset(6, 4));

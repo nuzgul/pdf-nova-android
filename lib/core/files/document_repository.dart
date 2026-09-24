@@ -14,14 +14,14 @@ import '../search/search_text.dart';
 import 'temporary_file_manager.dart';
 
 String mimeFor(String path) => switch (p.extension(path).toLowerCase()) {
-      '.pdf' => 'application/pdf',
-      '.jpg' || '.jpeg' => 'image/jpeg',
-      '.png' => 'image/png',
-      '.webp' => 'image/webp',
-      '.txt' => 'text/plain',
-      '.csv' => 'text/csv',
-      _ => 'application/octet-stream',
-    };
+  '.pdf' => 'application/pdf',
+  '.jpg' || '.jpeg' => 'image/jpeg',
+  '.png' => 'image/png',
+  '.webp' => 'image/webp',
+  '.txt' => 'text/plain',
+  '.csv' => 'text/csv',
+  _ => 'application/octet-stream',
+};
 
 enum SourceType { imported, scan, converted, signed, edited, merged, split, compressed, ocr, redacted, protected }
 
@@ -223,25 +223,30 @@ class DocumentRepository {
     final tokens = queryTokens(query);
     if (tokens.isEmpty) return q.watch();
     // Filtered in Dart: SQLite LIKE is only ASCII-case-insensitive, and "resume" must find "Résumé".
-    return q.watch().map((docs) => [
-          for (final d in docs)
-            if (matchesAll(tokens, [d.displayName, d.tags, d.category ?? ''])) d,
-        ]);
+    return q.watch().map(
+      (docs) => [
+        for (final d in docs)
+          if (matchesAll(tokens, [d.displayName, d.tags, d.category ?? ''])) d,
+      ],
+    );
   }
 
-  Stream<Map<DocFilter, int>> watchCounts() => _db.select(_db.documents).watch().map((all) => {
-        DocFilter.all: all.length,
-        DocFilter.pdfs: all.where((d) => d.mimeType == 'application/pdf').length,
-        DocFilter.scans: all.where((d) => d.sourceType == SourceType.scan.name).length,
-        DocFilter.converted: all.where((d) => d.sourceType == SourceType.converted.name || d.sourceType == SourceType.ocr.name).length,
-        DocFilter.signed: all.where((d) => d.sourceType == SourceType.signed.name).length,
-        DocFilter.favorites: all.where((d) => d.favorite).length,
-      });
+  Stream<Map<DocFilter, int>> watchCounts() => _db
+      .select(_db.documents)
+      .watch()
+      .map(
+        (all) => {
+          DocFilter.all: all.length,
+          DocFilter.pdfs: all.where((d) => d.mimeType == 'application/pdf').length,
+          DocFilter.scans: all.where((d) => d.sourceType == SourceType.scan.name).length,
+          DocFilter.converted: all.where((d) => d.sourceType == SourceType.converted.name || d.sourceType == SourceType.ocr.name).length,
+          DocFilter.signed: all.where((d) => d.sourceType == SourceType.signed.name).length,
+          DocFilter.favorites: all.where((d) => d.favorite).length,
+        },
+      );
 
-  Future<void> markOpened(String id, {int? page}) => (_db.update(_db.documents)..where((t) => t.id.equals(id))).write(DocumentsCompanion(
-        lastOpenedAt: Value(DateTime.now()),
-        lastPage: page == null ? const Value.absent() : Value(page),
-      ));
+  Future<void> markOpened(String id, {int? page}) =>
+      (_db.update(_db.documents)..where((t) => t.id.equals(id))).write(DocumentsCompanion(lastOpenedAt: Value(DateTime.now()), lastPage: page == null ? const Value.absent() : Value(page)));
 
   Future<void> saveLastPage(String id, int page) => (_db.update(_db.documents)..where((t) => t.id.equals(id))).write(DocumentsCompanion(lastPage: Value(page)));
 
@@ -249,9 +254,8 @@ class DocumentRepository {
 
   Future<void> setCategory(String id, String? category) => (_db.update(_db.documents)..where((t) => t.id.equals(id))).write(DocumentsCompanion(category: Value(category)));
 
-  Future<void> setTags(String id, List<String> tags) => (_db.update(_db.documents)..where((t) => t.id.equals(id))).write(DocumentsCompanion(
-        tags: Value(tags.map((t) => t.trim().replaceAll(',', ' ')).where((t) => t.isNotEmpty).toSet().join(',')),
-      ));
+  Future<void> setTags(String id, List<String> tags) =>
+      (_db.update(_db.documents)..where((t) => t.id.equals(id))).write(DocumentsCompanion(tags: Value(tags.map((t) => t.trim().replaceAll(',', ' ')).where((t) => t.isNotEmpty).toSet().join(','))));
 
   Future<void> moveToFolder(String id, String? folderId) => (_db.update(_db.documents)..where((t) => t.id.equals(id))).write(DocumentsCompanion(folderId: Value(folderId)));
 
@@ -260,16 +264,17 @@ class DocumentRepository {
     if (p.extension(name).toLowerCase() != p.extension(doc.path).toLowerCase()) name = '$name${p.extension(doc.path)}';
     final dest = await _uniquePath(name);
     await File(doc.path).rename(dest);
-    await (_db.update(_db.documents)..where((t) => t.id.equals(doc.id))).write(DocumentsCompanion(
-      path: Value(dest),
-      displayName: Value(p.basename(dest)),
-      modifiedAt: Value(DateTime.now()),
-    ));
+    await (_db.update(_db.documents)..where((t) => t.id.equals(doc.id))).write(DocumentsCompanion(path: Value(dest), displayName: Value(p.basename(dest)), modifiedAt: Value(DateTime.now())));
     return (await byId(doc.id))!;
   }
 
   Future<Document> duplicate(Document doc) async {
-    final copy = await importFile(File(doc.path), displayName: '${p.basenameWithoutExtension(doc.displayName)} copy${p.extension(doc.displayName)}', sourceType: SourceType.values.byName(doc.sourceType), dedupe: false);
+    final copy = await importFile(
+      File(doc.path),
+      displayName: '${p.basenameWithoutExtension(doc.displayName)} copy${p.extension(doc.displayName)}',
+      sourceType: SourceType.values.byName(doc.sourceType),
+      dedupe: false,
+    );
     if (doc.category != null) await setCategory(copy.id, doc.category);
     return copy;
   }
@@ -287,12 +292,9 @@ class DocumentRepository {
     if (d == null) return;
     final f = File(d.path);
     final info = await probePdf(d.path);
-    await (_db.update(_db.documents)..where((t) => t.id.equals(id))).write(DocumentsCompanion(
-      sizeBytes: Value(await f.length()),
-      pageCount: Value(info.pageCount),
-      encrypted: Value(info.encrypted),
-      modifiedAt: Value(DateTime.now()),
-    ));
+    await (_db.update(_db.documents)..where((t) => t.id.equals(id))).write(
+      DocumentsCompanion(sizeBytes: Value(await f.length()), pageCount: Value(info.pageCount), encrypted: Value(info.encrypted), modifiedAt: Value(DateTime.now())),
+    );
   }
 
   // Folders
@@ -304,32 +306,33 @@ class DocumentRepository {
   }
 
   Future<void> deleteFolder(String id) => _db.transaction(() async {
-        await (_db.update(_db.documents)..where((t) => t.folderId.equals(id))).write(const DocumentsCompanion(folderId: Value(null)));
-        await (_db.delete(_db.folders)..where((t) => t.id.equals(id))).go();
-      });
+    await (_db.update(_db.documents)..where((t) => t.folderId.equals(id))).write(const DocumentsCompanion(folderId: Value(null)));
+    await (_db.delete(_db.folders)..where((t) => t.id.equals(id))).go();
+  });
 
   Stream<Map<String, int>> watchFolderCounts() => _db.select(_db.documents).watch().map((all) {
-        final m = <String, int>{};
-        for (final d in all) {
-          if (d.folderId != null) m[d.folderId!] = (m[d.folderId!] ?? 0) + 1;
-        }
-        return m;
-      });
+    final m = <String, int>{};
+    for (final d in all) {
+      if (d.folderId != null) m[d.folderId!] = (m[d.folderId!] ?? 0) + 1;
+    }
+    return m;
+  });
 
   // Bookmarks
-  Stream<List<Bookmark>> watchBookmarks(String docId) => (_db.select(_db.bookmarks)
-        ..where((t) => t.documentId.equals(docId))
-        ..orderBy([(t) => OrderingTerm.asc(t.page)]))
-      .watch();
+  Stream<List<Bookmark>> watchBookmarks(String docId) =>
+      (_db.select(_db.bookmarks)
+            ..where((t) => t.documentId.equals(docId))
+            ..orderBy([(t) => OrderingTerm.asc(t.page)]))
+          .watch();
 
   Future<void> toggleBookmark(String docId, int page) => _db.transaction(() async {
-        final existing = await (_db.select(_db.bookmarks)..where((t) => t.documentId.equals(docId) & t.page.equals(page))).get();
-        if (existing.isNotEmpty) {
-          await (_db.delete(_db.bookmarks)..where((t) => t.documentId.equals(docId) & t.page.equals(page))).go();
-        } else {
-          await _db.into(_db.bookmarks).insert(BookmarksCompanion.insert(documentId: docId, page: page, createdAt: DateTime.now()));
-        }
-      });
+    final existing = await (_db.select(_db.bookmarks)..where((t) => t.documentId.equals(docId) & t.page.equals(page))).get();
+    if (existing.isNotEmpty) {
+      await (_db.delete(_db.bookmarks)..where((t) => t.documentId.equals(docId) & t.page.equals(page))).go();
+    } else {
+      await _db.into(_db.bookmarks).insert(BookmarksCompanion.insert(documentId: docId, page: page, createdAt: DateTime.now()));
+    }
+  });
 
   Future<int> librarySizeBytes() async {
     final dir = await libraryDir();

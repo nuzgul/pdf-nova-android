@@ -24,10 +24,7 @@ bool isPdf(Document d) => d.mimeType == 'application/pdf';
 /// SAF picker → private library. Returns imported documents (empty when cancelled).
 Future<List<Document>> importFromDevice(BuildContext context, WidgetRef ref, {bool images = false}) async {
   final l = context.l10n;
-  final picked = await FilePicker.pickFiles(
-    type: FileType.custom,
-    allowedExtensions: images ? const ['jpg', 'jpeg', 'png', 'webp'] : const ['pdf'],
-  );
+  final picked = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: images ? const ['jpg', 'jpeg', 'png', 'webp'] : const ['pdf']);
   if (picked.isEmpty) return const [];
   final repo = ref.read(documentRepositoryProvider);
   final out = <Document>[];
@@ -52,10 +49,7 @@ void openDocument(BuildContext context, Document d, {bool reading = false}) {
 
 Future<void> shareFiles(BuildContext context, List<String> paths) async {
   final box = context.findRenderObject() as RenderBox?;
-  await SharePlus.instance.share(ShareParams(
-    files: [for (final path in paths) XFile(path)],
-    sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
-  ));
+  await SharePlus.instance.share(ShareParams(files: [for (final path in paths) XFile(path)], sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size));
 }
 
 /// SAF "Save as" — the user picks where the copy goes; no storage permission required.
@@ -86,11 +80,7 @@ List<Widget> documentTags(BuildContext context, Document d) {
 
 String documentMeta(BuildContext context, Document d) {
   final l = context.l10n;
-  return [
-    if (d.pageCount != null) l.commonPages(d.pageCount!),
-    formatBytes(d.sizeBytes),
-    relativeTime(context, d.lastOpenedAt ?? d.modifiedAt),
-  ].join(' • ');
+  return [if (d.pageCount != null) l.commonPages(d.pageCount!), formatBytes(d.sizeBytes), relativeTime(context, d.lastOpenedAt ?? d.modifiedAt)].join(' • ');
 }
 
 class DocumentListRow extends ConsumerWidget {
@@ -124,70 +114,84 @@ Future<void> showDocumentActions(BuildContext context, WidgetRef ref, Document d
   final l = context.l10n;
   final repo = ref.read(documentRepositoryProvider);
   Widget item(IconData icon, String label, VoidCallback onTap, {Color? color}) => ListTile(
-        leading: Icon(icon, color: color),
-        title: Text(label, style: PType.bodyLg.copyWith(color: color)),
-        minTileHeight: 52,
-        onTap: onTap,
-      );
+    leading: Icon(icon, color: color),
+    title: Text(label, style: PType.bodyLg.copyWith(color: color)),
+    minTileHeight: 52,
+    onTap: onTap,
+  );
   await showPaperlySheet<void>(
     context,
     builder: (ctx) => SafeArea(
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, PSpace.sm),
-            child: Row(children: [
-              SizedBox(width: 44, height: 52, child: ClipRRect(borderRadius: BorderRadius.circular(6), child: DocumentThumbnail(doc: doc))),
-              const SizedBox(width: 12),
-              Expanded(child: Text(doc.displayName, maxLines: 2, overflow: TextOverflow.ellipsis, style: PType.titleMd)),
-            ]),
-          ),
-          item(Icons.open_in_new_rounded, l.docActionOpen, () {
-            Navigator.pop(ctx);
-            openDocument(context, doc);
-          }),
-          item(Icons.drive_file_rename_outline_rounded, l.docActionRename, () async {
-            Navigator.pop(ctx);
-            await renameDocument(context, ref, doc);
-          }),
-          item(doc.favorite ? Icons.star_rounded : Icons.star_outline_rounded, doc.favorite ? l.docActionUnfavorite : l.docActionFavorite, () {
-            Navigator.pop(ctx);
-            repo.setFavorite(doc.id, !doc.favorite);
-          }),
-          item(Icons.ios_share_rounded, l.docActionShare, () {
-            Navigator.pop(ctx);
-            shareFiles(context, [doc.path]);
-          }),
-          item(Icons.save_alt_rounded, l.docActionSaveToDevice, () {
-            Navigator.pop(ctx);
-            saveCopyToDevice(context, doc.path, mimeType: doc.mimeType);
-          }),
-          item(Icons.content_copy_rounded, l.docActionDuplicate, () async {
-            Navigator.pop(ctx);
-            try {
-              await repo.duplicate(doc);
-              if (context.mounted) showPaperlySnack(context, l.docDuplicated);
-            } catch (e) {
-              if (context.mounted) showPaperlySnack(context, failureMessage(l, e));
-            }
-          }),
-          item(Icons.drive_file_move_outline, l.docActionMove, () async {
-            Navigator.pop(ctx);
-            await moveDocument(context, ref, doc);
-          }),
-          item(Icons.sell_outlined, l.docActionTags, () async {
-            Navigator.pop(ctx);
-            await editTags(context, ref, doc);
-          }),
-          item(Icons.info_outline_rounded, l.docActionDetails, () {
-            Navigator.pop(ctx);
-            showDocumentDetails(context, doc);
-          }),
-          item(Icons.delete_outline_rounded, l.docActionDelete, () async {
-            Navigator.pop(ctx);
-            await deleteDocument(context, ref, doc);
-          }, color: context.pc.error),
-        ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, PSpace.sm),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 44,
+                    height: 52,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: DocumentThumbnail(doc: doc),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(doc.displayName, maxLines: 2, overflow: TextOverflow.ellipsis, style: PType.titleMd),
+                  ),
+                ],
+              ),
+            ),
+            item(Icons.open_in_new_rounded, l.docActionOpen, () {
+              Navigator.pop(ctx);
+              openDocument(context, doc);
+            }),
+            item(Icons.drive_file_rename_outline_rounded, l.docActionRename, () async {
+              Navigator.pop(ctx);
+              await renameDocument(context, ref, doc);
+            }),
+            item(doc.favorite ? Icons.star_rounded : Icons.star_outline_rounded, doc.favorite ? l.docActionUnfavorite : l.docActionFavorite, () {
+              Navigator.pop(ctx);
+              repo.setFavorite(doc.id, !doc.favorite);
+            }),
+            item(Icons.ios_share_rounded, l.docActionShare, () {
+              Navigator.pop(ctx);
+              shareFiles(context, [doc.path]);
+            }),
+            item(Icons.save_alt_rounded, l.docActionSaveToDevice, () {
+              Navigator.pop(ctx);
+              saveCopyToDevice(context, doc.path, mimeType: doc.mimeType);
+            }),
+            item(Icons.content_copy_rounded, l.docActionDuplicate, () async {
+              Navigator.pop(ctx);
+              try {
+                await repo.duplicate(doc);
+                if (context.mounted) showPaperlySnack(context, l.docDuplicated);
+              } catch (e) {
+                if (context.mounted) showPaperlySnack(context, failureMessage(l, e));
+              }
+            }),
+            item(Icons.drive_file_move_outline, l.docActionMove, () async {
+              Navigator.pop(ctx);
+              await moveDocument(context, ref, doc);
+            }),
+            item(Icons.sell_outlined, l.docActionTags, () async {
+              Navigator.pop(ctx);
+              await editTags(context, ref, doc);
+            }),
+            item(Icons.info_outline_rounded, l.docActionDetails, () {
+              Navigator.pop(ctx);
+              showDocumentDetails(context, doc);
+            }),
+            item(Icons.delete_outline_rounded, l.docActionDelete, () async {
+              Navigator.pop(ctx);
+              await deleteDocument(context, ref, doc);
+            }, color: context.pc.error),
+          ],
+        ),
       ),
     ),
   );
@@ -235,26 +239,30 @@ Future<void> moveDocument(BuildContext context, WidgetRef ref, Document doc) asy
     builder: (ctx) => PaperlySheetBody(
       icon: Icons.drive_file_move_outline,
       title: l.docMoveTitle,
-      child: Column(children: [
-        RadioGroup<String?>(
-          groupValue: doc.folderId,
-          onChanged: (v) => Navigator.pop(ctx, Value(v)),
-          child: Column(children: [
-            RadioListTile<String?>(value: null, title: Text(l.docMoveNone)),
-            for (final f in folders) RadioListTile<String?>(value: f.id, title: Text(f.name)),
-          ]),
-        ),
-        ListTile(
-          leading: const Icon(Icons.create_new_folder_outlined),
-          title: Text(l.filesNewFolder),
-          onTap: () async {
-            final name = await promptFolderName(ctx);
-            if (name == null) return;
-            final f = await repo.createFolder(name);
-            if (ctx.mounted) Navigator.pop(ctx, Value(f.id));
-          },
-        ),
-      ]),
+      child: Column(
+        children: [
+          RadioGroup<String?>(
+            groupValue: doc.folderId,
+            onChanged: (v) => Navigator.pop(ctx, Value(v)),
+            child: Column(
+              children: [
+                RadioListTile<String?>(value: null, title: Text(l.docMoveNone)),
+                for (final f in folders) RadioListTile<String?>(value: f.id, title: Text(f.name)),
+              ],
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.create_new_folder_outlined),
+            title: Text(l.filesNewFolder),
+            onTap: () async {
+              final name = await promptFolderName(ctx);
+              if (name == null) return;
+              final f = await repo.createFolder(name);
+              if (ctx.mounted) Navigator.pop(ctx, Value(f.id));
+            },
+          ),
+        ],
+      ),
     ),
   );
   if (choice != null) await repo.moveToFolder(doc.id, choice.value);
@@ -268,7 +276,12 @@ Future<String?> promptFolderName(BuildContext context) async {
     builder: (ctx) => PaperlySheetBody(
       icon: Icons.create_new_folder_outlined,
       title: l.filesNewFolder,
-      child: TextField(controller: ctrl, autofocus: true, decoration: InputDecoration(hintText: l.filesFolderName), onSubmitted: (v) => Navigator.pop(ctx, v)),
+      child: TextField(
+        controller: ctrl,
+        autofocus: true,
+        decoration: InputDecoration(hintText: l.filesFolderName),
+        onSubmitted: (v) => Navigator.pop(ctx, v),
+      ),
       primary: PaperlyPrimaryButton(label: l.commonSave, onPressed: () => Navigator.pop(ctx, ctrl.text)),
     ),
   );
@@ -287,26 +300,31 @@ Future<void> editTags(BuildContext context, WidgetRef ref, Document doc) async {
       builder: (ctx, setState) => PaperlySheetBody(
         icon: Icons.sell_outlined,
         title: l.docTagsTitle,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (suggested != null && category == null) ...[
-            ActionChip(
-              avatar: const Icon(Icons.auto_awesome_outlined, size: 18),
-              label: Text(l.docCategorySuggested(categoryLabel(l, suggested))),
-              onPressed: () => setState(() => category = suggested),
-            ),
-            const SizedBox(height: PSpace.sm),
-          ],
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final c in [null, ...documentCategories])
-              ChoiceChip(
-                label: Text(categoryLabel(l, c)),
-                selected: category == c,
-                onSelected: (_) => setState(() => category = c),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (suggested != null && category == null) ...[
+              ActionChip(
+                avatar: const Icon(Icons.auto_awesome_outlined, size: 18),
+                label: Text(l.docCategorySuggested(categoryLabel(l, suggested))),
+                onPressed: () => setState(() => category = suggested),
               ),
-          ]),
-          const SizedBox(height: PSpace.md),
-          TextField(controller: ctrl, decoration: InputDecoration(hintText: l.docTagsHint)),
-        ]),
+              const SizedBox(height: PSpace.sm),
+            ],
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final c in [null, ...documentCategories]) ChoiceChip(label: Text(categoryLabel(l, c)), selected: category == c, onSelected: (_) => setState(() => category = c)),
+              ],
+            ),
+            const SizedBox(height: PSpace.md),
+            TextField(
+              controller: ctrl,
+              decoration: InputDecoration(hintText: l.docTagsHint),
+            ),
+          ],
+        ),
         primary: PaperlyPrimaryButton(label: l.commonSave, onPressed: () => Navigator.pop(ctx, true)),
       ),
     ),
@@ -320,31 +338,41 @@ void showDocumentDetails(BuildContext context, Document d) {
   final l = context.l10n;
   final df = DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).add_jm();
   Widget row(String k, String v) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: 120, child: Text(k, style: PType.bodyMd.copyWith(color: context.pc.textTertiary))),
-          Expanded(child: SelectableText(v, style: PType.bodyMd.copyWith(color: context.pc.textPrimary))),
-        ]),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 120,
+          child: Text(k, style: PType.bodyMd.copyWith(color: context.pc.textTertiary)),
+        ),
+        Expanded(
+          child: SelectableText(v, style: PType.bodyMd.copyWith(color: context.pc.textPrimary)),
+        ),
+      ],
+    ),
+  );
   showPaperlySheet<void>(
     context,
     builder: (ctx) => PaperlySheetBody(
       icon: Icons.info_outline_rounded,
       title: l.docDetailsTitle,
-      child: Column(children: [
-        row(l.docDetailsName, d.displayName),
-        row(l.docDetailsType, d.mimeType == 'application/pdf' ? 'PDF' : p.extension(d.path).replaceFirst('.', '').toUpperCase()),
-        row(l.docDetailsSize, formatBytes(d.sizeBytes)),
-        if (d.pageCount != null) row(l.docDetailsPages, '${d.pageCount}'),
-        row(l.docDetailsSource, sourceLabel(l, d.sourceType)),
-        row(l.docDetailsCategory, categoryLabel(l, d.category)),
-        if (d.tags.isNotEmpty) row(l.docDetailsTags, d.tags.replaceAll(',', ', ')),
-        row(l.docDetailsCreated, df.format(d.createdAt)),
-        row(l.docDetailsModified, df.format(d.modifiedAt)),
-        if (d.lastOpenedAt != null) row(l.docDetailsOpened, df.format(d.lastOpenedAt!)),
-        row(l.docDetailsLocation, l.docDetailsLocationValue),
-        if (d.encrypted) row(l.tagEncrypted, l.commonYes),
-      ]),
+      child: Column(
+        children: [
+          row(l.docDetailsName, d.displayName),
+          row(l.docDetailsType, d.mimeType == 'application/pdf' ? 'PDF' : p.extension(d.path).replaceFirst('.', '').toUpperCase()),
+          row(l.docDetailsSize, formatBytes(d.sizeBytes)),
+          if (d.pageCount != null) row(l.docDetailsPages, '${d.pageCount}'),
+          row(l.docDetailsSource, sourceLabel(l, d.sourceType)),
+          row(l.docDetailsCategory, categoryLabel(l, d.category)),
+          if (d.tags.isNotEmpty) row(l.docDetailsTags, d.tags.replaceAll(',', ', ')),
+          row(l.docDetailsCreated, df.format(d.createdAt)),
+          row(l.docDetailsModified, df.format(d.modifiedAt)),
+          if (d.lastOpenedAt != null) row(l.docDetailsOpened, df.format(d.lastOpenedAt!)),
+          row(l.docDetailsLocation, l.docDetailsLocationValue),
+          if (d.encrypted) row(l.tagEncrypted, l.commonYes),
+        ],
+      ),
     ),
   );
 }
@@ -376,73 +404,72 @@ class _DocumentPickerSheetState extends ConsumerState<_DocumentPickerSheet> {
     final docs = ref.watch(_pdfLibraryProvider);
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * .8,
-      child: Column(children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, PSpace.md),
-          child: Row(children: [
-            Expanded(child: Text(widget.title, style: PType.headlineSm)),
-            TextButton.icon(
-              icon: const Icon(Icons.upload_file_rounded),
-              label: Text(l.commonImportFromDevice),
-              onPressed: () async {
-                final imported = await importFromDevice(context, ref);
-                if (!mounted || imported.isEmpty) return;
-                if (!widget.multi) {
-                  Navigator.pop(this.context, [imported.first]);
-                } else {
-                  setState(() => _selected.addAll({for (final d in imported) d.id: d}));
-                }
-              },
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, PSpace.md),
+            child: Row(
+              children: [
+                Expanded(child: Text(widget.title, style: PType.headlineSm)),
+                TextButton.icon(
+                  icon: const Icon(Icons.upload_file_rounded),
+                  label: Text(l.commonImportFromDevice),
+                  onPressed: () async {
+                    final imported = await importFromDevice(context, ref);
+                    if (!mounted || imported.isEmpty) return;
+                    if (!widget.multi) {
+                      Navigator.pop(this.context, [imported.first]);
+                    } else {
+                      setState(() => _selected.addAll({for (final d in imported) d.id: d}));
+                    }
+                  },
+                ),
+              ],
             ),
-          ]),
-        ),
-        Expanded(
-          child: docs.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => PaperlyErrorState(title: l.errTitle, message: failureMessage(l, e)),
-            data: (list) => list.isEmpty
-                ? PaperlyEmptyState(icon: Icons.folder_open_outlined, title: l.commonNoDocumentsYet)
-                : ListView.separated(
-                    padding: const EdgeInsets.symmetric(horizontal: PSpace.md),
-                    itemCount: list.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (_, i) {
-                      final d = list[i];
-                      return PaperlyDocumentRow(
-                        title: d.displayName,
-                        meta: documentMeta(context, d),
-                        thumbnail: DocumentThumbnail(doc: d),
-                        selected: _selected.containsKey(d.id),
-                        onTap: () {
-                          if (!widget.multi) {
-                            Navigator.pop(context, [d]);
-                            return;
-                          }
-                          setState(() => _selected.containsKey(d.id) ? _selected.remove(d.id) : _selected[d.id] = d);
-                        },
-                      );
-                    },
-                  ),
           ),
-        ),
-        if (widget.multi)
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(PSpace.md),
-              child: PaperlyPrimaryButton(
-                label: l.pickerUseSelected(_selected.length),
-                onPressed: _selected.isEmpty ? null : () => Navigator.pop(context, _selected.values.toList()),
+          Expanded(
+            child: docs.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => PaperlyErrorState(title: l.errTitle, message: failureMessage(l, e)),
+              data: (list) => list.isEmpty
+                  ? PaperlyEmptyState(icon: Icons.folder_open_outlined, title: l.commonNoDocumentsYet)
+                  : ListView.separated(
+                      padding: const EdgeInsets.symmetric(horizontal: PSpace.md),
+                      itemCount: list.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
+                      itemBuilder: (_, i) {
+                        final d = list[i];
+                        return PaperlyDocumentRow(
+                          title: d.displayName,
+                          meta: documentMeta(context, d),
+                          thumbnail: DocumentThumbnail(doc: d),
+                          selected: _selected.containsKey(d.id),
+                          onTap: () {
+                            if (!widget.multi) {
+                              Navigator.pop(context, [d]);
+                              return;
+                            }
+                            setState(() => _selected.containsKey(d.id) ? _selected.remove(d.id) : _selected[d.id] = d);
+                          },
+                        );
+                      },
+                    ),
+            ),
+          ),
+          if (widget.multi)
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(PSpace.md),
+                child: PaperlyPrimaryButton(label: l.pickerUseSelected(_selected.length), onPressed: _selected.isEmpty ? null : () => Navigator.pop(context, _selected.values.toList())),
               ),
             ),
-          ),
-      ]),
+        ],
+      ),
     );
   }
 }
 
-final _pdfLibraryProvider = StreamProvider.autoDispose<List<Document>>(
-  (ref) => ref.watch(documentRepositoryProvider).watch(filter: DocFilter.pdfs),
-);
+final _pdfLibraryProvider = StreamProvider.autoDispose<List<Document>>((ref) => ref.watch(documentRepositoryProvider).watch(filter: DocFilter.pdfs));
 
 /// Opens a tool: explains unavailability honestly, asks for a document when needed, records recents.
 Future<void> launchTool(BuildContext context, WidgetRef ref, ToolDef tool, {String? docId}) async {

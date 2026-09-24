@@ -12,17 +12,7 @@ import '../errors/paperly_failure.dart';
 enum MarkPosition { topLeft, topCenter, topRight, center, bottomLeft, bottomCenter, bottomRight }
 
 class TextDraw {
-  const TextDraw({
-    required this.text,
-    required this.position,
-    this.fontSize = 12,
-    this.color = 0xFF171B26,
-    this.opacity = 1,
-    this.angle = 0,
-    this.border = false,
-    this.margin = 28,
-    this.bold = false,
-  });
+  const TextDraw({required this.text, required this.position, this.fontSize = 12, this.color = 0xFF171B26, this.opacity = 1, this.angle = 0, this.border = false, this.margin = 28, this.bold = false});
   final String text;
   final MarkPosition position;
   final double fontSize;
@@ -39,10 +29,8 @@ class Fonts {
   final Uint8List latin;
   final Uint8List arabic;
 
-  static Future<Fonts> load() async => Fonts(
-        (await rootBundle.load('assets/fonts/Inter-Regular.ttf')).buffer.asUint8List(),
-        (await rootBundle.load('assets/fonts/NotoNaskhArabic-Regular.ttf')).buffer.asUint8List(),
-      );
+  static Future<Fonts> load() async =>
+      Fonts((await rootBundle.load('assets/fonts/Inter-Regular.ttf')).buffer.asUint8List(), (await rootBundle.load('assets/fonts/NotoNaskhArabic-Regular.ttf')).buffer.asUint8List());
 }
 
 final _arabic = RegExp(r'[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]');
@@ -301,12 +289,22 @@ Future<Uint8List> recompressPdf(Uint8List pdf, {String? password, bool stripMeta
   });
 }
 
-
 enum FormFieldKind { text, checkbox, radio, combo, list }
 
 /// Sendable description of one AcroForm field.
 class FormFieldInfo {
-  const FormFieldInfo({required this.index, required this.name, required this.kind, required this.page, this.text = '', this.checked = false, this.options = const [], this.selected = const [], this.readOnly = false, this.multiline = false});
+  const FormFieldInfo({
+    required this.index,
+    required this.name,
+    required this.kind,
+    required this.page,
+    this.text = '',
+    this.checked = false,
+    this.options = const [],
+    this.selected = const [],
+    this.readOnly = false,
+    this.multiline = false,
+  });
   final int index;
   final String name;
   final FormFieldKind kind;
@@ -336,11 +334,41 @@ Future<List<FormFieldInfo>> readFormFields(Uint8List pdf, {String? password}) {
           case sf.PdfCheckBoxField():
             out.add(FormFieldInfo(index: i, name: name, kind: FormFieldKind.checkbox, page: page, checked: f.isChecked, readOnly: f.readOnly));
           case sf.PdfRadioButtonListField():
-            out.add(FormFieldInfo(index: i, name: name, kind: FormFieldKind.radio, page: page, options: [for (var k = 0; k < f.items.count; k++) f.items[k].value], selected: [f.selectedIndex], readOnly: f.readOnly));
+            out.add(
+              FormFieldInfo(
+                index: i,
+                name: name,
+                kind: FormFieldKind.radio,
+                page: page,
+                options: [for (var k = 0; k < f.items.count; k++) f.items[k].value],
+                selected: [f.selectedIndex],
+                readOnly: f.readOnly,
+              ),
+            );
           case sf.PdfComboBoxField():
-            out.add(FormFieldInfo(index: i, name: name, kind: FormFieldKind.combo, page: page, options: [for (var k = 0; k < f.items.count; k++) f.items[k].text], selected: [f.selectedIndex], readOnly: f.readOnly));
+            out.add(
+              FormFieldInfo(
+                index: i,
+                name: name,
+                kind: FormFieldKind.combo,
+                page: page,
+                options: [for (var k = 0; k < f.items.count; k++) f.items[k].text],
+                selected: [f.selectedIndex],
+                readOnly: f.readOnly,
+              ),
+            );
           case sf.PdfListBoxField():
-            out.add(FormFieldInfo(index: i, name: name, kind: FormFieldKind.list, page: page, options: [for (var k = 0; k < f.items.count; k++) f.items[k].text], selected: f.selectedIndexes, readOnly: f.readOnly));
+            out.add(
+              FormFieldInfo(
+                index: i,
+                name: name,
+                kind: FormFieldKind.list,
+                page: page,
+                options: [for (var k = 0; k < f.items.count; k++) f.items[k].text],
+                selected: f.selectedIndexes,
+                readOnly: f.readOnly,
+              ),
+            );
           default:
             break;
         }

@@ -144,11 +144,13 @@ Future<Uint8List> jpegPagesToPdf(int count, Future<({Uint8List jpeg, double widt
   return Isolate.run(() async {
     final doc = pw.Document(compress: true);
     for (final pg in pages) {
-      doc.addPage(pw.Page(
-        pageFormat: PdfPageFormat(pg.widthPt, pg.heightPt),
-        margin: pw.EdgeInsets.zero,
-        build: (_) => pw.Image(pw.MemoryImage(pg.jpeg), fit: pw.BoxFit.fill),
-      ));
+      doc.addPage(
+        pw.Page(
+          pageFormat: PdfPageFormat(pg.widthPt, pg.heightPt),
+          margin: pw.EdgeInsets.zero,
+          build: (_) => pw.Image(pw.MemoryImage(pg.jpeg), fit: pw.BoxFit.fill),
+        ),
+      );
     }
     return doc.save();
   });

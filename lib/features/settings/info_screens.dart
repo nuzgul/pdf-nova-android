@@ -11,36 +11,34 @@ class HelpScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.pc;
-    final faqs = [
-      (l.helpFaqOpen, l.helpFaqOpenA),
-      (l.helpFaqCredits, l.helpFaqCreditsA),
-      (l.helpFaqPrivacy, l.helpFaqPrivacyA),
-      (l.helpFaqRedact, l.helpFaqRedactA),
-    ];
+    final faqs = [(l.helpFaqOpen, l.helpFaqOpenA), (l.helpFaqCredits, l.helpFaqCreditsA), (l.helpFaqPrivacy, l.helpFaqPrivacyA), (l.helpFaqRedact, l.helpFaqRedactA)];
     return Scaffold(
       appBar: PaperlyFlowHeader(title: l.helpTitle),
-      body: ListView(padding: const EdgeInsets.all(PSpace.margin), children: [
-        for (final (q, a) in faqs)
-          Padding(
-            padding: const EdgeInsets.only(bottom: PSpace.gutterSm),
-            child: PaperlyCard(
-              padding: EdgeInsets.zero,
-              child: ExpansionTile(
-                shape: const Border(),
-                collapsedShape: const Border(),
-                title: Text(q, style: PType.titleMd.copyWith(color: c.textPrimary)),
-                childrenPadding: const EdgeInsets.fromLTRB(PSpace.md, 0, PSpace.md, PSpace.md),
-                children: [Text(a, style: PType.bodyMd.copyWith(color: c.textSecondary))],
+      body: ListView(
+        padding: const EdgeInsets.all(PSpace.margin),
+        children: [
+          for (final (q, a) in faqs)
+            Padding(
+              padding: const EdgeInsets.only(bottom: PSpace.gutterSm),
+              child: PaperlyCard(
+                padding: EdgeInsets.zero,
+                child: ExpansionTile(
+                  shape: const Border(),
+                  collapsedShape: const Border(),
+                  title: Text(q, style: PType.titleMd.copyWith(color: c.textPrimary)),
+                  childrenPadding: const EdgeInsets.fromLTRB(PSpace.md, 0, PSpace.md, PSpace.md),
+                  children: [Text(a, style: PType.bodyMd.copyWith(color: c.textSecondary))],
+                ),
               ),
             ),
+          const SizedBox(height: PSpace.lg),
+          PaperlySecondaryButton(
+            label: l.helpContact,
+            icon: Icons.mail_outline_rounded,
+            onPressed: () => launchUrl(Uri(scheme: 'mailto', path: AppConfig.supportEmail, query: 'subject=Paperly%20support')),
           ),
-        const SizedBox(height: PSpace.lg),
-        PaperlySecondaryButton(
-          label: l.helpContact,
-          icon: Icons.mail_outline_rounded,
-          onPressed: () => launchUrl(Uri(scheme: 'mailto', path: AppConfig.supportEmail, query: 'subject=Paperly%20support')),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -53,24 +51,45 @@ class AboutScreen extends StatelessWidget {
     final c = context.pc;
     return Scaffold(
       appBar: PaperlyFlowHeader(title: l.aboutTitle),
-      body: ListView(padding: const EdgeInsets.all(PSpace.margin), children: [
-        const SizedBox(height: PSpace.lg),
-        const Center(child: PaperlyBrandMark(size: 96)),
-        const SizedBox(height: PSpace.md),
-        Center(child: Text(l.appName, style: PType.headlineLg.copyWith(color: c.textPrimary))),
-        Center(child: Text(l.settingsVersion('1.0.0'), style: PType.bodySm.copyWith(color: c.textTertiary))),
-        const SizedBox(height: PSpace.lg),
-        Text(l.aboutBody, textAlign: TextAlign.center, style: PType.bodyMd.copyWith(color: c.textSecondary)),
-        const SizedBox(height: PSpace.xl),
-        PaperlySettingsGroup(children: [
-          PaperlySettingsTile(
-            icon: Icons.description_outlined,
-            title: l.aboutLicenses,
-            onTap: () => showLicensePage(context: context, applicationName: l.appName, applicationIcon: const Padding(padding: EdgeInsets.all(8), child: PaperlyBrandMark(size: 48))),
+      body: ListView(
+        padding: const EdgeInsets.all(PSpace.margin),
+        children: [
+          const SizedBox(height: PSpace.lg),
+          const Center(child: PaperlyBrandMark(size: 96)),
+          const SizedBox(height: PSpace.md),
+          Center(
+            child: Text(l.appName, style: PType.headlineLg.copyWith(color: c.textPrimary)),
           ),
-          PaperlySettingsTile(icon: Icons.gavel_outlined, title: l.settingsTerms, onTap: () => launchUrl(Uri.parse(AppConfig.termsUrl), mode: LaunchMode.externalApplication)),
-        ]),
-      ]),
+          Center(
+            child: Text(l.settingsVersion('1.0.0'), style: PType.bodySm.copyWith(color: c.textTertiary)),
+          ),
+          const SizedBox(height: PSpace.lg),
+          Text(
+            l.aboutBody,
+            textAlign: TextAlign.center,
+            style: PType.bodyMd.copyWith(color: c.textSecondary),
+          ),
+          const SizedBox(height: PSpace.xl),
+          PaperlySettingsGroup(
+            children: [
+              PaperlySettingsTile(
+                icon: Icons.description_outlined,
+                title: l.aboutLicenses,
+                onTap: () => showLicensePage(
+                  context: context,
+                  applicationName: l.appName,
+                  applicationIcon: const Padding(padding: EdgeInsets.all(8), child: PaperlyBrandMark(size: 48)),
+                ),
+              ),
+              PaperlySettingsTile(
+                icon: Icons.gavel_outlined,
+                title: l.settingsTerms,
+                onTap: () => launchUrl(Uri.parse(AppConfig.termsUrl), mode: LaunchMode.externalApplication),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -83,35 +102,44 @@ class PrivacyScreen extends StatelessWidget {
     final l = context.l10n;
     final c = context.pc;
     Widget point(IconData icon, String title, String body) => Padding(
-          padding: const EdgeInsets.only(bottom: PSpace.md),
-          child: PaperlyCard(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              PaperlyIconTile(icon: icon, color: c.success, size: 44),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      padding: const EdgeInsets.only(bottom: PSpace.md),
+      child: PaperlyCard(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            PaperlyIconTile(icon: icon, color: c.success, size: 44),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(title, style: PType.titleMd.copyWith(color: c.textPrimary)),
                   const SizedBox(height: 4),
                   Text(body, style: PType.bodyMd.copyWith(color: c.textSecondary)),
-                ]),
+                ],
               ),
-            ]),
-          ),
-        );
+            ),
+          ],
+        ),
+      ),
+    );
     return Scaffold(
       appBar: PaperlyFlowHeader(title: l.settingsPrivacyPolicy),
-      body: ListView(padding: const EdgeInsets.all(PSpace.margin), children: [
-        point(Icons.phonelink_lock_outlined, l.onbPrivacyTitle, l.onbPrivacyBody),
-        point(Icons.cloud_off_outlined, l.settingsCloudProcessing, l.settingsCloudNote),
-        point(Icons.policy_outlined, l.settingsAiRetention, l.settingsAiRetentionValue),
-        point(Icons.help_outline_rounded, l.helpFaqPrivacy, l.helpFaqPrivacyA),
-        const SizedBox(height: PSpace.md),
-        PaperlySecondaryButton(
-          label: l.settingsPrivacyPolicy,
-          icon: Icons.open_in_new_rounded,
-          onPressed: () => launchUrl(Uri.parse(AppConfig.privacyPolicyUrl), mode: LaunchMode.externalApplication),
-        ),
-      ]),
+      body: ListView(
+        padding: const EdgeInsets.all(PSpace.margin),
+        children: [
+          point(Icons.phonelink_lock_outlined, l.onbPrivacyTitle, l.onbPrivacyBody),
+          point(Icons.cloud_off_outlined, l.settingsCloudProcessing, l.settingsCloudNote),
+          point(Icons.policy_outlined, l.settingsAiRetention, l.settingsAiRetentionValue),
+          point(Icons.help_outline_rounded, l.helpFaqPrivacy, l.helpFaqPrivacyA),
+          const SizedBox(height: PSpace.md),
+          PaperlySecondaryButton(
+            label: l.settingsPrivacyPolicy,
+            icon: Icons.open_in_new_rounded,
+            onPressed: () => launchUrl(Uri.parse(AppConfig.privacyPolicyUrl), mode: LaunchMode.externalApplication),
+          ),
+        ],
+      ),
     );
   }
 }

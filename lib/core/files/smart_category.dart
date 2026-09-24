@@ -5,7 +5,21 @@ String? suggestCategory(String fileName, [String firstPageText = '']) {
   final text = firstPageText.length > 4000 ? firstPageText.substring(0, 4000).toLowerCase() : firstPageText.toLowerCase();
   // Ordered: more specific categories first. A file-name hit counts triple.
   const rules = <String, List<String>>{
-    'id_documents': ['passport', 'passeport', 'identity card', 'id card', "carte d'identité", 'carte d’identité', 'cin', 'permis de conduire', 'driving licence', "driver's license", 'جواز', 'بطاقة التعريف', 'بطاقة الهوية'],
+    'id_documents': [
+      'passport',
+      'passeport',
+      'identity card',
+      'id card',
+      "carte d'identité",
+      'carte d’identité',
+      'cin',
+      'permis de conduire',
+      'driving licence',
+      "driver's license",
+      'جواز',
+      'بطاقة التعريف',
+      'بطاقة الهوية',
+    ],
     'invoices': ['invoice', 'facture', 'bill to', 'amount due', 'montant dû', 'فاتورة'],
     'receipts': ['receipt', 'reçu', 'ticket de caisse', 'thank you for your purchase', 'merci de votre visite', 'إيصال', 'وصل'],
     'contracts': ['contract', 'contrat', 'agreement', 'accord', 'terms and conditions', 'hereby', 'parties', 'عقد', 'اتفاقية'],

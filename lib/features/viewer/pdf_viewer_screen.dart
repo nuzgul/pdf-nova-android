@@ -37,6 +37,7 @@ class PdfViewerScreen extends ConsumerStatefulWidget {
 
 class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
   final _controller = PdfViewerController();
+
   /// Created in onViewerReady: PdfTextSearcher needs an attached controller.
   PdfTextSearcher? _searcher;
   final _searchCtrl = TextEditingController();
@@ -177,20 +178,28 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
       context,
       builder: (ctx) => SizedBox(
         height: MediaQuery.sizeOf(ctx).height * .75,
-        child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, PSpace.md),
-            child: Row(children: [Text(l.viewerPages, style: PType.headlineSm), const Spacer(), Text(l.commonPages(_pageCount), style: PType.bodySm)]),
-          ),
-          Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.fromLTRB(PSpace.md, 0, PSpace.md, PSpace.lg),
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 140, childAspectRatio: .68, mainAxisSpacing: 12, crossAxisSpacing: 12),
-              itemCount: doc.pages.length,
-              itemBuilder: (_, i) => _PageThumb(document: doc, pageNumber: i + 1, selected: i + 1 == _page, onTap: () => Navigator.pop(ctx, i + 1)),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, PSpace.md),
+              child: Row(
+                children: [
+                  Text(l.viewerPages, style: PType.headlineSm),
+                  const Spacer(),
+                  Text(l.commonPages(_pageCount), style: PType.bodySm),
+                ],
+              ),
             ),
-          ),
-        ]),
+            Expanded(
+              child: GridView.builder(
+                padding: const EdgeInsets.fromLTRB(PSpace.md, 0, PSpace.md, PSpace.lg),
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 140, childAspectRatio: .68, mainAxisSpacing: 12, crossAxisSpacing: 12),
+                itemCount: doc.pages.length,
+                itemBuilder: (_, i) => _PageThumb(document: doc, pageNumber: i + 1, selected: i + 1 == _page, onTap: () => Navigator.pop(ctx, i + 1)),
+              ),
+            ),
+          ],
+        ),
       ),
     );
     if (page != null) await _goTo(page);
@@ -217,40 +226,53 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
         length: 2,
         child: SizedBox(
           height: MediaQuery.sizeOf(ctx).height * .7,
-          child: Column(children: [
-            TabBar(tabs: [Tab(text: l.viewerBookmarks), Tab(text: l.viewerOutline)]),
-            Expanded(
-              child: TabBarView(children: [
-                StreamBuilder<List<Bookmark>>(
-                  stream: repo.watchBookmarks(widget.docId),
-                  builder: (_, snap) {
-                    final b = snap.data ?? const [];
-                    if (b.isEmpty) return PaperlyEmptyState(icon: Icons.bookmark_border_rounded, title: l.viewerNoBookmarks, message: l.viewerNoBookmarksBody);
-                    return ListView(children: [
-                      for (final bm in b)
-                        ListTile(
-                          leading: const Icon(Icons.bookmark_rounded),
-                          title: Text(l.commonPageOf(bm.page, _pageCount)),
-                          trailing: IconButton(tooltip: l.commonDelete, icon: const Icon(Icons.close_rounded), onPressed: () => repo.toggleBookmark(widget.docId, bm.page)),
-                          onTap: () => Navigator.pop(ctx, bm.page),
-                        ),
-                    ]);
-                  },
-                ),
-                flat.isEmpty
-                    ? PaperlyEmptyState(icon: Icons.segment_rounded, title: l.viewerNoOutline)
-                    : ListView(children: [
-                        for (final (depth, n) in flat)
-                          ListTile(
-                            contentPadding: EdgeInsetsDirectional.only(start: 16.0 + depth * 16, end: 16),
-                            title: Text(n.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-                            trailing: n.dest == null ? null : Text('${n.dest!.pageNumber}', style: PType.bodySm),
-                            onTap: () => Navigator.pop(ctx, n.dest),
+          child: Column(
+            children: [
+              TabBar(
+                tabs: [
+                  Tab(text: l.viewerBookmarks),
+                  Tab(text: l.viewerOutline),
+                ],
+              ),
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    StreamBuilder<List<Bookmark>>(
+                      stream: repo.watchBookmarks(widget.docId),
+                      builder: (_, snap) {
+                        final b = snap.data ?? const [];
+                        if (b.isEmpty) return PaperlyEmptyState(icon: Icons.bookmark_border_rounded, title: l.viewerNoBookmarks, message: l.viewerNoBookmarksBody);
+                        return ListView(
+                          children: [
+                            for (final bm in b)
+                              ListTile(
+                                leading: const Icon(Icons.bookmark_rounded),
+                                title: Text(l.commonPageOf(bm.page, _pageCount)),
+                                trailing: IconButton(tooltip: l.commonDelete, icon: const Icon(Icons.close_rounded), onPressed: () => repo.toggleBookmark(widget.docId, bm.page)),
+                                onTap: () => Navigator.pop(ctx, bm.page),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                    flat.isEmpty
+                        ? PaperlyEmptyState(icon: Icons.segment_rounded, title: l.viewerNoOutline)
+                        : ListView(
+                            children: [
+                              for (final (depth, n) in flat)
+                                ListTile(
+                                  contentPadding: EdgeInsetsDirectional.only(start: 16.0 + depth * 16, end: 16),
+                                  title: Text(n.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+                                  trailing: n.dest == null ? null : Text('${n.dest!.pageNumber}', style: PType.bodySm),
+                                  onTap: () => Navigator.pop(ctx, n.dest),
+                                ),
+                            ],
                           ),
-                      ]),
-              ]),
-            ),
-          ]),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -278,11 +300,13 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
         child: RadioGroup<ViewerMode>(
           groupValue: _mode,
           onChanged: (v) => Navigator.pop(ctx, v),
-          child: Column(children: [
-            RadioListTile(value: ViewerMode.continuous, title: Text(l.viewerContinuous)),
-            RadioListTile(value: ViewerMode.horizontal, title: Text(l.viewerHorizontal)),
-            RadioListTile(value: ViewerMode.single, title: Text(l.viewerSingle)),
-          ]),
+          child: Column(
+            children: [
+              RadioListTile(value: ViewerMode.continuous, title: Text(l.viewerContinuous)),
+              RadioListTile(value: ViewerMode.horizontal, title: Text(l.viewerHorizontal)),
+              RadioListTile(value: ViewerMode.single, title: Text(l.viewerSingle)),
+            ],
+          ),
         ),
       ),
     );
@@ -308,67 +332,68 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
       context,
       builder: (ctx) => SafeArea(
         child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            item(Icons.low_priority_rounded, l.viewerGoToPage, () {
-              Navigator.pop(ctx);
-              _jumpToPageDialog();
-            }),
-            item(Icons.segment_rounded, '${l.viewerBookmarks} & ${l.viewerOutline}', () {
-              Navigator.pop(ctx);
-              _showOutlineAndBookmarks();
-            }),
-            item(Icons.view_carousel_outlined, l.settingsViewerMode, () {
-              Navigator.pop(ctx);
-              _chooseMode();
-            }),
-            item(_reading ? Icons.fullscreen_exit_rounded : Icons.menu_book_outlined, _reading ? l.viewerExitReading : l.toolReadingMode, () {
-              Navigator.pop(ctx);
-              setState(() => _reading = !_reading);
-              _applyReadingMode();
-            }),
-            SwitchListTile(
-              secondary: const Icon(Icons.nightlight_outlined),
-              title: Text(l.settingsNightReading),
-              value: s.nightReading,
-              onChanged: (v) {
-                ctl.update((s) => s.copyWith(nightReading: v));
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              item(Icons.low_priority_rounded, l.viewerGoToPage, () {
                 Navigator.pop(ctx);
-              },
-            ),
-            SwitchListTile(
-              secondary: const Icon(Icons.screen_lock_rotation_outlined),
-              title: Text(l.viewerLockOrientation),
-              value: s.lockOrientation,
-              onChanged: (v) {
-                ctl.update((s) => s.copyWith(lockOrientation: v));
-                final o = MediaQuery.orientationOf(context);
-                SystemChrome.setPreferredOrientations(v
-                    ? (o == Orientation.portrait ? [DeviceOrientation.portraitUp] : [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight])
-                    : []);
+                _jumpToPageDialog();
+              }),
+              item(Icons.segment_rounded, '${l.viewerBookmarks} & ${l.viewerOutline}', () {
                 Navigator.pop(ctx);
-              },
-            ),
-            item(Icons.record_voice_over_outlined, l.toolReadAloud, () {
-              Navigator.pop(ctx);
-              launchTool(context, ref, toolById('read_aloud').withQuery({'page': '$_page'}), docId: d.id);
-            }),
-            item(Icons.auto_fix_high_outlined, l.viewerMoreTools, () {
-              Navigator.pop(ctx);
-              context.go('/tools');
-            }),
-            item(Icons.print_outlined, l.viewerPrint, () {
-              Navigator.pop(ctx);
-              _print();
-            }),
-            item(Icons.save_alt_rounded, l.docActionSaveToDevice, () {
-              Navigator.pop(ctx);
-              saveCopyToDevice(context, d.path);
-            }),
-            item(Icons.info_outline_rounded, l.docActionDetails, () {
-              Navigator.pop(ctx);
-              showDocumentDetails(context, d);
-            }),
-          ]),
+                _showOutlineAndBookmarks();
+              }),
+              item(Icons.view_carousel_outlined, l.settingsViewerMode, () {
+                Navigator.pop(ctx);
+                _chooseMode();
+              }),
+              item(_reading ? Icons.fullscreen_exit_rounded : Icons.menu_book_outlined, _reading ? l.viewerExitReading : l.toolReadingMode, () {
+                Navigator.pop(ctx);
+                setState(() => _reading = !_reading);
+                _applyReadingMode();
+              }),
+              SwitchListTile(
+                secondary: const Icon(Icons.nightlight_outlined),
+                title: Text(l.settingsNightReading),
+                value: s.nightReading,
+                onChanged: (v) {
+                  ctl.update((s) => s.copyWith(nightReading: v));
+                  Navigator.pop(ctx);
+                },
+              ),
+              SwitchListTile(
+                secondary: const Icon(Icons.screen_lock_rotation_outlined),
+                title: Text(l.viewerLockOrientation),
+                value: s.lockOrientation,
+                onChanged: (v) {
+                  ctl.update((s) => s.copyWith(lockOrientation: v));
+                  final o = MediaQuery.orientationOf(context);
+                  SystemChrome.setPreferredOrientations(v ? (o == Orientation.portrait ? [DeviceOrientation.portraitUp] : [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]) : []);
+                  Navigator.pop(ctx);
+                },
+              ),
+              item(Icons.record_voice_over_outlined, l.toolReadAloud, () {
+                Navigator.pop(ctx);
+                launchTool(context, ref, toolById('read_aloud').withQuery({'page': '$_page'}), docId: d.id);
+              }),
+              item(Icons.auto_fix_high_outlined, l.viewerMoreTools, () {
+                Navigator.pop(ctx);
+                context.go('/tools');
+              }),
+              item(Icons.print_outlined, l.viewerPrint, () {
+                Navigator.pop(ctx);
+                _print();
+              }),
+              item(Icons.save_alt_rounded, l.docActionSaveToDevice, () {
+                Navigator.pop(ctx);
+                saveCopyToDevice(context, d.path);
+              }),
+              item(Icons.info_outline_rounded, l.docActionDetails, () {
+                Navigator.pop(ctx);
+                showDocumentDetails(context, d);
+              }),
+            ],
+          ),
         ),
       ),
     );
@@ -385,9 +410,17 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     final bookmarks = ref.watch(_bookmarksProvider(widget.docId)).value ?? const <int>{};
     final wide = MediaQuery.sizeOf(context).width >= 840;
 
-    if (!_passwordResolved) return Scaffold(backgroundColor: c.pageBackdrop, body: const Center(child: CircularProgressIndicator()));
+    if (!_passwordResolved) {
+      return Scaffold(
+        backgroundColor: c.pageBackdrop,
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
     if (d == null) {
-      return Scaffold(appBar: PaperlyFlowHeader(title: l.toolReader), body: PaperlyErrorState(title: l.errTitle, message: l.errFileNotFound));
+      return Scaffold(
+        appBar: PaperlyFlowHeader(title: l.toolReader),
+        body: PaperlyErrorState(title: l.errTitle, message: l.errFileNotFound),
+      );
     }
 
     final showChrome = _chrome || !_reading;
@@ -446,40 +479,47 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
       ),
     );
 
-    final body = Stack(children: [
-      Positioned.fill(
-        child: settings.nightReading
-            ? ColorFiltered(
-                // Warm invert: dims white paper for night reading; purely visual, the file is untouched.
-                colorFilter: const ColorFilter.matrix([
-                  -0.85, 0, 0, 0, 230, //
-                  0, -0.85, 0, 0, 215, //
-                  0, 0, -0.85, 0, 190, //
-                  0, 0, 0, 1, 0,
-                ]),
-                child: viewer,
-              )
-            : viewer,
-      ),
-      if (_pageCount > 1 && showChrome && _mode == ViewerMode.continuous)
-        PositionedDirectional(end: 6, top: 24, bottom: 120, child: _PageScrubber(page: _page, count: _pageCount, onJump: _goTo)),
-      if (showChrome)
-        Positioned(
-          left: PSpace.md,
-          right: PSpace.md,
-          bottom: 12,
-          child: SafeArea(
-            top: false,
-            child: _ActionDock(
-              onPages: _showThumbnails,
-              onAnnotate: () => launchTool(context, ref, toolById('annotate'), docId: d.id),
-              onSign: () => launchTool(context, ref, toolById('sign'), docId: d.id),
-              onAsk: () => launchTool(context, ref, toolById('ask_pdf'), docId: d.id),
-              onShare: () => shareFiles(context, [d.path]),
+    final body = Stack(
+      children: [
+        Positioned.fill(
+          child: settings.nightReading
+              ? ColorFiltered(
+                  // Warm invert: dims white paper for night reading; purely visual, the file is untouched.
+                  colorFilter: const ColorFilter.matrix([
+                    -0.85, 0, 0, 0, 230, //
+                    0, -0.85, 0, 0, 215, //
+                    0, 0, -0.85, 0, 190, //
+                    0, 0, 0, 1, 0,
+                  ]),
+                  child: viewer,
+                )
+              : viewer,
+        ),
+        if (_pageCount > 1 && showChrome && _mode == ViewerMode.continuous)
+          PositionedDirectional(
+            end: 6,
+            top: 24,
+            bottom: 120,
+            child: _PageScrubber(page: _page, count: _pageCount, onJump: _goTo),
+          ),
+        if (showChrome)
+          Positioned(
+            left: PSpace.md,
+            right: PSpace.md,
+            bottom: 12,
+            child: SafeArea(
+              top: false,
+              child: _ActionDock(
+                onPages: _showThumbnails,
+                onAnnotate: () => launchTool(context, ref, toolById('annotate'), docId: d.id),
+                onSign: () => launchTool(context, ref, toolById('sign'), docId: d.id),
+                onAsk: () => launchTool(context, ref, toolById('ask_pdf'), docId: d.id),
+                onShare: () => shareFiles(context, [d.path]),
+              ),
             ),
           ),
-        ),
-    ]);
+      ],
+    );
 
     return PopScope(
       canPop: !_searching,
@@ -496,111 +536,144 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                   elevation: 0,
                   child: SafeArea(
                     bottom: false,
-                    child: Column(children: [
-                      SizedBox(height: 72, child: _searching ? _searchBar(c) : _titleBar(c, d, bookmarks.contains(_page))),
-                      LinearProgressIndicator(value: _pageCount == 0 ? 0 : _page / _pageCount, minHeight: 3, semanticsLabel: l.viewerReadingProgress),
-                    ]),
+                    child: Column(
+                      children: [
+                        SizedBox(height: 72, child: _searching ? _searchBar(c) : _titleBar(c, d, bookmarks.contains(_page))),
+                        LinearProgressIndicator(value: _pageCount == 0 ? 0 : _page / _pageCount, minHeight: 3, semanticsLabel: l.viewerReadingProgress),
+                      ],
+                    ),
                   ),
                 ),
               )
             : null,
         body: wide
-            ? Row(children: [
-                if (_controller.isReady) SizedBox(width: 132, child: _ThumbRail(controller: _controller, page: _page, onTap: _goTo)),
-                Expanded(child: body),
-              ])
+            ? Row(
+                children: [
+                  if (_controller.isReady)
+                    SizedBox(
+                      width: 132,
+                      child: _ThumbRail(controller: _controller, page: _page, onTap: _goTo),
+                    ),
+                  Expanded(child: body),
+                ],
+              )
             : body,
       ),
     );
   }
 
   Widget _titleBar(PaperlyColors c, Document d, bool bookmarked) {
-    return Row(children: [
-      const SizedBox(width: 4),
-      PaperlyIconButton(icon: Icons.arrow_back_rounded, tooltip: MaterialLocalizations.of(context).backButtonTooltip, color: c.textPrimary, onPressed: () => Navigator.of(context).maybePop()),
-      Expanded(
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Icon(Icons.description_outlined, size: 18, color: c.brand),
-            const SizedBox(width: 6),
-            Expanded(child: Text(d.displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.titleMd.copyWith(color: c.textPrimary, fontSize: 18))),
-          ]),
-          const SizedBox(height: 4),
-          Row(children: [
-            Semantics(
-              button: true,
-              label: context.l10n.viewerGoToPage,
-              child: InkWell(
-                onTap: _jumpToPageDialog,
-                borderRadius: BorderRadius.circular(PRadius.pill),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                  decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.pill)),
-                  child: Text('$_page / ${_pageCount == 0 ? '–' : _pageCount}', style: PType.labelLg.copyWith(color: c.textSecondary, fontFeatures: const [FontFeature.tabularFigures()])),
-                ),
+    return Row(
+      children: [
+        const SizedBox(width: 4),
+        PaperlyIconButton(icon: Icons.arrow_back_rounded, tooltip: MaterialLocalizations.of(context).backButtonTooltip, color: c.textPrimary, onPressed: () => Navigator.of(context).maybePop()),
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.description_outlined, size: 18, color: c.brand),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      d.displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: PType.titleMd.copyWith(color: c.textPrimary, fontSize: 18),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            if (d.encrypted) ...[const SizedBox(width: 8), PaperlyTag(context.l10n.tagEncrypted, icon: Icons.lock_outline_rounded, tone: TagTone.success)],
-          ]),
-        ]),
-      ),
-      PaperlyIconButton(icon: Icons.search_rounded, tooltip: context.l10n.commonSearch, onPressed: _toggleSearch),
-      PaperlyIconButton(
-        icon: bookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-        tooltip: bookmarked ? context.l10n.viewerRemoveBookmark : context.l10n.viewerAddBookmark,
-        color: c.brand,
-        onPressed: () => ref.read(documentRepositoryProvider).toggleBookmark(widget.docId, _page),
-      ),
-      PaperlyIconButton(icon: Icons.more_vert_rounded, tooltip: context.l10n.viewerMore, onPressed: _more),
-    ]);
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Semantics(
+                    button: true,
+                    label: context.l10n.viewerGoToPage,
+                    child: InkWell(
+                      onTap: _jumpToPageDialog,
+                      borderRadius: BorderRadius.circular(PRadius.pill),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                        decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.pill)),
+                        child: Text(
+                          '$_page / ${_pageCount == 0 ? '–' : _pageCount}',
+                          style: PType.labelLg.copyWith(color: c.textSecondary, fontFeatures: const [FontFeature.tabularFigures()]),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (d.encrypted) ...[const SizedBox(width: 8), PaperlyTag(context.l10n.tagEncrypted, icon: Icons.lock_outline_rounded, tone: TagTone.success)],
+                ],
+              ),
+            ],
+          ),
+        ),
+        PaperlyIconButton(icon: Icons.search_rounded, tooltip: context.l10n.commonSearch, onPressed: _toggleSearch),
+        PaperlyIconButton(
+          icon: bookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+          tooltip: bookmarked ? context.l10n.viewerRemoveBookmark : context.l10n.viewerAddBookmark,
+          color: c.brand,
+          onPressed: () => ref.read(documentRepositoryProvider).toggleBookmark(widget.docId, _page),
+        ),
+        PaperlyIconButton(icon: Icons.more_vert_rounded, tooltip: context.l10n.viewerMore, onPressed: _more),
+      ],
+    );
   }
 
   Widget _searchBar(PaperlyColors c) {
     final searcher = _searcher;
     final matches = searcher?.matches.length ?? 0;
     final idx = searcher?.currentIndex;
-    return Row(children: [
-      const SizedBox(width: 4),
-      PaperlyIconButton(icon: Icons.close_rounded, tooltip: context.l10n.commonClose, onPressed: _toggleSearch),
-      Expanded(
-        child: TextField(
-          controller: _searchCtrl,
-          focusNode: _searchFocus,
-          textInputAction: TextInputAction.search,
-          decoration: InputDecoration(
-            hintText: context.l10n.viewerSearchHint,
-            isDense: true,
-            suffixIcon: searcher?.isSearching ?? false ? const Padding(padding: EdgeInsets.all(12), child: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))) : null,
-          ),
-          onSubmitted: (v) {
-            if (v.trim().isEmpty || searcher == null) return;
-            if (searcher.pattern == v) {
-              searcher.goToNextMatch();
-            } else {
-              searcher.startTextSearch(v, caseInsensitive: true, goToFirstMatch: true);
-            }
-          },
-        ),
-      ),
-      Semantics(
-        liveRegion: true,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Text(
-            matches == 0 ? (_searchCtrl.text.isEmpty || (searcher?.isSearching ?? false) ? '' : context.l10n.viewerNoMatches) : '${(idx ?? 0) + 1} / $matches',
-            style: PType.labelLg.copyWith(color: c.textSecondary, fontFeatures: const [FontFeature.tabularFigures()]),
+    return Row(
+      children: [
+        const SizedBox(width: 4),
+        PaperlyIconButton(icon: Icons.close_rounded, tooltip: context.l10n.commonClose, onPressed: _toggleSearch),
+        Expanded(
+          child: TextField(
+            controller: _searchCtrl,
+            focusNode: _searchFocus,
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              hintText: context.l10n.viewerSearchHint,
+              isDense: true,
+              suffixIcon: searcher?.isSearching ?? false
+                  ? const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                    )
+                  : null,
+            ),
+            onSubmitted: (v) {
+              if (v.trim().isEmpty || searcher == null) return;
+              if (searcher.pattern == v) {
+                searcher.goToNextMatch();
+              } else {
+                searcher.startTextSearch(v, caseInsensitive: true, goToFirstMatch: true);
+              }
+            },
           ),
         ),
-      ),
-      PaperlyIconButton(icon: Icons.keyboard_arrow_up_rounded, tooltip: context.l10n.viewerPrevMatch, onPressed: matches == 0 ? null : searcher!.goToPrevMatch),
-      PaperlyIconButton(icon: Icons.keyboard_arrow_down_rounded, tooltip: context.l10n.viewerNextMatch, onPressed: matches == 0 ? null : searcher!.goToNextMatch),
-    ]);
+        Semantics(
+          liveRegion: true,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Text(
+              matches == 0 ? (_searchCtrl.text.isEmpty || (searcher?.isSearching ?? false) ? '' : context.l10n.viewerNoMatches) : '${(idx ?? 0) + 1} / $matches',
+              style: PType.labelLg.copyWith(color: c.textSecondary, fontFeatures: const [FontFeature.tabularFigures()]),
+            ),
+          ),
+        ),
+        PaperlyIconButton(icon: Icons.keyboard_arrow_up_rounded, tooltip: context.l10n.viewerPrevMatch, onPressed: matches == 0 ? null : searcher!.goToPrevMatch),
+        PaperlyIconButton(icon: Icons.keyboard_arrow_down_rounded, tooltip: context.l10n.viewerNextMatch, onPressed: matches == 0 ? null : searcher!.goToNextMatch),
+      ],
+    );
   }
 }
 
-final _bookmarksProvider = StreamProvider.autoDispose.family<Set<int>, String>(
-  (ref, id) => ref.watch(documentRepositoryProvider).watchBookmarks(id).map((l) => {for (final b in l) b.page}),
-);
+final _bookmarksProvider = StreamProvider.autoDispose.family<Set<int>, String>((ref, id) => ref.watch(documentRepositoryProvider).watchBookmarks(id).map((l) => {for (final b in l) b.page}));
 
 /// Right-edge page scrubber ("P. 12 … 48") from the Stitch viewer.
 class _PageScrubber extends StatelessWidget {
@@ -616,26 +689,28 @@ class _PageScrubber extends StatelessWidget {
       width: 44,
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(color: c.glass, borderRadius: BorderRadius.circular(PRadius.pill), boxShadow: PShadow.card(c)),
-      child: Column(children: [
-        Icon(Icons.unfold_more_rounded, size: 18, color: c.textSecondary),
-        Text('P. $page', style: PType.labelSm.copyWith(color: c.brand)),
-        Expanded(
-          child: RotatedBox(
-            quarterTurns: 1,
-            child: SliderTheme(
-              data: SliderTheme.of(context).copyWith(trackHeight: 4, thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7), overlayShape: SliderComponentShape.noOverlay),
-              child: Slider(
-                value: page.toDouble().clamp(1, count.toDouble()),
-                min: 1,
-                max: count.toDouble(),
-                semanticFormatterCallback: (v) => context.l10n.commonPageOf(v.round(), count),
-                onChanged: (v) => onJump(v.round()),
+      child: Column(
+        children: [
+          Icon(Icons.unfold_more_rounded, size: 18, color: c.textSecondary),
+          Text('P. $page', style: PType.labelSm.copyWith(color: c.brand)),
+          Expanded(
+            child: RotatedBox(
+              quarterTurns: 1,
+              child: SliderTheme(
+                data: SliderTheme.of(context).copyWith(trackHeight: 4, thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7), overlayShape: SliderComponentShape.noOverlay),
+                child: Slider(
+                  value: page.toDouble().clamp(1, count.toDouble()),
+                  min: 1,
+                  max: count.toDouble(),
+                  semanticFormatterCallback: (v) => context.l10n.commonPageOf(v.round(), count),
+                  onChanged: (v) => onJump(v.round()),
+                ),
               ),
             ),
           ),
-        ),
-        Text('$count', style: PType.labelSm.copyWith(color: c.textTertiary)),
-      ]),
+          Text('$count', style: PType.labelSm.copyWith(color: c.textTertiary)),
+        ],
+      ),
     );
   }
 }
@@ -653,56 +728,73 @@ class _ActionDock extends StatelessWidget {
     final l = context.l10n;
     final c = context.pc;
     Widget btn(IconData i, String label, VoidCallback f) => Expanded(
-          child: Semantics(
-            button: true,
-            label: label,
-            excludeSemantics: true,
-            child: InkResponse(
-              onTap: f,
-              radius: 32,
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(i, color: c.textPrimary),
-                const SizedBox(height: 2),
-                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.labelMd.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600)),
-              ]),
-            ),
+      child: Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        child: InkResponse(
+          onTap: f,
+          radius: 32,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(i, color: c.textPrimary),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: PType.labelMd.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600),
+              ),
+            ],
           ),
-        );
+        ),
+      ),
+    );
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: Container(
           height: 72,
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(color: c.glass, borderRadius: BorderRadius.circular(PRadius.pill), border: Border.all(color: c.border), boxShadow: PShadow.modal(c)),
-          child: Row(children: [
-            btn(Icons.view_sidebar_outlined, l.viewerPages, onPages),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Semantics(
-                button: true,
-                label: l.viewerAnnotate,
-                excludeSemantics: true,
-                child: Pressable(
-                  onTap: onAnnotate,
-                  borderRadius: BorderRadius.circular(PRadius.pill),
-                  child: Container(
-                    height: 52,
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    decoration: BoxDecoration(color: c.brandStrong, borderRadius: BorderRadius.circular(PRadius.pill), boxShadow: PShadow.bloom(c)),
-                    child: Row(children: [
-                      const Icon(Icons.edit_note_rounded, color: Colors.white),
-                      const SizedBox(width: 8),
-                      Text(l.viewerAnnotate, style: PType.titleMd.copyWith(color: Colors.white)),
-                    ]),
+          decoration: BoxDecoration(
+            color: c.glass,
+            borderRadius: BorderRadius.circular(PRadius.pill),
+            border: Border.all(color: c.border),
+            boxShadow: PShadow.modal(c),
+          ),
+          child: Row(
+            children: [
+              btn(Icons.view_sidebar_outlined, l.viewerPages, onPages),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Semantics(
+                  button: true,
+                  label: l.viewerAnnotate,
+                  excludeSemantics: true,
+                  child: Pressable(
+                    onTap: onAnnotate,
+                    borderRadius: BorderRadius.circular(PRadius.pill),
+                    child: Container(
+                      height: 52,
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      decoration: BoxDecoration(color: c.brandStrong, borderRadius: BorderRadius.circular(PRadius.pill), boxShadow: PShadow.bloom(c)),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.edit_note_rounded, color: Colors.white),
+                          const SizedBox(width: 8),
+                          Text(l.viewerAnnotate, style: PType.titleMd.copyWith(color: Colors.white)),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-            btn(Icons.draw_outlined, l.qaSign, onSign),
-            btn(Icons.smart_toy_outlined, l.viewerAskAi, onAsk),
-            btn(Icons.ios_share_rounded, l.commonShare, onShare),
-          ]),
+              btn(Icons.draw_outlined, l.qaSign, onSign),
+              btn(Icons.smart_toy_outlined, l.viewerAskAi, onAsk),
+              btn(Icons.ios_share_rounded, l.commonShare, onShare),
+            ],
+          ),
         ),
       ),
     );
@@ -726,21 +818,26 @@ class _PageThumb extends StatelessWidget {
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
-        child: Column(children: [
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(PRadius.badge),
-                border: Border.all(color: selected ? c.brand : c.border, width: selected ? 2.5 : 1),
+        child: Column(
+          children: [
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(PRadius.badge),
+                  border: Border.all(color: selected ? c.brand : c.border, width: selected ? 2.5 : 1),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: PdfPageView(document: document, pageNumber: pageNumber, maximumDpi: 48),
               ),
-              clipBehavior: Clip.antiAlias,
-              child: PdfPageView(document: document, pageNumber: pageNumber, maximumDpi: 48),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text('$pageNumber', style: PType.labelMd.copyWith(color: selected ? c.brand : c.textSecondary, fontWeight: FontWeight.w600)),
-        ]),
+            const SizedBox(height: 4),
+            Text(
+              '$pageNumber',
+              style: PType.labelMd.copyWith(color: selected ? c.brand : c.textSecondary, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -762,7 +859,10 @@ class _ThumbRail extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         itemCount: doc.pages.length,
         itemExtent: 164,
-        itemBuilder: (_, i) => Padding(padding: const EdgeInsets.only(bottom: 12), child: _PageThumb(document: doc, pageNumber: i + 1, selected: i + 1 == page, onTap: () => onTap(i + 1))),
+        itemBuilder: (_, i) => Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _PageThumb(document: doc, pageNumber: i + 1, selected: i + 1 == page, onTap: () => onTap(i + 1)),
+        ),
       ),
     );
   }

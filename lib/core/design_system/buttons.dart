@@ -49,16 +49,7 @@ class _PressableState extends State<Pressable> {
 }
 
 class PaperlyPrimaryButton extends StatelessWidget {
-  const PaperlyPrimaryButton({
-    super.key,
-    required this.label,
-    this.onPressed,
-    this.icon,
-    this.loading = false,
-    this.expand = true,
-    this.trailing,
-    this.destructive = false,
-  });
+  const PaperlyPrimaryButton({super.key, required this.label, this.onPressed, this.icon, this.loading = false, this.expand = true, this.trailing, this.destructive = false});
 
   final String label;
   final VoidCallback? onPressed;
@@ -77,16 +68,15 @@ class PaperlyPrimaryButton extends StatelessWidget {
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (loading)
-          const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-        else if (icon != null)
-          Icon(icon, size: 20, color: Colors.white),
+        if (loading) const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) else if (icon != null) Icon(icon, size: 20, color: Colors.white),
         if (loading || icon != null) const SizedBox(width: 10),
         Flexible(
-          child: Text(label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: PType.titleMd.copyWith(color: Colors.white, fontSize: 15)),
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: PType.titleMd.copyWith(color: Colors.white, fontSize: 15),
+          ),
         ),
         if (trailing != null) ...[const SizedBox(width: 10), trailing!],
       ],
@@ -146,7 +136,12 @@ class PaperlySecondaryButton extends StatelessWidget {
             children: [
               if (icon != null) ...[Icon(icon, size: 20, color: fg), const SizedBox(width: 8)],
               Flexible(
-                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.labelLg.copyWith(color: fg, fontWeight: FontWeight.w600)),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: PType.labelLg.copyWith(color: fg, fontWeight: FontWeight.w600),
+                ),
               ),
             ],
           ),
@@ -158,16 +153,7 @@ class PaperlySecondaryButton extends StatelessWidget {
 
 /// Circular 44px icon button on a soft container (header back/search/actions).
 class PaperlyIconButton extends StatelessWidget {
-  const PaperlyIconButton({
-    super.key,
-    required this.icon,
-    required this.tooltip,
-    this.onPressed,
-    this.filled = false,
-    this.tinted = false,
-    this.size = 44,
-    this.color,
-  });
+  const PaperlyIconButton({super.key, required this.icon, required this.tooltip, this.onPressed, this.filled = false, this.tinted = false, this.size = 44, this.color});
   final IconData icon;
   final String tooltip;
   final VoidCallback? onPressed;
@@ -197,7 +183,10 @@ class PaperlyIconButton extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: onPressed,
-                child: SizedBox.square(dimension: size, child: Icon(icon, color: fg, size: size * .52)),
+                child: SizedBox.square(
+                  dimension: size,
+                  child: Icon(icon, color: fg, size: size * .52),
+                ),
               ),
             ),
           ),
@@ -249,7 +238,11 @@ class PaperlySearchField extends StatelessWidget {
         prefixIcon: Icon(Icons.search_rounded, color: c.textSecondary),
         suffixIcon: onFilter == null
             ? null
-            : IconButton(tooltip: MaterialLocalizations.of(context).searchFieldLabel, icon: Icon(Icons.tune_rounded, color: c.textTertiary), onPressed: onFilter),
+            : IconButton(
+                tooltip: MaterialLocalizations.of(context).searchFieldLabel,
+                icon: Icon(Icons.tune_rounded, color: c.textTertiary),
+                onPressed: onFilter,
+              ),
         contentPadding: const EdgeInsets.symmetric(vertical: 16),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(PRadius.card), borderSide: BorderSide.none),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(PRadius.card), borderSide: BorderSide.none),
@@ -287,25 +280,28 @@ class PaperlyFilterChip extends StatelessWidget {
           duration: PMotion.base,
           constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            color: selected ? c.brandStrong : c.containerHigh.withValues(alpha: .7),
-            borderRadius: BorderRadius.circular(PRadius.pill),
-          ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (icon != null) ...[Icon(icon, size: 16, color: selected ? Colors.white : c.warning), const SizedBox(width: 6)],
-            Text(label, style: PType.labelLg.copyWith(color: fg, fontWeight: FontWeight.w600)),
-            if (count != null) ...[
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-                decoration: BoxDecoration(
-                  color: selected ? Colors.white.withValues(alpha: .22) : c.card.withValues(alpha: .6),
-                  borderRadius: BorderRadius.circular(PRadius.pill),
-                ),
-                child: Text('$count', style: PType.labelMd.copyWith(color: fg, fontWeight: FontWeight.w600)),
+          decoration: BoxDecoration(color: selected ? c.brandStrong : c.containerHigh.withValues(alpha: .7), borderRadius: BorderRadius.circular(PRadius.pill)),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[Icon(icon, size: 16, color: selected ? Colors.white : c.warning), const SizedBox(width: 6)],
+              Text(
+                label,
+                style: PType.labelLg.copyWith(color: fg, fontWeight: FontWeight.w600),
               ),
+              if (count != null) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                  decoration: BoxDecoration(color: selected ? Colors.white.withValues(alpha: .22) : c.card.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.pill)),
+                  child: Text(
+                    '$count',
+                    style: PType.labelMd.copyWith(color: fg, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
             ],
-          ]),
+          ),
         ),
       ),
     );
@@ -344,20 +340,19 @@ class PaperlySegmented<T> extends StatelessWidget {
                       borderRadius: BorderRadius.circular(PRadius.sm + 2),
                       boxShadow: s.value == value ? PShadow.card(c) : null,
                     ),
-                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      if (s.icon != null) ...[
-                        Icon(s.icon, size: 18, color: s.value == value ? c.brand : c.textSecondary),
-                        const SizedBox(width: 6),
-                      ],
-                      Flexible(
-                        child: Text(s.label,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (s.icon != null) ...[Icon(s.icon, size: 18, color: s.value == value ? c.brand : c.textSecondary), const SizedBox(width: 6)],
+                        Flexible(
+                          child: Text(
+                            s.label,
                             overflow: TextOverflow.ellipsis,
-                            style: PType.labelLg.copyWith(
-                              color: s.value == value ? c.textPrimary : c.textSecondary,
-                              fontWeight: s.value == value ? FontWeight.w600 : FontWeight.w500,
-                            )),
-                      ),
-                    ]),
+                            style: PType.labelLg.copyWith(color: s.value == value ? c.textPrimary : c.textSecondary, fontWeight: s.value == value ? FontWeight.w600 : FontWeight.w500),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

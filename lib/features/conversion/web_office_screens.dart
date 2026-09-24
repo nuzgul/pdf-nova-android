@@ -50,19 +50,22 @@ class _WebToPdfScreenState extends State<WebToPdfScreen> {
         final name = DocumentRepository.sanitizeFileName(r.title ?? uri.host);
         return ToolOutput([ToolResultFile(name: '$name.pdf', sourceType: SourceType.converted, bytes: r.pdf)]);
       },
-      body: ListView(padding: const EdgeInsets.all(PSpace.md), children: [
-        TextField(
-          controller: _url,
-          keyboardType: TextInputType.url,
-          autocorrect: false,
-          decoration: InputDecoration(hintText: 'https://example.com/article', prefixIcon: const Icon(Icons.public_rounded), errorText: _url.text.isNotEmpty && uri == null ? l.webInvalidUrl : null),
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: PSpace.md),
-        EditorInfoBar(icon: Icons.shield_outlined, text: l.webPrivacy),
-        const SizedBox(height: PSpace.sm),
-        Text(l.webLimits, style: PType.labelMd.copyWith(color: c.textTertiary)),
-      ]),
+      body: ListView(
+        padding: const EdgeInsets.all(PSpace.md),
+        children: [
+          TextField(
+            controller: _url,
+            keyboardType: TextInputType.url,
+            autocorrect: false,
+            decoration: InputDecoration(hintText: 'https://example.com/article', prefixIcon: const Icon(Icons.public_rounded), errorText: _url.text.isNotEmpty && uri == null ? l.webInvalidUrl : null),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: PSpace.md),
+          EditorInfoBar(icon: Icons.shield_outlined, text: l.webPrivacy),
+          const SizedBox(height: PSpace.sm),
+          Text(l.webLimits, style: PType.labelMd.copyWith(color: c.textTertiary)),
+        ],
+      ),
     );
   }
 }
@@ -92,9 +95,9 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
   }
 
   void _set(File f, String name) => setState(() {
-        _file = f;
-        _name = name;
-      });
+    _file = f;
+    _name = name;
+  });
 
   Future<void> _pick() async {
     if (widget.fromPdf) {
@@ -116,7 +119,14 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
   Future<bool> _consent() async {
     if (ref.read(settingsProvider).cloudConversionConsent) return true;
     final l = context.l10n;
-    final ok = await showPaperlyConfirm(context, title: l.convertConsentTitle, message: l.convertConsentBody, confirmLabel: l.aiConsentAllow, cancelLabel: l.aiConsentNotNow, icon: Icons.cloud_upload_outlined);
+    final ok = await showPaperlyConfirm(
+      context,
+      title: l.convertConsentTitle,
+      message: l.convertConsentBody,
+      confirmLabel: l.aiConsentAllow,
+      cancelLabel: l.aiConsentNotNow,
+      icon: Icons.cloud_upload_outlined,
+    );
     if (ok) ref.read(settingsProvider.notifier).update((s) => s.copyWith(cloudConversionConsent: true));
     return ok;
   }
@@ -140,29 +150,36 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
         final base = p.basenameWithoutExtension(_name ?? 'document');
         return ToolOutput([ToolResultFile(name: '$base.${target.name}', sourceType: SourceType.converted, bytes: bytes)]);
       },
-      body: ListView(padding: const EdgeInsets.all(PSpace.md), children: [
-        if (provider == null) ...[
-          EditorInfoBar(icon: Icons.cloud_off_outlined, text: l.toolDisabledNeedsBackend, warning: true),
+      body: ListView(
+        padding: const EdgeInsets.all(PSpace.md),
+        children: [
+          if (provider == null) ...[EditorInfoBar(icon: Icons.cloud_off_outlined, text: l.toolDisabledNeedsBackend, warning: true), const SizedBox(height: PSpace.md)],
+          PaperlyCard(
+            onTap: _pick,
+            child: Row(
+              children: [
+                PaperlyIconTile(icon: _file == null ? Icons.upload_file_rounded : Icons.description_outlined, size: 44, color: c.brand),
+                const SizedBox(width: PSpace.md),
+                Expanded(
+                  child: Text(_name ?? (widget.fromPdf ? l.compareChoose : l.convertChooseOffice), style: PType.titleMd, maxLines: 2, overflow: TextOverflow.ellipsis),
+                ),
+              ],
+            ),
+          ),
+          if (widget.fromPdf) ...[
+            const SizedBox(height: PSpace.md),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final t in [OfficeTarget.docx, OfficeTarget.xlsx, OfficeTarget.pptx])
+                  PaperlyFilterChip(label: t.name.toUpperCase(), selected: _target == t, onTap: () => setState(() => _target = t)),
+              ],
+            ),
+          ],
           const SizedBox(height: PSpace.md),
+          EditorInfoBar(icon: Icons.cloud_outlined, text: l.convertPrivacy),
         ],
-        PaperlyCard(
-          onTap: _pick,
-          child: Row(children: [
-            PaperlyIconTile(icon: _file == null ? Icons.upload_file_rounded : Icons.description_outlined, size: 44, color: c.brand),
-            const SizedBox(width: PSpace.md),
-            Expanded(child: Text(_name ?? (widget.fromPdf ? l.compareChoose : l.convertChooseOffice), style: PType.titleMd, maxLines: 2, overflow: TextOverflow.ellipsis)),
-          ]),
-        ),
-        if (widget.fromPdf) ...[
-          const SizedBox(height: PSpace.md),
-          Wrap(spacing: 8, children: [
-            for (final t in [OfficeTarget.docx, OfficeTarget.xlsx, OfficeTarget.pptx])
-              PaperlyFilterChip(label: t.name.toUpperCase(), selected: _target == t, onTap: () => setState(() => _target = t)),
-          ]),
-        ],
-        const SizedBox(height: PSpace.md),
-        EditorInfoBar(icon: Icons.cloud_outlined, text: l.convertPrivacy),
-      ]),
+      ),
     );
   }
 }

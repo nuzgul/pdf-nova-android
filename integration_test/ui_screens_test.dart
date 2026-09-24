@@ -24,42 +24,57 @@ import 'package:syncfusion_flutter_pdf/pdf.dart' as sf;
 
 Future<List<int>> samplePdf() async {
   final doc = pw.Document();
-  doc.addPage(pw.Page(
-    pageFormat: PdfPageFormat.a4,
-    margin: const pw.EdgeInsets.all(48),
-    build: (_) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-      pw.Text('Service Agreement', style: pw.TextStyle(fontSize: 26, fontWeight: pw.FontWeight.bold)),
-      pw.SizedBox(height: 16),
-      pw.Text('Section 14. Execution & Representation', style: const pw.TextStyle(fontSize: 15)),
-      pw.SizedBox(height: 10),
-      for (var i = 0; i < 6; i++)
-        pw.Padding(
-          padding: const pw.EdgeInsets.only(bottom: 8),
-          child: pw.Text('14.$i Each party represents that it has full power and authority to enter into this Agreement. Contact: jane.doe@example.com, account 4417 1234 5678.', style: const pw.TextStyle(fontSize: 11)),
-        ),
-      pw.Spacer(),
-      pw.Text('Client signature: ______________________', style: const pw.TextStyle(fontSize: 12)),
-    ]),
-  ));
+  doc.addPage(
+    pw.Page(
+      pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.all(48),
+      build: (_) => pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Text('Service Agreement', style: pw.TextStyle(fontSize: 26, fontWeight: pw.FontWeight.bold)),
+          pw.SizedBox(height: 16),
+          pw.Text('Section 14. Execution & Representation', style: const pw.TextStyle(fontSize: 15)),
+          pw.SizedBox(height: 10),
+          for (var i = 0; i < 6; i++)
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(bottom: 8),
+              child: pw.Text(
+                '14.$i Each party represents that it has full power and authority to enter into this Agreement. Contact: jane.doe@example.com, account 4417 1234 5678.',
+                style: const pw.TextStyle(fontSize: 11),
+              ),
+            ),
+          pw.Spacer(),
+          pw.Text('Client signature: ______________________', style: const pw.TextStyle(fontSize: 12)),
+        ],
+      ),
+    ),
+  );
   return doc.save();
 }
 
 Future<List<int>> tablePdf() async {
   final doc = pw.Document();
-  doc.addPage(pw.Page(
-    pageFormat: PdfPageFormat.a4,
-    margin: const pw.EdgeInsets.all(48),
-    build: (_) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-      pw.Text('Quarterly results', style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold)),
-      pw.SizedBox(height: 20),
-      pw.TableHelper.fromTextArray(data: const [
-        ['Region', 'Q1', 'Q2', 'Q3'],
-        ['North', '1200', '1350', '1410'],
-        ['South', '980', '1010', '1100'],
-        ['West', '1500', '1490', '1620'],
-      ]),
-    ]),
-  ));
+  doc.addPage(
+    pw.Page(
+      pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.all(48),
+      build: (_) => pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Text('Quarterly results', style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold)),
+          pw.SizedBox(height: 20),
+          pw.TableHelper.fromTextArray(
+            data: const [
+              ['Region', 'Q1', 'Q2', 'Q3'],
+              ['North', '1200', '1350', '1410'],
+              ['South', '980', '1010', '1100'],
+              ['West', '1500', '1490', '1620'],
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
   return doc.save();
 }
 
@@ -110,17 +125,21 @@ void main() {
     await t.runAsync(pdfrxFlutterInitialize);
     final db = PaperlyDatabase(NativeDatabase.memory());
     final repo = DocumentRepository(db);
-    final docs = await t.runAsync(() async => [
-          await repo.saveBytes(await samplePdf(), 'Service Agreement.pdf', sourceType: SourceType.imported),
-          await repo.saveBytes(formPdf(), 'Membership form.pdf', sourceType: SourceType.imported),
-          await repo.saveBytes(await tablePdf(), 'Quarterly results.pdf', sourceType: SourceType.imported),
-        ]);
+    final docs = await t.runAsync(
+      () async => [
+        await repo.saveBytes(await samplePdf(), 'Service Agreement.pdf', sourceType: SourceType.imported),
+        await repo.saveBytes(formPdf(), 'Membership form.pdf', sourceType: SourceType.imported),
+        await repo.saveBytes(await tablePdf(), 'Quarterly results.pdf', sourceType: SourceType.imported),
+      ],
+    );
     final agreement = docs![0], form = docs[1], table = docs[2];
-    final container = ProviderContainer(overrides: [
-      databaseProvider.overrideWithValue(db),
-      initialSettingsProvider.overrideWithValue(AppSettings(onboardingDone: true, localeCode: _locale.isEmpty ? null : _locale, themeMode: _dark ? ThemeMode.dark : ThemeMode.light)),
-      isPremiumProvider.overrideWithValue(true), // no consent/ad SDK during QA captures
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        initialSettingsProvider.overrideWithValue(AppSettings(onboardingDone: true, localeCode: _locale.isEmpty ? null : _locale, themeMode: _dark ? ThemeMode.dark : ThemeMode.light)),
+        isPremiumProvider.overrideWithValue(true), // no consent/ad SDK during QA captures
+      ],
+    );
     await t.pumpWidget(UncontrolledProviderScope(container: container, child: const PaperlyApp()));
     await settle(t, 1500);
     final router = container.read(routerProvider);

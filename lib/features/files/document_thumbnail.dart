@@ -22,8 +22,7 @@ class ThumbnailCache {
 
   Future<Directory> _dir() async => Directory(p.join((await getApplicationCacheDirectory()).path, 'thumbs')).create(recursive: true);
 
-  static String _key(String path, int size, DateTime modified) =>
-      sha1.convert('$path|$size|${modified.millisecondsSinceEpoch}'.codeUnits).toString();
+  static String _key(String path, int size, DateTime modified) => sha1.convert('$path|$size|${modified.millisecondsSinceEpoch}'.codeUnits).toString();
 
   final _resolved = <String, File>{};
 
@@ -120,16 +119,24 @@ class _DocumentThumbnailState extends State<DocumentThumbnail> {
     final c = context.pc;
     final doc = widget.doc;
     if (doc.mimeType.startsWith('image/')) {
-      return Image.file(File(doc.path), fit: BoxFit.cover, cacheWidth: 180, errorBuilder: (_, _, _) => const PaperlyThumbPlaceholder(label: 'IMG'));
+      return Image.file(
+        File(doc.path),
+        fit: BoxFit.cover,
+        cacheWidth: 180,
+        errorBuilder: (_, _, _) => const PaperlyThumbPlaceholder(label: 'IMG'),
+      );
     }
     if (doc.mimeType != 'application/pdf') {
       return PaperlyThumbPlaceholder(label: doc.mimeType == 'text/csv' ? 'CSV' : 'TXT', accent: c.success);
     }
     if (doc.encrypted) {
-      return Stack(fit: StackFit.expand, children: [
-        const PaperlyThumbPlaceholder(),
-        Center(child: Icon(Icons.lock_outline_rounded, color: c.textTertiary, size: 22)),
-      ]);
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          const PaperlyThumbPlaceholder(),
+          Center(child: Icon(Icons.lock_outline_rounded, color: c.textTertiary, size: 22)),
+        ],
+      );
     }
     final f = _file;
     if (f == null) return const PaperlyThumbPlaceholder();

@@ -70,74 +70,111 @@ class _MergeScreenState extends ConsumerState<MergeScreen> {
       canRun: _items.length >= 2,
       successTitle: l.mergeSuccess,
       run: (progress) async {
-        final bytes = await mergePdfs(
-          [for (final e in _items) (path: e.doc.path, password: e.password)],
-          onProgress: (d, t) => progress.report(d, t),
-        );
+        final bytes = await mergePdfs([for (final e in _items) (path: e.doc.path, password: e.password)], onProgress: (d, t) => progress.report(d, t));
         final name = _name.text.trim().isEmpty ? 'Merged' : _name.text.trim();
         return ToolOutput([ToolResultFile(name: '$name.pdf', sourceType: SourceType.merged, bytes: bytes)]);
       },
-      body: ListView(padding: const EdgeInsets.all(PSpace.margin), children: [
-        PaperlyCard(
-          color: c.container,
-          child: Row(children: [
-            Expanded(child: _Stat(label: l.mergeFiles, value: '${_items.length}')),
-            Expanded(child: _Stat(label: l.docDetailsPages, value: '$totalPages')),
-            Expanded(child: _Stat(label: l.docDetailsSize, value: formatBytes(totalSize))),
-          ]),
-        ),
-        const SizedBox(height: PSpace.md),
-        TextField(controller: _name, decoration: InputDecoration(labelText: l.outputName, suffixText: '.pdf')),
-        const SizedBox(height: PSpace.lg),
-        PaperlySectionHeader(title: l.mergeOrder, caps: true, trailingText: _items.length > 1 ? l.mergeDragHint.toUpperCase() : null),
-        if (_items.isEmpty)
-          SizedBox(height: 220, child: PaperlyEmptyState(icon: Icons.library_add_outlined, title: l.mergeEmpty, message: l.mergeEmptyBody))
-        else
-          ReorderableListView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            buildDefaultDragHandles: false,
-            itemCount: _items.length,
-            onReorderItem: (a, b) => setState(() => _items.insert(b, _items.removeAt(a))),
-            itemBuilder: (_, i) {
-              final d = _items[i].doc;
-              return Padding(
-                key: ValueKey(d.id),
-                padding: const EdgeInsets.only(bottom: PSpace.gutterSm),
-                child: PaperlyCard(
-                  padding: const EdgeInsets.fromLTRB(4, 10, 8, 10),
-                  child: Row(children: [
-                    ReorderableDragStartListener(
-                      index: i,
-                      child: Semantics(label: l.reorderHandle, child: Padding(padding: const EdgeInsets.all(10), child: Icon(Icons.drag_indicator_rounded, color: c.textTertiary))),
-                    ),
-                    SizedBox(width: 44, height: 54, child: ClipRRect(borderRadius: BorderRadius.circular(6), child: DocumentThumbnail(doc: d))),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('${i + 1}. ${d.displayName}', maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.titleMd.copyWith(color: c.textPrimary)),
-                        Text('${d.pageCount == null ? '' : '${l.commonPages(d.pageCount!)} • '}${formatBytes(d.sizeBytes)}', style: PType.bodySm.copyWith(color: c.textSecondary)),
-                      ]),
-                    ),
-                    PaperlyIconButton(icon: Icons.close_rounded, tooltip: l.mergeRemove, onPressed: () => setState(() => _items.removeAt(i))),
-                  ]),
+      body: ListView(
+        padding: const EdgeInsets.all(PSpace.margin),
+        children: [
+          PaperlyCard(
+            color: c.container,
+            child: Row(
+              children: [
+                Expanded(
+                  child: _Stat(label: l.mergeFiles, value: '${_items.length}'),
                 ),
-              );
-            },
+                Expanded(
+                  child: _Stat(label: l.docDetailsPages, value: '$totalPages'),
+                ),
+                Expanded(
+                  child: _Stat(label: l.docDetailsSize, value: formatBytes(totalSize)),
+                ),
+              ],
+            ),
           ),
-        const SizedBox(height: PSpace.sm),
-        PaperlySecondaryButton(
-          label: l.mergeAddFiles,
-          icon: Icons.add_rounded,
-          onPressed: () async => _add(await pickDocuments(context, ref, multi: true)),
-        ),
-        const SizedBox(height: PSpace.md),
-        Row(children: [
-          Icon(Icons.verified_user_outlined, size: 18, color: c.success),
-          const SizedBox(width: 8),
-          Expanded(child: Text(l.originalsUntouched, style: PType.bodySm.copyWith(color: c.textSecondary))),
-        ]),
-      ]),
+          const SizedBox(height: PSpace.md),
+          TextField(
+            controller: _name,
+            decoration: InputDecoration(labelText: l.outputName, suffixText: '.pdf'),
+          ),
+          const SizedBox(height: PSpace.lg),
+          PaperlySectionHeader(title: l.mergeOrder, caps: true, trailingText: _items.length > 1 ? l.mergeDragHint.toUpperCase() : null),
+          if (_items.isEmpty)
+            SizedBox(
+              height: 220,
+              child: PaperlyEmptyState(icon: Icons.library_add_outlined, title: l.mergeEmpty, message: l.mergeEmptyBody),
+            )
+          else
+            ReorderableListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              buildDefaultDragHandles: false,
+              itemCount: _items.length,
+              onReorderItem: (a, b) => setState(() => _items.insert(b, _items.removeAt(a))),
+              itemBuilder: (_, i) {
+                final d = _items[i].doc;
+                return Padding(
+                  key: ValueKey(d.id),
+                  padding: const EdgeInsets.only(bottom: PSpace.gutterSm),
+                  child: PaperlyCard(
+                    padding: const EdgeInsets.fromLTRB(4, 10, 8, 10),
+                    child: Row(
+                      children: [
+                        ReorderableDragStartListener(
+                          index: i,
+                          child: Semantics(
+                            label: l.reorderHandle,
+                            child: Padding(
+                              padding: const EdgeInsets.all(10),
+                              child: Icon(Icons.drag_indicator_rounded, color: c.textTertiary),
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 44,
+                          height: 54,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: DocumentThumbnail(doc: d),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${i + 1}. ${d.displayName}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: PType.titleMd.copyWith(color: c.textPrimary),
+                              ),
+                              Text('${d.pageCount == null ? '' : '${l.commonPages(d.pageCount!)} • '}${formatBytes(d.sizeBytes)}', style: PType.bodySm.copyWith(color: c.textSecondary)),
+                            ],
+                          ),
+                        ),
+                        PaperlyIconButton(icon: Icons.close_rounded, tooltip: l.mergeRemove, onPressed: () => setState(() => _items.removeAt(i))),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          const SizedBox(height: PSpace.sm),
+          PaperlySecondaryButton(label: l.mergeAddFiles, icon: Icons.add_rounded, onPressed: () async => _add(await pickDocuments(context, ref, multi: true))),
+          const SizedBox(height: PSpace.md),
+          Row(
+            children: [
+              Icon(Icons.verified_user_outlined, size: 18, color: c.success),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(l.originalsUntouched, style: PType.bodySm.copyWith(color: c.textSecondary)),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -147,8 +184,10 @@ class _Stat extends StatelessWidget {
   final String label;
   final String value;
   @override
-  Widget build(BuildContext context) => Column(children: [
-        Text(value, style: PType.metric.copyWith(fontSize: 20, color: context.pc.textPrimary)),
-        Text(label, style: PType.labelMd.copyWith(color: context.pc.textSecondary)),
-      ]);
+  Widget build(BuildContext context) => Column(
+    children: [
+      Text(value, style: PType.metric.copyWith(fontSize: 20, color: context.pc.textPrimary)),
+      Text(label, style: PType.labelMd.copyWith(color: context.pc.textSecondary)),
+    ],
+  );
 }

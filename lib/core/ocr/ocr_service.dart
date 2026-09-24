@@ -51,8 +51,7 @@ class MlKitLatinEngine implements OcrEngine {
       final result = await r.processImage(InputImage.fromFilePath(imagePath));
       final lines = <OcrLine>[
         for (final b in result.blocks)
-          for (final l in b.lines)
-            OcrLine(l.text, l.boundingBox, [for (final e in l.elements) OcrWord(e.text, e.boundingBox)]),
+          for (final l in b.lines) OcrLine(l.text, l.boundingBox, [for (final e in l.elements) OcrWord(e.text, e.boundingBox)]),
       ];
       final langs = {for (final b in result.blocks) ...b.recognizedLanguages};
       return OcrPage(lines, engine: 'mlkit-latin', language: langs.contains('fr') ? 'fr' : 'en');
@@ -73,17 +72,17 @@ class TesseractEngine implements OcrEngine {
 
   /// Copies bundled traineddata to app storage once (Tesseract reads files, not assets).
   static Future<String> _ensureData() => _dataPath ??= () async {
-        final root = (await getApplicationSupportDirectory()).path;
-        final dir = await Directory(p.join(root, 'tessdata')).create(recursive: true);
-        for (final name in const ['ara.traineddata', 'eng.traineddata']) {
-          final f = File(p.join(dir.path, name));
-          if (!await f.exists()) {
-            final data = await rootBundle.load('assets/tessdata/$name');
-            await f.writeAsBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), flush: true);
-          }
-        }
-        return root;
-      }();
+    final root = (await getApplicationSupportDirectory()).path;
+    final dir = await Directory(p.join(root, 'tessdata')).create(recursive: true);
+    for (final name in const ['ara.traineddata', 'eng.traineddata']) {
+      final f = File(p.join(dir.path, name));
+      if (!await f.exists()) {
+        final data = await rootBundle.load('assets/tessdata/$name');
+        await f.writeAsBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), flush: true);
+      }
+    }
+    return root;
+  }();
 
   @override
   Future<OcrPage> recognize(String imagePath) async {
@@ -97,20 +96,16 @@ class TesseractEngine implements OcrEngine {
 }
 
 final _bboxRe = RegExp(r'bbox (\d+) (\d+) (\d+) (\d+)');
-final _lineRe = RegExp(r"""<span class=['"]ocr_(?:line|header|caption|textfloat)['"][^>]*title=['"]([^'"]*)['"][^>]*>(.*?)</span>\s*(?=<span class=['"]ocr_(?:line|header|caption|textfloat)|</p>)""", dotAll: true);
+final _lineRe = RegExp(
+  r"""<span class=['"]ocr_(?:line|header|caption|textfloat)['"][^>]*title=['"]([^'"]*)['"][^>]*>(.*?)</span>\s*(?=<span class=['"]ocr_(?:line|header|caption|textfloat)|</p>)""",
+  dotAll: true,
+);
 final _wordRe = RegExp(r"""<span class=['"]ocrx_word['"][^>]*title=['"]([^'"]*)['"][^>]*>(.*?)</span>""", dotAll: true);
 final _tagRe = RegExp(r'<[^>]+>');
 final _arabicRe = RegExp('[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]');
 
-String _unescape(String s) => s
-    .replaceAll(_tagRe, '')
-    .replaceAll('&amp;', '&')
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&quot;', '"')
-    .replaceAll('&#39;', "'")
-    .replaceAll('&apos;', "'")
-    .trim();
+String _unescape(String s) =>
+    s.replaceAll(_tagRe, '').replaceAll('&amp;', '&').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&apos;', "'").trim();
 
 Rect? _bbox(String title) {
   final m = _bboxRe.firstMatch(title);
@@ -141,9 +136,7 @@ List<OcrLine> parseHocr(String hocr) {
 bool isArabicText(String s) => _arabicRe.hasMatch(s);
 
 class OcrService {
-  OcrService({OcrEngine? latin, OcrEngine? arabic})
-      : _latin = latin ?? MlKitLatinEngine(),
-        _arabic = arabic ?? TesseractEngine();
+  OcrService({OcrEngine? latin, OcrEngine? arabic}) : _latin = latin ?? MlKitLatinEngine(), _arabic = arabic ?? TesseractEngine();
   final OcrEngine _latin;
   final OcrEngine _arabic;
 

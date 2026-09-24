@@ -39,8 +39,7 @@ class ToolProgress {
 }
 
 class ToolResultFile {
-  const ToolResultFile({required this.name, required this.sourceType, this.bytes, this.path, this.category})
-      : assert(bytes != null || path != null);
+  const ToolResultFile({required this.name, required this.sourceType, this.bytes, this.path, this.category}) : assert(bytes != null || path != null);
   final String name;
   final SourceType sourceType;
   final List<int>? bytes;
@@ -217,41 +216,56 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
     final processing = _phase == _Phase.processing;
 
     Widget overlay() => switch (_phase) {
-          _Phase.processing => PaperlyProgressView(
-              title: _label ?? l.processingTitle,
-              detail: _total > 0 ? l.processingPage(_done.clamp(1, _total), _total) : null,
-              fraction: _total > 0 ? _done / _total : null,
-              onCancel: () => _progress?.cancel(),
-            ),
-          _Phase.success => PaperlySuccessState(
-              title: widget.successTitle ?? l.successTitle,
-              message: _saved.isEmpty ? null : '${l.successFiles(_saved.length)} • ${l.successSavedToLibrary}',
-              details: Column(children: [
-                if (_output?.details != null) ...[_output!.details!(context, _saved), const SizedBox(height: PSpace.md)],
-                for (final d in _saved.take(4)) Padding(padding: const EdgeInsets.only(bottom: 8), child: DocumentListRow(doc: d)),
-              ]),
-              actions: [
-                if (_saved.isNotEmpty)
-                  Row(children: [
-                    Expanded(child: PaperlySecondaryButton(label: l.commonShare, icon: Icons.ios_share_rounded, onPressed: () => shareFiles(context, [for (final d in _saved) d.path]))),
-                    const SizedBox(width: PSpace.sm),
-                    Expanded(child: PaperlySecondaryButton(label: l.commonSaveToDevice, icon: Icons.save_alt_rounded, onPressed: () => saveCopyToDevice(context, _saved.first.path, mimeType: _saved.first.mimeType))),
-                  ]),
-                if (_saved.isNotEmpty && isPdf(_saved.first))
-                  PaperlySecondaryButton(label: l.commonOpen, icon: Icons.open_in_new_rounded, onPressed: () => openDocument(context, _saved.first)),
-                PaperlyPrimaryButton(label: l.commonDone, onPressed: _finish),
+      _Phase.processing => PaperlyProgressView(
+        title: _label ?? l.processingTitle,
+        detail: _total > 0 ? l.processingPage(_done.clamp(1, _total), _total) : null,
+        fraction: _total > 0 ? _done / _total : null,
+        onCancel: () => _progress?.cancel(),
+      ),
+      _Phase.success => PaperlySuccessState(
+        title: widget.successTitle ?? l.successTitle,
+        message: _saved.isEmpty ? null : '${l.successFiles(_saved.length)} • ${l.successSavedToLibrary}',
+        details: Column(
+          children: [
+            if (_output?.details != null) ...[_output!.details!(context, _saved), const SizedBox(height: PSpace.md)],
+            for (final d in _saved.take(4))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: DocumentListRow(doc: d),
+              ),
+          ],
+        ),
+        actions: [
+          if (_saved.isNotEmpty)
+            Row(
+              children: [
+                Expanded(
+                  child: PaperlySecondaryButton(label: l.commonShare, icon: Icons.ios_share_rounded, onPressed: () => shareFiles(context, [for (final d in _saved) d.path])),
+                ),
+                const SizedBox(width: PSpace.sm),
+                Expanded(
+                  child: PaperlySecondaryButton(
+                    label: l.commonSaveToDevice,
+                    icon: Icons.save_alt_rounded,
+                    onPressed: () => saveCopyToDevice(context, _saved.first.path, mimeType: _saved.first.mimeType),
+                  ),
+                ),
               ],
             ),
-          _Phase.error => PaperlyErrorState(
-              title: l.errTitle,
-              message: failureMessage(l, _error ?? const PaperlyFailure(FailureKind.processingFailed)),
-              actions: [
-                PaperlyPrimaryButton(label: l.commonRetry, onPressed: () => setState(() => _phase = _Phase.configure)),
-                PaperlySecondaryButton(label: l.commonClose, onPressed: () => Navigator.of(context).maybePop()),
-              ],
-            ),
-          _Phase.configure => const SizedBox.shrink(),
-        };
+          if (_saved.isNotEmpty && isPdf(_saved.first)) PaperlySecondaryButton(label: l.commonOpen, icon: Icons.open_in_new_rounded, onPressed: () => openDocument(context, _saved.first)),
+          PaperlyPrimaryButton(label: l.commonDone, onPressed: _finish),
+        ],
+      ),
+      _Phase.error => PaperlyErrorState(
+        title: l.errTitle,
+        message: failureMessage(l, _error ?? const PaperlyFailure(FailureKind.processingFailed)),
+        actions: [
+          PaperlyPrimaryButton(label: l.commonRetry, onPressed: () => setState(() => _phase = _Phase.configure)),
+          PaperlySecondaryButton(label: l.commonClose, onPressed: () => Navigator.of(context).maybePop()),
+        ],
+      ),
+      _Phase.configure => const SizedBox.shrink(),
+    };
 
     final guardEdits = widget.unsavedChanges && _phase == _Phase.configure;
     return PopScope(
@@ -271,18 +285,24 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
           index: _phase == _Phase.configure ? 0 : 1,
           children: [
             widget.body,
-            ColoredBox(color: c.canvas, child: SafeArea(top: false, child: overlay())),
+            ColoredBox(
+              color: c.canvas,
+              child: SafeArea(top: false, child: overlay()),
+            ),
           ],
         ),
         bottomNavigationBar: _phase == _Phase.configure
             ? SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(PSpace.margin, PSpace.sm, PSpace.margin, PSpace.md),
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    ?widget.bottomExtra,
-                    PaperlyPrimaryButton(label: widget.actionLabel, icon: widget.actionIcon, onPressed: widget.canRun ? _start : null),
-                    _CreditHint(consumes: widget.consumesCredit),
-                  ]),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ?widget.bottomExtra,
+                      PaperlyPrimaryButton(label: widget.actionLabel, icon: widget.actionIcon, onPressed: widget.canRun ? _start : null),
+                      _CreditHint(consumes: widget.consumesCredit),
+                    ],
+                  ),
                 ),
               )
             : null,
@@ -301,7 +321,11 @@ class _CreditHint extends ConsumerWidget {
     if (credits == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: 6),
-      child: Text(context.l10n.creditHint(credits), textAlign: TextAlign.center, style: PType.labelMd.copyWith(color: context.pc.textTertiary)),
+      child: Text(
+        context.l10n.creditHint(credits),
+        textAlign: TextAlign.center,
+        style: PType.labelMd.copyWith(color: context.pc.textTertiary),
+      ),
     );
   }
 }

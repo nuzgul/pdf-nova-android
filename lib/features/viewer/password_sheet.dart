@@ -7,7 +7,10 @@ import '../../core/utilities/l10n_x.dart';
 /// Asks for a PDF password and verifies it with PDFium before returning it. The password lives only in
 /// memory for the current screen; it is never stored or logged. No guessing/bypass is attempted.
 Future<String?> askPdfPassword(BuildContext context, String path, {String? title}) {
-  return showPaperlySheet<String>(context, builder: (_) => _PasswordSheet(path: path, title: title));
+  return showPaperlySheet<String>(
+    context,
+    builder: (_) => _PasswordSheet(path: path, title: title),
+  );
 }
 
 class _PasswordSheet extends StatefulWidget {
