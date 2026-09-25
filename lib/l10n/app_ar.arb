@@ -1019,5 +1019,9 @@
   "convertFidelityImages": "تم التحويل على هاتفك: شريحة لكل صفحة كصورة. تبدو متطابقة لكنها غير قابلة للتعديل.",
   "convertFidelityHigh": "دقة عالية على Paperly Cloud: يُرفع الملف ويُحوَّل ثم يُحذف.",
   "convertUnsupported": "لا يمكن تحويل هذا النوع من الملفات.",
-  "convertConverting": "جارٍ التحويل…"
+  "convertConverting": "جارٍ التحويل…",
+  "scanDetectingPage": "جارٍ اكتشاف الصفحة…",
+  "scanProcessing": "جارٍ تسوية الصفحة وتحسينها…",
+  "scanProcessFailed": "تعذّرت معالجة هذه الصفحة. عدّل الزوايا وحاول مرة أخرى.",
+  "scanHoldCompare": "اضغط مطوّلاً لرؤية الصورة الأصلية"
 }

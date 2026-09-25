@@ -3562,4 +3562,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get convertConverting => 'Convirtiendo…';
+
+  @override
+  String get scanDetectingPage => 'Detectando la página…';
+
+  @override
+  String get scanProcessing => 'Enderezando y mejorando…';
+
+  @override
+  String get scanProcessFailed =>
+      'No pudimos procesar esta página. Ajusta las esquinas e inténtalo de nuevo.';
+
+  @override
+  String get scanHoldCompare => 'Mantén pulsado para ver la foto original';
 }

@@ -7,28 +7,28 @@ computer-vision techniques: Sobel, Hough transform, Otsu, homography warp and ba
 ## Pipeline
 
 ```
-camera (YUV420, CameraX)            gallery / "Open with" photo
-   │ Y plane only, every 150 ms          │ file_picker (multi-select) → private copy
-   ▼                                     ▼
-downsampleLuma (~320 px)            detectOnStill (~400 px copy, EXIF upright)
-   │                                     │
-   └────────────► detectDocument(gray, options by mode) ◄────────┘
-                    │ blur ×2 → Sobel → edge threshold (90th pct, clamped)
-                    │ Hough, each edge pixel votes ±7° around its gradient
-                    │ peaks → 7 "horizontal" + 7 "vertical" lines → pair×pair quads
-                    │ + bright-region quad (Otsu + largest component)
-                    │ score every quad (see below) → best ≥ minScore
-                    ▼
-   live: QuadSmoother → overlay; StabilityTracker + sharpness → auto-capture
-                    ▼
-   ScanPage {original photo, ScanEdit{quad, turns, filter, adjustments}}
-                    ▼
-   processScan (isolate, full-resolution original):
-     decode + EXIF → homography warp (copyRectify) to the quad → rotate →
-     background normalisation (shadows) → filter → adjustments → resize to DPI → JPEG
-                    ▼
-   PDF assembly (page = image at chosen DPI; ID cards at ID-1 size) → optional OCR text layer (verified)
+camera (YUV420, CameraX, ResolutionPreset.max,        gallery / "Open with" photo
+        screen + capture locked to portrait)              │ file_picker → private copy
+   │ Y plane only, every 150 ms                           │
+   ▼                                                      │
+downsampleLuma (~320 px) → detectDocument → outline       │
+   │ capture: outline → upright, re-ordered (hint)        │
+   ▼                                                      ▼
+preparePhoto (isolate, one pipeline for both):
+   decode + EXIF → upright working copy (≤ 2000 px, no EXIF)
+   → detectDocument on a 560 px copy, preferring candidates near the hint (mapBetweenStreams)
+   → refineQuad on the working copy (sub-pixel edge fit) → corners TL, TR, BR, BL (normalised, upright)
+   ▼
+crop screen (always after a page, except batch): drag corners, loupe → ScanEdit.quad (single source of truth)
+   ▼
+processScan (isolate, full-resolution original):
+   decode + EXIF → homography warp: quad → whole output (real page proportions, 2–6 px inset) → rotate →
+   background normalisation (shadows, colour cast) → filter → adjustments → JPEG
+   ▼
+PDF assembly (page = image at chosen DPI; ID cards at ID-1 size) → optional OCR text layer (verified)
 ```
+
+The post-capture fix (root causes, coordinate spaces, measurements) is in `docs/SCANNER_FIX_AUDIT.md`.
 
 Files: `lib/core/scanner/edge_detect.dart` (detector, smoother, stability), `lib/core/scanner/scan_processing.dart`
 (the document image processor, shared by camera and gallery), `lib/core/scanner/business_card.dart`,
@@ -86,16 +86,18 @@ builds run AOT in an isolate.
 | Filter | What it does |
 |---|---|
 | Original | Warp only |
-| Auto | 1–99 % per-channel levels + light sharpen |
-| Document ("magic colour") | Per-channel background normalisation (white paper, shadows and colour cast removed), tone curve (paper → pure white, ink darker), saturation ×1.3, sharpen; highlighter and coloured ink kept |
+| Auto | Background normalisation + 1–99 % per-channel levels + light sharpen |
+| Document ("magic colour") | Background normalisation (white paper, shadows and colour cast removed, colours of logos/photos/highlights kept), tone curve (paper → pure white, ink darker), saturation ×1.3, sharpen |
 | Color | Levels + saturation boost |
 | Grayscale | Levels on luminance |
 | B&W | Background normalisation + integral-image adaptive threshold |
 
-Background normalisation divides each colour channel by its own blurred, max-filtered paper estimate, so a
-warm lamp or blue daylight cast is removed along with shadows. Where the estimate's luminance is far darker than
-the paper level (photos, dark boxes, big signatures), it fades from local correction to a single global
-correction, so those areas keep their tones (covered by a test, including an uneven warm cast).
+Background normalisation estimates the paper under each pixel (max filter + blur at 1/16 scale). Brightness is
+corrected locally (shadows), fading to one global correction where the estimate is far darker than the paper
+(photos, dark boxes, big signatures). Colour is corrected locally only where the background is within 6–14 % of
+the paper's colour (lamp casts vary slowly and slightly); elsewhere only the page-wide white balance applies, so
+coloured content keeps its colour. Trade-off: an uneven cast stronger than ~14 % is only partly removed. Tests
+cover shadows, an uneven warm cast, a pastel logo and a dark photo.
 
 Output is always rendered from the **full-resolution original photo**, never from the preview. Size is set by
 Settings → Scan quality (150/200/300 DPI A4 long edge).

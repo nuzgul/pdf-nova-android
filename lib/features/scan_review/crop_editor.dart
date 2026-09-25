@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/design_system/design_system.dart';
@@ -24,6 +25,7 @@ class _CropEditorState extends State<CropEditor> {
   // Decoded once at screen size (a 12 MP photo at full size is slow and heavy); corners are normalised anyway.
   late final _image = ResizeImage(FileImage(File(widget.photoPath)), width: 1440);
   Size? _imgSize;
+  ui.Image? _pixels; // same decode, kept for the loupe
   int? _dragging;
   bool _detecting = false;
 
@@ -33,10 +35,27 @@ class _CropEditorState extends State<CropEditor> {
     final stream = _image.resolve(ImageConfiguration.empty);
     late ImageStreamListener l;
     l = ImageStreamListener((info, _) {
-      if (mounted) setState(() => _imgSize = Size(info.image.width.toDouble(), info.image.height.toDouble()));
+      if (mounted) {
+        setState(() {
+          _imgSize = Size(info.image.width.toDouble(), info.image.height.toDouble());
+          _pixels = info.image.clone();
+        });
+      }
       stream.removeListener(l);
     });
     stream.addListener(l);
+  }
+
+  @override
+  void dispose() {
+    _pixels?.dispose();
+    super.dispose();
+  }
+
+  /// The corners as TL, TR, BR, BL even if the user dragged two past each other.
+  Quad get _quad {
+    final q = Quad(_pts[0], _pts[1], _pts[2], _pts[3]);
+    return q.isConvex ? q : Quad.ordered(_pts);
   }
 
   Future<void> _autoDetect() async {
@@ -54,7 +73,7 @@ class _CropEditorState extends State<CropEditor> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.pc;
-    final quad = Quad(_pts[0], _pts[1], _pts[2], _pts[3]);
+    final quad = _quad;
     final valid = quad.isConvex && quad.area > .02;
     return Scaffold(
       backgroundColor: const Color(0xFF0B0F19),
@@ -112,12 +131,16 @@ class _CropEditorState extends State<CropEditor> {
                                 ),
                               ),
                             ),
-                          if (_dragging != null)
+                          // Loupe in the top corner away from the finger, centred exactly on the dragged corner.
+                          if (_dragging != null && _pixels != null)
                             Positioned(
                               top: 12,
                               left: toPx(_pts[_dragging!]).dx < box.maxWidth / 2 ? null : 12,
                               right: toPx(_pts[_dragging!]).dx < box.maxWidth / 2 ? 12 : null,
-                              child: _Magnifier(image: _image, point: _pts[_dragging!]),
+                              child: CustomPaint(
+                                size: const Size.square(128),
+                                painter: _Loupe(_pixels!, point: _pts[_dragging!], prev: _pts[(_dragging! + 3) % 4], next: _pts[(_dragging! + 1) % 4], shown: r.size, color: c.brand),
+                              ),
                             ),
                         ],
                       );
@@ -142,7 +165,17 @@ class _CropEditorState extends State<CropEditor> {
                     ],
                   ),
                   const SizedBox(height: PSpace.sm),
-                  PaperlyPrimaryButton(label: l.commonApply, icon: Icons.check_rounded, onPressed: valid ? () => Navigator.pop(context, quad) : null),
+                  PaperlyPrimaryButton(
+                    label: l.commonApply,
+                    icon: Icons.check_rounded,
+                    onPressed: valid
+                        ? () {
+                            // Exactly these corners are what the processor warps (ScanEdit.quad): no other copy.
+                            if (kDebugMode) debugPrint('[scan] crop applied: $quad on a ${_imgSize!.width.round()}×${_imgSize!.height.round()} preview');
+                            Navigator.pop(context, quad);
+                          }
+                        : null,
+                  ),
                 ],
               ),
             ),
@@ -193,30 +226,50 @@ class _CropPainter extends CustomPainter {
   bool shouldRepaint(_CropPainter old) => true;
 }
 
-/// Loupe showing the photo under the dragged corner at 3× for precise placement.
-class _Magnifier extends StatelessWidget {
-  const _Magnifier({required this.image, required this.point});
-  final ImageProvider image;
-  final NPoint point;
+/// Loupe: the photo around the dragged corner at 3x, the corner at the centre under a crosshair, with the two
+/// sides that meet there, so the corner can be put exactly on the paper's corner.
+class _Loupe extends CustomPainter {
+  _Loupe(this.image, {required this.point, required this.prev, required this.next, required this.shown, required this.color});
+  final ui.Image image;
+  final NPoint point, prev, next;
+  final Size shown; // on-screen size of the whole photo
+  final Color color;
+  static const zoom = 3.0;
+
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 120,
-      height: 120,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: 3),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: FittedBox(
-        fit: BoxFit.cover,
-        alignment: Alignment(point.x * 2 - 1, point.y * 2 - 1),
-        child: Transform.scale(
-          scale: 3,
-          alignment: Alignment(point.x * 2 - 1, point.y * 2 - 1),
-          child: Image(image: image),
-        ),
-      ),
+  void paint(Canvas canvas, Size size) {
+    final r = size.width / 2;
+    final centre = Offset(r, r);
+    final circle = Path()..addOval(Rect.fromCircle(center: centre, radius: r));
+    canvas.save();
+    canvas.clipPath(circle);
+    // Photo pixels per screen pixel, then the source window that fills the loupe at [zoom].
+    final perPx = image.width / shown.width;
+    final half = r / zoom * perPx;
+    final src = Rect.fromCenter(center: Offset(point.x * image.width, point.y * image.height), width: 2 * half, height: 2 * half);
+    canvas.drawColor(Colors.black, BlendMode.src);
+    canvas.drawImageRect(image, src, Offset.zero & size, Paint()..filterQuality = FilterQuality.medium);
+    Offset at(NPoint p) => centre + Offset((p.x - point.x) * shown.width, (p.y - point.y) * shown.height) * zoom;
+    final edge = Paint()
+      ..color = color
+      ..strokeWidth = 2;
+    canvas.drawLine(centre, at(prev), edge);
+    canvas.drawLine(centre, at(next), edge);
+    final cross = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 1.5;
+    canvas.drawLine(centre - const Offset(12, 0), centre + const Offset(12, 0), cross);
+    canvas.drawLine(centre - const Offset(0, 12), centre + const Offset(0, 12), cross);
+    canvas.restore();
+    canvas.drawPath(
+      circle,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3,
     );
   }
+
+  @override
+  bool shouldRepaint(_Loupe old) => old.point != point || old.image != image;
 }

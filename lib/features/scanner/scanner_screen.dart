@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:camera/camera.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -48,6 +49,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   bool _capturing = false;
   bool _armed = true; // batch: re-armed once the previous page leaves the frame
   DateTime _lastFrame = DateTime.fromMillisecondsSinceEpoch(0);
+  ({int w, int h})? _frame; // analysis frame size (sensor orientation)
+  bool _detecting = false; // finding the page on the captured photo
   final _tracker = StabilityTracker();
   final _smoother = QuadSmoother();
 
@@ -55,6 +58,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Portrait only, like the capture below: the live outline is mapped sensor → portrait, and a rotated screen
+    // would put it 90° off the photo. Landscape documents are turned in review (Rotate).
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(scanSessionProvider.notifier).start(widget.mode); // not during build: providers can't change then
       _requestAndStart();
@@ -65,6 +71,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _cam?.dispose();
+    SystemChrome.setPreferredOrientations([]);
     super.dispose();
   }
 
@@ -96,8 +103,11 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
       final cams = await availableCameras();
       final back = cams.where((c) => c.lensDirection == CameraLensDirection.back).firstOrNull ?? cams.firstOrNull;
       if (back == null) throw CameraException('none', 'no camera');
-      final c = CameraController(back, ResolutionPreset.veryHigh, enableAudio: false, imageFormatGroup: ImageFormatGroup.yuv420);
+      // max: the photo uses the sensor's full resolution (veryHigh capped it at 1920×1080). CameraX keeps the
+      // preview and the analysis stream at sizes the device supports alongside it.
+      final c = CameraController(back, ResolutionPreset.max, enableAudio: false, imageFormatGroup: ImageFormatGroup.yuv420);
       await c.initialize();
+      await c.lockCaptureOrientation(DeviceOrientation.portraitUp); // photos upright in the same frame as the preview
       await c.setFlashMode(_flash);
       await c.startImageStream(_onFrame);
       if (!mounted) {
@@ -108,6 +118,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
         _cam = c;
         _state = _CamState.ready;
       });
+      if (kDebugMode) debugPrint('[scan] preview ${c.value.previewSize}, sensor ${back.sensorOrientation}°');
     } catch (_) {
       if (mounted) setState(() => _state = _CamState.error);
     }
@@ -120,6 +131,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     _lastFrame = now;
     // The plugin may reuse the plane buffer after this callback: sample it now (≈200px, cheap), analyse off-thread.
     final y = f.planes.first;
+    _frame = (w: f.width, h: f.height);
     final s = downsampleLuma(y.bytes, f.width, f.height, y.bytesPerRow);
     final options = detectOptionsFor(_mode);
     _analyzeFrame(s.gray, s.width, s.height, options)
@@ -156,12 +168,20 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     if (c == null || _capturing || !c.value.isInitialized) return;
     setState(() => _capturing = true);
     HapticFeedback.mediumImpact();
+    // The outline the user sees, in the upright frame: the hint for detection on the captured photo.
+    // Rotating to upright moves the corners round (the sensor's top-left is the photo's top-right): re-order.
+    final live = _det == null ? null : Quad.ordered(_det!.quad.map(_toPreview).points);
+    final f = _frame;
+    final liveAspect = f == null ? null : _uprightAspect(f.w, f.h);
     try {
       if (c.value.isStreamingImages) await c.stopImageStream();
       final shot = await c.takePicture();
+      if (kDebugMode) debugPrint('[scan] capture: frame ${f?.w}×${f?.h} (upright aspect ${liveAspect?.toStringAsFixed(3)}), live outline $live');
+      if (mounted) setState(() => _detecting = true);
       final side = _nextSide;
       final fast = _mode == ScanMode.batch && widget.replacePageId == null; // batch: no crop step between pages
-      final id = await ref.read(scanSessionProvider.notifier).addPhoto(shot.path, replaceId: widget.replacePageId, side: side, awaitDetection: !fast);
+      final id = await ref.read(scanSessionProvider.notifier).addPhoto(shot.path, replaceId: widget.replacePageId, side: side, awaitDetection: !fast, hint: live, hintAspect: liveAspect);
+      if (mounted) setState(() => _detecting = false);
       Analytics.log(AnalyticsEvent.scanCompleted);
       _armed = !_auto; // auto modes wait for the next page before capturing again
       _tracker.reset();
@@ -179,8 +199,19 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
         if (!c.value.isStreamingImages) await c.startImageStream(_onFrame);
       } catch (_) {}
     } finally {
-      if (mounted) setState(() => _capturing = false);
+      if (mounted) {
+        setState(() {
+          _capturing = false;
+          _detecting = false;
+        });
+      }
     }
+  }
+
+  /// Width / height of the analysis frame once turned upright (the sensor is usually mounted at 90° or 270°).
+  double _uprightAspect(int w, int h) {
+    final o = _cam?.description.sensorOrientation ?? 90;
+    return o % 180 == 0 ? w / h : h / w;
   }
 
   Future<void> _importFromGallery() async {
@@ -309,6 +340,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
 
     final cam = _cam;
     final status = switch ((_det, _stable)) {
+      _ when _detecting => l.scanDetectingPage,
       _ when _capturing => l.scanCapturing,
       (null, _) => _mode == ScanMode.id ? (_nextSide == 'back' ? l.scanIdBack : l.scanIdFront) : l.scanLookingForEdges,
       (_, true) => _auto ? l.scanHoldSteadyAuto(count + 1) : l.scanDocumentDetected(count + 1),
@@ -412,6 +444,15 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                       ),
                     ),
                     if (_capturing) Container(color: Colors.white.withValues(alpha: .25)),
+                    if (kDebugMode && cam != null && cam.value.isInitialized)
+                      Positioned(
+                        left: 8,
+                        bottom: 8,
+                        child: Text(
+                          'preview ${cam.value.previewSize?.width.round()}×${cam.value.previewSize?.height.round()} · frame ${_frame?.w}×${_frame?.h} · sensor ${cam.description.sensorOrientation}°',
+                          style: const TextStyle(color: Colors.yellowAccent, fontSize: 11, backgroundColor: Colors.black54),
+                        ),
+                      ),
                   ],
                 ),
               ),

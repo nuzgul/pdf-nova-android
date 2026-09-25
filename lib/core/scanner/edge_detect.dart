@@ -22,6 +22,19 @@ class Quad {
 
   List<NPoint> get points => [tl, tr, br, bl];
 
+  /// The same four points as top-left, top-right, bottom-right, bottom-left, whatever order they came in:
+  /// clockwise by angle around the centroid, starting from the point nearest the top-left (smallest x + y).
+  /// A self-crossing corner order (e.g. two dragged corners swapped) becomes a proper outline again.
+  static Quad ordered(List<NPoint> pts) {
+    final cx = pts.fold(0.0, (s, p) => s + p.x) / 4, cy = pts.fold(0.0, (s, p) => s + p.y) / 4;
+    final s = [...pts]..sort((a, b) => math.atan2(a.y - cy, a.x - cx).compareTo(math.atan2(b.y - cy, b.x - cx)));
+    var start = 0;
+    for (var i = 1; i < 4; i++) {
+      if (s[i].x + s[i].y < s[start].x + s[start].y) start = i;
+    }
+    return Quad(s[start], s[(start + 1) % 4], s[(start + 2) % 4], s[(start + 3) % 4]);
+  }
+
   double get area {
     // Shoelace formula.
     final p = points;
@@ -76,6 +89,18 @@ class DetectOptions {
   static const document = DetectOptions();
   static const receipt = DetectOptions(minArea: .035, maxAspect: 8);
   static const card = DetectOptions(minArea: .035, maxAspect: 2.2);
+}
+
+/// Maps a quad normalised to one camera stream (e.g. the live analysis frame) onto another stream of the same
+/// scene (e.g. the captured photo). Aspects are width / height of the upright images. Both streams are taken as
+/// the largest centred crop of a 4:3 sensor, as CameraX does: a 16:9 stream shows less on the sides in portrait.
+// ponytail: assumes a 4:3 sensor (phone standard); a 16:9 sensor would need its real aspect from the camera.
+Quad mapBetweenStreams(Quad q, double fromAspect, double toAspect) {
+  if ((fromAspect - toAspect).abs() < .01) return q;
+  const sensor = 3 / 4; // portrait width / height
+  ({double w, double h}) crop(double a) => a < sensor ? (w: a / sensor, h: 1.0) : (w: 1.0, h: sensor / a);
+  final from = crop(fromAspect), to = crop(toAspect);
+  return q.map((p) => NPoint(.5 + (p.x - .5) * from.w / to.w, .5 + (p.y - .5) * from.h / to.h));
 }
 
 /// Samples an 8-bit luminance plane (e.g. camera Y plane with row stride) down to ≈[target] px wide.
@@ -151,24 +176,137 @@ int otsuThreshold(Uint8List g) {
 ///    detector; good for a white page on a dark desk even with weak edges).
 /// Each quad is scored on edge support along its four sides, inside/outside contrast, corner angles, aspect and
 /// size (`_scoreQuad`); the best one above [DetectOptions.minScore] wins.
-Detection? detectDocument(Uint8List gray, int w, int h, {DetectOptions options = DetectOptions.document}) {
+///
+/// With a [hint] (the outline the user saw in the live camera), candidates are penalised by their distance from
+/// it, so a strong printed rule or a table edge can't replace the page the user framed; when no candidate is good
+/// enough the hint itself is returned.
+Detection? detectDocument(Uint8List gray, int w, int h, {DetectOptions options = DetectOptions.document, Quad? hint}) {
   if (w < 16 || h < 16) return null;
   final blurred = _boxBlur(_boxBlur(gray, w, h), w, h);
   final g = _gradients(blurred, w, h);
   final candidates = <Quad>[..._houghQuads(g, w, h, options)];
   final region = _regionQuad(blurred, w, h);
   if (region != null) candidates.add(region);
+  if (hint != null) candidates.add(hint);
   Quad? best;
-  var bestScore = 0.0;
+  var bestScore = 0.0, bestRank = 0.0;
   for (final q in candidates) {
     final s = _scoreQuad(q, g, blurred, w, h, options);
-    if (s > bestScore) {
+    final rank = hint == null ? s : s - 1.5 * q.maxCornerDistance(hint);
+    if (s > 0 && rank > bestRank) {
+      bestRank = rank;
       bestScore = s;
       best = q;
     }
   }
-  if (best == null || bestScore < options.minScore) return null;
+  if (best == null || bestScore < options.minScore) return hint == null ? null : Detection(hint, bestScore);
   return Detection(best, bestScore);
+}
+
+/// Snaps each side of [q] onto the page edge in a larger [gray] image, for corners accurate to about a pixel
+/// instead of the detection grid. Along each side, the strongest brightness step across it (page brighter
+/// than what's outside, averaged over a few pixels so a thin printed rule near the edge loses to the real edge)
+/// is found within [maxShift] × the image diagonal; a line is fitted to those points (least squares, one pass
+/// of outlier removal) and neighbouring lines are intersected into corners. A side with too little evidence,
+/// or a fit that turns too far, keeps its original line; a result that isn't a sane outline returns [q].
+Quad refineQuad(Uint8List gray, int w, int h, Quad q, {double maxShift = .02}) {
+  final g = _boxBlur(gray, w, h);
+  double at(double x, double y) {
+    final x0 = x.floor().clamp(0, w - 2), y0 = y.floor().clamp(0, h - 2);
+    final fx = (x - x0).clamp(0.0, 1.0), fy = (y - y0).clamp(0.0, 1.0);
+    final i = y0 * w + x0;
+    return (g[i] * (1 - fx) + g[i + 1] * fx) * (1 - fy) + (g[i + w] * (1 - fx) + g[i + w + 1] * fx) * fy;
+  }
+
+  final p = [for (final n in q.points) (x: n.x * (w - 1), y: n.y * (h - 1))];
+  final cx = p.fold(0.0, (s, e) => s + e.x) / 4, cy = p.fold(0.0, (s, e) => s + e.y) / 4;
+  final reach = math.max(4, (math.sqrt(w * w + h * h) * maxShift).round());
+  final lines = <({double px, double py, double dx, double dy})>[];
+  for (var i = 0; i < 4; i++) {
+    final a = p[i], b = p[(i + 1) % 4];
+    final len = math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
+    final ux = (b.x - a.x) / len, uy = (b.y - a.y) / len;
+    var nx = -uy, ny = ux; // outward normal
+    if ((a.x + b.x) / 2 * nx + (a.y + b.y) / 2 * ny < cx * nx + cy * ny) (nx, ny) = (-nx, -ny);
+    final xs = <double>[], ys = <double>[];
+    for (var k = 0; k < 60; k++) {
+      final t = .1 + .8 * k / 59;
+      final sx = a.x + (b.x - a.x) * t, sy = a.y + (b.y - a.y) * t;
+      // A page edge separates two even regions: the darkest pixel just inside must still be brighter than the
+      // brightest just outside. A printed rule has paper beyond it, so it fails this even though it's darker.
+      var best = 0.0, from = 0, to = 0;
+      for (var d = -reach; d <= reach; d++) {
+        final ex = sx + nx * d, ey = sy + ny * d;
+        if (ex + nx * 7 < 0 || ey + ny * 7 < 0 || ex + nx * 7 > w - 1 || ey + ny * 7 > h - 1) continue; // outside unseen
+        var inside = 255.0, outside = 0.0;
+        for (var o = 2; o <= 6; o++) {
+          inside = math.min(inside, at(ex - nx * o, ey - ny * o));
+          outside = math.max(outside, at(ex + nx * o, ey + ny * o));
+        }
+        final step = inside - outside;
+        if (step > best + .5) {
+          (best, from, to) = (step, d, d);
+        } else if (step >= best - .5 && d == to + 1) {
+          to = d; // plateau of equally good positions: take its middle
+        }
+      }
+      if (best >= 10) {
+        xs.add(sx + nx * (from + to) / 2);
+        ys.add(sy + ny * (from + to) / 2);
+      }
+    }
+    var line = (px: a.x, py: a.y, dx: ux, dy: uy);
+    final fit = _fitLine(xs, ys);
+    if (fit != null && (fit.dx * ux + fit.dy * uy).abs() > math.cos(8 * math.pi / 180)) line = fit;
+    lines.add(line);
+  }
+  final out = <NPoint>[];
+  for (var i = 0; i < 4; i++) {
+    final l1 = lines[(i + 3) % 4], l2 = lines[i]; // corner i sits between side i-1 and side i
+    final det = l1.dx * l2.dy - l1.dy * l2.dx;
+    var x = p[i].x, y = p[i].y;
+    if (det.abs() > 1e-6) {
+      final t = ((l2.px - l1.px) * l2.dy - (l2.py - l1.py) * l2.dx) / det;
+      final ix = l1.px + l1.dx * t, iy = l1.py + l1.dy * t;
+      if ((ix - x) * (ix - x) + (iy - y) * (iy - y) <= 2.25 * reach * reach) (x, y) = (ix, iy);
+    }
+    out.add(NPoint((x / (w - 1)).clamp(0.0, 1.0), (y / (h - 1)).clamp(0.0, 1.0)));
+  }
+  final r = Quad(out[0], out[1], out[2], out[3]);
+  return r.isConvex && r.area > q.area * .7 ? r : q;
+}
+
+/// Total-least-squares line through the points, refitted once without points more than 2 px off; null when
+/// there are too few points to trust.
+({double px, double py, double dx, double dy})? _fitLine(List<double> xs, List<double> ys) {
+  ({double px, double py, double dx, double dy})? fit(List<int> idx) {
+    if (idx.length < 12) return null;
+    var mx = 0.0, my = 0.0;
+    for (final i in idx) {
+      mx += xs[i];
+      my += ys[i];
+    }
+    mx /= idx.length;
+    my /= idx.length;
+    var sxx = 0.0, syy = 0.0, sxy = 0.0;
+    for (final i in idx) {
+      final dx = xs[i] - mx, dy = ys[i] - my;
+      sxx += dx * dx;
+      syy += dy * dy;
+      sxy += dx * dy;
+    }
+    final theta = .5 * math.atan2(2 * sxy, sxx - syy); // principal direction
+    return (px: mx, py: my, dx: math.cos(theta), dy: math.sin(theta));
+  }
+
+  final all = [for (var i = 0; i < xs.length; i++) i];
+  final first = fit(all);
+  if (first == null) return null;
+  final kept = [
+    for (final i in all)
+      if (((xs[i] - first.px) * first.dy - (ys[i] - first.py) * first.dx).abs() <= 2) i,
+  ];
+  return fit(kept) ?? first;
 }
 
 class _Grad {

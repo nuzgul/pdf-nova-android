@@ -3570,4 +3570,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get convertConverting => 'Wird konvertiert…';
+
+  @override
+  String get scanDetectingPage => 'Seite wird erkannt…';
+
+  @override
+  String get scanProcessing => 'Wird entzerrt und verbessert…';
+
+  @override
+  String get scanProcessFailed =>
+      'Diese Seite konnte nicht verarbeitet werden. Passe die Ecken an und versuche es erneut.';
+
+  @override
+  String get scanHoldCompare => 'Gedrückt halten für das Originalfoto';
 }

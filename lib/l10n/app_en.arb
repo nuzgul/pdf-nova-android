@@ -1496,5 +1496,21 @@
  "convertFidelityImages": "Converted on your phone: one slide per page, as a picture. It looks the same but isn't editable.",
  "convertFidelityHigh": "High fidelity on Paperly Cloud: the file is uploaded, converted and then deleted.",
  "convertUnsupported": "This file type can't be converted.",
- "convertConverting": "Converting…"
+ "convertConverting": "Converting…",
+ "scanDetectingPage": "Detecting page…",
+ "@scanDetectingPage": {
+  "description": "Status in the camera while the captured photo's page corners are found"
+ },
+ "scanProcessing": "Flattening and enhancing…",
+ "@scanProcessing": {
+  "description": "While the page is perspective-corrected and enhanced"
+ },
+ "scanProcessFailed": "We couldn't process this page. Adjust the corners and try again.",
+ "@scanProcessFailed": {
+  "description": "Shown when a scanned page couldn't be processed; the original photo is kept"
+ },
+ "scanHoldCompare": "Hold to see the original photo",
+ "@scanHoldCompare": {
+  "description": "Hint on the scan preview: press and hold to compare with the unprocessed photo"
+ }
 }

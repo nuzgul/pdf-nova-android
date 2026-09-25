@@ -50,10 +50,11 @@ void main() {
       for (var x = 0; x < 300; x++) {
         final k = .55 + .45 * x / 300; // warm (lamp-coloured) shadow on the left half
         final p = im.getPixel(x, y);
-        im.setPixelRgb(x, y, (p.r * k).toInt(), (p.g * k * (.95 + .05 * x / 300)).toInt(), (p.b * k * (.8 + .2 * x / 300)).toInt());
+        im.setPixelRgb(x, y, (p.r * k).toInt(), (p.g * k * (.97 + .03 * x / 300)).toInt(), (p.b * k * (.9 + .1 * x / 300)).toInt());
       }
     }
     img.fillRect(im, x1: 330, y1: 420, x2: 560, y2: 640, color: img.ColorRgb8(70, 80, 95)); // "photo"
+    img.fillRect(im, x1: 380, y1: 60, x2: 580, y2: 200, color: img.ColorRgb8(150, 215, 150)); // big pastel-green logo
     for (var y = 80; y < 380; y += 30) {
       img.drawLine(im, x1: 40, y1: y, x2: 560, y2: y, color: img.ColorRgb8(35, 35, 35), thickness: 3);
     }
@@ -75,6 +76,8 @@ void main() {
     final shadowed = out.getPixel(60, 740);
     expect(shadowed.r - shadowed.b, lessThan(12), reason: 'the warm cast is gone (${shadowed.r}/${shadowed.g}/${shadowed.b})');
     expect(mean(420, 700, 560, 780), greaterThan(248), reason: 'paper is pure white, like a flatbed scan');
+    final logo = out.getPixel(480, 130);
+    expect(logo.g - logo.r, greaterThan(35), reason: 'a large coloured area is content, not a colour cast: it stays green (${logo.r}/${logo.g}/${logo.b})');
     expect(mean(380, 470, 510, 600), lessThan(150), reason: 'photo keeps its tones');
     expect(out.getPixel(200, 110).luminance, lessThan(110), reason: 'ink in the shadow stays dark');
   });

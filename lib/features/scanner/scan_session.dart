@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
@@ -43,14 +44,19 @@ int dpiFor(ScanQuality q) => switch (q) {
 };
 
 class ScanPage {
-  const ScanPage({required this.id, required this.photoPath, required this.edit, this.autoDetected = false, this.side});
+  const ScanPage({required this.id, required this.photoPath, required this.edit, this.workPath, this.autoDetected = false, this.side});
   final String id;
-  final String photoPath; // original upright-able camera JPEG in the private work dir
-  final ScanEdit edit;
+  final String photoPath; // full-resolution original (camera JPEG or gallery copy) in the private work dir; export uses it
+  final String? workPath; // upright ≤2000 px copy for the crop screen and previews (null until prepared)
+  final ScanEdit edit; // the single source of truth for the page's corners, filter and adjustments
   final bool autoDetected; // quad came from edge detection
   final String? side; // 'front' | 'back' for ID mode
 
-  ScanPage copyWith({ScanEdit? edit, bool? autoDetected}) => ScanPage(id: id, photoPath: photoPath, edit: edit ?? this.edit, autoDetected: autoDetected ?? this.autoDetected, side: side);
+  /// What the crop screen and previews show: the upright working copy once ready, else the original.
+  String get viewPath => workPath ?? photoPath;
+
+  ScanPage copyWith({ScanEdit? edit, bool? autoDetected, String? workPath}) =>
+      ScanPage(id: id, photoPath: photoPath, workPath: workPath ?? this.workPath, edit: edit ?? this.edit, autoDetected: autoDetected ?? this.autoDetected, side: side);
 }
 
 class ScanSession {
@@ -74,8 +80,9 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
   void setMode(ScanMode m) => state = state.copyWith(mode: m);
 
   /// Moves [tempPhoto] into the session dir and appends (or replaces [replaceId]) a page. Returns its id.
-  /// Page corners are detected in the background, or before returning with [awaitDetection].
-  Future<String> addPhoto(String tempPhoto, {String? replaceId, String? side, bool awaitDetection = false}) async {
+  /// Page corners are detected in the background, or before returning with [awaitDetection]. [hint] is the outline
+  /// the live camera showed (normalised to its frame, whose upright aspect is [hintAspect]).
+  Future<String> addPhoto(String tempPhoto, {String? replaceId, String? side, bool awaitDetection = false, Quad? hint, double? hintAspect}) async {
     final id = replaceId ?? const Uuid().v4();
     final dest = p.join((await _dir()).path, '${const Uuid().v4()}.jpg');
     await File(tempPhoto).copy(dest);
@@ -93,27 +100,55 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
       pages.add(page);
     }
     state = state.copyWith(pages: pages);
-    final detecting = _detect(id, dest);
+    final detecting = _detect(id, dest, hint, hintAspect);
     if (awaitDetection) await detecting;
     return id;
   }
 
-  Future<void> _detect(String id, String path) async {
+  /// Upright working copy + page corners (camera and gallery share this: [preparePhoto]).
+  Future<void> _detect(String id, String path, Quad? hint, double? hintAspect) async {
     try {
-      final d = await detectOnStill(await File(path).readAsBytes(), options: detectOptionsFor(state.mode));
-      if (d == null) return;
+      final bytes = await File(path).readAsBytes();
+      final r = await preparePhoto(bytes, options: detectOptionsFor(state.mode), hint: hint, hintAspect: hintAspect);
+      final work = '${p.withoutExtension(path)}_work.jpg';
+      await File(work).writeAsBytes(r.workJpeg);
+      if (kDebugMode) debugPrint('[scan] ${r.log.replaceAll('\n', '\n[scan] ')}');
       final i = state.pages.indexWhere((e) => e.id == id);
-      if (i < 0 || state.pages[i].photoPath != path) return;
+      if (i < 0 || state.pages[i].photoPath != path) {
+        File(work).delete().ignore();
+        return;
+      }
+      final d = r.detection;
       final pages = [...state.pages];
-      pages[i] = pages[i].copyWith(edit: pages[i].edit.copyWith(quad: d.quad), autoDetected: true);
+      pages[i] = pages[i].copyWith(
+        workPath: work,
+        edit: d == null ? null : pages[i].edit.copyWith(quad: d.quad),
+        autoDetected: d != null,
+      );
       state = state.copyWith(pages: pages);
-    } catch (_) {
-      // leave full frame; the user can crop manually
+      if (kDebugMode) _debugImages(pages[i], hint: r.hint, raw: r.raw);
+    } catch (e) {
+      if (kDebugMode) debugPrint('[scan] prepare failed: $e');
+      // the page keeps the full frame; the crop screen lets the user place the corners
     }
+  }
+
+  /// Debug builds only: 01 original … 05 enhanced for this page in work/scan_debug/(page id).
+  Future<void> _debugImages(ScanPage pg, {Quad? hint, Quad? raw}) async {
+    final work = pg.workPath;
+    if (work == null) return;
+    final dir = p.join((await ref.read(documentRepositoryProvider).workDir()).path, 'scan_debug', pg.id.substring(0, 8));
+    await writeScanDebugImages(dir, await File(pg.photoPath).readAsBytes(), await File(work).readAsBytes(), pg.edit, hint: hint, raw: raw);
+    debugPrint('[scan] stage images: $dir');
   }
 
   void updateEdit(String id, ScanEdit Function(ScanEdit) f) {
     state = state.copyWith(pages: [for (final pg in state.pages) pg.id == id ? pg.copyWith(edit: f(pg.edit)) : pg]);
+    final pg = state.pages.where((e) => e.id == id).firstOrNull;
+    if (kDebugMode && pg != null) {
+      debugPrint('[scan] page ${id.substring(0, 8)} corners now ${pg.edit.quad}');
+      _debugImages(pg).ignore();
+    }
   }
 
   void applyFilterToAll(ScanFilter f) => state = state.copyWith(
@@ -122,7 +157,10 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
 
   void remove(String id) {
     final pg = state.pages.where((e) => e.id == id).firstOrNull;
-    if (pg != null) File(pg.photoPath).delete().ignore();
+    if (pg != null) {
+      File(pg.photoPath).delete().ignore();
+      if (pg.workPath != null) File(pg.workPath!).delete().ignore();
+    }
     state = state.copyWith(pages: state.pages.where((e) => e.id != id).toList());
   }
 
@@ -135,10 +173,12 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
   /// Ends the session and deletes its photos (scans are sensitive; nothing lingers in cache).
   Future<void> clear() async {
     for (final pg in state.pages) {
-      try {
-        await File(pg.photoPath).delete();
-      } on FileSystemException {
-        // already gone
+      for (final f in [pg.photoPath, ?pg.workPath]) {
+        try {
+          await File(f).delete();
+        } on FileSystemException {
+          // already gone
+        }
       }
     }
     state = const ScanSession();

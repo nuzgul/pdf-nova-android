@@ -1019,5 +1019,9 @@
   "convertFidelityImages": "Auf deinem Handy konvertiert: eine Folie pro Seite, als Bild. Sieht gleich aus, ist aber nicht bearbeitbar.",
   "convertFidelityHigh": "Hohe Genauigkeit mit Paperly Cloud: Die Datei wird hochgeladen, konvertiert und danach gelöscht.",
   "convertUnsupported": "Dieser Dateityp kann nicht konvertiert werden.",
-  "convertConverting": "Wird konvertiert…"
+  "convertConverting": "Wird konvertiert…",
+  "scanDetectingPage": "Seite wird erkannt…",
+  "scanProcessing": "Wird entzerrt und verbessert…",
+  "scanProcessFailed": "Diese Seite konnte nicht verarbeitet werden. Passe die Ecken an und versuche es erneut.",
+  "scanHoldCompare": "Gedrückt halten für das Originalfoto"
 }

@@ -3537,4 +3537,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get convertConverting => 'Converting…';
+
+  @override
+  String get scanDetectingPage => 'Detecting page…';
+
+  @override
+  String get scanProcessing => 'Flattening and enhancing…';
+
+  @override
+  String get scanProcessFailed =>
+      'We couldn\'t process this page. Adjust the corners and try again.';
+
+  @override
+  String get scanHoldCompare => 'Hold to see the original photo';
 }

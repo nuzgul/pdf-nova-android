@@ -6225,6 +6225,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Converting…'**
   String get convertConverting;
+
+  /// Status in the camera while the captured photo's page corners are found
+  ///
+  /// In en, this message translates to:
+  /// **'Detecting page…'**
+  String get scanDetectingPage;
+
+  /// While the page is perspective-corrected and enhanced
+  ///
+  /// In en, this message translates to:
+  /// **'Flattening and enhancing…'**
+  String get scanProcessing;
+
+  /// Shown when a scanned page couldn't be processed; the original photo is kept
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t process this page. Adjust the corners and try again.'**
+  String get scanProcessFailed;
+
+  /// Hint on the scan preview: press and hold to compare with the unprocessed photo
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to see the original photo'**
+  String get scanHoldCompare;
 }
 
 class _AppLocalizationsDelegate

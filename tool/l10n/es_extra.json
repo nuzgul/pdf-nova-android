@@ -86,5 +86,9 @@
  "convertFidelityImages": "Convertido en tu teléfono: una diapositiva por página, como imagen. Se ve igual pero no es editable.",
  "convertFidelityHigh": "Alta fidelidad en Paperly Cloud: el archivo se sube, se convierte y se elimina.",
  "convertUnsupported": "Este tipo de archivo no se puede convertir.",
- "convertConverting": "Convirtiendo…"
+ "convertConverting": "Convirtiendo…",
+ "scanDetectingPage": "Detectando la página…",
+ "scanProcessing": "Enderezando y mejorando…",
+ "scanProcessFailed": "No pudimos procesar esta página. Ajusta las esquinas e inténtalo de nuevo.",
+ "scanHoldCompare": "Mantén pulsado para ver la foto original"
 }

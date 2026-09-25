@@ -33,7 +33,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
     final q = await Navigator.of(context).push<Quad>(
       MaterialPageRoute(
         fullscreenDialog: true,
-        builder: (_) => CropEditor(photoPath: page.photoPath, initial: page.edit.quad, options: detectOptionsFor(ref.read(scanSessionProvider).mode)),
+        builder: (_) => CropEditor(photoPath: page.viewPath, initial: page.edit.quad, options: detectOptionsFor(ref.read(scanSessionProvider).mode)),
       ),
     );
     if (q != null) ref.read(scanSessionProvider.notifier).updateEdit(page.id, (e) => e.copyWith(quad: q));
@@ -306,16 +306,24 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
   }
 }
 
-class _PagePreview extends ConsumerWidget {
+class _PagePreview extends ConsumerStatefulWidget {
   const _PagePreview({required this.page, required this.quality});
   final ScanPage page;
   final String quality;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_PagePreview> createState() => _PagePreviewState();
+}
+
+class _PagePreviewState extends ConsumerState<_PagePreview> {
+  bool _original = false; // press and hold: the unprocessed photo, to compare
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.pc;
-    final preview = ref.watch(scanPreviewProvider((page.photoPath, page.edit.cacheKey, page.edit)));
+    final page = widget.page, quality = widget.quality;
+    final preview = ref.watch(scanPreviewProvider((page.viewPath, page.edit.cacheKey, page.edit)));
     return Container(
       decoration: BoxDecoration(color: c.brandTint.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.sheet)),
       padding: const EdgeInsets.all(PSpace.md),
@@ -331,23 +339,35 @@ class _PagePreview extends ConsumerWidget {
           const SizedBox(height: PSpace.sm),
           Expanded(
             child: preview.when(
-              data: (path) => InteractiveViewer(
-                maxScale: 5,
-                child: Center(
-                  child: Container(
-                    decoration: BoxDecoration(boxShadow: PShadow.modal(c)),
-                    child: Image.file(File(path), gaplessPlayback: true),
+              data: (path) => GestureDetector(
+                onLongPressStart: (_) => setState(() => _original = true),
+                onLongPressEnd: (_) => setState(() => _original = false),
+                child: InteractiveViewer(
+                  maxScale: 5,
+                  child: Center(
+                    child: Container(
+                      decoration: BoxDecoration(boxShadow: PShadow.modal(c)),
+                      child: Image.file(File(_original ? page.viewPath : path), gaplessPlayback: true),
+                    ),
                   ),
                 ),
               ),
               loading: () => Stack(
                 alignment: Alignment.center,
                 children: [
-                  Opacity(opacity: .35, child: Image.file(File(page.photoPath), cacheWidth: 600)),
-                  const CircularProgressIndicator(),
+                  Opacity(opacity: .35, child: Image.file(File(page.viewPath), cacheWidth: 600)),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CircularProgressIndicator(),
+                      const SizedBox(height: PSpace.sm),
+                      Text(l.scanProcessing, style: PType.labelLg.copyWith(color: c.textSecondary)),
+                    ],
+                  ),
                 ],
               ),
-              error: (e, _) => PaperlyErrorState(title: l.errTitle, message: failureMessage(l, e)),
+              // The original photo is kept; the user can move the corners and the preview is rebuilt.
+              error: (e, _) => PaperlyErrorState(title: l.errTitle, message: l.scanProcessFailed),
             ),
           ),
           const SizedBox(height: 6),
@@ -356,7 +376,13 @@ class _PagePreview extends ConsumerWidget {
             children: [
               Icon(Icons.pinch_outlined, size: 16, color: c.textTertiary),
               const SizedBox(width: 6),
-              Text(l.scanPinchHint, style: PType.labelMd.copyWith(color: c.textTertiary)),
+              Flexible(
+                child: Text(
+                  '${l.scanPinchHint} • ${l.scanHoldCompare}',
+                  textAlign: TextAlign.center,
+                  style: PType.labelMd.copyWith(color: c.textTertiary),
+                ),
+              ),
             ],
           ),
         ],

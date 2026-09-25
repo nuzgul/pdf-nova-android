@@ -3566,4 +3566,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get convertConverting => 'جارٍ التحويل…';
+
+  @override
+  String get scanDetectingPage => 'جارٍ اكتشاف الصفحة…';
+
+  @override
+  String get scanProcessing => 'جارٍ تسوية الصفحة وتحسينها…';
+
+  @override
+  String get scanProcessFailed =>
+      'تعذّرت معالجة هذه الصفحة. عدّل الزوايا وحاول مرة أخرى.';
+
+  @override
+  String get scanHoldCompare => 'اضغط مطوّلاً لرؤية الصورة الأصلية';
 }

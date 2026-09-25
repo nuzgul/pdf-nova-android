@@ -3564,4 +3564,17 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get convertConverting => 'Conversione in corso…';
+
+  @override
+  String get scanDetectingPage => 'Rilevamento della pagina…';
+
+  @override
+  String get scanProcessing => 'Raddrizzamento e miglioramento…';
+
+  @override
+  String get scanProcessFailed =>
+      'Impossibile elaborare questa pagina. Regola gli angoli e riprova.';
+
+  @override
+  String get scanHoldCompare => 'Tieni premuto per vedere la foto originale';
 }
