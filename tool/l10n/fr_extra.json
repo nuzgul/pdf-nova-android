@@ -284,5 +284,9 @@
  "redactApply": "{count, plural, =0{Appliquer le caviardage} =1{Appliquer 1 caviardage} other{Appliquer {count} caviardages}}",
  "redactPreviewBanner": "Aperçu : rien n’est encore supprimé. Ajustez les rectangles, puis touchez Appliquer pour supprimer définitivement le contenu.",
  "redactPreviewLabel": "Aperçu",
- "redactDone": "Caviardage appliqué"
+ "redactDone": "Caviardage appliqué",
+ "signKeepShort": "Garder pour plus tard",
+ "signDateChip": "Ajouter la date",
+ "signAddSignature": "Ajouter une signature",
+ "signPlacingHint": "Glissez pour déplacer · un coin pour redimensionner · poignée du haut pour pivoter"
 }

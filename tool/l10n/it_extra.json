@@ -284,5 +284,9 @@
  "redactApply": "{count, plural, =0{Applica oscuramento} =1{Applica 1 oscuramento} other{Applica {count} oscuramenti}}",
  "redactPreviewBanner": "Anteprima: non è stato ancora rimosso nulla. Regola i riquadri, poi tocca Applica per eliminare il contenuto per sempre.",
  "redactPreviewLabel": "Anteprima",
- "redactDone": "Oscuramento applicato"
+ "redactDone": "Oscuramento applicato",
+ "signKeepShort": "Salva per riusarla",
+ "signDateChip": "Aggiungi data",
+ "signAddSignature": "Aggiungi firma",
+ "signPlacingHint": "Trascina per spostare · un angolo per ridimensionare · la maniglia in alto ruota"
 }

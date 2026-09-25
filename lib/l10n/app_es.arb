@@ -811,7 +811,6 @@
   "redactMarkAll": "Marcar todas las coincidencias",
   "redactClearAll": "Borrar todas las marcas",
   "redactHint": "Arrastra en la página para añadir un recuadro. Tócalo para moverlo, cambiar su tamaño o borrarlo.",
-  "redactArea": "Zona censurada",
   "redactProcessing": "Censurando páginas…",
   "redactVerifying": "Verificando la censura…",
   "redactApply": "{count, plural, =0{Aplicar censura} =1{Aplicar 1 censura} other{Aplicar {count} censuras}}",
@@ -829,10 +828,6 @@
   "signInkColor": "Color de tinta",
   "signKindSignature": "Firma",
   "signKindInitials": "Iniciales",
-  "signKeep": "Guardar para reutilizar en este dispositivo",
-  "signKeepBody": "Se guarda de forma privada en Paperly. Desactivado por defecto.",
-  "signDateStamp": "Añadir la fecha de hoy bajo la firma",
-  "signAddField": "Añadir un campo",
   "signFieldDate": "Fecha",
   "signFieldText": "Texto",
   "signFieldCheck": "Marca de verificación",
@@ -1192,5 +1187,9 @@
   "linksSaveChanges": "{count, plural, =0{Guardar} =1{Guardar 1 cambio} other{Guardar {count} cambios}}",
   "redactPreviewBanner": "Vista previa: aún no se elimina nada. Ajusta los recuadros y toca Aplicar para eliminar el contenido para siempre.",
   "redactPreviewLabel": "Vista previa",
-  "redactDone": "Censura aplicada"
+  "redactDone": "Censura aplicada",
+  "signKeepShort": "Guardar para reutilizar",
+  "signDateChip": "Añadir fecha",
+  "signAddSignature": "Añadir firma",
+  "signPlacingHint": "Arrastra para mover · una esquina para redimensionar · el tirador superior gira"
 }

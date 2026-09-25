@@ -4972,12 +4972,6 @@ abstract class AppLocalizations {
   /// **'Drag on the page to add a box. Tap a box to move, resize or delete it.'**
   String get redactHint;
 
-  /// No description provided for @redactArea.
-  ///
-  /// In en, this message translates to:
-  /// **'Redacted area'**
-  String get redactArea;
-
   /// No description provided for @redactProcessing.
   ///
   /// In en, this message translates to:
@@ -5079,30 +5073,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Initials'**
   String get signKindInitials;
-
-  /// No description provided for @signKeep.
-  ///
-  /// In en, this message translates to:
-  /// **'Save for reuse on this device'**
-  String get signKeep;
-
-  /// No description provided for @signKeepBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Stored privately in Paperly. Off by default.'**
-  String get signKeepBody;
-
-  /// No description provided for @signDateStamp.
-  ///
-  /// In en, this message translates to:
-  /// **'Add today\'s date under the signature'**
-  String get signDateStamp;
-
-  /// No description provided for @signAddField.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a field'**
-  String get signAddField;
 
   /// No description provided for @signFieldDate.
   ///
@@ -7263,6 +7233,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Redactions applied'**
   String get redactDone;
+
+  /// No description provided for @signKeepShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Save for reuse'**
+  String get signKeepShort;
+
+  /// No description provided for @signDateChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add date'**
+  String get signDateChip;
+
+  /// No description provided for @signAddSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Add signature'**
+  String get signAddSignature;
+
+  /// No description provided for @signPlacingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move · drag a corner to resize · top handle rotates'**
+  String get signPlacingHint;
 }
 
 class _AppLocalizationsDelegate

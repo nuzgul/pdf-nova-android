@@ -811,7 +811,6 @@
   "redactMarkAll": "تحديد كل التطابقات",
   "redactClearAll": "مسح كل التحديدات",
   "redactHint": "اسحب على الصفحة لإضافة مربع. انقر على مربع لتحريكه أو تغيير حجمه أو حذفه.",
-  "redactArea": "منطقة منقّحة",
   "redactProcessing": "جارٍ تنقيح الصفحات…",
   "redactVerifying": "جارٍ التحقق من التنقيح…",
   "redactApply": "{count, plural, =0{تطبيق الحجب} =1{تطبيق حجب واحد} other{تطبيق {count} عمليات حجب}}",
@@ -829,10 +828,6 @@
   "signInkColor": "لون الحبر",
   "signKindSignature": "توقيع",
   "signKindInitials": "الأحرف الأولى",
-  "signKeep": "حفظه لإعادة الاستخدام على هذا الجهاز",
-  "signKeepBody": "يُخزَّن بشكل خاص داخل Paperly. متوقف افتراضيًا.",
-  "signDateStamp": "إضافة تاريخ اليوم أسفل التوقيع",
-  "signAddField": "إضافة حقل",
   "signFieldDate": "التاريخ",
   "signFieldText": "نص",
   "signFieldCheck": "علامة صح",
@@ -1192,5 +1187,9 @@
   "linksSaveChanges": "{count, plural, =0{حفظ} =1{حفظ تغيير واحد} other{حفظ {count} تغييرات}}",
   "redactPreviewBanner": "معاينة: لم يُحذف شيء بعد. اضبط المربعات، ثم انقر «تطبيق الحجب» لحذف المحتوى نهائيًا.",
   "redactPreviewLabel": "معاينة",
-  "redactDone": "تم تطبيق الحجب"
+  "redactDone": "تم تطبيق الحجب",
+  "signKeepShort": "حفظ لإعادة الاستخدام",
+  "signDateChip": "إضافة التاريخ",
+  "signAddSignature": "إضافة توقيع",
+  "signPlacingHint": "اسحب للتحريك · اسحب زاوية لتغيير الحجم · المقبض العلوي للتدوير"
 }

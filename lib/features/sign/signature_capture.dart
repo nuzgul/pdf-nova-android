@@ -3,6 +3,7 @@ import 'dart:isolate';
 import 'dart:ui' as ui;
 
 import 'package:drift/drift.dart' hide Column;
+import 'package:flutter/gestures.dart' show EagerGestureRecognizer;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
@@ -156,7 +157,10 @@ class SignaturePadController extends ChangeNotifier {
   }
 }
 
-class SignaturePad extends StatelessWidget {
+/// Drawing surface for a signature. The first finger (or stylus) to touch it owns the gesture until it lifts:
+/// an eager recognizer wins the gesture arena at once, so a scrolling parent, a sheet or the page never moves while
+/// signing, however vertical the stroke. Extra fingers are ignored.
+class SignaturePad extends StatefulWidget {
   const SignaturePad({super.key, required this.controller, required this.color, required this.width, required this.semanticLabel});
   final SignaturePadController controller;
   final Color color;
@@ -164,15 +168,39 @@ class SignaturePad extends StatelessWidget {
   final String semanticLabel;
 
   @override
+  State<SignaturePad> createState() => _SignaturePadState();
+}
+
+class _SignaturePadState extends State<SignaturePad> {
+  int? _pointer;
+
+  @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: semanticLabel,
-      child: GestureDetector(
-        onPanStart: (d) => controller.start(d.localPosition),
-        onPanUpdate: (d) => controller.extend(d.localPosition),
-        child: ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) => CustomPaint(painter: _PadPainter(controller.strokes, color, width), size: Size.infinite),
+      label: widget.semanticLabel,
+      child: RawGestureDetector(
+        behavior: HitTestBehavior.opaque,
+        gestures: {EagerGestureRecognizer: GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(EagerGestureRecognizer.new, (_) {})},
+        child: Listener(
+          behavior: HitTestBehavior.opaque,
+          onPointerDown: (e) {
+            if (_pointer != null) return;
+            _pointer = e.pointer;
+            widget.controller.start(e.localPosition);
+          },
+          onPointerMove: (e) {
+            if (e.pointer == _pointer) widget.controller.extend(e.localPosition);
+          },
+          onPointerUp: (e) {
+            if (e.pointer == _pointer) _pointer = null;
+          },
+          onPointerCancel: (e) {
+            if (e.pointer == _pointer) _pointer = null;
+          },
+          child: ListenableBuilder(
+            listenable: widget.controller,
+            builder: (context, _) => CustomPaint(painter: _PadPainter(widget.controller.strokes, widget.color, widget.width), size: Size.infinite),
+          ),
         ),
       ),
     );

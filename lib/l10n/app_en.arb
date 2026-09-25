@@ -1138,7 +1138,6 @@
  "redactMarkAll": "Mark all matches",
  "redactClearAll": "Clear all marks",
  "redactHint": "Drag on the page to add a box. Tap a box to move, resize or delete it.",
- "redactArea": "Redacted area",
  "redactProcessing": "Redacting pages…",
  "redactVerifying": "Verifying redaction…",
  "redactApply": "{count, plural, =0{Apply redactions} =1{Apply 1 redaction} other{Apply {count} redactions}}",
@@ -1180,10 +1179,6 @@
  "signInkColor": "Ink colour",
  "signKindSignature": "Signature",
  "signKindInitials": "Initials",
- "signKeep": "Save for reuse on this device",
- "signKeepBody": "Stored privately in Paperly. Off by default.",
- "signDateStamp": "Add today's date under the signature",
- "signAddField": "Add a field",
  "signFieldDate": "Date",
  "signFieldText": "Text",
  "signFieldCheck": "Checkmark",
@@ -1871,5 +1866,9 @@
     "type": "int"
    }
   }
- }
+ },
+ "signKeepShort": "Save for reuse",
+ "signDateChip": "Add date",
+ "signAddSignature": "Add signature",
+ "signPlacingHint": "Drag to move · drag a corner to resize · top handle rotates"
 }

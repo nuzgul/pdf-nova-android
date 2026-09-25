@@ -2771,9 +2771,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Arrastra en la página para añadir un recuadro. Tócalo para moverlo, cambiar su tamaño o borrarlo.';
 
   @override
-  String get redactArea => 'Zona censurada';
-
-  @override
   String get redactProcessing => 'Censurando páginas…';
 
   @override
@@ -2842,19 +2839,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get signKindInitials => 'Iniciales';
-
-  @override
-  String get signKeep => 'Guardar para reutilizar en este dispositivo';
-
-  @override
-  String get signKeepBody =>
-      'Se guarda de forma privada en Paperly. Desactivado por defecto.';
-
-  @override
-  String get signDateStamp => 'Añadir la fecha de hoy bajo la firma';
-
-  @override
-  String get signAddField => 'Añadir un campo';
 
   @override
   String get signFieldDate => 'Fecha';
@@ -4378,4 +4362,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get redactDone => 'Censura aplicada';
+
+  @override
+  String get signKeepShort => 'Guardar para reutilizar';
+
+  @override
+  String get signDateChip => 'Añadir fecha';
+
+  @override
+  String get signAddSignature => 'Añadir firma';
+
+  @override
+  String get signPlacingHint =>
+      'Arrastra para mover · una esquina para redimensionar · el tirador superior gira';
 }

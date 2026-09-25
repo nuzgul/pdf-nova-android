@@ -284,5 +284,9 @@
  "redactApply": "{count, plural, =0{Aplicar censura} =1{Aplicar 1 censura} other{Aplicar {count} censuras}}",
  "redactPreviewBanner": "Vista previa: aún no se elimina nada. Ajusta los recuadros y toca Aplicar para eliminar el contenido para siempre.",
  "redactPreviewLabel": "Vista previa",
- "redactDone": "Censura aplicada"
+ "redactDone": "Censura aplicada",
+ "signKeepShort": "Guardar para reutilizar",
+ "signDateChip": "Añadir fecha",
+ "signAddSignature": "Añadir firma",
+ "signPlacingHint": "Arrastra para mover · una esquina para redimensionar · el tirador superior gira"
 }

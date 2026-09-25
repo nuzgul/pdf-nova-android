@@ -2789,9 +2789,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Faites glisser sur la page pour ajouter un rectangle. Touchez-le pour le déplacer, le redimensionner ou le supprimer.';
 
   @override
-  String get redactArea => 'Zone caviardée';
-
-  @override
   String get redactProcessing => 'Caviardage des pages…';
 
   @override
@@ -2861,19 +2858,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get signKindInitials => 'Paraphe';
-
-  @override
-  String get signKeep => 'Garder pour réutiliser sur cet appareil';
-
-  @override
-  String get signKeepBody =>
-      'Stockée de façon privée dans Paperly. Désactivé par défaut.';
-
-  @override
-  String get signDateStamp => 'Ajouter la date du jour sous la signature';
-
-  @override
-  String get signAddField => 'Ajouter un champ';
 
   @override
   String get signFieldDate => 'Date';
@@ -4398,4 +4382,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get redactDone => 'Caviardage appliqué';
+
+  @override
+  String get signKeepShort => 'Garder pour plus tard';
+
+  @override
+  String get signDateChip => 'Ajouter la date';
+
+  @override
+  String get signAddSignature => 'Ajouter une signature';
+
+  @override
+  String get signPlacingHint =>
+      'Glissez pour déplacer · un coin pour redimensionner · poignée du haut pour pivoter';
 }

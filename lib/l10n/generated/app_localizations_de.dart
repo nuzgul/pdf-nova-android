@@ -2780,9 +2780,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Auf der Seite ziehen, um einen Kasten hinzuzufügen. Tippe darauf, um ihn zu verschieben, zu skalieren oder zu löschen.';
 
   @override
-  String get redactArea => 'Geschwärzter Bereich';
-
-  @override
   String get redactProcessing => 'Seiten werden geschwärzt…';
 
   @override
@@ -2852,19 +2849,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get signKindInitials => 'Kürzel';
-
-  @override
-  String get signKeep => 'Zur Wiederverwendung auf diesem Gerät speichern';
-
-  @override
-  String get signKeepBody =>
-      'Wird privat in Paperly gespeichert. Standardmäßig aus.';
-
-  @override
-  String get signDateStamp => 'Heutiges Datum unter die Unterschrift setzen';
-
-  @override
-  String get signAddField => 'Feld hinzufügen';
 
   @override
   String get signFieldDate => 'Datum';
@@ -4396,4 +4380,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get redactDone => 'Schwärzung angewendet';
+
+  @override
+  String get signKeepShort => 'Zur Wiederverwendung speichern';
+
+  @override
+  String get signDateChip => 'Datum hinzufügen';
+
+  @override
+  String get signAddSignature => 'Unterschrift hinzufügen';
+
+  @override
+  String get signPlacingHint =>
+      'Ziehen zum Verschieben · Ecke ziehen zum Skalieren · oberer Griff dreht';
 }

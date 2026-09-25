@@ -2754,9 +2754,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Drag on the page to add a box. Tap a box to move, resize or delete it.';
 
   @override
-  String get redactArea => 'Redacted area';
-
-  @override
   String get redactProcessing => 'Redacting pages…';
 
   @override
@@ -2826,18 +2823,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signKindInitials => 'Initials';
-
-  @override
-  String get signKeep => 'Save for reuse on this device';
-
-  @override
-  String get signKeepBody => 'Stored privately in Paperly. Off by default.';
-
-  @override
-  String get signDateStamp => 'Add today\'s date under the signature';
-
-  @override
-  String get signAddField => 'Add a field';
 
   @override
   String get signFieldDate => 'Date';
@@ -4347,4 +4332,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get redactDone => 'Redactions applied';
+
+  @override
+  String get signKeepShort => 'Save for reuse';
+
+  @override
+  String get signDateChip => 'Add date';
+
+  @override
+  String get signAddSignature => 'Add signature';
+
+  @override
+  String get signPlacingHint =>
+      'Drag to move · drag a corner to resize · top handle rotates';
 }

@@ -16,6 +16,7 @@ import '../pdf_editor/editor_workspace.dart';
 import '../pdf_editor/page_edit_canvas.dart';
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
+import 'sign_layout.dart';
 import 'signature_capture.dart';
 
 enum _SignTab { saved, draw, type }
@@ -41,6 +42,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
   bool _dateStamp = false;
   int _ink = 0xFF171B26;
   int _typedFont = 0;
+  bool _placing = false; // a signature is on the page: preview large, panel slim
 
   static const _inks = [0xFF171B26, 0xFF1D3FBB, 0xFF3525CD];
   static const _typedStyles = [
@@ -72,7 +74,15 @@ class _SignScreenState extends ConsumerState<SignScreen> {
         _history.add(TextItem(page: _page, box: Rect.fromLTWH(box.left, box.bottom + 4, 140, 14), text: date, size: 10, color: 0xFF4B5563));
       }
       _selected = item.id;
+      _placing = true;
     });
+  }
+
+  bool get _hasSignature => _history.items.any((i) => i is ImageItem && i.isSignature);
+
+  /// After a delete or undo: with no signature left, go back to the signing layout.
+  void _afterRemove() {
+    if (!_hasSignature) _placing = false;
   }
 
   Future<void> _useDrawn(Size pageSize) async {
@@ -178,10 +188,21 @@ class _SignScreenState extends ConsumerState<SignScreen> {
               style: PType.bodySm.copyWith(color: c.textSecondary),
             ),
             unsavedChanges: _history.items.isNotEmpty,
-            actions: [PaperlyIconButton(icon: Icons.undo_rounded, tooltip: l.commonUndo, onPressed: _history.canUndo ? () => setState(_history.undo) : null)],
+            actions: [
+              PaperlyIconButton(
+                icon: Icons.undo_rounded,
+                tooltip: l.commonUndo,
+                onPressed: _history.canUndo
+                    ? () => setState(() {
+                        _history.undo();
+                        _afterRemove();
+                      })
+                    : null,
+              ),
+            ],
             actionLabel: l.signApply,
             actionIcon: Icons.check_circle_outline_rounded,
-            canRun: _history.items.any((i) => i is ImageItem),
+            canRun: _hasSignature,
             bottomExtra: Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Row(
@@ -200,51 +221,50 @@ class _SignScreenState extends ConsumerState<SignScreen> {
               final bytes = await applyEdits(doc.path, _history.items, password: password);
               return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} signed.pdf', sourceType: SourceType.signed, bytes: bytes)]);
             },
-            body: Column(
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.md, PSpace.md, 0),
-                    child: Center(
-                      child: PageEditCanvas(
-                        doc: pdf,
-                        pageIndex: _page,
-                        history: _history,
-                        onChanged: () => setState(() {}),
-                        tool: CanvasTool.select,
-                        style: const ToolStyle(),
-                        selectedId: _selected,
-                        onSelect: (id) => setState(() => _selected = id),
-                      ),
-                    ),
+            body: SignLayout(
+              placing: _placing,
+              preview: Padding(
+                padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.sm, PSpace.md, 0),
+                child: Center(
+                  child: PageEditCanvas(
+                    doc: pdf,
+                    pageIndex: _page,
+                    history: _history,
+                    onChanged: () => setState(() {}),
+                    tool: CanvasTool.select,
+                    style: const ToolStyle(),
+                    selectedId: _selected,
+                    onSelect: (id) => setState(() => _selected = id),
                   ),
                 ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: EditorPageBar(
-                        page: _page,
-                        count: pdf.pages.length,
-                        onPage: (v) => setState(() {
-                          _page = v;
-                          _selected = null;
-                        }),
-                      ),
+              ),
+              pageBar: Row(
+                children: [
+                  Expanded(
+                    child: EditorPageBar(
+                      page: _page,
+                      count: pdf.pages.length,
+                      onPage: (v) => setState(() {
+                        _page = v;
+                        _selected = null;
+                      }),
                     ),
-                    if (selectedItem != null)
-                      PaperlyIconButton(
-                        icon: Icons.delete_outline_rounded,
-                        tooltip: l.commonDelete,
-                        color: c.error,
-                        onPressed: () => setState(() {
-                          _history.remove(selectedItem.id);
-                          _selected = null;
-                        }),
-                      ),
-                  ],
-                ),
-                _panel(context, pageSize),
-              ],
+                  ),
+                  if (selectedItem != null)
+                    PaperlyIconButton(
+                      icon: Icons.delete_outline_rounded,
+                      tooltip: l.commonDelete,
+                      color: c.error,
+                      onPressed: () => setState(() {
+                        _history.remove(selectedItem.id);
+                        _selected = null;
+                        _afterRemove();
+                      }),
+                    ),
+                ],
+              ),
+              full: _full(context, pageSize),
+              compact: _compact(context, pageSize),
             ),
           );
         },
@@ -252,111 +272,122 @@ class _SignScreenState extends ConsumerState<SignScreen> {
     );
   }
 
-  Widget _panel(BuildContext context, Size pageSize) {
+  /// Signing panel: saved signatures, a large drawing pad, or a typed signature.
+  Widget _full(BuildContext context, Size pageSize) {
     final l = context.l10n;
     final c = context.pc;
     final saved = ref.watch(savedSignaturesProvider).value ?? const <SavedSignature>[];
-    return Container(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .42),
-      decoration: BoxDecoration(
-        boxShadow: PShadow.modal(c),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(PRadius.sheet)),
-      ),
-      child: Material(
-        color: c.card,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(PRadius.sheet)),
-        clipBehavior: Clip.antiAlias,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.sm, PSpace.md, PSpace.sm),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(color: c.divider, borderRadius: BorderRadius.circular(2)),
+    Widget toggle(String label, IconData icon, bool on, ValueChanged<bool> set) => Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: PaperlyFilterChip(label: label, icon: on ? Icons.check_rounded : icon, selected: on, onTap: () => setState(() => set(!on))),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.sm, PSpace.md, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(color: c.divider, borderRadius: BorderRadius.circular(2)),
+            ),
+          ),
+          const SizedBox(height: PSpace.sm),
+          SizedBox(
+            height: 44,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (final (t, icon, label) in [
+                  (_SignTab.saved, Icons.bookmarks_outlined, l.signSaved),
+                  (_SignTab.draw, Icons.gesture_rounded, l.signDraw),
+                  (_SignTab.type, Icons.keyboard_outlined, l.signType),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: PaperlyFilterChip(label: label, icon: icon, selected: _tab == t, onTap: () => setState(() => _tab = t)),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: PaperlyFilterChip(label: l.signImport, icon: Icons.photo_camera_outlined, selected: false, onTap: () => _import(pageSize)),
                 ),
-              ),
-              const SizedBox(height: PSpace.sm),
-              SizedBox(
-                height: 44,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    for (final (t, icon, label) in [
-                      (_SignTab.saved, Icons.bookmarks_outlined, l.signSaved),
-                      (_SignTab.draw, Icons.gesture_rounded, l.signDraw),
-                      (_SignTab.type, Icons.keyboard_outlined, l.signType),
-                    ])
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: PaperlyFilterChip(label: label, icon: icon, selected: _tab == t, onTap: () => setState(() => _tab = t)),
-                      ),
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: PaperlyFilterChip(label: l.signImport, icon: Icons.photo_camera_outlined, selected: false, onTap: () => _import(pageSize)),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: PSpace.sm),
-              switch (_tab) {
-                _SignTab.saved => _savedStrip(context, saved, pageSize),
-                _SignTab.draw => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Container(
-                      height: 140,
+              ],
+            ),
+          ),
+          const SizedBox(height: PSpace.sm),
+          Expanded(
+            child: switch (_tab) {
+              _SignTab.saved => Align(alignment: Alignment.topCenter, child: _savedStrip(context, saved, pageSize)),
+              _SignTab.draw => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: Container(
                       decoration: BoxDecoration(
                         color: c.container,
                         borderRadius: BorderRadius.circular(PRadius.card),
                         border: Border.all(color: c.border),
                       ),
+                      clipBehavior: Clip.antiAlias,
                       child: Stack(
                         children: [
-                          Positioned(left: 16, right: 16, bottom: 36, child: Divider(color: c.textTertiary.withValues(alpha: .5))),
+                          Positioned(left: 20, right: 20, bottom: 40, child: Divider(color: c.textTertiary.withValues(alpha: .5))),
+                          Positioned(left: 22, bottom: 44, child: Icon(Icons.close_rounded, size: 16, color: c.textTertiary)),
                           Positioned.fill(
                             child: SignaturePad(controller: _pad, color: Color(_ink), width: 3, semanticLabel: l.signPadLabel),
                           ),
                         ],
                       ),
                     ),
-                    Row(
+                  ),
+                  SizedBox(
+                    height: 52,
+                    child: Row(
                       children: [
                         for (final ink in _inks)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 6),
-                            child: Semantics(
-                              selected: ink == _ink,
-                              button: true,
-                              label: l.signInkColor,
-                              child: GestureDetector(
-                                onTap: () => setState(() => _ink = ink),
-                                child: Container(
-                                  width: 28,
-                                  height: 28,
-                                  margin: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: Color(ink),
-                                    shape: BoxShape.circle,
-                                    border: Border.all(color: ink == _ink ? c.brand : Colors.transparent, width: 3),
+                          Semantics(
+                            selected: ink == _ink,
+                            button: true,
+                            label: l.signInkColor,
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: () => setState(() => _ink = ink),
+                              child: SizedBox.square(
+                                dimension: 40,
+                                child: Center(
+                                  child: Container(
+                                    width: 24,
+                                    height: 24,
+                                    decoration: BoxDecoration(
+                                      color: Color(ink),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: ink == _ink ? c.brand : Colors.transparent, width: 3),
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
                         const Spacer(),
-                        TextButton(onPressed: _pad.clear, child: Text(l.signClear)),
                         ListenableBuilder(
                           listenable: _pad,
-                          builder: (_, _) => FilledButton(onPressed: _pad.isEmpty ? null : () => _useDrawn(pageSize), child: Text(l.signUse)),
+                          builder: (_, _) => Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              PaperlyIconButton(icon: Icons.undo_rounded, tooltip: l.commonUndo, onPressed: _pad.isEmpty ? null : _pad.undo),
+                              TextButton(onPressed: _pad.isEmpty ? null : _pad.clear, child: Text(l.signClear)),
+                              FilledButton(onPressed: _pad.isEmpty ? null : () => _useDrawn(pageSize), child: Text(l.signUse)),
+                            ],
+                          ),
                         ),
                       ],
                     ),
-                  ],
-                ),
-                _SignTab.type => Column(
+                  ),
+                ],
+              ),
+              _SignTab.type => SingleChildScrollView(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     TextField(
@@ -385,48 +416,60 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                       ),
                     ),
                     Align(
-                      alignment: Alignment.centerRight,
+                      alignment: AlignmentDirectional.centerEnd,
                       child: FilledButton(onPressed: _typed.text.trim().isEmpty ? null : () => _useTyped(pageSize), child: Text(l.signUse)),
                     ),
                   ],
                 ),
-              },
-              if (_tab != _SignTab.saved) ...[
-                const SizedBox(height: PSpace.sm),
-                PaperlySegmented<bool>(
-                  segments: [(value: false, label: l.signKindSignature, icon: null), (value: true, label: l.signKindInitials, icon: null)],
-                  value: _initials,
-                  onChanged: (v) => setState(() => _initials = v),
-                ),
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  value: _keep,
-                  onChanged: (v) => setState(() => _keep = v ?? false),
-                  title: Text(l.signKeep, style: PType.labelLg),
-                  subtitle: Text(l.signKeepBody, style: PType.labelMd.copyWith(color: c.textTertiary)),
-                ),
-              ],
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _dateStamp,
-                onChanged: (v) => setState(() => _dateStamp = v),
-                secondary: Icon(Icons.event_outlined, color: c.brand),
-                title: Text(l.signDateStamp, style: PType.labelLg),
               ),
-              Text(l.signAddField, style: PType.labelMd.copyWith(color: c.textSecondary)),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  PaperlyFilterChip(label: l.signFieldDate, icon: Icons.today_outlined, selected: false, onTap: () => _addField('date', pageSize)),
-                  PaperlyFilterChip(label: l.signFieldText, icon: Icons.text_fields_rounded, selected: false, onTap: () => _addField('text', pageSize)),
-                  PaperlyFilterChip(label: l.signFieldCheck, icon: Icons.check_rounded, selected: false, onTap: () => _addField('check', pageSize)),
-                ],
-              ),
-            ],
+            },
           ),
-        ),
+          SizedBox(
+            height: 48,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.only(top: 4),
+              children: [
+                if (_tab != _SignTab.saved) ...[
+                  toggle(l.signKindInitials, Icons.short_text_rounded, _initials, (v) => _initials = v),
+                  toggle(l.signKeepShort, Icons.bookmark_add_outlined, _keep, (v) => _keep = v),
+                ],
+                toggle(l.signDateChip, Icons.event_outlined, _dateStamp, (v) => _dateStamp = v),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Placing panel: the signature is on the page; add another one or a field.
+  Widget _compact(BuildContext context, Size pageSize) {
+    final l = context.l10n;
+    final c = context.pc;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(PSpace.md, 10, PSpace.md, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 48,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                FilledButton.tonalIcon(onPressed: () => setState(() => _placing = false), icon: const Icon(Icons.draw_outlined), label: Text(l.signAddSignature)),
+                const SizedBox(width: 8),
+                PaperlyFilterChip(label: l.signFieldDate, icon: Icons.today_outlined, selected: false, onTap: () => _addField('date', pageSize)),
+                const SizedBox(width: 8),
+                PaperlyFilterChip(label: l.signFieldText, icon: Icons.text_fields_rounded, selected: false, onTap: () => _addField('text', pageSize)),
+                const SizedBox(width: 8),
+                PaperlyFilterChip(label: l.signFieldCheck, icon: Icons.check_rounded, selected: false, onTap: () => _addField('check', pageSize)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(l.signPlacingHint, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: PType.labelSm.copyWith(color: c.textTertiary)),
+        ],
       ),
     );
   }

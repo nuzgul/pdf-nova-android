@@ -284,5 +284,9 @@
  "redactApply": "{count, plural, =0{Schwärzung anwenden} =1{1 Schwärzung anwenden} other{{count} Schwärzungen anwenden}}",
  "redactPreviewBanner": "Vorschau: Noch wird nichts entfernt. Passe die Kästen an und tippe auf Anwenden, um den Inhalt dauerhaft zu entfernen.",
  "redactPreviewLabel": "Vorschau",
- "redactDone": "Schwärzung angewendet"
+ "redactDone": "Schwärzung angewendet",
+ "signKeepShort": "Zur Wiederverwendung speichern",
+ "signDateChip": "Datum hinzufügen",
+ "signAddSignature": "Unterschrift hinzufügen",
+ "signPlacingHint": "Ziehen zum Verschieben · Ecke ziehen zum Skalieren · oberer Griff dreht"
 }

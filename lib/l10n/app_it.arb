@@ -811,7 +811,6 @@
   "redactMarkAll": "Segna tutte le occorrenze",
   "redactClearAll": "Cancella tutti i segni",
   "redactHint": "Trascina sulla pagina per aggiungere un riquadro. Toccalo per spostarlo, ridimensionarlo o eliminarlo.",
-  "redactArea": "Area oscurata",
   "redactProcessing": "Oscuramento delle pagine…",
   "redactVerifying": "Verifica dell’oscuramento…",
   "redactApply": "{count, plural, =0{Applica oscuramento} =1{Applica 1 oscuramento} other{Applica {count} oscuramenti}}",
@@ -829,10 +828,6 @@
   "signInkColor": "Colore inchiostro",
   "signKindSignature": "Firma",
   "signKindInitials": "Sigla",
-  "signKeep": "Salva per riutilizzarla su questo dispositivo",
-  "signKeepBody": "Conservata in privato in Paperly. Disattivato per impostazione predefinita.",
-  "signDateStamp": "Aggiungi la data di oggi sotto la firma",
-  "signAddField": "Aggiungi un campo",
   "signFieldDate": "Data",
   "signFieldText": "Testo",
   "signFieldCheck": "Segno di spunta",
@@ -1192,5 +1187,9 @@
   "linksSaveChanges": "{count, plural, =0{Salva} =1{Salva 1 modifica} other{Salva {count} modifiche}}",
   "redactPreviewBanner": "Anteprima: non è stato ancora rimosso nulla. Regola i riquadri, poi tocca Applica per eliminare il contenuto per sempre.",
   "redactPreviewLabel": "Anteprima",
-  "redactDone": "Oscuramento applicato"
+  "redactDone": "Oscuramento applicato",
+  "signKeepShort": "Salva per riusarla",
+  "signDateChip": "Aggiungi data",
+  "signAddSignature": "Aggiungi firma",
+  "signPlacingHint": "Trascina per spostare · un angolo per ridimensionare · la maniglia in alto ruota"
 }

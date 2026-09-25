@@ -811,7 +811,6 @@
   "redactMarkAll": "Alle Treffer markieren",
   "redactClearAll": "Alle Markierungen löschen",
   "redactHint": "Auf der Seite ziehen, um einen Kasten hinzuzufügen. Tippe darauf, um ihn zu verschieben, zu skalieren oder zu löschen.",
-  "redactArea": "Geschwärzter Bereich",
   "redactProcessing": "Seiten werden geschwärzt…",
   "redactVerifying": "Schwärzung wird geprüft…",
   "redactApply": "{count, plural, =0{Schwärzung anwenden} =1{1 Schwärzung anwenden} other{{count} Schwärzungen anwenden}}",
@@ -829,10 +828,6 @@
   "signInkColor": "Tintenfarbe",
   "signKindSignature": "Unterschrift",
   "signKindInitials": "Kürzel",
-  "signKeep": "Zur Wiederverwendung auf diesem Gerät speichern",
-  "signKeepBody": "Wird privat in Paperly gespeichert. Standardmäßig aus.",
-  "signDateStamp": "Heutiges Datum unter die Unterschrift setzen",
-  "signAddField": "Feld hinzufügen",
   "signFieldDate": "Datum",
   "signFieldText": "Text",
   "signFieldCheck": "Häkchen",
@@ -1192,5 +1187,9 @@
   "linksSaveChanges": "{count, plural, =0{Speichern} =1{1 Änderung speichern} other{{count} Änderungen speichern}}",
   "redactPreviewBanner": "Vorschau: Noch wird nichts entfernt. Passe die Kästen an und tippe auf Anwenden, um den Inhalt dauerhaft zu entfernen.",
   "redactPreviewLabel": "Vorschau",
-  "redactDone": "Schwärzung angewendet"
+  "redactDone": "Schwärzung angewendet",
+  "signKeepShort": "Zur Wiederverwendung speichern",
+  "signDateChip": "Datum hinzufügen",
+  "signAddSignature": "Unterschrift hinzufügen",
+  "signPlacingHint": "Ziehen zum Verschieben · Ecke ziehen zum Skalieren · oberer Griff dreht"
 }

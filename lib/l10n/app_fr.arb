@@ -811,7 +811,6 @@
   "redactMarkAll": "Marquer toutes les occurrences",
   "redactClearAll": "Effacer toutes les marques",
   "redactHint": "Faites glisser sur la page pour ajouter un rectangle. Touchez-le pour le déplacer, le redimensionner ou le supprimer.",
-  "redactArea": "Zone caviardée",
   "redactProcessing": "Caviardage des pages…",
   "redactVerifying": "Vérification du caviardage…",
   "redactApply": "{count, plural, =0{Appliquer le caviardage} =1{Appliquer 1 caviardage} other{Appliquer {count} caviardages}}",
@@ -829,10 +828,6 @@
   "signInkColor": "Couleur de l’encre",
   "signKindSignature": "Signature",
   "signKindInitials": "Paraphe",
-  "signKeep": "Garder pour réutiliser sur cet appareil",
-  "signKeepBody": "Stockée de façon privée dans Paperly. Désactivé par défaut.",
-  "signDateStamp": "Ajouter la date du jour sous la signature",
-  "signAddField": "Ajouter un champ",
   "signFieldDate": "Date",
   "signFieldText": "Texte",
   "signFieldCheck": "Coche",
@@ -1192,5 +1187,9 @@
   "linksSaveChanges": "{count, plural, =0{Enregistrer} =1{Enregistrer 1 modification} other{Enregistrer {count} modifications}}",
   "redactPreviewBanner": "Aperçu : rien n’est encore supprimé. Ajustez les rectangles, puis touchez Appliquer pour supprimer définitivement le contenu.",
   "redactPreviewLabel": "Aperçu",
-  "redactDone": "Caviardage appliqué"
+  "redactDone": "Caviardage appliqué",
+  "signKeepShort": "Garder pour plus tard",
+  "signDateChip": "Ajouter la date",
+  "signAddSignature": "Ajouter une signature",
+  "signPlacingHint": "Glissez pour déplacer · un coin pour redimensionner · poignée du haut pour pivoter"
 }

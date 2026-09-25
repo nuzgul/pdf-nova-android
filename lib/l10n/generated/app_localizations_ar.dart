@@ -2773,9 +2773,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'اسحب على الصفحة لإضافة مربع. انقر على مربع لتحريكه أو تغيير حجمه أو حذفه.';
 
   @override
-  String get redactArea => 'منطقة منقّحة';
-
-  @override
   String get redactProcessing => 'جارٍ تنقيح الصفحات…';
 
   @override
@@ -2846,18 +2843,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get signKindInitials => 'الأحرف الأولى';
-
-  @override
-  String get signKeep => 'حفظه لإعادة الاستخدام على هذا الجهاز';
-
-  @override
-  String get signKeepBody => 'يُخزَّن بشكل خاص داخل Paperly. متوقف افتراضيًا.';
-
-  @override
-  String get signDateStamp => 'إضافة تاريخ اليوم أسفل التوقيع';
-
-  @override
-  String get signAddField => 'إضافة حقل';
 
   @override
   String get signFieldDate => 'التاريخ';
@@ -4390,4 +4375,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get redactDone => 'تم تطبيق الحجب';
+
+  @override
+  String get signKeepShort => 'حفظ لإعادة الاستخدام';
+
+  @override
+  String get signDateChip => 'إضافة التاريخ';
+
+  @override
+  String get signAddSignature => 'إضافة توقيع';
+
+  @override
+  String get signPlacingHint =>
+      'اسحب للتحريك · اسحب زاوية لتغيير الحجم · المقبض العلوي للتدوير';
 }

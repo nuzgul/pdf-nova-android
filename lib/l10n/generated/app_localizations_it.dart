@@ -2775,9 +2775,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Trascina sulla pagina per aggiungere un riquadro. Toccalo per spostarlo, ridimensionarlo o eliminarlo.';
 
   @override
-  String get redactArea => 'Area oscurata';
-
-  @override
   String get redactProcessing => 'Oscuramento delle pagine…';
 
   @override
@@ -2846,19 +2843,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get signKindInitials => 'Sigla';
-
-  @override
-  String get signKeep => 'Salva per riutilizzarla su questo dispositivo';
-
-  @override
-  String get signKeepBody =>
-      'Conservata in privato in Paperly. Disattivato per impostazione predefinita.';
-
-  @override
-  String get signDateStamp => 'Aggiungi la data di oggi sotto la firma';
-
-  @override
-  String get signAddField => 'Aggiungi un campo';
 
   @override
   String get signFieldDate => 'Data';
@@ -4379,4 +4363,17 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get redactDone => 'Oscuramento applicato';
+
+  @override
+  String get signKeepShort => 'Salva per riusarla';
+
+  @override
+  String get signDateChip => 'Aggiungi data';
+
+  @override
+  String get signAddSignature => 'Aggiungi firma';
+
+  @override
+  String get signPlacingHint =>
+      'Trascina per spostare · un angolo per ridimensionare · la maniglia in alto ruota';
 }
