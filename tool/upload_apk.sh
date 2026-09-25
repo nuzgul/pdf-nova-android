@@ -5,7 +5,7 @@
 set -euo pipefail
 apk="${1:?usage: tool/upload_apk.sh path/to/app.apk}"
 rclone="${RCLONE:-$HOME/.local/bin/rclone.exe}"
-name="$(basename "${apk%.apk}")-$(date +%F).apk"
+name="$(basename "${apk%.apk}")-$(date +%F-%H%M).apk"
 "$rclone" copyto "$apk" "gdrive:Paperly/$name"
 id=$("$rclone" lsjson "gdrive:Paperly/$name" | grep -o '"ID":"[^"]*"' | cut -d'"' -f4)
 echo "$name → https://drive.google.com/file/d/$id/view"
