@@ -2188,10 +2188,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get designStartNumber => 'Erste Nummer';
 
   @override
-  String get designHeader => 'Kopfzeilentext';
+  String get designHeader => 'Kopfzeile';
 
   @override
-  String get designFooter => 'Fußzeilentext';
+  String get designFooter => 'Fußzeile';
 
   @override
   String get designTokenPage => '+ Seitenzahl';
@@ -4393,4 +4393,77 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get signPlacingHint =>
       'Ziehen zum Verschieben · Ecke ziehen zum Skalieren · oberer Griff dreht';
+
+  @override
+  String get hfContent => 'Inhalt';
+
+  @override
+  String get hfBlank => 'Leer';
+
+  @override
+  String get hfText => 'Text';
+
+  @override
+  String get hfPageNumber => 'Seitenzahl';
+
+  @override
+  String get hfPageOfTotalLabel => 'Seite X von Y';
+
+  @override
+  String get hfTotalPages => 'Seitenanzahl';
+
+  @override
+  String get hfDate => 'Datum';
+
+  @override
+  String get hfFileName => 'Dateiname';
+
+  @override
+  String get hfImage => 'Bild / Logo';
+
+  @override
+  String hfPageOfTotal(String page, String total) {
+    return 'Seite $page von $total';
+  }
+
+  @override
+  String get hfTextHint => 'z. B. VERTRAULICH oder ein Projektname';
+
+  @override
+  String get hfChooseImage => 'Bild wählen';
+
+  @override
+  String get hfChangeImage => 'Bild ändern';
+
+  @override
+  String get hfImageSize => 'Logogröße';
+
+  @override
+  String get hfFont => 'Schrift';
+
+  @override
+  String get hfFontSans => 'Serifenlos';
+
+  @override
+  String get hfFontSerif => 'Serifen';
+
+  @override
+  String get hfFontMono => 'Festbreite';
+
+  @override
+  String get hfMargin => 'Rand';
+
+  @override
+  String get hfSkipFirst => 'Erste Seite anders';
+
+  @override
+  String get hfSkipFirstBody =>
+      'Keine Kopf- oder Fußzeile auf Seite 1 (Deckblatt)';
+
+  @override
+  String get hfMirror => 'Auf geraden Seiten spiegeln';
+
+  @override
+  String get hfMirrorBody =>
+      'Links und rechts auf geraden Seiten tauschen, für gedruckte Broschüren';
 }

@@ -19,7 +19,7 @@ import '../tools/tool_scaffold.dart';
 
 const _red = 0xFFDC2626, _gray = 0xFF6B7280, _indigo = 0xFF4F46E5, _green = 0xFF059669, _ink = 0xFF171B26;
 
-/// Watermark / Page numbers / Header & Footer / Stamps — one screen, live preview on page 1.
+/// Watermark / Page numbers / Stamps — one screen, live preview on page 1. Header & Footer: header_footer_screen.dart.
 class DesignScreen extends ConsumerStatefulWidget {
   const DesignScreen({super.key, required this.docId, required this.kind});
   final String docId;
@@ -61,13 +61,11 @@ class _DesignScreenState extends ConsumerState<DesignScreen> {
   final _startNumber = TextEditingController(text: '1');
   final _range = TextEditingController();
   bool _allPages = true;
-  final _header = TextEditingController();
-  final _footer = TextEditingController(text: '{page} / {total}');
   bool _stampDate = true;
 
   @override
   void dispose() {
-    for (final c in [_custom, _startPage, _startNumber, _range, _header, _footer]) {
+    for (final c in [_custom, _startPage, _startNumber, _range]) {
       c.dispose();
     }
     super.dispose();
@@ -80,7 +78,7 @@ class _DesignScreenState extends ConsumerState<DesignScreen> {
     return widget.kind == DesignKind.stamp && _stampDate ? '$t • ${_date()}' : t;
   }
 
-  DesignSpec _spec(String fileName, Set<int>? pages) => DesignSpec(
+  DesignSpec _spec(Set<int>? pages) => DesignSpec(
     kind: widget.kind,
     text: _effectiveText,
     position: _position,
@@ -93,20 +91,6 @@ class _DesignScreenState extends ConsumerState<DesignScreen> {
     startPage: int.tryParse(_startPage.text) ?? 1,
     startNumber: int.tryParse(_startNumber.text) ?? 1,
     pageWord: context.l10n.designPageWord,
-    headerText: _header.text,
-    footerText: _footer.text,
-    headerPosition: switch (_position) {
-      MarkPosition.bottomLeft || MarkPosition.topLeft => MarkPosition.topLeft,
-      MarkPosition.bottomRight || MarkPosition.topRight => MarkPosition.topRight,
-      _ => MarkPosition.topCenter,
-    },
-    footerPosition: switch (_position) {
-      MarkPosition.bottomLeft || MarkPosition.topLeft => MarkPosition.bottomLeft,
-      MarkPosition.bottomRight || MarkPosition.topRight => MarkPosition.bottomRight,
-      _ => MarkPosition.bottomCenter,
-    },
-    fileName: fileName,
-    dateText: _date(),
   );
 
   @override
@@ -116,7 +100,6 @@ class _DesignScreenState extends ConsumerState<DesignScreen> {
     final title = switch (widget.kind) {
       DesignKind.watermark => l.toolWatermark,
       DesignKind.pageNumbers => l.toolPageNumbers,
-      DesignKind.headerFooter => l.toolHeaderFooter,
       DesignKind.stamp => l.toolStamp,
     };
     return ToolDocument(
@@ -139,15 +122,13 @@ class _DesignScreenState extends ConsumerState<DesignScreen> {
               (_allPages || pages != null) &&
               switch (widget.kind) {
                 DesignKind.watermark || DesignKind.stamp => _effectiveText.trim().isNotEmpty,
-                DesignKind.headerFooter => _header.text.trim().isNotEmpty || _footer.text.trim().isNotEmpty,
                 DesignKind.pageNumbers => (int.tryParse(_startPage.text) ?? 0) >= 1 && (int.tryParse(_startPage.text) ?? 0) <= count && int.tryParse(_startNumber.text) != null,
               };
-          final spec = _spec(doc.displayName, pages);
+          final spec = _spec(pages);
           return ToolScaffold(
             toolId: switch (widget.kind) {
               DesignKind.watermark => 'watermark',
               DesignKind.pageNumbers => 'page_numbers',
-              DesignKind.headerFooter => 'header_footer',
               DesignKind.stamp => 'stamp',
             },
             title: title,
@@ -309,41 +290,6 @@ class _DesignScreenState extends ConsumerState<DesignScreen> {
           ),
           label('${l.designFontSize}: ${_fontSize.round()} pt'),
           Slider(value: _fontSize, min: 7, max: 24, onChanged: (v) => setState(() => _fontSize = v)),
-        ];
-      case DesignKind.headerFooter:
-        return [
-          TextField(
-            controller: _header,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(labelText: l.designHeader, hintText: '{filename}'),
-          ),
-          const SizedBox(height: PSpace.md),
-          TextField(
-            controller: _footer,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(labelText: l.designFooter, hintText: '{page} / {total}'),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final (token, name) in [('{page}', l.designTokenPage), ('{total}', l.designTokenTotal), ('{date}', l.designTokenDate), ('{filename}', l.designTokenFile)])
-                ActionChip(label: Text(name), onPressed: () => setState(() => _footer.text = '${_footer.text}${_footer.text.isEmpty ? '' : ' '}$token')),
-            ],
-          ),
-          label(l.designAlignment),
-          chips<MarkPosition>(
-            [(MarkPosition.bottomLeft, l.alignLeft), (MarkPosition.bottomCenter, l.alignCenter), (MarkPosition.bottomRight, l.alignRight)],
-            switch (_position) {
-              MarkPosition.bottomLeft || MarkPosition.topLeft => MarkPosition.bottomLeft,
-              MarkPosition.bottomRight || MarkPosition.topRight => MarkPosition.bottomRight,
-              _ => MarkPosition.bottomCenter,
-            },
-            (v) => setState(() => _position = v),
-          ),
-          label('${l.designFontSize}: ${_fontSize.round()} pt'),
-          Slider(value: _fontSize, min: 7, max: 20, onChanged: (v) => setState(() => _fontSize = v)),
         ];
     }
   }

@@ -3925,13 +3925,13 @@ abstract class AppLocalizations {
   /// No description provided for @designHeader.
   ///
   /// In en, this message translates to:
-  /// **'Header text'**
+  /// **'Header'**
   String get designHeader;
 
   /// No description provided for @designFooter.
   ///
   /// In en, this message translates to:
-  /// **'Footer text'**
+  /// **'Footer'**
   String get designFooter;
 
   /// No description provided for @designTokenPage.
@@ -7257,6 +7257,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drag to move · drag a corner to resize · top handle rotates'**
   String get signPlacingHint;
+
+  /// No description provided for @hfContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get hfContent;
+
+  /// No description provided for @hfBlank.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank'**
+  String get hfBlank;
+
+  /// No description provided for @hfText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get hfText;
+
+  /// No description provided for @hfPageNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Page number'**
+  String get hfPageNumber;
+
+  /// No description provided for @hfPageOfTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Page X of Y'**
+  String get hfPageOfTotalLabel;
+
+  /// No description provided for @hfTotalPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Total pages'**
+  String get hfTotalPages;
+
+  /// No description provided for @hfDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get hfDate;
+
+  /// No description provided for @hfFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'File name'**
+  String get hfFileName;
+
+  /// No description provided for @hfImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image / logo'**
+  String get hfImage;
+
+  /// No description provided for @hfPageOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {total}'**
+  String hfPageOfTotal(String page, String total);
+
+  /// No description provided for @hfTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. CONFIDENTIAL or a project name'**
+  String get hfTextHint;
+
+  /// No description provided for @hfChooseImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose image'**
+  String get hfChooseImage;
+
+  /// No description provided for @hfChangeImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Change image'**
+  String get hfChangeImage;
+
+  /// No description provided for @hfImageSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo size'**
+  String get hfImageSize;
+
+  /// No description provided for @hfFont.
+  ///
+  /// In en, this message translates to:
+  /// **'Font'**
+  String get hfFont;
+
+  /// No description provided for @hfFontSans.
+  ///
+  /// In en, this message translates to:
+  /// **'Sans-serif'**
+  String get hfFontSans;
+
+  /// No description provided for @hfFontSerif.
+  ///
+  /// In en, this message translates to:
+  /// **'Serif'**
+  String get hfFontSerif;
+
+  /// No description provided for @hfFontMono.
+  ///
+  /// In en, this message translates to:
+  /// **'Monospace'**
+  String get hfFontMono;
+
+  /// No description provided for @hfMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'Margin'**
+  String get hfMargin;
+
+  /// No description provided for @hfSkipFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Different first page'**
+  String get hfSkipFirst;
+
+  /// No description provided for @hfSkipFirstBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No header or footer on page 1 (a cover page)'**
+  String get hfSkipFirstBody;
+
+  /// No description provided for @hfMirror.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror on even pages'**
+  String get hfMirror;
+
+  /// No description provided for @hfMirrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap left and right on even pages, for printed booklets'**
+  String get hfMirrorBody;
 }
 
 class _AppLocalizationsDelegate

@@ -2197,10 +2197,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get designStartNumber => 'Premier numéro';
 
   @override
-  String get designHeader => 'Texte d’en-tête';
+  String get designHeader => 'En-tête';
 
   @override
-  String get designFooter => 'Texte de pied de page';
+  String get designFooter => 'Pied de page';
 
   @override
   String get designTokenPage => '+ Numéro de page';
@@ -4395,4 +4395,77 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get signPlacingHint =>
       'Glissez pour déplacer · un coin pour redimensionner · poignée du haut pour pivoter';
+
+  @override
+  String get hfContent => 'Contenu';
+
+  @override
+  String get hfBlank => 'Vide';
+
+  @override
+  String get hfText => 'Texte';
+
+  @override
+  String get hfPageNumber => 'Numéro de page';
+
+  @override
+  String get hfPageOfTotalLabel => 'Page X sur Y';
+
+  @override
+  String get hfTotalPages => 'Nombre de pages';
+
+  @override
+  String get hfDate => 'Date';
+
+  @override
+  String get hfFileName => 'Nom du fichier';
+
+  @override
+  String get hfImage => 'Image / logo';
+
+  @override
+  String hfPageOfTotal(String page, String total) {
+    return 'Page $page sur $total';
+  }
+
+  @override
+  String get hfTextHint => 'ex. CONFIDENTIEL ou le nom d’un projet';
+
+  @override
+  String get hfChooseImage => 'Choisir une image';
+
+  @override
+  String get hfChangeImage => 'Changer d’image';
+
+  @override
+  String get hfImageSize => 'Taille du logo';
+
+  @override
+  String get hfFont => 'Police';
+
+  @override
+  String get hfFontSans => 'Sans empattement';
+
+  @override
+  String get hfFontSerif => 'Avec empattement';
+
+  @override
+  String get hfFontMono => 'Chasse fixe';
+
+  @override
+  String get hfMargin => 'Marge';
+
+  @override
+  String get hfSkipFirst => 'Première page différente';
+
+  @override
+  String get hfSkipFirstBody =>
+      'Pas d’en-tête ni de pied de page en page 1 (page de garde)';
+
+  @override
+  String get hfMirror => 'Inverser sur les pages paires';
+
+  @override
+  String get hfMirrorBody =>
+      'Échange gauche et droite sur les pages paires, pour les livrets imprimés';
 }

@@ -42,6 +42,7 @@ import '../features/sign/sign_screen.dart';
 import '../features/split/split_screen.dart';
 import '../features/tables/tables_screen.dart';
 import '../features/watermark/design_screen.dart';
+import '../features/watermark/header_footer_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/home/search_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
@@ -170,15 +171,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       _flow('/tables', (s) => TablesScreen(docId: _doc(s) ?? '')),
       _flow(
         '/design',
-        (s) => DesignScreen(
-          docId: _doc(s) ?? '',
-          kind: switch (_q(s, 'type')) {
-            'page_numbers' => DesignKind.pageNumbers,
-            'header_footer' => DesignKind.headerFooter,
-            'stamp' => DesignKind.stamp,
-            _ => DesignKind.watermark,
-          },
-        ),
+        (s) => _q(s, 'type') == 'header_footer'
+            ? HeaderFooterScreen(docId: _doc(s) ?? '')
+            : DesignScreen(
+                docId: _doc(s) ?? '',
+                kind: switch (_q(s, 'type')) {
+                  'page_numbers' => DesignKind.pageNumbers,
+                  'stamp' => DesignKind.stamp,
+                  _ => DesignKind.watermark,
+                },
+              ),
       ),
     ],
     errorBuilder: (context, state) => Scaffold(

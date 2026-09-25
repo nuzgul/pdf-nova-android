@@ -2178,10 +2178,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get designStartNumber => 'الرقم الأول';
 
   @override
-  String get designHeader => 'نص الرأس';
+  String get designHeader => 'الرأس';
 
   @override
-  String get designFooter => 'نص التذييل';
+  String get designFooter => 'التذييل';
 
   @override
   String get designTokenPage => '+ رقم الصفحة';
@@ -4388,4 +4388,76 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get signPlacingHint =>
       'اسحب للتحريك · اسحب زاوية لتغيير الحجم · المقبض العلوي للتدوير';
+
+  @override
+  String get hfContent => 'المحتوى';
+
+  @override
+  String get hfBlank => 'فارغ';
+
+  @override
+  String get hfText => 'نص';
+
+  @override
+  String get hfPageNumber => 'رقم الصفحة';
+
+  @override
+  String get hfPageOfTotalLabel => 'صفحة X من Y';
+
+  @override
+  String get hfTotalPages => 'عدد الصفحات';
+
+  @override
+  String get hfDate => 'التاريخ';
+
+  @override
+  String get hfFileName => 'اسم الملف';
+
+  @override
+  String get hfImage => 'صورة / شعار';
+
+  @override
+  String hfPageOfTotal(String page, String total) {
+    return 'صفحة $page من $total';
+  }
+
+  @override
+  String get hfTextHint => 'مثل: سري أو اسم مشروع';
+
+  @override
+  String get hfChooseImage => 'اختيار صورة';
+
+  @override
+  String get hfChangeImage => 'تغيير الصورة';
+
+  @override
+  String get hfImageSize => 'حجم الشعار';
+
+  @override
+  String get hfFont => 'الخط';
+
+  @override
+  String get hfFontSans => 'بدون زوائد';
+
+  @override
+  String get hfFontSerif => 'بزوائد';
+
+  @override
+  String get hfFontMono => 'ثابت العرض';
+
+  @override
+  String get hfMargin => 'الهامش';
+
+  @override
+  String get hfSkipFirst => 'صفحة أولى مختلفة';
+
+  @override
+  String get hfSkipFirstBody => 'بدون رأس أو تذييل في الصفحة 1 (صفحة الغلاف)';
+
+  @override
+  String get hfMirror => 'عكس في الصفحات الزوجية';
+
+  @override
+  String get hfMirrorBody =>
+      'تبديل اليسار واليمين في الصفحات الزوجية للكتيبات المطبوعة';
 }

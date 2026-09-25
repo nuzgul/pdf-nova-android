@@ -2178,10 +2178,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get designStartNumber => 'Primer número';
 
   @override
-  String get designHeader => 'Texto del encabezado';
+  String get designHeader => 'Encabezado';
 
   @override
-  String get designFooter => 'Texto del pie';
+  String get designFooter => 'Pie de página';
 
   @override
   String get designTokenPage => '+ Número de página';
@@ -4375,4 +4375,77 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get signPlacingHint =>
       'Arrastra para mover · una esquina para redimensionar · el tirador superior gira';
+
+  @override
+  String get hfContent => 'Contenido';
+
+  @override
+  String get hfBlank => 'Vacío';
+
+  @override
+  String get hfText => 'Texto';
+
+  @override
+  String get hfPageNumber => 'Número de página';
+
+  @override
+  String get hfPageOfTotalLabel => 'Página X de Y';
+
+  @override
+  String get hfTotalPages => 'Total de páginas';
+
+  @override
+  String get hfDate => 'Fecha';
+
+  @override
+  String get hfFileName => 'Nombre del archivo';
+
+  @override
+  String get hfImage => 'Imagen / logotipo';
+
+  @override
+  String hfPageOfTotal(String page, String total) {
+    return 'Página $page de $total';
+  }
+
+  @override
+  String get hfTextHint => 'p. ej. CONFIDENCIAL o el nombre de un proyecto';
+
+  @override
+  String get hfChooseImage => 'Elegir imagen';
+
+  @override
+  String get hfChangeImage => 'Cambiar imagen';
+
+  @override
+  String get hfImageSize => 'Tamaño del logotipo';
+
+  @override
+  String get hfFont => 'Fuente';
+
+  @override
+  String get hfFontSans => 'Sin serifa';
+
+  @override
+  String get hfFontSerif => 'Con serifa';
+
+  @override
+  String get hfFontMono => 'Monoespaciada';
+
+  @override
+  String get hfMargin => 'Margen';
+
+  @override
+  String get hfSkipFirst => 'Primera página diferente';
+
+  @override
+  String get hfSkipFirstBody =>
+      'Sin encabezado ni pie en la página 1 (portada)';
+
+  @override
+  String get hfMirror => 'Reflejar en páginas pares';
+
+  @override
+  String get hfMirrorBody =>
+      'Intercambia izquierda y derecha en las páginas pares, para folletos impresos';
 }

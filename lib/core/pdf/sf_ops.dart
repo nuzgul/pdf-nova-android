@@ -53,12 +53,11 @@ Uint8List _save(sf.PdfDocument d) {
   }
 }
 
-enum DesignKind { watermark, pageNumbers, headerFooter, stamp }
+enum DesignKind { watermark, pageNumbers, stamp }
 
 enum NumberFormatKind { n, pageN, nOfTotal }
 
-/// Plain data describing a page decoration (sendable to an isolate). Tokens in header/footer text:
-/// {page} {total} {date} {filename}.
+/// Plain data describing a page decoration (sendable to an isolate). Headers and footers: header_footer.dart.
 class DesignSpec {
   const DesignSpec({
     required this.kind,
@@ -73,12 +72,6 @@ class DesignSpec {
     this.startPage = 1,
     this.startNumber = 1,
     this.pageWord = 'Page',
-    this.headerText = '',
-    this.footerText = '',
-    this.headerPosition = MarkPosition.topCenter,
-    this.footerPosition = MarkPosition.bottomCenter,
-    this.fileName = '',
-    this.dateText = '',
   });
   final DesignKind kind;
   final String text;
@@ -92,16 +85,7 @@ class DesignSpec {
   final int startPage;
   final int startNumber;
   final String pageWord;
-  final String headerText;
-  final String footerText;
-  final MarkPosition headerPosition;
-  final MarkPosition footerPosition;
-  final String fileName;
-  final String dateText;
 }
-
-String _resolveTokens(String t, DesignSpec s, int page, int total) =>
-    t.replaceAll('{page}', '$page').replaceAll('{total}', '$total').replaceAll('{date}', s.dateText).replaceAll('{filename}', s.fileName);
 
 /// Marks for one page (pure; unit tested).
 List<TextDraw> marksFor(DesignSpec s, int page, int total) {
@@ -121,11 +105,6 @@ List<TextDraw> marksFor(DesignSpec s, int page, int total) {
         NumberFormatKind.nOfTotal => '$n / $last',
       };
       return [TextDraw(text: label, position: s.position, fontSize: s.fontSize, color: s.color, opacity: 1, margin: 22)];
-    case DesignKind.headerFooter:
-      return [
-        if (s.headerText.trim().isNotEmpty) TextDraw(text: _resolveTokens(s.headerText, s, page, total), position: s.headerPosition, fontSize: s.fontSize, color: s.color, margin: 20),
-        if (s.footerText.trim().isNotEmpty) TextDraw(text: _resolveTokens(s.footerText, s, page, total), position: s.footerPosition, fontSize: s.fontSize, color: s.color, margin: 20),
-      ];
   }
 }
 

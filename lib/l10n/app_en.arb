@@ -904,8 +904,8 @@
  "designFormat": "Format",
  "designStartPage": "Start on page",
  "designStartNumber": "First number",
- "designHeader": "Header text",
- "designFooter": "Footer text",
+ "designHeader": "Header",
+ "designFooter": "Footer",
  "designTokenPage": "+ Page number",
  "designTokenTotal": "+ Page count",
  "designTokenDate": "+ Date",
@@ -1870,5 +1870,38 @@
  "signKeepShort": "Save for reuse",
  "signDateChip": "Add date",
  "signAddSignature": "Add signature",
- "signPlacingHint": "Drag to move · drag a corner to resize · top handle rotates"
+ "signPlacingHint": "Drag to move · drag a corner to resize · top handle rotates",
+ "hfContent": "Content",
+ "hfBlank": "Blank",
+ "hfText": "Text",
+ "hfPageNumber": "Page number",
+ "hfPageOfTotalLabel": "Page X of Y",
+ "hfTotalPages": "Total pages",
+ "hfDate": "Date",
+ "hfFileName": "File name",
+ "hfImage": "Image / logo",
+ "hfPageOfTotal": "Page {page} of {total}",
+ "hfTextHint": "e.g. CONFIDENTIAL or a project name",
+ "hfChooseImage": "Choose image",
+ "hfChangeImage": "Change image",
+ "hfImageSize": "Logo size",
+ "hfFont": "Font",
+ "hfFontSans": "Sans-serif",
+ "hfFontSerif": "Serif",
+ "hfFontMono": "Monospace",
+ "hfMargin": "Margin",
+ "hfSkipFirst": "Different first page",
+ "hfSkipFirstBody": "No header or footer on page 1 (a cover page)",
+ "hfMirror": "Mirror on even pages",
+ "hfMirrorBody": "Swap left and right on even pages, for printed booklets",
+ "@hfPageOfTotal": {
+  "placeholders": {
+   "page": {
+    "type": "String"
+   },
+   "total": {
+    "type": "String"
+   }
+  }
+ }
 }

@@ -2183,10 +2183,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get designStartNumber => 'Primo numero';
 
   @override
-  String get designHeader => 'Testo intestazione';
+  String get designHeader => 'Intestazione';
 
   @override
-  String get designFooter => 'Testo piè di pagina';
+  String get designFooter => 'Piè di pagina';
 
   @override
   String get designTokenPage => '+ Numero di pagina';
@@ -4376,4 +4376,77 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get signPlacingHint =>
       'Trascina per spostare · un angolo per ridimensionare · la maniglia in alto ruota';
+
+  @override
+  String get hfContent => 'Contenuto';
+
+  @override
+  String get hfBlank => 'Vuoto';
+
+  @override
+  String get hfText => 'Testo';
+
+  @override
+  String get hfPageNumber => 'Numero di pagina';
+
+  @override
+  String get hfPageOfTotalLabel => 'Pagina X di Y';
+
+  @override
+  String get hfTotalPages => 'Totale pagine';
+
+  @override
+  String get hfDate => 'Data';
+
+  @override
+  String get hfFileName => 'Nome file';
+
+  @override
+  String get hfImage => 'Immagine / logo';
+
+  @override
+  String hfPageOfTotal(String page, String total) {
+    return 'Pagina $page di $total';
+  }
+
+  @override
+  String get hfTextHint => 'es. RISERVATO o il nome di un progetto';
+
+  @override
+  String get hfChooseImage => 'Scegli immagine';
+
+  @override
+  String get hfChangeImage => 'Cambia immagine';
+
+  @override
+  String get hfImageSize => 'Dimensione logo';
+
+  @override
+  String get hfFont => 'Carattere';
+
+  @override
+  String get hfFontSans => 'Senza grazie';
+
+  @override
+  String get hfFontSerif => 'Con grazie';
+
+  @override
+  String get hfFontMono => 'Monospaziato';
+
+  @override
+  String get hfMargin => 'Margine';
+
+  @override
+  String get hfSkipFirst => 'Prima pagina diversa';
+
+  @override
+  String get hfSkipFirstBody =>
+      'Nessuna intestazione o piè di pagina a pagina 1 (copertina)';
+
+  @override
+  String get hfMirror => 'Rifletti sulle pagine pari';
+
+  @override
+  String get hfMirrorBody =>
+      'Scambia sinistra e destra sulle pagine pari, per opuscoli stampati';
 }

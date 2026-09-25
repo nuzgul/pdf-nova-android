@@ -2163,10 +2163,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get designStartNumber => 'First number';
 
   @override
-  String get designHeader => 'Header text';
+  String get designHeader => 'Header';
 
   @override
-  String get designFooter => 'Footer text';
+  String get designFooter => 'Footer';
 
   @override
   String get designTokenPage => '+ Page number';
@@ -4345,4 +4345,76 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get signPlacingHint =>
       'Drag to move · drag a corner to resize · top handle rotates';
+
+  @override
+  String get hfContent => 'Content';
+
+  @override
+  String get hfBlank => 'Blank';
+
+  @override
+  String get hfText => 'Text';
+
+  @override
+  String get hfPageNumber => 'Page number';
+
+  @override
+  String get hfPageOfTotalLabel => 'Page X of Y';
+
+  @override
+  String get hfTotalPages => 'Total pages';
+
+  @override
+  String get hfDate => 'Date';
+
+  @override
+  String get hfFileName => 'File name';
+
+  @override
+  String get hfImage => 'Image / logo';
+
+  @override
+  String hfPageOfTotal(String page, String total) {
+    return 'Page $page of $total';
+  }
+
+  @override
+  String get hfTextHint => 'e.g. CONFIDENTIAL or a project name';
+
+  @override
+  String get hfChooseImage => 'Choose image';
+
+  @override
+  String get hfChangeImage => 'Change image';
+
+  @override
+  String get hfImageSize => 'Logo size';
+
+  @override
+  String get hfFont => 'Font';
+
+  @override
+  String get hfFontSans => 'Sans-serif';
+
+  @override
+  String get hfFontSerif => 'Serif';
+
+  @override
+  String get hfFontMono => 'Monospace';
+
+  @override
+  String get hfMargin => 'Margin';
+
+  @override
+  String get hfSkipFirst => 'Different first page';
+
+  @override
+  String get hfSkipFirstBody => 'No header or footer on page 1 (a cover page)';
+
+  @override
+  String get hfMirror => 'Mirror on even pages';
+
+  @override
+  String get hfMirrorBody =>
+      'Swap left and right on even pages, for printed booklets';
 }
