@@ -1,3 +1,5 @@
+import 'dart:math' show Random;
+
 import '../errors/paperly_failure.dart';
 import 'doc_index.dart';
 
@@ -212,7 +214,14 @@ StudyMaterial parseStudyJson(Object? decoded, List<Passage> sent, StudyKind kind
     ];
     final answer = i['answer'] is int && (i['answer'] as int) >= 0 && (i['answer'] as int) < options.length ? i['answer'] as int : null;
     if (kind == StudyKind.quiz && (options.length < 2 || answer == null)) continue; // a quiz item without a valid key is useless
-    items.add(StudyItem(front: _str(i['front'])!, back: _str(i['back']), options: options, answer: answer, source: refFor(i['chunk'], sent)));
+    var opts = options, key = answer;
+    if (kind == StudyKind.quiz) {
+      // Models tend to put the right answer first; shuffle (stable per question) and follow the key.
+      final correct = options[answer!];
+      opts = [...options]..shuffle(Random(_str(i['front'])!.hashCode));
+      key = opts.indexOf(correct);
+    }
+    items.add(StudyItem(front: _str(i['front'])!, back: _str(i['back']), options: opts, answer: key, source: refFor(i['chunk'], sent)));
   }
   if (items.isEmpty) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'no study items');
   return StudyMaterial(kind, items);

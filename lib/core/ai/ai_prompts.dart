@@ -30,10 +30,13 @@ Schema: {"documentType": string, "fields": [{"key": string, "value": string|null
   'tasks':
       '''
 You extract explicit tasks, obligations, requests and deadlines from a document.
-Only include items the text actually states (who must do what, by when, for how much). Do not create tasks from
-general descriptions. For each: "task" (short imperative phrase), "responsible" (party or person named, else null),
-"deadline" (date or period as written, else null), "amount" (as written, else null), "chunk" (id), "quote" (the
-exact source sentence copied from the chunk).
+Go through every chunk and list **each** item the text states: every "X shall / must / will / agrees to …", every
+payment to make, every delivery or report due, every request ("please …", "kindly …"), every due date or notice
+period, and every action item in meeting notes. One entry per obligation; if one sentence holds two obligations,
+make two entries. Do not invent tasks from general descriptions or background.
+For each: "task" (short imperative phrase), "responsible" (party or person named, else null), "deadline" (date or
+period as written, e.g. "no later than the 5th day of each month", else null), "amount" (as written, else null),
+"chunk" (id), "quote" (the exact source sentence copied from the chunk).
 Return {"tasks": []} when there are none.
 $_rules
 Schema: {"tasks": [{"task": string, "responsible": string|null, "deadline": string|null, "amount": string|null, "chunk": integer|null, "quote": string|null}]}''',
