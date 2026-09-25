@@ -4,144 +4,115 @@ import 'package:flutter/material.dart';
 
 import 'tokens.dart';
 
-/// The Paperly mark: a page with a folded corner and a bold "P", two sparkles, on an indigo → violet tile.
-/// Painted natively so it stays sharp at every size; the launcher icon and splash PNGs are generated from the
-/// same geometry (tool/branding/make_logo.py, 120×120 design units). [progress] below 1 paints a frame of the
-/// opening animation: tile, page, fold, the "P" being drawn, then the sparkles.
+/// The Paperly mark: a folded-paper "P" (indigo → violet) on a light brand-tint tile. The tile is painted here;
+/// the P and its soft shadow are one image (assets/branding/logo_layer.png) made from the approved artwork by
+/// tool/branding/make_logo.py, which also writes the launcher icons and splash from the same source.
+/// [progress] below 1 paints a frame of the opening animation: the tile pops in, the P rolls in from its lower-left
+/// corner behind a diagonal wipe (a page turning over), then a light sheen crosses it.
 class PaperlyBrandMark extends StatelessWidget {
-  const PaperlyBrandMark({super.key, this.size = 40, this.withTile = true, this.progress = 1});
+  const PaperlyBrandMark({super.key, this.size = 40, this.progress = 1});
 
   final double size;
-
-  /// false = page and sparkles only (the adaptive-icon foreground gets the tile from the background layer).
-  final bool withTile;
   final double progress;
 
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: 'Paperly',
-    image: true,
-    child: CustomPaint(
-      size: Size.square(size),
-      painter: BrandMarkPainter(withTile: withTile, progress: progress),
-    ),
-  );
-}
+  static const _layer = AssetImage('assets/branding/logo_layer.png');
 
-class BrandMarkPainter extends CustomPainter {
-  const BrandMarkPainter({this.withTile = true, this.progress = 1});
-  final bool withTile;
-  final double progress;
-
-  static const indigo = Color(0xFF4F46E5);
-  static const violet = Color(0xFF8B5CF6);
-  static const _fold = Color(0xFFC7D2FE);
-  static const _pEnd = Color(0xFF7C3AED);
-
-  // Page and "P" geometry (design units), kept in sync with tool/branding/make_logo.py.
-  static const _x0 = 32.0, _y0 = 21.0, _x1 = 88.0, _y1 = 97.0, _r = 9.0, _f = 19.0;
-  static const _w = 10.5, _stem = 48.0, _top = 41.0, _bottom = 83.0, _bowlR = 11.0, _bowlX = 58.0;
-
-  /// Stage progress in [a, b] of the whole animation.
   double _stage(double a, double b, [Curve curve = Curves.easeOutCubic]) => curve.transform(((progress - a) / (b - a)).clamp(0.0, 1.0));
 
   @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.shortestSide / 120);
-    if (withTile) {
-      final t = _stage(0, .3, Curves.easeOutBack), fade = _stage(0, .15);
-      if (fade > 0) {
-        canvas.save();
-        canvas.translate(60, 60);
-        canvas.scale(.6 + .4 * t);
-        canvas.translate(-60, -60);
-        const tile = Rect.fromLTWH(0, 0, 120, 120);
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(tile, const Radius.circular(30)),
-          Paint()
-            ..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [indigo, violet]).createShader(tile)
-            ..color = Color.fromRGBO(0, 0, 0, fade),
-        );
-        canvas.restore();
-      }
-    }
-
-    final page = _stage(.15, .45);
-    if (page == 0) return;
-    canvas.save();
-    canvas.translate(0, 18 * (1 - page));
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTRB(_x0 + 1, _y0 + 4, _x1, _y1 + 4), const Radius.circular(_r)),
-      Paint()
-        ..color = const Color(0xFF1E145A).withValues(alpha: .27 * page)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+  Widget build(BuildContext context) {
+    final px = (size * (MediaQuery.maybeDevicePixelRatioOf(context) ?? 2)).round().clamp(32, 768);
+    Widget p = Image(
+      image: ResizeImage(_layer, width: px),
+      filterQuality: FilterQuality.medium,
+      gaplessPlayback: true,
     );
-    final sheet = Path()
-      ..moveTo(_x0 + _r, _y0)
-      ..lineTo(_x1 - _f, _y0)
-      ..lineTo(_x1, _y0 + _f)
-      ..lineTo(_x1, _y1 - _r)
-      ..arcToPoint(const Offset(_x1 - _r, _y1), radius: const Radius.circular(_r))
-      ..lineTo(_x0 + _r, _y1)
-      ..arcToPoint(const Offset(_x0, _y1 - _r), radius: const Radius.circular(_r))
-      ..lineTo(_x0, _y0 + _r)
-      ..arcToPoint(const Offset(_x0 + _r, _y0), radius: const Radius.circular(_r))
-      ..close();
-    canvas.drawPath(sheet, Paint()..color = Colors.white.withValues(alpha: page));
-
-    // The corner folds down from the page's top-right.
-    final fold = _stage(.4, .58, Curves.easeOutBack);
-    if (fold > 0) {
-      canvas.save();
-      canvas.translate(_x1, _y0);
-      canvas.scale(fold);
-      canvas.translate(-_x1, -_y0);
-      final dogEar = Path()
-        ..moveTo(_x1 - _f, _y0)
-        ..lineTo(_x1 - _f, _y0 + _f - 5)
-        ..quadraticBezierTo(_x1 - _f, _y0 + _f, _x1 - _f + 5, _y0 + _f)
-        ..lineTo(_x1, _y0 + _f)
-        ..close();
-      canvas.drawPath(dogEar, Paint()..color = _fold);
-      canvas.restore();
-    }
-
-    // "P": stem, then bowl, drawn as one stroke.
-    final pen = _stage(.45, .82, Curves.easeInOutCubic);
-    if (pen > 0) {
-      final p = Path()
-        ..moveTo(_stem, _bottom)
-        ..lineTo(_stem, _top)
-        ..lineTo(_bowlX, _top)
-        ..arcToPoint(const Offset(_bowlX, _top + 2 * _bowlR), radius: const Radius.circular(_bowlR))
-        ..lineTo(_stem, _top + 2 * _bowlR);
-      final stroke = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = _w
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
-        ..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [indigo, _pEnd]).createShader(const Rect.fromLTRB(0, 20, 120, 100));
-      for (final m in p.computeMetrics()) {
-        canvas.drawPath(pen >= 1 ? p : m.extractPath(0, m.length * pen), stroke);
+    Widget tile = const CustomPaint(painter: _TilePainter());
+    if (progress < 1) {
+      final pop = _stage(0, .32, Curves.easeOutBack);
+      tile = Opacity(
+        opacity: _stage(0, .16),
+        child: Transform.scale(scale: .55 + .45 * pop, child: tile),
+      );
+      final unfold = _stage(.22, .72);
+      final sheen = _stage(.68, .96, Curves.easeInOut);
+      if (sheen > 0 && sheen < 1) {
+        final at = -.2 + 1.4 * sheen;
+        p = ShaderMask(
+          blendMode: BlendMode.srcATop, // only where the P is
+          shaderCallback: (r) => LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: .55), Colors.white.withValues(alpha: 0)],
+            stops: [(at - .12).clamp(0.0, 1.0), at.clamp(0.0, 1.0), (at + .12).clamp(0.0, 1.0)],
+          ).createShader(r),
+          child: p,
+        );
       }
+      p = Opacity(
+        opacity: _stage(.22, .4),
+        child: Transform.rotate(
+          angle: -.28 * (1 - unfold),
+          alignment: const Alignment(-.4, .55),
+          child: Transform.scale(
+            scale: .6 + .4 * unfold,
+            alignment: const Alignment(-.4, .55),
+            child: ClipPath(clipper: _Wipe(_stage(.22, .62, Curves.easeInOutCubic)), child: p),
+          ),
+        ),
+      );
     }
-    canvas.restore();
-
-    _sparkle(canvas, const Offset(100, 26), 10, _stage(.72, .92, Curves.easeOutBack), 1);
-    _sparkle(canvas, const Offset(108, 44), 5, _stage(.8, 1, Curves.easeOutBack), .9);
+    return Semantics(
+      label: 'Paperly',
+      image: true,
+      child: SizedBox.square(
+        dimension: size,
+        child: Stack(fit: StackFit.expand, children: [tile, p]),
+      ),
+    );
   }
+}
 
-  static void _sparkle(Canvas canvas, Offset c, double r, double t, double alpha) {
-    if (t <= 0) return;
-    canvas.save();
-    canvas.translate(c.dx, c.dy);
-    canvas.rotate((1 - t.clamp(0.0, 1.0)) * math.pi / 2);
-    canvas.drawPath(sparklePath(r * t), Paint()..color = Colors.white.withValues(alpha: alpha * t.clamp(0.0, 1.0)));
-    canvas.restore();
+/// The tile, as in tool/branding/make_logo.py: #F6F4FF → #E2DFFF diagonal, a hairline #D0CBFA edge.
+class _TilePainter extends CustomPainter {
+  const _TilePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(size.width * .235));
+    canvas.drawRRect(r, Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFF6F4FF), Color(0xFFE2DFFF)]).createShader(Offset.zero & size));
+    canvas.drawRRect(
+      r.deflate(.5),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = (size.width / 256).clamp(.75, 4.0)
+        ..color = const Color(0xFFD0CBFA),
+    );
   }
 
   @override
-  bool shouldRepaint(BrandMarkPainter old) => old.withTile != withTile || old.progress != progress;
+  bool shouldRepaint(_TilePainter old) => false;
+}
+
+/// Diagonal reveal from the lower-left corner to the upper-right one ([t] 0 → 1).
+class _Wipe extends CustomClipper<Path> {
+  const _Wipe(this.t);
+  final double t;
+
+  @override
+  Path getClip(Size s) {
+    if (t >= 1) return Path()..addRect(Offset.zero & s);
+    // The line x/w - y/h = d - 1 sweeps the P's box (the P fills the middle ~60 % of the layer): from its lower-left
+    // corner (d ≈ .35) past its upper-right one (d ≈ 1.65).
+    final d = .35 + 1.3 * t, w = s.width, h = s.height;
+    final a = Offset(d * w, h), b = Offset(0, h - d * h);
+    final v = Offset(w, h) * 10, n = Offset(-h, w) * 10; // along the line; towards the revealed side
+    final half = Path()..addPolygon([b - v, a + v, a + v + n, b - v + n], true);
+    return Path.combine(PathOperation.intersect, Path()..addRect(Offset.zero & s), half);
+  }
+
+  @override
+  bool shouldReclip(_Wipe old) => old.t != t;
 }
 
 /// Four-point star centred on the origin (the ✦ used by the logo and the Upgrade button).

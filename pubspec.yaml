@@ -61,6 +61,7 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
+    - assets/branding/logo_layer.png
     - assets/tessdata/
     - assets/fonts/NotoNaskhArabic-Regular.ttf
     - assets/fonts/Inter-Regular.ttf
@@ -93,7 +94,7 @@ flutter_native_splash:
     color: "#FAF8FF"
     color_dark: "#0B0F19"
     image: assets/branding/splash_android12.png
-    icon_background_color: "#6552EE"
-    icon_background_color_dark: "#6552EE"
+    icon_background_color: "#EEEBFF"
+    icon_background_color_dark: "#EEEBFF"
   ios: false
   web: false
