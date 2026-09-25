@@ -687,7 +687,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolReadingMode => 'وضع القراءة';
 
   @override
-  String get toolReadingModeSub => 'قراءة دون تشتيت';
+  String get toolReadingModeSub => 'قراءة نظيفة بملء الشاشة مع وضع ليلي';
 
   @override
   String get toolScan => 'مسح إلى PDF';
@@ -699,13 +699,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolHighSpeedScan => 'مسح سريع';
 
   @override
-  String get toolHighSpeedScanSub => 'التقاط تلقائي لمجموعة صفحات';
+  String get toolHighSpeedScanSub => 'التقاط تلقائي لرزمة صفحات دون لمس';
 
   @override
   String get toolIdScan => 'مسح الهوية';
 
   @override
-  String get toolIdScanSub => 'الوجهان في صفحة واحدة';
+  String get toolIdScanSub => 'وجها بطاقة الهوية على صفحة واحدة';
 
   @override
   String get toolReceiptScan => 'مسح الإيصالات';
@@ -717,7 +717,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolBookScan => 'مسح الكتب';
 
   @override
-  String get toolBookScanSub => 'امسح صفحات الكتاب واحدة تلو الأخرى';
+  String get toolBookScanSub => 'امسح الكتب المفتوحة وافصل الصفحات المتقابلة';
 
   @override
   String get toolImageToPdf => 'صورة إلى PDF';
@@ -738,10 +738,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolWebToPdfSub => 'احفظ صفحة ويب عامة بصيغة PDF';
 
   @override
-  String get toolEditText => 'تعديل النص';
+  String get toolEditText => 'تعديل PDF';
 
   @override
-  String get toolEditTextSub => 'عدّل النص الموجود أو أضف نصًا جديدًا';
+  String get toolEditTextSub => 'غيّر النص وأضف نصًا وصورًا';
 
   @override
   String get toolAnnotate => 'التعليق على PDF';
@@ -801,7 +801,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolCompress => 'ضغط PDF';
 
   @override
-  String get toolCompressSub => 'تقليل حجم الملف';
+  String get toolCompressSub => 'صغّر ملف PDF للبريد والرفع';
 
   @override
   String get toolFlatten => 'تسطيح PDF';
@@ -837,13 +837,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolOfficeToPdf => 'Office إلى PDF';
 
   @override
-  String get toolOfficeToPdfSub => 'Word وExcel وPowerPoint إلى PDF';
+  String get toolOfficeToPdfSub => 'حوّل ملفات Word وExcel وPowerPoint إلى PDF';
 
   @override
   String get toolPdfToOffice => 'PDF إلى Office';
 
   @override
-  String get toolPdfToOfficeSub => 'PDF إلى Word أو Excel أو PowerPoint';
+  String get toolPdfToOfficeSub =>
+      'حوّل PDF إلى Word أو Excel أو PowerPoint قابل للتعديل';
 
   @override
   String get toolProtect => 'حماية PDF';
@@ -861,37 +862,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolRedact => 'تنقيح PDF';
 
   @override
-  String get toolRedactSub => 'احذف المحتوى الحساس نهائيًا';
+  String get toolRedactSub => 'احجب المحتوى الحساس واحذفه نهائيًا';
 
   @override
   String get toolMetadata => 'إزالة البيانات الوصفية';
 
   @override
-  String get toolMetadataSub => 'احذف المؤلف والمنشئ وخصائص أخرى';
+  String get toolMetadataSub => 'اعرض أو احذف المؤلف والعنوان وخصائص أخرى';
 
   @override
   String get toolWatermark => 'علامة مائية';
 
   @override
-  String get toolWatermarkSub => 'اختم بعبارة سري أو مسودة أو نص مخصص';
+  String get toolWatermarkSub => 'أضف «سري» أو «مسودة» أو نصك الخاص';
 
   @override
   String get toolPageNumbers => 'أرقام الصفحات';
 
   @override
-  String get toolPageNumbersSub => 'رقّم الصفحات في أي زاوية';
+  String get toolPageNumbersSub => 'أضف أرقام صفحات مخصصة في أي موضع';
 
   @override
   String get toolHeaderFooter => 'الرأس والتذييل';
 
   @override
-  String get toolHeaderFooterSub => 'أضف نصًا وتاريخًا واسم الملف ورقم الصفحة';
+  String get toolHeaderFooterSub =>
+      'أضف نصًا وشعارات وتواريخ وأرقام صفحات إلى الرؤوس أو التذييلات';
 
   @override
   String get toolStamp => 'الأختام';
 
   @override
-  String get toolStampSub => 'موافق عليه، مرفوض، تمت المراجعة والمزيد';
+  String get toolStampSub =>
+      'ضع أختام اعتماد أو مراجعة أو مسودة أو أختامًا مخصصة على ملفك';
 
   @override
   String get toolOcr => 'التعرّف الضوئي على النص';
@@ -903,19 +906,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolSearchable => 'PDF قابل للبحث';
 
   @override
-  String get toolSearchableSub => 'أضف طبقة نص مخفية إلى المسوحات';
+  String get toolSearchableSub => 'اجعل الصفحات الممسوحة قابلة للبحث والنسخ';
 
   @override
   String get toolTranslate => 'ترجمة';
 
   @override
-  String get toolTranslateSub => 'ترجم نص المستند';
+  String get toolTranslateSub => 'ترجم نص ملف PDF إلى لغة أخرى';
 
   @override
   String get toolAskPdf => 'اسأل PDF';
 
   @override
-  String get toolAskPdfSub => 'أسئلة مع إحالات إلى الصفحات';
+  String get toolAskPdfSub => 'اطرح أسئلة واحصل على إجابات مع أرقام الصفحات';
 
   @override
   String get toolSummarize => 'تلخيص PDF';
@@ -927,25 +930,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolCompare => 'مقارنة ملفات PDF';
 
   @override
-  String get toolCompareSub => 'اعثر على النص المضاف والمحذوف والمعدّل';
+  String get toolCompareSub => 'قارن ملفي PDF واعرف ما تغيّر';
 
   @override
   String get toolExtractTables => 'استخراج الجداول';
 
   @override
-  String get toolExtractTablesSub => 'صدّر الجداول إلى CSV';
+  String get toolExtractTablesSub => 'صدّر جداول ملف PDF بصيغة CSV';
 
   @override
   String get toolStudy => 'أدوات الدراسة بالذكاء الاصطناعي';
 
   @override
-  String get toolStudySub => 'ملاحظات وبطاقات واختبارات ومسرد';
+  String get toolStudySub =>
+      'ملاحظات وبطاقات واختبارات وتدريب على الامتحان من ملف PDF';
 
   @override
   String get toolMultiAi => 'اسأل عدة ملفات PDF';
 
   @override
-  String get toolMultiAiSub => 'أسئلة عبر عدة مستندات';
+  String get toolMultiAiSub => 'اطرح سؤالًا على عدة ملفات PDF';
 
   @override
   String get toolReceiptExtract => 'استخراج بيانات الإيصال';
@@ -3316,7 +3320,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolTasks => 'المهام والمواعيد النهائية';
 
   @override
-  String get toolTasksSub => 'من يجب أن يفعل ماذا، ومتى';
+  String get toolTasksSub => 'اعرض المهام والمواعيد النهائية والمسؤولين';
 
   @override
   String aiDocType(String type) {
@@ -3751,25 +3755,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolToc => 'جدول المحتويات';
 
   @override
-  String get toolTocSub => 'تعديل الإشارات المرجعية والفصول';
+  String get toolTocSub =>
+      'أضف الإشارات المرجعية والفصول أو أعد تسميتها أو ترتيبها';
 
   @override
-  String get toolLetterhead => 'ترويسة / خلفية';
+  String get toolLetterhead => 'ورق رسمي / خلفية';
 
   @override
-  String get toolLetterheadSub => 'ضع ترويستك خلف كل صفحة';
+  String get toolLetterheadSub =>
+      'أضف ورقًا رسميًا أو صورة أو خلفية إلى صفحات PDF';
 
   @override
   String get toolPdfA => 'أرشيف PDF/A';
 
   @override
-  String get toolPdfASub => 'نسخة للأرشفة طويلة الأمد';
+  String get toolPdfASub => 'احفظ نسخة PDF/A للأرشفة';
 
   @override
   String get toolFindReplace => 'بحث واستبدال';
 
   @override
-  String get toolFindReplaceSub => 'تغيير الكلمات في كامل الملف';
+  String get toolFindReplaceSub => 'ابحث عن كلمات واستبدلها في الملف كله';
 
   @override
   String get toolCreateForm => 'إنشاء نموذج قابل للتعبئة';
@@ -3778,10 +3784,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolCreateFormSub => 'حقول نصية ومربعات اختيار وتوقيعات';
 
   @override
-  String get toolAddLinks => 'إضافة روابط';
+  String get toolAddLinks => 'إضافة رابط';
 
   @override
-  String get toolAddLinksSub => 'ربط مناطق بمواقع أو بريد إلكتروني أو صفحات';
+  String get toolAddLinksSub => 'اربط نصًا أو مناطق بمواقع أو بريد أو صفحات';
 
   @override
   String get toolDuplexScan => 'مسح على الوجهين';
@@ -4150,4 +4156,165 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get linkDrawHint =>
       'اسحب فوق منطقة من الصفحة لجعلها رابطاً. اضغط على رابط لحذفه.';
+
+  @override
+  String get toolTypicalUse => 'استخدام نموذجي';
+
+  @override
+  String get toolOpen => 'فتح الأداة';
+
+  @override
+  String toolInfoFor(String tool) {
+    return 'حول $tool';
+  }
+
+  @override
+  String toolAbout(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reader': 'يفتح أي ملف PDF مع تكبير سلس وبحث وإشارات مرجعية وصور مصغرة للصفحات، ويتذكر أين توقفت.',
+      'read_aloud': 'يقرأ المستند بصوت عالٍ بأصوات هاتفك ويظلّل كل جملة. اختر الصوت والسرعة وصفحة البدء.',
+      'reading_mode':
+          'يعرض الصفحات بملء الشاشة دون أشرطة أدوات، مع وضع ليلي أريح للعينين.',
+      'scan': 'يلتقط المستندات الورقية بالكاميرا: يحدد Paperly حواف الصفحة ويقوّمها وينظف الخلفية ثم يحفظ ملف PDF.',
+      'duplex_scan': 'امسح كل الوجوه الأمامية لرزمة، ثم اقلبها وامسح الوجوه الخلفية. يرتب Paperly كل صفحة في مكانها ويمكنه تجاهل الوجوه الخلفية الفارغة.',
+      'high_speed_scan': 'يلتقط صفحة تلقائيًا كلما ثبّتّ صفحة جديدة أمام الكاميرا، فتمسح رزمة كاملة دون لمس الشاشة.',
+      'id_scan':
+          'يمسح وجهي بطاقة الهوية ويضعهما بالحجم الحقيقي على صفحة واحدة.',
+      'receipt_scan': 'يمسح الإيصالات الطويلة الضيقة ويقرأ اسم المتجر والتاريخ والإجمالي والضريبة لتقارير المصروفات.',
+      'book_scan': 'يمسح الكتب المفتوحة ويسطّح الصفحات المنحنية ويمكنه تقسيم الصفحتين المتقابلتين إلى صفحتين منفصلتين.',
+      'image_to_pdf': 'يحوّل الصور (JPG وPNG وWEBP) إلى ملف PDF واحد بالترتيب والحجم والهوامش التي تختارها.',
+      'text_to_pdf': 'ينشئ ملف PDF نظيفًا من نص تكتبه أو تلصقه.',
+      'web_to_pdf':
+          'يحفظ صفحة ويب عامة بصيغة PDF باستخدام محرك المتصفح في هاتفك.',
+      'edit_text': 'عدّل النص الموجود وأضف نصًا جديدًا وضع الصور مباشرة على الصفحات. تتم مطابقة الخطوط بأقرب شكل ممكن.',
+      'annotate': 'ظلّل وسطّر وارسم وأضف ملاحظات وأشكالًا وأختامًا. تبقى التعليقات قابلة للتعديل في برامج قراءة PDF الأخرى.',
+      'add_image': 'يضع صورة أو شعارًا على أي صفحة، ثم يمكنك تحريكه وتغيير حجمه وتدويره.',
+      'whiteout': 'يغطي المحتوى بمربعات بيضاء لإخفائه بصريًا فقط، ويظل النص تحته قابلًا للبحث؛ استخدم «الحجب» لحذفه فعليًا.',
+      'find_replace': 'يبحث عن كلمة أو عبارة في الملف ويستبدل كل تطابق مع الحفاظ على مظهر النص المحيط.',
+      'add_links': 'يحوّل نصًا محددًا أو أي منطقة من الصفحة إلى رابط لموقع ويب أو بريد إلكتروني أو رقم هاتف أو صفحة أخرى. يمكن تحريك الروابط وتغيير حجمها وتعديلها أو حذفها قبل الحفظ.',
+      'sign': 'ارسم توقيعك أو اكتبه أو استورده، ثم ضعه على الصفحة واضبط حجمه وموضعه وزاويته. هذا توقيع بصورة وليس توقيعًا رقميًا بشهادة.',
+      'fill_forms': 'يملأ الحقول النصية ومربعات الاختيار والقوائم في نماذج PDF التفاعلية ويحفظ النموذج المكتمل.',
+      'create_form': 'يرسم حقولًا نصية ومربعات اختيار وحقول توقيع قابلة للتعبئة على أي ملف PDF.',
+      'merge': 'يجمع عدة ملفات PDF في ملف واحد بالترتيب الذي تختاره.',
+      'split': 'يقسّم ملف PDF إلى ملفات منفصلة حسب نطاقات الصفحات أو كل صفحة أو عدد ثابت من الصفحات.',
+      'organize':
+          'أعد ترتيب الصفحات ودوّرها وكرّرها واحذفها باستخدام الصور المصغرة.',
+      'extract_pages':
+          'ينسخ الصفحات التي تختارها إلى ملف PDF جديد دون تغيير الأصل.',
+      'crop_pages': 'يقص هوامش صفحة واحدة أو كل الصفحات.',
+      'insert_pages': 'يضيف صفحات فارغة أو صفحات من ملف PDF آخر أو صفحات ممسوحة حديثًا في أي موضع.',
+      'remove_blank': 'يعثر على الصفحات الفارغة أو شبه الفارغة ويتيح لك مراجعتها قبل حذفها.',
+      'resize_pages': 'يغيّر حجم كل الصفحات إلى A4 أو Letter أو Legal أو A5 أو A3 بالهامش الذي تختاره.',
+      'toc': 'ينشئ ويعدّل الإشارات المرجعية (الفهرس) التي تعرضها برامج قراءة PDF في لوحتها الجانبية.',
+      'compress':
+          'يصغّر ملف PDF بتحسين الصور والبنية، ويعرض الحجم الحقيقي قبل وبعد.',
+      'flatten': 'يدمج التعليقات وحقول النماذج في الصفحة بحيث لا يمكن تغييرها بعد ذلك.',
+      'repair':
+          'يعيد بناء البنية الداخلية لملف PDF لا يفتح أو يُعرض بشكل خاطئ.',
+      'grayscale': 'ينشئ نسخة رمادية أو بالأبيض والأسود من الملف مع بقاء النص قابلًا للتحديد.',
+      'pdf_to_jpg': 'يحفظ كل صفحة كصورة JPG بالدقة التي تختارها.',
+      'pdf_to_png': 'يحفظ كل صفحة كصورة PNG دون فقدان للجودة.',
+      'pdf_to_text': 'يصدّر كل نص الملف في ملف TXT.',
+      'extract_images':
+          'يحفظ الصور الموجودة داخل ملف PDF كملفات منفصلة مع تجاهل المكرر.',
+      'pdfa':
+          'ينشئ نسخة PDF/A للأرشفة طويلة الأمد يبقى مظهرها كما هو في المستقبل.',
+      'office_to_pdf': 'يحوّل ملفات Word وExcel وPowerPoint (DOCX وXLSX وPPTX) إلى PDF على هاتفك.',
+      'pdf_to_office': 'يحوّل ملف PDF إلى مستند Word أو جدول Excel أو عرض PowerPoint قابل للتعديل، وترى قبل التحويل ما سيتم الاحتفاظ به.',
+      'protect':
+          'يشفّر الملف بكلمة مرور (AES-256) ويمكنه منع الطباعة أو النسخ.',
+      'unlock':
+          'يزيل كلمة المرور من ملف يحق لك فتحه، باستخدام كلمة المرور الصحيحة.',
+      'redact': 'حدّد مناطق أو ابحث عن كلمات، واضبط المربعات السوداء، ثم احذف المحتوى تحتها نهائيًا بحيث لا يمكن استرجاعه.',
+      'metadata': 'يعرض ويحذف خصائص المستند المخفية مثل المؤلف والعنوان والتطبيق المنشئ والتواريخ.',
+      'watermark': 'يضيف «سري» أو «مسودة» أو «نسخة» أو نصك الخاص على الصفحات، باللون والزاوية والشفافية التي تختارها.',
+      'page_numbers': 'يضيف أرقام الصفحات في أي زاوية أو في الوسط، بالتنسيق والحجم ورقم البدء الذي تختاره.',
+      'header_footer': 'ينشئ رؤوسًا وتذييلات بمناطق يسار ووسط ويمين للنص والشعارات والتاريخ واسم الملف وأرقام الصفحات، مع معاينة مباشرة.',
+      'stamp': 'يضع ختمًا بإطار مثل «معتمد» أو «مرفوض» أو «تمت المراجعة» أو «مسودة» أو نصك الخاص، مع تاريخ اليوم إن شئت.',
+      'letterhead': 'يضع ورقتك الرسمية بصيغة PDF أو صورة خلف كل صفحة، أو خلف الصفحة الأولى فقط.',
+      'ocr': 'يتعرف على النص في الصفحات الممسوحة والصور على هاتفك لتتمكن من نسخه وتعديله.',
+      'searchable_pdf': 'يضيف طبقة نص غير مرئية إلى الصفحات الممسوحة ليصبح الملف قابلًا للبحث ونسخ النص.',
+      'ask_pdf': 'اطرح أسئلة بكلماتك واحصل على إجابات مبنية على المستند فقط، مع الصفحات التي جاءت منها.',
+      'summarize': 'يلخّص المستند ويعدّد النقاط الرئيسية والتواريخ والمبالغ، وكل منها مرتبط بصفحته.',
+      'tasks': 'يعدّد المهام والالتزامات والمواعيد النهائية في المستند مع المسؤول عنها والصفحة التي وردت فيها.',
+      'compare': 'يقارن نسختين من ملف PDF ويعرض النص المضاف والمحذوف والمعدّل.',
+      'extract_tables':
+          'يكتشف الجداول في الصفحات ويصدّرها بصيغة CSV لبرامج الجداول.',
+      'receipt_extract': 'يقرأ اسم البائع والتاريخ والإجمالي والضريبة من الإيصالات ويصدّرها بصيغة CSV.',
+      'translate': 'يترجم نص المستند إلى لغة أخرى ويحفظه في ملف PDF جديد.',
+      'study': 'ينشئ مواد دراسية من ملف PDF: ملاحظات وبطاقات تعليمية واختبارات وأسئلة تدريب وامتحان ومسارد ومخططات وغيرها، وكل منها مرتبط بصفحته.',
+      'multi_ai': 'اطرح سؤالًا واحدًا على عدة مستندات معًا واحصل على إجابة تذكر المستند والصفحة لكل معلومة.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String toolUseCase(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reader': 'افتح عقدًا من بريدك وابحث فيه عن «الإنهاء».',
+      'read_aloud': 'استمع إلى تقرير في طريقك إلى العمل.',
+      'reading_mode': 'اقرأ فصلًا طويلًا في السرير ليلًا.',
+      'scan': 'امسح عقدًا موقّعًا وأعده بصيغة PDF.',
+      'duplex_scan': 'رقمن رزمة من الرسائل المطبوعة على الوجهين دفعة واحدة.',
+      'high_speed_scan': 'امسح مذكرة من 20 صفحة في دقيقة.',
+      'id_scan': 'أرسل نسخة من بطاقة هويتك إلى المؤجر.',
+      'receipt_scan': 'احتفظ بإيصالات رحلة عمل لاسترداد المصاريف.',
+      'book_scan': 'امسح فصلًا من كتاب المكتبة.',
+      'image_to_pdf': 'اجمع صور واجباتك المدرسية في ملف PDF واحد.',
+      'text_to_pdf': 'حوّل ملاحظة سريعة إلى ملف PDF للمشاركة.',
+      'web_to_pdf': 'احفظ مقالًا من الإنترنت لقراءته دون اتصال.',
+      'edit_text': 'صحّح خطأً مطبعيًا في فاتورة PDF.',
+      'annotate': 'علّق على مسودة لزميلك.',
+      'add_image': 'أضف شعار شركتك إلى عرض سعر.',
+      'whiteout': 'أخفِ ملاحظة مكتوبة بخط اليد قبل الطباعة.',
+      'find_replace': 'غيّر «2025» إلى «2026» في قائمة أسعار كاملة.',
+      'add_links': 'اجعل عنوان الموقع في كتيّب قابلًا للنقر.',
+      'sign': 'وقّع عقد إيجار وأعد إرساله.',
+      'fill_forms': 'املأ طلب توظيف من هاتفك.',
+      'create_form': 'أنشئ نموذج تسجيل يملؤه الناس على هواتفهم.',
+      'merge': 'اجمع خطاب التقديم والسيرة الذاتية والشهادات في ملف واحد.',
+      'split': 'افصل فصول دليل الاستخدام.',
+      'organize': 'أعد الصفحات الممسوحة إلى ترتيبها الصحيح.',
+      'extract_pages': 'أرسل الصفحة 3 فقط من تقرير طويل.',
+      'crop_pages': 'أزل الهوامش البيضاء العريضة قبل الطباعة.',
+      'insert_pages': 'أضف صفحة موقّعة وممسوحة إلى عقد.',
+      'remove_blank': 'نظّف مسحًا يحتوي على وجوه خلفية فارغة.',
+      'resize_pages': 'حوّل مستندًا بمقاس Letter إلى A4 قبل الطباعة.',
+      'toc': 'أضف إشارات مرجعية للفصول إلى رسالة جامعية طويلة.',
+      'compress': 'صغّر ملفًا ممسوحًا ليناسب حد مرفقات البريد.',
+      'flatten': 'اقفل نموذجًا مكتملًا قبل إرساله.',
+      'repair': 'استعد ملف PDF انقطع تنزيله.',
+      'grayscale': 'وفّر الحبر عند طباعة شرائح ملونة.',
+      'pdf_to_jpg': 'انشر صفحة من منشور إعلاني على وسائل التواصل.',
+      'pdf_to_png': 'احصل على صورة واضحة لمخطط.',
+      'pdf_to_text': 'انسخ نص تقرير إلى تطبيق الملاحظات.',
+      'extract_images': 'استخرج صور المنتجات من كتالوج.',
+      'pdfa': 'أرشف الفواتير لمحاسبك.',
+      'office_to_pdf': 'حوّل سيرتك الذاتية من Word إلى PDF قبل التقديم.',
+      'pdf_to_office': 'عدّل نص رسالة PDF في Word.',
+      'protect': 'احمِ كشف راتب قبل إرساله بالبريد.',
+      'unlock': 'أزل كلمة المرور من كشف حساب تفتحه كثيرًا.',
+      'redact': 'احذف البيانات الشخصية قبل مشاركة مستند.',
+      'metadata': 'أزل اسمك من ملف قبل نشره.',
+      'watermark': 'علّم مقترحًا بأنه «مسودة».',
+      'page_numbers': 'رقّم صفحات كتيّب مطبوع.',
+      'header_footer': 'ضع شعارك في الأعلى و«صفحة 2 من 14» في الأسفل.',
+      'stamp': 'علّم فاتورة بأنها «معتمدة».',
+      'letterhead': 'ضع رسالة عادية على الورق الرسمي للشركة.',
+      'ocr': 'انسخ فقرة من صفحة كتاب ممسوحة.',
+      'searchable_pdf': 'اجعل أرشيفًا ممسوحًا قابلًا للبحث.',
+      'ask_pdf': 'اسأل «ما مدة الإشعار؟» عن عقد.',
+      'summarize': 'اعرف خلاصة تقرير من 40 صفحة.',
+      'tasks': 'اعرف ما عليك فعله ومتى في عقد إيجار.',
+      'compare': 'تحقق مما تغيّر في عقد معدّل.',
+      'extract_tables': 'انقل جدول أسعار إلى Excel.',
+      'receipt_extract': 'جهّز تقرير مصروفات.',
+      'translate': 'اقرأ عقدًا ألمانيًا بالعربية.',
+      'study': 'راجع فصلًا من المقرر ببطاقات تعليمية واختبار تدريبي.',
+      'multi_ai': 'قارن الأسعار في ثلاثة عروض أسعار.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
 }

@@ -5,6 +5,13 @@ import '../ai/ai_transports.dart';
 /// Build-time configuration via --dart-define. Nothing secret lives in the APK:
 /// the AI provider key stays on the Paperly backend (see docs/AI_ARCHITECTURE.md).
 abstract final class AppConfig {
+  /// Product name in the UI (splash wordmark, semantics). Rebranding: change it here and in the launcher label.
+  static const appName = 'Paperly';
+
+  /// The user-visible folder everything is saved to: `Documents/<this>/PDF`, `Scans`, `Word`… (docs/STORAGE.md).
+  /// A new value moves the files Paperly already saved there on the next launch.
+  static const storageFolderName = String.fromEnvironment('PAPERLY_STORAGE_FOLDER', defaultValue: appName);
+
   /// HTTPS base URL of the Paperly backend. Empty = cloud AI/conversion unavailable (UI says so).
   static const aiBaseUrl = String.fromEnvironment('PAPERLY_API_BASE_URL');
 

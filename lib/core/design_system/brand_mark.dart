@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../config/app_config.dart';
 import 'tokens.dart';
 
 /// The Paperly mark: a folded-paper "P" (indigo → violet) on a light brand-tint tile. The tile is painted here;
@@ -63,7 +64,7 @@ class PaperlyBrandMark extends StatelessWidget {
       );
     }
     return Semantics(
-      label: 'Paperly',
+      label: AppConfig.appName,
       image: true,
       child: SizedBox.square(
         dimension: size,
@@ -127,8 +128,8 @@ Path sparklePath(double r) {
   return path..close();
 }
 
-/// Cold-start animation over the first screen: the mark assembles (tile, page, fold, the "P", sparkles), the
-/// wordmark rises in, then everything fades to reveal the app (~1.7 s). The background matches the native splash
+/// Cold-start animation over the first screen: the mark assembles (tile, then the "P" turning over), the
+/// wordmark ([PaperlyWordmark]) reveals itself, then everything fades to reveal the app (~1.9 s). The background matches the native splash
 /// so the hand-over is seamless. Tapping skips it; with reduced motion it's a short still frame.
 class PaperlyIntro extends StatefulWidget {
   const PaperlyIntro({super.key, required this.onDone});
@@ -184,21 +185,17 @@ class _PaperlyIntroState extends State<PaperlyIntro> with TickerProviderStateMix
               animation: _build,
               builder: (context, _) {
                 final mark = (_build.value / .82).clamp(0.0, 1.0);
-                final word = Curves.easeOutCubic.transform(((_build.value - .6) / .4).clamp(0.0, 1.0));
+                // The name enters over the last ~780 ms, overlapping the end of the mark.
+                final word = ((_build.value - .42) / .58).clamp(0.0, 1.0);
                 return Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     PaperlyBrandMark(size: 128, progress: mark),
                     const SizedBox(height: 20),
-                    Opacity(
-                      opacity: word,
-                      child: Transform.translate(
-                        offset: Offset(0, 12 * (1 - word)),
-                        child: Text(
-                          'Paperly',
-                          style: PType.headlineLg.copyWith(color: c.textPrimary, fontWeight: FontWeight.w700, fontSize: 30),
-                        ),
-                      ),
+                    PaperlyWordmark(
+                      progress: word,
+                      sheen: c.brand,
+                      style: PType.headlineLg.copyWith(color: c.textPrimary, fontWeight: FontWeight.w700, fontSize: 30),
                     ),
                   ],
                 );
@@ -208,5 +205,44 @@ class _PaperlyIntroState extends State<PaperlyIntro> with TickerProviderStateMix
         ),
       ),
     );
+  }
+}
+
+/// The app name as a wordmark. [progress] below 1 paints a frame of its entrance: a soft left-to-right reveal while
+/// the letters close in from open tracking and rise 8 px, then one faint [sheen]-tinted sweep. No bounce.
+class PaperlyWordmark extends StatelessWidget {
+  const PaperlyWordmark({super.key, this.progress = 1, required this.style, this.sheen});
+  final double progress;
+  final TextStyle style;
+  final Color? sheen;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = progress.clamp(0.0, 1.0);
+    final settle = Curves.easeOutCubic.transform((t / .7).clamp(0.0, 1.0));
+    Widget text = Text(AppConfig.appName, style: style.copyWith(letterSpacing: (style.letterSpacing ?? 0) + 2.4 * (1 - settle)));
+    if (t >= 1) return text;
+    final sweep = Curves.easeInOut.transform(((t - .58) / .42).clamp(0.0, 1.0));
+    if (sheen != null && sweep > 0 && sweep < 1) {
+      final at = -.25 + 1.5 * sweep;
+      text = ShaderMask(
+        blendMode: BlendMode.srcATop, // only on the letters
+        shaderCallback: (r) => LinearGradient(
+          colors: [sheen!.withValues(alpha: 0), sheen!.withValues(alpha: .6), sheen!.withValues(alpha: 0)],
+          stops: [(at - .16).clamp(0.0, 1.0), at.clamp(0.0, 1.0), (at + .16).clamp(0.0, 1.0)],
+        ).createShader(r),
+        child: text,
+      );
+    }
+    final edge = -.3 + 1.3 * Curves.easeOutCubic.transform((t / .62).clamp(0.0, 1.0));
+    text = ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (r) => LinearGradient(
+        colors: const [Colors.white, Color(0x00FFFFFF)],
+        stops: [edge.clamp(0.0, 1.0), (edge + .3).clamp(0.0, 1.0)],
+      ).createShader(r),
+      child: text,
+    );
+    return Transform.translate(offset: Offset(0, 8 * (1 - settle)), child: text);
   }
 }

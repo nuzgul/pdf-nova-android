@@ -10,6 +10,7 @@ import '../../core/services/platform_bridge.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../files/document_actions.dart';
 import '../premium/main_top_bar.dart';
+import '../tools/tool_info_sheet.dart';
 import '../tools/tool_registry.dart';
 
 final recentDocsProvider = StreamProvider.autoDispose<List<Document>>((ref) => ref.watch(documentRepositoryProvider).watch(sort: DocSort.recent));
@@ -186,13 +187,15 @@ class HomeScreen extends ConsumerWidget {
           ),
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: PSpace.margin),
-            sliver: SliverGrid.count(
-              crossAxisCount: width >= 840 ? 4 : 2,
-              mainAxisSpacing: PSpace.md,
-              crossAxisSpacing: PSpace.md,
-              childAspectRatio: 1.08,
-              children: [
-                for (final id in const ['compress', 'split', 'ocr', 'pdf_to_jpg'])
+            sliver: SliverGrid(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: width >= 840 ? 4 : 2,
+                mainAxisSpacing: PSpace.md,
+                crossAxisSpacing: PSpace.md,
+                mainAxisExtent: PaperlyToolCard.extentFor(context),
+              ),
+              delegate: SliverChildListDelegate([
+                for (final id in popularToolIds)
                   Builder(
                     builder: (context) {
                       final t = toolById(id);
@@ -201,12 +204,14 @@ class HomeScreen extends ConsumerWidget {
                         color: t.color,
                         title: toolTitle(l, id),
                         subtitle: toolSubtitle(l, id),
-                        badge: t.badge == null ? null : PaperlyTag(t.badge!.label(l), tone: t.badge!.tone.tagTone, solid: id == 'compress'),
+                        badge: t.badge == null ? null : PaperlyTag(t.badge!.label(l), tone: t.badge!.tone.tagTone),
+                        infoTooltip: l.toolInfoFor(toolTitle(l, id)),
+                        onInfo: () => showToolInfo(context, ref, t),
                         onTap: () => launchTool(context, ref, t),
                       );
                     },
                   ),
-              ],
+              ]),
             ),
           ),
           const SliverPadding(

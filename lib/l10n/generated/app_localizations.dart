@@ -1297,7 +1297,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolReadingModeSub.
   ///
   /// In en, this message translates to:
-  /// **'Distraction-free reading'**
+  /// **'Clean, full-screen reading with a night option'**
   String get toolReadingModeSub;
 
   /// No description provided for @toolScan.
@@ -1321,7 +1321,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolHighSpeedScanSub.
   ///
   /// In en, this message translates to:
-  /// **'Auto-capture a stack of pages'**
+  /// **'Auto-capture a stack of pages hands-free'**
   String get toolHighSpeedScanSub;
 
   /// No description provided for @toolIdScan.
@@ -1333,7 +1333,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolIdScanSub.
   ///
   /// In en, this message translates to:
-  /// **'Front and back on one page'**
+  /// **'Both sides of an ID card on one page'**
   String get toolIdScanSub;
 
   /// No description provided for @toolReceiptScan.
@@ -1357,7 +1357,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolBookScanSub.
   ///
   /// In en, this message translates to:
-  /// **'Scan book pages one by one'**
+  /// **'Scan open books and split facing pages'**
   String get toolBookScanSub;
 
   /// No description provided for @toolImageToPdf.
@@ -1399,13 +1399,13 @@ abstract class AppLocalizations {
   /// No description provided for @toolEditText.
   ///
   /// In en, this message translates to:
-  /// **'Edit Text'**
+  /// **'Edit PDF'**
   String get toolEditText;
 
   /// No description provided for @toolEditTextSub.
   ///
   /// In en, this message translates to:
-  /// **'Modify existing text or add new text'**
+  /// **'Change text, add text and images'**
   String get toolEditTextSub;
 
   /// No description provided for @toolAnnotate.
@@ -1525,7 +1525,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolCompressSub.
   ///
   /// In en, this message translates to:
-  /// **'Reduce file size'**
+  /// **'Make a PDF smaller for email and upload'**
   String get toolCompressSub;
 
   /// No description provided for @toolFlatten.
@@ -1597,7 +1597,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolOfficeToPdfSub.
   ///
   /// In en, this message translates to:
-  /// **'Word, Excel, PowerPoint to PDF'**
+  /// **'Convert Word, Excel and PowerPoint files to PDF'**
   String get toolOfficeToPdfSub;
 
   /// No description provided for @toolPdfToOffice.
@@ -1609,7 +1609,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolPdfToOfficeSub.
   ///
   /// In en, this message translates to:
-  /// **'PDF to Word, Excel or PowerPoint'**
+  /// **'Convert a PDF to editable Word, Excel or PowerPoint'**
   String get toolPdfToOfficeSub;
 
   /// No description provided for @toolProtect.
@@ -1645,7 +1645,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolRedactSub.
   ///
   /// In en, this message translates to:
-  /// **'Permanently remove sensitive content'**
+  /// **'Black out and permanently remove sensitive content'**
   String get toolRedactSub;
 
   /// No description provided for @toolMetadata.
@@ -1657,7 +1657,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolMetadataSub.
   ///
   /// In en, this message translates to:
-  /// **'Strip author, creator and other properties'**
+  /// **'View or remove author, title and other properties'**
   String get toolMetadataSub;
 
   /// No description provided for @toolWatermark.
@@ -1669,7 +1669,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolWatermarkSub.
   ///
   /// In en, this message translates to:
-  /// **'Stamp CONFIDENTIAL, DRAFT or custom text'**
+  /// **'Add CONFIDENTIAL, DRAFT or your own text'**
   String get toolWatermarkSub;
 
   /// No description provided for @toolPageNumbers.
@@ -1681,7 +1681,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolPageNumbersSub.
   ///
   /// In en, this message translates to:
-  /// **'Number pages in any corner'**
+  /// **'Add customizable page numbers to any position'**
   String get toolPageNumbersSub;
 
   /// No description provided for @toolHeaderFooter.
@@ -1693,7 +1693,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolHeaderFooterSub.
   ///
   /// In en, this message translates to:
-  /// **'Add text, date, file name, page number'**
+  /// **'Add text, logos, dates and page numbers to page headers or footers'**
   String get toolHeaderFooterSub;
 
   /// No description provided for @toolStamp.
@@ -1705,7 +1705,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolStampSub.
   ///
   /// In en, this message translates to:
-  /// **'Approved, Rejected, Reviewed and more'**
+  /// **'Place approval, review, draft or custom stamps on your PDF'**
   String get toolStampSub;
 
   /// No description provided for @toolOcr.
@@ -1729,7 +1729,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolSearchableSub.
   ///
   /// In en, this message translates to:
-  /// **'Add a hidden text layer to scans'**
+  /// **'Make scanned pages searchable and copyable'**
   String get toolSearchableSub;
 
   /// No description provided for @toolTranslate.
@@ -1741,7 +1741,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolTranslateSub.
   ///
   /// In en, this message translates to:
-  /// **'Translate document text'**
+  /// **'Translate a PDF’s text into another language'**
   String get toolTranslateSub;
 
   /// No description provided for @toolAskPdf.
@@ -1753,7 +1753,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolAskPdfSub.
   ///
   /// In en, this message translates to:
-  /// **'Questions with page citations'**
+  /// **'Ask questions and get answers with page references'**
   String get toolAskPdfSub;
 
   /// No description provided for @toolSummarize.
@@ -1777,7 +1777,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolCompareSub.
   ///
   /// In en, this message translates to:
-  /// **'Find added, removed and changed text'**
+  /// **'Compare two PDFs and see what changed'**
   String get toolCompareSub;
 
   /// No description provided for @toolExtractTables.
@@ -1789,7 +1789,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolExtractTablesSub.
   ///
   /// In en, this message translates to:
-  /// **'Export tables to CSV'**
+  /// **'Export the tables in a PDF to CSV'**
   String get toolExtractTablesSub;
 
   /// No description provided for @toolStudy.
@@ -1801,7 +1801,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolStudySub.
   ///
   /// In en, this message translates to:
-  /// **'Notes, flashcards, quizzes, glossary'**
+  /// **'Notes, flashcards, quizzes and exam practice from a PDF'**
   String get toolStudySub;
 
   /// No description provided for @toolMultiAi.
@@ -1813,7 +1813,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolMultiAiSub.
   ///
   /// In en, this message translates to:
-  /// **'Questions across several documents'**
+  /// **'Ask one question across several PDFs'**
   String get toolMultiAiSub;
 
   /// No description provided for @toolReceiptExtract.
@@ -5899,7 +5899,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolTasksSub.
   ///
   /// In en, this message translates to:
-  /// **'Who has to do what, and by when'**
+  /// **'List tasks, deadlines and who is responsible'**
   String get toolTasksSub;
 
   /// No description provided for @aiDocType.
@@ -6571,19 +6571,19 @@ abstract class AppLocalizations {
   /// No description provided for @toolTocSub.
   ///
   /// In en, this message translates to:
-  /// **'Edit bookmarks and chapters'**
+  /// **'Add, rename or reorder bookmarks and chapters'**
   String get toolTocSub;
 
   /// No description provided for @toolLetterhead.
   ///
   /// In en, this message translates to:
-  /// **'Letterhead / background'**
+  /// **'Letterhead / Background'**
   String get toolLetterhead;
 
   /// No description provided for @toolLetterheadSub.
   ///
   /// In en, this message translates to:
-  /// **'Put your letterhead behind every page'**
+  /// **'Add a branded letterhead, image or background to PDF pages'**
   String get toolLetterheadSub;
 
   /// No description provided for @toolPdfA.
@@ -6595,7 +6595,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolPdfASub.
   ///
   /// In en, this message translates to:
-  /// **'Copy for long-term archiving'**
+  /// **'Save an archive-safe PDF/A copy'**
   String get toolPdfASub;
 
   /// No description provided for @toolFindReplace.
@@ -6607,7 +6607,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolFindReplaceSub.
   ///
   /// In en, this message translates to:
-  /// **'Change words across the PDF'**
+  /// **'Find words and replace them throughout the PDF'**
   String get toolFindReplaceSub;
 
   /// No description provided for @toolCreateForm.
@@ -6625,13 +6625,13 @@ abstract class AppLocalizations {
   /// No description provided for @toolAddLinks.
   ///
   /// In en, this message translates to:
-  /// **'Add links'**
+  /// **'Add Link'**
   String get toolAddLinks;
 
   /// No description provided for @toolAddLinksSub.
   ///
   /// In en, this message translates to:
-  /// **'Link areas to websites, emails or pages'**
+  /// **'Link text or areas to websites, emails or pages'**
   String get toolAddLinksSub;
 
   /// No description provided for @toolDuplexScan.
@@ -7131,6 +7131,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drag over an area of the page to make it a link. Tap a link to remove it.'**
   String get linkDrawHint;
+
+  /// No description provided for @toolTypicalUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Typical use'**
+  String get toolTypicalUse;
+
+  /// No description provided for @toolOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open tool'**
+  String get toolOpen;
+
+  /// No description provided for @toolInfoFor.
+  ///
+  /// In en, this message translates to:
+  /// **'About {tool}'**
+  String toolInfoFor(String tool);
+
+  /// Full description of a tool, by tool id (info sheet).
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, reader{Opens any PDF with smooth zoom, search, bookmarks and page thumbnails, and remembers where you stopped.} read_aloud{Reads the document aloud with your phone’s voices, highlighting each sentence. Choose the voice, speed and starting page.} reading_mode{Shows pages full screen without toolbars, with a night option that is easier on the eyes.} scan{Captures paper documents with the camera: Paperly finds the page edges, straightens the page, cleans the background and saves a PDF.} duplex_scan{Scan all the front sides of a stack, turn it over and scan the backs. Paperly puts every page in order and can drop blank backs.} high_speed_scan{Captures a page automatically each time a new one is held steady under the camera, so you can scan a stack without tapping.} id_scan{Scans the front and back of an ID card and places both at real size on one page.} receipt_scan{Scans long, narrow receipts and reads the store, date, total and tax for expense reports.} book_scan{Scans open books, flattens curved pages and can split a two-page spread into separate pages.} image_to_pdf{Turns photos and pictures (JPG, PNG, WEBP) into one PDF with the order, page size and margins you choose.} text_to_pdf{Creates a clean PDF from text you type or paste.} web_to_pdf{Saves a public web page as a PDF using your phone’s own browser engine.} edit_text{Change existing text, add new text and place images directly on the pages. Fonts are matched as closely as possible.} annotate{Highlight, underline, draw and add notes, shapes and stamps. Annotations stay editable in other PDF readers.} add_image{Places a picture, logo or photo on any page; move, resize and rotate it.} whiteout{Covers content with white boxes to hide it visually. The text underneath can still be found; use Redact to remove it for real.} find_replace{Finds a word or phrase in the PDF and replaces every match, keeping the look of the surrounding text.} add_links{Turns selected text or any area of a page into a link to a website, an email address, a phone number or another page. Links can be moved, resized, edited or removed before saving.} sign{Draw, type or import your signature, then place it on the page and adjust its size, position and angle. It is an image signature, not a certificate-based digital signature.} fill_forms{Fills in the text fields, checkboxes and choice lists of interactive PDF forms and saves the completed form.} create_form{Draws fillable text fields, checkboxes and signature fields onto any PDF so others can fill it in.} merge{Combines several PDFs into one file in the order you choose.} split{Splits a PDF into separate files by page ranges, every page or a fixed number of pages.} organize{Reorder, rotate, duplicate and delete pages using thumbnails.} extract_pages{Copies the pages you select into a new PDF and leaves the original unchanged.} crop_pages{Trims the margins of one page or all pages.} insert_pages{Adds blank pages, pages from another PDF or freshly scanned pages at any position.} remove_blank{Finds empty or nearly empty pages and lets you review them before they are deleted.} resize_pages{Scales every page to A4, Letter, Legal, A5 or A3 with the margin you choose.} toc{Creates and edits the bookmarks (table of contents) that PDF readers show in their side panel.} compress{Makes the PDF smaller by optimising images and structure, and shows the real size before and after.} flatten{Merges annotations and form fields into the page so they can no longer be changed.} repair{Rebuilds the internal structure of a PDF that won’t open or displays incorrectly.} grayscale{Creates a gray or pure black-and-white copy of the PDF and keeps the text selectable.} pdf_to_jpg{Saves each page as a JPG image at the resolution you choose.} pdf_to_png{Saves each page as a lossless PNG image.} pdf_to_text{Exports all the text of the PDF as a plain TXT file.} extract_images{Saves the pictures embedded in a PDF as separate image files, skipping duplicates.} pdfa{Makes a PDF/A copy for long-term archiving, with its appearance fixed so it looks the same in years to come.} office_to_pdf{Converts Word, Excel and PowerPoint files (DOCX, XLSX, PPTX) to PDF on your phone.} pdf_to_office{Converts a PDF into an editable Word document, Excel spreadsheet or PowerPoint presentation. You see what will be kept before converting.} protect{Encrypts the PDF with a password (AES-256) and can block printing or copying.} unlock{Removes the password from a PDF you are allowed to open, using the correct password.} redact{Mark areas or search for words, adjust the black boxes, then permanently remove the content underneath so it can’t be recovered.} metadata{Shows and removes hidden document properties such as author, title, creator app and dates.} watermark{Adds CONFIDENTIAL, DRAFT, COPY or your own text across pages, with the colour, angle and opacity you choose.} page_numbers{Adds page numbers in any corner or the centre, with the format, size and starting number you choose.} header_footer{Builds headers and footers with left, centre and right zones for text, logos, dates, file names and page numbers, with a live preview.} stamp{Places a framed stamp such as APPROVED, REJECTED, REVIEWED, DRAFT or your own text, optionally with today’s date.} letterhead{Places your letterhead PDF or an image behind every page, or only behind the first page.} ocr{Recognises the text in scanned pages and photos on your phone so you can copy and edit it.} searchable_pdf{Adds an invisible text layer to scanned pages so the PDF can be searched and its text copied.} ask_pdf{Ask questions in your own words and get answers based only on the document, with the pages they come from.} summarize{Summarises the document and lists key points, dates and amounts, each linked to its page.} tasks{Lists the tasks, obligations and deadlines in a document, with who is responsible and the page each comes from.} compare{Compares two versions of a PDF and shows the added, removed and changed text.} extract_tables{Detects tables on the pages and exports them to CSV for spreadsheets.} receipt_extract{Reads the vendor, date, total and tax from receipts and exports them as CSV.} translate{Translates the text of the document into another language and saves it as a new PDF.} study{Creates study material from a PDF: notes, flashcards, quizzes, practice and exam questions, glossaries, outlines and more, each linked to its page.} multi_ai{Ask one question across several documents and get an answer that names the document and page for each fact.} other{}}'**
+  String toolAbout(String id);
+
+  /// One typical use of a tool, by tool id (info sheet).
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, reader{Open a contract from your email and search it for “termination”.} read_aloud{Listen to a report on your commute.} reading_mode{Read a long chapter in bed at night.} scan{Scan a signed contract and send it back as a PDF.} duplex_scan{Digitise a pile of double-sided letters in one go.} high_speed_scan{Scan a 20-page handout in a minute.} id_scan{Send a copy of your ID card to a landlord.} receipt_scan{Keep the receipts from a business trip for reimbursement.} book_scan{Scan a chapter of a library book.} image_to_pdf{Combine photos of your homework into one PDF.} text_to_pdf{Turn a quick note into a PDF you can share.} web_to_pdf{Keep an online article to read offline.} edit_text{Fix a typo in a PDF invoice.} annotate{Mark up a draft with comments for a colleague.} add_image{Add your company logo to a quotation.} whiteout{Hide a handwritten note before printing.} find_replace{Change “2025” to “2026” across a price list.} add_links{Make the website address in a brochure clickable.} sign{Sign a rental agreement and send it back.} fill_forms{Complete a job application form on your phone.} create_form{Make a registration form people can fill in on their phones.} merge{Join a cover letter, CV and certificates into one file.} split{Separate the chapters of a manual.} organize{Put scanned pages back in the right order.} extract_pages{Send only page 3 of a long report.} crop_pages{Remove wide white margins before printing.} insert_pages{Add a scanned, signed page into a contract.} remove_blank{Clean up a scan that included blank back sides.} resize_pages{Change a US Letter document to A4 before printing.} toc{Add chapter bookmarks to a long thesis.} compress{Shrink a scan to fit an email attachment limit.} flatten{Lock a completed form before sending it.} repair{Recover a PDF whose download was cut off.} grayscale{Save ink when printing colour slides.} pdf_to_jpg{Post one page of a flyer on social media.} pdf_to_png{Get a sharp image of a diagram.} pdf_to_text{Copy the text of a report into a notes app.} extract_images{Get the product photos out of a catalogue.} pdfa{Archive invoices for your accountant.} office_to_pdf{Turn a Word CV into a PDF before applying for a job.} pdf_to_office{Edit the text of a PDF letter in Word.} protect{Protect a payslip before emailing it.} unlock{Remove the password from a bank statement you open often.} redact{Remove personal data before sharing a document.} metadata{Remove your name from a file before publishing it.} watermark{Mark a proposal as DRAFT.} page_numbers{Number the pages of a printed booklet.} header_footer{Put your logo at the top and “Page 2 of 14” at the bottom.} stamp{Mark an invoice as APPROVED.} letterhead{Put a plain letter on company letterhead.} ocr{Copy a paragraph from a scanned book page.} searchable_pdf{Make a scanned archive searchable.} ask_pdf{Ask “What is the notice period?” about a contract.} summarize{Get the gist of a 40-page report.} tasks{See what you must do, and by when, in a lease.} compare{Check what changed in a revised contract.} extract_tables{Get a price table into Excel.} receipt_extract{Prepare an expense report.} translate{Read a German contract in English.} study{Revise a course chapter with flashcards and a practice quiz.} multi_ai{Compare the prices in three quotes.} other{}}'**
+  String toolUseCase(String id);
 }
 
 class _AppLocalizationsDelegate

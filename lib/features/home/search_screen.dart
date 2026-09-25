@@ -8,6 +8,7 @@ import '../../core/design_system/design_system.dart';
 import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../files/document_actions.dart';
+import '../tools/tool_info_sheet.dart';
 import '../tools/tool_registry.dart';
 import '../tools/tool_search.dart';
 
@@ -91,6 +92,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                     subtitle: toolSubtitle(l, t.id),
                                     enabled: availabilityOf(t) == ToolAvailability.ready,
                                     disabledReason: availabilityOf(t) == ToolAvailability.needsBackend ? l.toolDisabledNeedsBackend : l.toolDisabledNotReady,
+                                    infoTooltip: l.toolInfoFor(toolTitle(l, t.id)),
+                                    onInfo: () => showToolInfo(context, ref, t),
                                     onTap: () => launchTool(context, ref, t),
                                   ),
                                 ),

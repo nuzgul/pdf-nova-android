@@ -502,15 +502,30 @@ class PaperlyDocumentCard extends StatelessWidget {
   }
 }
 
-/// Tools-suite row: icon tile • title (+badge) • subtitle • chevron.
+/// Tools-suite row: icon tile • title (+badge) • two-line description • info button. Tapping the row opens the
+/// tool; the info button (and long-press) explain it.
 class PaperlyToolRow extends StatelessWidget {
-  const PaperlyToolRow({super.key, required this.icon, required this.title, required this.subtitle, required this.color, this.badge, this.onTap, this.enabled = true, this.disabledReason});
+  const PaperlyToolRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+    this.badge,
+    this.onTap,
+    this.onInfo,
+    this.infoTooltip,
+    this.enabled = true,
+    this.disabledReason,
+  });
   final IconData icon;
   final String title;
   final String subtitle;
   final Color color;
   final Widget? badge;
   final VoidCallback? onTap;
+  final VoidCallback? onInfo;
+  final String? infoTooltip;
   final bool enabled;
   final String? disabledReason;
 
@@ -521,8 +536,9 @@ class PaperlyToolRow extends StatelessWidget {
       opacity: enabled ? 1 : .5,
       child: PaperlyCard(
         onTap: onTap,
+        onLongPress: onInfo,
         semanticLabel: enabled ? '$title. $subtitle' : '$title. ${disabledReason ?? ''}',
-        padding: const EdgeInsets.symmetric(horizontal: PSpace.md, vertical: 14),
+        padding: EdgeInsets.fromLTRB(PSpace.md, 14, onInfo != null ? 4 : PSpace.md, 14),
         child: Row(
           children: [
             PaperlyIconTile(icon: icon, color: color, size: 48),
@@ -547,14 +563,23 @@ class PaperlyToolRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     enabled ? subtitle : (disabledReason ?? subtitle),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: PType.bodySm.copyWith(color: c.textSecondary),
                   ),
                 ],
               ),
             ),
-            Icon(enabled ? Icons.chevron_right_rounded : Icons.lock_outline_rounded, color: c.disabled),
+            if (!enabled)
+              Padding(padding: const EdgeInsets.only(left: 8), child: Icon(Icons.lock_outline_rounded, color: c.disabled))
+            else if (onInfo != null)
+              // Its own node: TalkBack can reach "About …" separately from the row (which opens the tool).
+              Semantics(
+                container: true,
+                child: PaperlyIconButton(icon: Icons.info_outline_rounded, tooltip: infoTooltip ?? title, onPressed: onInfo, color: c.textTertiary),
+              )
+            else
+              Icon(Icons.chevron_right_rounded, color: c.disabled),
           ],
         ),
       ),
@@ -562,35 +587,59 @@ class PaperlyToolRow extends StatelessWidget {
   }
 }
 
-/// Popular-tools grid card (Home).
+/// Popular-tools grid card (Home): icon, badge and info button on top, then the title and a two-line description.
 class PaperlyToolCard extends StatelessWidget {
-  const PaperlyToolCard({super.key, required this.icon, required this.title, required this.subtitle, required this.color, this.badge, this.onTap});
+  const PaperlyToolCard({super.key, required this.icon, required this.title, required this.subtitle, required this.color, this.badge, this.onTap, this.onInfo, this.infoTooltip});
   final IconData icon;
   final String title;
   final String subtitle;
   final Color color;
   final Widget? badge;
   final VoidCallback? onTap;
+  final VoidCallback? onInfo;
+  final String? infoTooltip;
+
+  /// Height the card needs at the current text size (grid cells use it, so a description never gets cut).
+  static double extentFor(BuildContext context) {
+    final t = MediaQuery.textScalerOf(context);
+    return (PSpace.md + 2) * 2 + 48 + 12 + t.scale(17) * 1.3 + 2 + t.scale(14) * (20 / 14) * 2 + 6;
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = context.pc;
     return PaperlyCard(
       onTap: onTap,
+      onLongPress: onInfo,
       semanticLabel: '$title. $subtitle',
       padding: const EdgeInsets.all(PSpace.md + 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              PaperlyIconTile(icon: icon, color: color, size: 48),
-              const Spacer(),
-              ?badge,
-            ],
+          SizedBox(
+            height: 48,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                PaperlyIconTile(icon: icon, color: color, size: 48),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.topEnd,
+                    child: Padding(padding: const EdgeInsetsDirectional.only(start: 6, top: 4), child: badge),
+                  ),
+                ),
+                if (onInfo != null)
+                  Transform.translate(
+                    offset: Offset(Directionality.of(context) == TextDirection.rtl ? -10 : 10, -10), // the 48 dp target reaches into the padding
+                    child: Semantics(
+                      container: true,
+                      child: PaperlyIconButton(icon: Icons.info_outline_rounded, tooltip: infoTooltip ?? title, onPressed: onInfo, color: c.textTertiary),
+                    ),
+                  ),
+              ],
+            ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
           Text(
             title,
             maxLines: 1,
@@ -600,7 +649,7 @@ class PaperlyToolCard extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             subtitle,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: PType.bodyMd.copyWith(color: c.textSecondary),
           ),

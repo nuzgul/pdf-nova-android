@@ -5,6 +5,7 @@ import '../../core/design_system/design_system.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../files/document_actions.dart';
 import '../premium/main_top_bar.dart';
+import 'tool_info_sheet.dart';
 import 'tool_registry.dart';
 import 'tool_search.dart';
 
@@ -139,6 +140,8 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
                                 badge: t.badge == null ? null : PaperlyTag(t.badge!.label(l), tone: t.badge!.tone.tagTone, icon: t.badge!.tone == ToolBadgeTone.ai ? Icons.auto_awesome : null),
                                 enabled: a == ToolAvailability.ready,
                                 disabledReason: a == ToolAvailability.needsBackend ? l.toolDisabledNeedsBackend : l.toolDisabledNotReady,
+                                infoTooltip: l.toolInfoFor(toolTitle(l, t.id)),
+                                onInfo: () => showToolInfo(context, ref, t),
                                 onTap: () => launchTool(context, ref, t),
                               );
                             },

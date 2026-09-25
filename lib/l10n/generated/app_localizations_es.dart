@@ -676,7 +676,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolReadingMode => 'Modo lectura';
 
   @override
-  String get toolReadingModeSub => 'Lectura sin distracciones';
+  String get toolReadingModeSub =>
+      'Lectura limpia a pantalla completa, con modo nocturno';
 
   @override
   String get toolScan => 'Escanear a PDF';
@@ -690,13 +691,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get toolHighSpeedScanSub =>
-      'Captura automática de un montón de páginas';
+      'Captura automática de una pila de páginas, sin tocar';
 
   @override
   String get toolIdScan => 'Escanear identificación';
 
   @override
-  String get toolIdScanSub => 'Anverso y reverso en una página';
+  String get toolIdScanSub =>
+      'Ambas caras de un documento de identidad en una página';
 
   @override
   String get toolReceiptScan => 'Escanear recibo';
@@ -708,7 +710,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolBookScan => 'Escanear libro';
 
   @override
-  String get toolBookScanSub => 'Escanea las páginas de un libro una a una';
+  String get toolBookScanSub =>
+      'Escanear libros abiertos y separar las páginas enfrentadas';
 
   @override
   String get toolImageToPdf => 'Imagen a PDF';
@@ -729,11 +732,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolWebToPdfSub => 'Guarda una página web pública como PDF';
 
   @override
-  String get toolEditText => 'Editar texto';
+  String get toolEditText => 'Editar PDF';
 
   @override
-  String get toolEditTextSub =>
-      'Modifica el texto existente o añade texto nuevo';
+  String get toolEditTextSub => 'Cambiar texto, añadir texto e imágenes';
 
   @override
   String get toolAnnotate => 'Anotar PDF';
@@ -795,7 +797,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolCompress => 'Comprimir PDF';
 
   @override
-  String get toolCompressSub => 'Reduce el tamaño del archivo';
+  String get toolCompressSub =>
+      'Reducir un PDF para enviarlo por correo o subirlo';
 
   @override
   String get toolFlatten => 'Aplanar PDF';
@@ -832,13 +835,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolOfficeToPdf => 'Office a PDF';
 
   @override
-  String get toolOfficeToPdfSub => 'Word, Excel y PowerPoint a PDF';
+  String get toolOfficeToPdfSub =>
+      'Convertir archivos de Word, Excel y PowerPoint a PDF';
 
   @override
   String get toolPdfToOffice => 'PDF a Office';
 
   @override
-  String get toolPdfToOfficeSub => 'PDF a Word, Excel o PowerPoint';
+  String get toolPdfToOfficeSub =>
+      'Convertir un PDF a Word, Excel o PowerPoint editables';
 
   @override
   String get toolProtect => 'Proteger PDF';
@@ -856,39 +861,43 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolRedact => 'Censurar PDF';
 
   @override
-  String get toolRedactSub => 'Elimina contenido sensible para siempre';
+  String get toolRedactSub =>
+      'Tachar y eliminar para siempre el contenido sensible';
 
   @override
   String get toolMetadata => 'Quitar metadatos';
 
   @override
-  String get toolMetadataSub => 'Elimina autor, creador y otras propiedades';
+  String get toolMetadataSub =>
+      'Ver o quitar autor, título y otras propiedades';
 
   @override
   String get toolWatermark => 'Marca de agua';
 
   @override
   String get toolWatermarkSub =>
-      'Estampa CONFIDENCIAL, BORRADOR o un texto propio';
+      'Añadir CONFIDENCIAL, BORRADOR o tu propio texto';
 
   @override
   String get toolPageNumbers => 'Números de página';
 
   @override
-  String get toolPageNumbersSub => 'Numera las páginas en cualquier esquina';
+  String get toolPageNumbersSub =>
+      'Añadir números de página personalizados en cualquier posición';
 
   @override
   String get toolHeaderFooter => 'Encabezado y pie';
 
   @override
   String get toolHeaderFooterSub =>
-      'Añade texto, fecha, nombre de archivo y número de página';
+      'Añadir texto, logotipos, fechas y números de página a encabezados o pies';
 
   @override
   String get toolStamp => 'Sellos';
 
   @override
-  String get toolStampSub => 'Aprobado, Rechazado, Revisado y más';
+  String get toolStampSub =>
+      'Poner sellos de aprobación, revisión, borrador o personalizados en tu PDF';
 
   @override
   String get toolOcr => 'Texto OCR';
@@ -901,19 +910,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get toolSearchableSub =>
-      'Añade una capa de texto oculta a los escaneos';
+      'Hacer que las páginas escaneadas se puedan buscar y copiar';
 
   @override
   String get toolTranslate => 'Traducir';
 
   @override
-  String get toolTranslateSub => 'Traduce el texto del documento';
+  String get toolTranslateSub => 'Traducir el texto de un PDF a otro idioma';
 
   @override
   String get toolAskPdf => 'Preguntar al PDF';
 
   @override
-  String get toolAskPdfSub => 'Preguntas con referencias de página';
+  String get toolAskPdfSub =>
+      'Haz preguntas y obtén respuestas con referencias de página';
 
   @override
   String get toolSummarize => 'Resumir PDF';
@@ -926,25 +936,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolCompare => 'Comparar PDF';
 
   @override
-  String get toolCompareSub => 'Encuentra texto añadido, eliminado y cambiado';
+  String get toolCompareSub => 'Comparar dos PDF y ver qué cambió';
 
   @override
   String get toolExtractTables => 'Extraer tablas';
 
   @override
-  String get toolExtractTablesSub => 'Exporta tablas a CSV';
+  String get toolExtractTablesSub => 'Exportar las tablas de un PDF a CSV';
 
   @override
   String get toolStudy => 'Herramientas de estudio con IA';
 
   @override
-  String get toolStudySub => 'Notas, tarjetas, cuestionarios, glosario';
+  String get toolStudySub =>
+      'Apuntes, tarjetas, cuestionarios y práctica de examen a partir de un PDF';
 
   @override
   String get toolMultiAi => 'Preguntar a varios PDF';
 
   @override
-  String get toolMultiAiSub => 'Preguntas sobre varios documentos';
+  String get toolMultiAiSub => 'Hacer una pregunta sobre varios PDF';
 
   @override
   String get toolReceiptExtract => 'Extracción de recibos';
@@ -3309,7 +3320,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolTasks => 'Tareas y plazos';
 
   @override
-  String get toolTasksSub => 'Quién debe hacer qué, y para cuándo';
+  String get toolTasksSub => 'Enumerar tareas, plazos y responsables';
 
   @override
   String aiDocType(String type) {
@@ -3748,25 +3759,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolToc => 'Índice';
 
   @override
-  String get toolTocSub => 'Editar marcadores y capítulos';
+  String get toolTocSub =>
+      'Añadir, renombrar o reordenar marcadores y capítulos';
 
   @override
   String get toolLetterhead => 'Membrete / fondo';
 
   @override
-  String get toolLetterheadSub => 'Pon tu membrete detrás de cada página';
+  String get toolLetterheadSub =>
+      'Añadir un membrete, una imagen o un fondo a las páginas del PDF';
 
   @override
   String get toolPdfA => 'Archivo PDF/A';
 
   @override
-  String get toolPdfASub => 'Copia para archivo a largo plazo';
+  String get toolPdfASub => 'Guardar una copia PDF/A para archivar';
 
   @override
   String get toolFindReplace => 'Buscar y reemplazar';
 
   @override
-  String get toolFindReplaceSub => 'Cambiar palabras en todo el PDF';
+  String get toolFindReplaceSub =>
+      'Buscar palabras y reemplazarlas en todo el PDF';
 
   @override
   String get toolCreateForm => 'Crear formulario rellenable';
@@ -3775,10 +3789,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolCreateFormSub => 'Campos de texto, casillas y firmas';
 
   @override
-  String get toolAddLinks => 'Añadir enlaces';
+  String get toolAddLinks => 'Añadir enlace';
 
   @override
-  String get toolAddLinksSub => 'Enlazar zonas a webs, correos o páginas';
+  String get toolAddLinksSub =>
+      'Enlazar texto o zonas a webs, correos o páginas';
 
   @override
   String get toolDuplexScan => 'Escaneo a doble cara';
@@ -4132,4 +4147,162 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get linkDrawHint =>
       'Arrastra sobre una zona de la página para convertirla en enlace. Toca un enlace para quitarlo.';
+
+  @override
+  String get toolTypicalUse => 'Uso típico';
+
+  @override
+  String get toolOpen => 'Abrir herramienta';
+
+  @override
+  String toolInfoFor(String tool) {
+    return 'Acerca de $tool';
+  }
+
+  @override
+  String toolAbout(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reader': 'Abre cualquier PDF con zoom fluido, búsqueda, marcadores y miniaturas, y recuerda dónde lo dejaste.',
+      'read_aloud': 'Lee el documento en voz alta con las voces del teléfono y resalta cada frase. Elige la voz, la velocidad y la página de inicio.',
+      'reading_mode': 'Muestra las páginas a pantalla completa sin barras, con un modo nocturno más cómodo para la vista.',
+      'scan': 'Captura documentos en papel con la cámara: Paperly detecta los bordes, endereza la página, limpia el fondo y guarda un PDF.',
+      'duplex_scan': 'Escanea todas las caras delanteras de una pila, dale la vuelta y escanea los reversos. Paperly ordena cada página y puede omitir los reversos en blanco.',
+      'high_speed_scan': 'Captura una página automáticamente cada vez que sostienes una nueva quieta bajo la cámara, sin tocar la pantalla.',
+      'id_scan': 'Escanea el anverso y el reverso de un documento de identidad y los coloca a tamaño real en una página.',
+      'receipt_scan': 'Escanea tickets largos y estrechos y lee la tienda, la fecha, el total y el impuesto para tus gastos.',
+      'book_scan': 'Escanea libros abiertos, aplana las páginas curvadas y puede separar una doble página en dos.',
+      'image_to_pdf': 'Convierte fotos e imágenes (JPG, PNG, WEBP) en un solo PDF con el orden, tamaño y márgenes que elijas.',
+      'text_to_pdf': 'Crea un PDF limpio a partir de texto escrito o pegado.',
+      'web_to_pdf': 'Guarda una página web pública como PDF con el motor de navegador del teléfono.',
+      'edit_text': 'Cambia el texto existente, añade texto nuevo y coloca imágenes directamente en las páginas. Las fuentes se imitan lo más fielmente posible.',
+      'annotate': 'Resalta, subraya, dibuja y añade notas, formas y sellos. Las anotaciones siguen siendo editables en otros lectores PDF.',
+      'add_image': 'Coloca una imagen, logotipo o foto en cualquier página; muévela, cambia su tamaño y gírala.',
+      'whiteout': 'Cubre contenido con recuadros blancos para ocultarlo visualmente. El texto debajo aún se puede encontrar; usa Censurar para eliminarlo de verdad.',
+      'find_replace': 'Busca una palabra o frase en el PDF y reemplaza cada coincidencia manteniendo el aspecto del texto.',
+      'add_links': 'Convierte texto seleccionado o cualquier zona de la página en un enlace a un sitio web, un correo, un teléfono u otra página. Los enlaces se pueden mover, redimensionar, editar o quitar antes de guardar.',
+      'sign': 'Dibuja, escribe o importa tu firma, colócala en la página y ajusta su tamaño, posición y ángulo. Es una firma de imagen, no una firma digital con certificado.',
+      'fill_forms': 'Rellena los campos de texto, casillas y listas de formularios PDF interactivos y guarda el formulario completo.',
+      'create_form': 'Dibuja campos de texto, casillas y campos de firma rellenables en cualquier PDF.',
+      'merge': 'Combina varios PDF en un solo archivo en el orden que elijas.',
+      'split': 'Divide un PDF en archivos separados por rangos, página a página o por un número fijo de páginas.',
+      'organize': 'Reordena, gira, duplica y elimina páginas con miniaturas.',
+      'extract_pages':
+          'Copia las páginas elegidas en un PDF nuevo sin cambiar el original.',
+      'crop_pages': 'Recorta los márgenes de una página o de todas.',
+      'insert_pages': 'Añade páginas en blanco, páginas de otro PDF o páginas escaneadas en cualquier posición.',
+      'remove_blank': 'Encuentra páginas vacías o casi vacías y te deja revisarlas antes de borrarlas.',
+      'resize_pages': 'Ajusta todas las páginas a A4, Carta, Legal, A5 o A3 con el margen que elijas.',
+      'toc': 'Crea y edita los marcadores (índice) que muestran los lectores PDF en su panel lateral.',
+      'compress': 'Reduce el tamaño del PDF optimizando imágenes y estructura, y muestra el tamaño real antes y después.',
+      'flatten': 'Integra anotaciones y campos de formulario en la página para que ya no se puedan cambiar.',
+      'repair': 'Reconstruye la estructura interna de un PDF que no se abre o se muestra mal.',
+      'grayscale': 'Crea una copia del PDF en escala de grises o en blanco y negro puro, con el texto seleccionable.',
+      'pdf_to_jpg':
+          'Guarda cada página como imagen JPG con la resolución que elijas.',
+      'pdf_to_png': 'Guarda cada página como imagen PNG sin pérdida.',
+      'pdf_to_text': 'Exporta todo el texto del PDF a un archivo TXT.',
+      'extract_images': 'Guarda las imágenes incluidas en un PDF como archivos separados, sin duplicados.',
+      'pdfa': 'Crea una copia PDF/A para archivo a largo plazo, con un aspecto que se mantendrá igual en el futuro.',
+      'office_to_pdf': 'Convierte archivos de Word, Excel y PowerPoint (DOCX, XLSX, PPTX) a PDF en tu teléfono.',
+      'pdf_to_office': 'Convierte un PDF en un documento de Word, una hoja de Excel o una presentación de PowerPoint editables. Antes de convertir ves qué se conservará.',
+      'protect': 'Cifra el PDF con una contraseña (AES-256) y puede bloquear la impresión o la copia.',
+      'unlock': 'Quita la contraseña de un PDF que tienes permiso para abrir, usando la contraseña correcta.',
+      'redact': 'Marca zonas o busca palabras, ajusta los recuadros negros y elimina para siempre el contenido de debajo, sin posibilidad de recuperarlo.',
+      'metadata': 'Muestra y elimina propiedades ocultas del documento, como autor, título, aplicación de origen y fechas.',
+      'watermark': 'Añade CONFIDENCIAL, BORRADOR, COPIA o tu propio texto en las páginas, con el color, ángulo y opacidad que elijas.',
+      'page_numbers': 'Añade números de página en cualquier esquina o en el centro, con el formato, tamaño y número inicial que elijas.',
+      'header_footer': 'Crea encabezados y pies con zonas izquierda, centro y derecha para texto, logotipos, fechas, nombre de archivo y números de página, con vista previa en directo.',
+      'stamp': 'Coloca un sello enmarcado como APROBADO, RECHAZADO, REVISADO, BORRADOR o tu propio texto, con la fecha de hoy si quieres.',
+      'letterhead': 'Coloca tu membrete en PDF o una imagen detrás de cada página, o solo de la primera.',
+      'ocr': 'Reconoce el texto de páginas escaneadas y fotos en tu teléfono para que puedas copiarlo y editarlo.',
+      'searchable_pdf': 'Añade una capa de texto invisible a las páginas escaneadas para poder buscar y copiar el texto del PDF.',
+      'ask_pdf': 'Haz preguntas con tus palabras y recibe respuestas basadas solo en el documento, con las páginas de origen.',
+      'summarize': 'Resume el documento y enumera puntos clave, fechas e importes, cada uno enlazado a su página.',
+      'tasks': 'Enumera las tareas, obligaciones y plazos de un documento, con el responsable y la página de origen.',
+      'compare': 'Compara dos versiones de un PDF y muestra el texto añadido, eliminado y cambiado.',
+      'extract_tables': 'Detecta tablas en las páginas y las exporta a CSV para hojas de cálculo.',
+      'receipt_extract': 'Lee el comercio, la fecha, el total y el impuesto de los tickets y los exporta a CSV.',
+      'translate': 'Traduce el texto del documento a otro idioma y lo guarda en un PDF nuevo.',
+      'study': 'Crea material de estudio a partir de un PDF: apuntes, tarjetas, cuestionarios, preguntas de práctica y de examen, glosarios, esquemas y más, cada uno enlazado a su página.',
+      'multi_ai': 'Haz una pregunta sobre varios documentos a la vez y obtén una respuesta que indica el documento y la página de cada dato.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String toolUseCase(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'reader': 'Abrir un contrato recibido por correo y buscar «rescisión».',
+      'read_aloud': 'Escuchar un informe durante el trayecto.',
+      'reading_mode': 'Leer un capítulo largo en la cama por la noche.',
+      'scan': 'Escanear un contrato firmado y devolverlo en PDF.',
+      'duplex_scan': 'Digitalizar de una vez un montón de cartas a doble cara.',
+      'high_speed_scan': 'Escanear unos apuntes de 20 páginas en un minuto.',
+      'id_scan': 'Enviar una copia de tu DNI a un casero.',
+      'receipt_scan':
+          'Guardar los tickets de un viaje de trabajo para el reembolso.',
+      'book_scan': 'Escanear un capítulo de un libro de la biblioteca.',
+      'image_to_pdf': 'Unir las fotos de tus deberes en un solo PDF.',
+      'text_to_pdf': 'Convertir una nota rápida en un PDF para compartir.',
+      'web_to_pdf': 'Guardar un artículo en línea para leerlo sin conexión.',
+      'edit_text': 'Corregir una errata en una factura PDF.',
+      'annotate': 'Comentar un borrador para un compañero.',
+      'add_image': 'Añadir el logotipo de tu empresa a un presupuesto.',
+      'whiteout': 'Ocultar una nota a mano antes de imprimir.',
+      'find_replace': 'Cambiar «2025» por «2026» en toda una lista de precios.',
+      'add_links': 'Hacer clicable la dirección web de un folleto.',
+      'sign': 'Firmar un contrato de alquiler y devolverlo.',
+      'fill_forms': 'Rellenar una solicitud de empleo en el teléfono.',
+      'create_form':
+          'Crear un formulario de inscripción que se rellene en el móvil.',
+      'merge': 'Unir carta de presentación, CV y certificados en un archivo.',
+      'split': 'Separar los capítulos de un manual.',
+      'organize': 'Poner en orden páginas escaneadas.',
+      'extract_pages': 'Enviar solo la página 3 de un informe largo.',
+      'crop_pages': 'Quitar márgenes blancos anchos antes de imprimir.',
+      'insert_pages': 'Añadir una página firmada y escaneada a un contrato.',
+      'remove_blank': 'Limpiar un escaneo que incluye reversos en blanco.',
+      'resize_pages':
+          'Pasar un documento en tamaño Carta a A4 antes de imprimir.',
+      'toc': 'Añadir marcadores de capítulos a una tesis larga.',
+      'compress': 'Reducir un escaneo para que quepa como adjunto de correo.',
+      'flatten': 'Bloquear un formulario rellenado antes de enviarlo.',
+      'repair': 'Recuperar un PDF cuya descarga se cortó.',
+      'grayscale': 'Ahorrar tinta al imprimir diapositivas en color.',
+      'pdf_to_jpg': 'Publicar una página de un folleto en redes sociales.',
+      'pdf_to_png': 'Obtener una imagen nítida de un diagrama.',
+      'pdf_to_text': 'Copiar el texto de un informe en una app de notas.',
+      'extract_images': 'Sacar las fotos de productos de un catálogo.',
+      'pdfa': 'Archivar facturas para tu gestor.',
+      'office_to_pdf':
+          'Convertir un CV de Word en PDF antes de enviar una candidatura.',
+      'pdf_to_office': 'Editar en Word el texto de una carta en PDF.',
+      'protect': 'Proteger una nómina antes de enviarla por correo.',
+      'unlock':
+          'Quitar la contraseña de un extracto bancario que abres a menudo.',
+      'redact': 'Eliminar datos personales antes de compartir un documento.',
+      'metadata': 'Quitar tu nombre de un archivo antes de publicarlo.',
+      'watermark': 'Marcar una propuesta como BORRADOR.',
+      'page_numbers': 'Numerar las páginas de un folleto impreso.',
+      'header_footer': 'Poner tu logotipo arriba y «Página 2 de 14» abajo.',
+      'stamp': 'Marcar una factura como APROBADA.',
+      'letterhead':
+          'Pasar una carta sencilla al papel con membrete de la empresa.',
+      'ocr': 'Copiar un párrafo de la página escaneada de un libro.',
+      'searchable_pdf': 'Hacer que un archivo escaneado se pueda buscar.',
+      'ask_pdf':
+          'Preguntar «¿Cuál es el plazo de preaviso?» sobre un contrato.',
+      'summarize': 'Captar lo esencial de un informe de 40 páginas.',
+      'tasks': 'Ver qué debes hacer, y cuándo, en un contrato de alquiler.',
+      'compare': 'Comprobar qué cambió en un contrato revisado.',
+      'extract_tables': 'Pasar una tabla de precios a Excel.',
+      'receipt_extract': 'Preparar una nota de gastos.',
+      'translate': 'Leer en español un contrato escrito en alemán.',
+      'study': 'Repasar un tema del curso con tarjetas y un cuestionario de práctica.',
+      'multi_ai': 'Comparar los precios de tres presupuestos.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
 }

@@ -16,7 +16,7 @@ const Map<String, List<String>> toolKeywords = {
   'image_to_pdf': ['jpg', 'jpeg', 'png', 'photo', 'picture', 'gallery', 'convert', 'image en pdf', 'galerie', 'صورة', 'صور', 'imagen', 'bild', 'immagine'],
   'text_to_pdf': ['txt', 'note', 'write', 'texte', 'écrire', 'نص', 'texto', 'testo'],
   'web_to_pdf': ['url', 'website', 'html', 'link', 'page web', 'site', 'lien', 'موقع', 'رابط', 'webseite', 'sitio'],
-  'edit_text': ['edit', 'modify', 'change text', 'typo', 'modifier', 'éditer', 'texte', 'تعديل', 'تحرير', 'editar', 'bearbeiten', 'modificare'],
+  'edit_text': ['edit pdf', 'pdf editor', 'edit', 'modify', 'change text', 'typo', 'modifier', 'éditer', 'texte', 'تعديل', 'تحرير', 'editar', 'bearbeiten', 'modificare'],
   'annotate': ['highlight', 'draw', 'pen', 'comment', 'note', 'markup', 'shape', 'surligner', 'dessiner', 'annoter', 'تعليق', 'تظليل', 'رسم', 'anotar', 'markieren', 'annotare'],
   'add_image': ['insert', 'picture', 'photo', 'logo', 'insérer', 'إدراج', 'صورة', 'insertar', 'einfügen', 'inserire'],
   'whiteout': ['erase', 'remove', 'hide', 'cover', 'correction', 'effacer', 'masquer', 'مسح', 'إخفاء', 'borrar', 'löschen', 'cancellare'],
@@ -30,9 +30,9 @@ const Map<String, List<String>> toolKeywords = {
   'toc': ['table of contents', 'bookmarks', 'outline', 'chapters', 'sommaire', 'signets', 'فهرس', 'إشارات مرجعية', 'índice', 'marcadores', 'inhaltsverzeichnis', 'lesezeichen', 'indice', 'segnalibri'],
   'letterhead': ['header', 'background', 'template', 'company', 'en-tête', 'papier à en-tête', 'fond', 'ترويسة', 'خلفية', 'membrete', 'fondo', 'briefkopf', 'hintergrund', 'carta intestata'],
   'pdfa': ['pdf/a', 'archive', 'archiving', 'long term', 'archivage', 'أرشفة', 'archivar', 'archivierung', 'archiviazione'],
-  'find_replace': ['find', 'replace', 'search', 'change text', 'rechercher', 'remplacer', 'بحث', 'استبدال', 'buscar', 'reemplazar', 'suchen', 'ersetzen', 'trova', 'sostituisci'],
+  'find_replace': ['find', 'replace', 'search', 'change text', 'change words', 'text', 'rename', 'rechercher', 'remplacer', 'بحث', 'استبدال', 'buscar', 'reemplazar', 'suchen', 'ersetzen', 'trova', 'sostituisci'],
   'create_form': ['fillable', 'form fields', 'checkbox', 'text field', 'créer un formulaire', 'champs', 'إنشاء نموذج', 'crear formulario', 'formular erstellen', 'creare modulo'],
-  'add_links': ['link', 'hyperlink', 'url', 'website', 'lien', 'رابط', 'enlace', 'verknüpfung', 'collegamento'],
+  'add_links': ['link', 'hyperlink', 'url', 'website', 'email', 'mailto', 'phone', 'clickable', 'cliquable', 'lien', 'رابط', 'enlace', 'verknüpfung', 'collegamento'],
   'duplex_scan': ['double-sided', 'both sides', 'duplex', 'recto verso', 'deux faces', 'وجهين', 'doble cara', 'beidseitig', 'fronte retro'],
   'merge': ['combine', 'join', 'append', 'concatenate', 'fusionner', 'combiner', 'assembler', 'دمج', 'ضم', 'unir', 'combinar', 'zusammenführen', 'unire'],
   'split': ['separate', 'divide', 'cut', 'diviser', 'séparer', 'scinder', 'تقسيم', 'فصل', 'dividir', 'teilen', 'dividere'],
@@ -53,7 +53,7 @@ const Map<String, List<String>> toolKeywords = {
   'metadata': ['properties', 'author', 'privacy', 'exif', 'propriétés', 'métadonnées', 'بيانات وصفية', 'metadatos', 'metadaten', 'metadati'],
   'watermark': ['brand', 'confidential', 'draft', 'filigrane', 'علامة مائية', 'marca de agua', 'wasserzeichen', 'filigrana'],
   'page_numbers': ['numbering', 'paginate', 'numéroter', 'pagination', 'ترقيم', 'numerar', 'seitenzahlen', 'numerare'],
-  'header_footer': ['header', 'footer', 'en-tête', 'pied de page', 'رأس', 'تذييل', 'encabezado', 'kopfzeile', 'intestazione'],
+  'header_footer': ['header', 'footer', 'logo', 'date', 'page number', 'filename', 'en-tête', 'pied de page', 'رأس', 'تذييل', 'encabezado', 'kopfzeile', 'intestazione'],
   'stamp': ['approved', 'paid', 'tampon', 'cachet', 'ختم', 'sello', 'stempel', 'timbro'],
   'ocr': ['extract text', 'recognize', 'text recognition', 'scan to text', 'reconnaissance', 'extraire le texte', 'التعرف', 'استخراج النص', 'reconocer', 'texterkennung', 'riconoscimento'],
   'searchable_pdf': ['ocr', 'search', 'recherche', 'بحث', 'buscar', 'durchsuchbar'],
@@ -64,7 +64,7 @@ const Map<String, List<String>> toolKeywords = {
   'extract_tables': ['table', 'excel', 'csv', 'spreadsheet', 'tableau', 'جدول', 'tabla', 'tabelle', 'tabella'],
   'receipt_extract': ['receipt', 'total', 'expense', 'invoice', 'reçu', 'facture', 'dépense', 'إيصال', 'فاتورة', 'recibo', 'rechnung', 'fattura'],
   'translate': ['ai', 'language', 'traduire', 'traduction', 'langue', 'ترجمة', 'traducir', 'übersetzen', 'tradurre'],
-  'study': ['ai', 'flashcards', 'quiz', 'notes', 'learn', 'exam', 'réviser', 'étudier', 'fiches', 'دراسة', 'اختبار', 'estudiar', 'lernen', 'studiare'],
+  'study': ['ai', 'flashcards', 'flashcard', 'quiz', 'notes', 'learn', 'exam', 'revision', 'glossary', 'outline', 'mind map', 'practice', 'formula', 'examen', 'révision', 'امتحان', 'réviser', 'étudier', 'fiches', 'دراسة', 'اختبار', 'estudiar', 'lernen', 'studiare'],
   'multi_ai': ['ai', 'multiple', 'across', 'library', 'documents', 'plusieurs', 'مستندات', 'varios', 'mehrere', 'più'],
 };
 
@@ -79,7 +79,8 @@ List<ToolDef> searchTools(AppLocalizations l, String query, {Iterable<ToolDef>? 
     final title = foldText(toolTitle(l, t.id));
     final keywords = foldText([t.id.replaceAll('_', ' '), ...?toolKeywords[t.id]].join(' | '));
     final subtitle = foldText(toolSubtitle(l, t.id));
-    if (!tokens.every((w) => title.contains(w) || keywords.contains(w) || subtitle.contains(w))) continue;
+    final about = foldText(l.toolAbout(t.id));
+    if (!tokens.every((w) => title.contains(w) || keywords.contains(w) || subtitle.contains(w) || about.contains(w))) continue;
     final phrase = tokens.join(' ');
     final rank = title.startsWith(phrase) || title.contains(' $phrase')
         ? 0
@@ -89,7 +90,9 @@ List<ToolDef> searchTools(AppLocalizations l, String query, {Iterable<ToolDef>? 
         ? 2
         : keywords.contains(phrase)
         ? 3
-        : 4;
+        : tokens.every((w) => title.contains(w) || keywords.contains(w) || subtitle.contains(w))
+        ? 4
+        : 5; // only the full description matches
     hits.add((rank, i, t));
   }
   hits.sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
