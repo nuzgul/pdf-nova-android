@@ -79,7 +79,7 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
     // 2. Assemble the PDF (page size = image size at the chosen DPI; ID cards at true ID-1 size).
     final idCompose = session.mode == ScanMode.id && _idOnePage && processed.length >= 2;
     progress.report(step++, total);
-    final pdfBytes = await Isolate.run(() => _buildPdf(processed, dpi, idCompose: idCompose));
+    final pdfBytes = await _buildPdfInIsolate(processed, dpi, idCompose: idCompose);
 
     // 3. Optional OCR → invisible text layer on the same pages, verified before saving.
     var out = pdfBytes;
@@ -230,6 +230,9 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
 }
 
 /// PDF assembly (runs in an isolate): one image per page at [dpi], or ID front+back on one A4 page at 85.6×54 mm.
+/// Top-level so the isolate closure captures only its arguments, never the screen's State (unsendable).
+Future<Uint8List> _buildPdfInIsolate(List<({Uint8List jpeg, int width, int height})> pages, int dpi, {required bool idCompose}) => Isolate.run(() => _buildPdf(pages, dpi, idCompose: idCompose));
+
 Future<Uint8List> _buildPdf(List<({Uint8List jpeg, int width, int height})> pages, int dpi, {required bool idCompose}) async {
   final doc = pw.Document(compress: true);
   if (idCompose) {

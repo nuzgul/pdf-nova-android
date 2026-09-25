@@ -6,8 +6,8 @@ import 'package:image/image.dart' as img;
 
 import 'edge_detect.dart';
 
-/// original: untouched colours · enhanced ("Auto"): levels + sharpen · document: white paper, shadows removed,
-/// ink kept in colour · color: vivid · grayscale · bw: adaptive threshold.
+/// original: untouched colours · enhanced ("Auto"): levels + sharpen · document ("magic colour"): white paper,
+/// shadows and colour cast removed, darker ink, colours kept · color: vivid · grayscale · bw: adaptive threshold.
 enum ScanFilter { original, enhanced, document, color, grayscale, bw }
 
 /// Everything needed to (re)produce a processed page from its original photo. Plain data → isolate-safe.
@@ -60,7 +60,8 @@ Future<({Uint8List jpeg, int width, int height})> processScan(Uint8List original
     var im = decodeUpright(original);
     im = _rectify(im, e.quad, maxLongEdge);
     if (e.turns % 4 != 0) im = img.copyRotate(im, angle: 90 * (e.turns % 4));
-    if (im.numChannels == 4) im = im.convert(numChannels: 3);
+    // 8-bit RGB from here on (gallery PNGs can be RGBA, 16-bit or palette).
+    if (im.numChannels == 4 || im.hasPalette || im.format != img.Format.uint8) im = im.convert(format: img.Format.uint8, numChannels: 3);
     if (e.cleanup || e.filter == ScanFilter.bw || e.filter == ScanFilter.document) _normalizeBackground(im);
     switch (e.filter) {
       case ScanFilter.original:
@@ -68,8 +69,8 @@ Future<({Uint8List jpeg, int width, int height})> processScan(Uint8List original
       case ScanFilter.enhanced:
         _autoLevels(im);
       case ScanFilter.document:
-        _autoLevels(im);
-        img.adjustColor(im, contrast: 1.12, saturation: 1.1);
+        _inkCurve(im);
+        img.adjustColor(im, saturation: 1.3);
       case ScanFilter.color:
         _autoLevels(im);
         img.adjustColor(im, saturation: 1.35, contrast: 1.08);
@@ -155,27 +156,50 @@ void _autoLevels(img.Image im) {
   _writeBack(im, bytes, ch);
 }
 
-/// Divides by a heavily blurred luminance estimate: flattens shadows, gradients and paper texture.
+/// Divides each colour channel by a heavily blurred estimate of the paper under it: flattens shadows, gradients
+/// and paper texture, and removes colour casts (warm lamps, blue daylight), so paper comes out white.
 /// Areas whose "background" is far darker than the paper (photos, dark boxes, large signatures) fade from
-/// local correction to a global exposure correction, so they aren't washed out.
+/// local correction to a global correction, so they aren't washed out.
 void _normalizeBackground(img.Image im) {
   final small = img.copyResize(im, width: math.max(8, im.width ~/ 16), interpolation: img.Interpolation.average);
   // "Closing" towards the paper colour: a max filter then blur keeps ink out of the background estimate.
-  final bg = img.gaussianBlur(_maxFilter(img.grayscale(small), 2), radius: 3);
+  final bg = img.gaussianBlur(_maxFilter(small, 2), radius: 3);
   final bgFull = img.copyResize(bg, width: im.width, height: im.height, interpolation: img.Interpolation.linear);
   final ch = im.numChannels.clamp(1, 3);
-  final bytes = im.getBytes(order: ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb);
-  final bgBytes = bgFull.getBytes(order: img.ChannelOrder.red);
-  final paper = math.max(_percentile(bgBytes, .9), 48);
-  for (var p = 0; p < bgBytes.length; p++) {
-    final b = math.max(bgBytes[p], 24);
+  final order = ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb;
+  final bytes = im.getBytes(order: order);
+  final bgBytes = bgFull.getBytes(order: order);
+  final n = im.width * im.height;
+  final lum = Uint8List(n);
+  for (var p = 0; p < n; p++) {
+    lum[p] = ch == 1 ? bgBytes[p] : (bgBytes[p * 3] * 299 + bgBytes[p * 3 + 1] * 587 + bgBytes[p * 3 + 2] * 114) ~/ 1000;
+  }
+  final paperLum = math.max(_percentile(lum, .9), 48);
+  final paper = [
+    for (var c = 0; c < ch; c++) math.max(_percentile(Uint8List.fromList([for (var p = c; p < bgBytes.length; p += ch) bgBytes[p]]), .9), 24),
+  ];
+  for (var p = 0; p < n; p++) {
     // weight 1 = paper-like background (full local correction), 0 = content-dark (global only)
-    final wLocal = ((b - .45 * paper) / (.2 * paper)).clamp(0.0, 1.0);
-    final gain = wLocal * 245 / b + (1 - wLocal) * 245 / paper;
+    final wLocal = ((lum[p] - .45 * paperLum) / (.2 * paperLum)).clamp(0.0, 1.0);
     for (var c = 0; c < ch; c++) {
       final i = p * ch + c;
+      final gain = wLocal * 245 / math.max(bgBytes[i], 16) + (1 - wLocal) * 245 / paper[c];
       bytes[i] = (bytes[i] * gain).round().clamp(0, 255);
     }
+  }
+  _writeBack(im, bytes, ch);
+}
+
+/// "Magic colour" tone curve, after background normalisation (paper ≈ 245): paper → pure white, ink darker.
+void _inkCurve(img.Image im) {
+  final lut = Uint8List(256);
+  for (var v = 0; v < 256; v++) {
+    lut[v] = (math.pow(((v / 255 - .06) / .8).clamp(0.0, 1.0), 1.35) * 255).round();
+  }
+  final ch = im.numChannels.clamp(1, 3);
+  final bytes = im.getBytes(order: ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb);
+  for (var i = 0; i < bytes.length; i++) {
+    bytes[i] = lut[bytes[i]];
   }
   _writeBack(im, bytes, ch);
 }
@@ -194,22 +218,27 @@ int _percentile(Uint8List v, double q) {
   return 255;
 }
 
+/// Per-channel maximum over a (2r+1)² window (separable).
 img.Image _maxFilter(img.Image g, int r) {
-  final out = img.Image.from(g);
-  for (var y = 0; y < g.height; y++) {
-    for (var x = 0; x < g.width; x++) {
-      var m = 0;
-      for (var dy = -r; dy <= r; dy++) {
-        final yy = (y + dy).clamp(0, g.height - 1);
-        for (var dx = -r; dx <= r; dx++) {
-          final v = g.getPixel((x + dx).clamp(0, g.width - 1), yy).r.toInt();
-          if (v > m) m = v;
+  final w = g.width, h = g.height, ch = g.numChannels.clamp(1, 3);
+  final order = ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb;
+  final src = g.getBytes(order: order);
+  final tmp = Uint8List(src.length), out = Uint8List(src.length);
+  for (final (from, to, horizontal) in [(src, tmp, true), (tmp, out, false)]) {
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        for (var c = 0; c < ch; c++) {
+          var m = 0;
+          for (var d = -r; d <= r; d++) {
+            final i = horizontal ? y * w + (x + d).clamp(0, w - 1) : (y + d).clamp(0, h - 1) * w + x;
+            if (from[i * ch + c] > m) m = from[i * ch + c];
+          }
+          to[(y * w + x) * ch + c] = m;
         }
       }
-      out.setPixelRgb(x, y, m, m, m);
     }
   }
-  return out;
+  return img.Image.fromBytes(width: w, height: h, bytes: out.buffer, numChannels: ch, order: order);
 }
 
 /// Mean-based adaptive threshold via an integral image (window ≈ 1/24 of the width).

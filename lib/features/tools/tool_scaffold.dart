@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -176,6 +177,7 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
         _phase = _Phase.success;
       });
     } catch (e) {
+      if (kDebugMode) debugPrint('[tool] ${widget.toolId} failed: $e');
       if (!mounted) return;
       final f = asFailure(e);
       setState(() {

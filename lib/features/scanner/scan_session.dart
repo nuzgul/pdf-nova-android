@@ -74,7 +74,8 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
   void setMode(ScanMode m) => state = state.copyWith(mode: m);
 
   /// Moves [tempPhoto] into the session dir and appends (or replaces [replaceId]) a page. Returns its id.
-  Future<String> addPhoto(String tempPhoto, {String? replaceId, String? side}) async {
+  /// Page corners are detected in the background, or before returning with [awaitDetection].
+  Future<String> addPhoto(String tempPhoto, {String? replaceId, String? side, bool awaitDetection = false}) async {
     final id = replaceId ?? const Uuid().v4();
     final dest = p.join((await _dir()).path, '${const Uuid().v4()}.jpg');
     await File(tempPhoto).copy(dest);
@@ -92,7 +93,8 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
       pages.add(page);
     }
     state = state.copyWith(pages: pages);
-    _detect(id, dest);
+    final detecting = _detect(id, dest);
+    if (awaitDetection) await detecting;
     return id;
   }
 

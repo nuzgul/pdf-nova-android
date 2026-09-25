@@ -18,6 +18,7 @@ import '../../core/design_system/design_system.dart';
 import '../../core/providers.dart';
 import '../../core/scanner/edge_detect.dart';
 import '../../core/utilities/l10n_x.dart';
+import '../scan_review/crop_editor.dart';
 import 'scan_session.dart';
 
 /// Stitch "Scanner Camera". Live edge detection on the Y plane (≈6–7 fps, off the UI isolate, smoothed),
@@ -54,8 +55,10 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    ref.read(scanSessionProvider.notifier).start(widget.mode);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _requestAndStart());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(scanSessionProvider.notifier).start(widget.mode); // not during build: providers can't change then
+      _requestAndStart();
+    });
   }
 
   @override
@@ -119,7 +122,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     final y = f.planes.first;
     final s = downsampleLuma(y.bytes, f.width, f.height, y.bytesPerRow);
     final options = detectOptionsFor(_mode);
-    Isolate.run(() => (det: detectDocument(s.gray, s.width, s.height, options: options), sharp: sharpness(s.gray, s.width, s.height)))
+    _analyzeFrame(s.gray, s.width, s.height, options)
         .then((r) {
           if (!mounted) return;
           final raw = r.det?.quad;
@@ -157,17 +160,15 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
       if (c.value.isStreamingImages) await c.stopImageStream();
       final shot = await c.takePicture();
       final side = _nextSide;
-      await ref.read(scanSessionProvider.notifier).addPhoto(shot.path, replaceId: widget.replacePageId, side: side);
+      final fast = _mode == ScanMode.batch && widget.replacePageId == null; // batch: no crop step between pages
+      final id = await ref.read(scanSessionProvider.notifier).addPhoto(shot.path, replaceId: widget.replacePageId, side: side, awaitDetection: !fast);
       Analytics.log(AnalyticsEvent.scanCompleted);
       _armed = !_auto; // auto modes wait for the next page before capturing again
       _tracker.reset();
       _smoother.reset();
+      if (!fast) await _cropPage(id);
       if (!mounted) return;
-      final pages = ref.read(scanSessionProvider).pages;
-      // Multi-page modes keep the camera open; single-shot modes (card, whiteboard) and a finished ID go to review.
-      final singleShot = _mode == ScanMode.businessCard || _mode == ScanMode.whiteboard;
-      final done = widget.replacePageId != null || singleShot || (_mode == ScanMode.id && pages.any((p) => p.side == 'back'));
-      if (done) {
+      if (!_staysInCamera) {
         _review();
         return;
       }
@@ -186,15 +187,44 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     final files = await FilePicker.pickFiles(type: FileType.image);
     if (files.isEmpty) return;
     final work = await ref.read(documentRepositoryProvider).workDir();
+    String? id;
     for (final f in files) {
       final tmp = File(p.join(work.path, '${const Uuid().v4()}${p.extension(f.name)}'));
       final sink = tmp.openWrite();
       await sink.addStream(f.readAsByteStream());
       await sink.close();
-      await ref.read(scanSessionProvider.notifier).addPhoto(tmp.path, side: _nextSide);
+      id = await ref.read(scanSessionProvider.notifier).addPhoto(tmp.path, side: _nextSide, awaitDetection: files.length == 1);
     }
     await ref.read(documentRepositoryProvider).discardTemp(files.map((f) => f.path));
-    if (mounted) setState(() {});
+    // One photo: adjust its corners now. Several: they're detected in the background and adjustable in review.
+    if (files.length == 1) await _cropPage(id!);
+    if (!mounted) return;
+    if (files.length > 1 || !_staysInCamera) {
+      _review();
+    } else {
+      setState(() {});
+    }
+  }
+
+  /// Shows the page's photo with its detected corners (or the full frame) to drag into place. Back keeps them.
+  Future<void> _cropPage(String id) async {
+    final page = ref.read(scanSessionProvider).pages.where((e) => e.id == id).firstOrNull;
+    if (page == null || !mounted) return;
+    final q = await Navigator.of(context).push<Quad>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => CropEditor(photoPath: page.photoPath, initial: page.edit.quad, options: detectOptionsFor(_mode)),
+      ),
+    );
+    if (q != null) ref.read(scanSessionProvider.notifier).updateEdit(id, (e) => e.copyWith(quad: q));
+  }
+
+  /// Multi-page modes (batch, book) and an ID card still missing its back keep the camera open after a page;
+  /// everything else goes on to the result.
+  bool get _staysInCamera {
+    if (widget.replacePageId != null) return false;
+    final pages = ref.read(scanSessionProvider).pages;
+    return _mode == ScanMode.batch || _mode == ScanMode.book || (_mode == ScanMode.id && !pages.any((p) => p.side == 'back'));
   }
 
   void _review() {
@@ -321,7 +351,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                                   tween: Tween(begin: 0, end: 1),
                                   duration: PMotion.base,
                                   builder: (_, v, _) => CustomPaint(
-                                    painter: _QuadPainter(_det!.quad.map(_toPreview), locked: _stable, color: _stable ? const Color(0xFF34D399) : Colors.white70),
+                                    painter: _QuadPainter(_det!.quad.map(_toPreview), locked: _stable, color: _stable ? const Color(0xFF34D399) : const Color(0xFF22D3EE)),
                                   ),
                                 ),
                             ],
@@ -540,6 +570,11 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   }
 }
 
+/// Top-level on purpose: an isolate closure written inside the State would capture the State (and its
+/// CameraController), which can't be sent to an isolate, so every frame failed and no outline ever showed.
+Future<({Detection? det, double sharp})> _analyzeFrame(Uint8List gray, int w, int h, DetectOptions options) =>
+    Isolate.run(() => (det: detectDocument(gray, w, h, options: options), sharp: sharpness(gray, w, h)));
+
 class _GlassCircle extends StatelessWidget {
   const _GlassCircle({required this.icon, required this.tooltip, required this.onTap, this.active = false, this.size = 48});
   final IconData icon;
@@ -622,20 +657,18 @@ class _QuadPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     Offset o(NPoint p) => Offset(p.x * size.width, p.y * size.height);
     final path = Path()..addPolygon([o(q.tl), o(q.tr), o(q.br), o(q.bl)], true);
-    canvas.drawPath(path, Paint()..color = const Color(0xFF4F46E5).withValues(alpha: locked ? .28 : .14));
-    // dashed outline
-    final stroke = Paint()
-      ..color = color
-      ..strokeWidth = 5
-      ..style = PaintingStyle.stroke;
-    for (final m in path.computeMetrics()) {
-      for (var d = 0.0; d < m.length; d += 30) {
-        canvas.drawPath(m.extractPath(d, d + 18), stroke);
-      }
-    }
+    canvas.drawPath(path, Paint()..color = color.withValues(alpha: locked ? .22 : .12));
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..strokeWidth = 6
+        ..strokeJoin = StrokeJoin.round
+        ..style = PaintingStyle.stroke,
+    );
     for (final p in q.points) {
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: o(p), width: 36, height: 36), const Radius.circular(8)), Paint()..color = color);
-      canvas.drawCircle(o(p), 7, Paint()..color = const Color(0xFF0B0F19));
+      canvas.drawCircle(o(p), 16, Paint()..color = color);
+      canvas.drawCircle(o(p), 9, Paint()..color = Colors.white);
     }
   }
 

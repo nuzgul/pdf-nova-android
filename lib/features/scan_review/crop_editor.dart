@@ -9,16 +9,20 @@ import '../../core/scanner/scan_processing.dart';
 import '../../core/utilities/l10n_x.dart';
 
 /// Manual perspective crop: drag the four corners; the page is rectified to that quadrilateral.
+/// Opens right after a capture or import with the detected corners, and from the review screen.
 class CropEditor extends StatefulWidget {
-  const CropEditor({super.key, required this.photoPath, required this.initial});
+  const CropEditor({super.key, required this.photoPath, required this.initial, this.options = DetectOptions.document});
   final String photoPath;
   final Quad initial;
+  final DetectOptions options;
   @override
   State<CropEditor> createState() => _CropEditorState();
 }
 
 class _CropEditorState extends State<CropEditor> {
   late List<NPoint> _pts = widget.initial.points;
+  // Decoded once at screen size (a 12 MP photo at full size is slow and heavy); corners are normalised anyway.
+  late final _image = ResizeImage(FileImage(File(widget.photoPath)), width: 1440);
   Size? _imgSize;
   int? _dragging;
   bool _detecting = false;
@@ -26,7 +30,7 @@ class _CropEditorState extends State<CropEditor> {
   @override
   void initState() {
     super.initState();
-    final stream = FileImage(File(widget.photoPath)).resolve(ImageConfiguration.empty);
+    final stream = _image.resolve(ImageConfiguration.empty);
     late ImageStreamListener l;
     l = ImageStreamListener((info, _) {
       if (mounted) setState(() => _imgSize = Size(info.image.width.toDouble(), info.image.height.toDouble()));
@@ -37,7 +41,7 @@ class _CropEditorState extends State<CropEditor> {
 
   Future<void> _autoDetect() async {
     setState(() => _detecting = true);
-    final d = await detectOnStill(await File(widget.photoPath).readAsBytes());
+    final d = await detectOnStill(await File(widget.photoPath).readAsBytes(), options: widget.options);
     if (!mounted) return;
     setState(() {
       _detecting = false;
@@ -58,12 +62,6 @@ class _CropEditorState extends State<CropEditor> {
         backgroundColor: const Color(0xFF0B0F19),
         foregroundColor: Colors.white,
         title: Text(l.scanCrop, style: PType.headlineSm.copyWith(color: Colors.white)),
-        actions: [
-          TextButton(
-            onPressed: valid ? () => Navigator.pop(context, quad) : null,
-            child: Text(l.commonApply, style: const TextStyle(color: Colors.white)),
-          ),
-        ],
       ),
       body: Column(
         children: [
@@ -80,7 +78,7 @@ class _CropEditorState extends State<CropEditor> {
                         children: [
                           Positioned.fromRect(
                             rect: r,
-                            child: Image.file(File(widget.photoPath), fit: BoxFit.fill),
+                            child: Image(image: _image, fit: BoxFit.fill),
                           ),
                           Positioned.fill(
                             child: CustomPaint(
@@ -119,7 +117,7 @@ class _CropEditorState extends State<CropEditor> {
                               top: 12,
                               left: toPx(_pts[_dragging!]).dx < box.maxWidth / 2 ? null : 12,
                               right: toPx(_pts[_dragging!]).dx < box.maxWidth / 2 ? 12 : null,
-                              child: _Magnifier(path: widget.photoPath, point: _pts[_dragging!]),
+                              child: _Magnifier(image: _image, point: _pts[_dragging!]),
                             ),
                         ],
                       );
@@ -130,15 +128,21 @@ class _CropEditorState extends State<CropEditor> {
             top: false,
             child: Padding(
               padding: const EdgeInsets.all(PSpace.md),
-              child: Row(
+              child: Column(
                 children: [
-                  Expanded(
-                    child: _DarkButton(icon: Icons.crop_free_rounded, label: l.scanFullPage, onTap: () => setState(() => _pts = Quad.full.points)),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _DarkButton(icon: Icons.crop_free_rounded, label: l.scanFullPage, onTap: () => setState(() => _pts = Quad.full.points)),
+                      ),
+                      const SizedBox(width: PSpace.sm),
+                      Expanded(
+                        child: _DarkButton(icon: Icons.auto_fix_high_rounded, label: _detecting ? '…' : l.scanDetectEdges, onTap: _detecting ? null : _autoDetect),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: PSpace.sm),
-                  Expanded(
-                    child: _DarkButton(icon: Icons.auto_fix_high_rounded, label: _detecting ? '…' : l.scanDetectEdges, onTap: _detecting ? null : _autoDetect),
-                  ),
+                  const SizedBox(height: PSpace.sm),
+                  PaperlyPrimaryButton(label: l.commonApply, icon: Icons.check_rounded, onPressed: valid ? () => Navigator.pop(context, quad) : null),
                 ],
               ),
             ),
@@ -191,8 +195,8 @@ class _CropPainter extends CustomPainter {
 
 /// Loupe showing the photo under the dragged corner at 3× for precise placement.
 class _Magnifier extends StatelessWidget {
-  const _Magnifier({required this.path, required this.point});
-  final String path;
+  const _Magnifier({required this.image, required this.point});
+  final ImageProvider image;
   final NPoint point;
   @override
   Widget build(BuildContext context) {
@@ -207,7 +211,11 @@ class _Magnifier extends StatelessWidget {
       child: FittedBox(
         fit: BoxFit.cover,
         alignment: Alignment(point.x * 2 - 1, point.y * 2 - 1),
-        child: Transform.scale(scale: 3, alignment: Alignment(point.x * 2 - 1, point.y * 2 - 1), child: Image.file(File(path), cacheWidth: 1400)),
+        child: Transform.scale(
+          scale: 3,
+          alignment: Alignment(point.x * 2 - 1, point.y * 2 - 1),
+          child: Image(image: image),
+        ),
       ),
     );
   }

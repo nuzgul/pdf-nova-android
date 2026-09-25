@@ -64,8 +64,19 @@ Mode options (`detectOptionsFor`):
 - Auto-capture fires when the last 5 raw detections move less than 2.5 % and the frame is sharp (Laplacian
   variance). Status reads "Hold steady • capturing page N", then "Capturing…". Batch mode re-arms only after the
   page leaves or moves.
-- The manual shutter is always available, detection or not. If nothing is detected, the page keeps the full
-  frame and the crop editor lets the user drag the four corners.
+- The manual shutter is always available, detection or not.
+- The frame analysis is started from a top-level function (`_analyzeFrame`). An `Isolate.run` closure written
+  inside the State captured the State and its `CameraController`, which can't be sent to an isolate: every
+  frame threw and the outline never appeared (fixed 2026-09-25). Scan export had the same bug.
+
+### Corners after each page
+
+Every capture and every single-photo import opens the crop screen with the corners detected on the full photo
+(mode-specific options), or the full frame when nothing is found. The user drags the corners (3× loupe while
+dragging), can reset to the full page or re-detect, and taps Apply; back keeps the detected corners. Batch mode
+skips this step so pages can be captured quickly; several imported photos go straight to review, where each
+page's Crop button opens the same screen. Batch, book and an ID card still missing its back return to the
+camera; the other modes go on to the result.
 
 Measured on the host (JIT, one core): 320×180 frame 15.5 ms, 240×320 18.6 ms, 400×533 still 43 ms. Release
 builds run AOT in an isolate.
@@ -76,14 +87,15 @@ builds run AOT in an isolate.
 |---|---|
 | Original | Warp only |
 | Auto | 1–99 % per-channel levels + light sharpen |
-| Document | Background normalisation (white paper, shadows removed), levels, slight contrast/saturation, sharpen; coloured ink kept |
+| Document ("magic colour") | Per-channel background normalisation (white paper, shadows and colour cast removed), tone curve (paper → pure white, ink darker), saturation ×1.3, sharpen; highlighter and coloured ink kept |
 | Color | Levels + saturation boost |
 | Grayscale | Levels on luminance |
 | B&W | Background normalisation + integral-image adaptive threshold |
 
-Background normalisation divides by a blurred max-filtered luminance estimate. Where that estimate is far darker
-than the paper level (photos, dark boxes, big signatures), it fades from local correction to a single global
-exposure correction, so those areas keep their tones (covered by a test).
+Background normalisation divides each colour channel by its own blurred, max-filtered paper estimate, so a
+warm lamp or blue daylight cast is removed along with shadows. Where the estimate's luminance is far darker than
+the paper level (photos, dark boxes, big signatures), it fades from local correction to a single global
+correction, so those areas keep their tones (covered by a test, including an uneven warm cast).
 
 Output is always rendered from the **full-resolution original photo**, never from the preview. Size is set by
 Settings → Scan quality (150/200/300 DPI A4 long edge).

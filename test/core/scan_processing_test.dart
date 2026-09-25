@@ -43,14 +43,14 @@ void main() {
     expect(r.width, greaterThan(r.height));
   });
 
-  test('Document filter: shadow flattened to white paper, ink dark, a printed photo is not washed out', () async {
+  test('Document filter: shadow and colour cast removed (white paper), ink dark, a printed photo is not washed out', () async {
     final im = img.Image(width: 600, height: 800);
     img.fill(im, color: img.ColorRgb8(210, 208, 204));
     for (var y = 0; y < 800; y++) {
       for (var x = 0; x < 300; x++) {
-        final k = .55 + .45 * x / 300; // shadow on the left half
+        final k = .55 + .45 * x / 300; // warm (lamp-coloured) shadow on the left half
         final p = im.getPixel(x, y);
-        im.setPixelRgb(x, y, (p.r * k).toInt(), (p.g * k).toInt(), (p.b * k).toInt());
+        im.setPixelRgb(x, y, (p.r * k).toInt(), (p.g * k * (.95 + .05 * x / 300)).toInt(), (p.b * k * (.8 + .2 * x / 300)).toInt());
       }
     }
     img.fillRect(im, x1: 330, y1: 420, x2: 560, y2: 640, color: img.ColorRgb8(70, 80, 95)); // "photo"
@@ -72,6 +72,9 @@ void main() {
 
     expect(mean(20, 700, 120, 780), greaterThan(225), reason: 'shadowed paper becomes white');
     expect(mean(420, 700, 560, 780), greaterThan(225), reason: 'lit paper stays white');
+    final shadowed = out.getPixel(60, 740);
+    expect(shadowed.r - shadowed.b, lessThan(12), reason: 'the warm cast is gone (${shadowed.r}/${shadowed.g}/${shadowed.b})');
+    expect(mean(420, 700, 560, 780), greaterThan(248), reason: 'paper is pure white, like a flatbed scan');
     expect(mean(380, 470, 510, 600), lessThan(150), reason: 'photo keeps its tones');
     expect(out.getPixel(200, 110).luminance, lessThan(110), reason: 'ink in the shadow stays dark');
   });

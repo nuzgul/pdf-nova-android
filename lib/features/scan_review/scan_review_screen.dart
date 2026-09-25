@@ -33,7 +33,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
     final q = await Navigator.of(context).push<Quad>(
       MaterialPageRoute(
         fullscreenDialog: true,
-        builder: (_) => CropEditor(photoPath: page.photoPath, initial: page.edit.quad),
+        builder: (_) => CropEditor(photoPath: page.photoPath, initial: page.edit.quad, options: detectOptionsFor(ref.read(scanSessionProvider).mode)),
       ),
     );
     if (q != null) ref.read(scanSessionProvider.notifier).updateEdit(page.id, (e) => e.copyWith(quad: q));
