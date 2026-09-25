@@ -6249,6 +6249,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hold to see the original photo'**
   String get scanHoldCompare;
+
+  /// No description provided for @proTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paperly Pro'**
+  String get proTitle;
+
+  /// No description provided for @proSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock the complete document workspace.'**
+  String get proSubtitle;
+
+  /// No description provided for @proBenefitNoAds.
+  ///
+  /// In en, this message translates to:
+  /// **'No ads'**
+  String get proBenefitNoAds;
+
+  /// No description provided for @proBenefitOperations.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited PDF operations'**
+  String get proBenefitOperations;
+
+  /// No description provided for @proBenefitSigning.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited signing'**
+  String get proBenefitSigning;
+
+  /// No description provided for @proBenefitOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'OCR & searchable PDFs'**
+  String get proBenefitOcr;
+
+  /// No description provided for @proBenefitAi.
+  ///
+  /// In en, this message translates to:
+  /// **'All AI features'**
+  String get proBenefitAi;
+
+  /// No description provided for @proBenefitTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversion & editing tools'**
+  String get proBenefitTools;
+
+  /// No description provided for @proPlanLifetime.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifetime'**
+  String get proPlanLifetime;
+
+  /// No description provided for @proBestValue.
+  ///
+  /// In en, this message translates to:
+  /// **'BEST VALUE'**
+  String get proBestValue;
+
+  /// No description provided for @proLaunchOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'LAUNCH OFFER'**
+  String get proLaunchOffer;
+
+  /// No description provided for @proOneTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} one-time'**
+  String proOneTime(String price);
+
+  /// No description provided for @proPerMonthEquivalent.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {price} / month'**
+  String proPerMonthEquivalent(String price);
+
+  /// No description provided for @proGet.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Paperly Pro'**
+  String get proGet;
+
+  /// No description provided for @proStoreSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases open as soon as Paperly is on Google Play. Everything else works for free.'**
+  String get proStoreSoon;
+
+  /// No description provided for @proUsdNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices in US dollars; Google Play shows the price in your currency before you pay.'**
+  String get proUsdNote;
+
+  /// No description provided for @proRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly and yearly plans renew automatically until you cancel in Google Play. Lifetime is a single payment.'**
+  String get proRenewal;
+
+  /// No description provided for @proCompareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Free vs Pro'**
+  String get proCompareTitle;
+
+  /// No description provided for @proColFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get proColFree;
+
+  /// No description provided for @proColPro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro'**
+  String get proColPro;
+
+  /// No description provided for @proRowBasics.
+  ///
+  /// In en, this message translates to:
+  /// **'Open, read, search, organize'**
+  String get proRowBasics;
+
+  /// No description provided for @proRowAds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads'**
+  String get proRowAds;
+
+  /// No description provided for @proRowOperations.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF operations'**
+  String get proRowOperations;
+
+  /// No description provided for @proRowRewarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewarded ads to unlock more'**
+  String get proRowRewarded;
+
+  /// No description provided for @proRowSigning.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing'**
+  String get proRowSigning;
+
+  /// No description provided for @proRowOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'OCR & searchable PDF'**
+  String get proRowOcr;
+
+  /// No description provided for @proRowAi.
+  ///
+  /// In en, this message translates to:
+  /// **'AI features'**
+  String get proRowAi;
+
+  /// No description provided for @proRowTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversion & editing'**
+  String get proRowTools;
+
+  /// No description provided for @proRowScanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanner & advanced tools'**
+  String get proRowScanner;
+
+  /// No description provided for @proCellIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Included'**
+  String get proCellIncluded;
+
+  /// No description provided for @proCellShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown'**
+  String get proCellShown;
+
+  /// No description provided for @proCellNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get proCellNone;
+
+  /// No description provided for @proCellLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Limited'**
+  String get proCellLimited;
+
+  /// No description provided for @proCellUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited'**
+  String get proCellUnlimited;
+
+  /// No description provided for @proCellRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get proCellRequired;
+
+  /// No description provided for @proCellNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get proCellNever;
+
+  /// No description provided for @proCellPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} a day'**
+  String proCellPerDay(int count);
+
+  /// No description provided for @proActive.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re Pro'**
+  String get proActive;
+
+  /// No description provided for @proManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage subscription'**
+  String get proManage;
+
+  /// No description provided for @aiQuotaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s free AI actions are used'**
+  String get aiQuotaTitle;
+
+  /// No description provided for @aiQuotaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The free plan includes {count} AI actions a day (summaries, answers, translation, study). Paperly Pro removes the limit, or try again tomorrow.'**
+  String aiQuotaBody(int count);
+
+  /// No description provided for @aiQuotaSeePro.
+  ///
+  /// In en, this message translates to:
+  /// **'See Paperly Pro'**
+  String get aiQuotaSeePro;
 }
 
 class _AppLocalizationsDelegate

@@ -3579,4 +3579,141 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get scanHoldCompare => 'اضغط مطوّلاً لرؤية الصورة الأصلية';
+
+  @override
+  String get proTitle => 'Paperly Pro';
+
+  @override
+  String get proSubtitle => 'افتح مساحة العمل الكاملة لمستنداتك.';
+
+  @override
+  String get proBenefitNoAds => 'بلا إعلانات';
+
+  @override
+  String get proBenefitOperations => 'عمليات PDF غير محدودة';
+
+  @override
+  String get proBenefitSigning => 'توقيع غير محدود';
+
+  @override
+  String get proBenefitOcr => 'التعرّف الضوئي وملفات PDF قابلة للبحث';
+
+  @override
+  String get proBenefitAi => 'كل ميزات الذكاء الاصطناعي';
+
+  @override
+  String get proBenefitTools => 'أدوات التحويل والتحرير';
+
+  @override
+  String get proPlanLifetime => 'مدى الحياة';
+
+  @override
+  String get proBestValue => 'أفضل قيمة';
+
+  @override
+  String get proLaunchOffer => 'عرض الإطلاق';
+
+  @override
+  String proOneTime(String price) {
+    return '$price دفعة واحدة';
+  }
+
+  @override
+  String proPerMonthEquivalent(String price) {
+    return '≈ $price / شهر';
+  }
+
+  @override
+  String get proGet => 'احصل على Paperly Pro';
+
+  @override
+  String get proStoreSoon =>
+      'ستُتاح المشتريات فور توفّر Paperly على Google Play. كل ما عدا ذلك يعمل مجانًا.';
+
+  @override
+  String get proUsdNote =>
+      'الأسعار بالدولار الأمريكي؛ يعرض Google Play السعر بعملتك قبل الدفع.';
+
+  @override
+  String get proRenewal =>
+      'تتجدّد الخطتان الشهرية والسنوية تلقائيًا حتى تلغيهما في Google Play. خطة مدى الحياة دفعة واحدة.';
+
+  @override
+  String get proCompareTitle => 'المجاني أم Pro';
+
+  @override
+  String get proColFree => 'مجاني';
+
+  @override
+  String get proColPro => 'Pro';
+
+  @override
+  String get proRowBasics => 'فتح وقراءة وبحث وتنظيم';
+
+  @override
+  String get proRowAds => 'الإعلانات';
+
+  @override
+  String get proRowOperations => 'عمليات PDF';
+
+  @override
+  String get proRowRewarded => 'إعلانات بمكافأة لفتح المزيد';
+
+  @override
+  String get proRowSigning => 'التوقيع';
+
+  @override
+  String get proRowOcr => 'التعرّف الضوئي وPDF قابل للبحث';
+
+  @override
+  String get proRowAi => 'ميزات الذكاء الاصطناعي';
+
+  @override
+  String get proRowTools => 'التحويل والتحرير';
+
+  @override
+  String get proRowScanner => 'الماسح والأدوات المتقدمة';
+
+  @override
+  String get proCellIncluded => 'مضمَّن';
+
+  @override
+  String get proCellShown => 'تظهر';
+
+  @override
+  String get proCellNone => 'لا شيء';
+
+  @override
+  String get proCellLimited => 'محدود';
+
+  @override
+  String get proCellUnlimited => 'غير محدود';
+
+  @override
+  String get proCellRequired => 'مطلوبة';
+
+  @override
+  String get proCellNever => 'أبدًا';
+
+  @override
+  String proCellPerDay(int count) {
+    return '$count يوميًا';
+  }
+
+  @override
+  String get proActive => 'أنت مشترك في Pro';
+
+  @override
+  String get proManage => 'إدارة الاشتراك';
+
+  @override
+  String get aiQuotaTitle => 'استُهلكت إجراءات الذكاء الاصطناعي المجانية لليوم';
+
+  @override
+  String aiQuotaBody(int count) {
+    return 'تتضمّن النسخة المجانية $count إجراءات ذكاء اصطناعي يوميًا (ملخّصات، إجابات، ترجمة، مراجعة). يزيل Paperly Pro الحد، أو حاول مجددًا غدًا.';
+  }
+
+  @override
+  String get aiQuotaSeePro => 'اكتشف Paperly Pro';
 }

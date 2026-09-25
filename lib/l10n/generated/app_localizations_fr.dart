@@ -3591,4 +3591,141 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get scanHoldCompare => 'Maintenez pour voir la photo d’origine';
+
+  @override
+  String get proTitle => 'Paperly Pro';
+
+  @override
+  String get proSubtitle => 'Débloquez l’espace documentaire complet.';
+
+  @override
+  String get proBenefitNoAds => 'Aucune publicité';
+
+  @override
+  String get proBenefitOperations => 'Opérations PDF illimitées';
+
+  @override
+  String get proBenefitSigning => 'Signatures illimitées';
+
+  @override
+  String get proBenefitOcr => 'OCR et PDF avec recherche';
+
+  @override
+  String get proBenefitAi => 'Toutes les fonctions IA';
+
+  @override
+  String get proBenefitTools => 'Outils de conversion et d’édition';
+
+  @override
+  String get proPlanLifetime => 'À vie';
+
+  @override
+  String get proBestValue => 'MEILLEURE OFFRE';
+
+  @override
+  String get proLaunchOffer => 'OFFRE DE LANCEMENT';
+
+  @override
+  String proOneTime(String price) {
+    return '$price en une fois';
+  }
+
+  @override
+  String proPerMonthEquivalent(String price) {
+    return '≈ $price / mois';
+  }
+
+  @override
+  String get proGet => 'Obtenir Paperly Pro';
+
+  @override
+  String get proStoreSoon =>
+      'Les achats ouvriront dès que Paperly sera sur Google Play. Tout le reste fonctionne gratuitement.';
+
+  @override
+  String get proUsdNote =>
+      'Prix en dollars US ; Google Play affiche le prix dans votre devise avant le paiement.';
+
+  @override
+  String get proRenewal =>
+      'Les formules mensuelle et annuelle se renouvellent automatiquement jusqu’à leur résiliation dans Google Play. La formule À vie est un paiement unique.';
+
+  @override
+  String get proCompareTitle => 'Gratuit ou Pro';
+
+  @override
+  String get proColFree => 'Gratuit';
+
+  @override
+  String get proColPro => 'Pro';
+
+  @override
+  String get proRowBasics => 'Ouvrir, lire, rechercher, organiser';
+
+  @override
+  String get proRowAds => 'Publicités';
+
+  @override
+  String get proRowOperations => 'Opérations PDF';
+
+  @override
+  String get proRowRewarded => 'Pubs récompensées pour en débloquer plus';
+
+  @override
+  String get proRowSigning => 'Signature';
+
+  @override
+  String get proRowOcr => 'OCR et PDF avec recherche';
+
+  @override
+  String get proRowAi => 'Fonctions IA';
+
+  @override
+  String get proRowTools => 'Conversion et édition';
+
+  @override
+  String get proRowScanner => 'Scanner et outils avancés';
+
+  @override
+  String get proCellIncluded => 'Inclus';
+
+  @override
+  String get proCellShown => 'Affichées';
+
+  @override
+  String get proCellNone => 'Aucune';
+
+  @override
+  String get proCellLimited => 'Limité';
+
+  @override
+  String get proCellUnlimited => 'Illimité';
+
+  @override
+  String get proCellRequired => 'Nécessaires';
+
+  @override
+  String get proCellNever => 'Jamais';
+
+  @override
+  String proCellPerDay(int count) {
+    return '$count par jour';
+  }
+
+  @override
+  String get proActive => 'Vous êtes Pro';
+
+  @override
+  String get proManage => 'Gérer l’abonnement';
+
+  @override
+  String get aiQuotaTitle => 'Actions IA gratuites épuisées pour aujourd’hui';
+
+  @override
+  String aiQuotaBody(int count) {
+    return 'La version gratuite inclut $count actions IA par jour (résumés, réponses, traduction, révision). Paperly Pro supprime la limite ; sinon, réessayez demain.';
+  }
+
+  @override
+  String get aiQuotaSeePro => 'Voir Paperly Pro';
 }

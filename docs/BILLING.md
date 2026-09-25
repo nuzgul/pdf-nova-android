@@ -1,30 +1,97 @@
 # Billing (Paperly Pro)
 
-## Products
-Two auto-renewing subscriptions configured in Play Console; their ids are passed at build time
-(`PAPERLY_PRO_MONTHLY_ID`, `PAPERLY_PRO_YEARLY_ID`). Prices, currency, trial and "save %" come **only** from
-`ProductDetails` returned by Google Play — the Premium screen never shows a hard-coded price.
+## Plans
+
+| Plan | Play Console product id | Type | List price (USD) |
+|---|---|---|---|
+| Monthly | `paperly_pro_monthly` | Subscription, auto-renewing, base plan P1M | $2.99 / month |
+| Yearly (BEST VALUE, selected by default) | `paperly_pro_yearly` | Subscription, auto-renewing, base plan P1Y | $19.99 / year |
+| Lifetime (LAUNCH OFFER, optional) | `paperly_pro_lifetime` | One-time product, **non-consumable** | $39.99 |
+
+The ids are compiled in as defaults (`AppConfig.proMonthlyId` / `proYearlyId` / `proLifetimeId`) and can be
+overridden per build with `--dart-define=PAPERLY_PRO_*_ID=…`. Lifetime can be hidden with
+`--dart-define=PAPERLY_OFFER_LIFETIME=false`. It also disappears on its own if Play doesn't return that product.
+
+**Prices:** whenever Google Play answers, the screen shows Play's localized price (`ProductDetails.price`), and the
+"≈ per month" and "SAVE %" figures are computed from Play's raw prices in the same currency. The USD list prices
+above appear **only** while Play can't be reached (e.g. before the app is on Play), with a note saying so, and the
+buy button is then disabled. Nothing can be "bought" without Google Play, and there are no fake purchases.
+
+## Free vs Pro (what the code does)
+
+| | Free | Pro |
+|---|---|---|
+| Interstitial ads | yes (session + count rules, docs/ADS.md) | none |
+| Rewarded ads | to unlock more operations | never |
+| PDF operations (every tool through `ToolScaffold`: sign, OCR, scan export, convert, edit, merge…) | operation credits (3 on install, +2 per rewarded ad) | unlimited, credits untouched |
+| Cloud AI (summaries, answers, translation, study) | 10 actions a day (`AppConfig.freeAiActionsPerDay`) | unlimited |
+| On-device features (open, read, search, bookmarks, local AI analysis) | unlimited | unlimited |
+
+All of it reads **one** entitlement: `entitlementProvider` → `Entitlement(isPremium, productId)`, with
+`isPremiumProvider` as its boolean. Consumers: `MonetizationCoordinator` (interstitials), `ToolScaffold` (credits +
+rewarded gate), `requireCloud` (AI allowance), `PaperlyApp._initAds` (the ads SDK and consent form are never
+started for Pro), the top bar (UPGRADE vs PRO badge), Settings and the profile sheet.
+
+**When Pro ends** (expired, cancelled, refunded, account hold): the next check with Play turns `isPremium` off. Ads
+are initialised again, and credits and the AI allowance apply again from their current values. **No file, document,
+signature or setting is touched.** Nothing in the code deletes content based on entitlement.
 
 ## EntitlementService (`core/billing/entitlement_service.dart`)
-- `start()` listens to `InAppPurchase.purchaseStream`, queries product details, and restores past purchases.
-- `buy(product)` launches the Play purchase flow; the UI shows `PurchaseFlowState` (pending / purchased / error /
-  cancelled) and never marks Pro active on its own.
-- On `purchased` / `restored`: the purchase is completed (`completePurchase`) and Pro is cached in the
-  `PremiumState` table so the app works offline. `premiumProvider` streams that row.
-- `restore()` → "Restore Purchases"; "No previous purchase was found" when Play returns none.
-- Billing unavailable (no Play Store, unsupported device, ids missing) → the honest "Subscriptions aren't available
-  yet" state; the free app remains fully usable.
 
-## What Pro changes
-No rewarded gate, no interstitials, no credit consumption (`ToolScaffold` checks `isPremiumProvider`), and — when a
-backend is configured — generative AI features. Everything else is identical; free users are never degraded.
+- `start()`: listens to Play's purchase stream for the whole session (pending payments can complete later).
+- `refresh()`: at launch and on resume (at most every 10 minutes), `queryPastPurchases` asks Play what is owned
+  **now**: active subscriptions (grace period included) and the lifetime product. The strongest wins (lifetime >
+  yearly > monthly); nothing owned means Free. Unacknowledged purchases are acknowledged (Play refunds them after
+  3 days otherwise). Offline, without Play, or on error, the cached state is kept.
+- `loadProducts()`: base plans only. Play returns one entry per offer, so a free-trial offer's "Free" is never
+  shown as the plan price.
+- `buy()`: `buyNonConsumable` for all three (Play Billing's way for subscriptions and non-consumables).
+- `restore()`: **Restore Purchases** (top bar and bottom of the Premium screen); "No previous purchase was
+  found" when Play returns none.
+- The `PremiumState` table caches the entitlement for offline use.
+- `debugSetPremium` (debug builds only): Settings → "Developer: simulate Pro"; `refresh()` leaves it alone.
 
-## Server-side verification (recommended before scale)
-Client-side acknowledgement is enough for Play's rules, but for fraud resistance deploy the backend endpoint
-`POST /v1/billing/verify {purchaseToken, productId}` that calls the Google Play Developer API
-(`purchases.subscriptionsv2.get`) and only then unlocks cloud AI quotas. The app never trusts a local flag for
-server-side resources.
+## What you need to create in Google Play Console
 
-## Debug
-Debug builds show "Developer: simulate Pro" in Settings (`debugSetPremium`), compiled out of release builds.
-Use license testers for real purchase-flow testing — never fake a successful purchase in production code.
+1. **Developer account** ($25 once) → **Create app** with package name **`com.paperly.mobile`**.
+2. **Payments profile** (Setup → Payments profile), required to sell anything. Also set up a merchant account.
+3. **Upload a build first:** Play only lets you create products once an APK/AAB with the billing permission is
+   uploaded (Testing → Internal testing → create release → upload the `.aab`). `in_app_purchase` adds
+   `com.android.vending.BILLING`.
+4. **Monetize → Products → Subscriptions → Create subscription**:
+   - Product id `paperly_pro_monthly`, name "Paperly Pro Monthly" → add a **base plan**: auto-renewing, billing
+     period **1 month**, price **$2.99** (Play converts it to other countries; adjust if you like) → **Activate**.
+   - Product id `paperly_pro_yearly`, name "Paperly Pro Yearly" → base plan: auto-renewing, **1 year**,
+     **$19.99** → **Activate**.
+   - Optional: a free-trial *offer* on either. The app shows the base-plan price, and Play shows the trial at
+     checkout.
+5. **Monetize → Products → In-app products → Create product**: product id `paperly_pro_lifetime`, name
+   "Paperly Pro Lifetime", price **$39.99** → **Activate**. Leave it out if you don't want Lifetime now.
+6. The ids must match **exactly** (they can never be reused or renamed once created).
+7. Recommended before scale: Real-time developer notifications (Pub/Sub) plus server-side verification of
+   purchase tokens with the Play Developer API (`purchases.subscriptionsv2.get`) on the Paperly backend. The app
+   works without it (Play acknowledgment is done client-side), but a server is what stops tampered clients from
+   getting server resources such as unlimited cloud AI.
+
+## How to test purchases (no real money)
+
+1. Play Console → **Setup → License testing**: add your Google account(s), license response `RESPOND_NORMALLY`.
+   Testers' purchases use test cards ("Test card, always approves", "…always declines", "…slow") and are never
+   charged.
+2. **Testing → Internal testing**: add the same accounts as testers, open the opt-in link on the phone, and
+   **install Paperly from Play** (the build must come from Play or have the same package, version code and
+   signing key as a Play build. A sideloaded debug build signed with another key can't buy).
+3. In the app: ✦ UPGRADE → Premium screen. Prices now come from Play (localized; the USD note disappears).
+   - **Monthly**: select → Get Paperly Pro → test card "always approves". PRO badge, no ads, unlimited tools,
+     "You're Pro · Monthly", Manage subscription opens Play. **Test subscriptions renew every 5 minutes** (a
+     month = 5 min; up to 6 renewals, then they expire).
+   - **Yearly**: same flow; a test year renews every **30 minutes**.
+   - **Lifetime**: select → buy → "You're Pro · Lifetime", no Manage subscription.
+   - **Expiry**: cancel a test subscription in Play (Manage subscription) and wait for the period to end. Reopen
+     the app (or come back to it after 10+ minutes): the UPGRADE button, ads and limits return, and every
+     document is still there.
+   - **Restore**: clear the app's data (or reinstall), open Premium → Restore Purchases → Pro comes back.
+   - **Declined card / cancel**: "The purchase didn't go through. You were not charged." / "Purchase cancelled."
+   - **Pending payment** ("slow" test card): the button shows Processing…, and Pro turns on when Play confirms.
+4. Play Console → Order management lists test orders and can refund them (refund → Pro turns off at the next
+   check).

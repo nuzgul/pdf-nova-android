@@ -23,11 +23,21 @@ class PaperlyApp extends ConsumerStatefulWidget {
 class _PaperlyAppState extends ConsumerState<PaperlyApp> with WidgetsBindingObserver {
   StreamSubscription<String>? _incoming;
   DateTime _lastTempSweep = DateTime.now(); // bootstrap just swept
+  DateTime _lastEntitlementCheck = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// Google Play is the source of truth: expiry turns Pro off (ads and limits return, documents stay).
+  void _refreshEntitlement() {
+    _lastEntitlementCheck = DateTime.now();
+    final svc = ref.read(entitlementServiceProvider);
+    unawaited(svc.start().then((_) => svc.refresh()).catchError((_) {}));
+  }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     ref.read(monetizationCoordinatorProvider).onLifecycle(state); // the 30 s session clock only runs in the foreground
     if (state != AppLifecycleState.resumed) return;
+    // Pro may have been bought, renewed, cancelled or refunded while away (throttled).
+    if (DateTime.now().difference(_lastEntitlementCheck) > const Duration(minutes: 10)) _refreshEntitlement();
     // Throttled background sweep of Paperly-generated temp files older than 24 h (docs/TEMP_FILE_POLICY.md).
     if (ref.read(settingsProvider).autoPurgeTemp && DateTime.now().difference(_lastTempSweep) > const Duration(hours: 1)) {
       _lastTempSweep = DateTime.now();
@@ -45,7 +55,14 @@ class _PaperlyAppState extends ConsumerState<PaperlyApp> with WidgetsBindingObse
       if (initial != null) await _openIncoming(initial);
       // Consent + ads SDK after first frame so startup is never blocked; no ad is shown here.
       if (ref.read(settingsProvider).onboardingDone) _initAds();
-      unawaited(ref.read(entitlementServiceProvider).start().catchError((_) {}));
+      _refreshEntitlement();
+    });
+    // Pro ended (expired, refunded, cancelled): the Free experience comes back, ads included.
+    ref.listenManual(isPremiumProvider, (was, now) {
+      if (was == true && !now) {
+        _adsStarted = false;
+        if (ref.read(settingsProvider).onboardingDone) _initAds();
+      }
     });
     // First run: onboarding finishes inside this session, so initialize ads then (previously they only started
     // on the *next* launch — docs/ADS_AUDIT.md root cause 3).
@@ -55,12 +72,18 @@ class _PaperlyAppState extends ConsumerState<PaperlyApp> with WidgetsBindingObse
   }
 
   bool _adsStarted = false;
+  bool _introDone = false;
 
   /// UMP consent, then the Mobile Ads SDK, then preload (interstitial + rewarded) so a safe transition never
   /// waits on the network. Premium users never load the SDK.
-  void _initAds() {
-    if (_adsStarted || ref.read(isPremiumProvider)) return;
+  Future<void> _initAds() async {
+    if (_adsStarted) return;
     _adsStarted = true;
+    // Wait for the cached entitlement (it loads asynchronously): a Pro user never sees the consent form or ads.
+    if (await ref.read(premiumProvider.future).catchError((_) => false)) {
+      _adsStarted = false;
+      return;
+    }
     adsLog('initializing consent + Mobile Ads SDK');
     unawaited(ref.read(consentServiceProvider).gatherAndInitialize().then((_) => ref.read(adProviderProvider).preload()).catchError((Object e) => adsLog('init failed: ${e.runtimeType}')));
   }
@@ -101,6 +124,13 @@ class _PaperlyAppState extends ConsumerState<PaperlyApp> with WidgetsBindingObse
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
       routerConfig: ref.watch(routerProvider),
+      // The opening animation plays once per cold start, over the first screen while it loads.
+      builder: (context, child) => Stack(
+        children: [
+          ?child,
+          if (!_introDone) PaperlyIntro(onDone: () => setState(() => _introDone = true)),
+        ],
+      ),
     );
   }
 }

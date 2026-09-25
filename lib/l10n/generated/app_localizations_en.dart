@@ -3550,4 +3550,141 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanHoldCompare => 'Hold to see the original photo';
+
+  @override
+  String get proTitle => 'Paperly Pro';
+
+  @override
+  String get proSubtitle => 'Unlock the complete document workspace.';
+
+  @override
+  String get proBenefitNoAds => 'No ads';
+
+  @override
+  String get proBenefitOperations => 'Unlimited PDF operations';
+
+  @override
+  String get proBenefitSigning => 'Unlimited signing';
+
+  @override
+  String get proBenefitOcr => 'OCR & searchable PDFs';
+
+  @override
+  String get proBenefitAi => 'All AI features';
+
+  @override
+  String get proBenefitTools => 'Conversion & editing tools';
+
+  @override
+  String get proPlanLifetime => 'Lifetime';
+
+  @override
+  String get proBestValue => 'BEST VALUE';
+
+  @override
+  String get proLaunchOffer => 'LAUNCH OFFER';
+
+  @override
+  String proOneTime(String price) {
+    return '$price one-time';
+  }
+
+  @override
+  String proPerMonthEquivalent(String price) {
+    return '≈ $price / month';
+  }
+
+  @override
+  String get proGet => 'Get Paperly Pro';
+
+  @override
+  String get proStoreSoon =>
+      'Purchases open as soon as Paperly is on Google Play. Everything else works for free.';
+
+  @override
+  String get proUsdNote =>
+      'Prices in US dollars; Google Play shows the price in your currency before you pay.';
+
+  @override
+  String get proRenewal =>
+      'Monthly and yearly plans renew automatically until you cancel in Google Play. Lifetime is a single payment.';
+
+  @override
+  String get proCompareTitle => 'Free vs Pro';
+
+  @override
+  String get proColFree => 'Free';
+
+  @override
+  String get proColPro => 'Pro';
+
+  @override
+  String get proRowBasics => 'Open, read, search, organize';
+
+  @override
+  String get proRowAds => 'Ads';
+
+  @override
+  String get proRowOperations => 'PDF operations';
+
+  @override
+  String get proRowRewarded => 'Rewarded ads to unlock more';
+
+  @override
+  String get proRowSigning => 'Signing';
+
+  @override
+  String get proRowOcr => 'OCR & searchable PDF';
+
+  @override
+  String get proRowAi => 'AI features';
+
+  @override
+  String get proRowTools => 'Conversion & editing';
+
+  @override
+  String get proRowScanner => 'Scanner & advanced tools';
+
+  @override
+  String get proCellIncluded => 'Included';
+
+  @override
+  String get proCellShown => 'Shown';
+
+  @override
+  String get proCellNone => 'None';
+
+  @override
+  String get proCellLimited => 'Limited';
+
+  @override
+  String get proCellUnlimited => 'Unlimited';
+
+  @override
+  String get proCellRequired => 'Required';
+
+  @override
+  String get proCellNever => 'Never';
+
+  @override
+  String proCellPerDay(int count) {
+    return '$count a day';
+  }
+
+  @override
+  String get proActive => 'You\'re Pro';
+
+  @override
+  String get proManage => 'Manage subscription';
+
+  @override
+  String get aiQuotaTitle => 'Today\'s free AI actions are used';
+
+  @override
+  String aiQuotaBody(int count) {
+    return 'The free plan includes $count AI actions a day (summaries, answers, translation, study). Paperly Pro removes the limit, or try again tomorrow.';
+  }
+
+  @override
+  String get aiQuotaSeePro => 'See Paperly Pro';
 }

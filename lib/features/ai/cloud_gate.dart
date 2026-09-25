@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/ai/ai_service.dart';
 import '../../core/ai/doc_index.dart';
+import '../../core/config/app_config.dart';
 import '../../core/database/database.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/ocr/searchable_pdf.dart';
@@ -51,16 +54,32 @@ class OcrProgress extends StatelessWidget {
   );
 }
 
-/// The cloud provider, after making sure the user agreed to send passages. Null when none is configured or the
-/// user declined; callers show [CloudNotConfiguredCard] in the first case. Nothing is sent before this returns.
+/// The cloud provider, after making sure the user agreed to send passages and (Free plan) still has AI actions
+/// left today. Null when none is configured, the user declined, or the daily allowance is used up; callers show
+/// [CloudNotConfiguredCard] in the first case. Nothing is sent before this returns.
 Future<AiProvider?> requireCloud(BuildContext context, WidgetRef ref) async {
   final provider = ref.read(cloudAiProvider);
   if (provider == null) return null;
-  if (ref.read(settingsProvider).aiConsent) return provider;
   final l = context.l10n;
-  final ok = await showPaperlyConfirm(context, title: l.aiConsentTitle, message: l.aiConsentBody, confirmLabel: l.aiConsentAllow, icon: Icons.cloud_outlined, cancelLabel: l.aiConsentNotNow);
-  if (!ok) return null;
-  ref.read(settingsProvider.notifier).update((s) => s.copyWith(aiConsent: true));
+  if (!ref.read(settingsProvider).aiConsent) {
+    final ok = await showPaperlyConfirm(context, title: l.aiConsentTitle, message: l.aiConsentBody, confirmLabel: l.aiConsentAllow, icon: Icons.cloud_outlined, cancelLabel: l.aiConsentNotNow);
+    if (!ok) return null;
+    ref.read(settingsProvider.notifier).update((s) => s.copyWith(aiConsent: true));
+  }
+  // Free plan: a daily allowance of cloud AI actions. Pro: unlimited.
+  if (!ref.read(isPremiumProvider) && !await ref.read(aiQuotaProvider).tryUse()) {
+    if (!context.mounted) return null;
+    final seePro = await showPaperlyConfirm(
+      context,
+      title: l.aiQuotaTitle,
+      message: l.aiQuotaBody(AppConfig.freeAiActionsPerDay),
+      confirmLabel: l.aiQuotaSeePro,
+      cancelLabel: l.commonClose,
+      icon: Icons.auto_awesome,
+    );
+    if (seePro && context.mounted) unawaited(context.push('/premium'));
+    return null;
+  }
   return provider;
 }
 

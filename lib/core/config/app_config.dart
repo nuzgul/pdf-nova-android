@@ -16,9 +16,21 @@ abstract final class AppConfig {
   /// tokens-per-minute budgets (Groq free: 8K/min) need ~9k. Longer documents are split and merged either way.
   static const aiMaxChars = int.fromEnvironment('PAPERLY_AI_MAX_CHARS', defaultValue: 60000);
 
-  /// Google Play subscription product ids. Empty = billing not configured (no fake prices).
-  static const proMonthlyId = String.fromEnvironment('PAPERLY_PRO_MONTHLY_ID');
-  static const proYearlyId = String.fromEnvironment('PAPERLY_PRO_YEARLY_ID');
+  /// Paperly Pro products in Google Play Console (docs/BILLING.md): two auto-renewing subscriptions and one
+  /// one-time (non-consumable) product. Overridable per build; they must match Play Console exactly.
+  static const proMonthlyId = String.fromEnvironment('PAPERLY_PRO_MONTHLY_ID', defaultValue: 'paperly_pro_monthly');
+  static const proYearlyId = String.fromEnvironment('PAPERLY_PRO_YEARLY_ID', defaultValue: 'paperly_pro_yearly');
+  static const proLifetimeId = String.fromEnvironment('PAPERLY_PRO_LIFETIME_ID', defaultValue: 'paperly_pro_lifetime');
+
+  /// Launch offer: show the Lifetime plan (it also disappears by itself when Play doesn't return that product).
+  static const offerLifetime = bool.fromEnvironment('PAPERLY_OFFER_LIFETIME', defaultValue: true);
+
+  /// List prices in USD, shown only until Google Play returns the localized prices (e.g. before the app is on
+  /// Play). Whenever Play answers, its prices replace these.
+  static const listPricesUsd = {proMonthlyId: 2.99, proYearlyId: 19.99, proLifetimeId: 39.99};
+
+  /// Free plan: cloud AI actions per day (summaries, answers, translation, study). On-device features are unlimited.
+  static const freeAiActionsPerDay = 10;
 
   // Google's official test ad units. Release builds must supply real ids via dart-define;
   // if they don't, ads are disabled in release rather than serving test ads.
@@ -76,7 +88,7 @@ abstract final class FeatureFlags {
   static const enableComparePdf = true;
   static const enableTableExtraction = true;
   static const enableSmartCleanup = false; // needs a cloud model; not shipped
-  static bool get enablePremium => AppConfig.proMonthlyId.isNotEmpty || AppConfig.proYearlyId.isNotEmpty;
+  static bool get enablePremium => AppConfig.proMonthlyId.isNotEmpty || AppConfig.proYearlyId.isNotEmpty || AppConfig.proLifetimeId.isNotEmpty;
   static const enableInterstitialAds = true;
   static const enableRewardedAds = true;
   static const enableCloudStorage = false; // provider interfaces only

@@ -1512,5 +1512,75 @@
  "scanHoldCompare": "Hold to see the original photo",
  "@scanHoldCompare": {
   "description": "Hint on the scan preview: press and hold to compare with the unprocessed photo"
- }
+ },
+ "proTitle": "Paperly Pro",
+ "proSubtitle": "Unlock the complete document workspace.",
+ "proBenefitNoAds": "No ads",
+ "proBenefitOperations": "Unlimited PDF operations",
+ "proBenefitSigning": "Unlimited signing",
+ "proBenefitOcr": "OCR & searchable PDFs",
+ "proBenefitAi": "All AI features",
+ "proBenefitTools": "Conversion & editing tools",
+ "proPlanLifetime": "Lifetime",
+ "proBestValue": "BEST VALUE",
+ "proLaunchOffer": "LAUNCH OFFER",
+ "proOneTime": "{price} one-time",
+ "@proOneTime": {
+  "placeholders": {
+   "price": {
+    "type": "String"
+   }
+  }
+ },
+ "proPerMonthEquivalent": "≈ {price} / month",
+ "@proPerMonthEquivalent": {
+  "placeholders": {
+   "price": {
+    "type": "String"
+   }
+  }
+ },
+ "proGet": "Get Paperly Pro",
+ "proStoreSoon": "Purchases open as soon as Paperly is on Google Play. Everything else works for free.",
+ "proUsdNote": "Prices in US dollars; Google Play shows the price in your currency before you pay.",
+ "proRenewal": "Monthly and yearly plans renew automatically until you cancel in Google Play. Lifetime is a single payment.",
+ "proCompareTitle": "Free vs Pro",
+ "proColFree": "Free",
+ "proColPro": "Pro",
+ "proRowBasics": "Open, read, search, organize",
+ "proRowAds": "Ads",
+ "proRowOperations": "PDF operations",
+ "proRowRewarded": "Rewarded ads to unlock more",
+ "proRowSigning": "Signing",
+ "proRowOcr": "OCR & searchable PDF",
+ "proRowAi": "AI features",
+ "proRowTools": "Conversion & editing",
+ "proRowScanner": "Scanner & advanced tools",
+ "proCellIncluded": "Included",
+ "proCellShown": "Shown",
+ "proCellNone": "None",
+ "proCellLimited": "Limited",
+ "proCellUnlimited": "Unlimited",
+ "proCellRequired": "Required",
+ "proCellNever": "Never",
+ "proCellPerDay": "{count} a day",
+ "@proCellPerDay": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "proActive": "You're Pro",
+ "proManage": "Manage subscription",
+ "aiQuotaTitle": "Today's free AI actions are used",
+ "aiQuotaBody": "The free plan includes {count} AI actions a day (summaries, answers, translation, study). Paperly Pro removes the limit, or try again tomorrow.",
+ "@aiQuotaBody": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "aiQuotaSeePro": "See Paperly Pro"
 }

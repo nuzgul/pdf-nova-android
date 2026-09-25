@@ -3,14 +3,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/billing/entitlement_service.dart';
 import '../../core/config/app_config.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
+import '../../l10n/generated/app_localizations.dart';
 
-final _productsProvider = FutureProvider.autoDispose<List<ProductDetails>>((ref) async {
+/// Pro products as Google Play sells them (localized prices). Empty until the app is on Play with these products.
+final premiumProductsProvider = FutureProvider.autoDispose<List<ProductDetails>>((ref) async {
   try {
     return await ref.watch(entitlementServiceProvider).loadProducts();
   } catch (_) {
@@ -18,8 +22,32 @@ final _productsProvider = FutureProvider.autoDispose<List<ProductDetails>>((ref)
   }
 });
 
-/// Stitch "Premium Pro Upgrade". Prices only ever come from Google Play; with no configured products the
-/// plans show as unavailable and nothing can be "bought".
+/// One plan card: Google Play's product and localized price when available, else the list price in USD (shown
+/// only until Play answers; nothing can be bought without Play).
+class PlanOffer {
+  const PlanOffer(this.plan, this.id, this.product, this.rawPrice, this.currency, this.price);
+  final ProPlan plan;
+  final String id;
+  final ProductDetails? product;
+  final double rawPrice;
+  final String currency;
+  final String price;
+
+  static List<PlanOffer> build(List<ProductDetails> store, String locale) {
+    final byId = {for (final p in store) p.id: p};
+    final fromStore = store.isNotEmpty;
+    return [
+      for (final (plan, id) in [(ProPlan.yearly, AppConfig.proYearlyId), (ProPlan.monthly, AppConfig.proMonthlyId), if (AppConfig.offerLifetime) (ProPlan.lifetime, AppConfig.proLifetimeId)])
+        if (byId[id] case final p?)
+          PlanOffer(plan, id, p, p.rawPrice, p.currencyCode, p.price)
+        else if (!fromStore) // Play not reachable yet: list price; once Play answers, a product it doesn't return isn't offered
+          PlanOffer(plan, id, null, AppConfig.listPricesUsd[id]!, 'USD', NumberFormat.simpleCurrency(name: 'USD', locale: locale).format(AppConfig.listPricesUsd[id])),
+    ];
+  }
+}
+
+/// Paperly Pro: benefits, plans (Yearly highlighted), Free vs Pro, Restore Purchases. Buying always goes through
+/// Google Play; this screen never marks Pro active by itself.
 class PremiumScreen extends ConsumerStatefulWidget {
   const PremiumScreen({super.key});
   @override
@@ -27,7 +55,7 @@ class PremiumScreen extends ConsumerStatefulWidget {
 }
 
 class _PremiumScreenState extends ConsumerState<PremiumScreen> {
-  String? _selectedId;
+  ProPlan _selected = ProPlan.yearly;
   PurchaseFlowState _flow = PurchaseFlowState.idle;
   StreamSubscription<PurchaseFlowState>? _sub;
 
@@ -49,22 +77,21 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.pc;
-    final premium = ref.watch(isPremiumProvider);
-    final products = ref.watch(_productsProvider);
-    final list = products.value ?? const <ProductDetails>[];
-    final yearly = list.where((p) => p.id == AppConfig.proYearlyId).firstOrNull;
-    final monthly = list.where((p) => p.id == AppConfig.proMonthlyId).firstOrNull;
-    _selectedId ??= yearly?.id ?? monthly?.id;
-    final selected = list.where((p) => p.id == _selectedId).firstOrNull;
-
-    // Savings are computed from real store prices only.
+    final entitlement = ref.watch(entitlementProvider).value ?? Entitlement.free;
+    final products = ref.watch(premiumProductsProvider);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final offers = PlanOffer.build(products.value ?? const [], locale);
+    final byPlan = {for (final o in offers) o.plan: o};
+    final chosen = byPlan[_selected] ?? offers.firstOrNull;
+    final yearly = byPlan[ProPlan.yearly], monthly = byPlan[ProPlan.monthly];
     int? savePercent;
-    if (yearly != null && monthly != null && monthly.rawPrice > 0) {
-      final pct = (1 - yearly.rawPrice / (monthly.rawPrice * 12)) * 100;
-      if (pct >= 1) savePercent = pct.round();
+    if (yearly != null && monthly != null && yearly.currency == monthly.currency && monthly.rawPrice > 0) {
+      final pct = ((1 - yearly.rawPrice / (monthly.rawPrice * 12)) * 100).round();
+      if (pct >= 1) savePercent = pct;
     }
+    final storeReady = offers.any((o) => o.product != null);
 
-    if (premium && (_flow == PurchaseFlowState.success || _flow == PurchaseFlowState.restored)) {
+    if (entitlement.isPremium && (_flow == PurchaseFlowState.success || _flow == PurchaseFlowState.restored)) {
       return Scaffold(
         body: SafeArea(
           child: PaperlySuccessState(
@@ -76,176 +103,110 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
       );
     }
 
-    final benefits = [
-      (Icons.block_rounded, l.premiumBenefitNoAds, l.premiumBenefitNoAdsBody),
-      (Icons.all_inclusive_rounded, l.premiumBenefitUnlimited, l.premiumBenefitUnlimitedBody),
-      (Icons.psychology_outlined, l.premiumBenefitAi, l.premiumBenefitAiBody),
-      (Icons.document_scanner_outlined, l.premiumBenefitOcr, l.premiumBenefitOcrBody),
-      (Icons.draw_outlined, l.premiumBenefitSign, l.premiumBenefitSignBody),
-    ];
-
     return Scaffold(
       body: SafeArea(
-        child: Stack(
+        child: Column(
           children: [
-            ListView(
-              padding: const EdgeInsets.fromLTRB(PSpace.margin, 64, PSpace.margin, PSpace.xl),
-              children: [
-                Center(
-                  child: Container(
-                    width: 96,
-                    height: 96,
-                    decoration: BoxDecoration(color: c.brandStrong, shape: BoxShape.circle, boxShadow: PShadow.bloom(c)),
-                    child: const Icon(Icons.workspace_premium_outlined, color: Colors.white, size: 48),
-                  ),
-                ),
-                const SizedBox(height: PSpace.md),
-                Center(
-                  child: PaperlyTag(l.premiumAccess, icon: Icons.auto_awesome, tone: TagTone.ai),
-                ),
-                const SizedBox(height: PSpace.md),
-                Text(
-                  l.premiumHeadline,
-                  textAlign: TextAlign.center,
-                  style: PType.displayLg.copyWith(color: c.textPrimary, fontSize: 34, height: 1.15),
-                ),
-                const SizedBox(height: PSpace.sm),
-                Text(
-                  l.premiumSub,
-                  textAlign: TextAlign.center,
-                  style: PType.bodyLg.copyWith(color: c.textSecondary),
-                ),
-                const SizedBox(height: PSpace.lg),
-                for (final (icon, title, body) in benefits)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: PSpace.gutterSm),
-                    child: PaperlyCard(
-                      padding: const EdgeInsets.all(PSpace.md + 2),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          PaperlyIconTile(icon: icon, color: c.brand, size: 48),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Flexible(
-                                      child: Text(title, style: PType.titleMd.copyWith(color: c.textPrimary, fontSize: 17)),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Icon(Icons.check_circle_outline_rounded, size: 18, color: c.brand),
-                                  ],
-                                ),
-                                const SizedBox(height: 4),
-                                Text(body, style: PType.bodyMd.copyWith(color: c.textSecondary)),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                const SizedBox(height: PSpace.md),
-                if (premium)
-                  PaperlyCard(
-                    child: Row(
-                      children: [
-                        Icon(Icons.verified_rounded, color: c.success),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(l.settingsPremiumActive, style: PType.titleMd.copyWith(color: c.textPrimary)),
-                        ),
-                      ],
-                    ),
-                  )
-                else if (products.isLoading)
-                  const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else if (list.isEmpty)
-                  PaperlyCard(
-                    color: c.container,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(Icons.info_outline_rounded, color: c.textSecondary),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(l.premiumUnavailable, style: PType.bodyMd.copyWith(color: c.textSecondary)),
-                        ),
-                      ],
-                    ),
-                  )
-                else ...[
-                  if (yearly != null)
-                    _PlanCard(
-                      title: l.premiumYearly,
-                      price: l.premiumPerYear(yearly.price),
-                      badge: savePercent == null ? null : l.premiumSave(savePercent),
-                      selected: _selectedId == yearly.id,
-                      onTap: () => setState(() => _selectedId = yearly.id),
-                    ),
-                  if (monthly != null) ...[
-                    const SizedBox(height: PSpace.gutterSm),
-                    _PlanCard(title: l.premiumMonthly, price: l.premiumPerMonth(monthly.price), selected: _selectedId == monthly.id, onTap: () => setState(() => _selectedId = monthly.id)),
-                  ],
-                ],
-                const SizedBox(height: PSpace.md),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.shield_outlined, size: 16, color: c.textTertiary),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        l.premiumCancelAnytime,
-                        textAlign: TextAlign.center,
-                        style: PType.labelMd.copyWith(color: c.textTertiary),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: PSpace.lg),
-                if (!premium)
-                  PaperlyPrimaryButton(
-                    label: _flow == PurchaseFlowState.pending ? l.premiumProcessing : l.premiumSubscribe,
-                    loading: _flow == PurchaseFlowState.pending,
-                    trailing: const Icon(Icons.arrow_forward_rounded, color: Colors.white),
-                    onPressed: selected == null ? null : () => ref.read(entitlementServiceProvider).buy(selected),
-                  ),
-                if (_flow == PurchaseFlowState.failed || _flow == PurchaseFlowState.cancelled || _flow == PurchaseFlowState.nothingToRestore)
-                  Padding(
-                    padding: const EdgeInsets.only(top: PSpace.sm),
-                    child: Text(
-                      switch (_flow) {
-                        PurchaseFlowState.cancelled => l.premiumCancelled,
-                        PurchaseFlowState.nothingToRestore => l.premiumNothingToRestore,
-                        _ => l.premiumFailed,
-                      },
-                      textAlign: TextAlign.center,
-                      style: PType.bodySm.copyWith(color: c.error),
-                    ),
-                  ),
-                const SizedBox(height: PSpace.sm),
-                TextButton(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  child: Text(premium ? l.commonClose : l.premiumContinueFree, style: PType.labelLg.copyWith(color: c.textPrimary)),
-                ),
-              ],
-            ),
-            Positioned(
-              top: 4,
-              left: 8,
-              right: PSpace.md,
+            // Close and Restore stay put in their own bar; the page scrolls under nothing.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 4, PSpace.md, 0),
               child: Row(
                 children: [
                   PaperlyIconButton(icon: Icons.close_rounded, tooltip: l.commonClose, color: c.textPrimary, onPressed: () => Navigator.of(context).maybePop()),
                   const Spacer(),
                   TextButton(onPressed: _flow == PurchaseFlowState.pending ? null : () => ref.read(entitlementServiceProvider).restore(), child: Text(l.premiumRestore)),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(PSpace.margin, PSpace.sm, PSpace.margin, PSpace.xl),
+                children: [
+                  const Center(child: _ProHero()),
+                  const SizedBox(height: PSpace.md),
+                  Text(
+                    l.proTitle,
+                    textAlign: TextAlign.center,
+                    style: PType.displayLg.copyWith(color: c.textPrimary, fontSize: 34, height: 1.15),
+                  ),
+                  const SizedBox(height: PSpace.sm),
+                  Text(
+                    l.proSubtitle,
+                    textAlign: TextAlign.center,
+                    style: PType.bodyLg.copyWith(color: c.textSecondary),
+                  ),
+                  const SizedBox(height: PSpace.lg),
+                  _Benefits(items: [l.proBenefitNoAds, l.proBenefitOperations, l.proBenefitSigning, l.proBenefitOcr, l.proBenefitAi, l.proBenefitTools]),
+                  const SizedBox(height: PSpace.lg),
+                  if (entitlement.isPremium)
+                    _ProActiveCard(entitlement: entitlement)
+                  else ...[
+                    if (products.isLoading)
+                      const Padding(
+                        padding: EdgeInsets.all(PSpace.lg),
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    else
+                      for (final o in offers) ...[
+                        _PlanCard(
+                          offer: o,
+                          selected: chosen?.plan == o.plan,
+                          savePercent: o.plan == ProPlan.yearly ? savePercent : null,
+                          locale: locale,
+                          onTap: () => setState(() => _selected = o.plan),
+                        ),
+                        const SizedBox(height: PSpace.gutterSm),
+                      ],
+                    if (!products.isLoading && !storeReady) _Note(icon: Icons.info_outline_rounded, text: '${l.proStoreSoon} ${l.proUsdNote}'),
+                    const SizedBox(height: PSpace.md),
+                    PaperlyPrimaryButton(
+                      label: _flow == PurchaseFlowState.pending ? l.premiumProcessing : l.proGet,
+                      loading: _flow == PurchaseFlowState.pending,
+                      trailing: const Icon(Icons.arrow_forward_rounded, color: Colors.white),
+                      onPressed: chosen?.product == null || _flow == PurchaseFlowState.pending ? null : () => ref.read(entitlementServiceProvider).buy(chosen!.product!),
+                    ),
+                    if (_flow == PurchaseFlowState.failed || _flow == PurchaseFlowState.cancelled || _flow == PurchaseFlowState.nothingToRestore)
+                      Padding(
+                        padding: const EdgeInsets.only(top: PSpace.sm),
+                        child: Text(
+                          switch (_flow) {
+                            PurchaseFlowState.cancelled => l.premiumCancelled,
+                            PurchaseFlowState.nothingToRestore => l.premiumNothingToRestore,
+                            _ => l.premiumFailed,
+                          },
+                          textAlign: TextAlign.center,
+                          style: PType.bodySm.copyWith(color: c.error),
+                        ),
+                      ),
+                    const SizedBox(height: PSpace.sm),
+                    Text(
+                      l.proRenewal,
+                      textAlign: TextAlign.center,
+                      style: PType.labelMd.copyWith(color: c.textTertiary),
+                    ),
+                  ],
+                  const SizedBox(height: PSpace.lg),
+                  _Comparison(l: l),
+                  const SizedBox(height: PSpace.md),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    children: [
+                      TextButton(onPressed: _flow == PurchaseFlowState.pending ? null : () => ref.read(entitlementServiceProvider).restore(), child: Text(l.premiumRestore)),
+                      TextButton(
+                        onPressed: () => launchUrl(Uri.parse(AppConfig.termsUrl), mode: LaunchMode.externalApplication),
+                        child: Text(l.settingsTerms),
+                      ),
+                      TextButton(
+                        onPressed: () => launchUrl(Uri.parse(AppConfig.privacyPolicyUrl), mode: LaunchMode.externalApplication),
+                        child: Text(l.settingsPrivacyPolicy),
+                      ),
+                    ],
+                  ),
+                  if (!entitlement.isPremium)
+                    TextButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      child: Text(l.premiumContinueFree, style: PType.labelLg.copyWith(color: c.textPrimary)),
+                    ),
                 ],
               ),
             ),
@@ -256,51 +217,350 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
   }
 }
 
-class _PlanCard extends StatelessWidget {
-  const _PlanCard({required this.title, required this.price, required this.selected, required this.onTap, this.badge});
-  final String title;
-  final String price;
-  final String? badge;
-  final bool selected;
-  final VoidCallback onTap;
+String planName(AppLocalizations l, ProPlan p) => switch (p) {
+  ProPlan.monthly => l.premiumMonthly,
+  ProPlan.yearly => l.premiumYearly,
+  ProPlan.lifetime => l.proPlanLifetime,
+};
+
+/// The logo with a slow glow and twinkling sparkles (still with reduced motion).
+class _ProHero extends StatefulWidget {
+  const _ProHero();
+  @override
+  State<_ProHero> createState() => _ProHeroState();
+}
+
+class _ProHeroState extends State<_ProHero> with SingleTickerProviderStateMixin {
+  late final _t = AnimationController(vsync: this, duration: const Duration(seconds: 3));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    MediaQuery.disableAnimationsOf(context) ? _t.stop() : _t.repeat();
+  }
+
+  @override
+  void dispose() {
+    _t.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = context.pc;
-    return Semantics(
-      selected: selected,
-      inMutuallyExclusiveGroup: true,
-      child: PaperlyCard(
-        onTap: onTap,
-        selected: selected,
-        color: selected ? c.card : c.container,
-        padding: const EdgeInsets.all(PSpace.md + 4),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return SizedBox(
+      width: 150,
+      height: 120,
+      child: AnimatedBuilder(
+        animation: _t,
+        builder: (context, child) {
+          final glow = .35 + .25 * (0.5 - (_t.value - .5).abs()) * 2;
+          return CustomPaint(
+            painter: _TwinklePainter(_t.value, c.iris),
+            child: Center(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(28),
+                  boxShadow: [BoxShadow(color: c.brand.withValues(alpha: glow), blurRadius: 28, spreadRadius: 2)],
+                ),
+                child: child,
+              ),
+            ),
+          );
+        },
+        child: const PaperlyBrandMark(size: 96),
+      ),
+    );
+  }
+}
+
+class _TwinklePainter extends CustomPainter {
+  _TwinklePainter(this.t, this.color);
+  final double t;
+  final Color color;
+  static const _stars = [(.06, .2, 7.0, 0.0), (.92, .12, 6.0, .3), (.98, .7, 5.0, .55), (.03, .78, 5.0, .75), (.5, .02, 4.0, .15)];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final (x, y, r, phase) in _stars) {
+      final a = ((t + phase) % 1.0);
+      final k = a < .5 ? a * 2 : (1 - a) * 2; // 0 → 1 → 0
+      canvas.save();
+      canvas.translate(x * size.width, y * size.height);
+      canvas.drawPath(sparklePath(r * (.5 + .5 * k)), Paint()..color = color.withValues(alpha: .25 + .7 * k));
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TwinklePainter old) => old.t != t;
+}
+
+class _Benefits extends StatelessWidget {
+  const _Benefits({required this.items});
+  final List<String> items;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.pc;
+    return PaperlyCard(
+      padding: const EdgeInsets.symmetric(horizontal: PSpace.md, vertical: PSpace.sm),
+      child: Column(
+        children: [
+          for (final b in items)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 7),
+              child: Row(
                 children: [
-                  Row(
-                    children: [
-                      Text(title, style: PType.headlineSm.copyWith(color: c.textPrimary, fontSize: 20)),
-                      if (badge != null) ...[const SizedBox(width: 8), PaperlyTag(badge!, tone: TagTone.success, solid: true)],
-                    ],
+                  Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(color: c.success.withValues(alpha: .14), shape: BoxShape.circle),
+                    child: Icon(Icons.check_rounded, size: 16, color: c.success),
                   ),
-                  const SizedBox(height: 4),
-                  Text(price, style: PType.bodyMd.copyWith(color: c.textSecondary)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(b, style: PType.titleMd.copyWith(color: c.textPrimary)),
+                  ),
                 ],
               ),
             ),
-            AnimatedContainer(
-              duration: PMotion.base,
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: selected ? c.brandStrong : c.containerHigh),
-              child: selected ? const Icon(Icons.check_rounded, color: Colors.white, size: 18) : null,
+        ],
+      ),
+    );
+  }
+}
+
+class _PlanCard extends StatelessWidget {
+  const _PlanCard({required this.offer, required this.selected, required this.onTap, required this.locale, this.savePercent});
+  final PlanOffer offer;
+  final bool selected;
+  final VoidCallback onTap;
+  final String locale;
+  final int? savePercent;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.pc;
+    final yearly = offer.plan == ProPlan.yearly;
+    final (price, detail) = switch (offer.plan) {
+      ProPlan.yearly => (
+        l.premiumPerYear(offer.price),
+        [l.proPerMonthEquivalent(NumberFormat.simpleCurrency(name: offer.currency, locale: locale).format(offer.rawPrice / 12)), if (savePercent != null) l.premiumSave(savePercent!)].join(' • '),
+      ),
+      ProPlan.monthly => (l.premiumPerMonth(offer.price), null),
+      ProPlan.lifetime => (l.proOneTime(offer.price), null),
+    };
+    final badge = switch (offer.plan) {
+      ProPlan.yearly => l.proBestValue,
+      ProPlan.lifetime => l.proLaunchOffer,
+      _ => null,
+    };
+    final card = AnimatedContainer(
+      duration: PMotion.base,
+      padding: const EdgeInsets.all(PSpace.md + 2),
+      decoration: BoxDecoration(
+        color: selected ? c.card : c.container,
+        borderRadius: BorderRadius.circular(PRadius.card),
+        border: Border.all(color: selected ? c.brand : (yearly ? c.brand.withValues(alpha: .35) : c.border), width: selected ? 2 : 1),
+        boxShadow: selected ? PShadow.bloom(c) : null,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(planName(l, offer.plan), style: PType.headlineSm.copyWith(color: c.textPrimary, fontSize: 19)),
+                    ),
+                    if (badge != null) ...[const SizedBox(width: 8), PaperlyTag(badge, tone: yearly ? TagTone.success : TagTone.premium, solid: yearly)],
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(price, style: PType.titleMd.copyWith(color: yearly ? c.brand : c.textPrimary, fontSize: 17)),
+                if (detail != null) ...[const SizedBox(height: 2), Text(detail, style: PType.labelMd.copyWith(color: c.textSecondary))],
+              ],
             ),
-          ],
-        ),
+          ),
+          AnimatedContainer(
+            duration: PMotion.base,
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: selected ? c.brandStrong : c.containerHigh),
+            child: selected ? const Icon(Icons.check_rounded, color: Colors.white, size: 18) : null,
+          ),
+        ],
+      ),
+    );
+    return Semantics(
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      button: true,
+      child: GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque, child: card),
+    );
+  }
+}
+
+class _ProActiveCard extends StatelessWidget {
+  const _ProActiveCard({required this.entitlement});
+  final Entitlement entitlement;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.pc;
+    final plan = entitlement.plan;
+    return PaperlyCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.verified_rounded, color: c.success),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(l.proActive, style: PType.headlineSm.copyWith(color: c.textPrimary)),
+              ),
+              if (plan != null) PaperlyTag(planName(l, plan), tone: TagTone.premium),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(l.settingsPremiumActive, style: PType.bodyMd.copyWith(color: c.textSecondary)),
+          // Subscriptions are managed (cancelled, switched) in Google Play.
+          if (plan == ProPlan.monthly || plan == ProPlan.yearly)
+            Padding(
+              padding: const EdgeInsets.only(top: PSpace.sm),
+              child: PaperlySecondaryButton(
+                label: l.proManage,
+                icon: Icons.open_in_new_rounded,
+                onPressed: () =>
+                    launchUrl(Uri.parse('https://play.google.com/store/account/subscriptions?sku=${entitlement.productId}&package=com.paperly.mobile'), mode: LaunchMode.externalApplication),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Note extends StatelessWidget {
+  const _Note({required this.icon, required this.text});
+  final IconData icon;
+  final String text;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.pc;
+    return Padding(
+      padding: const EdgeInsets.only(top: PSpace.xs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 16, color: c.textTertiary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(text, style: PType.labelMd.copyWith(color: c.textTertiary)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Free vs Paperly Pro, row by row. The Free column describes what the app does today: every tool works, with
+/// the operation credits (rewarded ads add more) and the daily AI allowance.
+class _Comparison extends StatelessWidget {
+  const _Comparison({required this.l});
+  final AppLocalizations l;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.pc;
+    final rows = [
+      (l.proRowBasics, l.proCellIncluded, l.proCellIncluded, false),
+      (l.proRowAds, l.proCellShown, l.proCellNone, true),
+      (l.proRowOperations, l.proCellLimited, l.proCellUnlimited, true),
+      (l.proRowRewarded, l.proCellRequired, l.proCellNever, true),
+      (l.proRowSigning, l.proCellLimited, l.proCellUnlimited, true),
+      (l.proRowOcr, l.proCellLimited, l.proCellUnlimited, true),
+      (l.proRowAi, l.proCellPerDay(AppConfig.freeAiActionsPerDay), l.proCellUnlimited, true),
+      (l.proRowTools, l.proCellLimited, l.proCellUnlimited, true),
+      (l.proRowScanner, l.proCellLimited, l.proCellUnlimited, true),
+    ];
+    Widget cell(String text, {required bool pro, required bool better}) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (pro && better) ...[Icon(Icons.check_circle_rounded, size: 14, color: c.brand), const SizedBox(width: 4)],
+          Flexible(
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: PType.labelMd.copyWith(color: pro ? c.brand : c.textSecondary, fontWeight: pro ? FontWeight.w700 : FontWeight.w500),
+            ),
+          ),
+        ],
+      ),
+    );
+    return PaperlyCard(
+      padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.md, PSpace.md, PSpace.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l.proCompareTitle, style: PType.headlineSm.copyWith(color: c.textPrimary)),
+          const SizedBox(height: PSpace.sm),
+          Table(
+            columnWidths: const {0: FlexColumnWidth(1.5), 1: FlexColumnWidth(), 2: FlexColumnWidth()},
+            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+            children: [
+              TableRow(
+                children: [
+                  const SizedBox(),
+                  Text(
+                    l.proColFree,
+                    textAlign: TextAlign.center,
+                    style: PType.labelLg.copyWith(color: c.textSecondary),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    decoration: BoxDecoration(
+                      color: c.brandTint,
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
+                    ),
+                    child: Text(
+                      l.proColPro,
+                      textAlign: TextAlign.center,
+                      style: PType.labelLg.copyWith(color: c.brand, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
+              ),
+              for (final (i, (label, free, pro, better)) in rows.indexed)
+                TableRow(
+                  decoration: BoxDecoration(
+                    border: Border(top: BorderSide(color: c.divider)),
+                  ),
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Text(label, style: PType.bodyMd.copyWith(color: c.textPrimary)),
+                    ),
+                    cell(free, pro: false, better: better),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: c.brandTint,
+                        borderRadius: i == rows.length - 1 ? const BorderRadius.vertical(bottom: Radius.circular(10)) : BorderRadius.zero,
+                      ),
+                      child: cell(pro, pro: true, better: better),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
