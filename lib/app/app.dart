@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/ads/monetization_coordinator.dart' show adsLog;
 import '../core/design_system/design_system.dart';
 import '../core/files/temporary_file_manager.dart';
 import '../core/providers.dart';
@@ -25,6 +26,7 @@ class _PaperlyAppState extends ConsumerState<PaperlyApp> with WidgetsBindingObse
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    ref.read(monetizationCoordinatorProvider).onLifecycle(state); // the 30 s session clock only runs in the foreground
     if (state != AppLifecycleState.resumed) return;
     // Throttled background sweep of Paperly-generated temp files older than 24 h (docs/TEMP_FILE_POLICY.md).
     if (ref.read(settingsProvider).autoPurgeTemp && DateTime.now().difference(_lastTempSweep) > const Duration(hours: 1)) {
@@ -42,11 +44,25 @@ class _PaperlyAppState extends ConsumerState<PaperlyApp> with WidgetsBindingObse
       final initial = await PlatformBridge.instance.consumeInitialFile();
       if (initial != null) await _openIncoming(initial);
       // Consent + ads SDK after first frame so startup is never blocked; no ad is shown here.
-      if (ref.read(settingsProvider).onboardingDone && !ref.read(isPremiumProvider)) {
-        unawaited(ref.read(consentServiceProvider).gatherAndInitialize().then((_) => ref.read(adProviderProvider).preload()).catchError((_) {}));
-      }
+      if (ref.read(settingsProvider).onboardingDone) _initAds();
       unawaited(ref.read(entitlementServiceProvider).start().catchError((_) {}));
     });
+    // First run: onboarding finishes inside this session, so initialize ads then (previously they only started
+    // on the *next* launch — docs/ADS_AUDIT.md root cause 3).
+    ref.listenManual(settingsProvider.select((s) => s.onboardingDone), (was, done) {
+      if (done && was == false) _initAds();
+    });
+  }
+
+  bool _adsStarted = false;
+
+  /// UMP consent, then the Mobile Ads SDK, then preload (interstitial + rewarded) so a safe transition never
+  /// waits on the network. Premium users never load the SDK.
+  void _initAds() {
+    if (_adsStarted || ref.read(isPremiumProvider)) return;
+    _adsStarted = true;
+    adsLog('initializing consent + Mobile Ads SDK');
+    unawaited(ref.read(consentServiceProvider).gatherAndInitialize().then((_) => ref.read(adProviderProvider).preload()).catchError((Object e) => adsLog('init failed: ${e.runtimeType}')));
   }
 
   /// "Open with Paperly": import into the library (dedup by being a fresh copy) and open in the viewer.

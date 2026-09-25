@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
-import '../../core/ads/interstitial_policy.dart';
 import '../../core/analytics/analytics.dart';
 import '../../core/database/database.dart';
 import '../../core/design_system/design_system.dart';
@@ -57,10 +56,8 @@ class ToolOutput {
 
 enum _Phase { configure, processing, success, error }
 
-int _interstitialsThisSession = 0;
-
 /// Shared tool shell: configure → credit gate (reward unlock if needed) → real progress → atomic save →
-/// credit consumed only after success → success screen → optional one-time interstitial at "Done".
+/// credit consumed only after success → success screen → leaving it is a safe transition for ads (docs/ADS.md).
 /// The configure body stays mounted (IndexedStack), so a failure or an unavailable ad never loses user input.
 class ToolScaffold extends ConsumerStatefulWidget {
   const ToolScaffold({
@@ -161,7 +158,9 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
         }
       }
       if (widget.consumesCredit) {
-        await ref.read(creditRepositoryProvider).recordSuccessfulExport(premium: ref.read(isPremiumProvider));
+        // The document is saved and the database committed: only now does this count as a modification.
+        final snap = await ref.read(creditRepositoryProvider).recordSuccessfulExport(premium: ref.read(isPremiumProvider));
+        ref.read(monetizationCoordinatorProvider).onModificationCommitted(snap.lifetimeExports);
       }
       // Settings → Default save location → "Library + Downloads" (best effort; the library copy is authoritative).
       if (ref.read(settingsProvider).saveCopyToDownloads) {
@@ -188,19 +187,8 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
   }
 
   Future<void> _finish() async {
-    // Natural break: the document is already saved, so an ad here can never jeopardize the export.
-    final credits = await ref.read(creditRepositoryProvider).read();
-    final show = shouldShowInterstitial(
-      config: ref.read(monetizationConfigProvider),
-      credits: credits,
-      premium: ref.read(isPremiumProvider),
-      shownThisSession: _interstitialsThisSession,
-      now: DateTime.now(),
-    );
-    if (show && await ref.read(adProviderProvider).showInterstitial()) {
-      _interstitialsThisSession++;
-      await ref.read(creditRepositoryProvider).markInterstitialShown(DateTime.now());
-    }
+    // Safe transition: the document is already saved, so an ad here can never jeopardize the export.
+    await ref.read(monetizationCoordinatorProvider).atSafeTransition('tool_done');
     if (!mounted) return;
     if (widget.onDone != null) {
       await widget.onDone!();
@@ -271,7 +259,14 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
     return PopScope(
       canPop: !processing && !guardEdits,
       onPopInvokedWithResult: (didPop, _) async {
-        if (didPop) return;
+        if (didPop) {
+          // Leaving a finished tool with Back is a safe transition too (the result is already saved).
+          if (_phase == _Phase.success) {
+            final coordinator = ref.read(monetizationCoordinatorProvider);
+            WidgetsBinding.instance.addPostFrameCallback((_) => coordinator.atSafeTransition('tool_back').ignore());
+          }
+          return;
+        }
         if (processing) {
           _progress?.cancel();
         } else if (guardEdits) {

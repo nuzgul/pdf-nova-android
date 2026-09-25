@@ -1,21 +1,28 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/design_system/design_system.dart';
+import '../core/providers.dart';
 import '../core/utilities/l10n_x.dart';
 
 /// Home / Files / Tools / Settings. Phones: frosted bottom dock (Stitch). ≥840dp: navigation rail
 /// so the bar never stretches across a tablet.
-class PaperlyShell extends StatelessWidget {
+class PaperlyShell extends ConsumerWidget {
   const PaperlyShell({super.key, required this.navigationShell});
   final StatefulNavigationShell navigationShell;
 
-  void _go(int i) => navigationShell.goBranch(i, initialLocation: i == navigationShell.currentIndex);
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    void go(int i) {
+      final switching = i != navigationShell.currentIndex;
+      navigationShell.goBranch(i, initialLocation: !switching);
+      // Moving between main tabs is a safe transition: nothing is being processed or edited there.
+      if (switching) ref.read(monetizationCoordinatorProvider).atSafeTransition('tab').ignore();
+    }
+
     final l = context.l10n;
     final items = [
       (Icons.grid_view_outlined, Icons.grid_view_rounded, l.navHome),
@@ -31,7 +38,7 @@ class PaperlyShell extends StatelessWidget {
             SafeArea(
               child: NavigationRail(
                 selectedIndex: navigationShell.currentIndex,
-                onDestinationSelected: _go,
+                onDestinationSelected: go,
                 labelType: NavigationRailLabelType.all,
                 leading: const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: PaperlyBrandMark(size: 40)),
                 destinations: [for (final (icon, sel, label) in items) NavigationRailDestination(icon: Icon(icon), selectedIcon: Icon(sel), label: Text(label))],
@@ -46,7 +53,7 @@ class PaperlyShell extends StatelessWidget {
     return Scaffold(
       extendBody: true,
       body: navigationShell,
-      bottomNavigationBar: _GlassDock(index: navigationShell.currentIndex, onTap: _go, items: items),
+      bottomNavigationBar: _GlassDock(index: navigationShell.currentIndex, onTap: go, items: items),
     );
   }
 }

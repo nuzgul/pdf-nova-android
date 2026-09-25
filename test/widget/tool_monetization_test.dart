@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:paperly/core/ads/ad_provider.dart';
 import 'package:paperly/core/ads/consent_service.dart';
 import 'package:paperly/core/credits/credit_repository.dart';
@@ -172,6 +173,28 @@ void main() {
     await _end(t, h);
   });
 
+  testWidgets('3rd committed export: interstitial only after the result is saved and the user taps Done', (t) async {
+    final h = await _pump(t, credits: 1); // two exports already → this one is #3
+    await t.tap(find.text('Export'));
+    await _settle(t);
+    expect(find.text('Done!'), findsOneWidget);
+    expect(h.ads.interstitialShows, 0, reason: 'never during processing or saving');
+    expect(Directory(p.join(h.dir.path, 'library')).listSync(), isNotEmpty, reason: 'saved before any ad');
+    await t.tap(find.text('Done'));
+    await _settle(t);
+    expect(h.ads.interstitialShows, 1);
+    await _end(t, h);
+  });
+
+  testWidgets('a failed run is not a modification: no interstitial', (t) async {
+    final h = await _pump(t, credits: 1, failRun: true);
+    await t.tap(find.text('Export'));
+    await _settle(t);
+    expect(find.text('Something went wrong'), findsOneWidget);
+    expect(h.ads.interstitialShows, 0);
+    await _end(t, h);
+  });
+
   testWidgets('premium: no gate, no ad, no credit change', (t) async {
     final h = await _pump(t, credits: 0, premium: true);
     await t.tap(find.text('Export'));
@@ -179,6 +202,9 @@ void main() {
     expect(h.runs, 1);
     expect(h.ads.rewardedShows, 0);
     expect(await _credits(t, h), 0);
+    await t.tap(find.text('Done'));
+    await _settle(t);
+    expect(h.ads.interstitialShows, 0, reason: 'premium never sees interstitials');
     await _end(t, h);
   });
 }

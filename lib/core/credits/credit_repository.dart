@@ -74,11 +74,4 @@ class CreditRepository {
       return true;
     });
   }
-
-  Future<void> markInterstitialShown(DateTime at) async {
-    await ensureInitialized();
-    await (_db.update(
-      _db.creditState,
-    )..where((t) => t.id.equals(_row))).write(CreditStateCompanion(hasSeenInitialInterstitial: const Value(true), exportsSinceInterstitial: const Value(0), lastInterstitialAt: Value(at)));
-  }
 }

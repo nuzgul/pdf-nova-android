@@ -38,21 +38,29 @@ abstract final class AppConfig {
   static const maxImportBytes = 512 * 1024 * 1024;
 }
 
-/// Local monetization config (a remote source can override later). Conservative defaults.
+/// Ad schedule (docs/ADS.md). Local defaults; a remote config can override them later.
 class MonetizationConfig {
   const MonetizationConfig({
     this.interstitialEnabled = true,
-    this.initialInterstitialEnabled = true,
-    this.minimumExportsBetweenInterstitials = 1000000, // only the one initial interstitial
-    this.maximumInterstitialsPerSession = 1,
-    this.minimumMinutesBetweenInterstitials = 60,
+    this.sessionInterstitialAfter = const Duration(seconds: 30),
+    this.firstCountInterstitialAt = 3,
+    this.countInterstitialEvery = 2,
+    this.minimumGapBetweenInterstitials = const Duration(seconds: 30),
+    this.rewardedCooldown = const Duration(seconds: 90),
     this.rewardedEnabled = true,
   });
   final bool interstitialEnabled;
-  final bool initialInterstitialEnabled;
-  final int minimumExportsBetweenInterstitials;
-  final int maximumInterstitialsPerSession;
-  final int minimumMinutesBetweenInterstitials;
+
+  /// Session rule: one interstitial becomes due after this much foreground time (shown at a safe transition).
+  final Duration sessionInterstitialAfter;
+
+  /// Count rule: due after modification #[firstCountInterstitialAt], then every [countInterstitialEvery] (3, 5, 7…).
+  final int firstCountInterstitialAt;
+  final int countInterstitialEvery;
+
+  /// A due interstitial waits (it isn't dropped) while inside either gap.
+  final Duration minimumGapBetweenInterstitials;
+  final Duration rewardedCooldown;
   final bool rewardedEnabled;
 }
 

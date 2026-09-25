@@ -135,8 +135,17 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
 - **Status:** [x] audited — root causes in `docs/ADS_AUDIT.md`. · **Tests:** n/a
 
 ### 39–45 · New schedule, safe points, premium, logs, rewarded cooldown
-- **Fix:** `MonetizationCoordinator` (single decision point): 30-second session rule shown at the next safe transition; document-count rule (3, 5, 7, …) after a committed save; premium/config suppression; rewarded→interstitial cooldown; debug-only `[ads]` logs; SDK init after onboarding and preloading.
-- **Status:** [ ] · **Tests:** —
+- **Done:** `MonetizationCoordinator` is the only decision point.
+  - **Session rule:** due after 30 s of *foreground* time, shown at the next safe transition, once per session.
+  - **Count rule:** due after modification #3, 5, 7… (`count >= 3 && (count-3) % 2 == 0`), counted only after the document is saved and the DB committed.
+  - **Safe transitions:** leaving a finished tool (Done or Back) and switching main tabs.
+  - **Suppression:** Premium (anything due is dropped) or `interstitialEnabled=false`. A 90 s cooldown after a rewarded ad and a 30 s gap between interstitials delay a due ad rather than drop it.
+  - **Loading:** only preloaded ads are shown, so a transition never waits on the network.
+  - **SDK init** now also happens when onboarding completes in the first session, then interstitial + rewarded are preloaded.
+  - **Logs:** debug-only `[ads]` logs for every decision.
+  - The old one-per-install policy is deleted. Rules are documented in `docs/ADS.md`; the audit is closed in `docs/ADS_AUDIT.md`.
+- **Files:** `lib/core/ads/{monetization_coordinator,ad_provider}.dart`, `app_config.dart`, `providers.dart`, `tool_scaffold.dart`, `shell.dart`, `app.dart`, `reward_unlock_sheet.dart`.
+- **Status:** [x] logic + tool flow tested; [~] real AdMob fill/visuals to confirm on device (test units) · **Tests:** `test/core/monetization_coordinator_test.dart` (8), `test/widget/tool_monetization_test.dart` (3rd export → ad only after save + Done; failed run doesn't count; premium none)
 
 ---
 ## Scanner

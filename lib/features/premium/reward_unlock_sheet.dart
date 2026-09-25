@@ -39,6 +39,8 @@ class _RewardUnlockSheetState extends ConsumerState<_RewardUnlockSheet> {
       } catch (_) {}
     }
     final outcome = await ref.read(adProviderProvider).showRewarded();
+    // An interstitial must not follow a rewarded ad straight away (docs/ADS.md).
+    if (outcome is RewardEarned || outcome is RewardDismissed) ref.read(monetizationCoordinatorProvider).onRewardedShown();
     if (!mounted) return;
     switch (outcome) {
       case RewardEarned(:final token):

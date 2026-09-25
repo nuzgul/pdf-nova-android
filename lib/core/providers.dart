@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'ads/ad_provider.dart';
 import 'ads/consent_service.dart';
+import 'ads/monetization_coordinator.dart';
 import 'billing/entitlement_service.dart';
 import 'config/app_config.dart';
 import 'credits/credit_repository.dart';
@@ -30,6 +31,11 @@ final adProviderProvider = Provider<AdProvider>((ref) {
 });
 
 final monetizationConfigProvider = Provider((ref) => const MonetizationConfig());
+
+/// One coordinator for the whole app session (it keeps the session clock and what's due).
+final monetizationCoordinatorProvider = Provider(
+  (ref) => MonetizationCoordinator(ads: ref.watch(adProviderProvider), config: () => ref.read(monetizationConfigProvider), isPremium: () => ref.read(isPremiumProvider)),
+);
 
 /// Initial settings are loaded in bootstrap before the first frame and injected here.
 final initialSettingsProvider = Provider<AppSettings>((ref) => const AppSettings());

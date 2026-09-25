@@ -4,6 +4,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:uuid/uuid.dart';
 
 import '../config/app_config.dart';
+import 'monetization_coordinator.dart' show adsLog;
 
 sealed class RewardOutcome {
   const RewardOutcome();
@@ -35,10 +36,11 @@ abstract class AdProvider {
   /// Loads (if needed) and shows a rewarded ad. Completes when the ad is dismissed or fails.
   Future<RewardOutcome> showRewarded();
 
-  /// Shows an interstitial at a natural break. Returns true if one was actually shown.
+  /// Shows an already-loaded interstitial. Returns true if one was actually shown; never waits on the network
+  /// (callers are at a transition the user is waiting on).
   Future<bool> showInterstitial();
 
-  /// Warm the cache without showing; safe to ignore failures.
+  /// Warm the rewarded and interstitial caches without showing; safe to ignore failures.
   Future<void> preload() async {}
 }
 
@@ -52,6 +54,8 @@ class AdMobProvider implements AdProvider {
   final _uuid = const Uuid();
   bool _busy = false;
   RewardedAd? _cachedRewarded;
+  InterstitialAd? _cachedInterstitial;
+  bool _loadingInterstitial = false;
 
   Future<RewardedAd?> _loadRewarded() {
     final id = AppConfig.rewardedUnitId;
@@ -60,15 +64,50 @@ class AdMobProvider implements AdProvider {
     RewardedAd.load(
       adUnitId: id,
       request: const AdRequest(), // no keywords / content URLs: document content never reaches ad networks
-      rewardedAdLoadCallback: RewardedAdLoadCallback(onAdLoaded: (ad) => c.complete(ad), onAdFailedToLoad: (_) => c.complete(null)),
+      rewardedAdLoadCallback: RewardedAdLoadCallback(
+        onAdLoaded: (ad) {
+          adsLog('rewarded loaded');
+          c.complete(ad);
+        },
+        onAdFailedToLoad: (e) {
+          adsLog('rewarded failed to load (code ${e.code})');
+          c.complete(null);
+        },
+      ),
     );
     return c.future.timeout(const Duration(seconds: 20), onTimeout: () => null);
   }
 
+  Future<void> _loadInterstitial() async {
+    final id = AppConfig.interstitialUnitId;
+    if (id == null || _cachedInterstitial != null || _loadingInterstitial || !canRequestAds()) return;
+    _loadingInterstitial = true;
+    final c = Completer<InterstitialAd?>();
+    InterstitialAd.load(
+      adUnitId: id,
+      request: const AdRequest(), // no keywords / content URLs: document content never reaches ad networks
+      adLoadCallback: InterstitialAdLoadCallback(
+        onAdLoaded: (ad) {
+          adsLog('interstitial loaded');
+          c.complete(ad);
+        },
+        onAdFailedToLoad: (e) {
+          adsLog('interstitial failed to load (code ${e.code})');
+          c.complete(null);
+        },
+      ),
+    );
+    _cachedInterstitial = await c.future.timeout(const Duration(seconds: 30), onTimeout: () => null);
+    _loadingInterstitial = false;
+  }
+
   @override
   Future<void> preload() async {
-    if (_busy || _cachedRewarded != null || !canRequestAds()) return;
-    _cachedRewarded = await _loadRewarded();
+    if (!canRequestAds()) {
+      adsLog('preload skipped (consent does not allow ad requests)');
+      return;
+    }
+    await Future.wait([_loadInterstitial(), if (!_busy && _cachedRewarded == null) _loadRewarded().then((ad) => _cachedRewarded ??= ad)]);
   }
 
   @override
@@ -104,25 +143,19 @@ class AdMobProvider implements AdProvider {
 
   @override
   Future<bool> showInterstitial() async {
-    final id = AppConfig.interstitialUnitId;
-    if (_busy || id == null || !canRequestAds()) return false;
+    final ad = _cachedInterstitial;
+    if (_busy || ad == null || !canRequestAds()) return false;
+    _cachedInterstitial = null;
     _busy = true;
     try {
-      final c = Completer<InterstitialAd?>();
-      InterstitialAd.load(
-        adUnitId: id,
-        request: const AdRequest(),
-        adLoadCallback: InterstitialAdLoadCallback(onAdLoaded: c.complete, onAdFailedToLoad: (_) => c.complete(null)),
-      );
-      final ad = await c.future.timeout(const Duration(seconds: 10), onTimeout: () => null);
-      if (ad == null) return false;
       final closed = Completer<bool>();
       ad.fullScreenContentCallback = FullScreenContentCallback(
         onAdDismissedFullScreenContent: (a) {
           a.dispose();
           if (!closed.isCompleted) closed.complete(true);
         },
-        onAdFailedToShowFullScreenContent: (a, _) {
+        onAdFailedToShowFullScreenContent: (a, e) {
+          adsLog('interstitial failed to show (code ${e.code})');
           a.dispose();
           if (!closed.isCompleted) closed.complete(false);
         },
@@ -137,10 +170,12 @@ class AdMobProvider implements AdProvider {
 
 /// Deterministic fake for unit/widget tests and design previews only. Never wired in production builds.
 class TestAdProvider implements AdProvider {
-  TestAdProvider({this.next = const RewardEarned('test')});
+  TestAdProvider({this.next = const RewardEarned('test'), this.interstitialLoaded = true});
   RewardOutcome next;
+  bool interstitialLoaded; // false = "no ad cached yet"
   int rewardedShows = 0;
   int interstitialShows = 0;
+  int preloads = 0;
 
   @override
   Future<RewardOutcome> showRewarded() async {
@@ -152,10 +187,11 @@ class TestAdProvider implements AdProvider {
 
   @override
   Future<bool> showInterstitial() async {
+    if (!interstitialLoaded) return false;
     interstitialShows++;
     return true;
   }
 
   @override
-  Future<void> preload() async {}
+  Future<void> preload() async => preloads++;
 }

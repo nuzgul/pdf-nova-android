@@ -1,0 +1,115 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
+
+import '../config/app_config.dart';
+import 'ad_provider.dart';
+
+/// Debug-only ad logs. Release builds print nothing (and never include document data in any case).
+void adsLog(String message) {
+  if (kDebugMode) debugPrint('[ads] $message');
+}
+
+/// 3rd, 5th, 7th, … successful modification (with the default config).
+bool countRuleDue(int count, MonetizationConfig c) => count >= c.firstCountInterstitialAt && (count - c.firstCountInterstitialAt) % c.countInterstitialEvery == 0;
+
+/// The single place that decides whether an interstitial may appear (docs/ADS.md):
+///
+/// - **Session rule:** once the app has been in the foreground for [MonetizationConfig.sessionInterstitialAfter]
+///   (30 s), one interstitial becomes due; it's shown at the next safe transition, at most once per session.
+/// - **Count rule:** after the 3rd, 5th, 7th… successful modification (a tool saved a new document and the
+///   database committed it), one interstitial becomes due for the next safe transition.
+/// - Never for Premium users or when interstitials are disabled; never within
+///   [MonetizationConfig.rewardedCooldown] of a rewarded ad or [MonetizationConfig.minimumGapBetweenInterstitials]
+///   of another interstitial (a due ad waits for a later transition instead of being lost).
+/// - Only at *safe transitions* (a finished tool's success screen being left, switching main tabs), never while
+///   something is processing. Only preloaded ads are shown, so a transition never waits on the network.
+class MonetizationCoordinator {
+  MonetizationCoordinator({required this.ads, required this.config, required this.isPremium, DateTime Function()? now}) : _now = now ?? DateTime.now {
+    _resumedAt = _now();
+  }
+
+  final AdProvider ads;
+  final MonetizationConfig Function() config;
+  final bool Function() isPremium;
+  final DateTime Function() _now;
+
+  Duration _activeBefore = Duration.zero; // foreground time accumulated before the current resume
+  DateTime? _resumedAt; // null while in the background
+  bool _sessionAdDone = false;
+  bool _countAdDue = false;
+  DateTime? _lastInterstitial, _lastRewarded;
+  bool _showing = false;
+
+  /// Foreground time in this session.
+  Duration get activeTime => _activeBefore + (_resumedAt == null ? Duration.zero : _now().difference(_resumedAt!));
+
+  bool get sessionAdDue => !_sessionAdDone && activeTime >= config().sessionInterstitialAfter;
+  bool get countAdDue => _countAdDue;
+
+  void onLifecycle(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _resumedAt ??= _now();
+    } else if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden || state == AppLifecycleState.detached) {
+      if (_resumedAt != null) _activeBefore += _now().difference(_resumedAt!);
+      _resumedAt = null;
+    }
+  }
+
+  /// A tool saved a new document and the database committed it. [lifetimeCount] = successful modifications so far.
+  void onModificationCommitted(int lifetimeCount) {
+    if (isPremium()) return;
+    if (countRuleDue(lifetimeCount, config())) {
+      _countAdDue = true;
+      adsLog('modification #$lifetimeCount → interstitial due at the next safe transition');
+    } else {
+      adsLog('modification #$lifetimeCount → no interstitial for this one');
+    }
+  }
+
+  /// A rewarded ad was shown (whatever the outcome): no interstitial right after it.
+  void onRewardedShown() {
+    _lastRewarded = _now();
+    adsLog('rewarded shown → interstitials paused for ${config().rewardedCooldown.inSeconds}s');
+  }
+
+  /// Why an interstitial can't be shown now, or null when one may be.
+  String? blockedReason() {
+    final c = config();
+    final now = _now();
+    if (isPremium()) return 'premium';
+    if (!c.interstitialEnabled) return 'disabled by config';
+    if (_showing) return 'another ad is showing';
+    if (!_countAdDue && !sessionAdDue) return 'nothing due (active ${activeTime.inSeconds}s)';
+    if (_lastRewarded != null && now.difference(_lastRewarded!) < c.rewardedCooldown) return 'rewarded cooldown';
+    if (_lastInterstitial != null && now.difference(_lastInterstitial!) < c.minimumGapBetweenInterstitials) return 'too soon after the last interstitial';
+    return null;
+  }
+
+  /// Called at a safe transition ([where] is for logs). Shows a preloaded interstitial if one is due and allowed.
+  Future<bool> atSafeTransition(String where) async {
+    final blocked = blockedReason();
+    if (blocked != null) {
+      if (isPremium()) _countAdDue = false; // premium mid-session: forget anything that was due
+      adsLog('$where: no interstitial ($blocked)');
+      return false;
+    }
+    final reason = _countAdDue ? 'count rule' : 'session rule';
+    _showing = true;
+    try {
+      final shown = await ads.showInterstitial();
+      if (!shown) {
+        adsLog('$where: $reason due but no ad loaded yet — kept for the next transition, preloading');
+        ads.preload().ignore();
+        return false;
+      }
+      _lastInterstitial = _now();
+      _countAdDue = false;
+      _sessionAdDone = true; // any interstitial satisfies the once-per-session rule
+      adsLog('$where: interstitial shown ($reason)');
+      ads.preload().ignore();
+      return true;
+    } finally {
+      _showing = false;
+    }
+  }
+}

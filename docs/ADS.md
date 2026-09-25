@@ -1,36 +1,81 @@
 # Ads and free operations
 
-## Model
-- Reading, searching, bookmarking, read-aloud and on-device AI search are **always free**.
-- Creating a new document (scan export, merge, compress, sign, redact, convert, …) is an **operation**.
-- Fresh install: **3 free operations**. A completed rewarded ad: **+2**. Paperly Pro: unlimited, no ads.
-- A credit is consumed **only after the output was saved successfully**. Failures, cancellations, "not smaller"
-  compressions and declined consents never consume.
+One class decides every interstitial: `MonetizationCoordinator` (`lib/core/ads/monetization_coordinator.dart`).
+Rules and numbers come from `MonetizationConfig` (`lib/core/config/app_config.dart`).
 
-## Rewarded ad (the only way to earn operations)
-Flow (`features/premium/reward_unlock_sheet.dart`, triggered by `ToolScaffold` when credits = 0):
-1. Offer sheet explains the trade, with "View Premium" and "Cancel". The pending export and all edits stay open.
-2. UMP consent is gathered if needed; if ads can't be requested, the user gets the "unavailable" state.
-3. `AdMobProvider.showRewarded()` loads/shows a Google rewarded ad. Paperly never draws a fake ad, countdown or
-   close button — the ad's UI is Google's.
-4. Credits are granted **only** when the SDK fired `onUserEarnedReward`; each impression has its own UUID token and
-   `CreditRepository.grantReward(token)` is idempotent (RewardGrants table), so duplicate callbacks can't double-grant.
-5. Outcomes: *earned* → "+2 unlocked" → Continue runs the export; *closed early* → nothing granted, retry offered;
-   *no fill / offline / consent* → honest "Ad unavailable", nothing granted.
+## Interstitials
 
-Covered by `test/core/credit_repository_test.dart` and `test/widget/tool_monetization_test.dart`.
+**Two rules make an interstitial due. Being due never shows an ad by itself; it's shown at the next safe
+transition.**
 
-## Interstitial
-`InterstitialPolicy.shouldShowInterstitial` (pure, unit-tested) with `MonetizationConfig` defaults:
-- at most **one** initial interstitial, after the user's **first successful export**,
-- only at the natural break: tapping **Done** on the success screen (the file is already saved),
-- max 1 per session, ≥ 60 minutes apart, never for Pro, never during a flow, never on launch.
+1. **Session rule.** After **30 seconds of foreground time** in a session, one interstitial becomes due. At most
+   one per session. Time spent in the background doesn't count.
+2. **Count rule.** After the **3rd, 5th, 7th, 9th…** successful modification
+   (`count >= 3 && (count - 3) % 2 == 0`, lifetime count), one interstitial becomes due.
 
-## Unit ids
-- Debug builds: Google's official **test** ad units (`AppConfig`), test AdMob app id in the manifest.
-- Release builds: ids come only from `--dart-define` / `-PadmobAppId`. If they're missing, ads are **disabled**
-  rather than falling back to test ids. Never test with production ids — use test devices in AdMob instead.
+**What counts as a modification:** a tool finished, its output document was written to the library, and the
+database committed it (`ToolScaffold` → `recordSuccessfulExport` → `onModificationCommitted`). That covers
+merge, split, extract pages, organize, crop, compress, flatten, repair, protect/unlock, metadata, redact,
+watermark/page numbers/header-footer/stamps, sign, fill forms, edit/annotate, OCR/searchable PDF, conversions
+(image/text/web/Office ↔ PDF, PDF → images/text), scan export, compare/tables exports, and receipt export.
+**Not counted:** failed runs, cancelled runs, previews, reading, searching, sharing, "save a copy", AI answers.
 
-## Consent
-`ConsentService` wraps UMP: `gatherAndInitialize()` after the first frame (never blocks startup), the SDK initializes
-only when `canRequestAds`, and Settings shows "Ad privacy choices" when the privacy-options form is required.
+**Safe transitions:**
+- leaving a finished tool's success screen ("Done" or Back);
+- switching between the four main tabs.
+
+Never during processing, never before the result is saved, never inside the camera, an editor or a sheet.
+
+**Never shown:**
+- to Premium users (and anything due is dropped when Premium starts mid-session);
+- when `interstitialEnabled` is false;
+- while another ad is on screen;
+- within **90 s after a rewarded ad**;
+- within **30 s of another interstitial**.
+
+In these cases (except Premium) the due ad **waits** for a later transition instead of being lost. Any
+interstitial also satisfies the session rule for that session.
+
+**Loading:** the SDK starts right after onboarding (first run) or after the first frame (later runs), following
+UMP consent. Interstitial and rewarded ads are then preloaded. A transition only shows an ad that is already
+loaded; if none is ready, nothing is shown, the ad stays due, and a new preload starts.
+
+## Free operations and rewarded ads
+
+- A fresh install has **3 free operations**. One is used only **after** a modification succeeds. Failures,
+  cancellations, "not smaller" compressions and declined consents cost nothing. Reading, searching, bookmarking,
+  read-aloud and on-device AI are always free.
+- With 0 left, starting a tool opens the offer sheet (`reward_unlock_sheet.dart`): watch an ad, view Premium, or
+  cancel. The pending export and all edits stay open throughout. UMP consent is gathered first if needed.
+- **+2 operations** are granted only from the SDK's `onUserEarnedReward` callback, once per impression (UUID
+  token; `CreditRepository.grantReward` is idempotent, so duplicate callbacks can't double-grant). The outcomes:
+  - earned → "+2 unlocked", then Continue runs the export;
+  - closed early → nothing granted, retry offered;
+  - no fill, offline or no consent → an honest "Ad unavailable" and nothing granted.
+- Paperly never draws a fake ad, countdown or close button. The ad UI is Google's.
+- After a rewarded ad is shown, interstitials pause for 90 s.
+- Premium: no ads, no counter.
+
+## Consent, privacy, test ads
+
+- Google UMP runs before any ad request; ads are requested only when `canRequestAds` is true. The privacy
+  options form is reachable from Settings when required.
+- Ad requests carry no keywords or content URLs: document content never reaches ad networks.
+- Debug builds use Google's official **test ad units**. Never test with production ids; register test devices in
+  AdMob instead. Release builds serve ads only when
+  `PAPERLY_ADMOB_REWARDED_ID` / `PAPERLY_ADMOB_INTERSTITIAL_ID` are provided, and otherwise show none. They never
+  serve test ads. The AdMob app id comes from the Gradle property `admobAppId`.
+- `[ads] …` logs (decision, reason, load/show results) are printed in debug builds only.
+
+## Tests
+
+- `test/core/monetization_coordinator_test.dart`: 3/5/7 cadence, 30 s session rule and once per session,
+  background time excluded, premium/disabled config, rewarded cooldown (the due ad waits), minimum gap,
+  nothing loaded → nothing shown + preload.
+- `test/core/credit_repository_test.dart`: 3 on install, consume after success only, idempotent reward grants.
+- `test/widget/tool_monetization_test.dart`: through the real tool flow:
+  - credits consumed only after success;
+  - reward grants +2 via the callback, closed early grants nothing, no fill is handled honestly;
+  - the 3rd export's interstitial appears only after the document is saved and the user taps Done;
+  - failed runs don't count;
+  - Premium sees no ads.
