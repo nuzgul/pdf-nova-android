@@ -10,6 +10,8 @@ import 'package:paperly/core/scanner/scan_processing.dart';
 /// code): the page is turned [rotZ]° in its plane, tilted [tiltX]° / [tiltY]° away from the camera and shifted.
 /// Page content in page coordinates (0..1): ruled lines, a black dot at the centre and a black square near the
 /// top-left. [rule] adds a thick printed double rule just under the top edge (a strong line inside the page).
+/// [bend] curls the page around its vertical axis (its middle [bend] metres nearer the camera: paper that isn't
+/// flat, edges bow); [grain] gives the table high-contrast wood-grain stripes.
 ({Uint8List jpeg, Quad truth, NPoint Function(double u, double v) at}) photoOfPage({
   double tiltX = 0,
   double tiltY = 0,
@@ -19,6 +21,8 @@ import 'package:paperly/core/scanner/scan_processing.dart';
   double distance = .315,
   int table = 45,
   bool rule = false,
+  double bend = 0,
+  bool grain = false,
   int w = 900,
   int h = 1200,
 }) {
@@ -49,8 +53,9 @@ import 'package:paperly/core/scanner/scan_processing.dart';
   const pw = .21, ph = .297; // metres
   final f = h * .75, ccx = (w - 1) / 2, ccy = (h - 1) / 2; // a phone main camera (≈26 mm equivalent)
   ({double x, double y}) project(double u, double v) {
-    final lx = (u - .5) * pw, ly = (v - .5) * ph;
-    final X = r[0][0] * lx + r[0][1] * ly + t[0], Y = r[1][0] * lx + r[1][1] * ly + t[1], Z = r[2][0] * lx + r[2][1] * ly + t[2];
+    final lx = (u - .5) * pw, ly = (v - .5) * ph, lz = -bend * (1 - (2 * u - 1) * (2 * u - 1));
+    final X = r[0][0] * lx + r[0][1] * ly + r[0][2] * lz + t[0], Y = r[1][0] * lx + r[1][1] * ly + r[1][2] * lz + t[1];
+    final Z = r[2][0] * lx + r[2][1] * ly + r[2][2] * lz + t[2];
     return (x: ccx + f * X / Z, y: ccy + f * Y / Z);
   }
 
@@ -66,7 +71,35 @@ import 'package:paperly/core/scanner/scan_processing.dart';
   final nt = n[0] * t[0] + n[1] * t[1] + n[2] * t[2];
   final im = img.Image(width: w, height: h);
   var seed = 7;
-  for (var py = 0; py < h; py++) {
+  int tableAt(int px, int py) {
+    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+    final noise = (seed >> 16) % 17 - 8;
+    return (table + noise + (grain ? 70 * math.sin(px / 2.3 + 3 * math.sin(py / 40)) : 0)).round().clamp(0, 255);
+  }
+
+  if (bend != 0) {
+    // A curved page: fill the table, then splat the page surface (3 samples per pixel each way).
+    for (var py = 0; py < h; py++) {
+      for (var px = 0; px < w; px++) {
+        final l = tableAt(px, py);
+        im.setPixelRgb(px, py, l, (l * .9).round(), (l * .8).round());
+      }
+    }
+    final corners = [project(0, 0), project(1, 0), project(1, 1), project(0, 1)];
+    final span = corners.map((c) => math.max(c.x.abs(), c.y.abs())).reduce(math.max);
+    final nu = (3 * span).round(), nv = (3 * span * ph / pw).round();
+    for (var i = 0; i <= nu; i++) {
+      for (var j = 0; j <= nv; j++) {
+        final u = i / nu, v = j / nv;
+        final p = project(u, v);
+        final px = p.x.round(), py = p.y.round();
+        if (px < 0 || py < 0 || px >= w || py >= h) continue;
+        final l = page(u, v);
+        im.setPixelRgb(px, py, l, l, (l * .97).round());
+      }
+    }
+  }
+  for (var py = 0; py < h && bend == 0; py++) {
     for (var px = 0; px < w; px++) {
       final dx = (px - ccx) / f, dy = (py - ccy) / f;
       final k = nt / (n[0] * dx + n[1] * dy + n[2]);
@@ -77,8 +110,7 @@ import 'package:paperly/core/scanner/scan_processing.dart';
         final l = page(u, v);
         im.setPixelRgb(px, py, l, l, (l * .97).round());
       } else {
-        seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-        final l = (table + (seed >> 16) % 17 - 8).clamp(0, 255);
+        final l = tableAt(px, py);
         im.setPixelRgb(px, py, l, (l * .9).round(), (l * .8).round());
       }
     }
@@ -187,6 +219,69 @@ void main() {
     final r = await preparePhoto(s.jpeg, hint: hint, hintAspect: 900 / 1200);
     expect(r.detection, isNotNull);
     expect(r.detection!.quad.maxCornerDistance(s.truth), lessThan(.008), reason: 'got ${r.detection!.quad}\ntruth ${s.truth}');
+  });
+
+  /// How far the ruled lines bow in an output (max vertical spread across the page, as a share of its height).
+  double lineBow(img.Image out) {
+    var worst = 0.0;
+    for (var k = 1; k < 10; k++) {
+      final expect = (.2 + .06 * k + .002) * out.height;
+      final ys = <double>[];
+      for (final fx in [.15, .35, .65, .85]) { // clear of the centre dot
+        final x = (fx * out.width).round();
+        var best = 255.0, by = expect;
+        for (var y = (expect - out.height * .04).round(); y <= (expect + out.height * .04).round(); y++) {
+          if (y < 0 || y >= out.height) continue;
+          final lum = out.getPixel(x, y).luminance.toDouble();
+          if (lum < best) (best, by) = (lum, y.toDouble());
+        }
+        ys.add(by);
+      }
+      worst = math.max(worst, (ys.reduce(math.max) - ys.reduce(math.min)) / out.height);
+    }
+    return worst;
+  }
+
+  test('curled page (not flat): edges followed, lines come out straight, no table', () async {
+    final s = photoOfPage(bend: .012, tiltX: 12);
+    final r = await preparePhoto(s.jpeg);
+    final d = r.detection!;
+    expect(d.bend, isNotNull, reason: 'the bowed sides are measured');
+    expect(d.quad.maxCornerDistance(s.truth), lessThan(.008), reason: 'corners ${d.quad}\ntruth   ${s.truth}');
+    Future<img.Image> scan(List<double>? bend) async =>
+        img.decodeJpg((await processScan(s.jpeg, ScanEdit(quad: d.quad, bend: bend, filter: ScanFilter.original), maxLongEdge: 1000, quality: 95)).jpeg)!;
+    final straight = await scan(null), curved = await scan(d.bend);
+    final before = lineBow(straight), after = lineBow(curved);
+    expect(before, greaterThan(.006), reason: 'the scene really is curled: straight edges leave bowed lines');
+    // 0.35 % ≈ 3 px here: the ruled lines are 3-4 px thick, so that is the metric's own resolution.
+    expect(after, lessThan(before / 2.5), reason: 'following the curved edges flattens the page ($before → $after)');
+    expect(after, lessThan(.0035));
+    expect(darkBorder(curved), lessThan(.005), reason: 'no table along the curved edges');
+  });
+
+  test('strongly curled, tilted, turned page on wood grain: found (not a ruled line), flattened, no table', () async {
+    final s = photoOfPage(bend: .014, tiltX: 18, rotZ: 4, table: 70, grain: true, w: 1500, h: 2000);
+    final r = await preparePhoto(s.jpeg);
+    final d = r.detection!;
+    expect(d.quad.maxCornerDistance(s.truth), lessThan(.006), reason: 'corners ${d.quad}  truth ${s.truth}');
+    final out = img.decodeJpg((await processScan(s.jpeg, ScanEdit(quad: d.quad, bend: d.bend, filter: ScanFilter.original), maxLongEdge: 1000, quality: 95)).jpeg)!;
+    expect(darkBorder(out), lessThan(.005));
+    expect(lineBow(out), lessThan(.0045));
+  });
+
+  test('white paper on a light desk (low contrast): corners still within 0.6 %', () async {
+    final s = photoOfPage(table: 200, tiltX: 20, rotZ: 5);
+    final d = await detectOnStill(s.jpeg);
+    expect(d, isNotNull);
+    expect(d!.quad.maxCornerDistance(s.truth), lessThan(.006), reason: 'detected ${d.quad}\ntruth    ${s.truth}');
+  });
+
+  test('wood-grain desk with bright streaks: corners still within 0.6 %, no table in the scan', () async {
+    final s = photoOfPage(table: 70, grain: true, tiltX: 15, rotZ: -6);
+    final d = await detectOnStill(s.jpeg);
+    expect(d, isNotNull);
+    expect(d!.quad.maxCornerDistance(s.truth), lessThan(.006), reason: 'detected ${d.quad}\ntruth    ${s.truth}');
+    expect(darkBorder(await warp(s.jpeg, d.quad)), lessThan(.005));
   });
 
   test('live outline from a 16:9 analysis frame maps onto a 4:3 photo', () {

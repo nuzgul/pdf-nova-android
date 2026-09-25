@@ -75,9 +75,10 @@ class Quad {
 }
 
 class Detection {
-  const Detection(this.quad, this.confidence);
+  const Detection(this.quad, this.confidence, [this.bend]);
   final Quad quad;
   final double confidence; // 0..1 quad score (edge support, contrast, geometry)
+  final List<double>? bend; // how much the sides curve ([coons]); null = straight
 }
 
 /// What to look for. Receipts are long and narrow; cards are small in the frame.
@@ -203,14 +204,72 @@ Detection? detectDocument(Uint8List gray, int w, int h, {DetectOptions options =
   return Detection(best, bestScore);
 }
 
-/// Snaps each side of [q] onto the page edge in a larger [gray] image, for corners accurate to about a pixel
-/// instead of the detection grid. Along each side, the strongest brightness step across it (page brighter
-/// than what's outside, averaged over a few pixels so a thin printed rule near the edge loses to the real edge)
-/// is found within [maxShift] × the image diagonal; a line is fitted to those points (least squares, one pass
-/// of outlier removal) and neighbouring lines are intersected into corners. A side with too little evidence,
-/// or a fit that turns too far, keeps its original line; a result that isn't a sane outline returns [q].
-Quad refineQuad(Uint8List gray, int w, int h, Quad q, {double maxShift = .02}) {
-  final g = _boxBlur(gray, w, h);
+/// Projective map from the unit square onto a quad in normalised image coordinates (Heckbert 1989):
+/// (u, v) → ((a·u + b·v + c) / z, (d·u + e·v + f) / z), z = g·u + h·v + 1, with (0,0) → TL, (1,0) → TR,
+/// (1,1) → BR, (0,1) → BL. Scaling to pixels afterwards keeps it projective, so one map serves every resolution.
+class Homography {
+  const Homography._(this.a, this.b, this.c, this.d, this.e, this.f, this.g, this.h);
+
+  factory Homography.of(Quad q) {
+    final (x0, y0, x1, y1, x2, y2, x3, y3) = (q.tl.x, q.tl.y, q.tr.x, q.tr.y, q.br.x, q.br.y, q.bl.x, q.bl.y);
+    final sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3;
+    if (sx.abs() < 1e-12 && sy.abs() < 1e-12) return Homography._(x1 - x0, x3 - x0, x0, y1 - y0, y3 - y0, y0, 0, 0); // parallelogram
+    final dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2;
+    final den = dx1 * dy2 - dx2 * dy1;
+    final g = (sx * dy2 - dx2 * sy) / den, h = (dx1 * sy - sx * dy1) / den;
+    return Homography._(x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h);
+  }
+
+  final double a, b, c, d, e, f, g, h;
+
+  NPoint map(double u, double v) {
+    final z = g * u + h * v + 1;
+    return NPoint((a * u + b * v + c) / z, (d * u + e * v + f) / z);
+  }
+
+  /// Image point → unit square (the adjugate of [[a b c][d e f][g h 1]]).
+  NPoint unmap(NPoint p) {
+    final u = (e - f * h) * p.x + (c * h - b) * p.y + (b * f - c * e);
+    final v = (f * g - d) * p.x + (a - c * g) * p.y + (c * d - a * f);
+    final w = (d * h - e * g) * p.x + (b * g - a * h) * p.y + (a * e - b * d);
+    return NPoint(u / w, v / w);
+  }
+}
+
+/// Samples per side in a page's bend (see [coons]).
+const bendSamples = 17;
+
+double _bendAt(List<double> bend, int side, double t) {
+  final x = t.clamp(0.0, 1.0) * (bendSamples - 1);
+  final i = x.floor().clamp(0, bendSamples - 2);
+  final f = x - i, o = side * bendSamples;
+  return bend[o + i] * (1 - f) + bend[o + i + 1] * f;
+}
+
+/// Where output position (s, r) comes from in the unit square of the page's corners when its sides are curved
+/// (paper that isn't perfectly flat): a Coons patch that blends each side's offset across the page, so the
+/// output's edges follow the real edges and the lines in between are straightened too.
+/// [bend]: 4 × [bendSamples] offsets from the straight sides in unit-square units, sides in the order top (v
+/// offset along u), right (u offset along v), bottom, left; 0 at the corners. null = straight sides.
+NPoint coons(List<double>? bend, double s, double r) {
+  if (bend == null) return NPoint(s, r);
+  return NPoint(s + (1 - s) * _bendAt(bend, 3, r) + s * _bendAt(bend, 1, r), r + (1 - r) * _bendAt(bend, 0, s) + r * _bendAt(bend, 2, s));
+}
+
+/// A page outline: its corners and how much its sides bend ([coons]).
+class PageOutline {
+  const PageOutline(this.quad, [this.bend]);
+  final Quad quad;
+  final List<double>? bend;
+}
+
+/// Finds where the page meets the background across a side, in a lightly blurred grayscale image.
+class _EdgeProbe {
+  _EdgeProbe(Uint8List gray, this.w, this.h) : g = _boxBlur(gray, w, h);
+  final Uint8List g;
+  final int w, h;
+  final _in = List<double>.filled(7, 0), _out = List<double>.filled(7, 0);
+
   double at(double x, double y) {
     final x0 = x.floor().clamp(0, w - 2), y0 = y.floor().clamp(0, h - 2);
     final fx = (x - x0).clamp(0.0, 1.0), fy = (y - y0).clamp(0.0, 1.0);
@@ -218,45 +277,136 @@ Quad refineQuad(Uint8List gray, int w, int h, Quad q, {double maxShift = .02}) {
     return (g[i] * (1 - fx) + g[i + 1] * fx) * (1 - fy) + (g[i + w] * (1 - fx) + g[i + w + 1] * fx) * fy;
   }
 
+  /// Offset along the outward normal (nx, ny) from (sx, sy), within ±[reach] px, of the page edge; null without
+  /// clear evidence. A page edge separates two even regions: of 7 pixels just inside, the second-darkest is still
+  /// brighter than the second-brightest of 7 just outside. One stray pixel (noise, wood grain, a speck) is ignored;
+  /// a printed rule near the edge has paper beyond it and fails.
+  double? edgeAt(double sx, double sy, double nx, double ny, int reach) {
+    var best = 0.0, from = 0, to = 0;
+    for (var d = -reach; d <= reach; d++) {
+      final ex = sx + nx * d, ey = sy + ny * d;
+      if (ex + nx * 9 < 0 || ey + ny * 9 < 0 || ex + nx * 9 > w - 1 || ey + ny * 9 > h - 1) continue; // beyond the photo
+      for (var o = 2; o <= 8; o++) {
+        _in[o - 2] = at(ex - nx * o, ey - ny * o);
+        _out[o - 2] = at(ex + nx * o, ey + ny * o);
+      }
+      _in.sort();
+      _out.sort();
+      final step = _in[1] - _out[5];
+      if (step > best + .5) {
+        (best, from, to) = (step, d, d);
+      } else if (step >= best - .5 && d == to + 1) {
+        to = d; // plateau of equally good positions: take its middle
+      }
+    }
+    return best >= 10 ? (from + to) / 2 : null;
+  }
+
+  /// Edge points (pixels) along side a → b of a page whose centre is (cx, cy), for t in [t0, 1 - t0].
+  List<(double t, double x, double y)> side(({double x, double y}) a, ({double x, double y}) b, double cx, double cy, int reach, {int samples = 60, double t0 = .08}) {
+    final len = math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
+    if (len < 8) return const [];
+    var nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
+    if ((a.x + b.x) / 2 * nx + (a.y + b.y) / 2 * ny < cx * nx + cy * ny) (nx, ny) = (-nx, -ny); // outward
+    final out = <(double, double, double)>[];
+    for (var k = 0; k < samples; k++) {
+      final t = t0 + (1 - 2 * t0) * k / (samples - 1);
+      final sx = a.x + (b.x - a.x) * t, sy = a.y + (b.y - a.y) * t;
+      final d = edgeAt(sx, sy, nx, ny, reach);
+      if (d != null) out.add((t, sx + nx * d, sy + ny * d));
+    }
+    return out;
+  }
+}
+
+/// Snaps [q] onto the page's real edges in a larger [gray] image (corners to about a pixel) and measures how much
+/// each side bends:
+/// 1. straight passes, coarse then fine: along each side the position where the page meets the background, a
+///    line through those points (least squares, outliers dropped), corners where neighbouring lines meet;
+/// 2. curve passes: those edge points in the unit square of the corners, a cubic through each side, corners moved
+///    to where the curves meet (four rounds: a line fitted through a bowed side starts them off), then the curves
+///    become the [PageOutline.bend].
+/// A side without enough evidence keeps its line; an implausible result falls back to [q] (straight).
+PageOutline refineOutline(Uint8List gray, int w, int h, Quad q) {
+  final probe = _EdgeProbe(gray, w, h);
+  final diag = math.sqrt(w * w + h * h);
+  var quad = q;
+  for (final reach in [.03, .012]) {
+    final r = _refineLines(probe, quad, math.max(4, (diag * reach).round()));
+    if (r == null) break;
+    quad = r;
+  }
+  if (!quad.isConvex || quad.area < q.area * .7) return PageOutline(q);
+
+  List<double>? bend;
+  for (var pass = 0; pass < 5; pass++) {
+    final hm = Homography.of(quad);
+    final p = [for (final n in quad.points) (x: n.x * (w - 1), y: n.y * (h - 1))];
+    final cx = p.fold(0.0, (s, e) => s + e.x) / 4, cy = p.fold(0.0, (s, e) => s + e.y) / 4;
+    final curves = <List<double>?>[];
+    for (var i = 0; i < 4; i++) {
+      final a = p[i], b = p[(i + 1) % 4];
+      // A bowed side can sit well away from its chord (a curled page: 2-3 % of the page), so search wide; the
+      // paper-vs-background test and the cubic's outlier pass keep other edges out.
+      final pts = probe.side(a, b, cx, cy, math.max(3, (diag * .035).round()), samples: 80, t0: .04);
+      final len = math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
+      final ts = <double>[], offs = <double>[];
+      for (final (_, x, y) in pts) {
+        final u = hm.unmap(NPoint(x / (w - 1), y / (h - 1)));
+        // param along the side and offset across it, in unit-square units
+        final (t, o) = switch (i) {
+          0 => (u.x, u.y),
+          1 => (u.y, u.x - 1),
+          2 => (u.x, u.y - 1),
+          _ => (u.y, u.x),
+        };
+        ts.add(t);
+        offs.add(o);
+      }
+      curves.add(_fitCubic(ts, offs, tolerance: 3 / math.max(len, 1)));
+    }
+    double off(int side, double t) {
+      final c = curves[side];
+      return c == null ? 0 : c[0] + t * (c[1] + t * (c[2] + t * c[3]));
+    }
+
+    if (pass < 4) {
+      // Corners where the curves meet (first order: each corner takes the two offsets that end there).
+      final moved = Quad(hm.map(off(3, 0), off(0, 0)), hm.map(1 + off(1, 0), off(0, 1)), hm.map(1 + off(1, 1), 1 + off(2, 1)), hm.map(off(3, 1), 1 + off(2, 0)));
+      if (!moved.isConvex || moved.maxCornerDistance(quad) > .02) break;
+      quad = moved;
+    } else {
+      // Offsets from the straight sides, 0 at the corners; negligible curvature counts as straight.
+      final b = List<double>.filled(4 * bendSamples, 0);
+      var any = false;
+      for (var s = 0; s < 4; s++) {
+        final o0 = off(s, 0), o1 = off(s, 1);
+        for (var k = 0; k < bendSamples; k++) {
+          final t = k / (bendSamples - 1);
+          final v = (off(s, t) - (o0 + (o1 - o0) * t)).clamp(-.06, .06);
+          b[s * bendSamples + k] = v;
+          if (v.abs() > .0015) any = true;
+        }
+      }
+      bend = any ? b : null;
+    }
+  }
+  return PageOutline(quad, bend);
+}
+
+/// One straight pass of [refineOutline]: edge points along each side, a line through them, corners where lines meet.
+Quad? _refineLines(_EdgeProbe probe, Quad q, int reach) {
+  final w = probe.w, h = probe.h;
   final p = [for (final n in q.points) (x: n.x * (w - 1), y: n.y * (h - 1))];
   final cx = p.fold(0.0, (s, e) => s + e.x) / 4, cy = p.fold(0.0, (s, e) => s + e.y) / 4;
-  final reach = math.max(4, (math.sqrt(w * w + h * h) * maxShift).round());
   final lines = <({double px, double py, double dx, double dy})>[];
   for (var i = 0; i < 4; i++) {
     final a = p[i], b = p[(i + 1) % 4];
     final len = math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
     final ux = (b.x - a.x) / len, uy = (b.y - a.y) / len;
-    var nx = -uy, ny = ux; // outward normal
-    if ((a.x + b.x) / 2 * nx + (a.y + b.y) / 2 * ny < cx * nx + cy * ny) (nx, ny) = (-nx, -ny);
-    final xs = <double>[], ys = <double>[];
-    for (var k = 0; k < 60; k++) {
-      final t = .1 + .8 * k / 59;
-      final sx = a.x + (b.x - a.x) * t, sy = a.y + (b.y - a.y) * t;
-      // A page edge separates two even regions: the darkest pixel just inside must still be brighter than the
-      // brightest just outside. A printed rule has paper beyond it, so it fails this even though it's darker.
-      var best = 0.0, from = 0, to = 0;
-      for (var d = -reach; d <= reach; d++) {
-        final ex = sx + nx * d, ey = sy + ny * d;
-        if (ex + nx * 7 < 0 || ey + ny * 7 < 0 || ex + nx * 7 > w - 1 || ey + ny * 7 > h - 1) continue; // outside unseen
-        var inside = 255.0, outside = 0.0;
-        for (var o = 2; o <= 6; o++) {
-          inside = math.min(inside, at(ex - nx * o, ey - ny * o));
-          outside = math.max(outside, at(ex + nx * o, ey + ny * o));
-        }
-        final step = inside - outside;
-        if (step > best + .5) {
-          (best, from, to) = (step, d, d);
-        } else if (step >= best - .5 && d == to + 1) {
-          to = d; // plateau of equally good positions: take its middle
-        }
-      }
-      if (best >= 10) {
-        xs.add(sx + nx * (from + to) / 2);
-        ys.add(sy + ny * (from + to) / 2);
-      }
-    }
+    final pts = probe.side(a, b, cx, cy, reach);
     var line = (px: a.x, py: a.y, dx: ux, dy: uy);
-    final fit = _fitLine(xs, ys);
+    final fit = _fitLine([for (final e in pts) e.$2], [for (final e in pts) e.$3]);
     if (fit != null && (fit.dx * ux + fit.dy * uy).abs() > math.cos(8 * math.pi / 180)) line = fit;
     lines.add(line);
   }
@@ -273,7 +423,59 @@ Quad refineQuad(Uint8List gray, int w, int h, Quad q, {double maxShift = .02}) {
     out.add(NPoint((x / (w - 1)).clamp(0.0, 1.0), (y / (h - 1)).clamp(0.0, 1.0)));
   }
   final r = Quad(out[0], out[1], out[2], out[3]);
-  return r.isConvex && r.area > q.area * .7 ? r : q;
+  return r.isConvex ? r : null;
+}
+
+/// Least-squares cubic y(t) = c0 + c1·t + c2·t² + c3·t³, refitted once without points further than [tolerance];
+/// null with too few points, points that don't span the side, or an implausible bend (> 6 % of the page).
+List<double>? _fitCubic(List<double> ts, List<double> ys, {required double tolerance}) {
+  List<double>? fit(List<int> idx) {
+    if (idx.length < 16) return null;
+    final lo = idx.map((i) => ts[i]).reduce(math.min), hi = idx.map((i) => ts[i]).reduce(math.max);
+    if (lo > .3 || hi < .7) return null;
+    final m = List.generate(4, (_) => List<double>.filled(5, 0)); // normal equations [A | b]
+    for (final i in idx) {
+      final pw = [1.0, ts[i], ts[i] * ts[i], ts[i] * ts[i] * ts[i]];
+      for (var r = 0; r < 4; r++) {
+        for (var c = 0; c < 4; c++) {
+          m[r][c] += pw[r] * pw[c];
+        }
+        m[r][4] += pw[r] * ys[i];
+      }
+    }
+    for (var c = 0; c < 4; c++) {
+      var piv = c;
+      for (var r = c + 1; r < 4; r++) {
+        if (m[r][c].abs() > m[piv][c].abs()) piv = r;
+      }
+      if (m[piv][c].abs() < 1e-12) return null;
+      final row = m[c];
+      m[c] = m[piv];
+      m[piv] = row;
+      for (var r = 0; r < 4; r++) {
+        if (r == c) continue;
+        final k = m[r][c] / m[c][c];
+        for (var k2 = c; k2 < 5; k2++) {
+          m[r][k2] -= k * m[c][k2];
+        }
+      }
+    }
+    return [for (var c = 0; c < 4; c++) m[c][4] / m[c][c]];
+  }
+
+  double at(List<double> c, double t) => c[0] + t * (c[1] + t * (c[2] + t * c[3]));
+  final all = [for (var i = 0; i < ts.length; i++) i];
+  final first = fit(all);
+  if (first == null) return null;
+  final kept = [
+    for (final i in all)
+      if ((at(first, ts[i]) - ys[i]).abs() <= tolerance) i,
+  ];
+  final c = fit(kept) ?? first;
+  for (var k = 0; k <= 10; k++) {
+    if (at(c, k / 10).abs() > .06) return null;
+  }
+  return c;
 }
 
 /// Total-least-squares line through the points, refitted once without points more than 2 px off; null when
@@ -545,23 +747,34 @@ double _scoreQuad(Quad q, _Grad g, Uint8List blurred, int w, int h, DetectOption
     final mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
     if ((cx - mx) * nx + (cy - my) * ny < 0) (nx, ny) = (-nx, -ny); // make it point inwards
     final edges = <bool>[], diffs = <double>[];
+    final bow = math.max(2, (len * .06).round());
     for (var k = 1; k <= 24; k++) {
       final t = .08 + .84 * k / 25;
       final x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
       final xi = x.round(), yi = y.round();
       if (xi < 2 || yi < 2 || xi >= w - 2 || yi >= h - 2) continue; // outside the frame: no evidence either way
+      // The real edge may bow away from the straight side (paper that isn't flat, a curled page: several % of the
+      // side): look across the side, up to 6 % of its length, for the most edge-like spot, a strong gradient with
+      // the biggest inside/outside difference. A printed rule or text line on the way has paper on both sides and
+      // loses to the page edge.
       var found = false;
-      for (var dy = -2; dy <= 2 && !found; dy++) {
-        for (var dx = -2; dx <= 2; dx++) {
-          if (g.mag[(yi + dy) * w + xi + dx] >= g.threshold) {
-            found = true;
-            break;
-          }
-        }
+      double diff = double.nan;
+      for (var st = -bow; st <= bow; st++) {
+        final cx = (x + nx * st).round(), cy = (y + ny * st).round();
+        if (cx < 2 || cy < 2 || cx >= w - 2 || cy >= h - 2) continue;
+        final i = cy * w + cx;
+        if (g.mag[i] < g.threshold && g.mag[i - 1] < g.threshold && g.mag[i + 1] < g.threshold && g.mag[i - w] < g.threshold && g.mag[i + w] < g.threshold) continue;
+        final ox = cx - nx * off, oy = cy - ny * off, ix = cx + nx * off, iy = cy + ny * off;
+        if (ox < 0 || oy < 0 || ox >= w || oy >= h || ix < 0 || iy < 0 || ix >= w || iy >= h) continue;
+        final dd = sampleAt(ix, iy) - sampleAt(ox, oy);
+        if (!found || dd.abs() > diff.abs()) (found, diff) = (true, dd);
       }
       edges.add(found);
-      final ox = x - nx * off, oy = y - ny * off;
-      diffs.add(ox < 0 || oy < 0 || ox >= w || oy >= h ? double.nan : sampleAt(x + nx * off, y + ny * off) - sampleAt(ox, oy));
+      if (!found) {
+        final ox = x - nx * off, oy = y - ny * off;
+        diff = ox < 0 || oy < 0 || ox >= w || oy >= h ? double.nan : sampleAt(x + nx * off, y + ny * off) - sampleAt(ox, oy);
+      }
+      diffs.add(diff);
     }
     if (edges.length < 6) {
       sideScores.add(.5);

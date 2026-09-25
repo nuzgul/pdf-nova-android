@@ -12,9 +12,10 @@ import '../../core/utilities/l10n_x.dart';
 /// Manual perspective crop: drag the four corners; the page is rectified to that quadrilateral.
 /// Opens right after a capture or import with the detected corners, and from the review screen.
 class CropEditor extends StatefulWidget {
-  const CropEditor({super.key, required this.photoPath, required this.initial, this.options = DetectOptions.document});
+  const CropEditor({super.key, required this.photoPath, required this.initial, this.bend, this.options = DetectOptions.document});
   final String photoPath;
   final Quad initial;
+  final List<double>? bend; // curvature of the detected sides, drawn and kept while corners stay close
   final DetectOptions options;
   @override
   State<CropEditor> createState() => _CropEditorState();
@@ -22,6 +23,8 @@ class CropEditor extends StatefulWidget {
 
 class _CropEditorState extends State<CropEditor> {
   late List<NPoint> _pts = widget.initial.points;
+  late List<NPoint> _detected = widget.initial.points; // where each corner was detected
+  late List<double>? _bend = widget.bend;
   // Decoded once at screen size (a 12 MP photo at full size is slow and heavy); corners are normalised anyway.
   late final _image = ResizeImage(FileImage(File(widget.photoPath)), width: 1440);
   Size? _imgSize;
@@ -52,6 +55,25 @@ class _CropEditorState extends State<CropEditor> {
     super.dispose();
   }
 
+  /// The outline as the processor will cut it (curved sides included), in screen pixels.
+  List<Offset> _outline(Quad quad, Offset Function(NPoint) toPx) {
+    final hm = Homography.of(quad);
+    return [
+      for (var k = 0; k < 4 * 24; k++)
+        () {
+          final side = k ~/ 24, t = (k % 24) / 24;
+          final (u, v) = switch (side) {
+            0 => (t, 0.0),
+            1 => (1.0, t),
+            2 => (1 - t, 1.0),
+            _ => (0.0, 1 - t),
+          };
+          final c = coons(_bend, u, v);
+          return toPx(hm.map(c.x, c.y));
+        }(),
+    ];
+  }
+
   /// The corners as TL, TR, BR, BL even if the user dragged two past each other.
   Quad get _quad {
     final q = Quad(_pts[0], _pts[1], _pts[2], _pts[3]);
@@ -64,7 +86,10 @@ class _CropEditorState extends State<CropEditor> {
     if (!mounted) return;
     setState(() {
       _detecting = false;
-      if (d != null) _pts = d.quad.points;
+      if (d != null) {
+        _pts = _detected = d.quad.points;
+        _bend = d.bend;
+      }
     });
     if (d == null) showPaperlySnack(context, context.l10n.scanNoEdges);
   }
@@ -101,7 +126,7 @@ class _CropEditorState extends State<CropEditor> {
                           ),
                           Positioned.fill(
                             child: CustomPaint(
-                              painter: _CropPainter([for (final p in _pts) toPx(p)], valid: valid, dimRect: r),
+                              painter: _CropPainter(_outline(quad, toPx), valid: valid, dimRect: r),
                             ),
                           ),
                           for (var i = 0; i < 4; i++)
@@ -112,7 +137,12 @@ class _CropEditorState extends State<CropEditor> {
                                 label: l.scanCorner(i + 1),
                                 child: GestureDetector(
                                   onPanStart: (_) => setState(() => _dragging = i),
-                                  onPanUpdate: (d) => setState(() => _pts = [..._pts]..[i] = toN(toPx(_pts[i]) + d.delta)),
+                                  onPanUpdate: (d) => setState(() {
+                                    _pts = [..._pts]..[i] = toN(toPx(_pts[i]) + d.delta);
+                                    // A corner moved far from where it was detected: detection was wrong there,
+                                    // so its measured curvature is too; straight sides from now on.
+                                    if (_pts[i].dist(_detected[i]) > .03) _bend = null;
+                                  }),
                                   onPanEnd: (_) => setState(() => _dragging = null),
                                   child: Container(
                                     width: 48,
@@ -156,7 +186,14 @@ class _CropEditorState extends State<CropEditor> {
                   Row(
                     children: [
                       Expanded(
-                        child: _DarkButton(icon: Icons.crop_free_rounded, label: l.scanFullPage, onTap: () => setState(() => _pts = Quad.full.points)),
+                        child: _DarkButton(
+                          icon: Icons.crop_free_rounded,
+                          label: l.scanFullPage,
+                          onTap: () => setState(() {
+                            _pts = _detected = Quad.full.points;
+                            _bend = null;
+                          }),
+                        ),
                       ),
                       const SizedBox(width: PSpace.sm),
                       Expanded(
@@ -172,7 +209,7 @@ class _CropEditorState extends State<CropEditor> {
                         ? () {
                             // Exactly these corners are what the processor warps (ScanEdit.quad): no other copy.
                             if (kDebugMode) debugPrint('[scan] crop applied: $quad on a ${_imgSize!.width.round()}×${_imgSize!.height.round()} preview');
-                            Navigator.pop(context, quad);
+                            Navigator.pop(context, PageOutline(quad, _bend));
                           }
                         : null,
                   ),

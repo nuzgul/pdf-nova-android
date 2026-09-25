@@ -13,8 +13,9 @@ enum ScanFilter { original, enhanced, document, color, grayscale, bw }
 
 /// Everything needed to (re)produce a processed page from its original photo. Plain data → isolate-safe.
 class ScanEdit {
-  const ScanEdit({this.quad = Quad.full, this.turns = 0, this.filter = ScanFilter.enhanced, this.brightness = 0, this.contrast = 1, this.sharpen = false, this.cleanup = false});
+  const ScanEdit({this.quad = Quad.full, this.bend, this.turns = 0, this.filter = ScanFilter.enhanced, this.brightness = 0, this.contrast = 1, this.sharpen = false, this.cleanup = false});
   final Quad quad;
+  final List<double>? bend; // curvature of the sides from edge detection ([coons]); null = straight
   final int turns; // clockwise quarter turns
   final ScanFilter filter;
   final double brightness; // -0.5..0.5
@@ -24,6 +25,7 @@ class ScanEdit {
 
   ScanEdit copyWith({Quad? quad, int? turns, ScanFilter? filter, double? brightness, double? contrast, bool? sharpen, bool? cleanup}) => ScanEdit(
     quad: quad ?? this.quad,
+    bend: bend,
     turns: turns ?? this.turns,
     filter: filter ?? this.filter,
     brightness: brightness ?? this.brightness,
@@ -32,7 +34,11 @@ class ScanEdit {
     cleanup: cleanup ?? this.cleanup,
   );
 
-  String get cacheKey => '${quad.toList().map((v) => v.toStringAsFixed(3)).join(',')}|$turns|${filter.name}|${brightness.toStringAsFixed(2)}|${contrast.toStringAsFixed(2)}|$sharpen|$cleanup';
+  /// The page outline from detection or the crop screen: corners plus the sides' curvature.
+  ScanEdit withOutline(Quad q, List<double>? b) => ScanEdit(quad: q, bend: b, turns: turns, filter: filter, brightness: brightness, contrast: contrast, sharpen: sharpen, cleanup: cleanup);
+
+  String get cacheKey =>
+      '${quad.toList().map((v) => v.toStringAsFixed(3)).join(',')}|${bend == null ? '-' : Object.hashAll(bend!)}|$turns|${filter.name}|${brightness.toStringAsFixed(2)}|${contrast.toStringAsFixed(2)}|$sharpen|$cleanup';
 }
 
 /// Decodes a photo, applies EXIF orientation and returns an upright image.
@@ -91,13 +97,14 @@ PreparedPhoto _prepare(Uint8List bytes, DetectOptions options, Quad? hint, doubl
   // Detection on a small copy (the detector is tuned for a few hundred pixels), refinement at working size.
   final small = work.width >= work.height ? img.copyResize(work, width: 560, interpolation: img.Interpolation.average) : img.copyResize(work, height: 560, interpolation: img.Interpolation.average);
   final found = detectDocument(_luma(small), small.width, small.height, options: options, hint: mapped);
-  final refined = found == null ? null : Detection(Quad.ordered(refineQuad(_luma(work), work.width, work.height, found.quad).points), found.confidence);
+  final outline = found == null ? null : refineOutline(_luma(work), work.width, work.height, Quad.ordered(found.quad.points));
+  final refined = outline == null ? null : Detection(outline.quad, found!.confidence, outline.bend);
   String px(Quad? q) => q == null ? '-' : q.points.map((p) => '(${(p.x * (upright.width - 1)).round()},${(p.y * (upright.height - 1)).round()})').join(' ');
   final log =
       'photo ${raw.width}×${raw.height} exif $exif → upright ${upright.width}×${upright.height}, work ${work.width}×${work.height}\n'
       'live ${hint ?? '-'} (frame aspect ${hintAspect?.toStringAsFixed(3) ?? '-'}) → photo $mapped\n'
       'detected ${found?.quad ?? '-'} score ${found?.confidence.toStringAsFixed(2) ?? '-'}\n'
-      'refined ${refined?.quad ?? '-'} = full-res px ${px(refined?.quad)}';
+      'refined ${refined?.quad ?? '-'} = full-res px ${px(refined?.quad)}, sides bend ${refined?.bend == null ? 'no' : 'max ${(refined!.bend!.map((v) => v.abs()).reduce(math.max) * 100).toStringAsFixed(1)} %'}';
   return PreparedPhoto(encode ? img.encodeJpg(work, quality: 90) : Uint8List(0), refined, hint: mapped, raw: found?.quad, log: log);
 }
 
@@ -122,7 +129,32 @@ Future<void> writeScanDebugImages(String dir, Uint8List original, Uint8List work
 
   draw(hint, img.ColorRgb8(255, 210, 0));
   draw(raw, img.ColorRgb8(230, 30, 30));
-  draw(edit.quad, img.ColorRgb8(40, 220, 90));
+  final hm = Homography.of(edit.quad);
+  for (var k = 0; k < 4 * 32; k++) {
+    // the outline that is used, curved sides included
+    NPoint along(int i) {
+      final side = i ~/ 32, t = (i % 32) / 32;
+      final (u, v) = switch (side) {
+        0 => (t, 0.0),
+        1 => (1.0, t),
+        2 => (1 - t, 1.0),
+        _ => (0.0, 1 - t),
+      };
+      final c = coons(edit.bend, u, v);
+      return hm.map(c.x, c.y);
+    }
+
+    final a = along(k), b = along((k + 1) % (4 * 32));
+    img.drawLine(
+      im,
+      x1: (a.x * (im.width - 1)).round(),
+      y1: (a.y * (im.height - 1)).round(),
+      x2: (b.x * (im.width - 1)).round(),
+      y2: (b.y * (im.height - 1)).round(),
+      color: img.ColorRgb8(40, 220, 90),
+      thickness: 4,
+    );
+  }
   File('$dir/03_detected_quad.jpg').writeAsBytesSync(img.encodeJpg(im, quality: 85));
   File('$dir/04_warped.jpg').writeAsBytesSync(_process(work, edit.copyWith(filter: ScanFilter.original, cleanup: false), 2339, 90).jpeg);
   File('$dir/05_enhanced.jpg').writeAsBytesSync(_process(work, edit, 2339, 90).jpeg);
@@ -132,7 +164,7 @@ Future<void> writeScanDebugImages(String dir, Uint8List original, Uint8List work
   var im = decodeUpright(original);
   // 8-bit RGB from here on (gallery PNGs can be RGBA, 16-bit or palette).
   if (im.numChannels == 4 || im.hasPalette || im.format != img.Format.uint8) im = im.convert(format: img.Format.uint8, numChannels: 3);
-  im = _warp(im, e.quad, maxLongEdge);
+  im = _warp(im, e.quad, e.bend, maxLongEdge);
   if (e.turns % 4 != 0) im = img.copyRotate(im, angle: 90 * (e.turns % 4));
   if (e.cleanup || e.filter == ScanFilter.bw || e.filter == ScanFilter.document || e.filter == ScanFilter.enhanced) _normalizeBackground(im);
   switch (e.filter) {
@@ -157,48 +189,43 @@ Future<void> writeScanDebugImages(String dir, Uint8List original, Uint8List work
   return (jpeg: img.encodeJpg(im, quality: quality), width: im.width, height: im.height);
 }
 
-/// Four-point perspective transform (homography): the quad becomes the whole output image, so nothing outside
-/// the page is kept. Output proportions are the page's real ones ([pageAspect]; the longest top/bottom side ×
-/// longest left/right side when that estimate isn't usable), at the resolution of the longest side, capped at
-/// [maxLongEdge]. A small inset (0.2 % of the short side, 2–6 px) drops the seam where paper meets background.
-img.Image _warp(img.Image im, Quad q, int maxLongEdge) {
+/// Four-point perspective transform (homography), following curved sides when the page isn't flat ([coons]): the
+/// outline becomes the whole output image, so nothing outside the page is kept. Output proportions are the page's
+/// real ones ([pageAspect], snapped to A4 / Letter / Legal / ID-1 when within 3.5 %; the longest top/bottom side ×
+/// longest left/right side when no estimate), at the resolution of the longest side, capped at [maxLongEdge].
+/// A small inset (0.2 % of the short side, 2–6 px) drops the seam where paper meets background, and [_trimEdges]
+/// removes any strip of background that is left.
+img.Image _warp(img.Image im, Quad q, List<double>? bend, int maxLongEdge) {
   var out = im;
-  if (q.maxCornerDistance(Quad.full) >= .002) {
+  if (q.maxCornerDistance(Quad.full) >= .002 || bend != null) {
     final sw = im.width, sh = im.height, ch = im.numChannels.clamp(1, 3);
     final c = [for (final n in q.points) (x: n.x * (sw - 1), y: n.y * (sh - 1))];
     double d(int i, int j) => math.sqrt(math.pow(c[i].x - c[j].x, 2) + math.pow(c[i].y - c[j].y, 2));
     final sidesW = math.max(d(0, 1), d(3, 2)), sidesH = math.max(d(0, 3), d(1, 2));
     // Tilt shortens the sides leaning away from the camera (a 40° tilt made A4 come out almost square).
     final byPerspective = pageAspect(q, sw, sh);
-    final ratio = byPerspective == null ? sidesW / sidesH : byPerspective.clamp(sidesW / sidesH / 1.8, sidesW / sidesH * 1.8);
+    var ratio = byPerspective == null ? sidesW / sidesH : byPerspective.clamp(sidesW / sidesH / 1.8, sidesW / sidesH * 1.8);
+    for (final paper in const [210 / 297, 8.5 / 11, 8.5 / 14, 53.98 / 85.6]) {
+      for (final r in [paper, 1 / paper]) {
+        if ((ratio / r - 1).abs() < .035) ratio = r; // a sheet of paper or a card: its exact proportions
+      }
+    }
     final ow = math.max(sidesW, sidesH * ratio), oh = ow / ratio;
     final s = math.min(1.0, maxLongEdge / math.max(ow, oh));
     final w = math.max(16, (ow * s).round()), h = math.max(16, (oh * s).round());
     final t = (math.min(w, h) * .002).round().clamp(2, 6);
-    // Unit square → quad projective map (Heckbert 1989): (u, v) → ((a·u + b·v + c) / z, (d·u + e·v + f) / z),
-    // z = g·u + h·v + 1, with (0,0) → TL, (1,0) → TR, (1,1) → BR, (0,1) → BL.
-    final (x0, y0, x1, y1, x2, y2, x3, y3) = (c[0].x, c[0].y, c[1].x, c[1].y, c[2].x, c[2].y, c[3].x, c[3].y);
-    final sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3;
-    double a, b, cx, dd, e, f, g = 0, hh = 0;
-    if (sx.abs() < 1e-9 && sy.abs() < 1e-9) {
-      (a, b, cx, dd, e, f) = (x1 - x0, x3 - x0, x0, y1 - y0, y3 - y0, y0); // parallelogram: affine
-    } else {
-      final dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2;
-      final den = dx1 * dy2 - dx2 * dy1;
-      g = (sx * dy2 - dx2 * sy) / den;
-      hh = (dx1 * sy - sx * dy1) / den;
-      (a, b, cx, dd, e, f) = (x1 - x0 + g * x1, x3 - x0 + hh * x3, x0, y1 - y0 + g * y1, y3 - y0 + hh * y3, y0);
-    }
+    final hm = Homography.of(q);
     final order = ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb;
     final src = im.getBytes(order: order);
     final dst = Uint8List(w * h * ch);
     var o = 0;
     for (var y = 0; y < h; y++) {
-      final v = (y + t) / (h - 1 + 2 * t);
+      final r = (y + t) / (h - 1 + 2 * t);
       for (var x = 0; x < w; x++) {
-        final u = (x + t) / (w - 1 + 2 * t);
-        final z = g * u + hh * v + 1;
-        final px = ((a * u + b * v + cx) / z).clamp(0.0, sw - 1.0), py = ((dd * u + e * v + f) / z).clamp(0.0, sh - 1.0);
+        final u = coons(bend, (x + t) / (w - 1 + 2 * t), r);
+        final z = hm.g * u.x + hm.h * u.y + 1;
+        final px = ((hm.a * u.x + hm.b * u.y + hm.c) / z * (sw - 1)).clamp(0.0, sw - 1.0);
+        final py = ((hm.d * u.x + hm.e * u.y + hm.f) / z * (sh - 1)).clamp(0.0, sh - 1.0);
         final ix = math.min(px.floor(), sw - 2), iy = math.min(py.floor(), sh - 2);
         final fx = px - ix, fy = py - iy;
         final i00 = (iy * sw + ix) * ch, i10 = i00 + ch, i01 = i00 + sw * ch, i11 = i01 + ch;
@@ -209,7 +236,7 @@ img.Image _warp(img.Image im, Quad q, int maxLongEdge) {
         }
       }
     }
-    return img.Image.fromBytes(width: w, height: h, bytes: dst.buffer, numChannels: ch, order: order);
+    return _trimEdges(img.Image.fromBytes(width: w, height: h, bytes: dst.buffer, numChannels: ch, order: order));
   }
   final long = math.max(out.width, out.height);
   if (long > maxLongEdge) {
@@ -218,6 +245,44 @@ img.Image _warp(img.Image im, Quad q, int maxLongEdge) {
         : img.copyResize(out, height: maxLongEdge, interpolation: img.Interpolation.average);
   }
   return out;
+}
+
+/// Last safeguard after the warp: removes up to 1.5 % per side of rows/columns that are clearly not paper (over a
+/// third of their pixels far darker than the page's paper level). Geometry does the real work; this only catches
+/// a thin strip of desk the edge fit missed.
+img.Image _trimEdges(img.Image im) {
+  final w = im.width, h = im.height;
+  final l = _luma(im);
+  final centre = <int>[
+    for (var y = h ~/ 5; y < h * 4 ~/ 5; y += 4)
+      for (var x = w ~/ 5; x < w * 4 ~/ 5; x += 4) l[y * w + x],
+  ]..sort();
+  if (centre.isEmpty) return im;
+  final dark = centre[(centre.length * .9).floor()] * .62; // well below the paper level
+  bool background(int x0, int y0, int dx, int dy, int n) {
+    var count = 0;
+    for (var i = 0; i < n; i++) {
+      if (l[(y0 + dy * i) * w + x0 + dx * i] < dark) count++;
+    }
+    return count > n / 3;
+  }
+
+  final maxX = (w * .015).floor(), maxY = (h * .015).floor();
+  var top = 0, bottom = 0, left = 0, right = 0;
+  while (top < maxY && background(0, top, 1, 0, w)) {
+    top++;
+  }
+  while (bottom < maxY && background(0, h - 1 - bottom, 1, 0, w)) {
+    bottom++;
+  }
+  while (left < maxX && background(left, 0, 0, 1, h)) {
+    left++;
+  }
+  while (right < maxX && background(w - 1 - right, 0, 0, 1, h)) {
+    right++;
+  }
+  if (top + bottom + left + right == 0) return im;
+  return img.copyCrop(im, x: left, y: top, width: w - left - right, height: h - top - bottom);
 }
 
 /// Width / height of the real page from its perspective outline in a [w]×[h] photo (Zhang & He 2007,

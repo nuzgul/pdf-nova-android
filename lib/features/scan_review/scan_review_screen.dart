@@ -30,13 +30,13 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
   }
 
   Future<void> _crop(ScanPage page) async {
-    final q = await Navigator.of(context).push<Quad>(
+    final o = await Navigator.of(context).push<PageOutline>(
       MaterialPageRoute(
         fullscreenDialog: true,
-        builder: (_) => CropEditor(photoPath: page.viewPath, initial: page.edit.quad, options: detectOptionsFor(ref.read(scanSessionProvider).mode)),
+        builder: (_) => CropEditor(photoPath: page.viewPath, initial: page.edit.quad, bend: page.edit.bend, options: detectOptionsFor(ref.read(scanSessionProvider).mode)),
       ),
     );
-    if (q != null) ref.read(scanSessionProvider.notifier).updateEdit(page.id, (e) => e.copyWith(quad: q));
+    if (o != null) ref.read(scanSessionProvider.notifier).updateEdit(page.id, (e) => e.withOutline(o.quad, o.bend));
   }
 
   Future<void> _delete(ScanPage page) async {

@@ -241,13 +241,13 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   Future<void> _cropPage(String id) async {
     final page = ref.read(scanSessionProvider).pages.where((e) => e.id == id).firstOrNull;
     if (page == null || !mounted) return;
-    final q = await Navigator.of(context).push<Quad>(
+    final o = await Navigator.of(context).push<PageOutline>(
       MaterialPageRoute(
         fullscreenDialog: true,
-        builder: (_) => CropEditor(photoPath: page.photoPath, initial: page.edit.quad, options: detectOptionsFor(_mode)),
+        builder: (_) => CropEditor(photoPath: page.viewPath, initial: page.edit.quad, bend: page.edit.bend, options: detectOptionsFor(_mode)),
       ),
     );
-    if (q != null) ref.read(scanSessionProvider.notifier).updateEdit(id, (e) => e.copyWith(quad: q));
+    if (o != null) ref.read(scanSessionProvider.notifier).updateEdit(id, (e) => e.withOutline(o.quad, o.bend));
   }
 
   /// Multi-page modes (batch, book) and an ID card still missing its back keep the camera open after a page;

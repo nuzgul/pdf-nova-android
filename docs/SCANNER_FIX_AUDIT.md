@@ -114,3 +114,20 @@ filters); review preview 0.7 s (was 1.9 s). Release builds are AOT-compiled and 
 
 Not verified here: a physical phone with real paper (the emulator camera shows a synthetic room). The device
 steps to run: acceptance tests 1–5 of the request, with a debug build for the `[scan]` log and stage images.
+
+## Round 2 (same day): pages that aren't flat, harder desks
+
+Report after round 1: "still some background, image not flat enough". Causes found with new test scenes
+(`scanner_geometry_test.dart`: curled page, light desk, wood grain):
+
+| Symptom | Root cause | Fix |
+|---|---|---|
+| Curled or bulging paper: lines still bowed, desk visible along bowed edges | Every side was a straight line | `refineOutline` fits a cubic per side and the warp follows it: homography of the corners + a Coons patch of the side offsets (`coons`, `ScanEdit.bend`). The crop screen draws the curved outline and keeps it for small corner moves (dropped past 3 %) |
+| A strongly curled page detected at a ruled line | Candidate scoring looked for the edge within 2 px of each straight side, nearest first | Scoring searches across each side up to 6 % of its length for the most edge-like spot (strongest paper-vs-background difference). Printed lines have paper on both sides and lose |
+| Refined corners off on textured desks | Min/max edge test broken by one bright grain pixel | 7 samples each side, second-darkest inside vs second-brightest outside; coarse then fine passes |
+| Thin strip of desk left after all that | No last check | `_trimEdges`: up to 1.5 % per side of rows/columns that are clearly not paper |
+| Sheet proportions slightly off | Estimate only | Snap to A4 / Letter / Legal / ID-1 within 3.5 % |
+
+Results: curled page (1.2 cm bulge) line bow 0.95 % → 0.32 % (the metric's pixel resolution); strongly curled +
+18° tilt + rotation on wood grain: corners within 0.1 %, flat, no desk (emulator, 3000×4000 import); light desk
+and wood grain corners within 0.6 %. 158 host tests pass.

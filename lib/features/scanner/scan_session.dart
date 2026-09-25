@@ -120,11 +120,7 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
       }
       final d = r.detection;
       final pages = [...state.pages];
-      pages[i] = pages[i].copyWith(
-        workPath: work,
-        edit: d == null ? null : pages[i].edit.copyWith(quad: d.quad),
-        autoDetected: d != null,
-      );
+      pages[i] = pages[i].copyWith(workPath: work, edit: d == null ? null : pages[i].edit.withOutline(d.quad, d.bend), autoDetected: d != null);
       state = state.copyWith(pages: pages);
       if (kDebugMode) _debugImages(pages[i], hint: r.hint, raw: r.raw);
     } catch (e) {
