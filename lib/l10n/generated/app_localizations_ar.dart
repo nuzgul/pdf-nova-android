@@ -2769,7 +2769,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get redactClearAll => 'مسح كل التحديدات';
 
   @override
-  String get redactHint => 'اسحب لتحديد منطقة. انقر على تحديد لإزالته.';
+  String get redactHint =>
+      'اسحب على الصفحة لإضافة مربع. انقر على مربع لتحريكه أو تغيير حجمه أو حذفه.';
 
   @override
   String get redactArea => 'منطقة منقّحة';
@@ -2785,11 +2786,9 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'تنقيح $count منطقة',
-      few: 'تنقيح $count مناطق',
-      two: 'تنقيح منطقتين',
-      one: 'تنقيح منطقة واحدة',
-      zero: 'تنقيح',
+      other: 'تطبيق $count عمليات حجب',
+      one: 'تطبيق حجب واحد',
+      zero: 'تطبيق الحجب',
     );
     return '$_temp0';
   }
@@ -4107,7 +4106,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get formFieldSignature => 'توقيع';
 
   @override
-  String get formDrawHint => 'اسحب على الصفحة لرسم حقل. اضغط على حقل لحذفه.';
+  String get formDrawHint =>
+      'اسحب على الصفحة لرسم حقل. انقر على حقل لتحريكه أو تغيير حجمه أو حذفه.';
 
   @override
   String get linkTargetTitle => 'الربط إلى';
@@ -4145,7 +4145,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get linkDrawHint =>
-      'اسحب فوق منطقة من الصفحة لجعلها رابطاً. اضغط على رابط لحذفه.';
+      'اضغط مطولًا أو انقر مرتين على النص لتحديده، أو اسحب فوق أي منطقة. انقر على رابط لتحريكه أو تغيير حجمه أو تعديله أو حذفه.';
 
   @override
   String get toolTypicalUse => 'استخدام نموذجي';
@@ -4359,4 +4359,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String settingsSaveLocationNow(String path) {
     return 'ستُحفظ الملفات الجديدة في $path';
   }
+
+  @override
+  String get commonEdit => 'تعديل';
+
+  @override
+  String get linkHighlight => 'تظليل';
+
+  @override
+  String get linkAddLink => 'إضافة رابط';
+
+  @override
+  String linksSaveChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حفظ $count تغييرات',
+      one: 'حفظ تغيير واحد',
+      zero: 'حفظ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get redactPreviewBanner =>
+      'معاينة: لم يُحذف شيء بعد. اضبط المربعات، ثم انقر «تطبيق الحجب» لحذف المحتوى نهائيًا.';
+
+  @override
+  String get redactPreviewLabel => 'معاينة';
+
+  @override
+  String get redactDone => 'تم تطبيق الحجب';
 }

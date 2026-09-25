@@ -4969,7 +4969,7 @@ abstract class AppLocalizations {
   /// No description provided for @redactHint.
   ///
   /// In en, this message translates to:
-  /// **'Drag to mark an area. Tap a mark to remove it.'**
+  /// **'Drag on the page to add a box. Tap a box to move, resize or delete it.'**
   String get redactHint;
 
   /// No description provided for @redactArea.
@@ -4993,7 +4993,7 @@ abstract class AppLocalizations {
   /// No description provided for @redactApply.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Redact} =1{Redact 1 area} other{Redact {count} areas}}'**
+  /// **'{count, plural, =0{Apply redactions} =1{Apply 1 redaction} other{Apply {count} redactions}}'**
   String redactApply(int count);
 
   /// No description provided for @redactMatches.
@@ -7063,7 +7063,7 @@ abstract class AppLocalizations {
   /// No description provided for @formDrawHint.
   ///
   /// In en, this message translates to:
-  /// **'Drag on the page to draw a field. Tap a field to remove it.'**
+  /// **'Drag on the page to draw a field. Tap a field to move, resize or delete it.'**
   String get formDrawHint;
 
   /// No description provided for @linkTargetTitle.
@@ -7111,7 +7111,7 @@ abstract class AppLocalizations {
   /// No description provided for @linkDrawHint.
   ///
   /// In en, this message translates to:
-  /// **'Drag over an area of the page to make it a link. Tap a link to remove it.'**
+  /// **'Long-press or double-tap text to select it, or drag over any area. Tap a link to move, resize, edit or delete it.'**
   String get linkDrawHint;
 
   /// No description provided for @toolTypicalUse.
@@ -7221,6 +7221,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New files will be saved to {path}'**
   String settingsSaveLocationNow(String path);
+
+  /// No description provided for @commonEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get commonEdit;
+
+  /// No description provided for @linkHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight'**
+  String get linkHighlight;
+
+  /// No description provided for @linkAddLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Add link'**
+  String get linkAddLink;
+
+  /// No description provided for @linksSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Save} =1{Save 1 change} other{Save {count} changes}}'**
+  String linksSaveChanges(int count);
+
+  /// No description provided for @redactPreviewBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview: nothing is removed yet. Adjust the boxes, then tap Apply redactions to remove the content for good.'**
+  String get redactPreviewBanner;
+
+  /// No description provided for @redactPreviewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get redactPreviewLabel;
+
+  /// No description provided for @redactDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Redactions applied'**
+  String get redactDone;
 }
 
 class _AppLocalizationsDelegate

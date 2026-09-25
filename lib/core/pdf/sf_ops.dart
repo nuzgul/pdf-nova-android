@@ -500,9 +500,29 @@ class NewLink {
   final int? toPage;
 }
 
-Future<Uint8List> addLinks(Uint8List pdf, List<NewLink> links, {String? password}) => Isolate.run(() {
+/// Link and highlight changes in one pass: [remove] deletes the existing link annotations at those places (the
+/// closest link within 4 pt of each rectangle), [add] adds links, [highlights] adds yellow highlight annotations.
+/// Rectangles are page points as displayed (top-left origin). An existing link that was moved or edited is a
+/// remove plus an add.
+Future<Uint8List> editLinks(Uint8List pdf, {List<NewLink> add = const [], List<(int, Rect)> remove = const [], List<(int, Rect)> highlights = const [], String? password}) => Isolate.run(() {
   final doc = _open(pdf, password);
-  for (final l in links) {
+  for (final (pageIndex, rect) in remove) {
+    final annots = doc.pages[pageIndex].annotations;
+    sf.PdfAnnotation? best;
+    var bestD = 4.0;
+    for (var i = 0; i < annots.count; i++) {
+      final a = annots[i];
+      if (a is! sf.PdfLinkAnnotation && a is! sf.PdfTextWebLink) continue;
+      final b = a.bounds;
+      final d = [b.left - rect.left, b.top - rect.top, b.right - rect.right, b.bottom - rect.bottom].map((v) => v.abs()).reduce((x, y) => x > y ? x : y);
+      if (d < bestD) {
+        best = a;
+        bestD = d;
+      }
+    }
+    if (best != null) annots.remove(best);
+  }
+  for (final l in add) {
     final page = doc.pages[l.page];
     // Invisible border, like links in any document.
     if (l.uri != null) {
@@ -510,6 +530,9 @@ Future<Uint8List> addLinks(Uint8List pdf, List<NewLink> links, {String? password
     } else {
       page.annotations.add(sf.PdfDocumentLinkAnnotation(l.rect, sf.PdfDestination(doc.pages[l.toPage!.clamp(0, doc.pages.count - 1)]))..border = sf.PdfAnnotationBorder(0));
     }
+  }
+  for (final (pageIndex, rect) in highlights) {
+    doc.pages[pageIndex].annotations.add(sf.PdfTextMarkupAnnotation(rect, '', sf.PdfColor(255, 214, 0), textMarkupAnnotationType: sf.PdfTextMarkupAnnotationType.highlight));
   }
   return _save(doc);
 });

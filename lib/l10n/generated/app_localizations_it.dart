@@ -2772,7 +2772,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get redactHint =>
-      'Trascina per segnare un’area. Tocca un segno per rimuoverlo.';
+      'Trascina sulla pagina per aggiungere un riquadro. Toccalo per spostarlo, ridimensionarlo o eliminarlo.';
 
   @override
   String get redactArea => 'Area oscurata';
@@ -2788,9 +2788,9 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Oscura $count aree',
-      one: 'Oscura 1 area',
-      zero: 'Oscura',
+      other: 'Applica $count oscuramenti',
+      one: 'Applica 1 oscuramento',
+      zero: 'Applica oscuramento',
     );
     return '$_temp0';
   }
@@ -4100,7 +4100,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get formDrawHint =>
-      'Trascina sulla pagina per disegnare un campo. Tocca un campo per rimuoverlo.';
+      'Trascina sulla pagina per disegnare un campo. Tocca un campo per spostarlo, ridimensionarlo o eliminarlo.';
 
   @override
   String get linkTargetTitle => 'Collega a';
@@ -4136,7 +4136,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get linkDrawHint =>
-      'Trascina su un\'area della pagina per trasformarla in un link. Tocca un link per rimuoverlo.';
+      'Tieni premuto o tocca due volte il testo per selezionarlo, oppure trascina su un’area. Tocca un link per spostarlo, ridimensionarlo, modificarlo o eliminarlo.';
 
   @override
   String get toolTypicalUse => 'Uso tipico';
@@ -4348,4 +4348,35 @@ class AppLocalizationsIt extends AppLocalizations {
   String settingsSaveLocationNow(String path) {
     return 'I nuovi file verranno salvati in $path';
   }
+
+  @override
+  String get commonEdit => 'Modifica';
+
+  @override
+  String get linkHighlight => 'Evidenzia';
+
+  @override
+  String get linkAddLink => 'Aggiungi link';
+
+  @override
+  String linksSaveChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Salva $count modifiche',
+      one: 'Salva 1 modifica',
+      zero: 'Salva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get redactPreviewBanner =>
+      'Anteprima: non è stato ancora rimosso nulla. Regola i riquadri, poi tocca Applica per eliminare il contenuto per sempre.';
+
+  @override
+  String get redactPreviewLabel => 'Anteprima';
+
+  @override
+  String get redactDone => 'Oscuramento applicato';
 }

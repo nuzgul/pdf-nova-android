@@ -2786,7 +2786,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get redactHint =>
-      'Faites glisser pour marquer une zone. Touchez une marque pour la retirer.';
+      'Faites glisser sur la page pour ajouter un rectangle. Touchez-le pour le déplacer, le redimensionner ou le supprimer.';
 
   @override
   String get redactArea => 'Zone caviardée';
@@ -2802,9 +2802,9 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Caviarder $count zones',
-      one: 'Caviarder 1 zone',
-      zero: 'Caviarder',
+      other: 'Appliquer $count caviardages',
+      one: 'Appliquer 1 caviardage',
+      zero: 'Appliquer le caviardage',
     );
     return '$_temp0';
   }
@@ -4117,7 +4117,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get formDrawHint =>
-      'Faites glisser sur la page pour tracer un champ. Touchez un champ pour le supprimer.';
+      'Faites glisser sur la page pour dessiner un champ. Touchez un champ pour le déplacer, le redimensionner ou le supprimer.';
 
   @override
   String get linkTargetTitle => 'Lien vers';
@@ -4153,7 +4153,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get linkDrawHint =>
-      'Faites glisser sur une zone de la page pour en faire un lien. Touchez un lien pour le supprimer.';
+      'Appui long ou double-tap sur du texte pour le sélectionner, ou faites glisser sur une zone. Touchez un lien pour le déplacer, le redimensionner, le modifier ou le supprimer.';
 
   @override
   String get toolTypicalUse => 'Exemple d’utilisation';
@@ -4367,4 +4367,35 @@ class AppLocalizationsFr extends AppLocalizations {
   String settingsSaveLocationNow(String path) {
     return 'Les nouveaux fichiers seront enregistrés dans $path';
   }
+
+  @override
+  String get commonEdit => 'Modifier';
+
+  @override
+  String get linkHighlight => 'Surligner';
+
+  @override
+  String get linkAddLink => 'Ajouter un lien';
+
+  @override
+  String linksSaveChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enregistrer $count modifications',
+      one: 'Enregistrer 1 modification',
+      zero: 'Enregistrer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get redactPreviewBanner =>
+      'Aperçu : rien n’est encore supprimé. Ajustez les rectangles, puis touchez Appliquer pour supprimer définitivement le contenu.';
+
+  @override
+  String get redactPreviewLabel => 'Aperçu';
+
+  @override
+  String get redactDone => 'Caviardage appliqué';
 }

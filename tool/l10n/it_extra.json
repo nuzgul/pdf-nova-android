@@ -227,7 +227,7 @@
  "formFieldMultiline": "Paragrafo",
  "formFieldCheckbox": "Casella",
  "formFieldSignature": "Firma",
- "formDrawHint": "Trascina sulla pagina per disegnare un campo. Tocca un campo per rimuoverlo.",
+ "formDrawHint": "Trascina sulla pagina per disegnare un campo. Tocca un campo per spostarlo, ridimensionarlo o eliminarlo.",
  "linkTargetTitle": "Collega a",
  "linkWebsite": "Sito web",
  "linkEmail": "Email",
@@ -235,7 +235,7 @@
  "linkPage": "Pagina",
  "linkToPage": "Pagina {page}",
  "linksAction": "{count, plural, =0{Aggiungi link} =1{Aggiungi 1 link} other{Aggiungi {count} link}}",
- "linkDrawHint": "Trascina su un'area della pagina per trasformarla in un link. Tocca un link per rimuoverlo.",
+ "linkDrawHint": "Tieni premuto o tocca due volte il testo per selezionarlo, oppure trascina su un’area. Tocca un link per spostarlo, ridimensionarlo, modificarlo o eliminarlo.",
  "toolTypicalUse": "Uso tipico",
  "toolOpen": "Apri strumento",
  "toolInfoFor": "Informazioni su {tool}",
@@ -275,5 +275,14 @@
  "settingsSaveLocationPickBody": "Salva in una cartella a tua scelta, sul telefono o su una scheda SD.",
  "settingsSaveLocationAppOnly": "Solo in Paperly",
  "settingsSaveLocationAppOnlyBody": "I file restano nella libreria privata dell’app. Usa Condividi o Salva sul dispositivo per copiarne uno.",
- "settingsSaveLocationNow": "I nuovi file verranno salvati in {path}"
+ "settingsSaveLocationNow": "I nuovi file verranno salvati in {path}",
+ "commonEdit": "Modifica",
+ "linkHighlight": "Evidenzia",
+ "linkAddLink": "Aggiungi link",
+ "linksSaveChanges": "{count, plural, =0{Salva} =1{Salva 1 modifica} other{Salva {count} modifiche}}",
+ "redactHint": "Trascina sulla pagina per aggiungere un riquadro. Toccalo per spostarlo, ridimensionarlo o eliminarlo.",
+ "redactApply": "{count, plural, =0{Applica oscuramento} =1{Applica 1 oscuramento} other{Applica {count} oscuramenti}}",
+ "redactPreviewBanner": "Anteprima: non è stato ancora rimosso nulla. Regola i riquadri, poi tocca Applica per eliminare il contenuto per sempre.",
+ "redactPreviewLabel": "Anteprima",
+ "redactDone": "Oscuramento applicato"
 }

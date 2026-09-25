@@ -2768,7 +2768,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get redactHint =>
-      'Arrastra para marcar una zona. Toca una marca para quitarla.';
+      'Arrastra en la página para añadir un recuadro. Tócalo para moverlo, cambiar su tamaño o borrarlo.';
 
   @override
   String get redactArea => 'Zona censurada';
@@ -2784,9 +2784,9 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Censurar $count zonas',
-      one: 'Censurar 1 zona',
-      zero: 'Censurar',
+      other: 'Aplicar $count censuras',
+      one: 'Aplicar 1 censura',
+      zero: 'Aplicar censura',
     );
     return '$_temp0';
   }
@@ -4100,7 +4100,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get formDrawHint =>
-      'Arrastra sobre la página para dibujar un campo. Toca un campo para quitarlo.';
+      'Arrastra en la página para dibujar un campo. Toca un campo para moverlo, cambiar su tamaño o borrarlo.';
 
   @override
   String get linkTargetTitle => 'Enlazar a';
@@ -4136,7 +4136,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get linkDrawHint =>
-      'Arrastra sobre una zona de la página para convertirla en enlace. Toca un enlace para quitarlo.';
+      'Mantén pulsado o toca dos veces un texto para seleccionarlo, o arrastra sobre cualquier zona. Toca un enlace para moverlo, cambiar su tamaño, editarlo o borrarlo.';
 
   @override
   String get toolTypicalUse => 'Uso típico';
@@ -4347,4 +4347,35 @@ class AppLocalizationsEs extends AppLocalizations {
   String settingsSaveLocationNow(String path) {
     return 'Los archivos nuevos se guardarán en $path';
   }
+
+  @override
+  String get commonEdit => 'Editar';
+
+  @override
+  String get linkHighlight => 'Resaltar';
+
+  @override
+  String get linkAddLink => 'Añadir enlace';
+
+  @override
+  String linksSaveChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Guardar $count cambios',
+      one: 'Guardar 1 cambio',
+      zero: 'Guardar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get redactPreviewBanner =>
+      'Vista previa: aún no se elimina nada. Ajusta los recuadros y toca Aplicar para eliminar el contenido para siempre.';
+
+  @override
+  String get redactPreviewLabel => 'Vista previa';
+
+  @override
+  String get redactDone => 'Censura aplicada';
 }

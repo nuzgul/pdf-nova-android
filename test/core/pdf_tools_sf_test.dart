@@ -55,7 +55,7 @@ void main() {
   });
 
   test('links: a web link and a jump to page 3', () async {
-    final out = await addLinks(await threePages(), const [
+    final out = await editLinks(await threePages(), add: const [
       NewLink(0, Rect.fromLTWH(50, 50, 120, 20), uri: 'https://paperly.app'),
       NewLink(0, Rect.fromLTWH(50, 90, 120, 20), toPage: 2),
     ]);
@@ -66,6 +66,25 @@ void main() {
     // A saved web link reads back as a PdfTextWebLink.
     expect(kinds.whereType<sf.PdfTextWebLink>().single.url, 'https://paperly.app');
     expect(doc.pages.indexOf(kinds.whereType<sf.PdfDocumentLinkAnnotation>().single.destination!.page), 2);
+    doc.dispose();
+  });
+
+  test('links: existing links are edited (moved, new target) or removed; a highlight is added', () async {
+    final first = await editLinks(await threePages(), add: const [
+      NewLink(0, Rect.fromLTWH(50, 50, 120, 20), uri: 'https://old.example'),
+      NewLink(0, Rect.fromLTWH(50, 90, 120, 20), toPage: 2),
+    ]);
+    final out = await editLinks(
+      first,
+      remove: const [(0, Rect.fromLTWH(51, 49, 120, 20)), (0, Rect.fromLTWH(50, 90, 120, 20))], // within 4 pt is the same link
+      add: const [NewLink(0, Rect.fromLTWH(60, 200, 100, 20), uri: 'https://new.example')],
+      highlights: const [(0, Rect.fromLTWH(40, 300, 200, 14))],
+    );
+    final doc = sf.PdfDocument(inputBytes: out);
+    final annots = [for (var i = 0; i < doc.pages[0].annotations.count; i++) doc.pages[0].annotations[i]];
+    expect(annots.whereType<sf.PdfTextWebLink>().map((a) => a.url), ['https://new.example']);
+    expect(annots.whereType<sf.PdfDocumentLinkAnnotation>(), isEmpty);
+    expect(annots.whereType<sf.PdfTextMarkupAnnotation>().single.textMarkupAnnotationType, sf.PdfTextMarkupAnnotationType.highlight);
     doc.dispose();
   });
 

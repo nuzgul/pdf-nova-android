@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:flutter/gestures.dart' show DeviceGestureSettings;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:pdfrx/pdfrx.dart';
@@ -10,15 +10,14 @@ import '../../core/database/database.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/files/document_repository.dart';
 import '../../core/pdf/pdf_ops.dart';
+import '../../core/pdf/pdfium_edit.dart';
 import '../../core/pdf/sf_ops.dart';
+import '../../core/pdf/table_extract.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../pdf_editor/editor_workspace.dart' show EditorPageBar;
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
-import 'pdf_tools_screens.dart' show ToolInfoCard;
-
-/// A box drawn on a page: [rect] in page points as displayed (top-left origin).
-typedef PageBox = ({int page, Rect rect, String label, Color color});
+import 'box_editor.dart';
 
 /// Opens [doc] once for the page views of a box-placing tool.
 mixin _PageDoc<T extends StatefulWidget> on State<T> {
@@ -44,98 +43,20 @@ mixin _PageDoc<T extends StatefulWidget> on State<T> {
   }
 }
 
-/// The page, with its boxes; drag to draw a new one, tap a box to remove it.
-class PageBoxCanvas extends StatefulWidget {
-  const PageBoxCanvas({super.key, required this.doc, required this.pageIndex, required this.boxes, required this.onAdd, required this.onRemove});
-  final PdfDocument doc;
-  final int pageIndex;
-  final List<PageBox> boxes; // this page's boxes
-  final ValueChanged<Rect> onAdd;
-  final ValueChanged<PageBox> onRemove;
-  @override
-  State<PageBoxCanvas> createState() => _PageBoxCanvasState();
-}
-
-class _PageBoxCanvasState extends State<PageBoxCanvas> {
-  Offset? _a, _b;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.pc;
-    final page = widget.doc.pages[widget.pageIndex];
-    return AspectRatio(
-      aspectRatio: page.width / page.height,
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final k = box.maxWidth / page.width;
-          Rect s(Rect r) => Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
-          // A smaller slop than the list around it: a short or mostly vertical drag draws a box instead of scrolling.
-          final mq = MediaQuery.of(context);
-          return MediaQuery(
-            data: mq.copyWith(gestureSettings: const DeviceGestureSettings(touchSlop: 4)),
-            child: GestureDetector(
-              onTapUp: (d) {
-                final pt = d.localPosition / k;
-                final hit = widget.boxes.where((b) => b.rect.inflate(4).contains(pt)).lastOrNull;
-                if (hit != null) widget.onRemove(hit);
-              },
-              onPanStart: (d) => setState(() => _a = _b = d.localPosition / k),
-              onPanUpdate: (d) => setState(() => _b = d.localPosition / k),
-              onPanEnd: (_) {
-                final a = _a, b = _b;
-                setState(() => _a = _b = null);
-                if (a != null && b != null && (a - b).distance > 6) widget.onAdd(Rect.fromPoints(a, b).intersect(Offset.zero & Size(page.width, page.height)));
-              },
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(color: Colors.white, boxShadow: PShadow.modal(c)),
-                      child: PdfPageView(document: widget.doc, pageNumber: widget.pageIndex + 1, maximumDpi: 200),
-                    ),
-                  ),
-                  for (final b in widget.boxes)
-                    Positioned.fromRect(
-                      rect: s(b.rect),
-                      child: Semantics(
-                        label: b.label,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: b.color.withValues(alpha: .15),
-                            border: Border.all(color: b.color, width: 1.5),
-                          ),
-                          alignment: Alignment.topLeft,
-                          child: Text(
-                            b.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.clip,
-                            style: PType.micro.copyWith(color: b.color),
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (_a != null && _b != null)
-                    Positioned.fromRect(
-                      rect: s(Rect.fromPoints(_a!, _b!)),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: c.brand.withValues(alpha: .12),
-                          border: Border.all(color: c.brand, width: 2),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
+var _ids = 0;
+String _newId() => 'b${_ids++}';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Create fillable forms
+
+class _Field {
+  _Field(this.page, this.rect, this.kind, this.name) : id = _newId();
+  final String id;
+  final int page;
+  Rect rect;
+  final NewFieldKind kind;
+  final String name;
+}
 
 class CreateFormScreen extends ConsumerStatefulWidget {
   const CreateFormScreen({super.key, required this.docId});
@@ -146,8 +67,9 @@ class CreateFormScreen extends ConsumerStatefulWidget {
 
 class _CreateFormScreenState extends ConsumerState<CreateFormScreen> with _PageDoc {
   NewFieldKind _kind = NewFieldKind.text;
-  final _fields = <NewField>[];
+  final _fields = <_Field>[];
   int _page = 0;
+  String? _selected;
 
   String _kindLabel(NewFieldKind k) {
     final l = context.l10n;
@@ -168,6 +90,7 @@ class _CreateFormScreenState extends ConsumerState<CreateFormScreen> with _PageD
       builder: (context, doc, password) {
         ensureOpen(doc, password);
         final count = pdf?.pages.length ?? doc.pageCount ?? 1;
+        final page = _page.clamp(0, count - 1);
         return ToolScaffold(
           toolId: 'create_form',
           title: l.toolCreateForm,
@@ -183,41 +106,76 @@ class _CreateFormScreenState extends ConsumerState<CreateFormScreen> with _PageD
           unsavedChanges: _fields.isNotEmpty,
           run: (progress) async {
             progress.indeterminate(null);
-            final bytes = await addFormFields(await File(doc.path).readAsBytes(), _fields, password: password);
+            final fields = [for (final f in _fields) NewField(f.page, f.rect, f.kind, f.name)];
+            final bytes = await addFormFields(await File(doc.path).readAsBytes(), fields, password: password);
             return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} form.pdf', sourceType: SourceType.edited, bytes: bytes)]);
           },
-          body: ListView(
-            padding: const EdgeInsets.all(PSpace.md),
+          body: Column(
             children: [
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [for (final k in NewFieldKind.values) PaperlyFilterChip(label: _kindLabel(k), selected: _kind == k, onTap: () => setState(() => _kind = k))],
-              ),
-              const SizedBox(height: PSpace.sm),
-              Text(l.formDrawHint, style: PType.labelMd.copyWith(color: c.textTertiary)),
-              const SizedBox(height: PSpace.sm),
-              if (count > 1) EditorPageBar(page: _page.clamp(0, count - 1), count: count, onPage: (v) => setState(() => _page = v)),
-              const SizedBox(height: PSpace.sm),
-              if (pdf == null)
-                const Center(child: CircularProgressIndicator())
-              else
-                PageBoxCanvas(
-                  doc: pdf!,
-                  pageIndex: _page.clamp(0, count - 1),
-                  boxes: [
-                    for (final f in _fields)
-                      if (f.page == _page) (page: f.page, rect: f.rect, label: f.name, color: c.brand),
-                  ],
-                  onAdd: (r) => setState(() {
-                    // Checkboxes are square; a quick drag still gives a usable box.
-                    final rect = _kind == NewFieldKind.checkbox ? Rect.fromLTWH(r.left, r.top, r.shortestSide.clamp(12, 24).toDouble(), r.shortestSide.clamp(12, 24).toDouble()) : r;
-                    final n = _fields.where((f) => f.kind == _kind).length + 1;
-                    _fields.add(NewField(_page, rect, _kind, '${_kindLabel(_kind)} $n'));
-                  }),
-                  onRemove: (b) => setState(() => _fields.removeWhere((f) => f.page == b.page && f.rect == b.rect)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.md, PSpace.md, 0),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [for (final k in NewFieldKind.values) PaperlyFilterChip(label: _kindLabel(k), selected: _kind == k, onTap: () => setState(() => _kind = k))],
                 ),
-              if (_fields.isNotEmpty) ...[const SizedBox(height: PSpace.sm), Text(l.formFieldsCount(_fields.length), style: PType.labelLg.copyWith(color: c.textSecondary))],
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(PSpace.md),
+                  child: pdf == null
+                      ? const Center(child: CircularProgressIndicator())
+                      : PageBoxEditor(
+                          pageSize: Size(pdf!.pages[page].width, pdf!.pages[page].height),
+                          pageKey: page,
+                          page: PdfPageView(document: pdf!, pageNumber: page + 1, maximumDpi: 220),
+                          boxes: [
+                            for (final f in _fields)
+                              if (f.page == page) EditableBox(f.id, f.rect, label: f.name),
+                          ],
+                          selectedId: _selected,
+                          onSelect: (id) => setState(() => _selected = id),
+                          onCreate: (r) => setState(() {
+                            // Checkboxes are square; a quick drag still gives a usable box.
+                            final side = r.shortestSide.clamp(12, 24).toDouble();
+                            final rect = _kind == NewFieldKind.checkbox ? Rect.fromLTWH(r.left, r.top, side, side) : r;
+                            final n = _fields.where((f) => f.kind == _kind).length + 1;
+                            final f = _Field(page, rect, _kind, '${_kindLabel(_kind)} $n');
+                            _fields.add(f);
+                            _selected = f.id;
+                          }),
+                          onUpdate: (id, r) => setState(() => _fields.firstWhere((f) => f.id == id).rect = r),
+                          actionsFor: (b) => [
+                            (
+                              icon: Icons.delete_outline_rounded,
+                              label: l.commonDelete,
+                              destructive: true,
+                              onTap: () => setState(() {
+                                _fields.removeWhere((f) => f.id == b.id);
+                                _selected = null;
+                              }),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: PSpace.md),
+                child: Text(
+                  _fields.isEmpty ? l.formDrawHint : '${l.formFieldsCount(_fields.length)} • ${l.formDrawHint}',
+                  textAlign: TextAlign.center,
+                  style: PType.labelMd.copyWith(color: c.textTertiary),
+                ),
+              ),
+              if (count > 1)
+                EditorPageBar(
+                  page: page,
+                  count: count,
+                  onPage: (v) => setState(() {
+                    _page = v;
+                    _selected = null;
+                  }),
+                ),
             ],
           ),
         );
@@ -227,9 +185,70 @@ class _CreateFormScreenState extends ConsumerState<CreateFormScreen> with _PageD
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Add links
+// Add Link
 
-enum _LinkKind { web, email, phone, page }
+typedef LinkTarget = ({String? uri, int? toPage});
+typedef _PageData = ({List<PositionedWord> words, List<Rect> images, List<({Rect rect, LinkTarget target})> links});
+
+/// Words, picture areas and existing links of one page (all rects in view points). Top-level so the PDFium closure
+/// doesn't capture a State (isolate send).
+Future<_PageData> _loadPage(PdfDocument pdf, String path, String? password, int index) async {
+  final page = pdf.pages[index];
+  final size = Size(page.width, page.height);
+  final text = await page.loadStructuredText();
+  final words = wordsFromChars(text.fullText, [for (final r in text.charRects) r.isEmpty ? Rect.zero : r.toRect(page: page, scaledPageSize: size)]);
+  final links = await page.loadLinks(enableAutoLinkDetection: false);
+  List<Rect> images;
+  try {
+    images = await pdfiumRead(path, password: password, (e) => e.withPage(index, (p) => p.imageBounds()));
+  } catch (_) {
+    images = const [];
+  }
+  return (
+    words: words,
+    images: images,
+    links: [
+      for (final k in links)
+        if (k.rects.isNotEmpty && (k.url != null || k.dest != null))
+          (
+            rect: k.rects.map((r) => r.toRect(page: page, scaledPageSize: size)).reduce((a, b) => a.expandToInclude(b)),
+            target: (uri: k.url?.toString(), toPage: k.dest == null ? null : k.dest!.pageNumber - 1),
+          ),
+    ],
+  );
+}
+
+/// A new link, or one already in the PDF ([original]) that may be moved, edited or deleted.
+class _Link {
+  _Link(this.page, this.rect, this.target, {this.original}) : id = _newId();
+  final String id;
+  final int page;
+  Rect rect;
+  LinkTarget target;
+  final ({Rect rect, LinkTarget target})? original;
+  bool deleted = false;
+
+  bool get changed => original == null || deleted || rect != original!.rect || target != original!.target;
+}
+
+class _Highlight {
+  _Highlight(this.page, this.rect) : id = _newId();
+  final String id;
+  final int page;
+  Rect rect;
+}
+
+/// A likely link target in selected text: a web address, an email or a phone number.
+LinkTarget? guessTarget(String text) {
+  final t = text.trim().replaceAll(RegExp(r'[.,;:)]+$'), '');
+  if (RegExp(r'^[\w.+-]+@[\w-]+(\.[\w-]+)+$').hasMatch(t)) return (uri: 'mailto:$t', toPage: null);
+  if (RegExp(r'^(https?://|www\.)\S+$', caseSensitive: false).hasMatch(t) || RegExp(r'^[\w-]+(\.[\w-]+)*\.(com|org|net|io|app|dev|fr|de|es|it|tn|uk|eu)(/\S*)?$', caseSensitive: false).hasMatch(t)) {
+    return (uri: t.contains('://') ? t : 'https://$t', toPage: null);
+  }
+  final digits = t.replaceAll(RegExp(r'[\s().-]'), '');
+  if (RegExp(r'^\+?\d{6,15}$').hasMatch(digits)) return (uri: 'tel:$digits', toPage: null);
+  return null;
+}
 
 class AddLinksScreen extends ConsumerStatefulWidget {
   const AddLinksScreen({super.key, required this.docId});
@@ -239,15 +258,40 @@ class AddLinksScreen extends ConsumerStatefulWidget {
 }
 
 class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
-  final _links = <NewLink>[];
+  final _links = <_Link>[];
+  final _highlights = <_Highlight>[];
+  final _data = <int, _PageData>{};
+  final _loading = <int>{};
   int _page = 0;
+  String? _selected;
 
-  String _label(NewLink l) => l.uri ?? context.l10n.linkToPage(l.toPage! + 1);
+  static const _existingColor = Color(0xFF0891B2);
+  static const _highlightColor = Color(0xFFE0A800);
 
-  /// Asks where the drawn box should lead.
-  Future<NewLink?> _target(Rect rect, int pages) => showDialog<NewLink>(
+  int get _changes => _links.where((k) => k.changed && !(k.original == null && k.deleted)).length + _highlights.length;
+
+  void _ensurePage(Document doc, String? password, int i) {
+    if (pdf == null || _data.containsKey(i) || _loading.contains(i)) return;
+    _loading.add(i);
+    _loadPage(pdf!, doc.path, password, i).then((d) {
+      if (!mounted) return;
+      setState(() {
+        _data[i] = d;
+        for (final k in d.links) {
+          _links.add(_Link(i, k.rect, k.target, original: k));
+        }
+      });
+    }, onError: (_) {
+      // No text or links readable (e.g. a damaged page): areas can still be drawn by hand.
+      if (mounted) setState(() => _data[i] = (words: const [], images: const [], links: const []));
+    });
+  }
+
+  String _label(LinkTarget t) => t.toPage != null ? '→ ${context.l10n.linkToPage(t.toPage! + 1)}' : (t.uri ?? '').replaceFirst(RegExp(r'^(https?://|mailto:|tel:)'), '');
+
+  Future<LinkTarget?> _askTarget(int pages, {LinkTarget? initial}) => showDialog<LinkTarget>(
     context: context,
-    builder: (_) => _LinkTargetDialog(page: _page, rect: rect, pages: pages),
+    builder: (_) => _LinkTargetDialog(pages: pages, initial: initial),
   );
 
   @override
@@ -259,6 +303,9 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
       builder: (context, doc, password) {
         ensureOpen(doc, password);
         final count = pdf?.pages.length ?? doc.pageCount ?? 1;
+        final page = _page.clamp(0, count - 1);
+        _ensurePage(doc, password, page);
+        final data = _data[page];
         return ToolScaffold(
           toolId: 'add_links',
           title: l.toolAddLinks,
@@ -268,37 +315,149 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
             overflow: TextOverflow.ellipsis,
             style: PType.bodySm.copyWith(color: c.textSecondary),
           ),
-          actionLabel: l.linksAction(_links.length),
+          actionLabel: l.linksSaveChanges(_changes),
           actionIcon: Icons.link_rounded,
-          canRun: _links.isNotEmpty,
-          unsavedChanges: _links.isNotEmpty,
+          canRun: _changes > 0,
+          unsavedChanges: _changes > 0,
           run: (progress) async {
             progress.indeterminate(null);
-            final bytes = await addLinks(await File(doc.path).readAsBytes(), _links, password: password);
+            final bytes = await editLinks(
+              await File(doc.path).readAsBytes(),
+              password: password,
+              remove: [
+                for (final k in _links)
+                  if (k.original != null && k.changed) (k.page, k.original!.rect),
+              ],
+              add: [
+                for (final k in _links)
+                  if (!k.deleted && k.changed) NewLink(k.page, k.rect, uri: k.target.uri, toPage: k.target.toPage),
+              ],
+              highlights: [for (final h in _highlights) (h.page, h.rect)],
+            );
             return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} links.pdf', sourceType: SourceType.edited, bytes: bytes)]);
           },
-          body: ListView(
-            padding: const EdgeInsets.all(PSpace.md),
+          body: Column(
             children: [
-              ToolInfoCard(Icons.link_rounded, l.linkDrawHint),
-              const SizedBox(height: PSpace.sm),
-              if (count > 1) EditorPageBar(page: _page.clamp(0, count - 1), count: count, onPage: (v) => setState(() => _page = v)),
-              const SizedBox(height: PSpace.sm),
-              if (pdf == null)
-                const Center(child: CircularProgressIndicator())
-              else
-                PageBoxCanvas(
-                  doc: pdf!,
-                  pageIndex: _page.clamp(0, count - 1),
-                  boxes: [
-                    for (final k in _links)
-                      if (k.page == _page) (page: k.page, rect: k.rect, label: _label(k), color: c.brand),
-                  ],
-                  onAdd: (r) async {
-                    final link = await _target(r, count);
-                    if (link != null && mounted) setState(() => _links.add(link));
-                  },
-                  onRemove: (b) => setState(() => _links.removeWhere((k) => k.page == b.page && k.rect == b.rect)),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(PSpace.md),
+                  child: pdf == null || data == null
+                      ? const Center(child: CircularProgressIndicator())
+                      : PageBoxEditor(
+                          pageSize: Size(pdf!.pages[page].width, pdf!.pages[page].height),
+                          pageKey: page,
+                          page: PdfPageView(document: pdf!, pageNumber: page + 1, maximumDpi: 220),
+                          words: data.words,
+                          images: data.images,
+                          boxes: [
+                            for (final h in _highlights)
+                              if (h.page == page) EditableBox(h.id, h.rect, color: _highlightColor),
+                            for (final k in _links)
+                              if (k.page == page && !k.deleted) EditableBox(k.id, k.rect, label: _label(k.target), color: k.original != null && !k.changed ? _existingColor : null),
+                          ],
+                          selectedId: _selected,
+                          onSelect: (id) => setState(() => _selected = id),
+                          onCreate: (r) async {
+                            final t = await _askTarget(count);
+                            if (t == null || !mounted) return;
+                            setState(() {
+                              final k = _Link(page, r, t);
+                              _links.add(k);
+                              _selected = k.id;
+                            });
+                          },
+                          onUpdate: (id, r) => setState(() {
+                            final link = _links.where((k) => k.id == id).firstOrNull;
+                            if (link != null) {
+                              link.rect = r;
+                            } else {
+                              _highlights.firstWhere((h) => h.id == id).rect = r;
+                            }
+                          }),
+                          actionsFor: (b) {
+                            final link = _links.where((k) => k.id == b.id).firstOrNull;
+                            return [
+                              if (link != null)
+                                (
+                                  icon: Icons.edit_outlined,
+                                  label: l.commonEdit,
+                                  destructive: false,
+                                  onTap: () async {
+                                    final t = await _askTarget(count, initial: link.target);
+                                    if (t != null && mounted) setState(() => link.target = t);
+                                  },
+                                ),
+                              (
+                                icon: Icons.delete_outline_rounded,
+                                label: l.commonDelete,
+                                destructive: true,
+                                onTap: () => setState(() {
+                                  if (link == null) {
+                                    _highlights.removeWhere((h) => h.id == b.id);
+                                  } else if (link.original != null) {
+                                    link.deleted = true;
+                                  } else {
+                                    _links.remove(link);
+                                  }
+                                  _selected = null;
+                                }),
+                              ),
+                            ];
+                          },
+                          textActions: (areas, text, clear) => [
+                            if (text.isNotEmpty)
+                              (
+                                icon: Icons.copy_rounded,
+                                label: l.commonCopy,
+                                destructive: false,
+                                onTap: () {
+                                  Clipboard.setData(ClipboardData(text: text));
+                                  showPaperlySnack(context, l.commonCopied);
+                                  clear();
+                                },
+                              ),
+                            if (text.isNotEmpty)
+                              (
+                                icon: Icons.border_color_outlined,
+                                label: l.linkHighlight,
+                                destructive: false,
+                                onTap: () {
+                                  setState(() => _highlights.addAll([for (final r in areas) _Highlight(page, r)]));
+                                  clear();
+                                },
+                              ),
+                            (
+                              icon: Icons.add_link_rounded,
+                              label: l.linkAddLink,
+                              destructive: false,
+                              onTap: () async {
+                                final t = await _askTarget(count, initial: guessTarget(text));
+                                if (t == null || !mounted) return;
+                                setState(() {
+                                  // One link area per line of the selection.
+                                  final added = [for (final r in areas) _Link(page, r.inflate(1), t)];
+                                  _links.addAll(added);
+                                  _selected = added.last.id;
+                                });
+                                clear();
+                              },
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: PSpace.md),
+                child: Text(l.linkDrawHint, textAlign: TextAlign.center, style: PType.labelMd.copyWith(color: c.textTertiary)),
+              ),
+              if (count > 1)
+                EditorPageBar(
+                  page: page,
+                  count: count,
+                  onPage: (v) => setState(() {
+                    _page = v;
+                    _selected = null;
+                  }),
                 ),
             ],
           ),
@@ -308,20 +467,27 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
   }
 }
 
-/// Where a link box leads: a website, an email address, a phone number or a page of this PDF. Owns its text
+enum _LinkKind { web, email, phone, page }
+
+/// Where a link leads: a website, an email address, a phone number or a page of this PDF. Owns its text
 /// controller, so it's disposed only after the dialog's closing animation.
 class _LinkTargetDialog extends StatefulWidget {
-  const _LinkTargetDialog({required this.page, required this.rect, required this.pages});
-  final int page, pages;
-  final Rect rect;
+  const _LinkTargetDialog({required this.pages, this.initial});
+  final int pages;
+  final LinkTarget? initial;
   @override
   State<_LinkTargetDialog> createState() => _LinkTargetDialogState();
 }
 
 class _LinkTargetDialogState extends State<_LinkTargetDialog> {
-  var _kind = _LinkKind.web;
-  var _toPage = 0;
-  final _text = TextEditingController();
+  late var _kind = switch (widget.initial) {
+    (toPage: int _, uri: _) => _LinkKind.page,
+    (uri: final String u, toPage: _) when u.startsWith('mailto:') => _LinkKind.email,
+    (uri: final String u, toPage: _) when u.startsWith('tel:') => _LinkKind.phone,
+    _ => _LinkKind.web,
+  };
+  late var _toPage = widget.initial?.toPage ?? 0;
+  late final _text = TextEditingController(text: (widget.initial?.uri ?? '').replaceFirst(RegExp(r'^(mailto:|tel:)'), ''));
 
   @override
   void dispose() {
@@ -361,7 +527,7 @@ class _LinkTargetDialogState extends State<_LinkTargetDialog> {
           const SizedBox(height: PSpace.md),
           if (page)
             DropdownButtonFormField<int>(
-              initialValue: _toPage,
+              initialValue: _toPage.clamp(0, widget.pages - 1),
               items: [for (var i = 0; i < widget.pages; i++) DropdownMenuItem(value: i, child: Text(l.linkToPage(i + 1)))],
               onChanged: (v) => setState(() => _toPage = v ?? 0),
             )
@@ -388,10 +554,8 @@ class _LinkTargetDialogState extends State<_LinkTargetDialog> {
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(MaterialLocalizations.of(context).cancelButtonLabel)),
         FilledButton(
-          onPressed: page || _uri != null
-              ? () => Navigator.pop(context, page ? NewLink(widget.page, widget.rect, toPage: _toPage) : NewLink(widget.page, widget.rect, uri: _uri))
-              : null,
-          child: Text(l.commonAdd),
+          onPressed: page || _uri != null ? () => Navigator.pop<LinkTarget>(context, page ? (uri: null, toPage: _toPage) : (uri: _uri, toPage: null)) : null,
+          child: Text(widget.initial == null ? l.commonAdd : l.commonDone),
         ),
       ],
     );

@@ -2777,7 +2777,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get redactHint =>
-      'Ziehen, um einen Bereich zu markieren. Tippe auf eine Markierung, um sie zu entfernen.';
+      'Auf der Seite ziehen, um einen Kasten hinzuzufügen. Tippe darauf, um ihn zu verschieben, zu skalieren oder zu löschen.';
 
   @override
   String get redactArea => 'Geschwärzter Bereich';
@@ -2793,9 +2793,9 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Bereiche schwärzen',
-      one: '1 Bereich schwärzen',
-      zero: 'Schwärzen',
+      other: '$count Schwärzungen anwenden',
+      one: '1 Schwärzung anwenden',
+      zero: 'Schwärzung anwenden',
     );
     return '$_temp0';
   }
@@ -4112,7 +4112,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get formDrawHint =>
-      'Ziehen Sie auf der Seite, um ein Feld zu zeichnen. Tippen Sie auf ein Feld, um es zu entfernen.';
+      'Auf der Seite ziehen, um ein Feld zu zeichnen. Tippe auf ein Feld, um es zu verschieben, zu skalieren oder zu löschen.';
 
   @override
   String get linkTargetTitle => 'Link zu';
@@ -4148,7 +4148,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get linkDrawHint =>
-      'Ziehen Sie über einen Bereich der Seite, um ihn zu einem Link zu machen. Tippen Sie auf einen Link, um ihn zu entfernen.';
+      'Text lange drücken oder doppelt tippen, um ihn zu markieren, oder über einen Bereich ziehen. Tippe auf einen Link, um ihn zu verschieben, zu skalieren, zu bearbeiten oder zu löschen.';
 
   @override
   String get toolTypicalUse => 'Typische Verwendung';
@@ -4365,4 +4365,35 @@ class AppLocalizationsDe extends AppLocalizations {
   String settingsSaveLocationNow(String path) {
     return 'Neue Dateien werden in $path gespeichert';
   }
+
+  @override
+  String get commonEdit => 'Bearbeiten';
+
+  @override
+  String get linkHighlight => 'Markieren';
+
+  @override
+  String get linkAddLink => 'Link hinzufügen';
+
+  @override
+  String linksSaveChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Änderungen speichern',
+      one: '1 Änderung speichern',
+      zero: 'Speichern',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get redactPreviewBanner =>
+      'Vorschau: Noch wird nichts entfernt. Passe die Kästen an und tippe auf Anwenden, um den Inhalt dauerhaft zu entfernen.';
+
+  @override
+  String get redactPreviewLabel => 'Vorschau';
+
+  @override
+  String get redactDone => 'Schwärzung angewendet';
 }

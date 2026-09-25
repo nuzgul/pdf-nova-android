@@ -2750,7 +2750,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redactClearAll => 'Clear all marks';
 
   @override
-  String get redactHint => 'Drag to mark an area. Tap a mark to remove it.';
+  String get redactHint =>
+      'Drag on the page to add a box. Tap a box to move, resize or delete it.';
 
   @override
   String get redactArea => 'Redacted area';
@@ -2766,9 +2767,9 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Redact $count areas',
-      one: 'Redact 1 area',
-      zero: 'Redact',
+      other: 'Apply $count redactions',
+      one: 'Apply 1 redaction',
+      zero: 'Apply redactions',
     );
     return '$_temp0';
   }
@@ -4071,7 +4072,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get formDrawHint =>
-      'Drag on the page to draw a field. Tap a field to remove it.';
+      'Drag on the page to draw a field. Tap a field to move, resize or delete it.';
 
   @override
   String get linkTargetTitle => 'Link to';
@@ -4107,7 +4108,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkDrawHint =>
-      'Drag over an area of the page to make it a link. Tap a link to remove it.';
+      'Long-press or double-tap text to select it, or drag over any area. Tap a link to move, resize, edit or delete it.';
 
   @override
   String get toolTypicalUse => 'Typical use';
@@ -4315,4 +4316,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsSaveLocationNow(String path) {
     return 'New files will be saved to $path';
   }
+
+  @override
+  String get commonEdit => 'Edit';
+
+  @override
+  String get linkHighlight => 'Highlight';
+
+  @override
+  String get linkAddLink => 'Add link';
+
+  @override
+  String linksSaveChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Save $count changes',
+      one: 'Save 1 change',
+      zero: 'Save',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get redactPreviewBanner =>
+      'Preview: nothing is removed yet. Adjust the boxes, then tap Apply redactions to remove the content for good.';
+
+  @override
+  String get redactPreviewLabel => 'Preview';
+
+  @override
+  String get redactDone => 'Redactions applied';
 }

@@ -280,6 +280,21 @@ class PdfiumPage {
     return out;
   }
 
+  /// Where pictures are drawn on this page, in view points. A form XObject holding pictures counts as one area
+  /// (the bounds of objects inside a form are in the form's own space).
+  List<Rect> imageBounds({double minSide = 12}) {
+    final lib = _e._lib;
+    bool holdsImage(pd.FPDF_PAGEOBJECT obj, int depth) => switch (lib.FPDFPageObj_GetType(obj)) {
+      pd.FPDF_PAGEOBJ_IMAGE => true,
+      pd.FPDF_PAGEOBJ_FORM when depth < 4 => [for (var i = 0; i < lib.FPDFFormObj_CountObjects(obj); i++) i].any((i) => holdsImage(lib.FPDFFormObj_GetObject(obj, i), depth + 1)),
+      _ => false,
+    };
+    return [
+      for (var i = 0; i < lib.FPDFPage_CountObjects(handle); i++)
+        if (holdsImage(lib.FPDFPage_GetObject(handle, i), 0)) rectToView(_e._bounds(lib.FPDFPage_GetObject(handle, i))),
+    ].where((r) => r.width >= minSide && r.height >= minSide).toList();
+  }
+
   void _insertImage(Uint8List bgra, int w, int h, Affine m) {
     final lib = _e._lib;
     final buf = _e._arenaAlloc<ffi.Uint8>(bgra.length);
