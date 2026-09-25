@@ -10,12 +10,11 @@ import '../../core/ai/ai_service.dart';
 import '../../core/ai/doc_index.dart';
 import '../../core/database/database.dart';
 import '../../core/design_system/design_system.dart';
-import '../../core/pdf/pdf_ops.dart';
 import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../files/document_actions.dart';
-import '../viewer/password_sheet.dart';
+import 'cloud_gate.dart';
 
 /// The cloud model for this build (Paperly backend, or a developer key in debug builds), null when none.
 final cloudAiProvider = Provider<AiProvider?>((ref) => createCloudProvider());
@@ -86,31 +85,18 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
       _toLoad = _docs.fold(0, (n, d) => n + (d.pageCount ?? 0));
     });
     try {
-      final pageTexts = <List<String>>[];
-      final names = <String>[];
-      for (final d in _docs) {
-        String? pw;
-        if (d.encrypted) {
-          if (!mounted) return;
-          pw = await askPdfPassword(context, d.path);
-          if (pw == null) continue;
-        }
-        final pdf = await openForProcessing(d.path, password: pw);
-        try {
-          final pages = <String>[];
-          for (final page in pdf.pages) {
-            pages.add(await pageText(page));
-            if (mounted) setState(() => _loaded++);
-          }
-          pageTexts.add(pages);
-          names.add(d.displayName);
-        } finally {
-          await pdf.dispose();
-        }
-      }
+      final loaded = await loadCorpus(context, List.of(_docs), onPage: () => mounted ? setState(() => _loaded++) : null);
       if (!mounted) return;
-      _docs.retainWhere((d) => names.contains(d.displayName));
-      setState(() => _corpus = AiCorpus(names, pageTexts));
+      if (loaded == null) {
+        Navigator.of(context).maybePop();
+        return;
+      }
+      setState(() {
+        _docs
+          ..clear()
+          ..addAll(loaded.$2);
+        _corpus = loaded.$1;
+      });
       if (_corpus!.isEmpty) return;
       switch (widget.task) {
         case AiTask.summary:

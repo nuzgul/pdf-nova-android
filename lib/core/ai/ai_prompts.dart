@@ -1,6 +1,6 @@
 import 'ai_models.dart';
 
-/// Task instructions shared by every cloud path. The Paperly backend uses the same text (backend/src/prompts.ts),
+/// Task instructions shared by every cloud path. The Paperly backend loads the same text (backend/prompts.json),
 /// so behaviour doesn't change when switching from a developer key to production.
 ///
 /// Input is always a JSON object with `chunks: [{id, doc, page, text}]` (pages are 1-based) plus task fields.

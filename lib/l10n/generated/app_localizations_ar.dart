@@ -3219,4 +3219,121 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsDevKey => 'مفتاح مطوّر (غير آمن)';
+
+  @override
+  String get cloudConfigure => 'إعداد';
+
+  @override
+  String get cloudLearnMore => 'معرفة المزيد';
+
+  @override
+  String get translateNotConfigured => 'الترجمة السحابية غير مُعدّة بعد.';
+
+  @override
+  String get translateScopeText => 'نص';
+
+  @override
+  String get translateScopePage => 'صفحة';
+
+  @override
+  String get translateScopeDocument => 'المستند كاملًا';
+
+  @override
+  String get translateTo => 'الترجمة إلى';
+
+  @override
+  String get translateAction => 'ترجمة';
+
+  @override
+  String get translateHintText => 'الصق أو اكتب النص المراد ترجمته';
+
+  @override
+  String get translateWorking => 'جارٍ الترجمة…';
+
+  @override
+  String get translateSaveAsPdf => 'حفظ كملف PDF';
+
+  @override
+  String get studyNotConfigured => 'تتطلب أدوات الدراسة الذكاء الاصطناعي السحابي، وهو غير مُعدّ بعد.';
+
+  @override
+  String get studyNotes => 'ملاحظات';
+
+  @override
+  String get studyFlashcards => 'بطاقات تعليمية';
+
+  @override
+  String get studyQuiz => 'اختبار';
+
+  @override
+  String get studyQa => 'سؤال وجواب';
+
+  @override
+  String get studyGlossary => 'مسرد';
+
+  @override
+  String get studyExplain => 'شرح';
+
+  @override
+  String get studyScopePage => 'هذه الصفحة';
+
+  @override
+  String get studyScopeRange => 'نطاق صفحات';
+
+  @override
+  String studyPagesRange(int from, int to) {
+    return 'الصفحات $from–$to';
+  }
+
+  @override
+  String get studyGenerate => 'إنشاء';
+
+  @override
+  String get studyFlip => 'المس لرؤية الإجابة';
+
+  @override
+  String get studyFlipBack => 'المس لرؤية السؤال';
+
+  @override
+  String get studyCorrect => 'صحيح';
+
+  @override
+  String studyIncorrect(String answer) {
+    return 'ليس تمامًا. الإجابة هي: $answer';
+  }
+
+  @override
+  String studyScore(int score, int total) {
+    return '$score من $total صحيحة';
+  }
+
+  @override
+  String get convertOnDevice => 'على الجهاز';
+
+  @override
+  String get convertCloudHigh => 'Paperly Cloud · دقة عالية';
+
+  @override
+  String get convertNeedsCloud => 'يتطلب هذا التحويل Paperly Cloud.';
+
+  @override
+  String get convertFidelityBasic => 'تم التحويل على هاتفك: يُحتفظ بالنص والعناوين والقوائم والجداول والصور. قد تختلف الخطوط والمواضع الدقيقة (تخطيط بسيط).';
+
+  @override
+  String get convertFidelityTables => 'تم التحويل على هاتفك: تصبح الجداول الموجودة في PDF أوراقًا. لا يُضمَّن النص خارج الجداول.';
+
+  @override
+  String get convertFidelityText => 'تم التحويل على هاتفك: نص قابل للتعديل فقط. لا يُحتفظ بالتخطيط والصور والجداول.';
+
+  @override
+  String get convertFidelityImages => 'تم التحويل على هاتفك: شريحة لكل صفحة كصورة. تبدو متطابقة لكنها غير قابلة للتعديل.';
+
+  @override
+  String get convertFidelityHigh => 'دقة عالية على Paperly Cloud: يُرفع الملف ويُحوَّل ثم يُحذف.';
+
+  @override
+  String get convertUnsupported => 'لا يمكن تحويل هذا النوع من الملفات.';
+
+  @override
+  String get convertConverting => 'جارٍ التحويل…';
 }

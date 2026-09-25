@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
-import '../../core/conversion/cloud_conversion.dart';
+import '../../core/conversion/conversion_provider.dart';
 import '../../core/conversion/web_to_pdf.dart';
 import '../../core/database/database.dart';
 import '../../core/errors/paperly_failure.dart';
@@ -13,7 +13,10 @@ import '../../core/design_system/design_system.dart';
 import '../../core/files/document_repository.dart';
 import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../ai/cloud_gate.dart' show CloudNotConfiguredCard;
 import '../files/document_actions.dart';
+import '../viewer/password_sheet.dart';
 import '../pdf_editor/editor_workspace.dart' show EditorInfoBar;
 import '../tools/tool_scaffold.dart';
 
@@ -70,7 +73,9 @@ class _WebToPdfScreenState extends State<WebToPdfScreen> {
   }
 }
 
-/// Office ↔ PDF through the Paperly conversion backend, after explicit consent to upload.
+/// Office ↔ PDF. On-device when possible (no upload; the result's limits — basic layout, text only, pages as
+/// pictures — are stated before converting); Paperly Cloud for legacy formats and high fidelity, only after
+/// explicit consent to upload.
 class OfficeConvertScreen extends ConsumerStatefulWidget {
   const OfficeConvertScreen({super.key, this.fromPdf = false, this.docId});
   final bool fromPdf;
@@ -80,29 +85,34 @@ class OfficeConvertScreen extends ConsumerStatefulWidget {
 }
 
 class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
+  static const _local = LocalDocumentConversionProvider();
   File? _file;
   String? _name;
-  OfficeTarget _target = OfficeTarget.docx;
+  bool _encrypted = false;
+  DocFormat _target = DocFormat.docx;
+  bool _useCloud = false;
 
   @override
   void initState() {
     super.initState();
     if (widget.docId != null) {
       ref.read(documentRepositoryProvider).byId(widget.docId!).then((Document? d) {
-        if (mounted && d != null) _set(File(d.path), d.displayName);
+        if (mounted && d != null) _set(File(d.path), d.displayName, encrypted: d.encrypted);
       });
     }
   }
 
-  void _set(File f, String name) => setState(() {
+  void _set(File f, String name, {bool encrypted = false}) => setState(() {
     _file = f;
     _name = name;
+    _encrypted = encrypted;
+    _useCloud = false;
   });
 
   Future<void> _pick() async {
     if (widget.fromPdf) {
       final docs = await pickDocuments(context, ref);
-      if (docs.isNotEmpty) _set(File(docs.first.path), docs.first.displayName);
+      if (docs.isNotEmpty) _set(File(docs.first.path), docs.first.displayName, encrypted: docs.first.encrypted);
       return;
     }
     final picked = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: officeInputExtensions);
@@ -131,29 +141,51 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
     return ok;
   }
 
+  static String fidelityNote(AppLocalizations l, Fidelity f, DocFormat to) => switch (f) {
+    Fidelity.basic when to == DocFormat.xlsx => l.convertFidelityTables,
+    Fidelity.basic => l.convertFidelityBasic,
+    Fidelity.textOnly => l.convertFidelityText,
+    Fidelity.pagesAsImages => l.convertFidelityImages,
+    Fidelity.high => l.convertFidelityHigh,
+  };
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.pc;
-    final provider = createConversionProvider();
-    final target = widget.fromPdf ? _target : OfficeTarget.pdf;
+    final remote = createRemoteConversionProvider();
+    final from = _file == null ? null : (widget.fromPdf ? DocFormat.pdf : formatOf(_name ?? _file!.path));
+    final to = widget.fromPdf ? _target : DocFormat.pdf;
+    final localFid = from == null ? null : _local.capability(from, to);
+    final remoteFid = from == null ? null : remote?.capability(from, to);
+    final cloud = remoteFid != null && (_useCloud || localFid == null);
+    final fidelity = cloud ? remoteFid : localFid;
+    // Would work with Paperly Cloud, but it isn't configured in this build.
+    final needsCloud = from != null && fidelity == null && RemoteDocumentConversionProvider('').capability(from, to) != null;
     return ToolScaffold(
       toolId: widget.fromPdf ? 'pdf_to_office' : 'office_to_pdf',
       title: widget.fromPdf ? l.toolPdfToOffice : l.toolOfficeToPdf,
       actionLabel: l.convertRun,
-      actionIcon: Icons.cloud_sync_outlined,
-      canRun: provider != null && _file != null,
+      actionIcon: cloud ? Icons.cloud_sync_outlined : Icons.sync_alt_rounded,
+      canRun: _file != null && fidelity != null,
       run: (progress) async {
-        if (!await _consent()) throw const PaperlyFailure(FailureKind.cancelled); // declined upload: back to the form, nothing sent
-        progress.indeterminate(l.convertUploading);
-        final bytes = await provider!.convert(_file!, target);
+        final provider = cloud ? remote! : _local;
+        String? password;
+        if (_encrypted) {
+          if (cloud) throw const PaperlyFailure(FailureKind.encryptedPdf, detail: 'unlock before cloud conversion');
+          if (!mounted) throw const PaperlyFailure(FailureKind.cancelled);
+          password = await askPdfPassword(context, _file!.path);
+          if (password == null) throw const PaperlyFailure(FailureKind.cancelled);
+        }
+        if (cloud && !await _consent()) throw const PaperlyFailure(FailureKind.cancelled); // declined upload: nothing sent
+        progress.indeterminate(cloud ? l.convertUploading : l.convertConverting);
+        final bytes = await provider.convert(_file!, from!, to, password: password, onProgress: (d, t) => progress.report(d, t));
         final base = p.basenameWithoutExtension(_name ?? 'document');
-        return ToolOutput([ToolResultFile(name: '$base.${target.name}', sourceType: SourceType.converted, bytes: bytes)]);
+        return ToolOutput([ToolResultFile(name: '$base.${to.name}', sourceType: SourceType.converted, bytes: bytes)]);
       },
       body: ListView(
         padding: const EdgeInsets.all(PSpace.md),
         children: [
-          if (provider == null) ...[EditorInfoBar(icon: Icons.cloud_off_outlined, text: l.toolDisabledNeedsBackend, warning: true), const SizedBox(height: PSpace.md)],
           PaperlyCard(
             onTap: _pick,
             child: Row(
@@ -171,13 +203,29 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
             Wrap(
               spacing: 8,
               children: [
-                for (final t in [OfficeTarget.docx, OfficeTarget.xlsx, OfficeTarget.pptx])
-                  PaperlyFilterChip(label: t.name.toUpperCase(), selected: _target == t, onTap: () => setState(() => _target = t)),
+                for (final t in [DocFormat.docx, DocFormat.xlsx, DocFormat.pptx]) PaperlyFilterChip(label: t.name.toUpperCase(), selected: _target == t, onTap: () => setState(() => _target = t)),
+              ],
+            ),
+          ],
+          if (localFid != null && remoteFid != null) ...[
+            const SizedBox(height: PSpace.md),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                PaperlyFilterChip(label: l.convertOnDevice, icon: Icons.phonelink_lock_outlined, selected: !_useCloud, onTap: () => setState(() => _useCloud = false)),
+                PaperlyFilterChip(label: l.convertCloudHigh, icon: Icons.cloud_outlined, selected: _useCloud, onTap: () => setState(() => _useCloud = true)),
               ],
             ),
           ],
           const SizedBox(height: PSpace.md),
-          EditorInfoBar(icon: Icons.cloud_outlined, text: l.convertPrivacy),
+          if (needsCloud)
+            CloudNotConfiguredCard(message: l.convertNeedsCloud)
+          else if (from != null && fidelity == null)
+            EditorInfoBar(icon: Icons.block_rounded, text: l.convertUnsupported, warning: true)
+          else if (fidelity != null)
+            EditorInfoBar(icon: cloud ? Icons.cloud_outlined : Icons.phonelink_lock_outlined, text: fidelityNote(l, fidelity, to)),
+          if (cloud) ...[const SizedBox(height: PSpace.sm), EditorInfoBar(icon: Icons.shield_outlined, text: l.convertPrivacy)],
         ],
       ),
     );

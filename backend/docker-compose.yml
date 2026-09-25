@@ -1,0 +1,20 @@
+# Local / single-host deployment. Put this behind HTTPS (a reverse proxy or your platform's TLS) — the app
+# only talks to https:// URLs in release builds.
+services:
+  api:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      AI_PROVIDER: ${AI_PROVIDER:-anthropic}
+      AI_MODEL: ${AI_MODEL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      PAPERLY_APP_TOKEN: ${PAPERLY_APP_TOKEN:-}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-20}
+      GOTENBERG_URL: http://gotenberg:3000
+    depends_on: [gotenberg]
+    restart: unless-stopped
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    restart: unless-stopped

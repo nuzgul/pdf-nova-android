@@ -55,3 +55,6 @@ android/key.properties
 *.jks
 *.keystore
 android/build/
+
+# backend
+/backend/node_modules/

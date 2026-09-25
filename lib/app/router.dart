@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +11,9 @@ import '../core/utilities/l10n_x.dart';
 import '../core/pdf/sf_ops.dart' show DesignKind;
 import '../core/ai/ai_service.dart' show AiTask;
 import '../features/ai/ai_assistant_screen.dart';
+import '../features/ai/study_screen.dart';
+import '../features/ai/translate_screen.dart';
+import '../features/settings/diagnostics_screen.dart';
 import '../features/compare/compare_screen.dart';
 import '../features/compression/compress_screen.dart';
 import '../features/conversion/simple_tools.dart';
@@ -136,6 +140,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       _flow('/forms', (s) => FormsScreen(docId: _doc(s) ?? '')),
       _flow('/redact', (s) => RedactScreen(docId: _doc(s) ?? '')),
       _flow('/read-aloud', (s) => ReadAloudScreen(docId: _doc(s) ?? '', initialPage: (int.tryParse(_q(s, 'page')) ?? 1) - 1)),
+      _flow('/ai/translate', (s) => TranslateScreen(docId: _doc(s))),
+      _flow('/ai/study', (s) => StudyScreen(docId: _doc(s) ?? '')),
+      if (!kReleaseMode) _flow('/dev/diagnostics', (_) => const DiagnosticsScreen()),
       _flow('/ai/:task', (s) => AiAssistantScreen(docIds: [?_doc(s)], task: AiTask.values.asNameMap()[s.pathParameters['task']] ?? AiTask.ask)),
       _flow('/web-to-pdf', (s) => const WebToPdfScreen()),
       _flow('/convert', (s) => OfficeConvertScreen(fromPdf: _q(s, 'dir') == 'from_pdf', docId: _doc(s))),

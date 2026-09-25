@@ -2,14 +2,15 @@ import 'package:flutter/services.dart';
 
 import '../errors/paperly_failure.dart';
 
-/// Normalises user input to an http(s) URL, or null when it isn't one.
+/// Normalises user input to an https URL, or null when it isn't a web address. `http://` is upgraded: the app
+/// forbids cleartext traffic, and nearly every site serves HTTPS.
 Uri? parseWebUrl(String input) {
   var s = input.trim();
   if (s.isEmpty || s.contains(' ')) return null;
   if (!s.contains('://')) s = 'https://$s';
   final u = Uri.tryParse(s);
   if (u == null || !(u.isScheme('https') || u.isScheme('http')) || u.host.isEmpty || !u.host.contains('.')) return null;
-  return u;
+  return u.isScheme('http') ? u.replace(scheme: 'https') : u;
 }
 
 const _channel = MethodChannel('paperly/web');

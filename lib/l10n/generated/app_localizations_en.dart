@@ -3174,4 +3174,121 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDevKey => 'Developer key (insecure)';
+
+  @override
+  String get cloudConfigure => 'Configure';
+
+  @override
+  String get cloudLearnMore => 'Learn more';
+
+  @override
+  String get translateNotConfigured => 'Cloud translation isn\'t configured yet.';
+
+  @override
+  String get translateScopeText => 'Text';
+
+  @override
+  String get translateScopePage => 'Page';
+
+  @override
+  String get translateScopeDocument => 'Whole document';
+
+  @override
+  String get translateTo => 'Translate to';
+
+  @override
+  String get translateAction => 'Translate';
+
+  @override
+  String get translateHintText => 'Paste or type the text to translate';
+
+  @override
+  String get translateWorking => 'Translating…';
+
+  @override
+  String get translateSaveAsPdf => 'Save as PDF';
+
+  @override
+  String get studyNotConfigured => 'Study tools need Cloud AI, which isn\'t configured yet.';
+
+  @override
+  String get studyNotes => 'Notes';
+
+  @override
+  String get studyFlashcards => 'Flashcards';
+
+  @override
+  String get studyQuiz => 'Quiz';
+
+  @override
+  String get studyQa => 'Q&A';
+
+  @override
+  String get studyGlossary => 'Glossary';
+
+  @override
+  String get studyExplain => 'Explain';
+
+  @override
+  String get studyScopePage => 'This page';
+
+  @override
+  String get studyScopeRange => 'Page range';
+
+  @override
+  String studyPagesRange(int from, int to) {
+    return 'Pages $from–$to';
+  }
+
+  @override
+  String get studyGenerate => 'Generate';
+
+  @override
+  String get studyFlip => 'Tap to see the answer';
+
+  @override
+  String get studyFlipBack => 'Tap to see the question';
+
+  @override
+  String get studyCorrect => 'Correct';
+
+  @override
+  String studyIncorrect(String answer) {
+    return 'Not quite. The answer is: $answer';
+  }
+
+  @override
+  String studyScore(int score, int total) {
+    return '$score of $total correct';
+  }
+
+  @override
+  String get convertOnDevice => 'On device';
+
+  @override
+  String get convertCloudHigh => 'Paperly Cloud · high fidelity';
+
+  @override
+  String get convertNeedsCloud => 'This conversion requires Paperly Cloud.';
+
+  @override
+  String get convertFidelityBasic => 'Converted on your phone: text, headings, lists, tables and pictures are kept. Exact fonts and positions may differ (basic layout).';
+
+  @override
+  String get convertFidelityTables => 'Converted on your phone: tables found in the PDF become sheets. Text outside tables isn\'t included.';
+
+  @override
+  String get convertFidelityText => 'Converted on your phone: editable text only. Layout, pictures and tables aren\'t kept.';
+
+  @override
+  String get convertFidelityImages => 'Converted on your phone: one slide per page, as a picture. It looks the same but isn\'t editable.';
+
+  @override
+  String get convertFidelityHigh => 'High fidelity on Paperly Cloud: the file is uploaded, converted and then deleted.';
+
+  @override
+  String get convertUnsupported => 'This file type can\'t be converted.';
+
+  @override
+  String get convertConverting => 'Converting…';
 }

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../config/app_config.dart';
 import '../errors/paperly_failure.dart';
 import 'ai_prompts.dart';
 
@@ -54,7 +55,10 @@ class BackendTransport implements AiTransport {
 
   @override
   Future<Object?> send(String task, Map<String, Object?> payload) async {
-    final res = await _post(_client, Uri.parse('$baseUrl/v1/ai/$task'), {'x-paperly-client': 'android/$appVersion'}, payload);
+    final res = await _post(_client, Uri.parse('$baseUrl/v1/ai/$task'), {
+      'x-paperly-client': 'android/$appVersion',
+      if (AppConfig.appToken.isNotEmpty) 'x-paperly-app-token': AppConfig.appToken,
+    }, payload);
     if (res.statusCode == 429) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'rate limited');
     if (res.statusCode == 413) throw const PaperlyFailure(FailureKind.fileTooLarge, detail: 'payload too large');
     if (res.statusCode != 200) throw PaperlyFailure(FailureKind.aiUnavailable, detail: 'HTTP ${res.statusCode}');

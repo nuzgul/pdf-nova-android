@@ -37,6 +37,39 @@ was. `launchTool` then shows the "needs cloud service" sheet instead of opening 
 With no backend, every AI entry either showed local extractive output (labelled "On-device") or was disabled.
 Nothing fabricated answers, but the *Summarize* label promised more than extractive sentence picking delivers.
 
-## After the fix pass
-See the "Status" section at the end of this file (updated as fixes land) and `docs/AI_SETUP_REQUIRED.md`
-for exactly what is needed to switch real cloud AI on.
+## After the fix pass (2026-09-25)
+
+Still **no model is configured** in this repository and **no key is in the app**. What changed is that
+the app now has a real provider layer, a much more useful on-device mode, and one switch to turn cloud AI on.
+
+### Architecture
+
+```
+AiProvider (summarize · extractTasks · askDocument · translate · generateStudyMaterial · askAcrossDocuments)
+├── LocalAnalysisProvider: on-device, offline, always available
+│     DocumentAnalyzer (type classifier + fields with pages) · extractTasks · BM25 retrieval
+└── CloudAiProvider: chunking, map→reduce for long documents, citation validation
+      └── AiTransport
+            ├── BackendTransport: production. App → HTTPS → Paperly backend → Anthropic / OpenAI / Gemini
+            ├── DirectDevTransport: debug builds only, developer key, INSECURE (compiled out of release)
+            └── MockAiTransport: tests
+```
+
+The task contract (prompts plus JSON schemas) lives in `lib/core/ai/ai_prompts.dart` and `ai_models.dart`. Every page
+reference shown to the user is built from a chunk that was actually sent (`refFor`): unknown ids are dropped,
+and a quote is kept only if it appears in that chunk.
+
+### What each feature does now
+
+| Feature | Without Cloud AI (default) | With Cloud AI configured + user consent |
+|---|---|---|
+| Summarize | Structured, type-aware card: document type (12 kinds), key facts for that type with pages ("Not specified" when absent), key sentences quoted with pages. Labelled "read on your device" | Same card plus an overview and key points written by the model, fields filled by the model, all cited |
+| Tasks & Deadlines | Obligations, requests and deadlines found in the text: Task / Responsible / Deadline / Amount / Source page. Empty state: "No explicit tasks or deadlines were found in this document." | Model-extracted tasks with the same fields and validated sources |
+| Ask PDF | "Found in the document" fact for common questions (total, due date, parties…) plus the best passages with pages | Written answer from the retrieved passages, with citations and conversation history |
+| Ask Across Documents | Best passages from each document, labelled with document name and page | Written comparison/answer citing document and page |
+| Translate | Clickable; says "Cloud translation isn't configured yet." and sends nothing | Text, one page or whole document → EN/FR/AR/ES/DE/IT; copy, share, save as PDF |
+| AI Study | Clickable; says Cloud AI isn't configured | Notes, flashcards, quiz (scored), Q&A, glossary, explanations, from this page, a page range or the whole document, each with its page |
+
+Nothing is uploaded until the user agrees (consent sheet), and only the passages a task needs are sent, never
+the file. See `docs/AI_SETUP_REQUIRED.md` for the exact credentials and `docs/CLOUD_SETUP.md` for the
+backend contract.

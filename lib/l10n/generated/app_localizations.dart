@@ -5993,6 +5993,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Developer key (insecure)'**
   String get settingsDevKey;
+
+  /// No description provided for @cloudConfigure.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure'**
+  String get cloudConfigure;
+
+  /// No description provided for @cloudLearnMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn more'**
+  String get cloudLearnMore;
+
+  /// No description provided for @translateNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud translation isn\'t configured yet.'**
+  String get translateNotConfigured;
+
+  /// No description provided for @translateScopeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get translateScopeText;
+
+  /// No description provided for @translateScopePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get translateScopePage;
+
+  /// No description provided for @translateScopeDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole document'**
+  String get translateScopeDocument;
+
+  /// No description provided for @translateTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate to'**
+  String get translateTo;
+
+  /// No description provided for @translateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate'**
+  String get translateAction;
+
+  /// No description provided for @translateHintText.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste or type the text to translate'**
+  String get translateHintText;
+
+  /// No description provided for @translateWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating…'**
+  String get translateWorking;
+
+  /// No description provided for @translateSaveAsPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as PDF'**
+  String get translateSaveAsPdf;
+
+  /// No description provided for @studyNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Study tools need Cloud AI, which isn\'t configured yet.'**
+  String get studyNotConfigured;
+
+  /// No description provided for @studyNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get studyNotes;
+
+  /// No description provided for @studyFlashcards.
+  ///
+  /// In en, this message translates to:
+  /// **'Flashcards'**
+  String get studyFlashcards;
+
+  /// No description provided for @studyQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz'**
+  String get studyQuiz;
+
+  /// No description provided for @studyQa.
+  ///
+  /// In en, this message translates to:
+  /// **'Q&A'**
+  String get studyQa;
+
+  /// No description provided for @studyGlossary.
+  ///
+  /// In en, this message translates to:
+  /// **'Glossary'**
+  String get studyGlossary;
+
+  /// No description provided for @studyExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain'**
+  String get studyExplain;
+
+  /// No description provided for @studyScopePage.
+  ///
+  /// In en, this message translates to:
+  /// **'This page'**
+  String get studyScopePage;
+
+  /// No description provided for @studyScopeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Page range'**
+  String get studyScopeRange;
+
+  /// No description provided for @studyPagesRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages {from}–{to}'**
+  String studyPagesRange(int from, int to);
+
+  /// No description provided for @studyGenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate'**
+  String get studyGenerate;
+
+  /// No description provided for @studyFlip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see the answer'**
+  String get studyFlip;
+
+  /// No description provided for @studyFlipBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see the question'**
+  String get studyFlipBack;
+
+  /// No description provided for @studyCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get studyCorrect;
+
+  /// No description provided for @studyIncorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite. The answer is: {answer}'**
+  String studyIncorrect(String answer);
+
+  /// No description provided for @studyScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{score} of {total} correct'**
+  String studyScore(int score, int total);
+
+  /// No description provided for @convertOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'On device'**
+  String get convertOnDevice;
+
+  /// No description provided for @convertCloudHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Paperly Cloud · high fidelity'**
+  String get convertCloudHigh;
+
+  /// No description provided for @convertNeedsCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'This conversion requires Paperly Cloud.'**
+  String get convertNeedsCloud;
+
+  /// No description provided for @convertFidelityBasic.
+  ///
+  /// In en, this message translates to:
+  /// **'Converted on your phone: text, headings, lists, tables and pictures are kept. Exact fonts and positions may differ (basic layout).'**
+  String get convertFidelityBasic;
+
+  /// No description provided for @convertFidelityTables.
+  ///
+  /// In en, this message translates to:
+  /// **'Converted on your phone: tables found in the PDF become sheets. Text outside tables isn\'t included.'**
+  String get convertFidelityTables;
+
+  /// No description provided for @convertFidelityText.
+  ///
+  /// In en, this message translates to:
+  /// **'Converted on your phone: editable text only. Layout, pictures and tables aren\'t kept.'**
+  String get convertFidelityText;
+
+  /// No description provided for @convertFidelityImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Converted on your phone: one slide per page, as a picture. It looks the same but isn\'t editable.'**
+  String get convertFidelityImages;
+
+  /// No description provided for @convertFidelityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High fidelity on Paperly Cloud: the file is uploaded, converted and then deleted.'**
+  String get convertFidelityHigh;
+
+  /// No description provided for @convertUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This file type can\'t be converted.'**
+  String get convertUnsupported;
+
+  /// No description provided for @convertConverting.
+  ///
+  /// In en, this message translates to:
+  /// **'Converting…'**
+  String get convertConverting;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

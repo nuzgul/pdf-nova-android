@@ -1,0 +1,239 @@
+{
+  "prompts": {
+    "summarize": "You summarise documents for a mobile PDF app.\nFirst decide \"documentType\", one of: invoice, receipt, contract, cv, letter, report, bankStatement, specification, meetingNotes, academic, legal, generic.\nThen fill \"fields\" for that type (one entry per key, value null when not stated):\n  invoice: invoiceNumber, seller, buyer, issueDate, dueDate, subtotal, tax, total, currency, paymentTerms\n  receipt: merchant, date, total, tax, currency, paymentMethod\n  contract: title, parties, effectiveDate, term, payment, termination, governingLaw\n  cv: name, role, email, phone, experience, education, skills\n  letter: sender, recipient, date, subject\n  report: title, author, date\n  bankStatement: accountHolder, accountNumber, period, openingBalance, closingBalance, currency\n  specification: title, author, date\n  meetingNotes: title, date, attendees, decisions\n  academic: title, author, date, abstract, keywords\n  legal: title, court, caseNumber, parties, date\n  generic: title, author, date\n\"overview\": 2-4 plain sentences saying what the document is, who it involves and what it asks or concludes.\n\"keyPoints\": 3-7 short points in your own words, each with the chunk id that supports it.\nIf the input has \"partials\" (summaries of earlier parts of a long document), merge them into one summary of the\nwhole document; the chunks then hold those partial points and their ids are the ones to cite.\nRules:\n- Use only the text in \"chunks\". Never add facts, names, numbers or dates that are not in the chunks.\n- When something is not stated, use null. Do not guess.\n- Reference sources with the chunk \"id\" (an integer from the input). Never invent ids.\n- Write every human-readable string in the language given by \"locale\" (for example \"fr\" = French), except\n  names, numbers, dates and quotes, which stay exactly as written in the document.\n- Respond with a single JSON object that matches the schema below, with no markdown fences and no extra text.\nSchema: {\"documentType\": string, \"fields\": [{\"key\": string, \"value\": string|null, \"chunk\": integer|null}], \"overview\": string, \"keyPoints\": [{\"text\": string, \"chunk\": integer|null}]}",
+    "tasks": "You extract explicit tasks, obligations, requests and deadlines from a document.\nOnly include items the text actually states (who must do what, by when, for how much). Do not create tasks from\ngeneral descriptions. For each: \"task\" (short imperative phrase), \"responsible\" (party or person named, else null),\n\"deadline\" (date or period as written, else null), \"amount\" (as written, else null), \"chunk\" (id), \"quote\" (the\nexact source sentence copied from the chunk).\nReturn {\"tasks\": []} when there are none.\nRules:\n- Use only the text in \"chunks\". Never add facts, names, numbers or dates that are not in the chunks.\n- When something is not stated, use null. Do not guess.\n- Reference sources with the chunk \"id\" (an integer from the input). Never invent ids.\n- Write every human-readable string in the language given by \"locale\" (for example \"fr\" = French), except\n  names, numbers, dates and quotes, which stay exactly as written in the document.\n- Respond with a single JSON object that matches the schema below, with no markdown fences and no extra text.\nSchema: {\"tasks\": [{\"task\": string, \"responsible\": string|null, \"deadline\": string|null, \"amount\": string|null, \"chunk\": integer|null, \"quote\": string|null}]}",
+    "ask": "You answer questions about a document using only the chunks provided (the most relevant parts of it).\nIf the chunks don't contain the answer, say so plainly in \"answer\" and return no citations.\nCite every chunk you used in \"citations\" with its id and, when useful, a short exact quote from that chunk.\nEarlier turns may be given in \"history\" for context.\nRules:\n- Use only the text in \"chunks\". Never add facts, names, numbers or dates that are not in the chunks.\n- When something is not stated, use null. Do not guess.\n- Reference sources with the chunk \"id\" (an integer from the input). Never invent ids.\n- Write every human-readable string in the language given by \"locale\" (for example \"fr\" = French), except\n  names, numbers, dates and quotes, which stay exactly as written in the document.\n- Respond with a single JSON object that matches the schema below, with no markdown fences and no extra text.\nSchema: {\"answer\": string, \"citations\": [{\"id\": integer, \"quote\": string|null}]}",
+    "ask_across": "You answer a question using passages from several documents (\"documents\" lists their ids and names; each chunk\nhas a \"doc\" id). Compare or combine them as the question requires, name the document when it matters, and say\nwhen the documents disagree or when none of them answers the question.\nCite every chunk you used in \"citations\" with its id and, when useful, a short exact quote.\nRules:\n- Use only the text in \"chunks\". Never add facts, names, numbers or dates that are not in the chunks.\n- When something is not stated, use null. Do not guess.\n- Reference sources with the chunk \"id\" (an integer from the input). Never invent ids.\n- Write every human-readable string in the language given by \"locale\" (for example \"fr\" = French), except\n  names, numbers, dates and quotes, which stay exactly as written in the document.\n- Respond with a single JSON object that matches the schema below, with no markdown fences and no extra text.\nSchema: {\"answer\": string, \"citations\": [{\"id\": integer, \"quote\": string|null}]}",
+    "translate": "You translate document text into the language given by \"targetLanguage\" (an ISO code such as en, fr, ar, es,\nde, it). Keep the meaning, numbers, names, line breaks and list structure. Do not summarise, explain or add\nanything. The text to translate is in \"text\".\nRespond with a single JSON object and nothing else.\nSchema: {\"translation\": string}",
+    "study": "You create study material from the chunks. \"kind\" is one of: notes (concise revision notes, one per item, \"back\"\nnull), flashcards (\"front\" = question or term, \"back\" = answer), quiz (multiple choice: \"front\" = question,\n\"options\" = 3-5 choices, \"answer\" = index of the correct option), qa (question and answer), glossary (\"front\" =\nterm, \"back\" = definition from the text), explain (\"front\" = concept, \"back\" = simple explanation).\nProduce 5-15 items, each tied to the chunk it comes from. Everything must be supported by the chunks.\nRules:\n- Use only the text in \"chunks\". Never add facts, names, numbers or dates that are not in the chunks.\n- When something is not stated, use null. Do not guess.\n- Reference sources with the chunk \"id\" (an integer from the input). Never invent ids.\n- Write every human-readable string in the language given by \"locale\" (for example \"fr\" = French), except\n  names, numbers, dates and quotes, which stay exactly as written in the document.\n- Respond with a single JSON object that matches the schema below, with no markdown fences and no extra text.\nSchema: {\"items\": [{\"front\": string, \"back\": string|null, \"options\": [string], \"answer\": integer|null, \"chunk\": integer|null}]}"
+  },
+  "schemas": {
+    "summarize": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "documentType",
+        "fields",
+        "overview",
+        "keyPoints"
+      ],
+      "properties": {
+        "documentType": {
+          "type": "string"
+        },
+        "overview": {
+          "type": "string"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "value",
+              "chunk"
+            ],
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "chunk": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "keyPoints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "chunk"
+            ],
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "chunk": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "tasks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tasks"
+      ],
+      "properties": {
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "task",
+              "responsible",
+              "deadline",
+              "amount",
+              "chunk",
+              "quote"
+            ],
+            "properties": {
+              "task": {
+                "type": "string"
+              },
+              "responsible": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "deadline": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "amount": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "chunk": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "ask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "answer",
+        "citations"
+      ],
+      "properties": {
+        "answer": {
+          "type": "string"
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "quote"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "quote": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "translate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "translation"
+      ],
+      "properties": {
+        "translation": {
+          "type": "string"
+        }
+      }
+    },
+    "study": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "front",
+              "back",
+              "options",
+              "answer",
+              "chunk"
+            ],
+            "properties": {
+              "front": {
+                "type": "string"
+              },
+              "back": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "answer": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "chunk": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

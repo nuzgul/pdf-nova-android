@@ -433,6 +433,8 @@ class SettingsScreen extends ConsumerWidget {
                 onTap: () => launchUrl(Uri.parse(AppConfig.termsUrl), mode: LaunchMode.externalApplication),
               ),
               PaperlySettingsTile(icon: Icons.info_outline_rounded, title: l.settingsAbout, onTap: () => context.push('/settings/about')),
+              // Debug/profile builds only: configuration checklist (never shown to users of a release build).
+              if (!kReleaseMode) PaperlySettingsTile(icon: Icons.developer_mode_outlined, title: 'Developer diagnostics', onTap: () => context.push('/dev/diagnostics')),
             ],
           ),
           const SizedBox(height: PSpace.xl),

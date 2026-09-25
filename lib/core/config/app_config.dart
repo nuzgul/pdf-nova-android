@@ -8,6 +8,10 @@ abstract final class AppConfig {
   /// HTTPS base URL of the Paperly backend. Empty = cloud AI/conversion unavailable (UI says so).
   static const aiBaseUrl = String.fromEnvironment('PAPERLY_API_BASE_URL');
 
+  /// Optional backend token (`x-paperly-app-token`). NOT a secret — anything in an APK can be extracted; it only
+  /// keeps casual scripts off the backend. Real protection: Play Integrity / App Check + rate limits (CLOUD_SETUP.md).
+  static const appToken = String.fromEnvironment('PAPERLY_APP_TOKEN');
+
   /// Google Play subscription product ids. Empty = billing not configured (no fake prices).
   static const proMonthlyId = String.fromEnvironment('PAPERLY_PRO_MONTHLY_ID');
   static const proYearlyId = String.fromEnvironment('PAPERLY_PRO_YEARLY_ID');

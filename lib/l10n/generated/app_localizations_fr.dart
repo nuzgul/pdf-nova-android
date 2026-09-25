@@ -3181,4 +3181,122 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsDevKey => 'Clé développeur (non sécurisée)';
+
+  @override
+  String get cloudConfigure => 'Configurer';
+
+  @override
+  String get cloudLearnMore => 'En savoir plus';
+
+  @override
+  String get translateNotConfigured => 'La traduction dans le cloud n\'est pas encore configurée.';
+
+  @override
+  String get translateScopeText => 'Texte';
+
+  @override
+  String get translateScopePage => 'Page';
+
+  @override
+  String get translateScopeDocument => 'Document entier';
+
+  @override
+  String get translateTo => 'Traduire en';
+
+  @override
+  String get translateAction => 'Traduire';
+
+  @override
+  String get translateHintText => 'Collez ou saisissez le texte à traduire';
+
+  @override
+  String get translateWorking => 'Traduction…';
+
+  @override
+  String get translateSaveAsPdf => 'Enregistrer en PDF';
+
+  @override
+  String get studyNotConfigured => 'Les outils d\'étude nécessitent l\'IA cloud, qui n\'est pas encore configurée.';
+
+  @override
+  String get studyNotes => 'Notes';
+
+  @override
+  String get studyFlashcards => 'Fiches';
+
+  @override
+  String get studyQuiz => 'Quiz';
+
+  @override
+  String get studyQa => 'Questions-réponses';
+
+  @override
+  String get studyGlossary => 'Glossaire';
+
+  @override
+  String get studyExplain => 'Expliquer';
+
+  @override
+  String get studyScopePage => 'Cette page';
+
+  @override
+  String get studyScopeRange => 'Plage de pages';
+
+  @override
+  String studyPagesRange(int from, int to) {
+    return 'Pages $from–$to';
+  }
+
+  @override
+  String get studyGenerate => 'Générer';
+
+  @override
+  String get studyFlip => 'Touchez pour voir la réponse';
+
+  @override
+  String get studyFlipBack => 'Touchez pour voir la question';
+
+  @override
+  String get studyCorrect => 'Correct';
+
+  @override
+  String studyIncorrect(String answer) {
+    return 'Pas tout à fait. La réponse est : $answer';
+  }
+
+  @override
+  String studyScore(int score, int total) {
+    return '$score sur $total correctes';
+  }
+
+  @override
+  String get convertOnDevice => 'Sur l\'appareil';
+
+  @override
+  String get convertCloudHigh => 'Paperly Cloud · haute fidélité';
+
+  @override
+  String get convertNeedsCloud => 'Cette conversion nécessite Paperly Cloud.';
+
+  @override
+  String get convertFidelityBasic =>
+      'Converti sur votre téléphone : texte, titres, listes, tableaux et images sont conservés. Les polices et positions exactes peuvent différer (mise en page simple).';
+
+  @override
+  String get convertFidelityTables => 'Converti sur votre téléphone : les tableaux du PDF deviennent des feuilles. Le texte hors tableaux n\'est pas inclus.';
+
+  @override
+  String get convertFidelityText => 'Converti sur votre téléphone : texte modifiable uniquement. La mise en page, les images et les tableaux ne sont pas conservés.';
+
+  @override
+  String get convertFidelityImages => 'Converti sur votre téléphone : une diapositive par page, sous forme d\'image. Le rendu est identique mais non modifiable.';
+
+  @override
+  String get convertFidelityHigh => 'Haute fidélité sur Paperly Cloud : le fichier est envoyé, converti puis supprimé.';
+
+  @override
+  String get convertUnsupported => 'Ce type de fichier ne peut pas être converti.';
+
+  @override
+  String get convertConverting => 'Conversion…';
 }

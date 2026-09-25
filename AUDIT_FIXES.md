@@ -53,8 +53,8 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
 - **Status:** [x] · **Tests:** `ai_provider_test.dart` (no provider without credentials; malformed output rejected)
 
 ### 11 · Exact setup requirements
-- **Fix:** `docs/AI_SETUP_REQUIRED.md` with the exact variables, endpoints and provider recommendation.
-- **Status:** [ ] · **Tests:** n/a
+- **Done:** `docs/AI_SETUP_REQUIRED.md` (exact backend env names, app build flags, dev-only flags, recommendation: Anthropic `claude-opus-5` via the backend), `docs/CLOUD_SETUP.md` (endpoints, request/response schemas, status codes, env vars, key placement, limits, timeouts, privacy, hardening), reference backend in `backend/` (Node 23.6+, official Anthropic SDK with `fallbacks: "default"` + refusal handling + prompt caching; OpenAI/Gemini via HTTPS; Gotenberg for Office → PDF; token check; per-IP rate limit; no body logging; Docker/compose). `backend/prompts.json` is generated from the app and a test fails if it drifts.
+- **Status:** [x] docs + backend HTTP layer smoke-tested (health, 401, 404, 400, 501, 502, 429); [!] model calls need a real key · **Tests:** `test/core/ai_prompts_sync_test.dart`
 
 ### 12 · Ask PDF genuine Q&A
 - **Now:** passages only.
@@ -63,8 +63,8 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
 
 ### 13–15, 46 · Translate, AI Study, Ask Across Documents, diagnostics
 - **Now:** greyed out "Needs cloud service".
-- **Fix:** real screens wired to `AiProvider`; clickable with an honest "Cloud AI isn't configured yet" state; Ask Across indexes each document with doc id/name/page; developer diagnostics screen (debug builds) listing service/status/requirement.
-- **Status:** [ ] · **Tests:** —
+- **Done:** **Translate** (`TranslateScreen`): pasted text / one page / whole document → EN, FR, AR, ES, DE, IT; shows exactly "Cloud translation isn't configured yet." and disables sending when no cloud model; consent before any upload; long text split and reassembled; RTL output for Arabic; copy / share / save as PDF. **AI Study** (`StudyScreen`): notes, flashcards (tap to flip), quiz (scored, invalid answer keys dropped), Q&A, glossary, explain; scope = this page / page range / whole document; every item links to its page. **Ask Across Documents**: assistant with several documents: balanced retrieval (each document contributes), answers/passages labelled "document · page". All three tools are now clickable (no more greyed "Needs cloud service"). **Developer diagnostics** (`/dev/diagnostics`, debug/profile only; the route isn't registered in release): Service / Status / Requirement for cloud AI (backend and dev key), conversion, ad units, AdMob app id, UMP, billing, OCR engines, local AI, privacy URL. Configure / Learn more buttons appear only in non-release builds.
+- **Status:** [x] UI + contract (mock-tested, widget-tested not-configured state); [!] generated output needs a key/backend · **Tests:** `ai_provider_test.dart`, `test/widget/ai_not_configured_test.dart`
 
 ---
 ## Conversion
@@ -72,8 +72,9 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
 ### 16–18 · Office ↔ PDF disabled
 - **Now:** both tools greyed out; only an HTTP client to a server that doesn't exist.
 - **Cause:** no local converter; availability gated on the AI base URL.
-- **Fix:** `DocumentConversionProvider` with capability flags. **Local:** DOCX→PDF, XLSX→PDF, PPTX→PDF (text, headings, tables, images; "basic layout" label), PDF→XLSX (from table extraction), PDF→DOCX (editable text reflow, "text-only" label), PDF→PPTX (one slide per page image, "not editable" label). **Remote** (`RemoteDocumentConversionProvider`): legacy DOC/XLS/PPT and high-fidelity conversions when a server is configured. Tools always clickable; unavailable directions explain "This conversion requires Paperly Cloud".
-- **Status:** [ ] · **Tests:** —
+- **Done:** `DocumentConversionProvider` with `capability(from, to) → Fidelity`. **On-device, no upload:** DOCX→PDF, XLSX→PDF, PPTX→PDF (basic layout: text, headings, bold/italic, bullets, tables, images, slides), PDF→DOCX (editable text only), PDF→XLSX (detected tables, one sheet per page), PDF→PPTX (one slide per page, as pictures). **Paperly Cloud** (`RemoteDocumentConversionProvider`, after consent): DOC/XLS/PPT/ODT/ODS/ODP/RTF→PDF and high-fidelity DOCX/XLSX/PPTX→PDF via Gotenberg (LibreOffice). What each direction keeps is shown before converting. PDF→Office is *not* claimed as high fidelity: LibreOffice can't rebuild editable Office files from PDF (see `docs/CONVERSION_ARCHITECTURE.md`). Tools are always clickable; cloud-only directions without a backend say "This conversion requires Paperly Cloud." (+ Configure / Learn more in debug builds). The Office tool badge changed from "Cloud" to "On-device". Also: release builds now forbid cleartext HTTP on every Android version (debug allows it for a local backend); Web-to-PDF upgrades `http://` to `https://`.
+- **Files:** `lib/core/conversion/{conversion_provider,ooxml,office_render}.dart`, `web_office_screens.dart`, `tool_registry.dart`, `backend/`, manifests.
+- **Status:** [x] on-device (host-tested; DOCX/XLSX validated with python-docx/openpyxl); [~] PPTX output to open in PowerPoint/Slides during device testing; [!] cloud directions need the backend · **Tests:** `test/core/ooxml_test.dart`
 
 ---
 ## Settings / search / top bar / temp files

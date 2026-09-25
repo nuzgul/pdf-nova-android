@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/config/app_config.dart';
 import '../../core/design_system/surfaces.dart' show TagTone;
 import '../../l10n/generated/app_localizations.dart';
 
@@ -49,8 +48,6 @@ enum ToolBadgeTone {
   const ToolBadgeTone(this.tagTone);
   final TagTone tagTone;
 }
-
-ToolAvailability _backend() => AppConfig.aiBaseUrl.isEmpty ? ToolAvailability.needsBackend : ToolAvailability.ready;
 
 // Stitch tints used for tool tiles (Tools Suite screen).
 const _indigo = Color(0xFF4F46E5);
@@ -115,8 +112,7 @@ final List<ToolDef> allTools = [
     color: _blue,
     route: '/convert',
     input: ToolInput.none,
-    availability: _backend,
-    badge: (label: (l) => l.badgeCloud, tone: ToolBadgeTone.neutral),
+    badge: (label: (l) => l.badgeOnDevice, tone: ToolBadgeTone.neutral),
   ),
   ToolDef(
     id: 'pdf_to_office',
@@ -125,8 +121,7 @@ final List<ToolDef> allTools = [
     color: _green,
     route: '/convert',
     query: const {'dir': 'from_pdf'},
-    availability: _backend,
-    badge: (label: (l) => l.badgeCloud, tone: ToolBadgeTone.neutral),
+    badge: (label: (l) => l.badgeOnDevice, tone: ToolBadgeTone.neutral),
   ),
   // SECURITY
   ToolDef(id: 'protect', category: ToolCategory.security, icon: Icons.lock_outline_rounded, color: _slate, route: '/protect', badge: (label: (l) => l.badgeAes, tone: ToolBadgeTone.brand)),
@@ -147,26 +142,9 @@ final List<ToolDef> allTools = [
   const ToolDef(id: 'compare', category: ToolCategory.smart, icon: Icons.compare_outlined, color: _orange, route: '/compare', input: ToolInput.none),
   const ToolDef(id: 'extract_tables', category: ToolCategory.smart, icon: Icons.table_rows_outlined, color: _green, route: '/tables'),
   const ToolDef(id: 'receipt_extract', category: ToolCategory.smart, icon: Icons.receipt_outlined, color: _green, route: '/receipt'),
-  ToolDef(
-    id: 'translate',
-    category: ToolCategory.smart,
-    icon: Icons.translate_rounded,
-    color: _blue,
-    route: '/ai/translate',
-    availability: _backend,
-    badge: (label: (l) => l.badgeAi, tone: ToolBadgeTone.ai),
-  ),
-  ToolDef(id: 'study', category: ToolCategory.smart, icon: Icons.school_outlined, color: _pink, route: '/ai/study', availability: _backend, badge: (label: (l) => l.badgeAi, tone: ToolBadgeTone.ai)),
-  ToolDef(
-    id: 'multi_ai',
-    category: ToolCategory.smart,
-    icon: Icons.hub_outlined,
-    color: _violet,
-    route: '/ai/multi',
-    input: ToolInput.none,
-    availability: _backend,
-    badge: (label: (l) => l.badgeAi, tone: ToolBadgeTone.ai),
-  ),
+  ToolDef(id: 'translate', category: ToolCategory.smart, icon: Icons.translate_rounded, color: _blue, route: '/ai/translate', badge: (label: (l) => l.badgeAi, tone: ToolBadgeTone.ai)),
+  ToolDef(id: 'study', category: ToolCategory.smart, icon: Icons.school_outlined, color: _pink, route: '/ai/study', badge: (label: (l) => l.badgeAi, tone: ToolBadgeTone.ai)),
+  ToolDef(id: 'multi_ai', category: ToolCategory.smart, icon: Icons.hub_outlined, color: _violet, route: '/ai/multi', input: ToolInput.none, badge: (label: (l) => l.badgeAi, tone: ToolBadgeTone.ai)),
 ];
 
 /// Tools whose screens are implemented. Anything else renders disabled ("Coming soon") — never a fake flow.
@@ -181,7 +159,7 @@ const Set<String> implementedTools = {
   'ocr', 'searchable_pdf', 'receipt_extract',
   'edit_text', 'annotate', 'add_image', 'whiteout', 'sign', 'fill_forms', 'redact',
   'read_aloud', 'compare', 'extract_tables', 'crop_pages', 'web_to_pdf', 'office_to_pdf', 'pdf_to_office',
-  'ask_pdf', 'summarize', 'tasks', 'translate', 'study', 'multi_ai', // translate/study/multi_ai stay gated by availability (backend)
+  'ask_pdf', 'summarize', 'tasks', 'translate', 'study', 'multi_ai', // generative parts say so when Cloud AI isn't configured
 };
 
 ToolAvailability availabilityOf(ToolDef t) {
