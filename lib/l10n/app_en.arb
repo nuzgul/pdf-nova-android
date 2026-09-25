@@ -1582,5 +1582,207 @@
    }
   }
  },
- "aiQuotaSeePro": "See Paperly Pro"
+ "aiQuotaSeePro": "See Paperly Pro",
+ "toolInsertPages": "Insert pages",
+ "toolInsertPagesSub": "Add blank pages, another PDF or a scan",
+ "toolRemoveBlank": "Remove blank pages",
+ "toolRemoveBlankSub": "Find and delete empty pages",
+ "toolGrayscale": "Grayscale / B&W",
+ "toolGrayscaleSub": "Make a gray or black-and-white copy",
+ "toolResizePages": "Resize pages",
+ "toolResizePagesSub": "Fit pages to A4, Letter and more",
+ "toolExtractImages": "Extract images",
+ "toolExtractImagesSub": "Save the pictures inside a PDF",
+ "toolToc": "Table of contents",
+ "toolTocSub": "Edit bookmarks and chapters",
+ "toolLetterhead": "Letterhead / background",
+ "toolLetterheadSub": "Put your letterhead behind every page",
+ "toolPdfA": "PDF/A archive",
+ "toolPdfASub": "Copy for long-term archiving",
+ "toolFindReplace": "Find & replace",
+ "toolFindReplaceSub": "Change words across the PDF",
+ "toolCreateForm": "Create fillable form",
+ "toolCreateFormSub": "Add text fields, checkboxes and signatures",
+ "toolAddLinks": "Add links",
+ "toolAddLinksSub": "Link areas to websites, emails or pages",
+ "toolDuplexScan": "Double-sided scan",
+ "toolDuplexScanSub": "Scan the fronts, then the backs, in order",
+ "scanModeDuplex": "Double-sided",
+ "duplexHint": "Scan all the fronts first",
+ "duplexScanBacks": "Fronts done? Tap here, then turn the stack over",
+ "duplexBacks": "Backs {done} of {total}",
+ "@duplexBacks": {
+  "placeholders": {
+   "done": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "bookTwoPages": "Two pages per photo",
+ "scanRemoveBlank": "Remove blank pages",
+ "scanRemoveBlankBody": "Skip empty sides, like the back of a one-sided sheet",
+ "scanAllBlank": "Every page looks blank. Turn off \"Remove blank pages\" to keep them.",
+ "commonAdd": "Add",
+ "insertAction": "Insert pages",
+ "insertScanAction": "Open the scanner",
+ "insertPosition": "Position",
+ "insertAtStart": "At the beginning",
+ "insertAfterPage": "After page {page}",
+ "@insertAfterPage": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   }
+  }
+ },
+ "insertWhat": "What to insert",
+ "insertBlank": "Blank",
+ "insertFromPdf": "PDF",
+ "insertScan": "Scan",
+ "insertBlankCount": "{count, plural, =1{1 blank page} other{{count} blank pages}}",
+ "@insertBlankCount": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "insertChoosePdf": "Choose a PDF",
+ "insertWhichPages": "Pages to insert (empty = all)",
+ "insertScanInfo": "Scan the new pages with the camera. On export they go into this PDF at the chosen position, as a new copy; the original stays unchanged.",
+ "blankAction": "{count, plural, =0{Remove pages} =1{Remove 1 page} other{Remove {count} pages}}",
+ "@blankAction": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "blankScanning": "Looking for blank pages…",
+ "blankNone": "No blank pages found",
+ "blankFound": "{count, plural, =1{1 blank page found. Tap it to keep it.} other{{count} blank pages found. Tap a page to keep it.}}",
+ "@blankFound": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "recolorAction": "Convert",
+ "recolorGray": "Grayscale",
+ "recolorBw": "Black & white",
+ "recolorInfo": "Pages are redrawn at 200 dpi in gray or pure black and white, ideal for printing. Text stays searchable.",
+ "resizeAction": "Resize",
+ "resizeSize": "Page size",
+ "resizeMargin": "Margin",
+ "marginNone": "None",
+ "marginSmall": "Small (1 cm)",
+ "marginLarge": "Large (2 cm)",
+ "resizeInfo": "The content of each page is scaled to fit the new size and centred, without distortion.",
+ "extractImagesAction": "Extract images",
+ "extractImagesInfo": "Saves every picture embedded in the PDF as its own image file, at its original quality. Duplicates are skipped.",
+ "extractImagesNone": "This PDF has no embedded images.",
+ "tocAction": "Save contents",
+ "tocEmpty": "This PDF has no table of contents yet. Add entries below.",
+ "tocTitle": "Title",
+ "tocPage": "Page",
+ "tocOutdent": "Outdent",
+ "tocIndent": "Indent",
+ "tocMoveUp": "Move up",
+ "tocMoveDown": "Move down",
+ "tocAdd": "Add entry",
+ "tocNewEntry": "Chapter {number}",
+ "@tocNewEntry": {
+  "placeholders": {
+   "number": {
+    "type": "int"
+   }
+  }
+ },
+ "letterheadAction": "Apply letterhead",
+ "letterheadChoosePdf": "Letterhead PDF",
+ "letterheadChooseImage": "…or an image",
+ "letterheadFirstOnly": "First page only",
+ "letterheadInfo": "Your letterhead goes behind the content of each page, like pre-printed paper.",
+ "pdfaAction": "Create PDF/A",
+ "pdfaInfo": "Makes a PDF/A-2b archive copy: each page is stored as an image with invisible, searchable text. Links, forms and layers are not kept.",
+ "replaceAction": "Replace all",
+ "replaceDone": "{count, plural, =0{Nothing was replaced} =1{Replaced 1 match} other{Replaced {count} matches}}",
+ "@replaceDone": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "findLabel": "Find",
+ "replaceLabel": "Replace with",
+ "matchCase": "Match case",
+ "findCountAction": "Count matches",
+ "findNone": "No matches found",
+ "findCount": "{count, plural, =1{1 match} other{{count} matches}} on {pages, plural, =1{1 page} other{{pages} pages}}",
+ "@findCount": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   },
+   "pages": {
+    "type": "int"
+   }
+  }
+ },
+ "findSplit": "{count, plural, =1{1 match is split across pieces of text and can't be replaced.} other{{count} matches are split across pieces of text and can't be replaced.}}",
+ "@findSplit": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "formAction": "{count, plural, =0{Create form} =1{Create form (1 field)} other{Create form ({count} fields)}}",
+ "@formAction": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "formFieldsCount": "{count, plural, =1{1 field} other{{count} fields}}",
+ "@formFieldsCount": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "formFieldText": "Text",
+ "formFieldMultiline": "Paragraph",
+ "formFieldCheckbox": "Checkbox",
+ "formFieldSignature": "Signature",
+ "formDrawHint": "Drag on the page to draw a field. Tap a field to remove it.",
+ "linkTargetTitle": "Link to",
+ "linkWebsite": "Website",
+ "linkEmail": "Email",
+ "linkPhone": "Phone",
+ "linkPage": "Page",
+ "linkToPage": "Page {page}",
+ "@linkToPage": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   }
+  }
+ },
+ "linksAction": "{count, plural, =0{Add links} =1{Add 1 link} other{Add {count} links}}",
+ "@linksAction": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "linkDrawHint": "Drag over an area of the page to make it a link. Tap a link to remove it."
 }

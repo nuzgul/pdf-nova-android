@@ -25,11 +25,21 @@ import 'scan_session.dart';
 /// Stitch "Scanner Camera". Live edge detection on the Y plane (≈6–7 fps, off the UI isolate, smoothed),
 /// manual/auto capture, flash, gallery import, multi-page counter, high-speed batch and ID front/back.
 class ScannerScreen extends ConsumerStatefulWidget {
-  const ScannerScreen({super.key, this.mode = ScanMode.document, this.autoCapture = false, this.replacePageId, this.fromReview = false});
+  const ScannerScreen({
+    super.key,
+    this.mode = ScanMode.document,
+    this.autoCapture = false,
+    this.replacePageId,
+    this.fromReview = false,
+    this.insertInto,
+    this.insertAt = 0,
+  });
   final ScanMode mode;
   final bool autoCapture;
   final String? replacePageId; // retake
   final bool fromReview; // add-page from the review screen: pop back instead of opening another review
+  final String? insertInto; // Insert pages → Scan: the export inserts the pages into this document
+  final int insertAt;
   @override
   ConsumerState<ScannerScreen> createState() => _ScannerScreenState();
 }
@@ -51,6 +61,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   DateTime _lastFrame = DateTime.fromMillisecondsSinceEpoch(0);
   ({int w, int h})? _frame; // analysis frame size (sensor orientation)
   bool _detecting = false; // finding the page on the captured photo
+  bool _duplexBacks = false; // double-sided: the stack has been turned over
+  bool _twoPages = true; // book: split each photo into two pages
   final _tracker = StabilityTracker();
   final _smoother = QuadSmoother();
 
@@ -63,6 +75,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(scanSessionProvider.notifier).start(widget.mode); // not during build: providers can't change then
+      if (widget.insertInto != null) ref.read(scanSessionProvider.notifier).setInsertTarget(widget.insertInto!, widget.insertAt);
       _requestAndStart();
     });
   }
@@ -158,6 +171,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   }
 
   String? get _nextSide {
+    if (_mode == ScanMode.duplex) return _duplexBacks ? 'back' : 'front';
     if (_mode != ScanMode.id) return null;
     final pages = ref.read(scanSessionProvider).pages;
     return pages.any((p) => p.side == 'front') && !pages.any((p) => p.side == 'back') ? 'back' : 'front';
@@ -179,8 +193,10 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
       if (kDebugMode) debugPrint('[scan] capture: frame ${f?.w}×${f?.h} (upright aspect ${liveAspect?.toStringAsFixed(3)}), live outline $live');
       if (mounted) setState(() => _detecting = true);
       final side = _nextSide;
-      final fast = _mode == ScanMode.batch && widget.replacePageId == null; // batch: no crop step between pages
-      final id = await ref.read(scanSessionProvider.notifier).addPhoto(shot.path, replaceId: widget.replacePageId, side: side, awaitDetection: !fast, hint: live, hintAspect: liveAspect);
+      final fast = (_mode == ScanMode.batch || _mode == ScanMode.duplex) && widget.replacePageId == null; // no crop step between pages
+      final id = await ref
+          .read(scanSessionProvider.notifier)
+          .addPhoto(shot.path, replaceId: widget.replacePageId, side: side, awaitDetection: !fast, hint: live, hintAspect: liveAspect);
       if (mounted) setState(() => _detecting = false);
       Analytics.log(AnalyticsEvent.scanCompleted);
       _armed = !_auto; // auto modes wait for the next page before capturing again
@@ -248,6 +264,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
       ),
     );
     if (o != null) ref.read(scanSessionProvider.notifier).updateEdit(id, (e) => e.withOutline(o.quad, o.bend));
+    // Book: one photo of an open book = two pages, split at the gutter.
+    if (_mode == ScanMode.book && _twoPages) await ref.read(scanSessionProvider.notifier).splitSpread(id);
   }
 
   /// Multi-page modes (batch, book) and an ID card still missing its back keep the camera open after a page;
@@ -255,7 +273,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   bool get _staysInCamera {
     if (widget.replacePageId != null) return false;
     final pages = ref.read(scanSessionProvider).pages;
-    return _mode == ScanMode.batch || _mode == ScanMode.book || (_mode == ScanMode.id && !pages.any((p) => p.side == 'back'));
+    return _mode == ScanMode.batch || _mode == ScanMode.duplex || _mode == ScanMode.book || (_mode == ScanMode.id && !pages.any((p) => p.side == 'back'));
   }
 
   void _review() {
@@ -288,6 +306,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     return switch (m) {
       ScanMode.document => l.scanModeDocument,
       ScanMode.batch => l.scanModeBatch,
+      ScanMode.duplex => l.scanModeDuplex,
       ScanMode.receipt => l.scanModeReceipt,
       ScanMode.id => l.scanModeId,
       ScanMode.book => l.scanModeBook,
@@ -383,7 +402,11 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                                   tween: Tween(begin: 0, end: 1),
                                   duration: PMotion.base,
                                   builder: (_, v, _) => CustomPaint(
-                                    painter: _QuadPainter(_det!.quad.map(_toPreview), locked: _stable, color: _stable ? const Color(0xFF34D399) : const Color(0xFF22D3EE)),
+                                    painter: _QuadPainter(
+                                      _det!.quad.map(_toPreview),
+                                      locked: _stable,
+                                      color: _stable ? const Color(0xFF34D399) : const Color(0xFF22D3EE),
+                                    ),
                                   ),
                                 ),
                             ],
@@ -430,7 +453,11 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(_stable ? Icons.check_circle_outline_rounded : Icons.center_focus_weak_rounded, size: 18, color: _stable ? const Color(0xFF34D399) : Colors.white),
+                                    Icon(
+                                      _stable ? Icons.check_circle_outline_rounded : Icons.center_focus_weak_rounded,
+                                      size: 18,
+                                      color: _stable ? const Color(0xFF34D399) : Colors.white,
+                                    ),
                                     const SizedBox(width: 8),
                                     Flexible(
                                       child: Text(status, style: PType.labelLg.copyWith(color: Colors.white)),
@@ -439,6 +466,24 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                                 ),
                               ),
                             ),
+                            // Double-sided: fronts first, then turn the stack over and scan the backs.
+                            if (_mode == ScanMode.duplex) ...[
+                              const SizedBox(height: PSpace.sm),
+                              _GlassPill(
+                                icon: _duplexBacks ? Icons.flip_to_back_rounded : Icons.flip_to_front_rounded,
+                                label: _duplexBacks
+                                    ? l.duplexBacks(session.pages.where((p) => p.side == 'back').length, session.pages.where((p) => p.side == 'front').length)
+                                    : session.pages.isEmpty
+                                    ? l.duplexHint
+                                    : l.duplexScanBacks,
+                                active: _duplexBacks,
+                                onTap: session.pages.isEmpty ? () {} : () => setState(() => _duplexBacks = !_duplexBacks),
+                              ),
+                            ],
+                            if (_mode == ScanMode.book) ...[
+                              const SizedBox(height: PSpace.sm),
+                              _GlassPill(label: l.bookTwoPages, dot: true, active: _twoPages, onTap: () => setState(() => _twoPages = !_twoPages)),
+                            ],
                           ],
                         ),
                       ),
@@ -474,7 +519,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                             : () {
                                 setState(() {
                                   _mode = m;
-                                  if (m == ScanMode.batch) _auto = true;
+                                  if (m == ScanMode.batch || m == ScanMode.duplex) _auto = true;
                                 });
                                 ref.read(scanSessionProvider.notifier).setMode(m);
                               },
@@ -486,7 +531,10 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                             children: [
                               Text(
                                 _modeLabel(m),
-                                style: PType.labelLg.copyWith(color: m == _mode ? const Color(0xFF34D399) : Colors.white70, fontWeight: m == _mode ? FontWeight.w700 : FontWeight.w500),
+                                style: PType.labelLg.copyWith(
+                                  color: m == _mode ? const Color(0xFF34D399) : Colors.white70,
+                                  fontWeight: m == _mode ? FontWeight.w700 : FontWeight.w500,
+                                ),
                               ),
                               const SizedBox(height: 4),
                               AnimatedContainer(
@@ -584,7 +632,11 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                           ? const SizedBox()
                           : FilledButton(
                               onPressed: _review,
-                              style: FilledButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: .18), shape: const StadiumBorder(), padding: const EdgeInsets.symmetric(horizontal: 10)),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: Colors.white.withValues(alpha: .18),
+                                shape: const StadiumBorder(),
+                                padding: const EdgeInsets.symmetric(horizontal: 10),
+                              ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -664,7 +716,10 @@ class _GlassPill extends StatelessWidget {
         duration: PMotion.fast,
         constraints: const BoxConstraints(minHeight: 44),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(color: active ? context.pc.brandStrong : Colors.black.withValues(alpha: .45), borderRadius: BorderRadius.circular(PRadius.pill)),
+        decoration: BoxDecoration(
+          color: active ? context.pc.brandStrong : Colors.black.withValues(alpha: .45),
+          borderRadius: BorderRadius.circular(PRadius.pill),
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

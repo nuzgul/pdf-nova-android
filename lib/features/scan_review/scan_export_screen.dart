@@ -13,15 +13,18 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/analytics/analytics.dart';
 import '../../core/design_system/design_system.dart';
+import '../../core/errors/paperly_failure.dart';
 import '../../core/files/document_repository.dart';
 import '../../core/ocr/ocr_service.dart';
 import '../../core/ocr/searchable_pdf.dart';
+import '../../core/pdf/pdf_tools.dart' show InsertPdf, insertPages, isBlankJpeg;
 import '../../core/providers.dart';
 import '../../core/scanner/business_card.dart';
 import '../../core/scanner/scan_processing.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../scanner/scan_session.dart';
 import '../tools/tool_scaffold.dart';
+import '../viewer/password_sheet.dart';
 
 final ocrServiceProvider = Provider((ref) => OcrService());
 
@@ -53,6 +56,8 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
   bool _ocr = true;
   late OcrLanguage _lang = ocrLanguageFromSetting(ref.read(settingsProvider).ocrLanguage);
   bool _idOnePage = true;
+  // Double-sided and batch scans often include the empty back of a one-sided sheet.
+  late bool _removeBlank = {ScanMode.duplex, ScanMode.batch}.contains(ref.read(scanSessionProvider).mode);
 
   @override
   void dispose() {
@@ -73,8 +78,11 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
     final processed = <({Uint8List jpeg, int width, int height})>[];
     for (final pg in pages) {
       progress.report(step++, total);
-      processed.add(await processScan(await File(pg.photoPath).readAsBytes(), pg.edit, maxLongEdge: longEdge));
+      final r = await processScan(await File(pg.photoPath).readAsBytes(), pg.edit, maxLongEdge: longEdge);
+      if (_removeBlank && pages.length > 1 && await isBlankJpeg(r.jpeg)) continue;
+      processed.add(r);
     }
+    if (processed.isEmpty) throw const PaperlyFailure(FailureKind.noTextFound, detail: 'all blank');
 
     // 2. Assemble the PDF (page size = image size at the chosen DPI; ID cards at true ID-1 size).
     final idCompose = session.mode == ScanMode.id && _idOnePage && processed.length >= 2;
@@ -114,6 +122,26 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
         }
       }
     }
+    // Insert pages → Scan: the new pages go into the chosen document at the chosen position.
+    if (session.insertInto != null) {
+      final target = await ref.read(documentRepositoryProvider).byId(session.insertInto!);
+      if (target == null) throw const PaperlyFailure(FailureKind.fileNotFound);
+      String? password;
+      if (target.encrypted) {
+        if (!mounted) throw const PaperlyFailure(FailureKind.cancelled);
+        password = await askPdfPassword(context, target.path);
+        if (password == null) throw const PaperlyFailure(FailureKind.cancelled);
+      }
+      final work = await ref.read(documentRepositoryProvider).workDir();
+      final tmp = File(p.join(work.path, 'scan_insert_${const Uuid().v4()}.pdf'));
+      await tmp.writeAsBytes(out);
+      try {
+        final merged = await insertPages(target.path, session.insertAt, [InsertPdf(tmp.path)], password: password);
+        return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(target.displayName)} edited.pdf', sourceType: SourceType.edited, bytes: merged)]);
+      } finally {
+        await tmp.delete();
+      }
+    }
     final name = _name.text.trim().isEmpty ? 'Scan' : _name.text.trim();
     return ToolOutput(
       [
@@ -148,7 +176,7 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
       toolId: 'scan',
       title: l.scanExportTitle,
       subtitle: Text(l.commonPages(session.pages.length), style: PType.bodySm.copyWith(color: c.textSecondary)),
-      actionLabel: l.scanExportPdf,
+      actionLabel: session.insertInto != null ? l.insertAction : l.scanExportPdf,
       actionIcon: Icons.picture_as_pdf_outlined,
       analyticsEvent: AnalyticsEvent.scanCompleted,
       canRun: session.pages.isNotEmpty,
@@ -171,7 +199,10 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
             PaperlySegmented<bool>(
               value: _idOnePage,
               onChanged: (v) => setState(() => _idOnePage = v),
-              segments: [(value: true, label: l.scanIdOnePage, icon: Icons.article_outlined), (value: false, label: l.scanIdTwoPages, icon: Icons.library_books_outlined)],
+              segments: [
+                (value: true, label: l.scanIdOnePage, icon: Icons.article_outlined),
+                (value: false, label: l.scanIdTwoPages, icon: Icons.library_books_outlined),
+              ],
             ),
             const SizedBox(height: PSpace.md),
             Row(
@@ -185,6 +216,19 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
               ],
             ),
             const SizedBox(height: PSpace.lg),
+          ],
+          if (session.pages.length > 1) ...[
+            PaperlyCard(
+              padding: EdgeInsets.zero,
+              child: SwitchListTile(
+                secondary: PaperlyIconTile(icon: Icons.delete_sweep_outlined, color: c.brand, size: 40),
+                title: Text(l.scanRemoveBlank, style: PType.titleMd),
+                subtitle: Text(l.scanRemoveBlankBody),
+                value: _removeBlank,
+                onChanged: (v) => setState(() => _removeBlank = v),
+              ),
+            ),
+            const SizedBox(height: PSpace.md),
           ],
           PaperlyCard(
             padding: EdgeInsets.zero,
@@ -204,7 +248,12 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        for (final (lg, label) in [(OcrLanguage.auto, l.ocrAuto), (OcrLanguage.en, l.langEnglish), (OcrLanguage.fr, l.langFrench), (OcrLanguage.ar, l.langArabic)])
+                        for (final (lg, label) in [
+                          (OcrLanguage.auto, l.ocrAuto),
+                          (OcrLanguage.en, l.langEnglish),
+                          (OcrLanguage.fr, l.langFrench),
+                          (OcrLanguage.ar, l.langArabic),
+                        ])
                           PaperlyFilterChip(label: label, selected: _lang == lg, onTap: () => setState(() => _lang = lg)),
                       ],
                     ),
@@ -231,7 +280,8 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
 
 /// PDF assembly (runs in an isolate): one image per page at [dpi], or ID front+back on one A4 page at 85.6×54 mm.
 /// Top-level so the isolate closure captures only its arguments, never the screen's State (unsendable).
-Future<Uint8List> _buildPdfInIsolate(List<({Uint8List jpeg, int width, int height})> pages, int dpi, {required bool idCompose}) => Isolate.run(() => _buildPdf(pages, dpi, idCompose: idCompose));
+Future<Uint8List> _buildPdfInIsolate(List<({Uint8List jpeg, int width, int height})> pages, int dpi, {required bool idCompose}) =>
+    Isolate.run(() => _buildPdf(pages, dpi, idCompose: idCompose));
 
 Future<Uint8List> _buildPdf(List<({Uint8List jpeg, int width, int height})> pages, int dpi, {required bool idCompose}) async {
   final doc = pw.Document(compress: true);

@@ -26,6 +26,18 @@ Columns 3–10: **audit baseline (2026-09-25, before the fix pass)**. Last colum
 | Compress | `/compress` | Yes | Yes | Syncfusion / raster | Yes | No | No | device | || Unchanged |
 | Flatten / Repair | `/flatten` `/repair` | Yes | Yes | Syncfusion / pdfrx | Yes | No | No | device | || Unchanged |
 | PDF → JPG / PNG / Text | `/pdf-to-image` `/pdf-to-text` | Yes | Yes | pdfrx | Yes | No | No | manual | || Unchanged |
+| Insert pages | `/insert-pages` | Yes | Yes | PDFium | Yes | No | No | device | blank pages, pages of another PDF (with range) or new scans at any position || New |
+| Remove blank pages | `/remove-blank` | Yes | Yes | PDFium render + ink test | Yes | No | No | device + emulator UI | pages with <0.15 % ink; review/keep before removing || New |
+| Grayscale / B&W | `/grayscale` | Yes | Yes | PDFium render → JPEG | Yes | No | No | device + emulator UI | raster at 200 dpi, text layer re-applied (searchable) || New |
+| Resize pages | `/resize-pages` | Yes | Yes | PDFium transform | Yes | No | No | device | A4/Letter/Legal/A5/A3, margin; annotations not moved || New |
+| Extract images | `/extract-images` | Yes | Yes | PDFium image objects | Yes | No | No | device | original pixels, duplicates skipped || New |
+| Table of contents | `/toc` | Yes | Yes | Syncfusion bookmarks | Yes | No | No | unit | add/rename/indent/reorder || New |
+| Letterhead / background | `/letterhead` | Yes | Yes | PDFium XObject/image behind content | Yes | No | No | device | PDF or image; first page only option || New |
+| PDF/A archive | `/pdfa` | Yes | Yes | Syncfusion PDF/A-2b | Yes | No | No | unit + device | raster pages + invisible text; links/forms not kept (stated) || New |
+| Find & replace | `/find-replace` | Yes | Partly | PDFium text objects | Yes | No | No | device + emulator UI | matches split across text runs are counted but not replaced (stated); following runs on the line close up || New |
+| Create fillable form | `/create-form` | Yes | Yes | Syncfusion form fields | Yes | No | No | unit + emulator UI | text, paragraph, checkbox, signature; unrotated pages || New |
+| Add links | `/add-links` | Yes | Yes | Syncfusion link annotations | Yes | No | No | unit + emulator UI | website, email, phone, page || New |
+| Double-sided scan / blank backs / book split | `/scanner?mode=duplex` | Yes | Yes | scan session + gutter finder | Yes | No | No | unit (order) | backs interleave after their fronts; blank sides skipped on export; book photo → two pages || New |
 | **Office → PDF** | `/convert` | UI + HTTP client | **No** | Remote (none deployed) | No | Yes | Conversion server | — | tool greyed out ("needs cloud service") || **Yes on-device** for DOCX/XLSX/PPTX (basic layout, stated up front); DOC/XLS/PPT/ODF/RTF + high fidelity via Paperly Cloud (Gotenberg) when configured, else "This conversion requires Paperly Cloud." · unit + device |
 | **PDF → Office** | `/convert?dir=from_pdf` | UI + HTTP client | **No** | Remote (none deployed) | No | Yes | Conversion server | — | greyed out || **Yes on-device**: DOCX (editable text only), XLSX (detected tables), PPTX (pages as pictures), each stated before converting · unit + device + release UI (PDF → DOCX); PPTX to open in PowerPoint pending |
 | Protect / Unlock / Metadata | `/protect` `/unlock` `/metadata` | Yes | Yes | Syncfusion / pdfrx | Yes | No | No | device | || Unchanged |

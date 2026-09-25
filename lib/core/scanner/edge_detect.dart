@@ -263,6 +263,35 @@ class PageOutline {
   final List<double>? bend;
 }
 
+/// The part of an outline between u0 and u1 (0..1 across the page), with its own corners on the real curved
+/// edges and its own bend: used to split a book spread into its left and right pages at the gutter.
+PageOutline subOutline(Quad quad, List<double>? bend, double u0, double u1) {
+  final hm = Homography.of(quad);
+  NPoint at(double u, double v) {
+    final c = coons(bend, u, v);
+    return hm.map(c.x, c.y);
+  }
+
+  final sub = Quad(at(u0, 0), at(u1, 0), at(u1, 1), at(u0, 1));
+  if (bend == null) return PageOutline(sub);
+  final hs = Homography.of(sub);
+  final b = List<double>.filled(4 * bendSamples, 0);
+  for (var k = 0; k < bendSamples; k++) {
+    final t = k / (bendSamples - 1), u = u0 + (u1 - u0) * t;
+    b[k] = hs.unmap(at(u, 0)).y; // top
+    b[bendSamples + k] = hs.unmap(at(u1, t)).x - 1; // right
+    b[2 * bendSamples + k] = hs.unmap(at(u, 1)).y - 1; // bottom
+    b[3 * bendSamples + k] = hs.unmap(at(u0, t)).x; // left
+  }
+  for (var s = 0; s < 4; s++) {
+    final o = s * bendSamples, e0 = b[o], e1 = b[o + bendSamples - 1];
+    for (var k = 0; k < bendSamples; k++) {
+      b[o + k] -= e0 + (e1 - e0) * k / (bendSamples - 1); // 0 at the corners
+    }
+  }
+  return PageOutline(sub, b);
+}
+
 /// Finds where the page meets the background across a side, in a lightly blurred grayscale image.
 class _EdgeProbe {
   _EdgeProbe(Uint8List gray, this.w, this.h) : g = _boxBlur(gray, w, h);

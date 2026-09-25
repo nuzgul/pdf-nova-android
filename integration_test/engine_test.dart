@@ -18,6 +18,7 @@ import 'package:paperly/core/pdf/image_pdf.dart';
 import 'package:paperly/core/pdf/pdfium_edit.dart';
 import 'package:paperly/core/pdf/redaction.dart';
 import 'package:paperly/core/pdf/pdf_ops.dart';
+import 'package:paperly/core/pdf/pdf_tools.dart';
 import 'package:paperly/core/pdf/sf_ops.dart';
 import 'package:paperly/features/pdf_editor/edit_items.dart';
 import 'package:paperly/features/page_organizer/crop_screen.dart';
@@ -348,5 +349,85 @@ void main() {
     expect(f(FieldKey.dueDate), '03/10/2026');
     final tasks = await const LocalAnalysisProvider().extractTasks(corpus, locale: 'en');
     expect(tasks.map((t) => t.deadline), containsAll(['within 30 days', '03/10/2026']), reason: 'the payment request and the invoice due date');
+  });
+
+  testWidgets('new PDF tools: insert, blank pages, gray/B&W, resize, images, letterhead, find & replace, PDF/A', (t) async {
+    // Insert: 2 blank pages after page 1, then page 2 of another PDF.
+    final base = await textPdf('base.pdf', 3), other = await textPdf('other.pdf', 2);
+    final inserted = await insertPages(base, 1, [const InsertBlank(2), InsertPdf(other, pages: const [2])]);
+    final it = await texts(inserted);
+    expect(it, hasLength(6));
+    expect(it[0], contains('Page 1'));
+    expect(it[1].trim(), isEmpty);
+    expect(it[2].trim(), isEmpty);
+    expect(it[3], contains('Page 2 marker'), reason: 'page 2 of the other PDF');
+    expect(it[4], contains('Page 2'));
+    expect(it[5], contains('Page 3'));
+
+    // Blank pages: the two inserted ones.
+    final withBlanks = await write('with_blanks.pdf', inserted);
+    expect(await findBlankPages(withBlanks), [1, 2]);
+
+    // Gray and B&W keep the text searchable; pixels are gray.
+    for (final bw in [false, true]) {
+      final out = await recolorPdf(base, blackAndWhite: bw, workDir: tmp);
+      expect((await texts(out)).first, contains('Page 1 marker'), reason: 'text layer kept (bw: $bw)');
+      final d = await PdfDocument.openData(out);
+      final r = await renderPageBgra(d.pages.first, 30);
+      await d.dispose();
+      var colour = 0;
+      for (var i = 0; i < r.bgra.length; i += 4) {
+        if ((r.bgra[i] - r.bgra[i + 2]).abs() > 8) colour++;
+      }
+      expect(colour, 0, reason: 'no colour left (bw: $bw)');
+    }
+
+    // Resize: A4 → Letter, text kept.
+    final letter = await resizePages(base, PaperFormat.letter, marginPt: 18);
+    final ld = await PdfDocument.openData(letter);
+    expect(ld.pages.first.width, closeTo(612, 1));
+    expect(ld.pages.first.height, closeTo(792, 1));
+    expect(await pageText(ld.pages.first), contains('Page 1 marker'));
+    await ld.dispose();
+
+    // Extract images: a scan PDF holds one picture.
+    final images = await extractImages(await scanPdf());
+    expect(images, hasLength(1));
+    expect(img.decodeImage(images.single.bytes)!.width, greaterThan(1000), reason: 'own resolution, not a thumbnail');
+
+    // Letterhead behind page 1 only.
+    final head = pw.Document()..addPage(pw.Page(pageFormat: PdfPageFormat.a4, build: (_) => pw.Text('ACME LETTERHEAD')));
+    final lh = await addLetterhead(base, letterheadPdf: await head.save(), firstPageOnly: true);
+    final lt = await texts(lh);
+    expect(lt[0], contains('ACME LETTERHEAD'));
+    expect(lt[0], contains('Page 1 marker'));
+    expect(lt[1], isNot(contains('ACME')));
+
+    // Find and replace.
+    final m = await findMatches(base, 'invoice');
+    expect(m.found, 3);
+    expect(m.replaceable, 3);
+    final replaced = await texts(await replaceText(base, 'invoice', 'receipt'));
+    expect(replaced.every((p) => p.contains('receipt') && !p.contains('invoice')), isTrue, reason: '$replaced');
+
+    // The rest of the line closes up behind a shorter word; a separate column further right stays put.
+    final line = pw.Document()
+      ..addPage(
+        pw.Page(
+          build: (_) => pw.Row(children: [pw.Text('Quarterly '), pw.Text('Report'), pw.SizedBox(width: 200), pw.Text('Total')]),
+        ),
+      );
+    final linePdf = await write('line.pdf', await line.save());
+    Future<Map<String, double>> lefts(String path) =>
+        pdfiumRead(path, (e) => e.withPage(0, (p) => {for (final o in p.textObjects()) o.text.trim(): o.bounds.left}));
+    final before = await lefts(linePdf);
+    final after = await lefts(await write('line2.pdf', await replaceText(linePdf, 'Quarterly', 'Annual')));
+    expect(after['Report']!, lessThan(before['Report']! - 5), reason: '$before -> $after');
+    expect(after['Total'], closeTo(before['Total']!, .5));
+
+    // PDF/A archive copy: identified as PDF/A-2, still searchable.
+    final pdfa = await archiveCopy(base, dpi: 100);
+    expect(latin1.decode(pdfa, allowInvalid: true), contains('pdfaid:part'));
+    expect((await texts(pdfa)).first, contains('marker'));
   });
 }

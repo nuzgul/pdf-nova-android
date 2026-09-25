@@ -108,6 +108,30 @@ PreparedPhoto _prepare(Uint8List bytes, DetectOptions options, Quad? hint, doubl
   return PreparedPhoto(encode ? img.encodeJpg(work, quality: 90) : Uint8List(0), refined, hint: mapped, raw: found?.quad, log: log);
 }
 
+/// Where the gutter of a book spread is, 0..1 across the outline: the darkest vertical band (the shadow where the
+/// pages meet) between 35 % and 65 % of the width, or the middle when there's no clear shadow.
+Future<double> findGutter(Uint8List photo, Quad quad, List<double>? bend) => Isolate.run(() {
+  final flat = _warp(decodeUpright(photo), quad, bend, 700);
+  final w = flat.width, h = flat.height;
+  final l = _luma(flat);
+  final cols = List<double>.filled(w, 0);
+  for (var x = 0; x < w; x++) {
+    var s = 0;
+    for (var y = h ~/ 10; y < h * 9 ~/ 10; y++) {
+      s += l[y * w + x];
+    }
+    cols[x] = s / (h * .8);
+  }
+  final smooth = [for (var x = 0; x < w; x++) cols.sublist(math.max(0, x - 3), math.min(w, x + 4)).reduce((a, b) => a + b) / (math.min(w, x + 4) - math.max(0, x - 3))];
+  final lo = (w * .35).round(), hi = (w * .65).round();
+  var best = lo;
+  for (var x = lo; x < hi; x++) {
+    if (smooth[x] < smooth[best]) best = x;
+  }
+  final around = [...smooth.sublist(lo, hi)]..sort();
+  return around[around.length ~/ 2] - smooth[best] >= 12 ? best / (w - 1) : .5;
+});
+
 /// Full pipeline: four-point perspective warp → rotate → cleanup → filter → adjustments → JPEG.
 Future<({Uint8List jpeg, int width, int height})> processScan(Uint8List original, ScanEdit e, {int maxLongEdge = 2339, int quality = 85}) =>
     Isolate.run(() => _process(original, e, maxLongEdge, quality));

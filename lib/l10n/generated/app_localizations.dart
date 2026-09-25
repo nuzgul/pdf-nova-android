@@ -6501,6 +6501,636 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See Paperly Pro'**
   String get aiQuotaSeePro;
+
+  /// No description provided for @toolInsertPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert pages'**
+  String get toolInsertPages;
+
+  /// No description provided for @toolInsertPagesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Add blank pages, another PDF or a scan'**
+  String get toolInsertPagesSub;
+
+  /// No description provided for @toolRemoveBlank.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove blank pages'**
+  String get toolRemoveBlank;
+
+  /// No description provided for @toolRemoveBlankSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Find and delete empty pages'**
+  String get toolRemoveBlankSub;
+
+  /// No description provided for @toolGrayscale.
+  ///
+  /// In en, this message translates to:
+  /// **'Grayscale / B&W'**
+  String get toolGrayscale;
+
+  /// No description provided for @toolGrayscaleSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a gray or black-and-white copy'**
+  String get toolGrayscaleSub;
+
+  /// No description provided for @toolResizePages.
+  ///
+  /// In en, this message translates to:
+  /// **'Resize pages'**
+  String get toolResizePages;
+
+  /// No description provided for @toolResizePagesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit pages to A4, Letter and more'**
+  String get toolResizePagesSub;
+
+  /// No description provided for @toolExtractImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Extract images'**
+  String get toolExtractImages;
+
+  /// No description provided for @toolExtractImagesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the pictures inside a PDF'**
+  String get toolExtractImagesSub;
+
+  /// No description provided for @toolToc.
+  ///
+  /// In en, this message translates to:
+  /// **'Table of contents'**
+  String get toolToc;
+
+  /// No description provided for @toolTocSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit bookmarks and chapters'**
+  String get toolTocSub;
+
+  /// No description provided for @toolLetterhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Letterhead / background'**
+  String get toolLetterhead;
+
+  /// No description provided for @toolLetterheadSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Put your letterhead behind every page'**
+  String get toolLetterheadSub;
+
+  /// No description provided for @toolPdfA.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF/A archive'**
+  String get toolPdfA;
+
+  /// No description provided for @toolPdfASub.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy for long-term archiving'**
+  String get toolPdfASub;
+
+  /// No description provided for @toolFindReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Find & replace'**
+  String get toolFindReplace;
+
+  /// No description provided for @toolFindReplaceSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Change words across the PDF'**
+  String get toolFindReplaceSub;
+
+  /// No description provided for @toolCreateForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Create fillable form'**
+  String get toolCreateForm;
+
+  /// No description provided for @toolCreateFormSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Add text fields, checkboxes and signatures'**
+  String get toolCreateFormSub;
+
+  /// No description provided for @toolAddLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Add links'**
+  String get toolAddLinks;
+
+  /// No description provided for @toolAddLinksSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Link areas to websites, emails or pages'**
+  String get toolAddLinksSub;
+
+  /// No description provided for @toolDuplexScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Double-sided scan'**
+  String get toolDuplexScan;
+
+  /// No description provided for @toolDuplexScanSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the fronts, then the backs, in order'**
+  String get toolDuplexScanSub;
+
+  /// No description provided for @scanModeDuplex.
+  ///
+  /// In en, this message translates to:
+  /// **'Double-sided'**
+  String get scanModeDuplex;
+
+  /// No description provided for @duplexHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan all the fronts first'**
+  String get duplexHint;
+
+  /// No description provided for @duplexScanBacks.
+  ///
+  /// In en, this message translates to:
+  /// **'Fronts done? Tap here, then turn the stack over'**
+  String get duplexScanBacks;
+
+  /// No description provided for @duplexBacks.
+  ///
+  /// In en, this message translates to:
+  /// **'Backs {done} of {total}'**
+  String duplexBacks(int done, int total);
+
+  /// No description provided for @bookTwoPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Two pages per photo'**
+  String get bookTwoPages;
+
+  /// No description provided for @scanRemoveBlank.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove blank pages'**
+  String get scanRemoveBlank;
+
+  /// No description provided for @scanRemoveBlankBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip empty sides, like the back of a one-sided sheet'**
+  String get scanRemoveBlankBody;
+
+  /// No description provided for @scanAllBlank.
+  ///
+  /// In en, this message translates to:
+  /// **'Every page looks blank. Turn off \"Remove blank pages\" to keep them.'**
+  String get scanAllBlank;
+
+  /// No description provided for @commonAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get commonAdd;
+
+  /// No description provided for @insertAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert pages'**
+  String get insertAction;
+
+  /// No description provided for @insertScanAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the scanner'**
+  String get insertScanAction;
+
+  /// No description provided for @insertPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get insertPosition;
+
+  /// No description provided for @insertAtStart.
+  ///
+  /// In en, this message translates to:
+  /// **'At the beginning'**
+  String get insertAtStart;
+
+  /// No description provided for @insertAfterPage.
+  ///
+  /// In en, this message translates to:
+  /// **'After page {page}'**
+  String insertAfterPage(int page);
+
+  /// No description provided for @insertWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What to insert'**
+  String get insertWhat;
+
+  /// No description provided for @insertBlank.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank'**
+  String get insertBlank;
+
+  /// No description provided for @insertFromPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get insertFromPdf;
+
+  /// No description provided for @insertScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get insertScan;
+
+  /// No description provided for @insertBlankCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 blank page} other{{count} blank pages}}'**
+  String insertBlankCount(int count);
+
+  /// No description provided for @insertChoosePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a PDF'**
+  String get insertChoosePdf;
+
+  /// No description provided for @insertWhichPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages to insert (empty = all)'**
+  String get insertWhichPages;
+
+  /// No description provided for @insertScanInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the new pages with the camera. On export they go into this PDF at the chosen position, as a new copy; the original stays unchanged.'**
+  String get insertScanInfo;
+
+  /// No description provided for @blankAction.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Remove pages} =1{Remove 1 page} other{Remove {count} pages}}'**
+  String blankAction(int count);
+
+  /// No description provided for @blankScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for blank pages…'**
+  String get blankScanning;
+
+  /// No description provided for @blankNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No blank pages found'**
+  String get blankNone;
+
+  /// No description provided for @blankFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 blank page found. Tap it to keep it.} other{{count} blank pages found. Tap a page to keep it.}}'**
+  String blankFound(int count);
+
+  /// No description provided for @recolorAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert'**
+  String get recolorAction;
+
+  /// No description provided for @recolorGray.
+  ///
+  /// In en, this message translates to:
+  /// **'Grayscale'**
+  String get recolorGray;
+
+  /// No description provided for @recolorBw.
+  ///
+  /// In en, this message translates to:
+  /// **'Black & white'**
+  String get recolorBw;
+
+  /// No description provided for @recolorInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages are redrawn at 200 dpi in gray or pure black and white, ideal for printing. Text stays searchable.'**
+  String get recolorInfo;
+
+  /// No description provided for @resizeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Resize'**
+  String get resizeAction;
+
+  /// No description provided for @resizeSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Page size'**
+  String get resizeSize;
+
+  /// No description provided for @resizeMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'Margin'**
+  String get resizeMargin;
+
+  /// No description provided for @marginNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get marginNone;
+
+  /// No description provided for @marginSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small (1 cm)'**
+  String get marginSmall;
+
+  /// No description provided for @marginLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large (2 cm)'**
+  String get marginLarge;
+
+  /// No description provided for @resizeInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'The content of each page is scaled to fit the new size and centred, without distortion.'**
+  String get resizeInfo;
+
+  /// No description provided for @extractImagesAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Extract images'**
+  String get extractImagesAction;
+
+  /// No description provided for @extractImagesInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves every picture embedded in the PDF as its own image file, at its original quality. Duplicates are skipped.'**
+  String get extractImagesInfo;
+
+  /// No description provided for @extractImagesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF has no embedded images.'**
+  String get extractImagesNone;
+
+  /// No description provided for @tocAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save contents'**
+  String get tocAction;
+
+  /// No description provided for @tocEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF has no table of contents yet. Add entries below.'**
+  String get tocEmpty;
+
+  /// No description provided for @tocTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get tocTitle;
+
+  /// No description provided for @tocPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get tocPage;
+
+  /// No description provided for @tocOutdent.
+  ///
+  /// In en, this message translates to:
+  /// **'Outdent'**
+  String get tocOutdent;
+
+  /// No description provided for @tocIndent.
+  ///
+  /// In en, this message translates to:
+  /// **'Indent'**
+  String get tocIndent;
+
+  /// No description provided for @tocMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get tocMoveUp;
+
+  /// No description provided for @tocMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get tocMoveDown;
+
+  /// No description provided for @tocAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add entry'**
+  String get tocAdd;
+
+  /// No description provided for @tocNewEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter {number}'**
+  String tocNewEntry(int number);
+
+  /// No description provided for @letterheadAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply letterhead'**
+  String get letterheadAction;
+
+  /// No description provided for @letterheadChoosePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Letterhead PDF'**
+  String get letterheadChoosePdf;
+
+  /// No description provided for @letterheadChooseImage.
+  ///
+  /// In en, this message translates to:
+  /// **'…or an image'**
+  String get letterheadChooseImage;
+
+  /// No description provided for @letterheadFirstOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'First page only'**
+  String get letterheadFirstOnly;
+
+  /// No description provided for @letterheadInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Your letterhead goes behind the content of each page, like pre-printed paper.'**
+  String get letterheadInfo;
+
+  /// No description provided for @pdfaAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create PDF/A'**
+  String get pdfaAction;
+
+  /// No description provided for @pdfaInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Makes a PDF/A-2b archive copy: each page is stored as an image with invisible, searchable text. Links, forms and layers are not kept.'**
+  String get pdfaInfo;
+
+  /// No description provided for @replaceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace all'**
+  String get replaceAction;
+
+  /// No description provided for @replaceDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing was replaced} =1{Replaced 1 match} other{Replaced {count} matches}}'**
+  String replaceDone(int count);
+
+  /// No description provided for @findLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get findLabel;
+
+  /// No description provided for @replaceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace with'**
+  String get replaceLabel;
+
+  /// No description provided for @matchCase.
+  ///
+  /// In en, this message translates to:
+  /// **'Match case'**
+  String get matchCase;
+
+  /// No description provided for @findCountAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Count matches'**
+  String get findCountAction;
+
+  /// No description provided for @findNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches found'**
+  String get findNone;
+
+  /// No description provided for @findCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 match} other{{count} matches}} on {pages, plural, =1{1 page} other{{pages} pages}}'**
+  String findCount(int count, int pages);
+
+  /// No description provided for @findSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 match is split across pieces of text and can\'t be replaced.} other{{count} matches are split across pieces of text and can\'t be replaced.}}'**
+  String findSplit(int count);
+
+  /// No description provided for @formAction.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Create form} =1{Create form (1 field)} other{Create form ({count} fields)}}'**
+  String formAction(int count);
+
+  /// No description provided for @formFieldsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 field} other{{count} fields}}'**
+  String formFieldsCount(int count);
+
+  /// No description provided for @formFieldText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get formFieldText;
+
+  /// No description provided for @formFieldMultiline.
+  ///
+  /// In en, this message translates to:
+  /// **'Paragraph'**
+  String get formFieldMultiline;
+
+  /// No description provided for @formFieldCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkbox'**
+  String get formFieldCheckbox;
+
+  /// No description provided for @formFieldSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature'**
+  String get formFieldSignature;
+
+  /// No description provided for @formDrawHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag on the page to draw a field. Tap a field to remove it.'**
+  String get formDrawHint;
+
+  /// No description provided for @linkTargetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to'**
+  String get linkTargetTitle;
+
+  /// No description provided for @linkWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get linkWebsite;
+
+  /// No description provided for @linkEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get linkEmail;
+
+  /// No description provided for @linkPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get linkPhone;
+
+  /// No description provided for @linkPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get linkPage;
+
+  /// No description provided for @linkToPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String linkToPage(int page);
+
+  /// No description provided for @linksAction.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Add links} =1{Add 1 link} other{Add {count} links}}'**
+  String linksAction(int count);
+
+  /// No description provided for @linkDrawHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag over an area of the page to make it a link. Tap a link to remove it.'**
+  String get linkDrawHint;
 }
 
 class _AppLocalizationsDelegate

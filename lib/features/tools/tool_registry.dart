@@ -76,6 +76,7 @@ final List<ToolDef> allTools = [
     input: ToolInput.none,
     badge: (label: (l) => l.badgeHd, tone: ToolBadgeTone.brand),
   ),
+  const ToolDef(id: 'duplex_scan', category: ToolCategory.create, icon: Icons.flip_rounded, color: _teal, route: '/scanner', input: ToolInput.none, query: {'mode': 'duplex', 'auto': '1'}),
   const ToolDef(id: 'high_speed_scan', category: ToolCategory.create, icon: Icons.burst_mode_outlined, color: _violet, route: '/scanner', input: ToolInput.none, query: {'mode': 'batch', 'auto': '1'}),
   const ToolDef(id: 'id_scan', category: ToolCategory.create, icon: Icons.badge_outlined, color: _teal, route: '/scanner', input: ToolInput.none, query: {'mode': 'id'}),
   const ToolDef(id: 'receipt_scan', category: ToolCategory.create, icon: Icons.receipt_long_outlined, color: _green, route: '/scanner', input: ToolInput.none, query: {'mode': 'receipt'}),
@@ -88,23 +89,33 @@ final List<ToolDef> allTools = [
   const ToolDef(id: 'annotate', category: ToolCategory.edit, icon: Icons.edit_outlined, color: _orange, route: '/annotate'),
   const ToolDef(id: 'add_image', category: ToolCategory.edit, icon: Icons.add_photo_alternate_outlined, color: _pink, route: '/editor', query: {'tab': 'image'}),
   const ToolDef(id: 'whiteout', category: ToolCategory.edit, icon: Icons.format_color_reset_outlined, color: _slate, route: '/annotate', query: {'tool': 'whiteout'}),
+  const ToolDef(id: 'find_replace', category: ToolCategory.edit, icon: Icons.find_replace_rounded, color: _blue, route: '/find-replace'),
+  const ToolDef(id: 'add_links', category: ToolCategory.edit, icon: Icons.link_rounded, color: _indigo, route: '/add-links'),
   // SIGN
   ToolDef(id: 'sign', category: ToolCategory.sign, icon: Icons.draw_outlined, color: _green, route: '/sign', badge: (label: (l) => l.badgeEsign, tone: ToolBadgeTone.success)),
   const ToolDef(id: 'fill_forms', category: ToolCategory.sign, icon: Icons.edit_note_outlined, color: _teal, route: '/forms'),
+  const ToolDef(id: 'create_form', category: ToolCategory.sign, icon: Icons.dynamic_form_outlined, color: _violet, route: '/create-form'),
   // ORGANIZE
   const ToolDef(id: 'merge', category: ToolCategory.organize, icon: Icons.call_merge_rounded, color: _indigo, route: '/merge', input: ToolInput.none),
   const ToolDef(id: 'split', category: ToolCategory.organize, icon: Icons.call_split_rounded, color: _violet, route: '/split'),
   const ToolDef(id: 'organize', category: ToolCategory.organize, icon: Icons.grid_view_outlined, color: _teal, route: '/organize'),
   const ToolDef(id: 'extract_pages', category: ToolCategory.organize, icon: Icons.content_cut_rounded, color: _green, route: '/split', query: {'mode': 'extract'}),
   const ToolDef(id: 'crop_pages', category: ToolCategory.organize, icon: Icons.crop_rounded, color: _orange, route: '/crop'),
+  const ToolDef(id: 'insert_pages', category: ToolCategory.organize, icon: Icons.add_box_outlined, color: _indigo, route: '/insert-pages'),
+  const ToolDef(id: 'remove_blank', category: ToolCategory.organize, icon: Icons.delete_sweep_outlined, color: _red, route: '/remove-blank'),
+  const ToolDef(id: 'resize_pages', category: ToolCategory.organize, icon: Icons.aspect_ratio_rounded, color: _teal, route: '/resize-pages'),
+  const ToolDef(id: 'toc', category: ToolCategory.organize, icon: Icons.toc_rounded, color: _violet, route: '/toc'),
   // OPTIMIZE
   const ToolDef(id: 'compress', category: ToolCategory.optimize, icon: Icons.compress_rounded, color: _green, route: '/compress'), // no marketing % — results show real sizes
   const ToolDef(id: 'flatten', category: ToolCategory.optimize, icon: Icons.layers_clear_outlined, color: _slate, route: '/flatten'),
   const ToolDef(id: 'repair', category: ToolCategory.optimize, icon: Icons.build_outlined, color: _orange, route: '/repair'),
+  const ToolDef(id: 'grayscale', category: ToolCategory.optimize, icon: Icons.filter_b_and_w_outlined, color: _slate, route: '/grayscale'),
   // CONVERT
   const ToolDef(id: 'pdf_to_jpg', category: ToolCategory.convert, icon: Icons.image_outlined, color: _pink, route: '/pdf-to-image', query: {'format': 'jpg'}),
   const ToolDef(id: 'pdf_to_png', category: ToolCategory.convert, icon: Icons.photo_outlined, color: _pink, route: '/pdf-to-image', query: {'format': 'png'}),
   const ToolDef(id: 'pdf_to_text', category: ToolCategory.convert, icon: Icons.text_snippet_outlined, color: _blue, route: '/pdf-to-text'),
+  const ToolDef(id: 'extract_images', category: ToolCategory.convert, icon: Icons.collections_outlined, color: _pink, route: '/extract-images'),
+  const ToolDef(id: 'pdfa', category: ToolCategory.convert, icon: Icons.inventory_2_outlined, color: _slate, route: '/pdfa'),
   ToolDef(
     id: 'office_to_pdf',
     category: ToolCategory.convert,
@@ -133,6 +144,7 @@ final List<ToolDef> allTools = [
   const ToolDef(id: 'page_numbers', category: ToolCategory.design, icon: Icons.format_list_numbered_rounded, color: _indigo, route: '/design', query: {'type': 'page_numbers'}),
   const ToolDef(id: 'header_footer', category: ToolCategory.design, icon: Icons.view_day_outlined, color: _violet, route: '/design', query: {'type': 'header_footer'}),
   const ToolDef(id: 'stamp', category: ToolCategory.design, icon: Icons.approval_outlined, color: _orange, route: '/design', query: {'type': 'stamp'}),
+  const ToolDef(id: 'letterhead', category: ToolCategory.design, icon: Icons.branding_watermark_outlined, color: _indigo, route: '/letterhead'),
   // SMART
   ToolDef(id: 'ocr', category: ToolCategory.smart, icon: Icons.document_scanner_outlined, color: _indigo, route: '/ocr', badge: (label: (l) => l.badgeOnDevice, tone: ToolBadgeTone.neutral)),
   const ToolDef(id: 'searchable_pdf', category: ToolCategory.smart, icon: Icons.manage_search_rounded, color: _teal, route: '/ocr', query: {'searchable': '1'}),
@@ -160,6 +172,8 @@ const Set<String> implementedTools = {
   'edit_text', 'annotate', 'add_image', 'whiteout', 'sign', 'fill_forms', 'redact',
   'read_aloud', 'compare', 'extract_tables', 'crop_pages', 'web_to_pdf', 'office_to_pdf', 'pdf_to_office',
   'ask_pdf', 'summarize', 'tasks', 'translate', 'study', 'multi_ai', // generative parts say so when Cloud AI isn't configured
+  'insert_pages', 'remove_blank', 'grayscale', 'resize_pages', 'extract_images', 'toc', 'letterhead', 'pdfa', //
+  'find_replace', 'create_form', 'add_links', 'duplex_scan',
 };
 
 ToolAvailability availabilityOf(ToolDef t) {
@@ -172,6 +186,18 @@ ToolDef toolById(String id) => allTools.firstWhere((t) => t.id == id);
 
 String toolTitle(AppLocalizations l, String id) => switch (id) {
   'reader' => l.toolReader,
+  'insert_pages' => l.toolInsertPages,
+  'remove_blank' => l.toolRemoveBlank,
+  'grayscale' => l.toolGrayscale,
+  'resize_pages' => l.toolResizePages,
+  'extract_images' => l.toolExtractImages,
+  'toc' => l.toolToc,
+  'letterhead' => l.toolLetterhead,
+  'pdfa' => l.toolPdfA,
+  'find_replace' => l.toolFindReplace,
+  'create_form' => l.toolCreateForm,
+  'add_links' => l.toolAddLinks,
+  'duplex_scan' => l.toolDuplexScan,
   'read_aloud' => l.toolReadAloud,
   'reading_mode' => l.toolReadingMode,
   'scan' => l.toolScan,
@@ -224,6 +250,18 @@ String toolTitle(AppLocalizations l, String id) => switch (id) {
 };
 
 String toolSubtitle(AppLocalizations l, String id) => switch (id) {
+  'insert_pages' => l.toolInsertPagesSub,
+  'remove_blank' => l.toolRemoveBlankSub,
+  'grayscale' => l.toolGrayscaleSub,
+  'resize_pages' => l.toolResizePagesSub,
+  'extract_images' => l.toolExtractImagesSub,
+  'toc' => l.toolTocSub,
+  'letterhead' => l.toolLetterheadSub,
+  'pdfa' => l.toolPdfASub,
+  'find_replace' => l.toolFindReplaceSub,
+  'create_form' => l.toolCreateFormSub,
+  'add_links' => l.toolAddLinksSub,
+  'duplex_scan' => l.toolDuplexScanSub,
   'reader' => l.toolReaderSub,
   'read_aloud' => l.toolReadAloudSub,
   'reading_mode' => l.toolReadingModeSub,

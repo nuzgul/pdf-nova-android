@@ -3716,4 +3716,438 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiQuotaSeePro => 'اكتشف Paperly Pro';
+
+  @override
+  String get toolInsertPages => 'إدراج صفحات';
+
+  @override
+  String get toolInsertPagesSub => 'صفحات فارغة أو ملف PDF آخر أو مسح ضوئي';
+
+  @override
+  String get toolRemoveBlank => 'حذف الصفحات الفارغة';
+
+  @override
+  String get toolRemoveBlankSub => 'البحث عن الصفحات الفارغة وحذفها';
+
+  @override
+  String get toolGrayscale => 'تدرّج رمادي / أبيض وأسود';
+
+  @override
+  String get toolGrayscaleSub => 'نسخة رمادية أو بالأبيض والأسود';
+
+  @override
+  String get toolResizePages => 'تغيير حجم الصفحات';
+
+  @override
+  String get toolResizePagesSub => 'ملاءمة الصفحات لمقاس A4 وLetter وغيرها';
+
+  @override
+  String get toolExtractImages => 'استخراج الصور';
+
+  @override
+  String get toolExtractImagesSub => 'حفظ الصور الموجودة داخل ملف PDF';
+
+  @override
+  String get toolToc => 'جدول المحتويات';
+
+  @override
+  String get toolTocSub => 'تعديل الإشارات المرجعية والفصول';
+
+  @override
+  String get toolLetterhead => 'ترويسة / خلفية';
+
+  @override
+  String get toolLetterheadSub => 'ضع ترويستك خلف كل صفحة';
+
+  @override
+  String get toolPdfA => 'أرشيف PDF/A';
+
+  @override
+  String get toolPdfASub => 'نسخة للأرشفة طويلة الأمد';
+
+  @override
+  String get toolFindReplace => 'بحث واستبدال';
+
+  @override
+  String get toolFindReplaceSub => 'تغيير الكلمات في كامل الملف';
+
+  @override
+  String get toolCreateForm => 'إنشاء نموذج قابل للتعبئة';
+
+  @override
+  String get toolCreateFormSub => 'حقول نصية ومربعات اختيار وتوقيعات';
+
+  @override
+  String get toolAddLinks => 'إضافة روابط';
+
+  @override
+  String get toolAddLinksSub => 'ربط مناطق بمواقع أو بريد إلكتروني أو صفحات';
+
+  @override
+  String get toolDuplexScan => 'مسح على الوجهين';
+
+  @override
+  String get toolDuplexScanSub => 'امسح الوجوه الأمامية ثم الخلفية بالترتيب';
+
+  @override
+  String get scanModeDuplex => 'على الوجهين';
+
+  @override
+  String get duplexHint => 'امسح كل الوجوه الأمامية أولاً';
+
+  @override
+  String get duplexScanBacks =>
+      'انتهيت من الوجوه الأمامية؟ اضغط هنا ثم اقلب الرزمة';
+
+  @override
+  String duplexBacks(int done, int total) {
+    return 'الوجوه الخلفية $done من $total';
+  }
+
+  @override
+  String get bookTwoPages => 'صفحتان في كل صورة';
+
+  @override
+  String get scanRemoveBlank => 'حذف الصفحات الفارغة';
+
+  @override
+  String get scanRemoveBlankBody =>
+      'تخطّي الوجوه الفارغة، مثل ظهر ورقة مطبوعة على وجه واحد';
+
+  @override
+  String get scanAllBlank =>
+      'تبدو كل الصفحات فارغة. أوقف «حذف الصفحات الفارغة» للاحتفاظ بها.';
+
+  @override
+  String get commonAdd => 'إضافة';
+
+  @override
+  String get insertAction => 'إدراج الصفحات';
+
+  @override
+  String get insertScanAction => 'فتح الماسح';
+
+  @override
+  String get insertPosition => 'الموضع';
+
+  @override
+  String get insertAtStart => 'في البداية';
+
+  @override
+  String insertAfterPage(int page) {
+    return 'بعد الصفحة $page';
+  }
+
+  @override
+  String get insertWhat => 'ماذا تريد أن تدرج؟';
+
+  @override
+  String get insertBlank => 'فارغة';
+
+  @override
+  String get insertFromPdf => 'PDF';
+
+  @override
+  String get insertScan => 'مسح';
+
+  @override
+  String insertBlankCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صفحة فارغة',
+      few: '$count صفحات فارغة',
+      two: 'صفحتان فارغتان',
+      one: 'صفحة فارغة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insertChoosePdf => 'اختر ملف PDF';
+
+  @override
+  String get insertWhichPages => 'الصفحات المراد إدراجها (فارغ = الكل)';
+
+  @override
+  String get insertScanInfo =>
+      'امسح الصفحات الجديدة بالكاميرا. عند التصدير تُدرج في هذا الملف في الموضع المختار ضمن نسخة جديدة، ويبقى الأصل دون تغيير.';
+
+  @override
+  String blankAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حذف $count صفحة',
+      few: 'حذف $count صفحات',
+      two: 'حذف صفحتين',
+      one: 'حذف صفحة واحدة',
+      zero: 'حذف الصفحات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get blankScanning => 'جارٍ البحث عن الصفحات الفارغة…';
+
+  @override
+  String get blankNone => 'لم يتم العثور على صفحات فارغة';
+
+  @override
+  String blankFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عُثر على $count صفحة فارغة. اضغط على صفحة للاحتفاظ بها.',
+      few: 'عُثر على $count صفحات فارغة. اضغط على صفحة للاحتفاظ بها.',
+      two: 'عُثر على صفحتين فارغتين. اضغط على صفحة للاحتفاظ بها.',
+      one: 'عُثر على صفحة فارغة واحدة. اضغط عليها للاحتفاظ بها.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recolorAction => 'تحويل';
+
+  @override
+  String get recolorGray => 'تدرّج رمادي';
+
+  @override
+  String get recolorBw => 'أبيض وأسود';
+
+  @override
+  String get recolorInfo =>
+      'يُعاد رسم الصفحات بدقة 200 نقطة في البوصة بالرمادي أو بالأبيض والأسود الخالص، وهو مثالي للطباعة. يبقى النص قابلاً للبحث.';
+
+  @override
+  String get resizeAction => 'تغيير الحجم';
+
+  @override
+  String get resizeSize => 'مقاس الصفحة';
+
+  @override
+  String get resizeMargin => 'الهامش';
+
+  @override
+  String get marginNone => 'بلا هامش';
+
+  @override
+  String get marginSmall => 'صغير (1 سم)';
+
+  @override
+  String get marginLarge => 'كبير (2 سم)';
+
+  @override
+  String get resizeInfo =>
+      'يُكبَّر محتوى كل صفحة أو يُصغَّر ليلائم المقاس الجديد ويوضع في المنتصف، دون تشويه.';
+
+  @override
+  String get extractImagesAction => 'استخراج الصور';
+
+  @override
+  String get extractImagesInfo =>
+      'يحفظ كل صورة مضمّنة في الملف كملف صورة مستقل بجودتها الأصلية. تُتخطّى الصور المكررة.';
+
+  @override
+  String get extractImagesNone => 'لا يحتوي هذا الملف على صور مضمّنة.';
+
+  @override
+  String get tocAction => 'حفظ المحتويات';
+
+  @override
+  String get tocEmpty =>
+      'لا يحتوي هذا الملف على جدول محتويات بعد. أضف عناصر أدناه.';
+
+  @override
+  String get tocTitle => 'العنوان';
+
+  @override
+  String get tocPage => 'الصفحة';
+
+  @override
+  String get tocOutdent => 'إنقاص المسافة البادئة';
+
+  @override
+  String get tocIndent => 'زيادة المسافة البادئة';
+
+  @override
+  String get tocMoveUp => 'نقل لأعلى';
+
+  @override
+  String get tocMoveDown => 'نقل لأسفل';
+
+  @override
+  String get tocAdd => 'إضافة عنصر';
+
+  @override
+  String tocNewEntry(int number) {
+    return 'الفصل $number';
+  }
+
+  @override
+  String get letterheadAction => 'تطبيق الترويسة';
+
+  @override
+  String get letterheadChoosePdf => 'ملف PDF للترويسة';
+
+  @override
+  String get letterheadChooseImage => '…أو صورة';
+
+  @override
+  String get letterheadFirstOnly => 'الصفحة الأولى فقط';
+
+  @override
+  String get letterheadInfo =>
+      'توضع ترويستك خلف محتوى كل صفحة، كالورق المطبوع مسبقاً.';
+
+  @override
+  String get pdfaAction => 'إنشاء PDF/A';
+
+  @override
+  String get pdfaInfo =>
+      'ينشئ نسخة أرشيفية PDF/A-2b: تُحفظ كل صفحة كصورة مع نص غير مرئي قابل للبحث. لا تُحفظ الروابط والنماذج والطبقات.';
+
+  @override
+  String get replaceAction => 'استبدال الكل';
+
+  @override
+  String replaceDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم استبدال $count تطابقاً',
+      few: 'تم استبدال $count تطابقات',
+      two: 'تم استبدال تطابقين',
+      one: 'تم استبدال تطابق واحد',
+      zero: 'لم يُستبدل شيء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get findLabel => 'بحث';
+
+  @override
+  String get replaceLabel => 'استبدال بـ';
+
+  @override
+  String get matchCase => 'مطابقة حالة الأحرف';
+
+  @override
+  String get findCountAction => 'عدّ التطابقات';
+
+  @override
+  String get findNone => 'لا توجد تطابقات';
+
+  @override
+  String findCount(int count, int pages) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تطابقاً',
+      few: '$count تطابقات',
+      two: 'تطابقان',
+      one: 'تطابق واحد',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      pages,
+      locale: localeName,
+      other: '$pages صفحة',
+      few: '$pages صفحات',
+      two: 'صفحتين',
+      one: 'صفحة واحدة',
+    );
+    return '$_temp0 في $_temp1';
+  }
+
+  @override
+  String findSplit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تطابقات موزّعة على أجزاء نص متعددة ولا يمكن استبدالها.',
+      one: 'تطابق واحد موزّع على أجزاء نص متعددة ولا يمكن استبداله.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String formAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'إنشاء النموذج ($count حقلاً)',
+      few: 'إنشاء النموذج ($count حقول)',
+      two: 'إنشاء النموذج (حقلان)',
+      one: 'إنشاء النموذج (حقل واحد)',
+      zero: 'إنشاء النموذج',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String formFieldsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حقلاً',
+      few: '$count حقول',
+      two: 'حقلان',
+      one: 'حقل واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get formFieldText => 'نص';
+
+  @override
+  String get formFieldMultiline => 'فقرة';
+
+  @override
+  String get formFieldCheckbox => 'مربع اختيار';
+
+  @override
+  String get formFieldSignature => 'توقيع';
+
+  @override
+  String get formDrawHint => 'اسحب على الصفحة لرسم حقل. اضغط على حقل لحذفه.';
+
+  @override
+  String get linkTargetTitle => 'الربط إلى';
+
+  @override
+  String get linkWebsite => 'موقع ويب';
+
+  @override
+  String get linkEmail => 'بريد إلكتروني';
+
+  @override
+  String get linkPhone => 'هاتف';
+
+  @override
+  String get linkPage => 'صفحة';
+
+  @override
+  String linkToPage(int page) {
+    return 'الصفحة $page';
+  }
+
+  @override
+  String linksAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'إضافة $count رابطاً',
+      few: 'إضافة $count روابط',
+      two: 'إضافة رابطين',
+      one: 'إضافة رابط واحد',
+      zero: 'إضافة روابط',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get linkDrawHint =>
+      'اسحب فوق منطقة من الصفحة لجعلها رابطاً. اضغط على رابط لحذفه.';
 }

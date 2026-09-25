@@ -10,7 +10,7 @@ import '../../core/scanner/edge_detect.dart';
 import '../../core/scanner/scan_processing.dart';
 import '../../core/settings/app_settings.dart';
 
-enum ScanMode { document, batch, receipt, id, book, businessCard, whiteboard }
+enum ScanMode { document, batch, duplex, receipt, id, book, businessCard, whiteboard }
 
 ScanMode scanModeFrom(String? s) => ScanMode.values.where((m) => m.name == s).firstOrNull ?? ScanMode.document;
 
@@ -55,15 +55,36 @@ class ScanPage {
   /// What the crop screen and previews show: the upright working copy once ready, else the original.
   String get viewPath => workPath ?? photoPath;
 
-  ScanPage copyWith({ScanEdit? edit, bool? autoDetected, String? workPath}) =>
-      ScanPage(id: id, photoPath: photoPath, workPath: workPath ?? this.workPath, edit: edit ?? this.edit, autoDetected: autoDetected ?? this.autoDetected, side: side);
+  ScanPage copyWith({ScanEdit? edit, bool? autoDetected, String? workPath}) => ScanPage(
+    id: id,
+    photoPath: photoPath,
+    workPath: workPath ?? this.workPath,
+    edit: edit ?? this.edit,
+    autoDetected: autoDetected ?? this.autoDetected,
+    side: side,
+  );
 }
 
 class ScanSession {
-  const ScanSession({this.mode = ScanMode.document, this.pages = const []});
+  const ScanSession({this.mode = ScanMode.document, this.pages = const [], this.insertInto, this.insertAt = 0});
   final ScanMode mode;
   final List<ScanPage> pages;
-  ScanSession copyWith({ScanMode? mode, List<ScanPage>? pages}) => ScanSession(mode: mode ?? this.mode, pages: pages ?? this.pages);
+
+  /// Scanning pages to insert into an existing PDF (Insert pages → Scan): that document's id and the position.
+  final String? insertInto;
+  final int insertAt;
+
+  ScanSession copyWith({ScanMode? mode, List<ScanPage>? pages}) =>
+      ScanSession(mode: mode ?? this.mode, pages: pages ?? this.pages, insertInto: insertInto, insertAt: insertAt);
+}
+
+/// Where the next back goes in a double-sided scan: straight after its front, so review and export already have the
+/// reading order. Scanned sheets pile up face up, so once the pile is turned over sheet 1's back is on top and the
+/// backs come in the same order as the fronts.
+int duplexBackIndex(List<ScanPage> pages) {
+  final fronts = pages.where((e) => e.side == 'front').toList();
+  final k = pages.where((e) => e.side == 'back').length;
+  return k < fronts.length ? pages.indexOf(fronts[k]) + 1 : pages.length;
 }
 
 /// In-memory scan session. Photos live in the private work dir and are deleted when the session ends.
@@ -78,6 +99,8 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
   }
 
   void setMode(ScanMode m) => state = state.copyWith(mode: m);
+
+  void setInsertTarget(String docId, int at) => state = ScanSession(mode: state.mode, pages: state.pages, insertInto: docId, insertAt: at);
 
   /// Moves [tempPhoto] into the session dir and appends (or replaces [replaceId]) a page. Returns its id.
   /// Page corners are detected in the background, or before returning with [awaitDetection]. [hint] is the outline
@@ -96,6 +119,8 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
     final i = pages.indexWhere((e) => e.id == id);
     if (i >= 0) {
       pages[i] = page;
+    } else if (state.mode == ScanMode.duplex && side == 'back') {
+      pages.insert(duplexBackIndex(pages), page);
     } else {
       pages.add(page);
     }
@@ -138,6 +163,33 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
     debugPrint('[scan] stage images: $dir');
   }
 
+  /// Book mode: the photo shows two facing pages; replace the page by its left and right halves, split at the
+  /// gutter, each with its own outline (curl correction included).
+  Future<void> splitSpread(String id) async {
+    final pg = state.pages.where((e) => e.id == id).firstOrNull;
+    if (pg == null) return;
+    final e = pg.edit;
+    final t = await findGutter(await File(pg.viewPath).readAsBytes(), e.quad, e.bend);
+    final left = subOutline(e.quad, e.bend, 0, t), right = subOutline(e.quad, e.bend, t, 1);
+    final pages = [...state.pages];
+    final i = pages.indexWhere((x) => x.id == id);
+    if (i < 0) return;
+    pages
+      ..[i] = pg.copyWith(edit: e.withOutline(left.quad, left.bend))
+      ..insert(
+        i + 1,
+        ScanPage(
+          id: const Uuid().v4(),
+          photoPath: pg.photoPath,
+          workPath: pg.workPath,
+          edit: e.withOutline(right.quad, right.bend),
+          autoDetected: pg.autoDetected,
+          side: pg.side,
+        ),
+      );
+    state = state.copyWith(pages: pages);
+  }
+
   void updateEdit(String id, ScanEdit Function(ScanEdit) f) {
     state = state.copyWith(pages: [for (final pg in state.pages) pg.id == id ? pg.copyWith(edit: f(pg.edit)) : pg]);
     final pg = state.pages.where((e) => e.id == id).firstOrNull;
@@ -153,7 +205,8 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
 
   void remove(String id) {
     final pg = state.pages.where((e) => e.id == id).firstOrNull;
-    if (pg != null) {
+    // The two pages of a split book spread share one photo: delete it only when no other page uses it.
+    if (pg != null && !state.pages.any((e) => e.id != id && e.photoPath == pg.photoPath)) {
       File(pg.photoPath).delete().ignore();
       if (pg.workPath != null) File(pg.workPath!).delete().ignore();
     }

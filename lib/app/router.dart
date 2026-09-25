@@ -24,6 +24,8 @@ import '../features/image_to_pdf/image_to_pdf_screen.dart';
 import '../features/merge/merge_screen.dart';
 import '../features/ocr/ocr_screen.dart';
 import '../features/ocr/receipt_screen.dart';
+import '../features/pdf_tools/page_boxes_screens.dart';
+import '../features/pdf_tools/pdf_tools_screens.dart';
 import '../features/scan_review/scan_export_screen.dart';
 import '../features/scan_review/scan_review_screen.dart';
 import '../features/scanner/scan_session.dart';
@@ -115,7 +117,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       _flow('/merge', (s) => MergeScreen(initialDocId: _doc(s))),
       _flow(
         '/scanner',
-        (s) => ScannerScreen(mode: scanModeFrom(_q(s, 'mode')), autoCapture: _q(s, 'auto') == '1', replacePageId: s.uri.queryParameters['replace'], fromReview: _q(s, 'fromReview') == '1'),
+        (s) => ScannerScreen(
+          mode: scanModeFrom(_q(s, 'mode')),
+          autoCapture: _q(s, 'auto') == '1',
+          replacePageId: s.uri.queryParameters['replace'],
+          fromReview: _q(s, 'fromReview') == '1',
+          insertInto: s.uri.queryParameters['insertInto'],
+          insertAt: int.tryParse(s.uri.queryParameters['at'] ?? '') ?? 0,
+        ),
       ),
       _flow('/scan-review', (s) => const ScanReviewScreen()),
       _flow('/scan-export', (s) => const ScanExportScreen()),
@@ -132,6 +141,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       _flow('/protect', (s) => ProtectScreen(docId: _doc(s) ?? '')),
       _flow('/unlock', (s) => UnlockScreen(docId: _doc(s) ?? '')),
       _flow('/metadata', (s) => MetadataScreen(docId: _doc(s) ?? '')),
+      _flow('/insert-pages', (s) => InsertPagesScreen(docId: _doc(s) ?? '')),
+      _flow('/remove-blank', (s) => RemoveBlankPagesScreen(docId: _doc(s) ?? '')),
+      _flow('/grayscale', (s) => RecolorScreen(docId: _doc(s) ?? '')),
+      _flow('/resize-pages', (s) => ResizePagesScreen(docId: _doc(s) ?? '')),
+      _flow('/extract-images', (s) => ExtractImagesScreen(docId: _doc(s) ?? '')),
+      _flow('/toc', (s) => TocScreen(docId: _doc(s) ?? '')),
+      _flow('/letterhead', (s) => LetterheadScreen(docId: _doc(s) ?? '')),
+      _flow('/pdfa', (s) => PdfAScreen(docId: _doc(s) ?? '')),
+      _flow('/find-replace', (s) => FindReplaceScreen(docId: _doc(s) ?? '')),
+      _flow('/create-form', (s) => CreateFormScreen(docId: _doc(s) ?? '')),
+      _flow('/add-links', (s) => AddLinksScreen(docId: _doc(s) ?? '')),
       _flow('/flatten', (s) => FlattenScreen(docId: _doc(s) ?? '')),
       _flow('/repair', (s) => RepairScreen(docId: _doc(s) ?? '')),
       _flow('/editor', (s) => EditorWorkspace(docId: _doc(s) ?? '', mode: EditorMode.editor, pickImage: _q(s, 'tab') == 'image')),

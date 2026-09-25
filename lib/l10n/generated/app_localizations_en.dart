@@ -3687,4 +3687,422 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiQuotaSeePro => 'See Paperly Pro';
+
+  @override
+  String get toolInsertPages => 'Insert pages';
+
+  @override
+  String get toolInsertPagesSub => 'Add blank pages, another PDF or a scan';
+
+  @override
+  String get toolRemoveBlank => 'Remove blank pages';
+
+  @override
+  String get toolRemoveBlankSub => 'Find and delete empty pages';
+
+  @override
+  String get toolGrayscale => 'Grayscale / B&W';
+
+  @override
+  String get toolGrayscaleSub => 'Make a gray or black-and-white copy';
+
+  @override
+  String get toolResizePages => 'Resize pages';
+
+  @override
+  String get toolResizePagesSub => 'Fit pages to A4, Letter and more';
+
+  @override
+  String get toolExtractImages => 'Extract images';
+
+  @override
+  String get toolExtractImagesSub => 'Save the pictures inside a PDF';
+
+  @override
+  String get toolToc => 'Table of contents';
+
+  @override
+  String get toolTocSub => 'Edit bookmarks and chapters';
+
+  @override
+  String get toolLetterhead => 'Letterhead / background';
+
+  @override
+  String get toolLetterheadSub => 'Put your letterhead behind every page';
+
+  @override
+  String get toolPdfA => 'PDF/A archive';
+
+  @override
+  String get toolPdfASub => 'Copy for long-term archiving';
+
+  @override
+  String get toolFindReplace => 'Find & replace';
+
+  @override
+  String get toolFindReplaceSub => 'Change words across the PDF';
+
+  @override
+  String get toolCreateForm => 'Create fillable form';
+
+  @override
+  String get toolCreateFormSub => 'Add text fields, checkboxes and signatures';
+
+  @override
+  String get toolAddLinks => 'Add links';
+
+  @override
+  String get toolAddLinksSub => 'Link areas to websites, emails or pages';
+
+  @override
+  String get toolDuplexScan => 'Double-sided scan';
+
+  @override
+  String get toolDuplexScanSub => 'Scan the fronts, then the backs, in order';
+
+  @override
+  String get scanModeDuplex => 'Double-sided';
+
+  @override
+  String get duplexHint => 'Scan all the fronts first';
+
+  @override
+  String get duplexScanBacks =>
+      'Fronts done? Tap here, then turn the stack over';
+
+  @override
+  String duplexBacks(int done, int total) {
+    return 'Backs $done of $total';
+  }
+
+  @override
+  String get bookTwoPages => 'Two pages per photo';
+
+  @override
+  String get scanRemoveBlank => 'Remove blank pages';
+
+  @override
+  String get scanRemoveBlankBody =>
+      'Skip empty sides, like the back of a one-sided sheet';
+
+  @override
+  String get scanAllBlank =>
+      'Every page looks blank. Turn off \"Remove blank pages\" to keep them.';
+
+  @override
+  String get commonAdd => 'Add';
+
+  @override
+  String get insertAction => 'Insert pages';
+
+  @override
+  String get insertScanAction => 'Open the scanner';
+
+  @override
+  String get insertPosition => 'Position';
+
+  @override
+  String get insertAtStart => 'At the beginning';
+
+  @override
+  String insertAfterPage(int page) {
+    return 'After page $page';
+  }
+
+  @override
+  String get insertWhat => 'What to insert';
+
+  @override
+  String get insertBlank => 'Blank';
+
+  @override
+  String get insertFromPdf => 'PDF';
+
+  @override
+  String get insertScan => 'Scan';
+
+  @override
+  String insertBlankCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count blank pages',
+      one: '1 blank page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insertChoosePdf => 'Choose a PDF';
+
+  @override
+  String get insertWhichPages => 'Pages to insert (empty = all)';
+
+  @override
+  String get insertScanInfo =>
+      'Scan the new pages with the camera. On export they go into this PDF at the chosen position, as a new copy; the original stays unchanged.';
+
+  @override
+  String blankAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Remove $count pages',
+      one: 'Remove 1 page',
+      zero: 'Remove pages',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get blankScanning => 'Looking for blank pages…';
+
+  @override
+  String get blankNone => 'No blank pages found';
+
+  @override
+  String blankFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count blank pages found. Tap a page to keep it.',
+      one: '1 blank page found. Tap it to keep it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recolorAction => 'Convert';
+
+  @override
+  String get recolorGray => 'Grayscale';
+
+  @override
+  String get recolorBw => 'Black & white';
+
+  @override
+  String get recolorInfo =>
+      'Pages are redrawn at 200 dpi in gray or pure black and white, ideal for printing. Text stays searchable.';
+
+  @override
+  String get resizeAction => 'Resize';
+
+  @override
+  String get resizeSize => 'Page size';
+
+  @override
+  String get resizeMargin => 'Margin';
+
+  @override
+  String get marginNone => 'None';
+
+  @override
+  String get marginSmall => 'Small (1 cm)';
+
+  @override
+  String get marginLarge => 'Large (2 cm)';
+
+  @override
+  String get resizeInfo =>
+      'The content of each page is scaled to fit the new size and centred, without distortion.';
+
+  @override
+  String get extractImagesAction => 'Extract images';
+
+  @override
+  String get extractImagesInfo =>
+      'Saves every picture embedded in the PDF as its own image file, at its original quality. Duplicates are skipped.';
+
+  @override
+  String get extractImagesNone => 'This PDF has no embedded images.';
+
+  @override
+  String get tocAction => 'Save contents';
+
+  @override
+  String get tocEmpty =>
+      'This PDF has no table of contents yet. Add entries below.';
+
+  @override
+  String get tocTitle => 'Title';
+
+  @override
+  String get tocPage => 'Page';
+
+  @override
+  String get tocOutdent => 'Outdent';
+
+  @override
+  String get tocIndent => 'Indent';
+
+  @override
+  String get tocMoveUp => 'Move up';
+
+  @override
+  String get tocMoveDown => 'Move down';
+
+  @override
+  String get tocAdd => 'Add entry';
+
+  @override
+  String tocNewEntry(int number) {
+    return 'Chapter $number';
+  }
+
+  @override
+  String get letterheadAction => 'Apply letterhead';
+
+  @override
+  String get letterheadChoosePdf => 'Letterhead PDF';
+
+  @override
+  String get letterheadChooseImage => '…or an image';
+
+  @override
+  String get letterheadFirstOnly => 'First page only';
+
+  @override
+  String get letterheadInfo =>
+      'Your letterhead goes behind the content of each page, like pre-printed paper.';
+
+  @override
+  String get pdfaAction => 'Create PDF/A';
+
+  @override
+  String get pdfaInfo =>
+      'Makes a PDF/A-2b archive copy: each page is stored as an image with invisible, searchable text. Links, forms and layers are not kept.';
+
+  @override
+  String get replaceAction => 'Replace all';
+
+  @override
+  String replaceDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Replaced $count matches',
+      one: 'Replaced 1 match',
+      zero: 'Nothing was replaced',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get findLabel => 'Find';
+
+  @override
+  String get replaceLabel => 'Replace with';
+
+  @override
+  String get matchCase => 'Match case';
+
+  @override
+  String get findCountAction => 'Count matches';
+
+  @override
+  String get findNone => 'No matches found';
+
+  @override
+  String findCount(int count, int pages) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count matches',
+      one: '1 match',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      pages,
+      locale: localeName,
+      other: '$pages pages',
+      one: '1 page',
+    );
+    return '$_temp0 on $_temp1';
+  }
+
+  @override
+  String findSplit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count matches are split across pieces of text and can\'t be replaced.',
+      one: '1 match is split across pieces of text and can\'t be replaced.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String formAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Create form ($count fields)',
+      one: 'Create form (1 field)',
+      zero: 'Create form',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String formFieldsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fields',
+      one: '1 field',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get formFieldText => 'Text';
+
+  @override
+  String get formFieldMultiline => 'Paragraph';
+
+  @override
+  String get formFieldCheckbox => 'Checkbox';
+
+  @override
+  String get formFieldSignature => 'Signature';
+
+  @override
+  String get formDrawHint =>
+      'Drag on the page to draw a field. Tap a field to remove it.';
+
+  @override
+  String get linkTargetTitle => 'Link to';
+
+  @override
+  String get linkWebsite => 'Website';
+
+  @override
+  String get linkEmail => 'Email';
+
+  @override
+  String get linkPhone => 'Phone';
+
+  @override
+  String get linkPage => 'Page';
+
+  @override
+  String linkToPage(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String linksAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count links',
+      one: 'Add 1 link',
+      zero: 'Add links',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get linkDrawHint =>
+      'Drag over an area of the page to make it a link. Tap a link to remove it.';
 }

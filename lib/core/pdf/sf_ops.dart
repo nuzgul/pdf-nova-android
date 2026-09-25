@@ -1,6 +1,6 @@
 import 'dart:isolate';
 import 'dart:typed_data';
-import 'dart:ui' show Offset, Rect;
+import 'dart:ui' show Offset, Rect, Size;
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sf;
@@ -411,3 +411,142 @@ Future<Uint8List> fillFormFields(Uint8List pdf, Map<int, Object> values, {String
     return _save(doc);
   });
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Table of contents (bookmarks / outline)
+
+/// One outline entry: [page] 0-based, [level] 0 = top level (children follow their parent in the list).
+class TocEntry {
+  const TocEntry(this.title, this.page, this.level);
+  final String title;
+  final int page;
+  final int level;
+  TocEntry copyWith({String? title, int? page, int? level}) => TocEntry(title ?? this.title, page ?? this.page, level ?? this.level);
+}
+
+/// The document's outline, flattened in reading order.
+Future<({List<TocEntry> entries, int pageCount})> readToc(Uint8List pdf, {String? password}) => Isolate.run(() {
+  final doc = _open(pdf, password);
+  try {
+    final out = <TocEntry>[];
+    void walk(sf.PdfBookmarkBase parent, int level) {
+      for (var i = 0; i < parent.count; i++) {
+        final b = parent[i];
+        final dest = b.destination ?? b.namedDestination?.destination;
+        final page = dest == null ? 0 : doc.pages.indexOf(dest.page);
+        out.add(TocEntry(b.title, page < 0 ? 0 : page, level));
+        if (level < 6) walk(b, level + 1);
+      }
+    }
+
+    walk(doc.bookmarks, 0);
+    return (entries: out, pageCount: doc.pages.count);
+  } finally {
+    doc.dispose();
+  }
+});
+
+/// Replaces the outline with [entries] (levels nest under the nearest previous entry one level up).
+Future<Uint8List> writeToc(Uint8List pdf, List<TocEntry> entries, {String? password}) => Isolate.run(() {
+  final doc = _open(pdf, password);
+  doc.bookmarks.clear();
+  final parents = <sf.PdfBookmarkBase>[doc.bookmarks];
+  for (final e in entries) {
+    final level = e.level.clamp(0, parents.length - 1);
+    parents.removeRange(level + 1, parents.length);
+    final b = parents[level].add(e.title.trim().isEmpty ? '—' : e.title.trim());
+    b.destination = sf.PdfDestination(doc.pages[e.page.clamp(0, doc.pages.count - 1)]);
+    parents.add(b);
+  }
+  return _save(doc);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Create fillable forms, add links
+
+enum NewFieldKind { text, multiline, checkbox, signature }
+
+/// A form field to add: [rect] in page points as displayed (top-left origin).
+class NewField {
+  const NewField(this.page, this.rect, this.kind, this.name);
+  final int page;
+  final Rect rect;
+  final NewFieldKind kind;
+  final String name;
+}
+
+/// Adds fillable fields (AcroForm) to the pages; the result can be filled in Paperly or any PDF reader.
+Future<Uint8List> addFormFields(Uint8List pdf, List<NewField> fields, {String? password}) => Isolate.run(() {
+  final doc = _open(pdf, password);
+  for (final f in fields) {
+    final page = doc.pages[f.page];
+    final sf.PdfField field = switch (f.kind) {
+      NewFieldKind.text => sf.PdfTextBoxField(page, f.name, f.rect, font: sf.PdfStandardFont(sf.PdfFontFamily.helvetica, (f.rect.height * .6).clamp(8, 14).toDouble())),
+      NewFieldKind.multiline => sf.PdfTextBoxField(page, f.name, f.rect, multiline: true, font: sf.PdfStandardFont(sf.PdfFontFamily.helvetica, 11)),
+      NewFieldKind.checkbox => sf.PdfCheckBoxField(page, f.name, f.rect),
+      NewFieldKind.signature => sf.PdfSignatureField(page, f.name, bounds: f.rect),
+    };
+    doc.form.fields.add(field);
+  }
+  return _save(doc);
+});
+
+/// A link to add: [rect] in page points as displayed; opens [uri] (web, mailto:, tel:) or jumps to [toPage] (0-based).
+class NewLink {
+  const NewLink(this.page, this.rect, {this.uri, this.toPage});
+  final int page;
+  final Rect rect;
+  final String? uri;
+  final int? toPage;
+}
+
+Future<Uint8List> addLinks(Uint8List pdf, List<NewLink> links, {String? password}) => Isolate.run(() {
+  final doc = _open(pdf, password);
+  for (final l in links) {
+    final page = doc.pages[l.page];
+    // Invisible border, like links in any document.
+    if (l.uri != null) {
+      page.annotations.add(sf.PdfUriAnnotation(bounds: l.rect, uri: l.uri!)..border = sf.PdfAnnotationBorder(0));
+    } else {
+      page.annotations.add(sf.PdfDocumentLinkAnnotation(l.rect, sf.PdfDestination(doc.pages[l.toPage!.clamp(0, doc.pages.count - 1)]))..border = sf.PdfAnnotationBorder(0));
+    }
+  }
+  return _save(doc);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// PDF/A archive copy
+
+/// One page for [buildPdfA]: its picture (JPEG, fills the page) and its words in page points (top-left origin).
+class ArchivePage {
+  const ArchivePage(this.width, this.height, this.jpeg, this.words);
+  final double width, height;
+  final Uint8List jpeg;
+  final List<({String text, Rect box})> words;
+}
+
+/// A new PDF/A-2b document (Syncfusion's PDF/A writer: XMP identification, output intent, embedded fonts): every
+/// page is its picture with the words laid invisibly on top, so it looks identical and stays searchable. PDF/A
+/// can't be produced by editing an arbitrary PDF in place, so this is an archive *copy*.
+Future<Uint8List> buildPdfA(List<ArchivePage> pages, Fonts fonts, {String title = ''}) => Isolate.run(() {
+  final doc = sf.PdfDocument(conformanceLevel: sf.PdfConformanceLevel.a2b);
+  if (title.isNotEmpty) doc.documentInformation.title = title;
+  for (final p in pages) {
+    final section = doc.sections!.add();
+    section.pageSettings.size = Size(p.width, p.height);
+    section.pageSettings.margins.all = 0;
+    final page = section.pages.add();
+    final g = page.graphics;
+    g.drawImage(sf.PdfBitmap(p.jpeg), Rect.fromLTWH(0, 0, p.width, p.height));
+    if (p.words.isEmpty) continue;
+    g.save();
+    g.setTransparency(0); // invisible, still selectable and searchable
+    for (final w in p.words) {
+      if (w.box.height <= 0 || w.box.width <= 0) continue;
+      final font = sf.PdfTrueTypeFont(_arabic.hasMatch(w.text) ? fonts.arabic : fonts.latin, (w.box.height * .8).clamp(2, 72).toDouble());
+      g.drawString(w.text, font, bounds: w.box);
+    }
+    g.restore();
+  }
+  return _save(doc);
+});

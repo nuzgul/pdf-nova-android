@@ -107,10 +107,11 @@ Settings → Scan quality (150/200/300 DPI A4 long edge).
 | Mode | Behaviour |
 |---|---|
 | Document / Batch | Multi-page; batch auto-captures each new page |
+| Double-sided | Fronts first, then tap the pill, turn the pile over and scan the backs; each back lands after its front (`duplexBackIndex`). Export skips blank sides by default (also for batch) |
 | Receipt | Elongated detection; grayscale + cleanup; "Extract receipt data" shortcut after export |
 | ID card | Front then back; optional one-page ID-1 layout |
 | Business card | Single shot → on-device OCR → name, title, company, phones, emails, websites, address. **"Copy contact"** puts a vCard on the clipboard. Nothing is saved to the address book, and no contacts permission is requested |
-| Book | Page outline + perspective + shadow flattening near the spine (Document filter + cleanup). **No page-curl dewarping**: a curved page stays curved |
+| Book | Curved page edges followed (Coons patch) + shadow flattening near the spine. "Two pages per photo" (default on) splits the spread at the gutter shadow (`findGutter` + `subOutline`); both halves share the photo |
 | Whiteboard | Color filter + background normalisation (glare/gradient flattening) |
 
 ### After a scan

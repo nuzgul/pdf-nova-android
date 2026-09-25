@@ -3722,4 +3722,427 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiQuotaSeePro => 'Paperly Pro ansehen';
+
+  @override
+  String get toolInsertPages => 'Seiten einfügen';
+
+  @override
+  String get toolInsertPagesSub => 'Leere Seiten, anderes PDF oder Scan';
+
+  @override
+  String get toolRemoveBlank => 'Leere Seiten entfernen';
+
+  @override
+  String get toolRemoveBlankSub => 'Leere Seiten finden und löschen';
+
+  @override
+  String get toolGrayscale => 'Graustufen / S/W';
+
+  @override
+  String get toolGrayscaleSub => 'Graue oder schwarzweiße Kopie';
+
+  @override
+  String get toolResizePages => 'Seitengröße ändern';
+
+  @override
+  String get toolResizePagesSub => 'An A4, Letter und mehr anpassen';
+
+  @override
+  String get toolExtractImages => 'Bilder extrahieren';
+
+  @override
+  String get toolExtractImagesSub => 'Bilder aus einem PDF speichern';
+
+  @override
+  String get toolToc => 'Inhaltsverzeichnis';
+
+  @override
+  String get toolTocSub => 'Lesezeichen und Kapitel bearbeiten';
+
+  @override
+  String get toolLetterhead => 'Briefkopf / Hintergrund';
+
+  @override
+  String get toolLetterheadSub => 'Ihr Briefpapier hinter jeder Seite';
+
+  @override
+  String get toolPdfA => 'PDF/A-Archiv';
+
+  @override
+  String get toolPdfASub => 'Kopie zur Langzeitarchivierung';
+
+  @override
+  String get toolFindReplace => 'Suchen und ersetzen';
+
+  @override
+  String get toolFindReplaceSub => 'Wörter im ganzen PDF ändern';
+
+  @override
+  String get toolCreateForm => 'Ausfüllbares Formular erstellen';
+
+  @override
+  String get toolCreateFormSub =>
+      'Textfelder, Kontrollkästchen und Unterschriften';
+
+  @override
+  String get toolAddLinks => 'Links hinzufügen';
+
+  @override
+  String get toolAddLinksSub =>
+      'Bereiche mit Websites, E-Mails oder Seiten verknüpfen';
+
+  @override
+  String get toolDuplexScan => 'Beidseitiger Scan';
+
+  @override
+  String get toolDuplexScanSub =>
+      'Erst die Vorderseiten, dann die Rückseiten scannen';
+
+  @override
+  String get scanModeDuplex => 'Beidseitig';
+
+  @override
+  String get duplexHint => 'Scannen Sie zuerst alle Vorderseiten';
+
+  @override
+  String get duplexScanBacks =>
+      'Vorderseiten fertig? Hier tippen, dann den Stapel umdrehen';
+
+  @override
+  String duplexBacks(int done, int total) {
+    return 'Rückseiten $done von $total';
+  }
+
+  @override
+  String get bookTwoPages => 'Zwei Seiten pro Foto';
+
+  @override
+  String get scanRemoveBlank => 'Leere Seiten entfernen';
+
+  @override
+  String get scanRemoveBlankBody =>
+      'Leere Seiten überspringen, z. B. die Rückseite eines einseitig bedruckten Blatts';
+
+  @override
+  String get scanAllBlank =>
+      'Alle Seiten scheinen leer zu sein. Deaktivieren Sie „Leere Seiten entfernen“, um sie zu behalten.';
+
+  @override
+  String get commonAdd => 'Hinzufügen';
+
+  @override
+  String get insertAction => 'Seiten einfügen';
+
+  @override
+  String get insertScanAction => 'Scanner öffnen';
+
+  @override
+  String get insertPosition => 'Position';
+
+  @override
+  String get insertAtStart => 'Am Anfang';
+
+  @override
+  String insertAfterPage(int page) {
+    return 'Nach Seite $page';
+  }
+
+  @override
+  String get insertWhat => 'Was einfügen?';
+
+  @override
+  String get insertBlank => 'Leer';
+
+  @override
+  String get insertFromPdf => 'PDF';
+
+  @override
+  String get insertScan => 'Scan';
+
+  @override
+  String insertBlankCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count leere Seiten',
+      one: '1 leere Seite',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insertChoosePdf => 'PDF auswählen';
+
+  @override
+  String get insertWhichPages => 'Einzufügende Seiten (leer = alle)';
+
+  @override
+  String get insertScanInfo =>
+      'Scannen Sie die neuen Seiten mit der Kamera. Beim Export werden sie an der gewählten Position in dieses PDF eingefügt, als neue Kopie; das Original bleibt unverändert.';
+
+  @override
+  String blankAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Seiten entfernen',
+      one: '1 Seite entfernen',
+      zero: 'Seiten entfernen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get blankScanning => 'Suche nach leeren Seiten…';
+
+  @override
+  String get blankNone => 'Keine leeren Seiten gefunden';
+
+  @override
+  String blankFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count leere Seiten gefunden. Tippen Sie auf eine Seite, um sie zu behalten.',
+      one: '1 leere Seite gefunden. Tippen Sie darauf, um sie zu behalten.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recolorAction => 'Umwandeln';
+
+  @override
+  String get recolorGray => 'Graustufen';
+
+  @override
+  String get recolorBw => 'Schwarzweiß';
+
+  @override
+  String get recolorInfo =>
+      'Die Seiten werden mit 200 dpi in Grau oder reinem Schwarzweiß neu gezeichnet, ideal zum Drucken. Der Text bleibt durchsuchbar.';
+
+  @override
+  String get resizeAction => 'Größe ändern';
+
+  @override
+  String get resizeSize => 'Seitengröße';
+
+  @override
+  String get resizeMargin => 'Rand';
+
+  @override
+  String get marginNone => 'Keiner';
+
+  @override
+  String get marginSmall => 'Klein (1 cm)';
+
+  @override
+  String get marginLarge => 'Groß (2 cm)';
+
+  @override
+  String get resizeInfo =>
+      'Der Inhalt jeder Seite wird auf die neue Größe skaliert und zentriert, ohne Verzerrung.';
+
+  @override
+  String get extractImagesAction => 'Bilder extrahieren';
+
+  @override
+  String get extractImagesInfo =>
+      'Speichert jedes im PDF eingebettete Bild als eigene Datei in Originalqualität. Duplikate werden übersprungen.';
+
+  @override
+  String get extractImagesNone =>
+      'Dieses PDF enthält keine eingebetteten Bilder.';
+
+  @override
+  String get tocAction => 'Verzeichnis speichern';
+
+  @override
+  String get tocEmpty =>
+      'Dieses PDF hat noch kein Inhaltsverzeichnis. Fügen Sie unten Einträge hinzu.';
+
+  @override
+  String get tocTitle => 'Titel';
+
+  @override
+  String get tocPage => 'Seite';
+
+  @override
+  String get tocOutdent => 'Einzug verkleinern';
+
+  @override
+  String get tocIndent => 'Einzug vergrößern';
+
+  @override
+  String get tocMoveUp => 'Nach oben';
+
+  @override
+  String get tocMoveDown => 'Nach unten';
+
+  @override
+  String get tocAdd => 'Eintrag hinzufügen';
+
+  @override
+  String tocNewEntry(int number) {
+    return 'Kapitel $number';
+  }
+
+  @override
+  String get letterheadAction => 'Briefkopf anwenden';
+
+  @override
+  String get letterheadChoosePdf => 'Briefkopf-PDF';
+
+  @override
+  String get letterheadChooseImage => '…oder ein Bild';
+
+  @override
+  String get letterheadFirstOnly => 'Nur erste Seite';
+
+  @override
+  String get letterheadInfo =>
+      'Ihr Briefkopf liegt hinter dem Inhalt jeder Seite, wie vorgedrucktes Papier.';
+
+  @override
+  String get pdfaAction => 'PDF/A erstellen';
+
+  @override
+  String get pdfaInfo =>
+      'Erstellt eine PDF/A-2b-Archivkopie: Jede Seite wird als Bild mit unsichtbarem, durchsuchbarem Text gespeichert. Links, Formulare und Ebenen bleiben nicht erhalten.';
+
+  @override
+  String get replaceAction => 'Alle ersetzen';
+
+  @override
+  String replaceDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Treffer ersetzt',
+      one: '1 Treffer ersetzt',
+      zero: 'Nichts ersetzt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get findLabel => 'Suchen';
+
+  @override
+  String get replaceLabel => 'Ersetzen durch';
+
+  @override
+  String get matchCase => 'Groß-/Kleinschreibung beachten';
+
+  @override
+  String get findCountAction => 'Treffer zählen';
+
+  @override
+  String get findNone => 'Keine Treffer gefunden';
+
+  @override
+  String findCount(int count, int pages) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Treffer',
+      one: '1 Treffer',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      pages,
+      locale: localeName,
+      other: '$pages Seiten',
+      one: '1 Seite',
+    );
+    return '$_temp0 auf $_temp1';
+  }
+
+  @override
+  String findSplit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Treffer sind auf mehrere Textstücke verteilt und können nicht ersetzt werden.',
+      one: '1 Treffer ist auf mehrere Textstücke verteilt und kann nicht ersetzt werden.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String formAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Formular erstellen ($count Felder)',
+      one: 'Formular erstellen (1 Feld)',
+      zero: 'Formular erstellen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String formFieldsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Felder',
+      one: '1 Feld',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get formFieldText => 'Text';
+
+  @override
+  String get formFieldMultiline => 'Absatz';
+
+  @override
+  String get formFieldCheckbox => 'Kontrollkästchen';
+
+  @override
+  String get formFieldSignature => 'Unterschrift';
+
+  @override
+  String get formDrawHint =>
+      'Ziehen Sie auf der Seite, um ein Feld zu zeichnen. Tippen Sie auf ein Feld, um es zu entfernen.';
+
+  @override
+  String get linkTargetTitle => 'Link zu';
+
+  @override
+  String get linkWebsite => 'Website';
+
+  @override
+  String get linkEmail => 'E-Mail';
+
+  @override
+  String get linkPhone => 'Telefon';
+
+  @override
+  String get linkPage => 'Seite';
+
+  @override
+  String linkToPage(int page) {
+    return 'Seite $page';
+  }
+
+  @override
+  String linksAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Links hinzufügen',
+      one: '1 Link hinzufügen',
+      zero: 'Links hinzufügen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get linkDrawHint =>
+      'Ziehen Sie über einen Bereich der Seite, um ihn zu einem Link zu machen. Tippen Sie auf einen Link, um ihn zu entfernen.';
 }

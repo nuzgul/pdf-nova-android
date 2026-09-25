@@ -61,6 +61,13 @@ T _readOnWorker<T>(({int handle, String? module, T Function(PdfiumEditor) read})
   }
 }
 
+/// Another document's page, importable into this one (a PDFium XObject handle, valid while the editor runs).
+class PdfTemplate {
+  const PdfTemplate(this.handle, this.width, this.height);
+  final int handle;
+  final double width, height;
+}
+
 /// Page-space geometry: PDF user space, origin bottom-left, points, *unrotated* page.
 class PdfiumPage {
   PdfiumPage._(this._e, this.handle, this.width, this.height, this.rotation, this.origin);
@@ -175,6 +182,103 @@ class PdfiumPage {
   }
 
   void _transform(pd.FPDF_PAGEOBJECT obj, Affine m) => _e._lib.FPDFPageObj_Transform(obj, m.a, m.b, m.c, m.d, m.e, m.f);
+
+  /// Resize pages: the page becomes [w]×[h] points (portrait/landscape follows the page as displayed) and its
+  /// content is scaled to fit inside [margin], centred, proportions kept. Annotations (links, form fields) keep
+  /// their old positions.
+  void fitInto(double w, double h, double margin) {
+    final lib = _e._lib;
+    final landscape = (rotation.isOdd ? height : width) > (rotation.isOdd ? width : height);
+    var (tw, th) = landscape == (w > h) ? (w, h) : (h, w); // target as displayed
+    if (rotation.isOdd) (tw, th) = (th, tw); // the page's own (unrotated) axes
+    final s = math.min((tw - 2 * margin) / width, (th - 2 * margin) / height);
+    final dx = (tw - width * s) / 2 - origin.dx * s, dy = (th - height * s) / 2 - origin.dy * s;
+    for (var i = 0; i < lib.FPDFPage_CountObjects(handle); i++) {
+      lib.FPDFPageObj_Transform(lib.FPDFPage_GetObject(handle, i), s, 0, 0, s, dx, dy);
+    }
+    lib.FPDFPage_SetMediaBox(handle, 0, 0, tw, th);
+    lib.FPDFPage_SetCropBox(handle, 0, 0, tw, th);
+    dirty = true;
+  }
+
+  /// Letterhead / background: [template] (a page of another PDF, see [PdfiumEditor.pageTemplate]) placed *behind*
+  /// everything on this page, scaled to the page's width and aligned to its top (stretched when the proportions
+  /// already match within 3 %).
+  void insertTemplateBehind(PdfTemplate template) {
+    final lib = _e._lib;
+    final obj = lib.FPDF_NewFormObjectFromXObject(pd.FPDF_XOBJECT.fromAddress(template.handle));
+    if (obj == ffi.nullptr) return;
+    final sx = width / template.width, sy = ((height / template.height) / sx - 1).abs() < .03 ? height / template.height : sx;
+    lib.FPDFPageObj_Transform(obj, sx, 0, 0, sy, origin.dx, origin.dy + height - template.height * sy);
+    lib.FPDFPage_InsertObjectAtIndex(handle, obj, 0);
+    dirty = true;
+  }
+
+  /// A BGRA image filling the page *behind* its content (letterhead from a picture).
+  void insertImageBehind(Uint8List bgra, int w, int h) {
+    final lib = _e._lib;
+    final buf = _e._arenaAlloc<ffi.Uint8>(bgra.length);
+    buf.asTypedList(bgra.length).setAll(0, bgra);
+    final bmp = lib.FPDFBitmap_CreateEx(w, h, pd.FPDFBitmap_BGRA, buf.cast(), w * 4);
+    final obj = lib.FPDFPageObj_NewImageObj(_e.doc);
+    final pages = _e._arenaAlloc<pd.FPDF_PAGE>(1)..value = handle;
+    lib.FPDFImageObj_SetBitmap(pages, 1, obj, bmp);
+    lib.FPDFBitmap_Destroy(bmp);
+    final ih = width * h / w; // keep the picture's proportions, full width, from the top
+    _e._setMatrix(obj, Affine(width, 0, 0, ih, origin.dx, origin.dy + height - ih));
+    lib.FPDFPage_InsertObjectAtIndex(handle, obj, 0);
+    dirty = true;
+  }
+
+  /// Pictures drawn on this page at their own resolution, as BGRA (smaller than [minSide] px on a side skipped).
+  List<({Uint8List bgra, int w, int h})> images({int minSide = 24}) {
+    final lib = _e._lib;
+    final out = <({Uint8List bgra, int w, int h})>[];
+    void visit(pd.FPDF_PAGEOBJECT obj, int depth) {
+      final type = lib.FPDFPageObj_GetType(obj);
+      if (type == pd.FPDF_PAGEOBJ_FORM && depth < 4) {
+        for (var i = 0; i < lib.FPDFFormObj_CountObjects(obj); i++) {
+          visit(lib.FPDFFormObj_GetObject(obj, i), depth + 1);
+        }
+      }
+      if (type != pd.FPDF_PAGEOBJ_IMAGE) return;
+      final bmp = lib.FPDFImageObj_GetBitmap(obj);
+      if (bmp == ffi.nullptr) return;
+      try {
+        final w = lib.FPDFBitmap_GetWidth(bmp), h = lib.FPDFBitmap_GetHeight(bmp), stride = lib.FPDFBitmap_GetStride(bmp);
+        final format = lib.FPDFBitmap_GetFormat(bmp);
+        if (w < minSide || h < minSide) return;
+        final src = lib.FPDFBitmap_GetBuffer(bmp).cast<ffi.Uint8>().asTypedList(stride * h);
+        final bgra = Uint8List(w * h * 4);
+        final bpp = switch (format) {
+          pd.FPDFBitmap_Gray => 1,
+          pd.FPDFBitmap_BGR => 3,
+          _ => 4,
+        };
+        for (var y = 0; y < h; y++) {
+          for (var x = 0; x < w; x++) {
+            final i = y * stride + x * bpp, o = (y * w + x) * 4;
+            if (bpp == 1) {
+              bgra[o] = bgra[o + 1] = bgra[o + 2] = src[i];
+            } else {
+              bgra[o] = src[i];
+              bgra[o + 1] = src[i + 1];
+              bgra[o + 2] = src[i + 2];
+            }
+            bgra[o + 3] = format == pd.FPDFBitmap_BGRA ? src[i + 3] : 255;
+          }
+        }
+        out.add((bgra: bgra, w: w, h: h));
+      } finally {
+        lib.FPDFBitmap_Destroy(bmp);
+      }
+    }
+
+    for (var i = 0; i < lib.FPDFPage_CountObjects(handle); i++) {
+      visit(lib.FPDFPage_GetObject(handle, i), 0);
+    }
+    return out;
+  }
 
   void _insertImage(Uint8List bgra, int w, int h, Affine m) {
     final lib = _e._lib;
@@ -377,6 +481,11 @@ class PdfiumPage {
     return true;
   }
 
+  int get objectCount => _e._lib.FPDFPage_CountObjects(handle);
+
+  /// Page-space bounds of object #[index], as it is now.
+  Rect objectBounds(int index) => _e._bounds(_e._lib.FPDFPage_GetObject(handle, index));
+
   void moveObject(int index, double dx, double dy) {
     final lib = _e._lib;
     final obj = lib.FPDFPage_GetObject(handle, index);
@@ -562,6 +671,32 @@ class PdfiumEditor {
     for (final f in [_latin, _latinBold, _arabicF, _helv, ..._std.values]) {
       if (f != null && f != ffi.nullptr) _lib.FPDFFont_Close(f);
     }
+    for (final x in _templates) {
+      _lib.FPDF_CloseXObject(x);
+    }
+    for (final d in _extraDocs) {
+      _lib.FPDF_CloseDocument(d);
+    }
+  }
+
+  final _templates = <pd.FPDF_XOBJECT>[];
+  final _extraDocs = <pd.FPDF_DOCUMENT>[];
+
+  /// Page [page] of another PDF ([pdf] bytes) as a reusable template for [PdfiumPage.insertTemplateBehind].
+  PdfTemplate? pageTemplate(Uint8List pdf, {int page = 0, String? password}) {
+    final buf = _arenaAlloc<ffi.Uint8>(pdf.length);
+    buf.asTypedList(pdf.length).setAll(0, pdf);
+    final src = _lib.FPDF_LoadMemDocument(buf.cast(), pdf.length, password == null ? ffi.nullptr : password.toNativeUtf8(allocator: _arenaAlloc).cast());
+    if (src == ffi.nullptr) return null;
+    _extraDocs.add(src);
+    final p = _lib.FPDF_LoadPage(src, page);
+    if (p == ffi.nullptr) return null;
+    final w = _lib.FPDF_GetPageWidthF(p), h = _lib.FPDF_GetPageHeightF(p);
+    _lib.FPDF_ClosePage(p);
+    final x = _lib.FPDF_NewXObjectFromPage(doc, src, page);
+    if (x == ffi.nullptr) return null;
+    _templates.add(x);
+    return PdfTemplate(x.address, w, h);
   }
 
   Rect _bounds(pd.FPDF_PAGEOBJECT obj) {
