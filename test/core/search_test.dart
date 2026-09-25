@@ -31,6 +31,14 @@ void main() {
     expect(ids(fr, 'resume'), contains('summarize'), reason: 'accent-free query finds "Résumé"');
   });
 
+  test('no dead tools: every registered tool opens a real screen and has a title and keywords', () {
+    for (final t in allTools) {
+      expect(availabilityOf(t), ToolAvailability.ready, reason: '${t.id} would render as a disabled tile');
+      expect(toolTitle(en, t.id), isNot(t.id), reason: '${t.id} has no localized title');
+      expect(toolKeywords[t.id], isNotNull, reason: '${t.id} has no search keywords');
+    }
+  });
+
   test('title matches rank before keyword/subtitle matches', () {
     final r = ids(en, 'pdf to');
     expect(r.take(3), everyElement(startsWith('pdf_to')));

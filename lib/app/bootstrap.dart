@@ -38,6 +38,15 @@ Future<void> bootstrap() async {
 
   // Release builds: report errors without document content (FlutterError details never include file data).
   FlutterError.onError = (details) => FlutterError.presentError(details);
+  if (kReleaseMode) {
+    // Uncaught async errors: note the type only (messages can contain file names or text) and keep running.
+    PlatformDispatcher.instance.onError = (error, _) {
+      debugPrint('[error] uncaught ${error.runtimeType}');
+      return true;
+    };
+    // A widget that fails to build shows a quiet placeholder instead of Flutter's grey error box.
+    ErrorWidget.builder = (_) => const Center(child: Icon(Icons.error_outline_rounded, color: Color(0xFF9CA3AF)));
+  }
 
   runApp(ProviderScope(overrides: [databaseProvider.overrideWithValue(db), initialSettingsProvider.overrideWithValue(settings)], child: const PaperlyApp()));
 }

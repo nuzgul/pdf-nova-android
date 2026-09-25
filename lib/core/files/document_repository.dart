@@ -133,7 +133,10 @@ class DocumentRepository {
   }
 
   /// Writes bytes produced by a tool as a new library document.
+  /// Save safety: temp file (flushed) → atomic rename → validate (a PDF must open) + DB insert. If validation or
+  /// the insert fails, the file is removed again: no orphan in the library, no fake success, no credit consumed.
   Future<Document> saveBytes(List<int> bytes, String fileName, {required SourceType sourceType, String? category}) async {
+    if (bytes.isEmpty) throw const PaperlyFailure(FailureKind.processingFailed, detail: 'empty output');
     final dest = await _uniquePath(sanitizeFileName(fileName));
     final tmp = File('$dest.part');
     try {
@@ -143,7 +146,12 @@ class DocumentRepository {
       if (await tmp.exists()) await tmp.delete();
       throw asFailure(e, fallback: FailureKind.outOfStorage);
     }
-    return _register(File(dest), sourceType: sourceType, category: category);
+    try {
+      return await _register(File(dest), sourceType: sourceType, category: category);
+    } catch (_) {
+      if (await File(dest).exists()) await File(dest).delete();
+      rethrow;
+    }
   }
 
   Future<Document> _register(File file, {required SourceType sourceType, String? category, String? contentHash}) async {

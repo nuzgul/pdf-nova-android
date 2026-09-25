@@ -56,7 +56,11 @@ String failureMessage(AppLocalizations l, Object error) {
     FailureKind.billingUnavailable => l.errBillingUnavailable,
     FailureKind.redactionVerificationFailed => l.errRedactionVerification,
     FailureKind.alreadySearchable => l.errAlreadySearchable,
-    FailureKind.noTextFound => l.errNoTextFound,
+    FailureKind.noTextFound => switch (f.detail) {
+      'no tables' => l.tablesNoneBody,
+      'no text layer' => l.tablesNoTextBody,
+      _ => l.errNoTextFound, // OCR found nothing
+    },
   };
 }
 

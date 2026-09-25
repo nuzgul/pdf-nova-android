@@ -93,7 +93,7 @@ class LocalDocumentConversionProvider implements DocumentConversionProvider {
                 pages.add(paragraphs(await pageText(page)));
                 onProgress?.call(i + 1, n);
               }
-              if (pages.every((pg) => pg.isEmpty)) throw const PaperlyFailure(FailureKind.noTextFound);
+              if (pages.every((pg) => pg.isEmpty)) throw const PaperlyFailure(FailureKind.noTextFound, detail: 'no text layer');
               return writeDocx(pages, title: p.basenameWithoutExtension(file.path));
             case DocFormat.xlsx:
               final sheets = <Sheet>[];

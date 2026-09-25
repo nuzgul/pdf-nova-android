@@ -177,10 +177,16 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
 ## Quality
 
 ### 74–79 · Performance, viewer cache, save safety, crash safety, progress wording
-- **Status:** [ ] · **Tests:** —
+- **Performance:** host benchmarks with regression budgets, 200-page document: AI corpus/index 126 ms, structured summary 234 ms, tasks 9 ms, 50 searches 21 ms, tool search ~1 ms per keystroke. Live scan detection is 15–19 ms per frame (`SCANNER_ARCHITECTURE.md`). Search no longer creates a DB stream per keystroke (debounced, one stream).
+- **Viewer cache:** audited, no change. pdfrx keeps a 100 MB in-memory render cache with one viewport of prefetch; first-page thumbnails are rendered once and cached on disk (keyed by path + size + mtime). Not retuned without device profiling.
+- **Save safety:** temp file (flushed) → atomic rename → validation (a PDF must open) + DB insert. On any failure the file is removed again (previously an invalid output stayed in the library as an orphan). Empty outputs are rejected. The credit and ad counter move only after this succeeds.
+- **Crash safety:** in release, uncaught async errors are logged by type only (never messages that could contain text or file names) and don't kill the app; a widget that fails to build shows a quiet icon instead of the grey error box.
+- **Progress:** audited, all real. Page counters come from actual work, labels are otherwise indeterminate ("Converting…", "Translating…"), and there are no timer-driven percentages.
+- **Status:** [x] · **Tests:** `test/core/performance_test.dart`, `document_repository_test.dart` (invalid PDF / empty output → failure, no orphan, no DB row)
 
 ### 80–81 · Meaningful errors; no silent/dead controls
-- **Status:** [ ] · **Tests:** —
+- **Done:** "no text" failures now say *why*: OCR found nothing, the PDF has no text layer (run OCR first), or no tables were detected. The new cloud-not-configured failure has its own message. All former "Needs cloud service" dead tiles (Translate, Study, Ask Across, Office ↔ PDF) now open real screens with an honest state. No empty button handlers remain; the three remaining silent catches are background work followed by an honest UI state (entitlement start, consent refresh before a rewarded ad, camera stream restart after an already-reported error). Cloud Ask Across falls back to each document's opening passages instead of failing when no words match.
+- **Status:** [x] · **Tests:** `search_test.dart` (every registered tool is live, titled and searchable), `ai_not_configured_test.dart`
 
 ### 82 · Feature matrix
 - **Status:** [~] baseline written (`docs/FEATURE_MATRIX.md`), final column updated at the end. · **Tests:** n/a

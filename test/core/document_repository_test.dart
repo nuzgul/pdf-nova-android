@@ -22,6 +22,16 @@ void main() {
 
   File src(String name, String content) => File('${tmp.path}/$name')..writeAsStringSync(content);
 
+  test('save safety: an invalid PDF or empty output fails and leaves no file behind', () async {
+    final library = await repo.libraryDir();
+    await expectLater(repo.saveBytes('not a pdf'.codeUnits, 'broken.pdf', sourceType: SourceType.converted), throwsA(anything));
+    await expectLater(repo.saveBytes(const [], 'empty.pdf', sourceType: SourceType.converted), throwsA(anything));
+    expect(library.listSync(), isEmpty, reason: 'no orphan or .part file in the library');
+    expect(await db.select(db.documents).get(), isEmpty);
+    final ok = await repo.saveBytes('fine'.codeUnits, 'notes.txt', sourceType: SourceType.converted);
+    expect(File(ok.path).readAsStringSync(), 'fine');
+  });
+
   test('sanitizeFileName blocks traversal, control and reserved characters', () {
     expect(DocumentRepository.sanitizeFileName('../../etc/passwd'), 'passwd');
     expect(DocumentRepository.sanitizeFileName(r'..\..\evil.pdf'), 'evil.pdf');

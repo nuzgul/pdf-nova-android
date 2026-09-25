@@ -224,8 +224,10 @@ class CloudAiProvider implements AiProvider {
 
   @override
   Future<AiAnswer> askAcrossDocuments(AiCorpus corpus, String question, {required String locale}) async {
-    final ctx = [for (final h in balancedSearch(corpus, question, perDoc: 3, total: 14)) h.passage];
-    if (ctx.isEmpty) throw const PaperlyFailure(FailureKind.noTextFound);
+    var ctx = [for (final h in balancedSearch(corpus, question, perDoc: 3, total: 14)) h.passage];
+    // No word overlap (e.g. "compare these"): give the model the opening passages of every document instead.
+    if (ctx.isEmpty) ctx = [for (var d = 0; d < corpus.names.length; d++) ...corpus.passages.where((p) => p.doc == d).take(3)];
+    if (ctx.isEmpty) throw const PaperlyFailure(FailureKind.noTextFound, detail: 'no text layer');
     final r = await transport.send('ask_across', {..._chunks(ctx, corpus), 'locale': locale, 'question': question});
     return parseAnswerJson(r, ctx);
   }
