@@ -9,7 +9,14 @@ cloud model:
 - translation (text, page or whole document; EN/FR/AR/ES/DE/IT)
 - AI Study (notes, flashcards, quiz, Q&A, glossary, explanations)
 
-## Production (recommended): deploy the Paperly backend
+## Current setup: free, done
+
+Cloud AI is **on**, at no cost and with no card: a Cloudflare Worker (`backend/worker/`) calls **Groq** (free
+gpt-oss-120b), and falls back to **Cloudflare Workers AI** when Groq's free per-minute budget is used up. Details
+and limits: `docs/CLOUD_SETUP.md` → "Live free deployment". The only credential is the `GROQ_API_KEY` Worker
+secret. To move to a paid model later, change the provider on the server; the app doesn't change.
+
+## Production with a paid provider: deploy the Paperly backend
 
 1. **Get a provider key.** Recommended: an **Anthropic API key** (console.anthropic.com → API keys). The backend
    defaults to `claude-opus-5`. OpenAI or Google Gemini also work (`AI_PROVIDER=openai|gemini`).

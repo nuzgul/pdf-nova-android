@@ -9,6 +9,25 @@ Paperly app ──HTTPS──▶ Paperly backend ──▶ Anthropic / OpenAI / 
                                        └─▶ Gotenberg (LibreOffice)        (Office → PDF)
 ```
 
+## Live free deployment (2026-09-25)
+
+| | |
+|---|---|
+| URL | `https://paperly-api.paperly-api-worker.workers.dev` (Cloudflare account mobilenweb.innova@gmail.com) |
+| Code | `backend/worker/` (Cloudflare Worker, same contract as `backend/src/server.ts`) |
+| AI | **Groq free** `openai/gpt-oss-120b` with strict JSON schemas, then **Cloudflare Workers AI** `@cf/openai/gpt-oss-120b` as automatic fallback (Groq 429/413/5xx → Workers AI; a short `retry-after` is waited once) |
+| Secret | `GROQ_API_KEY` (Worker secret; set in the dashboard or with `npx wrangler secret put GROQ_API_KEY`) |
+| Cost | $0, no card: Workers free (100k requests/day), Groq free (1,000 requests/day, 8K tokens/min, 200K tokens/day), Workers AI free (10,000 neurons/day ≈ 15–60 fallback requests) |
+| App build | `--dart-define=PAPERLY_API_BASE_URL=https://paperly-api.paperly-api-worker.workers.dev --dart-define=PAPERLY_AI_MAX_CHARS=9000` (smaller chunks for the 8K tokens/min budget) |
+| Not on this server | `/v1/convert` → 501 (LibreOffice can't run on Workers; DOCX/XLSX/PPTX → PDF work on the phone) |
+| Privacy | Groq: no retention of inference data by default; turn on Zero Data Retention in the Groq console. Workers AI: customer content not used for training. Name both as processors in the privacy policy. |
+
+Measured live: summarize 2.3 s, tasks 1.3 s, ask 0.8 s, study 1.7 s, translate 0.8 s on Groq; a burst past the
+free per-minute budget was answered by Workers AI in ~17 s, then Groq resumed.
+
+Redeploy after changing prompts or code: `cd backend/worker && npx wrangler deploy` (regenerate `prompts.json`
+first if `ai_prompts.dart` changed — `PAPERLY_UPDATE_PROMPTS=1 flutter test test/core/ai_prompts_sync_test.dart`).
+
 ## Key placement (non-negotiable)
 
 - Provider keys (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`) live **only** in the backend's

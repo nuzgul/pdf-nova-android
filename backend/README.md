@@ -2,6 +2,10 @@
 
 The only component that holds AI provider keys. The app never contains one.
 
+Two ways to run it:
+- **`worker/`: Cloudflare Worker, free (live).** Groq free with Workers AI as fallback; `npx wrangler deploy` there.
+- **`src/server.ts`: Node + Docker** (Anthropic/OpenAI/Gemini, plus Gotenberg for Office → PDF), for a paid setup.
+
 ```
 App ──HTTPS──▶ this server ──▶ Anthropic (default) / OpenAI / Gemini       POST /v1/ai/{task}
                            └─▶ Gotenberg (LibreOffice)                     POST /v1/convert?to=pdf
