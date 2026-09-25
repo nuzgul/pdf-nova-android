@@ -217,8 +217,8 @@ Future<void> writeScanDebugImages(String dir, Uint8List original, Uint8List work
 /// outline becomes the whole output image, so nothing outside the page is kept. Output proportions are the page's
 /// real ones ([pageAspect], snapped to A4 / Letter / Legal / ID-1 when within 3.5 %; the longest top/bottom side ×
 /// longest left/right side when no estimate), at the resolution of the longest side, capped at [maxLongEdge].
-/// A small inset (0.2 % of the short side, 2–6 px) drops the seam where paper meets background, and [_trimEdges]
-/// removes any strip of background that is left.
+/// A small inset (0.2 % of the short side, 2–6 px) drops the seam where paper meets background, [_trimEdges]
+/// removes any strip of background that is left, and [whitenEdgeGaps] paints thin leftovers at the border white.
 img.Image _warp(img.Image im, Quad q, List<double>? bend, int maxLongEdge) {
   var out = im;
   if (q.maxCornerDistance(Quad.full) >= .002 || bend != null) {
@@ -248,8 +248,16 @@ img.Image _warp(img.Image im, Quad q, List<double>? bend, int maxLongEdge) {
       for (var x = 0; x < w; x++) {
         final u = coons(bend, (x + t) / (w - 1 + 2 * t), r);
         final z = hm.g * u.x + hm.h * u.y + 1;
-        final px = ((hm.a * u.x + hm.b * u.y + hm.c) / z * (sw - 1)).clamp(0.0, sw - 1.0);
-        final py = ((hm.d * u.x + hm.e * u.y + hm.f) / z * (sh - 1)).clamp(0.0, sh - 1.0);
+        final rx = (hm.a * u.x + hm.b * u.y + hm.c) / z * (sw - 1), ry = (hm.d * u.x + hm.e * u.y + hm.f) / z * (sh - 1);
+        if (rx < -.5 || ry < -.5 || rx > sw - .5 || ry > sh - .5) {
+          // The outline reaches past the photo: nothing was photographed there, so it's blank paper, not a smear
+          // of the photo's edge.
+          for (var k = 0; k < ch; k++) {
+            dst[o++] = 255;
+          }
+          continue;
+        }
+        final px = rx.clamp(0.0, sw - 1.0), py = ry.clamp(0.0, sh - 1.0);
         final ix = math.min(px.floor(), sw - 2), iy = math.min(py.floor(), sh - 2);
         final fx = px - ix, fy = py - iy;
         final i00 = (iy * sw + ix) * ch, i10 = i00 + ch, i01 = i00 + sw * ch, i11 = i01 + ch;
@@ -260,7 +268,7 @@ img.Image _warp(img.Image im, Quad q, List<double>? bend, int maxLongEdge) {
         }
       }
     }
-    return _trimEdges(img.Image.fromBytes(width: w, height: h, bytes: dst.buffer, numChannels: ch, order: order));
+    return whitenEdgeGaps(_trimEdges(img.Image.fromBytes(width: w, height: h, bytes: dst.buffer, numChannels: ch, order: order)));
   }
   final long = math.max(out.width, out.height);
   if (long > maxLongEdge) {
@@ -307,6 +315,63 @@ img.Image _trimEdges(img.Image im) {
   }
   if (top + bottom + left + right == 0) return im;
   return img.copyCrop(im, x: left, y: top, width: w - left - right, height: h - top - bottom);
+}
+
+/// Last cleanup at the page border: desk that still touches the edge after the warp and [_trimEdges] (a small
+/// wedge at a corner, a partial strip the outline missed by a few pixels) is painted white. Only pixels far darker
+/// than the paper, connected to the border and within a narrow band (2.5 % of the short side) qualify, and nothing
+/// is painted when that would cover more than 1.5 % of the page: then the corners are clearly wrong, and a big
+/// white patch would only hide it (the user fixes the corners instead).
+img.Image whitenEdgeGaps(img.Image im) {
+  final w = im.width, h = im.height;
+  if (w < 16 || h < 16) return im;
+  final l = _luma(im);
+  final centre = <int>[
+    for (var y = h ~/ 5; y < h * 4 ~/ 5; y += 4)
+      for (var x = w ~/ 5; x < w * 4 ~/ 5; x += 4) l[y * w + x],
+  ]..sort();
+  final paper = centre[(centre.length * .9).floor()];
+  if (paper < 120) return im; // a dark page (or a photo of one): nothing to call "desk"
+  final dark = paper * .7;
+  final band = math.max(3, (math.min(w, h) * .025).round());
+  final mark = Uint8List(w * h);
+  final queue = <int>[];
+  void seed(int x, int y) {
+    final i = y * w + x;
+    if (mark[i] == 0 && l[i] < dark) {
+      mark[i] = 1;
+      queue.add(i);
+    }
+  }
+
+  for (var x = 0; x < w; x++) {
+    seed(x, 0);
+    seed(x, h - 1);
+  }
+  for (var y = 1; y < h - 1; y++) {
+    seed(0, y);
+    seed(w - 1, y);
+  }
+  for (var head = 0; head < queue.length; head++) {
+    if (queue.length > w * h * .015) return im; // too much: wrong corners, don't hide them
+    final i = queue[head], x = i % w, y = i ~/ w;
+    for (final (nx, ny) in [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]) {
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+      if (math.min(math.min(nx, ny), math.min(w - 1 - nx, h - 1 - ny)) >= band) continue;
+      seed(nx, ny);
+    }
+  }
+  if (queue.isEmpty) return im;
+  final ch = im.numChannels.clamp(1, 3);
+  final order = ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb;
+  final bytes = im.getBytes(order: order);
+  for (final i in queue) {
+    for (var c = 0; c < ch; c++) {
+      bytes[i * ch + c] = 255;
+    }
+  }
+  _writeBack(im, bytes, ch);
+  return im;
 }
 
 /// Width / height of the real page from its perspective outline in a [w]×[h] photo (Zhang & He 2007,
@@ -442,12 +507,13 @@ void _normalizeBackground(img.Image im) {
   _writeBack(im, bytes, ch);
 }
 
-/// "Magic colour" tone curve, after background normalisation (paper ≈ 245): paper → pure white, ink darker; then
-/// colours pushed away from grey by [saturation] (highlighter, stamps and logos stay vivid).
+/// "Magic colour" tone curve, after background normalisation (paper ≈ 245): paper (≥ 236) → pure white; below that
+/// a gamma of 1.6 makes ink darker and never lighter, so faint pencil and light-grey text survive. Then colours
+/// are pushed away from grey by [saturation] (highlighter, stamps and logos stay vivid).
 void _inkCurve(img.Image im, {double saturation = 1}) {
   final lut = Uint8List(256);
   for (var v = 0; v < 256; v++) {
-    lut[v] = (math.pow(((v / 255 - .06) / .8).clamp(0.0, 1.0), 1.35) * 255).round();
+    lut[v] = (math.pow((v / 236).clamp(0.0, 1.0), 1.6) * 255).round().clamp(0, 255);
   }
   final ch = im.numChannels.clamp(1, 3);
   final bytes = im.getBytes(order: ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb);
