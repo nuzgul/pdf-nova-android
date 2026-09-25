@@ -8,6 +8,9 @@ enum ScanQuality { standard, high, max }
 
 enum CompressionLevel { light, balanced, maximum }
 
+/// Where saved files also appear for the user (docs/STORAGE.md). The private library always keeps a copy.
+enum SaveTarget { documents, folder, appOnly }
+
 @immutable
 class AppSettings {
   const AppSettings({
@@ -26,7 +29,10 @@ class AppSettings {
     this.ttsRate = 1.0,
     this.nightReading = false,
     this.lockOrientation = false,
-    this.saveCopyToDownloads = false,
+    this.saveTarget = SaveTarget.documents,
+    this.saveFolderUri,
+    this.saveFolderLabel,
+    this.publishedFolder,
   });
 
   final ThemeMode themeMode;
@@ -44,7 +50,10 @@ class AppSettings {
   final double ttsRate;
   final bool nightReading;
   final bool lockOrientation;
-  final bool saveCopyToDownloads; // also write each export to Downloads/Paperly (Android 10+, MediaStore)
+  final SaveTarget saveTarget;
+  final String? saveFolderUri; // SaveTarget.folder: the picked folder (content:// tree URI, permission persisted)
+  final String? saveFolderLabel; // what the user sees for it, e.g. "Documents/Work"
+  final String? publishedFolder; // the Documents/<name> folder last written to (moves files when the name changes)
 
   Map<String, String> toMap() => {
     'themeMode': themeMode.name,
@@ -62,7 +71,10 @@ class AppSettings {
     'ttsRate': '$ttsRate',
     'nightReading': '$nightReading',
     'lockOrientation': '$lockOrientation',
-    'saveCopyToDownloads': '$saveCopyToDownloads',
+    'saveTarget': saveTarget.name,
+    'saveFolderUri': saveFolderUri ?? '',
+    'saveFolderLabel': saveFolderLabel ?? '',
+    'publishedFolder': publishedFolder ?? '',
   };
 
   static AppSettings fromMap(Map<String, String> m) {
@@ -84,7 +96,10 @@ class AppSettings {
       ttsRate: double.tryParse(m['ttsRate'] ?? '') ?? 1.0,
       nightReading: b('nightReading', false),
       lockOrientation: b('lockOrientation', false),
-      saveCopyToDownloads: b('saveCopyToDownloads', false),
+      saveTarget: pick(SaveTarget.values, m['saveTarget'], SaveTarget.documents),
+      saveFolderUri: (m['saveFolderUri'] ?? '').isEmpty ? null : m['saveFolderUri'],
+      saveFolderLabel: (m['saveFolderLabel'] ?? '').isEmpty ? null : m['saveFolderLabel'],
+      publishedFolder: (m['publishedFolder'] ?? '').isEmpty ? null : m['publishedFolder'],
     );
   }
 
@@ -104,7 +119,10 @@ class AppSettings {
     double? ttsRate,
     bool? nightReading,
     bool? lockOrientation,
-    bool? saveCopyToDownloads,
+    SaveTarget? saveTarget,
+    String? Function()? saveFolderUri,
+    String? Function()? saveFolderLabel,
+    String? publishedFolder,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     localeCode: localeCode == null ? this.localeCode : localeCode(),
@@ -121,7 +139,10 @@ class AppSettings {
     ttsRate: ttsRate ?? this.ttsRate,
     nightReading: nightReading ?? this.nightReading,
     lockOrientation: lockOrientation ?? this.lockOrientation,
-    saveCopyToDownloads: saveCopyToDownloads ?? this.saveCopyToDownloads,
+    saveTarget: saveTarget ?? this.saveTarget,
+    saveFolderUri: saveFolderUri == null ? this.saveFolderUri : saveFolderUri(),
+    saveFolderLabel: saveFolderLabel == null ? this.saveFolderLabel : saveFolderLabel(),
+    publishedFolder: publishedFolder ?? this.publishedFolder,
   );
 }
 

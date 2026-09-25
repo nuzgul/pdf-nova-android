@@ -410,7 +410,6 @@
  "viewerHorizontal": "Horizontal pages",
  "viewerSingle": "Single page",
  "settingsSaveLocation": "Default save location",
- "settingsSaveLocationValue": "Paperly library",
  "settingsScanQuality": "Scan capture quality",
  "scanQualityStandard": "Standard (150 DPI)",
  "scanQualityHigh": "High (200 DPI)",
@@ -1371,8 +1370,6 @@
  "settingsAvailable": "Available",
  "settingsAiExplain": "Local search finds passages, dates, amounts and tasks in your documents on this device. Cloud AI adds written summaries, answers, translation and study tools.",
  "settingsCloudAiInfo": "Cloud AI sends only the parts of a document needed for your request to the Paperly server, and only after you agree. This build has no Paperly server configured, so cloud features show as unavailable. Everything on this device keeps working.",
- "settingsSaveLocationBoth": "Library + Downloads",
- "settingsNeedsAndroid10": "Saving a copy to Downloads needs Android 10 or later.",
  "topUpgrade": "UPGRADE",
  "topUpgradeSemantics": "Upgrade to Paperly Premium",
  "shapeRoundRect": "Rounded",
@@ -1809,6 +1806,54 @@
  "@toolInfoFor": {
   "placeholders": {
    "tool": {
+    "type": "String"
+   }
+  }
+ },
+ "successSavedTo": "Saved to {path}",
+ "saveFolderLost": "Paperly can no longer write to {folder}. Choose the folder again in Settings.",
+ "saveFolderAskTitle": "Where should Paperly save your files?",
+ "saveFolderAskBody": "Choose a folder once. Your PDFs, scans and conversions will be saved there, visible in your file manager. Tip: create a folder named {folder} in Documents.",
+ "saveFolderChoose": "Choose folder",
+ "saveFolderNotNow": "Not now",
+ "settingsSaveLocationDocumentsBody": "Recommended. Visible in Files and other apps, sorted into PDF, Scans, Word, Excel and more.",
+ "settingsSaveLocationPick": "Choose a folder…",
+ "settingsSaveLocationChange": "Change folder ({folder})",
+ "settingsSaveLocationPickBody": "Save into a folder you choose, on the phone or an SD card.",
+ "settingsSaveLocationAppOnly": "Only inside Paperly",
+ "settingsSaveLocationAppOnlyBody": "Files stay in the app’s private library. Use Share or Save to device to copy one out.",
+ "settingsSaveLocationNow": "New files will be saved to {path}",
+ "@settingsSaveLocationChange": {
+  "placeholders": {
+   "folder": {
+    "type": "String"
+   }
+  }
+ },
+ "@saveFolderAskBody": {
+  "placeholders": {
+   "folder": {
+    "type": "String"
+   }
+  }
+ },
+ "@settingsSaveLocationNow": {
+  "placeholders": {
+   "path": {
+    "type": "String"
+   }
+  }
+ },
+ "@saveFolderLost": {
+  "placeholders": {
+   "folder": {
+    "type": "String"
+   }
+  }
+ },
+ "@successSavedTo": {
+  "placeholders": {
+   "path": {
     "type": "String"
    }
   }

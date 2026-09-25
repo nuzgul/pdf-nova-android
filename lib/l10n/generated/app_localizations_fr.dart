@@ -1058,9 +1058,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsSaveLocation => 'Emplacement d’enregistrement';
 
   @override
-  String get settingsSaveLocationValue => 'Bibliothèque Paperly';
-
-  @override
   String get settingsScanQuality => 'Qualité de capture';
 
   @override
@@ -3266,13 +3263,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'L’IA cloud n’envoie au serveur Paperly que les parties du document nécessaires à votre demande, et seulement avec votre accord. Aucun serveur Paperly n’est configuré dans cette version : les fonctions cloud s’affichent comme indisponibles. Tout ce qui fonctionne sur l’appareil reste disponible.';
 
   @override
-  String get settingsSaveLocationBoth => 'Bibliothèque + Téléchargements';
-
-  @override
-  String get settingsNeedsAndroid10 =>
-      'Enregistrer une copie dans Téléchargements nécessite Android 10 ou plus récent.';
-
-  @override
   String get topUpgrade => 'PREMIUM';
 
   @override
@@ -4323,5 +4313,58 @@ class AppLocalizationsFr extends AppLocalizations {
       'other': '',
     });
     return '$_temp0';
+  }
+
+  @override
+  String successSavedTo(String path) {
+    return 'Enregistré dans $path';
+  }
+
+  @override
+  String saveFolderLost(String folder) {
+    return 'Paperly ne peut plus écrire dans $folder. Choisissez à nouveau le dossier dans les Réglages.';
+  }
+
+  @override
+  String get saveFolderAskTitle =>
+      'Où Paperly doit-il enregistrer vos fichiers ?';
+
+  @override
+  String saveFolderAskBody(String folder) {
+    return 'Choisissez un dossier une seule fois. Vos PDF, scans et conversions y seront enregistrés, visibles dans votre gestionnaire de fichiers. Astuce : créez un dossier nommé $folder dans Documents.';
+  }
+
+  @override
+  String get saveFolderChoose => 'Choisir un dossier';
+
+  @override
+  String get saveFolderNotNow => 'Plus tard';
+
+  @override
+  String get settingsSaveLocationDocumentsBody =>
+      'Recommandé. Visible dans Fichiers et les autres applis, trié en PDF, Scans, Word, Excel et plus.';
+
+  @override
+  String get settingsSaveLocationPick => 'Choisir un dossier…';
+
+  @override
+  String settingsSaveLocationChange(String folder) {
+    return 'Changer de dossier ($folder)';
+  }
+
+  @override
+  String get settingsSaveLocationPickBody =>
+      'Enregistrer dans un dossier de votre choix, sur le téléphone ou une carte SD.';
+
+  @override
+  String get settingsSaveLocationAppOnly => 'Uniquement dans Paperly';
+
+  @override
+  String get settingsSaveLocationAppOnlyBody =>
+      'Les fichiers restent dans la bibliothèque privée de l’appli. Utilisez Partager ou Enregistrer sur l’appareil pour en copier un.';
+
+  @override
+  String settingsSaveLocationNow(String path) {
+    return 'Les nouveaux fichiers seront enregistrés dans $path';
   }
 }

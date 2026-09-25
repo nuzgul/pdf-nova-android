@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart' as p;
 
 import '../../core/analytics/analytics.dart';
 import '../../core/database/database.dart';
@@ -11,9 +10,9 @@ import '../../core/design_system/design_system.dart';
 import '../../core/errors/paperly_failure.dart';
 import '../../core/files/document_repository.dart';
 import '../../core/providers.dart';
-import '../../core/services/platform_bridge.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../files/document_actions.dart';
+import '../files/save_location.dart';
 import '../premium/reward_unlock_sheet.dart';
 
 /// Cooperative cancellation + real progress for tool tasks.
@@ -116,6 +115,7 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
   Object? _error;
   ToolProgress? _progress;
   List<Document> _saved = const [];
+  String? _savedTo; // user-visible folder, e.g. "Documents/Paperly/PDF" (null = app library only)
   ToolOutput? _output;
 
   Future<void> _start() async {
@@ -167,16 +167,13 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
         final snap = await ref.read(creditRepositoryProvider).recordSuccessfulExport(premium: ref.read(isPremiumProvider));
         ref.read(monetizationCoordinatorProvider).onModificationCommitted(snap.lifetimeExports);
       }
-      // Settings → Default save location → "Library + Downloads" (best effort; the library copy is authoritative).
-      if (ref.read(settingsProvider).saveCopyToDownloads) {
-        for (final d in saved) {
-          await PlatformBridge.instance.saveToDownloads(d.path, p.basename(d.path), d.mimeType);
-        }
-      }
+      // Settings → Default save location: a visible copy in Documents/Paperly/<PDF|Scans|Word…> (or the picked folder).
+      final savedTo = mounted ? await publishSaved(context, ref, saved) : null;
       Analytics.log(widget.analyticsEvent, toolId: widget.toolId);
       if (!mounted) return;
       setState(() {
         _saved = saved;
+        _savedTo = savedTo;
         _output = out;
         _phase = _Phase.success;
       });
@@ -218,7 +215,7 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
       ),
       _Phase.success => PaperlySuccessState(
         title: widget.successTitle ?? l.successTitle,
-        message: _saved.isEmpty ? null : '${l.successFiles(_saved.length)} • ${l.successSavedToLibrary}',
+        message: _saved.isEmpty ? null : '${l.successFiles(_saved.length)} • ${_savedTo == null ? l.successSavedToLibrary : l.successSavedTo(_savedTo!)}',
         details: Column(
           children: [
             if (_output?.details != null) ...[_output!.details!(context, _saved), const SizedBox(height: PSpace.md)],

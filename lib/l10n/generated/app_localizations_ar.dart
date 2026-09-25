@@ -1046,9 +1046,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsSaveLocation => 'موقع الحفظ الافتراضي';
 
   @override
-  String get settingsSaveLocationValue => 'مكتبة Paperly';
-
-  @override
   String get settingsScanQuality => 'جودة الالتقاط';
 
   @override
@@ -3247,13 +3244,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'يرسل الذكاء الاصطناعي السحابي إلى خادم Paperly فقط أجزاء المستند اللازمة لطلبك، وبعد موافقتك فقط. لا يوجد خادم Paperly مهيأ في هذا الإصدار، لذا تظهر الميزات السحابية كغير متاحة. كل ما يعمل على الجهاز يبقى متاحًا.';
 
   @override
-  String get settingsSaveLocationBoth => 'المكتبة + التنزيلات';
-
-  @override
-  String get settingsNeedsAndroid10 =>
-      'حفظ نسخة في التنزيلات يتطلب أندرويد 10 أو أحدث.';
-
-  @override
   String get topUpgrade => 'ترقية';
 
   @override
@@ -4316,5 +4306,57 @@ class AppLocalizationsAr extends AppLocalizations {
       'other': '',
     });
     return '$_temp0';
+  }
+
+  @override
+  String successSavedTo(String path) {
+    return 'تم الحفظ في $path';
+  }
+
+  @override
+  String saveFolderLost(String folder) {
+    return 'لم يعد بإمكان Paperly الكتابة في $folder. اختر المجلد مرة أخرى من الإعدادات.';
+  }
+
+  @override
+  String get saveFolderAskTitle => 'أين يحفظ Paperly ملفاتك؟';
+
+  @override
+  String saveFolderAskBody(String folder) {
+    return 'اختر مجلدًا مرة واحدة، وستُحفظ فيه ملفات PDF والمسوحات والتحويلات وتظهر في مدير الملفات. نصيحة: أنشئ مجلدًا باسم $folder داخل Documents.';
+  }
+
+  @override
+  String get saveFolderChoose => 'اختيار مجلد';
+
+  @override
+  String get saveFolderNotNow => 'ليس الآن';
+
+  @override
+  String get settingsSaveLocationDocumentsBody =>
+      'موصى به. يظهر في تطبيق الملفات والتطبيقات الأخرى، مرتبًا في PDF وScans وWord وExcel وغيرها.';
+
+  @override
+  String get settingsSaveLocationPick => 'اختيار مجلد…';
+
+  @override
+  String settingsSaveLocationChange(String folder) {
+    return 'تغيير المجلد ($folder)';
+  }
+
+  @override
+  String get settingsSaveLocationPickBody =>
+      'الحفظ في مجلد تختاره على الهاتف أو بطاقة SD.';
+
+  @override
+  String get settingsSaveLocationAppOnly => 'داخل Paperly فقط';
+
+  @override
+  String get settingsSaveLocationAppOnlyBody =>
+      'تبقى الملفات في المكتبة الخاصة بالتطبيق. استخدم «مشاركة» أو «حفظ على الجهاز» لنسخ ملف منها.';
+
+  @override
+  String settingsSaveLocationNow(String path) {
+    return 'ستُحفظ الملفات الجديدة في $path';
   }
 }

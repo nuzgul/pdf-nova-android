@@ -12,6 +12,7 @@ import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../conversion/simple_tools.dart' show textToPdf;
+import '../files/save_location.dart';
 import '../pdf_editor/editor_workspace.dart' show EditorPageBar;
 import 'ai_assistant_screen.dart' show cloudAiProvider;
 import 'cloud_gate.dart';
@@ -116,8 +117,9 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
     try {
       final bytes = await textToPdf(text, await Fonts.load());
       final base = _doc == null ? 'Translation' : _doc!.displayName.replaceFirst(RegExp(r'\.pdf$', caseSensitive: false), '');
-      await ref.read(documentRepositoryProvider).saveBytes(bytes, '$base (${_target.toUpperCase()}).pdf', sourceType: SourceType.converted);
-      if (mounted) showPaperlySnack(context, l.successSavedToLibrary);
+      final doc = await ref.read(documentRepositoryProvider).saveBytes(bytes, '$base (${_target.toUpperCase()}).pdf', sourceType: SourceType.converted);
+      final savedTo = mounted ? await publishSaved(context, ref, [doc]) : null;
+      if (mounted) showPaperlySnack(context, savedTo == null ? l.successSavedToLibrary : l.successSavedTo(savedTo));
     } catch (e) {
       if (mounted) showPaperlySnack(context, failureMessage(l, e));
     }

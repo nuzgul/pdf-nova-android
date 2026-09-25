@@ -29,6 +29,20 @@ class MainActivity : FlutterFragmentActivity() {
     private var channel: MethodChannel? = null
     private val ocrExecutor = Executors.newSingleThreadExecutor()
     private var pendingPath: String? = null
+    private var pendingPick: MethodChannel.Result? = null
+
+    // System folder picker; the chosen folder stays writable across restarts (persisted permission).
+    private val pickTree = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
+        val result = pendingPick ?: return@registerForActivityResult
+        pendingPick = null
+        if (uri == null) return@registerForActivityResult result.success(null)
+        try {
+            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            result.success(mapOf("uri" to uri.toString(), "label" to PublicStorage.treeLabel(this, uri)))
+        } catch (e: Exception) {
+            result.error("folder", e.javaClass.simpleName, null)
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -41,33 +55,48 @@ class MainActivity : FlutterFragmentActivity() {
                         result.success(mapOf("free" to s.availableBytes, "total" to s.totalBytes))
                     }
                     "sdkInt" -> result.success(android.os.Build.VERSION.SDK_INT)
-                    // Copy an exported file into Downloads/Paperly via MediaStore (Android 10+, no storage permission).
-                    "saveToDownloads" -> {
+                    // User-visible copies (PublicStorage.kt): Documents/<folder>/<sub> or a folder the user picked.
+                    "publish" -> {
                         val path = call.argument<String>("path")
                         val name = call.argument<String>("name")
                         val mime = call.argument<String>("mime") ?: "application/octet-stream"
-                        if (path == null || name == null) return@setMethodCallHandler result.error("args", "missing", null)
-                        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) {
-                            return@setMethodCallHandler result.error("unsupported", "Android 10+ only", null)
+                        val dir = call.argument<String>("dir")
+                        val tree = call.argument<String>("tree")
+                        if (path == null || name == null || dir == null) return@setMethodCallHandler result.error("args", "missing", null)
+                        if (tree == null && android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) {
+                            return@setMethodCallHandler result.error("unsupported", "pick a folder", null)
                         }
                         ocrExecutor.execute {
                             try {
-                                val values = android.content.ContentValues().apply {
-                                    put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name)
-                                    put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime)
-                                    put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/Paperly")
-                                    put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1)
-                                }
-                                val uri = contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-                                    ?: throw IllegalStateException("insert failed")
-                                contentResolver.openOutputStream(uri)!!.use { out -> File(path).inputStream().use { it.copyTo(out) } }
-                                values.clear()
-                                values.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0)
-                                contentResolver.update(uri, values, null, null)
-                                runOnUiThread { result.success(uri.toString()) }
+                                val shown = if (tree != null) PublicStorage.publishToTree(this, Uri.parse(tree), dir, File(path), name, mime)
+                                            else PublicStorage.publish(this, File(path), name, mime, dir)
+                                runOnUiThread { result.success(shown) }
                             } catch (e: Exception) {
                                 runOnUiThread { result.error("save", e.javaClass.simpleName, null) }
                             }
+                        }
+                    }
+                    "pickFolder" -> {
+                        if (pendingPick != null) return@setMethodCallHandler result.error("busy", "picker open", null)
+                        pendingPick = result
+                        try {
+                            pickTree.launch(null)
+                        } catch (e: Exception) {
+                            pendingPick = null
+                            result.error("picker", e.javaClass.simpleName, null)
+                        }
+                    }
+                    "folderAccess" -> {
+                        val tree = call.argument<String>("tree") ?: return@setMethodCallHandler result.error("args", "missing", null)
+                        result.success(PublicStorage.hasAccess(this, Uri.parse(tree)))
+                    }
+                    "migrateFolder" -> {
+                        val from = call.argument<String>("from")
+                        val to = call.argument<String>("to")
+                        if (from == null || to == null || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) return@setMethodCallHandler result.success(0)
+                        ocrExecutor.execute {
+                            val n = try { PublicStorage.migrate(this, from, to) } catch (e: Exception) { 0 }
+                            runOnUiThread { result.success(n) }
                         }
                     }
                     else -> result.notImplemented()

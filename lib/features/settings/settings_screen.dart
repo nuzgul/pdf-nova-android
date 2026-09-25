@@ -4,13 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../files/save_location.dart';
+import '../../core/files/output_folders.dart';
 import '../../core/ai/ai_transports.dart';
 import '../../core/config/app_config.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/files/document_repository.dart';
 import '../../core/providers.dart';
 import '../../core/settings/app_settings.dart';
-import '../../core/services/platform_bridge.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../files/document_thumbnail.dart';
@@ -206,22 +207,8 @@ class SettingsScreen extends ConsumerWidget {
               PaperlySettingsTile(
                 icon: Icons.folder_special_outlined,
                 title: l.settingsSaveLocation,
-                value: s.saveCopyToDownloads ? l.settingsSaveLocationBoth : l.settingsSaveLocationValue,
-                onTap: () async {
-                  final v = await _choose<bool>(
-                    context,
-                    title: l.settingsSaveLocation,
-                    icon: Icons.folder_special_outlined,
-                    current: s.saveCopyToDownloads,
-                    options: [(false, l.settingsSaveLocationValue), (true, l.settingsSaveLocationBoth)],
-                  );
-                  if (v == null || !context.mounted) return;
-                  if (v && await PlatformBridge.instance.sdkInt() < 29) {
-                    if (context.mounted) showPaperlySnack(context, l.settingsNeedsAndroid10);
-                    return;
-                  }
-                  ctl.update((s) => s.copyWith(saveCopyToDownloads: v));
-                },
+                value: saveLocationLabel(s) ?? l.settingsSaveLocationAppOnly,
+                onTap: () => showSaveLocationSheet(context, ref),
               ),
               PaperlySettingsTile(
                 icon: Icons.photo_camera_outlined,

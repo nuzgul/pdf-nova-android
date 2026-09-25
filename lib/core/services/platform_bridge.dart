@@ -50,13 +50,45 @@ class PlatformBridge {
     }
   }
 
-  /// Android 10+: copies [path] to Downloads/Paperly without any storage permission. Returns false on failure.
-  Future<bool> saveToDownloads(String path, String name, String mime) async {
-    if (await sdkInt() < 29) return false;
+  /// Copies [path] into the user-visible storage: [dir] under Documents (Android 10+, MediaStore), or under the
+  /// picked folder [tree]. Returns where it went as shown in file managers, e.g. "Documents/Paperly/PDF/a.pdf".
+  Future<String?> publish(String path, String name, String mime, {required String dir, String? tree}) async {
+    if (!Platform.isAndroid) return null;
     try {
-      return await _ch.invokeMethod<String>('saveToDownloads', {'path': path, 'name': name, 'mime': mime}) != null;
+      return await _ch.invokeMethod<String>('publish', {'path': path, 'name': name, 'mime': mime, 'dir': dir, 'tree': tree});
+    } on PlatformException {
+      return null;
+    }
+  }
+
+  /// System folder picker. The permission is persisted, so the folder stays writable. Null when cancelled.
+  Future<({String uri, String label})?> pickFolder() async {
+    if (!Platform.isAndroid) return null;
+    try {
+      final m = await _ch.invokeMapMethod<String, String>('pickFolder');
+      return m == null ? null : (uri: m['uri']!, label: m['label']!);
+    } on PlatformException {
+      return null;
+    }
+  }
+
+  /// Whether a picked folder is still writable (the user can revoke it, or delete the folder).
+  Future<bool> folderAccess(String tree) async {
+    if (!Platform.isAndroid) return false;
+    try {
+      return await _ch.invokeMethod<bool>('folderAccess', {'tree': tree}) ?? false;
     } on PlatformException {
       return false;
+    }
+  }
+
+  /// Moves the files Paperly saved under Documents/[from] to Documents/[to]. Returns how many moved.
+  Future<int> migrateFolder(String from, String to) async {
+    if (!Platform.isAndroid) return 0;
+    try {
+      return await _ch.invokeMethod<int>('migrateFolder', {'from': from, 'to': to}) ?? 0;
+    } on PlatformException {
+      return 0;
     }
   }
 }

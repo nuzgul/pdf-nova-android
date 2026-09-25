@@ -2002,12 +2002,6 @@ abstract class AppLocalizations {
   /// **'Default save location'**
   String get settingsSaveLocation;
 
-  /// No description provided for @settingsSaveLocationValue.
-  ///
-  /// In en, this message translates to:
-  /// **'Paperly library'**
-  String get settingsSaveLocationValue;
-
   /// No description provided for @settingsScanQuality.
   ///
   /// In en, this message translates to:
@@ -5758,18 +5752,6 @@ abstract class AppLocalizations {
   /// **'Cloud AI sends only the parts of a document needed for your request to the Paperly server, and only after you agree. This build has no Paperly server configured, so cloud features show as unavailable. Everything on this device keeps working.'**
   String get settingsCloudAiInfo;
 
-  /// No description provided for @settingsSaveLocationBoth.
-  ///
-  /// In en, this message translates to:
-  /// **'Library + Downloads'**
-  String get settingsSaveLocationBoth;
-
-  /// No description provided for @settingsNeedsAndroid10.
-  ///
-  /// In en, this message translates to:
-  /// **'Saving a copy to Downloads needs Android 10 or later.'**
-  String get settingsNeedsAndroid10;
-
   /// No description provided for @topUpgrade.
   ///
   /// In en, this message translates to:
@@ -7161,6 +7143,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{id, select, reader{Open a contract from your email and search it for “termination”.} read_aloud{Listen to a report on your commute.} reading_mode{Read a long chapter in bed at night.} scan{Scan a signed contract and send it back as a PDF.} duplex_scan{Digitise a pile of double-sided letters in one go.} high_speed_scan{Scan a 20-page handout in a minute.} id_scan{Send a copy of your ID card to a landlord.} receipt_scan{Keep the receipts from a business trip for reimbursement.} book_scan{Scan a chapter of a library book.} image_to_pdf{Combine photos of your homework into one PDF.} text_to_pdf{Turn a quick note into a PDF you can share.} web_to_pdf{Keep an online article to read offline.} edit_text{Fix a typo in a PDF invoice.} annotate{Mark up a draft with comments for a colleague.} add_image{Add your company logo to a quotation.} whiteout{Hide a handwritten note before printing.} find_replace{Change “2025” to “2026” across a price list.} add_links{Make the website address in a brochure clickable.} sign{Sign a rental agreement and send it back.} fill_forms{Complete a job application form on your phone.} create_form{Make a registration form people can fill in on their phones.} merge{Join a cover letter, CV and certificates into one file.} split{Separate the chapters of a manual.} organize{Put scanned pages back in the right order.} extract_pages{Send only page 3 of a long report.} crop_pages{Remove wide white margins before printing.} insert_pages{Add a scanned, signed page into a contract.} remove_blank{Clean up a scan that included blank back sides.} resize_pages{Change a US Letter document to A4 before printing.} toc{Add chapter bookmarks to a long thesis.} compress{Shrink a scan to fit an email attachment limit.} flatten{Lock a completed form before sending it.} repair{Recover a PDF whose download was cut off.} grayscale{Save ink when printing colour slides.} pdf_to_jpg{Post one page of a flyer on social media.} pdf_to_png{Get a sharp image of a diagram.} pdf_to_text{Copy the text of a report into a notes app.} extract_images{Get the product photos out of a catalogue.} pdfa{Archive invoices for your accountant.} office_to_pdf{Turn a Word CV into a PDF before applying for a job.} pdf_to_office{Edit the text of a PDF letter in Word.} protect{Protect a payslip before emailing it.} unlock{Remove the password from a bank statement you open often.} redact{Remove personal data before sharing a document.} metadata{Remove your name from a file before publishing it.} watermark{Mark a proposal as DRAFT.} page_numbers{Number the pages of a printed booklet.} header_footer{Put your logo at the top and “Page 2 of 14” at the bottom.} stamp{Mark an invoice as APPROVED.} letterhead{Put a plain letter on company letterhead.} ocr{Copy a paragraph from a scanned book page.} searchable_pdf{Make a scanned archive searchable.} ask_pdf{Ask “What is the notice period?” about a contract.} summarize{Get the gist of a 40-page report.} tasks{See what you must do, and by when, in a lease.} compare{Check what changed in a revised contract.} extract_tables{Get a price table into Excel.} receipt_extract{Prepare an expense report.} translate{Read a German contract in English.} study{Revise a course chapter with flashcards and a practice quiz.} multi_ai{Compare the prices in three quotes.} other{}}'**
   String toolUseCase(String id);
+
+  /// No description provided for @successSavedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to {path}'**
+  String successSavedTo(String path);
+
+  /// No description provided for @saveFolderLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Paperly can no longer write to {folder}. Choose the folder again in Settings.'**
+  String saveFolderLost(String folder);
+
+  /// No description provided for @saveFolderAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where should Paperly save your files?'**
+  String get saveFolderAskTitle;
+
+  /// No description provided for @saveFolderAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a folder once. Your PDFs, scans and conversions will be saved there, visible in your file manager. Tip: create a folder named {folder} in Documents.'**
+  String saveFolderAskBody(String folder);
+
+  /// No description provided for @saveFolderChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder'**
+  String get saveFolderChoose;
+
+  /// No description provided for @saveFolderNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get saveFolderNotNow;
+
+  /// No description provided for @settingsSaveLocationDocumentsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended. Visible in Files and other apps, sorted into PDF, Scans, Word, Excel and more.'**
+  String get settingsSaveLocationDocumentsBody;
+
+  /// No description provided for @settingsSaveLocationPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a folder…'**
+  String get settingsSaveLocationPick;
+
+  /// No description provided for @settingsSaveLocationChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change folder ({folder})'**
+  String settingsSaveLocationChange(String folder);
+
+  /// No description provided for @settingsSaveLocationPickBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Save into a folder you choose, on the phone or an SD card.'**
+  String get settingsSaveLocationPickBody;
+
+  /// No description provided for @settingsSaveLocationAppOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only inside Paperly'**
+  String get settingsSaveLocationAppOnly;
+
+  /// No description provided for @settingsSaveLocationAppOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Files stay in the app’s private library. Use Share or Save to device to copy one out.'**
+  String get settingsSaveLocationAppOnlyBody;
+
+  /// No description provided for @settingsSaveLocationNow.
+  ///
+  /// In en, this message translates to:
+  /// **'New files will be saved to {path}'**
+  String settingsSaveLocationNow(String path);
 }
 
 class _AppLocalizationsDelegate

@@ -11,6 +11,7 @@ import '../core/files/temporary_file_manager.dart';
 import '../core/providers.dart';
 import '../core/services/platform_bridge.dart';
 import '../core/utilities/l10n_x.dart';
+import '../features/files/save_location.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'router.dart';
 
@@ -56,6 +57,7 @@ class _PaperlyAppState extends ConsumerState<PaperlyApp> with WidgetsBindingObse
       // Consent + ads SDK after first frame so startup is never blocked; no ad is shown here.
       if (ref.read(settingsProvider).onboardingDone) _initAds();
       _refreshEntitlement();
+      unawaited(migrateStorageFolder(ref).catchError((_) {})); // storage folder renamed → move saved files
     });
     // Pro ended (expired, refunded, cancelled): the Free experience comes back, ads included.
     ref.listenManual(isPremiumProvider, (was, now) {

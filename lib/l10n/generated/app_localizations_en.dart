@@ -1040,9 +1040,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSaveLocation => 'Default save location';
 
   @override
-  String get settingsSaveLocationValue => 'Paperly library';
-
-  @override
   String get settingsScanQuality => 'Scan capture quality';
 
   @override
@@ -3223,13 +3220,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cloud AI sends only the parts of a document needed for your request to the Paperly server, and only after you agree. This build has no Paperly server configured, so cloud features show as unavailable. Everything on this device keeps working.';
 
   @override
-  String get settingsSaveLocationBoth => 'Library + Downloads';
-
-  @override
-  String get settingsNeedsAndroid10 =>
-      'Saving a copy to Downloads needs Android 10 or later.';
-
-  @override
   String get topUpgrade => 'UPGRADE';
 
   @override
@@ -4272,5 +4262,57 @@ class AppLocalizationsEn extends AppLocalizations {
       'other': '',
     });
     return '$_temp0';
+  }
+
+  @override
+  String successSavedTo(String path) {
+    return 'Saved to $path';
+  }
+
+  @override
+  String saveFolderLost(String folder) {
+    return 'Paperly can no longer write to $folder. Choose the folder again in Settings.';
+  }
+
+  @override
+  String get saveFolderAskTitle => 'Where should Paperly save your files?';
+
+  @override
+  String saveFolderAskBody(String folder) {
+    return 'Choose a folder once. Your PDFs, scans and conversions will be saved there, visible in your file manager. Tip: create a folder named $folder in Documents.';
+  }
+
+  @override
+  String get saveFolderChoose => 'Choose folder';
+
+  @override
+  String get saveFolderNotNow => 'Not now';
+
+  @override
+  String get settingsSaveLocationDocumentsBody =>
+      'Recommended. Visible in Files and other apps, sorted into PDF, Scans, Word, Excel and more.';
+
+  @override
+  String get settingsSaveLocationPick => 'Choose a folder…';
+
+  @override
+  String settingsSaveLocationChange(String folder) {
+    return 'Change folder ($folder)';
+  }
+
+  @override
+  String get settingsSaveLocationPickBody =>
+      'Save into a folder you choose, on the phone or an SD card.';
+
+  @override
+  String get settingsSaveLocationAppOnly => 'Only inside Paperly';
+
+  @override
+  String get settingsSaveLocationAppOnlyBody =>
+      'Files stay in the app’s private library. Use Share or Save to device to copy one out.';
+
+  @override
+  String settingsSaveLocationNow(String path) {
+    return 'New files will be saved to $path';
   }
 }
