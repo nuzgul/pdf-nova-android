@@ -14,6 +14,7 @@ class _Stage extends StatefulWidget {
 
 class _StageState extends State<_Stage> {
   bool placing = false;
+  void place(bool v) => setState(() => placing = v);
   @override
   Widget build(BuildContext context) => SizedBox(
     height: 600,
@@ -85,7 +86,7 @@ void main() {
     expect(SignLayout.fullHeightFor(600) / 600, greaterThan(.6), reason: 'a large pad');
 
     final st = t.state<_StageState>(find.byType(_Stage));
-    st.setState(() => st.placing = true);
+    st.place(true);
     await t.pump();
     await t.pump(const Duration(milliseconds: 160));
     final mid = previewH();
@@ -97,7 +98,7 @@ void main() {
     expect(find.byKey(const Key('compact')), findsOneWidget);
     expect(find.byKey(const Key('pad')), findsNothing);
 
-    st.setState(() => st.placing = false); // the placed signature was deleted
+    st.place(false); // the placed signature was deleted
     await t.pump();
     await t.pump(const Duration(milliseconds: 160));
     expect(previewH(), lessThan(placed));
