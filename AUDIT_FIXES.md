@@ -4,6 +4,8 @@ Legend: `[ ]` Pending · `[~]` In progress · `[x]` Fixed (verified) · `[!]` Bl
 
 Baseline (2026-09-25, before any change): `flutter analyze` clean · 61 unit/widget tests pass · git checkpoint
 `7a30f51` · emulator engine suite 9/9 (last run 2026-09-24).
+**After the pass:** analyze clean · **131** host tests · **12/12** engine tests on the emulator · release APK checked on the
+emulator (`docs/TEST_REPORT.md`). Final phone build: `dist/Paperly-1.0.0-test-arm64.apk` (Google test ad units).
 Supporting docs: `docs/AI_CURRENT_STATE.md`, `docs/ADS_AUDIT.md`, `docs/FEATURE_MATRIX.md`.
 
 Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · **Status** · **Tests**.
@@ -45,7 +47,7 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
 - **Now:** "AI engine — Not configured — on-device passage finder only".
 - **Fix:** section "AI features": *Cloud AI* — Not configured / Configured (tap → what it means); *Local document search* — Available ✓; explanatory line. 6 languages.
 - **Files:** `settings_screen.dart` (`aiStatusLabel`), ARBs.
-- **Status:** [x] (device screenshot pending, Phase 10) · **Tests:** analyzer + l10n check
+- **Status:** [x] verified in the release APK on the emulator · **Tests:** analyzer + l10n check
 
 ### 9–10 · Provider abstraction; no keys in the APK
 - **Now:** single `AiDocumentService` + `RemoteAiService` (backend only).
@@ -83,7 +85,7 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
 - **Now:** "Data retention policy" + "No training on your files" tag share one row → wraps; "Default save location" value + "On-device" tag wraps.
 - **Fix:** separate single-line rows: "Data retention policy ›" and "No training on your files ✓"; `PaperlySettingsTile` values are one line with ellipsis (max 38% width). "Default save location" now has a real choice: *Paperly library* or *Library + Downloads* (MediaStore copy to `Download/Paperly`, Android 10+, best effort after every successful save).
 - **Files:** `settings_screen.dart`, `surfaces.dart`, `app_settings.dart`, `tool_scaffold.dart`, `platform_bridge.dart`, `MainActivity.kt`.
-- **Status:** [x] (device screenshot pending, Phase 10) · **Tests:** full suite green
+- **Status:** [x] verified in the release APK (one-line rows, ellipsis) · **Tests:** full suite green
 
 ### 21–22 · Auto-purge temporary files
 - **Now:** at launch, if enabled, deletes **all** files in `cache/work` (no age rule); never on resume; ignores `cache/file_picker` copies and `cache/incoming`; no tests.
@@ -101,7 +103,7 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
 - **Now:** "Paperly / Home".
 - **Fix:** section names removed (kept as the screen-reader heading); `PaperlyUpgradeCta` ✦ UPGRADE pill → `/premium`, 4–5 sparkles every 3–6 s, none with reduced motion or on offstage tabs, 48 dp target; Premium users see the PRO badge. `MainTopBar` wires all four tabs.
 - **Files:** `upgrade_cta.dart`, `surfaces.dart`, `main_top_bar.dart`, 4 tab screens.
-- **Status:** [x] (device screenshot pending, Phase 10) · **Tests:** `test/widget/top_bar_test.dart`
+- **Status:** [x] verified in the release APK (sparkles captured in a screenshot) · **Tests:** `test/widget/top_bar_test.dart`
 
 ---
 ## Editor
@@ -111,17 +113,17 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
 - **Fix:** PDFium reads base font name, weight, italic angle, descriptor flags, fill colour and matrix of every text object (`textObjects()` → `SourceTextStyle`). Replacement keeps the original font untouched when the new text only reuses its glyphs; otherwise `fontTraits()` maps it to the closest face: Times / Courier standard fonts with real Bold/Italic/BoldItalic variants for serif/mono WinAnsi text, embedded Inter Regular/Bold (+ synthetic slant) for sans or non-WinAnsi text, Noto Naskh for Arabic. Same size, colour, matrix and **text render mode** (invisible OCR layers stay invisible). The canvas previews replaced text in the source family class, weight, slant, colour and effective size.
 - **Limits (honest):** exact original typeface only when the subset font has the glyphs; character/word spacing and paragraph alignment aren't recoverable from a PDF text object, so the replacement keeps the original origin (left edge).
 - **Files:** `pdfium_edit.dart` (`fontTraits`, `_pickFont`, `_textStyle`, `replaceText`), `edit_items.dart`, `page_edit_canvas.dart`.
-- **Status:** [~] host-tested; device export check (`integration_test/engine_test.dart`) runs in Phase 10 · **Tests:** `test/core/editor_model_test.dart` (font traits)
+- **Status:** [x] host + device (style read from a real PDF, replacement exported) · **Tests:** `test/core/editor_model_test.dart` (font traits), `integration_test/engine_test.dart`
 
 ### 30–33, 35–36 · Direct manipulation
 - **Now:** only text/image become selected after insertion; move needs the "Move" tab; only a bottom-right resize handle; no rotation.
 - **Fix:** text boxes, images, signatures, stamps, shapes and whiteouts are selected as soon as they're placed (ink and markup aren't, so the next stroke can start on the last one); tapping any object selects it in every tool; dragging a selected object moves it in any tool; 4 corner + 4 edge handles (corners keep aspect for images/signatures, scale the font for text) and a rotation handle (snaps to 45°) that work on rotated objects — the opposite handle stays fixed on screen; line/arrow get endpoint handles; all geometry in page points (`resizeFrame`, `rotationFor`, `itemContains`). Export writes rotation for text (affine text matrix), images (image matrix) and shapes (path points), valid on rotated pages too (one `viewToPage` affine replaces per-rotation special cases). Redundant "Move" tab removed from Edit and Annotate. Contextual bar: Rotate 90° (images), Duplicate, Bring forward, Send backward, Delete. Preview now renders in true z-order (previously text/images always drew above shapes regardless of export order).
 - **Files:** `edit_items.dart`, `page_edit_canvas.dart`, `editor_workspace.dart`, `sign_screen.dart`, `pdfium_edit.dart`.
-- **Status:** [~] host-tested; device check in Phase 10 · **Tests:** `test/core/editor_model_test.dart` (anchored resize at 0/30/90/215°, aspect, min size, snapping, rotated hit tests, z-order, duplicate)
+- **Status:** [x] geometry/history host-tested, rotated export device-tested; [~] handles not yet exercised by hand on a phone · **Tests:** `test/core/editor_model_test.dart` (anchored resize at 0/30/90/215°, aspect, min size, snapping, rotated hit tests, z-order, duplicate)
 
 ### 34 · More shapes with fill/stroke/opacity
 - **Fix:** one "Shape" tool with a picker: rectangle, rounded rectangle, ellipse, triangle, line, arrow, check, cross; stroke colour, fill colour or "No fill" (closed shapes), width, opacity — for new shapes and for the selected one. Preview and export draw from the same outline (`shapeOutline`), exported as PDF path objects (round caps/joins, alpha via ExtGState). Note: shapes used to be Square/Circle/Ink *annotations*; they are now page content, so fill/opacity/rotation look identical in every viewer.
-- **Status:** [~] host-tested; device check in Phase 10 · **Tests:** `test/core/editor_model_test.dart` (outlines, fill/opacity), `integration_test/engine_test.dart` (all 8 kinds exported rotated + filled)
+- **Status:** [x] host + device (all 8 kinds exported rotated, filled, semi-transparent) · **Tests:** `test/core/editor_model_test.dart` (outlines, fill/opacity), `integration_test/engine_test.dart` (all 8 kinds exported rotated + filled)
 
 ### 37 · Undo/redo covers every action
 - **Now:** each drag frame is a separate undo step (history floods).
@@ -145,7 +147,7 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
   - **Logs:** debug-only `[ads]` logs for every decision.
   - The old one-per-install policy is deleted. Rules are documented in `docs/ADS.md`; the audit is closed in `docs/ADS_AUDIT.md`.
 - **Files:** `lib/core/ads/{monetization_coordinator,ad_provider}.dart`, `app_config.dart`, `providers.dart`, `tool_scaffold.dart`, `shell.dart`, `app.dart`, `reward_unlock_sheet.dart`.
-- **Status:** [x] logic + tool flow tested; [~] real AdMob fill/visuals to confirm on device (test units) · **Tests:** `test/core/monetization_coordinator_test.dart` (8), `test/widget/tool_monetization_test.dart` (3rd export → ad only after save + Done; failed run doesn't count; premium none)
+- **Status:** [x] verified on device in release with Google test units (session ad after 30 s, count ads after #3 and #5, rewarded +2 then no interstitial) · **Tests:** `test/core/monetization_coordinator_test.dart` (8), `test/widget/tool_monetization_test.dart` (3rd export → ad only after save + Done; failed run doesn't count; premium none)
 
 ---
 ## Scanner
@@ -189,10 +191,10 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
 - **Status:** [x] · **Tests:** `search_test.dart` (every registered tool is live, titled and searchable), `ai_not_configured_test.dart`
 
 ### 82 · Feature matrix
-- **Status:** [~] baseline written (`docs/FEATURE_MATRIX.md`), final column updated at the end. · **Tests:** n/a
+- **Status:** [x] `docs/FEATURE_MATRIX.md`: baseline columns plus the "After fixes" column for every row, with how each was verified. · **Tests:** n/a
 
 ### 83–88 · Tests & acceptance scenarios
-- **Status:** [ ] (see `docs/TEST_REPORT.md` at the end)
+- **Status:** [x] 131 host tests, 12 on-device engine tests, release-APK UI checks for ads, AI, conversion, settings and search, local backend smoke test (`docs/TEST_REPORT.md`, including an explicit "not tested" list).
 
 ### 89–90 · Visual consistency, no regressions
-- **Status:** [ ] (regression run at the end)
+- **Status:** [x] new screens reuse the Stitch design-system components (cards, chips, tags, sheets, flow header); release screenshots checked (Home, Settings, Tools, Translate, Tasks, Summary). Full host + device suites pass. One regression found on device (Office results typed as octet-stream / "TXT" / wrong viewer) was fixed. [~] dark-mode, RTL and tablet passes are still open.

@@ -98,7 +98,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String commonPages(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Seiten', one: '1 Seite');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Seiten',
+      one: '1 Seite',
+    );
     return '$_temp0';
   }
 
@@ -135,11 +140,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get commonImportFromDevice => 'Vom Gerät importieren';
 
   @override
-  String get commonNoDocumentsYet => 'Noch keine Dokumente in deiner Bibliothek';
+  String get commonNoDocumentsYet =>
+      'Noch keine Dokumente in deiner Bibliothek';
 
   @override
   String commonFilesSelected(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count ausgewählt', one: '1 ausgewählt');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ausgewählt',
+      one: '1 ausgewählt',
+    );
     return '$_temp0';
   }
 
@@ -157,12 +168,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String profileCredits(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Noch $count kostenlose Vorgänge', one: 'Noch 1 kostenloser Vorgang', zero: 'Keine kostenlosen Vorgänge mehr');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Noch $count kostenlose Vorgänge',
+      one: 'Noch 1 kostenloser Vorgang',
+      zero: 'Keine kostenlosen Vorgänge mehr',
+    );
     return '$_temp0';
   }
 
   @override
-  String get profileNoAccount => 'Kein Konto nötig. Deine Dokumente bleiben auf diesem Gerät, außer du wählst eine Cloud-Funktion.';
+  String get profileNoAccount =>
+      'Kein Konto nötig. Deine Dokumente bleiben auf diesem Gerät, außer du wählst eine Cloud-Funktion.';
 
   @override
   String get homeGreetingMorning => 'Guten Morgen';
@@ -207,7 +225,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get homeAskTitle => 'Frag dein PDF';
 
   @override
-  String get homeAskBody => 'Fasse komplexe Dateien zusammen, finde Klauseln oder stelle Fragen zu jedem Dokument.';
+  String get homeAskBody =>
+      'Fasse komplexe Dateien zusammen, finde Klauseln oder stelle Fragen zu jedem Dokument.';
 
   @override
   String get homeAskSummarize => 'Dokument zusammenfassen';
@@ -236,14 +255,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get homeEmptyTitle => 'Dein Arbeitsbereich ist bereit';
 
   @override
-  String get homeEmptyBody => 'Öffne ein PDF oder scanne dein erstes Dokument. Alles bleibt auf diesem Gerät.';
+  String get homeEmptyBody =>
+      'Öffne ein PDF oder scanne dein erstes Dokument. Alles bleibt auf diesem Gerät.';
 
   @override
   String get filesTitle => 'Dateien';
 
   @override
   String filesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Dateien', one: '1 Datei');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien',
+      one: '1 Datei',
+    );
     return '$_temp0';
   }
 
@@ -287,7 +312,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String filesFolderFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Dateien', one: '1 Datei', zero: 'Leer');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien',
+      one: '1 Datei',
+      zero: 'Leer',
+    );
     return '$_temp0';
   }
 
@@ -328,7 +359,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get filesEmptyTitle => 'Noch keine Dateien';
 
   @override
-  String get filesEmptyBody => 'Importiere ein PDF von deinem Gerät oder scanne ein Dokument, um loszulegen.';
+  String get filesEmptyBody =>
+      'Importiere ein PDF von deinem Gerät oder scanne ein Dokument, um loszulegen.';
 
   @override
   String get filesNoResultsTitle => 'Keine Treffer';
@@ -345,7 +377,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get filesDeleteFolder => 'Ordner löschen';
 
   @override
-  String get filesDeleteFolderBody => 'Der Ordner wird entfernt. Die Dokumente darin bleiben in deiner Bibliothek.';
+  String get filesDeleteFolderBody =>
+      'Der Ordner wird entfernt. Die Dokumente darin bleiben in deiner Bibliothek.';
 
   @override
   String get docActionOpen => 'Öffnen';
@@ -440,7 +473,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get docDetailsLocation => 'Gespeichert in';
 
   @override
-  String get docDetailsLocationValue => 'Private Paperly-Bibliothek (dieses Gerät)';
+  String get docDetailsLocationValue =>
+      'Private Paperly-Bibliothek (dieses Gerät)';
 
   @override
   String get docTagsTitle => 'Kategorie & Tags';
@@ -546,11 +580,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get toolsProFree => 'PRO & KOSTENLOS';
 
   @override
-  String get toolsSearchHint => 'Werkzeuge suchen (z. B. komprimieren, signieren, OCR)';
+  String get toolsSearchHint =>
+      'Werkzeuge suchen (z. B. komprimieren, signieren, OCR)';
 
   @override
   String toolsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count WERKZEUGE', one: '1 WERKZEUG');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count WERKZEUGE',
+      one: '1 WERKZEUG',
+    );
     return '$_temp0';
   }
 
@@ -561,7 +601,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get toolsRecent => 'Zuletzt verwendet';
 
   @override
-  String get toolDisabledNeedsBackend => 'Erfordert den Paperly-Cloud-Dienst (nicht eingerichtet)';
+  String get toolDisabledNeedsBackend =>
+      'Erfordert den Paperly-Cloud-Dienst (nicht eingerichtet)';
 
   @override
   String get toolDisabledNotReady => 'Demnächst';
@@ -678,7 +719,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get toolTextToPdf => 'Text zu PDF';
 
   @override
-  String get toolTextToPdfSub => 'Text eintippen oder einfügen und als PDF speichern';
+  String get toolTextToPdfSub =>
+      'Text eintippen oder einfügen und als PDF speichern';
 
   @override
   String get toolWebToPdf => 'Webseite zu PDF';
@@ -696,7 +738,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get toolAnnotate => 'PDF kommentieren';
 
   @override
-  String get toolAnnotateSub => 'Markieren, zeichnen, Notizen, Formen & Stempel';
+  String get toolAnnotateSub =>
+      'Markieren, zeichnen, Notizen, Formen & Stempel';
 
   @override
   String get toolAddImage => 'Bild hinzufügen';
@@ -708,7 +751,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get toolWhiteout => 'Abdecken';
 
   @override
-  String get toolWhiteoutSub => 'Inhalt nur optisch abdecken (keine sichere Schwärzung)';
+  String get toolWhiteoutSub =>
+      'Inhalt nur optisch abdecken (keine sichere Schwärzung)';
 
   @override
   String get toolSign => 'PDF signieren';
@@ -738,13 +782,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get toolOrganize => 'Seiten organisieren';
 
   @override
-  String get toolOrganizeSub => 'Neu anordnen, drehen, duplizieren oder löschen';
+  String get toolOrganizeSub =>
+      'Neu anordnen, drehen, duplizieren oder löschen';
 
   @override
   String get toolExtractPages => 'Seiten extrahieren';
 
   @override
-  String get toolExtractPagesSub => 'Ausgewählte Seiten in ein neues PDF exportieren';
+  String get toolExtractPagesSub =>
+      'Ausgewählte Seiten in ein neues PDF exportieren';
 
   @override
   String get toolCompress => 'PDF komprimieren';
@@ -756,7 +802,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get toolFlatten => 'PDF reduzieren';
 
   @override
-  String get toolFlattenSub => 'Kommentare und Formulare in die Seiten übernehmen';
+  String get toolFlattenSub =>
+      'Kommentare und Formulare in die Seiten übernehmen';
 
   @override
   String get toolRepair => 'PDF reparieren';
@@ -774,7 +821,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get toolPdfToPng => 'PDF zu PNG';
 
   @override
-  String get toolPdfToPngSub => 'Seiten als verlustfreie PNG-Bilder exportieren';
+  String get toolPdfToPngSub =>
+      'Seiten als verlustfreie PNG-Bilder exportieren';
 
   @override
   String get toolPdfToText => 'PDF zu Text';
@@ -816,13 +864,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get toolMetadata => 'Metadaten entfernen';
 
   @override
-  String get toolMetadataSub => 'Autor, Ersteller und weitere Eigenschaften löschen';
+  String get toolMetadataSub =>
+      'Autor, Ersteller und weitere Eigenschaften löschen';
 
   @override
   String get toolWatermark => 'Wasserzeichen';
 
   @override
-  String get toolWatermarkSub => 'VERTRAULICH, ENTWURF oder eigenen Text stempeln';
+  String get toolWatermarkSub =>
+      'VERTRAULICH, ENTWURF oder eigenen Text stempeln';
 
   @override
   String get toolPageNumbers => 'Seitenzahlen';
@@ -834,7 +884,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get toolHeaderFooter => 'Kopf- & Fußzeile';
 
   @override
-  String get toolHeaderFooterSub => 'Text, Datum, Dateiname, Seitenzahl hinzufügen';
+  String get toolHeaderFooterSub =>
+      'Text, Datum, Dateiname, Seitenzahl hinzufügen';
 
   @override
   String get toolStamp => 'Stempel';
@@ -870,13 +921,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get toolSummarize => 'PDF zusammenfassen';
 
   @override
-  String get toolSummarizeSub => 'Kernsätze, Daten und Beträge mit ihren Seiten';
+  String get toolSummarizeSub =>
+      'Kernsätze, Daten und Beträge mit ihren Seiten';
 
   @override
   String get toolCompare => 'PDFs vergleichen';
 
   @override
-  String get toolCompareSub => 'Hinzugefügten, entfernten und geänderten Text finden';
+  String get toolCompareSub =>
+      'Hinzugefügten, entfernten und geänderten Text finden';
 
   @override
   String get toolExtractTables => 'Tabellen extrahieren';
@@ -900,7 +953,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get toolReceiptExtract => 'Belegdaten auslesen';
 
   @override
-  String get toolReceiptExtractSub => 'Händler, Datum, Summe und Steuer als CSV';
+  String get toolReceiptExtractSub =>
+      'Händler, Datum, Summe und Steuer als CSV';
 
   @override
   String get badgeHd => 'HD';
@@ -927,7 +981,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsTitle => 'Einstellungen';
 
   @override
-  String get settingsSubtitle => 'Präferenzen, Datenschutz und Verarbeitung auf dem Gerät';
+  String get settingsSubtitle =>
+      'Präferenzen, Datenschutz und Verarbeitung auf dem Gerät';
 
   @override
   String get settingsPlanFree => 'Kostenlos';
@@ -1050,7 +1105,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsCloudProcessing => 'Cloud-Verarbeitung';
 
   @override
-  String get settingsCloudProcessingSub => 'KI und Cloud-Konvertierung erlauben, mit Nachfrage bei jeder Nutzung';
+  String get settingsCloudProcessingSub =>
+      'KI und Cloud-Konvertierung erlauben, mit Nachfrage bei jeder Nutzung';
 
   @override
   String get settingsCloudNote =>
@@ -1060,7 +1116,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsAutoPurge => 'Temporäre Dateien automatisch löschen';
 
   @override
-  String get settingsAutoPurgeSub => 'Entfernt temporäre Paperly-Dateien, die älter als 24 Stunden sind, beim Start oder erneuten Öffnen';
+  String get settingsAutoPurgeSub =>
+      'Entfernt temporäre Paperly-Dateien, die älter als 24 Stunden sind, beim Start oder erneuten Öffnen';
 
   @override
   String get settingsStorage => 'Speicherbelegung';
@@ -1082,7 +1139,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsSmartCategories => 'Intelligente Kategorien';
 
   @override
-  String get settingsSmartCategoriesSub => 'Kategorien auf dem Gerät anhand von Dateinamen und Text vorschlagen';
+  String get settingsSmartCategoriesSub =>
+      'Kategorien auf dem Gerät anhand von Dateinamen und Text vorschlagen';
 
   @override
   String get settingsAdPrivacy => 'Datenschutzoptionen für Werbung';
@@ -1100,7 +1158,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsAiEngineCloud => 'Paperly-Cloud (fragt vor dem Senden)';
 
   @override
-  String get settingsAiEngineOff => 'Nicht eingerichtet – nur Passagensuche auf dem Gerät';
+  String get settingsAiEngineOff =>
+      'Nicht eingerichtet – nur Passagensuche auf dem Gerät';
 
   @override
   String get settingsAiRetention => 'Richtlinie zur Datenaufbewahrung';
@@ -1142,7 +1201,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsNightReading => 'Nachtlesefilter';
 
   @override
-  String get settingsNightReadingSub => 'Dunkelt Seiten auf dem Bildschirm ab; Dateien werden nie verändert';
+  String get settingsNightReadingSub =>
+      'Dunkelt Seiten auf dem Bildschirm ab; Dateien werden nie verändert';
 
   @override
   String settingsVersion(String version) {
@@ -1150,13 +1210,15 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get settingsFooter => 'Lokale Architektur • Deine Dokumente bleiben auf deinem Gerät';
+  String get settingsFooter =>
+      'Lokale Architektur • Deine Dokumente bleiben auf deinem Gerät';
 
   @override
   String get settingsPremiumState => 'Werbung & Premium';
 
   @override
-  String get settingsPremiumActive => 'Pro aktiv – keine Werbung, unbegrenzte Vorgänge';
+  String get settingsPremiumActive =>
+      'Pro aktiv – keine Werbung, unbegrenzte Vorgänge';
 
   @override
   String get settingsDebugPremium => 'Entwickler: Pro simulieren';
@@ -1165,7 +1227,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aboutTitle => 'Über Paperly';
 
   @override
-  String get aboutBody => 'Paperly ist ein lokaler Dokumentenarbeitsplatz zum Lesen, Scannen, Bearbeiten, Signieren und Konvertieren von PDFs.';
+  String get aboutBody =>
+      'Paperly ist ein lokaler Dokumentenarbeitsplatz zum Lesen, Scannen, Bearbeiten, Signieren und Konvertieren von PDFs.';
 
   @override
   String get aboutLicenses => 'Open-Source-Lizenzen';
@@ -1177,7 +1240,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get helpFaqOpen => 'Wie öffne ich ein PDF aus einer anderen App?';
 
   @override
-  String get helpFaqOpenA => 'Wähle in einer beliebigen App „Öffnen mit“ oder „Teilen“ und dann Paperly. Die Datei wird in deine private Paperly-Bibliothek kopiert.';
+  String get helpFaqOpenA =>
+      'Wähle in einer beliebigen App „Öffnen mit“ oder „Teilen“ und dann Paperly. Die Datei wird in deine private Paperly-Bibliothek kopiert.';
 
   @override
   String get helpFaqCredits => 'Was sind kostenlose Vorgänge?';
@@ -1190,13 +1254,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get helpFaqPrivacy => 'Werden meine Dokumente hochgeladen?';
 
   @override
-  String get helpFaqPrivacyA => 'Nein. Alles läuft auf deinem Gerät. Nur KI und Cloud-Konvertierung senden Inhalte – und nur nach deiner Bestätigung.';
+  String get helpFaqPrivacyA =>
+      'Nein. Alles läuft auf deinem Gerät. Nur KI und Cloud-Konvertierung senden Inhalte – und nur nach deiner Bestätigung.';
 
   @override
   String get helpFaqRedact => 'Ist die Schwärzung dauerhaft?';
 
   @override
-  String get helpFaqRedactA => 'Ja. Geschwärzte Seiten werden ohne die markierten Bereiche als Bilder neu aufgebaut, dann prüft Paperly, dass sich der Text nicht mehr auslesen lässt.';
+  String get helpFaqRedactA =>
+      'Ja. Geschwärzte Seiten werden ohne die markierten Bereiche als Bilder neu aufgebaut, dann prüft Paperly, dass sich der Text nicht mehr auslesen lässt.';
 
   @override
   String get helpContact => 'Support kontaktieren';
@@ -1214,22 +1280,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get onbPrivacyTitle => 'Deine Dokumente bleiben deine';
 
   @override
-  String get onbPrivacyBody => 'Paperly arbeitet auf deinem Gerät. Nichts wird hochgeladen, außer du wählst eine Cloud-Funktion – und du wirst vorher gefragt.';
+  String get onbPrivacyBody =>
+      'Paperly arbeitet auf deinem Gerät. Nichts wird hochgeladen, außer du wählst eine Cloud-Funktion – und du wirst vorher gefragt.';
 
   @override
   String get onbScanTitle => 'Alles sofort scannen';
 
   @override
-  String get onbScanBody => 'Seitenränder automatisch erkennen, Perspektive korrigieren, bereinigen und scharfe mehrseitige PDFs exportieren.';
+  String get onbScanBody =>
+      'Seitenränder automatisch erkennen, Perspektive korrigieren, bereinigen und scharfe mehrseitige PDFs exportieren.';
 
   @override
   String get onbAiTitle => 'Frag deine Dokumente';
 
   @override
-  String get onbAiBody => 'Finde Antworten mit Seitenangaben, fasse lange Dateien zusammen und lerne effizienter.';
+  String get onbAiBody =>
+      'Finde Antworten mit Seitenangaben, fasse lange Dateien zusammen und lerne effizienter.';
 
   @override
-  String get errFileNotFound => 'Die Datei wurde nicht gefunden. Sie wurde eventuell verschoben oder gelöscht.';
+  String get errFileNotFound =>
+      'Die Datei wurde nicht gefunden. Sie wurde eventuell verschoben oder gelöscht.';
 
   @override
   String get errPermissionDenied => 'Paperly hat dafür keine Berechtigung.';
@@ -1238,7 +1308,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get errUnsupportedFile => 'Dieser Dateityp wird nicht unterstützt.';
 
   @override
-  String get errCorruptPdf => 'Dieses PDF scheint beschädigt zu sein und konnte nicht geöffnet werden.';
+  String get errCorruptPdf =>
+      'Dieses PDF scheint beschädigt zu sein und konnte nicht geöffnet werden.';
 
   @override
   String get errEncryptedPdf => 'Dieses PDF ist passwortgeschützt.';
@@ -1247,25 +1318,31 @@ class AppLocalizationsDe extends AppLocalizations {
   String get errIncorrectPassword => 'Das Passwort ist falsch.';
 
   @override
-  String get errOutOfStorage => 'Nicht genügend Speicherplatz auf diesem Gerät.';
+  String get errOutOfStorage =>
+      'Nicht genügend Speicherplatz auf diesem Gerät.';
 
   @override
-  String get errFileTooLarge => 'Diese Datei ist zu groß, um sie auf diesem Gerät zu verarbeiten.';
+  String get errFileTooLarge =>
+      'Diese Datei ist zu groß, um sie auf diesem Gerät zu verarbeiten.';
 
   @override
-  String get errProcessingFailed => 'Bei der Verarbeitung ist ein Fehler aufgetreten. Deine Originaldatei ist unverändert.';
+  String get errProcessingFailed =>
+      'Bei der Verarbeitung ist ein Fehler aufgetreten. Deine Originaldatei ist unverändert.';
 
   @override
-  String get errConversionFailed => 'Die Konvertierung wurde nicht abgeschlossen. Deine Originaldatei ist unverändert.';
+  String get errConversionFailed =>
+      'Die Konvertierung wurde nicht abgeschlossen. Deine Originaldatei ist unverändert.';
 
   @override
-  String get errOcrFailed => 'Die Texterkennung ist für dieses Dokument fehlgeschlagen.';
+  String get errOcrFailed =>
+      'Die Texterkennung ist für dieses Dokument fehlgeschlagen.';
 
   @override
   String get errCameraUnavailable => 'Die Kamera ist gerade nicht verfügbar.';
 
   @override
-  String get errAiUnavailable => 'KI ist nicht verfügbar. Der Paperly-Dienst ist nicht eingerichtet oder nicht erreichbar.';
+  String get errAiUnavailable =>
+      'KI ist nicht verfügbar. Der Paperly-Dienst ist nicht eingerichtet oder nicht erreichbar.';
 
   @override
   String get errAdUnavailable => 'Werbung nicht verfügbar.';
@@ -1274,19 +1351,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get errNetworkUnavailable => 'Keine Internetverbindung.';
 
   @override
-  String get errNotSmaller => 'Dieses PDF ist bereits gut optimiert – Komprimieren würde es nicht verkleinern. Deine Datei wurde unverändert behalten.';
+  String get errNotSmaller =>
+      'Dieses PDF ist bereits gut optimiert – Komprimieren würde es nicht verkleinern. Deine Datei wurde unverändert behalten.';
 
   @override
   String get errCancelled => 'Abgebrochen.';
 
   @override
-  String get errInsufficientCredits => 'Du hast keine kostenlosen Vorgänge mehr.';
+  String get errInsufficientCredits =>
+      'Du hast keine kostenlosen Vorgänge mehr.';
 
   @override
-  String get errBillingUnavailable => 'Abos sind auf diesem Gerät gerade nicht verfügbar.';
+  String get errBillingUnavailable =>
+      'Abos sind auf diesem Gerät gerade nicht verfügbar.';
 
   @override
-  String get errRedactionVerification => 'Die Schwärzung konnte nicht bestätigt werden, daher wurde nichts gespeichert.';
+  String get errRedactionVerification =>
+      'Die Schwärzung konnte nicht bestätigt werden, daher wurde nichts gespeichert.';
 
   @override
   String get errTitle => 'Etwas ist schiefgelaufen';
@@ -1295,7 +1376,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get permCameraTitle => 'Kamerazugriff erforderlich';
 
   @override
-  String get permCameraBody => 'Paperly nutzt die Kamera nur zum Scannen von Dokumenten. Fotos bleiben auf diesem Gerät.';
+  String get permCameraBody =>
+      'Paperly nutzt die Kamera nur zum Scannen von Dokumenten. Fotos bleiben auf diesem Gerät.';
 
   @override
   String get permOpenSettings => 'Einstellungen öffnen';
@@ -1314,7 +1396,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String pickerUseSelected(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Dokumente verwenden', one: '1 Dokument verwenden');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dokumente verwenden',
+      one: '1 Dokument verwenden',
+    );
     return '$_temp0';
   }
 
@@ -1333,11 +1420,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get successTitle => 'Fertig!';
 
   @override
-  String get successSavedToLibrary => 'In deiner Paperly-Bibliothek gespeichert';
+  String get successSavedToLibrary =>
+      'In deiner Paperly-Bibliothek gespeichert';
 
   @override
   String successFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Dateien erstellt', one: '1 Datei erstellt');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien erstellt',
+      one: '1 Datei erstellt',
+    );
     return '$_temp0';
   }
 
@@ -1360,7 +1453,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get viewerNoBookmarks => 'Noch keine Lesezeichen';
 
   @override
-  String get viewerNoBookmarksBody => 'Tippe beim Lesen auf das Lesezeichen-Symbol, um eine Seite zu speichern.';
+  String get viewerNoBookmarksBody =>
+      'Tippe beim Lesen auf das Lesezeichen-Symbol, um eine Seite zu speichern.';
 
   @override
   String get viewerNoOutline => 'Dieses Dokument hat kein Inhaltsverzeichnis';
@@ -1414,7 +1508,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get passwordTitle => 'Passwort erforderlich';
 
   @override
-  String get passwordBody => 'Dieses PDF ist geschützt. Gib das Passwort ein, um es zu öffnen. Paperly speichert es nie.';
+  String get passwordBody =>
+      'Dieses PDF ist geschützt. Gib das Passwort ein, um es zu öffnen. Paperly speichert es nie.';
 
   @override
   String get passwordHint => 'Passwort';
@@ -1432,37 +1527,43 @@ class AppLocalizationsDe extends AppLocalizations {
   String get premiumHeadline => 'Mach mehr aus deinen Dokumenten.';
 
   @override
-  String get premiumSub => 'Unbegrenzte Dokumentvorgänge, keine Werbung und Zugang zum KI-Copiloten.';
+  String get premiumSub =>
+      'Unbegrenzte Dokumentvorgänge, keine Werbung und Zugang zum KI-Copiloten.';
 
   @override
   String get premiumBenefitNoAds => 'Nie wieder Werbung';
 
   @override
-  String get premiumBenefitNoAdsBody => 'Keine Freischaltungen per Werbung, keine Interstitials – nur deine Arbeit.';
+  String get premiumBenefitNoAdsBody =>
+      'Keine Freischaltungen per Werbung, keine Interstitials – nur deine Arbeit.';
 
   @override
   String get premiumBenefitUnlimited => 'Unbegrenzte Vorgänge';
 
   @override
-  String get premiumBenefitUnlimitedBody => 'Scannen, zusammenfügen, komprimieren, signieren, konvertieren und exportieren, so oft du willst.';
+  String get premiumBenefitUnlimitedBody =>
+      'Scannen, zusammenfügen, komprimieren, signieren, konvertieren und exportieren, so oft du willst.';
 
   @override
   String get premiumBenefitAi => 'KI-Copilot';
 
   @override
-  String get premiumBenefitAiBody => 'Zusammenfassungen, Fragen mit Seitenangaben, Lernwerkzeuge und Fragen über mehrere PDFs (Fair-Use-Grenzen).';
+  String get premiumBenefitAiBody =>
+      'Zusammenfassungen, Fragen mit Seitenangaben, Lernwerkzeuge und Fragen über mehrere PDFs (Fair-Use-Grenzen).';
 
   @override
   String get premiumBenefitOcr => 'OCR & durchsuchbare PDFs';
 
   @override
-  String get premiumBenefitOcrBody => 'Scans auf dem Gerät in durchsuchbare, markierbare Dokumente verwandeln.';
+  String get premiumBenefitOcrBody =>
+      'Scans auf dem Gerät in durchsuchbare, markierbare Dokumente verwandeln.';
 
   @override
   String get premiumBenefitSign => 'Unbegrenzt signieren';
 
   @override
-  String get premiumBenefitSignBody => 'So viele Dokumente unterschreiben, abzeichnen und datieren, wie du brauchst.';
+  String get premiumBenefitSignBody =>
+      'So viele Dokumente unterschreiben, abzeichnen und datieren, wie du brauchst.';
 
   @override
   String get premiumYearly => 'Jährlich';
@@ -1501,22 +1602,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get premiumRestore => 'Käufe wiederherstellen';
 
   @override
-  String get premiumUnavailable => 'Abos sind auf diesem Build oder Gerät noch nicht verfügbar. Paperly bleibt kostenlos voll nutzbar.';
+  String get premiumUnavailable =>
+      'Abos sind auf diesem Build oder Gerät noch nicht verfügbar. Paperly bleibt kostenlos voll nutzbar.';
 
   @override
   String get premiumWelcome => 'Willkommen bei Paperly Pro';
 
   @override
-  String get premiumWelcomeBody => 'Die Werbung ist weg und deine Vorgänge sind unbegrenzt.';
+  String get premiumWelcomeBody =>
+      'Die Werbung ist weg und deine Vorgänge sind unbegrenzt.';
 
   @override
-  String get premiumFailed => 'Der Kauf wurde nicht abgeschlossen. Dir wurde nichts berechnet.';
+  String get premiumFailed =>
+      'Der Kauf wurde nicht abgeschlossen. Dir wurde nichts berechnet.';
 
   @override
   String get premiumCancelled => 'Kauf abgebrochen.';
 
   @override
-  String get premiumNothingToRestore => 'Für dieses Google-Konto wurde kein früherer Kauf gefunden.';
+  String get premiumNothingToRestore =>
+      'Für dieses Google-Konto wurde kein früherer Kauf gefunden.';
 
   @override
   String get rewardTitle => 'Deine kostenlosen Vorgänge sind aufgebraucht';
@@ -1535,13 +1640,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rewardViewPremium => 'Premium ansehen';
 
   @override
-  String get rewardFootnote => 'Werbefinanziertes Paperly • dein Dokument bleibt geöffnet und unverändert';
+  String get rewardFootnote =>
+      'Werbefinanziertes Paperly • dein Dokument bleibt geöffnet und unverändert';
 
   @override
   String get rewardLoading => 'Werbung wird geladen…';
 
   @override
-  String get rewardLoadingBody => 'Die Werbung stammt von Google. Dauer und Schließen-Schaltfläche werden von der Werbung bestimmt.';
+  String get rewardLoadingBody =>
+      'Die Werbung stammt von Google. Dauer und Schließen-Schaltfläche werden von der Werbung bestimmt.';
 
   @override
   String rewardGranted(int count) {
@@ -1549,13 +1656,15 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get rewardGrantedBody => 'Danke, dass du Paperly unterstützt. Dein Export wird jetzt fortgesetzt.';
+  String get rewardGrantedBody =>
+      'Danke, dass du Paperly unterstützt. Dein Export wird jetzt fortgesetzt.';
 
   @override
   String get rewardDismissed => 'Werbung vorzeitig geschlossen';
 
   @override
-  String get rewardDismissedBody => 'Die Werbung wurde vor dem Ende geschlossen, daher wurden keine Vorgänge freigeschaltet.';
+  String get rewardDismissedBody =>
+      'Die Werbung wurde vor dem Ende geschlossen, daher wurden keine Vorgänge freigeschaltet.';
 
   @override
   String get rewardUnavailableBody =>
@@ -1577,7 +1686,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get outputName => 'Name der Ausgabedatei';
 
   @override
-  String get originalsUntouched => 'Deine Originaldateien werden nie verändert – Paperly erstellt ein neues Dokument.';
+  String get originalsUntouched =>
+      'Deine Originaldateien werden nie verändert – Paperly erstellt ein neues Dokument.';
 
   @override
   String get reorderHandle => 'Zum Neuordnen ziehen';
@@ -1593,7 +1703,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String mergeAction(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Dateien zusammenfügen', one: 'Noch eine Datei hinzufügen', zero: 'PDFs zusammenfügen');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien zusammenfügen',
+      one: 'Noch eine Datei hinzufügen',
+      zero: 'PDFs zusammenfügen',
+    );
     return '$_temp0';
   }
 
@@ -1613,7 +1729,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get mergeEmpty => 'Mindestens zwei PDFs hinzufügen';
 
   @override
-  String get mergeEmptyBody => 'Wähle Dokumente aus deiner Bibliothek oder importiere sie von deinem Gerät.';
+  String get mergeEmptyBody =>
+      'Wähle Dokumente aus deiner Bibliothek oder importiere sie von deinem Gerät.';
 
   @override
   String get mergeRemove => 'Aus der Zusammenführung entfernen';
@@ -1653,13 +1770,23 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String splitPreview(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Dateien werden erstellt', one: '1 Datei wird erstellt');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien werden erstellt',
+      one: '1 Datei wird erstellt',
+    );
     return '$_temp0';
   }
 
   @override
   String splitAction(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count PDFs erstellen', one: '1 PDF erstellen');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count PDFs erstellen',
+      one: '1 PDF erstellen',
+    );
     return '$_temp0';
   }
 
@@ -1672,17 +1799,25 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get rangeReversed => 'Ein Bereich geht von klein nach groß (z. B. 3-7)';
+  String get rangeReversed =>
+      'Ein Bereich geht von klein nach groß (z. B. 3-7)';
 
   @override
-  String get organizeHint => 'Tippen zum Auswählen • gedrückt halten und ziehen zum Neuordnen';
+  String get organizeHint =>
+      'Tippen zum Auswählen • gedrückt halten und ziehen zum Neuordnen';
 
   @override
   String get organizeSave => 'Organisiertes PDF speichern';
 
   @override
   String organizeExtract(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Seiten extrahieren', one: '1 Seite extrahieren', zero: 'Seiten zum Extrahieren wählen');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Seiten extrahieren',
+      one: '1 Seite extrahieren',
+      zero: 'Seiten zum Extrahieren wählen',
+    );
     return '$_temp0';
   }
 
@@ -1703,7 +1838,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String imgCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Bilder', one: '1 Bild', zero: 'Keine Bilder');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Bilder',
+      one: '1 Bild',
+      zero: 'Keine Bilder',
+    );
     return '$_temp0';
   }
 
@@ -1714,7 +1855,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get imgEmpty => 'Bilder hinzufügen';
 
   @override
-  String get imgEmptyBody => 'Jedes JPG-, PNG- und WEBP-Bild wird eine eigene Seite.';
+  String get imgEmptyBody =>
+      'Jedes JPG-, PNG- und WEBP-Bild wird eine eigene Seite.';
 
   @override
   String get imgAdd => 'Bilder hinzufügen';
@@ -1784,7 +1926,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String p2iExportCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Bilder exportieren', one: '1 Bild exportieren');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Bilder exportieren',
+      one: '1 Bild exportieren',
+    );
     return '$_temp0';
   }
 
@@ -1842,13 +1989,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get compressMaximum => 'Maximal';
 
   @override
-  String get compressLightBody => 'Verlustfreies Neupacken. Ideal zum Drucken und für Dokumente, in denen du noch suchen oder kopieren willst.';
+  String get compressLightBody =>
+      'Verlustfreies Neupacken. Ideal zum Drucken und für Dokumente, in denen du noch suchen oder kopieren willst.';
 
   @override
-  String get compressBalancedBody => 'Beste Balance für E-Mail und Uploads ohne sichtbaren Qualitätsverlust am Bildschirm.';
+  String get compressBalancedBody =>
+      'Beste Balance für E-Mail und Uploads ohne sichtbaren Qualitätsverlust am Bildschirm.';
 
   @override
-  String get compressMaximumBody => 'Starke Verkleinerung für strenge Upload-Limits und langsame Verbindungen.';
+  String get compressMaximumBody =>
+      'Starke Verkleinerung für strenge Upload-Limits und langsame Verbindungen.';
 
   @override
   String get compressKeepsText => 'Behält Text';
@@ -1857,13 +2007,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get compressRasterTag => 'Seiten als Bilder';
 
   @override
-  String get compressLightDetail => 'Maximale Stream-Komprimierung • Struktur neu aufgebaut';
+  String get compressLightDetail =>
+      'Maximale Stream-Komprimierung • Struktur neu aufgebaut';
 
   @override
-  String get compressBalancedDetail => 'Seitenbilder mit 150 DPI • JPEG-Qualität 70';
+  String get compressBalancedDetail =>
+      'Seitenbilder mit 150 DPI • JPEG-Qualität 70';
 
   @override
-  String get compressMaximumDetail => 'Seitenbilder mit 100 DPI • JPEG-Qualität 50';
+  String get compressMaximumDetail =>
+      'Seitenbilder mit 100 DPI • JPEG-Qualität 50';
 
   @override
   String get compressRasterWarning =>
@@ -1876,7 +2029,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get compressStripMetadata => 'Metadaten entfernen';
 
   @override
-  String get compressStripMetadataBody => 'Entfernt Angaben zu Autor, Ersteller und Produzent';
+  String get compressStripMetadataBody =>
+      'Entfernt Angaben zu Autor, Ersteller und Produzent';
 
   @override
   String compressSavedPct(int pct) {
@@ -1898,7 +2052,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get protectAction => 'PDF schützen';
 
   @override
-  String get protectInfo => 'Verschlüsselt eine neue Kopie mit AES-256. Wer sie öffnet, braucht das Passwort.';
+  String get protectInfo =>
+      'Verschlüsselt eine neue Kopie mit AES-256. Wer sie öffnet, braucht das Passwort.';
 
   @override
   String get protectPassword => 'Passwort';
@@ -1928,13 +2083,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get protectAllowCopy => 'Kopieren von Text erlauben';
 
   @override
-  String get protectNoRecovery => 'Paperly speichert dieses Passwort nie und kann es nicht wiederherstellen. Bewahre es sicher auf.';
+  String get protectNoRecovery =>
+      'Paperly speichert dieses Passwort nie und kann es nicht wiederherstellen. Bewahre es sicher auf.';
 
   @override
   String get unlockAction => 'Passwort entfernen';
 
   @override
-  String get unlockInfo => 'Du hast das richtige Passwort eingegeben. Paperly speichert eine ungeschützte Kopie; das geschützte Original bleibt erhalten.';
+  String get unlockInfo =>
+      'Du hast das richtige Passwort eingegeben. Paperly speichert eine ungeschützte Kopie; das geschützte Original bleibt erhalten.';
 
   @override
   String get unlockNotProtected => 'Dieses PDF ist nicht passwortgeschützt';
@@ -2076,7 +2233,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get flattenAction => 'Reduzieren & Kopie speichern';
 
   @override
-  String get flattenInfo => 'Übernimmt Formularfelder, Kommentare und Unterschriften in die Seite, damit sie überall gleich aussehen und nicht mehr geändert werden können.';
+  String get flattenInfo =>
+      'Übernimmt Formularfelder, Kommentare und Unterschriften in die Seite, damit sie überall gleich aussehen und nicht mehr geändert werden können.';
 
   @override
   String get flattenWarning =>
@@ -2093,7 +2251,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pdfToTextAction => 'Text exportieren';
 
   @override
-  String get pdfToTextInfo => 'Exportiert die Textebene des Dokuments seitenweise in eine .txt-Datei. Gescannte Seiten ohne Textebene brauchen zuerst OCR.';
+  String get pdfToTextInfo =>
+      'Exportiert die Textebene des Dokuments seitenweise in eine .txt-Datei. Gescannte Seiten ohne Textebene brauchen zuerst OCR.';
 
   @override
   String get textToPdfHint => 'Text eintippen oder einfügen…';
@@ -2105,10 +2264,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get alignJustify => 'Blocksatz';
 
   @override
-  String get errAlreadySearchable => 'Dieses Dokument enthält auf den gewählten Seiten bereits markierbaren Text – OCR ist nicht nötig.';
+  String get errAlreadySearchable =>
+      'Dieses Dokument enthält auf den gewählten Seiten bereits markierbaren Text – OCR ist nicht nötig.';
 
   @override
-  String get errNoTextFound => 'Kein Text gefunden. Versuche eine andere Sprache oder scanne die Seite bei besserem Licht erneut.';
+  String get errNoTextFound =>
+      'Kein Text gefunden. Versuche eine andere Sprache oder scanne die Seite bei besserem Licht erneut.';
 
   @override
   String get scanModeDocument => 'Dokument';
@@ -2157,7 +2318,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String scanReview(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Prüfen ($count)', one: 'Prüfen (1)');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Prüfen ($count)',
+      one: 'Prüfen (1)',
+    );
     return '$_temp0';
   }
 
@@ -2194,7 +2360,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String scanDiscardBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count aufgenommene Seiten werden gelöscht.', one: '1 aufgenommene Seite wird gelöscht.');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aufgenommene Seiten werden gelöscht.',
+      one: '1 aufgenommene Seite wird gelöscht.',
+    );
     return '$_temp0';
   }
 
@@ -2265,7 +2436,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get scanDeletePageTitle => 'Diese Seite löschen?';
 
   @override
-  String get scanDeletePageBody => 'Das aufgenommene Foto wird aus diesem Scan entfernt.';
+  String get scanDeletePageBody =>
+      'Das aufgenommene Foto wird aus diesem Scan entfernt.';
 
   @override
   String get scanAutoRectified => 'Automatisch entzerrt';
@@ -2285,7 +2457,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get scanDetectEdges => 'Ränder erkennen';
 
   @override
-  String get scanNoEdges => 'Keine Seitenränder gefunden – passe die Ecken manuell an.';
+  String get scanNoEdges =>
+      'Keine Seitenränder gefunden – passe die Ecken manuell an.';
 
   @override
   String get scanExportTitle => 'Scan speichern';
@@ -2300,19 +2473,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get scanIdTwoPages => 'Zwei Seiten';
 
   @override
-  String get scanIdPrivacy => 'Ausweisscans bleiben auf diesem Gerät. Paperly lädt Ausweisdaten nie hoch und liest sie nicht aus.';
+  String get scanIdPrivacy =>
+      'Ausweisscans bleiben auf diesem Gerät. Paperly lädt Ausweisdaten nie hoch und liest sie nicht aus.';
 
   @override
   String get scanMakeSearchable => 'Durchsuchbar machen (OCR)';
 
   @override
-  String get scanMakeSearchableBody => 'Fügt unsichtbaren, markierbaren Text hinzu, damit du suchen und kopieren kannst.';
+  String get scanMakeSearchableBody =>
+      'Fügt unsichtbaren, markierbaren Text hinzu, damit du suchen und kopieren kannst.';
 
   @override
-  String get scanOcrNotForIdCompose => 'Für das kombinierte Ausweis-Layout nicht verfügbar.';
+  String get scanOcrNotForIdCompose =>
+      'Für das kombinierte Ausweis-Layout nicht verfügbar.';
 
   @override
-  String get scanOnDeviceNote => 'Verarbeitung und Texterkennung laufen auf diesem Gerät.';
+  String get scanOnDeviceNote =>
+      'Verarbeitung und Texterkennung laufen auf diesem Gerät.';
 
   @override
   String get scanExtractReceipt => 'Händler, Datum, Summe und Steuer auslesen';
@@ -2336,21 +2513,28 @@ class AppLocalizationsDe extends AppLocalizations {
   String get ocrModeSearchable => 'Durchsuchbares PDF';
 
   @override
-  String get ocrTextInfo => 'Erkennt den Text jeder Seite und speichert ihn als .txt-Datei zum Kopieren, Teilen oder Durchsuchen.';
+  String get ocrTextInfo =>
+      'Erkennt den Text jeder Seite und speichert ihn als .txt-Datei zum Kopieren, Teilen oder Durchsuchen.';
 
   @override
   String get ocrSearchableInfo =>
       'Behält jede Seite exakt bei und fügt eine unsichtbare Textebene hinzu, sodass das PDF durchsuchbar und markierbar wird. Paperly prüft das Ergebnis vor dem Speichern.';
 
   @override
-  String get ocrOnDevice => 'Läuft auf diesem Gerät – nichts wird hochgeladen. Englisch und Französisch nutzen Google ML Kit, Arabisch nutzt Tesseract.';
+  String get ocrOnDevice =>
+      'Läuft auf diesem Gerät – nichts wird hochgeladen. Englisch und Französisch nutzen Google ML Kit, Arabisch nutzt Tesseract.';
 
   @override
   String get ocrVerified => 'Suche & Auswahl geprüft';
 
   @override
   String ocrSummary(int recognized, int skipped) {
-    String _temp0 = intl.Intl.pluralLogic(recognized, locale: localeName, other: '$recognized Seiten erkannt', one: '1 Seite erkannt');
+    String _temp0 = intl.Intl.pluralLogic(
+      recognized,
+      locale: localeName,
+      other: '$recognized Seiten erkannt',
+      one: '1 Seite erkannt',
+    );
     return '$_temp0 • $skipped hatten bereits Text';
   }
 
@@ -2364,10 +2548,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get receiptReading => 'Beleg wird gelesen…';
 
   @override
-  String get receiptReview => 'Prüfe die ausgelesenen Felder und korrigiere Fehler. Es sind Vorschläge, keine geprüften Daten.';
+  String get receiptReview =>
+      'Prüfe die ausgelesenen Felder und korrigiere Fehler. Es sind Vorschläge, keine geprüften Daten.';
 
   @override
-  String get receiptNothingFound => 'Paperly hat keine Belegfelder gefunden. Du kannst sie eintippen und trotzdem exportieren.';
+  String get receiptNothingFound =>
+      'Paperly hat keine Belegfelder gefunden. Du kannst sie eintippen und trotzdem exportieren.';
 
   @override
   String get receiptVendor => 'Händler';
@@ -2427,7 +2613,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get annWidth => 'Stärke';
 
   @override
-  String get annHintMarkup => 'Über Text ziehen, um ihn zu markieren. Auf gescannten Seiten wird der gezogene Bereich markiert.';
+  String get annHintMarkup =>
+      'Über Text ziehen, um ihn zu markieren. Auf gescannten Seiten wird der gezogene Bereich markiert.';
 
   @override
   String get annHintDraw => 'Mit dem Finger zeichnen.';
@@ -2475,28 +2662,33 @@ class AppLocalizationsDe extends AppLocalizations {
   String get editExistingTitle => 'Text bearbeiten';
 
   @override
-  String get editExistingBody => 'Änderungen ersetzen diesen Text im PDF. Zeichen, die die Originalschrift nicht enthält, werden in Inter gezeichnet.';
+  String get editExistingBody =>
+      'Änderungen ersetzen diesen Text im PDF. Zeichen, die die Originalschrift nicht enthält, werden in Inter gezeichnet.';
 
   @override
   String get editDeleteText => 'Diesen Text löschen';
 
   @override
-  String get editExistingHint => 'Tippe auf umrahmten Text, um ihn zu ändern, oder ziehe ihn, um ihn zu verschieben.';
+  String get editExistingHint =>
+      'Tippe auf umrahmten Text, um ihn zu ändern, oder ziehe ihn, um ihn zu verschieben.';
 
   @override
   String get editLoadingText => 'Bearbeitbarer Text wird gesucht…';
 
   @override
-  String get editNoTextObjects => 'Kein bearbeitbarer Text auf dieser Seite (vielleicht ein Scan). Nutze stattdessen Text hinzufügen.';
+  String get editNoTextObjects =>
+      'Kein bearbeitbarer Text auf dieser Seite (vielleicht ein Scan). Nutze stattdessen Text hinzufügen.';
 
   @override
-  String get editWhiteoutWarning => 'Abdecken verdeckt Inhalte nur optisch. Zum endgültigen Entfernen nutze Schwärzen.';
+  String get editWhiteoutWarning =>
+      'Abdecken verdeckt Inhalte nur optisch. Zum endgültigen Entfernen nutze Schwärzen.';
 
   @override
   String get editSave => 'Als neues PDF speichern';
 
   @override
-  String get editSelectionHint => 'Ziehen zum Verschieben. Griffe: Größe und Drehung.';
+  String get editSelectionHint =>
+      'Ziehen zum Verschieben. Griffe: Größe und Drehung.';
 
   @override
   String get editTypography => 'Typografie';
@@ -2529,13 +2721,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get formsFlatten => 'Nach dem Ausfüllen reduzieren';
 
   @override
-  String get formsFlattenBody => 'Felder werden Teil der Seite und können nicht mehr bearbeitet werden.';
+  String get formsFlattenBody =>
+      'Felder werden Teil der Seite und können nicht mehr bearbeitet werden.';
 
   @override
   String get formsNoneTitle => 'Keine ausfüllbaren Felder';
 
   @override
-  String get formsNoneBody => 'Dieses PDF hat keine Formularfelder. Du kannst trotzdem mit Text hinzufügen darauf schreiben.';
+  String get formsNoneBody =>
+      'Dieses PDF hat keine Formularfelder. Du kannst trotzdem mit Text hinzufügen darauf schreiben.';
 
   @override
   String get formsOther => 'Weitere Felder';
@@ -2545,7 +2739,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String formsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count ausfüllbare Felder', one: '1 ausfüllbares Feld');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ausfüllbare Felder',
+      one: '1 ausfüllbares Feld',
+    );
     return '$_temp0';
   }
 
@@ -2555,7 +2754,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get redactInfo => 'Markierte Bereiche werden endgültig entfernt. Seiten mit Markierungen werden als Bilder neu aufgebaut, ihr Text ist danach nicht mehr markierbar.';
+  String get redactInfo =>
+      'Markierte Bereiche werden endgültig entfernt. Seiten mit Markierungen werden als Bilder neu aufgebaut, ihr Text ist danach nicht mehr markierbar.';
 
   @override
   String get redactSearchHint => 'Zu schwärzenden Text suchen (Name, Nummer…)';
@@ -2567,7 +2767,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get redactClearAll => 'Alle Markierungen löschen';
 
   @override
-  String get redactHint => 'Ziehen, um einen Bereich zu markieren. Tippe auf eine Markierung, um sie zu entfernen.';
+  String get redactHint =>
+      'Ziehen, um einen Bereich zu markieren. Tippe auf eine Markierung, um sie zu entfernen.';
 
   @override
   String get redactArea => 'Geschwärzter Bereich';
@@ -2580,13 +2781,24 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String redactApply(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Bereiche schwärzen', one: '1 Bereich schwärzen', zero: 'Schwärzen');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Bereiche schwärzen',
+      one: '1 Bereich schwärzen',
+      zero: 'Schwärzen',
+    );
     return '$_temp0';
   }
 
   @override
   String redactMatches(int count, String term) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Treffer für „$term“ markiert', one: '1 Treffer für „$term“ markiert');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Treffer für „$term“ markiert',
+      one: '1 Treffer für „$term“ markiert',
+    );
     return '$_temp0';
   }
 
@@ -2620,7 +2832,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get signTypeHint => 'Namen eingeben';
 
   @override
-  String get signPadLabel => 'Unterschriftenfeld. Zeichne deine Unterschrift mit einem Finger.';
+  String get signPadLabel =>
+      'Unterschriftenfeld. Zeichne deine Unterschrift mit einem Finger.';
 
   @override
   String get signInkColor => 'Tintenfarbe';
@@ -2635,7 +2848,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get signKeep => 'Zur Wiederverwendung auf diesem Gerät speichern';
 
   @override
-  String get signKeepBody => 'Wird privat in Paperly gespeichert. Standardmäßig aus.';
+  String get signKeepBody =>
+      'Wird privat in Paperly gespeichert. Standardmäßig aus.';
 
   @override
   String get signDateStamp => 'Heutiges Datum unter die Unterschrift setzen';
@@ -2656,7 +2870,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get signDeleteSaved => 'Gespeicherte Unterschrift löschen?';
 
   @override
-  String get signDeleteSavedBody => 'Sie wird von diesem Gerät entfernt. Bereits signierte Dokumente ändern sich nicht.';
+  String get signDeleteSavedBody =>
+      'Sie wird von diesem Gerät entfernt. Bereits signierte Dokumente ändern sich nicht.';
 
   @override
   String get signAddNew => 'Neu hinzufügen';
@@ -2665,13 +2880,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get signAddNewBody => 'Zeichnen, tippen oder Foto';
 
   @override
-  String get signNotDigital => 'Bildunterschrift – keine zertifikatsbasierte digitale Signatur.';
+  String get signNotDigital =>
+      'Bildunterschrift – keine zertifikatsbasierte digitale Signatur.';
 
   @override
   String get editDiscardTitle => 'Änderungen verwerfen?';
 
   @override
-  String get editDiscardBody => 'Deine Änderungen wurden nicht gespeichert. Das Original-PDF wird nie verändert.';
+  String get editDiscardBody =>
+      'Deine Änderungen wurden nicht gespeichert. Das Original-PDF wird nie verändert.';
 
   @override
   String get readPlay => 'Abspielen';
@@ -2686,7 +2903,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get readNextSentence => 'Nächster Satz';
 
   @override
-  String get readNoText => 'Diese Seite hat keine Textebene (vielleicht ein Scan). Führe OCR aus, um sie lesbar zu machen.';
+  String get readNoText =>
+      'Diese Seite hat keine Textebene (vielleicht ein Scan). Führe OCR aus, um sie lesbar zu machen.';
 
   @override
   String readNoVoice(String lang) {
@@ -2723,13 +2941,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get compareIdentical => 'Keine Textunterschiede';
 
   @override
-  String get compareIdenticalBody => 'Der Text auf allen Seiten stimmt überein. Bilder und Layout werden nicht verglichen.';
+  String get compareIdenticalBody =>
+      'Der Text auf allen Seiten stimmt überein. Bilder und Layout werden nicht verglichen.';
 
   @override
   String get compareNoTextTitle => 'Nichts zu vergleichen';
 
   @override
-  String get compareNoTextBody => 'Mindestens ein PDF hat keine Textebene (vielleicht ein Scan). Führe zuerst OCR aus.';
+  String get compareNoTextBody =>
+      'Mindestens ein PDF hat keine Textebene (vielleicht ein Scan). Führe zuerst OCR aus.';
 
   @override
   String get compareOnlyOriginal => 'Nur im Original';
@@ -2739,12 +2959,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String compareChanges(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Änderungen', one: '1 Änderung');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Änderungen',
+      one: '1 Änderung',
+    );
     return '$_temp0';
   }
 
   @override
-  String get compareSemantics => 'Unterschiede: Hinzugefügter Text ist grün markiert, entfernter Text rot durchgestrichen.';
+  String get compareSemantics =>
+      'Unterschiede: Hinzugefügter Text ist grün markiert, entfernter Text rot durchgestrichen.';
 
   @override
   String tablesScanning(int n, int total) {
@@ -2753,7 +2979,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String tablesExport(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Tabellen als CSV exportieren', one: '1 Tabelle als CSV exportieren', zero: 'CSV exportieren');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tabellen als CSV exportieren',
+      one: '1 Tabelle als CSV exportieren',
+      zero: 'CSV exportieren',
+    );
     return '$_temp0';
   }
 
@@ -2768,19 +3000,22 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get tablesHint => 'Tabellen werden anhand der Textausrichtung erkannt. Prüfe die Vorschau; tippe auf eine Tabelle, um sie ein- oder auszuschließen.';
+  String get tablesHint =>
+      'Tabellen werden anhand der Textausrichtung erkannt. Prüfe die Vorschau; tippe auf eine Tabelle, um sie ein- oder auszuschließen.';
 
   @override
   String get tablesNoneTitle => 'Keine Tabellen gefunden';
 
   @override
-  String get tablesNoneBody => 'Im Text dieses PDFs wurden keine ausgerichteten Zeilen und Spalten erkannt.';
+  String get tablesNoneBody =>
+      'Im Text dieses PDFs wurden keine ausgerichteten Zeilen und Spalten erkannt.';
 
   @override
   String get tablesNoTextTitle => 'Kein Text zum Analysieren';
 
   @override
-  String get tablesNoTextBody => 'Dieses PDF hat keine Textebene (vielleicht ein Scan). Führe zuerst OCR aus und versuche es dann erneut.';
+  String get tablesNoTextBody =>
+      'Dieses PDF hat keine Textebene (vielleicht ein Scan). Führe zuerst OCR aus und versuche es dann erneut.';
 
   @override
   String get aiTitle => 'Frag dein PDF';
@@ -2806,10 +3041,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiModeLocal => 'Private Suche auf dem Gerät';
 
   @override
-  String get aiModeLocalBody => 'Nichts verlässt dein Smartphone. Antworten sind zitierte Passagen aus dem Dokument mit Seitenzahl – kein KI-generierter Text.';
+  String get aiModeLocalBody =>
+      'Nichts verlässt dein Smartphone. Antworten sind zitierte Passagen aus dem Dokument mit Seitenzahl – kein KI-generierter Text.';
 
   @override
-  String get aiModeLocalBodyCanEnable => 'Nichts verlässt dein Smartphone. Antworten sind zitierte Passagen mit Seitenzahl. Aktiviere Paperly AI für ausformulierte Antworten.';
+  String get aiModeLocalBodyCanEnable =>
+      'Nichts verlässt dein Smartphone. Antworten sind zitierte Passagen mit Seitenzahl. Aktiviere Paperly AI für ausformulierte Antworten.';
 
   @override
   String get aiModeCloud => 'Paperly AI ist aktiv';
@@ -2862,22 +3099,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiFindNone => 'Nichts gefunden.';
 
   @override
-  String get aiPromptSummary => 'Fasse dieses Dokument in ein paar kurzen Absätzen zusammen.';
+  String get aiPromptSummary =>
+      'Fasse dieses Dokument in ein paar kurzen Absätzen zusammen.';
 
   @override
-  String get aiPromptRisks => 'Was sind die wichtigsten Risiken, Pflichten und Fristen in diesem Dokument?';
+  String get aiPromptRisks =>
+      'Was sind die wichtigsten Risiken, Pflichten und Fristen in diesem Dokument?';
 
   @override
-  String get aiPromptStudy => 'Erstelle Lernkarten (Frage und Antwort) aus diesem Dokument.';
+  String get aiPromptStudy =>
+      'Erstelle Lernkarten (Frage und Antwort) aus diesem Dokument.';
 
   @override
-  String get aiPromptTranslate => 'Übersetze den wesentlichen Inhalt dieses Dokuments.';
+  String get aiPromptTranslate =>
+      'Übersetze den wesentlichen Inhalt dieses Dokuments.';
 
   @override
   String get aiInputHint => 'Frag alles zu diesem Dokument';
 
   @override
-  String get aiInputHintLocal => 'Dieses Dokument durchsuchen (z. B. Zahlungsverzug)';
+  String get aiInputHintLocal =>
+      'Dieses Dokument durchsuchen (z. B. Zahlungsverzug)';
 
   @override
   String get aiSend => 'Senden';
@@ -2892,16 +3134,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiPassagesIntro => 'Passendste Passagen:';
 
   @override
-  String get aiNoMatches => 'Keine Passage enthält diese Wörter. Versuche andere Begriffe.';
+  String get aiNoMatches =>
+      'Keine Passage enthält diese Wörter. Versuche andere Begriffe.';
 
   @override
   String get aiNoTextTitle => 'Kein Text zum Durchsuchen';
 
   @override
-  String get aiNoTextBody => 'Dieses PDF hat keine Textebene (vielleicht ein Scan). Führe zuerst OCR aus.';
+  String get aiNoTextBody =>
+      'Dieses PDF hat keine Textebene (vielleicht ein Scan). Führe zuerst OCR aus.';
 
   @override
-  String get aiGeneratedNote => 'Von KI aus den zitierten Seiten erstellt. Prüfe wichtige Details im Dokument.';
+  String get aiGeneratedNote =>
+      'Von KI aus den zitierten Seiten erstellt. Prüfe wichtige Details im Dokument.';
 
   @override
   String get aiListen => 'Anhören';
@@ -2918,13 +3163,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get webDownloading => 'Seite wird geladen und gerendert…';
 
   @override
-  String get webInvalidUrl => 'Gib eine Webadresse ein, z. B. example.com/seite';
+  String get webInvalidUrl =>
+      'Gib eine Webadresse ein, z. B. example.com/seite';
 
   @override
-  String get webPrivacy => 'Dein Smartphone lädt die Seite direkt. Paperly-Server sind nicht beteiligt.';
+  String get webPrivacy =>
+      'Dein Smartphone lädt die Seite direkt. Paperly-Server sind nicht beteiligt.';
 
   @override
-  String get webLimits => 'Seiten, die eine Anmeldung erfordern oder Inhalte per Skript aufbauen, werden eventuell unvollständig dargestellt. Prüfe das Ergebnis vor dem Teilen.';
+  String get webLimits =>
+      'Seiten, die eine Anmeldung erfordern oder Inhalte per Skript aufbauen, werden eventuell unvollständig dargestellt. Prüfe das Ergebnis vor dem Teilen.';
 
   @override
   String get convertRun => 'Konvertieren';
@@ -2933,7 +3181,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get convertUploading => 'Wird hochgeladen und konvertiert…';
 
   @override
-  String get convertChooseOffice => 'Word-, Excel- oder PowerPoint-Datei wählen';
+  String get convertChooseOffice =>
+      'Word-, Excel- oder PowerPoint-Datei wählen';
 
   @override
   String get convertConsentTitle => 'Diese Datei zur Konvertierung hochladen?';
@@ -2943,7 +3192,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Office-Konvertierung läuft auf dem Paperly-Server. Die Datei wird verschlüsselt übertragen, konvertiert, an dich zurückgegeben und sofort vom Server gelöscht. Sie wird für nichts anderes verwendet.';
 
   @override
-  String get convertPrivacy => 'Die Konvertierung erfolgt auf dem Paperly-Server, nachdem du dem Upload zugestimmt hast. Alles andere in Paperly bleibt auf deinem Smartphone.';
+  String get convertPrivacy =>
+      'Die Konvertierung erfolgt auf dem Paperly-Server, nachdem du dem Upload zugestimmt hast. Alles andere in Paperly bleibt auf deinem Smartphone.';
 
   @override
   String get toolCropPages => 'Seiten zuschneiden';
@@ -2961,7 +3211,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cropThisPage => 'Diese Seite';
 
   @override
-  String get cropInfo => 'Ziehe den Rahmen oder seine Ecken. Zuschneiden blendet aus, was außerhalb liegt; dieser Inhalt bleibt in der Datei.';
+  String get cropInfo =>
+      'Ziehe den Rahmen oder seine Ecken. Zuschneiden blendet aus, was außerhalb liegt; dieser Inhalt bleibt in der Datei.';
 
   @override
   String get cropReset => 'Ganze Seite';
@@ -2996,7 +3247,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsSaveLocationBoth => 'Bibliothek + Downloads';
 
   @override
-  String get settingsNeedsAndroid10 => 'Eine Kopie in Downloads zu speichern erfordert Android 10 oder neuer.';
+  String get settingsNeedsAndroid10 =>
+      'Eine Kopie in Downloads zu speichern erfordert Android 10 oder neuer.';
 
   @override
   String get topUpgrade => 'UPGRADE';
@@ -3050,13 +3302,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get scanCopyContact => 'Kontakt kopieren';
 
   @override
-  String get scanContactCopied => 'Kontakt kopiert. In der Kontakte-App einfügen.';
+  String get scanContactCopied =>
+      'Kontakt kopiert. In der Kontakte-App einfügen.';
 
   @override
-  String get scanNoContactFields => 'Auf dieser Karte wurden keine Kontaktdaten erkannt.';
+  String get scanNoContactFields =>
+      'Auf dieser Karte wurden keine Kontaktdaten erkannt.';
 
   @override
-  String get errCloudNotConfigured => 'Dafür wird Cloud-KI benötigt, die in dieser Paperly-Version noch nicht eingerichtet ist.';
+  String get errCloudNotConfigured =>
+      'Dafür wird Cloud-KI benötigt, die in dieser Paperly-Version noch nicht eingerichtet ist.';
 
   @override
   String get toolTasks => 'Aufgaben & Fristen';
@@ -3150,11 +3405,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiFactFound => 'Im Dokument gefunden';
 
   @override
-  String get aiTasksNone => 'In diesem Dokument wurden keine ausdrücklichen Aufgaben oder Fristen gefunden.';
+  String get aiTasksNone =>
+      'In diesem Dokument wurden keine ausdrücklichen Aufgaben oder Fristen gefunden.';
 
   @override
   String aiTasksCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Aufgaben gefunden', one: '1 Aufgabe gefunden');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Aufgaben gefunden',
+      one: '1 Aufgabe gefunden',
+    );
     return '$_temp0';
   }
 
@@ -3171,7 +3432,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiTaskSource => 'Quelle';
 
   @override
-  String get aiSummaryLocalNote => 'Auf deinem Gerät gelesen: Angaben und Sätze aus dem Dokument mit Seitenzahlen. Aktiviere Paperly AI für eine geschriebene Zusammenfassung.';
+  String get aiSummaryLocalNote =>
+      'Auf deinem Gerät gelesen: Angaben und Sätze aus dem Dokument mit Seitenzahlen. Aktiviere Paperly AI für eine geschriebene Zusammenfassung.';
 
   @override
   String get aiSummaryLocalNoCloud =>
@@ -3190,7 +3452,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cloudLearnMore => 'Mehr erfahren';
 
   @override
-  String get translateNotConfigured => 'Die Cloud-Übersetzung ist noch nicht eingerichtet.';
+  String get translateNotConfigured =>
+      'Die Cloud-Übersetzung ist noch nicht eingerichtet.';
 
   @override
   String get translateScopeText => 'Text';
@@ -3217,7 +3480,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get translateSaveAsPdf => 'Als PDF speichern';
 
   @override
-  String get studyNotConfigured => 'Lernwerkzeuge brauchen Cloud-KI, die noch nicht eingerichtet ist.';
+  String get studyNotConfigured =>
+      'Lernwerkzeuge brauchen Cloud-KI, die noch nicht eingerichtet ist.';
 
   @override
   String get studyNotes => 'Notizen';
@@ -3277,26 +3541,32 @@ class AppLocalizationsDe extends AppLocalizations {
   String get convertCloudHigh => 'Paperly Cloud · hohe Genauigkeit';
 
   @override
-  String get convertNeedsCloud => 'Diese Konvertierung erfordert Paperly Cloud.';
+  String get convertNeedsCloud =>
+      'Diese Konvertierung erfordert Paperly Cloud.';
 
   @override
   String get convertFidelityBasic =>
       'Auf deinem Handy konvertiert: Text, Überschriften, Listen, Tabellen und Bilder bleiben erhalten. Genaue Schriften und Positionen können abweichen (einfaches Layout).';
 
   @override
-  String get convertFidelityTables => 'Auf deinem Handy konvertiert: Tabellen im PDF werden zu Tabellenblättern. Text außerhalb von Tabellen ist nicht enthalten.';
+  String get convertFidelityTables =>
+      'Auf deinem Handy konvertiert: Tabellen im PDF werden zu Tabellenblättern. Text außerhalb von Tabellen ist nicht enthalten.';
 
   @override
-  String get convertFidelityText => 'Auf deinem Handy konvertiert: nur bearbeitbarer Text. Layout, Bilder und Tabellen bleiben nicht erhalten.';
+  String get convertFidelityText =>
+      'Auf deinem Handy konvertiert: nur bearbeitbarer Text. Layout, Bilder und Tabellen bleiben nicht erhalten.';
 
   @override
-  String get convertFidelityImages => 'Auf deinem Handy konvertiert: eine Folie pro Seite, als Bild. Sieht gleich aus, ist aber nicht bearbeitbar.';
+  String get convertFidelityImages =>
+      'Auf deinem Handy konvertiert: eine Folie pro Seite, als Bild. Sieht gleich aus, ist aber nicht bearbeitbar.';
 
   @override
-  String get convertFidelityHigh => 'Hohe Genauigkeit mit Paperly Cloud: Die Datei wird hochgeladen, konvertiert und danach gelöscht.';
+  String get convertFidelityHigh =>
+      'Hohe Genauigkeit mit Paperly Cloud: Die Datei wird hochgeladen, konvertiert und danach gelöscht.';
 
   @override
-  String get convertUnsupported => 'Dieser Dateityp kann nicht konvertiert werden.';
+  String get convertUnsupported =>
+      'Dieser Dateityp kann nicht konvertiert werden.';
 
   @override
   String get convertConverting => 'Wird konvertiert…';

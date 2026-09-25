@@ -4,45 +4,45 @@ Truthful map of every tool. **Tested** legend: `device` = automated test on the 
 engines; `unit` = host unit/widget test of the logic; `release` = exercised in the minified release APK;
 `manual` = exercised by hand on the emulator; `—` = not tested.
 
-State below: **audit baseline (2026-09-25, before the fix pass)**. The "After fixes" column is updated as work lands.
+Columns 3–10: **audit baseline (2026-09-25, before the fix pass)**. Last column: **state after the fix pass**, with how it was verified (details in `docs/TEST_REPORT.md`).
 
 | Feature | Screen / route | Implemented | Functional | Provider | Offline | Cloud | Requires API | Tested | Notes | After fixes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| PDF Reader | `/viewer` | Yes | Yes | pdfrx (PDFium) | Yes | No | No | manual | search, outline, bookmarks, thumbnails, print | |
-| Reading mode / Night filter | `/viewer?reading=1` | Yes | Yes | pdfrx | Yes | No | No | manual | | |
-| Read Aloud | `/read-aloud` | Yes | Yes | Android TTS | Yes | No | No | unit (splitter), manual | needs an installed voice | |
-| Scan to PDF (+batch, ID, receipt, book) | `/scanner` | Yes | Yes | pure-Dart detection + `image` | Yes | No | No | unit (detection/processing) | detection assumes bright page on darker background; no corner smoothing; book = no dewarp | |
-| Image → PDF | `/image-to-pdf` | Yes | Yes | `pdf` package | Yes | No | No | device (via engine), release | | |
-| Text → PDF | `/text-to-pdf` | Yes | Yes | `pdf` package | Yes | No | No | manual | | |
-| Web page → PDF | `/web-to-pdf` | Yes | Yes | Android WebView print | Needs internet | No | No | device, release | | |
-| Edit text (existing) | `/editor` | Yes | Partly | PDFium | Yes | No | No | device | new glyphs fall back to Inter Regular (style not preserved) | |
-| Add text / image / shape | `/editor` | Yes | Partly | PDFium | Yes | No | No | device | selection/resize only bottom-right; no rotate; shapes rect/ellipse/line/arrow only; undo floods on drag | |
-| Annotate | `/annotate` | Yes | Yes | PDFium annotations | Yes | No | No | device, manual | | |
-| Whiteout | `/annotate?tool=whiteout` | Yes | Yes | PDFium | Yes | No | No | device | visual only (labelled) | |
-| Sign | `/sign` | Yes | Yes | PDFium image | Yes | No | No | manual | image signature (labelled) | |
-| Fill forms | `/forms` | Yes | Yes | Syncfusion | Yes | No | No | device | | |
-| Merge / Split / Extract / Organize | `/merge` `/split` `/organize` | Yes | Yes | pdfrx | Yes | No | No | device | | |
-| Crop pages | `/crop` | Yes | Yes | PDFium CropBox | Yes | No | No | device | | |
-| Compress | `/compress` | Yes | Yes | Syncfusion / raster | Yes | No | No | device | | |
-| Flatten / Repair | `/flatten` `/repair` | Yes | Yes | Syncfusion / pdfrx | Yes | No | No | device | | |
-| PDF → JPG / PNG / Text | `/pdf-to-image` `/pdf-to-text` | Yes | Yes | pdfrx | Yes | No | No | manual | | |
-| **Office → PDF** | `/convert` | UI + HTTP client | **No** | Remote (none deployed) | No | Yes | Conversion server | — | tool greyed out ("needs cloud service") | |
-| **PDF → Office** | `/convert?dir=from_pdf` | UI + HTTP client | **No** | Remote (none deployed) | No | Yes | Conversion server | — | greyed out | |
-| Protect / Unlock / Metadata | `/protect` `/unlock` `/metadata` | Yes | Yes | Syncfusion / pdfrx | Yes | No | No | device | | |
-| Redact (true) | `/redact` | Yes | Yes | raster + verify | Yes | No | No | device | | |
-| Watermark / Page numbers / Header-footer / Stamps | `/design` | Yes | Yes | Syncfusion | Yes | No | No | device, unit | | |
-| OCR text / Searchable PDF | `/ocr` | Yes | Yes | ML Kit (Latin) + Tesseract (Arabic) | Yes | No | No | device, release | Arabic digits weak (fast model) | |
-| Receipt extraction | `/receipt` | Yes | Yes | regex parser | Yes | No | No | unit | | |
-| Compare PDFs | `/compare` | Yes | Yes | Myers word diff | Yes | No | No | unit | | |
-| Extract tables | `/tables` | Yes | Yes | column heuristic | Yes | No | No | unit, manual | | |
-| **Summarize** | `/ai/summary` | UI | **No (not a summary)** | local TF-IDF sentence picking | Yes | — | — | unit | shows 7 verbatim sentences | |
-| **Find action items** (Home) | `/ai/summary?focus=actions` | UI | **No (looks like summary)** | keyword filter | Yes | — | — | — | same card as summary | |
-| Ask PDF | `/ai/ask` | Yes | Retrieval only | BM25 passages | Yes | — | — | unit, manual | no written answers | |
-| **Translate** | `/ai/translate` | HTTP client only | **No** | none | No | Yes | AI backend | — | greyed out | |
-| **AI Study** | `/ai/study` | HTTP client only | **No** | none | No | Yes | AI backend | — | greyed out | |
-| **Ask across PDFs** | `/ai/multi` | Local retrieval only | **No** | none | — | Yes | AI backend | — | greyed out | |
-| Premium (Play Billing) | `/premium` | Yes | Needs Play products | in_app_purchase | — | Play | Play Console products | unit (gate) | | |
-| Rewarded ad (+2 credits) | reward sheet | Yes | Yes | AdMob | No | — | AdMob ids | unit, widget | | |
-| Interstitial ads | success "Done" | Yes | **Effectively never** | AdMob | No | — | AdMob ids | unit (policy) | one per install; only via Done; see ADS_AUDIT.md | |
-| Global search | `/search` | Yes | Partly | Drift + title match | Yes | No | No | — | no tool keywords/accents; stream per keystroke | |
-| Auto-purge temp files | Settings | Yes | Partly | startup sweep | Yes | No | No | — | deletes all of `cache/work` at startup, no age rule, misses picker cache | |
+| PDF Reader | `/viewer` | Yes | Yes | pdfrx (PDFium) | Yes | No | No | manual | search, outline, bookmarks, thumbnails, print || Unchanged. Viewer cache audited (pdfrx 100 MB memory cache + disk thumbnails) |
+| Reading mode / Night filter | `/viewer?reading=1` | Yes | Yes | pdfrx | Yes | No | No | manual | || Unchanged |
+| Read Aloud | `/read-aloud` | Yes | Yes | Android TTS | Yes | No | No | unit (splitter), manual | needs an installed voice || Unchanged |
+| Scan to PDF (+batch, ID, receipt, book) | `/scanner` | Yes | Yes | pure-Dart detection + `image` | Yes | No | No | unit (detection/processing) | detection assumes bright page on darker background; no corner smoothing; book = no dewarp || Edge/Hough quad detector + region fallback, per-side scoring, corner smoothing, ~6.7 fps, receipt/card options, Document filter, photo-safe shadow removal, business-card contact (vCard copy), post-scan actions · unit + robust synthetic tests; live camera not exercised on the emulator |
+| Image → PDF | `/image-to-pdf` | Yes | Yes | `pdf` package | Yes | No | No | device (via engine), release | || Picker copies discarded after import |
+| Text → PDF | `/text-to-pdf` | Yes | Yes | `pdf` package | Yes | No | No | manual | || Used for the device ad tests (release, 5 exports) |
+| Web page → PDF | `/web-to-pdf` | Yes | Yes | Android WebView print | Needs internet | No | No | device, release | || http:// upgraded to https:// (cleartext forbidden in release) |
+| Edit text (existing) | `/editor` | Yes | Partly | PDFium | Yes | No | No | device | new glyphs fall back to Inter Regular (style not preserved) || Font traits read (name/weight/italic/flags/colour/matrix/render mode); closest face on replace (Times/Courier variants, Inter + slant, Noto Arabic); preview in source style · unit + device |
+| Add text / image / shape | `/editor` | Yes | Partly | PDFium | Yes | No | No | device | selection/resize only bottom-right; no rotate; shapes rect/ellipse/line/arrow only; undo floods on drag || Select on insert, drag anywhere, 8 resize + rotate handles on rotated items, 8 shapes with stroke/fill/opacity, true z-order, duplicate / forward / backward, gesture = 1 undo step, "Move" tab removed · unit + device export (rotated text/image/shapes) |
+| Annotate | `/annotate` | Yes | Yes | PDFium annotations | Yes | No | No | device, manual | || Shapes are now page content (fill/opacity/rotation render identically everywhere); markup/ink/notes still annotations |
+| Whiteout | `/annotate?tool=whiteout` | Yes | Yes | PDFium | Yes | No | No | device | visual only (labelled) || Resizable via handles |
+| Sign | `/sign` | Yes | Yes | PDFium image | Yes | No | No | manual | image signature (labelled) || Signatures get resize/rotate handles; one undo step per drag |
+| Fill forms | `/forms` | Yes | Yes | Syncfusion | Yes | No | No | device | || Unchanged |
+| Merge / Split / Extract / Organize | `/merge` `/split` `/organize` | Yes | Yes | pdfrx | Yes | No | No | device | || Unchanged |
+| Crop pages | `/crop` | Yes | Yes | PDFium CropBox | Yes | No | No | device | || Unchanged |
+| Compress | `/compress` | Yes | Yes | Syncfusion / raster | Yes | No | No | device | || Unchanged |
+| Flatten / Repair | `/flatten` `/repair` | Yes | Yes | Syncfusion / pdfrx | Yes | No | No | device | || Unchanged |
+| PDF → JPG / PNG / Text | `/pdf-to-image` `/pdf-to-text` | Yes | Yes | pdfrx | Yes | No | No | manual | || Unchanged |
+| **Office → PDF** | `/convert` | UI + HTTP client | **No** | Remote (none deployed) | No | Yes | Conversion server | — | tool greyed out ("needs cloud service") || **Yes on-device** for DOCX/XLSX/PPTX (basic layout, stated up front); DOC/XLS/PPT/ODF/RTF + high fidelity via Paperly Cloud (Gotenberg) when configured, else "This conversion requires Paperly Cloud." · unit + device |
+| **PDF → Office** | `/convert?dir=from_pdf` | UI + HTTP client | **No** | Remote (none deployed) | No | Yes | Conversion server | — | greyed out || **Yes on-device**: DOCX (editable text only), XLSX (detected tables), PPTX (pages as pictures), each stated before converting · unit + device + release UI (PDF → DOCX); PPTX to open in PowerPoint pending |
+| Protect / Unlock / Metadata | `/protect` `/unlock` `/metadata` | Yes | Yes | Syncfusion / pdfrx | Yes | No | No | device | || Unchanged |
+| Redact (true) | `/redact` | Yes | Yes | raster + verify | Yes | No | No | device | || Unchanged |
+| Watermark / Page numbers / Header-footer / Stamps | `/design` | Yes | Yes | Syncfusion | Yes | No | No | device, unit | || Stamps rotate/resize on the canvas |
+| OCR text / Searchable PDF | `/ocr` | Yes | Yes | ML Kit (Latin) + Tesseract (Arabic) | Yes | No | No | device, release | Arabic digits weak (fast model) || "No text" errors now say which case (OCR found nothing / no text layer / no tables) |
+| Receipt extraction | `/receipt` | Yes | Yes | regex parser | Yes | No | No | unit | || Invoice number: first keyword match that contains a digit |
+| Compare PDFs | `/compare` | Yes | Yes | Myers word diff | Yes | No | No | unit | || Unchanged |
+| Extract tables | `/tables` | Yes | Yes | column heuristic | Yes | No | No | unit, manual | || Same detector feeds PDF → XLSX |
+| **Summarize** | `/ai/summary` | UI | **No (not a summary)** | local TF-IDF sentence picking | Yes | — | — | unit | shows 7 verbatim sentences || **Structured, type-aware** (12 types, key facts with page chips, "Not specified", key sentences) on-device; written overview/key points with Cloud AI (map→reduce for long docs) · unit + device + release UI |
+| **Find action items** (Home) | `/ai/summary?focus=actions` | UI | **No (looks like summary)** | keyword filter | Yes | — | — | — | same card as summary || Renamed **Tasks & Deadlines** (`/ai/tasks`, tool + Home chip + post-scan): Task / Responsible / Deadline / Amount / Source; exact empty message · unit + device + release UI |
+| Ask PDF | `/ai/ask` | Yes | Retrieval only | BM25 passages | Yes | — | — | unit, manual | no written answers || "Found in the document" facts + passages on-device; cited written answers with Cloud AI · unit |
+| **Translate** | `/ai/translate` | HTTP client only | **No** | none | No | Yes | AI backend | — | greyed out || Real screen (text / page / document → EN FR AR ES DE IT, save as PDF); "Cloud translation isn't configured yet." without Cloud AI · widget + release UI |
+| **AI Study** | `/ai/study` | HTTP client only | **No** | none | No | Yes | AI backend | — | greyed out || Real screen (notes, flashcards, scored quiz, Q&A, glossary, explain; page / range / document); needs Cloud AI (says so) · unit (mock) |
+| **Ask across PDFs** | `/ai/multi` | Local retrieval only | **No** | none | — | Yes | AI backend | — | greyed out || Balanced multi-document retrieval with document · page labels; written answers with Cloud AI · unit |
+| Premium (Play Billing) | `/premium` | Yes | Needs Play products | in_app_purchase | — | Play | Play Console products | unit (gate) | || Unchanged (needs Play product ids) |
+| Rewarded ad (+2 credits) | reward sheet | Yes | Yes | AdMob | No | — | AdMob ids | unit, widget | || Verified in release on device with Google test units: offer → ad → +2 via callback → export continues; 90 s interstitial cooldown after it |
+| Interstitial ads | success "Done" | Yes | **Effectively never** | AdMob | No | — | AdMob ids | unit (policy) | one per install; only via Done; see ADS_AUDIT.md || **Working**: 30 s session rule (once/session) + 3/5/7 count rule at safe transitions, preloaded, premium/config suppression · unit + widget + release on device (session ad after 30 s, count ads after #3 and #5 Done/Back, none before save) |
+| Global search | `/search` | Yes | Partly | Drift + title match | Yes | No | No | — | no tool keywords/accents; stream per keystroke || Tools first + instant, files debounced 200 ms, keywords in 6 languages, accent/case/Arabic-diacritic folding, from Home/Files/Tools · unit + release ("shrink" → Compress) |
+| Auto-purge temp files | Settings | Yes | Partly | startup sweep | Yes | No | No | — | deletes all of `cache/work` at startup, no age rule, misses picker cache || TemporaryFileManager: managed dirs only, 24 h rule at start/resume, picker copies discarded at once, real size readout, never library/signatures/originals · unit |
