@@ -20,6 +20,16 @@ String mimeFor(String path) => switch (p.extension(path).toLowerCase()) {
   '.webp' => 'image/webp',
   '.txt' => 'text/plain',
   '.csv' => 'text/csv',
+  '.docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  '.pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  '.doc' => 'application/msword',
+  '.xls' => 'application/vnd.ms-excel',
+  '.ppt' => 'application/vnd.ms-powerpoint',
+  '.odt' => 'application/vnd.oasis.opendocument.text',
+  '.ods' => 'application/vnd.oasis.opendocument.spreadsheet',
+  '.odp' => 'application/vnd.oasis.opendocument.presentation',
+  '.rtf' => 'application/rtf',
   _ => 'application/octet-stream',
 };
 

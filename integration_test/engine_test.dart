@@ -7,6 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:integration_test/integration_test.dart';
+import 'package:paperly/core/ai/ai_models.dart';
+import 'package:paperly/core/ai/ai_service.dart';
+import 'package:paperly/core/ai/doc_index.dart';
+import 'package:paperly/core/conversion/conversion_provider.dart';
+import 'package:paperly/core/conversion/ooxml.dart';
 import 'package:paperly/core/ocr/ocr_service.dart';
 import 'package:paperly/core/ocr/searchable_pdf.dart';
 import 'package:paperly/core/pdf/image_pdf.dart';
@@ -257,5 +262,83 @@ void main() {
     expect(r.left, closeTo(20, 4), reason: 'x relative to the visible (cropped) page');
     expect(r.bottom, closeTo(30 + 14 * .9, 5), reason: 'baseline relative to the visible page');
     await od.dispose();
+  });
+
+  testWidgets('conversion on device: DOCX → PDF keeps text; PDF → DOCX / XLSX / PPTX are readable', (t) async {
+    const conv = LocalDocumentConversionProvider();
+    // DOCX → PDF
+    final docx = await write(
+      'c.docx',
+      writeDocx([
+        ['Quarterly PAPERLY report', 'Revenue grew twelve percent.'],
+        ['Second page conclusion'],
+      ]),
+    );
+    final fromDocx = await conv.convert(File(docx), DocFormat.docx, DocFormat.pdf);
+    final docxText = (await texts(fromDocx)).join(' ');
+    expect(docxText, contains('PAPERLY'));
+    expect(docxText, contains('conclusion'));
+
+    // A PDF with a real table, then PDF → XLSX / DOCX / PPTX.
+    final tableDoc = pw.Document();
+    tableDoc.addPage(
+      pw.Page(
+        build: (_) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Text('Order summary PAPERLY', style: const pw.TextStyle(fontSize: 18)),
+            pw.SizedBox(height: 20),
+            pw.TableHelper.fromTextArray(
+              data: const [
+                ['Item', 'Qty', 'Price'],
+                ['Paper', '10', '4.50'],
+                ['Toner', '2', '39.00'],
+                ['Stapler', '1', '12.00'],
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+    final pdf = await write('table.pdf', await tableDoc.save());
+    final sheets = readXlsx(await conv.convert(File(pdf), DocFormat.pdf, DocFormat.xlsx));
+    expect(sheets.expand((s) => s.rows).expand((r) => r), containsAll(['Qty', 'Toner', '39.00']));
+    final blocks = readDocx(await conv.convert(File(pdf), DocFormat.pdf, DocFormat.docx));
+    expect(blocks.whereType<ParaBlock>().map((b) => b.text).join(' '), contains('Order summary PAPERLY'));
+    final slides = readPptx(await conv.convert(File(pdf), DocFormat.pdf, DocFormat.pptx));
+    expect(slides, hasLength(1));
+    expect(slides.single.images.single.length, greaterThan(1000), reason: 'page rendered as a picture');
+  });
+
+  testWidgets('AI on device: analyzer and tasks on text extracted from a real PDF', (t) async {
+    final doc = pw.Document();
+    doc.addPage(
+      pw.Page(
+        build: (_) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Text('INVOICE'),
+            pw.Text('Invoice No: INV-2026-0142'),
+            pw.Text('Bill to: Acme Trading Ltd'),
+            pw.Text('Total due 1,785.00 EUR'),
+            pw.Text('Due date: 03/10/2026'),
+            pw.Text('Please pay within 30 days by bank transfer.'),
+          ],
+        ),
+      ),
+    );
+    final bytes = await doc.save();
+    final pd = await PdfDocument.openData(bytes);
+    final pages = [for (final p in pd.pages) await pageText(p)];
+    await pd.dispose();
+    final corpus = AiCorpus(['invoice.pdf'], [pages]);
+    final s = await const LocalAnalysisProvider().summarize(corpus, locale: 'en');
+    String? f(FieldKey k) => s.fields.firstWhere((x) => x.key == k).value;
+    expect(s.type, DocType.invoice);
+    expect(f(FieldKey.invoiceNumber), 'INV-2026-0142');
+    expect(f(FieldKey.total), '1,785.00');
+    expect(f(FieldKey.dueDate), '03/10/2026');
+    final tasks = await const LocalAnalysisProvider().extractTasks(corpus, locale: 'en');
+    expect(tasks.map((t) => t.deadline), containsAll(['within 30 days', '03/10/2026']), reason: 'the payment request and the invoice due date');
   });
 }

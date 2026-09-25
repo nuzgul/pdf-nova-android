@@ -40,8 +40,13 @@ Future<List<Document>> importFromDevice(BuildContext context, WidgetRef ref, {bo
 }
 
 void openDocument(BuildContext context, Document d, {bool reading = false}) {
-  if (!isPdf(d)) {
+  if (d.mimeType.startsWith('image/')) {
     context.push('/image?doc=${d.id}');
+    return;
+  }
+  if (!isPdf(d)) {
+    // Word / Excel / PowerPoint / text results: hand them to an app that edits them (Word, Docs, Sheets…).
+    shareFiles(context, [d.path]);
     return;
   }
   context.push('/viewer?doc=${d.id}${reading ? '&reading=1' : ''}');

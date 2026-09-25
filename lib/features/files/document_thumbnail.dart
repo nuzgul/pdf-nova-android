@@ -127,7 +127,8 @@ class _DocumentThumbnailState extends State<DocumentThumbnail> {
       );
     }
     if (doc.mimeType != 'application/pdf') {
-      return PaperlyThumbPlaceholder(label: doc.mimeType == 'text/csv' ? 'CSV' : 'TXT', accent: c.success);
+      final ext = p.extension(doc.path).replaceFirst('.', '').toUpperCase();
+      return PaperlyThumbPlaceholder(label: ext.isEmpty || ext.length > 4 ? 'FILE' : ext, accent: c.success);
     }
     if (doc.encrypted) {
       return Stack(

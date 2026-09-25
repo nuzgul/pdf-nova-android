@@ -30,6 +30,8 @@ void main() {
     expect(await db.select(db.documents).get(), isEmpty);
     final ok = await repo.saveBytes('fine'.codeUnits, 'notes.txt', sourceType: SourceType.converted);
     expect(File(ok.path).readAsStringSync(), 'fine');
+    expect(mimeFor('Report.docx'), contains('wordprocessingml'), reason: 'Office results are typed, not octet-stream');
+    expect(mimeFor('Sheet.xlsx'), contains('spreadsheetml'));
   });
 
   test('sanitizeFileName blocks traversal, control and reserved characters', () {
