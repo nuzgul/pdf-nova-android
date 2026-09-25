@@ -12,6 +12,10 @@ abstract final class AppConfig {
   /// keeps casual scripts off the backend. Real protection: Play Integrity / App Check + rate limits (CLOUD_SETUP.md).
   static const appToken = String.fromEnvironment('PAPERLY_APP_TOKEN');
 
+  /// Characters of document text per cloud AI request. 60k suits paid models; free tiers with small
+  /// tokens-per-minute budgets (Groq free: 8K/min) need ~9k. Longer documents are split and merged either way.
+  static const aiMaxChars = int.fromEnvironment('PAPERLY_AI_MAX_CHARS', defaultValue: 60000);
+
   /// Google Play subscription product ids. Empty = billing not configured (no fake prices).
   static const proMonthlyId = String.fromEnvironment('PAPERLY_PRO_MONTHLY_ID');
   static const proYearlyId = String.fromEnvironment('PAPERLY_PRO_YEARLY_ID');

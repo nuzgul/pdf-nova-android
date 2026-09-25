@@ -268,7 +268,7 @@ class CloudAiProvider implements AiProvider {
 /// The cloud provider for this build, or null when none is configured (the UI then says so).
 /// Production: PAPERLY_API_BASE_URL (Paperly backend). Debug builds only: a developer key (insecure).
 AiProvider? createCloudProvider() {
-  if (AppConfig.aiBaseUrl.isNotEmpty) return CloudAiProvider(BackendTransport(AppConfig.aiBaseUrl));
+  if (AppConfig.aiBaseUrl.isNotEmpty) return CloudAiProvider(BackendTransport(AppConfig.aiBaseUrl), maxChars: AppConfig.aiMaxChars);
   if (DevAiConfig.enabled) return CloudAiProvider(DirectDevTransport(DevAiConfig.vendor, DevAiConfig.key, DevAiConfig.model));
   return null;
 }

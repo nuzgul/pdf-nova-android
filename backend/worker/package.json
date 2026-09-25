@@ -1,0 +1,13 @@
+{
+  "name": "paperly-api-worker",
+  "private": true,
+  "type": "module",
+  "description": "Paperly API on Cloudflare Workers: Groq (free) + Workers AI fallback. See ../../docs/CLOUD_SETUP.md.",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

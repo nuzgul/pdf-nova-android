@@ -58,3 +58,5 @@ android/build/
 
 # backend
 /backend/node_modules/
+/backend/worker/node_modules/
+/backend/worker/.wrangler/
