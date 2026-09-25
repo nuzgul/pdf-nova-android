@@ -2252,7 +2252,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pdfToTextInfo =>
-      'Exportiert die Textebene des Dokuments seitenweise in eine .txt-Datei. Gescannte Seiten ohne Textebene brauchen zuerst OCR.';
+      'Exportiert den Text des Dokuments seitenweise in eine .txt-Datei. Gescannte Seiten werden auf deinem Telefon per OCR gelesen.';
 
   @override
   String get textToPdfHint => 'Text eintippen oder einfügen…';
@@ -3142,7 +3142,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiNoTextBody =>
-      'Dieses PDF hat keine Textebene (vielleicht ein Scan). Führe zuerst OCR aus.';
+      'Aus diesem PDF konnte kein Text gelesen werden, auch nicht mit OCR. Versuche OCR mit einer anderen Sprache.';
 
   @override
   String get aiGeneratedNote =>

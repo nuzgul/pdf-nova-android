@@ -25,6 +25,22 @@ import '../tools/tool_scaffold.dart';
 
 final ocrServiceProvider = Provider((ref) => OcrService());
 
+/// OCR of scanned pages in the user's OCR language, for translate, AI and PDF → Word/Excel/TXT.
+final scanOcrProvider = Provider<ScanOcr>(
+  (ref) =>
+      (path, pages, {password, onProgress, isCancelled}) async => (await ocrPdf(
+        path,
+        service: ref.read(ocrServiceProvider),
+        language: ocrLanguageFromSetting(ref.read(settingsProvider).ocrLanguage),
+        workDir: await ref.read(documentRepositoryProvider).workDir(),
+        password: password,
+        onlyPages: pages,
+        skipPagesWithText: false,
+        onProgress: onProgress,
+        isCancelled: isCancelled,
+      )).pages,
+);
+
 /// Builds the final PDF from the scan session: process each page, optional OCR text layer, save.
 class ScanExportScreen extends ConsumerStatefulWidget {
   const ScanExportScreen({super.key});

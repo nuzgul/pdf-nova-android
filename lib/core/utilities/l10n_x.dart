@@ -58,7 +58,6 @@ String failureMessage(AppLocalizations l, Object error) {
     FailureKind.alreadySearchable => l.errAlreadySearchable,
     FailureKind.noTextFound => switch (f.detail) {
       'no tables' => l.tablesNoneBody,
-      'no text layer' => l.tablesNoTextBody,
       _ => l.errNoTextFound, // OCR found nothing
     },
   };

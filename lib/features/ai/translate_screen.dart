@@ -42,6 +42,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
   final _text = TextEditingController();
   Document? _doc;
   AiCorpus? _corpus;
+  (int, int)? _ocr; // scanned pages being read: done, total
   late _Scope _scope = widget.docId == null ? _Scope.text : _Scope.document;
   int _page = 0;
   late String _target = _defaultTarget();
@@ -71,7 +72,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
     if (d == null || !mounted) return;
     setState(() => _doc = d);
     try {
-      final loaded = await loadCorpus(context, [d]);
+      final loaded = await loadCorpus(context, [d], onOcr: (n, t) => mounted ? setState(() => _ocr = (n, t)) : null);
       if (mounted) setState(() => _corpus = loaded?.$1);
     } catch (e) {
       if (mounted) setState(() => _error = e);
@@ -165,7 +166,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
               decoration: InputDecoration(hintText: l.translateHintText, alignLabelWithHint: true),
             )
           else if (_corpus == null && _error == null)
-            const LinearProgressIndicator()
+            _ocr == null ? const LinearProgressIndicator() : OcrProgress(_ocr!.$1, _ocr!.$2)
           else if (_scope == _Scope.page && pages > 0)
             EditorPageBar(page: _page.clamp(0, pages - 1), count: pages, onPage: (v) => setState(() => _page = v)),
           const SizedBox(height: PSpace.md),

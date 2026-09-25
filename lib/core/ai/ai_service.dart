@@ -227,7 +227,7 @@ class CloudAiProvider implements AiProvider {
     var ctx = [for (final h in balancedSearch(corpus, question, perDoc: 3, total: 14)) h.passage];
     // No word overlap (e.g. "compare these"): give the model the opening passages of every document instead.
     if (ctx.isEmpty) ctx = [for (var d = 0; d < corpus.names.length; d++) ...corpus.passages.where((p) => p.doc == d).take(3)];
-    if (ctx.isEmpty) throw const PaperlyFailure(FailureKind.noTextFound, detail: 'no text layer');
+    if (ctx.isEmpty) throw const PaperlyFailure(FailureKind.noTextFound);
     final r = await transport.send('ask_across', {..._chunks(ctx, corpus), 'locale': locale, 'question': question});
     return parseAnswerJson(r, ctx);
   }

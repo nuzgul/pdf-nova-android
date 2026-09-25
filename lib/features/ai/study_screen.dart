@@ -47,6 +47,7 @@ class StudyScreen extends ConsumerStatefulWidget {
 class _StudyScreenState extends ConsumerState<StudyScreen> {
   Document? _doc;
   AiCorpus? _corpus;
+  (int, int)? _ocr; // scanned pages being read: done, total
   StudyKind _kind = StudyKind.flashcards;
   _Scope _scope = _Scope.document;
   int _page = 0;
@@ -74,7 +75,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
     }
     setState(() => _doc = d);
     try {
-      final loaded = await loadCorpus(context, [d]);
+      final loaded = await loadCorpus(context, [d], onOcr: (n, t) => mounted ? setState(() => _ocr = (n, t)) : null);
       if (!mounted) return;
       setState(() {
         _corpus = loaded?.$1;
@@ -159,7 +160,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
               PaperlyFilterChip(label: l.translateScopeDocument, selected: _scope == _Scope.document, onTap: () => setState(() => _scope = _Scope.document)),
             ],
           ),
-          if (_corpus == null && _error == null) ...[const SizedBox(height: PSpace.md), const LinearProgressIndicator()],
+          if (_corpus == null && _error == null) ...[const SizedBox(height: PSpace.md), _ocr == null ? const LinearProgressIndicator() : OcrProgress(_ocr!.$1, _ocr!.$2)],
           if (_scope == _Scope.page && pages > 0) EditorPageBar(page: _page.clamp(0, pages - 1), count: pages, onPage: (v) => setState(() => _page = v)),
           if (_scope == _Scope.range && pages > 1 && _range != null) ...[
             RangeSlider(

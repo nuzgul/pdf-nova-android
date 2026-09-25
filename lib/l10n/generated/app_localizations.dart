@@ -4069,7 +4069,7 @@ abstract class AppLocalizations {
   /// No description provided for @pdfToTextInfo.
   ///
   /// In en, this message translates to:
-  /// **'Exports the document\'s text layer to a .txt file, page by page. Scanned pages without a text layer need OCR first.'**
+  /// **'Exports the document\'s text to a .txt file, page by page. Scanned pages are read with OCR on your phone.'**
   String get pdfToTextInfo;
 
   /// No description provided for @textToPdfHint.
@@ -5581,7 +5581,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiNoTextBody.
   ///
   /// In en, this message translates to:
-  /// **'This PDF has no text layer (it may be a scan). Run OCR first.'**
+  /// **'No text could be read from this PDF, even with OCR. Try OCR with another language.'**
   String get aiNoTextBody;
 
   /// No description provided for @aiGeneratedNote.

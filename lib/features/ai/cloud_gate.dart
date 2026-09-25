@@ -7,15 +7,18 @@ import '../../core/ai/ai_service.dart';
 import '../../core/ai/doc_index.dart';
 import '../../core/database/database.dart';
 import '../../core/design_system/design_system.dart';
-import '../../core/pdf/pdf_ops.dart';
+import '../../core/ocr/searchable_pdf.dart';
 import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
+import '../scan_review/scan_export_screen.dart' show scanOcrProvider;
 import '../viewer/password_sheet.dart';
 import 'ai_assistant_screen.dart' show cloudAiProvider;
 
-/// Reads the text of [docs] (asking for passwords as needed) into an [AiCorpus]. Documents whose password prompt
-/// is cancelled are left out; returns the documents actually loaded alongside the corpus.
-Future<(AiCorpus, List<Document>)?> loadCorpus(BuildContext context, List<Document> docs, {void Function()? onPage}) async {
+/// Reads the text of [docs] (asking for passwords as needed) into an [AiCorpus]. Scanned pages without a text layer
+/// are read with on-device OCR ([onOcr] reports its progress). Documents whose password prompt is cancelled are
+/// left out; returns the documents actually loaded alongside the corpus.
+Future<(AiCorpus, List<Document>)?> loadCorpus(BuildContext context, List<Document> docs, {void Function()? onPage, void Function(int done, int total)? onOcr}) async {
+  final ocr = ProviderScope.containerOf(context, listen: false).read(scanOcrProvider);
   final pageTexts = <List<String>>[];
   final kept = <Document>[];
   for (final d in docs) {
@@ -25,21 +28,27 @@ Future<(AiCorpus, List<Document>)?> loadCorpus(BuildContext context, List<Docume
       pw = await askPdfPassword(context, d.path);
       if (pw == null) continue;
     }
-    final pdf = await openForProcessing(d.path, password: pw);
-    try {
-      final pages = <String>[];
-      for (final page in pdf.pages) {
-        pages.add(await pageText(page));
-        onPage?.call();
-      }
-      pageTexts.add(pages);
-      kept.add(d);
-    } finally {
-      await pdf.dispose();
-    }
+    pageTexts.add(await pageTextsWithOcr(d.path, password: pw, ocr: ocr, onText: (_, _) => onPage?.call(), onOcr: onOcr, isCancelled: () => !context.mounted));
+    kept.add(d);
   }
   if (kept.isEmpty) return null;
   return (AiCorpus([for (final d in kept) d.displayName], pageTexts), kept);
+}
+
+/// "Recognizing text…" with progress, while scanned pages are read by OCR.
+class OcrProgress extends StatelessWidget {
+  const OcrProgress(this.done, this.total, {super.key});
+  final int done, total;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text('${context.l10n.ocrRecognizing} $done/$total', style: PType.labelMd.copyWith(color: context.pc.textSecondary)),
+      const SizedBox(height: 8),
+      LinearProgressIndicator(value: total == 0 ? null : done / total),
+    ],
+  );
 }
 
 /// The cloud provider, after making sure the user agreed to send passages. Null when none is configured or the

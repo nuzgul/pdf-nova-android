@@ -47,6 +47,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
   final _docs = <Document>[];
   AiCorpus? _corpus;
   int _loaded = 0, _toLoad = 0;
+  (int, int)? _ocr; // scanned pages being read: done, total
   Object? _loadError;
   final _turns = <_Turn>[];
   final _input = TextEditingController();
@@ -85,7 +86,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
       _toLoad = _docs.fold(0, (n, d) => n + (d.pageCount ?? 0));
     });
     try {
-      final loaded = await loadCorpus(context, List.of(_docs), onPage: () => mounted ? setState(() => _loaded++) : null);
+      final loaded = await loadCorpus(context, List.of(_docs), onPage: () => mounted ? setState(() => _loaded++) : null, onOcr: (n, t) => mounted ? setState(() => _ocr = (n, t)) : null);
       if (!mounted) return;
       if (loaded == null) {
         Navigator.of(context).maybePop();
@@ -274,6 +275,8 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
                 const SizedBox(height: PSpace.md),
                 if (_loadError != null)
                   PaperlyErrorState(title: l.errTitle, message: failureMessage(l, _loadError!))
+                else if (!ready && _ocr != null)
+                  OcrProgress(_ocr!.$1, _ocr!.$2)
                 else if (!ready)
                   Column(
                     children: [

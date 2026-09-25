@@ -2249,7 +2249,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pdfToTextInfo =>
-      'Esporta il livello di testo del documento in un file .txt, pagina per pagina. Le pagine scansionate senza livello di testo richiedono prima l’OCR.';
+      'Esporta il testo del documento in un file .txt, pagina per pagina. Le pagine scansionate vengono lette con l’OCR sul telefono.';
 
   @override
   String get textToPdfHint => 'Scrivi o incolla il testo…';
@@ -3138,7 +3138,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aiNoTextBody =>
-      'Questo PDF non ha un livello di testo (potrebbe essere una scansione). Esegui prima l’OCR.';
+      'Non è stato possibile leggere testo da questo PDF, nemmeno con l’OCR. Prova l’OCR con un’altra lingua.';
 
   @override
   String get aiGeneratedNote =>

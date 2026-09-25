@@ -2243,7 +2243,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pdfToTextInfo =>
-      'Exporta la capa de texto del documento a un archivo .txt, página por página. Las páginas escaneadas sin capa de texto necesitan OCR primero.';
+      'Exporta el texto del documento a un archivo .txt, página por página. Las páginas escaneadas se leen con OCR en tu teléfono.';
 
   @override
   String get textToPdfHint => 'Escribe o pega tu texto…';
@@ -3133,7 +3133,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aiNoTextBody =>
-      'Este PDF no tiene capa de texto (puede ser un escaneo). Ejecuta el OCR primero.';
+      'No se pudo leer texto de este PDF, ni siquiera con OCR. Prueba el OCR con otro idioma.';
 
   @override
   String get aiGeneratedNote =>

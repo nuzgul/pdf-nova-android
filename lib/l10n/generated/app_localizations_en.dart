@@ -2229,7 +2229,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdfToTextInfo =>
-      'Exports the document\'s text layer to a .txt file, page by page. Scanned pages without a text layer need OCR first.';
+      'Exports the document\'s text to a .txt file, page by page. Scanned pages are read with OCR on your phone.';
 
   @override
   String get textToPdfHint => 'Type or paste your text…';
@@ -3113,7 +3113,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiNoTextBody =>
-      'This PDF has no text layer (it may be a scan). Run OCR first.';
+      'No text could be read from this PDF, even with OCR. Try OCR with another language.';
 
   @override
   String get aiGeneratedNote =>

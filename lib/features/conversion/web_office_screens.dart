@@ -18,6 +18,7 @@ import '../ai/cloud_gate.dart' show CloudNotConfiguredCard;
 import '../files/document_actions.dart';
 import '../viewer/password_sheet.dart';
 import '../pdf_editor/editor_workspace.dart' show EditorInfoBar;
+import '../scan_review/scan_export_screen.dart' show scanOcrProvider;
 import '../tools/tool_scaffold.dart';
 
 /// Web page → PDF. The phone downloads the page itself; nothing goes through Paperly's servers.
@@ -85,7 +86,7 @@ class OfficeConvertScreen extends ConsumerStatefulWidget {
 }
 
 class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
-  static const _local = LocalDocumentConversionProvider();
+  late final _local = LocalDocumentConversionProvider(scanOcr: ref.read(scanOcrProvider));
   File? _file;
   String? _name;
   bool _encrypted = false;

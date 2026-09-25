@@ -11,6 +11,7 @@ import 'package:uuid/uuid.dart';
 import '../errors/paperly_failure.dart';
 import '../pdf/pdf_ops.dart';
 import '../pdf/pdfium_edit.dart';
+import '../pdf/table_extract.dart' show PositionedWord;
 import 'ocr_service.dart';
 
 /// OCR result for one page, in *view* points (rotated page, top-left origin).
@@ -19,9 +20,53 @@ class PageOcr {
   final int pageIndex; // 0-based
   final OcrPage ocr;
   final double pxToPt; // multiply OCR pixel coordinates by this to get view points
+
+  /// Recognised words with their boxes in view points.
+  List<PositionedWord> get words => [
+    for (final l in ocr.lines)
+      for (final w in l.words) (text: w.text, box: Rect.fromLTRB(w.box.left * pxToPt, w.box.top * pxToPt, w.box.right * pxToPt, w.box.bottom * pxToPt)),
+  ];
 }
 
 const ocrDpi = 300.0;
+
+/// A page with this little text is treated as a scan without a text layer.
+bool lacksText(String pageText) => pageText.trim().length <= 20;
+
+/// On-device OCR of [pages] (0-based) of a PDF, for tools that need text from scanned pages. Nothing is uploaded.
+typedef ScanOcr = Future<List<PageOcr>> Function(String path, List<int> pages, {String? password, void Function(int done, int total)? onProgress, bool Function()? isCancelled});
+
+/// Text of every page of a PDF. Pages without a text layer (scans) are read with [ocr] first, so tools that need
+/// text (translate, AI, PDF → Word/TXT) also work on scans.
+Future<List<String>> pageTextsWithOcr(
+  String path, {
+  String? password,
+  ScanOcr? ocr,
+  void Function(int done, int total)? onText,
+  void Function(int done, int total)? onOcr,
+  bool Function()? isCancelled,
+}) async {
+  final doc = await openForProcessing(path, password: password);
+  final texts = <String>[];
+  try {
+    for (final page in doc.pages) {
+      texts.add(await pageText(page));
+      onText?.call(texts.length, doc.pages.length);
+    }
+  } finally {
+    await doc.dispose();
+  }
+  final scans = [
+    for (final (i, t) in texts.indexed)
+      if (lacksText(t)) i,
+  ];
+  if (ocr != null && scans.isNotEmpty) {
+    for (final po in await ocr(path, scans, password: password, onProgress: onOcr, isCancelled: isCancelled)) {
+      if (!po.ocr.isEmpty) texts[po.pageIndex] = po.ocr.text;
+    }
+  }
+  return texts;
+}
 
 /// Renders and recognises pages. Pages that already carry a text layer are skipped when [skipPagesWithText].
 Future<({List<PageOcr> pages, int skipped})> ocrPdf(
@@ -44,7 +89,7 @@ Future<({List<PageOcr> pages, int skipped})> ocrPdf(
       if (isCancelled?.call() ?? false) throw const PaperlyFailure(FailureKind.cancelled);
       onProgress?.call(n, indices.length);
       final page = doc.pages[i];
-      if (skipPagesWithText && (await pageText(page)).trim().length > 20) {
+      if (skipPagesWithText && !lacksText(await pageText(page))) {
         skipped++;
         continue;
       }
@@ -76,11 +121,8 @@ Future<Uint8List> applyTextLayer(String path, List<PageOcr> pages, {String? pass
     for (final po in pages) {
       if (po.ocr.isEmpty) continue;
       e.withPage(po.pageIndex, (page) {
-        for (final line in po.ocr.lines) {
-          for (final w in line.words) {
-            final view = Rect.fromLTRB(w.box.left * po.pxToPt, w.box.top * po.pxToPt, w.box.right * po.pxToPt, w.box.bottom * po.pxToPt);
-            page.addInvisibleText(w.text, page.rectFromView(view), arabic: isArabicText(w.text));
-          }
+        for (final w in po.words) {
+          page.addInvisibleText(w.text, page.rectFromView(w.box), arabic: isArabicText(w.text));
         }
       });
     }

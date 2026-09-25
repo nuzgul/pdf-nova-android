@@ -2260,7 +2260,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pdfToTextInfo =>
-      'Exporte la couche texte du document dans un fichier .txt, page par page. Les pages scannées sans couche texte nécessitent d’abord l’OCR.';
+      'Exporte le texte du document dans un fichier .txt, page par page. Les pages scannées sont lues par OCR sur votre téléphone.';
 
   @override
   String get textToPdfHint => 'Saisissez ou collez votre texte…';
@@ -3150,7 +3150,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aiNoTextBody =>
-      'Ce PDF n’a pas de couche texte (c’est peut-être un scan). Lancez d’abord l’OCR.';
+      'Aucun texte n’a pu être lu dans ce PDF, même avec l’OCR. Essayez l’OCR avec une autre langue.';
 
   @override
   String get aiGeneratedNote =>

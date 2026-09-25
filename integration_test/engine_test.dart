@@ -156,6 +156,14 @@ void main() {
     final text = (await texts(out)).first.toUpperCase();
     expect(text, contains('INVOICE'));
     expect(text, contains('TERMINATION'));
+
+    // Tools that need text read a scan with OCR themselves instead of failing with "run OCR first".
+    final conv = LocalDocumentConversionProvider(
+      scanOcr: (path, pages, {password, onProgress, isCancelled}) async =>
+          (await ocrPdf(path, service: OcrService(), language: OcrLanguage.en, workDir: tmp, onlyPages: pages, skipPagesWithText: false)).pages,
+    );
+    final blocks = readDocx(await conv.convert(File(scan), DocFormat.pdf, DocFormat.docx));
+    expect(blocks.whereType<ParaBlock>().map((b) => b.text).join(' ').toUpperCase(), contains('INVOICE'));
   });
 
   testWidgets('Arabic OCR via Tesseract (ara+eng) returns Arabic words with boxes', (t) async {

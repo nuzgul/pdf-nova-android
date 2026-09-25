@@ -2250,7 +2250,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pdfToTextInfo =>
-      'يصدّر طبقة نص المستند إلى ملف ‎.txt صفحةً بصفحة. تحتاج الصفحات الممسوحة دون طبقة نص إلى التعرّف الضوئي أولاً.';
+      'يصدّر نص المستند إلى ملف ‎.txt صفحةً بصفحة. تُقرأ الصفحات الممسوحة بالتعرّف الضوئي على هاتفك.';
 
   @override
   String get textToPdfHint => 'اكتب نصك أو الصقه…';
@@ -3143,7 +3143,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiNoTextBody =>
-      'لا يحتوي ملف PDF هذا على طبقة نص (قد يكون ممسوحًا). شغّل التعرّف الضوئي أولاً.';
+      'تعذّرت قراءة أي نص من ملف PDF هذا، حتى بالتعرّف الضوئي. جرّب التعرّف الضوئي بلغة أخرى.';
 
   @override
   String get aiGeneratedNote =>

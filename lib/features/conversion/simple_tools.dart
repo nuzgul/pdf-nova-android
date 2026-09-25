@@ -14,7 +14,9 @@ import '../../core/errors/paperly_failure.dart';
 import '../../core/files/document_repository.dart';
 import '../../core/pdf/pdf_ops.dart';
 import '../../core/pdf/sf_ops.dart';
+import '../../core/ocr/searchable_pdf.dart' show pageTextsWithOcr;
 import '../../core/utilities/l10n_x.dart';
+import '../scan_review/scan_export_screen.dart' show scanOcrProvider;
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
 
@@ -98,7 +100,7 @@ class RepairScreen extends ConsumerWidget {
   }
 }
 
-/// Exports the existing text layer. Scans without text are detected and pointed to OCR — never faked.
+/// Exports the text layer; scanned pages without one are read with on-device OCR first.
 class PdfToTextScreen extends ConsumerWidget {
   const PdfToTextScreen({super.key, required this.docId});
   final String docId;
@@ -114,24 +116,23 @@ class PdfToTextScreen extends ConsumerWidget {
         actionLabel: l.pdfToTextAction,
         actionIcon: Icons.text_snippet_outlined,
         run: (progress) async {
-          final src = await openForProcessing(doc.path, password: password);
-          try {
-            final b = StringBuffer();
-            var chars = 0;
-            for (var i = 0; i < src.pages.length; i++) {
-              progress.report(i, src.pages.length);
-              final t = (await pageText(src.pages[i])).trim();
-              chars += t.length;
-              b
-                ..writeln('--- ${l.commonPageOf(i + 1, src.pages.length)} ---')
-                ..writeln(t)
-                ..writeln();
-            }
-            if (chars == 0) throw const PaperlyFailure(FailureKind.noTextFound, detail: 'no_text_layer');
-            return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)}.txt', sourceType: SourceType.converted, bytes: utf8.encode(b.toString()))]);
-          } finally {
-            await src.dispose();
+          final texts = await pageTextsWithOcr(
+            doc.path,
+            password: password,
+            ocr: ref.read(scanOcrProvider),
+            onText: (d, t) => progress.report(d, t),
+            onOcr: (d, t) => progress.report(d, t, label: l.ocrRecognizing),
+            isCancelled: () => progress.cancelled,
+          );
+          if (texts.every((t) => t.trim().isEmpty)) throw const PaperlyFailure(FailureKind.noTextFound);
+          final b = StringBuffer();
+          for (final (i, t) in texts.indexed) {
+            b
+              ..writeln('--- ${l.commonPageOf(i + 1, texts.length)} ---')
+              ..writeln(t.trim())
+              ..writeln();
           }
+          return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)}.txt', sourceType: SourceType.converted, bytes: utf8.encode(b.toString()))]);
         },
         body: ListView(padding: const EdgeInsets.all(PSpace.margin), children: [_infoCard(context, Icons.text_snippet_outlined, l.pdfToTextInfo)]),
       ),

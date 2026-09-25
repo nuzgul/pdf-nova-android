@@ -11,6 +11,7 @@ import 'package:pdfrx/pdfrx.dart';
 import '../ai/task_extractor.dart' show paragraphs;
 import '../config/app_config.dart';
 import '../errors/paperly_failure.dart';
+import '../ocr/searchable_pdf.dart';
 import '../pdf/pdf_ops.dart';
 import '../pdf/table_extract.dart';
 import 'office_render.dart';
@@ -50,7 +51,10 @@ abstract interface class DocumentConversionProvider {
 
 /// On-device conversions (no upload): DOCX/XLSX/PPTX → PDF, PDF → DOCX (text), XLSX (tables), PPTX (page images).
 class LocalDocumentConversionProvider implements DocumentConversionProvider {
-  const LocalDocumentConversionProvider();
+  const LocalDocumentConversionProvider({this.scanOcr});
+
+  /// Reads scanned pages (no text layer) for PDF → DOCX/XLSX. Without it, scans convert to nothing.
+  final ScanOcr? scanOcr;
 
   static const _caps = {
     (DocFormat.docx, DocFormat.pdf): Fidelity.basic,
@@ -82,26 +86,34 @@ class LocalDocumentConversionProvider implements DocumentConversionProvider {
         return sheetsToPdf(readXlsx(await file.readAsBytes()), await _fonts(), truncatedNote: 'Only the first 2,000 rows and 40 columns are included.');
       case (DocFormat.pptx, _):
         return slidesToPdf(readPptx(await file.readAsBytes()), await _fonts());
+      case (DocFormat.pdf, DocFormat.docx):
+        final texts = await pageTextsWithOcr(file.path, password: password, ocr: scanOcr, onText: onProgress, onOcr: onProgress);
+        final pages = [for (final t in texts) paragraphs(t)];
+        if (pages.every((pg) => pg.isEmpty)) throw const PaperlyFailure(FailureKind.noTextFound);
+        return writeDocx(pages, title: p.basenameWithoutExtension(file.path));
       default:
         final pdf = await openForProcessing(file.path, password: password);
         try {
           final n = pdf.pages.length;
           switch (to) {
-            case DocFormat.docx:
-              final pages = <List<String>>[];
-              for (final (i, page) in pdf.pages.indexed) {
-                pages.add(paragraphs(await pageText(page)));
-                onProgress?.call(i + 1, n);
-              }
-              if (pages.every((pg) => pg.isEmpty)) throw const PaperlyFailure(FailureKind.noTextFound, detail: 'no text layer');
-              return writeDocx(pages, title: p.basenameWithoutExtension(file.path));
             case DocFormat.xlsx:
-              final sheets = <Sheet>[];
+              final words = <List<PositionedWord>>[];
+              final scans = <int>[];
               for (final (i, page) in pdf.pages.indexed) {
                 final text = await page.loadStructuredText();
                 final size = Size(page.width, page.height);
-                final words = wordsFromChars(text.fullText, [for (final r in text.charRects) r.isEmpty ? Rect.zero : r.toRect(page: page, scaledPageSize: size)]);
-                final tables = extractTables(words);
+                words.add(wordsFromChars(text.fullText, [for (final r in text.charRects) r.isEmpty ? Rect.zero : r.toRect(page: page, scaledPageSize: size)]));
+                if (lacksText(text.fullText)) scans.add(i);
+                onProgress?.call(i + 1, n);
+              }
+              if (scanOcr != null && scans.isNotEmpty) {
+                for (final po in await scanOcr!(file.path, scans, password: password, onProgress: onProgress)) {
+                  if (!po.ocr.isEmpty) words[po.pageIndex] = po.words;
+                }
+              }
+              final sheets = <Sheet>[];
+              for (final (i, w) in words.indexed) {
+                final tables = extractTables(w);
                 if (tables.isNotEmpty) {
                   sheets.add(
                     Sheet('Page ${i + 1}', [
@@ -109,7 +121,6 @@ class LocalDocumentConversionProvider implements DocumentConversionProvider {
                     ]),
                   );
                 }
-                onProgress?.call(i + 1, n);
               }
               if (sheets.isEmpty) throw const PaperlyFailure(FailureKind.noTextFound, detail: 'no tables');
               return writeXlsx(sheets);
