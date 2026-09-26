@@ -127,6 +127,14 @@ Future<Uint8List> encodeBgra(Uint8List bgra, int width, int height, {bool png = 
     for (final b in blackBoxes) {
       img.fillRect(im, x1: b.x, y1: b.y, x2: b.x + b.w, y2: b.y + b.h, color: img.ColorRgb8(0, 0, 0));
     }
+    // A PNG keeps real transparency (a signature over text); everything else is flattened.
+    var clear = false;
+    if (png) {
+      for (var i = 3; i < bgra.length && !clear; i += 4) {
+        clear = bgra[i] < 255;
+      }
+    }
+    if (clear) return img.encodePng(im, level: 6);
     final flat = im.convert(numChannels: 3);
     return png ? img.encodePng(flat, level: 6) : img.encodeJpg(flat, quality: quality);
   });

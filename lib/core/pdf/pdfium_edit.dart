@@ -281,6 +281,7 @@ class PdfiumPage {
   }
 
   /// Top-level pictures with where they're drawn (view points) and their pixels as BGRA (for converters).
+  /// Pictures with a transparency mask (signatures, stamps, logos) keep it in the alpha channel.
   List<({Rect box, Uint8List bgra, int w, int h})> placedImages({double minSide = 8, int maxPixels = 4000000}) {
     final lib = _e._lib;
     final out = <({Rect box, Uint8List bgra, int w, int h})>[];
@@ -289,7 +290,7 @@ class PdfiumPage {
       if (lib.FPDFPageObj_GetType(obj) != pd.FPDF_PAGEOBJ_IMAGE) continue;
       final box = rectToView(_e._bounds(obj));
       if (box.width < minSide || box.height < minSide) continue;
-      final bmp = lib.FPDFImageObj_GetBitmap(obj);
+      final bmp = _maskedBitmap(obj, maxPixels) ?? lib.FPDFImageObj_GetBitmap(obj);
       if (bmp == ffi.nullptr) continue;
       try {
         final w = lib.FPDFBitmap_GetWidth(bmp), h = lib.FPDFBitmap_GetHeight(bmp), stride = lib.FPDFBitmap_GetStride(bmp);
@@ -321,6 +322,116 @@ class PdfiumPage {
       }
     }
     return out;
+  }
+
+  /// The picture [obj] as drawn: its /SMask or /Mask applied (FPDFPageObj_HasTransparency doesn't see those, so every
+  /// picture goes this way), at about its own resolution; null when it is rotated. FPDFImageObj_GetRenderedBitmap
+  /// renders one pixel per point of the image matrix, so the matrix is scaled up while rendering (this is a
+  /// read-only copy of the document) and put back afterwards.
+  pd.FPDF_BITMAP? _maskedBitmap(pd.FPDF_PAGEOBJECT obj, int maxPixels) {
+    final lib = _e._lib;
+    final m = _e._matrix(obj);
+    if (m.b.abs() > 1e-3 || m.c.abs() > 1e-3 || m.a <= 0 || m.d <= 0) return null;
+    final px = _e._arenaAlloc<ffi.UnsignedInt>(2);
+    if (lib.FPDFImageObj_GetImagePixelSize(obj, px, px + 1) == 0 || px[0] < 2 || px[1] < 2) return null;
+    var k = math.max(1.0, px[0] / m.a);
+    k = math.min(k, math.sqrt(maxPixels / (m.a * m.d))); // stay within the pixel budget
+    _e._setMatrix(obj, Affine(m.a * k, 0, 0, m.d * k, m.e, m.f));
+    try {
+      final bmp = lib.FPDFImageObj_GetRenderedBitmap(_e.doc, handle, obj);
+      return bmp == ffi.nullptr ? null : bmp;
+    } finally {
+      _e._setMatrix(obj, m);
+    }
+  }
+
+  /// Rectangles and straight lines drawn on this page (backgrounds, coloured bands, rules, table borders) in view
+  /// points and drawing order, for a converter to redraw as editable shapes. A straight line becomes a thin filled
+  /// rectangle. Curved or many-sided paths (logos, charts) are only reported by their area in `complex`. Near-white
+  /// fills (paper-coloured page backgrounds) are skipped.
+  ({List<({Rect box, int? fill, int? stroke, double strokeWidth})> shapes, List<Rect> complex}) vectorShapes({int max = 600}) {
+    final lib = _e._lib;
+    final shapes = <({Rect box, int? fill, int? stroke, double strokeWidth})>[];
+    final complex = <Rect>[];
+    final rgba = _e._arenaAlloc<ffi.UnsignedInt>(4);
+    final mode = _e._arenaAlloc<ffi.Int>(2);
+    final strokeBuf = _e._arenaAlloc<ffi.Float>(1);
+    final xy = _e._arenaAlloc<ffi.Float>(2);
+    final page = Rect.fromLTWH(0, 0, rotation.isOdd ? height : width, rotation.isOdd ? width : height);
+    int? color(bool Function() read) {
+      if (!read()) return null;
+      final a = rgba[3];
+      if (a == 0) return null;
+      return a << 24 | rgba[0] << 16 | rgba[1] << 8 | rgba[2];
+    }
+
+    void visit(pd.FPDF_PAGEOBJECT obj, Affine outer, int depth) {
+      final type = lib.FPDFPageObj_GetType(obj);
+      if (type == pd.FPDF_PAGEOBJ_FORM && depth < 4) {
+        final m = _e._matrix(obj).then(outer);
+        for (var i = 0; i < lib.FPDFFormObj_CountObjects(obj); i++) {
+          visit(lib.FPDFFormObj_GetObject(obj, i), m, depth + 1);
+        }
+        return;
+      }
+      if (type != pd.FPDF_PAGEOBJ_PATH || shapes.length >= max) return;
+      final total = _e._matrix(obj).then(outer);
+      Offset view(double x, double y) {
+        final p = total.apply(Offset(x, y));
+        return toView(p.dx, p.dy);
+      }
+
+      final n = lib.FPDFPath_CountSegments(obj);
+      if (n <= 0 || lib.FPDFPath_GetDrawMode(obj, mode, mode + 1) == 0) return;
+      final fill = mode[0] == pd.FPDF_FILLMODE_NONE ? null : color(() => lib.FPDFPageObj_GetFillColor(obj, rgba, rgba + 1, rgba + 2, rgba + 3) != 0);
+      final stroke = mode[1] == 0 ? null : color(() => lib.FPDFPageObj_GetStrokeColor(obj, rgba, rgba + 1, rgba + 2, rgba + 3) != 0);
+      if (fill == null && stroke == null) return;
+      final scale = math.sqrt((total.a * total.d - total.b * total.c).abs());
+      final sw = lib.FPDFPageObj_GetStrokeWidth(obj, strokeBuf) != 0 ? math.max(.25, strokeBuf.value * scale) : 1.0;
+      final subpaths = <List<Offset>>[];
+      Rect? bounds;
+      var curved = false;
+      for (var i = 0; i < n; i++) {
+        final seg = lib.FPDFPath_GetPathSegment(obj, i);
+        final t = lib.FPDFPathSegment_GetType(seg);
+        if (lib.FPDFPathSegment_GetPoint(seg, xy, xy + 1) == 0) continue;
+        final p = view(xy[0], xy[1]);
+        bounds = bounds == null ? Rect.fromPoints(p, p) : bounds.expandToInclude(Rect.fromPoints(p, p));
+        curved |= t == pd.FPDF_SEGMENT_BEZIERTO;
+        if (t == pd.FPDF_SEGMENT_MOVETO || subpaths.isEmpty) subpaths.add([]);
+        subpaths.last.add(p);
+      }
+      if (curved) {
+        if (bounds != null) complex.add(bounds);
+        return;
+      }
+      bool flat(Offset a, Offset b) => (a.dx - b.dx).abs() < .5 || (a.dy - b.dy).abs() < .5;
+      for (var pts in subpaths) {
+        pts = [
+          for (final (i, p) in pts.indexed)
+            if (i == 0 || (p - pts[i - 1]).distance > .05) p,
+        ];
+        if (pts.length > 2 && (pts.last - pts.first).distance < .05) pts.removeLast();
+        final box = pts.isEmpty ? null : pts.skip(1).fold(Rect.fromPoints(pts.first, pts.first), (r, p) => r.expandToInclude(Rect.fromPoints(p, p)));
+        if (box == null || !box.overlaps(page.inflate(1))) continue;
+        if (pts.length == 2 && flat(pts[0], pts[1])) {
+          // A rule or a table border: a thin rectangle as thick as the stroke.
+          if (stroke != null) shapes.add((box: box.inflate(sw / 2).intersect(page), fill: stroke, stroke: null, strokeWidth: 0));
+        } else if (pts.length == 4 && [for (var i = 0; i < 4; i++) flat(pts[i], pts[(i + 1) % 4])].every((f) => f)) {
+          final white = fill != null && ((fill >> 16) & 0xff) > 247 && ((fill >> 8) & 0xff) > 247 && (fill & 0xff) > 247;
+          if (box.width < .3 && box.height < .3) continue;
+          final f = white ? null : fill;
+          if (f != null || stroke != null) shapes.add((box: box.intersect(page), fill: f, stroke: stroke, strokeWidth: stroke == null ? 0 : sw));
+        } else if (pts.length > 1) {
+          complex.add(box);
+        }
+      }
+    }
+
+    for (var i = 0; i < lib.FPDFPage_CountObjects(handle); i++) {
+      visit(lib.FPDFPage_GetObject(handle, i), Affine.identity, 0);
+    }
+    return (shapes: shapes, complex: complex);
   }
 
   /// Removes every text object (a converter draws the text itself on top of what's left).
@@ -520,6 +631,70 @@ class PdfiumPage {
       return out;
     } finally {
       lib.FPDFText_ClosePage(textPage);
+    }
+  }
+
+  /// The page's text as runs of characters drawn next to each other in one style, with page-space bounds. Unlike
+  /// [textObjects], a run ends at a wide gap: many PDFs write text from several columns as one object and only move
+  /// the pen ("58 912 279 ⟶ Échéance :"); converters need each part where it is drawn.
+  List<PdfTextObject> textRuns() {
+    final lib = _e._lib;
+    final tp = lib.FPDFText_LoadPage(handle);
+    try {
+      final n = lib.FPDFText_CountChars(tp);
+      final r = _e._arenaAlloc<pd.FS_RECTF>(1);
+      final styles = <int, ({double size, int argb, String name, FontTraits traits})>{};
+      final out = <PdfTextObject>[];
+      final buf = StringBuffer();
+      Rect? box, last;
+      int? style;
+      var size = 0.0;
+      void flush() {
+        final t = buf.toString().trimRight();
+        if (t.trim().isNotEmpty && box != null && style != null) {
+          final st = styles[style]!;
+          out.add(PdfTextObject(-1, t, box!, st.size, fontName: st.name, traits: st.traits, argb: st.argb, effectiveSize: size));
+        }
+        buf.clear();
+        box = last = null;
+        style = null;
+      }
+
+      for (var i = 0; i < n; i++) {
+        final code = lib.FPDFText_GetUnicode(tp, i);
+        if (code == 10 || code == 13) {
+          flush();
+          continue;
+        }
+        if (code < 32 || code == 0xFFFE || code == 0xFFFF) continue;
+        if (code == 32 || code == 0xA0 || code == 9) {
+          if (buf.isNotEmpty) buf.write(' ');
+          continue;
+        }
+        if (lib.FPDFText_GetLooseCharBox(tp, i, r) == 0) continue;
+        final c = Rect.fromLTRB(r.ref.left, r.ref.bottom, r.ref.right, r.ref.top); // y up, like [_bounds]
+        if (c.width <= 0 && c.height <= 0) continue;
+        final obj = lib.FPDFText_GetTextObject(tp, i);
+        final key = obj == ffi.nullptr ? (style ?? 0) : obj.address;
+        styles.putIfAbsent(key, () => obj == ffi.nullptr ? (size: 11, argb: 0xFF000000, name: '', traits: const FontTraits('sans', false, false)) : _e._textStyle(obj));
+        final s = lib.FPDFText_GetFontSize(tp, i);
+        if (last != null) {
+          final st = styles[key]!, prev = styles[style]!;
+          final gap = math.max(c.left - last!.right, last!.left - c.right); // either direction: Arabic runs right to left
+          final sameLine = (c.center.dy - last!.center.dy).abs() < math.max(c.height, last!.height) * .5;
+          final sameStyle = key == style || (st.name == prev.name && st.argb == prev.argb && (s - size).abs() < .6);
+          if (!sameLine || gap > math.max(s, size) * .9 || !sameStyle) flush();
+        }
+        if (buf.isEmpty) size = s;
+        buf.writeCharCode(code);
+        box = box == null ? c : box!.expandToInclude(c);
+        last = c;
+        style = key;
+      }
+      flush();
+      return out;
+    } finally {
+      lib.FPDFText_ClosePage(tp);
     }
   }
 

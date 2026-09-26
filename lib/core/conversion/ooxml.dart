@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' show Rect;
 
 import 'package:archive/archive.dart';
 import 'package:xml/xml.dart';
@@ -44,10 +45,11 @@ class ImageBlock extends Block {
 class PageBreakBlock extends Block {}
 
 class Sheet {
-  const Sheet(this.name, this.rows, {this.truncated = false});
+  const Sheet(this.name, this.rows, {this.truncated = false, this.bold = const {}});
   final String name;
   final List<List<String>> rows;
   final bool truncated;
+  final Set<int> bold; // header rows (0-based), written in bold
 }
 
 class Slide {
@@ -315,9 +317,11 @@ String _hex(int argb) => (argb & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toU
 
 /// Editable Word document from a PDF's recovered layout: one Word page per PDF page (page size and margins kept,
 /// a new section when the size changes), paragraphs with their fonts, sizes, weight, colour, alignment, indent,
-/// spacing and line pitch, tables, pictures in place, and the repeated header/footer lines as a real Word header
-/// and footer (page numbers as PAGE / NUMPAGES fields). Text stays text: it can be edited, reflows and is found
-/// by search. Element order follows the WordprocessingML schema so Word opens it without repair.
+/// spacing and line pitch, tables on the PDF's own columns, pictures in place, the page's coloured areas, outlines
+/// and rules as shapes behind the text, and the repeated header/footer lines as a real Word header and footer (page
+/// numbers as PAGE / NUMPAGES fields). Text stays text: it can be edited, reflows and is found by search. Blocks sit
+/// at their PDF heights (exact line heights and the gaps between blocks), so what is anchored to the page lines up
+/// with the text. Element order follows the WordprocessingML schema so Word opens it without repair.
 Uint8List writeLayoutDocx(
   List<LayoutPage> pages, {
   List<LayoutParagraph> header = const [],
@@ -326,10 +330,11 @@ Uint8List writeLayoutDocx(
   double footerDistance = 24,
   String title = '',
 }) {
+  const emu = 12700; // per point
   final rtl = RegExp(_rtlRe);
   final files = <String, Object>{};
   final rels = StringBuffer();
-  var pictures = 0;
+  var pictures = 0, drawings = 0;
 
   String run(StyledRun r) {
     final f = _esc(r.font);
@@ -350,63 +355,201 @@ Uint8List writeLayoutDocx(
     ParaAlign.left => isRtl ? 'right' : 'left',
   };
 
-  String para(LayoutParagraph p, double before) {
-    final spacing = '<w:spacing w:before="${_twip(before)}" w:after="0"${p.lineSpacing > 0 ? ' w:line="${_twip(p.lineSpacing)}" w:lineRule="exact"' : ''}/>';
-    final ind = p.indent > 0 ? '<w:ind w:${p.rtl ? 'right' : 'left'}="${_twip(p.indent)}"/>' : '';
-    return '<w:p><w:pPr>${p.rtl ? '<w:bidi/>' : ''}$spacing$ind<w:jc w:val="${jc(p.align, p.rtl)}"/></w:pPr>${p.runs.map(run).join()}</w:p>';
+  // A paragraph's exact line height: the PDF's line pitch, or one line with room for its glyphs.
+  double lineOf(LayoutParagraph p) => p.lines > 1 && p.lineSpacing > 0 ? math.max(p.lineSpacing, p.size * 1.02) : math.max(p.box.height, p.size * 1.15);
+
+  // [origin]: where the text column starts on the page (tab stops are measured from it).
+  String para(LayoutParagraph p, double before, {double shift = 0, bool exact = true, double? origin}) {
+    final line = exact ? ' w:line="${_twip(lineOf(p))}" w:lineRule="exact"' : (p.lineSpacing > 0 ? ' w:line="${_twip(p.lineSpacing)}" w:lineRule="exact"' : '');
+    final indent = p.indent + (p.rtl ? 0 : shift);
+    final ind = indent > .5 ? '<w:ind w:${p.rtl ? 'right' : 'left'}="${_twip(indent)}"/>' : '';
+    final stops = [
+      for (final x in p.tabs)
+        if (origin != null && !p.rtl && x - origin > 1) x - origin,
+    ];
+    final tabs = stops.isEmpty ? '' : '<w:tabs>${(stops.toSet().toList()..sort()).map((x) => '<w:tab w:val="left" w:pos="${_twip(x)}"/>').join()}</w:tabs>';
+    return '<w:p><w:pPr><w:widowControl w:val="0"/>$tabs${p.rtl ? '<w:bidi/>' : ''}<w:spacing w:before="${_twip(before)}" w:after="0"$line/>$ind'
+        '<w:jc w:val="${jc(p.align, p.rtl)}"/></w:pPr>${p.runs.map(run).join()}</w:p>';
   }
 
-  String table(LayoutTable t, LayoutPage page) {
+  String spacer(double h) => '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="${_twip(math.max(1, h))}" w:lineRule="exact"/></w:pPr></w:p>';
+
+  // Each row ends where its text ends in the PDF; its cells are bottom-aligned, so the text sits on the same line
+  // whatever the spacing between rows.
+  ({double top, List<double> heights}) rowsOf(LayoutTable t) {
+    final n = t.rows.length, y = t.rowY, h = t.rowH;
+    if (y.length != n || h.length != n || n == 0) return (top: t.box.top, heights: [for (final _ in t.rows) t.size * 1.4]);
+    final edges = [y.first - h.first / 2, for (var r = 0; r < n; r++) y[r] + h[r] / 2];
+    return (top: edges.first, heights: [for (var r = 0; r < n; r++) math.max(1.0, edges[r + 1] - edges[r])]);
+  }
+
+  StyledRun? styleOf(LayoutTable t, int r, int c) => r < t.styles.length && c < t.styles[r].length ? t.styles[r][c] : null;
+
+  // The left edge of [t]'s cells on the page.
+  double tableLeft(LayoutTable t) => t.cols.isNotEmpty && t.cols.length == t.rows.map((r) => r.length).reduce(math.max) ? t.cols.first.$1 - 2 : t.box.left;
+
+  // [origin]: where the column holding the table starts (the page margin, or a text box's left edge).
+  String table(LayoutTable t, List<double> heights, LayoutPage sect, {double? origin}) {
     final cols = t.rows.map((r) => r.length).reduce(math.max);
-    final lens = [for (var c = 0; c < cols; c++) t.rows.map((r) => c < r.length ? r[c].length : 0).reduce(math.max).clamp(3, 60)];
-    final total = lens.reduce((a, b) => a + b);
-    final width = t.box.width.clamp(72.0, page.width - page.left - page.right);
-    final widths = [for (final l in lens) width * l / total];
-    const edges = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'];
-    final borders = t.borders ? '<w:tblBorders>${edges.map((e) => '<w:$e w:val="single" w:sz="4" w:space="0" w:color="8C8C8C"/>').join()}</w:tblBorders>' : '';
+    const pad = 2.0; // cell margins, left and right
+    final List<double> widths;
+    final double left;
+    final indents = List<(double, double)>.filled(cols, (0, 0));
+    if (t.cols.length == cols && cols > 0) {
+      // Column borders half-way between the PDF's columns; each cell's text then starts (or, for amounts, ends)
+      // exactly where it did in the PDF.
+      // The last column gets some room to spare, so a slightly wider substitute font doesn't wrap its text.
+      final last = t.cols.last;
+      final edges = [t.cols.first.$1 - pad, for (var c = 1; c < cols; c++) (t.cols[c - 1].$2 + t.cols[c].$1) / 2, last.$2 + pad + math.max(6.0, (last.$2 - last.$1) * .15)];
+      for (var c = 1; c < edges.length; c++) {
+        edges[c] = math.max(edges[c], edges[c - 1] + 8);
+      }
+      widths = [for (var c = 0; c < cols; c++) edges[c + 1] - edges[c]];
+      left = edges.first;
+      for (var c = 0; c < cols; c++) {
+        final right = c < t.rightAligned.length && t.rightAligned[c];
+        indents[c] = right ? (0, math.max(0, edges[c + 1] - pad - t.cols[c].$2)) : (math.max(0, t.cols[c].$1 - edges[c] - pad), 0);
+      }
+    } else {
+      final lens = [for (var c = 0; c < cols; c++) t.rows.map((r) => c < r.length ? r[c].length : 0).reduce(math.max).clamp(3, 60)];
+      final total = lens.reduce((a, b) => a + b);
+      final width = t.box.width.clamp(72.0, sect.width - sect.left - sect.right);
+      widths = [for (final l in lens) width * l / total];
+      left = t.box.left;
+    }
+    const edgeNames = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'];
+    final borders = t.borders ? '<w:tblBorders>${edgeNames.map((e) => '<w:$e w:val="single" w:sz="4" w:space="0" w:color="8C8C8C"/>').join()}</w:tblBorders>' : '';
     final rows = StringBuffer();
     for (final (ri, r) in t.rows.indexed) {
-      rows.write('<w:tr>');
+      rows.write('<w:tr><w:trPr><w:trHeight w:val="${_twip(heights[ri])}" w:hRule="atLeast"/></w:trPr>');
       for (var c = 0; c < cols; c++) {
         final cell = c < r.length ? r[c] : '';
+        final right = c < t.rightAligned.length && t.rightAligned[c];
+        final (il, ir) = indents[c];
+        final ind = il > .5 || ir > .5 ? '<w:ind w:left="${_twip(il)}" w:right="${_twip(ir)}"/>' : '';
+        final st = styleOf(t, ri, c) ?? StyledRun('', size: t.size, font: t.font, bold: ri == 0 && t.boldHeader);
+        // The paragraph mark gets the cell's size too: an empty cell must not be as tall as Word's default font.
+        final mark = '<w:rPr><w:sz w:val="${(st.size * 2).round().clamp(2, 3276)}"/><w:szCs w:val="${(st.size * 2).round().clamp(2, 3276)}"/></w:rPr>';
+        // One exact line no taller than the row, so Word keeps the PDF's row pitch.
+        final line = math.min(heights[ri], st.size * 1.2);
         rows.write(
-          '<w:tc><w:tcPr><w:tcW w:w="${_twip(widths[c])}" w:type="dxa"/></w:tcPr><w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr>'
-          '${cell.isEmpty ? '' : run(StyledRun(cell, size: t.size, font: t.font, bold: ri == 0 && t.boldHeader))}</w:p></w:tc>',
+          '<w:tc><w:tcPr><w:tcW w:w="${_twip(widths[c])}" w:type="dxa"/><w:vAlign w:val="bottom"/></w:tcPr><w:p><w:pPr>'
+          '<w:spacing w:before="0" w:after="0" w:line="${_twip(math.max(1, line))}" w:lineRule="exact"/>$ind'
+          '${right ? '<w:jc w:val="right"/>' : ''}$mark</w:pPr>${cell.isEmpty ? '' : run(st.withText(cell))}</w:p></w:tc>',
         );
       }
       rows.write('</w:tr>');
     }
-    // An empty, tiny paragraph after it: Word needs one between two tables and before a section end.
-    return '<w:tbl><w:tblPr><w:tblW w:w="${_twip(width)}" w:type="dxa"/><w:tblInd w:w="${_twip(math.max(0, t.box.left - page.left))}" w:type="dxa"/>$borders<w:tblLayout w:type="fixed"/></w:tblPr>'
-        '<w:tblGrid>${widths.map((w) => '<w:gridCol w:w="${_twip(w)}"/>').join()}</w:tblGrid>$rows</w:tbl>'
-        '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>';
+    const cellMargins = '<w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="40" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tblCellMar>';
+    // A 1-point paragraph after it: Word needs one between two tables and before a section end.
+    final indent = '<w:tblInd w:w="${_twip(left - (origin ?? sect.left))}" w:type="dxa"/>';
+    return '<w:tbl><w:tblPr><w:tblW w:w="${_twip(widths.reduce((a, b) => a + b))}" w:type="dxa"/>$indent$borders<w:tblLayout w:type="fixed"/>$cellMargins</w:tblPr>'
+        '<w:tblGrid>${widths.map((w) => '<w:gridCol w:w="${_twip(w)}"/>').join()}</w:tblGrid>$rows</w:tbl>${spacer(1)}';
   }
 
-  String picture(LayoutImage im, double before, LayoutPage page) {
+  // The picture part and its <a:graphic>, shared by pictures in the text and pictures anchored to the page.
+  String graphicOf(LayoutImage im, int cx, int cy) {
     final n = ++pictures;
     files['word/media/image$n.png'] = im.png;
     rels.write('<Relationship Id="rIdImg$n" Type="$_rt/image" Target="media/image$n.png"/>');
-    final maxW = page.width - page.left - page.right;
-    var w = im.box.width, h = im.box.height;
-    if (w > maxW) {
-      h *= maxW / w;
-      w = maxW;
-    }
-    final cx = (w * 12700).round(), cy = (h * 12700).round();
-    final centred = (im.box.center.dx - page.width / 2).abs() < page.width * .08;
-    final ind = centred ? '' : '<w:ind w:left="${_twip(math.max(0, im.box.left - page.left))}"/>';
-    return '<w:p><w:pPr><w:spacing w:before="${_twip(before)}" w:after="0"/>$ind<w:jc w:val="${centred ? 'center' : 'left'}"/></w:pPr><w:r><w:drawing>'
-        '<wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="$cx" cy="$cy"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="$n" name="Picture $n"/>'
-        '<wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+    return '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
         '<pic:pic><pic:nvPicPr><pic:cNvPr id="$n" name="image$n.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg$n"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
-        '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="$cx" cy="$cy"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>'
-        '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+        '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="$cx" cy="$cy"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic>';
   }
+
+  (double, double) fitted(LayoutImage im, LayoutPage sect) {
+    final maxW = sect.width - sect.left - sect.right;
+    return im.box.width > maxW ? (maxW, im.box.height * maxW / im.box.width) : (im.box.width, im.box.height);
+  }
+
+  String picture(LayoutImage im, double before, LayoutPage sect) {
+    final (w, h) = fitted(im, sect);
+    final cx = (w * emu).round(), cy = (h * emu).round();
+    final id = ++drawings;
+    final centred = (im.box.center.dx - sect.width / 2).abs() < sect.width * .08;
+    final ind = centred ? '' : '<w:ind w:left="${_twip(math.max(0, im.box.left - sect.left))}"/>';
+    return '<w:p><w:pPr><w:spacing w:before="${_twip(before)}" w:after="0"/>$ind<w:jc w:val="${centred ? 'center' : 'left'}"/></w:pPr><w:r><w:drawing>'
+        '<wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="$cx" cy="$cy"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="$id" name="Picture $id"/>'
+        '<wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>${graphicOf(im, cx, cy)}</wp:inline></w:drawing></w:r></w:p>';
+  }
+
+  // Something fixed to the page at [r] (points from the page's top-left), behind the text.
+  String anchored(Rect r, int z, String name, String Function(int cx, int cy) graphic, {bool lockAspect = false, bool behind = true}) {
+    final id = ++drawings;
+    final cx = math.max(1, (r.width * emu).round()), cy = math.max(1, (r.height * emu).round());
+    return '<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${251658240 + z}" behindDoc="${behind ? 1 : 0}" locked="0" layoutInCell="1" allowOverlap="1">'
+        '<wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>${(r.left * emu).round()}</wp:posOffset></wp:positionH>'
+        '<wp:positionV relativeFrom="page"><wp:posOffset>${(r.top * emu).round()}</wp:posOffset></wp:positionV><wp:extent cx="$cx" cy="$cy"/><wp:effectExtent l="0" t="0" r="0" b="0"/>'
+        '<wp:wrapNone/><wp:docPr id="$id" name="$name $id"/><wp:cNvGraphicFramePr>${lockAspect ? '<a:graphicFrameLocks noChangeAspect="1"/>' : ''}</wp:cNvGraphicFramePr>${graphic(cx, cy)}</wp:anchor></w:drawing></w:r>';
+  }
+
+  // A paragraph beside other content: in a borderless text box at its place, a little wider than in the PDF so a
+  // substitute font doesn't wrap it.
+  String textBox(LayoutParagraph p, int z) {
+    final slack = math.max(6.0, p.box.width * .08);
+    final l = switch (p.align) {
+      ParaAlign.right => p.box.left - slack,
+      ParaAlign.center => p.box.left - slack / 2,
+      _ => p.box.left,
+    };
+    final top = p.box.top - math.max(0, lineOf(p) - p.size * .93);
+    final r = Rect.fromLTWH(l, top, p.box.width + slack, lineOf(p) * p.lines);
+    final inner = LayoutParagraph(p.box, p.runs, align: p.align, rtl: p.rtl, lineSpacing: p.lineSpacing, lines: p.lines, tabs: p.tabs);
+    return anchored(
+      r,
+      z,
+      'Text',
+      (cx, cy) =>
+          '<a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:cNvSpPr txBox="1"/><wps:spPr>'
+          '<a:xfrm><a:off x="0" y="0"/><a:ext cx="$cx" cy="$cy"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></wps:spPr>'
+          '<wps:txbx><w:txbxContent>${para(inner, 0, origin: l)}</w:txbxContent></wps:txbx>'
+          '<wps:bodyPr rot="0" vert="horz" wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t" anchorCtr="0"><a:spAutoFit/></wps:bodyPr></wps:wsp></a:graphicData></a:graphic>',
+      behind: false,
+    );
+  }
+
+  // A table beside other content: in a borderless text box at its place. (A Word floating table would push the
+  // text next to it around.)
+  String tableBox(LayoutTable t, LayoutPage sect, int z) {
+    final rows = rowsOf(t);
+    final left = tableLeft(t);
+    final inner = table(t, rows.heights, sect, origin: left);
+    final width = RegExp(r'<w:tblW w:w="(\d+)"').firstMatch(inner)!.group(1)!;
+    final r = Rect.fromLTWH(left, rows.top, int.parse(width) / 20 + 4, rows.heights.reduce((a, b) => a + b) + 1);
+    return anchored(
+      r,
+      z,
+      'Table',
+      (cx, cy) =>
+          '<a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:cNvSpPr txBox="1"/><wps:spPr>'
+          '<a:xfrm><a:off x="0" y="0"/><a:ext cx="$cx" cy="$cy"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></wps:spPr>'
+          '<wps:txbx><w:txbxContent>$inner</w:txbxContent></wps:txbx>'
+          '<wps:bodyPr rot="0" vert="horz" wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t" anchorCtr="0"><a:spAutoFit/></wps:bodyPr></wps:wsp></a:graphicData></a:graphic>',
+      behind: false,
+    );
+  }
+
+  String color(int argb) {
+    final a = (argb >> 24) & 0xff;
+    return '<a:srgbClr val="${_hex(argb)}">${a < 255 ? '<a:alpha val="${(a * 100000 / 255).round()}"/>' : ''}</a:srgbClr>';
+  }
+
+  String shape(LayoutShape s, int z) => anchored(
+    s.box,
+    z,
+    'Shape',
+    (cx, cy) =>
+        '<a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:cNvSpPr/><wps:spPr>'
+        '<a:xfrm><a:off x="0" y="0"/><a:ext cx="$cx" cy="$cy"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'
+        '${s.fill == null ? '<a:noFill/>' : '<a:solidFill>${color(s.fill!)}</a:solidFill>'}'
+        '${s.stroke == null ? '<a:ln><a:noFill/></a:ln>' : '<a:ln w="${(s.strokeWidth * emu).round()}"><a:solidFill>${color(s.stroke!)}</a:solidFill></a:ln>'}'
+        '</wps:spPr><wps:bodyPr/></wps:wsp></a:graphicData></a:graphic>',
+  );
 
   String sectPr(LayoutPage p) =>
       '<w:sectPr>${header.isNotEmpty ? '<w:headerReference w:type="default" r:id="rIdHdr"/>' : ''}${footer.isNotEmpty ? '<w:footerReference w:type="default" r:id="rIdFtr"/>' : ''}'
       '<w:pgSz w:w="${_twip(p.width)}" w:h="${_twip(p.height)}"${p.width > p.height ? ' w:orient="landscape"' : ''}/>'
-      '<w:pgMar w:top="${_twip(p.top)}" w:right="${_twip(p.right)}" w:bottom="${_twip(p.bottom)}" w:left="${_twip(p.left)}" w:header="${_twip(headerDistance)}" w:footer="${_twip(footerDistance)}" w:gutter="0"/></w:sectPr>';
+      '<w:pgMar w:top="${_twip(p.top - 1)}" w:right="${_twip(p.right)}" w:bottom="${_twip(p.bottom)}" w:left="${_twip(p.left)}" w:header="${_twip(headerDistance)}" w:footer="${_twip(footerDistance)}" w:gutter="0"/></w:sectPr>';
 
   bool sameSize(LayoutPage a, LayoutPage b) => (a.width - b.width).abs() < 1 && (a.height - b.height).abs() < 1;
   final sectionOf = <LayoutPage, LayoutPage>{};
@@ -434,45 +577,97 @@ Uint8List writeLayoutDocx(
   }
   final body = StringBuffer();
   var sectionStart = pages.isEmpty ? null : pages.first;
+  var z = 0;
   for (final (i, pg) in pages.indexed) {
+    var breakBefore = false;
     if (i > 0) {
       if (sameSize(pages[i - 1], pg)) {
-        body.write('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
+        breakBefore = true;
       } else {
-        body.write('<w:p><w:pPr>${sectPr(sectionOf[sectionStart!]!)}</w:pPr></w:p>'); // section break: the next page has another size
+        // Section break: the next page has another size.
+        body.write('<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>${sectPr(sectionOf[sectionStart!]!)}</w:pPr></w:p>');
         sectionStart = pg;
       }
     }
-    var prevBottom = pg.top;
+    final sect = sectionOf[pg]!;
+    // The page's coloured areas, rules and floating pictures, anchored to the page in a 1-point paragraph at its top.
+    final anchors = StringBuffer();
+    for (final s in pg.shapes) {
+      anchors.write(shape(s, ++z));
+    }
     for (final b in pg.blocks) {
-      // PDF spacing, slightly tightened so Word's own line heights don't push content onto the next page.
-      final before = ((b.box.top - prevBottom) * .85 - (b is LayoutParagraph ? b.size * .2 : 0)).clamp(0.0, 72.0);
-      body.write(switch (b) {
-        LayoutParagraph() => para(b, before),
-        LayoutTable() => table(b, pg),
-        LayoutImage() => picture(b, before, pg),
-      });
-      prevBottom = math.max(prevBottom, b.box.bottom);
+      if (b is LayoutImage && b.floating) anchors.write(anchored(b.box, ++z, 'Picture', (cx, cy) => graphicOf(b, cx, cy), lockAspect: true));
+    }
+    for (final b in pg.blocks) {
+      if (b is LayoutParagraph && b.floating) anchors.write(textBox(b, ++z));
+      if (b is LayoutTable && b.floating) anchors.write(tableBox(b, sect, ++z));
+    }
+    body.write('<w:p><w:pPr>${breakBefore ? '<w:pageBreakBefore/>' : ''}<w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr>$anchors</w:p>');
+    // Word's cursor, in PDF points from the page top: each block starts where it did in the PDF. (The top margin is
+    // one point smaller for the anchor paragraph.)
+    var cursor = sect.top;
+    for (final b in pg.blocks) {
+      switch (b) {
+        case LayoutParagraph() when b.floating:
+          break;
+        case LayoutTable() when b.floating:
+          break;
+        case LayoutParagraph():
+          // Word sets a line's text at its bottom: start the line higher so the glyphs land where they were.
+          final top = math.max(cursor, b.box.top - math.max(0, lineOf(b) - b.size * .93));
+          body.write(para(b, top - cursor, shift: pg.left - sect.left, origin: sect.left));
+          cursor = top + lineOf(b) * b.lines;
+        case LayoutTable():
+          final rows = rowsOf(b);
+          final gap = rows.top - cursor;
+          if (gap >= 1) body.write(spacer(gap));
+          body.write(table(b, rows.heights, sect));
+          cursor = (gap >= 1 ? rows.top : cursor) + rows.heights.reduce((a, c) => a + c) + 1;
+        case LayoutImage() when b.floating:
+          break;
+        case LayoutImage():
+          final top = math.max(cursor, b.box.top);
+          body.write(picture(b, top - cursor, sect));
+          cursor = top + fitted(b, sect).$2;
+      }
     }
   }
   if (pages.isEmpty) body.write('<w:p/>');
   const ns =
       'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="$_rt" '
       'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
-      'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+      'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"';
   files['word/document.xml'] = '$_xmlHead<w:document $ns><w:body>$body${pages.isEmpty ? '' : sectPr(sectionOf[sectionStart!]!)}</w:body></w:document>';
   if (header.isNotEmpty) {
-    files['word/header1.xml'] = '$_xmlHead<w:hdr $ns>${header.map((p) => para(p, 0)).join()}</w:hdr>';
+    files['word/header1.xml'] = '$_xmlHead<w:hdr $ns>${header.map((p) => para(p, 0, exact: false, origin: sectionOf[pages.first]?.left)).join()}</w:hdr>';
     rels.write('<Relationship Id="rIdHdr" Type="$_rt/header" Target="header1.xml"/>');
   }
   if (footer.isNotEmpty) {
-    files['word/footer1.xml'] = '$_xmlHead<w:ftr $ns>${footer.map((p) => para(p, 0)).join()}</w:ftr>';
+    files['word/footer1.xml'] = '$_xmlHead<w:ftr $ns>${footer.map((p) => para(p, 0, exact: false, origin: sectionOf[pages.first]?.left)).join()}</w:ftr>';
     rels.write('<Relationship Id="rIdFtr" Type="$_rt/footer" Target="footer1.xml"/>');
   }
+  // Plain defaults (Arial, no spacing after, single lines) so nothing of Word's own template shifts the layout, and
+  // new text typed into the document looks like the rest.
+  files['word/styles.xml'] =
+      '$_xmlHead<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>'
+      '<w:rFonts w:ascii="Arial" w:eastAsia="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr></w:rPrDefault>'
+      '<w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'
+      '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>'
+      '<w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/>'
+      '<w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="40" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>'
+      '</w:styles>';
+  rels.write('<Relationship Id="rIdStyles" Type="$_rt/styles" Target="styles.xml"/>');
+  // Current Word layout rules (no "Compatibility Mode"): tables are placed by their borders, as positioned above.
+  files['word/settings.xml'] =
+      '$_xmlHead<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:compat>'
+      '<w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>';
+  rels.write('<Relationship Id="rIdSettings" Type="$_rt/settings" Target="settings.xml"/>');
   files['word/_rels/document.xml.rels'] = '$_xmlHead<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">$rels</Relationships>';
   files['[Content_Types].xml'] =
       '$_xmlHead<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>'
       '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+      '<Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>'
+      '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
       '${header.isNotEmpty ? '<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>' : ''}'
       '${footer.isNotEmpty ? '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' : ''}'
       '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>';
@@ -493,14 +688,16 @@ String _colName(int i) {
   return s;
 }
 
-/// A spreadsheet number for a table cell, or null when it's text: "1234", "-5.5", "1,234.50", "\$ 12.00", "12 €".
-/// Only unambiguous forms are converted (a comma is a thousands separator only in groups of three before a dot or
-/// the end), so codes like "007" or "1,5" stay text.
+/// A spreadsheet number for a table cell, or null when it's text: "1234", "-5.5", "1,234.50", "\$ 12.00", "12 €",
+/// and European amounts with two decimals after a comma: "315,00 €", "1 315,00", "1.315,00". Only unambiguous forms
+/// are converted (a comma is a thousands separator only in groups of three before a dot or the end), so codes like
+/// "007" or "1,5" stay text.
 String? cellNumber(String v) {
-  final t = v.trim().replaceAll(RegExp(r'^[\$€£¥]\s?|\s?[\$€£¥]$'), '');
+  final t = v.trim().replaceAll(RegExp(r'^[\$€£¥]\s?|\s?[\$€£¥]$'), '').replaceAll(RegExp(r'(?<=\d)[\u00A0\u202F ](?=\d{3}\b)'), ' ');
   if (RegExp(r'^0\d').hasMatch(t)) return null;
   if (RegExp(r'^-?\d+(\.\d+)?$').hasMatch(t)) return t;
   if (RegExp(r'^-?\d{1,3}(,\d{3})+(\.\d+)?$').hasMatch(t)) return t.replaceAll(',', '');
+  if (RegExp(r'^-?\d{1,3}([ .]\d{3})*,\d{2}$').hasMatch(t) || RegExp(r'^-?\d+,\d{2}$').hasMatch(t)) return t.replaceAll(RegExp('[ .]'), '').replaceAll(',', '.');
   return null;
 }
 
@@ -530,7 +727,8 @@ Uint8List writeXlsx(List<Sheet> sheets) {
         if (v.isEmpty) continue;
         final ref = '${_colName(c)}${r + 1}';
         final n = cellNumber(v);
-        rows.write(n != null ? '<c r="$ref"><v>$n</v></c>' : '<c r="$ref" t="inlineStr"><is><t xml:space="preserve">${_esc(v)}</t></is></c>');
+        final st = s.bold.contains(r) ? ' s="1"' : '';
+        rows.write(n != null ? '<c r="$ref"$st><v>$n</v></c>' : '<c r="$ref"$st t="inlineStr"><is><t xml:space="preserve">${_esc(v)}</t></is></c>');
       }
       rows.write('</row>');
     }
@@ -552,7 +750,7 @@ Uint8List writeXlsx(List<Sheet> sheets) {
   files['xl/_rels/workbook.xml.rels'] =
       '$_xmlHead<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${[for (var i = 0; i < sheets.length; i++) '<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>'].join()}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
   files['xl/styles.xml'] =
-      '$_xmlHead<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+      '$_xmlHead<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
   return _zip(files);
 }
 

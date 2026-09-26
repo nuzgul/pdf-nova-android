@@ -2,20 +2,17 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
-import 'dart:ui' show Rect, Size;
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
-import 'package:pdfrx/pdfrx.dart';
 
 import '../config/app_config.dart';
 import '../errors/paperly_failure.dart';
 import '../ocr/searchable_pdf.dart';
-import '../pdf/pdf_ops.dart';
-import '../pdf/table_extract.dart';
 import 'office_render.dart';
 import 'ooxml.dart';
+import 'pdf_layout.dart';
 import 'pdf_to_office.dart';
 
 enum DocFormat { pdf, doc, docx, odt, rtf, xls, xlsx, ods, ppt, pptx, odp }
@@ -93,40 +90,24 @@ class LocalOfficeConversionProvider implements OfficeConversionProvider {
         return pdfToDocx(file, password: password, ocr: scanOcr, onProgress: onProgress, title: p.basenameWithoutExtension(file.path));
       case (DocFormat.pdf, DocFormat.pptx):
         return pdfToPptx(file, password: password, onProgress: onProgress);
-      default: // PDF → XLSX
-        final pdf = await openForProcessing(file.path, password: password);
-        try {
-          final n = pdf.pages.length;
-          final words = <List<PositionedWord>>[];
-          final scans = <int>[];
-          for (final (i, page) in pdf.pages.indexed) {
-            final text = await page.loadStructuredText();
-            final size = Size(page.width, page.height);
-            words.add(wordsFromChars(text.fullText, [for (final r in text.charRects) r.isEmpty ? Rect.zero : r.toRect(page: page, scaledPageSize: size)]));
-            if (lacksText(text.fullText)) scans.add(i);
-            onProgress?.call(i + 1, n);
-          }
-          if (scanOcr != null && scans.isNotEmpty) {
-            for (final po in await scanOcr!(file.path, scans, password: password, onProgress: onProgress)) {
-              if (!po.ocr.isEmpty) words[po.pageIndex] = po.words;
+      default: // PDF → XLSX: the tables the Word conversion finds (same columns and cells), one sheet per page
+        final layout = await readPdfLayout(file, password: password, ocr: scanOcr, withImages: false, onProgress: onProgress);
+        final sheets = <Sheet>[];
+        for (final (i, page) in layout.pages.indexed) {
+          final rows = <List<String>>[];
+          final bold = <int>{};
+          for (final t in [...page.blocks.whereType<LayoutTable>()]..sort((a, b) => a.box.top.compareTo(b.box.top))) {
+            if (rows.isNotEmpty) rows.add(const []);
+            for (final (r, row) in t.rows.indexed) {
+              final styles = r < t.styles.length ? t.styles[r] : const <StyledRun?>[];
+              if ((r == 0 && t.boldHeader) || (styles.isNotEmpty && styles.every((s) => s == null || s.bold) && styles.any((s) => s != null))) bold.add(rows.length);
+              rows.add(row);
             }
           }
-          final sheets = <Sheet>[];
-          for (final (i, w) in words.indexed) {
-            final tables = extractTables(w);
-            if (tables.isNotEmpty) {
-              sheets.add(
-                Sheet('Page ${i + 1}', [
-                  for (final (k, t) in tables.indexed) ...[if (k > 0) const <String>[], ...t],
-                ]),
-              );
-            }
-          }
-          if (sheets.isEmpty) throw const PaperlyFailure(FailureKind.noTextFound, detail: 'no tables');
-          return writeXlsx(sheets);
-        } finally {
-          await pdf.dispose();
+          if (rows.isNotEmpty) sheets.add(Sheet('Page ${i + 1}', rows, bold: bold));
         }
+        if (sheets.isEmpty) throw const PaperlyFailure(FailureKind.noTextFound, detail: 'no tables');
+        return writeXlsx(sheets);
     }
   }
 }

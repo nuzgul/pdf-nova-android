@@ -38,16 +38,22 @@ List<List<List<String>>> extractTables(List<PositionedWord> words, {double gapFa
   for (final t in extractTablesWithBounds(words, gapFactor: gapFactor, minRows: minRows)) t.rows,
 ];
 
+/// A table found on a page (view points): its cells, where it sits, the column spans (left, right), each row's
+/// vertical centre, and which columns are right-aligned (amounts).
+typedef FoundTable = ({List<List<String>> rows, Rect box, List<(double, double)> cols, List<double> rowY, List<double> rowH, List<bool> rightAligned});
+
 /// [extractTables] with where each table sits on the page (view points), so a converter can put the table in
 /// place of its words.
-List<({List<List<String>> rows, Rect box})> extractTablesWithBounds(List<PositionedWord> words, {double gapFactor = 1.2, int minRows = 2}) {
+List<FoundTable> extractTablesWithBounds(List<PositionedWord> words, {double gapFactor = 1.2, int minRows = 2}) {
   if (words.isEmpty) return const [];
   final sorted = [...words]..sort((a, b) => a.box.center.dy.compareTo(b.box.center.dy));
+  // A new line where the centres jump: words of one line sit at (almost) the same height, while a label a few
+  // points lower than the text beside it belongs to the next row.
   final lines = <List<PositionedWord>>[];
   for (final w in sorted) {
-    final last = lines.isEmpty ? null : lines.last;
-    if (last != null && (w.box.center.dy - last.first.box.center.dy).abs() < last.first.box.height * .5) {
-      last.add(w);
+    final prev = lines.isEmpty ? null : lines.last.last;
+    if (prev != null && w.box.center.dy - prev.box.center.dy < (w.box.height < prev.box.height ? w.box.height : prev.box.height) * .35) {
+      lines.last.add(w);
     } else {
       lines.add([w]);
     }
@@ -69,7 +75,7 @@ List<({List<List<String>> rows, Rect box})> extractTablesWithBounds(List<Positio
     rows.add((y: line.first.box.center.dy, h: h, cells: cells));
   }
 
-  final tables = <({List<List<String>> rows, Rect box})>[];
+  final tables = <FoundTable>[];
   var i = 0;
   while (i < rows.length) {
     if (rows[i].cells.length < 2) {
@@ -85,14 +91,15 @@ List<({List<List<String>> rows, Rect box})> extractTablesWithBounds(List<Positio
       final left = block.expand((r) => r.cells).map((c) => c.$1).reduce((a, b) => a < b ? a : b);
       final right = block.expand((r) => r.cells).map((c) => c.$2).reduce((a, b) => a > b ? a : b);
       final box = Rect.fromLTRB(left, block.first.y - block.first.h / 2, right, block.last.y + block.last.h / 2);
-      tables.add((rows: _grid(block.map((r) => r.cells).toList()), box: box));
+      final g = _grid(block.map((r) => r.cells).toList());
+      tables.add((rows: g.rows, box: box, cols: g.cols, rowY: [for (final r in block) r.y], rowH: [for (final r in block) r.h], rightAligned: g.right));
     }
     i = j;
   }
   return tables;
 }
 
-List<List<String>> _grid(List<List<(double, double, String)>> block) {
+({List<List<String>> rows, List<(double, double)> cols, List<bool> right}) _grid(List<List<(double, double, String)>> block) {
   // Column intervals from the body (first row may be a differently aligned header).
   final body = block.length >= 3 ? block.skip(1) : block;
   final spans = [
@@ -121,7 +128,16 @@ List<List<String>> _grid(List<List<(double, double, String)>> block) {
     return best;
   }
 
-  return [
+  // A column is right-aligned when its body cells end together but start at different places (amounts).
+  final ends = [for (final _ in cols) <(double, double)>[]];
+  for (final r in body) {
+    for (final c in r) {
+      ends[colOf(c)].add((c.$1, c.$2));
+    }
+  }
+  double spread(Iterable<double> v) => v.isEmpty ? 0 : v.reduce((a, b) => a > b ? a : b) - v.reduce((a, b) => a < b ? a : b);
+  final right = [for (final e in ends) e.length >= 2 && spread(e.map((s) => s.$2)) < 2 && spread(e.map((s) => s.$1)) > 3];
+  final rows = [
     for (final r in block)
       () {
         final cells = List<String>.filled(cols.length, '');
@@ -132,4 +148,5 @@ List<List<String>> _grid(List<List<(double, double, String)>> block) {
         return cells;
       }(),
   ];
+  return (rows: rows, cols: cols, right: right);
 }

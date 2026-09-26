@@ -13,7 +13,7 @@ import 'ooxml.dart';
 import 'pdf_layout.dart';
 
 typedef _RawText = (String text, Rect box, double size, bool bold, bool italic, String font, int argb);
-typedef _RawPage = ({List<_RawText> texts, List<({Rect box, Uint8List bgra, int w, int h})> images});
+typedef _RawPage = ({List<_RawText> texts, List<({Rect box, Uint8List bgra, int w, int h})> images, List<LayoutShape> shapes});
 
 /// Text objects (and pictures) of pages [from]..[to). Top-level so the PDFium closure captures only plain values.
 Future<List<_RawPage>> _readPages(String path, String? password, int from, int to, bool images) => pdfiumRead(
@@ -25,9 +25,10 @@ Future<List<_RawPage>> _readPages(String path, String? password, int from, int t
         i,
         (p) => (
           texts: [
-            for (final o in p.textObjects()) (o.text, p.rectToView(o.bounds), o.effectiveSize, o.traits.bold, o.traits.italic, officeFont(o.fontName, o.traits.family), o.argb),
+            for (final o in p.textRuns()) (o.text, p.rectToView(o.bounds), o.effectiveSize, o.traits.bold, o.traits.italic, officeFont(o.fontName, o.traits.family), o.argb),
           ],
           images: images ? p.placedImages() : const <({Rect box, Uint8List bgra, int w, int h})>[],
+          shapes: images ? p.vectorShapes().shapes : const <LayoutShape>[],
         ),
       ),
   ],
@@ -81,17 +82,17 @@ Future<PdfLayout> readPdfLayout(File file, {String? password, ScanOcr? ocr, bool
       final hasText = pieces[i].isNotEmpty;
       final images = <LayoutImage>[];
       for (final im in raw[i].images.take(24)) {
-        // A picture covering the whole page behind text is a background, not a figure in the flow.
-        if (hasText && im.box.width * im.box.height > width * height * .8) continue;
+        // A picture covering the whole page behind text is a background: it stays behind the text, in place.
+        final background = hasText && im.box.width * im.box.height > width * height * .8;
         final png = await encodeBgra(im.bgra, im.w, im.h, png: true);
-        images.add(LayoutImage(im.box, png, im.w, im.h));
+        images.add(LayoutImage(im.box, png, im.w, im.h, floating: background));
       }
       if (withImages && !hasText && images.isEmpty) {
         // Nothing readable: keep the page as a picture so the Word page isn't blank.
         final r = await renderPageBgra(pdf.pages[i], 150);
         images.add(LayoutImage(Rect.fromLTWH(0, 0, width, height), await encodeBgra(r.bgra, r.width, r.height, png: true), r.width, r.height));
       }
-      pages.add(layoutPage(width, height, pieces[i], images: images, running: running));
+      pages.add(layoutPage(width, height, pieces[i], images: images, running: running, shapes: raw[i].shapes));
     }
     // Header/footer: the repeated lines as they appear on the first page that has them.
     final header = <LayoutParagraph>[], footer = <LayoutParagraph>[];
