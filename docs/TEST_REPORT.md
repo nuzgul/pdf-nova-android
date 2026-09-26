@@ -56,3 +56,18 @@ These are the pre-existing 9 plus 3 new. The new ones cover:
 - **Cloud AI and cloud conversion end to end.** No provider key or backend exists in this environment. The HTTP layer, schemas and validation are tested with a mock transport and a local backend smoke test.
 - **Play Billing** (needs Play Console products).
 - The final arm64 APK (`dist/Paperly-1.0.0-test-arm64.apk`) can't be installed on the x86_64 emulator. The same code was verified as the arm64+x64 build; the only later change (Office MIME/labels/open) is unit-tested.
+
+# UX and feature-quality pass (2026-09-26)
+
+| Suite | Result |
+|---|---|
+| `flutter analyze` | clean |
+| Host unit + widget tests | **210 passed** (new: tool info/popular order/search, storage routing + save location, box editor incl. phone-scale resize, link edit/highlight, sign pad gesture + layout transitions, header/footer model + export, scanner border cleanup, PDF layout + Word/PowerPoint writers, AI Study coverage/merge/assess/saved sets/views, splash wordmark) |
+| Device conversion (emulator, real PDFium) | PDF → DOCX 1.4 s, PDF → PPTX 3.1 s for a 2-page report (title, justified text, table, chart, header, "Page X of Y") |
+| Word 16 (COM) | converted DOCX opens without repair: 2 pages, 1 table (4 rows), 1 picture, title Inter 22 pt bold centred, header text, footer with PAGE/NUMPAGES fields; text edited in place; edited file saved (python-docx) and reopened in Word with the edit |
+| PowerPoint 16 (COM) | converted PPTX: 2 A4 slides, page picture + editable text boxes with source fonts/sizes/bold |
+| Live backend | `study` (compare TCP/UDP) and `study_assess` answer correctly; `/v1/convert/capabilities` empty until Adobe keys are set |
+
+Release APK checks on the emulator (x86_64 release build): splash intro with wordmark; tool cards two lines + info buttons (own TalkBack nodes) + info sheet; Popular Tools order; Header & Footer 3 zones with live preview, applied and saved to `Documents/Paperly/PDF` (file listed with adb, success message "Saved to Documents/Paperly/PDF"); Sign PDF large pad, vertical strokes don't scroll, Place → placing layout with handles, drag moves, Delete → back to the pad; Redact preview box draw/select/Delete/"Apply 1 redaction". Found and fixed during this run: resize handles on boxes that are small on screen picked the wrong handle (box collapsed); grid card badge overlapped the info icon; grid descriptions cut at two lines.
+
+Not verified on a device this time: Add Link text selection by hand, AI Study screen end to end in the app, live camera scanning, Android 7–9 folder picker.
