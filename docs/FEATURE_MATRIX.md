@@ -58,3 +58,23 @@ Columns 3–10: **audit baseline (2026-09-25, before the fix pass)**. Last colum
 | Interstitial ads | success "Done" | Yes | **Effectively never** | AdMob | No | — | AdMob ids | unit (policy) | one per install; only via Done; see ADS_AUDIT.md || **Working**: 30 s session rule (once/session) + 3/5/7 count rule at safe transitions, preloaded, premium/config suppression · unit + widget + release on device (session ad after 30 s, count ads after #3 and #5 Done/Back, none before save) |
 | Global search | `/search` | Yes | Partly | Drift + title match | Yes | No | No | — | no tool keywords/accents; stream per keystroke || Tools first + instant, files debounced 200 ms, keywords in 6 languages, accent/case/Arabic-diacritic folding, from Home/Files/Tools · unit + release ("shrink" → Compress) |
 | Auto-purge temp files | Settings | Yes | Partly | startup sweep | Yes | No | No | — | deletes all of `cache/work` at startup, no age rule, misses picker cache || TemporaryFileManager: managed dirs only, 24 h rule at start/resume, picker copies discarded at once, real size readout, never library/signatures/originals · unit |
+
+## UX and feature-quality pass (2026-09-26)
+
+| Feature | What changed | Verified |
+|---|---|---|
+| Splash | App name reveals left to right with one faint brand-colour sweep (~780 ms); reduced motion → still frame; name from `AppConfig.appName` | release UI |
+| Tool cards / info sheet | Title 1 line, description 2 lines (card height follows text size); info button (48 dp, own TalkBack node) and long-press open a sheet: icon, name, full description, typical use, Open tool; tap still opens the tool. All 61 descriptions rewritten in 6 languages | widget + release UI |
+| Popular Tools | Edit PDF, Scan to PDF, Find & Replace, Office to PDF, then Compress, Split, OCR, PDF → JPG | unit + release UI |
+| Visible storage | `Documents/Paperly/{PDF,Scans,Signed,Word,Excel,PowerPoint,CSV,Images,Converted,Exports}` (MediaStore, no permission); picked folder (SAF, persisted); app-only; Settings shows the real place; folder name configurable with migration | unit + release (files listed with adb) |
+| Redact | Preview boxes: draw, move, resize, delete; search matches become boxes; "Apply redactions" does the permanent removal; terms re-verified only when all their boxes were kept | widget (editor) + device engine |
+| Add Link | Long-press / slide / double-tap text or long-press a picture → Copy, Highlight, Add link (target guessed from the text); custom areas; existing links editable/removable; move/resize/delete before saving | unit + widget |
+| Create form | Same editor: fields move/resize/delete | widget |
+| Sign PDF | Large pad (~2/3 of the space), gesture owned by the pad (no scrolling while signing), Undo/Clear/Place; animated switch to placing and back when the signature is deleted | widget |
+| Header & Footer | Left/centre/right zones for header and footer: text (tokens), page number, Page X of Y, total, date, file name, logo; live preview; font, size, colour, margin, logo size, range, different first page, mirrored even pages | unit (model + export) |
+| Scanner | White outside the photo, thin border desk remnants whitened (never large areas), faint text kept by the Document filter | unit (synthetic black-table scans) |
+| PDF → Word | Editable text with fonts, sizes, bold/italic, colours, alignment, spacing, line pitch, tables (source font, bold header), pictures, page size/margins, header/footer with PAGE/NUMPAGES | unit + device + Word 16 (opens without repair, 2 pages, table, picture, fields; edited text saved and reopened) |
+| PDF → PowerPoint | Page graphics as slide background + editable text boxes in place | unit + device + PowerPoint 16 (2 slides, A4, fonts/sizes/bold kept) |
+| PDF → Excel | Amounts stored as numbers, columns sized | unit |
+| Cloud conversion | `CloudOfficeConversionProvider` offered only for what `GET /v1/convert/capabilities` reports; Worker converts through Adobe PDF Services once `ADOBE_CLIENT_ID`/`ADOBE_CLIENT_SECRET` are set | Worker deployed; capabilities endpoint live (empty until keys) |
+| AI Study | 15 modes (notes, key concepts, glossary, explain simply, section summary, outline, mind map, formulas, compare, flashcards, quiz, practice, exam mode, likely questions, memory review) + Ask me tutor; whole-document coverage; outline/summary/mind map merged across parts; page sources; copy/share/regenerate/save sets | unit + widget + live backend (compare, assess) |

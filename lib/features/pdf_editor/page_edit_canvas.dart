@@ -271,11 +271,21 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
       if ((p - sel.b).distance <= _touch) return _Drag(_DragKind.endB, p, sel);
     } else {
       if (sel.canRotate && (p - rotateHandlePoint(sel.bounds, sel.rotation, _rotateGap)).distance <= _touch) return _Drag(_DragKind.rotate, p, sel);
-      if (sel.canResize) {
-        // Corners first so small items still get corner behaviour.
-        for (final h in [...Handle.values.where((h) => h.isCorner), ...Handle.values.where((h) => !h.isCorner)]) {
-          if ((p - handlePoint(sel.bounds, sel.rotation, h)).distance <= _touch) return _Drag(_DragKind.resize, p, sel, handle: h);
+      final b = sel.bounds;
+      // The middle of the item always moves it: on a phone a small item's handle areas overlap its whole body.
+      final inMiddle = b.deflate(math.min(b.width, b.height) * .25).contains(rotateAround(p, b.center, -sel.rotation));
+      if (sel.canResize && !inMiddle) {
+        // The nearest handle wins (corners slightly preferred), never simply the first one in reach.
+        Handle? best;
+        var bestD = _touch;
+        for (final h in Handle.values) {
+          final d = (p - handlePoint(b, sel.rotation, h)).distance * (h.isCorner ? 1 : 1.15);
+          if (d <= bestD) {
+            best = h;
+            bestD = d;
+          }
         }
+        if (best != null) return _Drag(_DragKind.resize, p, sel, handle: best);
       }
     }
     if (sel is! MarkupItem && itemContains(sel, p, tolerance: 6 / _k + 2)) return _Drag(_DragKind.move, p, sel);

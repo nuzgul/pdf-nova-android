@@ -146,16 +146,23 @@ class _PageBoxEditorState extends State<PageBoxEditor> {
 
   EditableBox? _boxAt(Offset p) => widget.boxes.reversed.where((b) => b.rect.inflate(math.max(3, 8 / _k)).contains(p)).firstOrNull;
 
+  /// The handle under [p]: the nearest one within 24 dp. The middle of the box always means "move", so a box that
+  /// is small on screen (handle areas overlapping) can still be dragged.
   Handle? _handleAt(Offset p) {
     final s = _selected;
     if (s == null) return null;
     final r = s.rect;
-    final hit = 24 / _k;
+    if (r.deflate(math.min(r.width, r.height) * .25).contains(p)) return null;
+    Handle? best;
+    var bestD = 24 / _k;
     for (final h in Handle.values) {
-      final at = r.center + Offset(h.x * r.width / 2, h.y * r.height / 2);
-      if ((at - p).distance <= hit) return h;
+      final d = (r.center + Offset(h.x * r.width / 2, h.y * r.height / 2) - p).distance;
+      if (d <= bestD) {
+        best = h;
+        bestD = d;
+      }
     }
-    return null;
+    return best;
   }
 
   void _panStart(Offset p) {

@@ -602,7 +602,7 @@ class PaperlyToolCard extends StatelessWidget {
   /// Height the card needs at the current text size (grid cells use it, so a description never gets cut).
   static double extentFor(BuildContext context) {
     final t = MediaQuery.textScalerOf(context);
-    return (PSpace.md + 2) * 2 + 48 + 12 + t.scale(17) * 1.3 + 2 + t.scale(14) * (20 / 14) * 2 + 6;
+    return PSpace.md * 2 + 48 + 12 + t.scale(17) * 1.3 + 2 + t.scale(13) * (18 / 13) * 2 + 6;
   }
 
   @override
@@ -612,7 +612,7 @@ class PaperlyToolCard extends StatelessWidget {
       onTap: onTap,
       onLongPress: onInfo,
       semanticLabel: '$title. $subtitle',
-      padding: const EdgeInsets.all(PSpace.md + 2),
+      padding: const EdgeInsets.all(PSpace.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -625,7 +625,11 @@ class PaperlyToolCard extends StatelessWidget {
                 Expanded(
                   child: Align(
                     alignment: AlignmentDirectional.topEnd,
-                    child: Padding(padding: const EdgeInsetsDirectional.only(start: 6, top: 4), child: badge),
+                    // A long badge shrinks rather than running under the info button.
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 6, top: 4),
+                      child: badge == null ? null : FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.topEnd, child: badge),
+                    ),
                   ),
                 ),
                 if (onInfo != null)
@@ -651,7 +655,7 @@ class PaperlyToolCard extends StatelessWidget {
             subtitle,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: PType.bodyMd.copyWith(color: c.textSecondary),
+            style: PType.bodySm.copyWith(color: c.textSecondary),
           ),
         ],
       ),

@@ -360,7 +360,8 @@ class HeaderFooterPreview extends StatelessWidget {
             Rect bandOf(bool h) => hfBand(size, header: h, margin: spec.margin, band: spec.bandHeight(h ? spec.header : spec.footer));
             final band = bandOf(header);
             final third = band.width / 3;
-            final zoneRect = Rect.fromLTWH(band.left + third * zone, band.top, third, band.height).inflate(2);
+            // A little larger than the zone, so text at its edge isn't under the outline.
+            final zoneRect = Rect.fromLTWH(band.left + third * zone, band.top, third, band.height).inflate(6);
             return DecoratedBox(
               decoration: BoxDecoration(color: Colors.white, boxShadow: PShadow.card(c)),
               child: ClipRect(

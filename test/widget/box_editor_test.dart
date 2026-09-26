@@ -125,6 +125,44 @@ void main() {
     expect(st.boxes.containsKey('a'), isFalse);
   });
 
+  testWidgets('phone scale (0.5 px per point): corner resizes the right way, the middle still moves', (t) async {
+    t.view.physicalSize = const Size(400, 600);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    var rect = const Rect.fromLTRB(80, 120, 300, 165); // 45 pt tall: smaller than the 24 dp handle reach (48 pt here)
+    await t.pumpWidget(
+      _app(
+        SizedBox(
+          width: 300,
+          height: 424,
+          child: StatefulBuilder(
+            builder: (c, set) => PageBoxEditor(
+              pageSize: const Size(600, 848),
+              page: const ColoredBox(color: Colors.white),
+              boxes: [EditableBox('a', rect)],
+              selectedId: 'a',
+              onSelect: (_) {},
+              onCreate: (_) {},
+              onUpdate: (_, r) => set(() => rect = r),
+            ),
+          ),
+        ),
+      ),
+    );
+    final o = t.getTopLeft(find.byType(PageBoxEditor));
+    Offset at(double x, double y) => o + Offset(x * .5, y * .5);
+    await t.dragFrom(at(300, 165), const Offset(40, 20)); // bottom-right corner
+    await t.pump();
+    expect(rect.topLeft, const Offset(80, 120), reason: 'the top-left corner stays');
+    expect(rect.bottomRight.dx, closeTo(380, 2));
+    expect(rect.bottom, closeTo(205, 2), reason: 'height grows, it does not collapse');
+    final size = rect.size;
+    await t.dragFrom(at(rect.center.dx, rect.center.dy), const Offset(10, 30)); // middle
+    await t.pump();
+    expect(rect.size, size, reason: 'moved, not resized');
+    expect(rect.top, closeTo(180, 2));
+  });
+
   testWidgets('long-press selects a word, sliding extends it; the toolbar acts on the selection', (t) async {
     const words = [
       (text: 'Visit', box: Rect.fromLTWH(100, 200, 30, 10)),
