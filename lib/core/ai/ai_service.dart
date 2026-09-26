@@ -73,6 +73,9 @@ abstract interface class AiProvider {
   /// "Ask me": checks [answer] to [question] against [expected] and the passages it came from ([scope]).
   Future<StudyAssessment> assessAnswer(AiCorpus corpus, {required String question, required String expected, required String answer, required List<Passage> scope, required String locale});
   Future<AiAnswer> askAcrossDocuments(AiCorpus corpus, String question, {required String locale});
+
+  /// Document insights over the whole document [doc]: people and organisations, a timeline, or key terms/clauses.
+  Future<List<InsightItem>> extractInsights(AiCorpus corpus, InsightKind kind, {int doc = 0, required String locale});
 }
 
 /// Offline and private: classification + field extraction, task extraction, passage retrieval.
@@ -110,6 +113,10 @@ class LocalAnalysisProvider implements AiProvider {
 
   @override
   Future<StudyAssessment> assessAnswer(AiCorpus corpus, {required String question, required String expected, required String answer, required List<Passage> scope, required String locale}) =>
+      throw const PaperlyFailure(FailureKind.cloudNotConfigured);
+
+  @override
+  Future<List<InsightItem>> extractInsights(AiCorpus corpus, InsightKind kind, {int doc = 0, required String locale}) =>
       throw const PaperlyFailure(FailureKind.cloudNotConfigured);
 }
 
@@ -302,6 +309,28 @@ class CloudAiProvider implements AiProvider {
     // Reduce: the partial items (with their real pages) become the chunks of one merge request.
     final partials = [for (final i in parts) Passage(doc: i.source?.doc ?? 0, page: i.source?.page ?? picked.first.page, text: [i.front, ?i.back].join(': '))];
     return StudyMaterial(kind, parseStudyJson(await transport.send('study', {...task(partials, n: count), 'partials': true}), partials, kind).items);
+  }
+
+  /// Insights over the whole document, like study material: passages spread over every part ([coverPassages]),
+  /// one request per part, then the parts' items (with their real pages) merged into one list.
+  @override
+  Future<List<InsightItem>> extractInsights(AiCorpus corpus, InsightKind kind, {int doc = 0, required String locale}) async {
+    final picked = coverPassages(corpus.passages.where((p) => p.doc == doc).toList(), maxChars * studyParts);
+    if (picked.isEmpty) throw const PaperlyFailure(FailureKind.noTextFound);
+    final groups = _groups(picked);
+    Map<String, Object?> task(List<Passage> g) => {..._chunks(g, corpus), 'locale': locale, 'kind': kind.name};
+    if (groups.length <= 1) return parseInsightsJson(await transport.send('insights', task(picked)), picked);
+    final parts = <InsightItem>[];
+    for (final g in groups) {
+      try {
+        parts.addAll(parseInsightsJson(await transport.send('insights', task(g)), g));
+      } on PaperlyFailure catch (e) {
+        if (e.kind != FailureKind.aiUnavailable) rethrow; // a part without dates or names is fine
+      }
+    }
+    if (parts.isEmpty) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'no insights');
+    final partials = [for (final i in parts) Passage(doc: i.source?.doc ?? doc, page: i.source?.page ?? picked.first.page, text: [i.title, ?i.type, ?i.detail].join(': '))];
+    return parseInsightsJson(await transport.send('insights', {...task(partials), 'partials': true}), partials);
   }
 
   @override

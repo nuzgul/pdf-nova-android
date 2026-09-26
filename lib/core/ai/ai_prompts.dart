@@ -94,6 +94,27 @@ If the input has "partials" (items made from earlier parts of a long document), 
 whole document; the chunks then hold those partial items and their ids are the ones to cite.
 $_rules
 Schema: {"items": [{"front": string, "back": string|null, "options": [string], "answer": integer|null, "level": integer|null, "chunk": integer|null}]}''',
+  'insights':
+      '''
+You find document insights in the chunks. "kind" is one of:
+- people: the important people, companies and organisations named in the document. "title" = the name exactly as
+  written, "type" = person or organization, "detail" = their role in this document in one sentence (who they are
+  here and what they do, sign, owe, receive or decide). One item per person or organisation; skip names that are
+  only mentioned in passing.
+- timeline: the dated events, in chronological order. "title" = the date or period copied exactly as the text
+  writes it ("3 years after 31 December 2026", "the 5th day of each month"): never calculate, convert or complete a
+  date. "detail" = what happens then, in one short sentence, "type" null. Add an undated step only when the text
+  makes its place in the order clear.
+- terms: the key terms, conditions or clauses. For a contract or legal document, the clauses that matter most
+  (parties' obligations, payment, duration, renewal, termination, notice, liability, penalties, confidentiality,
+  governing law…): "title" = the clause name with its number when the text gives one, "type" = clause. For other
+  documents, the major terms or concepts: "type" = term. "detail" = what it says or means, briefly and plainly.
+Give the items that matter (5-20, fewer when the document has fewer). Tie each item to the chunk it comes from.
+If the input has "partials" (items found in earlier parts of a long document), merge them into one list: join
+duplicates (the same person, the same date and event, the same clause), keep the clearest detail, and put a
+timeline in chronological order; the chunks then hold those partial items and their ids are the ones to cite.
+$_rules
+Schema: {"items": [{"title": string, "detail": string|null, "type": string|null, "chunk": integer|null}]}''',
   'study_assess':
       '''
 You are a tutor checking a student's answer. Input: "question", "expected" (the model answer, made from the

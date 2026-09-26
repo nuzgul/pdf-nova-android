@@ -254,6 +254,28 @@ StudyMaterial parseStudyJson(Object? decoded, List<Passage> sent, StudyKind kind
   return StudyMaterial(kind, items);
 }
 
+/// Document insights the model finds over the whole document: who is involved, what happens when, and the terms
+/// or clauses that matter. Every item points to the page it comes from (never invented: see [refFor]).
+enum InsightKind { people, timeline, terms }
+
+class InsightItem {
+  const InsightItem({required this.title, this.detail, this.type, this.source});
+  final String title; // name / date as written / term or clause
+  final String? detail; // role / event / what it says
+  final String? type; // people: person | organization; terms: clause | term
+  final SourceRef? source;
+}
+
+List<InsightItem> parseInsightsJson(Object? decoded, List<Passage> sent) {
+  final out = <InsightItem>[];
+  for (final i in (_map(decoded)['items'] as List?) ?? const []) {
+    if (i is! Map || _str(i['title']) == null) continue;
+    out.add(InsightItem(title: _str(i['title'])!, detail: _str(i['detail']), type: _str(i['type'])?.toLowerCase(), source: refFor(i['chunk'], sent)));
+  }
+  if (out.isEmpty) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'no insights');
+  return out;
+}
+
 StudyAssessment parseAssessmentJson(Object? decoded, List<Passage> sent) {
   final m = _map(decoded);
   final score = m['score'] is num ? (m['score'] as num).round().clamp(0, 100) : null;
@@ -280,6 +302,33 @@ String parseTranslationJson(Object? decoded) {
 
 /// JSON schemas the model must follow (sent to the direct providers; the backend enforces the same ones).
 const aiSchemas = <String, Map<String, Object>>{
+  'insights': {
+    'type': 'object',
+    'additionalProperties': false,
+    'required': ['items'],
+    'properties': {
+      'items': {
+        'type': 'array',
+        'items': {
+          'type': 'object',
+          'additionalProperties': false,
+          'required': ['title', 'detail', 'type', 'chunk'],
+          'properties': {
+            'title': {'type': 'string'},
+            'detail': {
+              'type': ['string', 'null'],
+            },
+            'type': {
+              'type': ['string', 'null'],
+            },
+            'chunk': {
+              'type': ['integer', 'null'],
+            },
+          },
+        },
+      },
+    },
+  },
   'summarize': {
     'type': 'object',
     'additionalProperties': false,

@@ -28,8 +28,9 @@ class _Turn {
   AiAnswer? answer;
   DocumentSummary? summary;
   List<DocumentTask>? tasks;
+  List<InsightItem>? insights;
   Object? error;
-  bool get pending => answer == null && summary == null && tasks == null && error == null;
+  bool get pending => answer == null && summary == null && tasks == null && insights == null && error == null;
 }
 
 /// Stitch "Ask your PDF": structured summary, Tasks & Deadlines, questions (one or several documents).
@@ -157,6 +158,13 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
     for (var d = 0; d < (_corpus?.names.length ?? 0); d++) {
       final turn = _Turn(l.toolTasks, label: _docs.length > 1 ? '${l.toolTasks} · ${_docs[d].displayName}' : l.toolTasks, doc: d);
       await _run(turn, () async => turn.tasks = await _provider.extractTasks(_corpus!, doc: d, locale: _locale));
+    }
+  }
+
+  Future<void> _insights(InsightKind kind, String label) async {
+    for (var d = 0; d < (_corpus?.names.length ?? 0); d++) {
+      final turn = _Turn(label, label: _docs.length > 1 ? '$label · ${_docs[d].displayName}' : label, doc: d);
+      await _run(turn, () async => turn.insights = await _provider.extractInsights(_corpus!, kind, doc: d, locale: _locale));
     }
   }
 
@@ -304,6 +312,9 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
                       _chip(Icons.event_outlined, l.aiFindDates, () => _find(_dateRe, l.aiFindDates)),
                       _chip(Icons.payments_outlined, l.aiFindAmounts, () => _find(_amountRe, l.aiFindAmounts)),
                       if (cloud) _chip(Icons.warning_amber_rounded, l.aiKeyRisks, () => _ask(l.aiPromptRisks)),
+                      if (cloud) _chip(Icons.groups_outlined, l.aiPeopleOrgs, () => _insights(InsightKind.people, l.aiPeopleOrgs)),
+                      if (cloud) _chip(Icons.timeline_rounded, l.aiTimeline, () => _insights(InsightKind.timeline, l.aiTimeline)),
+                      if (cloud) _chip(Icons.gavel_rounded, l.aiKeyTerms, () => _insights(InsightKind.terms, l.aiKeyTerms)),
                     ],
                   ),
                   for (final t in _turns) ...[const SizedBox(height: PSpace.lg), _question(context, t), const SizedBox(height: PSpace.md), _response(context, t)],
@@ -391,7 +402,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
   Widget _response(BuildContext context, _Turn t) {
     final l = context.l10n;
     final c = context.pc;
-    final generated = t.summary?.generated ?? t.answer?.generated ?? (t.tasks != null && _cloud);
+    final generated = t.summary?.generated ?? t.answer?.generated ?? ((t.tasks != null || t.insights != null) && _cloud);
     final header = Row(
       children: [
         Container(
@@ -415,6 +426,8 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
       body = _summaryView(context, t.summary!);
     } else if (t.tasks != null) {
       body = _tasksView(context, t.tasks!);
+    } else if (t.insights != null) {
+      body = _insightsView(context, t.insights!);
     } else if (!t.answer!.generated && t.answer!.citations.isEmpty) {
       body = _localAnswer(context, t);
     } else {
@@ -570,6 +583,52 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
           ),
         const SizedBox(height: PSpace.sm),
         _answerActions(context, tasksAsText(l, tasks)),
+      ],
+    );
+  }
+
+  /// People & organisations, timeline or key terms: compact rows, each with its type and its source page.
+  Widget _insightsView(BuildContext context, List<InsightItem> items) {
+    final l = context.l10n;
+    final c = context.pc;
+    String? typeLabel(String? t) => switch (t) {
+      'person' => l.aiTypePerson,
+      'organization' || 'organisation' => l.aiTypeOrganization,
+      'clause' => l.aiTypeClause,
+      'term' => l.aiTypeTerm,
+      _ => null,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (i, it) in items.indexed)
+          Padding(
+            padding: EdgeInsets.only(top: i == 0 ? 0 : PSpace.sm),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(it.title, style: PType.labelLg.copyWith(fontWeight: FontWeight.w600)),
+                          if (typeLabel(it.type) case final t?) PaperlyTag(t),
+                        ],
+                      ),
+                      if (it.detail != null) SelectableText(it.detail!, style: PType.bodyMd.copyWith(color: c.textSecondary, height: 1.35)),
+                    ],
+                  ),
+                ),
+                if (it.source != null) ...[const SizedBox(width: 8), _pageChip(context, it.source!.doc, it.source!.page)],
+              ],
+            ),
+          ),
+        const SizedBox(height: PSpace.sm),
+        _answerActions(context, [for (final it in items) '• ${it.title}${it.detail == null ? '' : ' — ${it.detail}'}${it.source == null ? '' : ' (${l.commonPageN(it.source!.page + 1)})'}'].join('\n')),
       ],
     );
   }

@@ -6,9 +6,55 @@
     "ask_across": "You answer a question using passages from several documents (\"documents\" lists their ids and names; each chunk\nhas a \"doc\" id). Compare or combine them as the question requires, name the document when it matters, and say\nwhen the documents disagree or when none of them answers the question.\nCite every chunk you used in \"citations\" with its id and, when useful, a short exact quote.\nRules:\n- Use only the text in \"chunks\". Never add facts, names, numbers or dates that are not in the chunks.\n- When something is not stated, use null. Do not guess.\n- Reference sources with the chunk \"id\" (an integer from the input). Never invent ids.\n- Write every human-readable string in the language given by \"locale\" (for example \"fr\" = French), except\n  names, numbers, dates and quotes, which stay exactly as written in the document.\n- Respond with a single JSON object that matches the schema below, with no markdown fences and no extra text.\nSchema: {\"answer\": string, \"citations\": [{\"id\": integer, \"quote\": string|null}]}",
     "translate": "You translate document text into the language given by \"targetLanguage\" (an ISO code such as en, fr, ar, es,\nde, it). Keep the meaning, numbers, names, line breaks and list structure. Do not summarise, explain or add\nanything. The text to translate is in \"text\".\nRespond with a single JSON object and nothing else.\nSchema: {\"translation\": string}",
     "study": "You create study material from the chunks. \"kind\" is one of:\n- notes: concise revision notes, one per item, \"back\" null.\n- concepts: the key concepts; \"front\" = concept, \"back\" = what it means and why it matters here.\n- glossary: technical terms; \"front\" = term, \"back\" = its definition as the text gives it.\n- explain: \"front\" = an idea from the text, \"back\" = a plain-language explanation a beginner understands, with an\n  example only when the text gives one.\n- summary: a summary of this section; \"front\" = a heading or main point, \"back\" = 1-3 sentences about it.\n- outline: a study outline in reading order; \"level\" 0 = topic, 1 = subtopic, 2 = key concept or important fact;\n  \"back\" null or a short note.\n- mindmap: \"level\" 0 = the one main topic, 1 = subtopics, 2 = key points under the subtopic just before; \"back\" null.\n- formulas: every equation or formula in the text; \"front\" = the formula in plain text (for example F = m × a),\n  \"back\" = what it computes and what each variable means, only as the text states it. None in the text: no items.\n- compare: compare the things named in \"topic\" (for example \"TCP and UDP\"); one item per aspect: \"front\" = the\n  aspect, \"back\" = how they differ or agree. When the chunks don't cover one of them, say so in an item.\n- flashcards: \"front\" = question or term, \"back\" = answer.\n- quiz: multiple choice; \"front\" = question, \"options\" = 3-5 choices, \"answer\" = index of the correct option,\n  \"back\" = one sentence saying why it is correct.\n- qa: open practice questions; \"front\" = question, \"back\" = model answer.\n- exam: exam-style questions (short answer, and application or calculation when the text allows); \"front\" =\n  question, \"back\" = the model answer with the points a marker expects.\n- likely: the questions most likely to be asked about this material; \"front\" = question, \"back\" = short answer.\n- review: short recall cards for the hardest and most important points; \"front\" = a short cue, \"back\" = the fact\n  to remember, in one line.\nProduce \"count\" items when it is given, otherwise 5-15. Tie each item to the chunk it comes from. Everything must be\nsupported by the chunks: no outside knowledge, no invented numbers or formulas. Use \"level\" only for outline and\nmindmap (otherwise null), \"options\"/\"answer\" only for quiz (otherwise [] and null).\nIf the input has \"partials\" (items made from earlier parts of a long document), merge them into one set for the\nwhole document; the chunks then hold those partial items and their ids are the ones to cite.\nRules:\n- Use only the text in \"chunks\". Never add facts, names, numbers or dates that are not in the chunks.\n- When something is not stated, use null. Do not guess.\n- Reference sources with the chunk \"id\" (an integer from the input). Never invent ids.\n- Write every human-readable string in the language given by \"locale\" (for example \"fr\" = French), except\n  names, numbers, dates and quotes, which stay exactly as written in the document.\n- Respond with a single JSON object that matches the schema below, with no markdown fences and no extra text.\nSchema: {\"items\": [{\"front\": string, \"back\": string|null, \"options\": [string], \"answer\": integer|null, \"level\": integer|null, \"chunk\": integer|null}]}",
+    "insights": "You find document insights in the chunks. \"kind\" is one of:\n- people: the important people, companies and organisations named in the document. \"title\" = the name exactly as\n  written, \"type\" = person or organization, \"detail\" = their role in this document in one sentence (who they are\n  here and what they do, sign, owe, receive or decide). One item per person or organisation; skip names that are\n  only mentioned in passing.\n- timeline: the dated events, in chronological order. \"title\" = the date or period copied exactly as the text\n  writes it (\"3 years after 31 December 2026\", \"the 5th day of each month\"): never calculate, convert or complete a\n  date. \"detail\" = what happens then, in one short sentence, \"type\" null. Add an undated step only when the text\n  makes its place in the order clear.\n- terms: the key terms, conditions or clauses. For a contract or legal document, the clauses that matter most\n  (parties' obligations, payment, duration, renewal, termination, notice, liability, penalties, confidentiality,\n  governing law…): \"title\" = the clause name with its number when the text gives one, \"type\" = clause. For other\n  documents, the major terms or concepts: \"type\" = term. \"detail\" = what it says or means, briefly and plainly.\nGive the items that matter (5-20, fewer when the document has fewer). Tie each item to the chunk it comes from.\nIf the input has \"partials\" (items found in earlier parts of a long document), merge them into one list: join\nduplicates (the same person, the same date and event, the same clause), keep the clearest detail, and put a\ntimeline in chronological order; the chunks then hold those partial items and their ids are the ones to cite.\nRules:\n- Use only the text in \"chunks\". Never add facts, names, numbers or dates that are not in the chunks.\n- When something is not stated, use null. Do not guess.\n- Reference sources with the chunk \"id\" (an integer from the input). Never invent ids.\n- Write every human-readable string in the language given by \"locale\" (for example \"fr\" = French), except\n  names, numbers, dates and quotes, which stay exactly as written in the document.\n- Respond with a single JSON object that matches the schema below, with no markdown fences and no extra text.\nSchema: {\"items\": [{\"title\": string, \"detail\": string|null, \"type\": string|null, \"chunk\": integer|null}]}",
     "study_assess": "You are a tutor checking a student's answer. Input: \"question\", \"expected\" (the model answer, made from the\ndocument), \"answer\" (the student's words) and \"chunks\" (the document passages it is about).\nJudge only against the chunks and the expected answer; accept other wording that means the same.\n\"score\" 0-100; \"verdict\" one of correct, partly, incorrect; \"feedback\" 1-3 encouraging sentences saying what was\nright and what to add; \"missing\" = the key points the answer left out, as short phrases (empty when none);\n\"chunk\" = the id of the chunk that supports the expected answer.\nRules:\n- Use only the text in \"chunks\". Never add facts, names, numbers or dates that are not in the chunks.\n- When something is not stated, use null. Do not guess.\n- Reference sources with the chunk \"id\" (an integer from the input). Never invent ids.\n- Write every human-readable string in the language given by \"locale\" (for example \"fr\" = French), except\n  names, numbers, dates and quotes, which stay exactly as written in the document.\n- Respond with a single JSON object that matches the schema below, with no markdown fences and no extra text.\nSchema: {\"score\": integer, \"verdict\": string, \"feedback\": string, \"missing\": [string], \"chunk\": integer|null}"
   },
   "schemas": {
+    "insights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "detail",
+              "type",
+              "chunk"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "detail": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "type": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "chunk": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
     "summarize": {
       "type": "object",
       "additionalProperties": false,
