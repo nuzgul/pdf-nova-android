@@ -213,19 +213,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get qaOpenPdf => 'فتح PDF';
 
   @override
-  String get qaImgToPdf => 'صورة إلى PDF';
-
-  @override
-  String get qaMerge => 'دمج';
-
-  @override
   String get qaSign => 'توقيع';
 
   @override
   String get qaEdit => 'تعديل PDF';
-
-  @override
-  String get qaCompress => 'ضغط';
 
   @override
   String get homeAskTitle => 'اسأل ملف PDF';
@@ -4429,15 +4420,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hfFont => 'الخط';
 
   @override
-  String get hfFontSans => 'بدون زوائد';
-
-  @override
-  String get hfFontSerif => 'بزوائد';
-
-  @override
-  String get hfFontMono => 'ثابت العرض';
-
-  @override
   String get hfMargin => 'الهامش';
 
   @override
@@ -4596,4 +4578,50 @@ class AppLocalizationsAr extends AppLocalizations {
   String studyAverageScore(int score) {
     return 'متوسط الدرجة: $score/100';
   }
+
+  @override
+  String get commonShowInFolder => 'عرض في المجلد';
+
+  @override
+  String showInFolderManual(String folder) {
+    return 'افتح تطبيق الملفات: الملف موجود في $folder';
+  }
+
+  @override
+  String get hfEnterHeaderText => 'أدخل نص الرأس';
+
+  @override
+  String get hfEnterFooterText => 'أدخل نص التذييل';
+
+  @override
+  String get hfFontDefault => 'الافتراضي';
+
+  @override
+  String hfFontCompatible(String font) {
+    return 'متوافق مع $font';
+  }
+
+  @override
+  String get hfBold => 'عريض';
+
+  @override
+  String get aiPeopleOrgs => 'الأشخاص والمؤسسات';
+
+  @override
+  String get aiTimeline => 'التسلسل الزمني للمستند';
+
+  @override
+  String get aiKeyTerms => 'المصطلحات والبنود الرئيسية';
+
+  @override
+  String get aiTypePerson => 'شخص';
+
+  @override
+  String get aiTypeOrganization => 'مؤسسة';
+
+  @override
+  String get aiTypeClause => 'بند';
+
+  @override
+  String get aiTypeTerm => 'مصطلح';
 }

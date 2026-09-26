@@ -32,6 +32,9 @@ void main() {
 
   test('Popular Tools: Edit PDF, Scan to PDF, Find & Replace, Office to PDF first, all working', () {
     expect(popularToolIds.take(4), ['edit_text', 'scan', 'find_replace', 'office_to_pdf']);
+    expect(popularToolIds, isNot(contains('compress')), reason: 'Compress and Split live in Tools only');
+    expect(popularToolIds, isNot(contains('split')));
+    expect(allTools.map((t) => t.id), containsAll(['compress', 'split', 'image_to_pdf', 'extract_pages']));
     final en = lookupAppLocalizations(const Locale('en'));
     expect([for (final id in popularToolIds.take(4)) toolTitle(en, id)], ['Edit PDF', 'Scan to PDF', 'Find & replace', 'Office to PDF']);
     for (final id in popularToolIds) {

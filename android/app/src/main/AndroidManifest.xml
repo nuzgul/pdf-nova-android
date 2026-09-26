@@ -13,6 +13,8 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove"/>
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove"/>
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove"/>
+    <!-- Merged in by WorkManager (via the ads SDK); Paperly runs no foreground service. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove"/>
 
     <application
         android:usesCleartextTraffic="false"
@@ -45,8 +47,8 @@
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
+                <!-- content:// only: a file:// path from another app could point into Paperly's own storage. -->
                 <data android:scheme="content"/>
-                <data android:scheme="file"/>
                 <data android:mimeType="application/pdf"/>
             </intent-filter>
             <!-- "Share to Paperly" -->

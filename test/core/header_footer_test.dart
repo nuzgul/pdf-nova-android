@@ -66,4 +66,34 @@ void main() {
     }
     expect(RegExp('/Subtype\\s*/Image').allMatches(String.fromCharCodes(out)).length, greaterThan(RegExp('/Subtype\\s*/Image').allMatches(String.fromCharCodes(src)).length));
   });
+
+  test('every font in the picker exports with its own font, in regular and bold, text still extractable', () async {
+    final fonts = Fonts(await File('assets/fonts/Inter-Regular.ttf').readAsBytes(), await File('assets/fonts/NotoNaskhArabic-Regular.ttf').readAsBytes());
+    final src = await threePages();
+    const expected = {
+      HfFont.sans: 'Inter',
+      HfFont.arial: 'Arimo',
+      HfFont.helvetica: 'Helvetica',
+      HfFont.serif: 'Times',
+      HfFont.georgia: 'Gelasio',
+      HfFont.mono: 'Courier',
+      HfFont.roboto: 'Roboto',
+      HfFont.openSans: 'OpenSans',
+      HfFont.lato: 'Lato',
+      HfFont.montserrat: 'Montserrat',
+    };
+    expect(expected.keys.toSet(), HfFont.values.toSet());
+    for (final f in HfFont.values) {
+      for (final bold in [false, true]) {
+        final files = hfFontFiles(f);
+        final spec = HeaderFooterSpec(footer: const [HfZone(), HfZone(content: HfContent.text, text: 'Quarterly report'), HfZone()], font: f, bold: bold);
+        final out = await applyHeaderFooter(src, fonts, spec, font: files == null ? null : await File(bold ? files.$2 : files.$1).readAsBytes(), fallback: fonts.latin);
+        final doc = sf.PdfDocument(inputBytes: out);
+        final line = sf.PdfTextExtractor(doc).extractTextLines(startPageIndex: 0, endPageIndex: 0).firstWhere((l) => l.text.contains('Quarterly report'));
+        expect(line.fontName.replaceAll(' ', ''), contains(expected[f]), reason: '$f bold=$bold');
+        expect(line.fontStyle.contains(sf.PdfFontStyle.bold) || line.fontName.contains('Bold'), bold, reason: '$f bold=$bold (${line.fontName})');
+        doc.dispose();
+      }
+    }
+  });
 }

@@ -30,6 +30,7 @@ Future<void> bootstrap() async {
     final ofl = await rootBundle.loadString('assets/fonts/Inter-OFL.txt');
     yield LicenseEntryWithLineBreaks(const ['Inter (font)'], ofl);
     yield LicenseEntryWithLineBreaks(const ['Noto Naskh Arabic (font)'], 'Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)\n\n$ofl');
+    yield LicenseEntryWithLineBreaks(const ['Arimo, Gelasio, Open Sans, Lato, Montserrat, Roboto (fonts)'], await rootBundle.loadString('assets/fonts/hf/LICENSES.txt'));
     yield const LicenseEntryWithLineBreaks(
       ['Tesseract OCR, Tesseract4Android, tessdata_fast'],
       'Copyright Google Inc., Robert Theis and contributors.\n\nLicensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.',

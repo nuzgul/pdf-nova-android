@@ -6,11 +6,23 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Release signing: android/key.properties (never committed). See docs/RELEASING.md.
+// Release signing: android/key.properties (never committed) pointing at the upload keystore. See
+// docs/PLAY_STORE_READINESS.md. Without it a release build stops, unless PAPERLY_DEBUG_SIGNED_RELEASE=1 is set for
+// a local test build: an app signed with the public Android debug key is what Play Protect blocks when sideloaded,
+// and Play Console refuses it.
 val keystoreProperties = Properties().apply {
     val f = rootProject.file("key.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
+val debugSignedRelease = System.getenv("PAPERLY_DEBUG_SIGNED_RELEASE") == "1"
+
+// `flutter build apk --target-platform android-arm64` passes -Ptarget-platform: package only those ABIs, so the
+// prebuilt ML Kit / Tesseract libraries don't add an x86_64 copy to a phone APK. App bundles keep both (Play
+// delivers one ABI per device).
+val abiFor = mapOf("android-arm64" to "arm64-v8a", "android-x64" to "x86_64")
+val targetAbis = (project.findProperty("target-platform") as String?)
+    ?.split(',')?.mapNotNull { abiFor[it.trim()] }?.takeIf { it.isNotEmpty() }
+    ?: listOf("arm64-v8a", "x86_64")
 
 // Google's official AdMob *test* app id. Release builds must pass -PadmobAppId=ca-app-pub-XXX~YYY.
 val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
@@ -28,11 +40,11 @@ android {
     defaultConfig {
         applicationId = "com.paperly.mobile"
         minSdk = 24
-        targetSdk = flutter.targetSdkVersion
+        targetSdk = 36 // Google Play: new apps and updates must target Android 16 (API 36)
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         // 64-bit only for now: this machine's NDK r28c armv7 runtime makes ld.lld crash (see docs/BUILDING.md).
-        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        ndk { abiFilters += targetAbis }
         manifestPlaceholders["admobAppId"] =
             (project.findProperty("admobAppId") as String?) ?: testAdmobAppId
     }
@@ -56,13 +68,21 @@ android {
 
     buildTypes {
         release {
-            // Falls back to debug signing only so `flutter run --release` works locally;
-            // a Play upload must be built with key.properties present.
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug").takeIf { debugSignedRelease }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+    }
+}
+
+gradle.taskGraph.whenReady {
+    val release = allTasks.any { it.project == project && Regex("^(assemble|bundle|package)Release$").matches(it.name) }
+    if (release && keystoreProperties.isEmpty && !debugSignedRelease) {
+        throw GradleException(
+            "Release builds need android/key.properties (the upload keystore); see docs/PLAY_STORE_READINESS.md. " +
+                "For a local test build only: set PAPERLY_DEBUG_SIGNED_RELEASE=1 (debug key, blocked by Play Protect).",
+        )
     }
 }
 

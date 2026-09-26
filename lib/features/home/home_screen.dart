@@ -79,7 +79,7 @@ class HomeScreen extends ConsumerWidget {
           ),
           SliverToBoxAdapter(
             child: SizedBox(
-              height: 100,
+              height: 118,
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: PSpace.margin - 6),
@@ -93,11 +93,9 @@ class HomeScreen extends ConsumerWidget {
                       if (imported.isNotEmpty && context.mounted) openDocument(context, imported.first);
                     },
                   ),
-                  PaperlyQuickAction(icon: Icons.photo_library_outlined, label: l.qaImgToPdf, onTap: () => tool('image_to_pdf')),
-                  PaperlyQuickAction(icon: Icons.call_merge_rounded, label: l.qaMerge, color: const Color(0xFF0E9F6E), onTap: () => tool('merge')),
                   PaperlyQuickAction(icon: Icons.draw_outlined, label: l.qaSign, onTap: () => tool('sign')),
                   PaperlyQuickAction(icon: Icons.text_fields_outlined, label: l.qaEdit, onTap: () => tool('edit_text')),
-                  PaperlyQuickAction(icon: Icons.compress_rounded, label: l.qaCompress, color: const Color(0xFF0E9F6E), onTap: () => tool('compress')),
+                  PaperlyQuickAction(icon: Icons.content_cut_rounded, label: l.toolExtractPages, color: const Color(0xFF0E9F6E), onTap: () => tool('extract_pages')),
                 ],
               ),
             ),

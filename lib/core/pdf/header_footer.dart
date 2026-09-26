@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' show Rect, Size;
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sf;
 
 import '../errors/paperly_failure.dart';
@@ -11,7 +12,47 @@ import 'sf_ops.dart' show Fonts;
 /// What a header/footer zone shows.
 enum HfContent { blank, text, pageNumber, pageOfTotal, totalPages, date, fileName, image }
 
-enum HfFont { sans, serif, mono }
+/// Header/footer fonts: the app's default (Inter), open-licence look-alikes of common office fonts, the PDF standard
+/// fonts (Helvetica, Times, Courier: in every PDF reader, nothing embedded) and a few popular families.
+enum HfFont { sans, arial, helvetica, serif, georgia, mono, roboto, openSans, lato, montserrat }
+
+/// The bundled TrueType files of [f] (regular, bold); null for the PDF standard fonts. See assets/fonts/hf/LICENSES.txt.
+(String, String)? hfFontFiles(HfFont f) => switch (f) {
+  HfFont.sans => ('assets/fonts/Inter-Regular.ttf', 'assets/fonts/Inter-Bold.ttf'),
+  HfFont.arial => _hfFiles('Arimo'),
+  HfFont.georgia => _hfFiles('Gelasio'),
+  HfFont.roboto => _hfFiles('Roboto'),
+  HfFont.openSans => _hfFiles('OpenSans'),
+  HfFont.lato => _hfFiles('Lato'),
+  HfFont.montserrat => _hfFiles('Montserrat'),
+  HfFont.helvetica || HfFont.serif || HfFont.mono => null,
+};
+
+(String, String) _hfFiles(String name) => ('assets/fonts/hf/$name-Regular.ttf', 'assets/fonts/hf/$name-Bold.ttf');
+
+/// The Flutter font family that shows [f] in the live preview (a standard PDF font is shown with a look-alike).
+String hfPreviewFamily(HfFont f) => switch (f) {
+  HfFont.sans => 'Inter',
+  HfFont.arial || HfFont.helvetica => 'HfArimo',
+  HfFont.serif => 'serif',
+  HfFont.georgia => 'HfGelasio',
+  HfFont.mono => 'monospace',
+  HfFont.roboto => 'HfRoboto',
+  HfFont.openSans => 'HfOpenSans',
+  HfFont.lato => 'HfLato',
+  HfFont.montserrat => 'HfMontserrat',
+};
+
+/// The font files an export of [s] needs: the chosen family in the chosen weight (null for a standard PDF font) and
+/// Inter in that weight for text the chosen font can't show (Greek, Cyrillic…).
+Future<({Uint8List? font, Uint8List fallback})> loadHfFonts(HeaderFooterSpec s) async {
+  Future<Uint8List> load(String path) async => (await rootBundle.load(path)).buffer.asUint8List();
+  final files = hfFontFiles(s.font);
+  return (
+    font: files == null ? null : await load(s.bold ? files.$2 : files.$1),
+    fallback: await load(s.bold ? 'assets/fonts/Inter-Bold.ttf' : 'assets/fonts/Inter-Regular.ttf'),
+  );
+}
 
 /// One of the three zones (left, centre, right) of the header or the footer.
 class HfZone {
@@ -37,6 +78,7 @@ class HeaderFooterSpec {
     this.header = const [HfZone(), HfZone(), HfZone()],
     this.footer = const [HfZone(), HfZone(), HfZone()],
     this.font = HfFont.sans,
+    this.bold = false,
     this.fontSize = 10,
     this.color = 0xFF171B26,
     this.margin = 24,
@@ -51,6 +93,7 @@ class HeaderFooterSpec {
   final List<HfZone> header; // left, centre, right
   final List<HfZone> footer;
   final HfFont font;
+  final bool bold;
   final double fontSize;
   final int color; // ARGB
   final double margin; // from the page edges
@@ -66,6 +109,7 @@ class HeaderFooterSpec {
     List<HfZone>? header,
     List<HfZone>? footer,
     HfFont? font,
+    bool? bold,
     double? fontSize,
     int? color,
     double? margin,
@@ -80,6 +124,7 @@ class HeaderFooterSpec {
     header: header ?? this.header,
     footer: footer ?? this.footer,
     font: font ?? this.font,
+    bold: bold ?? this.bold,
     fontSize: fontSize ?? this.fontSize,
     color: color ?? this.color,
     margin: margin ?? this.margin,
@@ -154,9 +199,12 @@ Rect hfPlace(Rect band, int zone, double w, double h) {
 
 final _arabic = RegExp(r'[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]');
 final _latin1 = RegExp(r'^[\x00-\xff]*$');
+// What the bundled (Latin-subset) families can show.
+final _latinSubset = RegExp(r'^[\x20-\x7E\xA0-\u017F\u0192\u02C6-\u02DC\u2013\u2014\u2018-\u201E\u2020-\u2022\u2026\u2030\u2039\u203A\u20AC\u2122\u2212]*$');
 
-/// Applies the header/footer to the pages in a background isolate.
-Future<Uint8List> applyHeaderFooter(Uint8List pdf, Fonts fonts, HeaderFooterSpec spec, {String? password}) => Isolate.run(() {
+/// Applies the header/footer to the pages in a background isolate. [font] is the chosen family's file in the chosen
+/// weight (null: a standard PDF font), [fallback] Inter for text it can't show (see [loadHfFonts]).
+Future<Uint8List> applyHeaderFooter(Uint8List pdf, Fonts fonts, HeaderFooterSpec spec, {String? password, Uint8List? font, Uint8List? fallback}) => Isolate.run(() {
   final sf.PdfDocument doc;
   try {
     doc = sf.PdfDocument(inputBytes: pdf, password: password);
@@ -170,12 +218,21 @@ Future<Uint8List> applyHeaderFooter(Uint8List pdf, Fonts fonts, HeaderFooterSpec
     final color = sf.PdfColor((spec.color >> 16) & 0xff, (spec.color >> 8) & 0xff, spec.color & 0xff);
     final brush = sf.PdfSolidBrush(color);
     final bitmaps = <Uint8List, sf.PdfBitmap>{};
+    final standard = switch (spec.font) {
+      HfFont.helvetica => sf.PdfFontFamily.helvetica,
+      HfFont.serif => sf.PdfFontFamily.timesRoman,
+      HfFont.mono => sf.PdfFontFamily.courier,
+      _ => null,
+    };
+    // One font object each, so every file is embedded once.
+    sf.PdfFont? arabic, chosen, other;
     sf.PdfFont fontFor(String text) {
-      if (_arabic.hasMatch(text)) return sf.PdfTrueTypeFont(fonts.arabic, spec.fontSize);
-      if (spec.font != HfFont.sans && _latin1.hasMatch(text)) {
-        return sf.PdfStandardFont(spec.font == HfFont.serif ? sf.PdfFontFamily.timesRoman : sf.PdfFontFamily.courier, spec.fontSize);
+      if (_arabic.hasMatch(text)) return arabic ??= sf.PdfTrueTypeFont(fonts.arabic, spec.fontSize);
+      if (standard != null && _latin1.hasMatch(text)) {
+        return chosen ??= sf.PdfStandardFont(standard, spec.fontSize, style: spec.bold ? sf.PdfFontStyle.bold : sf.PdfFontStyle.regular);
       }
-      return sf.PdfTrueTypeFont(fonts.latin, spec.fontSize);
+      if (font != null && _latinSubset.hasMatch(text)) return chosen ??= sf.PdfTrueTypeFont(font, spec.fontSize);
+      return other ??= sf.PdfTrueTypeFont(fallback ?? fonts.latin, spec.fontSize);
     }
 
     for (var i = 0; i < total; i++) {

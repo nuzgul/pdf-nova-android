@@ -185,7 +185,7 @@ ToolAvailability availabilityOf(ToolDef t) {
 ToolDef toolById(String id) => allTools.firstWhere((t) => t.id == id);
 
 /// Home → Popular Tools, in this order.
-const popularToolIds = ['edit_text', 'scan', 'find_replace', 'office_to_pdf', 'compress', 'split', 'ocr', 'pdf_to_jpg'];
+const popularToolIds = ['edit_text', 'scan', 'find_replace', 'office_to_pdf', 'ocr', 'pdf_to_jpg']; // Compress and Split stay in Tools
 
 String toolTitle(AppLocalizations l, String id) => switch (id) {
   'reader' => l.toolReader,

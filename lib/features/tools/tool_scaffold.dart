@@ -115,7 +115,7 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
   Object? _error;
   ToolProgress? _progress;
   List<Document> _saved = const [];
-  String? _savedTo; // user-visible folder, e.g. "Documents/Paperly/PDF" (null = app library only)
+  SavedLocation? _savedTo; // user-visible folder, e.g. "Documents/Paperly/PDF" (null = app library only)
   ToolOutput? _output;
 
   Future<void> _start() async {
@@ -215,7 +215,7 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
       ),
       _Phase.success => PaperlySuccessState(
         title: widget.successTitle ?? l.successTitle,
-        message: _saved.isEmpty ? null : '${l.successFiles(_saved.length)} • ${_savedTo == null ? l.successSavedToLibrary : l.successSavedTo(_savedTo!)}',
+        message: _saved.isEmpty ? null : '${l.successFiles(_saved.length)} • ${_savedTo == null ? l.successSavedToLibrary : l.successSavedTo(_savedTo!.shown)}',
         details: Column(
           children: [
             if (_output?.details != null) ...[_output!.details!(context, _saved), const SizedBox(height: PSpace.md)],
@@ -239,11 +239,14 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
                 ),
                 const SizedBox(width: PSpace.sm),
                 Expanded(
-                  child: PaperlySecondaryButton(
-                    label: l.commonSaveToDevice,
-                    icon: Icons.save_alt_rounded,
-                    onPressed: () => saveCopyToDevice(context, _saved.first.path, mimeType: _saved.first.mimeType),
-                  ),
+                  // Already saved in the visible Paperly folder: open that folder. Kept in the app only: save a copy.
+                  child: _savedTo != null
+                      ? PaperlySecondaryButton(label: l.commonShowInFolder, icon: Icons.folder_open_rounded, onPressed: () => revealSaved(context, _savedTo!))
+                      : PaperlySecondaryButton(
+                          label: l.commonSaveToDevice,
+                          icon: Icons.save_alt_rounded,
+                          onPressed: () => saveCopyToDevice(context, _saved.first.path, mimeType: _saved.first.mimeType),
+                        ),
                 ),
               ],
             ),

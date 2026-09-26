@@ -190,12 +190,20 @@ class _PaperlyIntroState extends State<PaperlyIntro> with TickerProviderStateMix
                 return Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    PaperlyBrandMark(size: 128, progress: mark),
-                    const SizedBox(height: 20),
+                    PaperlyBrandMark(size: 120, progress: mark),
+                    const SizedBox(height: 26),
+                    // Semibold, tight tracking, one colour: a quiet, confident wordmark under the logo.
                     PaperlyWordmark(
                       progress: word,
                       sheen: c.brand,
-                      style: PType.headlineLg.copyWith(color: c.textPrimary, fontWeight: FontWeight.w700, fontSize: 30),
+                      style: PType.headlineLg.copyWith(
+                        color: c.textPrimary,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 36,
+                        height: 1.0,
+                        letterSpacing: -1.2,
+                        fontFeatures: const [FontFeature.enable('cv05')], // Inter's tailed "l": a more distinctive name
+                      ),
                     ),
                   ],
                 );
@@ -209,7 +217,7 @@ class _PaperlyIntroState extends State<PaperlyIntro> with TickerProviderStateMix
 }
 
 /// The app name as a wordmark. [progress] below 1 paints a frame of its entrance: a soft left-to-right reveal while
-/// the letters close in from open tracking and rise 8 px, then one faint [sheen]-tinted sweep. No bounce.
+/// the letters close in from slightly open tracking and rise 6 px, then one faint [sheen]-tinted sweep. No bounce.
 class PaperlyWordmark extends StatelessWidget {
   const PaperlyWordmark({super.key, this.progress = 1, required this.style, this.sheen});
   final double progress;
@@ -220,7 +228,7 @@ class PaperlyWordmark extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = progress.clamp(0.0, 1.0);
     final settle = Curves.easeOutCubic.transform((t / .7).clamp(0.0, 1.0));
-    Widget text = Text(AppConfig.appName, style: style.copyWith(letterSpacing: (style.letterSpacing ?? 0) + 2.4 * (1 - settle)));
+    Widget text = Text(AppConfig.appName, style: style.copyWith(letterSpacing: (style.letterSpacing ?? 0) + 1.6 * (1 - settle)));
     if (t >= 1) return text;
     final sweep = Curves.easeInOut.transform(((t - .58) / .42).clamp(0.0, 1.0));
     if (sheen != null && sweep > 0 && sweep < 1) {
@@ -243,6 +251,6 @@ class PaperlyWordmark extends StatelessWidget {
       ).createShader(r),
       child: text,
     );
-    return Transform.translate(offset: Offset(0, 8 * (1 - settle)), child: text);
+    return Transform.translate(offset: Offset(0, 6 * (1 - settle)), child: text);
   }
 }

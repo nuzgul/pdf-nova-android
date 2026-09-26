@@ -442,18 +442,6 @@ abstract class AppLocalizations {
   /// **'Open PDF'**
   String get qaOpenPdf;
 
-  /// No description provided for @qaImgToPdf.
-  ///
-  /// In en, this message translates to:
-  /// **'Img to PDF'**
-  String get qaImgToPdf;
-
-  /// No description provided for @qaMerge.
-  ///
-  /// In en, this message translates to:
-  /// **'Merge'**
-  String get qaMerge;
-
   /// No description provided for @qaSign.
   ///
   /// In en, this message translates to:
@@ -465,12 +453,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit PDF'**
   String get qaEdit;
-
-  /// No description provided for @qaCompress.
-  ///
-  /// In en, this message translates to:
-  /// **'Compress'**
-  String get qaCompress;
 
   /// No description provided for @homeAskTitle.
   ///
@@ -7336,24 +7318,6 @@ abstract class AppLocalizations {
   /// **'Font'**
   String get hfFont;
 
-  /// No description provided for @hfFontSans.
-  ///
-  /// In en, this message translates to:
-  /// **'Sans-serif'**
-  String get hfFontSans;
-
-  /// No description provided for @hfFontSerif.
-  ///
-  /// In en, this message translates to:
-  /// **'Serif'**
-  String get hfFontSerif;
-
-  /// No description provided for @hfFontMono.
-  ///
-  /// In en, this message translates to:
-  /// **'Monospace'**
-  String get hfFontMono;
-
   /// No description provided for @hfMargin.
   ///
   /// In en, this message translates to:
@@ -7641,6 +7605,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Average score: {score}/100'**
   String studyAverageScore(int score);
+
+  /// No description provided for @commonShowInFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in folder'**
+  String get commonShowInFolder;
+
+  /// No description provided for @showInFolderManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your Files app: the file is in {folder}'**
+  String showInFolderManual(String folder);
+
+  /// No description provided for @hfEnterHeaderText.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter header text'**
+  String get hfEnterHeaderText;
+
+  /// No description provided for @hfEnterFooterText.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter footer text'**
+  String get hfEnterFooterText;
+
+  /// No description provided for @hfFontDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get hfFontDefault;
+
+  /// No description provided for @hfFontCompatible.
+  ///
+  /// In en, this message translates to:
+  /// **'{font}-compatible'**
+  String hfFontCompatible(String font);
+
+  /// No description provided for @hfBold.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get hfBold;
+
+  /// No description provided for @aiPeopleOrgs.
+  ///
+  /// In en, this message translates to:
+  /// **'People & organizations'**
+  String get aiPeopleOrgs;
+
+  /// No description provided for @aiTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Document timeline'**
+  String get aiTimeline;
+
+  /// No description provided for @aiKeyTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Key terms & clauses'**
+  String get aiKeyTerms;
+
+  /// No description provided for @aiTypePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get aiTypePerson;
+
+  /// No description provided for @aiTypeOrganization.
+  ///
+  /// In en, this message translates to:
+  /// **'Organization'**
+  String get aiTypeOrganization;
+
+  /// No description provided for @aiTypeClause.
+  ///
+  /// In en, this message translates to:
+  /// **'Clause'**
+  String get aiTypeClause;
+
+  /// No description provided for @aiTypeTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Term'**
+  String get aiTypeTerm;
 }
 
 class _AppLocalizationsDelegate

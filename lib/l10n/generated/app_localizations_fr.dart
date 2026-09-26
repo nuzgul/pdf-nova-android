@@ -208,19 +208,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get qaOpenPdf => 'Ouvrir un PDF';
 
   @override
-  String get qaImgToPdf => 'Image en PDF';
-
-  @override
-  String get qaMerge => 'Fusionner';
-
-  @override
   String get qaSign => 'Signer';
 
   @override
   String get qaEdit => 'Modifier';
-
-  @override
-  String get qaCompress => 'Compresser';
 
   @override
   String get homeAskTitle => 'Interrogez votre PDF';
@@ -4436,15 +4427,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hfFont => 'Police';
 
   @override
-  String get hfFontSans => 'Sans empattement';
-
-  @override
-  String get hfFontSerif => 'Avec empattement';
-
-  @override
-  String get hfFontMono => 'Chasse fixe';
-
-  @override
   String get hfMargin => 'Marge';
 
   @override
@@ -4604,4 +4586,50 @@ class AppLocalizationsFr extends AppLocalizations {
   String studyAverageScore(int score) {
     return 'Score moyen : $score/100';
   }
+
+  @override
+  String get commonShowInFolder => 'Afficher dans le dossier';
+
+  @override
+  String showInFolderManual(String folder) {
+    return 'Ouvrez votre app Fichiers : le fichier est dans $folder';
+  }
+
+  @override
+  String get hfEnterHeaderText => 'Saisissez le texte de l\'en-tête';
+
+  @override
+  String get hfEnterFooterText => 'Saisissez le texte du pied de page';
+
+  @override
+  String get hfFontDefault => 'Par défaut';
+
+  @override
+  String hfFontCompatible(String font) {
+    return 'Compatible $font';
+  }
+
+  @override
+  String get hfBold => 'Gras';
+
+  @override
+  String get aiPeopleOrgs => 'Personnes et organisations';
+
+  @override
+  String get aiTimeline => 'Chronologie du document';
+
+  @override
+  String get aiKeyTerms => 'Termes et clauses clés';
+
+  @override
+  String get aiTypePerson => 'Personne';
+
+  @override
+  String get aiTypeOrganization => 'Organisation';
+
+  @override
+  String get aiTypeClause => 'Clause';
+
+  @override
+  String get aiTypeTerm => 'Terme';
 }

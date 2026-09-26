@@ -206,19 +206,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qaOpenPdf => 'Open PDF';
 
   @override
-  String get qaImgToPdf => 'Img to PDF';
-
-  @override
-  String get qaMerge => 'Merge';
-
-  @override
   String get qaSign => 'Sign';
 
   @override
   String get qaEdit => 'Edit PDF';
-
-  @override
-  String get qaCompress => 'Compress';
 
   @override
   String get homeAskTitle => 'Ask your PDF';
@@ -4386,15 +4377,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hfFont => 'Font';
 
   @override
-  String get hfFontSans => 'Sans-serif';
-
-  @override
-  String get hfFontSerif => 'Serif';
-
-  @override
-  String get hfFontMono => 'Monospace';
-
-  @override
   String get hfMargin => 'Margin';
 
   @override
@@ -4553,4 +4535,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String studyAverageScore(int score) {
     return 'Average score: $score/100';
   }
+
+  @override
+  String get commonShowInFolder => 'Show in folder';
+
+  @override
+  String showInFolderManual(String folder) {
+    return 'Open your Files app: the file is in $folder';
+  }
+
+  @override
+  String get hfEnterHeaderText => 'Enter header text';
+
+  @override
+  String get hfEnterFooterText => 'Enter footer text';
+
+  @override
+  String get hfFontDefault => 'Default';
+
+  @override
+  String hfFontCompatible(String font) {
+    return '$font-compatible';
+  }
+
+  @override
+  String get hfBold => 'Bold';
+
+  @override
+  String get aiPeopleOrgs => 'People & organizations';
+
+  @override
+  String get aiTimeline => 'Document timeline';
+
+  @override
+  String get aiKeyTerms => 'Key terms & clauses';
+
+  @override
+  String get aiTypePerson => 'Person';
+
+  @override
+  String get aiTypeOrganization => 'Organization';
+
+  @override
+  String get aiTypeClause => 'Clause';
+
+  @override
+  String get aiTypeTerm => 'Term';
 }

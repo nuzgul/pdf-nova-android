@@ -701,9 +701,10 @@ class PaperlyQuickAction extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 label,
-                maxLines: 1,
+                maxLines: 2,
+                textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
-                style: PType.labelLg.copyWith(color: c.textPrimary),
+                style: PType.labelLg.copyWith(color: c.textPrimary, height: 1.15),
               ),
             ],
           ),

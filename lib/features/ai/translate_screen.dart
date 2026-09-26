@@ -119,7 +119,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
       final base = _doc == null ? 'Translation' : _doc!.displayName.replaceFirst(RegExp(r'\.pdf$', caseSensitive: false), '');
       final doc = await ref.read(documentRepositoryProvider).saveBytes(bytes, '$base (${_target.toUpperCase()}).pdf', sourceType: SourceType.converted);
       final savedTo = mounted ? await publishSaved(context, ref, [doc]) : null;
-      if (mounted) showPaperlySnack(context, savedTo == null ? l.successSavedToLibrary : l.successSavedTo(savedTo));
+      if (mounted) showPaperlySnack(context, savedTo == null ? l.successSavedToLibrary : l.successSavedTo(savedTo.shown));
     } catch (e) {
       if (mounted) showPaperlySnack(context, failureMessage(l, e));
     }

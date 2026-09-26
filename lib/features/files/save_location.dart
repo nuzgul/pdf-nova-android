@@ -12,10 +12,14 @@ import '../../core/services/platform_bridge.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/utilities/l10n_x.dart';
 
+/// Where [publishSaved] put the visible copies: [shown] to tell the user ("Documents/Paperly/PDF"); [dir] (and the
+/// picked folder [tree], if any) to open that folder with [revealSaved].
+typedef SavedLocation = ({String shown, String dir, String? tree});
+
 /// Copies freshly saved documents into the user-visible storage, each into its subfolder (Scans, PDF, Word…).
-/// Returns the folder to tell the user about ("Documents/Paperly/PDF"), or null when files stay in the app only.
+/// Returns the folder they went to, or null when files stay in the app only.
 /// The private library copy is always kept and stays authoritative.
-Future<String?> publishSaved(BuildContext context, WidgetRef ref, List<Document> docs) async {
+Future<SavedLocation?> publishSaved(BuildContext context, WidgetRef ref, List<Document> docs) async {
   var s = ref.read(settingsProvider);
   if (docs.isEmpty || s.saveTarget == SaveTarget.appOnly) return null;
   final bridge = PlatformBridge.instance;
@@ -28,16 +32,24 @@ Future<String?> publishSaved(BuildContext context, WidgetRef ref, List<Document>
     if (context.mounted) showPaperlySnack(context, context.l10n.saveFolderLost(s.saveFolderLabel ?? ''));
     return null;
   }
-  String? shownDir;
+  SavedLocation? first;
   for (final d in docs) {
     final source = SourceType.values.where((t) => t.name == d.sourceType).firstOrNull ?? SourceType.imported;
-    final shown = await bridge.publish(d.path, d.displayName, d.mimeType, dir: publishDir(s, outputFolderFor(d.displayName, source)), tree: tree);
-    if (shown != null) shownDir ??= p.posix.dirname(shown);
+    final dir = publishDir(s, outputFolderFor(d.displayName, source));
+    final shown = await bridge.publish(d.path, d.displayName, d.mimeType, dir: dir, tree: tree);
+    if (shown != null) first ??= (shown: p.posix.dirname(shown), dir: dir, tree: tree);
   }
-  if (shownDir != null && s.saveTarget == SaveTarget.documents && s.publishedFolder != AppConfig.storageFolderName) {
+  if (first != null && s.saveTarget == SaveTarget.documents && s.publishedFolder != AppConfig.storageFolderName) {
     await ref.read(settingsProvider.notifier).update((s) => s.copyWith(publishedFolder: AppConfig.storageFolderName));
   }
-  return shownDir;
+  return first;
+}
+
+/// "Show in folder": the phone's file manager, opened on the folder the result was saved to. When the phone has no
+/// file manager that can open a folder, says where the file is instead.
+Future<void> revealSaved(BuildContext context, SavedLocation at) async {
+  final opened = await PlatformBridge.instance.revealFolder(shown: at.shown, dir: at.dir, tree: at.tree);
+  if (!opened && context.mounted) showPaperlySnack(context, context.l10n.showInFolderManual(at.shown));
 }
 
 /// Android 9 and older (no permission-free Documents folder): asks once for a folder with the system picker.

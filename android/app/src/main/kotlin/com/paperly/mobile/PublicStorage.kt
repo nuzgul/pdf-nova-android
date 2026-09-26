@@ -1,8 +1,11 @@
 package com.paperly.mobile
 
+import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -86,6 +89,53 @@ object PublicStorage {
             return listOf(root, path).filter { it.isNotEmpty() }.joinToString("/").ifEmpty { "Internal storage" }
         }
         return displayName(ctx, DocumentsContract.buildDocumentUriUsingTree(tree, id)) ?: "Folder"
+    }
+
+    /**
+     * Opens the system file manager on the folder a file was saved to: [shown] ("Documents/Paperly/Signed") on the
+     * phone's storage, or [relDir] inside the picked folder [tree]. False when no file manager can show a folder.
+     */
+    fun reveal(activity: Activity, shown: String?, tree: Uri?, relDir: String): Boolean {
+        val folder = if (tree != null) {
+            var dir = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+            for (segment in relDir.split('/').filter { it.isNotEmpty() }) dir = findChild(activity, tree, dir, segment) ?: break
+            dir
+        } else {
+            DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:" + (shown ?: return false).trim('/'))
+        }
+        val attempts = listOf(
+            Intent(Intent.ACTION_VIEW).setDataAndType(folder, DocumentsContract.Document.MIME_TYPE_DIR),
+            Intent("android.provider.action.BROWSE").setData(folder),
+        )
+        for (intent in attempts) {
+            // Only a folder Paperly holds a grant for (a picked folder) can be shared on; the Documents folder
+            // is opened by the file manager with its own access.
+            if (tree != null) intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            try {
+                activity.startActivity(intent)
+                return true
+            } catch (e: ActivityNotFoundException) {
+                // try the next way
+            } catch (e: SecurityException) {
+                // try the next way
+            }
+        }
+        return false
+    }
+
+    private fun findChild(ctx: Context, tree: Uri, parent: Uri, name: String): Uri? {
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getDocumentId(parent))
+        val cols = arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE)
+        return try {
+            ctx.contentResolver.query(children, cols, null, null, null)?.use { c ->
+                while (c.moveToNext()) {
+                    if (c.getString(1) == name && c.getString(2) == DocumentsContract.Document.MIME_TYPE_DIR) return DocumentsContract.buildDocumentUriUsingTree(tree, c.getString(0))
+                }
+                null
+            }
+        } catch (e: Exception) {
+            null
+        }
     }
 
     fun hasAccess(ctx: Context, tree: Uri): Boolean =

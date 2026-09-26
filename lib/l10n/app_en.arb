@@ -87,11 +87,8 @@
  "homeOnDevice": "On-device",
  "qaScan": "Scan",
  "qaOpenPdf": "Open PDF",
- "qaImgToPdf": "Img to PDF",
- "qaMerge": "Merge",
  "qaSign": "Sign",
  "qaEdit": "Edit PDF",
- "qaCompress": "Compress",
  "homeAskTitle": "Ask your PDF",
  "homeAskBody": "Summarize complex files, extract clauses, or ask questions about any document.",
  "homeAskSummarize": "Summarize document",
@@ -1884,9 +1881,6 @@
  "hfChangeImage": "Change image",
  "hfImageSize": "Logo size",
  "hfFont": "Font",
- "hfFontSans": "Sans-serif",
- "hfFontSerif": "Serif",
- "hfFontMono": "Monospace",
  "hfMargin": "Margin",
  "hfSkipFirst": "Different first page",
  "hfSkipFirstBody": "No header or footer on page 1 (a cover page)",
@@ -1993,6 +1987,34 @@
   "placeholders": {
    "score": {
     "type": "int"
+   }
+  }
+ },
+ "commonShowInFolder": "Show in folder",
+ "showInFolderManual": "Open your Files app: the file is in {folder}",
+ "hfEnterHeaderText": "Enter header text",
+ "hfEnterFooterText": "Enter footer text",
+ "hfFontDefault": "Default",
+ "hfFontCompatible": "{font}-compatible",
+ "hfBold": "Bold",
+ "aiPeopleOrgs": "People & organizations",
+ "aiTimeline": "Document timeline",
+ "aiKeyTerms": "Key terms & clauses",
+ "aiTypePerson": "Person",
+ "aiTypeOrganization": "Organization",
+ "aiTypeClause": "Clause",
+ "aiTypeTerm": "Term",
+ "@showInFolderManual": {
+  "placeholders": {
+   "folder": {
+    "type": "String"
+   }
+  }
+ },
+ "@hfFontCompatible": {
+  "placeholders": {
+   "font": {
+    "type": "String"
    }
   }
  }

@@ -65,6 +65,8 @@ flutter:
     - assets/tessdata/
     - assets/fonts/NotoNaskhArabic-Regular.ttf
     - assets/fonts/Inter-Regular.ttf
+    - assets/fonts/Inter-OFL.txt
+    - assets/fonts/hf/LICENSES.txt
   fonts:
     - family: Inter
       fonts:
@@ -75,6 +77,37 @@ flutter:
         - asset: assets/fonts/Inter-SemiBold.ttf
           weight: 600
         - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
+    # Header & Footer fonts (preview and PDF export). Licences: assets/fonts/hf/LICENSES.txt
+    - family: HfArimo
+      fonts:
+        - asset: assets/fonts/hf/Arimo-Regular.ttf
+        - asset: assets/fonts/hf/Arimo-Bold.ttf
+          weight: 700
+    - family: HfGelasio
+      fonts:
+        - asset: assets/fonts/hf/Gelasio-Regular.ttf
+        - asset: assets/fonts/hf/Gelasio-Bold.ttf
+          weight: 700
+    - family: HfRoboto
+      fonts:
+        - asset: assets/fonts/hf/Roboto-Regular.ttf
+        - asset: assets/fonts/hf/Roboto-Bold.ttf
+          weight: 700
+    - family: HfOpenSans
+      fonts:
+        - asset: assets/fonts/hf/OpenSans-Regular.ttf
+        - asset: assets/fonts/hf/OpenSans-Bold.ttf
+          weight: 700
+    - family: HfLato
+      fonts:
+        - asset: assets/fonts/hf/Lato-Regular.ttf
+        - asset: assets/fonts/hf/Lato-Bold.ttf
+          weight: 700
+    - family: HfMontserrat
+      fonts:
+        - asset: assets/fonts/hf/Montserrat-Regular.ttf
+        - asset: assets/fonts/hf/Montserrat-Bold.ttf
           weight: 700
 
 flutter_launcher_icons:

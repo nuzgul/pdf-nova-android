@@ -86,6 +86,10 @@ class MainActivity : FlutterFragmentActivity() {
                             result.error("picker", e.javaClass.simpleName, null)
                         }
                     }
+                    "reveal" -> {
+                        val tree = call.argument<String>("tree")?.let(Uri::parse)
+                        result.success(PublicStorage.reveal(this@MainActivity, call.argument<String>("shown"), tree, call.argument<String>("dir") ?: ""))
+                    }
                     "folderAccess" -> {
                         val tree = call.argument<String>("tree") ?: return@setMethodCallHandler result.error("args", "missing", null)
                         result.success(PublicStorage.hasAccess(this@MainActivity, Uri.parse(tree)))
@@ -198,7 +202,8 @@ class MainActivity : FlutterFragmentActivity() {
             Intent.ACTION_SEND -> @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_STREAM)
             else -> null
         }
-        if (uri == null) return null
+        // Only content:// from other apps: a file:// path could name Paperly's own private files.
+        if (uri == null || uri.scheme != "content") return null
         return try {
             val dir = File(cacheDir, "incoming").apply { mkdirs() }
             val out = File(dir, safeName(displayName(uri)))

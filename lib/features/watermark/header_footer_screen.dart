@@ -37,6 +37,20 @@ String hfContentLabel(AppLocalizations l, HfContent c) => switch (c) {
 
 /// Header & Footer: left, centre and right zones for the header and the footer, each holding text, a page number,
 /// "Page X of Y", the total, the date, the file name or a logo. The preview updates with every change.
+/// A header/footer font's name in the picker ("Default", "Arial-compatible", "Times"…).
+String hfFontName(AppLocalizations l, HfFont f) => switch (f) {
+  HfFont.sans => l.hfFontDefault,
+  HfFont.arial => l.hfFontCompatible('Arial'),
+  HfFont.helvetica => l.hfFontCompatible('Helvetica'),
+  HfFont.serif => 'Times',
+  HfFont.georgia => l.hfFontCompatible('Georgia'),
+  HfFont.mono => 'Courier',
+  HfFont.roboto => 'Roboto',
+  HfFont.openSans => 'Open Sans',
+  HfFont.lato => 'Lato',
+  HfFont.montserrat => 'Montserrat',
+};
+
 class HeaderFooterScreen extends ConsumerStatefulWidget {
   const HeaderFooterScreen({super.key, required this.docId});
   final String docId;
@@ -54,12 +68,26 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
   bool _allPages = true;
   final _range = TextEditingController();
   final _text = TextEditingController();
+  final _textFocus = FocusNode();
+  final _textKey = GlobalKey();
 
   @override
   void dispose() {
     _range.dispose();
     _text.dispose();
+    _textFocus.dispose();
     super.dispose();
+  }
+
+  /// After "Text" is chosen: bring its field into view and put the cursor in it (the keyboard opens).
+  void _editText() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final field = _textKey.currentContext;
+      if (field == null || !mounted) return;
+      final still = MediaQuery.disableAnimationsOf(context);
+      Scrollable.ensureVisible(field, alignment: .25, duration: still ? Duration.zero : const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+      _textFocus.requestFocus();
+    });
   }
 
   List<HfZone> get _zones => _header ? _spec.header : _spec.footer;
@@ -134,7 +162,8 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
             unsavedChanges: true,
             run: (progress) async {
               progress.indeterminate(null);
-              final bytes = await applyHeaderFooter(await File(doc.path).readAsBytes(), await Fonts.load(), spec, password: password);
+              final files = await loadHfFonts(spec);
+              final bytes = await applyHeaderFooter(await File(doc.path).readAsBytes(), await Fonts.load(), spec, password: password, font: files.font, fallback: files.fallback);
               return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} header footer.pdf', sourceType: SourceType.edited, bytes: bytes)]);
             },
             body: Column(
@@ -215,6 +244,7 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
                     return;
                   }
                   _setZone(z.copyWith(content: k));
+                  if (k == HfContent.text) _editText();
                 },
               ),
           ],
@@ -222,9 +252,16 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
         if (z.content == HfContent.text) ...[
           const SizedBox(height: PSpace.md),
           TextField(
+            key: _textKey,
             controller: _text,
+            focusNode: _textFocus,
+            textInputAction: TextInputAction.done,
             onChanged: (v) => _setZone(_current.copyWith(text: v)),
-            decoration: InputDecoration(labelText: l.hfText, hintText: l.hfTextHint),
+            decoration: InputDecoration(
+              labelText: _header ? l.hfEnterHeaderText : l.hfEnterFooterText,
+              hintText: l.hfTextHint,
+              prefixIcon: const Icon(Icons.edit_note_rounded),
+            ),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -264,11 +301,21 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
         label(l.hfFont),
         Wrap(
           spacing: 8,
+          runSpacing: 8,
           children: [
-            for (final (f, name) in [(HfFont.sans, l.hfFontSans), (HfFont.serif, l.hfFontSerif), (HfFont.mono, l.hfFontMono)])
-              PaperlyFilterChip(label: name, selected: _spec.font == f, onTap: () => setState(() => _spec = _spec.copyWith(font: f))),
+            for (final f in HfFont.values)
+              ChoiceChip(
+                label: Text(
+                  hfFontName(l, f),
+                  style: TextStyle(fontFamily: hfPreviewFamily(f), fontWeight: _spec.bold ? FontWeight.w700 : FontWeight.w400),
+                ),
+                selected: _spec.font == f,
+                onSelected: (_) => setState(() => _spec = _spec.copyWith(font: f)),
+              ),
           ],
         ),
+        const SizedBox(height: 8),
+        PaperlyFilterChip(label: l.hfBold, selected: _spec.bold, onTap: () => setState(() => _spec = _spec.copyWith(bold: !_spec.bold))),
         label('${l.designFontSize}: ${_spec.fontSize.round()} pt'),
         Slider(value: _spec.fontSize, min: 6, max: 24, divisions: 18, onChanged: (v) => setState(() => _spec = _spec.copyWith(fontSize: v))),
         label(l.designColor),
@@ -345,11 +392,7 @@ class HeaderFooterPreview extends StatelessWidget {
     final page = pdf.pages[pageIndex];
     final size = Size(page.width, page.height);
     final draws = hfDrawsFor(spec, pageIndex + 1, pdf.pages.length);
-    final family = switch (spec.font) {
-      HfFont.sans => 'Inter',
-      HfFont.serif => 'serif',
-      HfFont.mono => 'monospace',
-    };
+    final family = hfPreviewFamily(spec.font);
     return Center(
       child: AspectRatio(
         aspectRatio: size.width / size.height,
@@ -399,7 +442,7 @@ class HeaderFooterPreview extends StatelessWidget {
                                   maxLines: 1,
                                   softWrap: false,
                                   overflow: TextOverflow.visible,
-                                  style: TextStyle(fontFamily: family, fontSize: spec.fontSize * k, color: Color(spec.color), height: 1.1),
+                                  style: TextStyle(fontFamily: family, fontWeight: spec.bold ? FontWeight.w700 : FontWeight.w400, fontSize: spec.fontSize * k, color: Color(spec.color), height: 1.1),
                                 ),
                         ),
                       ),
