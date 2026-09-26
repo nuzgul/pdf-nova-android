@@ -1,7 +1,9 @@
 # Releasing to Google Play
 
 ## 1. Upload key (once)
-Create your own key — never reuse another app's key.
+An upload key already exists: `C:/Users/NazGouL/.paperly/keys/paperly-upload.jks` (alias `upload`), referenced by
+`android/key.properties` (see docs/PLAY_STORE_READINESS.md; back both up). To use your own key instead, replace them
+before the first upload. Creating one:
 ```bash
 keytool -genkeypair -v -keystore C:\keys\paperly-upload.jks -keyalg RSA -keysize 4096 -validity 10000 -alias paperly
 ```
@@ -15,13 +17,13 @@ keyPassword=…
 Enrol in **Play App Signing**; the upload key above only signs uploads. Back up the keystore and passwords
 offline — a lost upload key needs a Play support reset.
 
-Without `key.properties` the release build falls back to the debug key so `flutter run --release` works locally;
-such a build must never be uploaded.
+Without `key.properties` a release build stops with an error. For a local test build only, set
+`PAPERLY_DEBUG_SIGNED_RELEASE=1` (debug key: Play rejects it and Play Protect blocks it when sideloaded).
 
 ## 2. Production configuration
 | Item | Where |
 |---|---|
-| AdMob app id | `-PadmobAppId=ca-app-pub-XXXXXXXX~YYYYYYYY` |
+| AdMob app id | environment `ORG_GRADLE_PROJECT_admobAppId=ca-app-pub-XXXXXXXX~YYYYYYYY` when running `flutter build` |
 | Rewarded / interstitial unit ids | `--dart-define=PAPERLY_ADMOB_REWARDED_ID=…`, `PAPERLY_ADMOB_INTERSTITIAL_ID=…` |
 | Subscription products | Create `paperly_pro_monthly` / `paperly_pro_yearly` (or your ids) in Play Console, then `--dart-define=PAPERLY_PRO_MONTHLY_ID=…`, `PAPERLY_PRO_YEARLY_ID=…` |
 | Backend (optional) | `--dart-define=PAPERLY_API_BASE_URL=https://…` (see AI_ARCHITECTURE.md) |
@@ -31,7 +33,7 @@ Bump `version:` in `pubspec.yaml` (`1.0.0+1` → name+code) for every upload.
 
 ## 3. Build
 ```bash
-flutter build appbundle --release --target-platform android-arm64,android-x64 -PadmobAppId=ca-app-pub-XXX~YYY \
+ORG_GRADLE_PROJECT_admobAppId=ca-app-pub-XXX~YYY flutter build appbundle --release --split-debug-info=build/symbols \
   --dart-define=PAPERLY_ADMOB_REWARDED_ID=ca-app-pub-XXX/AAA \
   --dart-define=PAPERLY_ADMOB_INTERSTITIAL_ID=ca-app-pub-XXX/BBB \
   --dart-define=PAPERLY_PRO_MONTHLY_ID=paperly_pro_monthly \

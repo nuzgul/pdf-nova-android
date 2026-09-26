@@ -3527,7 +3527,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get convertFidelityTables =>
-      'Auf deinem Handy konvertiert: Tabellen im PDF werden zu Tabellenblättern. Text außerhalb von Tabellen ist nicht enthalten.';
+      'Auf deinem Telefon umgewandelt: Die Tabellen im PDF werden zu Tabellenblättern, Beträge zu Zahlen. Text außerhalb von Tabellen ist nicht enthalten.';
 
   @override
   String get convertFidelityHigh =>
@@ -4443,7 +4443,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get convertFidelityLayoutDocx =>
-      'Auf dem Telefon in ein bearbeitbares Word-Dokument umgewandelt: Text behält Schriften, Größen, Fett/Kursiv, Farben und Ausrichtung; Seitenformat, Ränder, Abstände, Tabellen, Bilder sowie Kopf- und Fußzeile bleiben erhalten. Spalten, Textfelder und Diagramme werden angenähert.';
+      'Auf deinem Telefon in ein bearbeitbares Word-Dokument umgewandelt: Text behält Schriftarten, Größen, Stärke, Farben und seine Stelle auf der Seite; farbige Flächen, Linien, Tabellenrahmen, Bilder (mit Transparenz) sowie Kopf- und Fußzeile bleiben erhalten, und Tabellen bleiben echte Tabellen. Diagramme und gezeichnete Logos werden nicht nachgezeichnet.';
 
   @override
   String get convertFidelityLayoutPptx =>

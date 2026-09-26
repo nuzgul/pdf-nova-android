@@ -3,8 +3,12 @@
 // Same contract as backend/src/server.ts (docs/CLOUD_SETUP.md): POST /v1/ai/{task}, GET /healthz,
 // GET /v1/convert/capabilities, POST /v1/convert?to=pdf|docx|xlsx|pptx (Adobe PDF Services, when configured).
 // Keys: GROQ_API_KEY is a Worker secret (`wrangler secret put GROQ_API_KEY`); Workers AI needs no key (binding).
-// Conversion: ADOBE_CLIENT_ID + ADOBE_CLIENT_SECRET secrets (free tier: 500 documents/month); ADOBE_REGION "eu"
-// keeps files in Adobe's EU region. Nothing is stored; request bodies and document text are never logged.
+// Conversion (docs/CONVERSION_ARCHITECTURE.md), each optional:
+//   Office → PDF: a self-hosted Gotenberg (LibreOffice, MIT/MPL, no per-document quota): GOTENBERG_URL, and
+//     GOTENBERG_USER + GOTENBERG_PASSWORD when its basic auth is on. Preferred when set.
+//   PDF → Office (and Office → PDF without Gotenberg): Adobe PDF Services, ADOBE_CLIENT_ID + ADOBE_CLIENT_SECRET
+//     (free tier: 500 documents/month); ADOBE_REGION "eu" keeps files in Adobe's EU region.
+// Nothing is stored; request bodies and document text are never logged.
 import contract from "../../prompts.json";
 
 interface Env {
@@ -18,6 +22,9 @@ interface Env {
   ADOBE_CLIENT_SECRET?: string;
   ADOBE_REGION?: string; // "us" (default) | "eu"
   MAX_CONVERT_BYTES?: string; // default 50 MB
+  GOTENBERG_URL?: string; // e.g. https://convert.example.com (no trailing slash)
+  GOTENBERG_USER?: string;
+  GOTENBERG_PASSWORD?: string;
 }
 
 const prompts = (contract as { prompts: Record<string, string> }).prompts;
@@ -132,11 +139,29 @@ const MEDIA: Record<string, string> = {
   ppt: "application/vnd.ms-powerpoint",
   pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
   rtf: "text/rtf",
+  odt: "application/vnd.oasis.opendocument.text",
+  ods: "application/vnd.oasis.opendocument.spreadsheet",
+  odp: "application/vnd.oasis.opendocument.presentation",
 };
 const TO_PDF = ["doc", "docx", "xls", "xlsx", "ppt", "pptx", "rtf"];
+const LIBREOFFICE_TO_PDF = [...TO_PDF, "odt", "ods", "odp"];
 const FROM_PDF = ["docx", "xlsx", "pptx"];
 
 const adobeConfigured = (env: Env) => Boolean(env.ADOBE_CLIENT_ID && env.ADOBE_CLIENT_SECRET);
+const gotenbergConfigured = (env: Env) => Boolean(env.GOTENBERG_URL);
+const toPdfFormats = (env: Env) => (gotenbergConfigured(env) ? LIBREOFFICE_TO_PDF : adobeConfigured(env) ? TO_PDF : []);
+const fromPdfFormats = (env: Env) => (adobeConfigured(env) ? FROM_PDF : []);
+
+/** Office → PDF with LibreOffice in a self-hosted Gotenberg container. */
+async function gotenbergConvert(env: Env, file: File): Promise<ArrayBuffer> {
+  const body = new FormData();
+  body.append("files", file, file.name);
+  const headers: Record<string, string> = {};
+  if (env.GOTENBERG_USER) headers.authorization = `Basic ${btoa(`${env.GOTENBERG_USER}:${env.GOTENBERG_PASSWORD ?? ""}`)}`;
+  const r = await fetch(`${env.GOTENBERG_URL}/forms/libreoffice/convert`, { method: "POST", headers, body, signal: AbortSignal.timeout(90_000) });
+  if (!r.ok) throw new Upstream(r.status === 400 ? 422 : r.status === 503 ? 429 : 502);
+  return await r.arrayBuffer();
+}
 const adobeBase = (env: Env) => (env.ADOBE_REGION === "eu" ? "https://pdf-services-ew1.adobe.io" : "https://pdf-services.adobe.io");
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -195,21 +220,24 @@ async function adobeConvert(env: Env, bytes: ArrayBuffer, from: string, to: stri
 }
 
 async function convert(req: Request, env: Env, url: URL): Promise<Response> {
-  if (!adobeConfigured(env)) return json(501, { error: "conversion not configured on this server" });
+  if (!adobeConfigured(env) && !gotenbergConfigured(env)) return json(501, { error: "conversion not configured on this server" });
   const to = (url.searchParams.get("to") ?? "").toLowerCase();
   const form = await req.formData();
   const file = form.get("files");
   if (!file || typeof file === "string") return json(400, { error: "file required" });
   const from = (file.name.split(".").pop() ?? "").toLowerCase();
-  const ok = (to === "pdf" && TO_PDF.includes(from)) || (from === "pdf" && FROM_PDF.includes(to));
+  const ok = (to === "pdf" && toPdfFormats(env).includes(from)) || (from === "pdf" && fromPdfFormats(env).includes(to));
   if (!ok) return json(415, { error: "unsupported conversion" });
   if (file.size > Number(env.MAX_CONVERT_BYTES || 50_000_000)) return json(413, { error: "file too large" });
+  const engine = to === "pdf" && gotenbergConfigured(env) ? "libreoffice" : "adobe";
   try {
-    const out = await adobeConvert(env, await file.arrayBuffer(), from, to);
-    return new Response(out, { status: 200, headers: { "content-type": MEDIA[to], "cache-control": "no-store", "x-paperly-convert": "adobe" } });
+    const out = engine === "libreoffice" ? await gotenbergConvert(env, file) : await adobeConvert(env, await file.arrayBuffer(), from, to);
+    return new Response(out, { status: 200, headers: { "content-type": MEDIA[to], "cache-control": "no-store", "x-paperly-convert": engine } });
   } catch (e) {
-    if (e instanceof Upstream) {
-      console.log(`[paperly] convert ${from}->${to} failed: adobe ${e.status}`);
+    if (e instanceof Upstream || (e instanceof Error && e.name === "TimeoutError")) {
+      const code = e instanceof Upstream ? e.status : 504;
+      console.log(`[paperly] convert ${from}->${to} failed: ${engine} ${code}`);
+      if (!(e instanceof Upstream)) return json(504, { error: "conversion timed out" });
       return json(e.status === 422 ? 422 : e.status === 429 ? 429 : 502, { error: e.status === 429 ? "conversion quota reached" : "conversion failed" });
     }
     throw e;
@@ -233,10 +261,10 @@ export default {
     const started = Date.now();
     let status = 500;
     try {
-      if (req.method === "GET" && url.pathname === "/healthz") return (status = 200), json(200, { ok: true, ai: env.GROQ_API_KEY ? "groq+workers-ai" : "workers-ai", convert: adobeConfigured(env) ? "adobe" : "none" });
+      if (req.method === "GET" && url.pathname === "/healthz") return (status = 200), json(200, { ok: true, ai: env.GROQ_API_KEY ? "groq+workers-ai" : "workers-ai", convert: [gotenbergConfigured(env) && "libreoffice", adobeConfigured(env) && "adobe"].filter(Boolean).join("+") || "none" });
       // What this server converts, so the app only offers what works (nothing when Adobe isn't configured).
       if (req.method === "GET" && url.pathname === "/v1/convert/capabilities") {
-        return (status = 200), json(200, adobeConfigured(env) ? { toPdf: TO_PDF, fromPdf: FROM_PDF, engine: "adobe-pdf-services" } : { toPdf: [], fromPdf: [] });
+        return (status = 200), json(200, { toPdf: toPdfFormats(env), fromPdf: fromPdfFormats(env), engine: [gotenbergConfigured(env) && "gotenberg-libreoffice", adobeConfigured(env) && "adobe-pdf-services"].filter(Boolean).join("+") });
       }
       if (req.method !== "POST") return (status = 405), json(405, { error: "method not allowed" });
       if (env.PAPERLY_APP_TOKEN && req.headers.get("x-paperly-app-token") !== env.PAPERLY_APP_TOKEN) return (status = 401), json(401, { error: "unauthorized" });

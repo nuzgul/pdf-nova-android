@@ -315,7 +315,10 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
           ],
         ),
         const SizedBox(height: 8),
-        PaperlyFilterChip(label: l.hfBold, selected: _spec.bold, onTap: () => setState(() => _spec = _spec.copyWith(bold: !_spec.bold))),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: PaperlyFilterChip(label: l.hfBold, selected: _spec.bold, onTap: () => setState(() => _spec = _spec.copyWith(bold: !_spec.bold))),
+        ),
         label('${l.designFontSize}: ${_spec.fontSize.round()} pt'),
         Slider(value: _spec.fontSize, min: 6, max: 24, divisions: 18, onChanged: (v) => setState(() => _spec = _spec.copyWith(fontSize: v))),
         label(l.designColor),

@@ -25,7 +25,7 @@ Nothing secret is compiled in. Every value is optional; missing values switch th
 | `PAPERLY_ADMOB_REWARDED_ID`, `PAPERLY_ADMOB_INTERSTITIAL_ID` | Debug: Google's official **test** units. Release: ads disabled (never test ads in production). |
 | `PAPERLY_PRIVACY_URL`, `PAPERLY_TERMS_URL`, `PAPERLY_SUPPORT_EMAIL` | Defaults to paperly.app placeholders. |
 
-Gradle property `-PadmobAppId=ca-app-pub-…~…` sets the AdMob **app** id in the manifest (defaults to Google's test
+Gradle property `admobAppId` (set `ORG_GRADLE_PROJECT_admobAppId=ca-app-pub-…~…` when running `flutter build`) sets the AdMob **app** id in the manifest (defaults to Google's test
 app id).
 
 Example release-like build against a staging backend with test ads:

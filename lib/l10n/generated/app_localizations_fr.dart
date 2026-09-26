@@ -3536,7 +3536,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get convertFidelityTables =>
-      'Converti sur votre téléphone : les tableaux du PDF deviennent des feuilles. Le texte hors tableaux n\'est pas inclus.';
+      'Converti sur votre téléphone : les tableaux du PDF deviennent des feuilles, avec les montants en nombres. Le texte hors tableaux n\'est pas inclus.';
 
   @override
   String get convertFidelityHigh =>
@@ -4445,7 +4445,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get convertFidelityLayoutDocx =>
-      'Converti sur votre téléphone en document Word modifiable : le texte garde ses polices, tailles, gras/italique, couleurs et alignement ; format de page, marges, espacements, tableaux, images et en-tête/pied de page sont conservés. Colonnes, zones de texte et graphiques sont approximés.';
+      'Converti sur votre téléphone en document Word modifiable : le texte garde ses polices, tailles, graisse, couleurs et sa place sur la page ; les zones colorées, traits, bordures de tableau, images (avec transparence) et l\'en-tête/pied de page sont conservés, et les tableaux restent de vrais tableaux. Les graphiques et logos dessinés ne sont pas redessinés.';
 
   @override
   String get convertFidelityLayoutPptx =>

@@ -80,23 +80,32 @@ class HomeScreen extends ConsumerWidget {
           SliverToBoxAdapter(
             child: SizedBox(
               height: 118,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: PSpace.margin - 6),
-                children: [
-                  PaperlyQuickAction(icon: Icons.document_scanner_outlined, label: l.qaScan, primary: true, onTap: () => tool('scan')),
-                  PaperlyQuickAction(
-                    icon: Icons.folder_open_outlined,
-                    label: l.qaOpenPdf,
-                    onTap: () async {
-                      final imported = await importFromDevice(context, ref);
-                      if (imported.isNotEmpty && context.mounted) openDocument(context, imported.first);
-                    },
-                  ),
-                  PaperlyQuickAction(icon: Icons.draw_outlined, label: l.qaSign, onTap: () => tool('sign')),
-                  PaperlyQuickAction(icon: Icons.text_fields_outlined, label: l.qaEdit, onTap: () => tool('edit_text')),
-                  PaperlyQuickAction(icon: Icons.content_cut_rounded, label: l.toolExtractPages, color: const Color(0xFF0E9F6E), onTap: () => tool('extract_pages')),
-                ],
+              // The five actions share the width, so all of them show on any phone without scrolling.
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final w = ((box.maxWidth - 2 * (PSpace.margin - 6)) / 5).clamp(64.0, 96.0);
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: PSpace.margin - 6),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        PaperlyQuickAction(width: w, icon: Icons.document_scanner_outlined, label: l.qaScan, primary: true, onTap: () => tool('scan')),
+                        PaperlyQuickAction(
+                          width: w,
+                          icon: Icons.folder_open_outlined,
+                          label: l.qaOpenPdf,
+                          onTap: () async {
+                            final imported = await importFromDevice(context, ref);
+                            if (imported.isNotEmpty && context.mounted) openDocument(context, imported.first);
+                          },
+                        ),
+                        PaperlyQuickAction(width: w, icon: Icons.draw_outlined, label: l.qaSign, onTap: () => tool('sign')),
+                        PaperlyQuickAction(width: w, icon: Icons.text_fields_outlined, label: l.qaEdit, onTap: () => tool('edit_text')),
+                        PaperlyQuickAction(width: w, icon: Icons.content_cut_rounded, label: l.toolExtractPages, color: const Color(0xFF0E9F6E), onTap: () => tool('extract_pages')),
+                      ],
+                    ),
+                  );
+                },
               ),
             ),
           ),

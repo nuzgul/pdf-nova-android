@@ -322,13 +322,9 @@ class CloudAiProvider implements AiProvider {
     if (groups.length <= 1) return parseInsightsJson(await transport.send('insights', task(picked)), picked);
     final parts = <InsightItem>[];
     for (final g in groups) {
-      try {
-        parts.addAll(parseInsightsJson(await transport.send('insights', task(g)), g));
-      } on PaperlyFailure catch (e) {
-        if (e.kind != FailureKind.aiUnavailable) rethrow; // a part without dates or names is fine
-      }
+      parts.addAll(parseInsightsJson(await transport.send('insights', task(g)), g));
     }
-    if (parts.isEmpty) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'no insights');
+    if (parts.isEmpty) return const []; // nothing of that kind in the document
     final partials = [for (final i in parts) Passage(doc: i.source?.doc ?? doc, page: i.source?.page ?? picked.first.page, text: [i.title, ?i.type, ?i.detail].join(': '))];
     return parseInsightsJson(await transport.send('insights', {...task(partials), 'partials': true}), partials);
   }

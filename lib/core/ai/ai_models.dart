@@ -266,14 +266,14 @@ class InsightItem {
   final SourceRef? source;
 }
 
+/// Empty when the document has none (no dates, no names); a reply without "items" is an error.
 List<InsightItem> parseInsightsJson(Object? decoded, List<Passage> sent) {
-  final out = <InsightItem>[];
-  for (final i in (_map(decoded)['items'] as List?) ?? const []) {
-    if (i is! Map || _str(i['title']) == null) continue;
-    out.add(InsightItem(title: _str(i['title'])!, detail: _str(i['detail']), type: _str(i['type'])?.toLowerCase(), source: refFor(i['chunk'], sent)));
-  }
-  if (out.isEmpty) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'no insights');
-  return out;
+  final items = _map(decoded)['items'];
+  if (items is! List) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'no insights');
+  return [
+    for (final i in items)
+      if (i is Map && _str(i['title']) != null) InsightItem(title: _str(i['title'])!, detail: _str(i['detail']), type: _str(i['type'])?.toLowerCase(), source: refFor(i['chunk'], sent)),
+  ];
 }
 
 StudyAssessment parseAssessmentJson(Object? decoded, List<Passage> sent) {

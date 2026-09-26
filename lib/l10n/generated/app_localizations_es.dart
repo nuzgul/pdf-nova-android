@@ -3518,7 +3518,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get convertFidelityTables =>
-      'Convertido en tu teléfono: las tablas del PDF se convierten en hojas. El texto fuera de las tablas no se incluye.';
+      'Convertido en tu teléfono: las tablas del PDF se convierten en hojas, con los importes como números. El texto fuera de las tablas no se incluye.';
 
   @override
   String get convertFidelityHigh =>
@@ -4425,7 +4425,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get convertFidelityLayoutDocx =>
-      'Convertido en tu teléfono a un documento de Word editable: el texto conserva sus fuentes, tamaños, negrita/cursiva, colores y alineación; se mantienen el tamaño de página, márgenes, espaciado, tablas, imágenes y encabezado/pie. Columnas, cuadros de texto y gráficos son aproximados.';
+      'Convertido en tu teléfono en un documento de Word editable: el texto conserva sus fuentes, tamaños, grosor, colores y su lugar en la página; se mantienen las zonas de color, líneas, bordes de tabla, imágenes (con transparencia) y el encabezado/pie, y las tablas siguen siendo tablas reales. Los gráficos y logotipos dibujados no se redibujan.';
 
   @override
   String get convertFidelityLayoutPptx =>

@@ -3495,7 +3495,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get convertFidelityTables =>
-      'Converted on your phone: tables found in the PDF become sheets. Text outside tables isn\'t included.';
+      'Converted on your phone: the tables in the PDF become sheets, with amounts as numbers. Text outside tables isn\'t included.';
 
   @override
   String get convertFidelityHigh =>
@@ -4394,7 +4394,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get convertFidelityLayoutDocx =>
-      'Converted on your phone into an editable Word document: text keeps its fonts, sizes, bold/italic, colours and alignment; page size, margins, spacing, tables, pictures and the header/footer are kept. Columns, text boxes and charts are approximated.';
+      'Converted on your phone into an editable Word document: text keeps its fonts, sizes, weight, colours and place on the page; coloured areas, lines, table borders, pictures (with transparency) and the header/footer are kept, and tables stay real tables. Charts and drawn logos are not redrawn.';
 
   @override
   String get convertFidelityLayoutPptx =>

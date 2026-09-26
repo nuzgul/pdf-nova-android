@@ -598,6 +598,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
       'term' => l.aiTypeTerm,
       _ => null,
     };
+    if (items.isEmpty) return Text(l.aiFindNone, style: PType.bodyMd);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

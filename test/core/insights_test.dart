@@ -58,6 +58,12 @@ void main() {
     expect(items.every((i) => i.source != null), isTrue, reason: 'merged items keep the pages they came from');
   });
 
+  test('a document without any: an empty list, not an error', () async {
+    final t = MockAiTransport((task, p) => {'items': []});
+    expect(await CloudAiProvider(t).extractInsights(contract(2), InsightKind.people, locale: 'en'), isEmpty);
+    expect(await CloudAiProvider(t, maxChars: 2000).extractInsights(contract(120), InsightKind.timeline, locale: 'en'), isEmpty);
+  });
+
   test('offline: insights need the cloud model and say so', () {
     expect(() => const LocalAnalysisProvider().extractInsights(contract(2), InsightKind.terms, locale: 'en'), throwsA(isA<PaperlyFailure>().having((f) => f.kind, 'kind', FailureKind.cloudNotConfigured)));
   });

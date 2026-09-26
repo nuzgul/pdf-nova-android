@@ -6127,7 +6127,7 @@ abstract class AppLocalizations {
   /// No description provided for @convertFidelityTables.
   ///
   /// In en, this message translates to:
-  /// **'Converted on your phone: tables found in the PDF become sheets. Text outside tables isn\'t included.'**
+  /// **'Converted on your phone: the tables in the PDF become sheets, with amounts as numbers. Text outside tables isn\'t included.'**
   String get convertFidelityTables;
 
   /// No description provided for @convertFidelityHigh.
@@ -7351,7 +7351,7 @@ abstract class AppLocalizations {
   /// No description provided for @convertFidelityLayoutDocx.
   ///
   /// In en, this message translates to:
-  /// **'Converted on your phone into an editable Word document: text keeps its fonts, sizes, bold/italic, colours and alignment; page size, margins, spacing, tables, pictures and the header/footer are kept. Columns, text boxes and charts are approximated.'**
+  /// **'Converted on your phone into an editable Word document: text keeps its fonts, sizes, weight, colours and place on the page; coloured areas, lines, table borders, pictures (with transparency) and the header/footer are kept, and tables stay real tables. Charts and drawn logos are not redrawn.'**
   String get convertFidelityLayoutDocx;
 
   /// No description provided for @convertFidelityLayoutPptx.

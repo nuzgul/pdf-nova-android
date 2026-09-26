@@ -52,7 +52,11 @@ android {
     // Prebuilt AARs (ML Kit, Tesseract…) still carry armeabi-v7a libs, but Flutter and plugin CMake libs are 64-bit
     // only here. A half-filled armeabi-v7a folder would let Play install on 32-bit phones and crash, so drop it.
     packaging {
-        jniLibs { excludes += listOf("lib/armeabi-v7a/**", "lib/armeabi/**") }
+        jniLibs {
+            excludes += listOf("lib/armeabi-v7a/**", "lib/armeabi/**")
+            // An APK built for some ABIs carries only those (the Flutter plugin resets ndk.abiFilters, not this).
+            excludes += listOf("arm64-v8a", "x86_64").filter { it !in targetAbis }.map { "lib/$it/**" }
+        }
     }
 
     signingConfigs {

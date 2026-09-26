@@ -665,7 +665,8 @@ class PaperlyToolCard extends StatelessWidget {
 
 /// Home quick action: rounded-square tile, icon over label. `primary` = luminous gradient Scan tile.
 class PaperlyQuickAction extends StatelessWidget {
-  const PaperlyQuickAction({super.key, required this.icon, required this.label, required this.onTap, this.primary = false, this.color});
+  const PaperlyQuickAction({super.key, required this.icon, required this.label, required this.onTap, this.primary = false, this.color, this.width = 84});
+  final double width;
   final IconData icon;
   final String label;
   final VoidCallback onTap;
@@ -683,7 +684,7 @@ class PaperlyQuickAction extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(PRadius.card + 4),
         child: SizedBox(
-          width: 84,
+          width: width,
           child: Column(
             children: [
               Container(
