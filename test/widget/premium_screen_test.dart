@@ -36,7 +36,10 @@ Future<void> _pump(WidgetTester t, Entitlement entitlement) async {
         locale: const Locale('en'),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
-        home: const MediaQuery(data: MediaQueryData(size: Size(420, 2400), disableAnimations: true), child: PremiumScreen()),
+        home: const MediaQuery(
+          data: MediaQueryData(size: Size(420, 2400), disableAnimations: true),
+          child: PremiumScreen(),
+        ),
       ),
     ),
   );

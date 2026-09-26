@@ -245,10 +245,7 @@ class PaperlyWordmark extends StatelessWidget {
     final edge = -.3 + 1.3 * Curves.easeOutCubic.transform((t / .62).clamp(0.0, 1.0));
     text = ShaderMask(
       blendMode: BlendMode.dstIn,
-      shaderCallback: (r) => LinearGradient(
-        colors: const [Colors.white, Color(0x00FFFFFF)],
-        stops: [edge.clamp(0.0, 1.0), (edge + .3).clamp(0.0, 1.0)],
-      ).createShader(r),
+      shaderCallback: (r) => LinearGradient(colors: const [Colors.white, Color(0x00FFFFFF)], stops: [edge.clamp(0.0, 1.0), (edge + .3).clamp(0.0, 1.0)]).createShader(r),
       child: text,
     );
     return Transform.translate(offset: Offset(0, 6 * (1 - settle)), child: text);

@@ -63,7 +63,9 @@ Future<void> _export(WidgetTester t) async {
           title: 'Sign PDF',
           actionLabel: 'Export',
           body: const SizedBox(),
-          run: (p) async => const ToolOutput([ToolResultFile(name: 'contract signed.txt', sourceType: SourceType.signed, bytes: [104, 105])]),
+          run: (p) async => const ToolOutput([
+            ToolResultFile(name: 'contract signed.txt', sourceType: SourceType.signed, bytes: [104, 105]),
+          ]),
         ),
       ),
     ),

@@ -55,14 +55,8 @@ class ScanPage {
   /// What the crop screen and previews show: the upright working copy once ready, else the original.
   String get viewPath => workPath ?? photoPath;
 
-  ScanPage copyWith({ScanEdit? edit, bool? autoDetected, String? workPath}) => ScanPage(
-    id: id,
-    photoPath: photoPath,
-    workPath: workPath ?? this.workPath,
-    edit: edit ?? this.edit,
-    autoDetected: autoDetected ?? this.autoDetected,
-    side: side,
-  );
+  ScanPage copyWith({ScanEdit? edit, bool? autoDetected, String? workPath}) =>
+      ScanPage(id: id, photoPath: photoPath, workPath: workPath ?? this.workPath, edit: edit ?? this.edit, autoDetected: autoDetected ?? this.autoDetected, side: side);
 }
 
 class ScanSession {
@@ -74,8 +68,7 @@ class ScanSession {
   final String? insertInto;
   final int insertAt;
 
-  ScanSession copyWith({ScanMode? mode, List<ScanPage>? pages}) =>
-      ScanSession(mode: mode ?? this.mode, pages: pages ?? this.pages, insertInto: insertInto, insertAt: insertAt);
+  ScanSession copyWith({ScanMode? mode, List<ScanPage>? pages}) => ScanSession(mode: mode ?? this.mode, pages: pages ?? this.pages, insertInto: insertInto, insertAt: insertAt);
 }
 
 /// Where the next back goes in a double-sided scan: straight after its front, so review and export already have the
@@ -176,17 +169,7 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
     if (i < 0) return;
     pages
       ..[i] = pg.copyWith(edit: e.withOutline(left.quad, left.bend))
-      ..insert(
-        i + 1,
-        ScanPage(
-          id: const Uuid().v4(),
-          photoPath: pg.photoPath,
-          workPath: pg.workPath,
-          edit: e.withOutline(right.quad, right.bend),
-          autoDetected: pg.autoDetected,
-          side: pg.side,
-        ),
-      );
+      ..insert(i + 1, ScanPage(id: const Uuid().v4(), photoPath: pg.photoPath, workPath: pg.workPath, edit: e.withOutline(right.quad, right.bend), autoDetected: pg.autoDetected, side: pg.side));
     state = state.copyWith(pages: pages);
   }
 

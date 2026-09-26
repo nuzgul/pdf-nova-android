@@ -67,6 +67,7 @@ abstract interface class AiProvider {
   Future<List<DocumentTask>> extractTasks(AiCorpus corpus, {int doc = 0, required String locale});
   Future<AiAnswer> askDocument(AiCorpus corpus, String question, {List<(String, String)> history = const [], required String locale});
   Future<String> translate(String text, {required String targetLanguage});
+
   /// [topic]: what to compare (StudyKind.compare). [count]: how many items to aim for.
   Future<StudyMaterial> generateStudyMaterial(AiCorpus corpus, StudyKind kind, {List<Passage>? scope, String? topic, int? count, required String locale});
 
@@ -116,8 +117,7 @@ class LocalAnalysisProvider implements AiProvider {
       throw const PaperlyFailure(FailureKind.cloudNotConfigured);
 
   @override
-  Future<List<InsightItem>> extractInsights(AiCorpus corpus, InsightKind kind, {int doc = 0, required String locale}) =>
-      throw const PaperlyFailure(FailureKind.cloudNotConfigured);
+  Future<List<InsightItem>> extractInsights(AiCorpus corpus, InsightKind kind, {int doc = 0, required String locale}) => throw const PaperlyFailure(FailureKind.cloudNotConfigured);
 }
 
 /// Top passages across documents, at least [perDoc] from each document that matches, so one long document can't
@@ -281,17 +281,14 @@ class CloudAiProvider implements AiProvider {
     if (kind == StudyKind.compare && topic != null) {
       // Compare: the passages about the compared things first (still spread over the document).
       final about = {for (final h in corpus.index.search(topic, k: 24)) h.passage};
-      final hits = [for (final p in all) if (about.contains(p)) p];
+      final hits = [
+        for (final p in all)
+          if (about.contains(p)) p,
+      ];
       if (hits.isNotEmpty) picked = coverPassages(hits, maxChars * studyParts);
     }
     final groups = _groups(picked);
-    Map<String, Object?> task(List<Passage> g, {int? n}) => {
-      ..._chunks(g, corpus),
-      'locale': locale,
-      'kind': kind.name,
-      'topic': ?topic,
-      'count': ?n,
-    };
+    Map<String, Object?> task(List<Passage> g, {int? n}) => {..._chunks(g, corpus), 'locale': locale, 'kind': kind.name, 'topic': ?topic, 'count': ?n};
     if (groups.length <= 1) {
       return StudyMaterial(kind, parseStudyJson(await transport.send('study', task(picked, n: count)), picked, kind).items);
     }
@@ -307,7 +304,9 @@ class CloudAiProvider implements AiProvider {
     if (parts.isEmpty) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'no study items');
     if (!structuredStudyKinds.contains(kind)) return StudyMaterial(kind, parts);
     // Reduce: the partial items (with their real pages) become the chunks of one merge request.
-    final partials = [for (final i in parts) Passage(doc: i.source?.doc ?? 0, page: i.source?.page ?? picked.first.page, text: [i.front, ?i.back].join(': '))];
+    final partials = [
+      for (final i in parts) Passage(doc: i.source?.doc ?? 0, page: i.source?.page ?? picked.first.page, text: [i.front, ?i.back].join(': ')),
+    ];
     return StudyMaterial(kind, parseStudyJson(await transport.send('study', {...task(partials, n: count), 'partials': true}), partials, kind).items);
   }
 
@@ -325,7 +324,9 @@ class CloudAiProvider implements AiProvider {
       parts.addAll(parseInsightsJson(await transport.send('insights', task(g)), g));
     }
     if (parts.isEmpty) return const []; // nothing of that kind in the document
-    final partials = [for (final i in parts) Passage(doc: i.source?.doc ?? doc, page: i.source?.page ?? picked.first.page, text: [i.title, ?i.type, ?i.detail].join(': '))];
+    final partials = [
+      for (final i in parts) Passage(doc: i.source?.doc ?? doc, page: i.source?.page ?? picked.first.page, text: [i.title, ?i.type, ?i.detail].join(': ')),
+    ];
     return parseInsightsJson(await transport.send('insights', {...task(partials), 'partials': true}), partials);
   }
 
@@ -356,7 +357,10 @@ List<Passage> coverPassages(List<Passage> ps, int budget) {
       used += p.text.length;
     }
   }
-  return [for (final p in ps) if (keep.contains(p)) p];
+  return [
+    for (final p in ps)
+      if (keep.contains(p)) p,
+  ];
 }
 
 double _substance(Passage p) {

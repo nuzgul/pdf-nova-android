@@ -1,5 +1,9 @@
 include: package:flutter_lints/flutter.yaml
 
+# `dart format .` uses the width the code is written at.
+formatter:
+  page_width: 200
+
 analyzer:
   exclude:
     - build/**

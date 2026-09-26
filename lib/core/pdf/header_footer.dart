@@ -48,10 +48,7 @@ String hfPreviewFamily(HfFont f) => switch (f) {
 Future<({Uint8List? font, Uint8List fallback})> loadHfFonts(HeaderFooterSpec s) async {
   Future<Uint8List> load(String path) async => (await rootBundle.load(path)).buffer.asUint8List();
   final files = hfFontFiles(s.font);
-  return (
-    font: files == null ? null : await load(s.bold ? files.$2 : files.$1),
-    fallback: await load(s.bold ? 'assets/fonts/Inter-Bold.ttf' : 'assets/fonts/Inter-Regular.ttf'),
-  );
+  return (font: files == null ? null : await load(s.bold ? files.$2 : files.$1), fallback: await load(s.bold ? 'assets/fonts/Inter-Bold.ttf' : 'assets/fonts/Inter-Regular.ttf'));
 }
 
 /// One of the three zones (left, centre, right) of the header or the footer.
@@ -61,8 +58,7 @@ class HfZone {
   final String text; // HfContent.text; may hold {page} {total} {date} {filename}
   final Uint8List? image; // HfContent.image: PNG or JPEG bytes
 
-  HfZone copyWith({HfContent? content, String? text, Uint8List? Function()? image}) =>
-      HfZone(content: content ?? this.content, text: text ?? this.text, image: image == null ? this.image : image());
+  HfZone copyWith({HfContent? content, String? text, Uint8List? Function()? image}) => HfZone(content: content ?? this.content, text: text ?? this.text, image: image == null ? this.image : image());
 
   bool get isEmpty => switch (content) {
     HfContent.blank => true,

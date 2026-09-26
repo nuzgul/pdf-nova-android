@@ -716,7 +716,6 @@ Uint8List writeXlsx(List<Sheet> sheets) {
     return candidate;
   }
 
-
   final files = <String, Object>{};
   final names = [for (final (i, s) in sheets.indexed) safeName(s.name, i)];
   for (final (i, s) in sheets.indexed) {

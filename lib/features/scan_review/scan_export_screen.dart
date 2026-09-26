@@ -199,10 +199,7 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
             PaperlySegmented<bool>(
               value: _idOnePage,
               onChanged: (v) => setState(() => _idOnePage = v),
-              segments: [
-                (value: true, label: l.scanIdOnePage, icon: Icons.article_outlined),
-                (value: false, label: l.scanIdTwoPages, icon: Icons.library_books_outlined),
-              ],
+              segments: [(value: true, label: l.scanIdOnePage, icon: Icons.article_outlined), (value: false, label: l.scanIdTwoPages, icon: Icons.library_books_outlined)],
             ),
             const SizedBox(height: PSpace.md),
             Row(
@@ -248,12 +245,7 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        for (final (lg, label) in [
-                          (OcrLanguage.auto, l.ocrAuto),
-                          (OcrLanguage.en, l.langEnglish),
-                          (OcrLanguage.fr, l.langFrench),
-                          (OcrLanguage.ar, l.langArabic),
-                        ])
+                        for (final (lg, label) in [(OcrLanguage.auto, l.ocrAuto), (OcrLanguage.en, l.langEnglish), (OcrLanguage.fr, l.langFrench), (OcrLanguage.ar, l.langArabic)])
                           PaperlyFilterChip(label: label, selected: _lang == lg, onTap: () => setState(() => _lang = lg)),
                       ],
                     ),
@@ -280,8 +272,7 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
 
 /// PDF assembly (runs in an isolate): one image per page at [dpi], or ID front+back on one A4 page at 85.6×54 mm.
 /// Top-level so the isolate closure captures only its arguments, never the screen's State (unsendable).
-Future<Uint8List> _buildPdfInIsolate(List<({Uint8List jpeg, int width, int height})> pages, int dpi, {required bool idCompose}) =>
-    Isolate.run(() => _buildPdf(pages, dpi, idCompose: idCompose));
+Future<Uint8List> _buildPdfInIsolate(List<({Uint8List jpeg, int width, int height})> pages, int dpi, {required bool idCompose}) => Isolate.run(() => _buildPdf(pages, dpi, idCompose: idCompose));
 
 Future<Uint8List> _buildPdf(List<({Uint8List jpeg, int width, int height})> pages, int dpi, {required bool idCompose}) async {
   final doc = pw.Document(compress: true);

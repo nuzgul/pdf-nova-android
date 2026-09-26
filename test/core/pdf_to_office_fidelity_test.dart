@@ -37,13 +37,26 @@ Future<Uint8List> _invoicePdf() async {
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
             children: [
-              pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [pw.Text('12 Harbour Road', style: small), pw.Text('Tunis 1000', style: small), pw.Text('Tel 71 000 000', style: small)]),
+              pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text('12 Harbour Road', style: small),
+                  pw.Text('Tunis 1000', style: small),
+                  pw.Text('Tel 71 000 000', style: small),
+                ],
+              ),
               pw.SizedBox(
                 width: 170,
                 child: pw.Column(
                   children: [
                     for (final (k, v) in [('Invoice no.:', '553'), ('Client:', 'Kachouri'), ('Date:', '16/09/2026'), ('Due:', '30/09/2026')])
-                      pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [pw.Text(k, style: small), pw.Text(v, style: small)]),
+                      pw.Row(
+                        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                        children: [
+                          pw.Text(k, style: small),
+                          pw.Text(v, style: small),
+                        ],
+                      ),
                   ],
                 ),
               ),
@@ -59,8 +72,12 @@ Future<Uint8List> _invoicePdf() async {
                   pw.Row(
                     children: [
                       pw.Expanded(flex: 3, child: pw.Text(d, style: small)),
-                      pw.Expanded(child: pw.Text(q, style: small, textAlign: pw.TextAlign.right)),
-                      pw.Expanded(child: pw.Text(p, style: small, textAlign: pw.TextAlign.right)),
+                      pw.Expanded(
+                        child: pw.Text(q, style: small, textAlign: pw.TextAlign.right),
+                      ),
+                      pw.Expanded(
+                        child: pw.Text(p, style: small, textAlign: pw.TextAlign.right),
+                      ),
                     ],
                   ),
               ],
@@ -70,7 +87,15 @@ Future<Uint8List> _invoicePdf() async {
           pw.Row(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
-              pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [pw.Text('IBAN TN59 0809', style: small), pw.Text('BIC BIATTNTT', style: small)])),
+              pw.Expanded(
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text('IBAN TN59 0809', style: small),
+                    pw.Text('BIC BIATTNTT', style: small),
+                  ],
+                ),
+              ),
               pw.Image(pw.MemoryImage(Uint8List.fromList(img.encodePng(sig))), width: 90),
             ],
           ),
@@ -95,7 +120,12 @@ void main() {
       // Two paragraphs beside each other: the later one goes into a text box.
       final a = LayoutParagraph(const Rect.fromLTWH(80, 300, 100, 10), const [StyledRun('Left')]);
       final b = LayoutParagraph(const Rect.fromLTWH(350, 302, 100, 10), const [StyledRun('Right')]);
-      expect([for (final x in sideBySide([a, b])) x.floating], [false, true]);
+      expect(
+        [
+          for (final x in sideBySide([a, b])) x.floating,
+        ],
+        [false, true],
+      );
     });
 
     test('coloured areas and rules become shapes behind the text; tables then draw no borders of their own', () {
@@ -111,10 +141,7 @@ void main() {
           _t('1 200,50 €', 396, 286),
           _t('Remarks: pay within 30 days.', 80, 330),
         ],
-        shapes: const [
-          (box: Rect.fromLTWH(50, 230, 490, 120), fill: 0xFFEAFAF1, stroke: null, strokeWidth: 0),
-          (box: Rect.fromLTWH(79, 260, 420, .7), fill: 0xFF5D7079, stroke: null, strokeWidth: 0),
-        ],
+        shapes: const [(box: Rect.fromLTWH(50, 230, 490, 120), fill: 0xFFEAFAF1, stroke: null, strokeWidth: 0), (box: Rect.fromLTWH(79, 260, 420, .7), fill: 0xFF5D7079, stroke: null, strokeWidth: 0)],
       );
       final table = page.blocks.whereType<LayoutTable>().single;
       expect(table.borders, isFalse);

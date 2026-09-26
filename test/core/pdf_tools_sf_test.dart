@@ -22,13 +22,7 @@ void main() {
   test('table of contents: nested entries written, read back in order with their pages', () async {
     final pdf = await threePages();
     expect((await readToc(pdf)).entries, isEmpty);
-    final out = await writeToc(pdf, const [
-      TocEntry('Intro', 0, 0),
-      TocEntry('Part A', 1, 0),
-      TocEntry('A.1', 1, 1),
-      TocEntry('A.2', 2, 1),
-      TocEntry('End', 2, 0),
-    ]);
+    final out = await writeToc(pdf, const [TocEntry('Intro', 0, 0), TocEntry('Part A', 1, 0), TocEntry('A.1', 1, 1), TocEntry('A.2', 2, 1), TocEntry('End', 2, 0)]);
     final toc = await readToc(out);
     expect([for (final e in toc.entries) (e.title, e.page, e.level)], [('Intro', 0, 0), ('Part A', 1, 0), ('A.1', 1, 1), ('A.2', 2, 1), ('End', 2, 0)]);
     expect(toc.pageCount, 3);
@@ -55,10 +49,13 @@ void main() {
   });
 
   test('links: a web link and a jump to page 3', () async {
-    final out = await editLinks(await threePages(), add: const [
-      NewLink(0, Rect.fromLTWH(50, 50, 120, 20), uri: 'https://paperly.app'),
-      NewLink(0, Rect.fromLTWH(50, 90, 120, 20), toPage: 2),
-    ]);
+    final out = await editLinks(
+      await threePages(),
+      add: const [
+        NewLink(0, Rect.fromLTWH(50, 50, 120, 20), uri: 'https://paperly.app'),
+        NewLink(0, Rect.fromLTWH(50, 90, 120, 20), toPage: 2),
+      ],
+    );
     final doc = sf.PdfDocument(inputBytes: out);
     final annots = doc.pages[0].annotations;
     expect(annots.count, 2);
@@ -70,10 +67,13 @@ void main() {
   });
 
   test('links: existing links are edited (moved, new target) or removed; a highlight is added', () async {
-    final first = await editLinks(await threePages(), add: const [
-      NewLink(0, Rect.fromLTWH(50, 50, 120, 20), uri: 'https://old.example'),
-      NewLink(0, Rect.fromLTWH(50, 90, 120, 20), toPage: 2),
-    ]);
+    final first = await editLinks(
+      await threePages(),
+      add: const [
+        NewLink(0, Rect.fromLTWH(50, 50, 120, 20), uri: 'https://old.example'),
+        NewLink(0, Rect.fromLTWH(50, 90, 120, 20), toPage: 2),
+      ],
+    );
     final out = await editLinks(
       first,
       remove: const [(0, Rect.fromLTWH(51, 49, 120, 20)), (0, Rect.fromLTWH(50, 90, 120, 20))], // within 4 pt is the same link

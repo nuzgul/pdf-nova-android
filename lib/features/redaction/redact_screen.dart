@@ -132,7 +132,11 @@ class _RedactScreenState extends State<RedactScreen> {
           canRun: _marks.isNotEmpty,
           bottomExtra: Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text(l.redactInfo, textAlign: TextAlign.center, style: PType.labelSm.copyWith(color: c.textTertiary)),
+            child: Text(
+              l.redactInfo,
+              textAlign: TextAlign.center,
+              style: PType.labelSm.copyWith(color: c.textTertiary),
+            ),
           ),
           run: (progress) async {
             final bytes = await redactPdf(

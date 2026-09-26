@@ -4,7 +4,10 @@ import 'package:paperly/core/design_system/design_system.dart';
 
 Widget _app(Widget child, {bool reduceMotion = false}) => MaterialApp(
   theme: buildPaperlyTheme(Brightness.light),
-  home: MediaQuery(data: MediaQueryData(disableAnimations: reduceMotion), child: child),
+  home: MediaQuery(
+    data: MediaQueryData(disableAnimations: reduceMotion),
+    child: child,
+  ),
 );
 
 Finder _masks() => find.descendant(of: find.byType(PaperlyWordmark), matching: find.byType(ShaderMask));

@@ -231,11 +231,7 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
             Row(
               children: [
                 Expanded(
-                  child: PaperlySecondaryButton(
-                    label: l.commonShare,
-                    icon: Icons.ios_share_rounded,
-                    onPressed: () => shareFiles(context, [for (final d in _saved) d.path]),
-                  ),
+                  child: PaperlySecondaryButton(label: l.commonShare, icon: Icons.ios_share_rounded, onPressed: () => shareFiles(context, [for (final d in _saved) d.path])),
                 ),
                 const SizedBox(width: PSpace.sm),
                 Expanded(
@@ -250,8 +246,7 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
                 ),
               ],
             ),
-          if (_saved.isNotEmpty && isPdf(_saved.first))
-            PaperlySecondaryButton(label: l.commonOpen, icon: Icons.open_in_new_rounded, onPressed: () => openDocument(context, _saved.first)),
+          if (_saved.isNotEmpty && isPdf(_saved.first)) PaperlySecondaryButton(label: l.commonOpen, icon: Icons.open_in_new_rounded, onPressed: () => openDocument(context, _saved.first)),
           PaperlyPrimaryButton(label: l.commonDone, onPressed: _finish),
         ],
       ),
@@ -281,13 +276,7 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
         if (processing) {
           _progress?.cancel();
         } else if (guardEdits) {
-          final leave = await showPaperlyConfirm(
-            context,
-            title: l.editDiscardTitle,
-            message: l.editDiscardBody,
-            confirmLabel: l.scanDiscard,
-            destructive: true,
-          );
+          final leave = await showPaperlyConfirm(context, title: l.editDiscardTitle, message: l.editDiscardBody, confirmLabel: l.scanDiscard, destructive: true);
           if (leave && context.mounted) Navigator.of(context).pop();
         }
       },

@@ -52,7 +52,10 @@ class _HarnessState extends State<_Harness> {
   );
 }
 
-Widget _app(Widget child) => MaterialApp(theme: buildPaperlyTheme(Brightness.light), home: Scaffold(body: child));
+Widget _app(Widget child) => MaterialApp(
+  theme: buildPaperlyTheme(Brightness.light),
+  home: Scaffold(body: child),
+);
 
 void main() {
   const page = Size(200, 300);
@@ -68,11 +71,7 @@ void main() {
   });
 
   test('selected words become one area per line; the nearest word is found', () {
-    const words = [
-      (text: 'Visit', box: Rect.fromLTWH(10, 10, 30, 10)),
-      (text: 'our', box: Rect.fromLTWH(45, 10, 20, 10)),
-      (text: 'website', box: Rect.fromLTWH(10, 25, 45, 10)),
-    ];
+    const words = [(text: 'Visit', box: Rect.fromLTWH(10, 10, 30, 10)), (text: 'our', box: Rect.fromLTWH(45, 10, 20, 10)), (text: 'website', box: Rect.fromLTWH(10, 25, 45, 10))];
     expect(lineRects(words), [const Rect.fromLTRB(10, 10, 65, 20), const Rect.fromLTWH(10, 25, 45, 10)]);
     expect(wordAt(words, const Offset(50, 15)), 1);
     expect(wordAt(words, const Offset(58, 30)), 2, reason: 'within the slop');
@@ -164,11 +163,7 @@ void main() {
   });
 
   testWidgets('long-press selects a word, sliding extends it; the toolbar acts on the selection', (t) async {
-    const words = [
-      (text: 'Visit', box: Rect.fromLTWH(100, 200, 30, 10)),
-      (text: 'our', box: Rect.fromLTWH(135, 200, 20, 10)),
-      (text: 'website', box: Rect.fromLTWH(100, 215, 45, 10)),
-    ];
+    const words = [(text: 'Visit', box: Rect.fromLTWH(100, 200, 30, 10)), (text: 'our', box: Rect.fromLTWH(135, 200, 20, 10)), (text: 'website', box: Rect.fromLTWH(100, 215, 45, 10))];
     await t.pumpWidget(_app(const _Harness(words: words)));
     final st = t.state<_HarnessState>(find.byType(_Harness));
     final origin = t.getTopLeft(find.byType(PageBoxEditor));

@@ -227,7 +227,8 @@ void main() {
     for (var k = 1; k < 10; k++) {
       final expect = (.2 + .06 * k + .002) * out.height;
       final ys = <double>[];
-      for (final fx in [.15, .35, .65, .85]) { // clear of the centre dot
+      for (final fx in [.15, .35, .65, .85]) {
+        // clear of the centre dot
         final x = (fx * out.width).round();
         var best = 255.0, by = expect;
         for (var y = (expect - out.height * .04).round(); y <= (expect + out.height * .04).round(); y++) {

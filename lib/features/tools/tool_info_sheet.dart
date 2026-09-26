@@ -41,7 +41,10 @@ Future<void> showToolInfo(BuildContext context, WidgetRef ref, ToolDef tool) {
                       children: [
                         Icon(Icons.lightbulb_outline_rounded, size: 18, color: c.brand),
                         const SizedBox(width: 8),
-                        Text(l.toolTypicalUse, style: PType.labelLg.copyWith(color: c.textPrimary, fontWeight: FontWeight.w600)),
+                        Text(
+                          l.toolTypicalUse,
+                          style: PType.labelLg.copyWith(color: c.textPrimary, fontWeight: FontWeight.w600),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 6),

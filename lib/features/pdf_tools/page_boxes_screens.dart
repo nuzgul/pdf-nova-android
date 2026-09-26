@@ -273,18 +273,21 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
   void _ensurePage(Document doc, String? password, int i) {
     if (pdf == null || _data.containsKey(i) || _loading.contains(i)) return;
     _loading.add(i);
-    _loadPage(pdf!, doc.path, password, i).then((d) {
-      if (!mounted) return;
-      setState(() {
-        _data[i] = d;
-        for (final k in d.links) {
-          _links.add(_Link(i, k.rect, k.target, original: k));
-        }
-      });
-    }, onError: (_) {
-      // No text or links readable (e.g. a damaged page): areas can still be drawn by hand.
-      if (mounted) setState(() => _data[i] = (words: const [], images: const [], links: const []));
-    });
+    _loadPage(pdf!, doc.path, password, i).then(
+      (d) {
+        if (!mounted) return;
+        setState(() {
+          _data[i] = d;
+          for (final k in d.links) {
+            _links.add(_Link(i, k.rect, k.target, original: k));
+          }
+        });
+      },
+      onError: (_) {
+        // No text or links readable (e.g. a damaged page): areas can still be drawn by hand.
+        if (mounted) setState(() => _data[i] = (words: const [], images: const [], links: const []));
+      },
+    );
   }
 
   String _label(LinkTarget t) => t.toPage != null ? '→ ${context.l10n.linkToPage(t.toPage! + 1)}' : (t.uri ?? '').replaceFirst(RegExp(r'^(https?://|mailto:|tel:)'), '');
@@ -448,7 +451,11 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: PSpace.md),
-                child: Text(l.linkDrawHint, textAlign: TextAlign.center, style: PType.labelMd.copyWith(color: c.textTertiary)),
+                child: Text(
+                  l.linkDrawHint,
+                  textAlign: TextAlign.center,
+                  style: PType.labelMd.copyWith(color: c.textTertiary),
+                ),
               ),
               if (count > 1)
                 EditorPageBar(

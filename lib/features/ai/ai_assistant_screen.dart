@@ -629,7 +629,10 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
             ),
           ),
         const SizedBox(height: PSpace.sm),
-        _answerActions(context, [for (final it in items) '• ${it.title}${it.detail == null ? '' : ' — ${it.detail}'}${it.source == null ? '' : ' (${l.commonPageN(it.source!.page + 1)})'}'].join('\n')),
+        _answerActions(
+          context,
+          [for (final it in items) '• ${it.title}${it.detail == null ? '' : ' — ${it.detail}'}${it.source == null ? '' : ' (${l.commonPageN(it.source!.page + 1)})'}'].join('\n'),
+        ),
       ],
     );
   }

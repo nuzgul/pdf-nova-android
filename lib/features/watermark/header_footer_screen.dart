@@ -60,7 +60,11 @@ class HeaderFooterScreen extends ConsumerStatefulWidget {
 
 class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
   late HeaderFooterSpec _spec = const HeaderFooterSpec(
-    footer: [HfZone(content: HfContent.fileName), HfZone(content: HfContent.pageOfTotal), HfZone(content: HfContent.date)],
+    footer: [
+      HfZone(content: HfContent.fileName),
+      HfZone(content: HfContent.pageOfTotal),
+      HfZone(content: HfContent.date),
+    ],
   );
   bool _header = false; // editing the footer first: that's where most people start
   int _zone = 1;
@@ -257,11 +261,7 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
             focusNode: _textFocus,
             textInputAction: TextInputAction.done,
             onChanged: (v) => _setZone(_current.copyWith(text: v)),
-            decoration: InputDecoration(
-              labelText: _header ? l.hfEnterHeaderText : l.hfEnterFooterText,
-              hintText: l.hfTextHint,
-              prefixIcon: const Icon(Icons.edit_note_rounded),
-            ),
+            decoration: InputDecoration(labelText: _header ? l.hfEnterHeaderText : l.hfEnterFooterText, hintText: l.hfTextHint, prefixIcon: const Icon(Icons.edit_note_rounded)),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -296,7 +296,12 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
             ],
           ),
           label('${l.hfImageSize}: ${_spec.imageHeight.round()} pt'),
-          Slider(value: _spec.imageHeight, min: 12, max: 72, onChanged: (v) => setState(() => _spec = _spec.copyWith(imageHeight: v))),
+          Slider(
+            value: _spec.imageHeight,
+            min: 12,
+            max: 72,
+            onChanged: (v) => setState(() => _spec = _spec.copyWith(imageHeight: v)),
+          ),
         ],
         label(l.hfFont),
         Wrap(
@@ -317,10 +322,20 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
         const SizedBox(height: 8),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: PaperlyFilterChip(label: l.hfBold, selected: _spec.bold, onTap: () => setState(() => _spec = _spec.copyWith(bold: !_spec.bold))),
+          child: PaperlyFilterChip(
+            label: l.hfBold,
+            selected: _spec.bold,
+            onTap: () => setState(() => _spec = _spec.copyWith(bold: !_spec.bold)),
+          ),
         ),
         label('${l.designFontSize}: ${_spec.fontSize.round()} pt'),
-        Slider(value: _spec.fontSize, min: 6, max: 24, divisions: 18, onChanged: (v) => setState(() => _spec = _spec.copyWith(fontSize: v))),
+        Slider(
+          value: _spec.fontSize,
+          min: 6,
+          max: 24,
+          divisions: 18,
+          onChanged: (v) => setState(() => _spec = _spec.copyWith(fontSize: v)),
+        ),
         label(l.designColor),
         Wrap(
           spacing: 12,
@@ -349,7 +364,12 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
           ],
         ),
         label('${l.hfMargin}: ${_spec.margin.round()} pt'),
-        Slider(value: _spec.margin, min: 8, max: 72, onChanged: (v) => setState(() => _spec = _spec.copyWith(margin: v))),
+        Slider(
+          value: _spec.margin,
+          min: 8,
+          max: 72,
+          onChanged: (v) => setState(() => _spec = _spec.copyWith(margin: v)),
+        ),
         const SizedBox(height: PSpace.sm),
         SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l.commonAllPages), value: _allPages, onChanged: (v) => setState(() => _allPages = v)),
         if (!_allPages)
@@ -413,7 +433,9 @@ class HeaderFooterPreview extends StatelessWidget {
               child: ClipRect(
                 child: Stack(
                   children: [
-                    Positioned.fill(child: PdfPageView(document: pdf, pageNumber: pageIndex + 1, maximumDpi: 96)),
+                    Positioned.fill(
+                      child: PdfPageView(document: pdf, pageNumber: pageIndex + 1, maximumDpi: 96),
+                    ),
                     Positioned.fromRect(
                       rect: s(zoneRect),
                       child: IgnorePointer(

@@ -9,15 +9,7 @@ import '../../core/design_system/design_system.dart';
 ///   placed signature with its handles.
 /// The panel's height animates ([duration]); the outgoing content fades while it's clipped, so nothing jumps.
 class SignLayout extends StatelessWidget {
-  const SignLayout({
-    super.key,
-    required this.placing,
-    required this.preview,
-    required this.pageBar,
-    required this.full,
-    required this.compact,
-    this.duration = const Duration(milliseconds: 320),
-  });
+  const SignLayout({super.key, required this.placing, required this.preview, required this.pageBar, required this.full, required this.compact, this.duration = const Duration(milliseconds: 320)});
 
   final bool placing;
   final Widget preview;

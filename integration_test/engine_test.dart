@@ -282,7 +282,9 @@ void main() {
     LayoutPage page(List<String> paras) => LayoutPage(
       595,
       842,
-      [for (final (i, t) in paras.indexed) LayoutParagraph(Rect.fromLTWH(72, 72.0 + i * 30, 300, 14), [StyledRun(t)])],
+      [
+        for (final (i, t) in paras.indexed) LayoutParagraph(Rect.fromLTWH(72, 72.0 + i * 30, 300, 14), [StyledRun(t)]),
+      ],
       const [],
       left: 72,
       top: 72,
@@ -373,7 +375,10 @@ void main() {
   testWidgets('new PDF tools: insert, blank pages, gray/B&W, resize, images, letterhead, find & replace, PDF/A', (t) async {
     // Insert: 2 blank pages after page 1, then page 2 of another PDF.
     final base = await textPdf('base.pdf', 3), other = await textPdf('other.pdf', 2);
-    final inserted = await insertPages(base, 1, [const InsertBlank(2), InsertPdf(other, pages: const [2])]);
+    final inserted = await insertPages(base, 1, [
+      const InsertBlank(2),
+      InsertPdf(other, pages: const [2]),
+    ]);
     final it = await texts(inserted);
     expect(it, hasLength(6));
     expect(it[0], contains('Page 1'));
@@ -430,15 +435,9 @@ void main() {
     expect(replaced.every((p) => p.contains('receipt') && !p.contains('invoice')), isTrue, reason: '$replaced');
 
     // The rest of the line closes up behind a shorter word; a separate column further right stays put.
-    final line = pw.Document()
-      ..addPage(
-        pw.Page(
-          build: (_) => pw.Row(children: [pw.Text('Quarterly '), pw.Text('Report'), pw.SizedBox(width: 200), pw.Text('Total')]),
-        ),
-      );
+    final line = pw.Document()..addPage(pw.Page(build: (_) => pw.Row(children: [pw.Text('Quarterly '), pw.Text('Report'), pw.SizedBox(width: 200), pw.Text('Total')])));
     final linePdf = await write('line.pdf', await line.save());
-    Future<Map<String, double>> lefts(String path) =>
-        pdfiumRead(path, (e) => e.withPage(0, (p) => {for (final o in p.textObjects()) o.text.trim(): o.bounds.left}));
+    Future<Map<String, double>> lefts(String path) => pdfiumRead(path, (e) => e.withPage(0, (p) => {for (final o in p.textObjects()) o.text.trim(): o.bounds.left}));
     final before = await lefts(linePdf);
     final after = await lefts(await write('line2.pdf', await replaceText(linePdf, 'Quarterly', 'Annual')));
     expect(after['Report']!, lessThan(before['Report']! - 5), reason: '$before -> $after');

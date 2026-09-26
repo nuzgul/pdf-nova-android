@@ -4,7 +4,10 @@ import 'package:paperly/core/design_system/design_system.dart';
 import 'package:paperly/features/sign/sign_layout.dart';
 import 'package:paperly/features/sign/signature_capture.dart';
 
-Widget _app(Widget child) => MaterialApp(theme: buildPaperlyTheme(Brightness.light), home: Scaffold(body: child));
+Widget _app(Widget child) => MaterialApp(
+  theme: buildPaperlyTheme(Brightness.light),
+  home: Scaffold(body: child),
+);
 
 class _Stage extends StatefulWidget {
   const _Stage();
@@ -67,7 +70,14 @@ void main() {
 
   testWidgets('a second finger on the pad is ignored', (t) async {
     final pad = SignaturePadController();
-    await t.pumpWidget(_app(SizedBox(height: 300, child: SignaturePad(controller: pad, color: Colors.black, width: 3, semanticLabel: 'pad'))));
+    await t.pumpWidget(
+      _app(
+        SizedBox(
+          height: 300,
+          child: SignaturePad(controller: pad, color: Colors.black, width: 3, semanticLabel: 'pad'),
+        ),
+      ),
+    );
     final c = t.getCenter(find.byType(SignaturePad));
     final a = await t.startGesture(c);
     final b = await t.startGesture(c + const Offset(50, 0), pointer: 7);

@@ -295,7 +295,7 @@ class _PageBoxEditorState extends State<PageBoxEditor> {
                     data: mq.copyWith(gestureSettings: const DeviceGestureSettings(touchSlop: 6)),
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
-                dragStartBehavior: DragStartBehavior.down, // boxes start where the finger went down
+                      dragStartBehavior: DragStartBehavior.down, // boxes start where the finger went down
                       onTapUp: (d) {
                         final hit = _boxAt(pt(d.localPosition));
                         if (_hasText) setState(_clearText);

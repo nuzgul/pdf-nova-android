@@ -59,17 +59,7 @@ sealed class LayoutBlock {
 }
 
 class LayoutParagraph extends LayoutBlock {
-  const LayoutParagraph(
-    super.box,
-    this.runs, {
-    this.align = ParaAlign.left,
-    this.indent = 0,
-    this.rtl = false,
-    this.lineSpacing = 0,
-    this.lines = 1,
-    this.tabs = const [],
-    super.floating,
-  });
+  const LayoutParagraph(super.box, this.runs, {this.align = ParaAlign.left, this.indent = 0, this.rtl = false, this.lineSpacing = 0, this.lines = 1, this.tabs = const [], super.floating});
   final List<StyledRun> runs;
   final List<double> tabs; // tab stops (x, points): the text after a tab starts where it did in the PDF
   final int lines; // how many lines it has in the PDF
@@ -294,9 +284,7 @@ List<PositionedWord> _words(TextPiece p) {
   final t = p.text;
   if (t.trim().isEmpty) return const [];
   final perChar = p.box.width / t.length;
-  return [
-    for (final m in RegExp(r'\S+').allMatches(t)) (text: m.group(0)!, box: Rect.fromLTWH(p.box.left + m.start * perChar, p.box.top, (m.end - m.start) * perChar, p.box.height)),
-  ];
+  return [for (final m in RegExp(r'\S+').allMatches(t)) (text: m.group(0)!, box: Rect.fromLTWH(p.box.left + m.start * perChar, p.box.top, (m.end - m.start) * perChar, p.box.height))];
 }
 
 /// One page's body: tables where the words line up in columns, paragraphs from the other lines, pictures in place,
@@ -323,7 +311,10 @@ LayoutPage layoutPage(double width, double height, List<TextPiece> pieces, {List
     final avg = cells.isEmpty ? 0 : cells.map((c) => c.length).reduce((a, b) => a + b) / cells.length;
     final inside = body.where((l) => t.box.inflate(1).contains(l.box.center)).toList();
     final size = inside.isEmpty ? 10.0 : inside.map((l) => l.size).reduce(math.min);
-    final fonts = [for (final l in inside) for (final r in l.runs) r.font];
+    final fonts = [
+      for (final l in inside)
+        for (final r in l.runs) r.font,
+    ];
     final font = fonts.isEmpty ? 'Arial' : (fonts.toSet().toList()..sort((a, b) => fonts.where((f) => f == b).length.compareTo(fonts.where((f) => f == a).length))).first;
     final topRow = inside.where((l) => (l.box.center.dy - inside.first.box.center.dy).abs() < l.box.height / 2);
     final boldHeader = inside.length > topRow.length && topRow.every((l) => l.allBold) && inside.any((l) => !l.allBold);
@@ -343,9 +334,7 @@ LayoutPage layoutPage(double width, double height, List<TextPiece> pieces, {List
       }
       if (row < styles.length && col < styles[row].length) styles[row][col] ??= StyledRun('', size: p.size, bold: p.bold, italic: p.italic, font: p.font, argb: p.argb);
     }
-    tables.add(
-      LayoutTable(t.box, t.rows, size: size, borders: borders, font: font, boldHeader: boldHeader, cols: t.cols, rowY: t.rowY, rowH: t.rowH, rightAligned: t.rightAligned, styles: styles),
-    );
+    tables.add(LayoutTable(t.box, t.rows, size: size, borders: borders, font: font, boldHeader: boldHeader, cols: t.cols, rowY: t.rowY, rowH: t.rowH, rightAligned: t.rightAligned, styles: styles));
   }
   // Paragraphs from the text outside the tables, regrouped: a line that ran into a table beside it ("Remarks:"
   // next to "Subtotal: 264.71") loses the table's part instead of repeating it.
@@ -356,10 +345,7 @@ LayoutPage layoutPage(double width, double height, List<TextPiece> pieces, {List
   final left = text.isEmpty ? width * .1 : text.map((l) => l.box.left).reduce(math.min);
   final right = text.isEmpty ? width * .9 : text.map((l) => l.box.right).reduce(math.max);
   // A picture over text (stamp, signature) or behind a whole page stays at its exact place instead of pushing text.
-  final placed = [
-    for (final im in images)
-      im.floating || all.any((l) => l.box.overlaps(im.box.deflate(1))) ? LayoutImage(im.box, im.png, im.pixelWidth, im.pixelHeight, floating: true) : im,
-  ];
+  final placed = [for (final im in images) im.floating || all.any((l) => l.box.overlaps(im.box.deflate(1))) ? LayoutImage(im.box, im.png, im.pixelWidth, im.pixelHeight, floating: true) : im];
   final blocks = sideBySide([...paragraphs(text, left, right), ...tables, ...placed]..sort((a, b) => a.box.top.compareTo(b.box.top)));
   final content = [
     for (final b in blocks)
@@ -505,16 +491,7 @@ List<LayoutParagraph> paragraphs(List<LayoutLine> lines, double left, double rig
         final box = g.map((l) => l.box).reduce((a, b) => a.expandToInclude(b));
         final indent = align == ParaAlign.left || align == ParaAlign.justify ? math.max(0.0, g.map((l) => l.box.left).reduce(math.min) - left) : 0.0;
         final pitch = g.length < 2 ? 0.0 : (g.last.box.top - g.first.box.top) / (g.length - 1);
-        return LayoutParagraph(
-          box,
-          runs,
-          align: align,
-          indent: indent < 3 ? 0 : indent,
-          rtl: g.first.rtl,
-          lineSpacing: pitch > 0 ? pitch : 0,
-          lines: g.length,
-          tabs: [for (final l in g) ...l.tabs],
-        );
+        return LayoutParagraph(box, runs, align: align, indent: indent < 3 ? 0 : indent, rtl: g.first.rtl, lineSpacing: pitch > 0 ? pitch : 0, lines: g.length, tabs: [for (final l in g) ...l.tabs]);
       }(),
   ];
 }

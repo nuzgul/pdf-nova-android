@@ -114,7 +114,12 @@ Future<void> showSaveLocationSheet(BuildContext context, WidgetRef ref) async {
         child: Column(
           children: [
             if (!oldAndroid) option(SaveTarget.documents, Icons.folder_rounded, 'Documents/${AppConfig.storageFolderName}', l.settingsSaveLocationDocumentsBody),
-            option(SaveTarget.folder, Icons.drive_folder_upload_outlined, s.saveFolderUri != null ? l.settingsSaveLocationChange(s.saveFolderLabel ?? '') : l.settingsSaveLocationPick, l.settingsSaveLocationPickBody),
+            option(
+              SaveTarget.folder,
+              Icons.drive_folder_upload_outlined,
+              s.saveFolderUri != null ? l.settingsSaveLocationChange(s.saveFolderLabel ?? '') : l.settingsSaveLocationPick,
+              l.settingsSaveLocationPickBody,
+            ),
             option(SaveTarget.appOnly, Icons.phonelink_lock_outlined, l.settingsSaveLocationAppOnly, l.settingsSaveLocationAppOnlyBody),
           ],
         ),

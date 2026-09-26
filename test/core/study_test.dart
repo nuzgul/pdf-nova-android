@@ -77,12 +77,14 @@ void main() {
   });
 
   test('flashcards of a long document: items from every part, pages never invented', () async {
-    final t = MockAiTransport((task, p) => {
-      'items': [
-        {'front': 'Real', 'back': 'x', 'options': [], 'answer': null, 'level': null, 'chunk': 0},
-        {'front': 'Invented source', 'back': 'x', 'options': [], 'answer': null, 'level': null, 'chunk': 999},
-      ],
-    });
+    final t = MockAiTransport(
+      (task, p) => {
+        'items': [
+          {'front': 'Real', 'back': 'x', 'options': [], 'answer': null, 'level': null, 'chunk': 0},
+          {'front': 'Invented source', 'back': 'x', 'options': [], 'answer': null, 'level': null, 'chunk': 999},
+        ],
+      },
+    );
     final r = await CloudAiProvider(t, maxChars: 2000).generateStudyMaterial(book(120), StudyKind.flashcards, locale: 'en');
     expect(t.calls, hasLength(CloudAiProvider.studyParts));
     expect(r.items.where((i) => i.front == 'Invented source').every((i) => i.source == null), isTrue);
@@ -90,7 +92,15 @@ void main() {
 
   test('Ask me: the answer is checked against the passages, verdict and missing points parsed', () async {
     final c = book(5);
-    final t = MockAiTransport((task, p) => {'score': 55, 'verdict': 'partly', 'feedback': 'Good start.', 'missing': ['principle 3'], 'chunk': 1});
+    final t = MockAiTransport(
+      (task, p) => {
+        'score': 55,
+        'verdict': 'partly',
+        'feedback': 'Good start.',
+        'missing': ['principle 3'],
+        'chunk': 1,
+      },
+    );
     final a = await CloudAiProvider(t).assessAnswer(c, question: 'What is topic 2?', expected: 'Principle 2', answer: 'A principle', scope: c.passages.sublist(1, 3), locale: 'en');
     expect(t.calls.single.$1, 'study_assess');
     expect(t.calls.single.$2, allOf(containsPair('question', 'What is topic 2?'), containsPair('answer', 'A principle'), containsPair('expected', 'Principle 2')));
@@ -107,9 +117,16 @@ void main() {
       docName: 'course.pdf',
       kind: StudyKind.quiz,
       scope: 'Pages 1–5',
-      items: const [StudyItem(front: 'Q?', back: 'Because', options: ['A', 'B'], answer: 1, source: SourceRef(0, 4))],
+      items: const [
+        StudyItem(front: 'Q?', back: 'Because', options: ['A', 'B'], answer: 1, source: SourceRef(0, 4)),
+      ],
     );
-    await store.save(docId: 'd2', docName: 'other.pdf', kind: StudyKind.outline, items: const [StudyItem(front: 'Topic', level: 0)]);
+    await store.save(
+      docId: 'd2',
+      docName: 'other.pdf',
+      kind: StudyKind.outline,
+      items: const [StudyItem(front: 'Topic', level: 0)],
+    );
     final sets = await store.list(docId: 'd1');
     expect(sets.single.kind, StudyKind.quiz);
     final i = sets.single.items.single;
@@ -152,7 +169,11 @@ void main() {
       app(
         StudyResultView(
           kind: StudyKind.mindmap,
-          items: const [StudyItem(front: 'Networking', level: 0), StudyItem(front: 'Transport layer', level: 1), StudyItem(front: 'TCP is reliable', level: 2)],
+          items: const [
+            StudyItem(front: 'Networking', level: 0),
+            StudyItem(front: 'Transport layer', level: 1),
+            StudyItem(front: 'TCP is reliable', level: 2),
+          ],
           onSource: (_) {},
         ),
       ),
@@ -166,7 +187,10 @@ void main() {
       app(
         StudyResultView(
           kind: StudyKind.review,
-          items: const [StudyItem(front: 'Cue A', back: 'Fact A'), StudyItem(front: 'Cue B', back: 'Fact B')],
+          items: const [
+            StudyItem(front: 'Cue A', back: 'Fact A'),
+            StudyItem(front: 'Cue B', back: 'Fact B'),
+          ],
           onSource: (_) {},
         ),
       ),

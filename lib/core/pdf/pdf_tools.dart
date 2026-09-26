@@ -151,14 +151,7 @@ bool isBlankBgra(Uint8List bgra, int w, int h) {
 
 /// Every page re-drawn in gray (or black & white for the smallest files) at [dpi]; the text layer is kept
 /// invisible on top, so the result stays searchable and selectable.
-Future<Uint8List> recolorPdf(
-  String path, {
-  required bool blackAndWhite,
-  required Directory workDir,
-  String? password,
-  int dpi = 200,
-  PageProgress? onProgress,
-}) async {
+Future<Uint8List> recolorPdf(String path, {required bool blackAndWhite, required Directory workDir, String? password, int dpi = 200, PageProgress? onProgress}) async {
   final doc = await openForProcessing(path, password: password);
   final layers = <PageOcr>[];
   Uint8List images;
@@ -306,14 +299,7 @@ Future<List<({Uint8List bytes, bool png, int page})>> extractImages(String path,
 
 /// Puts a letterhead *behind* the content: the first page of [letterheadPdf], or a picture ([imageBytes], PNG/JPEG),
 /// on every page or only the first.
-Future<Uint8List> addLetterhead(
-  String path, {
-  Uint8List? letterheadPdf,
-  String? letterheadPassword,
-  Uint8List? imageBytes,
-  bool firstPageOnly = false,
-  String? password,
-}) async {
+Future<Uint8List> addLetterhead(String path, {Uint8List? letterheadPdf, String? letterheadPassword, Uint8List? imageBytes, bool firstPageOnly = false, String? password}) async {
   ({Uint8List bgra, int w, int h})? picture;
   if (imageBytes != null) {
     picture = await Isolate.run(() {
@@ -415,8 +401,7 @@ void _closeUp(PdfiumPage page, List<PdfTextObject> objs, Rect was, double dx, do
   final line = [
     for (final o in objs)
       if (!skip.contains(o.index)) (o.index, page.objectBounds(o.index)),
-  ].where((x) => (x.$2.center.dy - was.center.dy).abs() < was.height.abs() / 2 && x.$2.left >= was.right - 1).toList()
-    ..sort((a, b) => a.$2.left.compareTo(b.$2.left));
+  ].where((x) => (x.$2.center.dy - was.center.dy).abs() < was.height.abs() / 2 && x.$2.left >= was.right - 1).toList()..sort((a, b) => a.$2.left.compareTo(b.$2.left));
   var edge = was.right;
   for (final (index, b) in line) {
     if (b.left - edge > size * 1.5) break;

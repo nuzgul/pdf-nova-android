@@ -327,10 +327,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
           if (_busy) ...[const SizedBox(height: PSpace.md), const LinearProgressIndicator()],
           if (_error != null) ...[
             const SizedBox(height: PSpace.md),
-            Text(
-              _error is PaperlyFailure && (_error as PaperlyFailure).detail == 'no study items' ? l.studyNothingFound : failureMessage(l, _error!),
-              style: PType.bodyMd.copyWith(color: c.error),
-            ),
+            Text(_error is PaperlyFailure && (_error as PaperlyFailure).detail == 'no study items' ? l.studyNothingFound : failureMessage(l, _error!), style: PType.bodyMd.copyWith(color: c.error)),
           ],
           if (_result != null) ...[
             const SizedBox(height: PSpace.lg),
@@ -564,7 +561,10 @@ class _StudyResultViewState extends State<StudyResultView> {
                             onPressed: () => setState(() => _open.add(i)),
                             child: Text(l.studyShowAnswer),
                           )
-                        else ...[const SizedBox(height: 6), SelectableText(item.back!, style: PType.bodyMd.copyWith(height: 1.45))],
+                        else ...[
+                          const SizedBox(height: 6),
+                          SelectableText(item.back!, style: PType.bodyMd.copyWith(height: 1.45)),
+                        ],
                       StudySourceLink(item.source, widget.onSource),
                     ],
                   ),
@@ -673,7 +673,10 @@ class _AskMeSessionState extends ConsumerState<AskMeSession> {
           ),
           const SizedBox(height: PSpace.sm),
           if (r == null)
-            FilledButton(onPressed: _checking || _answer.text.trim().isEmpty ? null : _check, child: _checking ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(l.studyCheckAnswer))
+            FilledButton(
+              onPressed: _checking || _answer.text.trim().isEmpty ? null : _check,
+              child: _checking ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(l.studyCheckAnswer),
+            )
           else ...[
             Text(
               '${switch (r.verdict) {

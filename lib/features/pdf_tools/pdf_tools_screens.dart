@@ -112,9 +112,7 @@ class _InsertPagesScreenState extends ConsumerState<InsertPagesScreen> {
           actionIcon: _kind == _InsertKind.scan ? Icons.document_scanner_outlined : Icons.add_box_outlined,
           canRun: _kind != _InsertKind.pdf || (_other != null && rangeOk),
           // Scanner in insert mode: its export puts the new pages at this position (ScanExportScreen).
-          onAction: _kind == _InsertKind.scan
-              ? () async => context.pushReplacement(Uri(path: '/scanner', queryParameters: {'insertInto': doc.id, 'at': '$after'}).toString())
-              : null,
+          onAction: _kind == _InsertKind.scan ? () async => context.pushReplacement(Uri(path: '/scanner', queryParameters: {'insertInto': doc.id, 'at': '$after'}).toString()) : null,
           run: (progress) async {
             progress.indeterminate(null);
             String? otherPassword;
@@ -455,8 +453,7 @@ class ExtractImagesScreen extends ConsumerWidget {
           final images = await extractImages(doc.path, password: password);
           if (images.isEmpty) throw const PaperlyFailure(FailureKind.noTextFound, detail: 'no images');
           return ToolOutput([
-            for (final (i, im) in images.indexed)
-              ToolResultFile(name: '${_base(doc)} p${im.page + 1} image ${i + 1}.${im.png ? 'png' : 'jpg'}', sourceType: SourceType.converted, bytes: im.bytes),
+            for (final (i, im) in images.indexed) ToolResultFile(name: '${_base(doc)} p${im.page + 1} image ${i + 1}.${im.png ? 'png' : 'jpg'}', sourceType: SourceType.converted, bytes: im.bytes),
           ]);
         },
         body: ListView(padding: const EdgeInsets.all(PSpace.margin), children: [ToolInfoCard(Icons.collections_outlined, l.extractImagesInfo)]),
@@ -590,9 +587,7 @@ class _TocScreenState extends ConsumerState<TocScreen> {
               PaperlySecondaryButton(
                 label: l.tocAdd,
                 icon: Icons.add_rounded,
-                onPressed: _entries == null
-                    ? null
-                    : () => setState(() => _entries!.add(TocEntry(l.tocNewEntry(entries.length + 1), entries.isEmpty ? 0 : entries.last.page, 0))),
+                onPressed: _entries == null ? null : () => setState(() => _entries!.add(TocEntry(l.tocNewEntry(entries.length + 1), entries.isEmpty ? 0 : entries.last.page, 0))),
               ),
             ],
           ),
@@ -706,12 +701,7 @@ class _LetterheadScreenState extends ConsumerState<LetterheadScreen> {
               ),
             ),
             const SizedBox(height: PSpace.sm),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l.letterheadFirstOnly),
-              value: _firstOnly,
-              onChanged: (v) => setState(() => _firstOnly = v),
-            ),
+            SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l.letterheadFirstOnly), value: _firstOnly, onChanged: (v) => setState(() => _firstOnly = v)),
             ToolInfoCard(Icons.info_outline_rounded, l.letterheadInfo),
           ],
         ),
@@ -832,11 +822,7 @@ class _FindReplaceScreenState extends ConsumerState<FindReplaceScreen> {
                   _matches = null;
                 }),
               ),
-              PaperlySecondaryButton(
-                label: l.findCountAction,
-                icon: Icons.search_rounded,
-                onPressed: _searching || _find.text.isEmpty ? null : () => _search(doc, password),
-              ),
+              PaperlySecondaryButton(label: l.findCountAction, icon: Icons.search_rounded, onPressed: _searching || _find.text.isEmpty ? null : () => _search(doc, password)),
               if (_searching) const Padding(padding: EdgeInsets.all(PSpace.md), child: LinearProgressIndicator()),
               if (m != null) ...[
                 const SizedBox(height: PSpace.md),
@@ -844,10 +830,7 @@ class _FindReplaceScreenState extends ConsumerState<FindReplaceScreen> {
                   Text(l.findNone, style: PType.bodyMd.copyWith(color: c.textSecondary))
                 else ...[
                   ToolInfoCard(Icons.find_in_page_outlined, l.findCount(m.found, m.pages.length)),
-                  if (m.replaceable < m.found) ...[
-                    const SizedBox(height: PSpace.sm),
-                    ToolInfoCard(Icons.info_outline_rounded, l.findSplit(m.found - m.replaceable), color: c.warning),
-                  ],
+                  if (m.replaceable < m.found) ...[const SizedBox(height: PSpace.sm), ToolInfoCard(Icons.info_outline_rounded, l.findSplit(m.found - m.replaceable), color: c.warning)],
                 ],
               ],
             ],

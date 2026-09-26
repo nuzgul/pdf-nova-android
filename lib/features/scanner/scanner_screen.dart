@@ -25,15 +25,7 @@ import 'scan_session.dart';
 /// Stitch "Scanner Camera". Live edge detection on the Y plane (≈6–7 fps, off the UI isolate, smoothed),
 /// manual/auto capture, flash, gallery import, multi-page counter, high-speed batch and ID front/back.
 class ScannerScreen extends ConsumerStatefulWidget {
-  const ScannerScreen({
-    super.key,
-    this.mode = ScanMode.document,
-    this.autoCapture = false,
-    this.replacePageId,
-    this.fromReview = false,
-    this.insertInto,
-    this.insertAt = 0,
-  });
+  const ScannerScreen({super.key, this.mode = ScanMode.document, this.autoCapture = false, this.replacePageId, this.fromReview = false, this.insertInto, this.insertAt = 0});
   final ScanMode mode;
   final bool autoCapture;
   final String? replacePageId; // retake
@@ -194,9 +186,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
       if (mounted) setState(() => _detecting = true);
       final side = _nextSide;
       final fast = (_mode == ScanMode.batch || _mode == ScanMode.duplex) && widget.replacePageId == null; // no crop step between pages
-      final id = await ref
-          .read(scanSessionProvider.notifier)
-          .addPhoto(shot.path, replaceId: widget.replacePageId, side: side, awaitDetection: !fast, hint: live, hintAspect: liveAspect);
+      final id = await ref.read(scanSessionProvider.notifier).addPhoto(shot.path, replaceId: widget.replacePageId, side: side, awaitDetection: !fast, hint: live, hintAspect: liveAspect);
       if (mounted) setState(() => _detecting = false);
       Analytics.log(AnalyticsEvent.scanCompleted);
       _armed = !_auto; // auto modes wait for the next page before capturing again
@@ -402,11 +392,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                                   tween: Tween(begin: 0, end: 1),
                                   duration: PMotion.base,
                                   builder: (_, v, _) => CustomPaint(
-                                    painter: _QuadPainter(
-                                      _det!.quad.map(_toPreview),
-                                      locked: _stable,
-                                      color: _stable ? const Color(0xFF34D399) : const Color(0xFF22D3EE),
-                                    ),
+                                    painter: _QuadPainter(_det!.quad.map(_toPreview), locked: _stable, color: _stable ? const Color(0xFF34D399) : const Color(0xFF22D3EE)),
                                   ),
                                 ),
                             ],
@@ -453,11 +439,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(
-                                      _stable ? Icons.check_circle_outline_rounded : Icons.center_focus_weak_rounded,
-                                      size: 18,
-                                      color: _stable ? const Color(0xFF34D399) : Colors.white,
-                                    ),
+                                    Icon(_stable ? Icons.check_circle_outline_rounded : Icons.center_focus_weak_rounded, size: 18, color: _stable ? const Color(0xFF34D399) : Colors.white),
                                     const SizedBox(width: 8),
                                     Flexible(
                                       child: Text(status, style: PType.labelLg.copyWith(color: Colors.white)),
@@ -531,10 +513,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                             children: [
                               Text(
                                 _modeLabel(m),
-                                style: PType.labelLg.copyWith(
-                                  color: m == _mode ? const Color(0xFF34D399) : Colors.white70,
-                                  fontWeight: m == _mode ? FontWeight.w700 : FontWeight.w500,
-                                ),
+                                style: PType.labelLg.copyWith(color: m == _mode ? const Color(0xFF34D399) : Colors.white70, fontWeight: m == _mode ? FontWeight.w700 : FontWeight.w500),
                               ),
                               const SizedBox(height: 4),
                               AnimatedContainer(
@@ -632,11 +611,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                           ? const SizedBox()
                           : FilledButton(
                               onPressed: _review,
-                              style: FilledButton.styleFrom(
-                                backgroundColor: Colors.white.withValues(alpha: .18),
-                                shape: const StadiumBorder(),
-                                padding: const EdgeInsets.symmetric(horizontal: 10),
-                              ),
+                              style: FilledButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: .18), shape: const StadiumBorder(), padding: const EdgeInsets.symmetric(horizontal: 10)),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -716,10 +691,7 @@ class _GlassPill extends StatelessWidget {
         duration: PMotion.fast,
         constraints: const BoxConstraints(minHeight: 44),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: active ? context.pc.brandStrong : Colors.black.withValues(alpha: .45),
-          borderRadius: BorderRadius.circular(PRadius.pill),
-        ),
+        decoration: BoxDecoration(color: active ? context.pc.brandStrong : Colors.black.withValues(alpha: .45), borderRadius: BorderRadius.circular(PRadius.pill)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

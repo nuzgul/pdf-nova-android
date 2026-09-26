@@ -24,9 +24,7 @@ Future<List<_RawPage>> _readPages(String path, String? password, int from, int t
       e.withPage(
         i,
         (p) => (
-          texts: [
-            for (final o in p.textRuns()) (o.text, p.rectToView(o.bounds), o.effectiveSize, o.traits.bold, o.traits.italic, officeFont(o.fontName, o.traits.family), o.argb),
-          ],
+          texts: [for (final o in p.textRuns()) (o.text, p.rectToView(o.bounds), o.effectiveSize, o.traits.bold, o.traits.italic, officeFont(o.fontName, o.traits.family), o.argb)],
           images: images ? p.placedImages() : const <({Rect box, Uint8List bgra, int w, int h})>[],
           shapes: images ? p.vectorShapes().shapes : const <LayoutShape>[],
         ),
@@ -60,10 +58,7 @@ Future<PdfLayout> readPdfLayout(File file, {String? password, ScanOcr? ocr, bool
       onProgress?.call(math.min(n, i + 8), n);
     }
     final pieces = <List<TextPiece>>[
-      for (final p in raw)
-        [
-          for (final (text, box, size, bold, italic, font, argb) in p.texts) TextPiece(text, box, size: size, bold: bold, italic: italic, font: font, argb: argb),
-        ],
+      for (final p in raw) [for (final (text, box, size, bold, italic, font, argb) in p.texts) TextPiece(text, box, size: size, bold: bold, italic: italic, font: font, argb: argb)],
     ];
     final scanned = {
       for (var i = 0; i < n; i++)

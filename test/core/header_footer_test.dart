@@ -25,10 +25,25 @@ void main() {
   });
 
   test('blank zones draw nothing; page number and total pages', () {
-    const s = HeaderFooterSpec(footer: [HfZone(content: HfContent.pageNumber), HfZone(), HfZone(content: HfContent.totalPages)]);
+    const s = HeaderFooterSpec(
+      footer: [
+        HfZone(content: HfContent.pageNumber),
+        HfZone(),
+        HfZone(content: HfContent.totalPages),
+      ],
+    );
     expect([for (final x in hfDrawsFor(s, 3, 9)) (x.zone, x.text)], [(0, '3'), (2, '9')]);
     expect(const HeaderFooterSpec().isEmpty, isTrue);
-    expect(const HeaderFooterSpec(header: [HfZone(content: HfContent.text, text: '  '), HfZone(), HfZone(content: HfContent.image)]).isEmpty, isTrue);
+    expect(
+      const HeaderFooterSpec(
+        header: [
+          HfZone(content: HfContent.text, text: '  '),
+          HfZone(),
+          HfZone(content: HfContent.image),
+        ],
+      ).isEmpty,
+      isTrue,
+    );
   });
 
   test('different first page, page range and mirrored even pages', () {
@@ -86,7 +101,15 @@ void main() {
     for (final f in HfFont.values) {
       for (final bold in [false, true]) {
         final files = hfFontFiles(f);
-        final spec = HeaderFooterSpec(footer: const [HfZone(), HfZone(content: HfContent.text, text: 'Quarterly report'), HfZone()], font: f, bold: bold);
+        final spec = HeaderFooterSpec(
+          footer: const [
+            HfZone(),
+            HfZone(content: HfContent.text, text: 'Quarterly report'),
+            HfZone(),
+          ],
+          font: f,
+          bold: bold,
+        );
         final out = await applyHeaderFooter(src, fonts, spec, font: files == null ? null : await File(bold ? files.$2 : files.$1).readAsBytes(), fallback: fonts.latin);
         final doc = sf.PdfDocument(inputBytes: out);
         final line = sf.PdfTextExtractor(doc).extractTextLines(startPageIndex: 0, endPageIndex: 0).firstWhere((l) => l.text.contains('Quarterly report'));

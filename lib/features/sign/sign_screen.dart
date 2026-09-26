@@ -468,7 +468,13 @@ class _SignScreenState extends ConsumerState<SignScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          Text(l.signPlacingHint, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: PType.labelSm.copyWith(color: c.textTertiary)),
+          Text(
+            l.signPlacingHint,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: PType.labelSm.copyWith(color: c.textTertiary),
+          ),
         ],
       ),
     );

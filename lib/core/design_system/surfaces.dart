@@ -571,7 +571,10 @@ class PaperlyToolRow extends StatelessWidget {
               ),
             ),
             if (!enabled)
-              Padding(padding: const EdgeInsets.only(left: 8), child: Icon(Icons.lock_outline_rounded, color: c.disabled))
+              Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: Icon(Icons.lock_outline_rounded, color: c.disabled),
+              )
             else if (onInfo != null)
               // Its own node: TalkBack can reach "About …" separately from the row (which opens the tool).
               Semantics(

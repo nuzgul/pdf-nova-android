@@ -65,6 +65,9 @@ void main() {
   });
 
   test('offline: insights need the cloud model and say so', () {
-    expect(() => const LocalAnalysisProvider().extractInsights(contract(2), InsightKind.terms, locale: 'en'), throwsA(isA<PaperlyFailure>().having((f) => f.kind, 'kind', FailureKind.cloudNotConfigured)));
+    expect(
+      () => const LocalAnalysisProvider().extractInsights(contract(2), InsightKind.terms, locale: 'en'),
+      throwsA(isA<PaperlyFailure>().having((f) => f.kind, 'kind', FailureKind.cloudNotConfigured)),
+    );
   });
 }
