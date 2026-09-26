@@ -3470,7 +3470,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Lernwerkzeuge brauchen Cloud-KI, die noch nicht eingerichtet ist.';
 
   @override
-  String get studyNotes => 'Notizen';
+  String get studyNotes => 'Lernnotizen';
 
   @override
   String get studyFlashcards => 'Karteikarten';
@@ -3479,13 +3479,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get studyQuiz => 'Quiz';
 
   @override
-  String get studyQa => 'Fragen & Antworten';
+  String get studyQa => 'Übungsfragen';
 
   @override
   String get studyGlossary => 'Glossar';
 
   @override
-  String get studyExplain => 'Erklären';
+  String get studyExplain => 'Einfach erklären';
 
   @override
   String get studyScopePage => 'Diese Seite';
@@ -4466,4 +4466,141 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get convertFidelityLayoutPptx =>
       'Auf dem Telefon umgewandelt: eine Folie pro Seite. Bilder, Formen und Farben bleiben, wie sie sind, und der gesamte Text wird zu bearbeitbaren Textfeldern an seiner Stelle.';
+
+  @override
+  String get studyConcepts => 'Schlüsselbegriffe';
+
+  @override
+  String get studySummary => 'Abschnittszusammenfassung';
+
+  @override
+  String get studyOutline => 'Lerngliederung';
+
+  @override
+  String get studyMindmap => 'Mindmap';
+
+  @override
+  String get studyFormulas => 'Formeln';
+
+  @override
+  String get studyCompare => 'Begriffe vergleichen';
+
+  @override
+  String get studyExam => 'Prüfungsmodus';
+
+  @override
+  String get studyLikely => 'Mögliche Prüfungsfragen';
+
+  @override
+  String get studyReview => 'Gedächtnistraining';
+
+  @override
+  String get studyAskMe => 'Frag mich';
+
+  @override
+  String get studyLearn => 'Lernen';
+
+  @override
+  String get studyPractise => 'Üben';
+
+  @override
+  String get studyScope => 'Aus';
+
+  @override
+  String get studyCompareHint => 'Was vergleichen, z. B. TCP und UDP';
+
+  @override
+  String studySource(int page) {
+    return 'Quelle: Seite $page';
+  }
+
+  @override
+  String get studyAskMeStart => 'Fragen starten';
+
+  @override
+  String get studyNothingFound =>
+      'In den gewählten Seiten wurde nichts dieser Art gefunden.';
+
+  @override
+  String get studyRegenerate => 'Neu erstellen';
+
+  @override
+  String get studySave => 'Set speichern';
+
+  @override
+  String get studySaved => 'Lernset auf diesem Gerät gespeichert';
+
+  @override
+  String get studySavedSets => 'Gespeicherte Lernsets';
+
+  @override
+  String get studyNoSavedSets =>
+      'Noch keine gespeicherten Lernsets für dieses Dokument.';
+
+  @override
+  String get studyShowAnswer => 'Antwort zeigen';
+
+  @override
+  String get studyShowAllAnswers => 'Alle Antworten zeigen';
+
+  @override
+  String get studyHideAllAnswers => 'Antworten ausblenden';
+
+  @override
+  String studyReviewProgress(int done, int total) {
+    return '$done von $total wiederholt';
+  }
+
+  @override
+  String studyReviewDone(int known, int total) {
+    return 'Du wusstest $known von $total';
+  }
+
+  @override
+  String get studyReviewAgain => 'Verpasste wiederholen';
+
+  @override
+  String get studyGotIt => 'Wusste ich';
+
+  @override
+  String get studyAgain => 'Nochmal';
+
+  @override
+  String studyQuestionOf(int n, int total) {
+    return 'Frage $n von $total';
+  }
+
+  @override
+  String get studyYourAnswer => 'Deine Antwort';
+
+  @override
+  String get studyCheckAnswer => 'Antwort prüfen';
+
+  @override
+  String get studyVerdictCorrect => 'Richtig';
+
+  @override
+  String get studyVerdictPartly => 'Teilweise richtig';
+
+  @override
+  String get studyVerdictIncorrect => 'Nicht ganz';
+
+  @override
+  String get studyMissing => 'Fehlende Punkte';
+
+  @override
+  String get studyModelAnswer => 'Erwartete Antwort';
+
+  @override
+  String get studyNextQuestion => 'Nächste Frage';
+
+  @override
+  String studyAskMeDone(int n) {
+    return 'Fertig: $n Fragen beantwortet';
+  }
+
+  @override
+  String studyAverageScore(int score) {
+    return 'Durchschnitt: $score/100';
+  }
 }

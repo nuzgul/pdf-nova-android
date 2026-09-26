@@ -67,7 +67,11 @@ abstract interface class AiProvider {
   Future<List<DocumentTask>> extractTasks(AiCorpus corpus, {int doc = 0, required String locale});
   Future<AiAnswer> askDocument(AiCorpus corpus, String question, {List<(String, String)> history = const [], required String locale});
   Future<String> translate(String text, {required String targetLanguage});
-  Future<StudyMaterial> generateStudyMaterial(AiCorpus corpus, StudyKind kind, {List<Passage>? scope, required String locale});
+  /// [topic]: what to compare (StudyKind.compare). [count]: how many items to aim for.
+  Future<StudyMaterial> generateStudyMaterial(AiCorpus corpus, StudyKind kind, {List<Passage>? scope, String? topic, int? count, required String locale});
+
+  /// "Ask me": checks [answer] to [question] against [expected] and the passages it came from ([scope]).
+  Future<StudyAssessment> assessAnswer(AiCorpus corpus, {required String question, required String expected, required String answer, required List<Passage> scope, required String locale});
   Future<AiAnswer> askAcrossDocuments(AiCorpus corpus, String question, {required String locale});
 }
 
@@ -101,7 +105,12 @@ class LocalAnalysisProvider implements AiProvider {
   Future<String> translate(String text, {required String targetLanguage}) => throw const PaperlyFailure(FailureKind.cloudNotConfigured);
 
   @override
-  Future<StudyMaterial> generateStudyMaterial(AiCorpus corpus, StudyKind kind, {List<Passage>? scope, required String locale}) => throw const PaperlyFailure(FailureKind.cloudNotConfigured);
+  Future<StudyMaterial> generateStudyMaterial(AiCorpus corpus, StudyKind kind, {List<Passage>? scope, String? topic, int? count, required String locale}) =>
+      throw const PaperlyFailure(FailureKind.cloudNotConfigured);
+
+  @override
+  Future<StudyAssessment> assessAnswer(AiCorpus corpus, {required String question, required String expected, required String answer, required List<Passage> scope, required String locale}) =>
+      throw const PaperlyFailure(FailureKind.cloudNotConfigured);
 }
 
 /// Top passages across documents, at least [perDoc] from each document that matches, so one long document can't
@@ -253,16 +262,81 @@ class CloudAiProvider implements AiProvider {
     return out.join('\n\n');
   }
 
+  /// Study material from the whole [scope], however long: when it doesn't fit in [studyParts] requests, the
+  /// passages are chosen evenly across it ([coverPassages]), so the last chapters count as much as the first.
+  /// Outline, summary and mind map are made per part and then merged into one structure (map → reduce).
+  static const studyParts = 3;
+
   @override
-  Future<StudyMaterial> generateStudyMaterial(AiCorpus corpus, StudyKind kind, {List<Passage>? scope, required String locale}) async {
-    final groups = _groups(scope ?? corpus.passages);
-    final items = <StudyItem>[];
-    // ponytail: at most 3 parts per request of study material; beyond that the set gets repetitive. Raise if users ask.
-    for (final g in groups.take(3)) {
-      items.addAll(parseStudyJson(await transport.send('study', {..._chunks(g, corpus), 'locale': locale, 'kind': kind.name}), g, kind).items);
+  Future<StudyMaterial> generateStudyMaterial(AiCorpus corpus, StudyKind kind, {List<Passage>? scope, String? topic, int? count, required String locale}) async {
+    final all = scope ?? corpus.passages;
+    var picked = coverPassages(all, maxChars * studyParts);
+    if (kind == StudyKind.compare && topic != null) {
+      // Compare: the passages about the compared things first (still spread over the document).
+      final about = {for (final h in corpus.index.search(topic, k: 24)) h.passage};
+      final hits = [for (final p in all) if (about.contains(p)) p];
+      if (hits.isNotEmpty) picked = coverPassages(hits, maxChars * studyParts);
     }
-    return StudyMaterial(kind, items);
+    final groups = _groups(picked);
+    Map<String, Object?> task(List<Passage> g, {int? n}) => {
+      ..._chunks(g, corpus),
+      'locale': locale,
+      'kind': kind.name,
+      'topic': ?topic,
+      'count': ?n,
+    };
+    if (groups.length <= 1) {
+      return StudyMaterial(kind, parseStudyJson(await transport.send('study', task(picked, n: count)), picked, kind).items);
+    }
+    final perPart = ((count ?? 12) / groups.length).ceil().clamp(3, 15);
+    final parts = <StudyItem>[];
+    for (final g in groups) {
+      try {
+        parts.addAll(parseStudyJson(await transport.send('study', task(g, n: perPart)), g, kind).items);
+      } on PaperlyFailure catch (e) {
+        if (e.kind != FailureKind.aiUnavailable) rethrow; // a part with nothing to say (e.g. no formulas) is fine
+      }
+    }
+    if (parts.isEmpty) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'no study items');
+    if (!structuredStudyKinds.contains(kind)) return StudyMaterial(kind, parts);
+    // Reduce: the partial items (with their real pages) become the chunks of one merge request.
+    final partials = [for (final i in parts) Passage(doc: i.source?.doc ?? 0, page: i.source?.page ?? picked.first.page, text: [i.front, ?i.back].join(': '))];
+    return StudyMaterial(kind, parseStudyJson(await transport.send('study', {...task(partials, n: count), 'partials': true}), partials, kind).items);
   }
+
+  @override
+  Future<StudyAssessment> assessAnswer(AiCorpus corpus, {required String question, required String expected, required String answer, required List<Passage> scope, required String locale}) async {
+    final ctx = scope.isEmpty ? _groups(corpus.passages).first.take(6).toList() : scope;
+    final r = await transport.send('study_assess', {..._chunks(ctx, corpus), 'locale': locale, 'question': question, 'expected': expected, 'answer': answer});
+    return parseAssessmentJson(r, ctx);
+  }
+}
+
+/// Passages from [ps] within [budget] characters, spread evenly over the whole list (reading order kept): the list
+/// is cut into equal slices and the most substantial passages of each slice are kept. All of them when they fit.
+List<Passage> coverPassages(List<Passage> ps, int budget) {
+  final total = ps.fold(0, (a, p) => a + p.text.length);
+  if (total <= budget || ps.isEmpty) return ps;
+  const slices = 12;
+  final perSlice = budget ~/ slices;
+  final keep = <Passage>{};
+  for (var s = 0; s < slices; s++) {
+    final slice = ps.sublist(ps.length * s ~/ slices, ps.length * (s + 1) ~/ slices);
+    // Longer passages with more distinct words carry more to learn from.
+    final ranked = [...slice]..sort((a, b) => _substance(b).compareTo(_substance(a)));
+    var used = 0;
+    for (final p in ranked) {
+      if (used + p.text.length > perSlice && used > 0) continue;
+      keep.add(p);
+      used += p.text.length;
+    }
+  }
+  return [for (final p in ps) if (keep.contains(p)) p];
+}
+
+double _substance(Passage p) {
+  final words = p.text.toLowerCase().split(RegExp(r'\W+')).where((w) => w.length > 3).toList();
+  return words.isEmpty ? 0 : words.toSet().length * (words.toSet().length / words.length);
 }
 
 /// The cloud provider for this build, or null when none is configured (the UI then says so).

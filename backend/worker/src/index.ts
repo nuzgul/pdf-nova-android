@@ -22,7 +22,7 @@ interface Env {
 
 const prompts = (contract as { prompts: Record<string, string> }).prompts;
 const schemas = (contract as { schemas: Record<string, unknown> }).schemas;
-const SCHEMA_FOR: Record<string, string> = { summarize: "summarize", tasks: "tasks", ask: "ask", ask_across: "ask", translate: "translate", study: "study" };
+const SCHEMA_FOR: Record<string, string> = { summarize: "summarize", tasks: "tasks", ask: "ask", ask_across: "ask", translate: "translate", study: "study", study_assess: "study_assess" };
 
 class Refused extends Error {}
 class Upstream extends Error {

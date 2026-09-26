@@ -3460,7 +3460,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تتطلب أدوات الدراسة الذكاء الاصطناعي السحابي، وهو غير مُعدّ بعد.';
 
   @override
-  String get studyNotes => 'ملاحظات';
+  String get studyNotes => 'ملاحظات دراسية';
 
   @override
   String get studyFlashcards => 'بطاقات تعليمية';
@@ -3469,13 +3469,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get studyQuiz => 'اختبار';
 
   @override
-  String get studyQa => 'سؤال وجواب';
+  String get studyQa => 'أسئلة تدريبية';
 
   @override
   String get studyGlossary => 'مسرد';
 
   @override
-  String get studyExplain => 'شرح';
+  String get studyExplain => 'شرح مبسّط';
 
   @override
   String get studyScopePage => 'هذه الصفحة';
@@ -4460,4 +4460,140 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get convertFidelityLayoutPptx =>
       'تم التحويل على هاتفك: شريحة لكل صفحة. تبقى الصور والأشكال والألوان كما هي، ويصبح كل النص مربعات نص قابلة للتعديل في مكانها.';
+
+  @override
+  String get studyConcepts => 'المفاهيم الأساسية';
+
+  @override
+  String get studySummary => 'ملخص القسم';
+
+  @override
+  String get studyOutline => 'مخطط دراسي';
+
+  @override
+  String get studyMindmap => 'خريطة ذهنية';
+
+  @override
+  String get studyFormulas => 'الصيغ';
+
+  @override
+  String get studyCompare => 'مقارنة مفاهيم';
+
+  @override
+  String get studyExam => 'وضع الامتحان';
+
+  @override
+  String get studyLikely => 'أسئلة امتحان محتملة';
+
+  @override
+  String get studyReview => 'مراجعة للذاكرة';
+
+  @override
+  String get studyAskMe => 'اسألني';
+
+  @override
+  String get studyLearn => 'تعلّم';
+
+  @override
+  String get studyPractise => 'تدرّب';
+
+  @override
+  String get studyScope => 'من';
+
+  @override
+  String get studyCompareHint => 'ما الذي تريد مقارنته، مثل TCP و UDP';
+
+  @override
+  String studySource(int page) {
+    return 'المصدر: صفحة $page';
+  }
+
+  @override
+  String get studyAskMeStart => 'ابدأ الأسئلة';
+
+  @override
+  String get studyNothingFound =>
+      'لم يُعثر على شيء من هذا النوع في الصفحات المختارة.';
+
+  @override
+  String get studyRegenerate => 'إعادة الإنشاء';
+
+  @override
+  String get studySave => 'حفظ المجموعة';
+
+  @override
+  String get studySaved => 'حُفظت المجموعة على هذا الجهاز';
+
+  @override
+  String get studySavedSets => 'المجموعات المحفوظة';
+
+  @override
+  String get studyNoSavedSets => 'لا توجد مجموعات محفوظة لهذا المستند بعد.';
+
+  @override
+  String get studyShowAnswer => 'إظهار الإجابة';
+
+  @override
+  String get studyShowAllAnswers => 'إظهار كل الإجابات';
+
+  @override
+  String get studyHideAllAnswers => 'إخفاء الإجابات';
+
+  @override
+  String studyReviewProgress(int done, int total) {
+    return 'تمت مراجعة $done من $total';
+  }
+
+  @override
+  String studyReviewDone(int known, int total) {
+    return 'عرفت $known من $total';
+  }
+
+  @override
+  String get studyReviewAgain => 'مراجعة ما فاتك';
+
+  @override
+  String get studyGotIt => 'كنت أعرفها';
+
+  @override
+  String get studyAgain => 'مرة أخرى';
+
+  @override
+  String studyQuestionOf(int n, int total) {
+    return 'السؤال $n من $total';
+  }
+
+  @override
+  String get studyYourAnswer => 'إجابتك';
+
+  @override
+  String get studyCheckAnswer => 'تحقق من إجابتي';
+
+  @override
+  String get studyVerdictCorrect => 'صحيح';
+
+  @override
+  String get studyVerdictPartly => 'صحيح جزئيًا';
+
+  @override
+  String get studyVerdictIncorrect => 'ليس تمامًا';
+
+  @override
+  String get studyMissing => 'نقاط ناقصة';
+
+  @override
+  String get studyModelAnswer => 'الإجابة المتوقعة';
+
+  @override
+  String get studyNextQuestion => 'السؤال التالي';
+
+  @override
+  String studyAskMeDone(int n) {
+    return 'انتهى: أجبت عن $n أسئلة';
+  }
+
+  @override
+  String studyAverageScore(int score) {
+    return 'متوسط الدرجة: $score/100';
+  }
 }

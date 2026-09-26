@@ -123,14 +123,40 @@ class DocumentTask {
   final SourceRef? source;
 }
 
-enum StudyKind { notes, flashcards, quiz, qa, glossary, explain }
+/// AI Study modes. Learn: notes … compare. Practise: flashcards … review (and "Ask me", built on [exam]).
+enum StudyKind { notes, concepts, glossary, explain, summary, outline, mindmap, formulas, compare, flashcards, quiz, qa, exam, likely, review }
+
+/// Modes whose items form one structure for the whole scope (merged across parts of a long document).
+const structuredStudyKinds = {StudyKind.summary, StudyKind.outline, StudyKind.mindmap};
 
 class StudyItem {
-  const StudyItem({required this.front, this.back, this.options = const [], this.answer, this.source});
-  final String front; // note / question / term
+  const StudyItem({required this.front, this.back, this.options = const [], this.answer, this.level = 0, this.source});
+  final String front; // note / question / term / heading
   final String? back; // answer / definition / explanation
   final List<String> options; // quiz choices
   final int? answer; // index into options
+  final int level; // outline / mind map depth: 0 topic, 1 subtopic, 2 key point
+  final SourceRef? source;
+
+  Map<String, Object?> toJson() => {'front': front, 'back': back, 'options': options, 'answer': answer, 'level': level, 'doc': source?.doc, 'page': source?.page};
+
+  static StudyItem fromJson(Map<String, Object?> j) => StudyItem(
+    front: j['front'] as String? ?? '',
+    back: j['back'] as String?,
+    options: [for (final o in (j['options'] as List?) ?? const []) '$o'],
+    answer: j['answer'] as int?,
+    level: j['level'] as int? ?? 0,
+    source: j['page'] == null ? null : SourceRef(j['doc'] as int? ?? 0, j['page'] as int),
+  );
+}
+
+/// A tutor's check of the user's answer ("Ask me"): only against the document.
+class StudyAssessment {
+  const StudyAssessment({required this.score, required this.verdict, required this.feedback, this.missing = const [], this.source});
+  final int score; // 0..100
+  final String verdict; // correct | partly | incorrect
+  final String feedback;
+  final List<String> missing;
   final SourceRef? source;
 }
 
@@ -221,10 +247,29 @@ StudyMaterial parseStudyJson(Object? decoded, List<Passage> sent, StudyKind kind
       opts = [...options]..shuffle(Random(_str(i['front'])!.hashCode));
       key = opts.indexOf(correct);
     }
-    items.add(StudyItem(front: _str(i['front'])!, back: _str(i['back']), options: opts, answer: key, source: refFor(i['chunk'], sent)));
+    final level = i['level'] is int ? (i['level'] as int).clamp(0, 3) : 0;
+    items.add(StudyItem(front: _str(i['front'])!, back: _str(i['back']), options: opts, answer: key, level: level, source: refFor(i['chunk'], sent)));
   }
   if (items.isEmpty) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'no study items');
   return StudyMaterial(kind, items);
+}
+
+StudyAssessment parseAssessmentJson(Object? decoded, List<Passage> sent) {
+  final m = _map(decoded);
+  final score = m['score'] is num ? (m['score'] as num).round().clamp(0, 100) : null;
+  final feedback = _str(m['feedback']);
+  if (score == null || feedback == null) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'no assessment');
+  final verdict = const {'correct', 'partly', 'incorrect'}.contains(m['verdict']) ? m['verdict'] as String : (score >= 80 ? 'correct' : (score >= 40 ? 'partly' : 'incorrect'));
+  return StudyAssessment(
+    score: score,
+    verdict: verdict,
+    feedback: feedback,
+    missing: [
+      for (final x in (m['missing'] as List?) ?? const [])
+        if (x is String && x.trim().isNotEmpty) x.trim(),
+    ],
+    source: refFor(m['chunk'], sent),
+  );
 }
 
 String parseTranslationJson(Object? decoded) {
@@ -348,7 +393,7 @@ const aiSchemas = <String, Map<String, Object>>{
         'items': {
           'type': 'object',
           'additionalProperties': false,
-          'required': ['front', 'back', 'options', 'answer', 'chunk'],
+          'required': ['front', 'back', 'options', 'answer', 'level', 'chunk'],
           'properties': {
             'front': {'type': 'string'},
             'back': {
@@ -361,11 +406,31 @@ const aiSchemas = <String, Map<String, Object>>{
             'answer': {
               'type': ['integer', 'null'],
             },
+            'level': {
+              'type': ['integer', 'null'],
+            },
             'chunk': {
               'type': ['integer', 'null'],
             },
           },
         },
+      },
+    },
+  },
+  'study_assess': {
+    'type': 'object',
+    'additionalProperties': false,
+    'required': ['score', 'verdict', 'feedback', 'missing', 'chunk'],
+    'properties': {
+      'score': {'type': 'integer'},
+      'verdict': {'type': 'string'},
+      'feedback': {'type': 'string'},
+      'missing': {
+        'type': 'array',
+        'items': {'type': 'string'},
+      },
+      'chunk': {
+        'type': ['integer', 'null'],
       },
     },
   },

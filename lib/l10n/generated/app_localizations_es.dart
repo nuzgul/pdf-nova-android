@@ -3462,7 +3462,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Las herramientas de estudio necesitan IA en la nube, que aún no está configurada.';
 
   @override
-  String get studyNotes => 'Apuntes';
+  String get studyNotes => 'Apuntes de estudio';
 
   @override
   String get studyFlashcards => 'Tarjetas';
@@ -3471,13 +3471,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studyQuiz => 'Cuestionario';
 
   @override
-  String get studyQa => 'Preguntas y respuestas';
+  String get studyQa => 'Preguntas de práctica';
 
   @override
   String get studyGlossary => 'Glosario';
 
   @override
-  String get studyExplain => 'Explicar';
+  String get studyExplain => 'Explicar fácil';
 
   @override
   String get studyScopePage => 'Esta página';
@@ -4448,4 +4448,141 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get convertFidelityLayoutPptx =>
       'Convertido en tu teléfono: una diapositiva por página. Imágenes, formas y colores quedan igual, y todo el texto pasa a cuadros de texto editables en su sitio.';
+
+  @override
+  String get studyConcepts => 'Conceptos clave';
+
+  @override
+  String get studySummary => 'Resumen de sección';
+
+  @override
+  String get studyOutline => 'Esquema de estudio';
+
+  @override
+  String get studyMindmap => 'Mapa mental';
+
+  @override
+  String get studyFormulas => 'Fórmulas';
+
+  @override
+  String get studyCompare => 'Comparar conceptos';
+
+  @override
+  String get studyExam => 'Modo examen';
+
+  @override
+  String get studyLikely => 'Posibles preguntas de examen';
+
+  @override
+  String get studyReview => 'Repaso de memoria';
+
+  @override
+  String get studyAskMe => 'Pregúntame';
+
+  @override
+  String get studyLearn => 'Aprender';
+
+  @override
+  String get studyPractise => 'Practicar';
+
+  @override
+  String get studyScope => 'De';
+
+  @override
+  String get studyCompareHint => 'Qué comparar, p. ej. TCP y UDP';
+
+  @override
+  String studySource(int page) {
+    return 'Fuente: página $page';
+  }
+
+  @override
+  String get studyAskMeStart => 'Empezar preguntas';
+
+  @override
+  String get studyNothingFound =>
+      'No se encontró nada de este tipo en las páginas elegidas.';
+
+  @override
+  String get studyRegenerate => 'Regenerar';
+
+  @override
+  String get studySave => 'Guardar serie';
+
+  @override
+  String get studySaved => 'Serie guardada en este dispositivo';
+
+  @override
+  String get studySavedSets => 'Series guardadas';
+
+  @override
+  String get studyNoSavedSets =>
+      'Aún no hay series guardadas para este documento.';
+
+  @override
+  String get studyShowAnswer => 'Ver respuesta';
+
+  @override
+  String get studyShowAllAnswers => 'Ver todas las respuestas';
+
+  @override
+  String get studyHideAllAnswers => 'Ocultar respuestas';
+
+  @override
+  String studyReviewProgress(int done, int total) {
+    return '$done de $total repasadas';
+  }
+
+  @override
+  String studyReviewDone(int known, int total) {
+    return 'Sabías $known de $total';
+  }
+
+  @override
+  String get studyReviewAgain => 'Repasar las falladas';
+
+  @override
+  String get studyGotIt => 'Lo sabía';
+
+  @override
+  String get studyAgain => 'Otra vez';
+
+  @override
+  String studyQuestionOf(int n, int total) {
+    return 'Pregunta $n de $total';
+  }
+
+  @override
+  String get studyYourAnswer => 'Tu respuesta';
+
+  @override
+  String get studyCheckAnswer => 'Comprobar mi respuesta';
+
+  @override
+  String get studyVerdictCorrect => 'Correcto';
+
+  @override
+  String get studyVerdictPartly => 'En parte';
+
+  @override
+  String get studyVerdictIncorrect => 'No del todo';
+
+  @override
+  String get studyMissing => 'Puntos que faltan';
+
+  @override
+  String get studyModelAnswer => 'Respuesta esperada';
+
+  @override
+  String get studyNextQuestion => 'Siguiente pregunta';
+
+  @override
+  String studyAskMeDone(int n) {
+    return 'Listo: $n preguntas respondidas';
+  }
+
+  @override
+  String studyAverageScore(int score) {
+    return 'Puntuación media: $score/100';
+  }
 }

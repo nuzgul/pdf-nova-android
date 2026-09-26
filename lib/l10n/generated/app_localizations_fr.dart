@@ -3480,7 +3480,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les outils d\'étude nécessitent l\'IA cloud, qui n\'est pas encore configurée.';
 
   @override
-  String get studyNotes => 'Notes';
+  String get studyNotes => 'Fiches de révision';
 
   @override
   String get studyFlashcards => 'Fiches';
@@ -3489,13 +3489,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get studyQuiz => 'Quiz';
 
   @override
-  String get studyQa => 'Questions-réponses';
+  String get studyQa => 'Questions d’entraînement';
 
   @override
   String get studyGlossary => 'Glossaire';
 
   @override
-  String get studyExplain => 'Expliquer';
+  String get studyExplain => 'Expliquer simplement';
 
   @override
   String get studyScopePage => 'Cette page';
@@ -4468,4 +4468,140 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get convertFidelityLayoutPptx =>
       'Converti sur votre téléphone : une diapositive par page. Images, formes et couleurs restent identiques, et tout le texte devient des zones de texte modifiables à leur place.';
+
+  @override
+  String get studyConcepts => 'Notions clés';
+
+  @override
+  String get studySummary => 'Résumé de section';
+
+  @override
+  String get studyOutline => 'Plan de révision';
+
+  @override
+  String get studyMindmap => 'Carte mentale';
+
+  @override
+  String get studyFormulas => 'Formules';
+
+  @override
+  String get studyCompare => 'Comparer des notions';
+
+  @override
+  String get studyExam => 'Mode examen';
+
+  @override
+  String get studyLikely => 'Questions d’examen probables';
+
+  @override
+  String get studyReview => 'Révision mémoire';
+
+  @override
+  String get studyAskMe => 'Interroge-moi';
+
+  @override
+  String get studyLearn => 'Apprendre';
+
+  @override
+  String get studyPractise => 'S’entraîner';
+
+  @override
+  String get studyScope => 'À partir de';
+
+  @override
+  String get studyCompareHint => 'Que comparer, ex. TCP et UDP';
+
+  @override
+  String studySource(int page) {
+    return 'Source : page $page';
+  }
+
+  @override
+  String get studyAskMeStart => 'Commencer les questions';
+
+  @override
+  String get studyNothingFound =>
+      'Rien de ce type n’a été trouvé dans les pages choisies.';
+
+  @override
+  String get studyRegenerate => 'Régénérer';
+
+  @override
+  String get studySave => 'Enregistrer';
+
+  @override
+  String get studySaved => 'Série enregistrée sur cet appareil';
+
+  @override
+  String get studySavedSets => 'Séries enregistrées';
+
+  @override
+  String get studyNoSavedSets => 'Aucune série enregistrée pour ce document.';
+
+  @override
+  String get studyShowAnswer => 'Voir la réponse';
+
+  @override
+  String get studyShowAllAnswers => 'Voir toutes les réponses';
+
+  @override
+  String get studyHideAllAnswers => 'Masquer les réponses';
+
+  @override
+  String studyReviewProgress(int done, int total) {
+    return '$done sur $total révisées';
+  }
+
+  @override
+  String studyReviewDone(int known, int total) {
+    return 'Vous en saviez $known sur $total';
+  }
+
+  @override
+  String get studyReviewAgain => 'Revoir les ratées';
+
+  @override
+  String get studyGotIt => 'Je savais';
+
+  @override
+  String get studyAgain => 'À revoir';
+
+  @override
+  String studyQuestionOf(int n, int total) {
+    return 'Question $n sur $total';
+  }
+
+  @override
+  String get studyYourAnswer => 'Votre réponse';
+
+  @override
+  String get studyCheckAnswer => 'Vérifier ma réponse';
+
+  @override
+  String get studyVerdictCorrect => 'Correct';
+
+  @override
+  String get studyVerdictPartly => 'En partie juste';
+
+  @override
+  String get studyVerdictIncorrect => 'Pas tout à fait';
+
+  @override
+  String get studyMissing => 'Points manquants';
+
+  @override
+  String get studyModelAnswer => 'Réponse attendue';
+
+  @override
+  String get studyNextQuestion => 'Question suivante';
+
+  @override
+  String studyAskMeDone(int n) {
+    return 'Terminé : $n questions répondues';
+  }
+
+  @override
+  String studyAverageScore(int score) {
+    return 'Score moyen : $score/100';
+  }
 }

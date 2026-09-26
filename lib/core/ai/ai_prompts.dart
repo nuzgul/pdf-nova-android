@@ -64,11 +64,44 @@ Respond with a single JSON object and nothing else.
 Schema: {"translation": string}''',
   'study':
       '''
-You create study material from the chunks. "kind" is one of: notes (concise revision notes, one per item, "back"
-null), flashcards ("front" = question or term, "back" = answer), quiz (multiple choice: "front" = question,
-"options" = 3-5 choices, "answer" = index of the correct option), qa (question and answer), glossary ("front" =
-term, "back" = definition from the text), explain ("front" = concept, "back" = simple explanation).
-Produce 5-15 items, each tied to the chunk it comes from. Everything must be supported by the chunks.
+You create study material from the chunks. "kind" is one of:
+- notes: concise revision notes, one per item, "back" null.
+- concepts: the key concepts; "front" = concept, "back" = what it means and why it matters here.
+- glossary: technical terms; "front" = term, "back" = its definition as the text gives it.
+- explain: "front" = an idea from the text, "back" = a plain-language explanation a beginner understands, with an
+  example only when the text gives one.
+- summary: a summary of this section; "front" = a heading or main point, "back" = 1-3 sentences about it.
+- outline: a study outline in reading order; "level" 0 = topic, 1 = subtopic, 2 = key concept or important fact;
+  "back" null or a short note.
+- mindmap: "level" 0 = the one main topic, 1 = subtopics, 2 = key points under the subtopic just before; "back" null.
+- formulas: every equation or formula in the text; "front" = the formula in plain text (for example F = m × a),
+  "back" = what it computes and what each variable means, only as the text states it. None in the text: no items.
+- compare: compare the things named in "topic" (for example "TCP and UDP"); one item per aspect: "front" = the
+  aspect, "back" = how they differ or agree. When the chunks don't cover one of them, say so in an item.
+- flashcards: "front" = question or term, "back" = answer.
+- quiz: multiple choice; "front" = question, "options" = 3-5 choices, "answer" = index of the correct option,
+  "back" = one sentence saying why it is correct.
+- qa: open practice questions; "front" = question, "back" = model answer.
+- exam: exam-style questions (short answer, and application or calculation when the text allows); "front" =
+  question, "back" = the model answer with the points a marker expects.
+- likely: the questions most likely to be asked about this material; "front" = question, "back" = short answer.
+- review: short recall cards for the hardest and most important points; "front" = a short cue, "back" = the fact
+  to remember, in one line.
+Produce "count" items when it is given, otherwise 5-15. Tie each item to the chunk it comes from. Everything must be
+supported by the chunks: no outside knowledge, no invented numbers or formulas. Use "level" only for outline and
+mindmap (otherwise null), "options"/"answer" only for quiz (otherwise [] and null).
+If the input has "partials" (items made from earlier parts of a long document), merge them into one set for the
+whole document; the chunks then hold those partial items and their ids are the ones to cite.
 $_rules
-Schema: {"items": [{"front": string, "back": string|null, "options": [string], "answer": integer|null, "chunk": integer|null}]}''',
+Schema: {"items": [{"front": string, "back": string|null, "options": [string], "answer": integer|null, "level": integer|null, "chunk": integer|null}]}''',
+  'study_assess':
+      '''
+You are a tutor checking a student's answer. Input: "question", "expected" (the model answer, made from the
+document), "answer" (the student's words) and "chunks" (the document passages it is about).
+Judge only against the chunks and the expected answer; accept other wording that means the same.
+"score" 0-100; "verdict" one of correct, partly, incorrect; "feedback" 1-3 encouraging sentences saying what was
+right and what to add; "missing" = the key points the answer left out, as short phrases (empty when none);
+"chunk" = the id of the chunk that supports the expected answer.
+$_rules
+Schema: {"score": integer, "verdict": string, "feedback": string, "missing": [string], "chunk": integer|null}''',
 };

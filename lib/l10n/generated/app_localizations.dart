@@ -6031,7 +6031,7 @@ abstract class AppLocalizations {
   /// No description provided for @studyNotes.
   ///
   /// In en, this message translates to:
-  /// **'Notes'**
+  /// **'Study notes'**
   String get studyNotes;
 
   /// No description provided for @studyFlashcards.
@@ -6049,7 +6049,7 @@ abstract class AppLocalizations {
   /// No description provided for @studyQa.
   ///
   /// In en, this message translates to:
-  /// **'Q&A'**
+  /// **'Practice questions'**
   String get studyQa;
 
   /// No description provided for @studyGlossary.
@@ -6061,7 +6061,7 @@ abstract class AppLocalizations {
   /// No description provided for @studyExplain.
   ///
   /// In en, this message translates to:
-  /// **'Explain'**
+  /// **'Explain simply'**
   String get studyExplain;
 
   /// No description provided for @studyScopePage.
@@ -7395,6 +7395,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Converted on your phone: one slide per page. Pictures, shapes and colours stay as they are, and all the text becomes editable text boxes in place.'**
   String get convertFidelityLayoutPptx;
+
+  /// No description provided for @studyConcepts.
+  ///
+  /// In en, this message translates to:
+  /// **'Key concepts'**
+  String get studyConcepts;
+
+  /// No description provided for @studySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Section summary'**
+  String get studySummary;
+
+  /// No description provided for @studyOutline.
+  ///
+  /// In en, this message translates to:
+  /// **'Study outline'**
+  String get studyOutline;
+
+  /// No description provided for @studyMindmap.
+  ///
+  /// In en, this message translates to:
+  /// **'Mind map'**
+  String get studyMindmap;
+
+  /// No description provided for @studyFormulas.
+  ///
+  /// In en, this message translates to:
+  /// **'Formulas'**
+  String get studyFormulas;
+
+  /// No description provided for @studyCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare concepts'**
+  String get studyCompare;
+
+  /// No description provided for @studyExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam mode'**
+  String get studyExam;
+
+  /// No description provided for @studyLikely.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible exam questions'**
+  String get studyLikely;
+
+  /// No description provided for @studyReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory review'**
+  String get studyReview;
+
+  /// No description provided for @studyAskMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask me'**
+  String get studyAskMe;
+
+  /// No description provided for @studyLearn.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn'**
+  String get studyLearn;
+
+  /// No description provided for @studyPractise.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise'**
+  String get studyPractise;
+
+  /// No description provided for @studyScope.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get studyScope;
+
+  /// No description provided for @studyCompareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What to compare, e.g. TCP and UDP'**
+  String get studyCompareHint;
+
+  /// No description provided for @studySource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: page {page}'**
+  String studySource(int page);
+
+  /// No description provided for @studyAskMeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start questions'**
+  String get studyAskMeStart;
+
+  /// No description provided for @studyNothingFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing of this kind was found in the selected pages.'**
+  String get studyNothingFound;
+
+  /// No description provided for @studyRegenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate'**
+  String get studyRegenerate;
+
+  /// No description provided for @studySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save set'**
+  String get studySave;
+
+  /// No description provided for @studySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Study set saved on this device'**
+  String get studySaved;
+
+  /// No description provided for @studySavedSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved study sets'**
+  String get studySavedSets;
+
+  /// No description provided for @studyNoSavedSets.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved study sets for this document yet.'**
+  String get studyNoSavedSets;
+
+  /// No description provided for @studyShowAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show answer'**
+  String get studyShowAnswer;
+
+  /// No description provided for @studyShowAllAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all answers'**
+  String get studyShowAllAnswers;
+
+  /// No description provided for @studyHideAllAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide answers'**
+  String get studyHideAllAnswers;
+
+  /// No description provided for @studyReviewProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} reviewed'**
+  String studyReviewProgress(int done, int total);
+
+  /// No description provided for @studyReviewDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You knew {known} of {total}'**
+  String studyReviewDone(int known, int total);
+
+  /// No description provided for @studyReviewAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the missed ones'**
+  String get studyReviewAgain;
+
+  /// No description provided for @studyGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'I knew it'**
+  String get studyGotIt;
+
+  /// No description provided for @studyAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Again'**
+  String get studyAgain;
+
+  /// No description provided for @studyQuestionOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {n} of {total}'**
+  String studyQuestionOf(int n, int total);
+
+  /// No description provided for @studyYourAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get studyYourAnswer;
+
+  /// No description provided for @studyCheckAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Check my answer'**
+  String get studyCheckAnswer;
+
+  /// No description provided for @studyVerdictCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get studyVerdictCorrect;
+
+  /// No description provided for @studyVerdictPartly.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly right'**
+  String get studyVerdictPartly;
+
+  /// No description provided for @studyVerdictIncorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite'**
+  String get studyVerdictIncorrect;
+
+  /// No description provided for @studyMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing points'**
+  String get studyMissing;
+
+  /// No description provided for @studyModelAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected answer'**
+  String get studyModelAnswer;
+
+  /// No description provided for @studyNextQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Next question'**
+  String get studyNextQuestion;
+
+  /// No description provided for @studyAskMeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done: {n} questions answered'**
+  String studyAskMeDone(int n);
+
+  /// No description provided for @studyAverageScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Average score: {score}/100'**
+  String studyAverageScore(int score);
 }
 
 class _AppLocalizationsDelegate

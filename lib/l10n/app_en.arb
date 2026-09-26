@@ -1437,12 +1437,12 @@
  "translateWorking": "Translating…",
  "translateSaveAsPdf": "Save as PDF",
  "studyNotConfigured": "Study tools need Cloud AI, which isn't configured yet.",
- "studyNotes": "Notes",
+ "studyNotes": "Study notes",
  "studyFlashcards": "Flashcards",
  "studyQuiz": "Quiz",
- "studyQa": "Q&A",
+ "studyQa": "Practice questions",
  "studyGlossary": "Glossary",
- "studyExplain": "Explain",
+ "studyExplain": "Explain simply",
  "studyScopePage": "This page",
  "studyScopeRange": "Page range",
  "studyPagesRange": "Pages {from}–{to}",
@@ -1903,5 +1903,97 @@
   }
  },
  "convertFidelityLayoutDocx": "Converted on your phone into an editable Word document: text keeps its fonts, sizes, bold/italic, colours and alignment; page size, margins, spacing, tables, pictures and the header/footer are kept. Columns, text boxes and charts are approximated.",
- "convertFidelityLayoutPptx": "Converted on your phone: one slide per page. Pictures, shapes and colours stay as they are, and all the text becomes editable text boxes in place."
+ "convertFidelityLayoutPptx": "Converted on your phone: one slide per page. Pictures, shapes and colours stay as they are, and all the text becomes editable text boxes in place.",
+ "studyConcepts": "Key concepts",
+ "studySummary": "Section summary",
+ "studyOutline": "Study outline",
+ "studyMindmap": "Mind map",
+ "studyFormulas": "Formulas",
+ "studyCompare": "Compare concepts",
+ "studyExam": "Exam mode",
+ "studyLikely": "Possible exam questions",
+ "studyReview": "Memory review",
+ "studyAskMe": "Ask me",
+ "studyLearn": "Learn",
+ "studyPractise": "Practise",
+ "studyScope": "From",
+ "studyCompareHint": "What to compare, e.g. TCP and UDP",
+ "studySource": "Source: page {page}",
+ "studyAskMeStart": "Start questions",
+ "studyNothingFound": "Nothing of this kind was found in the selected pages.",
+ "studyRegenerate": "Regenerate",
+ "studySave": "Save set",
+ "studySaved": "Study set saved on this device",
+ "studySavedSets": "Saved study sets",
+ "studyNoSavedSets": "No saved study sets for this document yet.",
+ "studyShowAnswer": "Show answer",
+ "studyShowAllAnswers": "Show all answers",
+ "studyHideAllAnswers": "Hide answers",
+ "studyReviewProgress": "{done} of {total} reviewed",
+ "studyReviewDone": "You knew {known} of {total}",
+ "studyReviewAgain": "Review the missed ones",
+ "studyGotIt": "I knew it",
+ "studyAgain": "Again",
+ "studyQuestionOf": "Question {n} of {total}",
+ "studyYourAnswer": "Your answer",
+ "studyCheckAnswer": "Check my answer",
+ "studyVerdictCorrect": "Correct",
+ "studyVerdictPartly": "Partly right",
+ "studyVerdictIncorrect": "Not quite",
+ "studyMissing": "Missing points",
+ "studyModelAnswer": "Expected answer",
+ "studyNextQuestion": "Next question",
+ "studyAskMeDone": "Done: {n} questions answered",
+ "studyAverageScore": "Average score: {score}/100",
+ "@studySource": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   }
+  }
+ },
+ "@studyReviewProgress": {
+  "placeholders": {
+   "done": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "@studyReviewDone": {
+  "placeholders": {
+   "known": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "@studyQuestionOf": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "@studyAskMeDone": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "@studyAverageScore": {
+  "placeholders": {
+   "score": {
+    "type": "int"
+   }
+  }
+ }
 }
