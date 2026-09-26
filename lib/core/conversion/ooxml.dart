@@ -822,20 +822,32 @@ Uint8List writeLayoutPptx(List<PptxPage> pages) {
       '<p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>'
       '<p:spPr><a:xfrm><a:off x="${x(0)}" y="${y(0)}"/><a:ext cx="${len(page.width)}" cy="${len(page.height)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>',
     );
-    for (final (j, l) in page.lines.indexed) {
-      final id = j + 3;
-      final runs = [
-        for (final r in l.runs)
-          '<a:r><a:rPr lang="${rtl.hasMatch(r.text) ? 'ar-SA' : 'en-US'}" sz="${(r.size * k * 100).round().clamp(100, 400000)}" b="${r.bold ? 1 : 0}" i="${r.italic ? 1 : 0}" dirty="0">'
-              '<a:solidFill><a:srgbClr val="${_hex(r.argb)}"/></a:solidFill><a:latin typeface="${_esc(r.font)}"/><a:cs typeface="${_esc(r.font)}"/></a:rPr>'
-              '<a:t>${_esc(r.text.replaceAll('\t', '    '))}</a:t></a:r>',
-      ].join();
-      shapes.write(
-        '<p:sp><p:nvSpPr><p:cNvPr id="$id" name="Text $id"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>'
-        '<p:spPr><a:xfrm><a:off x="${x(l.box.left)}" y="${y(l.box.top)}"/><a:ext cx="${len(l.box.width)}" cy="${len(l.box.height)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>'
-        '<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr"><a:noAutofit/></a:bodyPr><a:lstStyle/>'
-        '<a:p><a:pPr algn="${l.rtl ? 'r' : 'l'}"${l.rtl ? ' rtl="1"' : ''}/>$runs</a:p></p:txBody></p:sp>',
-      );
+    String run(StyledRun r) =>
+        '<a:r><a:rPr lang="${rtl.hasMatch(r.text) ? 'ar-SA' : 'en-US'}" sz="${(r.size * k * 100).round().clamp(100, 400000)}" b="${r.bold ? 1 : 0}" i="${r.italic ? 1 : 0}" dirty="0">'
+        '<a:solidFill><a:srgbClr val="${_hex(r.argb)}"/></a:solidFill><a:latin typeface="${_esc(r.font)}"/><a:cs typeface="${_esc(r.font)}"/></a:rPr>'
+        '<a:t>${_esc(r.text.replaceAll('\t', '    '))}</a:t></a:r>';
+    var id = 2;
+    for (final l in page.lines) {
+      // A line with wide gaps (label ⟶ value, columns) becomes one text box per part, each where the PDF drew it.
+      final parts = <(double, List<StyledRun>)>[(l.box.left, [])];
+      for (final r in l.runs) {
+        final pieces = l.rtl || l.tabs.isEmpty ? [r.text] : r.text.split('\t');
+        for (final (n, t) in pieces.indexed) {
+          if (n > 0 && parts.length - 1 < l.tabs.length) parts.add((l.tabs[parts.length - 1], []));
+          if (t.isNotEmpty) parts.last.$2.add(r.withText(t));
+        }
+      }
+      for (final (n, (left, runs)) in parts.indexed) {
+        if (runs.isEmpty) continue;
+        final right = n + 1 < parts.length ? parts[n + 1].$1 : l.box.right;
+        id++;
+        shapes.write(
+          '<p:sp><p:nvSpPr><p:cNvPr id="$id" name="Text $id"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>'
+          '<p:spPr><a:xfrm><a:off x="${x(left)}" y="${y(l.box.top)}"/><a:ext cx="${len(right - left)}" cy="${len(l.box.height)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>'
+          '<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr"><a:noAutofit/></a:bodyPr><a:lstStyle/>'
+          '<a:p><a:pPr algn="${l.rtl ? 'r' : 'l'}"${l.rtl ? ' rtl="1"' : ''}/>${runs.map(run).join()}</a:p></p:txBody></p:sp>',
+        );
+      }
     }
     files['ppt/slides/slide$i.xml'] =
         '$_xmlHead<p:sld $ns><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>$shapes'
