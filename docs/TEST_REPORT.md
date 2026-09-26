@@ -71,3 +71,29 @@ These are the pre-existing 9 plus 3 new. The new ones cover:
 Release APK checks on the emulator (x86_64 release build): splash intro with wordmark; tool cards two lines + info buttons (own TalkBack nodes) + info sheet; Popular Tools order; Header & Footer 3 zones with live preview, applied and saved to `Documents/Paperly/PDF` (file listed with adb, success message "Saved to Documents/Paperly/PDF"); Sign PDF large pad, vertical strokes don't scroll, Place → placing layout with handles, drag moves, Delete → back to the pad; Redact preview box draw/select/Delete/"Apply 1 redaction". Found and fixed during this run: resize handles on boxes that are small on screen picked the wrong handle (box collapsed); grid card badge overlapped the info icon; grid descriptions cut at two lines.
 
 Not verified on a device this time: Add Link text selection by hand, AI Study screen end to end in the app, live camera scanning, Android 7–9 folder picker.
+
+# Release readiness and conversion-fidelity pass (2026-09-26, evening)
+
+| Suite | Result |
+|---|---|
+| `dart format .` | done at the project's 200-column width (`formatter: page_width: 200` in analysis_options.yaml) |
+| `flutter analyze` | clean |
+| Host unit + widget tests | **223 passed**. New: `pdf_to_office_fidelity_test.dart` (side-by-side blocks, shapes behind text, borderless tables on the PDF's columns, right-aligned amounts, tab stops, European amounts in Excel, and end to end through the host PDFium library: coloured band, amounts table, layout grid, transparent signature), `insights_test.dart` (prompt/schema, one request per short document, whole-document coverage + merge, invented pages dropped, empty results), `show_in_folder_test.dart` (button only when the file is in the visible folder; opens that folder), header/footer: every font in regular and bold exported and read back with its font name, Popular Tools without Compress/Split |
+| PDF → Word acceptance (Word 16 via COM, read-only) | the Kachouri invoice (from the screenshots) converted by the app's converter: green area, grey box, rules, header grid (address beside invoice details), items table, totals, bank lines and stamp at their places, fonts/sizes/colours; Word opens it without repair (1 page, shapes, tables in text boxes). A generated text report (heading band, justified paragraphs, shaded table, "Page X of Y" footer): 2 pages as in the PDF, paragraphs reflow, amounts right-aligned |
+| PDF → Word on the device (emulator) | the signed invoice converted on the phone → `Documents/Paperly/Word/FACTURE_test signed.docx`, rendered in Word: same layout as on the PC, the drawn signature transparent (no black box) |
+| Live backend | `insights` people / timeline / terms answer with chunk (page) references; timeline dates quoted as written after a prompt fix; `/v1/convert/capabilities` still empty (no converter configured) |
+| Release APK | `dist/Paperly-1.0.0-release-arm64.apk` signed with the upload key (`CN=Paperly Upload Key`, APK Signature Scheme v2), targetSdk 36, not debuggable, arm64-v8a only, no FOREGROUND_SERVICE |
+
+Emulator checks (x86_64 release build, same signing): splash wordmark; Home Quick Actions exactly Scan, Open PDF,
+Sign, Edit PDF, Extract Pages, all five on screen; Popular Tools without Compress/Split; Sign PDF → "Saved to
+Documents/Paperly/Signed" → file present in `/sdcard/Documents/Paperly/Signed` (488 KB) → **Show in folder** opens the
+system Files app at Documents › Paperly › Signed; Header & Footer: tapping Text scrolls to "Enter footer text",
+focuses it and opens the keyboard; the font picker shows each font in its own face; Montserrat Bold in the preview
+and in the exported PDF (`Documents/Paperly/PDF`, font read back from the file); Document Insights: all 8 actions
+shown with Paperly AI on; People & organizations, Document timeline and Key terms & clauses return items with
+"Page N" links on the invoice. Found and fixed: an empty insight result showed an error; the fifth quick action was
+cut off at 412 dp; the Bold chip stretched full width; floating tables pushed nearby text in Word (now text boxes).
+
+Known limits seen: the text the AI reads comes from the page's text layer, which merges columns on some layouts
+(the invoice's postcode "1145" next to a date line; the model then called it a time). Curved vector drawings
+(charts, logos drawn as paths) are not redrawn in Word.

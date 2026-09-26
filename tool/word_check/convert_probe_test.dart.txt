@@ -1,0 +1,39 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:paperly/core/conversion/pdf_layout.dart';
+import 'package:paperly/core/conversion/pdf_to_office.dart';
+import 'package:paperly/core/pdf/pdf_ops.dart';
+import 'package:pdfrx/pdfrx.dart';
+
+void main() {
+  test('probe', () async {
+    Pdfrx.pdfiumModulePath = r'F:\claude\paperly\build\native_assets\windows\pdfium.dll';
+    await pdfrxInitialize();
+    final dir = Platform.environment['PROBE_DIR']!;
+    for (final name in Platform.environment['PROBE_FILES']!.split(',')) {
+      final f = File('$dir/$name.pdf');
+      final layout = await readPdfLayout(f);
+      for (final (i, p) in layout.pages.indexed) {
+        // ignore: avoid_print
+        print('page $i ${p.width}x${p.height} blocks=${p.blocks.length} shapes=${p.shapes.length} margins ${p.left} ${p.top} ${p.right} ${p.bottom}');
+        for (final s in p.shapes.take(40)) {
+          // ignore: avoid_print
+          print('  shape ${s.box} fill=${s.fill?.toRadixString(16)} stroke=${s.stroke?.toRadixString(16)} w=${s.strokeWidth}');
+        }
+        for (final b in p.blocks) {
+          // ignore: avoid_print
+          print('  ${b.runtimeType} ${b.box} floating=${b.floating} ${b is LayoutTable ? b.rows : (b is LayoutParagraph ? b.runs.map((r) => r.text).join('|') : '')}');
+        }
+      }
+      final doc = await PdfDocument.openFile(f.path);
+      for (var i = 0; i < doc.pages.length && i < 3; i++) {
+        final r = await renderPageBgra(doc.pages[i], 110);
+        File('$dir/$name-pdf-${i + 1}.png').writeAsBytesSync(await encodeBgra(r.bgra, r.width, r.height, png: true));
+      }
+      await doc.dispose();
+      File('$dir/$name.docx').writeAsBytesSync(await pdfToDocx(f));
+      File('$dir/$name.pptx').writeAsBytesSync(await pdfToPptx(f));
+    }
+  }, timeout: const Timeout(Duration(minutes: 5)));
+}
