@@ -365,13 +365,13 @@ Uint8List writeLayoutDocx(
     const edges = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'];
     final borders = t.borders ? '<w:tblBorders>${edges.map((e) => '<w:$e w:val="single" w:sz="4" w:space="0" w:color="8C8C8C"/>').join()}</w:tblBorders>' : '';
     final rows = StringBuffer();
-    for (final r in t.rows) {
+    for (final (ri, r) in t.rows.indexed) {
       rows.write('<w:tr>');
       for (var c = 0; c < cols; c++) {
         final cell = c < r.length ? r[c] : '';
         rows.write(
           '<w:tc><w:tcPr><w:tcW w:w="${_twip(widths[c])}" w:type="dxa"/></w:tcPr><w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr>'
-          '${cell.isEmpty ? '' : run(StyledRun(cell, size: t.size))}</w:p></w:tc>',
+          '${cell.isEmpty ? '' : run(StyledRun(cell, size: t.size, font: t.font, bold: ri == 0 && t.boldHeader))}</w:p></w:tc>',
         );
       }
       rows.write('</w:tr>');
@@ -409,6 +409,29 @@ Uint8List writeLayoutDocx(
       '<w:pgMar w:top="${_twip(p.top)}" w:right="${_twip(p.right)}" w:bottom="${_twip(p.bottom)}" w:left="${_twip(p.left)}" w:header="${_twip(headerDistance)}" w:footer="${_twip(footerDistance)}" w:gutter="0"/></w:sectPr>';
 
   bool sameSize(LayoutPage a, LayoutPage b) => (a.width - b.width).abs() < 1 && (a.height - b.height).abs() < 1;
+  final sectionOf = <LayoutPage, LayoutPage>{};
+  for (var i = 0; i < pages.length;) {
+    var j = i + 1;
+    while (j < pages.length && sameSize(pages[i], pages[j])) {
+      j++;
+    }
+    final sect = pages.sublist(i, j);
+    final top = sect.map((p) => p.top).reduce(math.min);
+    final merged = LayoutPage(
+      pages[i].width,
+      pages[i].height,
+      const [],
+      const [],
+      left: sect.map((p) => p.left).reduce(math.min),
+      right: sect.map((p) => p.right).reduce(math.min),
+      top: top,
+      bottom: math.min(sect.map((p) => p.bottom).reduce(math.min), math.max(top, 72.0)),
+    );
+    for (final p in sect) {
+      sectionOf[p] = merged;
+    }
+    i = j;
+  }
   final body = StringBuffer();
   var sectionStart = pages.isEmpty ? null : pages.first;
   for (final (i, pg) in pages.indexed) {
@@ -416,7 +439,7 @@ Uint8List writeLayoutDocx(
       if (sameSize(pages[i - 1], pg)) {
         body.write('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
       } else {
-        body.write('<w:p><w:pPr>${sectPr(sectionStart!)}</w:pPr></w:p>'); // section break: the next page has another size
+        body.write('<w:p><w:pPr>${sectPr(sectionOf[sectionStart!]!)}</w:pPr></w:p>'); // section break: the next page has another size
         sectionStart = pg;
       }
     }
@@ -437,7 +460,7 @@ Uint8List writeLayoutDocx(
       'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="$_rt" '
       'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
       'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
-  files['word/document.xml'] = '$_xmlHead<w:document $ns><w:body>$body${pages.isEmpty ? '' : sectPr(sectionStart!)}</w:body></w:document>';
+  files['word/document.xml'] = '$_xmlHead<w:document $ns><w:body>$body${pages.isEmpty ? '' : sectPr(sectionOf[sectionStart!]!)}</w:body></w:document>';
   if (header.isNotEmpty) {
     files['word/header1.xml'] = '$_xmlHead<w:hdr $ns>${header.map((p) => para(p, 0)).join()}</w:hdr>';
     rels.write('<Relationship Id="rIdHdr" Type="$_rt/header" Target="header1.xml"/>');

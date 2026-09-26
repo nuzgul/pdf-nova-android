@@ -68,8 +68,8 @@ class MainActivity : FlutterFragmentActivity() {
                         }
                         ocrExecutor.execute {
                             try {
-                                val shown = if (tree != null) PublicStorage.publishToTree(this, Uri.parse(tree), dir, File(path), name, mime)
-                                            else PublicStorage.publish(this, File(path), name, mime, dir)
+                                val shown = if (tree != null) PublicStorage.publishToTree(this@MainActivity, Uri.parse(tree), dir, File(path), name, mime)
+                                            else PublicStorage.publish(this@MainActivity, File(path), name, mime, dir)
                                 runOnUiThread { result.success(shown) }
                             } catch (e: Exception) {
                                 runOnUiThread { result.error("save", e.javaClass.simpleName, null) }
@@ -88,14 +88,14 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                     "folderAccess" -> {
                         val tree = call.argument<String>("tree") ?: return@setMethodCallHandler result.error("args", "missing", null)
-                        result.success(PublicStorage.hasAccess(this, Uri.parse(tree)))
+                        result.success(PublicStorage.hasAccess(this@MainActivity, Uri.parse(tree)))
                     }
                     "migrateFolder" -> {
                         val from = call.argument<String>("from")
                         val to = call.argument<String>("to")
                         if (from == null || to == null || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) return@setMethodCallHandler result.success(0)
                         ocrExecutor.execute {
-                            val n = try { PublicStorage.migrate(this, from, to) } catch (e: Exception) { 0 }
+                            val n = try { PublicStorage.migrate(this@MainActivity, from, to) } catch (e: Exception) { 0 }
                             runOnUiThread { result.success(n) }
                         }
                     }

@@ -64,10 +64,12 @@ class LayoutParagraph extends LayoutBlock {
 }
 
 class LayoutTable extends LayoutBlock {
-  const LayoutTable(super.box, this.rows, {this.size = 10, this.borders = true});
+  const LayoutTable(super.box, this.rows, {this.size = 10, this.borders = true, this.font = 'Arial', this.boldHeader = false});
   final List<List<String>> rows;
   final double size;
   final bool borders; // false: text laid out in columns, not a real table
+  final String font;
+  final bool boldHeader; // the first row is bold in the PDF
 }
 
 class LayoutImage extends LayoutBlock {
@@ -282,7 +284,11 @@ LayoutPage layoutPage(double width, double height, List<TextPiece> pieces, {List
     final avg = cells.isEmpty ? 0 : cells.map((c) => c.length).reduce((a, b) => a + b) / cells.length;
     final inside = body.where((l) => t.box.inflate(1).contains(l.box.center)).toList();
     final size = inside.isEmpty ? 10.0 : inside.map((l) => l.size).reduce(math.min);
-    tables.add(LayoutTable(t.box, t.rows, size: size, borders: !(t.rows.first.length == 2 && avg > 40)));
+    final fonts = [for (final l in inside) for (final r in l.runs) r.font];
+    final font = fonts.isEmpty ? 'Arial' : (fonts.toSet().toList()..sort((a, b) => fonts.where((f) => f == b).length.compareTo(fonts.where((f) => f == a).length))).first;
+    final topRow = inside.where((l) => (l.box.center.dy - inside.first.box.center.dy).abs() < l.box.height / 2);
+    final boldHeader = inside.length > topRow.length && topRow.every((l) => l.allBold) && inside.any((l) => !l.allBold);
+    tables.add(LayoutTable(t.box, t.rows, size: size, borders: !(t.rows.first.length == 2 && avg > 40), font: font, boldHeader: boldHeader));
   }
   final text = [
     for (final l in body)
