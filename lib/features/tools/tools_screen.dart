@@ -74,14 +74,21 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
                         children: [
                           Semantics(
                             header: true,
-                            child: Text(l.toolsTitle, style: PType.displayLg.copyWith(color: c.textPrimary, fontSize: 30)),
+                            child: PaperlyFitText(l.toolsTitle, maxLines: 2, minScale: .75, style: PType.displayLg.copyWith(color: c.textPrimary, fontSize: 30)),
                           ),
                           const SizedBox(height: 4),
-                          Text(l.toolsSubtitle(allTools.length), style: PType.bodyMd.copyWith(color: c.textSecondary)),
+                          PaperlyFitText(l.toolsSubtitle(allTools.length), maxLines: 3, style: PType.bodyMd.copyWith(color: c.textSecondary)),
                         ],
                       ),
                     ),
-                    PaperlyTag(l.toolsProFree, tone: TagTone.brand),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      flex: 0,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .34),
+                        child: PaperlyTag(l.toolsProFree, tone: TagTone.brand),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: PSpace.md),
@@ -91,19 +98,12 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
             ),
           ),
           SliverToBoxAdapter(
-            child: SizedBox(
-              height: 48,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: PSpace.margin),
-                children: [
-                  for (final ch in _Chip.values)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: PaperlyFilterChip(label: ch == _Chip.all ? '${_chipLabel(ch)} (${allTools.length})' : _chipLabel(ch), selected: _chip == ch, onTap: () => setState(() => _chip = ch)),
-                    ),
-                ],
-              ),
+            child: PaperlyHScroll(
+              padding: const EdgeInsets.symmetric(horizontal: PSpace.margin),
+              children: [
+                for (final ch in _Chip.values)
+                  PaperlyFilterChip(label: ch == _Chip.all ? '${_chipLabel(ch)} (${allTools.length})' : _chipLabel(ch), selected: _chip == ch, onTap: () => setState(() => _chip = ch)),
+              ],
             ),
           ),
           if (visible.isEmpty)

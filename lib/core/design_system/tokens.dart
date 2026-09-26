@@ -145,11 +145,83 @@ class PaperlyColors extends ThemeExtension<PaperlyColors> {
     pageBackdrop: Color(0xFF131A29),
   );
 
+  /// The same palette with another accent (Settings → Appearance → Accent tint). Only the interface accent
+  /// changes (buttons, selection, chips, icons, switches, highlights); document content is never recoloured.
+  PaperlyColors withAccent(PaperlyAccent a) {
+    if (a == PaperlyAccent.indigo) return this;
+    final v = identical(this, dark) || canvas == dark.canvas ? a.dark : a.light;
+    return PaperlyColors(
+      canvas: canvas,
+      card: card,
+      container: container,
+      containerHigh: containerHigh,
+      border: border,
+      divider: divider,
+      textPrimary: textPrimary,
+      textSecondary: textSecondary,
+      textTertiary: textTertiary,
+      disabled: disabled,
+      brand: v.brand,
+      brandStrong: v.brandStrong,
+      brandOn: brandOn,
+      iris: v.iris,
+      brandTint: v.brandTint,
+      aiTint: v.aiTint,
+      aiOn: v.aiOn,
+      success: success,
+      successTint: successTint,
+      successOn: successOn,
+      warning: warning,
+      warningTint: warningTint,
+      warningOn: warningOn,
+      error: error,
+      errorTint: errorTint,
+      premium: premium,
+      premiumTint: premiumTint,
+      glass: glass,
+      glassBorder: glassBorder,
+      shadow: shadow,
+      scrim: scrim,
+      pageBackdrop: pageBackdrop,
+    );
+  }
+
   @override
   PaperlyColors copyWith() => this;
 
   @override
   PaperlyColors lerp(PaperlyColors? other, double t) => t < .5 ? this : (other ?? this);
+}
+
+typedef AccentSet = ({Color brand, Color brandStrong, Color iris, Color brandTint, Color aiTint, Color aiOn});
+
+/// Interface accents. Indigo is Paperly's own; the others keep the same contrast steps (600/700 on light,
+/// 400/600 on dark) so text and controls stay readable in both themes.
+enum PaperlyAccent {
+  indigo(
+    light: (brand: Color(0xFF4F46E5), brandStrong: Color(0xFF3525CD), iris: Color(0xFF7C6EE6), brandTint: Color(0xFFE2DFFF), aiTint: Color(0xFFEEF2FF), aiOn: Color(0xFF4F46E5)),
+    dark: (brand: Color(0xFF8B85FF), brandStrong: Color(0xFF4F46E5), iris: Color(0xFF9D92FF), brandTint: Color(0xFF2B2870), aiTint: Color(0x265B4DFF), aiOn: Color(0xFFC3C0FF)),
+  ),
+  violet(
+    light: (brand: Color(0xFF7C3AED), brandStrong: Color(0xFF6D28D9), iris: Color(0xFFA78BFA), brandTint: Color(0xFFEDE9FE), aiTint: Color(0xFFF5F3FF), aiOn: Color(0xFF6D28D9)),
+    dark: (brand: Color(0xFFA78BFA), brandStrong: Color(0xFF7C3AED), iris: Color(0xFFC4B5FD), brandTint: Color(0xFF3B2A6B), aiTint: Color(0x267C3AED), aiOn: Color(0xFFDDD6FE)),
+  ),
+  emerald(
+    light: (brand: Color(0xFF059669), brandStrong: Color(0xFF047857), iris: Color(0xFF34D399), brandTint: Color(0xFFD1FAE5), aiTint: Color(0xFFECFDF5), aiOn: Color(0xFF047857)),
+    dark: (brand: Color(0xFF34D399), brandStrong: Color(0xFF059669), iris: Color(0xFF6EE7B7), brandTint: Color(0xFF064E3B), aiTint: Color(0x26059669), aiOn: Color(0xFFA7F3D0)),
+  ),
+  blue(
+    light: (brand: Color(0xFF2563EB), brandStrong: Color(0xFF1D4ED8), iris: Color(0xFF60A5FA), brandTint: Color(0xFFDBEAFE), aiTint: Color(0xFFEFF6FF), aiOn: Color(0xFF1D4ED8)),
+    dark: (brand: Color(0xFF60A5FA), brandStrong: Color(0xFF2563EB), iris: Color(0xFF93C5FD), brandTint: Color(0xFF1E3A8A), aiTint: Color(0x262563EB), aiOn: Color(0xFFBFDBFE)),
+  ),
+  rose(
+    light: (brand: Color(0xFFE11D48), brandStrong: Color(0xFFBE123C), iris: Color(0xFFFB7185), brandTint: Color(0xFFFFE4E6), aiTint: Color(0xFFFFF1F2), aiOn: Color(0xFFBE123C)),
+    dark: (brand: Color(0xFFFB7185), brandStrong: Color(0xFFE11D48), iris: Color(0xFFFDA4AF), brandTint: Color(0xFF4C0519), aiTint: Color(0x26E11D48), aiOn: Color(0xFFFECDD3)),
+  );
+
+  const PaperlyAccent({required this.light, required this.dark});
+  final AccentSet light;
+  final AccentSet dark;
 }
 
 /// 4px sub-grid, 8px rhythm.
@@ -208,7 +280,7 @@ abstract final class PShadow {
     BoxShadow(color: c.shadow.withValues(alpha: .06), blurRadius: 24, offset: const Offset(0, 8), spreadRadius: -4),
   ];
   static List<BoxShadow> modal(PaperlyColors c) => [BoxShadow(color: c.shadow.withValues(alpha: .16), blurRadius: 36, offset: const Offset(0, 16), spreadRadius: -8)];
-  static List<BoxShadow> bloom(PaperlyColors c) => [BoxShadow(color: const Color(0xFF4F46E5).withValues(alpha: .35), blurRadius: 20, offset: const Offset(0, 8), spreadRadius: -4)];
+  static List<BoxShadow> bloom(PaperlyColors c) => [BoxShadow(color: c.brand.withValues(alpha: .35), blurRadius: 20, offset: const Offset(0, 8), spreadRadius: -4)];
 }
 
 extension PaperlyThemeX on BuildContext {

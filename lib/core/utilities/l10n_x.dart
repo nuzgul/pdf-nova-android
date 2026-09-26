@@ -68,6 +68,7 @@ String failureMessage(AppLocalizations l, Object error) {
 String categoryLabel(AppLocalizations l, String? c) => switch (c) {
   'receipts' => l.categoryReceipts,
   'invoices' => l.categoryInvoices,
+  'tax' => l.categoryTax,
   'contracts' => l.categoryContracts,
   'id_documents' => l.categoryIdDocuments,
   'school' => l.categorySchool,

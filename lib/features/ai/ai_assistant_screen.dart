@@ -37,9 +37,10 @@ class _Turn {
 /// Works fully on-device (extraction and retrieval with real page numbers) and, only when a cloud model is
 /// configured *and* the user opted in, sends the relevant passages for written answers.
 class AiAssistantScreen extends ConsumerStatefulWidget {
-  const AiAssistantScreen({super.key, this.docIds = const [], this.task = AiTask.ask});
+  const AiAssistantScreen({super.key, this.docIds = const [], this.task = AiTask.ask, this.start});
   final List<String> docIds;
   final AiTask task;
+  final String? start; // Home shortcut to run once the document is read: risks | dates | amounts
   @override
   ConsumerState<AiAssistantScreen> createState() => _AiAssistantScreenState();
 }
@@ -108,6 +109,16 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
         default:
           break;
       }
+      if (!mounted) return;
+      final l = context.l10n;
+      switch (widget.start) {
+        case 'risks':
+          _ask(l.aiPromptRisks, label: l.aiKeyRisks);
+        case 'dates':
+          _find(_dateRe, l.aiFindDates);
+        case 'amounts':
+          _find(_amountRe, l.aiFindAmounts);
+      }
     } catch (e) {
       if (mounted) setState(() => _loadError = e);
     }
@@ -132,12 +143,12 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
     _scrollDown();
   }
 
-  Future<void> _ask(String question) async {
+  Future<void> _ask(String question, {String? label}) async {
     final corpus = _corpus;
     if (corpus == null || question.trim().isEmpty) return;
     _input.clear();
     final p = _provider;
-    final turn = _Turn(question);
+    final turn = _Turn(question, label: label);
     await _run(turn, () async {
       turn.answer = corpus.names.length > 1
           ? await p.askAcrossDocuments(corpus, question, locale: _locale)
@@ -303,15 +314,15 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
                 else ...[
                   Text(l.aiInsights, style: PType.labelLg.copyWith(color: c.textSecondary)),
                   const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                  // Two rows that scroll sideways together, so a growing list of actions stays compact.
+                  PaperlyHScroll(
+                    rows: 2,
                     children: [
                       _chip(Icons.summarize_outlined, l.aiSummarize, _summarize),
                       _chip(Icons.checklist_rounded, l.toolTasks, _extractTasks),
                       _chip(Icons.event_outlined, l.aiFindDates, () => _find(_dateRe, l.aiFindDates)),
                       _chip(Icons.payments_outlined, l.aiFindAmounts, () => _find(_amountRe, l.aiFindAmounts)),
-                      if (cloud) _chip(Icons.warning_amber_rounded, l.aiKeyRisks, () => _ask(l.aiPromptRisks)),
+                      if (cloud) _chip(Icons.warning_amber_rounded, l.aiKeyRisks, () => _ask(l.aiPromptRisks, label: l.aiKeyRisks)),
                       if (cloud) _chip(Icons.groups_outlined, l.aiPeopleOrgs, () => _insights(InsightKind.people, l.aiPeopleOrgs)),
                       if (cloud) _chip(Icons.timeline_rounded, l.aiTimeline, () => _insights(InsightKind.timeline, l.aiTimeline)),
                       if (cloud) _chip(Icons.gavel_rounded, l.aiKeyTerms, () => _insights(InsightKind.terms, l.aiKeyTerms)),
@@ -366,7 +377,8 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
       borderRadius: BorderRadius.circular(PRadius.pill),
       semanticLabel: label,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        constraints: const BoxConstraints(minHeight: 40),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: c.card,
           borderRadius: BorderRadius.circular(PRadius.pill),
@@ -375,9 +387,9 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 18, color: c.brand),
-            const SizedBox(width: 8),
-            Text(label, style: PType.labelLg.copyWith(fontWeight: FontWeight.w600)),
+            Icon(icon, size: 16, color: c.brand),
+            const SizedBox(width: 6),
+            Text(label, maxLines: 1, style: PType.labelLg.copyWith(fontWeight: FontWeight.w600)),
           ],
         ),
       ),

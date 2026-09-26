@@ -384,28 +384,10 @@ abstract class AppLocalizations {
   /// **'No account needed. Your documents stay on this device unless you choose a cloud feature.'**
   String get profileNoAccount;
 
-  /// No description provided for @homeGreetingMorning.
-  ///
-  /// In en, this message translates to:
-  /// **'Good morning'**
-  String get homeGreetingMorning;
-
-  /// No description provided for @homeGreetingAfternoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Good afternoon'**
-  String get homeGreetingAfternoon;
-
-  /// No description provided for @homeGreetingEvening.
-  ///
-  /// In en, this message translates to:
-  /// **'Good evening'**
-  String get homeGreetingEvening;
-
   /// No description provided for @homeSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search documents, scans, notes…'**
+  /// **'Search documents, tools, scans...'**
   String get homeSearchHint;
 
   /// No description provided for @homeQuickActions.
@@ -455,12 +437,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Summarize complex files, extract clauses, or ask questions about any document.'**
   String get homeAskBody;
-
-  /// No description provided for @homeAskSummarize.
-  ///
-  /// In en, this message translates to:
-  /// **'Summarize document'**
-  String get homeAskSummarize;
 
   /// No description provided for @homeAskActions.
   ///
@@ -4509,7 +4485,7 @@ abstract class AppLocalizations {
   /// No description provided for @ocrOnDevice.
   ///
   /// In en, this message translates to:
-  /// **'Runs on this device — nothing is uploaded. English and French use Google ML Kit; Arabic uses Tesseract.'**
+  /// **'Runs on this device — nothing is uploaded. English, French, Spanish, German and Italian are read by Google ML Kit\'s Latin-script recognizer; Arabic by Tesseract.'**
   String get ocrOnDevice;
 
   /// No description provided for @ocrVerified.
@@ -4980,29 +4956,11 @@ abstract class AppLocalizations {
   /// **'Apply & save'**
   String get signApply;
 
-  /// No description provided for @signSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved'**
-  String get signSaved;
-
-  /// No description provided for @signDraw.
-  ///
-  /// In en, this message translates to:
-  /// **'Draw new'**
-  String get signDraw;
-
   /// No description provided for @signType.
   ///
   /// In en, this message translates to:
   /// **'Type'**
   String get signType;
-
-  /// No description provided for @signImport.
-  ///
-  /// In en, this message translates to:
-  /// **'Import photo'**
-  String get signImport;
 
   /// No description provided for @signClear.
   ///
@@ -7194,18 +7152,6 @@ abstract class AppLocalizations {
   /// **'Redactions applied'**
   String get redactDone;
 
-  /// No description provided for @signKeepShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Save for reuse'**
-  String get signKeepShort;
-
-  /// No description provided for @signDateChip.
-  ///
-  /// In en, this message translates to:
-  /// **'Add date'**
-  String get signDateChip;
-
   /// No description provided for @signAddSignature.
   ///
   /// In en, this message translates to:
@@ -7679,6 +7625,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Term'**
   String get aiTypeTerm;
+
+  /// No description provided for @ocrAutoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Detects Arabic, Latin-script and mixed Arabic/Latin pages by itself.'**
+  String get ocrAutoNote;
+
+  /// No description provided for @ocrArabicNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Read with Tesseract (Arabic and English on the same page).'**
+  String get ocrArabicNote;
+
+  /// No description provided for @ocrLatinNote.
+  ///
+  /// In en, this message translates to:
+  /// **'English, French, Spanish, German and Italian share one Latin-script recognizer: any of them reads all five.'**
+  String get ocrLatinNote;
+
+  /// No description provided for @ocrPagesWithoutText.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page had no readable text and stays image-only.} other{{count} pages had no readable text and stay image-only.}}'**
+  String ocrPagesWithoutText(int count);
+
+  /// No description provided for @scanNotSearchableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF isn\'t searchable'**
+  String get scanNotSearchableTitle;
+
+  /// No description provided for @scanOcrNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'No text was recognized on the scanned pages, so the scan was saved without a text layer. Try again with better light, or choose the document\'s language.'**
+  String get scanOcrNoText;
+
+  /// No description provided for @scanOcrFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Text was recognized but could not be added as a searchable layer, so the scan was saved without it. Run Searchable PDF on it to try again.'**
+  String get scanOcrFailed;
+
+  /// No description provided for @qaImportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Import PDF'**
+  String get qaImportPdf;
+
+  /// No description provided for @qaScanSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera & OCR'**
+  String get qaScanSub;
+
+  /// No description provided for @qaImportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud & Device'**
+  String get qaImportSub;
+
+  /// No description provided for @qaEditSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit text & objects'**
+  String get qaEditSub;
+
+  /// No description provided for @qaToolsSuite.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools Suite'**
+  String get qaToolsSuite;
+
+  /// No description provided for @qaToolsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 utility} other{{count} utilities}}'**
+  String qaToolsCount(int count);
+
+  /// No description provided for @homeAiStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Study'**
+  String get homeAiStudy;
+
+  /// No description provided for @categoryTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax & Fiscal'**
+  String get categoryTax;
+
+  /// No description provided for @filesViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get filesViewAll;
+
+  /// No description provided for @filesAllFoldersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All folders'**
+  String get filesAllFoldersTitle;
+
+  /// No description provided for @searchFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get searchFolders;
+
+  /// No description provided for @searchDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get searchDocuments;
+
+  /// No description provided for @settingsAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent tint'**
+  String get settingsAccent;
+
+  /// No description provided for @accentIndigo.
+  ///
+  /// In en, this message translates to:
+  /// **'Paperly Indigo'**
+  String get accentIndigo;
+
+  /// No description provided for @accentViolet.
+  ///
+  /// In en, this message translates to:
+  /// **'Violet'**
+  String get accentViolet;
+
+  /// No description provided for @accentEmerald.
+  ///
+  /// In en, this message translates to:
+  /// **'Emerald'**
+  String get accentEmerald;
+
+  /// No description provided for @accentBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get accentBlue;
+
+  /// No description provided for @accentRose.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose'**
+  String get accentRose;
+
+  /// No description provided for @settingsAppLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric app lock'**
+  String get settingsAppLock;
+
+  /// No description provided for @settingsAppLockSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Require fingerprint or face unlock when Paperly opens. Your screen lock works as a fallback.'**
+  String get settingsAppLockSub;
+
+  /// No description provided for @settingsAppLockCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'No fingerprint or face is set up: Paperly will ask for your screen lock (PIN, pattern or password).'**
+  String get settingsAppLockCredential;
+
+  /// No description provided for @settingsAppLockNotEnrolled.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a fingerprint, face or screen lock in Android settings to use this.'**
+  String get settingsAppLockNotEnrolled;
+
+  /// No description provided for @settingsAppLockUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no biometric sensor and no screen lock, so Paperly can\'t be locked.'**
+  String get settingsAppLockUnavailable;
+
+  /// No description provided for @appLockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Paperly'**
+  String get appLockReason;
+
+  /// No description provided for @appLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paperly is locked'**
+  String get appLockTitle;
+
+  /// No description provided for @appLockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with your fingerprint, face or screen lock.'**
+  String get appLockBody;
+
+  /// No description provided for @appLockUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get appLockUnlock;
+
+  /// No description provided for @hfShowPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the whole page'**
+  String get hfShowPage;
+
+  /// No description provided for @hfZoomHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom to the header'**
+  String get hfZoomHeader;
+
+  /// No description provided for @hfZoomFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom to the footer'**
+  String get hfZoomFooter;
+
+  /// No description provided for @signVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault'**
+  String get signVault;
+
+  /// No description provided for @signDrawTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get signDrawTab;
+
+  /// No description provided for @signImageTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get signImageTab;
+
+  /// No description provided for @signImageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo or image of your signature. Paperly trims the empty margins around it.'**
+  String get signImageBody;
+
+  /// No description provided for @signRemoveBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove white background'**
+  String get signRemoveBackground;
+
+  /// No description provided for @signRemoveBackgroundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper becomes transparent; the ink keeps its colour'**
+  String get signRemoveBackgroundBody;
+
+  /// No description provided for @signChooseImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose image'**
+  String get signChooseImage;
+
+  /// No description provided for @signAutoSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-save to vault'**
+  String get signAutoSave;
+
+  /// No description provided for @signAutoSaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New signatures are kept for one-tap reuse'**
+  String get signAutoSaveBody;
+
+  /// No description provided for @signDateStamp.
+  ///
+  /// In en, this message translates to:
+  /// **'Include date stamp'**
+  String get signDateStamp;
+
+  /// No description provided for @signDateStampBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s date under the signature'**
+  String get signDateStampBody;
+
+  /// No description provided for @signVaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved signatures'**
+  String get signVaultTitle;
+
+  /// No description provided for @signVaultPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'On device'**
+  String get signVaultPrivate;
+
+  /// No description provided for @signDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get signDefault;
+
+  /// No description provided for @signSetDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as default'**
+  String get signSetDefault;
+
+  /// No description provided for @adPanelNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads keep Paperly free'**
+  String get adPanelNote;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -14,7 +14,11 @@ import '../../core/providers.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../app/app_lock_gate.dart';
+import '../../core/ocr/ocr_service.dart';
+import '../../core/security/app_lock.dart';
 import '../files/document_thumbnail.dart';
+import '../ocr/ocr_language.dart';
 import '../premium/main_top_bar.dart';
 
 final _docCountProvider = StreamProvider.autoDispose((ref) => ref.watch(documentRepositoryProvider).watchCounts().map((m) => m[DocFilter.all] ?? 0));
@@ -81,7 +85,9 @@ class SettingsScreen extends ConsumerWidget {
       CompressionLevel.balanced => l.compressionBalanced,
       CompressionLevel.maximum => l.compressionMaximum,
     };
-    String ocrLabel(String code) => code == 'auto' ? l.ocrAuto : languageName(l, code);
+    String ocrLabel(String code) => ocrLanguageLabel(l, ocrLanguageFromSetting(code));
+    final lock = ref.watch(lockSupportProvider).value;
+    final canLock = lock == LockSupport.biometrics || lock == LockSupport.deviceCredential;
 
     Widget section(String title, {IconData? icon, String? trailing}) => Padding(
       padding: const EdgeInsets.fromLTRB(4, PSpace.xl, 4, PSpace.gutterSm),
@@ -91,16 +97,24 @@ class SettingsScreen extends ConsumerWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(
+              child: PaperlyFitText(
                 title.toUpperCase(),
+                maxLines: 2,
+                minScale: .8,
                 style: PType.labelMd.copyWith(color: c.textSecondary, letterSpacing: 1.2, fontWeight: FontWeight.w600),
               ),
             ),
           ),
           if (trailing != null)
-            Text(
-              trailing,
-              style: PType.labelMd.copyWith(color: c.successOn, fontWeight: FontWeight.w600),
+            Flexible(
+              flex: 0,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .3),
+                child: PaperlyFitText(
+                  trailing,
+                  style: PType.labelMd.copyWith(color: c.successOn, fontWeight: FontWeight.w600),
+                ),
+              ),
             ),
         ],
       ),
@@ -120,7 +134,7 @@ class SettingsScreen extends ConsumerWidget {
                   children: [
                     Semantics(
                       header: true,
-                      child: Text(l.settingsTitle, style: PType.displayLg.copyWith(color: c.textPrimary, fontSize: 30)),
+                      child: PaperlyFitText(l.settingsTitle, minScale: .7, style: PType.displayLg.copyWith(color: c.textPrimary, fontSize: 30)),
                     ),
                     const SizedBox(height: 4),
                     Text(l.settingsSubtitle, style: PType.bodyMd.copyWith(color: c.textSecondary)),
@@ -135,32 +149,56 @@ class SettingsScreen extends ConsumerWidget {
           PaperlyCard(
             padding: const EdgeInsets.all(PSpace.md),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    const PaperlyBrandMark(size: 56),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(premium ? l.profilePlanPremium : l.profilePlanFree, style: PType.headlineSm.copyWith(color: c.textPrimary)),
-                          Text(premium ? l.settingsPremiumActive : l.profileCredits(credits?.credits ?? AppConfig.freeCreditsOnInstall), style: PType.bodySm.copyWith(color: c.textSecondary)),
-                        ],
-                      ),
-                    ),
-                    PaperlySecondaryButton(label: premium ? l.settingsManage : l.settingsUpgrade, expand: false, foreground: c.brand, onPressed: () => context.push('/premium')),
-                  ],
+                LayoutBuilder(
+                  builder: (context, box) {
+                    final plan = Row(
+                      children: [
+                        const PaperlyBrandMark(size: 48),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              PaperlyFitText(premium ? l.profilePlanPremium : l.profilePlanFree, style: PType.headlineSm.copyWith(color: c.textPrimary)),
+                              Text(premium ? l.settingsPremiumActive : l.profileCredits(credits?.credits ?? AppConfig.freeCreditsOnInstall), style: PType.bodySm.copyWith(color: c.textSecondary)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                    final button = PaperlySecondaryButton(label: premium ? l.settingsManage : l.settingsUpgrade, expand: false, foreground: c.brand, onPressed: () => context.push('/premium'));
+                    // The button goes under the plan when both don't fit side by side (narrow phone, large text).
+                    final roomy = box.maxWidth >= 290 * MediaQuery.textScalerOf(context).scale(14) / 14;
+                    return roomy
+                        ? Row(
+                            children: [
+                              Expanded(child: plan),
+                              const SizedBox(width: 8),
+                              button,
+                            ],
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              plan,
+                              const SizedBox(height: PSpace.sm),
+                              button,
+                            ],
+                          );
+                  },
                 ),
                 const SizedBox(height: PSpace.md),
                 Container(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
                   decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.input)),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _Stat(label: l.settingsStatDocs, value: '$docCount'),
                       _Stat(label: l.settingsStatExports, value: '${credits?.lifetimeExports ?? 0}', color: c.brand),
-                      _Stat(label: l.settingsStatCloud, value: s.aiConsent || s.cloudConversionConsent ? l.settingsStatCloudOn : l.settingsStatCloudValue, color: c.success),
+                      _Stat(label: l.settingsStatCloud, value: s.aiConsent || s.cloudConversionConsent ? l.settingsStatCloudOn : l.settingsStatCloudValue, color: c.success, word: true),
                     ],
                   ),
                 ),
@@ -182,6 +220,13 @@ class SettingsScreen extends ConsumerWidget {
                     (value: ThemeMode.light, label: l.themeLight, icon: Icons.light_mode_outlined),
                     (value: ThemeMode.dark, label: l.themeDark, icon: Icons.dark_mode_outlined),
                   ],
+                ),
+                const SizedBox(height: PSpace.md),
+                const Divider(),
+                const SizedBox(height: PSpace.md),
+                _AccentPicker(
+                  value: s.accent,
+                  onChanged: (a) => ctl.update((s) => s.copyWith(accent: a)),
                 ),
               ],
             ),
@@ -250,9 +295,7 @@ class SettingsScreen extends ConsumerWidget {
                     title: l.settingsOcrLanguage,
                     icon: Icons.translate_rounded,
                     current: s.ocrLanguage,
-                    options: [
-                      for (final code in const ['auto', 'en', 'fr', 'ar']) (code, ocrLabel(code)),
-                    ],
+                    options: [for (final lang in OcrLanguage.values) (lang.name, ocrLabel(lang.name))],
                   );
                   if (v != null) ctl.update((s) => s.copyWith(ocrLanguage: v));
                 },
@@ -284,6 +327,27 @@ class SettingsScreen extends ConsumerWidget {
           section(l.settingsPrivacy, icon: Icons.shield_outlined, trailing: l.settingsLocalFirst),
           PaperlySettingsGroup(
             children: [
+              PaperlySettingsTile(
+                icon: Icons.fingerprint_rounded,
+                iconColor: c.brand,
+                title: l.settingsAppLock,
+                subtitle: switch (lock) {
+                  LockSupport.deviceCredential => l.settingsAppLockCredential,
+                  LockSupport.notEnrolled => l.settingsAppLockNotEnrolled,
+                  LockSupport.unavailable => l.settingsAppLockUnavailable,
+                  _ => l.settingsAppLockSub,
+                },
+                trailing: Switch(
+                  value: s.appLock && canLock,
+                  onChanged: canLock
+                      ? (v) async {
+                          // Turning it on proves the unlock works first, so nobody locks themselves out.
+                          if (v && !await ref.read(appLockAuthProvider).authenticate(l.appLockReason)) return;
+                          ctl.update((s) => s.copyWith(appLock: v));
+                        }
+                      : null,
+                ),
+              ),
               Column(
                 children: [
                   PaperlySettingsTile(
@@ -306,7 +370,7 @@ class SettingsScreen extends ConsumerWidget {
                           Icon(Icons.verified_user_outlined, size: 18, color: c.success),
                           const SizedBox(width: 10),
                           Expanded(
-                            child: Text(l.settingsCloudNote, style: PType.bodySm.copyWith(color: c.textSecondary)),
+                            child: PaperlyFitText(l.settingsCloudNote, maxLines: 12, minScale: .85, style: PType.bodySm.copyWith(color: c.textSecondary)),
                           ),
                         ],
                       ),
@@ -456,28 +520,126 @@ class SettingsScreen extends ConsumerWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value, this.color});
+  const _Stat({required this.label, required this.value, this.color, this.word = false});
   final String label;
   final String value;
   final Color? color;
+  final bool word; // a status word ("On consent"), not a number: smaller, and never broken mid-word
+
   @override
   Widget build(BuildContext context) {
     final c = context.pc;
     return Expanded(
-      child: Column(
-        children: [
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: PType.labelSm.copyWith(color: c.textSecondary),
-          ),
-          const SizedBox(height: 4),
-          Text(value, style: PType.metric.copyWith(fontSize: 20, color: color ?? c.textPrimary)),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Column(
+          children: [
+            PaperlyFitText(
+              label,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              style: PType.labelSm.copyWith(color: c.textSecondary),
+            ),
+            const SizedBox(height: 4),
+            PaperlyFitText(
+              value,
+              maxLines: word ? 2 : 1,
+              minScale: .7,
+              textAlign: TextAlign.center,
+              style: PType.metric.copyWith(fontSize: word ? 15 : 20, color: color ?? c.textPrimary, height: 1.2),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
+
+/// Settings → Appearance → Accent tint: small round swatches; the choice recolours the interface, never documents.
+class _AccentPicker extends StatelessWidget {
+  const _AccentPicker({required this.value, required this.onChanged});
+  final PaperlyAccent value;
+  final ValueChanged<PaperlyAccent> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.pc;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final title = Row(
+      children: [
+        PaperlyIconTile(icon: Icons.brush_rounded, size: 40, color: c.brand),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.settingsAccent, style: PType.titleMd.copyWith(color: c.textPrimary)),
+              Text(accentName(l, value), style: PType.bodySm.copyWith(color: c.textSecondary)),
+            ],
+          ),
+        ),
+      ],
+    );
+    final swatches = Wrap(
+      spacing: 4,
+      children: [
+        for (final a in PaperlyAccent.values)
+          Semantics(
+            button: true,
+            selected: a == value,
+            label: accentName(l, a),
+            excludeSemantics: true,
+            child: InkResponse(
+              onTap: () => onChanged(a),
+              radius: 22,
+              child: SizedBox.square(
+                dimension: 40,
+                child: Center(
+                  child: AnimatedContainer(
+                    duration: PMotion.fast,
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: (dark ? a.dark : a.light).brand,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: a == value ? c.textPrimary.withValues(alpha: .7) : Colors.transparent, width: 2),
+                    ),
+                    child: a == value ? const Icon(Icons.check_rounded, size: 16, color: Colors.white) : null,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, box) => box.maxWidth >= 420
+          ? Row(
+              children: [
+                Expanded(child: title),
+                swatches,
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                title,
+                const SizedBox(height: PSpace.sm),
+                swatches,
+              ],
+            ),
+    );
+  }
+}
+
+String accentName(AppLocalizations l, PaperlyAccent a) => switch (a) {
+  PaperlyAccent.indigo => l.accentIndigo,
+  PaperlyAccent.violet => l.accentViolet,
+  PaperlyAccent.emerald => l.accentEmerald,
+  PaperlyAccent.blue => l.accentBlue,
+  PaperlyAccent.rose => l.accentRose,
+};
 
 class _StorageFootprintTile extends ConsumerStatefulWidget {
   const _StorageFootprintTile();

@@ -16,6 +16,8 @@ import android.widget.FrameLayout
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import com.googlecode.tesseract.android.TessBaseAPI
 import java.io.File
 import java.util.concurrent.Executors
@@ -131,9 +133,27 @@ class MainActivity : FlutterFragmentActivity() {
                         return@execute
                     }
                     api.setPageSegMode(TessBaseAPI.PageSegMode.PSM_AUTO)
-                    api.setImage(File(image))
-                    val hocr = api.getHOCRText(0)
-                    runOnUiThread { result.success(hocr) }
+                    // The Arabic model reads text lines of about 13-24 px well and falls apart above ~25 px (normal
+                    // text on a 300 DPI scan is ~30 px). Measure the page's line height, read the page scaled to
+                    // three line heights in that range, and keep the reading Tesseract is most sure of.
+                    val full = BitmapFactory.decodeFile(image) ?: throw IllegalArgumentException("image")
+                    val lineHeight = medianLineHeight(full)
+                    val scales = listOf(13.0, 18.0, 24.0).map { t -> if (lineHeight != null && lineHeight > t * 1.33) (t / lineHeight).coerceAtLeast(0.12) else 1.0 }.distinct()
+                    var best = "" to 1.0
+                    var bestScore = -1.0
+                    for (scale in scales) {
+                        val bmp = if (scale < 1.0) downscale(full, scale) else full
+                        api.setImage(bmp)
+                        val hocr = api.getHOCRText(0) ?: ""
+                        if (bmp !== full) bmp.recycle()
+                        val score = hocrScore(hocr)
+                        if (score > bestScore) {
+                            best = hocr to scale
+                            bestScore = score
+                        }
+                    }
+                    full.recycle()
+                    runOnUiThread { result.success(mapOf("hocr" to best.first, "scale" to best.second)) }
                 } catch (e: Exception) {
                     runOnUiThread { result.error("ocr", e.javaClass.simpleName, null) }
                 } finally {
@@ -231,5 +251,57 @@ class MainActivity : FlutterFragmentActivity() {
             .replace(Regex("[\\u0000-\\u001f<>:\"|?*]"), "_").trim().trimStart('.')
             .take(120).ifEmpty { "document" }
         return if (base.lowercase().endsWith(".pdf")) base else "$base.pdf"
+    }
+
+    /** [src] scaled by [k] < 1 in halving steps, so each bilinear pass averages its pixels (one big bilinear step
+     *  skips pixels and breaks thin strokes). */
+    private fun downscale(src: Bitmap, k: Double): Bitmap {
+        var cur = src
+        var left = k
+        while (left < 0.5) {
+            val next = Bitmap.createScaledBitmap(cur, (cur.width / 2).coerceAtLeast(1), (cur.height / 2).coerceAtLeast(1), true)
+            if (cur !== src) cur.recycle()
+            cur = next
+            left *= 2
+        }
+        val out = Bitmap.createScaledBitmap(cur, (cur.width * left).toInt().coerceAtLeast(1), (cur.height * left).toInt().coerceAtLeast(1), true)
+        if (cur !== src && cur !== out) cur.recycle()
+        return out
+    }
+
+    /** How much readable text an hOCR result holds: each word's length weighted by Tesseract's confidence in it.
+     *  Short, doubtful fragments (a misread line) count little; a complete, confident reading counts most. */
+    private fun hocrScore(hocr: String): Double =
+        Regex("x_wconf (\\d+)[^>]*>([^<]*)</span>").findAll(hocr).sumOf { m -> m.groupValues[1].toDouble() / 100 * m.groupValues[2].trim().length }
+
+    /** Median height in pixels of the page's text lines (bands of rows holding ink), or null when there are none. */
+    private fun medianLineHeight(bmp: Bitmap): Int? {
+        val step = maxOf(1, bmp.width / 800)
+        val samples = bmp.width / step
+        val row = IntArray(bmp.width)
+        val bands = mutableListOf<Int>()
+        var start = -1
+        for (y in 0..bmp.height) {
+            var ink = false
+            if (y < bmp.height) {
+                bmp.getPixels(row, 0, bmp.width, 0, y, bmp.width, 1)
+                var dark = 0
+                var x = 0
+                while (x < bmp.width) {
+                    val c = row[x]
+                    if (((c shr 16 and 255) * 3 + (c shr 8 and 255) * 6 + (c and 255)) / 10 < 120) dark++
+                    x += step
+                }
+                ink = dark >= samples / 100 + 1 && dark < samples * 6 / 10 // text, not specks or a solid bar
+            }
+            if (ink && start < 0) start = y
+            if (!ink && start >= 0) {
+                if (y - start >= 6) bands += y - start
+                start = -1
+            }
+        }
+        if (bands.isEmpty()) return null
+        bands.sort()
+        return bands[bands.size / 2]
     }
 }

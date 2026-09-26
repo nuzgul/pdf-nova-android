@@ -1,0 +1,101 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:paperly/app/app_lock_gate.dart';
+import 'package:paperly/core/design_system/design_system.dart';
+import 'package:paperly/core/providers.dart';
+import 'package:paperly/core/settings/app_settings.dart';
+import 'package:paperly/l10n/generated/app_localizations.dart';
+
+import 'screen_harness.dart' show FakeLock;
+
+Future<void> _pump(WidgetTester t, FakeLock lock, {bool enabled = true}) async {
+  await t.pumpWidget(
+    ProviderScope(
+      overrides: [
+        initialSettingsProvider.overrideWithValue(AppSettings(onboardingDone: true, appLock: enabled)),
+        appLockAuthProvider.overrideWithValue(lock),
+      ],
+      child: MaterialApp(
+        theme: buildPaperlyTheme(Brightness.light),
+        localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => AppLockGate(grace: const Duration(milliseconds: 200), child: child!),
+        home: const Scaffold(body: Text('My documents')),
+      ),
+    ),
+  );
+  await t.pump();
+  await t.pump();
+}
+
+void _lifecycle(WidgetTester t, AppLifecycleState s) => t.binding.handleAppLifecycleStateChanged(s);
+
+void main() {
+  testWidgets('on launch: nothing shows until the device check passes', (t) async {
+    final lock = FakeLock(passes: false);
+    await _pump(t, lock);
+    expect(lock.prompts, 1, reason: 'the system prompt opens by itself');
+    expect(find.text('Paperly is locked'), findsOneWidget);
+    expect(find.text('My documents').hitTestable(), findsNothing);
+    lock.passes = true;
+    await t.tap(find.text('Unlock'));
+    await t.pump();
+    await t.pump();
+    expect(find.text('Paperly is locked'), findsNothing);
+    expect(find.text('My documents').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('coming back after the grace period locks again; a short trip (file picker) does not', (t) async {
+    final lock = FakeLock();
+    await _pump(t, lock);
+    expect(find.text('My documents').hitTestable(), findsOneWidget);
+
+    _lifecycle(t, AppLifecycleState.inactive);
+    await t.pump();
+    expect(find.text('My documents').hitTestable(), findsNothing, reason: 'covered before the recent-apps snapshot');
+    expect(find.text('Paperly is locked'), findsNothing, reason: 'covered, not locked');
+    _lifecycle(t, AppLifecycleState.hidden);
+    _lifecycle(t, AppLifecycleState.paused);
+    _lifecycle(t, AppLifecycleState.hidden);
+    _lifecycle(t, AppLifecycleState.inactive);
+    _lifecycle(t, AppLifecycleState.resumed);
+    await t.pump();
+    expect(lock.prompts, 1, reason: 'back within the grace period: no new prompt');
+    expect(find.text('My documents').hitTestable(), findsOneWidget);
+
+    _lifecycle(t, AppLifecycleState.inactive);
+    _lifecycle(t, AppLifecycleState.hidden);
+    _lifecycle(t, AppLifecycleState.paused);
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 250)));
+    _lifecycle(t, AppLifecycleState.hidden);
+    _lifecycle(t, AppLifecycleState.inactive);
+    _lifecycle(t, AppLifecycleState.resumed);
+    await t.pump();
+    await t.pump();
+    expect(lock.prompts, 2, reason: 'away longer than the grace period: asked again');
+    expect(find.text('My documents').hitTestable(), findsOneWidget, reason: 'the fake check passed');
+  });
+
+  testWidgets('a cancelled prompt does not come straight back; the lock screen waits for Unlock', (t) async {
+    final lock = FakeLock(passes: false);
+    await _pump(t, lock);
+    expect(lock.prompts, 1);
+    // Closing the system prompt makes the app inactive then resumed again.
+    _lifecycle(t, AppLifecycleState.inactive);
+    _lifecycle(t, AppLifecycleState.resumed);
+    await t.pump();
+    await t.pump();
+    expect(lock.prompts, 1, reason: 'no prompt loop');
+    expect(find.text('Paperly is locked'), findsOneWidget);
+    expect(find.text('My documents').hitTestable(), findsNothing);
+  });
+
+  testWidgets('switched off: never asks', (t) async {
+    final lock = FakeLock();
+    await _pump(t, lock, enabled: false);
+    expect(lock.prompts, 0);
+    expect(find.text('My documents').hitTestable(), findsOneWidget);
+  });
+}

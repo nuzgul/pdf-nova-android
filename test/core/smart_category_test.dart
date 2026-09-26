@@ -7,6 +7,9 @@ void main() {
     expect(suggestCategory('scan passport front.pdf'), 'id_documents');
     expect(suggestCategory('Contrat de location.pdf'), 'contracts');
     expect(suggestCategory('عقد العمل.pdf'), 'contracts');
+    expect(suggestCategory("Avis d'imposition 2025.pdf"), 'tax');
+    expect(suggestCategory('Steuererklärung 2025.pdf'), 'tax');
+    expect(suggestCategory('Facture TVA 19%.pdf'), 'invoices', reason: 'VAT on an invoice is not a tax paper');
   });
 
   test('body text needs more than one weak mention', () {

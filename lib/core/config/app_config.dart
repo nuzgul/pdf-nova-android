@@ -43,11 +43,16 @@ abstract final class AppConfig {
   // if they don't, ads are disabled in release rather than serving test ads.
   static const _testRewarded = 'ca-app-pub-3940256099942544/5224354917';
   static const _testInterstitial = 'ca-app-pub-3940256099942544/1033173712';
+  static const _testNative = 'ca-app-pub-3940256099942544/2247696110';
   static const _rewarded = String.fromEnvironment('PAPERLY_ADMOB_REWARDED_ID');
+  static const _native = String.fromEnvironment('PAPERLY_ADMOB_NATIVE_ID');
   static const _interstitial = String.fromEnvironment('PAPERLY_ADMOB_INTERSTITIAL_ID');
 
   static String? get rewardedUnitId => _rewarded.isNotEmpty ? _rewarded : (kReleaseMode ? null : _testRewarded);
   static String? get interstitialUnitId => _interstitial.isNotEmpty ? _interstitial : (kReleaseMode ? null : _testInterstitial);
+
+  /// Native ad unit for the compact, dismissible ad panel (Free plan only). Same rule: no id in release → no panel.
+  static String? get nativeUnitId => _native.isNotEmpty ? _native : (kReleaseMode ? null : _testNative);
   static bool get usingTestAds => _rewarded.isEmpty;
 
   static const privacyPolicyUrl = String.fromEnvironment('PAPERLY_PRIVACY_URL', defaultValue: 'https://paperly.app/privacy');
@@ -71,6 +76,9 @@ class MonetizationConfig {
     this.minimumGapBetweenInterstitials = const Duration(seconds: 30),
     this.rewardedCooldown = const Duration(seconds: 90),
     this.rewardedEnabled = true,
+    this.panelAdEnabled = true,
+    this.panelAdEvery = const Duration(minutes: 3),
+    this.panelAdAfterFullScreen = const Duration(seconds: 60),
   });
   final bool interstitialEnabled;
 
@@ -85,6 +93,12 @@ class MonetizationConfig {
   final Duration minimumGapBetweenInterstitials;
   final Duration rewardedCooldown;
   final bool rewardedEnabled;
+
+  /// Compact ad panel (docs/ADS.md): one becomes due after [panelAdEvery] of foreground use since the last one,
+  /// and waits for a calm moment on a main tab. Never within [panelAdAfterFullScreen] of an interstitial/rewarded.
+  final bool panelAdEnabled;
+  final Duration panelAdEvery;
+  final Duration panelAdAfterFullScreen;
 }
 
 /// Centralized feature flags. A flag that is off hides/disables the entry point; nothing pretends to work.

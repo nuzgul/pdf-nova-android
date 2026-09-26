@@ -15,9 +15,12 @@ class _Stage extends StatefulWidget {
   State<_Stage> createState() => _StageState();
 }
 
+/// The signing panel's content: tabs (40 px) and, while Draw is open, a 200 px pad.
 class _StageState extends State<_Stage> {
   bool placing = false;
+  bool drawing = false;
   void place(bool v) => setState(() => placing = v);
+  void draw(bool v) => setState(() => drawing = v);
   @override
   Widget build(BuildContext context) => SizedBox(
     height: 600,
@@ -25,8 +28,14 @@ class _StageState extends State<_Stage> {
       placing: placing,
       preview: const ColoredBox(key: Key('preview'), color: Colors.white),
       pageBar: const SizedBox(height: 48),
-      full: const ColoredBox(key: Key('pad'), color: Colors.blue),
-      compact: const ColoredBox(key: Key('compact'), color: Colors.green),
+      full: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(key: Key('tabs'), height: 40),
+          if (drawing) const SizedBox(key: Key('pad'), height: 200),
+        ],
+      ),
+      compact: const SizedBox(key: Key('compact'), height: 70),
     ),
   );
 }
@@ -88,32 +97,62 @@ void main() {
     expect(pad.strokes, hasLength(1));
   });
 
-  testWidgets('placing: the pad contracts while the preview expands; deleting brings the pad back', (t) async {
+  testWidgets('no space is kept for a closed pad; Draw grows the panel smoothly, the preview gives way', (t) async {
     await t.pumpWidget(_app(const _Stage()));
     double previewH() => t.getSize(find.byKey(const Key('preview'))).height;
-    final signing = previewH();
-    expect(t.getSize(find.byKey(const Key('pad'))).height, closeTo(SignLayout.fullHeightFor(600), .5));
-    expect(SignLayout.fullHeightFor(600) / 600, greaterThan(.6), reason: 'a large pad');
+    expect(find.byKey(const Key('pad')), findsNothing);
+    expect(previewH(), closeTo(600 - 48 - 40, .5), reason: 'the panel is only as tall as the tabs');
+    final closed = previewH();
 
     final st = t.state<_StageState>(find.byType(_Stage));
-    st.place(true);
+    st.draw(true);
     await t.pump();
     await t.pump(const Duration(milliseconds: 160));
     final mid = previewH();
-    expect(mid, greaterThan(signing), reason: 'animating, not jumping');
+    expect(mid, lessThan(closed), reason: 'animating, not jumping');
     await t.pumpAndSettle();
-    final placed = previewH();
-    expect(placed, greaterThan(mid));
-    expect(placed, closeTo(600 - 48 - SignLayout.compactHeight, .5));
+    expect(previewH(), closeTo(600 - 48 - 240, .5), reason: 'room made for the 200 px pad');
+    expect(mid, greaterThan(previewH()));
+
+    st.draw(false);
+    await t.pumpAndSettle();
+    expect(previewH(), closeTo(closed, .5), reason: 'closing the pad gives the room back');
+  });
+
+  testWidgets('placing: the panel contracts to its slim bar; deleting brings the signing panel back', (t) async {
+    await t.pumpWidget(_app(const _Stage()));
+    final st = t.state<_StageState>(find.byType(_Stage));
+    st.draw(true);
+    await t.pumpAndSettle();
+    double previewH() => t.getSize(find.byKey(const Key('preview'))).height;
+    final signing = previewH();
+    st.place(true);
+    await t.pumpAndSettle();
     expect(find.byKey(const Key('compact')), findsOneWidget);
     expect(find.byKey(const Key('pad')), findsNothing);
-
-    st.place(false); // the placed signature was deleted
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 160));
-    expect(previewH(), lessThan(placed));
+    expect(previewH(), closeTo(600 - 48 - 70, .5));
+    st.place(false);
     await t.pumpAndSettle();
     expect(previewH(), closeTo(signing, .5));
-    expect(find.byKey(const Key('pad')), findsOneWidget);
+  });
+
+  testWidgets('on a short screen the panel stops growing and its content scrolls', (t) async {
+    await t.pumpWidget(
+      _app(
+        SizedBox(
+          height: 400,
+          child: SignLayout(
+            placing: false,
+            preview: const ColoredBox(key: Key('preview'), color: Colors.white),
+            pageBar: const SizedBox(height: 48),
+            full: const SizedBox(height: 900),
+            compact: const SizedBox(height: 70),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(t.getSize(find.byKey(const Key('preview'))).height, greaterThanOrEqualTo(140 - 48 - .5));
+    expect(t.takeException(), isNull);
   });
 }

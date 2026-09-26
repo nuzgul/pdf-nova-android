@@ -173,16 +173,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileNoAccount => 'لا حاجة إلى حساب. تبقى مستنداتك على هذا الجهاز ما لم تختر ميزة سحابية.';
 
   @override
-  String get homeGreetingMorning => 'صباح الخير';
-
-  @override
-  String get homeGreetingAfternoon => 'مساء الخير';
-
-  @override
-  String get homeGreetingEvening => 'مساء الخير';
-
-  @override
-  String get homeSearchHint => 'ابحث في المستندات والمسوحات والملاحظات…';
+  String get homeSearchHint => 'ابحث في المستندات والأدوات والمسوحات...';
 
   @override
   String get homeQuickActions => 'إجراءات سريعة';
@@ -207,9 +198,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeAskBody => 'لخّص الملفات المعقدة، واستخرج البنود، أو اطرح أسئلة حول أي مستند.';
-
-  @override
-  String get homeAskSummarize => 'تلخيص المستند';
 
   @override
   String get homeAskActions => 'البحث عن المهام المطلوبة';
@@ -2350,7 +2338,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ocrSearchableInfo => 'يحافظ على كل صفحة كما تبدو تمامًا ويضيف طبقة نص غير مرئية، فيصبح ملف PDF قابلاً للبحث والتحديد. يتحقق Paperly من النتيجة قبل الحفظ.';
 
   @override
-  String get ocrOnDevice => 'يعمل على هذا الجهاز — لا يُرفع أي شيء. تستخدم الإنجليزية والفرنسية Google ML Kit، وتستخدم العربية Tesseract.';
+  String get ocrOnDevice => 'يعمل على هذا الجهاز — لا يُرسَل أي شيء. تُقرأ الإنجليزية والفرنسية والإسبانية والألمانية والإيطالية بمتعرّف الحروف اللاتينية من Google ML Kit، والعربية بـ Tesseract.';
 
   @override
   String get ocrVerified => 'تم التحقق من البحث والتحديد';
@@ -2617,16 +2605,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signApply => 'تطبيق وحفظ';
 
   @override
-  String get signSaved => 'المحفوظة';
-
-  @override
-  String get signDraw => 'رسم جديد';
-
-  @override
   String get signType => 'كتابة';
-
-  @override
-  String get signImport => 'استيراد صورة';
 
   @override
   String get signClear => 'مسح';
@@ -4046,12 +4025,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get redactDone => 'تم تطبيق الحجب';
 
   @override
-  String get signKeepShort => 'حفظ لإعادة الاستخدام';
-
-  @override
-  String get signDateChip => 'إضافة التاريخ';
-
-  @override
   String get signAddSignature => 'إضافة توقيع';
 
   @override
@@ -4306,4 +4279,169 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiTypeTerm => 'مصطلح';
+
+  @override
+  String get ocrAutoNote => 'يكتشف تلقائيًا الصفحات العربية واللاتينية والمختلطة (عربي/لاتيني).';
+
+  @override
+  String get ocrArabicNote => 'يُقرأ بـ Tesseract (العربية والإنجليزية في الصفحة نفسها).';
+
+  @override
+  String get ocrLatinNote => 'الإنجليزية والفرنسية والإسبانية والألمانية والإيطالية تستعمل متعرّفًا واحدًا للحروف اللاتينية: أيّ منها يقرأ اللغات الخمس.';
+
+  @override
+  String ocrPagesWithoutText(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count صفحات بلا نص مقروء وتبقى صورًا فقط.', one: 'صفحة واحدة بلا نص مقروء وتبقى صورة فقط.');
+    return '$_temp0';
+  }
+
+  @override
+  String get scanNotSearchableTitle => 'هذا الملف غير قابل للبحث';
+
+  @override
+  String get scanOcrNoText => 'لم يُتعرّف على أي نص في الصفحات الممسوحة، فحُفظ المسح دون طبقة نص. أعد المحاولة بإضاءة أفضل أو اختر لغة المستند.';
+
+  @override
+  String get scanOcrFailed => 'تم التعرّف على النص لكن تعذّرت إضافته كطبقة قابلة للبحث، فحُفظ المسح دونها. شغّل «PDF قابل للبحث» عليه لإعادة المحاولة.';
+
+  @override
+  String get qaImportPdf => 'استيراد PDF';
+
+  @override
+  String get qaScanSub => 'الكاميرا والتعرّف';
+
+  @override
+  String get qaImportSub => 'السحابة والجهاز';
+
+  @override
+  String get qaEditSub => 'النصوص والعناصر';
+
+  @override
+  String get qaToolsSuite => 'مجموعة الأدوات';
+
+  @override
+  String qaToolsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count أداة', one: 'أداة واحدة');
+    return '$_temp0';
+  }
+
+  @override
+  String get homeAiStudy => 'الدراسة بالذكاء';
+
+  @override
+  String get categoryTax => 'الضرائب والجباية';
+
+  @override
+  String get filesViewAll => 'عرض الكل';
+
+  @override
+  String get filesAllFoldersTitle => 'كل المجلدات';
+
+  @override
+  String get searchFolders => 'المجلدات';
+
+  @override
+  String get searchDocuments => 'المستندات';
+
+  @override
+  String get settingsAccent => 'لون التمييز';
+
+  @override
+  String get accentIndigo => 'نيلي Paperly';
+
+  @override
+  String get accentViolet => 'بنفسجي';
+
+  @override
+  String get accentEmerald => 'زمردي';
+
+  @override
+  String get accentBlue => 'أزرق';
+
+  @override
+  String get accentRose => 'وردي';
+
+  @override
+  String get settingsAppLock => 'القفل البيومتري';
+
+  @override
+  String get settingsAppLockSub => 'طلب البصمة أو الوجه عند فتح Paperly. قفل الشاشة يعمل كبديل.';
+
+  @override
+  String get settingsAppLockCredential => 'لا توجد بصمة أو وجه مسجّل: سيطلب Paperly قفل الشاشة (الرمز أو النقش أو كلمة المرور).';
+
+  @override
+  String get settingsAppLockNotEnrolled => 'أعدّ بصمة أو وجهًا أو قفلًا للشاشة في إعدادات Android لاستعمال هذا الخيار.';
+
+  @override
+  String get settingsAppLockUnavailable => 'لا يحتوي هذا الجهاز على مستشعر بيومتري ولا على قفل للشاشة، لذا لا يمكن قفل Paperly.';
+
+  @override
+  String get appLockReason => 'فتح قفل Paperly';
+
+  @override
+  String get appLockTitle => 'Paperly مقفل';
+
+  @override
+  String get appLockBody => 'افتح القفل ببصمتك أو وجهك أو قفل الشاشة.';
+
+  @override
+  String get appLockUnlock => 'فتح القفل';
+
+  @override
+  String get hfShowPage => 'عرض الصفحة كاملة';
+
+  @override
+  String get hfZoomHeader => 'تكبير الرأس';
+
+  @override
+  String get hfZoomFooter => 'تكبير التذييل';
+
+  @override
+  String get signVault => 'الخزنة';
+
+  @override
+  String get signDrawTab => 'رسم';
+
+  @override
+  String get signImageTab => 'صورة';
+
+  @override
+  String get signImageBody => 'اختر صورة لتوقيعك. يقصّ Paperly الهوامش الفارغة حوله.';
+
+  @override
+  String get signRemoveBackground => 'إزالة الخلفية البيضاء';
+
+  @override
+  String get signRemoveBackgroundBody => 'تصبح الورقة شفافة ويحتفظ الحبر بلونه';
+
+  @override
+  String get signChooseImage => 'اختيار صورة';
+
+  @override
+  String get signAutoSave => 'الحفظ التلقائي في الخزنة';
+
+  @override
+  String get signAutoSaveBody => 'تُحفظ التوقيعات الجديدة لإعادة استعمالها بلمسة';
+
+  @override
+  String get signDateStamp => 'إضافة التاريخ';
+
+  @override
+  String get signDateStampBody => 'تاريخ اليوم تحت التوقيع';
+
+  @override
+  String get signVaultTitle => 'التوقيعات المحفوظة';
+
+  @override
+  String get signVaultPrivate => 'على الجهاز';
+
+  @override
+  String get signDefault => 'افتراضي';
+
+  @override
+  String get signSetDefault => 'تعيين كافتراضي';
+
+  @override
+  String get adPanelNote => 'الإعلانات تُبقي Paperly مجانيًا';
 }

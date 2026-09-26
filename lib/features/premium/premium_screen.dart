@@ -114,7 +114,13 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                 children: [
                   PaperlyIconButton(icon: Icons.close_rounded, tooltip: l.commonClose, color: c.textPrimary, onPressed: () => Navigator.of(context).maybePop()),
                   const Spacer(),
-                  TextButton(onPressed: _flow == PurchaseFlowState.pending ? null : () => ref.read(entitlementServiceProvider).restore(), child: Text(l.premiumRestore)),
+                  Flexible(
+                    flex: 4,
+                    child: TextButton(
+                      onPressed: _flow == PurchaseFlowState.pending ? null : () => ref.read(entitlementServiceProvider).restore(),
+                      child: PaperlyFitText(l.premiumRestore, style: PType.labelLg.copyWith(fontWeight: FontWeight.w600)),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -319,7 +325,7 @@ class _Benefits extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(b, style: PType.titleMd.copyWith(color: c.textPrimary)),
+                    child: PaperlyFitText(b, maxLines: 3, minScale: .8, style: PType.titleMd.copyWith(color: c.textPrimary)),
                   ),
                 ],
               ),
@@ -371,12 +377,14 @@ class _PlanCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                // The badge moves under the plan name when both don't fit on one line.
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Flexible(
-                      child: Text(planName(l, offer.plan), style: PType.headlineSm.copyWith(color: c.textPrimary, fontSize: 19)),
-                    ),
-                    if (badge != null) ...[const SizedBox(width: 8), PaperlyTag(badge, tone: yearly ? TagTone.success : TagTone.premium, solid: yearly)],
+                    PaperlyFitText(planName(l, offer.plan), style: PType.headlineSm.copyWith(color: c.textPrimary, fontSize: 19)),
+                    if (badge != null) PaperlyTag(badge, tone: yearly ? TagTone.success : TagTone.premium, solid: yearly),
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -489,18 +497,16 @@ class _Comparison extends StatelessWidget {
       (l.proRowTools, l.proCellLimited, l.proCellUnlimited, true),
       (l.proRowScanner, l.proCellLimited, l.proCellUnlimited, true),
     ];
+    final freeStyle = PType.labelMd.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500);
+    final proStyle = PType.labelMd.copyWith(color: c.brand, fontWeight: FontWeight.w700);
     Widget cell(String text, {required bool pro, required bool better}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          if (pro && better) ...[Icon(Icons.check_circle_rounded, size: 14, color: c.brand), const SizedBox(width: 4)],
+          if (pro && better) ...[Icon(Icons.check_circle_rounded, size: 13, color: c.brand), const SizedBox(width: 3)],
           Flexible(
-            child: Text(
-              text,
-              textAlign: TextAlign.center,
-              style: PType.labelMd.copyWith(color: pro ? c.brand : c.textSecondary, fontWeight: pro ? FontWeight.w700 : FontWeight.w500),
-            ),
+            child: PaperlyFitText(text, minScale: .72, textAlign: TextAlign.center, style: pro ? proStyle : freeStyle),
           ),
         ],
       ),
@@ -512,53 +518,75 @@ class _Comparison extends StatelessWidget {
         children: [
           Text(l.proCompareTitle, style: PType.headlineSm.copyWith(color: c.textPrimary)),
           const SizedBox(height: PSpace.sm),
-          Table(
-            columnWidths: const {0: FlexColumnWidth(1.5), 1: FlexColumnWidth(), 2: FlexColumnWidth()},
-            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-            children: [
-              TableRow(
+          LayoutBuilder(
+            builder: (context, box) {
+              // Free and Pro columns are as wide as their longest value ("Unlimited", "10 a day") at the current text
+              // size, up to 26 % / 36 % of the table (Pro is the column people read); the feature column gets the rest
+              // and wraps between words.
+              final scaler = MediaQuery.textScalerOf(context);
+              double widest(Iterable<String> texts, TextStyle style, double extra) =>
+                  texts
+                      .map(
+                        (t) => (TextPainter(
+                          text: TextSpan(text: t, style: style),
+                          textDirection: Directionality.of(context),
+                          textScaler: scaler,
+                          maxLines: 1,
+                        )..layout()).width,
+                      )
+                      .fold(0.0, (a, b) => a > b ? a : b) +
+                  extra;
+              final free = widest([l.proColFree, for (final r in rows) r.$2], freeStyle, 14).clamp(52.0, box.maxWidth * .26);
+              final pro = widest([l.proColPro, for (final r in rows) r.$3], proStyle, 30).clamp(64.0, box.maxWidth * .36);
+              return Table(
+                columnWidths: {0: const FlexColumnWidth(), 1: FixedColumnWidth(free), 2: FixedColumnWidth(pro)},
+                defaultVerticalAlignment: TableCellVerticalAlignment.middle,
                 children: [
-                  const SizedBox(),
-                  Text(
-                    l.proColFree,
-                    textAlign: TextAlign.center,
-                    style: PType.labelLg.copyWith(color: c.textSecondary),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    decoration: BoxDecoration(
-                      color: c.brandTint,
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
-                    ),
-                    child: Text(
-                      l.proColPro,
-                      textAlign: TextAlign.center,
-                      style: PType.labelLg.copyWith(color: c.brand, fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                ],
-              ),
-              for (final (i, (label, free, pro, better)) in rows.indexed)
-                TableRow(
-                  decoration: BoxDecoration(
-                    border: Border(top: BorderSide(color: c.divider)),
-                  ),
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Text(label, style: PType.bodyMd.copyWith(color: c.textPrimary)),
-                    ),
-                    cell(free, pro: false, better: better),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: c.brandTint,
-                        borderRadius: i == rows.length - 1 ? const BorderRadius.vertical(bottom: Radius.circular(10)) : BorderRadius.zero,
+                  TableRow(
+                    children: [
+                      const SizedBox(),
+                      PaperlyFitText(
+                        l.proColFree,
+                        textAlign: TextAlign.center,
+                        style: PType.labelLg.copyWith(color: c.textSecondary),
                       ),
-                      child: cell(pro, pro: true, better: better),
+                      Container(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        decoration: BoxDecoration(
+                          color: c.brandTint,
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
+                        ),
+                        child: PaperlyFitText(
+                          l.proColPro,
+                          textAlign: TextAlign.center,
+                          style: PType.labelLg.copyWith(color: c.brand, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
+                  ),
+                  for (final (i, (label, free, pro, better)) in rows.indexed)
+                    TableRow(
+                      decoration: BoxDecoration(
+                        border: Border(top: BorderSide(color: c.divider)),
+                      ),
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(0, 10, 6, 10),
+                          child: PaperlyFitText(label, maxLines: 4, minScale: .72, style: PType.bodyMd.copyWith(color: c.textPrimary)),
+                        ),
+                        cell(free, pro: false, better: better),
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: c.brandTint,
+                            borderRadius: i == rows.length - 1 ? const BorderRadius.vertical(bottom: Radius.circular(10)) : BorderRadius.zero,
+                          ),
+                          child: cell(pro, pro: true, better: better),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-            ],
+                ],
+              );
+            },
           ),
         ],
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../database/database.dart';
+import '../design_system/tokens.dart' show PaperlyAccent;
 
 enum ViewerMode { continuous, horizontal, single }
 
@@ -15,6 +16,10 @@ enum SaveTarget { documents, folder, appOnly }
 class AppSettings {
   const AppSettings({
     this.themeMode = ThemeMode.system,
+    this.accent = PaperlyAccent.indigo,
+    this.appLock = false,
+    this.signatureAutoSave = false,
+    this.defaultSignatureId,
     this.localeCode,
     this.viewerMode = ViewerMode.continuous,
     this.scanQuality = ScanQuality.high,
@@ -36,11 +41,15 @@ class AppSettings {
   });
 
   final ThemeMode themeMode;
+  final PaperlyAccent accent; // interface accent colour (never applied to document content)
+  final bool appLock; // biometric / device-credential lock on launch and when coming back to the app
+  final bool signatureAutoSave; // Sign PDF: new signatures go to the vault
+  final String? defaultSignatureId; // the vault signature marked as default
   final String? localeCode; // null = follow system
   final ViewerMode viewerMode;
   final ScanQuality scanQuality;
   final CompressionLevel compression;
-  final String ocrLanguage; // auto | en | fr | ar
+  final String ocrLanguage; // auto | en | fr | ar | es | de | it
   final bool keepScreenAwake;
   final bool onboardingDone;
   final bool aiConsent; // explicit opt-in before any document text is sent to the Paperly backend
@@ -57,6 +66,10 @@ class AppSettings {
 
   Map<String, String> toMap() => {
     'themeMode': themeMode.name,
+    'accent': accent.name,
+    'appLock': '$appLock',
+    'signatureAutoSave': '$signatureAutoSave',
+    'defaultSignatureId': defaultSignatureId ?? '',
     'localeCode': localeCode ?? '',
     'viewerMode': viewerMode.name,
     'scanQuality': scanQuality.name,
@@ -82,6 +95,10 @@ class AppSettings {
     bool b(String k, bool d) => m[k] == null ? d : m[k] == 'true';
     return AppSettings(
       themeMode: pick(ThemeMode.values, m['themeMode'], ThemeMode.system),
+      accent: pick(PaperlyAccent.values, m['accent'], PaperlyAccent.indigo),
+      appLock: b('appLock', false),
+      signatureAutoSave: b('signatureAutoSave', false),
+      defaultSignatureId: (m['defaultSignatureId'] ?? '').isEmpty ? null : m['defaultSignatureId'],
       localeCode: (m['localeCode'] ?? '').isEmpty ? null : m['localeCode'],
       viewerMode: pick(ViewerMode.values, m['viewerMode'], ViewerMode.continuous),
       scanQuality: pick(ScanQuality.values, m['scanQuality'], ScanQuality.high),
@@ -105,6 +122,10 @@ class AppSettings {
 
   AppSettings copyWith({
     ThemeMode? themeMode,
+    PaperlyAccent? accent,
+    bool? appLock,
+    bool? signatureAutoSave,
+    String? Function()? defaultSignatureId,
     String? Function()? localeCode,
     ViewerMode? viewerMode,
     ScanQuality? scanQuality,
@@ -125,6 +146,10 @@ class AppSettings {
     String? publishedFolder,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
+    accent: accent ?? this.accent,
+    appLock: appLock ?? this.appLock,
+    signatureAutoSave: signatureAutoSave ?? this.signatureAutoSave,
+    defaultSignatureId: defaultSignatureId == null ? this.defaultSignatureId : defaultSignatureId(),
     localeCode: localeCode == null ? this.localeCode : localeCode(),
     viewerMode: viewerMode ?? this.viewerMode,
     scanQuality: scanQuality ?? this.scanQuality,

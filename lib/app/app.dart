@@ -13,6 +13,7 @@ import '../core/services/platform_bridge.dart';
 import '../core/utilities/l10n_x.dart';
 import '../features/files/save_location.dart';
 import '../l10n/generated/app_localizations.dart';
+import 'app_lock_gate.dart';
 import 'router.dart';
 
 class PaperlyApp extends ConsumerStatefulWidget {
@@ -119,8 +120,8 @@ class _PaperlyAppState extends ConsumerState<PaperlyApp> with WidgetsBindingObse
     return MaterialApp.router(
       onGenerateTitle: (ctx) => ctx.l10n.appName,
       debugShowCheckedModeBanner: false,
-      theme: buildPaperlyTheme(Brightness.light),
-      darkTheme: buildPaperlyTheme(Brightness.dark),
+      theme: buildPaperlyTheme(Brightness.light, accent: settings.accent),
+      darkTheme: buildPaperlyTheme(Brightness.dark, accent: settings.accent),
       themeMode: settings.themeMode,
       locale: settings.localeCode == null ? null : Locale(settings.localeCode!),
       supportedLocales: AppLocalizations.supportedLocales,
@@ -129,7 +130,7 @@ class _PaperlyAppState extends ConsumerState<PaperlyApp> with WidgetsBindingObse
       // The opening animation plays once per cold start, over the first screen while it loads.
       builder: (context, child) => Stack(
         children: [
-          ?child,
+          if (child != null) AppLockGate(child: child),
           if (!_introDone) PaperlyIntro(onDone: () => setState(() => _introDone = true)),
         ],
       ),

@@ -39,7 +39,7 @@ enum DocSort { recent, oldest, nameAz, nameZa, largest, smallest }
 
 enum DocFilter { all, pdfs, scans, converted, signed, favorites }
 
-const documentCategories = ['receipts', 'invoices', 'contracts', 'id_documents', 'school', 'work', 'forms', 'books', 'other'];
+const documentCategories = ['receipts', 'invoices', 'tax', 'contracts', 'id_documents', 'school', 'work', 'forms', 'books', 'other'];
 
 /// Paperly keeps every document in a private library folder (no storage permission needed).
 /// Files enter via SAF picker / share intent / scanner and leave via share or SAF "save as".

@@ -39,6 +39,7 @@ class MonetizationCoordinator {
   bool _countAdDue = false;
   DateTime? _lastInterstitial, _lastRewarded;
   bool _showing = false;
+  Duration _panelAt = Duration.zero; // foreground time when the last compact panel ad was shown
 
   /// Foreground time in this session.
   Duration get activeTime => _activeBefore + (_resumedAt == null ? Duration.zero : _now().difference(_resumedAt!));
@@ -83,6 +84,36 @@ class MonetizationCoordinator {
     if (_lastRewarded != null && now.difference(_lastRewarded!) < c.rewardedCooldown) return 'rewarded cooldown';
     if (_lastInterstitial != null && now.difference(_lastInterstitial!) < c.minimumGapBetweenInterstitials) return 'too soon after the last interstitial';
     return null;
+  }
+
+  /// Why the compact panel ad can't appear now, or null when it may. [calm]: the caller's own check that the user
+  /// is on a main tab with nothing on top (no tool, sheet, dialog, picker or purchase) and hasn't touched the
+  /// screen for a moment. A due panel that isn't calm yet stays due.
+  String? panelBlockedReason({required bool calm}) {
+    final c = config();
+    final now = _now();
+    if (isPremium()) return 'premium';
+    if (!c.panelAdEnabled) return 'disabled by config';
+    if (_resumedAt == null) return 'in the background';
+    if (activeTime - _panelAt < c.panelAdEvery) return 'not due (${(activeTime - _panelAt).inSeconds}s of ${c.panelAdEvery.inSeconds}s)';
+    if (_showing) return 'a full-screen ad is showing';
+    for (final t in [_lastInterstitial, _lastRewarded]) {
+      if (t != null && now.difference(t) < c.panelAdAfterFullScreen) return 'just after a full-screen ad';
+    }
+    if (!calm) return 'waiting for a calm moment';
+    return null;
+  }
+
+  /// The panel ad appeared: the next one is due [MonetizationConfig.panelAdEvery] of foreground use from now.
+  void onPanelShown() {
+    _panelAt = activeTime;
+    adsLog('panel ad shown; next one after ${config().panelAdEvery.inMinutes} min of use');
+  }
+
+  /// No panel ad could be loaded (no fill, offline): try again after a minute of use, not on every check.
+  void onPanelUnavailable() {
+    _panelAt = activeTime - config().panelAdEvery + const Duration(minutes: 1);
+    adsLog('panel ad unavailable; next try after 1 min of use');
   }
 
   /// Called at a safe transition ([where] is for logs). Shows a preloaded interstitial if one is due and allowed.

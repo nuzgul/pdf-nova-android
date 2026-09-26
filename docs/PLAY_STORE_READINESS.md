@@ -62,6 +62,7 @@ Declared in the final (merged) release manifest:
 |---|---|
 | `INTERNET`, `ACCESS_NETWORK_STATE` | opt-in AI, cloud conversion, ads, billing; core PDF tools work offline |
 | `CAMERA` | document scanner (asked when the scanner opens; `uses-feature camera required=false`) |
+| `USE_BIOMETRIC` | optional Biometric app lock (Settings → Privacy & Security); the system prompt does the check, Paperly stores no biometric data (normal permission, no dialog) |
 | `com.android.vending.BILLING` | Paperly Pro purchases |
 | `com.google.android.gms.permission.AD_ID` | AdMob (declare "uses advertising ID: yes, for advertising" in Play Console) |
 | `ACCESS_ADSERVICES_AD_ID`, `_ATTRIBUTION`, `_TOPICS` | Privacy Sandbox APIs of the AdMob SDK (normal permissions) |
@@ -122,7 +123,7 @@ flutter build apk --release --target-platform android-arm64 --split-debug-info=b
   --dart-define=PAPERLY_API_BASE_URL=https://paperly-api.paperly-api-worker.workers.dev \
   --dart-define=PAPERLY_AI_MAX_CHARS=9000 \
   --dart-define=PAPERLY_ADMOB_REWARDED_ID=ca-app-pub-3940256099942544/5224354917 \
-  --dart-define=PAPERLY_ADMOB_INTERSTITIAL_ID=ca-app-pub-3940256099942544/1033173712
+  --dart-define=PAPERLY_ADMOB_INTERSTITIAL_ID=ca-app-pub-3940256099942544/1033173712   --dart-define=PAPERLY_ADMOB_NATIVE_ID=ca-app-pub-3940256099942544/2247696110
 
 # Play upload (AAB). Real AdMob ids: app id through Gradle, unit ids as dart-defines.
 ORG_GRADLE_PROJECT_admobAppId=ca-app-pub-XXXXXXXX~YYYYYYYY \
@@ -130,7 +131,7 @@ flutter build appbundle --release --split-debug-info=build/symbols \
   --dart-define=PAPERLY_API_BASE_URL=https://paperly-api.paperly-api-worker.workers.dev \
   --dart-define=PAPERLY_AI_MAX_CHARS=9000 \
   --dart-define=PAPERLY_ADMOB_REWARDED_ID=ca-app-pub-XXX/AAA \
-  --dart-define=PAPERLY_ADMOB_INTERSTITIAL_ID=ca-app-pub-XXX/BBB
+  --dart-define=PAPERLY_ADMOB_INTERSTITIAL_ID=ca-app-pub-XXX/BBB   --dart-define=PAPERLY_ADMOB_NATIVE_ID=ca-app-pub-XXX/CCC
 ```
 Bump `version:` in `pubspec.yaml` for every upload (the version code must grow).
 

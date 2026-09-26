@@ -1,6 +1,8 @@
 export 'brand_mark.dart';
 export 'buttons.dart';
+export 'carousel.dart';
 export 'feedback.dart';
+export 'fit_text.dart';
 export 'surfaces.dart';
 export 'theme.dart';
 export 'tokens.dart';

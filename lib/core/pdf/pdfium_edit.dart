@@ -68,6 +68,39 @@ class PdfTemplate {
   final double width, height;
 }
 
+final _rtlChar = RegExp(r'[֐-ࣿיִ-﷿ﹰ-﻿]');
+
+/// [text] (reading order) in the visual order a PDF stores right-to-left script: the runs swap places and each
+/// right-to-left run is reversed; digits and Latin inside keep their left-to-right order (Unicode bidi, simplified
+/// to one level, which is what a single OCR word needs).
+String visualOrder(String text) {
+  final runs = <(bool, String)>[];
+  for (final ch in text.runes.map(String.fromCharCode)) {
+    final rtl = _rtlChar.hasMatch(ch) || (runs.isNotEmpty && runs.last.$1 && !RegExp(r'[0-9A-Za-z]').hasMatch(ch));
+    if (runs.isNotEmpty && runs.last.$1 == rtl) {
+      runs.last = (rtl, runs.last.$2 + ch);
+    } else {
+      runs.add((rtl, ch));
+    }
+  }
+  return [for (final (rtl, s) in runs.reversed) rtl ? _clusters(s).reversed.map((c) => c.$2 + c.$1).join() : s].join();
+}
+
+/// Letters with the vowel marks that follow them. Reversed for the PDF, a letter's marks go just before it (in
+/// their own order), which is how PDFium hands them back after the letter when it restores reading order.
+List<(String, String)> _clusters(String s) {
+  final out = <(String, String)>[];
+  for (final r in s.runes) {
+    final mark = (r >= 0x064B && r <= 0x065F) || r == 0x0670 || (r >= 0x06D6 && r <= 0x06ED);
+    if (mark && out.isNotEmpty) {
+      out.last = (out.last.$1, out.last.$2 + String.fromCharCode(r));
+    } else {
+      out.add((String.fromCharCode(r), ''));
+    }
+  }
+  return out;
+}
+
 /// Page-space geometry: PDF user space, origin bottom-left, points, *unrotated* page.
 class PdfiumPage {
   PdfiumPage._(this._e, this.handle, this.width, this.height, this.rotation, this.origin);
@@ -479,6 +512,9 @@ class PdfiumPage {
   void addInvisibleText(String text, Rect box, {required bool arabic}) {
     if (text.trim().isEmpty || box.width <= 0 || box.height <= 0) return;
     final lib = _e._lib;
+    // PDF text is stored in visual order; readers (PDFium, Acrobat) turn right-to-left runs back into reading order
+    // when extracting. Written in reading order, an Arabic word comes back reversed and can't be found by search.
+    if (arabic) text = visualOrder(text);
     final font = arabic ? _e._arabicFont : _e._helvetica;
     if (font == ffi.nullptr) return;
     final obj = lib.FPDFPageObj_CreateTextObj(_e.doc, font, 10);

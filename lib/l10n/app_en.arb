@@ -79,10 +79,7 @@
   }
  },
  "profileNoAccount": "No account needed. Your documents stay on this device unless you choose a cloud feature.",
- "homeGreetingMorning": "Good morning",
- "homeGreetingAfternoon": "Good afternoon",
- "homeGreetingEvening": "Good evening",
- "homeSearchHint": "Search documents, scans, notes…",
+ "homeSearchHint": "Search documents, tools, scans...",
  "homeQuickActions": "Quick actions",
  "homeOnDevice": "On-device",
  "qaScan": "Scan",
@@ -91,7 +88,6 @@
  "qaEdit": "Edit PDF",
  "homeAskTitle": "Ask your PDF",
  "homeAskBody": "Summarize complex files, extract clauses, or ask questions about any document.",
- "homeAskSummarize": "Summarize document",
  "homeAskActions": "Find action items",
  "homeRecent": "Recent Documents",
  "homePopularTools": "Popular Tools",
@@ -1038,7 +1034,7 @@
  "ocrModeSearchable": "Searchable PDF",
  "ocrTextInfo": "Recognizes text on each page and saves it as a .txt file you can copy, share or search.",
  "ocrSearchableInfo": "Keeps every page exactly as it looks and adds an invisible text layer, so the PDF becomes searchable and selectable. Paperly checks the result before saving.",
- "ocrOnDevice": "Runs on this device — nothing is uploaded. English and French use Google ML Kit; Arabic uses Tesseract.",
+ "ocrOnDevice": "Runs on this device — nothing is uploaded. English, French, Spanish, German and Italian are read by Google ML Kit's Latin-script recognizer; Arabic by Tesseract.",
  "ocrVerified": "Search & selection verified",
  "ocrSummary": "{recognized, plural, =1{1 page recognized} other{{recognized} pages recognized}} • {skipped} already had text",
  "@ocrSummary": {
@@ -1165,10 +1161,7 @@
   }
  },
  "signApply": "Apply & save",
- "signSaved": "Saved",
- "signDraw": "Draw new",
  "signType": "Type",
- "signImport": "Import photo",
  "signClear": "Clear",
  "signUse": "Place on page",
  "signTypeHint": "Type your name",
@@ -1862,8 +1855,6 @@
    }
   }
  },
- "signKeepShort": "Save for reuse",
- "signDateChip": "Add date",
  "signAddSignature": "Add signature",
  "signPlacingHint": "Drag to move · drag a corner to resize · top handle rotates",
  "hfContent": "Content",
@@ -2015,6 +2006,73 @@
   "placeholders": {
    "font": {
     "type": "String"
+   }
+  }
+ },
+ "ocrAutoNote": "Detects Arabic, Latin-script and mixed Arabic/Latin pages by itself.",
+ "ocrArabicNote": "Read with Tesseract (Arabic and English on the same page).",
+ "ocrLatinNote": "English, French, Spanish, German and Italian share one Latin-script recognizer: any of them reads all five.",
+ "ocrPagesWithoutText": "{count, plural, =1{1 page had no readable text and stays image-only.} other{{count} pages had no readable text and stay image-only.}}",
+ "scanNotSearchableTitle": "This PDF isn't searchable",
+ "scanOcrNoText": "No text was recognized on the scanned pages, so the scan was saved without a text layer. Try again with better light, or choose the document's language.",
+ "scanOcrFailed": "Text was recognized but could not be added as a searchable layer, so the scan was saved without it. Run Searchable PDF on it to try again.",
+ "qaImportPdf": "Import PDF",
+ "qaScanSub": "Camera & OCR",
+ "qaImportSub": "Cloud & Device",
+ "qaEditSub": "Edit text & objects",
+ "qaToolsSuite": "Tools Suite",
+ "qaToolsCount": "{count, plural, =1{1 utility} other{{count} utilities}}",
+ "homeAiStudy": "AI Study",
+ "categoryTax": "Tax & Fiscal",
+ "filesViewAll": "View all",
+ "filesAllFoldersTitle": "All folders",
+ "searchFolders": "Folders",
+ "searchDocuments": "Documents",
+ "settingsAccent": "Accent tint",
+ "accentIndigo": "Paperly Indigo",
+ "accentViolet": "Violet",
+ "accentEmerald": "Emerald",
+ "accentBlue": "Blue",
+ "accentRose": "Rose",
+ "settingsAppLock": "Biometric app lock",
+ "settingsAppLockSub": "Require fingerprint or face unlock when Paperly opens. Your screen lock works as a fallback.",
+ "settingsAppLockCredential": "No fingerprint or face is set up: Paperly will ask for your screen lock (PIN, pattern or password).",
+ "settingsAppLockNotEnrolled": "Set up a fingerprint, face or screen lock in Android settings to use this.",
+ "settingsAppLockUnavailable": "This device has no biometric sensor and no screen lock, so Paperly can't be locked.",
+ "appLockReason": "Unlock Paperly",
+ "appLockTitle": "Paperly is locked",
+ "appLockBody": "Unlock with your fingerprint, face or screen lock.",
+ "appLockUnlock": "Unlock",
+ "hfShowPage": "Show the whole page",
+ "hfZoomHeader": "Zoom to the header",
+ "hfZoomFooter": "Zoom to the footer",
+ "signVault": "Vault",
+ "signDrawTab": "Draw",
+ "signImageTab": "Image",
+ "signImageBody": "Choose a photo or image of your signature. Paperly trims the empty margins around it.",
+ "signRemoveBackground": "Remove white background",
+ "signRemoveBackgroundBody": "Paper becomes transparent; the ink keeps its colour",
+ "signChooseImage": "Choose image",
+ "signAutoSave": "Auto-save to vault",
+ "signAutoSaveBody": "New signatures are kept for one-tap reuse",
+ "signDateStamp": "Include date stamp",
+ "signDateStampBody": "Today's date under the signature",
+ "signVaultTitle": "Saved signatures",
+ "signVaultPrivate": "On device",
+ "signDefault": "Default",
+ "signSetDefault": "Set as default",
+ "adPanelNote": "Ads keep Paperly free",
+ "@ocrPagesWithoutText": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@qaToolsCount": {
+  "placeholders": {
+   "count": {
+    "type": "int"
    }
   }
  }

@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:drift/drift.dart' hide Column;
@@ -106,31 +107,43 @@ Future<Uint8List> typedToPng(String text, TextStyle style) async {
   }
 }
 
-/// Photo of a signature on paper → ink on transparent background, cropped. Pure pixel threshold.
-Future<Uint8List> cleanSignaturePhoto(String path) async {
+/// A signature image the user imported (photo of paper, scan, or a transparent PNG), ready to place: see
+/// [prepareSignatureBytes]. Runs off the UI thread.
+Future<Uint8List> prepareSignatureImage(String path, {required bool removeBackground}) async {
   final bytes = await File(path).readAsBytes();
-  return Isolate.run(() {
-    var im = img.bakeOrientation(img.decodeImage(bytes)!);
-    if (im.width > 1600) im = img.copyResize(im, width: 1600);
-    im = im.convert(numChannels: 4);
-    var minX = im.width, minY = im.height, maxX = -1, maxY = -1;
-    for (final px in im) {
-      final l = img.getLuminance(px);
-      // Soft ramp: paper → transparent, ink keeps its colour.
-      final a = l >= 190 ? 0 : (l <= 120 ? 255 : ((190 - l) / 70 * 255).round());
-      px.a = a;
-      if (a > 40) {
-        if (px.x < minX) minX = px.x;
-        if (px.y < minY) minY = px.y;
-        if (px.x > maxX) maxX = px.x;
-        if (px.y > maxY) maxY = px.y;
-      }
+  return Isolate.run(() => prepareSignatureBytes(bytes, removeBackground: removeBackground));
+}
+
+/// Imported signature → PNG trimmed to the ink with a small margin.
+/// - [removeBackground]: light paper becomes transparent (a soft ramp, so the ink's anti-aliased edge stays
+///   smooth) and the ink keeps its colour.
+/// - Whatever was already transparent stays transparent (a transparent PNG's clear pixels are often stored as
+///   black: they must not turn into a black box).
+/// - Margins are cut to what is visible: transparent, or near-white when the background is kept.
+Uint8List prepareSignatureBytes(Uint8List bytes, {required bool removeBackground}) {
+  final decoded = img.decodeImage(bytes);
+  if (decoded == null) throw const FormatException('image');
+  var im = img.bakeOrientation(decoded);
+  if (im.width > 1600) im = img.copyResize(im, width: 1600);
+  im = im.convert(numChannels: 4);
+  var minX = im.width, minY = im.height, maxX = -1, maxY = -1;
+  for (final px in im) {
+    final l = img.getLuminance(px);
+    var a = px.a.toInt();
+    if (removeBackground) a = math.min(a, l >= 190 ? 0 : (l <= 120 ? 255 : ((190 - l) / 70 * 255).round()));
+    px.a = a;
+    if (a > 40 && (removeBackground || l < 235)) {
+      if (px.x < minX) minX = px.x;
+      if (px.y < minY) minY = px.y;
+      if (px.x > maxX) maxX = px.x;
+      if (px.y > maxY) maxY = px.y;
     }
-    if (maxX > minX && maxY > minY) {
-      im = img.copyCrop(im, x: (minX - 8).clamp(0, im.width), y: (minY - 8).clamp(0, im.height), width: (maxX - minX + 16).clamp(1, im.width), height: (maxY - minY + 16).clamp(1, im.height));
-    }
-    return img.encodePng(im);
-  });
+  }
+  if (maxX >= minX && maxY >= minY) {
+    final x = math.max(0, minX - 8), y = math.max(0, minY - 8);
+    im = img.copyCrop(im, x: x, y: y, width: math.min(im.width, maxX + 9) - x, height: math.min(im.height, maxY + 9) - y);
+  }
+  return img.encodePng(im);
 }
 
 class SignaturePadController extends ChangeNotifier {

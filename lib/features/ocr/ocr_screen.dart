@@ -17,6 +17,7 @@ import '../../core/utilities/l10n_x.dart';
 import '../scan_review/scan_export_screen.dart' show ocrServiceProvider;
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
+import 'ocr_language.dart';
 
 /// OCR on an existing PDF: extract text (TXT) or add an invisible text layer (searchable PDF).
 /// Original page content is never rasterised in searchable mode.
@@ -92,9 +93,10 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
               progress.indeterminate(l.ocrAddingLayer);
               final bytes = await applyTextLayer(doc.path, recognised, password: password);
               await verifySearchable(bytes, recognised, password: password);
+              final empty = r.pages.length - recognised.length;
               return ToolOutput([
                 ToolResultFile(name: '$base searchable.pdf', sourceType: SourceType.ocr, bytes: bytes),
-              ], details: (context, _) => _OcrSummary(recognised: recognised.length, skipped: r.skipped, verified: true));
+              ], details: (context, _) => _OcrSummary(recognised: recognised.length, skipped: r.skipped, empty: empty));
             }
             final text = StringBuffer();
             for (final po in r.pages) {
@@ -131,14 +133,7 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
               const SizedBox(height: PSpace.lg),
               Text(l.settingsOcrLanguage, style: PType.labelLg.copyWith(color: c.textSecondary)),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final (lg, label) in [(OcrLanguage.auto, l.ocrAuto), (OcrLanguage.en, l.langEnglish), (OcrLanguage.fr, l.langFrench), (OcrLanguage.ar, l.langArabic)])
-                    PaperlyFilterChip(label: label, selected: _lang == lg, onTap: () => setState(() => _lang = lg)),
-                ],
-              ),
+              OcrLanguagePicker(value: _lang, onChanged: (lg) => setState(() => _lang = lg)),
               const SizedBox(height: PSpace.md),
               SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l.commonAllPages), value: _all, onChanged: (v) => setState(() => _all = v)),
               if (!_all)
@@ -169,10 +164,10 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
 }
 
 class _OcrSummary extends StatelessWidget {
-  const _OcrSummary({required this.recognised, required this.skipped, required this.verified});
+  const _OcrSummary({required this.recognised, required this.skipped, required this.empty});
   final int recognised;
   final int skipped;
-  final bool verified;
+  final int empty; // pages OCR found no text on: they stay image-only, and the summary says so
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -191,6 +186,7 @@ class _OcrSummary extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(l.ocrSummary(recognised, skipped), style: PType.bodySm.copyWith(color: c.textSecondary)),
+          if (empty > 0) ...[const SizedBox(height: 6), Text(l.ocrPagesWithoutText(empty), style: PType.bodySm.copyWith(color: c.warningOn))],
         ],
       ),
     );

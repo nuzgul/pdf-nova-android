@@ -16,7 +16,9 @@ Versions are the resolved ones in `pubspec.lock`. "Why" states the job no smalle
 | camera | 0.12.1 | BSD-3 | Scanner preview/capture + image stream for edge detection |
 | flutter_tts | 4.2.5 | MIT | Read Aloud / answer "Listen" via the device TTS engine |
 | wakelock_plus | 1.8.0 | BSD-3 | Keep screen on while reading / listening |
-| google_mobile_ads | 9.1.0 | Apache-2.0 | Rewarded + interstitial ads, UMP consent |
+| google_mobile_ads | 9.1.0 | Apache-2.0 | Rewarded, interstitial and native (compact panel) ads, UMP consent |
+| local_auth | 3.0.2 | BSD-3-Clause | Biometric app lock (Android BiometricPrompt; no biometric data reaches the app) |
+| androidx.appcompat (Gradle) | 1.7.1 | Apache-2.0 | AppCompat window theme the biometric prompt needs on Android 8 and older |
 | in_app_purchase | 3.3.1 | BSD-3 | Google Play Billing subscriptions |
 | flutter_riverpod | 3.4.3 | MIT | State management / DI |
 | go_router | 18.0.1 | BSD-3 | Navigation (shell tabs + root flows) |

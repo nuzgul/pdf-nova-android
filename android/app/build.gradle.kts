@@ -103,4 +103,6 @@ flutter {
 dependencies {
     // Tesseract 4 (Apache-2.0) for Arabic OCR — ML Kit has no Arabic model. Bridged in MainActivity.
     implementation(files("libs/tesseract4android-release.aar"))
+    // Biometric app lock (local_auth): its prompt needs an AppCompat window theme on Android 8 and older.
+    implementation("androidx.appcompat:appcompat:1.7.1")
 }

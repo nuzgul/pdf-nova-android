@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../core/design_system/design_system.dart';
 import '../core/providers.dart';
 import '../core/utilities/l10n_x.dart';
+import '../features/ads/compact_ad_panel.dart';
 
 /// Home / Files / Tools / Settings. Phones: frosted bottom dock (Stitch). ≥840dp: navigation rail
 /// so the bar never stretches across a tablet.
@@ -50,10 +51,21 @@ class PaperlyShell extends ConsumerWidget {
         ),
       );
     }
-    return Scaffold(
-      extendBody: true,
-      body: navigationShell,
-      bottomNavigationBar: _GlassDock(index: navigationShell.currentIndex, onTap: go, items: items),
+    // The compact ad panel (Free plan) sits above the dock; while it shows, the page ends above it instead of
+    // scrolling under it, so the ad never covers content.
+    return ValueListenableBuilder<bool>(
+      valueListenable: compactAdVisible,
+      builder: (context, adShown, _) => Scaffold(
+        extendBody: !adShown,
+        body: Listener(onPointerDown: (_) => noteUserActivity(), onPointerMove: (_) => noteUserActivity(), child: navigationShell),
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!ref.watch(isPremiumProvider)) const CompactAdPanel(),
+            _GlassDock(index: navigationShell.currentIndex, onTap: go, items: items),
+          ],
+        ),
+      ),
     );
   }
 }

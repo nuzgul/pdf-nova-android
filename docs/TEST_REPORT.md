@@ -97,3 +97,40 @@ cut off at 412 dp; the Bold chip stretched full width; floating tables pushed ne
 Known limits seen: the text the AI reads comes from the page's text layer, which merges columns on some layouts
 (the invoice's postcode "1145" next to a date line; the model then called it a time). Curved vector drawings
 (charts, logos drawn as paths) are not redrawn in Word.
+
+## Refinement pass (2026-09-27): OCR in 6 languages, accent, biometric lock, panel ad, Sign, responsive text
+
+Host (`flutter test`):
+- `test/core/ocr_pipeline_test.dart`: visual order for Arabic, ligatures, Automatic's decision and merge, duplicate
+  words skipped, a text layer with words from all six languages read back exactly on PDFium, verification failing
+  when one script is missing.
+- `test/core/signature_image_test.dart`: transparent PNG stays transparent (no black box), white paper removed,
+  margins trimmed.
+- `test/core/monetization_coordinator_test.dart` (panel group): due after 3 min of use, background excluded, waits
+  through critical moments, not after a full-screen ad, 1-minute back-off when no ad loads, never for Premium.
+- `test/widget/screens_test.dart`: Home order and cleanup, nine AI shortcuts, combined search (tools, quick and
+  user folders, scans, documents), quick folders with counts and View all, a quick folder filters without copying,
+  accent change recolours and persists, biometric switch disabled with a reason when unavailable, turning it on
+  requires a passing check.
+- `test/widget/app_lock_test.dart`: locked at launch, covered before the recents snapshot, relocks after the grace
+  period only, no prompt loop after a cancel, off = never asks.
+- `test/widget/carousel_test.dart`: arrows show/fade at each end, first-view peek and settle, no peek with reduced
+  motion, two rows scroll together, RTL.
+- `test/widget/hf_preview_test.dart`: whole page by default, header band at full width, footer band, animated, back.
+- `test/widget/sign_ux_test.dart`: no reserved pad space, Draw grows the panel smoothly, placing contracts it,
+  short screens scroll the panel; strokes never scroll the page.
+- `test/widget/text_wrap_audit_test.dart`: Home, Files, Tools, Settings, Premium in en/fr/ar/es/de/it at 320 dp
+  (100 %, 130 %), 360 dp (100 %, 130 %, 160 %) and 412 dp with Paperly's real fonts: no word broken across lines,
+  no overflow.
+
+Emulator (Pixel-class x86_64, API 35):
+- `integration_test/ocr_languages_test.dart`: 8/8. Each language selected and in Automatic, bilingual page, stamped
+  scan.
+- Release QA APK (upload-key signed): Home (2×2 actions, search placeholder, AI row with arrow), Files (quick
+  folders, View all), Settings accent Emerald applied to the whole interface and kept after a restart, biometric
+  lock turned on through the real system prompt (screen-lock PIN), asked again on launch, unlocked with the PIN;
+  Sign PDF vault → Draw → placed signature with handles; a transparent PNG imported with its transparency; Header &
+  Footer zoom (whole page → top band → bottom band); Document Insights in two rows; 320 dp / 130 % and 480 dp.
+- Panel ad: requested ~3 min after launch, and retried every ~65 s after failures (not every 5 s). **Not seen
+  rendered**: this emulator's Google Play services are too old and Google rejects native test ads there ("Click
+  actions were not properly specified"). Check the panel on a real phone.

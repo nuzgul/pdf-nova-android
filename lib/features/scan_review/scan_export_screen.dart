@@ -22,6 +22,7 @@ import '../../core/providers.dart';
 import '../../core/scanner/business_card.dart';
 import '../../core/scanner/scan_processing.dart';
 import '../../core/utilities/l10n_x.dart';
+import '../ocr/ocr_language.dart';
 import '../scanner/scan_session.dart';
 import '../tools/tool_scaffold.dart';
 import '../viewer/password_sheet.dart';
@@ -93,6 +94,7 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
     var out = pdfBytes;
     var sourceType = SourceType.scan;
     final ocrText = StringBuffer();
+    var ocr = _ocr && !idCompose ? _OcrOutcome.noText : _OcrOutcome.off;
     if (_ocr && !idCompose) {
       final work = await ref.read(documentRepositoryProvider).workDir();
       final service = ref.read(ocrServiceProvider);
@@ -116,7 +118,13 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
           out = await applyTextLayer(tmp.path, results);
           await verifySearchable(out, results);
           sourceType = SourceType.ocr;
+          ocr = _OcrOutcome.searchable;
           Analytics.log(AnalyticsEvent.ocrCompleted);
+        } catch (e) {
+          if (asFailure(e).kind == FailureKind.cancelled) rethrow;
+          // The scan itself is fine: keep it, without a text layer, and say so on the result screen.
+          out = pdfBytes;
+          ocr = _OcrOutcome.failed;
         } finally {
           await tmp.delete();
         }
@@ -161,6 +169,7 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
         docId: saved.first.id,
         mode: session.mode,
         hasText: ocrText.toString().trim().isNotEmpty,
+        ocr: ocr,
         contact: session.mode == ScanMode.businessCard && _ocr ? parseBusinessCard(ocrText.toString()) : null,
       ),
     );
@@ -241,14 +250,7 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
                 if (_ocr && !(isId && _idOnePage))
                   Padding(
                     padding: const EdgeInsets.fromLTRB(PSpace.md, 0, PSpace.md, PSpace.md),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final (lg, label) in [(OcrLanguage.auto, l.ocrAuto), (OcrLanguage.en, l.langEnglish), (OcrLanguage.fr, l.langFrench), (OcrLanguage.ar, l.langArabic)])
-                          PaperlyFilterChip(label: label, selected: _lang == lg, onTap: () => setState(() => _lang = lg)),
-                      ],
-                    ),
+                    child: OcrLanguagePicker(value: _lang, onChanged: (lg) => setState(() => _lang = lg)),
                   ),
               ],
             ),
@@ -318,11 +320,15 @@ Future<Uint8List> _buildPdf(List<({Uint8List jpeg, int width, int height})> page
 }
 
 /// Optional next steps after a scan. Nothing here runs by itself: each action waits for a tap.
+/// What "Make searchable" achieved for a scan.
+enum _OcrOutcome { off, searchable, noText, failed }
+
 class _AfterScan extends StatelessWidget {
-  const _AfterScan({required this.docId, required this.mode, required this.hasText, this.contact});
+  const _AfterScan({required this.docId, required this.mode, required this.hasText, required this.ocr, this.contact});
   final String docId;
   final ScanMode mode;
   final bool hasText;
+  final _OcrOutcome ocr;
   final ContactCard? contact;
 
   @override
@@ -346,6 +352,31 @@ class _AfterScan extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (ocr == _OcrOutcome.noText || ocr == _OcrOutcome.failed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: PaperlyCard(
+              color: c.warningTint,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.search_off_rounded, color: c.warningOn),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l.scanNotSearchableTitle, style: PType.titleMd.copyWith(color: c.warningOn)),
+                        const SizedBox(height: 4),
+                        Text(ocr == _OcrOutcome.noText ? l.scanOcrNoText : l.scanOcrFailed, style: PType.bodySm.copyWith(color: c.warningOn)),
+                        TextButton(onPressed: () => context.push('/ocr?doc=$docId&searchable=1'), child: Text(l.toolSearchable)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         if (contact != null) _ContactCardView(contact: contact!),
         if (mode == ScanMode.receipt) action(Icons.receipt_long_outlined, l.scanExtractReceipt, '/receipt?doc=$docId', c.success),
         if (hasText) ...[

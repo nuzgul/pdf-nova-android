@@ -123,4 +123,68 @@ void main() {
     ads.interstitialLoaded = true;
     expect(await m.atSafeTransition('tab'), isTrue);
   });
+
+  group('compact panel ad (Free plan)', () {
+    test('becomes eligible after 3 minutes of foreground use, then 3 minutes after each one', () {
+      final m = make();
+      wait(179);
+      expect(m.panelBlockedReason(calm: true), startsWith('not due'));
+      wait(1);
+      expect(m.panelBlockedReason(calm: true), isNull);
+      m.onPanelShown();
+      wait(120);
+      expect(m.panelBlockedReason(calm: true), startsWith('not due'));
+      wait(60);
+      expect(m.panelBlockedReason(calm: true), isNull);
+    });
+
+    test('time in the background does not count', () {
+      final m = make();
+      wait(100);
+      m.onLifecycle(AppLifecycleState.paused);
+      wait(600);
+      expect(m.panelBlockedReason(calm: true), 'in the background');
+      m.onLifecycle(AppLifecycleState.resumed);
+      wait(79);
+      expect(m.panelBlockedReason(calm: true), startsWith('not due'));
+      wait(1);
+      expect(m.panelBlockedReason(calm: true), isNull);
+    });
+
+    test('due during a critical moment: it waits, and appears at the next calm moment', () {
+      final m = make();
+      wait(200);
+      expect(m.panelBlockedReason(calm: false), 'waiting for a calm moment', reason: 'scanner, signing, editing, saving, picker, payment…');
+      wait(30);
+      expect(m.panelBlockedReason(calm: false), isNotNull);
+      expect(m.panelBlockedReason(calm: true), isNull, reason: 'still due once the user is back on a tab, idle');
+    });
+
+    test('never right after a full-screen ad', () async {
+      final m = make();
+      wait(200);
+      expect(await m.atSafeTransition('tab'), isTrue, reason: 'the session interstitial');
+      expect(m.panelBlockedReason(calm: true), 'just after a full-screen ad');
+      wait(61);
+      expect(m.panelBlockedReason(calm: true), isNull);
+    });
+
+    test('no ad available: the next try waits a minute of use instead of every few seconds', () {
+      final m = make();
+      wait(200);
+      expect(m.panelBlockedReason(calm: true), isNull);
+      m.onPanelUnavailable();
+      wait(5);
+      expect(m.panelBlockedReason(calm: true), startsWith('not due'));
+      wait(56);
+      expect(m.panelBlockedReason(calm: true), isNull);
+    });
+
+    test('Premium: never', () {
+      premium = true;
+      final m = make();
+      wait(3600);
+      expect(m.panelBlockedReason(calm: true), 'premium');
+    });
+  });
 }

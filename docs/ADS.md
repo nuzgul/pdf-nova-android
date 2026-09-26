@@ -56,6 +56,24 @@ loaded; if none is ready, nothing is shown, the ad stays due, and a new preload 
 - After a rewarded ad is shown, interstitials pause for 90 s.
 - Premium: no ads, no counter.
 
+## Compact panel ad (Free plan)
+
+A small, dismissible **AdMob native ad** (Google's small native template: its own "Ad" label, AdChoices icon and
+call-to-action) in a card docked above the tab bar (`lib/features/ads/compact_ad_panel.dart`). It is not an
+interstitial and never covers the app: while it shows, the page ends above it instead of scrolling under it.
+
+- **Timing:** one becomes due after **3 minutes of foreground use** since the last one (background time doesn't
+  count), `MonetizationConfig.panelAdEvery`. It is shown only at a **calm moment**: on a main tab (Home, Files,
+  Tools, Settings) with nothing on top, the app in front, and no touch for 2 s. So never during the scanner,
+  signing, the editor, a save/export, a sheet or dialog, the file picker (the app is in the background then) or a
+  purchase (the Premium screen and Play's sheet are above the tabs). A panel that becomes due during any of those
+  waits for the next calm moment. Also never within 60 s of an interstitial or rewarded ad.
+- **Close:** a Close button outside the ad view removes it immediately (and frees the ad). Opening a tool while it
+  shows removes it too: it is never left under another screen.
+- **Premium:** never loaded, never shown; becoming Pro closes an open panel.
+- Only loaded when consent allows ad requests and a native unit id is configured:
+  `PAPERLY_ADMOB_NATIVE_ID` in release (none → no panel; Google's test native unit in debug builds).
+
 ## Consent, privacy, test ads
 
 - Google UMP runs before any ad request; ads are requested only when `canRequestAds` is true. The privacy
@@ -63,7 +81,7 @@ loaded; if none is ready, nothing is shown, the ad stays due, and a new preload 
 - Ad requests carry no keywords or content URLs: document content never reaches ad networks.
 - Debug builds use Google's official **test ad units**. Never test with production ids; register test devices in
   AdMob instead. Release builds serve ads only when
-  `PAPERLY_ADMOB_REWARDED_ID` / `PAPERLY_ADMOB_INTERSTITIAL_ID` are provided, and otherwise show none. They never
+  `PAPERLY_ADMOB_REWARDED_ID` / `PAPERLY_ADMOB_INTERSTITIAL_ID` / `PAPERLY_ADMOB_NATIVE_ID` are provided, and otherwise show none. They never
   serve test ads. The AdMob app id comes from the Gradle property `admobAppId`.
 - `[ads] …` logs (decision, reason, load/show results) are printed in debug builds only.
 
@@ -72,6 +90,8 @@ loaded; if none is ready, nothing is shown, the ad stays due, and a new preload 
 - `test/core/monetization_coordinator_test.dart`: 3/5/7 cadence, 30 s session rule and once per session,
   background time excluded, premium/disabled config, rewarded cooldown (the due ad waits), minimum gap,
   nothing loaded → nothing shown + preload.
+- `test/core/monetization_coordinator_test.dart` (panel group): due after 3 min of use and 3 min after each one,
+  background excluded, waits through critical moments, not right after a full-screen ad, never for Premium.
 - `test/core/credit_repository_test.dart`: 3 on install, consume after success only, idempotent reward grants.
 - `test/widget/tool_monetization_test.dart`: through the real tool flow:
   - credits consumed only after success;

@@ -164,7 +164,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _flow('/ai/translate', (s) => TranslateScreen(docId: _doc(s))),
       _flow('/ai/study', (s) => StudyScreen(docId: _doc(s) ?? '')),
       if (!kReleaseMode) _flow('/dev/diagnostics', (_) => const DiagnosticsScreen()),
-      _flow('/ai/:task', (s) => AiAssistantScreen(docIds: [?_doc(s)], task: AiTask.values.asNameMap()[s.pathParameters['task']] ?? AiTask.ask)),
+      _flow('/ai/:task', (s) => AiAssistantScreen(docIds: [?_doc(s)], task: AiTask.values.asNameMap()[s.pathParameters['task']] ?? AiTask.ask, start: s.uri.queryParameters['start'])),
       _flow('/web-to-pdf', (s) => const WebToPdfScreen()),
       _flow('/convert', (s) => OfficeConvertScreen(fromPdf: _q(s, 'dir') == 'from_pdf', docId: _doc(s))),
       _flow('/compare', (s) => CompareScreen(initialDocId: _doc(s))),

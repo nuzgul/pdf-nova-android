@@ -4,8 +4,8 @@ import 'package:flutter/services.dart';
 
 import 'tokens.dart';
 
-ThemeData buildPaperlyTheme(Brightness brightness) {
-  final c = brightness == Brightness.light ? PaperlyColors.light : PaperlyColors.dark;
+ThemeData buildPaperlyTheme(Brightness brightness, {PaperlyAccent accent = PaperlyAccent.indigo}) {
+  final c = (brightness == Brightness.light ? PaperlyColors.light : PaperlyColors.dark).withAccent(accent);
   final scheme = ColorScheme(
     brightness: brightness,
     primary: c.brandStrong,

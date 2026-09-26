@@ -1,9 +1,11 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
 import 'brand_mark.dart';
 import 'buttons.dart';
+import 'fit_text.dart';
 import 'tokens.dart';
 
 /// Level-1 card: white, 16px radius, hairline border, ultra-diffuse ambient shadow.
@@ -67,7 +69,15 @@ class PaperlyTag extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[Icon(icon, size: 12, color: foreground), const SizedBox(width: 4)],
-          Text(label, style: PType.labelSm.copyWith(color: foreground)),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: PType.labelSm.copyWith(color: foreground),
+            ),
+          ),
         ],
       ),
     );
@@ -123,9 +133,7 @@ class PaperlySectionHeader extends StatelessWidget {
             Expanded(
               child: Row(
                 children: [
-                  Flexible(
-                    child: Text(caps ? title.toUpperCase() : title, style: style, overflow: TextOverflow.ellipsis),
-                  ),
+                  Flexible(child: PaperlyFitText(caps ? title.toUpperCase() : title, maxLines: 2, minScale: .8, style: style)),
                   if (count != null) ...[
                     const SizedBox(width: 8),
                     Container(
@@ -201,30 +209,39 @@ class PaperlyTopBar extends StatelessWidget implements PreferredSizeWidget {
               height: 64,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: PSpace.margin - 4),
-                child: Row(
-                  children: [
-                    const PaperlyBrandMark(size: 32),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        label: 'Paperly, $section',
-                        excludeSemantics: true,
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Text(
-                            'Paperly',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: PType.headlineSm.copyWith(color: c.textPrimary, fontWeight: FontWeight.w700),
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.2,
+                  child: Row(
+                    children: [
+                      const PaperlyBrandMark(size: 32),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          label: 'Paperly, $section',
+                          excludeSemantics: true,
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              'Paperly',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: PType.headlineSm.copyWith(color: c.textPrimary, fontWeight: FontWeight.w700),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    if (cta != null) Padding(padding: const EdgeInsetsDirectional.only(end: 4), child: cta),
-                    if (onSearch != null) PaperlyIconButton(icon: Icons.search_rounded, tooltip: MaterialLocalizations.of(context).searchFieldLabel, onPressed: onSearch),
-                    if (onProfile != null) PaperlyIconButton(icon: Icons.person_outline_rounded, tooltip: profileTooltip, filled: true, size: 40, onPressed: onProfile),
-                  ],
+                      if (cta != null) Padding(padding: const EdgeInsetsDirectional.only(end: 4), child: cta),
+                      if (onSearch != null)
+                        PaperlyIconButton(
+                          icon: Icons.search_rounded,
+                          glyph: (color, size) => PaperlySearchGlyph(color: color, size: size),
+                          tooltip: MaterialLocalizations.of(context).searchFieldLabel,
+                          onPressed: onSearch,
+                        ),
+                      if (onProfile != null) PaperlyIconButton(icon: Icons.person_outline_rounded, tooltip: profileTooltip, filled: true, size: 40, onPressed: onProfile),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -666,50 +683,65 @@ class PaperlyToolCard extends StatelessWidget {
   }
 }
 
-/// Home quick action: rounded-square tile, icon over label. `primary` = luminous gradient Scan tile.
-class PaperlyQuickAction extends StatelessWidget {
-  const PaperlyQuickAction({super.key, required this.icon, required this.label, required this.onTap, this.primary = false, this.color, this.width = 84});
-  final double width;
+/// Home Quick Actions card (2×2 grid): icon tile, title, one-line subtitle. [primary] = the emphasised Scan card,
+/// filled with the accent.
+class PaperlyActionCard extends StatelessWidget {
+  const PaperlyActionCard({super.key, required this.icon, required this.title, required this.subtitle, required this.onTap, this.primary = false});
   final IconData icon;
-  final String label;
+  final String title;
+  final String subtitle;
   final VoidCallback onTap;
   final bool primary;
-  final Color? color;
+
+  static final _title = PType.titleMd.copyWith(fontWeight: FontWeight.w700, fontSize: 16.5);
+  static final _subtitle = PType.bodySm;
+
+  /// Height of a card [width] wide showing [title] and [subtitle] (one or two lines) at the current text size, so
+  /// the two cards of a row can share the taller one's height.
+  static double heightFor(BuildContext context, String title, String subtitle, double width) {
+    TextPainter measure(String s, TextStyle style, int lines) => TextPainter(
+      text: TextSpan(text: s, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: lines,
+    )..layout(maxWidth: math.max(1, width - 26));
+    return 14 + 40 + 14 + measure(title, _title, 1).height + 2 + measure(subtitle, _subtitle, 2).height + 14 + 2;
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = context.pc;
+    final fg = primary ? Colors.white : c.textPrimary;
     return Semantics(
       button: true,
-      label: label,
+      label: '$title. $subtitle',
       excludeSemantics: true,
       child: Pressable(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(PRadius.card + 4),
-        child: SizedBox(
-          width: width,
+        borderRadius: BorderRadius.circular(PRadius.card + 2),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
+          decoration: BoxDecoration(
+            color: primary ? null : c.card,
+            gradient: primary ? LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c.brandStrong, c.brand]) : null,
+            borderRadius: BorderRadius.circular(PRadius.card + 2),
+            border: primary ? null : Border.all(color: c.border),
+            boxShadow: primary ? PShadow.bloom(c) : PShadow.card(c),
+          ),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  gradient: primary ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF4F46E5), Color(0xFF7C6EE6)]) : null,
-                  color: primary ? null : c.card,
-                  borderRadius: BorderRadius.circular(PRadius.card + 4),
-                  border: primary ? null : Border.all(color: c.border),
-                  boxShadow: primary ? PShadow.bloom(c) : PShadow.card(c),
-                ),
-                child: Icon(icon, color: primary ? Colors.white : (color ?? c.brand), size: 30),
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(color: primary ? Colors.white.withValues(alpha: .18) : c.brandTint.withValues(alpha: .8), borderRadius: BorderRadius.circular(PRadius.input)),
+                child: Icon(icon, size: 22, color: primary ? Colors.white : c.brand),
               ),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-                style: PType.labelLg.copyWith(color: c.textPrimary, height: 1.15),
-              ),
+              const SizedBox(height: 14),
+              PaperlyFitText(title, style: _title.copyWith(color: fg)),
+              const SizedBox(height: 2),
+              PaperlyFitText(subtitle, maxLines: 2, style: _subtitle.copyWith(color: primary ? Colors.white.withValues(alpha: .78) : c.textSecondary)),
             ],
           ),
         ),
@@ -749,6 +781,7 @@ class PaperlySettingsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.pc;
+    final valueStyle = PType.bodyMd.copyWith(color: c.textSecondary);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(PRadius.card),
@@ -756,36 +789,53 @@ class PaperlySettingsTile extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 60),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: PSpace.md, vertical: 12),
-          child: Row(
-            children: [
-              PaperlyIconTile(icon: icon, size: 36, color: iconColor ?? c.textSecondary, background: (iconColor ?? c.brand).withValues(alpha: .08)),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: PType.titleMd.copyWith(color: c.textPrimary)),
-                    if (subtitle != null) ...[const SizedBox(height: 2), Text(subtitle!, style: PType.bodySm.copyWith(color: c.textSecondary))],
-                  ],
-                ),
-              ),
-              if (value != null) ...[
-                const SizedBox(width: 8),
-                // One line: label left, value right, ellipsis when long (e.g. "Docum…").
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .38),
-                  child: Text(
-                    value!,
-                    textAlign: TextAlign.end,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    softWrap: false,
-                    style: PType.bodyMd.copyWith(color: c.textSecondary),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              // Title and value share the line when both fit (the title's longest word included); otherwise the
+              // value goes under the title, so neither is squeezed into broken words.
+              final scaler = MediaQuery.textScalerOf(context);
+              final dir = Directionality.of(context);
+              double w(String s, TextStyle st) => (TextPainter(
+                text: TextSpan(text: s, style: st),
+                textDirection: dir,
+                textScaler: scaler,
+                maxLines: 1,
+              )..layout()).width;
+              final side = 50.0 + (trailing != null || onTap != null ? 36 : 0);
+              final stacked = value != null && w(value!, valueStyle) + 8 + side + w(title.split(' ').reduce((a, b) => a.length >= b.length ? a : b), PType.titleMd) * 1.6 > box.maxWidth;
+              return Row(
+                children: [
+                  PaperlyIconTile(icon: icon, size: 36, color: iconColor ?? c.textSecondary, background: (iconColor ?? c.brand).withValues(alpha: .08)),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        PaperlyFitText(title, maxLines: 3, minScale: .85, style: PType.titleMd.copyWith(color: c.textPrimary)),
+                        if (subtitle != null) ...[const SizedBox(height: 2), PaperlyFitText(subtitle!, maxLines: 6, minScale: .9, style: PType.bodySm.copyWith(color: c.textSecondary))],
+                        if (stacked) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            value!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: valueStyle.copyWith(color: c.brand),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
-              if (trailing != null) ...[const SizedBox(width: 8), trailing!] else if (onTap != null) Icon(Icons.chevron_right_rounded, color: c.disabled),
-            ],
+                  if (value != null && !stacked) ...[
+                    const SizedBox(width: 8),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: box.maxWidth * .45),
+                      child: Text(value!, textAlign: TextAlign.end, maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false, style: valueStyle),
+                    ),
+                  ],
+                  if (trailing != null) ...[const SizedBox(width: 8), trailing!] else if (onTap != null) Icon(Icons.chevron_right_rounded, color: c.disabled),
+                ],
+              );
+            },
           ),
         ),
       ),

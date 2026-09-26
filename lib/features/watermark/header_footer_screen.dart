@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -67,6 +68,7 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
     ],
   );
   bool _header = false; // editing the footer first: that's where most people start
+  bool _focus = false; // preview zoomed on the band being edited (top for the header, bottom for the footer)
   int _zone = 1;
   int _previewPage = 0;
   bool _allPages = true;
@@ -99,7 +101,10 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
 
   void _setZone(HfZone z) {
     final zones = [..._zones]..[_zone] = z;
-    setState(() => _spec = _header ? _spec.copyWith(header: zones) : _spec.copyWith(footer: zones));
+    setState(() {
+      _spec = _header ? _spec.copyWith(header: zones) : _spec.copyWith(footer: zones);
+      _focus = true;
+    });
   }
 
   void _select({bool? header, int? zone}) {
@@ -107,6 +112,7 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
       _header = header ?? _header;
       _zone = zone ?? _zone;
       _text.text = _current.text;
+      _focus = true;
     });
   }
 
@@ -176,7 +182,26 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
                   padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.sm, PSpace.md, 0),
                   child: SizedBox(
                     height: (MediaQuery.sizeOf(context).height * .3).clamp(180.0, 320.0),
-                    child: HeaderFooterPreview(pdf: pdf, pageIndex: preview, spec: spec, header: _header, zone: _zone),
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: HeaderFooterPreview(pdf: pdf, pageIndex: preview, spec: spec, header: _header, zone: _zone, focused: _focus),
+                        ),
+                        // Away from the band being looked at: top corner for the footer, bottom corner otherwise.
+                        PositionedDirectional(
+                          end: 0,
+                          top: _focus && !_header ? 0 : null,
+                          bottom: _focus && !_header ? null : 0,
+                          child: PaperlyIconButton(
+                            icon: _focus ? Icons.zoom_out_map_rounded : Icons.zoom_in_rounded,
+                            tooltip: _focus ? l.hfShowPage : (_header ? l.hfZoomHeader : l.hfZoomFooter),
+                            tinted: true,
+                            size: 40,
+                            onPressed: () => setState(() => _focus = !_focus),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 if (count > 1) EditorPageBar(page: preview, count: count, onPage: (v) => setState(() => _previewPage = v)),
@@ -401,13 +426,18 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
 
 /// A page with the header/footer drawn with the export's own layout rules ([hfDrawsFor], [hfBand], [hfPlace]),
 /// scaled to fit. The zone being edited is outlined, so an empty zone still shows where its content will go.
+///
+/// [focused]: the page is shown at full width and scrolled to the band being edited (its top for a header, its
+/// bottom for a footer), so the text is large enough to judge while the page width and margins stay visible.
+/// The change animates; without [focused] the whole page fits.
 class HeaderFooterPreview extends StatelessWidget {
-  const HeaderFooterPreview({super.key, required this.pdf, required this.pageIndex, required this.spec, required this.header, required this.zone});
+  const HeaderFooterPreview({super.key, required this.pdf, required this.pageIndex, required this.spec, required this.header, required this.zone, this.focused = false});
   final PdfDocument pdf;
   final int pageIndex;
   final HeaderFooterSpec spec;
   final bool header;
   final int zone;
+  final bool focused;
 
   @override
   Widget build(BuildContext context) {
@@ -416,66 +446,84 @@ class HeaderFooterPreview extends StatelessWidget {
     final size = Size(page.width, page.height);
     final draws = hfDrawsFor(spec, pageIndex + 1, pdf.pages.length);
     final family = hfPreviewFamily(spec.font);
-    return Center(
-      child: AspectRatio(
-        aspectRatio: size.width / size.height,
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final k = box.maxWidth / size.width;
-            Rect s(Rect r) => Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
-            Rect bandOf(bool h) => hfBand(size, header: h, margin: spec.margin, band: spec.bandHeight(h ? spec.header : spec.footer));
-            final band = bandOf(header);
-            final third = band.width / 3;
-            // A little larger than the zone, so text at its edge isn't under the outline.
-            final zoneRect = Rect.fromLTWH(band.left + third * zone, band.top, third, band.height).inflate(6);
-            return DecoratedBox(
-              decoration: BoxDecoration(color: Colors.white, boxShadow: PShadow.card(c)),
-              child: ClipRect(
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: PdfPageView(document: pdf, pageNumber: pageIndex + 1, maximumDpi: 96),
-                    ),
-                    Positioned.fromRect(
-                      rect: s(zoneRect),
-                      child: IgnorePointer(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: c.brand.withValues(alpha: .06),
-                            border: Border.all(color: c.brand.withValues(alpha: .7)),
-                            borderRadius: BorderRadius.circular(3),
-                          ),
-                        ),
-                      ),
-                    ),
-                    for (final d in draws)
-                      Positioned.fromRect(
-                        rect: s(bandOf(d.header)),
-                        child: Align(
-                          alignment: switch (d.zone) {
-                            0 => Alignment.centerLeft,
-                            2 => Alignment.centerRight,
-                            _ => Alignment.center,
-                          },
-                          child: d.image != null
-                              ? ConstrainedBox(
-                                  constraints: BoxConstraints(maxWidth: bandOf(d.header).width * k / 3, maxHeight: spec.imageHeight * k),
-                                  child: Image.memory(d.image!, height: spec.imageHeight * k, fit: BoxFit.contain, gaplessPlayback: true),
-                                )
-                              : Text(
-                                  d.text!,
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  overflow: TextOverflow.visible,
-                                  style: TextStyle(fontFamily: family, fontWeight: spec.bold ? FontWeight.w700 : FontWeight.w400, fontSize: spec.fontSize * k, color: Color(spec.color), height: 1.1),
-                                ),
-                        ),
-                      ),
-                  ],
-                ),
+    return LayoutBuilder(
+      builder: (context, outer) {
+        final fit = math.min(outer.maxWidth / size.width, outer.maxHeight / size.height);
+        final wide = outer.maxWidth / size.width;
+        return TweenAnimationBuilder<double>(
+          tween: Tween(end: focused && wide > fit ? 1 : 0),
+          duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 380),
+          curve: Curves.easeInOutCubic,
+          builder: (context, t, _) {
+            final k = fit + (wide - fit) * t;
+            final w = size.width * k, h = size.height * k;
+            return ClipRect(
+              child: OverflowBox(
+                minWidth: w,
+                maxWidth: w,
+                minHeight: h,
+                maxHeight: h,
+                alignment: Alignment.lerp(Alignment.center, header ? Alignment.topCenter : Alignment.bottomCenter, t)!,
+                child: _page(context, c, size, draws, family, k),
               ),
             );
           },
+        );
+      },
+    );
+  }
+
+  Widget _page(BuildContext context, PaperlyColors c, Size size, List<HfDraw> draws, String family, double k) {
+    Rect s(Rect r) => Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
+    Rect bandOf(bool h) => hfBand(size, header: h, margin: spec.margin, band: spec.bandHeight(h ? spec.header : spec.footer));
+    final band = bandOf(header);
+    final third = band.width / 3;
+    // A little larger than the zone, so text at its edge isn't under the outline.
+    final zoneRect = Rect.fromLTWH(band.left + third * zone, band.top, third, band.height).inflate(6);
+    return DecoratedBox(
+      decoration: BoxDecoration(color: Colors.white, boxShadow: PShadow.card(c)),
+      child: ClipRect(
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: PdfPageView(document: pdf, pageNumber: pageIndex + 1, maximumDpi: 96),
+            ),
+            Positioned.fromRect(
+              rect: s(zoneRect),
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: c.brand.withValues(alpha: .06),
+                    border: Border.all(color: c.brand.withValues(alpha: .7)),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+              ),
+            ),
+            for (final d in draws)
+              Positioned.fromRect(
+                rect: s(bandOf(d.header)),
+                child: Align(
+                  alignment: switch (d.zone) {
+                    0 => Alignment.centerLeft,
+                    2 => Alignment.centerRight,
+                    _ => Alignment.center,
+                  },
+                  child: d.image != null
+                      ? ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: bandOf(d.header).width * k / 3, maxHeight: spec.imageHeight * k),
+                          child: Image.memory(d.image!, height: spec.imageHeight * k, fit: BoxFit.contain, gaplessPlayback: true),
+                        )
+                      : Text(
+                          d.text!,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.visible,
+                          style: TextStyle(fontFamily: family, fontWeight: spec.bold ? FontWeight.w700 : FontWeight.w400, fontSize: spec.fontSize * k, color: Color(spec.color), height: 1.1),
+                        ),
+                ),
+              ),
+          ],
         ),
       ),
     );

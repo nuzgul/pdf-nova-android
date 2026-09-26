@@ -165,16 +165,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profileNoAccount => 'Kein Konto nötig. Deine Dokumente bleiben auf diesem Gerät, außer du wählst eine Cloud-Funktion.';
 
   @override
-  String get homeGreetingMorning => 'Guten Morgen';
-
-  @override
-  String get homeGreetingAfternoon => 'Guten Tag';
-
-  @override
-  String get homeGreetingEvening => 'Guten Abend';
-
-  @override
-  String get homeSearchHint => 'Dokumente, Scans, Notizen suchen…';
+  String get homeSearchHint => 'Dokumente, Werkzeuge, Scans suchen...';
 
   @override
   String get homeQuickActions => 'Schnellaktionen';
@@ -199,9 +190,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get homeAskBody => 'Fasse komplexe Dateien zusammen, finde Klauseln oder stelle Fragen zu jedem Dokument.';
-
-  @override
-  String get homeAskSummarize => 'Dokument zusammenfassen';
 
   @override
   String get homeAskActions => 'Aufgaben finden';
@@ -2331,7 +2319,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Behält jede Seite exakt bei und fügt eine unsichtbare Textebene hinzu, sodass das PDF durchsuchbar und markierbar wird. Paperly prüft das Ergebnis vor dem Speichern.';
 
   @override
-  String get ocrOnDevice => 'Läuft auf diesem Gerät – nichts wird hochgeladen. Englisch und Französisch nutzen Google ML Kit, Arabisch nutzt Tesseract.';
+  String get ocrOnDevice =>
+      'Läuft auf diesem Gerät — nichts wird hochgeladen. Englisch, Französisch, Spanisch, Deutsch und Italienisch liest die Latein-Schrift-Erkennung von Google ML Kit, Arabisch liest Tesseract.';
 
   @override
   String get ocrVerified => 'Suche & Auswahl geprüft';
@@ -2584,16 +2573,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get signApply => 'Anwenden & speichern';
 
   @override
-  String get signSaved => 'Gespeichert';
-
-  @override
-  String get signDraw => 'Neu zeichnen';
-
-  @override
   String get signType => 'Tippen';
-
-  @override
-  String get signImport => 'Foto importieren';
 
   @override
   String get signClear => 'Löschen';
@@ -3994,12 +3974,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get redactDone => 'Schwärzung angewendet';
 
   @override
-  String get signKeepShort => 'Zur Wiederverwendung speichern';
-
-  @override
-  String get signDateChip => 'Datum hinzufügen';
-
-  @override
   String get signAddSignature => 'Unterschrift hinzufügen';
 
   @override
@@ -4255,4 +4229,176 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiTypeTerm => 'Begriff';
+
+  @override
+  String get ocrAutoNote => 'Erkennt arabische, lateinische und gemischte arabisch/lateinische Seiten selbst.';
+
+  @override
+  String get ocrArabicNote => 'Gelesen mit Tesseract (Arabisch und Englisch auf derselben Seite).';
+
+  @override
+  String get ocrLatinNote => 'Englisch, Französisch, Spanisch, Deutsch und Italienisch nutzen eine gemeinsame Latein-Schrift-Erkennung: jede liest alle fünf.';
+
+  @override
+  String ocrPagesWithoutText(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Seiten enthielten keinen lesbaren Text und bleiben Bilder.',
+      one: '1 Seite enthielt keinen lesbaren Text und bleibt ein Bild.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scanNotSearchableTitle => 'Dieses PDF ist nicht durchsuchbar';
+
+  @override
+  String get scanOcrNoText =>
+      'Auf den gescannten Seiten wurde kein Text erkannt, daher wurde der Scan ohne Textebene gespeichert. Versuchen Sie es mit mehr Licht oder wählen Sie die Sprache des Dokuments.';
+
+  @override
+  String get scanOcrFailed =>
+      'Der Text wurde erkannt, konnte aber nicht als durchsuchbare Ebene hinzugefügt werden; der Scan wurde ohne sie gespeichert. Starten Sie „Durchsuchbares PDF“ darauf, um es erneut zu versuchen.';
+
+  @override
+  String get qaImportPdf => 'PDF importieren';
+
+  @override
+  String get qaScanSub => 'Kamera & OCR';
+
+  @override
+  String get qaImportSub => 'Cloud & Gerät';
+
+  @override
+  String get qaEditSub => 'Text & Objekte';
+
+  @override
+  String get qaToolsSuite => 'Werkzeuge';
+
+  @override
+  String qaToolsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Werkzeuge', one: '1 Werkzeug');
+    return '$_temp0';
+  }
+
+  @override
+  String get homeAiStudy => 'KI-Lernen';
+
+  @override
+  String get categoryTax => 'Steuern';
+
+  @override
+  String get filesViewAll => 'Alle ansehen';
+
+  @override
+  String get filesAllFoldersTitle => 'Alle Ordner';
+
+  @override
+  String get searchFolders => 'Ordner';
+
+  @override
+  String get searchDocuments => 'Dokumente';
+
+  @override
+  String get settingsAccent => 'Akzentfarbe';
+
+  @override
+  String get accentIndigo => 'Paperly-Indigo';
+
+  @override
+  String get accentViolet => 'Violett';
+
+  @override
+  String get accentEmerald => 'Smaragd';
+
+  @override
+  String get accentBlue => 'Blau';
+
+  @override
+  String get accentRose => 'Rosé';
+
+  @override
+  String get settingsAppLock => 'Biometrische Sperre';
+
+  @override
+  String get settingsAppLockSub => 'Fingerabdruck oder Gesicht beim Öffnen von Paperly verlangen. Die Displaysperre dient als Ersatz.';
+
+  @override
+  String get settingsAppLockCredential => 'Kein Fingerabdruck oder Gesicht eingerichtet: Paperly fragt nach der Displaysperre (PIN, Muster oder Passwort).';
+
+  @override
+  String get settingsAppLockNotEnrolled => 'Richten Sie in den Android-Einstellungen einen Fingerabdruck, ein Gesicht oder eine Displaysperre ein, um dies zu nutzen.';
+
+  @override
+  String get settingsAppLockUnavailable => 'Dieses Gerät hat weder einen biometrischen Sensor noch eine Displaysperre, daher kann Paperly nicht gesperrt werden.';
+
+  @override
+  String get appLockReason => 'Paperly entsperren';
+
+  @override
+  String get appLockTitle => 'Paperly ist gesperrt';
+
+  @override
+  String get appLockBody => 'Entsperren Sie mit Fingerabdruck, Gesicht oder Displaysperre.';
+
+  @override
+  String get appLockUnlock => 'Entsperren';
+
+  @override
+  String get hfShowPage => 'Ganze Seite zeigen';
+
+  @override
+  String get hfZoomHeader => 'Kopfzeile vergrößern';
+
+  @override
+  String get hfZoomFooter => 'Fußzeile vergrößern';
+
+  @override
+  String get signVault => 'Tresor';
+
+  @override
+  String get signDrawTab => 'Zeichnen';
+
+  @override
+  String get signImageTab => 'Bild';
+
+  @override
+  String get signImageBody => 'Wählen Sie ein Foto oder Bild Ihrer Unterschrift. Paperly schneidet leere Ränder ab.';
+
+  @override
+  String get signRemoveBackground => 'Weißen Hintergrund entfernen';
+
+  @override
+  String get signRemoveBackgroundBody => 'Das Papier wird transparent, die Tinte behält ihre Farbe';
+
+  @override
+  String get signChooseImage => 'Bild wählen';
+
+  @override
+  String get signAutoSave => 'Im Tresor speichern';
+
+  @override
+  String get signAutoSaveBody => 'Neue Unterschriften bleiben mit einem Tipp wiederverwendbar';
+
+  @override
+  String get signDateStamp => 'Datum hinzufügen';
+
+  @override
+  String get signDateStampBody => 'Das heutige Datum unter der Unterschrift';
+
+  @override
+  String get signVaultTitle => 'Gespeicherte Unterschriften';
+
+  @override
+  String get signVaultPrivate => 'Auf dem Gerät';
+
+  @override
+  String get signDefault => 'Standard';
+
+  @override
+  String get signSetDefault => 'Als Standard';
+
+  @override
+  String get adPanelNote => 'Werbung hält Paperly kostenlos';
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'fit_text.dart';
 import 'tokens.dart';
 
 /// Scales to 0.98 while pressed (spec: "Under active press, scales down to 0.98").
@@ -153,8 +154,9 @@ class PaperlySecondaryButton extends StatelessWidget {
 
 /// Circular 44px icon button on a soft container (header back/search/actions).
 class PaperlyIconButton extends StatelessWidget {
-  const PaperlyIconButton({super.key, required this.icon, required this.tooltip, this.onPressed, this.filled = false, this.tinted = false, this.size = 44, this.color});
+  const PaperlyIconButton({super.key, required this.icon, required this.tooltip, this.onPressed, this.filled = false, this.tinted = false, this.size = 44, this.color, this.glyph});
   final IconData icon;
+  final Widget Function(Color color, double size)? glyph; // drawn instead of [icon] (e.g. PaperlySearchGlyph)
   final String tooltip;
   final VoidCallback? onPressed;
   final bool filled; // solid brand circle (e.g. header avatar)
@@ -185,7 +187,9 @@ class PaperlyIconButton extends StatelessWidget {
                 onTap: onPressed,
                 child: SizedBox.square(
                   dimension: size,
-                  child: Icon(icon, color: fg, size: size * .52),
+                  child: Center(
+                    child: glyph?.call(fg, size * .52) ?? Icon(icon, color: fg, size: size * .52),
+                  ),
                 ),
               ),
             ),
@@ -194,6 +198,37 @@ class PaperlyIconButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Paperly's search mark: a 2 dp ring with a short rounded handle, drawn on the 24 dp grid of the outlined icons
+/// it sits next to (same stroke weight), without the heavy ring of the filled Material glyph.
+class PaperlySearchGlyph extends StatelessWidget {
+  const PaperlySearchGlyph({super.key, this.size = 24, this.color});
+  final double size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: _SearchGlyphPainter(color ?? IconTheme.of(context).color ?? const Color(0xFF464555)));
+}
+
+class _SearchGlyphPainter extends CustomPainter {
+  _SearchGlyphPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = size.width / 24;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2 * k
+      ..strokeCap = StrokeCap.round;
+    canvas.drawCircle(Offset(10.75 * k, 10.75 * k), 6.5 * k, paint);
+    canvas.drawLine(Offset(15.6 * k, 15.6 * k), Offset(20 * k, 20 * k), paint);
+  }
+
+  @override
+  bool shouldRepaint(_SearchGlyphPainter old) => old.color != color;
 }
 
 class PaperlySearchField extends StatelessWidget {
@@ -235,7 +270,7 @@ class PaperlySearchField extends StatelessWidget {
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: PType.bodyLg.copyWith(color: c.textTertiary),
-        prefixIcon: Icon(Icons.search_rounded, color: c.textSecondary),
+        prefixIcon: Center(widthFactor: 1, child: PaperlySearchGlyph(color: c.textSecondary, size: 22)),
         suffixIcon: onFilter == null
             ? null
             : IconButton(
@@ -340,18 +375,21 @@ class PaperlySegmented<T> extends StatelessWidget {
                       borderRadius: BorderRadius.circular(PRadius.sm + 2),
                       boxShadow: s.value == value ? PShadow.card(c) : null,
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (s.icon != null) ...[Icon(s.icon, size: 18, color: s.value == value ? c.brand : c.textSecondary), const SizedBox(width: 6)],
-                        Flexible(
-                          child: Text(
-                            s.label,
-                            overflow: TextOverflow.ellipsis,
-                            style: PType.labelLg.copyWith(color: s.value == value ? c.textPrimary : c.textSecondary, fontWeight: s.value == value ? FontWeight.w600 : FontWeight.w500),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    // Narrow segments drop the icon first; the label shrinks a little rather than breaking a word.
+                    child: LayoutBuilder(
+                      builder: (context, box) => Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (s.icon != null && box.maxWidth >= 84) ...[Icon(s.icon, size: 18, color: s.value == value ? c.brand : c.textSecondary), const SizedBox(width: 6)],
+                          Flexible(
+                            child: PaperlyFitText(
+                              s.label,
+                              style: PType.labelLg.copyWith(color: s.value == value ? c.textPrimary : c.textSecondary, fontWeight: s.value == value ? FontWeight.w600 : FontWeight.w500),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
