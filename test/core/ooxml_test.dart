@@ -63,19 +63,6 @@ void main() {
     expect(utf8.decode(pdf.sublist(0, 5)), '%PDF-');
   });
 
-  test('DOCX writer → reader round trip (pages, special characters, RTL marked)', () {
-    final bytes = writeDocx([
-      ['Invoice <draft> & "notes"', 'Second paragraph'],
-      ['مرحبا'],
-    ], title: 'Test');
-    dump('paperly_test.docx', bytes);
-    final blocks = readDocx(bytes);
-    expect(blocks.whereType<ParaBlock>().map((p) => p.text), ['Invoice <draft> & "notes"', 'Second paragraph', 'مرحبا']);
-    expect(blocks.whereType<PageBreakBlock>(), hasLength(1));
-    final doc = XmlDocument.parse(utf8.decode(ZipDecoder().decodeBytes(bytes).findFile('word/document.xml')!.content));
-    expect(doc.findAllElements('w:bidi'), hasLength(1));
-  });
-
   test('XLSX writer → reader round trip (sheets, numbers, text, safe unique names)', () async {
     final bytes = writeXlsx(const [
       Sheet('Page 1', [
@@ -116,34 +103,6 @@ void main() {
       ['', 'Alice', ''],
     ]);
     expect(readXlsx(xlsx, maxRows: 1).single.truncated, isTrue);
-  });
-
-  test('PPTX writer: complete package (every relationship target and content type exists) and reads back', () async {
-    final bytes = writePptx([(png: png, width: 800, height: 600), (png: png, width: 800, height: 600)]);
-    dump('paperly_test.pptx', bytes);
-    final a = ZipDecoder().decodeBytes(bytes);
-    final names = {for (final f in a) f.name};
-    final types = XmlDocument.parse(utf8.decode(a.findFile('[Content_Types].xml')!.content));
-    final overrides = {for (final o in types.findAllElements('Override')) o.getAttribute('PartName')!.substring(1)};
-    for (final part in names.where((n) => n.endsWith('.xml') && !n.contains('_rels') && n != '[Content_Types].xml')) {
-      expect(overrides, contains(part), reason: 'content type for $part');
-    }
-    for (final rels in names.where((n) => n.endsWith('.rels'))) {
-      final dir = rels.replaceFirst(RegExp(r'_rels/[^/]*\.rels$'), '');
-      for (final r in XmlDocument.parse(utf8.decode(a.findFile(rels)!.content)).findAllElements('Relationship')) {
-        final target = Uri.parse(dir).resolve(r.getAttribute('Target')!).toString();
-        expect(names, contains(target), reason: '$rels → $target');
-      }
-      // every XML part must be well-formed
-    }
-    for (final n in names.where((n) => n.endsWith('.xml') || n.endsWith('.rels'))) {
-      expect(() => XmlDocument.parse(utf8.decode(a.findFile(n)!.content)), returnsNormally, reason: n);
-    }
-    final slides = readPptx(bytes);
-    expect(slides, hasLength(2));
-    expect(slides.first.images.single, png);
-    final pdf = await slidesToPdf(slides, fonts());
-    expect(utf8.decode(pdf.sublist(0, 5)), '%PDF-');
   });
 
   test('PPTX reader: titles, body text, tables', () {

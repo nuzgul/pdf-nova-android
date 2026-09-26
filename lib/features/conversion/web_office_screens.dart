@@ -74,9 +74,11 @@ class _WebToPdfScreenState extends State<WebToPdfScreen> {
   }
 }
 
-/// Office ↔ PDF. On-device when possible (no upload; the result's limits — basic layout, text only, pages as
-/// pictures — are stated before converting); Paperly Cloud for legacy formats and high fidelity, only after
-/// explicit consent to upload.
+/// What Paperly Cloud can convert, asked once per screen (null = only on-device conversions).
+final cloudConversionProvider = FutureProvider.autoDispose<CloudOfficeConversionProvider?>((ref) => connectCloudConversion());
+
+/// Office ↔ PDF. On-device when possible (no upload; what the result keeps is stated before converting); Paperly
+/// Cloud for legacy formats and high fidelity when the server offers it, only after explicit consent to upload.
 class OfficeConvertScreen extends ConsumerStatefulWidget {
   const OfficeConvertScreen({super.key, this.fromPdf = false, this.docId});
   final bool fromPdf;
@@ -86,7 +88,7 @@ class OfficeConvertScreen extends ConsumerStatefulWidget {
 }
 
 class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
-  late final _local = LocalDocumentConversionProvider(scanOcr: ref.read(scanOcrProvider));
+  late final _local = LocalOfficeConversionProvider(scanOcr: ref.read(scanOcrProvider));
   File? _file;
   String? _name;
   bool _encrypted = false;
@@ -145,8 +147,8 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
   static String fidelityNote(AppLocalizations l, Fidelity f, DocFormat to) => switch (f) {
     Fidelity.basic when to == DocFormat.xlsx => l.convertFidelityTables,
     Fidelity.basic => l.convertFidelityBasic,
-    Fidelity.textOnly => l.convertFidelityText,
-    Fidelity.pagesAsImages => l.convertFidelityImages,
+    Fidelity.layout when to == DocFormat.pptx => l.convertFidelityLayoutPptx,
+    Fidelity.layout => l.convertFidelityLayoutDocx,
     Fidelity.high => l.convertFidelityHigh,
   };
 
@@ -154,7 +156,7 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.pc;
-    final remote = createRemoteConversionProvider();
+    final remote = ref.watch(cloudConversionProvider).value;
     final from = _file == null ? null : (widget.fromPdf ? DocFormat.pdf : formatOf(_name ?? _file!.path));
     final to = widget.fromPdf ? _target : DocFormat.pdf;
     final localFid = from == null ? null : _local.capability(from, to);
@@ -162,7 +164,7 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
     final cloud = remoteFid != null && (_useCloud || localFid == null);
     final fidelity = cloud ? remoteFid : localFid;
     // Would work with Paperly Cloud, but it isn't configured in this build.
-    final needsCloud = from != null && fidelity == null && RemoteDocumentConversionProvider('').capability(from, to) != null;
+    final needsCloud = from != null && fidelity == null && to == DocFormat.pdf && CloudOfficeConversionProvider.cloudOnlyFormats.contains(from);
     return ToolScaffold(
       toolId: widget.fromPdf ? 'pdf_to_office' : 'office_to_pdf',
       title: widget.fromPdf ? l.toolPdfToOffice : l.toolOfficeToPdf,

@@ -3507,16 +3507,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Converted on your phone: tables found in the PDF become sheets. Text outside tables isn\'t included.';
 
   @override
-  String get convertFidelityText =>
-      'Converted on your phone: editable text only. Layout, pictures and tables aren\'t kept.';
-
-  @override
-  String get convertFidelityImages =>
-      'Converted on your phone: one slide per page, as a picture. It looks the same but isn\'t editable.';
-
-  @override
   String get convertFidelityHigh =>
-      'High fidelity on Paperly Cloud: the file is uploaded, converted and then deleted.';
+      'High fidelity with Paperly Cloud (Adobe PDF Services): the file is uploaded, converted and then deleted.';
 
   @override
   String get convertUnsupported => 'This file type can\'t be converted.';
@@ -4417,4 +4409,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hfMirrorBody =>
       'Swap left and right on even pages, for printed booklets';
+
+  @override
+  String get convertFidelityLayoutDocx =>
+      'Converted on your phone into an editable Word document: text keeps its fonts, sizes, bold/italic, colours and alignment; page size, margins, spacing, tables, pictures and the header/footer are kept. Columns, text boxes and charts are approximated.';
+
+  @override
+  String get convertFidelityLayoutPptx =>
+      'Converted on your phone: one slide per page. Pictures, shapes and colours stay as they are, and all the text becomes editable text boxes in place.';
 }

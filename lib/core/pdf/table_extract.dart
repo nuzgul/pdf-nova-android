@@ -34,7 +34,13 @@ List<PositionedWord> wordsFromChars(String text, List<Rect> charRects) {
 /// a table is a run of ≥ [minRows] consecutive lines with ≥ 2 cells and no large vertical gap.
 /// Columns come from projecting the body rows' cells onto the x-axis (so a centred header over
 /// left-aligned data still lands in the right column). Rows are padded to a rectangular grid.
-List<List<List<String>>> extractTables(List<PositionedWord> words, {double gapFactor = 1.2, int minRows = 2}) {
+List<List<List<String>>> extractTables(List<PositionedWord> words, {double gapFactor = 1.2, int minRows = 2}) => [
+  for (final t in extractTablesWithBounds(words, gapFactor: gapFactor, minRows: minRows)) t.rows,
+];
+
+/// [extractTables] with where each table sits on the page (view points), so a converter can put the table in
+/// place of its words.
+List<({List<List<String>> rows, Rect box})> extractTablesWithBounds(List<PositionedWord> words, {double gapFactor = 1.2, int minRows = 2}) {
   if (words.isEmpty) return const [];
   final sorted = [...words]..sort((a, b) => a.box.center.dy.compareTo(b.box.center.dy));
   final lines = <List<PositionedWord>>[];
@@ -63,7 +69,7 @@ List<List<List<String>>> extractTables(List<PositionedWord> words, {double gapFa
     rows.add((y: line.first.box.center.dy, h: h, cells: cells));
   }
 
-  final tables = <List<List<String>>>[];
+  final tables = <({List<List<String>> rows, Rect box})>[];
   var i = 0;
   while (i < rows.length) {
     if (rows[i].cells.length < 2) {
@@ -74,7 +80,13 @@ List<List<List<String>>> extractTables(List<PositionedWord> words, {double gapFa
     while (j < rows.length && rows[j].cells.length >= 2 && rows[j].y - rows[j - 1].y < rows[j - 1].h * 3.5) {
       j++;
     }
-    if (j - i >= minRows) tables.add(_grid(rows.sublist(i, j).map((r) => r.cells).toList()));
+    if (j - i >= minRows) {
+      final block = rows.sublist(i, j);
+      final left = block.expand((r) => r.cells).map((c) => c.$1).reduce((a, b) => a < b ? a : b);
+      final right = block.expand((r) => r.cells).map((c) => c.$2).reduce((a, b) => a > b ? a : b);
+      final box = Rect.fromLTRB(left, block.first.y - block.first.h / 2, right, block.last.y + block.last.h / 2);
+      tables.add((rows: _grid(block.map((r) => r.cells).toList()), box: box));
+    }
     i = j;
   }
   return tables;

@@ -3,6 +3,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:archive/archive.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
@@ -12,6 +14,7 @@ import 'package:paperly/core/ai/ai_service.dart';
 import 'package:paperly/core/ai/doc_index.dart';
 import 'package:paperly/core/conversion/conversion_provider.dart';
 import 'package:paperly/core/conversion/ooxml.dart';
+import 'package:paperly/core/conversion/pdf_layout.dart';
 import 'package:paperly/core/ocr/ocr_service.dart';
 import 'package:paperly/core/ocr/searchable_pdf.dart';
 import 'package:paperly/core/pdf/image_pdf.dart';
@@ -159,7 +162,7 @@ void main() {
     expect(text, contains('TERMINATION'));
 
     // Tools that need text read a scan with OCR themselves instead of failing with "run OCR first".
-    final conv = LocalDocumentConversionProvider(
+    final conv = LocalOfficeConversionProvider(
       scanOcr: (path, pages, {password, onProgress, isCancelled}) async =>
           (await ocrPdf(path, service: OcrService(), language: OcrLanguage.en, workDir: tmp, onlyPages: pages, skipPagesWithText: false)).pages,
     );
@@ -273,14 +276,24 @@ void main() {
     await od.dispose();
   });
 
-  testWidgets('conversion on device: DOCX → PDF keeps text; PDF → DOCX / XLSX / PPTX are readable', (t) async {
-    const conv = LocalDocumentConversionProvider();
+  testWidgets('conversion on device: DOCX → PDF keeps text; PDF → DOCX / XLSX / PPTX keep editable text and layout', (t) async {
+    const conv = LocalOfficeConversionProvider();
     // DOCX → PDF
+    LayoutPage page(List<String> paras) => LayoutPage(
+      595,
+      842,
+      [for (final (i, t) in paras.indexed) LayoutParagraph(Rect.fromLTWH(72, 72.0 + i * 30, 300, 14), [StyledRun(t)])],
+      const [],
+      left: 72,
+      top: 72,
+      right: 72,
+      bottom: 72,
+    );
     final docx = await write(
       'c.docx',
-      writeDocx([
-        ['Quarterly PAPERLY report', 'Revenue grew twelve percent.'],
-        ['Second page conclusion'],
+      writeLayoutDocx([
+        page(['Quarterly PAPERLY report', 'Revenue grew twelve percent.']),
+        page(['Second page conclusion']),
       ]),
     );
     final fromDocx = await conv.convert(File(docx), DocFormat.docx, DocFormat.pdf);
@@ -312,11 +325,17 @@ void main() {
     final pdf = await write('table.pdf', await tableDoc.save());
     final sheets = readXlsx(await conv.convert(File(pdf), DocFormat.pdf, DocFormat.xlsx));
     expect(sheets.expand((s) => s.rows).expand((r) => r), containsAll(['Qty', 'Toner', '39.00']));
-    final blocks = readDocx(await conv.convert(File(pdf), DocFormat.pdf, DocFormat.docx));
+    final docxOut = await conv.convert(File(pdf), DocFormat.pdf, DocFormat.docx);
+    final blocks = readDocx(docxOut);
     expect(blocks.whereType<ParaBlock>().map((b) => b.text).join(' '), contains('Order summary PAPERLY'));
+    expect(blocks.whereType<TableBlock>().expand((b) => b.rows).expand((r) => r), containsAll(['Qty', 'Toner', '39.00']), reason: 'the table stays a table');
+    final xml = utf8.decode(ZipDecoder().decodeBytes(docxOut).findFile('word/document.xml')!.content);
+    expect(xml, contains('<w:sz w:val="36"/>'), reason: 'the 18 pt title keeps its size');
+    expect(xml, contains('<w:pgSz w:w="11906"'), reason: 'A4 page size kept');
     final slides = readPptx(await conv.convert(File(pdf), DocFormat.pdf, DocFormat.pptx));
     expect(slides, hasLength(1));
-    expect(slides.single.images.single.length, greaterThan(1000), reason: 'page rendered as a picture');
+    expect(slides.single.images.single.length, greaterThan(1000), reason: 'page graphics as the background');
+    expect([slides.single.title, ...slides.single.paragraphs].join(' '), contains('Order summary PAPERLY'), reason: 'text is editable');
   });
 
   testWidgets('AI on device: analyzer and tasks on text extracted from a real PDF', (t) async {

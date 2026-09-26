@@ -1007,9 +1007,7 @@
   "convertNeedsCloud": "Cette conversion nécessite Paperly Cloud.",
   "convertFidelityBasic": "Converti sur votre téléphone : texte, titres, listes, tableaux et images sont conservés. Les polices et positions exactes peuvent différer (mise en page simple).",
   "convertFidelityTables": "Converti sur votre téléphone : les tableaux du PDF deviennent des feuilles. Le texte hors tableaux n'est pas inclus.",
-  "convertFidelityText": "Converti sur votre téléphone : texte modifiable uniquement. La mise en page, les images et les tableaux ne sont pas conservés.",
-  "convertFidelityImages": "Converti sur votre téléphone : une diapositive par page, sous forme d'image. Le rendu est identique mais non modifiable.",
-  "convertFidelityHigh": "Haute fidélité sur Paperly Cloud : le fichier est envoyé, converti puis supprimé.",
+  "convertFidelityHigh": "Haute fidélité avec Paperly Cloud (Adobe PDF Services) : le fichier est envoyé, converti puis supprimé.",
   "convertUnsupported": "Ce type de fichier ne peut pas être converti.",
   "convertConverting": "Conversion…",
   "scanDetectingPage": "Détection de la page…",
@@ -1214,5 +1212,7 @@
   "hfSkipFirst": "Première page différente",
   "hfSkipFirstBody": "Pas d’en-tête ni de pied de page en page 1 (page de garde)",
   "hfMirror": "Inverser sur les pages paires",
-  "hfMirrorBody": "Échange gauche et droite sur les pages paires, pour les livrets imprimés"
+  "hfMirrorBody": "Échange gauche et droite sur les pages paires, pour les livrets imprimés",
+  "convertFidelityLayoutDocx": "Converti sur votre téléphone en document Word modifiable : le texte garde ses polices, tailles, gras/italique, couleurs et alignement ; format de page, marges, espacements, tableaux, images et en-tête/pied de page sont conservés. Colonnes, zones de texte et graphiques sont approximés.",
+  "convertFidelityLayoutPptx": "Converti sur votre téléphone : une diapositive par page. Images, formes et couleurs restent identiques, et tout le texte devient des zones de texte modifiables à leur place."
 }

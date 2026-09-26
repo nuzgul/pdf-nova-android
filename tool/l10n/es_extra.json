@@ -80,9 +80,7 @@
  "convertNeedsCloud": "Esta conversión requiere Paperly Cloud.",
  "convertFidelityBasic": "Convertido en tu teléfono: se conservan texto, títulos, listas, tablas e imágenes. Las fuentes y posiciones exactas pueden variar (diseño básico).",
  "convertFidelityTables": "Convertido en tu teléfono: las tablas del PDF se convierten en hojas. El texto fuera de las tablas no se incluye.",
- "convertFidelityText": "Convertido en tu teléfono: solo texto editable. No se conservan el diseño, las imágenes ni las tablas.",
- "convertFidelityImages": "Convertido en tu teléfono: una diapositiva por página, como imagen. Se ve igual pero no es editable.",
- "convertFidelityHigh": "Alta fidelidad en Paperly Cloud: el archivo se sube, se convierte y se elimina.",
+ "convertFidelityHigh": "Alta fidelidad con Paperly Cloud (Adobe PDF Services): el archivo se sube, se convierte y luego se elimina.",
  "convertUnsupported": "Este tipo de archivo no se puede convertir.",
  "convertConverting": "Convirtiendo…",
  "scanDetectingPage": "Detectando la página…",
@@ -313,5 +311,7 @@
  "hfSkipFirst": "Primera página diferente",
  "hfSkipFirstBody": "Sin encabezado ni pie en la página 1 (portada)",
  "hfMirror": "Reflejar en páginas pares",
- "hfMirrorBody": "Intercambia izquierda y derecha en las páginas pares, para folletos impresos"
+ "hfMirrorBody": "Intercambia izquierda y derecha en las páginas pares, para folletos impresos",
+ "convertFidelityLayoutDocx": "Convertido en tu teléfono a un documento de Word editable: el texto conserva sus fuentes, tamaños, negrita/cursiva, colores y alineación; se mantienen el tamaño de página, márgenes, espaciado, tablas, imágenes y encabezado/pie. Columnas, cuadros de texto y gráficos son aproximados.",
+ "convertFidelityLayoutPptx": "Convertido en tu teléfono: una diapositiva por página. Imágenes, formas y colores quedan igual, y todo el texto pasa a cuadros de texto editables en su sitio."
 }

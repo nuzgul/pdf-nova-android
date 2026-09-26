@@ -3528,16 +3528,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم التحويل على هاتفك: تصبح الجداول الموجودة في PDF أوراقًا. لا يُضمَّن النص خارج الجداول.';
 
   @override
-  String get convertFidelityText =>
-      'تم التحويل على هاتفك: نص قابل للتعديل فقط. لا يُحتفظ بالتخطيط والصور والجداول.';
-
-  @override
-  String get convertFidelityImages =>
-      'تم التحويل على هاتفك: شريحة لكل صفحة كصورة. تبدو متطابقة لكنها غير قابلة للتعديل.';
-
-  @override
   String get convertFidelityHigh =>
-      'دقة عالية على Paperly Cloud: يُرفع الملف ويُحوَّل ثم يُحذف.';
+      'دقة عالية مع Paperly Cloud (خدمات Adobe PDF): يُرفع الملف ويُحوَّل ثم يُحذف.';
 
   @override
   String get convertUnsupported => 'لا يمكن تحويل هذا النوع من الملفات.';
@@ -4460,4 +4452,12 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get hfMirrorBody =>
       'تبديل اليسار واليمين في الصفحات الزوجية للكتيبات المطبوعة';
+
+  @override
+  String get convertFidelityLayoutDocx =>
+      'تم التحويل على هاتفك إلى مستند Word قابل للتعديل: يحتفظ النص بخطوطه وأحجامه والغامق/المائل وألوانه ومحاذاته، ويُحتفظ بحجم الصفحة والهوامش والتباعد والجداول والصور والرأس/التذييل. الأعمدة ومربعات النص والمخططات تقريبية.';
+
+  @override
+  String get convertFidelityLayoutPptx =>
+      'تم التحويل على هاتفك: شريحة لكل صفحة. تبقى الصور والأشكال والألوان كما هي، ويصبح كل النص مربعات نص قابلة للتعديل في مكانها.';
 }

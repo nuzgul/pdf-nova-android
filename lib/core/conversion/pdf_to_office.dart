@@ -1,0 +1,157 @@
+import 'dart:io';
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' show Rect;
+
+import 'package:pdfrx/pdfrx.dart';
+
+import '../errors/paperly_failure.dart';
+import '../ocr/searchable_pdf.dart';
+import '../pdf/pdf_ops.dart';
+import '../pdf/pdfium_edit.dart';
+import 'ooxml.dart';
+import 'pdf_layout.dart';
+
+typedef _RawText = (String text, Rect box, double size, bool bold, bool italic, String font, int argb);
+typedef _RawPage = ({List<_RawText> texts, List<({Rect box, Uint8List bgra, int w, int h})> images});
+
+/// Text objects (and pictures) of pages [from]..[to). Top-level so the PDFium closure captures only plain values.
+Future<List<_RawPage>> _readPages(String path, String? password, int from, int to, bool images) => pdfiumRead(
+  path,
+  password: password,
+  (e) => [
+    for (var i = from; i < to; i++)
+      e.withPage(
+        i,
+        (p) => (
+          texts: [
+            for (final o in p.textObjects()) (o.text, p.rectToView(o.bounds), o.effectiveSize, o.traits.bold, o.traits.italic, officeFont(o.fontName, o.traits.family), o.argb),
+          ],
+          images: images ? p.placedImages() : const <({Rect box, Uint8List bgra, int w, int h})>[],
+        ),
+      ),
+  ],
+);
+
+void _stripAllText(PdfiumEditor e) {
+  for (var i = 0; i < e.pageCount; i++) {
+    e.withPage(i, (p) => p.removeAllText());
+  }
+}
+
+/// A PDF's layout, page by page. Scanned pages are read with [ocr] (their words become plain text pieces).
+class PdfLayout {
+  const PdfLayout(this.pages, this.scanned, {this.header = const [], this.footer = const [], this.headerDistance = 24, this.footerDistance = 24});
+  final List<LayoutPage> pages;
+  final Set<int> scanned; // pages that are pictures of text
+  final List<LayoutParagraph> header, footer;
+  final double headerDistance, footerDistance;
+}
+
+Future<PdfLayout> readPdfLayout(File file, {String? password, ScanOcr? ocr, bool withImages = true, void Function(int done, int total)? onProgress}) async {
+  // withImages: false also skips turning unreadable pages into pictures (PowerPoint draws every page itself).
+  final pdf = await openForProcessing(file.path, password: password);
+  try {
+    final n = pdf.pages.length;
+    final raw = <_RawPage>[];
+    for (var i = 0; i < n; i += 8) {
+      raw.addAll(await _readPages(file.path, password, i, math.min(n, i + 8), withImages));
+      onProgress?.call(math.min(n, i + 8), n);
+    }
+    final pieces = <List<TextPiece>>[
+      for (final p in raw)
+        [
+          for (final (text, box, size, bold, italic, font, argb) in p.texts) TextPiece(text, box, size: size, bold: bold, italic: italic, font: font, argb: argb),
+        ],
+    ];
+    final scanned = {
+      for (var i = 0; i < n; i++)
+        if (lacksText(pieces[i].map((t) => t.text).join())) i,
+    };
+    if (ocr != null && scanned.isNotEmpty) {
+      for (final po in await ocr(file.path, scanned.toList()..sort(), password: password, onProgress: onProgress)) {
+        if (!po.ocr.isEmpty) pieces[po.pageIndex] = [for (final w in po.words) TextPiece('${w.text} ', w.box, size: math.max(6, w.box.height * .8))];
+      }
+    }
+    final sizes = [for (final page in pdf.pages) (width: page.width, height: page.height)];
+    final running = runningKeys([for (var i = 0; i < n; i++) (height: sizes[i].height, lines: groupLines(pieces[i]))]);
+    final pages = <LayoutPage>[];
+    for (var i = 0; i < n; i++) {
+      final (:width, :height) = sizes[i];
+      final hasText = pieces[i].isNotEmpty;
+      final images = <LayoutImage>[];
+      for (final im in raw[i].images.take(24)) {
+        // A picture covering the whole page behind text is a background, not a figure in the flow.
+        if (hasText && im.box.width * im.box.height > width * height * .8) continue;
+        final png = await encodeBgra(im.bgra, im.w, im.h, png: true);
+        images.add(LayoutImage(im.box, png, im.w, im.h));
+      }
+      if (withImages && !hasText && images.isEmpty) {
+        // Nothing readable: keep the page as a picture so the Word page isn't blank.
+        final r = await renderPageBgra(pdf.pages[i], 150);
+        images.add(LayoutImage(Rect.fromLTWH(0, 0, width, height), await encodeBgra(r.bgra, r.width, r.height, png: true), r.width, r.height));
+      }
+      pages.add(layoutPage(width, height, pieces[i], images: images, running: running));
+    }
+    // Header/footer: the repeated lines as they appear on the first page that has them.
+    final header = <LayoutParagraph>[], footer = <LayoutParagraph>[];
+    var headerDistance = 24.0, footerDistance = 24.0;
+    for (var i = 0; i < n && (header.isEmpty || footer.isEmpty); i++) {
+      final lines = [
+        for (final l in pages[i].lines)
+          if (running.contains(runningKey(l, sizes[i].height))) l,
+      ];
+      final top = lines.where((l) => runningKey(l, sizes[i].height)!.startsWith('H')).toList();
+      final bottom = lines.where((l) => runningKey(l, sizes[i].height)!.startsWith('F')).toList();
+      if (header.isEmpty && top.isNotEmpty) {
+        header.addAll([for (final l in top) runningParagraph(l, i + 1, n, sizes[i].width)]);
+        headerDistance = top.first.box.top;
+      }
+      if (footer.isEmpty && bottom.isNotEmpty) {
+        footer.addAll([for (final l in bottom) runningParagraph(l, i + 1, n, sizes[i].width)]);
+        footerDistance = sizes[i].height - bottom.last.box.bottom;
+      }
+    }
+    return PdfLayout(pages, scanned, header: header, footer: footer, headerDistance: headerDistance, footerDistance: footerDistance);
+  } finally {
+    await pdf.dispose();
+  }
+}
+
+/// PDF → editable DOCX with the recovered layout.
+Future<Uint8List> pdfToDocx(File file, {String? password, ScanOcr? ocr, void Function(int, int)? onProgress, String title = ''}) async {
+  final layout = await readPdfLayout(file, password: password, ocr: ocr, onProgress: onProgress);
+  if (layout.pages.every((p) => p.blocks.isEmpty)) throw const PaperlyFailure(FailureKind.noTextFound);
+  return writeLayoutDocx(
+    layout.pages,
+    header: layout.header,
+    footer: layout.footer,
+    headerDistance: layout.headerDistance.clamp(9.0, 72.0),
+    footerDistance: layout.footerDistance.clamp(9.0, 72.0),
+    title: title,
+  );
+}
+
+/// PDF → PPTX: each page's graphics as the slide background (text removed from it), its text as editable boxes.
+Future<Uint8List> pdfToPptx(File file, {String? password, void Function(int, int)? onProgress}) async {
+  final layout = await readPdfLayout(file, password: password, withImages: false);
+  final stripped = await pdfiumEdit(file.path, _stripAllText, password: password, removeSecurity: true);
+  final pdf = await PdfDocument.openData(stripped);
+  try {
+    final slides = <PptxPage>[];
+    for (final (i, page) in layout.pages.indexed) {
+      final r = await renderPageBgra(pdf.pages[i], 144);
+      final scanned = layout.scanned.contains(i);
+      slides.add((
+        // A scanned page keeps its picture and gets no text boxes (they would double the text).
+        page: scanned ? LayoutPage(page.width, page.height, const [], const [], left: 0, top: 0, right: 0, bottom: 0) : page,
+        background: await encodeBgra(r.bgra, r.width, r.height, quality: 85),
+        jpeg: true,
+      ));
+      onProgress?.call(i + 1, layout.pages.length);
+    }
+    return writeLayoutPptx(slides);
+  } finally {
+    await pdf.dispose();
+  }
+}

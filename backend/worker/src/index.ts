@@ -1,8 +1,10 @@
 // Paperly backend on Cloudflare Workers (free plan, no card).
 //   App → HTTPS → this Worker → Groq (primary, free) → Cloudflare Workers AI (automatic fallback, same account).
-// Same contract as backend/src/server.ts (docs/CLOUD_SETUP.md): POST /v1/ai/{task}, GET /healthz.
+// Same contract as backend/src/server.ts (docs/CLOUD_SETUP.md): POST /v1/ai/{task}, GET /healthz,
+// GET /v1/convert/capabilities, POST /v1/convert?to=pdf|docx|xlsx|pptx (Adobe PDF Services, when configured).
 // Keys: GROQ_API_KEY is a Worker secret (`wrangler secret put GROQ_API_KEY`); Workers AI needs no key (binding).
-// Nothing is stored; request bodies and document text are never logged.
+// Conversion: ADOBE_CLIENT_ID + ADOBE_CLIENT_SECRET secrets (free tier: 500 documents/month); ADOBE_REGION "eu"
+// keeps files in Adobe's EU region. Nothing is stored; request bodies and document text are never logged.
 import contract from "../../prompts.json";
 
 interface Env {
@@ -12,6 +14,10 @@ interface Env {
   WORKERS_AI_MODEL?: string; // default @cf/openai/gpt-oss-120b
   PAPERLY_APP_TOKEN?: string;
   MAX_AI_BODY_BYTES?: string;
+  ADOBE_CLIENT_ID?: string;
+  ADOBE_CLIENT_SECRET?: string;
+  ADOBE_REGION?: string; // "us" (default) | "eu"
+  MAX_CONVERT_BYTES?: string; // default 50 MB
 }
 
 const prompts = (contract as { prompts: Record<string, string> }).prompts;
@@ -115,6 +121,101 @@ async function runTask(env: Env, task: string, payload: string): Promise<{ resul
   return { result: extractJson(await workersAi(env, system, payload)), via: "workers-ai" };
 }
 
+// --------------------------------------------------------------------------------------------- conversion (Adobe PDF Services)
+
+const MEDIA: Record<string, string> = {
+  pdf: "application/pdf",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xls: "application/vnd.ms-excel",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ppt: "application/vnd.ms-powerpoint",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  rtf: "text/rtf",
+};
+const TO_PDF = ["doc", "docx", "xls", "xlsx", "ppt", "pptx", "rtf"];
+const FROM_PDF = ["docx", "xlsx", "pptx"];
+
+const adobeConfigured = (env: Env) => Boolean(env.ADOBE_CLIENT_ID && env.ADOBE_CLIENT_SECRET);
+const adobeBase = (env: Env) => (env.ADOBE_REGION === "eu" ? "https://pdf-services-ew1.adobe.io" : "https://pdf-services.adobe.io");
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+let adobeToken: { value: string; until: number } | null = null; // per isolate; tokens last about a day
+
+async function adobeAuth(env: Env): Promise<Record<string, string>> {
+  if (!adobeToken || adobeToken.until < Date.now() + 60_000) {
+    const r = await fetch(`${adobeBase(env)}/token`, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ client_id: env.ADOBE_CLIENT_ID!, client_secret: env.ADOBE_CLIENT_SECRET! }),
+    });
+    if (!r.ok) throw new Upstream(r.status === 400 || r.status === 401 ? 503 : r.status);
+    const j = (await r.json()) as { access_token: string; expires_in?: number };
+    adobeToken = { value: j.access_token, until: Date.now() + (j.expires_in ?? 3600) * 1000 };
+  }
+  return { authorization: `Bearer ${adobeToken.value}`, "x-api-key": env.ADOBE_CLIENT_ID! };
+}
+
+/** Upload → createpdf / exportpdf → poll → download → delete the assets (Adobe would drop them after 24 h anyway). */
+async function adobeConvert(env: Env, bytes: ArrayBuffer, from: string, to: string): Promise<ArrayBuffer> {
+  const base = adobeBase(env);
+  const auth = await adobeAuth(env);
+  const a = await fetch(`${base}/assets`, { method: "POST", headers: { ...auth, "content-type": "application/json" }, body: JSON.stringify({ mediaType: MEDIA[from] }) });
+  if (!a.ok) throw new Upstream(a.status);
+  const { uploadUri, assetID } = (await a.json()) as { uploadUri: string; assetID: string };
+  let resultID: string | undefined;
+  try {
+    const up = await fetch(uploadUri, { method: "PUT", headers: { "content-type": MEDIA[from] }, body: bytes });
+    if (!up.ok) throw new Upstream(up.status);
+    const [path, body] = from === "pdf" ? ["exportpdf", { assetID, targetFormat: to }] : ["createpdf", { assetID }];
+    const op = await fetch(`${base}/operation/${path}`, { method: "POST", headers: { ...auth, "content-type": "application/json" }, body: JSON.stringify(body) });
+    if (op.status !== 201) throw new Upstream(op.status);
+    const location = op.headers.get("location");
+    if (!location) throw new Upstream(502);
+    // The free plan allows 50 outbound requests per call: ≤ 40 polls (about 100 s).
+    for (let i = 0; i < 40; i++) {
+      await sleep(i < 4 ? 1500 : 2500);
+      const st = await fetch(location, { headers: auth });
+      if (!st.ok) throw new Upstream(st.status);
+      const j = (await st.json()) as { status?: string; asset?: { assetID?: string; downloadUri?: string } };
+      if (j.status === "failed") throw new Upstream(422);
+      if (j.status === "done" && j.asset?.downloadUri) {
+        resultID = j.asset.assetID;
+        const d = await fetch(j.asset.downloadUri);
+        if (!d.ok) throw new Upstream(d.status);
+        return await d.arrayBuffer();
+      }
+    }
+    throw new Upstream(504);
+  } finally {
+    for (const id of [assetID, resultID]) {
+      if (id) await fetch(`${base}/assets/${encodeURIComponent(id)}`, { method: "DELETE", headers: auth }).catch(() => undefined);
+    }
+  }
+}
+
+async function convert(req: Request, env: Env, url: URL): Promise<Response> {
+  if (!adobeConfigured(env)) return json(501, { error: "conversion not configured on this server" });
+  const to = (url.searchParams.get("to") ?? "").toLowerCase();
+  const form = await req.formData();
+  const file = form.get("files");
+  if (!file || typeof file === "string") return json(400, { error: "file required" });
+  const from = (file.name.split(".").pop() ?? "").toLowerCase();
+  const ok = (to === "pdf" && TO_PDF.includes(from)) || (from === "pdf" && FROM_PDF.includes(to));
+  if (!ok) return json(415, { error: "unsupported conversion" });
+  if (file.size > Number(env.MAX_CONVERT_BYTES || 50_000_000)) return json(413, { error: "file too large" });
+  try {
+    const out = await adobeConvert(env, await file.arrayBuffer(), from, to);
+    return new Response(out, { status: 200, headers: { "content-type": MEDIA[to], "cache-control": "no-store", "x-paperly-convert": "adobe" } });
+  } catch (e) {
+    if (e instanceof Upstream) {
+      console.log(`[paperly] convert ${from}->${to} failed: adobe ${e.status}`);
+      return json(e.status === 422 ? 422 : e.status === 429 ? 429 : 502, { error: e.status === 429 ? "conversion quota reached" : "conversion failed" });
+    }
+    throw e;
+  }
+}
+
 // Best-effort per-isolate limiter (Workers don't share memory between isolates; Groq/Workers AI enforce their own quotas).
 const hits = new Map<string, number[]>();
 function allow(ip: string, perMinute = 20): boolean {
@@ -132,11 +233,19 @@ export default {
     const started = Date.now();
     let status = 500;
     try {
-      if (req.method === "GET" && url.pathname === "/healthz") return (status = 200), json(200, { ok: true, ai: env.GROQ_API_KEY ? "groq+workers-ai" : "workers-ai" });
+      if (req.method === "GET" && url.pathname === "/healthz") return (status = 200), json(200, { ok: true, ai: env.GROQ_API_KEY ? "groq+workers-ai" : "workers-ai", convert: adobeConfigured(env) ? "adobe" : "none" });
+      // What this server converts, so the app only offers what works (nothing when Adobe isn't configured).
+      if (req.method === "GET" && url.pathname === "/v1/convert/capabilities") {
+        return (status = 200), json(200, adobeConfigured(env) ? { toPdf: TO_PDF, fromPdf: FROM_PDF, engine: "adobe-pdf-services" } : { toPdf: [], fromPdf: [] });
+      }
       if (req.method !== "POST") return (status = 405), json(405, { error: "method not allowed" });
       if (env.PAPERLY_APP_TOKEN && req.headers.get("x-paperly-app-token") !== env.PAPERLY_APP_TOKEN) return (status = 401), json(401, { error: "unauthorized" });
       if (!allow(req.headers.get("cf-connecting-ip") ?? "?")) return (status = 429), json(429, { error: "rate limited" });
-      if (url.pathname === "/v1/convert") return (status = 501), json(501, { error: "conversion not configured on this server" });
+      if (url.pathname === "/v1/convert") {
+        const res = await convert(req, env, url);
+        status = res.status;
+        return res;
+      }
       const m = url.pathname.match(/^\/v1\/ai\/([a-z_]+)$/);
       if (!m) return (status = 404), json(404, { error: "not found" });
       const task = m[1];

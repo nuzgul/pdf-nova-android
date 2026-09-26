@@ -6148,22 +6148,10 @@ abstract class AppLocalizations {
   /// **'Converted on your phone: tables found in the PDF become sheets. Text outside tables isn\'t included.'**
   String get convertFidelityTables;
 
-  /// No description provided for @convertFidelityText.
-  ///
-  /// In en, this message translates to:
-  /// **'Converted on your phone: editable text only. Layout, pictures and tables aren\'t kept.'**
-  String get convertFidelityText;
-
-  /// No description provided for @convertFidelityImages.
-  ///
-  /// In en, this message translates to:
-  /// **'Converted on your phone: one slide per page, as a picture. It looks the same but isn\'t editable.'**
-  String get convertFidelityImages;
-
   /// No description provided for @convertFidelityHigh.
   ///
   /// In en, this message translates to:
-  /// **'High fidelity on Paperly Cloud: the file is uploaded, converted and then deleted.'**
+  /// **'High fidelity with Paperly Cloud (Adobe PDF Services): the file is uploaded, converted and then deleted.'**
   String get convertFidelityHigh;
 
   /// No description provided for @convertUnsupported.
@@ -7395,6 +7383,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Swap left and right on even pages, for printed booklets'**
   String get hfMirrorBody;
+
+  /// No description provided for @convertFidelityLayoutDocx.
+  ///
+  /// In en, this message translates to:
+  /// **'Converted on your phone into an editable Word document: text keeps its fonts, sizes, bold/italic, colours and alignment; page size, margins, spacing, tables, pictures and the header/footer are kept. Columns, text boxes and charts are approximated.'**
+  String get convertFidelityLayoutDocx;
+
+  /// No description provided for @convertFidelityLayoutPptx.
+  ///
+  /// In en, this message translates to:
+  /// **'Converted on your phone: one slide per page. Pictures, shapes and colours stay as they are, and all the text becomes editable text boxes in place.'**
+  String get convertFidelityLayoutPptx;
 }
 
 class _AppLocalizationsDelegate

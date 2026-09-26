@@ -3539,16 +3539,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Auf deinem Handy konvertiert: Tabellen im PDF werden zu Tabellenblättern. Text außerhalb von Tabellen ist nicht enthalten.';
 
   @override
-  String get convertFidelityText =>
-      'Auf deinem Handy konvertiert: nur bearbeitbarer Text. Layout, Bilder und Tabellen bleiben nicht erhalten.';
-
-  @override
-  String get convertFidelityImages =>
-      'Auf deinem Handy konvertiert: eine Folie pro Seite, als Bild. Sieht gleich aus, ist aber nicht bearbeitbar.';
-
-  @override
   String get convertFidelityHigh =>
-      'Hohe Genauigkeit mit Paperly Cloud: Die Datei wird hochgeladen, konvertiert und danach gelöscht.';
+      'Hohe Qualität mit Paperly Cloud (Adobe PDF Services): Die Datei wird hochgeladen, umgewandelt und danach gelöscht.';
 
   @override
   String get convertUnsupported =>
@@ -4466,4 +4458,12 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get hfMirrorBody =>
       'Links und rechts auf geraden Seiten tauschen, für gedruckte Broschüren';
+
+  @override
+  String get convertFidelityLayoutDocx =>
+      'Auf dem Telefon in ein bearbeitbares Word-Dokument umgewandelt: Text behält Schriften, Größen, Fett/Kursiv, Farben und Ausrichtung; Seitenformat, Ränder, Abstände, Tabellen, Bilder sowie Kopf- und Fußzeile bleiben erhalten. Spalten, Textfelder und Diagramme werden angenähert.';
+
+  @override
+  String get convertFidelityLayoutPptx =>
+      'Auf dem Telefon umgewandelt: eine Folie pro Seite. Bilder, Formen und Farben bleiben, wie sie sind, und der gesamte Text wird zu bearbeitbaren Textfeldern an seiner Stelle.';
 }

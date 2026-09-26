@@ -280,6 +280,61 @@ class PdfiumPage {
     return out;
   }
 
+  /// Top-level pictures with where they're drawn (view points) and their pixels as BGRA (for converters).
+  List<({Rect box, Uint8List bgra, int w, int h})> placedImages({double minSide = 8, int maxPixels = 4000000}) {
+    final lib = _e._lib;
+    final out = <({Rect box, Uint8List bgra, int w, int h})>[];
+    for (var i = 0; i < lib.FPDFPage_CountObjects(handle); i++) {
+      final obj = lib.FPDFPage_GetObject(handle, i);
+      if (lib.FPDFPageObj_GetType(obj) != pd.FPDF_PAGEOBJ_IMAGE) continue;
+      final box = rectToView(_e._bounds(obj));
+      if (box.width < minSide || box.height < minSide) continue;
+      final bmp = lib.FPDFImageObj_GetBitmap(obj);
+      if (bmp == ffi.nullptr) continue;
+      try {
+        final w = lib.FPDFBitmap_GetWidth(bmp), h = lib.FPDFBitmap_GetHeight(bmp), stride = lib.FPDFBitmap_GetStride(bmp);
+        if (w * h > maxPixels || w < 2 || h < 2) continue;
+        final format = lib.FPDFBitmap_GetFormat(bmp);
+        final bpp = switch (format) {
+          pd.FPDFBitmap_Gray => 1,
+          pd.FPDFBitmap_BGR => 3,
+          _ => 4,
+        };
+        final src = lib.FPDFBitmap_GetBuffer(bmp).cast<ffi.Uint8>().asTypedList(stride * h);
+        final bgra = Uint8List(w * h * 4);
+        for (var y = 0; y < h; y++) {
+          for (var x = 0; x < w; x++) {
+            final s = y * stride + x * bpp, o = (y * w + x) * 4;
+            if (bpp == 1) {
+              bgra[o] = bgra[o + 1] = bgra[o + 2] = src[s];
+            } else {
+              bgra[o] = src[s];
+              bgra[o + 1] = src[s + 1];
+              bgra[o + 2] = src[s + 2];
+            }
+            bgra[o + 3] = format == pd.FPDFBitmap_BGRA ? src[s + 3] : 255;
+          }
+        }
+        out.add((box: box, bgra: bgra, w: w, h: h));
+      } finally {
+        lib.FPDFBitmap_Destroy(bmp);
+      }
+    }
+    return out;
+  }
+
+  /// Removes every text object (a converter draws the text itself on top of what's left).
+  void removeAllText() {
+    final lib = _e._lib;
+    for (var i = lib.FPDFPage_CountObjects(handle) - 1; i >= 0; i--) {
+      final obj = lib.FPDFPage_GetObject(handle, i);
+      if (lib.FPDFPageObj_GetType(obj) == pd.FPDF_PAGEOBJ_TEXT && lib.FPDFPage_RemoveObject(handle, obj) != 0) {
+        lib.FPDFPageObj_Destroy(obj);
+        dirty = true;
+      }
+    }
+  }
+
   /// Where pictures are drawn on this page, in view points. A form XObject holding pictures counts as one area
   /// (the bounds of objects inside a form are in the form's own space).
   List<Rect> imageBounds({double minSide = 12}) {

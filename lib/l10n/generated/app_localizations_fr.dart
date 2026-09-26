@@ -3548,16 +3548,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Converti sur votre téléphone : les tableaux du PDF deviennent des feuilles. Le texte hors tableaux n\'est pas inclus.';
 
   @override
-  String get convertFidelityText =>
-      'Converti sur votre téléphone : texte modifiable uniquement. La mise en page, les images et les tableaux ne sont pas conservés.';
-
-  @override
-  String get convertFidelityImages =>
-      'Converti sur votre téléphone : une diapositive par page, sous forme d\'image. Le rendu est identique mais non modifiable.';
-
-  @override
   String get convertFidelityHigh =>
-      'Haute fidélité sur Paperly Cloud : le fichier est envoyé, converti puis supprimé.';
+      'Haute fidélité avec Paperly Cloud (Adobe PDF Services) : le fichier est envoyé, converti puis supprimé.';
 
   @override
   String get convertUnsupported =>
@@ -4468,4 +4460,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get hfMirrorBody =>
       'Échange gauche et droite sur les pages paires, pour les livrets imprimés';
+
+  @override
+  String get convertFidelityLayoutDocx =>
+      'Converti sur votre téléphone en document Word modifiable : le texte garde ses polices, tailles, gras/italique, couleurs et alignement ; format de page, marges, espacements, tableaux, images et en-tête/pied de page sont conservés. Colonnes, zones de texte et graphiques sont approximés.';
+
+  @override
+  String get convertFidelityLayoutPptx =>
+      'Converti sur votre téléphone : une diapositive par page. Images, formes et couleurs restent identiques, et tout le texte devient des zones de texte modifiables à leur place.';
 }

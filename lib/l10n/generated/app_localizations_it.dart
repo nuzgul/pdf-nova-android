@@ -3531,16 +3531,8 @@ class AppLocalizationsIt extends AppLocalizations {
       'Convertito sul telefono: le tabelle del PDF diventano fogli. Il testo fuori dalle tabelle non è incluso.';
 
   @override
-  String get convertFidelityText =>
-      'Convertito sul telefono: solo testo modificabile. Layout, immagini e tabelle non vengono mantenuti.';
-
-  @override
-  String get convertFidelityImages =>
-      'Convertito sul telefono: una diapositiva per pagina, come immagine. Ha lo stesso aspetto ma non è modificabile.';
-
-  @override
   String get convertFidelityHigh =>
-      'Alta fedeltà su Paperly Cloud: il file viene caricato, convertito e poi eliminato.';
+      'Alta fedeltà con Paperly Cloud (Adobe PDF Services): il file viene caricato, convertito e poi eliminato.';
 
   @override
   String get convertUnsupported =>
@@ -4449,4 +4441,12 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get hfMirrorBody =>
       'Scambia sinistra e destra sulle pagine pari, per opuscoli stampati';
+
+  @override
+  String get convertFidelityLayoutDocx =>
+      'Convertito sul telefono in un documento Word modificabile: il testo mantiene caratteri, dimensioni, grassetto/corsivo, colori e allineamento; formato pagina, margini, spaziature, tabelle, immagini e intestazione/piè di pagina vengono mantenuti. Colonne, caselle di testo e grafici sono approssimati.';
+
+  @override
+  String get convertFidelityLayoutPptx =>
+      'Convertito sul telefono: una slide per pagina. Immagini, forme e colori restano invariati e tutto il testo diventa caselle di testo modificabili al loro posto.';
 }
