@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:paperly/core/conversion/office_render.dart';
 import 'package:paperly/core/conversion/ooxml.dart';
-import 'package:xml/xml.dart';
 
 Uint8List zip(Map<String, String> files, {Map<String, List<int>> binary = const {}}) {
   final a = Archive();
