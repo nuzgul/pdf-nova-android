@@ -1,0 +1,34 @@
+{
+ "en": {
+  "scanPartlySearchableTitle": "Some pages aren't searchable",
+  "scanOcrPartly": "The text read on page {pages} could not be checked (handwriting, for example), so it was left out. The other pages are searchable.",
+  "@scanOcrPartly": {
+   "description": "Scan saved: some pages got no text layer. pages = page numbers, e.g. \"3\" or \"2, 5\"",
+   "placeholders": {
+    "pages": {
+     "type": "String"
+    }
+   }
+  }
+ },
+ "fr": {
+  "scanPartlySearchableTitle": "Certaines pages ne sont pas consultables",
+  "scanOcrPartly": "Le texte lu sur la page {pages} n'a pas pu être vérifié (une écriture manuscrite, par exemple) : il n'a pas été ajouté. Les autres pages sont consultables."
+ },
+ "ar": {
+  "scanPartlySearchableTitle": "بعض الصفحات غير قابلة للبحث",
+  "scanOcrPartly": "تعذّر التحقق من النص المقروء في الصفحة {pages} (خط يدوي مثلاً)، لذلك لم يُضَف. الصفحات الأخرى قابلة للبحث."
+ },
+ "es": {
+  "scanPartlySearchableTitle": "Algunas páginas no permiten búsquedas",
+  "scanOcrPartly": "No se pudo comprobar el texto leído en la página {pages} (por ejemplo, escritura a mano), así que no se añadió. Las demás páginas permiten búsquedas."
+ },
+ "de": {
+  "scanPartlySearchableTitle": "Einige Seiten sind nicht durchsuchbar",
+  "scanOcrPartly": "Der auf Seite {pages} gelesene Text ließ sich nicht prüfen (zum Beispiel Handschrift) und wurde daher weggelassen. Die übrigen Seiten sind durchsuchbar."
+ },
+ "it": {
+  "scanPartlySearchableTitle": "Alcune pagine non sono ricercabili",
+  "scanOcrPartly": "Non è stato possibile verificare il testo letto a pagina {pages} (ad esempio una scrittura a mano), quindi non è stato aggiunto. Le altre pagine sono ricercabili."
+ }
+}
