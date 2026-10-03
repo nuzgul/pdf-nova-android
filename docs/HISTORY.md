@@ -1,0 +1,29 @@
+# PDF NOVA mobile — project history (read after HANDOFF.md)
+
+Short timeline of everything done so far. Current state and next steps: `docs/HANDOFF.md`.
+Full text of every owner request: `docs/history/owner-requests.md` (large, search it, don't read it whole).
+Engineering notes and every past gotcha: `docs/history/engineering-notes.md`.
+
+## Timeline
+| Date | Work | Where it is documented |
+|---|---|---|
+| 09-24 | Built the app from the owner's spec (sections 1–111) and Stitch project 3398896760604376403: viewer, scanner, OCR, all PDF tools, editor, sign, forms, redaction, read aloud, compare, AI, credits/ads/premium. 6 languages. | engineering-notes.md |
+| 09-24/25 | Audit + fix pass, 95 items in 10 phases. | `AUDIT_FIXES.md` |
+| 09-25 | Free cloud AI (Cloudflare Worker → Groq, Workers AI fallback). Auto-OCR when a PDF has no text layer. CamScanner-style scanner (auto corners, movable corners, flat result). Premium screen + Google Play Billing, animated upgrade button, new logo. "ads" trigger saved (Play/AdMob go-live checklist). | docs/BILLING.md, docs/SCANNER_FIX_AUDIT.md |
+| 09-25 | 11 offline PDF tools (insert, remove blank, gray/B&W, resize, extract images, TOC, letterhead, PDF/A, find & replace, create form, links), duplex scan. | engineering-notes.md |
+| 09-25/26 | Focused UX + feature-quality pass (30 items): tool info sheets, animated splash name, visible storage folders, sign pad, 3-zone header/footer, PDF→Word/PowerPoint with layout, AI Study. | docs/STORAGE.md |
+| 09-26 | Release / Play pass: upload keystore, targetSdk 36, 14-item screenshot request. | docs/PLAY_STORE_READINESS.md |
+| 09-27 | OCR in 6 languages (Arabic fixed), biometric lock, sign vault, responsive text. Stitch UI refresh phases 1–4 (tool screens, editor focused mode, templates, tools grid). | design_reference/phase1–3 |
+| 09-27 → 10-01 | Renamed to **PDF NOVA**, owner's logo. **Stitch v2 full redesign** — Stitch screens are the design source of truth. QA flavor with Pro unlocked. | design_reference/v2/PROGRESS.md |
+| 10-01 | Round 2: real Vault Sync (E2EE, Cloudflare D1), certificate signing, on-device translate, MP3 export. Round 3: one-time hints, editor selection bar. | docs/VAULT_SYNC.md, PROGRESS.md |
+| 10-02 → 10-03 | Round 4: scanner quality, PDF↔Office fidelity, keep original fonts when editing text. | HANDOFF.md "Rounds", docs/SCANNER_ARCHITECTURE.md, docs/CONVERSION_ARCHITECTURE.md |
+| 10-03 | Round 5 (24 items): crimson theme, surfaces + ambient motion, auto-scroll, real cloud drives (Google Drive/Dropbox/OneDrive), optional accounts (Firebase), Edit Text OCR fallback. Package/app id renamed to `pdf_nova` / `com.pdfnova.app`. | HANDOFF.md |
+| 10-03 | **Round 6** (completion + QA + performance, 27 items) — paused by the owner at 19:07 after a QA APK; resumed in a new chat 10-04. | `docs/round6/`, HANDOFF.md "When the owner says proceed" |
+
+## Owner preferences learned in chat (keep following them)
+- Don't rebuild the app or remove working features; Stitch screens are the design truth — don't add your own design ideas.
+- Long tasks: no step-by-step progress messages; one final report + the APK.
+- Deliver APKs directly in chat (not Google Drive — changed 2026-09-25).
+- Free services over paid ones (Groq free chosen; Gemini free tier rejected for privacy terms).
+- "pause" = save progress in the repo + build APK; "proceed" = continue from HANDOFF.md.
+- Standing product rules (Unlock PDF inactive, no fake features, no production ad ids in tests…): HANDOFF.md "Standing rules".

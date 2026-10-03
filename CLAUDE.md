@@ -2,7 +2,7 @@
 
 Read `docs/HANDOFF.md` first: current state, owner's standing rules, QA APK command, open round. Update it before ending a task.
 Folder keeps the old name `paperly`; package `pdf_nova`, app id `com.pdfnova.app` (QA flavor `com.pdfnova.app.qa`).
-Full history + every past gotcha (not auto-loaded in this folder): `C:\Users\NazGouL\.claude\projects\F--claude\memory\paperly-flutter-app-details.md` — grep it before build/engine/OCR/conversion work.
+Then `docs/HISTORY.md`: timeline of all past work + owner preferences. Every original owner request (full text): `docs/history/owner-requests.md`; every past gotcha: `docs/history/engineering-notes.md` — search these, don't read whole.
 Other docs (`docs/TOOL_STATUS.md`, `design_reference/v2/PROGRESS.md`, `docs/*_ARCHITECTURE.md`): open only when the task touches them; grep, don't read whole.
 
 ## Commands (Git Bash)
