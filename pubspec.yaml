@@ -142,11 +142,13 @@ flutter:
 
 flutter_launcher_icons:
   android: true
-  ios: false
+  ios: true # not shipped yet, but no stale Flutter-default icon
+  remove_alpha_ios: true
   image_path: assets/branding/icon.png
   adaptive_icon_background: assets/branding/icon_background.png
   adaptive_icon_foreground: assets/branding/icon_foreground.png
   adaptive_icon_monochrome: assets/branding/icon_monochrome.png
+  adaptive_icon_foreground_inset: 0 # make_logo.py already keeps the mark inside the safe zone
   min_sdk_android: 24
 
 flutter_native_splash:

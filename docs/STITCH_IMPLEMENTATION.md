@@ -9,7 +9,7 @@ and are not bundled in the APK (not listed under `flutter: assets`).
 |---|---|---|---|---|
 | 01 | PDF NOVA - Files | 12e9cc2c6e0c4a7da4c3fef694154052 | `design_reference/files/` | `features/files/files_screen.dart` → `FilesScreen` |
 | 02 | PDF NOVA - Home Workspace | 68856597490f4640a604b151b7bce424 | `design_reference/home/` | `features/home/home_screen.dart` → `HomeScreen` |
-| 03 | PDF NOVA Brand Mark | 94293da321794103bb525dfeab9ed402 | `design_reference/branding/brand_mark.html` (SVG) | `core/design_system/brand_mark.dart` (vector painter), launcher/adaptive icons, splash |
+| 03 | PDF NOVA Brand Mark | 94293da321794103bb525dfeab9ed402 | superseded 2026-10-05 by the owner's wordmark (`tool/branding/pdfnova_logo_*.webp`, old SVG deleted) | `core/design_system/brand_mark.dart` (vector painter), launcher/adaptive icons, splash |
 | 04 | Design System | asset 0d9828d0a9934c81a94082127f02343f | `design_reference/design_system/DESIGN.md` | `core/design_system/tokens.dart`, `theme.dart`, components |
 | 05 | PDF NOVA - Tools Suite | b7866aa6a3b54aa6bad242243e5d94a2 | `design_reference/tools/` | `features/tools/tools_screen.dart` + `tool_registry.dart` |
 | 06 | PDF NOVA - Settings | 0f79ba9099e64c03869a543dfb91c574 | `design_reference/settings/` | `features/settings/settings_screen.dart` |

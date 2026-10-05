@@ -5,7 +5,10 @@ Then: dart run flutter_launcher_icons && dart run flutter_native_splash:create
 
 - logo_light.png / logo_dark.png: the full wordmark, trimmed (About, onboarding, app lock).
 - logo.png: the red sheets mark cut from the left of the wordmark, on a transparent square (top bars, cards).
-- icon*.png: the mark on white for the launcher (adaptive foreground at 60 % so it stays inside the mask).
+- icon*.png: the mark on white for the launcher. The adaptive foreground is sized by its farthest opaque pixel, not its
+  box: that pixel sits on the 33.5 dp radius (Android's safe zone is 33 dp of the 108 dp canvas, the circle mask 36 dp),
+  so the mark is as large as possible yet never clipped by a circle / squircle / rounded-square mask. pubspec sets
+  adaptive_icon_foreground_inset: 0 (flutter_launcher_icons otherwise shrinks it by another 16 %).
 - splash_android12.png: fully transparent, so Android 12+ shows a plain intro-coloured screen before the intro video."""
 import numpy as np
 from PIL import Image, ImageDraw
@@ -35,6 +38,27 @@ def centred(img, canvas, scale, fill=(0, 0, 0, 0)):
     return out
 
 
+def fit_circle(img, canvas, radius):
+    """img centred on its smallest enclosing circle (approx.), scaled so that circle has [radius] (fraction of canvas)."""
+    a = np.asarray(img)[..., 3]
+    ys, xs = np.nonzero(a[::4, ::4] > 64)
+    pts = np.stack([xs * 4 + 2, ys * 4 + 2], 1).astype(np.float64)
+    best = None
+    cx0, cy0 = (pts.min(0) + pts.max(0)) / 2
+    span = max(img.size) * .15
+    for dx in np.linspace(-span, span, 31):
+        for dy in np.linspace(-span, span, 31):
+            r = np.sqrt(((pts - (cx0 + dx, cy0 + dy)) ** 2).sum(1)).max()
+            if best is None or r < best[0]:
+                best = (r, cx0 + dx, cy0 + dy)
+    r, cx, cy = best
+    k = canvas * radius / r
+    s = img.resize((round(img.width * k), round(img.height * k)), Image.LANCZOS)
+    out = Image.new('RGBA', (canvas, canvas), (0, 0, 0, 0))
+    out.alpha_composite(s, (round(canvas / 2 - cx * k), round(canvas / 2 - cy * k)))
+    return out
+
+
 def main():
     for mode in ('light', 'dark'):
         w = trim(Image.open(SRC % mode).convert('RGBA'))
@@ -44,9 +68,9 @@ def main():
     white = (255, 255, 255, 255)
     rounded = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
     ImageDraw.Draw(rounded).rounded_rectangle([40, 40, 983, 983], radius=200, fill=white)
-    rounded.alpha_composite(centred(m, 1024, .62))
+    rounded.alpha_composite(fit_circle(m, 1024, .43))
     rounded.save(OUT + 'icon.png', optimize=True)  # legacy launcher (API 24-25)
-    fg = centred(m, 1024, .6)
+    fg = fit_circle(m, 1024, 33.5 / 108)
     fg.save(OUT + 'icon_foreground.png', optimize=True)
     Image.new('RGBA', (1024, 1024), white).save(OUT + 'icon_background.png', optimize=True)
     mono = np.zeros((1024, 1024, 4), np.uint8)

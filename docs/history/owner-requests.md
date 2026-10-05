@@ -13908,3 +13908,11 @@ the supplied light/dark intro videos: first 3.5 s only, muted, full-screen witho
 theme-matched (System / Light / Dark setting), crossfade into the app, fallback if the video fails, never replayed on
 in-app navigation. Optimise the videos for startup. Then dart format, analyze, test, build the QA APK, real-device test.
 Stop at 97 % weekly usage (save handoff, report, wait for "continue").
+
+---
+### 2026-10-05 17:10
+
+Top-bar logo is wrong: use the exact supplied PNG wordmark (proportions kept, not cropped, light/dark) in every header
+(Home, Files, Tools, Settings, Edit PDF, OCR, Translate, Reading Mode, Sign, scanner, other tools). Launcher icon looks
+much smaller than Play Store's: remove excess padding, proper adaptive icon (circle/squircle/rounded, no clipping), remove
+old icon assets. dart format, analyze, test, rebuild, test on the real launcher.

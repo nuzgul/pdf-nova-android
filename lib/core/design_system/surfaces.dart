@@ -225,8 +225,6 @@ class PdfNovaTopBar extends StatelessWidget implements PreferredSizeWidget {
                 maxScaleFactor: 1.2,
                 child: Row(
                   children: [
-                    const PdfNovaBrandMark(size: 32),
-                    const SizedBox(width: 10),
                     Expanded(
                       child: Semantics(
                         header: true,
@@ -237,14 +235,7 @@ class PdfNovaTopBar extends StatelessWidget implements PreferredSizeWidget {
                           child: breadcrumb
                               ? Row(
                                   children: [
-                                    Flexible(
-                                      child: Text(
-                                        AppConfig.appName,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: PType.titleSm.copyWith(color: c.textPrimary),
-                                      ),
-                                    ),
+                                    const Flexible(child: PdfNovaLogo(height: 24)), // the supplied wordmark carries the name; scales down, never clips
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4),
                                       child: Icon(Icons.chevron_right_rounded, size: 16, color: c.outline),
@@ -266,14 +257,7 @@ class PdfNovaTopBar extends StatelessWidget implements PreferredSizeWidget {
                                   children: [
                                     Row(
                                       children: [
-                                        Flexible(
-                                          child: Text(
-                                            AppConfig.appName,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: PType.headlineSm.copyWith(color: c.textPrimary, height: 1.2),
-                                          ),
-                                        ),
+                                        const Flexible(child: PdfNovaLogo(height: 24)), // the supplied wordmark carries the name; scales down, never clips
                                         if (proChip) ...[
                                           const SizedBox(width: 6),
                                           Container(
@@ -397,8 +381,8 @@ class PdfNovaFlowHeader extends StatelessWidget implements PreferredSizeWidget {
               child: Row(
                 children: [
                   PdfNovaIconButton(icon: backIcon, tooltip: MaterialLocalizations.of(context).backButtonTooltip, color: c.textSecondary, onPressed: onBack ?? () => Navigator.of(context).maybePop()),
-                  // With four or more actions (editors: layers, undo, redo, more) the logo gives its room to the title.
-                  if (showLogo && actions.length < 4) ...[const PdfNovaBrandMark(size: 32), const SizedBox(width: 8)] else const SizedBox(width: 4),
+                  // The wordmark is ~3x wider than the old square mark: with three or more actions it gives its room to the title.
+                  if (showLogo && actions.length < 3) ...[const PdfNovaLogo(height: 20), const SizedBox(width: 10)] else const SizedBox(width: 4),
                   Expanded(
                     // Title lines stop growing at 130 % text (the body keeps the user's full size) so the bar never overflows.
                     child: MediaQuery.withClampedTextScaling(

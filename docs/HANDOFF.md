@@ -59,6 +59,12 @@ never build while `flutter test` runs. Test ad unit ids only — never productio
   set from app.dart whenever the theme setting changes). Below Android 12 the native splash follows the system theme.
 - Tested on emulator Paperly_API35 (x86_64): light, dark, system, app-Light over system-dark, cold + hot relaunch.
   Failure fallback covered by test/widget/video_intro_test.dart only (not forced on a device). No physical phone yet.
+- 2026-10-05 follow-up: top bars (main tabs, breadcrumb, every PdfNovaFlowHeader tool header) show the full supplied
+  wordmark (`PdfNovaLogo`, 24/20 dp high, Flexible so it scales down instead of overflowing; tool headers hide it with 3+
+  actions). Launcher: flutter_launcher_icons' default 16 % inset removed (`adaptive_icon_foreground_inset: 0`) and the
+  mark sized by its farthest pixel to the 33.5 dp radius → fills the tile like the Google icons, no clipping (checked on
+  the Pixel launcher, circle mask; squircle/rounded previews in make_logo). iOS icon regenerated too; old purple
+  design_reference/branding/brand_mark.* deleted. The emulator still has the OLD "Paperly" app (com.paperly.mobile) installed — not ours.
 - Source originals: owner's Downloads `PDF_Nova_app_opening_animation_20261005002856.mp4` (light) and
   `PDF_NOVA_animation_sequence_20261004234533.mp4` (dark).
 

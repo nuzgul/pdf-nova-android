@@ -21,7 +21,7 @@ void main() {
   testWidgets('top bar shows the brand, the section (Stitch) and UPGRADE; CTA opens premium', (t) async {
     var taps = 0;
     await t.pumpWidget(app(reduceMotion: false, onUpgrade: () => taps++));
-    expect(find.text('PDF NOVA'), findsOneWidget);
+    expect(find.byType(PdfNovaLogo), findsOneWidget, reason: 'the supplied wordmark, not a mark + text');
     expect(find.text('Home'), findsOneWidget);
     expect(find.bySemanticsLabel('PDF NOVA, Home'), findsOneWidget, reason: 'section stays the screen-reader heading');
     expect(t.getSize(find.byType(PdfNovaUpgradeCta)).height, greaterThanOrEqualTo(48));
