@@ -1,12 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 
-/// Whether the device can protect Paperly, and if not, why.
+/// Whether the device can protect PDF NOVA, and if not, why.
 enum LockSupport {
   /// Fingerprint / face enrolled (the screen lock PIN, pattern or password is offered as the fallback).
   biometrics,
 
-  /// No biometrics enrolled, but a secure screen lock: Paperly asks for it instead.
+  /// No biometrics enrolled, but a secure screen lock: PDF NOVA asks for it instead.
   deviceCredential,
 
   /// No biometric hardware and no secure screen lock.
@@ -16,7 +16,7 @@ enum LockSupport {
   notEnrolled,
 }
 
-/// The device's own authentication (Android BiometricPrompt through local_auth). Paperly never sees or stores
+/// The device's own authentication (Android BiometricPrompt through local_auth). PDF NOVA never sees or stores
 /// biometric data: it only learns whether the user passed.
 abstract class AppLockAuth {
   Future<LockSupport> support();

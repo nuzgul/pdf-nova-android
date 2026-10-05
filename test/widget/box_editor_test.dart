@@ -1,10 +1,10 @@
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/design_system/design_system.dart';
-import 'package:paperly/features/pdf_editor/edit_items.dart' show Handle;
-import 'package:paperly/features/pdf_tools/box_editor.dart';
-import 'package:paperly/features/pdf_tools/page_boxes_screens.dart' show guessTarget;
+import 'package:pdf_nova/core/design_system/design_system.dart';
+import 'package:pdf_nova/features/pdf_editor/edit_items.dart' show Handle;
+import 'package:pdf_nova/features/pdf_tools/box_editor.dart';
+import 'package:pdf_nova/features/pdf_tools/page_boxes_screens.dart' show guessTarget;
 
 /// A 200 × 300 pt page shown at 2 px/pt, with editable boxes kept in the harness state.
 class _Harness extends StatefulWidget {
@@ -53,7 +53,7 @@ class _HarnessState extends State<_Harness> {
 }
 
 Widget _app(Widget child) => MaterialApp(
-  theme: buildPaperlyTheme(Brightness.light),
+  theme: buildPdfNovaTheme(Brightness.light),
   home: Scaffold(body: child),
 );
 
@@ -79,9 +79,9 @@ void main() {
   });
 
   test('selected text suggests the link target', () {
-    expect(guessTarget('www.paperly.app'), (uri: 'https://www.paperly.app', toPage: null));
+    expect(guessTarget('www.pdfnova.app'), (uri: 'https://www.pdfnova.app', toPage: null));
     expect(guessTarget('https://example.com/a.'), (uri: 'https://example.com/a', toPage: null));
-    expect(guessTarget('hello@paperly.app'), (uri: 'mailto:hello@paperly.app', toPage: null));
+    expect(guessTarget('hello@pdfnova.app'), (uri: 'mailto:hello@pdfnova.app', toPage: null));
     expect(guessTarget('+216 71 000 000'), (uri: 'tel:+21671000000', toPage: null));
     expect(guessTarget('Terms and conditions'), isNull);
   });

@@ -56,7 +56,7 @@ List<ProductDetails> basePlans(List<ProductDetails> all) {
 /// server resources. See docs/BILLING.md.
 class EntitlementService {
   EntitlementService(this._db, {InAppPurchase? iap}) : _iapOverride = iap;
-  final PaperlyDatabase _db;
+  final PdfNovaDatabase _db;
   final InAppPurchase? _iapOverride;
   InAppPurchase get _iap => _iapOverride ?? InAppPurchase.instance;
 

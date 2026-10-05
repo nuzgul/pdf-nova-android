@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/app/router.dart';
-import 'package:paperly/core/providers.dart';
-import 'package:paperly/core/settings/app_settings.dart';
-import 'package:paperly/features/tools/tool_registry.dart';
+import 'package:pdf_nova/app/router.dart';
+import 'package:pdf_nova/core/providers.dart';
+import 'package:pdf_nova/core/settings/app_settings.dart';
+import 'package:pdf_nova/features/tools/tool_registry.dart';
 
 void main() {
   test('every implemented tool id exists and routes to a real screen', () {

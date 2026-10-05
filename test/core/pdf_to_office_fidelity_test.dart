@@ -1,14 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' show Rect;
 
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:paperly/core/conversion/ooxml.dart';
-import 'package:paperly/core/conversion/pdf_layout.dart';
-import 'package:paperly/core/conversion/pdf_to_office.dart';
+import 'package:pdf_nova/core/conversion/ooxml.dart';
+import 'package:pdf_nova/core/conversion/pdf_layout.dart';
+import 'package:pdf_nova/core/conversion/pdf_to_office.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdfrx/pdfrx.dart';
@@ -106,6 +107,93 @@ Future<Uint8List> _invoicePdf() async {
   return doc.save();
 }
 
+/// A report-like document: a title over two columns of prose, dashed and numbered lists (the standard Helvetica draws
+/// \u2022 as a path, not a glyph) (page 1); a table with a
+/// shaded header row, dates, percentages and amounts, Georgia headings (page 2).
+Future<Uint8List> _reportPdf() async {
+  final doc = pw.Document();
+  const body = pw.TextStyle(fontSize: 9);
+  const left =
+      'The company grew in every region this year and the board expects another strong year for all the products it sells across Europe and the Middle East, with new offices opening in Tunis and Sfax before the summer.';
+  const right =
+      'Costs stayed flat as the teams kept their headcount and moved most of the servers to a cheaper provider in the north of the country, which cut the hosting bill by a third over the year.';
+  doc.addPage(
+    pw.Page(
+      pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.all(60),
+      build: (_) => pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Center(
+            child: pw.Text('Quarterly results', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+          ),
+          pw.SizedBox(height: 24),
+          pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Expanded(child: pw.Text(left, style: body)),
+              pw.SizedBox(width: 30),
+              pw.Expanded(child: pw.Text(right, style: body)),
+            ],
+          ),
+          pw.SizedBox(height: 30),
+          pw.Text('Next steps', style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
+          pw.SizedBox(height: 6),
+          for (final s in ['-  Hire two engineers', '-  Open the Sfax office', '1.  Sign the lease', '2.  Order the furniture'])
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(left: 12, bottom: 3),
+              child: pw.Text(s, style: body),
+            ),
+        ],
+      ),
+    ),
+  );
+  doc.addPage(
+    pw.Page(
+      pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.all(60),
+      build: (_) => pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Text('Payments', style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
+          pw.SizedBox(height: 12),
+          pw.Table(
+            border: pw.TableBorder.all(color: const PdfColor.fromInt(0xFF888888), width: .6),
+            children: [
+              pw.TableRow(
+                decoration: const pw.BoxDecoration(color: PdfColor.fromInt(0xFFDDEEFF)),
+                children: [
+                  for (final h in ['Date', 'Share', 'Amount'])
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.all(4),
+                      child: pw.Text(h, style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold)),
+                    ),
+                ],
+              ),
+              for (final r in [
+                ['16/09/2026', '12%', '(1,250.00)'],
+                ['05/03/2026', '3.5%', '1,234'],
+              ])
+                pw.TableRow(
+                  children: [
+                    for (final c in r)
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(4),
+                        child: pw.Text(c, style: body),
+                      ),
+                  ],
+                ),
+            ],
+          ),
+          pw.SizedBox(height: 20),
+          pw.Text('Amounts in parentheses are refunds.', style: body),
+        ],
+      ),
+    ),
+  );
+  return doc.save();
+}
+
 void main() {
   group('layout → Word, without a PDF engine', () {
     test('side-by-side blocks: the table beside a paragraph floats, the paragraph stays in the flow', () {
@@ -177,13 +265,16 @@ void main() {
   // (flutter test builds it into build/native_assets); skipped otherwise.
   final pdfium = File('build/native_assets/${Platform.operatingSystem}/${Platform.isWindows ? 'pdfium.dll' : (Platform.isMacOS ? 'libpdfium.dylib' : 'libpdfium.so')}');
   group('PDF → Word / Excel with PDFium', () {
-    late File input;
+    late File input, report;
+    final keep = Platform.environment['PDFNOVA_OOXML_OUT']; // optional: drop the outputs for python-docx / openpyxl checks
     setUpAll(() async {
       Pdfrx.pdfiumModulePath = pdfium.absolute.path;
       await pdfrxInitialize();
       final dir = await Directory.systemTemp.createTemp('fidelity');
       input = File('${dir.path}/invoice.pdf')..writeAsBytesSync(await _invoicePdf());
+      report = File('${dir.path}/report.pdf')..writeAsBytesSync(await _reportPdf());
       if (Platform.environment['KEEP_PDF'] != null) input.copySync(Platform.environment['KEEP_PDF']!);
+      if (keep != null) report.copySync('$keep/report.pdf');
     });
 
     test('the page keeps its coloured band, its side-by-side blocks, its amounts table and a transparent signature', () async {
@@ -203,6 +294,69 @@ void main() {
       final docx = await pdfToDocx(input);
       expectValidPackage(docx);
       expect(_doc(docx), contains('wps:wsp'));
+    }, skip: pdfium.existsSync() ? false : 'host PDFium not built');
+
+    test('a report keeps its two text columns, its lists, its real fonts, its shaded table with dates in Word, Excel and PowerPoint', () async {
+      final layout = await readPdfLayout(report);
+      expect(layout.pages, hasLength(2));
+      final p1 = layout.pages.first;
+      expect(p1.columns, hasLength(2), reason: 'two columns of prose');
+      final paras = p1.blocks.whereType<LayoutParagraph>().toList();
+      expect(paras.where((p) => p.column == 0).map((p) => p.runs.first.text.split(' ').first), contains('The'));
+      expect(paras.where((p) => p.column == 1).map((p) => p.runs.first.text.split(' ').first), contains('Costs'));
+      expect(paras.where((p) => p.listKind == ListKind.bullet).map((p) => p.runs.map((r) => r.text).join()), ['Hire two engineers', 'Open the Sfax office']);
+      expect(paras.where((p) => p.listKind == ListKind.decimal).map((p) => p.listStart), [1, 2]);
+      expect(paras.first.runs.first.font, 'Arial', reason: 'Helvetica (the PDF standard font) is Arial in Office');
+      expect(paras.first.runs.first.bold, isTrue);
+      final p2 = layout.pages.last;
+      final table = p2.blocks.whereType<LayoutTable>().single;
+      expect(table.rows.first, ['Date', 'Share', 'Amount']);
+      expect(table.styles.first.every((s) => s!.bold), isTrue);
+      final decor = cellDecor(table, p2.shapes).cells;
+      expect(decor.first.map((c) => c.fill), everyElement(0xFFDDEEFF), reason: 'the shaded header row');
+      expect(decor.last.map((c) => c.bottom), everyElement(isNotNull), reason: 'the grid lines are the cells\' borders');
+      // Word.
+      final docx = await pdfToDocx(report);
+      expectValidPackage(docx);
+      final xml = _doc(docx);
+      expect(xml, contains('<w:cols w:num="2"'));
+      expect('<w:numPr>'.allMatches(xml).length, 4);
+      expect(xml, contains('<w:shd w:val="clear" w:color="auto" w:fill="DDEEFF"/>'));
+      expect(xml, contains('<w:tcBorders>'));
+      final numbering = utf8.decode(ZipDecoder().decodeBytes(docx).findFile('word/numbering.xml')!.content);
+      expect(numbering, allOf(contains('w:val="bullet"'), contains('w:val="decimal"')));
+      // Excel.
+      final xlsx = writeLayoutXlsx(layout.pages);
+      expectValidPackage(xlsx);
+      final sheets = readXlsx(xlsx);
+      expect(sheets.map((s) => s.name), ['Page 2', 'Text']);
+      expect(sheets.first.rows[1], ['46281', '0.12', '-1250.00']);
+      expect(sheets.first.rows[2], ['46086', '0.0350', '1234']);
+      final sheetXml = utf8.decode(ZipDecoder().decodeBytes(xlsx).findFile('xl/worksheets/sheet1.xml')!.content);
+      final stylesXml = utf8.decode(ZipDecoder().decodeBytes(xlsx).findFile('xl/styles.xml')!.content);
+      final xfs = RegExp(r'<xf [^>]*?/?>').allMatches(stylesXml.substring(stylesXml.indexOf('<cellXfs'))).map((m) => m.group(0)!).toList();
+      expect(xfs[int.parse(RegExp(r'<c r="A2" s="(\d+)"').firstMatch(sheetXml)!.group(1)!)], contains('numFmtId="14"'));
+      expect(xfs[int.parse(RegExp(r'<c r="A1" s="(\d+)"').firstMatch(sheetXml)!.group(1)!)], allOf(contains('applyFill="1"'), contains('applyBorder="1"')));
+      expect(sheets.last.rows.map((r) => r.last), containsAll(['Quarterly results', 'Amounts in parentheses are refunds.']));
+      // PowerPoint.
+      final pptx = await pdfToPptx(report);
+      expectValidPackage(pptx);
+      final slide2 = utf8.decode(ZipDecoder().decodeBytes(pptx).findFile('ppt/slides/slide2.xml')!.content);
+      expect(slide2, contains('<a:solidFill><a:srgbClr val="DDEEFF">'), reason: 'the header shading is an editable rectangle');
+      expect(slide2, contains('<a:prstGeom prst="line">'), reason: 'the grid lines are editable lines');
+      expect(
+        utf8.decode(ZipDecoder().decodeBytes(pptx).findFile('ppt/presentation.xml')!.content),
+        contains('<p:sldSz cx="7560000" cy="10692000"/>'),
+        reason: 'A4 (595.3 × 841.9 pt) as the slide size',
+      );
+      final slide1 = utf8.decode(ZipDecoder().decodeBytes(pptx).findFile('ppt/slides/slide1.xml')!.content);
+      final boxes = RegExp(r'<p:sp>.*?</p:sp>').allMatches(slide1).map((m) => m.group(0)!).where((b) => b.contains('txBox="1"'));
+      expect(boxes.map((b) => '<a:p>'.allMatches(b).length).reduce(math.max), greaterThanOrEqualTo(3), reason: 'a column of prose is one text box with a paragraph per line');
+      if (keep != null) {
+        File('$keep/report.docx').writeAsBytesSync(docx);
+        File('$keep/report.xlsx').writeAsBytesSync(xlsx);
+        File('$keep/report.pptx').writeAsBytesSync(pptx);
+      }
     }, skip: pdfium.existsSync() ? false : 'host PDFium not built');
   });
 }

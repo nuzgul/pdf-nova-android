@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../core/auth/firebase_setup.dart';
 import '../core/credits/credit_repository.dart';
 import '../core/database/database.dart';
 import '../core/files/document_repository.dart';
@@ -16,11 +17,15 @@ import 'app.dart';
 
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await pdfrxFlutterInitialize();
 
-  final db = PaperlyDatabase();
-  final settings = await SettingsRepository(db).load();
-  await CreditRepository(db).ensureInitialized();
+  // Independent start-up work runs side by side (PDFium, the database isolate, Firebase), not one after the other.
+  final db = PdfNovaDatabase();
+  final (_, settings, _, _) = await (
+    pdfrxFlutterInitialize(),
+    SettingsRepository(db).load(),
+    CreditRepository(db).ensureInitialized(),
+    FirebaseSetup.init(), // optional account; no-op (→ "Configuration required") without the PDFNOVA_FIREBASE_* defines
+  ).wait;
   if (settings.autoPurgeTemp) {
     unawaited(DocumentRepository(db).clearTemporaryFiles(olderThan: TemporaryFileManager.retention).catchError((_) => 0));
   }
@@ -31,6 +36,10 @@ Future<void> bootstrap() async {
     yield LicenseEntryWithLineBreaks(const ['Inter (font)'], ofl);
     yield LicenseEntryWithLineBreaks(const ['Noto Naskh Arabic (font)'], 'Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)\n\n$ofl');
     yield LicenseEntryWithLineBreaks(const ['Arimo, Gelasio, Open Sans, Lato, Montserrat, Roboto (fonts)'], await rootBundle.loadString('assets/fonts/hf/LICENSES.txt'));
+    yield LicenseEntryWithLineBreaks(const [
+      'Liberation Sans, Liberation Serif, Liberation Mono, Carlito, Caladea, Gelasio, Roboto, Open Sans, Montserrat, Lato, Inter (fonts)',
+    ], await rootBundle.loadString('assets/fonts/nova/LICENSES.txt'));
+    yield LicenseEntryWithLineBreaks(const ['OpenDyslexic (font)'], await rootBundle.loadString('assets/fonts/OpenDyslexic-OFL.txt'));
     yield const LicenseEntryWithLineBreaks(
       ['Tesseract OCR, Tesseract4Android, tessdata_fast'],
       'Copyright Google Inc., Robert Theis and contributors.\n\nLicensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.',
@@ -49,5 +58,5 @@ Future<void> bootstrap() async {
     ErrorWidget.builder = (_) => const Center(child: Icon(Icons.error_outline_rounded, color: Color(0xFF9CA3AF)));
   }
 
-  runApp(ProviderScope(overrides: [databaseProvider.overrideWithValue(db), initialSettingsProvider.overrideWithValue(settings)], child: const PaperlyApp()));
+  runApp(ProviderScope(overrides: [databaseProvider.overrideWithValue(db), initialSettingsProvider.overrideWithValue(settings)], child: const PdfNovaApp()));
 }

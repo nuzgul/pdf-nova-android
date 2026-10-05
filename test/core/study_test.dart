@@ -3,14 +3,14 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/ai/ai_models.dart';
-import 'package:paperly/core/ai/ai_service.dart';
-import 'package:paperly/core/ai/ai_transports.dart';
-import 'package:paperly/core/ai/doc_index.dart';
-import 'package:paperly/core/design_system/design_system.dart';
-import 'package:paperly/features/ai/study_screen.dart';
-import 'package:paperly/features/ai/study_sets.dart';
-import 'package:paperly/l10n/generated/app_localizations.dart';
+import 'package:pdf_nova/core/ai/ai_models.dart';
+import 'package:pdf_nova/core/ai/ai_service.dart';
+import 'package:pdf_nova/core/ai/ai_transports.dart';
+import 'package:pdf_nova/core/ai/doc_index.dart';
+import 'package:pdf_nova/core/design_system/design_system.dart';
+import 'package:pdf_nova/features/ai/study_screen.dart';
+import 'package:pdf_nova/features/ai/study_sets.dart';
+import 'package:pdf_nova/l10n/generated/app_localizations.dart';
 
 AiCorpus book(int pages) => AiCorpus(
   ['course.pdf'],
@@ -26,7 +26,7 @@ Map<String, Object?> items(Map<String, Object?> p, {int? level}) => {
 };
 
 Widget app(Widget child) => MaterialApp(
-  theme: buildPaperlyTheme(Brightness.light),
+  theme: buildPdfNovaTheme(Brightness.light),
   localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
   supportedLocales: AppLocalizations.supportedLocales,
   home: Scaffold(body: SingleChildScrollView(child: child)),
@@ -148,7 +148,7 @@ void main() {
             StudyItem(front: 'Define principle 1', back: 'It is the first rule.', source: SourceRef(0, 11)),
             StudyItem(front: 'Apply principle 2', back: 'Worked answer.'),
           ],
-          onSource: (p) => opened = p,
+          onSource: (s) => opened = s.page,
         ),
       ),
     );

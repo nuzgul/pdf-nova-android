@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "error-container": "#ffdad6", "on-surface-variant": "#464555", "on-primary-container": "#dad7ff", "secondary-container": "#6860ef", "inverse-on-surface": "#eef0ff", "primary-container": "#4f46e5", "primary-fixed-dim": "#c3c0ff", "on-primary-fixed-variant": "#3323cc", "on-secondary-fixed": "#100069", "on-error": "#ffffff", "on-tertiary-fixed": "#002114", "on-secondary-fixed-variant": "#372abf", "secondary-fixed": "#e3dfff", "surface-tint": "#4d44e3", "surface-bright": "#faf8ff", "on-surface": "#131b2e", "inverse-surface": "#283044", "on-error-container": "#93000a", "inverse-primary": "#c3c0ff", "tertiary-fixed-dim": "#68dba9", "outline-variant": "#c7c4d8", "background": "#faf8ff", "on-secondary": "#ffffff", "on-primary-fixed": "#0f0069", "on-background": "#131b2e", "surface-variant": "#dae2fd", "outline": "#777587", "tertiary": "#005338", "error": "#ba1a1a", "on-primary": "#ffffff", "primary-fixed": "#e2dfff", "surface-container-highest": "#dae2fd", "on-tertiary-fixed-variant": "#005137", "surface": "#faf8ff", "surface-container": "#eaedff", "surface-container-high": "#e2e7ff", "on-tertiary": "#ffffff", "surface-container-lowest": "#ffffff", "primary": "#3525cd", "surface-container-low": "#f2f3ff", "secondary": "#4e45d5", "surface-dim": "#d2d9f4", "secondary-fixed-dim": "#c3c0ff", "on-secondary-container": "#fffbff", "on-tertiary-container": "#7df1bd", "tertiary-fixed": "#85f8c4", "tertiary-container": "#006e4c" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-2xs": "0.25rem", "space-sm": "0.5rem", "space-lg": "1rem", "space-xl": "1.5rem", "space-2xl": "2rem", "gutter-tablet": "1.5rem", "margin-desktop": "2rem", "gutter": "1rem", "space-xs": "0.375rem", "space-md": "0.75rem", "margin": "1rem", "margin-tablet": "1.5rem", "gutter-desktop": "1.5rem" }, fontFamily: { "label-md": ["Inter"], "body-md": ["Inter"], "body-sm": ["Inter"], "title-sm": ["Inter"], "headline-sm": ["Inter"], "title-md": ["Inter"], "headline-xl": ["Inter"], "headline-xl-mobile": ["Inter"], "headline-lg": ["Inter"], "body-lg": ["Inter"], "label-sm": ["Inter"], "section-header": ["Inter"], "headline-md": ["Inter"] }, fontSize: { "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "500" }], "body-md": ["14px", { "lineHeight": "21px", "letterSpacing": "0", "fontWeight": "400" }], "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0", "fontWeight": "400" }], "title-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-xl-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400" }], "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "section-header": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }], "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "600" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-margin flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm min-w-0 flex-1"><button aria-label="Go back" class="w-11 h-11 flex items-center justify-center rounded-xl text-on-surface hover:bg-surface-container-high transition-colors" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[22px]">arrow_back</span></button><h1 class="font-title-md text-title-md text-on-surface truncate">Page Numbers Studio</h1></div><div class="flex items-center gap-space-xs shrink-0"><button aria-label="Tool options" class="w-11 h-11 flex items-center justify-center rounded-xl text-on-surface hover:bg-surface-container-high transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">more_vert</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-safe bg-surface min-h-screen"><div class="flex flex-col w-full px-margin pb-space-2xl space-y-space-lg">
+<!-- Active File Overview Card -->
+<div class="w-full bg-surface-container-lowest rounded-2xl p-space-md shadow-sm relative overflow-hidden">
+<div class="flex items-start gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-primary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-[28px]">picture_as_pdf</span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center justify-between gap-space-xs">
+<h2 class="font-title-sm text-title-sm text-on-surface truncate">Annual_Brand_Identity_Guidelines.pdf</h2>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm shrink-0">
+            Ready to Render
+          </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">42 Pages • Vector Graphics &amp; Photography • 18.4 MB</p>
+<div class="flex items-center gap-space-sm mt-space-sm pt-space-xs">
+<button class="inline-flex items-center gap-1 font-label-md text-label-md text-primary font-medium hover:underline" type="button">
+<span class="material-symbols-outlined text-[16px]">swap_horiz</span>
+            Replace file
+          </button>
+<span class="text-outline-variant">•</span>
+<button class="inline-flex items-center gap-1 font-label-md text-label-md text-on-surface-variant hover:text-on-surface" type="button">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+            Quick inspect
+          </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Format Selection Section -->
+<div class="flex flex-col space-y-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant font-semibold">Target Format</span>
+<span class="font-label-sm text-label-sm text-primary font-medium">Standard 2026 Engine</span>
+</div>
+<!-- Format Tabs / Cards -->
+<div class="grid grid-cols-2 gap-space-sm" id="format-options">
+<!-- JPG Option -->
+<button class="format-card text-left p-space-md rounded-2xl bg-surface-container-lowest transition-all relative flex flex-col justify-between" onclick="selectFormat(this, 'JPG')" type="button">
+<div class="flex items-center justify-between w-full">
+<div class="w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center text-on-surface font-title-sm">
+            JPG
+          </div>
+<span class="radio-indicator w-5 h-5 rounded-full bg-surface-container flex items-center justify-center"></span>
+</div>
+<div class="mt-space-md">
+<p class="font-title-sm text-title-sm text-on-surface">JPG (JPEG)</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 line-clamp-2">Best for photographs, compact web previews &amp; tiny bundle sizes.</p>
+</div>
+</button>
+<!-- PNG Option (Selected) -->
+<button class="format-card active text-left p-space-md rounded-2xl bg-surface-container-lowest shadow-sm transition-all relative flex flex-col justify-between ring-2 ring-primary bg-surface-container-low" onclick="selectFormat(this, 'PNG')" type="button">
+<div class="flex items-center justify-between w-full">
+<div class="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center font-title-sm">
+            PNG
+          </div>
+<span class="radio-indicator w-5 h-5 rounded-full bg-primary flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</span>
+</div>
+<div class="mt-space-md">
+<p class="font-title-sm text-title-sm text-on-surface">PNG (Lossless)</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 line-clamp-2">Crystal-clear typography, transparent layers &amp; vector clarity.</p>
+</div>
+</button>
+</div>
+<!-- Extra WebP Segment Pill -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-xs flex items-center justify-between">
+<div class="flex items-center gap-space-sm pl-space-xs">
+<div class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center font-label-md text-label-md text-on-surface font-semibold">
+          WEBP
+        </div>
+<div>
+<span class="font-title-sm text-title-sm text-on-surface">Next-Gen WEBP Mode</span>
+<span class="ml-1.5 font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">Fast Web 4.0</span>
+</div>
+</div>
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md transition-colors hover:bg-surface-container-high" id="webp-toggle-btn" onclick="toggleWebP(this)" type="button">
+        Switch to WEBP
+      </button>
+</div>
+</div>
+<!-- Resolution & DPI Settings -->
+<div class="flex flex-col space-y-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant font-semibold">Resolution Profile (DPI)</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Affects clarity &amp; export volume</span>
+</div>
+<div class="flex flex-col space-y-space-xs" id="dpi-group">
+<!-- 150 DPI -->
+<label class="flex items-center justify-between p-space-md rounded-2xl bg-surface-container-lowest transition-colors cursor-pointer">
+<div class="flex items-center gap-space-md">
+<div class="w-5 h-5 rounded-full bg-surface-container flex items-center justify-center dpi-dot">
+<div class="w-2.5 h-2.5 rounded-full bg-transparent"></div>
+</div>
+<div>
+<div class="flex items-center gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface">Screen &amp; Web</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">(150 DPI)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">~1.2 MB / page • Fast network loading &amp; social media</p>
+</div>
+</div>
+<input class="sr-only" name="dpi_selection" onchange="updateDpiUI(this)" type="radio" value="150"/>
+</label>
+<!-- 300 DPI (Checked) -->
+<label class="flex items-center justify-between p-space-md rounded-2xl bg-surface-container-lowest shadow-sm transition-colors cursor-pointer ring-1.5 ring-primary/40">
+<div class="flex items-center gap-space-md">
+<div class="w-5 h-5 rounded-full bg-primary flex items-center justify-center dpi-dot">
+<div class="w-2 h-2 rounded-full bg-on-primary"></div>
+</div>
+<div>
+<div class="flex items-center gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">High Definition Print</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed-variant font-medium">300 DPI</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">~3.8 MB / page • Sharp micro-type &amp; full-fidelity color</p>
+</div>
+</div>
+<input checked="" class="sr-only" name="dpi_selection" onchange="updateDpiUI(this)" type="radio" value="300"/>
+</label>
+<!-- 600 DPI -->
+<label class="flex items-center justify-between p-space-md rounded-2xl bg-surface-container-lowest transition-colors cursor-pointer">
+<div class="flex items-center gap-space-md">
+<div class="w-5 h-5 rounded-full bg-surface-container flex items-center justify-center dpi-dot">
+<div class="w-2.5 h-2.5 rounded-full bg-transparent"></div>
+</div>
+<div>
+<div class="flex items-center gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface">Ultra HD Archival</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">(600 DPI)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">~8.5 MB / page • Maximum prepress precision</p>
+</div>
+</div>
+<input class="sr-only" name="dpi_selection" onchange="updateDpiUI(this)" type="radio" value="600"/>
+</label>
+</div>
+</div>
+<!-- Image Extraction & Rendering Settings -->
+<div class="flex flex-col space-y-space-md bg-surface-container-lowest rounded-2xl p-space-md shadow-sm">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface">Extraction &amp; Fidelity</span>
+<span class="font-label-md text-label-md text-primary font-medium" id="quality-val-badge">95% (High)</span>
+</div>
+<!-- Interactive Quality Slider -->
+<div class="flex flex-col space-y-space-xs">
+<div class="flex justify-between items-center font-label-sm text-label-sm text-on-surface-variant">
+<span>Balanced Compression</span>
+<span>Lossless Preservation</span>
+</div>
+<input class="w-full accent-primary h-2 bg-surface-container rounded-lg cursor-pointer" id="quality-slider" max="100" min="60" oninput="updateQualityText(this.value)" type="range" value="95"/>
+</div>
+<!-- Color Space Selector Pills -->
+<div class="flex flex-col space-y-space-xs pt-space-xs">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Color Space Profile</span>
+<div class="grid grid-cols-3 gap-space-xs" id="colorspace-group">
+<button class="cs-btn py-2 px-space-xs rounded-xl bg-primary text-on-primary font-label-md text-label-md text-center transition-all" onclick="selectColorSpace(this)" type="button">
+          sRGB
+        </button>
+<button class="cs-btn py-2 px-space-xs rounded-xl bg-surface-container text-on-surface font-label-md text-label-md text-center transition-all" onclick="selectColorSpace(this)" type="button">
+          CMYK
+        </button>
+<button class="cs-btn py-2 px-space-xs rounded-xl bg-surface-container text-on-surface font-label-md text-label-md text-center transition-all" onclick="selectColorSpace(this)" type="button">
+          Grayscale
+        </button>
+</div>
+</div>
+<!-- Advanced Conversion Toggles -->
+<div class="flex flex-col space-y-space-md pt-space-xs">
+<!-- Toggle 1: Render Entire Pages -->
+<div class="flex items-center justify-between gap-space-sm">
+<div class="min-w-0 pr-space-xs">
+<p class="font-title-sm text-title-sm text-on-surface">Render Full Canvas Sheets</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Render complete layout pages with all fonts &amp; artwork intact.</p>
+</div>
+<button aria-checked="true" class="w-12 h-7 bg-primary rounded-full relative transition-colors cursor-pointer shrink-0" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="w-5 h-5 bg-on-primary rounded-full absolute right-1 top-1 transition-transform"></span>
+</button>
+</div>
+<!-- Toggle 2: Extract Embedded Photos Only -->
+<div class="flex items-center justify-between gap-space-sm">
+<div class="min-w-0 pr-space-xs">
+<p class="font-title-sm text-title-sm text-on-surface">Extract Embedded Assets Only</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Dissect and save isolated photo layers instead of whole sheets.</p>
+</div>
+<button aria-checked="false" class="w-12 h-7 bg-surface-container rounded-full relative transition-colors cursor-pointer shrink-0" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="w-5 h-5 bg-surface-container-lowest rounded-full absolute left-1 top-1 transition-transform"></span>
+</button>
+</div>
+<!-- Toggle 3: Zip Archive Export -->
+<div class="flex items-center justify-between gap-space-sm">
+<div class="min-w-0 pr-space-xs">
+<p class="font-title-sm text-title-sm text-on-surface">Compress to Single .ZIP</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Generate a tidy, lightweight folder ready for direct air-drop or email.</p>
+</div>
+<button aria-checked="true" class="w-12 h-7 bg-primary rounded-full relative transition-colors cursor-pointer shrink-0" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="w-5 h-5 bg-on-primary rounded-full absolute right-1 top-1 transition-transform"></span>
+</button>
+</div>
+</div>
+</div>
+<!-- Page Range & Visual Thumbnails -->
+<div class="flex flex-col space-y-space-sm">
+<div class="flex items-center justify-between">
+<div>
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant font-semibold">Page Range Selection</span>
+<p class="font-body-sm text-body-sm text-primary font-medium" id="page-summary">3 pages selected (~11.4 MB)</p>
+</div>
+<button class="font-label-md text-label-md text-primary font-semibold hover:underline" onclick="selectAllThumbnails()" type="button">
+        Select All (42)
+      </button>
+</div>
+<!-- Scope Filter Chips -->
+<div class="flex items-center gap-space-xs overflow-x-auto pb-1">
+<button class="px-space-md py-1.5 rounded-full bg-primary text-on-primary font-label-md text-label-md shrink-0" type="button">
+        Selected Pages (3)
+      </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container text-on-surface font-label-md text-label-md shrink-0 hover:bg-surface-container-high" type="button">
+        Custom Interval (e.g. 1-10)
+      </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container text-on-surface font-label-md text-label-md shrink-0 hover:bg-surface-container-high" type="button">
+        Even Pages Only
+      </button>
+</div>
+<!-- Compact Grid of Page Thumbnails -->
+<div class="grid grid-cols-3 gap-space-sm pt-space-xs" id="thumbnail-grid">
+<!-- Page 1 (Selected) -->
+<div class="thumb-card group relative bg-surface-container-lowest rounded-xl p-space-xs cursor-pointer shadow-sm ring-2 ring-primary flex flex-col" onclick="toggleThumbnail(this)">
+<div class="relative w-full aspect-[3/4] bg-surface-container rounded-lg overflow-hidden flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="A clean modern graphic design manual cover with bold purple geometry, sleek minimalist typography titled Brand Book 2026, studio lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7kJXEd9rGCiHHkwPdhIv6_tRzbfkbsbPoS-UHZm718dHBpJ7WQ-GchRNBEMhVGpBb1OKJOUP68y_e85-5MMbCt_tpgwVEOi7KQ5LW-rXWfIosT46ajU4Ir_CBET-XeIZw6XJ7TSCW9vUudDm4OkY35bB1nqHtm8ZbptHV76M0TD0uqZx82eTi9Jt-PndL9jlyJqfR9WKvSZWeExGPC43O_JQKAfVQFfOGXsBOSPMnxPfsxiEZ-UN2"/>
+<div class="absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-primary text-on-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<span class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-on-surface/75 text-surface-container-lowest font-label-sm text-label-sm backdrop-blur-xs">
+            P. 01
+          </span>
+</div>
+<div class="mt-space-xs px-0.5 flex justify-between items-center">
+<span class="font-label-sm text-label-sm text-on-surface font-medium truncate">Cover</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">3.8 MB</span>
+</div>
+</div>
+<!-- Page 2 (Selected) -->
+<div class="thumb-card group relative bg-surface-container-lowest rounded-xl p-space-xs cursor-pointer shadow-sm ring-2 ring-primary flex flex-col" onclick="toggleThumbnail(this)">
+<div class="relative w-full aspect-[3/4] bg-surface-container rounded-lg overflow-hidden flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="Corporate typography guidelines sheet with large serif and sans-serif alphabet scales, letter spacing charts, high contrast editorial layout." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBE6Au8nGKRNgbEGPS79NYtysjbFByHHI4FTjMuoJGjB6tIteK58hWwT5C7HoHdoSH8gIoUOrLot_7-54d-FOHPtDrQ_33Nyu8SRIUO7vlzeloC_T38gcuSMjKv_Tt2N88DRDtk_2io4acJMCzVyHlBvRd2qcMclC9ZUnrkTZnPrzHV4obPoP58gfZpANhjCXU_jTpnfhjcRNW1BmpPfOMsCMadV48U2XcHkDZyzYMAaRhpIqShf5Hi"/>
+<div class="absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-primary text-on-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<span class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-on-surface/75 text-surface-container-lowest font-label-sm text-label-sm backdrop-blur-xs">
+            P. 02
+          </span>
+</div>
+<div class="mt-space-xs px-0.5 flex justify-between items-center">
+<span class="font-label-sm text-label-sm text-on-surface font-medium truncate">Typography</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">3.9 MB</span>
+</div>
+</div>
+<!-- Page 3 (Selected) -->
+<div class="thumb-card group relative bg-surface-container-lowest rounded-xl p-space-xs cursor-pointer shadow-sm ring-2 ring-primary flex flex-col" onclick="toggleThumbnail(this)">
+<div class="relative w-full aspect-[3/4] bg-surface-container rounded-lg overflow-hidden flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="Color swatches palette page displaying deep indigo, soft violet, bright teal swatches with CMYK hex labels in an orderly design grid." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_KFO3qN5MgAieGS18j8iD-TNhjaaYzH-u4mCwQaH3Ix8Xfouz72HkKKyNDsMsqo_Da1OkFGG_Fn43uBcJS8EfPP1g-AElIyUBgxzbq3R8LbNa7kdWu36-ItxLXJlorjFcW9Ro04W-M3RmOHTnNFglVnOSQPsOdqiUIqE9IS0yEc0usbaT8fnVNe0XI0VJnhcNlkdEARTYoNFWTcNKwS6Uk_bjyZY6QZu_24i82IcfY8BbP6QSXihp"/>
+<div class="absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-primary text-on-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<span class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-on-surface/75 text-surface-container-lowest font-label-sm text-label-sm backdrop-blur-xs">
+            P. 03
+          </span>
+</div>
+<div class="mt-space-xs px-0.5 flex justify-between items-center">
+<span class="font-label-sm text-label-sm text-on-surface font-medium truncate">Palette</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">3.7 MB</span>
+</div>
+</div>
+<!-- Page 4 (Unselected) -->
+<div class="thumb-card group relative bg-surface-container-lowest rounded-xl p-space-xs cursor-pointer opacity-75 hover:opacity-100 flex flex-col transition-all" onclick="toggleThumbnail(this)">
+<div class="relative w-full aspect-[3/4] bg-surface-container rounded-lg overflow-hidden flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="Vector icon grid sheet displaying 24 tech glyphs aligned on an isometric graph, clean modern corporate iconography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBLSS9c_zffTRJJ5Sv3D_qAyhx95LRcGE3dnIEDx4FUiLEtVKdpDCrR1np8APusAF4bSiQ2rPAVST2wwwMw4G5zDnJM7ZxfS47EAZPBNYxJTSzCaKJqzhaR8ATBOugy-qwRyuTk_QRPGQr1uM_zW7hD7putYDm1zmiMZLTZnTPr1IoSzZAtQn8W62OCu8MpuQw8Slp9h_qnHlhcGZM6STFV4mX7fgSW0fOP5baHvC7xYVcjAfiDt5l-"/>
+<div class="absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-surface-container flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</div>
+<span class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-on-surface/75 text-surface-container-lowest font-label-sm text-label-sm backdrop-blur-xs">
+            P. 04
+          </span>
+</div>
+<div class="mt-space-xs px-0.5 flex justify-between items-center">
+<span class="font-label-sm text-label-sm text-on-surface font-medium truncate">Icons</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">4.1 MB</span>
+</div>
+</div>
+<!-- Page 5 (Unselected) -->
+<div class="thumb-card group relative bg-surface-container-lowest rounded-xl p-space-xs cursor-pointer opacity-75 hover:opacity-100 flex flex-col transition-all" onclick="toggleThumbnail(this)">
+<div class="relative w-full aspect-[3/4] bg-surface-container rounded-lg overflow-hidden flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="Lifestyle branding photography preview showing creative people working in modern brightly lit architectural design studio." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDfv9d2fTKwhNlDQeV9y9FGbUjtUZOGsoWvVq8GiihJZzLpstxqGDWbZVJvsKrFQJ9MBVy0PPimpVvmGsRUNjUaJLnN-W_0f4M2LABeuewJGiCA4cMVgInc-m1JQYqa4VJYSCi--MpYQUIzvxSWvKoYUb5mvmtSZQrpDac3vqa7CAprXIQ5xd5YVGtMjcAktwgw4qHeQmWjOae_CiPzdTMIDS5VfLs7sZKDzc8NxQ6t0aSPf6u2oiyw"/>
+<div class="absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-surface-container flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</div>
+<span class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-on-surface/75 text-surface-container-lowest font-label-sm text-label-sm backdrop-blur-xs">
+            P. 05
+          </span>
+</div>
+<div class="mt-space-xs px-0.5 flex justify-between items-center">
+<span class="font-label-sm text-label-sm text-on-surface font-medium truncate">Imagery</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">4.5 MB</span>
+</div>
+</div>
+<!-- Page 6 (Unselected) -->
+<div class="thumb-card group relative bg-surface-container-lowest rounded-xl p-space-xs cursor-pointer opacity-75 hover:opacity-100 flex flex-col transition-all" onclick="toggleThumbnail(this)">
+<div class="relative w-full aspect-[3/4] bg-surface-container rounded-lg overflow-hidden flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="Mockup guidelines page depicting outdoor billboard advertisements and stationery mockups in realistic photorealistic context." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAyXZOiiAguky0Iz7F33_I3FZK3RWpQSXxgKHyiUKooHenzTOQip5HrgaIZPny-pJjlVLqw89lkRBex_QwURbCgo1iTUk1EGRxOKht-ACEIwPwTZgSO6WsnjWdDF6o9cHTxRNA45bwHT5E43HoYLpLmx-kNUJcoqVSG1dLKbwWPWjGdvFq2Nv1sUpMrOv9KZfNXvD4qVOq-pWN7W2tqyAafkiHZQSHgWQQabexRqLUJHOEORY4N3KDK"/>
+<div class="absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-surface-container flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</div>
+<span class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-on-surface/75 text-surface-container-lowest font-label-sm text-label-sm backdrop-blur-xs">
+            P. 06
+          </span>
+</div>
+<div class="mt-space-xs px-0.5 flex justify-between items-center">
+<span class="font-label-sm text-label-sm text-on-surface font-medium truncate">Outdoors</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">3.6 MB</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Docked Execution Palette -->
+<div class="sticky bottom-0 z-40 -mx-margin px-margin pt-space-sm pb-space-lg bg-surface/90 backdrop-blur-xl border-t border-surface-container">
+<div class="flex items-center gap-space-sm">
+<!-- Preview Secondary Action Button -->
+<button class="h-12 px-space-md rounded-xl bg-surface-container text-on-surface font-title-sm text-title-sm flex items-center justify-center gap-1.5 hover:bg-surface-container-high transition-colors shrink-0" type="button">
+<span class="material-symbols-outlined text-[20px]">zoom_in</span>
+        Preview
+      </button>
+<!-- Primary High-Contrast Conversion CTA Button -->
+<button class="flex-1 h-12 rounded-xl bg-primary text-on-primary font-title-sm text-title-sm flex items-center justify-center gap-2 shadow-lg shadow-primary/25 active:scale-[0.98] transition-all" id="convert-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">photo_library</span>
+<span>Convert to PNG (3 Pages)</span>
+</button>
+</div>
+<div class="flex items-center justify-center gap-space-xs mt-space-xs font-label-sm text-label-sm text-on-surface-variant text-center">
+<span class="material-symbols-outlined text-[14px] text-tertiary">lock</span>
+<span>Processed on-device • Zero cloud retention</span>
+</div>
+</div>
+</div>
+<script>
+  let currentFormat = 'PNG';
+  let selectedCount = 3;
+
+  function selectFormat(el, format) {
+    currentFormat = format;
+    const cards = document.querySelectorAll('.format-card');
+    cards.forEach(card => {
+      card.classList.remove('ring-2', 'ring-primary', 'bg-surface-container-low', 'shadow-sm');
+      const badge = card.querySelector('.radio-indicator');
+      if (badge) {
+        badge.className = 'radio-indicator w-5 h-5 rounded-full bg-surface-container flex items-center justify-center';
+        badge.innerHTML = '';
+      }
+    });
+
+    el.classList.add('ring-2', 'ring-primary', 'bg-surface-container-low', 'shadow-sm');
+    const badge = el.querySelector('.radio-indicator');
+    if (badge) {
+      badge.className = 'radio-indicator w-5 h-5 rounded-full bg-primary flex items-center justify-center text-on-primary';
+      badge.innerHTML = '<span class="material-symbols-outlined text-[14px]">check</span>';
+    }
+
+    updateCTA();
+  }
+
+  function toggleWebP(btn) {
+    if (currentFormat === 'WEBP') {
+      selectFormat(document.querySelectorAll('.format-card')[1], 'PNG');
+      btn.innerText = 'Switch to WEBP';
+      btn.className = 'px-space-md py-1.5 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md transition-colors hover:bg-surface-container-high';
+    } else {
+      currentFormat = 'WEBP';
+      const cards = document.querySelectorAll('.format-card');
+      cards.forEach(card => {
+        card.classList.remove('ring-2', 'ring-primary', 'bg-surface-container-low', 'shadow-sm');
+        const badge = card.querySelector('.radio-indicator');
+        if (badge) {
+          badge.className = 'radio-indicator w-5 h-5 rounded-full bg-surface-container flex items-center justify-center';
+          badge.innerHTML = '';
+        }
+      });
+      btn.innerText = 'WEBP Active';
+      btn.className = 'px-space-md py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-semibold transition-colors';
+      updateCTA();
+    }
+  }
+
+  function updateDpiUI(radio) {
+    const parentGroup = document.getElementById('dpi-group');
+    const labels = parentGroup.querySelectorAll('label');
+    labels.forEach(l => {
+      l.classList.remove('ring-1.5', 'ring-primary/40', 'shadow-sm');
+      const dot = l.querySelector('.dpi-dot');
+      if (dot) {
+        dot.className = 'w-5 h-5 rounded-full bg-surface-container flex items-center justify-center dpi-dot';
+        dot.innerHTML = '<div class="w-2.5 h-2.5 rounded-full bg-transparent"></div>';
+      }
+    });
+
+    const activeLabel = radio.closest('label');
+    activeLabel.classList.add('ring-1.5', 'ring-primary/40', 'shadow-sm');
+    const activeDot = activeLabel.querySelector('.dpi-dot');
+    if (activeDot) {
+      activeDot.className = 'w-5 h-5 rounded-full bg-primary flex items-center justify-center dpi-dot';
+      activeDot.innerHTML = '<div class="w-2 h-2 rounded-full bg-on-primary"></div>';
+    }
+  }
+
+  function updateQualityText(val) {
+    const label = document.getElementById('quality-val-badge');
+    let tier = 'Standard';
+    if (val >= 90) tier = 'High';
+    if (val >= 98) tier = 'Max';
+    label.innerText = `${val}% (${tier})`;
+  }
+
+  function selectColorSpace(btn) {
+    const btns = document.querySelectorAll('.cs-btn');
+    btns.forEach(b => {
+      b.className = 'cs-btn py-2 px-space-xs rounded-xl bg-surface-container text-on-surface font-label-md text-label-md text-center transition-all';
+    });
+    btn.className = 'cs-btn py-2 px-space-xs rounded-xl bg-primary text-on-primary font-label-md text-label-md text-center transition-all';
+  }
+
+  function toggleSwitch(toggleBtn) {
+    const isChecked = toggleBtn.getAttribute('aria-checked') === 'true';
+    const knob = toggleBtn.querySelector('span');
+
+    if (isChecked) {
+      toggleBtn.setAttribute('aria-checked', 'false');
+      toggleBtn.className = 'w-12 h-7 bg-surface-container rounded-full relative transition-colors cursor-pointer shrink-0';
+      knob.className = 'w-5 h-5 bg-surface-container-lowest rounded-full absolute left-1 top-1 transition-transform';
+    } else {
+      toggleBtn.setAttribute('aria-checked', 'true');
+      toggleBtn.className = 'w-12 h-7 bg-primary rounded-full relative transition-colors cursor-pointer shrink-0';
+      knob.className = 'w-5 h-5 bg-on-primary rounded-full absolute right-1 top-1 transition-transform';
+    }
+  }
+
+  function toggleThumbnail(card) {
+    const isSelected = card.classList.contains('ring-2');
+    const indicator = card.querySelector('.absolute.top-1\\.5.right-1\\.5');
+
+    if (isSelected) {
+      card.classList.remove('ring-2', 'ring-primary');
+      card.classList.add('opacity-75');
+      indicator.className = 'absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-surface-container flex items-center justify-center text-on-surface-variant';
+      indicator.innerHTML = '<span class="material-symbols-outlined text-[16px]">add</span>';
+      selectedCount = Math.max(0, selectedCount - 1);
+    } else {
+      card.classList.add('ring-2', 'ring-primary');
+      card.classList.remove('opacity-75');
+      indicator.className = 'absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-primary text-on-primary flex items-center justify-center shadow-sm';
+      indicator.innerHTML = '<span class="material-symbols-outlined text-[16px]">check</span>';
+      selectedCount += 1;
+    }
+    refreshThumbnailCount();
+  }
+
+  function selectAllThumbnails() {
+    const cards = document.querySelectorAll('.thumb-card');
+    cards.forEach(card => {
+      card.classList.add('ring-2', 'ring-primary');
+      card.classList.remove('opacity-75');
+      const indicator = card.querySelector('.absolute.top-1\\.5.right-1\\.5');
+      indicator.className = 'absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-primary text-on-primary flex items-center justify-center shadow-sm';
+      indicator.innerHTML = '<span class="material-symbols-outlined text-[16px]">check</span>';
+    });
+    selectedCount = cards.length;
+    refreshThumbnailCount();
+  }
+
+  function refreshThumbnailCount() {
+    const approxMb = (selectedCount * 3.8).toFixed(1);
+    const summary = document.getElementById('page-summary');
+    summary.innerText = `${selectedCount} pages selected (~${approxMb} MB)`;
+    updateCTA();
+  }
+
+  function updateCTA() {
+    const btn = document.getElementById('convert-btn');
+    const labelSpan = btn.querySelector('span:last-child');
+    labelSpan.innerText = `Convert to ${currentFormat} (${selectedCount} Pages)`;
+  }
+</script></main></body></html>

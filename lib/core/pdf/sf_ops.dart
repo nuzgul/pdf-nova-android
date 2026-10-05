@@ -5,15 +5,27 @@ import 'dart:ui' show Offset, Rect, Size;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sf;
 
-import '../errors/paperly_failure.dart';
+import '../errors/pdf_nova_failure.dart';
 
 /// Pure-Dart PDF operations (Syncfusion) — always executed in a background isolate on bytes.
 
-enum MarkPosition { topLeft, topCenter, topRight, center, bottomLeft, bottomCenter, bottomRight }
+enum MarkPosition { topLeft, topCenter, topRight, center, bottomLeft, bottomCenter, bottomRight, middleLeft, middleRight }
 
 class TextDraw {
-  const TextDraw({required this.text, required this.position, this.fontSize = 12, this.color = 0xFF171B26, this.opacity = 1, this.angle = 0, this.border = false, this.margin = 28, this.bold = false});
+  const TextDraw({
+    required this.text,
+    required this.position,
+    this.fontSize = 12,
+    this.color = 0xFF171B26,
+    this.opacity = 1,
+    this.angle = 0,
+    this.border = false,
+    this.margin = 28,
+    this.bold = false,
+    this.at,
+  });
   final String text;
+  final (double, double)? at; // centre as fractions of the page (tiled watermarks); overrides [position]
   final MarkPosition position;
   final double fontSize;
   final int color; // ARGB
@@ -40,8 +52,31 @@ sf.PdfDocument _open(Uint8List bytes, String? password) {
     return sf.PdfDocument(inputBytes: bytes, password: password);
   } catch (e) {
     final s = e.toString().toLowerCase();
-    if (s.contains('password')) throw PaperlyFailure(password == null ? FailureKind.encryptedPdf : FailureKind.incorrectPassword);
-    throw PaperlyFailure(FailureKind.corruptPdf, detail: e.runtimeType.toString());
+    if (s.contains('password')) throw PdfNovaFailure(password == null ? FailureKind.encryptedPdf : FailureKind.incorrectPassword);
+    throw PdfNovaFailure(FailureKind.corruptPdf, detail: e.runtimeType.toString());
+  }
+}
+
+/// Turns [g] so it draws on the page as displayed (its /Rotate applied) and returns that displayed size. Syncfusion
+/// draws on loaded pages in their unrotated space, so marks on a turned page came out sideways along an edge.
+/// Call between `g.save()` and `g.restore()`.
+Size displayedSpace(sf.PdfPage page, sf.PdfGraphics g) {
+  final s = page.getClientSize(); // unrotated (CropBox, else MediaBox)
+  switch (page.rotation) {
+    case sf.PdfPageRotateAngle.rotateAngle90:
+      g.translateTransform(0, s.height);
+      g.rotateTransform(-90);
+      return Size(s.height, s.width);
+    case sf.PdfPageRotateAngle.rotateAngle180:
+      g.translateTransform(s.width, s.height);
+      g.rotateTransform(180);
+      return s;
+    case sf.PdfPageRotateAngle.rotateAngle270:
+      g.translateTransform(s.width, 0);
+      g.rotateTransform(90);
+      return Size(s.height, s.width);
+    case sf.PdfPageRotateAngle.rotateAngle0:
+      return s;
   }
 }
 
@@ -55,7 +90,26 @@ Uint8List _save(sf.PdfDocument d) {
 
 enum DesignKind { watermark, pageNumbers, stamp }
 
-enum NumberFormatKind { n, pageN, nOfTotal }
+enum NumberFormatKind { n, pageN, nOfTotal, pageNOfTotal, dashed, roman, custom }
+
+/// Page-number typefaces: the app's Inter, or the PDF standard Times and Courier (nothing embedded).
+enum NumberFont { inter, times, courier }
+
+/// [n] in Roman numerals (1–3999; other values stay Arabic).
+String toRoman(int n) {
+  if (n < 1 || n > 3999) return '$n';
+  const values = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1];
+  const symbols = ['M', 'CM', 'D', 'CD', 'C', 'XC', 'L', 'XL', 'X', 'IX', 'V', 'IV', 'I'];
+  final b = StringBuffer();
+  var r = n;
+  for (var i = 0; i < values.length; i++) {
+    while (r >= values[i]) {
+      b.write(symbols[i]);
+      r -= values[i];
+    }
+  }
+  return b.toString();
+}
 
 /// Plain data describing a page decoration (sendable to an isolate). Headers and footers: header_footer.dart.
 class DesignSpec {
@@ -72,8 +126,29 @@ class DesignSpec {
     this.startPage = 1,
     this.startNumber = 1,
     this.pageWord = 'Page',
+    this.pageOfTotal = 'Page {page} of {total}',
+    this.numberFont = NumberFont.inter,
+    this.numberMargin = 22,
+    this.tiled = false,
+    this.image,
+    this.imageScale = .4,
+    this.underlay = false,
+    this.at,
+    this.customPattern = '{n}',
   });
+
+  /// Watermark multiplied into the page (PDF blend mode Multiply): dark text under it stays fully dark.
+  final bool underlay;
+
+  /// Stamp centre as fractions of the page (dragged on the preview); overrides [position].
+  final (double, double)? at;
+
+  /// [NumberFormatKind.custom]: "{n}" = the number, "{total}" = the last number ("DOC-REF {n}").
+  final String customPattern;
   final DesignKind kind;
+  final bool tiled; // watermark repeated over the page (2 × 3 grid)
+  final Uint8List? image; // logo watermark (PNG/JPEG) instead of text
+  final double imageScale; // logo width as a fraction of the page width
   final String text;
   final MarkPosition position;
   final double fontSize;
@@ -85,6 +160,9 @@ class DesignSpec {
   final int startPage;
   final int startNumber;
   final String pageWord;
+  final String pageOfTotal; // localized, with {page} and {total}
+  final NumberFont numberFont;
+  final double numberMargin; // page numbers: distance from the page edges, points
 }
 
 /// Marks for one page (pure; unit tested).
@@ -92,9 +170,15 @@ List<TextDraw> marksFor(DesignSpec s, int page, int total) {
   if (s.pages != null && !s.pages!.contains(page)) return const [];
   switch (s.kind) {
     case DesignKind.watermark:
+      if (s.tiled) {
+        return [
+          for (final y in const [1 / 6, .5, 5 / 6])
+            for (final x in const [.28, .72]) TextDraw(text: s.text, position: MarkPosition.center, fontSize: s.fontSize, color: s.color, opacity: s.opacity, angle: s.angle, bold: true, at: (x, y)),
+        ];
+      }
       return [TextDraw(text: s.text, position: s.position, fontSize: s.fontSize, color: s.color, opacity: s.opacity, angle: s.angle, bold: true)];
     case DesignKind.stamp:
-      return [TextDraw(text: s.text, position: s.position, fontSize: s.fontSize, color: s.color, opacity: s.opacity, angle: s.angle, border: true, bold: true, margin: 36)];
+      return [TextDraw(text: s.text, position: s.position, fontSize: s.fontSize, color: s.color, opacity: s.opacity, angle: s.angle, border: true, bold: true, margin: 36, at: s.at)];
     case DesignKind.pageNumbers:
       if (page < s.startPage) return const [];
       final n = s.startNumber + (page - s.startPage);
@@ -103,8 +187,12 @@ List<TextDraw> marksFor(DesignSpec s, int page, int total) {
         NumberFormatKind.n => '$n',
         NumberFormatKind.pageN => '${s.pageWord} $n',
         NumberFormatKind.nOfTotal => '$n / $last',
+        NumberFormatKind.pageNOfTotal => s.pageOfTotal.replaceAll('{page}', '$n').replaceAll('{total}', '$last'),
+        NumberFormatKind.dashed => '— $n —',
+        NumberFormatKind.roman => toRoman(n),
+        NumberFormatKind.custom => s.customPattern.replaceAll('{n}', '$n').replaceAll('{total}', '$last'),
       };
-      return [TextDraw(text: label, position: s.position, fontSize: s.fontSize, color: s.color, opacity: 1, margin: 22)];
+      return [TextDraw(text: label, position: s.position, fontSize: s.fontSize, color: s.color, opacity: s.opacity, margin: s.numberMargin)];
   }
 }
 
@@ -113,63 +201,110 @@ Future<Uint8List> applyDesign(Uint8List pdf, Fonts fonts, DesignSpec spec, {Stri
   return Isolate.run(() {
     final doc = _open(pdf, password);
     final total = doc.pages.count;
+    final logo = spec.image == null ? null : sf.PdfBitmap(spec.image!);
     for (var i = 0; i < total; i++) {
       final marks = marksFor(spec, i + 1, total);
       if (marks.isEmpty) continue;
       final page = doc.pages[i];
       final g = page.graphics;
-      final size = page.getClientSize();
+      g.save();
+      final size = displayedSpace(page, g);
       for (final m in marks) {
         final isAr = _arabic.hasMatch(m.text);
-        final font = sf.PdfTrueTypeFont(isAr ? fonts.arabic : fonts.latin, m.fontSize, style: m.bold && !isAr ? sf.PdfFontStyle.bold : sf.PdfFontStyle.regular);
+        final standard = spec.kind != DesignKind.pageNumbers || isAr || !RegExp(r'^[\x00-\xff—]*$').hasMatch(m.text)
+            ? null
+            : switch (spec.numberFont) {
+                NumberFont.times => sf.PdfFontFamily.timesRoman,
+                NumberFont.courier => sf.PdfFontFamily.courier,
+                NumberFont.inter => null,
+              };
+        final sf.PdfFont font = standard != null
+            ? sf.PdfStandardFont(standard, m.fontSize)
+            : sf.PdfTrueTypeFont(isAr ? fonts.arabic : fonts.latin, m.fontSize, style: m.bold && !isAr ? sf.PdfFontStyle.bold : sf.PdfFontStyle.regular);
         final format = sf.PdfStringFormat(
           alignment: sf.PdfTextAlignment.center,
           lineAlignment: sf.PdfVerticalAlignment.middle,
           textDirection: isAr ? sf.PdfTextDirection.rightToLeft : sf.PdfTextDirection.none,
         );
-        final measured = font.measureString(m.text, format: format);
-        final pad = m.border ? m.fontSize * .5 : 0.0;
-        final w = measured.width + pad * 2 + 2;
-        final h = measured.height + pad * 2;
-        final cx = switch (m.position) {
-          MarkPosition.topLeft || MarkPosition.bottomLeft => m.margin + w / 2,
-          MarkPosition.topRight || MarkPosition.bottomRight => size.width - m.margin - w / 2,
-          _ => size.width / 2,
-        };
-        final cy = switch (m.position) {
-          MarkPosition.topLeft || MarkPosition.topCenter || MarkPosition.topRight => m.margin + h / 2,
-          MarkPosition.bottomLeft || MarkPosition.bottomCenter || MarkPosition.bottomRight => size.height - m.margin - h / 2,
-          MarkPosition.center => size.height / 2,
-        };
+        final double w, h;
+        if (logo != null) {
+          w = size.width * spec.imageScale;
+          h = w * logo.height / logo.width;
+        } else {
+          final measured = font.measureString(m.text, format: format);
+          final pad = m.border ? m.fontSize * .5 : 0.0;
+          w = measured.width + pad * 2 + 2;
+          h = measured.height + pad * 2;
+        }
+        final cx = m.at != null
+            ? size.width * m.at!.$1
+            : switch (m.position) {
+                MarkPosition.topLeft || MarkPosition.bottomLeft || MarkPosition.middleLeft => m.margin + w / 2,
+                MarkPosition.topRight || MarkPosition.bottomRight || MarkPosition.middleRight => size.width - m.margin - w / 2,
+                _ => size.width / 2,
+              };
+        final cy = m.at != null
+            ? size.height * m.at!.$2
+            : switch (m.position) {
+                MarkPosition.topLeft || MarkPosition.topCenter || MarkPosition.topRight => m.margin + h / 2,
+                MarkPosition.bottomLeft || MarkPosition.bottomCenter || MarkPosition.bottomRight => size.height - m.margin - h / 2,
+                MarkPosition.center || MarkPosition.middleLeft || MarkPosition.middleRight => size.height / 2,
+              };
         final color = sf.PdfColor((m.color >> 16) & 0xff, (m.color >> 8) & 0xff, m.color & 0xff);
         g.save();
-        g.setTransparency(m.opacity.clamp(0.05, 1.0));
+        g.setTransparency(m.opacity.clamp(0.05, 1.0), mode: spec.underlay ? sf.PdfBlendMode.multiply : sf.PdfBlendMode.normal);
         g.translateTransform(cx, cy);
         if (m.angle != 0) g.rotateTransform(-m.angle);
         final box = Rect.fromCenter(center: Offset.zero, width: w, height: h);
-        if (m.border) g.drawRectangle(pen: sf.PdfPen(color, width: 2.4), bounds: box);
-        g.drawString(m.text, font, brush: sf.PdfSolidBrush(color), bounds: box, format: format);
+        if (logo != null) {
+          g.drawImage(logo, box);
+        } else {
+          if (m.border) g.drawRectangle(pen: sf.PdfPen(color, width: 2.4), bounds: box);
+          g.drawString(m.text, font, brush: sf.PdfSolidBrush(color), bounds: box, format: format);
+        }
         g.restore();
       }
+      g.restore();
     }
     return _save(doc);
   });
 }
 
-Future<Uint8List> protectPdf(Uint8List pdf, {required String userPassword, String? ownerPassword, String? currentPassword, bool allowPrint = true, bool allowCopy = true}) {
+/// Encrypts [pdf] (AES-256, or AES-128 for old readers). Permissions only bind people who open the file with
+/// [userPassword] while a different [ownerPassword] exists; without one the open password unlocks everything.
+/// Screen readers keep access even when copying is off.
+Future<Uint8List> protectPdf(
+  Uint8List pdf, {
+  required String userPassword,
+  String? ownerPassword,
+  String? currentPassword,
+  bool aes128 = false,
+  bool allowPrint = true,
+  bool highResPrint = true,
+  bool allowCopy = true,
+  bool allowForms = true,
+  bool allowAnnotations = false,
+  bool allowAssembly = false,
+  bool allowEdit = false,
+}) {
   return Isolate.run(() {
     final doc = _open(pdf, currentPassword);
     final s = doc.security;
-    s.algorithm = sf.PdfEncryptionAlgorithm.aesx256Bit;
+    // AES-256 as ISO 32000-2 writes it (revision 6). Revision 5 (Syncfusion's plain aesx256Bit) is the deprecated
+    // Adobe extension whose password check is a single SHA-256, quick to brute-force.
+    s.algorithm = aes128 ? sf.PdfEncryptionAlgorithm.aesx128Bit : sf.PdfEncryptionAlgorithm.aesx256BitRevision6;
     s.userPassword = userPassword;
     s.ownerPassword = (ownerPassword == null || ownerPassword.isEmpty) ? userPassword : ownerPassword;
     s.permissions.clear();
     s.permissions.addAll([
       if (allowPrint) sf.PdfPermissionsFlags.print,
-      if (allowPrint) sf.PdfPermissionsFlags.fullQualityPrint,
+      if (allowPrint && highResPrint) sf.PdfPermissionsFlags.fullQualityPrint,
       if (allowCopy) sf.PdfPermissionsFlags.copyContent,
-      if (allowCopy) sf.PdfPermissionsFlags.accessibilityCopyContent,
-      sf.PdfPermissionsFlags.fillFields,
+      sf.PdfPermissionsFlags.accessibilityCopyContent,
+      if (allowForms) sf.PdfPermissionsFlags.fillFields,
+      if (allowAnnotations) sf.PdfPermissionsFlags.editAnnotations,
+      if (allowAssembly) sf.PdfPermissionsFlags.assembleDocument,
+      if (allowEdit) sf.PdfPermissionsFlags.editContent,
     ]);
     return _save(doc);
   });
@@ -219,17 +354,42 @@ Future<PdfMetadata> readMetadata(Uint8List pdf, {String? password}) {
   });
 }
 
-Future<Uint8List> removeMetadata(Uint8List pdf, {String? password}) {
+/// Clears the document properties named in [fields] (keys of [PdfMetadata.fields]; null = every text field and the
+/// modification date). 'created' can't be deleted from the file, so it is reset to 1 January 1970.
+/// [replace]: text properties given a neutral value instead (Remove metadata → Spoof).
+Future<Uint8List> removeMetadata(Uint8List pdf, {Set<String>? fields, Map<String, String> replace = const {}, String? password}) {
+  final all = fields == null;
+  final f = fields ?? const <String>{};
   return Isolate.run(() {
     final doc = _open(pdf, password);
+    // A full rewrite: an incremental save appends the new properties and keeps the old ones in the file (the removed
+    // author was still readable in the earlier revision).
+    doc.fileStructure.incrementalUpdate = false;
     final i = doc.documentInformation;
-    i.title = '';
-    i.author = '';
-    i.subject = '';
-    i.keywords = '';
-    i.creator = '';
-    i.producer = '';
-    i.removeModificationDate();
+    for (final MapEntry(:key, :value) in replace.entries) {
+      switch (key) {
+        case 'title':
+          i.title = value;
+        case 'author':
+          i.author = value;
+        case 'subject':
+          i.subject = value;
+        case 'keywords':
+          i.keywords = value;
+        case 'creator':
+          i.creator = value;
+        case 'producer':
+          i.producer = value;
+      }
+    }
+    if (all || f.contains('title')) i.title = '';
+    if (all || f.contains('author')) i.author = '';
+    if (all || f.contains('subject')) i.subject = '';
+    if (all || f.contains('keywords')) i.keywords = '';
+    if (all || f.contains('creator')) i.creator = '';
+    if (all || f.contains('producer')) i.producer = '';
+    if (all || f.contains('modified')) i.removeModificationDate();
+    if (f.contains('created')) i.creationDate = DateTime.utc(1970);
     return _save(doc);
   });
 }
@@ -354,7 +514,7 @@ Future<List<FormFieldInfo>> readFormFields(Uint8List pdf, {String? password}) {
       }
       return out;
     } catch (e) {
-      if (e is PaperlyFailure) rethrow;
+      if (e is PdfNovaFailure) rethrow;
       return const <FormFieldInfo>[]; // no AcroForm
     } finally {
       doc.dispose();
@@ -443,18 +603,19 @@ Future<Uint8List> writeToc(Uint8List pdf, List<TocEntry> entries, {String? passw
 // ---------------------------------------------------------------------------------------------------------------
 // Create fillable forms, add links
 
-enum NewFieldKind { text, multiline, checkbox, signature }
+enum NewFieldKind { text, multiline, checkbox, dropdown, signature }
 
 /// A form field to add: [rect] in page points as displayed (top-left origin).
 class NewField {
-  const NewField(this.page, this.rect, this.kind, this.name);
+  const NewField(this.page, this.rect, this.kind, this.name, {this.options = const []});
   final int page;
   final Rect rect;
   final NewFieldKind kind;
   final String name;
+  final List<String> options; // dropdown choices
 }
 
-/// Adds fillable fields (AcroForm) to the pages; the result can be filled in Paperly or any PDF reader.
+/// Adds fillable fields (AcroForm) to the pages; the result can be filled in PDF NOVA or any PDF reader.
 Future<Uint8List> addFormFields(Uint8List pdf, List<NewField> fields, {String? password}) => Isolate.run(() {
   final doc = _open(pdf, password);
   for (final f in fields) {
@@ -463,6 +624,13 @@ Future<Uint8List> addFormFields(Uint8List pdf, List<NewField> fields, {String? p
       NewFieldKind.text => sf.PdfTextBoxField(page, f.name, f.rect, font: sf.PdfStandardFont(sf.PdfFontFamily.helvetica, (f.rect.height * .6).clamp(8, 14).toDouble())),
       NewFieldKind.multiline => sf.PdfTextBoxField(page, f.name, f.rect, multiline: true, font: sf.PdfStandardFont(sf.PdfFontFamily.helvetica, 11)),
       NewFieldKind.checkbox => sf.PdfCheckBoxField(page, f.name, f.rect),
+      NewFieldKind.dropdown => sf.PdfComboBoxField(
+        page,
+        f.name,
+        f.rect,
+        items: [for (final o in f.options) sf.PdfListFieldItem(o, o)],
+        font: sf.PdfStandardFont(sf.PdfFontFamily.helvetica, (f.rect.height * .6).clamp(8, 12).toDouble()),
+      ),
       NewFieldKind.signature => sf.PdfSignatureField(page, f.name, bounds: f.rect),
     };
     doc.form.fields.add(field);
@@ -483,7 +651,47 @@ class NewLink {
 /// closest link within 4 pt of each rectangle), [add] adds links, [highlights] adds yellow highlight annotations.
 /// Rectangles are page points as displayed (top-left origin). An existing link that was moved or edited is a
 /// remove plus an add.
-Future<Uint8List> editLinks(Uint8List pdf, {List<NewLink> add = const [], List<(int, Rect)> remove = const [], List<(int, Rect)> highlights = const [], String? password}) => Isolate.run(() {
+/// Comments (annotation texts: notes, pop-ups, free text) matching [pattern]: counted, or replaced when [replace] is
+/// given (Find & Replace → Include comments). [pages] limits the pages (0-based).
+Future<({Uint8List? bytes, int count})> commentMatches(Uint8List pdf, String pattern, {bool caseSensitive = true, String Function(String match)? replace, Set<int>? pages, String? password}) =>
+    Isolate.run(() {
+      final doc = _open(pdf, password);
+      final re = RegExp(pattern, caseSensitive: caseSensitive);
+      var count = 0;
+      for (var i = 0; i < doc.pages.count; i++) {
+        if (pages != null && !pages.contains(i)) continue;
+        final annots = doc.pages[i].annotations;
+        for (var j = 0; j < annots.count; j++) {
+          final a = annots[j];
+          String text;
+          try {
+            text = a.text;
+          } catch (_) {
+            continue; // annotation types without text (links, stamps)
+          }
+          final n = re.allMatches(text).length;
+          if (n == 0) continue;
+          count += n;
+          if (replace != null) a.text = text.replaceAllMapped(re, (m) => replace(m[0]!));
+        }
+      }
+      final out = replace == null ? null : Uint8List.fromList(doc.saveSync());
+      doc.dispose();
+      return (bytes: out, count: count);
+    });
+
+/// How added links look in the saved PDF: invisible (like most documents), a thin underline, or a thin frame.
+enum LinkLook { invisible, underline, box }
+
+Future<Uint8List> editLinks(
+  Uint8List pdf, {
+  List<NewLink> add = const [],
+  List<(int, Rect)> remove = const [],
+  List<(int, Rect)> highlights = const [],
+  LinkLook look = LinkLook.invisible,
+  bool pushOnTouch = false,
+  String? password,
+}) => Isolate.run(() {
   final doc = _open(pdf, password);
   for (final (pageIndex, rect) in remove) {
     final annots = doc.pages[pageIndex].annotations;
@@ -503,11 +711,22 @@ Future<Uint8List> editLinks(Uint8List pdf, {List<NewLink> add = const [], List<(
   }
   for (final l in add) {
     final page = doc.pages[l.page];
-    // Invisible border, like links in any document.
+    final visible = look != LinkLook.invisible;
+    final border = visible ? sf.PdfAnnotationBorder(1, 0, 0, look == LinkLook.underline ? sf.PdfBorderStyle.underline : sf.PdfBorderStyle.solid) : sf.PdfAnnotationBorder(0);
+    final blue = sf.PdfColor(37, 99, 235);
+    final mode = pushOnTouch ? sf.PdfHighlightMode.push : sf.PdfHighlightMode.invert;
     if (l.uri != null) {
-      page.annotations.add(sf.PdfUriAnnotation(bounds: l.rect, uri: l.uri!)..border = sf.PdfAnnotationBorder(0));
+      final a = sf.PdfUriAnnotation(bounds: l.rect, uri: l.uri!)
+        ..border = border
+        ..highlightMode = mode;
+      if (visible) a.color = blue;
+      page.annotations.add(a);
     } else {
-      page.annotations.add(sf.PdfDocumentLinkAnnotation(l.rect, sf.PdfDestination(doc.pages[l.toPage!.clamp(0, doc.pages.count - 1)]))..border = sf.PdfAnnotationBorder(0));
+      final a = sf.PdfDocumentLinkAnnotation(l.rect, sf.PdfDestination(doc.pages[l.toPage!.clamp(0, doc.pages.count - 1)]))
+        ..border = border
+        ..highlightMode = mode;
+      if (visible) a.color = blue;
+      page.annotations.add(a);
     }
   }
   for (final (pageIndex, rect) in highlights) {

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary-fixed-dim": "#c3c0ff", "inverse-on-surface": "#eef0ff", "on-primary": "#ffffff", "tertiary-container": "#006e4c", "on-surface": "#131b2e", "secondary-fixed": "#e3dfff", "surface": "#faf8ff", "surface-container-highest": "#dae2fd", "primary": "#3525cd", "on-primary-fixed-variant": "#3323cc", "inverse-primary": "#c3c0ff", "surface-container-high": "#e2e7ff", "surface-container-low": "#f2f3ff", "on-background": "#131b2e", "on-secondary-container": "#fffbff", "surface-bright": "#faf8ff", "on-secondary-fixed": "#100069", "primary-fixed-dim": "#c3c0ff", "error-container": "#ffdad6", "tertiary": "#005338", "on-tertiary-fixed-variant": "#005137", "on-tertiary-container": "#7df1bd", "on-surface-variant": "#464555", "inverse-surface": "#283044", "on-error": "#ffffff", "background": "#faf8ff", "outline": "#777587", "on-primary-fixed": "#0f0069", "outline-variant": "#c7c4d8", "surface-container-lowest": "#ffffff", "on-secondary": "#ffffff", "surface-container": "#eaedff", "tertiary-fixed": "#85f8c4", "on-tertiary": "#ffffff", "surface-dim": "#d2d9f4", "tertiary-fixed-dim": "#68dba9", "on-tertiary-fixed": "#002114", "on-error-container": "#93000a", "on-secondary-fixed-variant": "#372abf", "on-primary-container": "#dad7ff", "primary-fixed": "#e2dfff", "surface-tint": "#4d44e3", "primary-container": "#4f46e5", "secondary-container": "#6860ef", "error": "#ba1a1a", "surface-variant": "#dae2fd", "secondary": "#4e45d5" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin": "1rem", "space-sm": "0.5rem", "gutter": "1rem", "margin-tablet": "1.5rem", "space-md": "0.75rem", "space-2xs": "0.25rem", "space-2xl": "2rem", "gutter-desktop": "1.5rem", "gutter-tablet": "1.5rem", "margin-desktop": "2rem", "space-xs": "0.375rem", "space-xl": "1.5rem", "space-lg": "1rem" }, "fontFamily": { "headline-sm": ["Inter"], "headline-xl": ["Inter"], "body-md": ["Inter"], "headline-md": ["Inter"], "label-sm": ["Inter"], "headline-xl-mobile": ["Inter"], "section-header": ["Inter"], "title-sm": ["Inter"], "headline-lg": ["Inter"], "body-lg": ["Inter"], "title-md": ["Inter"], "label-md": ["Inter"], "body-sm": ["Inter"] }, "fontSize": { "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "21px", "letterSpacing": "0", "fontWeight": "400" }], "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "headline-xl-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "section-header": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }], "title-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0", "fontWeight": "600" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400" }], "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "500" }], "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0", "fontWeight": "400" }] } } } }</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-space-sm flex items-center justify-between gap-space-xs"><div class="flex items-center min-w-0 flex-1"><button aria-label="Back" class="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-on-surface rounded-xl hover:bg-surface-container-high transition-colors" onclick="history.back()"><span class="material-symbols-outlined text-[20px]">arrow_back</span></button><div class="flex items-center gap-space-2xs min-w-0 ml-space-2xs"><img alt="Brand logo. - Primary color: #4f46e5
+- Font: inter
+- Mode: light
+- Roundness: rounded-md
+" class="h-7 w-auto object-contain shrink-0" src="https://lh3.googleusercontent.com/aida/AEtjO1VL3nH8ZOkR9Uhb4QFAIAwKynvxQXfoyAZL-lr3Y1jLjjrS07zTFBDA3PNc9nSdzuCh80dDGs2s_75XoC-eLj5gPZ6vLIpmOwG7-8vhFNuerh3zwgn5t3qLXu6U8f6td8JyLMDc3TKhvZIyCbA8pGqDlYO8qJG7UPXvNDKRMpB0opEIluPRwC4Zp0ZRvUqysk8Ah3gpACRDP6oAKIYDQdpC87xeyiTDLtEOt8RyjwU9KaD4iLI_cYC8dA"/><span class="font-title-sm text-title-sm text-on-surface-variant font-semibold hidden sm:inline shrink-0">PDF NOVA</span><span class="text-outline-variant hidden sm:inline">•</span><h1 class="font-title-md text-title-md text-on-surface truncate">Precision Cropping</h1></div></div><div class="flex items-center gap-space-2xs shrink-0"><button aria-label="Document OCR and Auto-Detect" class="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-high rounded-xl transition-colors"><span class="material-symbols-outlined text-[20px]">auto_awesome</span></button><button aria-label="Document Action Menu" class="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-xl transition-colors"><span class="material-symbols-outlined text-[20px]">more_vert</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center ml-space-2xs"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 bg-surface flex-1"><div class="flex flex-col w-full pb-safe">
+<!-- Document Context Header & Pager -->
+<section class="px-margin pt-space-md pb-space-xs flex flex-col gap-space-xs">
+<div class="flex items-center justify-between gap-space-xs bg-surface-container-lowest p-space-xs rounded-xl shadow-sm">
+<div class="flex items-center gap-space-xs min-w-0">
+<div class="w-9 h-9 rounded-lg bg-surface-container-high text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
+</div>
+<div class="min-w-0 flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Financial_Quarterly_Report_2026.pdf</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">16 Pages • 300 DPI • A4 Vector</span>
+</div>
+</div>
+<button class="px-space-xs py-1 rounded-lg bg-surface-container text-primary font-label-md text-label-md flex items-center gap-1 shrink-0 hover:bg-surface-container-high transition-colors" id="aiDetectBtn">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span>Auto-Snap</span>
+</button>
+</div>
+<!-- Telemetry & Page Stepper Strip -->
+<div class="flex items-center justify-between px-space-xs">
+<div class="flex items-center gap-space-2xs">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Workspace</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold">
+          Page 3 of 16
+        </span>
+</div>
+<div class="flex items-center gap-1 bg-surface-container-lowest rounded-lg p-0.5 shadow-sm">
+<button aria-label="Previous Page" class="w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<span class="font-label-md text-label-md text-on-surface font-semibold px-1">P. 3</span>
+<button aria-label="Next Page" class="w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Interactive Precision Crop Canvas Viewport -->
+<section class="px-margin my-space-xs">
+<div class="relative w-full rounded-xl bg-surface-container-high p-space-md shadow-sm overflow-hidden flex flex-col items-center">
+<!-- HUD / Calibration Overlay -->
+<div class="w-full flex items-center justify-between gap-space-xs mb-space-xs z-10">
+<div class="bg-surface-container-lowest/95 backdrop-blur-md px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1.5 min-w-0">
+<span class="w-2 h-2 rounded-full bg-tertiary-container animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-on-surface font-medium truncate">186 × 267 mm <span class="text-outline">• Freeform</span></span>
+</div>
+<div class="flex items-center bg-surface-container-lowest/95 backdrop-blur-md rounded-full shadow-sm p-0.5 gap-0.5">
+<button aria-label="Zoom Out" class="w-7 h-7 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface" id="zoomOutBtn">
+<span class="material-symbols-outlined text-[15px]">remove</span>
+</button>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold px-1" id="zoomLabel">94%</span>
+<button aria-label="Zoom In" class="w-7 h-7 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface" id="zoomInBtn">
+<span class="material-symbols-outlined text-[15px]">add</span>
+</button>
+<button aria-label="Fit View" class="w-7 h-7 rounded-full flex items-center justify-center text-primary hover:bg-surface-container" id="fitScreenBtn">
+<span class="material-symbols-outlined text-[15px]">fit_screen</span>
+</button>
+</div>
+</div>
+<!-- Canvas Physical Stage -->
+<div class="relative w-full max-w-[320px] aspect-[1/1.414] bg-surface-container-lowest rounded-lg shadow-md p-3 flex flex-col justify-between select-none">
+<!-- Rendered Vector Document Simulation -->
+<div class="flex flex-col gap-2 pointer-events-none opacity-85">
+<div class="flex items-center justify-between border-b border-surface-container pb-1.5">
+<div class="flex items-center gap-1.5">
+<div class="w-4 h-4 rounded bg-primary text-on-primary text-[9px] font-bold flex items-center justify-center">Q3</div>
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Financial Consolidated Overview</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">SEC Ref 10-Q</span>
+</div>
+<div class="space-y-1 pt-1">
+<div class="h-2 w-3/4 bg-surface-container-highest rounded-full"></div>
+<div class="h-2 w-full bg-surface-container-highest rounded-full"></div>
+<div class="h-2 w-5/6 bg-surface-container-highest rounded-full"></div>
+</div>
+<!-- Micro SVG Metric Chart -->
+<div class="p-2 rounded-lg bg-surface-container-low flex flex-col gap-1.5 my-1">
+<div class="flex justify-between items-center text-on-surface">
+<span class="font-label-sm text-label-sm font-semibold">Net Operating Cashflow</span>
+<span class="font-label-sm text-label-sm text-tertiary-container font-semibold">+18.4% YoY</span>
+</div>
+<svg class="w-full h-8 overflow-visible" preserveaspectratio="none" viewbox="0 0 240 44">
+<defs>
+<lineargradient id="gradCash" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#4f46e5" stop-opacity="0.25"></stop>
+<stop offset="100%" stop-color="#4f46e5" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+<path d="M0,38 C35,36 60,24 95,28 C130,32 165,12 195,16 C220,19 235,6 240,4 L240,44 L0,44 Z" fill="url(#gradCash)"></path>
+<path d="M0,38 C35,36 60,24 95,28 C130,32 165,12 195,16 C220,19 235,6 240,4" fill="none" stroke="#4f46e5" stroke-linecap="round" stroke-width="2"></path>
+<circle cx="195" cy="16" fill="#4f46e5" r="3"></circle>
+<circle cx="240" cy="4" fill="#006e4c" r="3.5"></circle>
+</svg>
+</div>
+<!-- Mini Balance Table Mock -->
+<div class="flex flex-col gap-1 text-on-surface-variant font-body-sm text-body-sm">
+<div class="flex justify-between text-outline font-label-sm text-label-sm">
+<span>Core Liquidity Assets</span>
+<span>USD (M)</span>
+</div>
+<div class="flex justify-between font-medium">
+<span>Cash equivalents</span>
+<span class="text-on-surface font-semibold">$1,428.0</span>
+</div>
+<div class="flex justify-between font-medium">
+<span>Sovereign yields</span>
+<span class="text-on-surface font-semibold">$892.4</span>
+</div>
+</div>
+</div>
+<div class="flex justify-between items-center text-outline font-label-sm text-label-sm pt-2 pointer-events-none">
+<span>Confidential • Internal Circulation Only</span>
+<span>Page 3</span>
+</div>
+<!-- Dynamic Dark Dimming Mask around Crop Region -->
+<div class="absolute inset-0 pointer-events-none">
+<div class="absolute top-0 left-0 right-0 h-[10%] bg-on-surface/40 backdrop-blur-[0.5px]"></div>
+<div class="absolute bottom-0 left-0 right-0 h-[14%] bg-on-surface/40 backdrop-blur-[0.5px]"></div>
+<div class="absolute top-[10%] bottom-[14%] left-0 w-[8%] bg-on-surface/40 backdrop-blur-[0.5px]"></div>
+<div class="absolute top-[10%] bottom-[14%] right-0 w-[8%] bg-on-surface/40 backdrop-blur-[0.5px]"></div>
+</div>
+<!-- Crop Bounding Box Visualizer with Rule-of-Thirds & Handles -->
+<div class="absolute top-[10%] bottom-[14%] left-[8%] right-[8%] shadow-[0_0_0_1.5px_#3525cd] rounded-sm pointer-events-auto cursor-move" id="cropBox">
+<!-- 3x3 Rule of Thirds Matrix Guides -->
+<div class="absolute inset-0 grid grid-cols-3 grid-rows-3 pointer-events-none opacity-40">
+<div class="shadow-[inset_-1px_0_0_rgba(79,70,229,0.7),inset_0_-1px_0_rgba(79,70,229,0.7)]"></div>
+<div class="shadow-[inset_-1px_0_0_rgba(79,70,229,0.7),inset_0_-1px_0_rgba(79,70,229,0.7)]"></div>
+<div class="shadow-[inset_0_-1px_0_rgba(79,70,229,0.7)]"></div>
+<div class="shadow-[inset_-1px_0_0_rgba(79,70,229,0.7),inset_0_-1px_0_rgba(79,70,229,0.7)]"></div>
+<div class="shadow-[inset_-1px_0_0_rgba(79,70,229,0.7),inset_0_-1px_0_rgba(79,70,229,0.7)]"></div>
+<div class="shadow-[inset_0_-1px_0_rgba(79,70,229,0.7)]"></div>
+<div class="shadow-[inset_-1px_0_0_rgba(79,70,229,0.7)]"></div>
+<div class="shadow-[inset_-1px_0_0_rgba(79,70,229,0.7)]"></div>
+<div></div>
+</div>
+<!-- Corner Handles -->
+<div class="absolute -top-2.5 -left-2.5 w-5 h-5 rounded-full bg-surface-container-lowest shadow-md flex items-center justify-center cursor-nwse-resize">
+<div class="w-2.5 h-2.5 rounded-full bg-primary"></div>
+</div>
+<div class="absolute -top-2.5 -right-2.5 w-5 h-5 rounded-full bg-surface-container-lowest shadow-md flex items-center justify-center cursor-nesw-resize">
+<div class="w-2.5 h-2.5 rounded-full bg-primary"></div>
+</div>
+<div class="absolute -bottom-2.5 -left-2.5 w-5 h-5 rounded-full bg-surface-container-lowest shadow-md flex items-center justify-center cursor-nesw-resize">
+<div class="w-2.5 h-2.5 rounded-full bg-primary"></div>
+</div>
+<div class="absolute -bottom-2.5 -right-2.5 w-5 h-5 rounded-full bg-surface-container-lowest shadow-md flex items-center justify-center cursor-nwse-resize">
+<div class="w-2.5 h-2.5 rounded-full bg-primary"></div>
+</div>
+<!-- Midpoint Edge Handles -->
+<div class="absolute -top-2 left-1/2 -translate-x-1/2 w-6 h-3 rounded-full bg-surface-container-lowest shadow-sm flex items-center justify-center cursor-ns-resize">
+<div class="w-3 h-1 rounded-full bg-primary"></div>
+</div>
+<div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-6 h-3 rounded-full bg-surface-container-lowest shadow-sm flex items-center justify-center cursor-ns-resize">
+<div class="w-3 h-1 rounded-full bg-primary"></div>
+</div>
+<div class="absolute top-1/2 -left-2 -translate-y-1/2 w-3 h-6 rounded-full bg-surface-container-lowest shadow-sm flex items-center justify-center cursor-ew-resize">
+<div class="h-3 w-1 rounded-full bg-primary"></div>
+</div>
+<div class="absolute top-1/2 -right-2 -translate-y-1/2 w-3 h-6 rounded-full bg-surface-container-lowest shadow-sm flex items-center justify-center cursor-ew-resize">
+<div class="h-3 w-1 rounded-full bg-primary"></div>
+</div>
+<!-- Floating Margin Trim Indicators -->
+<div class="absolute -top-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm shadow font-semibold whitespace-nowrap">
+            Top: 14 mm (22%)
+          </div>
+<div class="absolute -bottom-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm shadow font-semibold whitespace-nowrap">
+            Bottom: 18 mm (15%)
+          </div>
+<div class="absolute top-1/2 -left-3 -translate-x-full -translate-y-1/2 px-1.5 py-0.5 rounded bg-surface-container-lowest text-on-surface font-label-sm text-label-sm shadow font-semibold whitespace-nowrap">
+            12 mm
+          </div>
+<div class="absolute top-1/2 -right-3 translate-x-full -translate-y-1/2 px-1.5 py-0.5 rounded bg-surface-container-lowest text-on-surface font-label-sm text-label-sm shadow font-semibold whitespace-nowrap">
+            12 mm
+          </div>
+</div>
+</div>
+</div>
+</section>
+<!-- Crop Presets & Smart Modes -->
+<section class="px-margin pt-space-xs flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-section-header text-section-header uppercase tracking-wider text-outline">Crop Aspect Presets</span>
+<button class="font-label-sm text-label-sm text-primary font-semibold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[14px]">tune</span>
+<span>Custom Ratios</span>
+</button>
+</div>
+<!-- Horizontal Preset Scroll Strip -->
+<div class="flex items-center gap-space-xs overflow-x-auto pb-1 scrollbar-none">
+<button class="preset-pill px-3 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md flex items-center gap-1.5 shrink-0 shadow-sm transition-all" data-preset="snap">
+<span class="material-symbols-outlined text-[16px]">magic_button</span>
+<span>Auto Content Snap</span>
+</button>
+<button class="preset-pill px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 shrink-0 shadow-sm transition-all" data-preset="free">
+<span class="material-symbols-outlined text-[16px]">crop_free</span>
+<span>Freeform</span>
+</button>
+<button class="preset-pill px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 shrink-0 shadow-sm transition-all" data-preset="a4">
+<span>Standard A4</span>
+</button>
+<button class="preset-pill px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 shrink-0 shadow-sm transition-all" data-preset="letter">
+<span>US Letter</span>
+</button>
+<button class="preset-pill px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 shrink-0 shadow-sm transition-all" data-preset="square">
+<span>Square 1:1</span>
+</button>
+<button class="preset-pill px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 shrink-0 shadow-sm transition-all" data-preset="trim-headers">
+<span class="material-symbols-outlined text-[16px]">vertical_align_center</span>
+<span>Trim Headers/Footers</span>
+</button>
+</div>
+<!-- Fine-Tuning Margin Stepper Card -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-xs mt-space-2xs">
+<div class="flex items-center justify-between pb-space-2xs">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-primary">straighten</span>
+<span class="font-title-sm text-title-sm text-on-surface">Margin Calibration</span>
+</div>
+<button class="flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-container text-primary font-label-sm text-label-sm" id="lockMarginsBtn">
+<span class="material-symbols-outlined text-[14px]">link</span>
+<span id="lockStatus">Linked</span>
+</button>
+</div>
+<!-- 4 Steppers Grid -->
+<div class="grid grid-cols-2 gap-space-xs">
+<!-- Top -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Top Margin</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold"><span id="valTop">14</span> mm</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="stepper-btn w-7 h-7 rounded bg-surface-container-lowest text-on-surface shadow-sm flex items-center justify-center font-bold" data-step="-1" data-target="valTop">−</button>
+<button class="stepper-btn w-7 h-7 rounded bg-surface-container-lowest text-on-surface shadow-sm flex items-center justify-center font-bold" data-step="1" data-target="valTop">+</button>
+</div>
+</div>
+<!-- Bottom -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Bottom</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold"><span id="valBottom">18</span> mm</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="stepper-btn w-7 h-7 rounded bg-surface-container-lowest text-on-surface shadow-sm flex items-center justify-center font-bold" data-step="-1" data-target="valBottom">−</button>
+<button class="stepper-btn w-7 h-7 rounded bg-surface-container-lowest text-on-surface shadow-sm flex items-center justify-center font-bold" data-step="1" data-target="valBottom">+</button>
+</div>
+</div>
+<!-- Left -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Left</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold"><span id="valLeft">12</span> mm</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="stepper-btn w-7 h-7 rounded bg-surface-container-lowest text-on-surface shadow-sm flex items-center justify-center font-bold" data-step="-1" data-target="valLeft">−</button>
+<button class="stepper-btn w-7 h-7 rounded bg-surface-container-lowest text-on-surface shadow-sm flex items-center justify-center font-bold" data-step="1" data-target="valLeft">+</button>
+</div>
+</div>
+<!-- Right -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Right</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold"><span id="valRight">12</span> mm</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="stepper-btn w-7 h-7 rounded bg-surface-container-lowest text-on-surface shadow-sm flex items-center justify-center font-bold" data-step="-1" data-target="valRight">−</button>
+<button class="stepper-btn w-7 h-7 rounded bg-surface-container-lowest text-on-surface shadow-sm flex items-center justify-center font-bold" data-step="1" data-target="valRight">+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Page Scope & Processing Options -->
+<section class="px-margin pt-space-md flex flex-col gap-space-xs">
+<span class="font-section-header text-section-header uppercase tracking-wider text-outline">Scope &amp; Engine Settings</span>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-md">
+<!-- Target Scope Radio Grid -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">Apply Margins To:</label>
+<div class="grid grid-cols-2 gap-space-xs">
+<label class="flex items-center gap-2 p-2.5 rounded-lg bg-primary-fixed text-on-primary-fixed-variant cursor-pointer select-none">
+<input checked="" class="w-4 h-4 accent-primary" name="page_scope" type="radio"/>
+<span class="font-label-md text-label-md font-semibold">Current Page (P. 3)</span>
+</label>
+<label class="flex items-center gap-2 p-2.5 rounded-lg bg-surface-container-low text-on-surface cursor-pointer select-none hover:bg-surface-container">
+<input class="w-4 h-4 accent-primary" name="page_scope" type="radio"/>
+<span class="font-label-md text-label-md font-medium">All Pages (1–16)</span>
+</label>
+<label class="flex items-center gap-2 p-2.5 rounded-lg bg-surface-container-low text-on-surface cursor-pointer select-none hover:bg-surface-container">
+<input class="w-4 h-4 accent-primary" name="page_scope" type="radio"/>
+<span class="font-label-md text-label-md font-medium">Odd Pages Only</span>
+</label>
+<label class="flex items-center gap-2 p-2.5 rounded-lg bg-surface-container-low text-on-surface cursor-pointer select-none hover:bg-surface-container">
+<input class="w-4 h-4 accent-primary" name="page_scope" type="radio"/>
+<span class="font-label-md text-label-md font-medium">Even Pages Only</span>
+</label>
+</div>
+</div>
+<!-- Toggles Divider -->
+<div class="h-px bg-surface-container-high w-full"></div>
+<!-- Processing Toggles -->
+<div class="flex flex-col gap-space-md">
+<!-- Center Toggle -->
+<div class="flex items-center justify-between gap-space-xs">
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">Auto-Center Content on Page</span>
+<span class="font-label-sm text-label-sm text-outline">Re-aligns the bounding box to the center axis of the target sheet</span>
+</div>
+<button aria-pressed="true" class="w-11 h-6 rounded-full bg-primary p-0.5 transition-colors relative shrink-0" id="toggleCenter" type="button">
+<span class="block w-5 h-5 rounded-full bg-on-primary shadow-sm transform translate-x-5 transition-transform"></span>
+</button>
+</div>
+<!-- Non-destructive Vector Crop -->
+<div class="flex items-center justify-between gap-space-xs">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm text-on-surface">Preserve Vector Streams</span>
+<span class="px-1.5 py-0.2 rounded bg-tertiary-container text-on-tertiary-container font-label-sm text-label-sm font-semibold">Recommended</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Modifies the PDF /CropBox dictionary without rasterizing graphics</span>
+</div>
+<button aria-pressed="true" class="w-11 h-6 rounded-full bg-primary p-0.5 transition-colors relative shrink-0" id="toggleVector" type="button">
+<span class="block w-5 h-5 rounded-full bg-on-primary shadow-sm transform translate-x-5 transition-transform"></span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Docked Bottom Action Footer -->
+<section class="sticky bottom-0 mt-space-xl p-margin bg-surface/90 backdrop-blur-xl shadow-[0_-4px_16px_rgba(0,0,0,0.03)] z-40">
+<div class="flex items-center gap-space-xs max-w-lg mx-auto">
+<button class="h-11 px-4 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5 shrink-0 transition-colors" id="resetCropBtn">
+<span class="material-symbols-outlined text-[18px]">restart_alt</span>
+<span>Reset</span>
+</button>
+<button class="flex-1 h-11 px-5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98]" id="applyCropBtn">
+<span class="material-symbols-outlined text-[20px]">crop</span>
+<span>Apply Crop &amp; Trim Pages</span>
+</button>
+</div>
+</section>
+</div>
+<script>
+  // Micro-interactions for Crop Presets and Controls
+  document.querySelectorAll('.preset-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-pill').forEach(el => {
+        el.classList.remove('bg-primary', 'text-on-primary');
+        el.classList.add('bg-surface-container-lowest', 'text-on-surface-variant');
+      });
+      btn.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant');
+      btn.classList.add('bg-primary', 'text-on-primary');
+
+      const preset = btn.dataset.preset;
+      const crop = document.getElementById('cropBox');
+      if (preset === 'snap') {
+        crop.style.top = '10%';
+        crop.style.bottom = '14%';
+        crop.style.left = '8%';
+        crop.style.right = '8%';
+      } else if (preset === 'square') {
+        crop.style.top = '18%';
+        crop.style.bottom = '18%';
+        crop.style.left = '12%';
+        crop.style.right = '12%';
+      } else if (preset === 'trim-headers') {
+        crop.style.top = '16%';
+        crop.style.bottom = '15%';
+        crop.style.left = '6%';
+        crop.style.right = '6%';
+      }
+    });
+  });
+
+  // Numeric Steppers
+  document.querySelectorAll('.stepper-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.target;
+      const step = parseInt(btn.dataset.step, 10);
+      const span = document.getElementById(targetId);
+      if (span) {
+        let val = parseInt(span.textContent, 10) + step;
+        if (val >= 0 && val <= 80) {
+          span.textContent = val;
+        }
+      }
+    });
+  });
+
+  // Toggle buttons logic
+  const handleToggle = (btn) => {
+    const isPressed = btn.getAttribute('aria-pressed') === 'true';
+    btn.setAttribute('aria-pressed', !isPressed);
+    const knob = btn.firstElementChild;
+    if (isPressed) {
+      btn.classList.remove('bg-primary');
+      btn.classList.add('bg-surface-container-highest');
+      knob.classList.remove('translate-x-5');
+      knob.classList.add('translate-x-0');
+    } else {
+      btn.classList.add('bg-primary');
+      btn.classList.remove('bg-surface-container-highest');
+      knob.classList.add('translate-x-5');
+      knob.classList.remove('translate-x-0');
+    }
+  };
+
+  document.getElementById('toggleCenter')?.addEventListener('click', function() {
+    handleToggle(this);
+  });
+
+  document.getElementById('toggleVector')?.addEventListener('click', function() {
+    handleToggle(this);
+  });
+
+  // Zoom micro-labels
+  let currentZoom = 94;
+  const zoomLabel = document.getElementById('zoomLabel');
+  document.getElementById('zoomInBtn')?.addEventListener('click', () => {
+    if (currentZoom < 150) currentZoom += 10;
+    zoomLabel.textContent = currentZoom + '%';
+  });
+  document.getElementById('zoomOutBtn')?.addEventListener('click', () => {
+    if (currentZoom > 50) currentZoom -= 10;
+    zoomLabel.textContent = currentZoom + '%';
+  });
+  document.getElementById('fitScreenBtn')?.addEventListener('click', () => {
+    currentZoom = 100;
+    zoomLabel.textContent = '100%';
+  });
+
+  // Link Toggle Button
+  const lockBtn = document.getElementById('lockMarginsBtn');
+  const lockStatus = document.getElementById('lockStatus');
+  let isLocked = true;
+  lockBtn?.addEventListener('click', () => {
+    isLocked = !isLocked;
+    lockStatus.textContent = isLocked ? 'Linked' : 'Free';
+    const icon = lockBtn.querySelector('.material-symbols-outlined');
+    if (icon) icon.textContent = isLocked ? 'link' : 'link_off';
+  });
+
+  // Success Feedback on Apply
+  const applyBtn = document.getElementById('applyCropBtn');
+  applyBtn?.addEventListener('click', () => {
+    const originalContent = applyBtn.innerHTML;
+    applyBtn.classList.remove('bg-primary');
+    applyBtn.classList.add('bg-tertiary-container');
+    applyBtn.innerHTML = '<span class="material-symbols-outlined text-[20px]">check</span><span>Pages Successfully Cropped</span>';
+    setTimeout(() => {
+      applyBtn.classList.remove('bg-tertiary-container');
+      applyBtn.classList.add('bg-primary');
+      applyBtn.innerHTML = originalContent;
+    }, 1800);
+  });
+</script></main></body></html>

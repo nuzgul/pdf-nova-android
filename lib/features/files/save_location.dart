@@ -12,7 +12,7 @@ import '../../core/services/platform_bridge.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/utilities/l10n_x.dart';
 
-/// Where [publishSaved] put the visible copies: [shown] to tell the user ("Documents/Paperly/PDF"); [dir] (and the
+/// Where [publishSaved] put the visible copies: [shown] to tell the user ("Documents/PDF NOVA/PDF"); [dir] (and the
 /// picked folder [tree], if any) to open that folder with [revealSaved].
 typedef SavedLocation = ({String shown, String dir, String? tree});
 
@@ -29,7 +29,7 @@ Future<SavedLocation?> publishSaved(BuildContext context, WidgetRef ref, List<Do
   }
   final tree = s.saveTarget == SaveTarget.folder ? s.saveFolderUri : null;
   if (s.saveTarget == SaveTarget.folder && (tree == null || !await bridge.folderAccess(tree))) {
-    if (context.mounted) showPaperlySnack(context, context.l10n.saveFolderLost(s.saveFolderLabel ?? ''));
+    if (context.mounted) showPdfNovaSnack(context, context.l10n.saveFolderLost(s.saveFolderLabel ?? ''));
     return null;
   }
   SavedLocation? first;
@@ -49,21 +49,21 @@ Future<SavedLocation?> publishSaved(BuildContext context, WidgetRef ref, List<Do
 /// file manager that can open a folder, says where the file is instead.
 Future<void> revealSaved(BuildContext context, SavedLocation at) async {
   final opened = await PlatformBridge.instance.revealFolder(shown: at.shown, dir: at.dir, tree: at.tree);
-  if (!opened && context.mounted) showPaperlySnack(context, context.l10n.showInFolderManual(at.shown));
+  if (!opened && context.mounted) showPdfNovaSnack(context, context.l10n.showInFolderManual(at.shown));
 }
 
 /// Android 9 and older (no permission-free Documents folder): asks once for a folder with the system picker.
 /// "Not now" keeps files in the app; Settings → Default save location can change that later.
 Future<bool> askForSaveFolder(BuildContext context, WidgetRef ref) async {
   final l = context.l10n;
-  final pick = await showPaperlySheet<bool>(
+  final pick = await showPdfNovaSheet<bool>(
     context,
-    builder: (ctx) => PaperlySheetBody(
+    builder: (ctx) => PdfNovaSheetBody(
       icon: Icons.create_new_folder_outlined,
       title: l.saveFolderAskTitle,
       message: l.saveFolderAskBody(AppConfig.storageFolderName),
-      primary: PaperlyPrimaryButton(label: l.saveFolderChoose, icon: Icons.folder_open_rounded, onPressed: () => Navigator.pop(ctx, true)),
-      secondary: PaperlySecondaryButton(label: l.saveFolderNotNow, onPressed: () => Navigator.pop(ctx, false)),
+      primary: PdfNovaPrimaryButton(label: l.saveFolderChoose, icon: Icons.folder_open_rounded, onPressed: () => Navigator.pop(ctx, true)),
+      secondary: PdfNovaSecondaryButton(label: l.saveFolderNotNow, onPressed: () => Navigator.pop(ctx, false)),
     ),
   );
   if (pick == true) return chooseSaveFolder(ref);
@@ -88,14 +88,14 @@ Future<void> migrateStorageFolder(WidgetRef ref) async {
   await ref.read(settingsProvider.notifier).update((s) => s.copyWith(publishedFolder: AppConfig.storageFolderName));
 }
 
-/// Settings → Default save location: Documents/Paperly (recommended), a folder the user picks, or app only.
+/// Settings → Default save location: Documents/PDF NOVA (recommended), a folder the user picks, or app only.
 Future<void> showSaveLocationSheet(BuildContext context, WidgetRef ref) async {
   final l = context.l10n;
   final s = ref.read(settingsProvider);
   final sdk = await PlatformBridge.instance.sdkInt();
   final oldAndroid = sdk > 0 && sdk < 29; // no Documents option without a picked folder
   if (!context.mounted) return;
-  final choice = await showPaperlySheet<SaveTarget>(
+  final choice = await showPdfNovaSheet<SaveTarget>(
     context,
     builder: (ctx) {
       final c = ctx.pc;
@@ -108,7 +108,7 @@ Future<void> showSaveLocationSheet(BuildContext context, WidgetRef ref) async {
         selected: s.saveTarget == t,
         onTap: () => Navigator.pop(ctx, t),
       );
-      return PaperlySheetBody(
+      return PdfNovaSheetBody(
         icon: Icons.folder_special_outlined,
         title: l.settingsSaveLocation,
         child: Column(
@@ -135,5 +135,5 @@ Future<void> showSaveLocationSheet(BuildContext context, WidgetRef ref) async {
       await ctl.update((s) => s.copyWith(saveTarget: choice));
   }
   final now = saveLocationLabel(ref.read(settingsProvider));
-  if (context.mounted) showPaperlySnack(context, now == null ? l.settingsSaveLocationAppOnly : l.settingsSaveLocationNow(now));
+  if (context.mounted) showPdfNovaSnack(context, now == null ? l.settingsSaveLocationAppOnly : l.settingsSaveLocationNow(now));
 }

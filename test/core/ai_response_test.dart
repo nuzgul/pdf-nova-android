@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/ai/ai_service.dart';
-import 'package:paperly/core/ai/doc_index.dart';
-import 'package:paperly/core/errors/paperly_failure.dart';
+import 'package:pdf_nova/core/ai/ai_service.dart';
+import 'package:pdf_nova/core/ai/doc_index.dart';
+import 'package:pdf_nova/core/errors/pdf_nova_failure.dart';
 
 void main() {
   const sent = [Passage(doc: 0, page: 4, text: 'Late payments accrue interest of 2% per month.'), Passage(doc: 1, page: 0, text: 'Notice must be sent by registered mail.')];
@@ -21,9 +21,15 @@ void main() {
     expect(a.citations.single.quote, isNull);
   });
 
+  test('inline citation marks written by the model are removed from the text (the page chips stay)', () {
+    final a = parseAiResponse('{"answer":"Late interest of 2% per month applies【0†\\"interest of 2% per month\\"】; notice goes by registered mail (cited).","citations":[{"id":0},{"id":1}]}', sent);
+    expect(a.text, 'Late interest of 2% per month applies; notice goes by registered mail.');
+    expect(a.citations.map((c) => c.page), [4, 0]);
+  });
+
   test('empty or malformed replies are failures, never shown as answers', () {
     for (final body in ['', '{}', '{"answer":"  "}', '[1,2]']) {
-      expect(() => parseAiResponse(body, sent), throwsA(isA<PaperlyFailure>().having((f) => f.kind, 'kind', FailureKind.aiUnavailable)));
+      expect(() => parseAiResponse(body, sent), throwsA(isA<PdfNovaFailure>().having((f) => f.kind, 'kind', FailureKind.aiUnavailable)));
     }
   });
 }

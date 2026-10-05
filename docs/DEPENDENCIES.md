@@ -36,7 +36,7 @@ Versions are the resolved ones in `pubspec.lock`. "Why" states the job no smalle
 Dev: drift_dev + build_runner (codegen), flutter_launcher_icons, flutter_native_splash, integration_test.
 
 Fonts: Inter (SIL OFL 1.1, `assets/fonts/Inter-OFL.txt`) and Noto Naskh Arabic (SIL OFL 1.1) are bundled and
-embedded into PDFs that Paperly writes.
+embedded into PDFs that PDF NOVA writes.
 
 Removed on purpose: `shared_preferences` / `flutter_secure_storage` (settings live in Drift; no secrets are stored),
 `flutter_tesseract_ocr` (does not build on Gradle 9 — replaced by the vendored AAR).

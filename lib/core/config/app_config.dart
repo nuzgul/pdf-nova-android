@@ -1,36 +1,43 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show appFlavor;
 
 import '../ai/ai_transports.dart';
 
 /// Build-time configuration via --dart-define. Nothing secret lives in the APK:
-/// the AI provider key stays on the Paperly backend (see docs/AI_ARCHITECTURE.md).
+/// the AI provider key stays on the PDF NOVA backend (see docs/AI_ARCHITECTURE.md).
 abstract final class AppConfig {
   /// Product name in the UI (splash wordmark, semantics). Rebranding: change it here and in the launcher label.
-  static const appName = 'Paperly';
+  static const appName = 'PDF NOVA';
+
+  /// Internal QA build (`flutter build apk --flavor qa`): Pro is unlocked so testers reach every Pro and AI screen
+  /// without a Play purchase. Only the qa flavor sets [appFlavor] to 'qa' — it has its own application id and Gradle
+  /// refuses to bundle it — so the production app (flavor prod) always uses the real Google Play entitlement.
+  /// AI still needs the real backend: nothing is faked.
+  static const qaPro = appFlavor == 'qa';
 
   /// The user-visible folder everything is saved to: `Documents/<this>/PDF`, `Scans`, `Word`… (docs/STORAGE.md).
-  /// A new value moves the files Paperly already saved there on the next launch.
-  static const storageFolderName = String.fromEnvironment('PAPERLY_STORAGE_FOLDER', defaultValue: appName);
+  /// A new value moves the files PDF NOVA already saved there on the next launch.
+  static const storageFolderName = String.fromEnvironment('PDFNOVA_STORAGE_FOLDER', defaultValue: appName);
 
-  /// HTTPS base URL of the Paperly backend. Empty = cloud AI/conversion unavailable (UI says so).
-  static const aiBaseUrl = String.fromEnvironment('PAPERLY_API_BASE_URL');
+  /// HTTPS base URL of the PDF NOVA backend. Empty = cloud AI/conversion unavailable (UI says so).
+  static const aiBaseUrl = String.fromEnvironment('PDFNOVA_API_BASE_URL');
 
-  /// Optional backend token (`x-paperly-app-token`). NOT a secret — anything in an APK can be extracted; it only
+  /// Optional backend token (`x-pdfnova-app-token`). NOT a secret — anything in an APK can be extracted; it only
   /// keeps casual scripts off the backend. Real protection: Play Integrity / App Check + rate limits (CLOUD_SETUP.md).
-  static const appToken = String.fromEnvironment('PAPERLY_APP_TOKEN');
+  static const appToken = String.fromEnvironment('PDFNOVA_APP_TOKEN');
 
   /// Characters of document text per cloud AI request. 60k suits paid models; free tiers with small
   /// tokens-per-minute budgets (Groq free: 8K/min) need ~9k. Longer documents are split and merged either way.
-  static const aiMaxChars = int.fromEnvironment('PAPERLY_AI_MAX_CHARS', defaultValue: 60000);
+  static const aiMaxChars = int.fromEnvironment('PDFNOVA_AI_MAX_CHARS', defaultValue: 60000);
 
-  /// Paperly Pro products in Google Play Console (docs/BILLING.md): two auto-renewing subscriptions and one
+  /// PDF NOVA Pro products in Google Play Console (docs/BILLING.md): two auto-renewing subscriptions and one
   /// one-time (non-consumable) product. Overridable per build; they must match Play Console exactly.
-  static const proMonthlyId = String.fromEnvironment('PAPERLY_PRO_MONTHLY_ID', defaultValue: 'paperly_pro_monthly');
-  static const proYearlyId = String.fromEnvironment('PAPERLY_PRO_YEARLY_ID', defaultValue: 'paperly_pro_yearly');
-  static const proLifetimeId = String.fromEnvironment('PAPERLY_PRO_LIFETIME_ID', defaultValue: 'paperly_pro_lifetime');
+  static const proMonthlyId = String.fromEnvironment('PDFNOVA_PRO_MONTHLY_ID', defaultValue: 'pdf_nova_pro_monthly');
+  static const proYearlyId = String.fromEnvironment('PDFNOVA_PRO_YEARLY_ID', defaultValue: 'pdf_nova_pro_yearly');
+  static const proLifetimeId = String.fromEnvironment('PDFNOVA_PRO_LIFETIME_ID', defaultValue: 'pdf_nova_pro_lifetime');
 
   /// Launch offer: show the Lifetime plan (it also disappears by itself when Play doesn't return that product).
-  static const offerLifetime = bool.fromEnvironment('PAPERLY_OFFER_LIFETIME', defaultValue: true);
+  static const offerLifetime = bool.fromEnvironment('PDFNOVA_OFFER_LIFETIME', defaultValue: true);
 
   /// List prices in USD, shown only until Google Play returns the localized prices (e.g. before the app is on
   /// Play). Whenever Play answers, its prices replace these.
@@ -44,9 +51,9 @@ abstract final class AppConfig {
   static const _testRewarded = 'ca-app-pub-3940256099942544/5224354917';
   static const _testInterstitial = 'ca-app-pub-3940256099942544/1033173712';
   static const _testNative = 'ca-app-pub-3940256099942544/2247696110';
-  static const _rewarded = String.fromEnvironment('PAPERLY_ADMOB_REWARDED_ID');
-  static const _native = String.fromEnvironment('PAPERLY_ADMOB_NATIVE_ID');
-  static const _interstitial = String.fromEnvironment('PAPERLY_ADMOB_INTERSTITIAL_ID');
+  static const _rewarded = String.fromEnvironment('PDFNOVA_ADMOB_REWARDED_ID');
+  static const _native = String.fromEnvironment('PDFNOVA_ADMOB_NATIVE_ID');
+  static const _interstitial = String.fromEnvironment('PDFNOVA_ADMOB_INTERSTITIAL_ID');
 
   static String? get rewardedUnitId => _rewarded.isNotEmpty ? _rewarded : (kReleaseMode ? null : _testRewarded);
   static String? get interstitialUnitId => _interstitial.isNotEmpty ? _interstitial : (kReleaseMode ? null : _testInterstitial);
@@ -55,9 +62,9 @@ abstract final class AppConfig {
   static String? get nativeUnitId => _native.isNotEmpty ? _native : (kReleaseMode ? null : _testNative);
   static bool get usingTestAds => _rewarded.isEmpty;
 
-  static const privacyPolicyUrl = String.fromEnvironment('PAPERLY_PRIVACY_URL', defaultValue: 'https://paperly.app/privacy');
-  static const termsUrl = String.fromEnvironment('PAPERLY_TERMS_URL', defaultValue: 'https://paperly.app/terms');
-  static const supportEmail = String.fromEnvironment('PAPERLY_SUPPORT_EMAIL', defaultValue: 'support@paperly.app');
+  static const privacyPolicyUrl = String.fromEnvironment('PDFNOVA_PRIVACY_URL', defaultValue: 'https://pdfnova.app/privacy');
+  static const termsUrl = String.fromEnvironment('PDFNOVA_TERMS_URL', defaultValue: 'https://pdfnova.app/terms');
+  static const supportEmail = String.fromEnvironment('PDFNOVA_SUPPORT_EMAIL', defaultValue: 'support@pdfnova.app');
 
   static const freeCreditsOnInstall = 3;
   static const creditsPerReward = 2;
@@ -112,6 +119,5 @@ abstract final class FeatureFlags {
   static bool get enablePremium => AppConfig.proMonthlyId.isNotEmpty || AppConfig.proYearlyId.isNotEmpty || AppConfig.proLifetimeId.isNotEmpty;
   static const enableInterstitialAds = true;
   static const enableRewardedAds = true;
-  static const enableCloudStorage = false; // provider interfaces only
   static const enableWebToPdf = true;
 }

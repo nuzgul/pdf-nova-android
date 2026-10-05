@@ -32,12 +32,14 @@ DetectOptions detectOptionsFor(ScanMode m) => switch (m) {
 
 /// Target resolution for output pages (long edge of an A4 page at the chosen DPI).
 int longEdgeFor(ScanQuality q) => switch (q) {
+  ScanQuality.fast => 1403, // 120 DPI: small files, quick
   ScanQuality.standard => 1754, // 150 DPI
   ScanQuality.high => 2339, // 200 DPI
   ScanQuality.max => 3508, // 300 DPI
 };
 
 int dpiFor(ScanQuality q) => switch (q) {
+  ScanQuality.fast => 120,
   ScanQuality.standard => 150,
   ScanQuality.high => 200,
   ScanQuality.max => 300,
@@ -59,25 +61,98 @@ class ScanPage {
       ScanPage(id: id, photoPath: photoPath, workPath: workPath ?? this.workPath, edit: edit ?? this.edit, autoDetected: autoDetected ?? this.autoDetected, side: side);
 }
 
+/// What the export makes of a batch (Batch scanner → Storage & assembly): a searchable PDF, a smaller PDF for
+/// sharing, or the page pictures themselves.
+enum ScanAssembly { pdf, compact, images }
+
 class ScanSession {
-  const ScanSession({this.mode = ScanMode.document, this.pages = const [], this.insertInto, this.insertAt = 0});
+  const ScanSession({
+    this.mode = ScanMode.document,
+    this.pages = const [],
+    this.insertInto,
+    this.insertAt = 0,
+    this.duplexReverse = false,
+    this.idOnePage = true,
+    this.removeBlank,
+    this.rotateBacks = false,
+    this.flattenCurves = true,
+    this.assembly = ScanAssembly.pdf,
+  });
   final ScanMode mode;
   final List<ScanPage> pages;
+
+  /// ID card: front and back on one page at true card size (else one side per page).
+  final bool idOnePage;
+
+  /// Drop empty pages on export (null: the mode's default — on for double-sided and batch scans).
+  final bool? removeBlank;
+  bool get skipBlank => removeBlank ?? (mode == ScanMode.duplex || mode == ScanMode.batch);
+
+  /// Double-sided: backs are turned 180° as they are added (a stack flipped top-to-bottom comes in upside down).
+  final bool rotateBacks;
+
+  /// Keep the detected page curvature (book spine / curled pages) so it's flattened; off = straight corners only.
+  final bool flattenCurves;
+
+  final ScanAssembly assembly;
+
+  /// Double-sided: the backs come last sheet first (the stack was flipped so its last sheet is on top).
+  final bool duplexReverse;
 
   /// Scanning pages to insert into an existing PDF (Insert pages → Scan): that document's id and the position.
   final String? insertInto;
   final int insertAt;
 
-  ScanSession copyWith({ScanMode? mode, List<ScanPage>? pages}) => ScanSession(mode: mode ?? this.mode, pages: pages ?? this.pages, insertInto: insertInto, insertAt: insertAt);
+  ScanSession copyWith({
+    ScanMode? mode,
+    List<ScanPage>? pages,
+    bool? duplexReverse,
+    bool? idOnePage,
+    bool? removeBlank,
+    bool? rotateBacks,
+    bool? flattenCurves,
+    ScanAssembly? assembly,
+    String? insertInto,
+    int? insertAt,
+  }) => ScanSession(
+    mode: mode ?? this.mode,
+    pages: pages ?? this.pages,
+    insertInto: insertInto ?? this.insertInto,
+    insertAt: insertAt ?? this.insertAt,
+    duplexReverse: duplexReverse ?? this.duplexReverse,
+    idOnePage: idOnePage ?? this.idOnePage,
+    removeBlank: removeBlank ?? this.removeBlank,
+    rotateBacks: rotateBacks ?? this.rotateBacks,
+    flattenCurves: flattenCurves ?? this.flattenCurves,
+    assembly: assembly ?? this.assembly,
+  );
 }
 
 /// Where the next back goes in a double-sided scan: straight after its front, so review and export already have the
 /// reading order. Scanned sheets pile up face up, so once the pile is turned over sheet 1's back is on top and the
-/// backs come in the same order as the fronts.
-int duplexBackIndex(List<ScanPage> pages) {
+/// backs come in the same order as the fronts; when the stack was flipped the other way ([reverse]) the last sheet's
+/// back comes first (fronts 1, 3, 5, 7 then backs 8, 6, 4, 2 → 1…8).
+int duplexBackIndex(List<ScanPage> pages, {bool reverse = false}) {
   final fronts = pages.where((e) => e.side == 'front').toList();
   final k = pages.where((e) => e.side == 'back').length;
-  return k < fronts.length ? pages.indexOf(fronts[k]) + 1 : pages.length;
+  if (k >= fronts.length) return pages.length;
+  return pages.indexOf(fronts[reverse ? fronts.length - 1 - k : k]) + 1;
+}
+
+/// The pages re-interleaved with the backs taken in the opposite order (fixes a stack turned the other way).
+List<ScanPage> reverseDuplexBacks(List<ScanPage> pages) {
+  final backs = [
+    for (final p in pages)
+      if (p.side == 'back') p,
+  ].reversed.toList();
+  final out = <ScanPage>[];
+  var b = 0;
+  for (final p in pages) {
+    if (p.side == 'back') continue;
+    out.add(p);
+    if (p.side == 'front' && b < backs.length) out.add(backs[b++]);
+  }
+  return [...out, ...backs.skip(b)];
 }
 
 /// In-memory scan session. Photos live in the private work dir and are deleted when the session ends.
@@ -93,12 +168,22 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
 
   void setMode(ScanMode m) => state = state.copyWith(mode: m);
 
-  void setInsertTarget(String docId, int at) => state = ScanSession(mode: state.mode, pages: state.pages, insertInto: docId, insertAt: at);
+  void setDuplexReverse(bool v) => state = state.copyWith(duplexReverse: v);
+
+  /// Review → "Reverse back order": the backs were scanned the other way round.
+  void reverseBacks() => state = state.copyWith(pages: reverseDuplexBacks(state.pages), duplexReverse: !state.duplexReverse);
+
+  void setInsertTarget(String docId, int at) => state = state.copyWith(insertInto: docId, insertAt: at);
+
+  /// Scanner options chosen on the capture screen (read by the export).
+  void setOptions({bool? idOnePage, bool? removeBlank, bool? rotateBacks, bool? flattenCurves, ScanAssembly? assembly}) =>
+      state = state.copyWith(idOnePage: idOnePage, removeBlank: removeBlank, rotateBacks: rotateBacks, flattenCurves: flattenCurves, assembly: assembly);
 
   /// Moves [tempPhoto] into the session dir and appends (or replaces [replaceId]) a page. Returns its id.
-  /// Page corners are detected in the background, or before returning with [awaitDetection]. [hint] is the outline
-  /// the live camera showed (normalised to its frame, whose upright aspect is [hintAspect]).
-  Future<String> addPhoto(String tempPhoto, {String? replaceId, String? side, bool awaitDetection = false, Quad? hint, double? hintAspect}) async {
+  /// Page corners are detected in the background, or before returning with [awaitDetection]. [hint] is the live
+  /// tracker's leading outline (normalised to its frame, whose upright aspect is [hintAspect]) with its
+  /// [hintConfidence]: a prior for [preparePhoto], never the answer.
+  Future<String> addPhoto(String tempPhoto, {String? replaceId, String? side, bool awaitDetection = false, Quad? hint, double? hintAspect, double hintConfidence = 0}) async {
     final id = replaceId ?? const Uuid().v4();
     final dest = p.join((await _dir()).path, '${const Uuid().v4()}.jpg');
     await File(tempPhoto).copy(dest);
@@ -107,27 +192,29 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
     } on FileSystemException {
       // camera cache; best effort
     }
-    final page = ScanPage(id: id, photoPath: dest, edit: defaultEditFor(state.mode), side: side);
+    final base = defaultEditFor(state.mode);
+    final page = ScanPage(id: id, photoPath: dest, edit: state.rotateBacks && side == 'back' && state.mode == ScanMode.duplex ? base.copyWith(turns: 2) : base, side: side);
     final pages = [...state.pages];
     final i = pages.indexWhere((e) => e.id == id);
     if (i >= 0) {
       pages[i] = page;
     } else if (state.mode == ScanMode.duplex && side == 'back') {
-      pages.insert(duplexBackIndex(pages), page);
+      pages.insert(duplexBackIndex(pages, reverse: state.duplexReverse), page);
     } else {
       pages.add(page);
     }
     state = state.copyWith(pages: pages);
-    final detecting = _detect(id, dest, hint, hintAspect);
+    final detecting = _detect(id, dest, hint, hintAspect, hintConfidence);
     if (awaitDetection) await detecting;
     return id;
   }
 
-  /// Upright working copy + page corners (camera and gallery share this: [preparePhoto]).
-  Future<void> _detect(String id, String path, Quad? hint, double? hintAspect) async {
+  /// Upright working copy + page corners (camera and gallery share this: [preparePhoto]). Nothing found: the page
+  /// keeps the full frame (its edit's default quad) and the crop editor opens on the whole photo.
+  Future<void> _detect(String id, String path, Quad? hint, double? hintAspect, double hintConfidence) async {
     try {
       final bytes = await File(path).readAsBytes();
-      final r = await preparePhoto(bytes, options: detectOptionsFor(state.mode), hint: hint, hintAspect: hintAspect);
+      final r = await preparePhoto(bytes, options: detectOptionsFor(state.mode), hint: hint, hintAspect: hintAspect, hintConfidence: hintConfidence);
       final work = '${p.withoutExtension(path)}_work.jpg';
       await File(work).writeAsBytes(r.workJpeg);
       if (kDebugMode) debugPrint('[scan] ${r.log.replaceAll('\n', '\n[scan] ')}');
@@ -136,9 +223,10 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
         File(work).delete().ignore();
         return;
       }
-      final d = r.detection;
+      // Settings → Auto-Rectify & Perspective off: keep the whole photo; the crop screen still offers "Detect edges".
+      final d = ref.read(settingsProvider).autoRectify ? r.detection : null;
       final pages = [...state.pages];
-      pages[i] = pages[i].copyWith(workPath: work, edit: d == null ? null : pages[i].edit.withOutline(d.quad, d.bend), autoDetected: d != null);
+      pages[i] = pages[i].copyWith(workPath: work, edit: d == null ? null : pages[i].edit.withOutline(d.quad, state.flattenCurves ? d.bend : null), autoDetected: d != null);
       state = state.copyWith(pages: pages);
       if (kDebugMode) _debugImages(pages[i], hint: r.hint, raw: r.raw);
     } catch (e) {

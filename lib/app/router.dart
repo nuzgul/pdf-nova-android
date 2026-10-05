@@ -33,7 +33,8 @@ import '../features/scanner/scanner_screen.dart';
 import '../features/page_organizer/crop_screen.dart';
 import '../features/page_organizer/organize_screen.dart';
 import '../features/pdf_editor/editor_workspace.dart';
-import '../features/pdf_editor/page_edit_canvas.dart' show CanvasTool;
+import '../features/pdf_editor/add_image_screen.dart';
+import '../features/pdf_editor/whiteout_screen.dart';
 import '../features/pdf_to_image/pdf_to_image_screen.dart';
 import '../features/protection/protection_screens.dart';
 import '../features/read_aloud/read_aloud_screen.dart';
@@ -51,11 +52,23 @@ import '../features/settings/info_screens.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/tools/tools_screen.dart';
 import '../features/viewer/pdf_viewer_screen.dart';
+import '../features/cloud/cloud_browser_screen.dart';
+import '../core/cloud/cloud_drives.dart';
+import '../features/files/cloud_storage_screen.dart';
+import '../features/templates/template_screens.dart';
+import '../features/settings/vault_screen.dart';
+import '../features/sign/certificate_screens.dart';
+import '../features/account/account_screens.dart';
+import '../features/account/account_security_screen.dart';
 import 'shell.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
 String? _doc(GoRouterState s) => s.uri.queryParameters['doc'];
+List<String> _docs(GoRouterState s) => [
+  for (final id in (s.uri.queryParameters['docs'] ?? '').split(','))
+    if (id.isNotEmpty) id,
+];
 String _q(GoRouterState s, String k) => s.uri.queryParameters[k] ?? '';
 
 /// Root-navigator route (full screen, tab state preserved underneath).
@@ -73,7 +86,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
       StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => PaperlyShell(navigationShell: shell),
+        builder: (_, _, shell) => PdfNovaShell(navigationShell: shell),
         branches: [
           StatefulShellBranch(
             routes: [GoRoute(path: '/home', builder: (_, _) => const HomeScreen())],
@@ -138,6 +151,24 @@ final routerProvider = Provider<GoRouter>((ref) {
       _flow('/pdf-to-image', (s) => PdfToImageScreen(docId: _doc(s) ?? '', png: _q(s, 'format') == 'png', currentPage: int.tryParse(_q(s, 'page')))),
       _flow('/pdf-to-text', (s) => PdfToTextScreen(docId: _doc(s) ?? '')),
       _flow('/text-to-pdf', (s) => const TextToPdfScreen()),
+      _flow('/create', (s) => CreatePdfScreen(category: s.uri.queryParameters['category'])),
+      _flow('/create/preview', (s) => TemplatePreviewScreen(id: _q(s, 'id'))),
+      _flow('/create/edit', (s) => TemplateEditorScreen(id: _q(s, 'id'))),
+      _flow('/cloud', (s) => const CloudStorageScreen()),
+      _flow(
+        '/cloud/browse',
+        (s) => CloudBrowserScreen(
+          drive: CloudDrive.values.firstWhere((d) => d.name == s.uri.queryParameters['drive'], orElse: () => CloudDrive.googleDrive),
+          pickFolder: s.uri.queryParameters['pick'] == '1',
+        ),
+      ),
+      _flow('/vault', (s) => const VaultScreen()),
+      // Optional PDF NOVA account (docs/ACCOUNTS.md)
+      _flow('/account/sign-in', (s) => const AccountAuthScreen(create: false)),
+      _flow('/account/create', (s) => const AccountAuthScreen(create: true)),
+      _flow('/account/security', (s) => const AccountSecurityScreen()),
+      _flow('/certificates', (s) => const CertificatesScreen()),
+      _flow('/cert-sign', (s) => CertSignScreen(docId: _doc(s) ?? '')),
       _flow('/compress', (s) => CompressScreen(docId: _doc(s) ?? '')),
       _flow('/protect', (s) => ProtectScreen(docId: _doc(s) ?? '')),
       _flow('/unlock', (s) => UnlockScreen(docId: _doc(s) ?? '')),
@@ -155,19 +186,24 @@ final routerProvider = Provider<GoRouter>((ref) {
       _flow('/add-links', (s) => AddLinksScreen(docId: _doc(s) ?? '')),
       _flow('/flatten', (s) => FlattenScreen(docId: _doc(s) ?? '')),
       _flow('/repair', (s) => RepairScreen(docId: _doc(s) ?? '')),
-      _flow('/editor', (s) => EditorWorkspace(docId: _doc(s) ?? '', mode: EditorMode.editor, pickImage: _q(s, 'tab') == 'image')),
-      _flow('/annotate', (s) => EditorWorkspace(docId: _doc(s) ?? '', mode: EditorMode.annotate, initialTool: _q(s, 'tool') == 'whiteout' ? CanvasTool.whiteout : null)),
+      _flow(
+        '/editor',
+        (s) => _q(s, 'tab') == 'image'
+            ? AddImageScreen(docId: _doc(s) ?? '', pickOnOpen: _q(s, 'pick') != '0', imagePath: _q(s, 'image'))
+            : EditorWorkspace(docId: _doc(s) ?? '', mode: EditorMode.editor),
+      ),
+      _flow('/annotate', (s) => _q(s, 'tool') == 'whiteout' ? WhiteoutScreen(docId: _doc(s) ?? '') : EditorWorkspace(docId: _doc(s) ?? '', mode: EditorMode.annotate)),
       _flow('/sign', (s) => SignScreen(docId: _doc(s) ?? '')),
       _flow('/forms', (s) => FormsScreen(docId: _doc(s) ?? '')),
       _flow('/redact', (s) => RedactScreen(docId: _doc(s) ?? '')),
       _flow('/read-aloud', (s) => ReadAloudScreen(docId: _doc(s) ?? '', initialPage: (int.tryParse(_q(s, 'page')) ?? 1) - 1)),
       _flow('/ai/translate', (s) => TranslateScreen(docId: _doc(s))),
-      _flow('/ai/study', (s) => StudyScreen(docId: _doc(s) ?? '')),
+      _flow('/ai/study', (s) => StudyScreen(docId: _doc(s) ?? '', extraDocIds: _docs(s))),
       if (!kReleaseMode) _flow('/dev/diagnostics', (_) => const DiagnosticsScreen()),
-      _flow('/ai/:task', (s) => AiAssistantScreen(docIds: [?_doc(s)], task: AiTask.values.asNameMap()[s.pathParameters['task']] ?? AiTask.ask, start: s.uri.queryParameters['start'])),
+      _flow('/ai/:task', (s) => AiAssistantScreen(docIds: [?_doc(s), ..._docs(s)], task: AiTask.values.asNameMap()[s.pathParameters['task']] ?? AiTask.ask, start: s.uri.queryParameters['start'])),
       _flow('/web-to-pdf', (s) => const WebToPdfScreen()),
       _flow('/convert', (s) => OfficeConvertScreen(fromPdf: _q(s, 'dir') == 'from_pdf', docId: _doc(s))),
-      _flow('/compare', (s) => CompareScreen(initialDocId: _doc(s))),
+      _flow('/compare', (s) => CompareScreen(initialDocId: _doc(s), otherDocId: _q(s, 'doc2'))),
       _flow('/tables', (s) => TablesScreen(docId: _doc(s) ?? '')),
       _flow(
         '/design',
@@ -184,8 +220,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
     errorBuilder: (context, state) => Scaffold(
-      appBar: PaperlyFlowHeader(title: context.l10n.appName),
-      body: PaperlyErrorState(title: context.l10n.errTitle, message: context.l10n.toolDisabledNotReady),
+      appBar: PdfNovaFlowHeader(title: context.l10n.appName),
+      body: PdfNovaErrorState(title: context.l10n.errTitle, message: context.l10n.toolDisabledNotReady),
     ),
   );
 });
@@ -201,7 +237,7 @@ class _ImageViewer extends ConsumerWidget {
         final d = snap.data;
         return Scaffold(
           backgroundColor: Colors.black,
-          appBar: PaperlyFlowHeader(title: d?.displayName ?? ''),
+          appBar: PdfNovaFlowHeader(title: d?.displayName ?? ''),
           body: d == null ? const SizedBox() : InteractiveViewer(maxScale: 8, child: Center(child: Image.file(File(d.path)))),
         );
       },

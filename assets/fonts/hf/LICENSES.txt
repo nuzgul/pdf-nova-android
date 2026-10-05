@@ -1,4 +1,4 @@
-Header & footer fonts bundled with Paperly. Arimo, Gelasio, Open Sans, Montserrat and Roboto are subset to Latin characters; Lato is unmodified.
+Header & footer fonts bundled with PDF NOVA. Arimo, Gelasio, Open Sans, Montserrat and Roboto are subset to Latin characters; Lato is unmodified.
 
 ======================================================================
 Arimo

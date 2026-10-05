@@ -1,13 +1,13 @@
 import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
-import 'dart:ui' show Rect, Size;
+import 'dart:ui' show Offset, Rect, Size;
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sf;
 
-import '../errors/paperly_failure.dart';
-import 'sf_ops.dart' show Fonts;
+import '../errors/pdf_nova_failure.dart';
+import 'sf_ops.dart' show Fonts, displayedSpace;
 
 /// What a header/footer zone shows.
 enum HfContent { blank, text, pageNumber, pageOfTotal, totalPages, date, fileName, image }
@@ -82,6 +82,7 @@ class HeaderFooterSpec {
     this.pages,
     this.skipFirst = false,
     this.mirrorEven = false,
+    this.divider = false,
     this.fileName = '',
     this.dateText = '',
     this.pageOfTotal = 'Page {page} of {total}',
@@ -97,6 +98,7 @@ class HeaderFooterSpec {
   final Set<int>? pages; // 1-based; null = all
   final bool skipFirst; // "different first page": nothing on page 1
   final bool mirrorEven; // swap left and right on even pages (booklets)
+  final bool divider; // a thin rule under the header and above the footer
   final String fileName;
   final String dateText;
   final String pageOfTotal; // localized, with {page} and {total}
@@ -113,6 +115,7 @@ class HeaderFooterSpec {
     Set<int>? Function()? pages,
     bool? skipFirst,
     bool? mirrorEven,
+    bool? divider,
     String? fileName,
     String? dateText,
     String? pageOfTotal,
@@ -128,6 +131,7 @@ class HeaderFooterSpec {
     pages: pages == null ? this.pages : pages(),
     skipFirst: skipFirst ?? this.skipFirst,
     mirrorEven: mirrorEven ?? this.mirrorEven,
+    divider: divider ?? this.divider,
     fileName: fileName ?? this.fileName,
     dateText: dateText ?? this.dateText,
     pageOfTotal: pageOfTotal ?? this.pageOfTotal,
@@ -193,6 +197,12 @@ Rect hfPlace(Rect band, int zone, double w, double h) {
   return Rect.fromLTWH(x, band.center.dy - h / 2, w, h);
 }
 
+/// The divider rule for a band: 3 pt under the header band, 3 pt over the footer band, as wide as the band.
+(Offset, Offset) hfDividerLine(Rect band, {required bool header}) {
+  final y = header ? band.bottom + 3 : band.top - 3;
+  return (Offset(band.left, y), Offset(band.right, y));
+}
+
 final _arabic = RegExp(r'[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]');
 final _latin1 = RegExp(r'^[\x00-\xff]*$');
 // What the bundled (Latin-subset) families can show.
@@ -206,8 +216,8 @@ Future<Uint8List> applyHeaderFooter(Uint8List pdf, Fonts fonts, HeaderFooterSpec
     doc = sf.PdfDocument(inputBytes: pdf, password: password);
   } catch (e) {
     final msg = e.toString().toLowerCase();
-    if (msg.contains('password')) throw PaperlyFailure(password == null ? FailureKind.encryptedPdf : FailureKind.incorrectPassword);
-    throw PaperlyFailure(FailureKind.corruptPdf, detail: e.runtimeType.toString());
+    if (msg.contains('password')) throw PdfNovaFailure(password == null ? FailureKind.encryptedPdf : FailureKind.incorrectPassword);
+    throw PdfNovaFailure(FailureKind.corruptPdf, detail: e.runtimeType.toString());
   }
   try {
     final total = doc.pages.count;
@@ -235,8 +245,16 @@ Future<Uint8List> applyHeaderFooter(Uint8List pdf, Fonts fonts, HeaderFooterSpec
       final draws = hfDrawsFor(spec, i + 1, total);
       if (draws.isEmpty) continue;
       final page = doc.pages[i];
-      final size = page.getClientSize();
       final g = page.graphics;
+      g.save();
+      final size = displayedSpace(page, g);
+      if (spec.divider) {
+        for (final header in {for (final d in draws) d.header}) {
+          final band = hfBand(size, header: header, margin: spec.margin, band: spec.bandHeight(header ? spec.header : spec.footer));
+          final (a, b) = hfDividerLine(band, header: header);
+          g.drawLine(sf.PdfPen(color, width: .5), a, b);
+        }
+      }
       for (final d in draws) {
         final band = hfBand(size, header: d.header, margin: spec.margin, band: spec.bandHeight(d.header ? spec.header : spec.footer));
         if (d.image != null) {
@@ -261,6 +279,7 @@ Future<Uint8List> applyHeaderFooter(Uint8List pdf, Fonts fonts, HeaderFooterSpec
           );
         }
       }
+      g.restore();
     }
     return Uint8List.fromList(doc.saveSync());
   } finally {

@@ -6,14 +6,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
-import 'package:pdf/pdf.dart';
+import 'package:pdf/pdf.dart' show PdfColor, PdfPageFormat;
 import 'package:pdf/widgets.dart' as pw;
+import 'package:pdfrx/pdfrx.dart' show PdfDocument, PdfPageView;
 
+import '../page_organizer/page_grid.dart' show PdfDocLoader;
 import '../../core/design_system/design_system.dart';
-import '../../core/errors/paperly_failure.dart';
+import '../../core/errors/pdf_nova_failure.dart';
 import '../../core/files/document_repository.dart';
 import '../../core/pdf/pdf_ops.dart';
+import '../../core/pdf/pdf_tools.dart';
 import '../../core/pdf/sf_ops.dart';
+import '../../core/providers.dart';
+import '../../core/settings/app_settings.dart' show DefaultPageFormat;
 import '../../core/ocr/searchable_pdf.dart' show pageTextsWithOcr;
 import '../../core/utilities/l10n_x.dart';
 import '../scan_review/scan_export_screen.dart' show scanOcrProvider;
@@ -29,11 +34,11 @@ Widget _docSubtitle(BuildContext context, String name) => Text(
 
 Widget _infoCard(BuildContext context, IconData icon, String text, {Color? color}) {
   final c = context.pc;
-  return PaperlyCard(
+  return PdfNovaCard(
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        PaperlyIconTile(icon: icon, color: color ?? c.brand),
+        PdfNovaIconTile(icon: icon, color: color ?? c.brand),
         const SizedBox(width: 14),
         Expanded(
           child: Text(text, style: PType.bodyMd.copyWith(color: c.textSecondary)),
@@ -75,32 +80,502 @@ class FlattenScreen extends ConsumerWidget {
   }
 }
 
-class RepairScreen extends ConsumerWidget {
+enum RepairMode { rebuild, raster, text }
+
+typedef PdfDiagnosis = ({bool header, String? version, bool eof, int? pages, bool sfReadable, Object? openError});
+
+/// What the file looks like before repairing: PDF header and end marker, whether PDFium (the engine that
+/// repairs) can open it and how many pages it sees, and whether the stricter Syncfusion parser can read it.
+Future<PdfDiagnosis> diagnosePdf(String path, String? password) async {
+  final f = await File(path).open();
+  late final Uint8List head, tail;
+  try {
+    final len = await f.length();
+    head = await f.read(1024);
+    await f.setPosition(len > 2048 ? len - 2048 : 0);
+    tail = await f.read(2048);
+  } finally {
+    await f.close();
+  }
+  final headText = latin1.decode(head, allowInvalid: true);
+  final version = RegExp(r'%PDF-(\d\.\d)').firstMatch(headText)?.group(1);
+  int? pages;
+  Object? openError;
+  try {
+    final d = await openForProcessing(path, password: password);
+    pages = d.pages.length;
+    await d.dispose();
+  } catch (e) {
+    openError = e;
+  }
+  var sf = false;
+  try {
+    await readMetadata(await File(path).readAsBytes(), password: password);
+    sf = true;
+  } catch (_) {}
+  return (header: version != null, version: version, eof: latin1.decode(tail, allowInvalid: true).contains('%%EOF'), pages: pages, sfReadable: sf, openError: openError);
+}
+
+/// The repaired copy is reopened by PDFium and must have pages; otherwise nothing is saved.
+Future<void> _verifyRepaired(Uint8List bytes) async {
+  final d = await PdfDocument.openData(bytes);
+  try {
+    if (d.pages.isEmpty) throw const PdfNovaFailure(FailureKind.processingFailed, detail: 'repaired file has no pages');
+  } finally {
+    await d.dispose();
+  }
+}
+
+/// Repair: [RepairMode.rebuild] re-saves the pages into a fresh file through PDFium (falls back to page images when
+/// [fallback] and the rebuild fails), [RepairMode.raster] rebuilds every page as a picture, [RepairMode.text] keeps
+/// only the text. Optional: metadata removed, bookmarks made from the headings of the original.
+Future<Uint8List> repairPdf(
+  String path,
+  RepairMode mode, {
+  String? password,
+  bool fallback = true,
+  bool stripMeta = false,
+  bool bookmarks = false,
+  PageProgress? onProgress,
+  void Function()? onVerifying,
+}) async {
+  Uint8List bytes;
+  switch (mode) {
+    case RepairMode.rebuild:
+      try {
+        bytes = await resavePdf(path, password: password);
+        await _verifyRepaired(bytes);
+      } catch (e) {
+        if (!fallback) rethrow;
+        bytes = (await rasterRebuild(path, password: password, onProgress: onProgress)).pdf;
+      }
+    case RepairMode.raster:
+      bytes = (await rasterRebuild(path, password: password, onProgress: onProgress)).pdf;
+    case RepairMode.text:
+      final src = await openForProcessing(path, password: password);
+      final texts = <String>[];
+      try {
+        for (final page in src.pages) {
+          try {
+            texts.add(await pageText(page));
+          } catch (_) {
+            texts.add('');
+          }
+        }
+      } finally {
+        await src.dispose();
+      }
+      if (texts.every((t) => t.trim().isEmpty)) throw const PdfNovaFailure(FailureKind.noTextFound);
+      bytes = await textToPdf(texts.join('\n\n'), await Fonts.load());
+  }
+  if (stripMeta) bytes = await removeMetadata(bytes);
+  if (bookmarks && mode != RepairMode.text) {
+    // Headings come from the original's text (page images have none).
+    final headings = await detectHeadings(path, password: password).catchError((_) => <({String title, int page, int level})>[]);
+    if (headings.isNotEmpty) bytes = await writeToc(bytes, [for (final h in headings) TocEntry(h.title, h.page, h.level)]);
+  }
+  onVerifying?.call();
+  await _verifyRepaired(bytes);
+  return bytes;
+}
+
+/// Stitch "Repair & reconstruct" (design_reference/v2/repair.png): real diagnostics, then one of three real rebuilds
+/// (structure, page images, text only) with optional salvage rules. The result is reopened and must have pages
+/// before anything is saved; otherwise the tool shows the failure.
+class RepairScreen extends ConsumerStatefulWidget {
   const RepairScreen({super.key, required this.docId});
   final String docId;
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    return ToolDocument(
-      docId: docId,
-      builder: (context, doc, password) => ToolScaffold(
-        toolId: 'repair',
-        title: l.toolRepair,
-        subtitle: _docSubtitle(context, doc.displayName),
-        actionLabel: l.repairAction,
-        actionIcon: Icons.build_outlined,
-        run: (progress) async {
-          progress.indeterminate(null);
-          final bytes = await resavePdf(doc.path, password: password);
-          return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} repaired.pdf', sourceType: SourceType.edited, bytes: bytes)]);
-        },
-        body: ListView(padding: const EdgeInsets.all(PSpace.margin), children: [_infoCard(context, Icons.build_circle_outlined, l.repairInfo)]),
+  ConsumerState<RepairScreen> createState() => _RepairScreenState();
+}
+
+class _RepairScreenState extends ConsumerState<RepairScreen> {
+  Future<PdfDiagnosis>? _diag;
+  RepairMode _mode = RepairMode.rebuild;
+  bool _fallback = true; // structure rebuild failing → page images
+  bool _stripMeta = false;
+  bool _bookmarks = false;
+
+  Widget _row(IconData icon, String title, bool ok, String value, {bool warn = false}) {
+    final c = context.pc;
+    final (bg, fg) = ok ? (c.successTint.withValues(alpha: .5), c.successOn) : (warn ? (c.warningTint, c.warningOn) : (c.errorTint, c.error));
+    return Padding(
+      padding: const EdgeInsets.only(bottom: PSpace.sm),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.input)),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: ok ? c.tertiary : fg),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(title, style: PType.bodyMd.copyWith(color: c.textPrimary)),
+            ),
+            const SizedBox(width: 8),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 170),
+              child: StitchPill(value, color: fg, background: bg),
+            ),
+          ],
+        ),
       ),
+    );
+  }
+
+  Widget _mode3(RepairMode m, String title, String sub, List<(IconData, String)> facts, {String? badge, required bool enabled}) {
+    final c = context.pc;
+    final on = _mode == m;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: PSpace.sm),
+      child: Opacity(
+        opacity: enabled ? 1 : .5,
+        child: Material(
+          color: on ? c.brandTint.withValues(alpha: .45) : c.card,
+          borderRadius: BorderRadius.circular(PRadius.card),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(PRadius.card),
+            onTap: enabled ? () => setState(() => _mode = m) : null,
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(PRadius.card),
+                border: Border.all(color: on ? c.brandStrong : c.border, width: on ? 2 : 1),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 22, color: on ? c.brandStrong : c.outlineVariant),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(title, style: PType.titleSm.copyWith(color: c.textPrimary)),
+                            if (badge != null) StitchPill(badge.toUpperCase(), color: Colors.white, background: c.brandStrong),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(sub, style: PType.bodySm.copyWith(color: c.textSecondary)),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 4,
+                          children: [
+                            for (final (icon, t) in facts)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(icon, size: 14, color: on ? c.brandStrong : c.textSecondary),
+                                  const SizedBox(width: 4),
+                                  Text(t, style: PType.labelSm.copyWith(color: on ? c.brandStrong : c.textSecondary)),
+                                ],
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.pc;
+    return ToolDocument(
+      docId: widget.docId,
+      builder: (context, doc, password) {
+        _diag ??= diagnosePdf(doc.path, password);
+        return FutureBuilder<PdfDiagnosis>(
+          future: _diag,
+          builder: (context, snap) {
+            final d = snap.data;
+            final canOpen = d?.pages != null;
+            final checks = d == null ? const <bool>[] : [d.header, d.eof, canOpen, d.sfReadable];
+            final passed = checks.where((x) => x).length;
+            final healthy = d != null && passed == 4;
+            final severity = d == null ? null : (!canOpen ? l.repairCritical : (healthy ? l.repairHealthy : l.repairIssues));
+            return ToolScaffold(
+              toolId: 'repair',
+              title: l.toolRepair,
+              actionLabel: l.repairAction,
+              actionIcon: Icons.auto_fix_high_rounded,
+              canRun: canOpen,
+              secondaryAction: (label: l.commonCancel, icon: Icons.close_rounded, onPressed: () => Navigator.of(context).maybePop()),
+              bottomFooter: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.lock_outline_rounded, size: 14, color: c.textSecondary),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(l.repairLocalShort, style: PType.bodySm.copyWith(color: c.textSecondary)),
+                    ),
+                  ],
+                ),
+              ),
+              run: (progress) async {
+                final base = p.basenameWithoutExtension(doc.displayName);
+                if (_mode != RepairMode.raster) progress.indeterminate(null);
+                final bytes = await repairPdf(
+                  doc.path,
+                  _mode,
+                  password: password,
+                  fallback: _fallback,
+                  stripMeta: _stripMeta,
+                  bookmarks: _bookmarks,
+                  onProgress: (a, b) => progress.report(a, b),
+                  onVerifying: () => progress.indeterminate(l.repairVerifying),
+                );
+                return ToolOutput([ToolResultFile(name: '$base repaired.pdf', sourceType: SourceType.edited, bytes: bytes)]);
+              },
+              body: ListView(
+                padding: const EdgeInsets.all(PSpace.margin),
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.sheet), boxShadow: PShadow.card(c)),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 52,
+                          height: 52,
+                          decoration: BoxDecoration(color: healthy ? c.successTint.withValues(alpha: .5) : c.errorTint, borderRadius: BorderRadius.circular(PRadius.card)),
+                          child: Icon(healthy ? Icons.verified_outlined : Icons.healing_rounded, size: 26, color: healthy ? c.successOn : c.error),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      doc.displayName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: PType.titleSm.copyWith(color: c.textPrimary),
+                                    ),
+                                  ),
+                                  if (severity != null) ...[
+                                    const SizedBox(width: 6),
+                                    StitchPill(
+                                      severity.toUpperCase(),
+                                      color: healthy ? c.successOn : (!canOpen ? c.error : c.warningOn),
+                                      background: healthy ? c.successTint.withValues(alpha: .5) : (!canOpen ? c.errorTint : c.warningTint),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              Text(docMeta(context, doc), style: PType.bodySm.copyWith(color: c.textSecondary)),
+                              if (d != null && !healthy) ...[
+                                const SizedBox(height: 6),
+                                Wrap(
+                                  spacing: 6,
+                                  runSpacing: 6,
+                                  children: [
+                                    if (!d.header) StitchPill(l.repairIssueHeader, icon: Icons.warning_amber_rounded, color: c.error, background: c.errorTint),
+                                    if (!d.eof) StitchPill(l.repairIssueEof, icon: Icons.content_cut_rounded, color: c.warningOn, background: c.warningTint),
+                                    if (!canOpen) StitchPill(l.repairIssueOpen, icon: Icons.broken_image_outlined, color: c.error, background: c.errorTint),
+                                    if (!d.sfReadable) StitchPill(l.repairIssueXref, icon: Icons.table_rows_outlined, color: c.warningOn, background: c.warningTint),
+                                  ],
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: PSpace.md),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.sheet), boxShadow: PShadow.card(c)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.biotech_outlined, size: 20, color: c.brandStrong),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(l.repairDiagnostics, style: PType.titleSm.copyWith(color: c.textPrimary)),
+                                  Text(l.repairDiagnosticsSub, style: PType.bodySm.copyWith(color: c.textSecondary)),
+                                ],
+                              ),
+                            ),
+                            if (d != null) StitchPill(l.repairChecksPassed(passed, 4), color: c.successOn, background: c.successTint.withValues(alpha: .5)),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        if (d == null)
+                          const LinearProgressIndicator()
+                        else ...[
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.input)),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(l.repairViability, style: PType.bodySm.copyWith(color: c.textSecondary)),
+                                    ),
+                                    Text(
+                                      canOpen ? l.repairViabilityPages(d.pages!) : l.repairViabilityNone,
+                                      style: PType.labelMd.copyWith(color: canOpen ? c.successOn : c.error, fontWeight: FontWeight.w700),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(3),
+                                  child: LinearProgressIndicator(value: passed / 4, minHeight: 6, color: canOpen ? c.successOn : c.error, backgroundColor: c.surfaceContainer),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          _row(Icons.title_rounded, l.repairHeader, d.header, d.header ? 'PDF ${d.version}' : l.repairMissing),
+                          _row(Icons.vertical_align_bottom_rounded, l.repairEof, d.eof, d.eof ? l.repairFound : l.repairMissing, warn: true),
+                          _row(Icons.account_tree_outlined, l.repairEngine, canOpen, canOpen ? l.commonPages(d.pages!) : l.repairFailed),
+                          _row(Icons.table_rows_outlined, l.repairStrict, d.sfReadable, d.sfReadable ? l.repairOk : l.repairFailed, warn: true),
+                        ],
+                      ],
+                    ),
+                  ),
+                  if (d != null && !canOpen) ...[
+                    const SizedBox(height: PSpace.md),
+                    PdfNovaNoteCard(title: l.repairCantTitle, body: l.repairCantBody, icon: Icons.report_gmailerrorred_rounded, tone: TagTone.error),
+                  ],
+                  if (d != null && healthy) ...[
+                    const SizedBox(height: PSpace.md),
+                    PdfNovaNoteCard(title: l.repairHealthyTitle, body: l.repairHealthyBody, icon: Icons.verified_outlined, tone: TagTone.success),
+                  ],
+                  const SizedBox(height: PSpace.md),
+                  Text(l.repairMode, style: PType.titleMd.copyWith(color: c.textPrimary)),
+                  const SizedBox(height: 8),
+                  _mode3(
+                    RepairMode.rebuild,
+                    l.repairRebuild,
+                    l.repairRebuildSub,
+                    [(Icons.verified_outlined, l.repairFactVectors), (Icons.text_fields_rounded, l.repairFactText)],
+                    badge: l.protectRecommended,
+                    enabled: canOpen,
+                  ),
+                  _mode3(RepairMode.raster, l.repairRaster, l.repairRasterSub, [(Icons.image_outlined, l.repairFactImages)], enabled: canOpen),
+                  _mode3(RepairMode.text, l.repairText, l.repairTextSub, [(Icons.text_fields_rounded, l.repairFactTextOnly)], enabled: canOpen),
+                  const SizedBox(height: PSpace.sm),
+                  PdfNovaSection(
+                    icon: Icons.tune_rounded,
+                    title: l.repairSalvage,
+                    children: [
+                      PdfNovaSwitchRow(
+                        title: l.repairFallback,
+                        subtitle: l.repairFallbackSub,
+                        value: _fallback,
+                        onChanged: _mode == RepairMode.rebuild ? (v) => setState(() => _fallback = v) : null,
+                        tinted: false,
+                      ),
+                      PdfNovaSwitchRow(title: l.repairStripMeta, subtitle: l.repairStripMetaSub, value: _stripMeta, onChanged: (v) => setState(() => _stripMeta = v), tinted: false),
+                      PdfNovaSwitchRow(
+                        title: l.repairBookmarks,
+                        subtitle: l.repairBookmarksSub,
+                        value: _bookmarks,
+                        onChanged: _mode == RepairMode.text ? null : (v) => setState(() => _bookmarks = v),
+                        tinted: false,
+                      ),
+                    ],
+                  ),
+                  if (canOpen && d!.pages! > 0) ...[
+                    const SizedBox(height: PSpace.md),
+                    Row(
+                      children: [
+                        Icon(Icons.visibility_outlined, size: 18, color: c.tertiary),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(l.repairPreview, style: PType.titleSm.copyWith(color: c.textPrimary)),
+                        ),
+                        StitchPill(l.repairPagesRender, color: c.successOn, background: c.successTint.withValues(alpha: .5)),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      height: 190,
+                      child: PdfDocLoader(
+                        path: doc.path,
+                        password: password,
+                        builder: (context, pdf) => PdfNovaScrollCue(
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: pdf.pages.length.clamp(0, 12),
+                            separatorBuilder: (_, _) => const SizedBox(width: 10),
+                            itemBuilder: (_, i) => SizedBox(
+                              width: 130,
+                              child: Column(
+                                children: [
+                                  Expanded(
+                                    child: Stack(
+                                      children: [
+                                        Positioned.fill(
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius: BorderRadius.circular(PRadius.sm),
+                                              border: Border.all(color: c.border),
+                                            ),
+                                            clipBehavior: Clip.antiAlias,
+                                            child: PdfPageView(document: pdf, pageNumber: i + 1, maximumDpi: 50),
+                                          ),
+                                        ),
+                                        Positioned(
+                                          left: 6,
+                                          bottom: 6,
+                                          child: StitchPill(l.repairPageRenders(i + 1), color: Colors.white, background: c.successOn),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }
 
-/// Exports the text layer; scanned pages without one are read with on-device OCR first.
+// Exports the text layer; scanned pages without one are read with on-device OCR first.
 class PdfToTextScreen extends ConsumerWidget {
   const PdfToTextScreen({super.key, required this.docId});
   final String docId;
@@ -124,7 +599,7 @@ class PdfToTextScreen extends ConsumerWidget {
             onOcr: (d, t) => progress.report(d, t, label: l.ocrRecognizing),
             isCancelled: () => progress.cancelled,
           );
-          if (texts.every((t) => t.trim().isEmpty)) throw const PaperlyFailure(FailureKind.noTextFound);
+          if (texts.every((t) => t.trim().isEmpty)) throw const PdfNovaFailure(FailureKind.noTextFound);
           final b = StringBuffer();
           for (final (i, t) in texts.indexed) {
             b
@@ -151,7 +626,7 @@ class TextToPdfScreen extends ConsumerStatefulWidget {
 class _TextToPdfScreenState extends ConsumerState<TextToPdfScreen> {
   final _text = TextEditingController();
   final _name = TextEditingController(text: 'Notes');
-  bool _letter = false;
+  late bool _letter = ref.read(settingsProvider).defaultPageFormat == DefaultPageFormat.letter;
   double _fontSize = 12;
   double _margin = 56;
   _Align _align = _Align.left;
@@ -210,7 +685,7 @@ class _TextToPdfScreenState extends ConsumerState<TextToPdfScreen> {
           const SizedBox(height: PSpace.sm),
           Text(l.imgPaper, style: PType.labelLg.copyWith(color: c.textSecondary)),
           const SizedBox(height: 8),
-          PaperlySegmented<bool>(value: _letter, onChanged: (v) => setState(() => _letter = v), segments: [(value: false, label: 'A4', icon: null), (value: true, label: 'Letter', icon: null)]),
+          PdfNovaSegmented<bool>(value: _letter, onChanged: (v) => setState(() => _letter = v), segments: [(value: false, label: 'A4', icon: null), (value: true, label: 'Letter', icon: null)]),
           const SizedBox(height: PSpace.md),
           Text('${l.designFontSize}: ${_fontSize.round()} pt', style: PType.labelLg.copyWith(color: c.textSecondary)),
           Slider(value: _fontSize, min: 8, max: 24, divisions: 16, onChanged: (v) => setState(() => _fontSize = v)),
@@ -222,7 +697,7 @@ class _TextToPdfScreenState extends ConsumerState<TextToPdfScreen> {
             spacing: 8,
             children: [
               for (final (a, t) in [(_Align.left, l.alignLeft), (_Align.center, l.alignCenter), (_Align.right, l.alignRight), (_Align.justify, l.alignJustify)])
-                PaperlyFilterChip(label: t, selected: _align == a, onTap: () => setState(() => _align = a)),
+                PdfNovaFilterChip(label: t, selected: _align == a, onTap: () => setState(() => _align = a)),
             ],
           ),
         ],
@@ -234,6 +709,55 @@ class _TextToPdfScreenState extends ConsumerState<TextToPdfScreen> {
 final _arabicRe = RegExp('[؀-ۿ]');
 
 /// Paginated text → PDF with Inter + Noto Naskh Arabic fallback and RTL paragraphs. Isolate-backed.
+/// Two-column bilingual PDF: each source paragraph faces its translation (landscape A4, column titles on top).
+Future<Uint8List> bilingualPdf(List<(String, String)> pairs, Fonts fonts, {required String leftTitle, required String rightTitle}) {
+  return Isolate.run(() {
+    final latin = pw.Font.ttf(fonts.latin.buffer.asByteData());
+    final arabic = pw.Font.ttf(fonts.arabic.buffer.asByteData());
+    final doc = pw.Document(compress: true);
+    pw.Widget cell(String t, {bool head = false}) => pw.Padding(
+      padding: const pw.EdgeInsets.all(6),
+      child: pw.Text(
+        t,
+        textDirection: _arabicRe.hasMatch(t) ? pw.TextDirection.rtl : pw.TextDirection.ltr,
+        style: pw.TextStyle(fontSize: head ? 9 : 10.5, lineSpacing: 3, color: head ? const PdfColor.fromInt(0xFF3525CD) : null),
+      ),
+    );
+    doc.addPage(
+      pw.MultiPage(
+        maxPages: 5000, // the package default (20) made long texts, text-only repairs and translations fail
+        pageFormat: PdfPageFormat.a4.landscape,
+        margin: const pw.EdgeInsets.all(36),
+        theme: pw.ThemeData.withFont(base: latin, fontFallback: [arabic]),
+        build: (_) => [
+          pw.Table(
+            columnWidths: const {0: pw.FlexColumnWidth(), 1: pw.FlexColumnWidth()},
+            border: const pw.TableBorder(
+              horizontalInside: pw.BorderSide(color: PdfColor.fromInt(0xFFE0E0EC), width: .5),
+              verticalInside: pw.BorderSide(color: PdfColor.fromInt(0xFFE0E0EC), width: .5),
+            ),
+            children: [
+              pw.TableRow(children: [cell(leftTitle.toUpperCase(), head: true), cell(rightTitle.toUpperCase(), head: true)]),
+              for (final (a, b) in pairs)
+                // Long paragraphs are split into lines so a row can break across pages.
+                for (final (x, y) in _rows(a, b)) pw.TableRow(children: [cell(x), cell(y)]),
+            ],
+          ),
+        ],
+      ),
+    );
+    return doc.save();
+  });
+}
+
+/// One table row per line of the longer side, so no single row is taller than a page.
+List<(String, String)> _rows(String a, String b) {
+  final la = a.split('\n'), lb = b.split('\n');
+  if (la.length <= 12 && lb.length <= 12 && a.length < 1600 && b.length < 1600) return [(a, b)];
+  final n = la.length > lb.length ? la.length : lb.length;
+  return [for (var i = 0; i < n; i++) (i < la.length ? la[i] : '', i < lb.length ? lb[i] : '')];
+}
+
 Future<Uint8List> textToPdf(String text, Fonts fonts, {bool letter = false, double fontSize = 12, double margin = 56, int align = 0}) {
   return Isolate.run(() {
     final latin = pw.Font.ttf(fonts.latin.buffer.asByteData());
@@ -242,6 +766,7 @@ Future<Uint8List> textToPdf(String text, Fonts fonts, {bool letter = false, doub
     final paragraphs = text.replaceAll('\r\n', '\n').split('\n');
     doc.addPage(
       pw.MultiPage(
+        maxPages: 5000, // the package default (20) made long texts, text-only repairs and translations fail
         pageFormat: letter ? PdfPageFormat.letter : PdfPageFormat.a4,
         margin: pw.EdgeInsets.all(margin),
         theme: pw.ThemeData.withFont(base: latin, fontFallback: [arabic]),

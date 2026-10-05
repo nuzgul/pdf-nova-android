@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/files/smart_category.dart';
+import 'package:pdf_nova/core/files/smart_category.dart';
 
 void main() {
   test('file names decide first', () {

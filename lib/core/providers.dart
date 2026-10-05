@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'ads/ad_provider.dart';
 import 'ads/consent_service.dart';
 import 'ads/monetization_coordinator.dart';
+import 'auth/account_sync.dart';
 import 'billing/ai_quota.dart';
 import 'billing/entitlement_service.dart';
 import 'config/app_config.dart';
@@ -12,7 +13,7 @@ import 'files/document_repository.dart';
 import 'settings/app_settings.dart';
 
 /// Overridden in bootstrap (and in tests with an in-memory DB).
-final databaseProvider = Provider<PaperlyDatabase>((ref) => throw UnimplementedError('override in bootstrap'));
+final databaseProvider = Provider<PdfNovaDatabase>((ref) => throw UnimplementedError('override in bootstrap'));
 
 final documentRepositoryProvider = Provider((ref) => DocumentRepository(ref.watch(databaseProvider)));
 final creditRepositoryProvider = Provider((ref) => CreditRepository(ref.watch(databaseProvider)));
@@ -63,5 +64,6 @@ final premiumProvider = StreamProvider<bool>((ref) => ref.watch(entitlementServi
 
 final aiQuotaProvider = Provider((ref) => AiQuota(ref.watch(databaseProvider)));
 
-/// Convenience: premium state resolved synchronously (false while loading).
-final isPremiumProvider = Provider<bool>((ref) => ref.watch(premiumProvider).value ?? false);
+/// Convenience: premium state resolved synchronously (false while loading). Local Play entitlement first; the optional
+/// account adds Pro only when the backend verified a purchase for it ([accountProProvider]).
+final isPremiumProvider = Provider<bool>((ref) => AppConfig.qaPro || (ref.watch(premiumProvider).value ?? false) || ref.watch(accountProProvider));

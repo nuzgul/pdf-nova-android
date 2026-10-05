@@ -1,12 +1,12 @@
 # Ads audit (2026-09-25)
 
-Report: "I used Paperly for a long time and exported at least four documents; no advertisement appeared."
+Report: "I used PDF NOVA for a long time and exported at least four documents; no advertisement appeared."
 
 ## What the code did (before the fix pass)
 
 | Area | Implementation | Finding |
 |---|---|---|
-| AdMob initialization | `ConsentService.gatherAndInitialize()` → UMP consent → `MobileAds.instance.initialize()`; called from `PaperlyApp` after the first frame **only if onboarding was already finished at launch** (`lib/app/app.dart`). | **Root cause 3.** The first session (the one where the user finishes onboarding) never gathered consent nor initialized the SDK, so every ad request in that session was skipped (`canRequestAds() == false`). |
+| AdMob initialization | `ConsentService.gatherAndInitialize()` → UMP consent → `MobileAds.instance.initialize()`; called from `PdfNovaApp` after the first frame **only if onboarding was already finished at launch** (`lib/app/app.dart`). | **Root cause 3.** The first session (the one where the user finishes onboarding) never gathered consent nor initialized the SDK, so every ad request in that session was skipped (`canRequestAds() == false`). |
 | Test ad IDs | `AppConfig`: debug → Google test units; release → only `--dart-define` ids, otherwise ads **disabled**. The phone test build was given the official test units. | OK. |
 | Consent | UMP request on startup (see above); rewarded sheet re-gathers if needed. | OK once it runs. |
 | Interstitial policy | `shouldShowInterstitial`: `maximumInterstitialsPerSession = 1`, `minimumExportsBetweenInterstitials = 1 000 000`, `initialInterstitialEnabled = true`. | **Root cause 1.** By design (old spec) the app showed **one interstitial per install, ever**, after the first export. |

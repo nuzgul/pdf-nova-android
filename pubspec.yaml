@@ -1,5 +1,5 @@
-name: paperly
-description: "Paperly - PDF reader, scanner, editor and AI document assistant"
+name: pdf_nova
+description: "PDF NOVA - PDF reader, scanner, editor and AI document assistant"
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
 version: 1.0.0+1
@@ -44,6 +44,22 @@ dependencies:
   pdfium_dart: ^0.3.1
   ffi: ^2.2.0
   local_auth: ^3.0.2
+  google_mlkit_translation: ^0.15.1
+  cryptography: ^2.9.0
+  glint_audio_pure: ^0.6.2
+  barcode: 2.2.9
+  firebase_core: ^4.15.0
+  firebase_auth: ^6.7.0
+  google_sign_in: ^7.2.0
+  flutter_appauth: ^12.1.0
+  flutter_secure_storage: ^11.2.0
+
+
+# Vendored CameraX implementation (third_party/camera_android_camerax/PATCHES.md): ResolutionPreset.max no longer
+# makes the ImageAnalysis stream "highest available"; the live scanner analyses a bounded 4:3 stream instead.
+dependency_overrides:
+  camera_android_camerax:
+    path: third_party/camera_android_camerax
 
 dev_dependencies:
   flutter_test:
@@ -62,13 +78,15 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
-    - assets/branding/logo_layer.png
+    - assets/branding/logo.png
     - assets/tessdata/
     - assets/fonts/NotoNaskhArabic-Regular.ttf
     - assets/fonts/ArabicTextLayer.ttf # OCR text layer only (see searchable_pdf.dart)
     - assets/fonts/Inter-Regular.ttf
     - assets/fonts/Inter-OFL.txt
     - assets/fonts/hf/LICENSES.txt
+    - assets/fonts/nova/ # editor / Office->PDF font registry (tool/fonts/build_fonts.py); licences in nova/LICENSES.txt
+    - assets/fonts/OpenDyslexic-OFL.txt
   fonts:
     - family: Inter
       fonts:
@@ -79,6 +97,12 @@ flutter:
         - asset: assets/fonts/Inter-SemiBold.ttf
           weight: 600
         - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
+    # Reading mode "Dyslexic" font (SIL OFL 1.1, assets/fonts/OpenDyslexic-OFL.txt).
+    - family: OpenDyslexic
+      fonts:
+        - asset: assets/fonts/OpenDyslexic-Regular.otf
+        - asset: assets/fonts/OpenDyslexic-Bold.otf
           weight: 700
     # Header & Footer fonts (preview and PDF export). Licences: assets/fonts/hf/LICENSES.txt
     - family: HfArimo
@@ -118,7 +142,7 @@ flutter_launcher_icons:
   image_path: assets/branding/icon.png
   adaptive_icon_background: assets/branding/icon_background.png
   adaptive_icon_foreground: assets/branding/icon_foreground.png
-  adaptive_icon_monochrome: assets/branding/icon_foreground.png
+  adaptive_icon_monochrome: assets/branding/icon_monochrome.png
   min_sdk_android: 24
 
 flutter_native_splash:
@@ -129,7 +153,7 @@ flutter_native_splash:
     color: "#FAF8FF"
     color_dark: "#0B0F19"
     image: assets/branding/splash_android12.png
-    icon_background_color: "#EEEBFF"
-    icon_background_color_dark: "#EEEBFF"
+    icon_background_color: "#2316A5"
+    icon_background_color_dark: "#2316A5"
   ios: false
   web: false

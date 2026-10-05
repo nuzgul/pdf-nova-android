@@ -7,7 +7,7 @@ import '../../core/utilities/l10n_x.dart';
 /// Asks for a PDF password and verifies it with PDFium before returning it. The password lives only in
 /// memory for the current screen; it is never stored or logged. No guessing/bypass is attempted.
 Future<String?> askPdfPassword(BuildContext context, String path, {String? title}) {
-  return showPaperlySheet<String>(
+  return showPdfNovaSheet<String>(
     context,
     builder: (_) => _PasswordSheet(path: path, title: title),
   );
@@ -57,7 +57,7 @@ class _PasswordSheetState extends State<_PasswordSheet> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return PaperlySheetBody(
+    return PdfNovaSheetBody(
       icon: Icons.lock_outline_rounded,
       title: widget.title ?? l.passwordTitle,
       message: l.passwordBody,
@@ -78,8 +78,8 @@ class _PasswordSheetState extends State<_PasswordSheet> {
           ),
         ),
       ),
-      primary: PaperlyPrimaryButton(label: l.commonOpen, loading: _checking, icon: Icons.lock_open_rounded, onPressed: _submit),
-      secondary: PaperlySecondaryButton(label: l.commonCancel, onPressed: () => Navigator.pop(context)),
+      primary: PdfNovaPrimaryButton(label: l.commonOpen, loading: _checking, icon: Icons.lock_open_rounded, onPressed: _submit),
+      secondary: PdfNovaSecondaryButton(label: l.commonCancel, onPressed: () => Navigator.pop(context)),
     );
   }
 }

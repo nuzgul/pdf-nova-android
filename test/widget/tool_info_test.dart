@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/design_system/design_system.dart';
-import 'package:paperly/features/tools/tool_info_sheet.dart';
-import 'package:paperly/features/tools/tool_registry.dart';
-import 'package:paperly/features/tools/tool_search.dart';
-import 'package:paperly/l10n/generated/app_localizations.dart';
+import 'package:pdf_nova/core/design_system/design_system.dart';
+import 'package:pdf_nova/features/tools/tool_info_sheet.dart';
+import 'package:pdf_nova/features/tools/tool_registry.dart';
+import 'package:pdf_nova/features/tools/tool_search.dart';
+import 'package:pdf_nova/l10n/generated/app_localizations.dart';
 
 Widget _app(Widget home) => ProviderScope(
   child: MaterialApp(
-    theme: buildPaperlyTheme(Brightness.light),
+    theme: buildPdfNovaTheme(Brightness.light),
     localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
     supportedLocales: AppLocalizations.supportedLocales,
     home: home,
@@ -58,7 +58,7 @@ void main() {
     await t.pumpWidget(
       _app(
         Scaffold(
-          body: PaperlyToolRow(
+          body: PdfNovaToolRow(
             icon: Icons.view_day_outlined,
             color: Colors.indigo,
             title: 'Header & Footer',

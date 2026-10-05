@@ -35,9 +35,9 @@ These are the pre-existing 9 plus 3 new. The new ones cover:
 | Check | Result |
 |---|---|
 | First run: onboarding → UMP consent + Mobile Ads init in the same session (audit root cause 3) | ✅ logcat shows UMP + SDK after Skip |
-| Top bar: "Paperly" + ✦ UPGRADE (sparkles seen), no section name; "Paperly, Home" semantics | ✅ |
+| Top bar: "PDF NOVA" + ✦ UPGRADE (sparkles seen), no section name; "PDF NOVA, Home" semantics | ✅ |
 | Home: "Tasks & Deadlines" chip | ✅ |
-| Settings: "Default save location · Paperly library ›" one row; AI FEATURES: Cloud AI · Not configured ›, Local document search · Available ✓, explanation, "Data retention policy ›", "No training on your files"; temp size readout; no developer diagnostics in release | ✅ |
+| Settings: "Default save location · PDF NOVA library ›" one row; AI FEATURES: Cloud AI · Not configured ›, Local document search · Available ✓, explanation, "Data retention policy ›", "No training on your files"; temp size readout; no developer diagnostics in release | ✅ |
 | Tools search "shrink" → Compress PDF only | ✅ |
 | Interstitial, session rule: none at a tab switch after ~15 s; Google test interstitial at the first tab switch after 30 s; none again that session | ✅ |
 | Interstitial, count rule: Text → PDF ×3, none after Done #1/#2, test interstitial after Done #3, never before the save finished; #5 (PDF → DOCX) showed one on Back | ✅ |
@@ -55,7 +55,7 @@ These are the pre-existing 9 plus 3 new. The new ones cover:
 - **Business-card OCR of a real card**, **PPTX output opened in PowerPoint / Google Slides**, **dark mode and RTL (Arabic) layout passes**, **tablet layout**.
 - **Cloud AI and cloud conversion end to end.** No provider key or backend exists in this environment. The HTTP layer, schemas and validation are tested with a mock transport and a local backend smoke test.
 - **Play Billing** (needs Play Console products).
-- The final arm64 APK (`dist/Paperly-1.0.0-test-arm64.apk`) can't be installed on the x86_64 emulator. The same code was verified as the arm64+x64 build; the only later change (Office MIME/labels/open) is unit-tested.
+- The final arm64 APK (`dist/PDF NOVA-1.0.0-test-arm64.apk`) can't be installed on the x86_64 emulator. The same code was verified as the arm64+x64 build; the only later change (Office MIME/labels/open) is unit-tested.
 
 # UX and feature-quality pass (2026-09-26)
 
@@ -68,7 +68,7 @@ These are the pre-existing 9 plus 3 new. The new ones cover:
 | PowerPoint 16 (COM) | converted PPTX: 2 A4 slides, page picture + editable text boxes with source fonts/sizes/bold |
 | Live backend | `study` (compare TCP/UDP) and `study_assess` answer correctly; `/v1/convert/capabilities` empty until Adobe keys are set |
 
-Release APK checks on the emulator (x86_64 release build): splash intro with wordmark; tool cards two lines + info buttons (own TalkBack nodes) + info sheet; Popular Tools order; Header & Footer 3 zones with live preview, applied and saved to `Documents/Paperly/PDF` (file listed with adb, success message "Saved to Documents/Paperly/PDF"); Sign PDF large pad, vertical strokes don't scroll, Place → placing layout with handles, drag moves, Delete → back to the pad; Redact preview box draw/select/Delete/"Apply 1 redaction". Found and fixed during this run: resize handles on boxes that are small on screen picked the wrong handle (box collapsed); grid card badge overlapped the info icon; grid descriptions cut at two lines.
+Release APK checks on the emulator (x86_64 release build): splash intro with wordmark; tool cards two lines + info buttons (own TalkBack nodes) + info sheet; Popular Tools order; Header & Footer 3 zones with live preview, applied and saved to `Documents/PDF NOVA/PDF` (file listed with adb, success message "Saved to Documents/PDF NOVA/PDF"); Sign PDF large pad, vertical strokes don't scroll, Place → placing layout with handles, drag moves, Delete → back to the pad; Redact preview box draw/select/Delete/"Apply 1 redaction". Found and fixed during this run: resize handles on boxes that are small on screen picked the wrong handle (box collapsed); grid card badge overlapped the info icon; grid descriptions cut at two lines.
 
 Not verified on a device this time: Add Link text selection by hand, AI Study screen end to end in the app, live camera scanning, Android 7–9 folder picker.
 
@@ -80,17 +80,17 @@ Not verified on a device this time: Add Link text selection by hand, AI Study sc
 | `flutter analyze` | clean |
 | Host unit + widget tests | **223 passed**. New: `pdf_to_office_fidelity_test.dart` (side-by-side blocks, shapes behind text, borderless tables on the PDF's columns, right-aligned amounts, tab stops, European amounts in Excel, and end to end through the host PDFium library: coloured band, amounts table, layout grid, transparent signature), `insights_test.dart` (prompt/schema, one request per short document, whole-document coverage + merge, invented pages dropped, empty results), `show_in_folder_test.dart` (button only when the file is in the visible folder; opens that folder), header/footer: every font in regular and bold exported and read back with its font name, Popular Tools without Compress/Split |
 | PDF → Word acceptance (Word 16 via COM, read-only) | the Kachouri invoice (from the screenshots) converted by the app's converter: green area, grey box, rules, header grid (address beside invoice details), items table, totals, bank lines and stamp at their places, fonts/sizes/colours; Word opens it without repair (1 page, shapes, tables in text boxes). A generated text report (heading band, justified paragraphs, shaded table, "Page X of Y" footer): 2 pages as in the PDF, paragraphs reflow, amounts right-aligned |
-| PDF → Word on the device (emulator) | the signed invoice converted on the phone → `Documents/Paperly/Word/FACTURE_test signed.docx`, rendered in Word: same layout as on the PC, the drawn signature transparent (no black box) |
+| PDF → Word on the device (emulator) | the signed invoice converted on the phone → `Documents/PDF NOVA/Word/FACTURE_test signed.docx`, rendered in Word: same layout as on the PC, the drawn signature transparent (no black box) |
 | Live backend | `insights` people / timeline / terms answer with chunk (page) references; timeline dates quoted as written after a prompt fix; `/v1/convert/capabilities` still empty (no converter configured) |
-| Release APK | `dist/Paperly-1.0.0-release-arm64.apk` signed with the upload key (`CN=Paperly Upload Key`, APK Signature Scheme v2), targetSdk 36, not debuggable, arm64-v8a only, no FOREGROUND_SERVICE |
+| Release APK | `dist/PDF NOVA-1.0.0-release-arm64.apk` signed with the upload key (`CN=PDF NOVA Upload Key`, APK Signature Scheme v2), targetSdk 36, not debuggable, arm64-v8a only, no FOREGROUND_SERVICE |
 
 Emulator checks (x86_64 release build, same signing): splash wordmark; Home Quick Actions exactly Scan, Open PDF,
 Sign, Edit PDF, Extract Pages, all five on screen; Popular Tools without Compress/Split; Sign PDF → "Saved to
-Documents/Paperly/Signed" → file present in `/sdcard/Documents/Paperly/Signed` (488 KB) → **Show in folder** opens the
-system Files app at Documents › Paperly › Signed; Header & Footer: tapping Text scrolls to "Enter footer text",
+Documents/PDF NOVA/Signed" → file present in `/sdcard/Documents/PDF NOVA/Signed` (488 KB) → **Show in folder** opens the
+system Files app at Documents › PDF NOVA › Signed; Header & Footer: tapping Text scrolls to "Enter footer text",
 focuses it and opens the keyboard; the font picker shows each font in its own face; Montserrat Bold in the preview
-and in the exported PDF (`Documents/Paperly/PDF`, font read back from the file); Document Insights: all 8 actions
-shown with Paperly AI on; People & organizations, Document timeline and Key terms & clauses return items with
+and in the exported PDF (`Documents/PDF NOVA/PDF`, font read back from the file); Document Insights: all 8 actions
+shown with PDF NOVA AI on; People & organizations, Document timeline and Key terms & clauses return items with
 "Page N" links on the invoice. Found and fixed: an empty insight result showed an error; the fifth quick action was
 cut off at 412 dp; the Bold chip stretched full width; floating tables pushed nearby text in Word (now text boxes).
 
@@ -120,7 +120,7 @@ Host (`flutter test`):
 - `test/widget/sign_ux_test.dart`: no reserved pad space, Draw grows the panel smoothly, placing contracts it,
   short screens scroll the panel; strokes never scroll the page.
 - `test/widget/text_wrap_audit_test.dart`: Home, Files, Tools, Settings, Premium in en/fr/ar/es/de/it at 320 dp
-  (100 %, 130 %), 360 dp (100 %, 130 %, 160 %) and 412 dp with Paperly's real fonts: no word broken across lines,
+  (100 %, 130 %), 360 dp (100 %, 130 %, 160 %) and 412 dp with PDF NOVA's real fonts: no word broken across lines,
   no overflow.
 
 Emulator (Pixel-class x86_64, API 35):
@@ -134,3 +134,36 @@ Emulator (Pixel-class x86_64, API 35):
 - Panel ad: requested ~3 min after launch, and retried every ~65 s after failures (not every 5 s). **Not seen
   rendered**: this emulator's Google Play services are too old and Google rejects native test ads there ("Click
   actions were not properly specified"). Check the panel on a real phone.
+
+# Round 6 — performance, large documents, temp files, app size (2026-10-03, perf worker)
+
+All numbers below are measured, before → after, on the same machine. "Host" = `flutter test` on Windows with the real
+PDFium library; "emulator" = the x86_64 Android emulator (software-rendered GPU, so raster times are pessimistic and
+only comparable with each other). No physical phone was available.
+
+## Host budgets (`test/widget/perf_budget_test.dart`, `large_pdf_viewer_test.dart`, `thumbnail_cache_test.dart`)
+
+| What | Before | After |
+|---|---|---|
+| 10 viewer page-position saves (page turns) → element rebuilds on Home + Files | 18,430 (+ library-size disk walk, folder counts, Vault Sync scheduled) | 0 |
+| Opening a document → element rebuilds on Home + Files | 1,758 | 1,158 (the Files list itself must reorder) |
+| A learned hint / night reading (settings that aren't theme) → rebuilds | 930 / 103 (whole app) | 2 / 2 |
+| 1 s of ambient background motion → re-recordings of the static background picture | 20 | 0 |
+| Search across 150 pages → element rebuilds | 71,898 (whole viewer screen rebuilt per searched page) | ~47,000–49,500 (pdfrx's own per-page repaint; viewer widget and dock < 10) |
+| 12 page changes while scrolling a 150-page PDF → rebuilds | 3,570 (PdfViewer and dock rebuilt each time) | 2,070 (PdfViewer 0, dock 0) |
+| Home / Files row thumbnail after rendering | never shown until the row was recreated (the cache future waited for itself) | shown as soon as rendered |
+| Thumbnail disk cache | one PNG per document *version*, never removed | one PNG per document |
+
+150-page fixture (`integration_test/large_pdf_fixture.dart`: 3.8 MB, text pages with chapters and tables, a photo every
+6th page, a scanned page every 9th, a word only on page 140), host viewer: ready in 0.4–0.75 s; thumbnail sheet builds
+9 of 150 cells and never more than 40 while scrolling the whole grid; thumbnail → page 140; Go to page 120; search finds
+the single match on page 140. Measured limit: the Reading Mode headings scan holds pdfrx's single PDFium worker for the
+whole document (1.1–4.9 s on the host), so a page turned meanwhile waits 0.8–4.6 s (2–4 ms otherwise) — request filed
+to scan in batches of 16 pages.
+
+## Temp files (`test/core/temp_purge_audit_test.dart`)
+
+Auto-purge (24 h) and Settings → Clear on a folder where the library and every other kind of user data sit next to the
+temp folders: only temporary files go; documents (files + rows), exports, signatures, study sets, the autofill profile,
+certificates, the vault, offline OCR data, thumbnails and other plugins' caches stay. Leaks fixed: share_plus copies of
+the last shared files, failed web → PDF temp files, one thumbnail per document version.

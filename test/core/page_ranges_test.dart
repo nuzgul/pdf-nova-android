@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/pdf/page_ranges.dart';
+import 'package:pdf_nova/core/pdf/page_ranges.dart';
 
 void main() {
   test('spec example 1-3,5,8-12', () {

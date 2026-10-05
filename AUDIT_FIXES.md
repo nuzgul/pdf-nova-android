@@ -1,11 +1,11 @@
-# Paperly — audit & fixes tracker
+# PDF NOVA — audit & fixes tracker
 
 Legend: `[ ]` Pending · `[~]` In progress · `[x]` Fixed (verified) · `[!]` Blocked (external credential/service)
 
 Baseline (2026-09-25, before any change): `flutter analyze` clean · 61 unit/widget tests pass · git checkpoint
 `7a30f51` · emulator engine suite 9/9 (last run 2026-09-24).
 **After the pass:** analyze clean · **131** host tests · **12/12** engine tests on the emulator · release APK checked on the
-emulator (`docs/TEST_REPORT.md`). Final phone build: `dist/Paperly-1.0.0-test-arm64.apk` (Google test ad units).
+emulator (`docs/TEST_REPORT.md`). Final phone build: `dist/PDF NOVA-1.0.0-test-arm64.apk` (Google test ad units).
 Supporting docs: `docs/AI_CURRENT_STATE.md`, `docs/ADS_AUDIT.md`, `docs/FEATURE_MATRIX.md`.
 
 Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · **Status** · **Tests**.
@@ -51,7 +51,7 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
 
 ### 9–10 · Provider abstraction; no keys in the APK
 - **Now:** single `AiDocumentService` + `RemoteAiService` (backend only).
-- **Done:** `AiProvider` (summarize, extractTasks, askDocument, translate, generateStudyMaterial, askAcrossDocuments) with `LocalAnalysisProvider` (offline) and `CloudAiProvider` over an `AiTransport`: `BackendTransport` (production: App → HTTPS → Paperly backend → model), `DirectDevTransport` for Anthropic (Messages API, `claude-opus-5`, `fallbacks: "default"`, refusal handled) / OpenAI / Gemini (**debug builds only**: `DevAiConfig` is a compile-time constant that is empty in release, so a key can't end up in a release APK even if the define is passed), and `MockAiTransport` for tests. Keys never go in URLs (Gemini uses a header).
+- **Done:** `AiProvider` (summarize, extractTasks, askDocument, translate, generateStudyMaterial, askAcrossDocuments) with `LocalAnalysisProvider` (offline) and `CloudAiProvider` over an `AiTransport`: `BackendTransport` (production: App → HTTPS → PDF NOVA backend → model), `DirectDevTransport` for Anthropic (Messages API, `claude-opus-5`, `fallbacks: "default"`, refusal handled) / OpenAI / Gemini (**debug builds only**: `DevAiConfig` is a compile-time constant that is empty in release, so a key can't end up in a release APK even if the define is passed), and `MockAiTransport` for tests. Keys never go in URLs (Gemini uses a header).
 - **Status:** [x] · **Tests:** `ai_provider_test.dart` (no provider without credentials; malformed output rejected)
 
 ### 11 · Exact setup requirements
@@ -74,7 +74,7 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
 ### 16–18 · Office ↔ PDF disabled
 - **Now:** both tools greyed out; only an HTTP client to a server that doesn't exist.
 - **Cause:** no local converter; availability gated on the AI base URL.
-- **Done:** `DocumentConversionProvider` with `capability(from, to) → Fidelity`. **On-device, no upload:** DOCX→PDF, XLSX→PDF, PPTX→PDF (basic layout: text, headings, bold/italic, bullets, tables, images, slides), PDF→DOCX (editable text only), PDF→XLSX (detected tables, one sheet per page), PDF→PPTX (one slide per page, as pictures). **Paperly Cloud** (`RemoteDocumentConversionProvider`, after consent): DOC/XLS/PPT/ODT/ODS/ODP/RTF→PDF and high-fidelity DOCX/XLSX/PPTX→PDF via Gotenberg (LibreOffice). What each direction keeps is shown before converting. PDF→Office is *not* claimed as high fidelity: LibreOffice can't rebuild editable Office files from PDF (see `docs/CONVERSION_ARCHITECTURE.md`). Tools are always clickable; cloud-only directions without a backend say "This conversion requires Paperly Cloud." (+ Configure / Learn more in debug builds). The Office tool badge changed from "Cloud" to "On-device". Also: release builds now forbid cleartext HTTP on every Android version (debug allows it for a local backend); Web-to-PDF upgrades `http://` to `https://`.
+- **Done:** `DocumentConversionProvider` with `capability(from, to) → Fidelity`. **On-device, no upload:** DOCX→PDF, XLSX→PDF, PPTX→PDF (basic layout: text, headings, bold/italic, bullets, tables, images, slides), PDF→DOCX (editable text only), PDF→XLSX (detected tables, one sheet per page), PDF→PPTX (one slide per page, as pictures). **PDF NOVA Cloud** (`RemoteDocumentConversionProvider`, after consent): DOC/XLS/PPT/ODT/ODS/ODP/RTF→PDF and high-fidelity DOCX/XLSX/PPTX→PDF via Gotenberg (LibreOffice). What each direction keeps is shown before converting. PDF→Office is *not* claimed as high fidelity: LibreOffice can't rebuild editable Office files from PDF (see `docs/CONVERSION_ARCHITECTURE.md`). Tools are always clickable; cloud-only directions without a backend say "This conversion requires PDF NOVA Cloud." (+ Configure / Learn more in debug builds). The Office tool badge changed from "Cloud" to "On-device". Also: release builds now forbid cleartext HTTP on every Android version (debug allows it for a local backend); Web-to-PDF upgrades `http://` to `https://`.
 - **Files:** `lib/core/conversion/{conversion_provider,ooxml,office_render}.dart`, `web_office_screens.dart`, `tool_registry.dart`, `backend/`, manifests.
 - **Status:** [x] on-device (host-tested; DOCX/XLSX validated with python-docx/openpyxl); [~] PPTX output to open in PowerPoint/Slides during device testing; [!] cloud directions need the backend · **Tests:** `test/core/ooxml_test.dart`
 
@@ -83,7 +83,7 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
 
 ### 19–20 · Settings rows wrap
 - **Now:** "Data retention policy" + "No training on your files" tag share one row → wraps; "Default save location" value + "On-device" tag wraps.
-- **Fix:** separate single-line rows: "Data retention policy ›" and "No training on your files ✓"; `PaperlySettingsTile` values are one line with ellipsis (max 38% width). "Default save location" now has a real choice: *Paperly library* or *Library + Downloads* (MediaStore copy to `Download/Paperly`, Android 10+, best effort after every successful save).
+- **Fix:** separate single-line rows: "Data retention policy ›" and "No training on your files ✓"; `PdfNovaSettingsTile` values are one line with ellipsis (max 38% width). "Default save location" now has a real choice: *PDF NOVA library* or *Library + Downloads* (MediaStore copy to `Download/PDF NOVA`, Android 10+, best effort after every successful save).
 - **Files:** `settings_screen.dart`, `surfaces.dart`, `app_settings.dart`, `tool_scaffold.dart`, `platform_bridge.dart`, `MainActivity.kt`.
 - **Status:** [x] verified in the release APK (one-line rows, ellipsis) · **Tests:** full suite green
 
@@ -100,8 +100,8 @@ Each entry: **Now** (current behavior) · **Cause** · **Fix** · **Files** · *
 - **Status:** [x] · **Tests:** `test/core/search_test.dart` (merge/combine/shrink/scan/ocr/sign, cross-language, accents, ranking)
 
 ### 26–27 · Top bar: remove section names, add animated UPGRADE CTA
-- **Now:** "Paperly / Home".
-- **Fix:** section names removed (kept as the screen-reader heading); `PaperlyUpgradeCta` ✦ UPGRADE pill → `/premium`, 4–5 sparkles every 3–6 s, none with reduced motion or on offstage tabs, 48 dp target; Premium users see the PRO badge. `MainTopBar` wires all four tabs.
+- **Now:** "PDF NOVA / Home".
+- **Fix:** section names removed (kept as the screen-reader heading); `PdfNovaUpgradeCta` ✦ UPGRADE pill → `/premium`, 4–5 sparkles every 3–6 s, none with reduced motion or on offstage tabs, 48 dp target; Premium users see the PRO badge. `MainTopBar` wires all four tabs.
 - **Files:** `upgrade_cta.dart`, `surfaces.dart`, `main_top_bar.dart`, 4 tab screens.
 - **Status:** [x] verified in the release APK (sparkles captured in a screenshot) · **Tests:** `test/widget/top_bar_test.dart`
 

@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/design_system/design_system.dart';
+import 'package:pdf_nova/core/design_system/design_system.dart';
 
 void main() {
   Widget app({required bool reduceMotion, required VoidCallback onUpgrade}) => MaterialApp(
-    theme: buildPaperlyTheme(Brightness.light),
+    theme: buildPdfNovaTheme(Brightness.light),
     home: MediaQuery(
       data: MediaQueryData(size: const Size(360, 800), disableAnimations: reduceMotion),
       child: Scaffold(
-        appBar: PaperlyTopBar(
+        appBar: PdfNovaTopBar(
           section: 'Home',
-          cta: PaperlyUpgradeCta(label: 'UPGRADE', semanticLabel: 'Upgrade to Paperly Premium', onPressed: onUpgrade),
+          cta: PdfNovaUpgradeCta(label: 'UPGRADE', semanticLabel: 'Upgrade to PDF NOVA Premium', onPressed: onUpgrade),
           onSearch: () {},
           onProfile: () {},
         ),
@@ -18,13 +18,13 @@ void main() {
     ),
   );
 
-  testWidgets('top bar shows the brand and UPGRADE, not the section name; CTA opens premium', (t) async {
+  testWidgets('top bar shows the brand, the section (Stitch) and UPGRADE; CTA opens premium', (t) async {
     var taps = 0;
     await t.pumpWidget(app(reduceMotion: false, onUpgrade: () => taps++));
-    expect(find.text('Paperly'), findsOneWidget);
-    expect(find.text('Home'), findsNothing);
-    expect(find.bySemanticsLabel('Paperly, Home'), findsOneWidget, reason: 'section stays the screen-reader heading');
-    expect(t.getSize(find.byType(PaperlyUpgradeCta)).height, greaterThanOrEqualTo(48));
+    expect(find.text('PDF NOVA'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.bySemanticsLabel('PDF NOVA, Home'), findsOneWidget, reason: 'section stays the screen-reader heading');
+    expect(t.getSize(find.byType(PdfNovaUpgradeCta)).height, greaterThanOrEqualTo(48));
     await t.tap(find.text('UPGRADE'));
     expect(taps, 1);
     await t.pump(const Duration(seconds: 7)); // a sparkle burst runs without throwing

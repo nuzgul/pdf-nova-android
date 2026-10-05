@@ -2,7 +2,7 @@
 
 ## 1. Why the manually installed APK was blocked
 
-Evidence, from `apksigner verify --print-certs` on the APK that was installed (`dist/Paperly-1.0.0-cloud-arm64.apk`,
+Evidence, from `apksigner verify --print-certs` on the APK that was installed (`dist/PDF NOVA-1.0.0-cloud-arm64.apk`,
 built before this audit):
 
 ```
@@ -40,12 +40,12 @@ Nothing in the app's code, permissions or behaviour caused the block; Play Prote
 
 | Area | Before | Now |
 |---|---|---|
-| Release signing | silent fallback to the debug key | upload key required: `android/key.properties` → `C:/Users/NazGouL/.paperly/keys/paperly-upload.jks` (RSA 4096, alias `upload`, PKCS12). A release build without it **stops** with a message; `PAPERLY_DEBUG_SIGNED_RELEASE=1` allows a local debug-signed test build only |
+| Release signing | silent fallback to the debug key | upload key required: `android/key.properties` → `C:/Users/NazGouL/.paperly/keys/paperly-upload.jks` (RSA 4096, alias `upload`, PKCS12). A release build without it **stops** with a message; `PDFNOVA_DEBUG_SIGNED_RELEASE=1` allows a local debug-signed test build only |
 | targetSdk | `flutter.targetSdkVersion` (36 today, could drift) | **36** fixed (Android 16, required for Play submissions from 31 Aug 2026); compileSdk 37; minSdk 24 |
 | ABIs | phone APK also carried x86_64 copies of ML Kit / Tesseract / Leptonica (20.6 MB) | an APK carries only the ABIs it's built for; the AAB carries arm64-v8a + x86_64 and Play delivers one per device |
 | Dart symbols | inside `libapp.so` | `--split-debug-info=build/symbols` (upload the symbols to Play for crash stack traces; `build/symbols` is git-ignored) |
-| `FOREGROUND_SERVICE` | merged in by WorkManager (ads SDK) | removed (`tools:node="remove"`); Paperly runs no foreground service, so Play's foreground-service declaration isn't needed |
-| "Open with Paperly" | accepted `content://` and `file://` | `content://` only: a `file://` path from another app could point into Paperly's private storage |
+| `FOREGROUND_SERVICE` | merged in by WorkManager (ads SDK) | removed (`tools:node="remove"`); PDF NOVA runs no foreground service, so Play's foreground-service declaration isn't needed |
+| "Open with PDF NOVA" | accepted `content://` and `file://` | `content://` only: a `file://` path from another app could point into PDF NOVA's private storage |
 | `.gitignore` | keystores, key.properties | also `.env*`, wrangler `.dev.vars`, `*.pem`, `*.p12`, `*.pfx`, `*service-account*.json`, `*-credentials.json` |
 
 **Back up now:** `C:\Users\NazGouL\.paperly\keys\paperly-upload.jks` and `android\key.properties` (it holds the
@@ -58,12 +58,12 @@ first upload; after that, keep using the same one.
 
 Declared in the final (merged) release manifest:
 
-| Permission | Why Paperly needs it |
+| Permission | Why PDF NOVA needs it |
 |---|---|
 | `INTERNET`, `ACCESS_NETWORK_STATE` | opt-in AI, cloud conversion, ads, billing; core PDF tools work offline |
 | `CAMERA` | document scanner (asked when the scanner opens; `uses-feature camera required=false`) |
-| `USE_BIOMETRIC` | optional Biometric app lock (Settings → Privacy & Security); the system prompt does the check, Paperly stores no biometric data (normal permission, no dialog) |
-| `com.android.vending.BILLING` | Paperly Pro purchases |
+| `USE_BIOMETRIC` | optional Biometric app lock (Settings → Privacy & Security); the system prompt does the check, PDF NOVA stores no biometric data (normal permission, no dialog) |
+| `com.android.vending.BILLING` | PDF NOVA Pro purchases |
 | `com.google.android.gms.permission.AD_ID` | AdMob (declare "uses advertising ID: yes, for advertising" in Play Console) |
 | `ACCESS_ADSERVICES_AD_ID`, `_ATTRIBUTION`, `_TOPICS` | Privacy Sandbox APIs of the AdMob SDK (normal permissions) |
 | `WAKE_LOCK` | WorkManager, used by the ads SDK |
@@ -85,11 +85,11 @@ phone permissions. Files come in through the system picker and go out through Me
 | Backup | `allowBackup=false`, data extraction rules exclude app data |
 | WebView (Web → PDF) | JavaScript on (pages need it), **no** JS bridge, file and content access off, the page is only printed to PDF |
 | FileProviders | share_plus and printing providers: not exported, grant per share, limited to their cache folders |
-| Storage | no broad storage permission; MediaStore for Documents/Paperly, SAF for a picked folder |
+| Storage | no broad storage permission; MediaStore for Documents/PDF NOVA, SAF for a picked folder |
 | Secrets in the app | none. No AI, Adobe or conversion credentials in code or `--dart-define`s. `DevAiConfig` direct keys are compiled out of release builds (`kReleaseMode`) |
 | Secrets in git | full history scanned (API-key patterns, private keys, passwords, keystores, env files): **nothing committed** |
 | Dependencies | all direct dependencies at their latest versions (`flutter pub outdated`, 2026-09-26) |
-| Backend | the app talks only to the Paperly backend; provider keys (Groq, Adobe, Gotenberg) are Worker secrets. Per-IP rate limit, request-size limits, timeouts, nothing logged or stored |
+| Backend | the app talks only to the PDF NOVA backend; provider keys (Groq, Adobe, Gotenberg) are Worker secrets. Per-IP rate limit, request-size limits, timeouts, nothing logged or stored |
 
 **Backend gap to close before a large launch:** the backend can't yet tell the real app from a script calling the
 same URL (a token inside an APK can be extracted, so it isn't a secret). The fix is **Play Integrity API**
@@ -101,8 +101,8 @@ calls the AI/conversion provider. It needs the app on Play and a Google Cloud pr
 | Build | Size | Notes |
 |---|---|---|
 | Old phone APK (arm64) | 84.3 MB | contained 20.6 MB of x86_64 libraries (emulator only) |
-| **Phone APK, arm64** (`dist/Paperly-1.0.0-release-arm64.apk`) | **63.3 MB** on disk | native libraries are stored uncompressed (Android maps them directly); about **35 MB** compressed |
-| **App bundle** (`dist/Paperly-1.0.0-release.aab`) | **87.8 MB** | includes 28.2 MB of native debug symbols and 4.9 MB of R8 mapping (kept by Play for crash reports, never downloaded) and both ABIs. A phone downloads ≈ 35 MB |
+| **Phone APK, arm64** (`dist/PDF NOVA-1.0.0-release-arm64.apk`) | **63.3 MB** on disk | native libraries are stored uncompressed (Android maps them directly); about **35 MB** compressed |
+| **App bundle** (`dist/PDF NOVA-1.0.0-release.aab`) | **87.8 MB** | includes 28.2 MB of native debug symbols and 4.9 MB of R8 mapping (kept by Play for crash reports, never downloaded) and both ABIs. A phone downloads ≈ 35 MB |
 
 Largest parts of an arm64 install: Dart code 14.8 MB, ML Kit Latin OCR 11 MB, Flutter engine 11.7 MB, PDFium 6.4
 MB, Tesseract + Leptonica (Arabic OCR) 7.9 MB, Tesseract language data 5.5 MB (2.7 MB compressed), fonts 2.9 MB.
@@ -113,25 +113,25 @@ Further savings, not done because they change behaviour:
   phones without Google services).
 - **Tesseract/Arabic OCR as a Play Feature Delivery module**, downloaded when someone first scans Arabic: −13 MB for
   everyone else.
-Google Play's limit is 200 MB compressed download for the base module, far above Paperly.
+Google Play's limit is 200 MB compressed download for the base module, far above PDF NOVA.
 
 ## 6. Build commands
 
 ```bash
 # Phone APK for testing (arm64), test ads
 flutter build apk --release --target-platform android-arm64 --split-debug-info=build/symbols \
-  --dart-define=PAPERLY_API_BASE_URL=https://paperly-api.paperly-api-worker.workers.dev \
-  --dart-define=PAPERLY_AI_MAX_CHARS=9000 \
-  --dart-define=PAPERLY_ADMOB_REWARDED_ID=ca-app-pub-3940256099942544/5224354917 \
-  --dart-define=PAPERLY_ADMOB_INTERSTITIAL_ID=ca-app-pub-3940256099942544/1033173712   --dart-define=PAPERLY_ADMOB_NATIVE_ID=ca-app-pub-3940256099942544/2247696110
+  --dart-define=PDFNOVA_API_BASE_URL=https://pdf-nova-api.paperly-api-worker.workers.dev \
+  --dart-define=PDFNOVA_AI_MAX_CHARS=9000 \
+  --dart-define=PDFNOVA_ADMOB_REWARDED_ID=ca-app-pub-3940256099942544/5224354917 \
+  --dart-define=PDFNOVA_ADMOB_INTERSTITIAL_ID=ca-app-pub-3940256099942544/1033173712   --dart-define=PDFNOVA_ADMOB_NATIVE_ID=ca-app-pub-3940256099942544/2247696110
 
 # Play upload (AAB). Real AdMob ids: app id through Gradle, unit ids as dart-defines.
 ORG_GRADLE_PROJECT_admobAppId=ca-app-pub-XXXXXXXX~YYYYYYYY \
 flutter build appbundle --release --split-debug-info=build/symbols \
-  --dart-define=PAPERLY_API_BASE_URL=https://paperly-api.paperly-api-worker.workers.dev \
-  --dart-define=PAPERLY_AI_MAX_CHARS=9000 \
-  --dart-define=PAPERLY_ADMOB_REWARDED_ID=ca-app-pub-XXX/AAA \
-  --dart-define=PAPERLY_ADMOB_INTERSTITIAL_ID=ca-app-pub-XXX/BBB   --dart-define=PAPERLY_ADMOB_NATIVE_ID=ca-app-pub-XXX/CCC
+  --dart-define=PDFNOVA_API_BASE_URL=https://pdf-nova-api.paperly-api-worker.workers.dev \
+  --dart-define=PDFNOVA_AI_MAX_CHARS=9000 \
+  --dart-define=PDFNOVA_ADMOB_REWARDED_ID=ca-app-pub-XXX/AAA \
+  --dart-define=PDFNOVA_ADMOB_INTERSTITIAL_ID=ca-app-pub-XXX/BBB   --dart-define=PDFNOVA_ADMOB_NATIVE_ID=ca-app-pub-XXX/CCC
 ```
 Bump `version:` in `pubspec.yaml` for every upload (the version code must grow).
 
@@ -144,13 +144,13 @@ Bump `version:` in `pubspec.yaml` for every upload (the version code must grow).
 3. **Store listing**: title, short/long description, icon (`assets/branding/icon_play.png`), feature graphic,
    phone screenshots.
 4. **App content**:
-   - Privacy policy URL (docs/PRIVACY.md is the basis; host it and pass `PAPERLY_PRIVACY_URL`).
+   - Privacy policy URL (docs/PRIVACY.md is the basis; host it and pass `PDFNOVA_PRIVACY_URL`).
    - **Data safety**: documents stay on the device; optional AI sends selected passages (not stored); optional
      cloud conversion sends the file (deleted after conversion); ads collect the advertising ID and approximate
      location through AdMob; purchases through Google Play; no account; data encrypted in transit.
    - Ads: "contains ads"; Advertising ID declaration.
    - Content rating questionnaire, target audience (not for children), News/COVID/financial: none.
-5. **Monetization**: create `paperly_pro_monthly`, `paperly_pro_yearly`, `paperly_pro_lifetime` (docs/BILLING.md),
+5. **Monetization**: create `pdf_nova_pro_monthly`, `pdf_nova_pro_yearly`, `pdf_nova_pro_lifetime` (docs/BILLING.md),
    real AdMob app and unit ids (never test with them, docs/ADS.md), UMP consent message published in AdMob.
 6. **Backend**: Play Integrity check (above) before scaling up; optional Adobe / Gotenberg credentials for cloud
    conversion (docs/CONVERSION_ARCHITECTURE.md).

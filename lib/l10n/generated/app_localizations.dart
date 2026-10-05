@@ -99,7 +99,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
-  /// **'Paperly'**
+  /// **'PDF NOVA'**
   String get appName;
 
   /// No description provided for @tagline.
@@ -351,13 +351,13 @@ abstract class AppLocalizations {
   /// No description provided for @profileTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Your Paperly'**
+  /// **'Your PDF NOVA'**
   String get profileTooltip;
 
   /// No description provided for @profileTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your Paperly'**
+  /// **'Your PDF NOVA'**
   String get profileTitle;
 
   /// No description provided for @profilePlanFree.
@@ -369,7 +369,7 @@ abstract class AppLocalizations {
   /// No description provided for @profilePlanPremium.
   ///
   /// In en, this message translates to:
-  /// **'Paperly Pro'**
+  /// **'PDF NOVA Pro'**
   String get profilePlanPremium;
 
   /// No description provided for @profileCredits.
@@ -465,7 +465,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeStorageTitle.
   ///
   /// In en, this message translates to:
-  /// **'Paperly Library'**
+  /// **'PDF NOVA Library'**
   String get homeStorageTitle;
 
   /// No description provided for @homeStorageUsed.
@@ -771,7 +771,7 @@ abstract class AppLocalizations {
   /// No description provided for @docDeleteBody.
   ///
   /// In en, this message translates to:
-  /// **'“{name}” will be permanently removed from Paperly. Copies you saved elsewhere are not affected.'**
+  /// **'“{name}” will be permanently removed from PDF NOVA. Copies you saved elsewhere are not affected.'**
   String docDeleteBody(String name);
 
   /// No description provided for @docMoveTitle.
@@ -867,7 +867,7 @@ abstract class AppLocalizations {
   /// No description provided for @docDetailsLocationValue.
   ///
   /// In en, this message translates to:
-  /// **'Paperly private library (this device)'**
+  /// **'PDF NOVA private library (this device)'**
   String get docDetailsLocationValue;
 
   /// No description provided for @docTagsTitle.
@@ -1095,7 +1095,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolDisabledNeedsBackend.
   ///
   /// In en, this message translates to:
-  /// **'Needs the Paperly cloud service (not configured)'**
+  /// **'Needs the PDF NOVA cloud service (not configured)'**
   String get toolDisabledNeedsBackend;
 
   /// No description provided for @toolDisabledNotReady.
@@ -1227,13 +1227,13 @@ abstract class AppLocalizations {
   /// No description provided for @toolReadAloud.
   ///
   /// In en, this message translates to:
-  /// **'Read Aloud'**
+  /// **'Read Aloud & Audio Reader'**
   String get toolReadAloud;
 
   /// No description provided for @toolReadAloudSub.
   ///
   /// In en, this message translates to:
-  /// **'Listen to a PDF with device voices'**
+  /// **'Listen to a PDF or save it as an MP3'**
   String get toolReadAloudSub;
 
   /// No description provided for @toolReadingMode.
@@ -1491,13 +1491,13 @@ abstract class AppLocalizations {
   /// No description provided for @toolRepair.
   ///
   /// In en, this message translates to:
-  /// **'Repair PDF'**
+  /// **'Repair & Reconstruct PDF'**
   String get toolRepair;
 
   /// No description provided for @toolRepairSub.
   ///
   /// In en, this message translates to:
-  /// **'Rebuild a damaged file\'s structure'**
+  /// **'Repair a damaged PDF and rebuild its structure'**
   String get toolRepairSub;
 
   /// No description provided for @toolPdfToJpg.
@@ -1953,7 +1953,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsScanQuality.
   ///
   /// In en, this message translates to:
-  /// **'Scan capture quality'**
+  /// **'Scan quality preset'**
   String get settingsScanQuality;
 
   /// No description provided for @scanQualityStandard.
@@ -1971,7 +1971,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanQualityMax.
   ///
   /// In en, this message translates to:
-  /// **'Maximum (300 DPI)'**
+  /// **'Super HD (300 DPI)'**
   String get scanQualityMax;
 
   /// No description provided for @settingsCompression.
@@ -2049,7 +2049,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPrivacy.
   ///
   /// In en, this message translates to:
-  /// **'Privacy & security'**
+  /// **'Privacy & processing'**
   String get settingsPrivacy;
 
   /// No description provided for @settingsLocalFirst.
@@ -2073,7 +2073,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsCloudNote.
   ///
   /// In en, this message translates to:
-  /// **'Documents are processed on this device. Content is only sent to the Paperly service when you start an AI or cloud conversion feature and confirm.'**
+  /// **'Documents are processed on this device. Content is only sent to the PDF NOVA service when you start an AI or cloud conversion feature and confirm.'**
   String get settingsCloudNote;
 
   /// No description provided for @settingsAutoPurge.
@@ -2085,7 +2085,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAutoPurgeSub.
   ///
   /// In en, this message translates to:
-  /// **'Removes Paperly\'s temporary files older than 24 hours when the app starts or reopens'**
+  /// **'Removes PDF NOVA\'s temporary files older than 24 hours when the app starts or reopens'**
   String get settingsAutoPurgeSub;
 
   /// No description provided for @settingsStorage.
@@ -2151,7 +2151,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAiEngineCloud.
   ///
   /// In en, this message translates to:
-  /// **'Paperly cloud (asks before sending)'**
+  /// **'PDF NOVA cloud (asks before sending)'**
   String get settingsAiEngineCloud;
 
   /// No description provided for @settingsAiEngineOff.
@@ -2217,7 +2217,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAbout.
   ///
   /// In en, this message translates to:
-  /// **'About Paperly'**
+  /// **'About PDF NOVA'**
   String get settingsAbout;
 
   /// No description provided for @settingsReading.
@@ -2247,7 +2247,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersion.
   ///
   /// In en, this message translates to:
-  /// **'Paperly for Android • v{version}'**
+  /// **'PDF NOVA for Android • v{version}'**
   String settingsVersion(String version);
 
   /// No description provided for @settingsFooter.
@@ -2277,13 +2277,13 @@ abstract class AppLocalizations {
   /// No description provided for @aboutTitle.
   ///
   /// In en, this message translates to:
-  /// **'About Paperly'**
+  /// **'About PDF NOVA'**
   String get aboutTitle;
 
   /// No description provided for @aboutBody.
   ///
   /// In en, this message translates to:
-  /// **'Paperly is a local-first document workspace for reading, scanning, editing, signing and converting PDFs.'**
+  /// **'PDF NOVA is a local-first document workspace for reading, scanning, editing, signing and converting PDFs.'**
   String get aboutBody;
 
   /// No description provided for @aboutLicenses.
@@ -2307,7 +2307,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpFaqOpenA.
   ///
   /// In en, this message translates to:
-  /// **'Choose “Open with” or “Share” in any app and pick Paperly. The file is copied into your private Paperly library.'**
+  /// **'Choose “Open with” or “Share” in any app and pick PDF NOVA. The file is copied into your private PDF NOVA library.'**
   String get helpFaqOpenA;
 
   /// No description provided for @helpFaqCredits.
@@ -2343,7 +2343,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpFaqRedactA.
   ///
   /// In en, this message translates to:
-  /// **'Yes. Redacted pages are rebuilt as images with the marked areas removed, then Paperly verifies the text can no longer be extracted.'**
+  /// **'Yes. Redacted pages are rebuilt as images with the marked areas removed, then PDF NOVA verifies the text can no longer be extracted.'**
   String get helpFaqRedactA;
 
   /// No description provided for @helpContact.
@@ -2379,7 +2379,7 @@ abstract class AppLocalizations {
   /// No description provided for @onbPrivacyBody.
   ///
   /// In en, this message translates to:
-  /// **'Paperly works on your device. Nothing is uploaded unless you choose a cloud feature, and you\'ll be asked first.'**
+  /// **'PDF NOVA works on your device. Nothing is uploaded unless you choose a cloud feature, and you\'ll be asked first.'**
   String get onbPrivacyBody;
 
   /// No description provided for @onbScanTitle.
@@ -2415,7 +2415,7 @@ abstract class AppLocalizations {
   /// No description provided for @errPermissionDenied.
   ///
   /// In en, this message translates to:
-  /// **'Paperly doesn\'t have permission to do that.'**
+  /// **'PDF NOVA doesn\'t have permission to do that.'**
   String get errPermissionDenied;
 
   /// No description provided for @errUnsupportedFile.
@@ -2481,7 +2481,7 @@ abstract class AppLocalizations {
   /// No description provided for @errAiUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'AI is unavailable. The Paperly service isn\'t configured or reachable.'**
+  /// **'AI is unavailable. The PDF NOVA service isn\'t configured or reachable.'**
   String get errAiUnavailable;
 
   /// No description provided for @errAdUnavailable.
@@ -2541,7 +2541,7 @@ abstract class AppLocalizations {
   /// No description provided for @permCameraBody.
   ///
   /// In en, this message translates to:
-  /// **'Paperly uses the camera only to scan documents. Photos stay on this device.'**
+  /// **'PDF NOVA uses the camera only to scan documents. Photos stay on this device.'**
   String get permCameraBody;
 
   /// No description provided for @permOpenSettings.
@@ -2607,7 +2607,7 @@ abstract class AppLocalizations {
   /// No description provided for @successSavedToLibrary.
   ///
   /// In en, this message translates to:
-  /// **'Saved to your Paperly library'**
+  /// **'Saved to your PDF NOVA library'**
   String get successSavedToLibrary;
 
   /// No description provided for @successFiles.
@@ -2763,7 +2763,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordBody.
   ///
   /// In en, this message translates to:
-  /// **'This PDF is protected. Enter its password to open it. Paperly never stores it.'**
+  /// **'This PDF is protected. Enter its password to open it. PDF NOVA never stores it.'**
   String get passwordBody;
 
   /// No description provided for @passwordHint.
@@ -2787,7 +2787,7 @@ abstract class AppLocalizations {
   /// No description provided for @premiumAccess.
   ///
   /// In en, this message translates to:
-  /// **'PAPERLY PRO ACCESS'**
+  /// **'PDFNOVA PRO ACCESS'**
   String get premiumAccess;
 
   /// No description provided for @premiumHeadline.
@@ -2925,13 +2925,13 @@ abstract class AppLocalizations {
   /// No description provided for @premiumUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Subscriptions aren\'t available yet on this build or device. Paperly stays fully usable for free.'**
+  /// **'Subscriptions aren\'t available yet on this build or device. PDF NOVA stays fully usable for free.'**
   String get premiumUnavailable;
 
   /// No description provided for @premiumWelcome.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Paperly Pro'**
+  /// **'Welcome to PDF NOVA Pro'**
   String get premiumWelcome;
 
   /// No description provided for @premiumWelcomeBody.
@@ -2985,7 +2985,7 @@ abstract class AppLocalizations {
   /// No description provided for @rewardFootnote.
   ///
   /// In en, this message translates to:
-  /// **'Ad-supported Paperly • your document stays open and unchanged'**
+  /// **'Ad-supported PDF NOVA • your document stays open and unchanged'**
   String get rewardFootnote;
 
   /// No description provided for @rewardLoading.
@@ -3009,7 +3009,7 @@ abstract class AppLocalizations {
   /// No description provided for @rewardGrantedBody.
   ///
   /// In en, this message translates to:
-  /// **'Thanks for supporting Paperly. Your export will continue now.'**
+  /// **'Thanks for supporting PDF NOVA. Your export will continue now.'**
   String get rewardGrantedBody;
 
   /// No description provided for @rewardDismissed.
@@ -3045,7 +3045,7 @@ abstract class AppLocalizations {
   /// No description provided for @originalsUntouched.
   ///
   /// In en, this message translates to:
-  /// **'Your original files are never modified — Paperly writes a new document.'**
+  /// **'Your original files are never modified — PDF NOVA writes a new document.'**
   String get originalsUntouched;
 
   /// No description provided for @reorderHandle.
@@ -3219,7 +3219,7 @@ abstract class AppLocalizations {
   /// No description provided for @organizeHint.
   ///
   /// In en, this message translates to:
-  /// **'Tap to select • long-press and drag to reorder'**
+  /// **'Tap to select • long-press and drag to reorder. New pages go after the selection.'**
   String get organizeHint;
 
   /// No description provided for @organizeSave.
@@ -3309,7 +3309,7 @@ abstract class AppLocalizations {
   /// No description provided for @imgFitImage.
   ///
   /// In en, this message translates to:
-  /// **'Fit to image'**
+  /// **'Fit image'**
   String get imgFitImage;
 
   /// No description provided for @imgOrientation.
@@ -3345,7 +3345,7 @@ abstract class AppLocalizations {
   /// No description provided for @imgNone.
   ///
   /// In en, this message translates to:
-  /// **'None'**
+  /// **'Add a picture from your gallery, camera or files, then drag it into place.'**
   String get imgNone;
 
   /// No description provided for @imgSmall.
@@ -3621,13 +3621,13 @@ abstract class AppLocalizations {
   /// No description provided for @protectAction.
   ///
   /// In en, this message translates to:
-  /// **'Protect PDF'**
+  /// **'Lock & Protect PDF'**
   String get protectAction;
 
   /// No description provided for @protectInfo.
   ///
   /// In en, this message translates to:
-  /// **'Encrypts a new copy with AES-256. Anyone opening it will need the password.'**
+  /// **'A new encrypted copy is made on this device. Your password and document are never uploaded.'**
   String get protectInfo;
 
   /// No description provided for @protectPassword.
@@ -3687,7 +3687,7 @@ abstract class AppLocalizations {
   /// No description provided for @protectNoRecovery.
   ///
   /// In en, this message translates to:
-  /// **'Paperly never stores this password and can\'t recover it. Keep it somewhere safe.'**
+  /// **'PDF NOVA never stores this password and can\'t recover it. Keep it somewhere safe.'**
   String get protectNoRecovery;
 
   /// No description provided for @unlockAction.
@@ -3699,7 +3699,7 @@ abstract class AppLocalizations {
   /// No description provided for @unlockInfo.
   ///
   /// In en, this message translates to:
-  /// **'You entered the correct password. Paperly will save an unprotected copy; the protected original is kept.'**
+  /// **'You entered the correct password. PDF NOVA will save an unprotected copy; the protected original is kept.'**
   String get unlockInfo;
 
   /// No description provided for @unlockNotProtected.
@@ -3741,7 +3741,7 @@ abstract class AppLocalizations {
   /// No description provided for @metaInfo.
   ///
   /// In en, this message translates to:
-  /// **'Removes title, author, subject, keywords, creator, producer and modification date from a new copy. Some viewers require a creation date, so it may remain.'**
+  /// **'The clean copy is read again and the result screen lists every property still in it. The original is untouched. Hidden text, comments and form data are not metadata: use Redact or Flatten for those.'**
   String get metaInfo;
 
   /// No description provided for @metaTitle.
@@ -3987,7 +3987,7 @@ abstract class AppLocalizations {
   /// No description provided for @flattenWarning.
   ///
   /// In en, this message translates to:
-  /// **'Flattening reduces editability: fields can no longer be filled and annotations can\'t be edited. Paperly saves a new copy and keeps your original.'**
+  /// **'Flattening reduces editability: fields can no longer be filled and annotations can\'t be edited. PDF NOVA saves a new copy and keeps your original.'**
   String get flattenWarning;
 
   /// No description provided for @repairAction.
@@ -3999,7 +3999,7 @@ abstract class AppLocalizations {
   /// No description provided for @repairInfo.
   ///
   /// In en, this message translates to:
-  /// **'Paperly re-reads the file with a tolerant PDF engine and writes a clean new structure. This fixes many damaged files (broken cross-reference tables, truncated saves). Files that can\'t be opened at all can\'t be repaired on-device.'**
+  /// **'PDF NOVA re-reads the file with a tolerant PDF engine and writes a clean new structure. This fixes many damaged files (broken cross-reference tables, truncated saves). Files that can\'t be opened at all can\'t be repaired on-device.'**
   String get repairInfo;
 
   /// No description provided for @pdfToTextAction.
@@ -4401,7 +4401,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanIdPrivacy.
   ///
   /// In en, this message translates to:
-  /// **'ID scans stay on this device. Paperly never uploads or reads identity data from them.'**
+  /// **'ID scans stay on this device. PDF NOVA never uploads or reads identity data from them.'**
   String get scanIdPrivacy;
 
   /// No description provided for @scanMakeSearchable.
@@ -4479,7 +4479,7 @@ abstract class AppLocalizations {
   /// No description provided for @ocrSearchableInfo.
   ///
   /// In en, this message translates to:
-  /// **'Keeps every page exactly as it looks and adds an invisible text layer, so the PDF becomes searchable and selectable. Paperly checks the result before saving.'**
+  /// **'Keeps every page exactly as it looks and adds an invisible text layer, so the PDF becomes searchable and selectable. PDF NOVA checks the result before saving.'**
   String get ocrSearchableInfo;
 
   /// No description provided for @ocrOnDevice.
@@ -4527,7 +4527,7 @@ abstract class AppLocalizations {
   /// No description provided for @receiptNothingFound.
   ///
   /// In en, this message translates to:
-  /// **'Paperly couldn\'t find receipt fields. You can type them in and export anyway.'**
+  /// **'PDF NOVA couldn\'t find receipt fields. You can type them in and export anyway.'**
   String get receiptNothingFound;
 
   /// No description provided for @receiptVendor.
@@ -4665,7 +4665,7 @@ abstract class AppLocalizations {
   /// No description provided for @annHintWhiteout.
   ///
   /// In en, this message translates to:
-  /// **'Drag to cover an area with white.'**
+  /// **'Drag to cover an area. Tap a cover to move, resize, recolor, duplicate or delete it.'**
   String get annHintWhiteout;
 
   /// No description provided for @annHintShape.
@@ -4743,7 +4743,7 @@ abstract class AppLocalizations {
   /// No description provided for @editExistingBody.
   ///
   /// In en, this message translates to:
-  /// **'Changes replace this text in the PDF. Characters the original font doesn\'t include are drawn in Inter.'**
+  /// **'Your text replaces this one in the PDF, in the same font, size and colour.'**
   String get editExistingBody;
 
   /// No description provided for @editDeleteText.
@@ -5109,7 +5109,7 @@ abstract class AppLocalizations {
   /// No description provided for @compareOriginal.
   ///
   /// In en, this message translates to:
-  /// **'Original'**
+  /// **'Baseline'**
   String get compareOriginal;
 
   /// No description provided for @compareRevised.
@@ -5157,7 +5157,7 @@ abstract class AppLocalizations {
   /// No description provided for @compareIdenticalBody.
   ///
   /// In en, this message translates to:
-  /// **'The text on every page matches. Images and layout are not compared.'**
+  /// **'The text on every page matches. Images and colours are not compared.'**
   String get compareIdenticalBody;
 
   /// No description provided for @compareNoTextTitle.
@@ -5265,7 +5265,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiName.
   ///
   /// In en, this message translates to:
-  /// **'Paperly Intelligence'**
+  /// **'PDF NOVA Intelligence'**
   String get aiName;
 
   /// No description provided for @aiIndexed.
@@ -5301,37 +5301,37 @@ abstract class AppLocalizations {
   /// No description provided for @aiModeLocalBodyCanEnable.
   ///
   /// In en, this message translates to:
-  /// **'Nothing leaves your phone. Answers are quoted passages with page numbers. Turn on Paperly AI for written answers.'**
+  /// **'Nothing leaves your phone. Answers are quoted passages with page numbers. Turn on PDF NOVA AI for written answers.'**
   String get aiModeLocalBodyCanEnable;
 
   /// No description provided for @aiModeCloud.
   ///
   /// In en, this message translates to:
-  /// **'Paperly AI is on'**
+  /// **'PDF NOVA AI is on'**
   String get aiModeCloud;
 
   /// No description provided for @aiModeCloudBody.
   ///
   /// In en, this message translates to:
-  /// **'Only the passages relevant to your question are sent to Paperly\'s server to write a cited answer. They are not stored or used for training. Turn off anytime in Settings.'**
+  /// **'Only the passages relevant to your question are sent to PDF NOVA\'s server to write a cited answer. They are not stored or used for training. Turn off anytime in Settings.'**
   String get aiModeCloudBody;
 
   /// No description provided for @aiEnableCloud.
   ///
   /// In en, this message translates to:
-  /// **'Turn on Paperly AI'**
+  /// **'Turn on PDF NOVA AI'**
   String get aiEnableCloud;
 
   /// No description provided for @aiConsentTitle.
   ///
   /// In en, this message translates to:
-  /// **'Send passages to Paperly AI?'**
+  /// **'Send passages to PDF NOVA AI?'**
   String get aiConsentTitle;
 
   /// No description provided for @aiConsentBody.
   ///
   /// In en, this message translates to:
-  /// **'To write answers, Paperly sends the parts of your document that match your question (not the whole file) to Paperly\'s server, which uses an AI model to reply. Nothing is kept after the answer is returned, and nothing is used for training or ads. You can turn this off in Settings.'**
+  /// **'To write answers, PDF NOVA sends the parts of your document that match your question (not the whole file) to PDF NOVA\'s server, which uses an AI model to reply. Nothing is kept after the answer is returned, and nothing is used for training or ads. You can turn this off in Settings.'**
   String get aiConsentBody;
 
   /// No description provided for @aiConsentAllow.
@@ -5451,7 +5451,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiTagCloud.
   ///
   /// In en, this message translates to:
-  /// **'Paperly AI'**
+  /// **'PDF NOVA AI'**
   String get aiTagCloud;
 
   /// No description provided for @aiPassagesIntro.
@@ -5517,13 +5517,13 @@ abstract class AppLocalizations {
   /// No description provided for @webPrivacy.
   ///
   /// In en, this message translates to:
-  /// **'Your phone downloads the page directly. Paperly\'s servers are not involved.'**
+  /// **'Your phone downloads the page directly. PDF NOVA\'s servers are not involved.'**
   String get webPrivacy;
 
   /// No description provided for @webLimits.
   ///
   /// In en, this message translates to:
-  /// **'Pages that need a login or build their content with scripts may not render completely. Check the result before sharing.'**
+  /// **'The page prints as the site shows it to this phone. PDF NOVA never bypasses sign-ins, paywalls or site restrictions, so such pages may be incomplete. Pages built by scripts may not render fully: check the result before sharing.'**
   String get webLimits;
 
   /// No description provided for @convertRun.
@@ -5553,13 +5553,13 @@ abstract class AppLocalizations {
   /// No description provided for @convertConsentBody.
   ///
   /// In en, this message translates to:
-  /// **'Office conversion runs on Paperly\'s server. The file is sent over an encrypted connection, converted, returned to you and deleted from the server right away. It is never used for anything else.'**
+  /// **'Office conversion runs on PDF NOVA\'s server. The file is sent over an encrypted connection, converted, returned to you and deleted from the server right away. It is never used for anything else.'**
   String get convertConsentBody;
 
   /// No description provided for @convertPrivacy.
   ///
   /// In en, this message translates to:
-  /// **'Conversion happens on Paperly\'s server after you agree to upload. Everything else in Paperly stays on your phone.'**
+  /// **'Conversion happens on PDF NOVA\'s server after you agree to upload. Everything else in PDF NOVA stays on your phone.'**
   String get convertPrivacy;
 
   /// No description provided for @toolCropPages.
@@ -5646,12 +5646,6 @@ abstract class AppLocalizations {
   /// **'Local search finds passages, dates, amounts and tasks in your documents on this device. Cloud AI adds written summaries, answers, translation and study tools.'**
   String get settingsAiExplain;
 
-  /// No description provided for @settingsCloudAiInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Cloud AI sends only the parts of a document needed for your request to the Paperly server, and only after you agree. This build has no Paperly server configured, so cloud features show as unavailable. Everything on this device keeps working.'**
-  String get settingsCloudAiInfo;
-
   /// No description provided for @topUpgrade.
   ///
   /// In en, this message translates to:
@@ -5661,7 +5655,7 @@ abstract class AppLocalizations {
   /// No description provided for @topUpgradeSemantics.
   ///
   /// In en, this message translates to:
-  /// **'Upgrade to Paperly Premium'**
+  /// **'Upgrade to PDF NOVA Premium'**
   String get topUpgradeSemantics;
 
   /// No description provided for @shapeRoundRect.
@@ -5769,7 +5763,7 @@ abstract class AppLocalizations {
   /// No description provided for @errCloudNotConfigured.
   ///
   /// In en, this message translates to:
-  /// **'This needs Cloud AI, which isn\'t configured in this version of Paperly yet.'**
+  /// **'This needs Cloud AI, which isn\'t configured in this version of PDF NOVA yet.'**
   String get errCloudNotConfigured;
 
   /// No description provided for @toolTasks.
@@ -5829,7 +5823,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiTasksNone.
   ///
   /// In en, this message translates to:
-  /// **'No explicit tasks or deadlines were found in this document.'**
+  /// **'No explicit tasks or deadlines were found.'**
   String get aiTasksNone;
 
   /// No description provided for @aiTasksCount.
@@ -5865,7 +5859,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiSummaryLocalNote.
   ///
   /// In en, this message translates to:
-  /// **'Read on your device: facts and sentences found in the document, with their pages. Turn on Paperly AI for a written summary.'**
+  /// **'Read on your device: facts and sentences found in the document, with their pages. Turn on PDF NOVA AI for a written summary.'**
   String get aiSummaryLocalNote;
 
   /// No description provided for @aiSummaryLocalNoCloud.
@@ -6057,13 +6051,13 @@ abstract class AppLocalizations {
   /// No description provided for @convertCloudHigh.
   ///
   /// In en, this message translates to:
-  /// **'Paperly Cloud · high fidelity'**
+  /// **'PDF NOVA Cloud · high fidelity'**
   String get convertCloudHigh;
 
   /// No description provided for @convertNeedsCloud.
   ///
   /// In en, this message translates to:
-  /// **'This conversion requires Paperly Cloud.'**
+  /// **'This conversion requires PDF NOVA Cloud.'**
   String get convertNeedsCloud;
 
   /// No description provided for @convertFidelityBasic.
@@ -6075,13 +6069,13 @@ abstract class AppLocalizations {
   /// No description provided for @convertFidelityTables.
   ///
   /// In en, this message translates to:
-  /// **'Converted on your phone: the tables in the PDF become sheets, with amounts as numbers. Text outside tables isn\'t included.'**
+  /// **'Converted on your phone: each page\'s tables become a sheet with real cells. Numbers, percentages and unambiguous dates are stored as values; bold, colours, cell fills, borders and merged headings are kept. The text outside tables goes to a “Text” sheet. Pictures and charts aren\'t included.'**
   String get convertFidelityTables;
 
   /// No description provided for @convertFidelityHigh.
   ///
   /// In en, this message translates to:
-  /// **'High fidelity with Paperly Cloud (Adobe PDF Services): the file is uploaded, converted and then deleted.'**
+  /// **'High fidelity with PDF NOVA Cloud (Adobe PDF Services): the file is uploaded, converted and then deleted.'**
   String get convertFidelityHigh;
 
   /// No description provided for @convertUnsupported.
@@ -6123,7 +6117,7 @@ abstract class AppLocalizations {
   /// No description provided for @proTitle.
   ///
   /// In en, this message translates to:
-  /// **'Paperly Pro'**
+  /// **'PDF NOVA Pro'**
   String get proTitle;
 
   /// No description provided for @proSubtitle.
@@ -6201,13 +6195,13 @@ abstract class AppLocalizations {
   /// No description provided for @proGet.
   ///
   /// In en, this message translates to:
-  /// **'Get Paperly Pro'**
+  /// **'Get PDF NOVA Pro'**
   String get proGet;
 
   /// No description provided for @proStoreSoon.
   ///
   /// In en, this message translates to:
-  /// **'Purchases open as soon as Paperly is on Google Play. Everything else works for free.'**
+  /// **'Purchases open as soon as PDF NOVA is on Google Play. Everything else works for free.'**
   String get proStoreSoon;
 
   /// No description provided for @proUsdNote.
@@ -6363,13 +6357,13 @@ abstract class AppLocalizations {
   /// No description provided for @aiQuotaBody.
   ///
   /// In en, this message translates to:
-  /// **'The free plan includes {count} AI actions a day (summaries, answers, translation, study). Paperly Pro removes the limit, or try again tomorrow.'**
+  /// **'The free plan includes {count} AI actions a day (summaries, answers, translation, study). PDF NOVA Pro removes the limit, or try again tomorrow.'**
   String aiQuotaBody(int count);
 
   /// No description provided for @aiQuotaSeePro.
   ///
   /// In en, this message translates to:
-  /// **'See Paperly Pro'**
+  /// **'See PDF NOVA Pro'**
   String get aiQuotaSeePro;
 
   /// No description provided for @toolInsertPages.
@@ -6735,7 +6729,7 @@ abstract class AppLocalizations {
   /// No description provided for @resizeInfo.
   ///
   /// In en, this message translates to:
-  /// **'The content of each page is scaled to fit the new size and centred, without distortion.'**
+  /// **'Each page gets the new size and its content is moved and scaled. Comments, links and form fields keep their original position.'**
   String get resizeInfo;
 
   /// No description provided for @extractImagesAction.
@@ -6747,7 +6741,7 @@ abstract class AppLocalizations {
   /// No description provided for @extractImagesInfo.
   ///
   /// In en, this message translates to:
-  /// **'Saves every picture embedded in the PDF as its own image file, at its original quality. Duplicates are skipped.'**
+  /// **'Only pictures embedded in the PDF (photos, logos, scanned pages) are extracted, at their original quality; duplicates are skipped. Text and vector drawings are not images: to capture whole pages as they look, convert them to JPG or PNG.'**
   String get extractImagesInfo;
 
   /// No description provided for @extractImagesNone.
@@ -7023,13 +7017,13 @@ abstract class AppLocalizations {
   /// Full description of a tool, by tool id (info sheet).
   ///
   /// In en, this message translates to:
-  /// **'{id, select, reader{Opens any PDF with smooth zoom, search, bookmarks and page thumbnails, and remembers where you stopped.} read_aloud{Reads the document aloud with your phone’s voices, highlighting each sentence. Choose the voice, speed and starting page.} reading_mode{Shows pages full screen without toolbars, with a night option that is easier on the eyes.} scan{Captures paper documents with the camera: Paperly finds the page edges, straightens the page, cleans the background and saves a PDF.} duplex_scan{Scan all the front sides of a stack, turn it over and scan the backs. Paperly puts every page in order and can drop blank backs.} high_speed_scan{Captures a page automatically each time a new one is held steady under the camera, so you can scan a stack without tapping.} id_scan{Scans the front and back of an ID card and places both at real size on one page.} receipt_scan{Scans long, narrow receipts and reads the store, date, total and tax for expense reports.} book_scan{Scans open books, flattens curved pages and can split a two-page spread into separate pages.} image_to_pdf{Turns photos and pictures (JPG, PNG, WEBP) into one PDF with the order, page size and margins you choose.} text_to_pdf{Creates a clean PDF from text you type or paste.} web_to_pdf{Saves a public web page as a PDF using your phone’s own browser engine.} edit_text{Change existing text, add new text and place images directly on the pages. Fonts are matched as closely as possible.} annotate{Highlight, underline, draw and add notes, shapes and stamps. Annotations stay editable in other PDF readers.} add_image{Places a picture, logo or photo on any page; move, resize and rotate it.} whiteout{Covers content with white boxes to hide it visually. The text underneath can still be found; use Redact to remove it for real.} find_replace{Finds a word or phrase in the PDF and replaces every match, keeping the look of the surrounding text.} add_links{Turns selected text or any area of a page into a link to a website, an email address, a phone number or another page. Links can be moved, resized, edited or removed before saving.} sign{Draw, type or import your signature, then place it on the page and adjust its size, position and angle. It is an image signature, not a certificate-based digital signature.} fill_forms{Fills in the text fields, checkboxes and choice lists of interactive PDF forms and saves the completed form.} create_form{Draws fillable text fields, checkboxes and signature fields onto any PDF so others can fill it in.} merge{Combines several PDFs into one file in the order you choose.} split{Splits a PDF into separate files by page ranges, every page or a fixed number of pages.} organize{Reorder, rotate, duplicate and delete pages using thumbnails.} extract_pages{Copies the pages you select into a new PDF and leaves the original unchanged.} crop_pages{Trims the margins of one page or all pages.} insert_pages{Adds blank pages, pages from another PDF or freshly scanned pages at any position.} remove_blank{Finds empty or nearly empty pages and lets you review them before they are deleted.} resize_pages{Scales every page to A4, Letter, Legal, A5 or A3 with the margin you choose.} toc{Creates and edits the bookmarks (table of contents) that PDF readers show in their side panel.} compress{Makes the PDF smaller by optimising images and structure, and shows the real size before and after.} flatten{Merges annotations and form fields into the page so they can no longer be changed.} repair{Rebuilds the internal structure of a PDF that won’t open or displays incorrectly.} grayscale{Creates a gray or pure black-and-white copy of the PDF and keeps the text selectable.} pdf_to_jpg{Saves each page as a JPG image at the resolution you choose.} pdf_to_png{Saves each page as a lossless PNG image.} pdf_to_text{Exports all the text of the PDF as a plain TXT file.} extract_images{Saves the pictures embedded in a PDF as separate image files, skipping duplicates.} pdfa{Makes a PDF/A copy for long-term archiving, with its appearance fixed so it looks the same in years to come.} office_to_pdf{Converts Word, Excel and PowerPoint files (DOCX, XLSX, PPTX) to PDF on your phone.} pdf_to_office{Converts a PDF into an editable Word document, Excel spreadsheet or PowerPoint presentation. You see what will be kept before converting.} protect{Encrypts the PDF with a password (AES-256) and can block printing or copying.} unlock{Removes the password from a PDF you are allowed to open, using the correct password.} redact{Mark areas or search for words, adjust the black boxes, then permanently remove the content underneath so it can’t be recovered.} metadata{Shows and removes hidden document properties such as author, title, creator app and dates.} watermark{Adds CONFIDENTIAL, DRAFT, COPY or your own text across pages, with the colour, angle and opacity you choose.} page_numbers{Adds page numbers in any corner or the centre, with the format, size and starting number you choose.} header_footer{Builds headers and footers with left, centre and right zones for text, logos, dates, file names and page numbers, with a live preview.} stamp{Places a framed stamp such as APPROVED, REJECTED, REVIEWED, DRAFT or your own text, optionally with today’s date.} letterhead{Places your letterhead PDF or an image behind every page, or only behind the first page.} ocr{Recognises the text in scanned pages and photos on your phone so you can copy and edit it.} searchable_pdf{Adds an invisible text layer to scanned pages so the PDF can be searched and its text copied.} ask_pdf{Ask questions in your own words and get answers based only on the document, with the pages they come from.} summarize{Summarises the document and lists key points, dates and amounts, each linked to its page.} tasks{Lists the tasks, obligations and deadlines in a document, with who is responsible and the page each comes from.} compare{Compares two versions of a PDF and shows the added, removed and changed text.} extract_tables{Detects tables on the pages and exports them to CSV for spreadsheets.} receipt_extract{Reads the vendor, date, total and tax from receipts and exports them as CSV.} translate{Translates the text of the document into another language and saves it as a new PDF.} study{Creates study material from a PDF: notes, flashcards, quizzes, practice and exam questions, glossaries, outlines and more, each linked to its page.} multi_ai{Ask one question across several documents and get an answer that names the document and page for each fact.} other{}}'**
+  /// **'{id, select, reader{Opens any PDF with smooth zoom, search, bookmarks and page thumbnails, and remembers where you stopped.} read_aloud{Reads the document aloud with your phone’s voices, highlighting each sentence, and can save the reading as an MP3. Choose the voice, speed and pages.} reading_mode{Shows pages full screen without toolbars, with a night option that is easier on the eyes.} scan{Captures paper documents with the camera: PDF NOVA finds the page edges, straightens the page, cleans the background and saves a PDF.} duplex_scan{Scan all the front sides of a stack, turn it over and scan the backs. PDF NOVA puts every page in order and can drop blank backs.} high_speed_scan{Captures a page automatically each time a new one is held steady under the camera, so you can scan a stack without tapping.} id_scan{Scans the front and back of an ID card and places both at real size on one page.} receipt_scan{Scans long, narrow receipts and reads the store, date, total and tax for expense reports.} book_scan{Scans open books, flattens curved pages and can split a two-page spread into separate pages.} image_to_pdf{Turns photos and pictures (JPG, PNG, WEBP) into one PDF with the order, page size and margins you choose.} text_to_pdf{Creates a clean PDF from text you type or paste.} create_pdf{Fills a ready-made template (CV, invoice, letter, planner, report and more) with your details and exports a print-ready PDF.} web_to_pdf{Saves a public web page as a PDF using your phone’s own browser engine.} edit_text{Change existing text, add new text and place images directly on the pages. Fonts are matched as closely as possible.} annotate{Highlight, underline, draw and add notes, shapes and stamps. Annotations stay editable in other PDF readers.} add_image{Places a picture, logo or photo on any page; move, resize and rotate it.} whiteout{Covers content with white boxes to hide it visually. The text underneath can still be found; use Redact to remove it for real.} find_replace{Finds a word or phrase in the PDF and replaces every match, keeping the look of the surrounding text.} add_links{Turns selected text or any area of a page into a link to a website, an email address, a phone number or another page. Links can be moved, resized, edited or removed before saving.} sign{Draw, type or import your signature, then place it on the page and adjust its size, position and angle. It is an image signature, not a certificate-based digital signature.} fill_forms{Fills in the text fields, checkboxes and choice lists of interactive PDF forms and saves the completed form.} create_form{Draws fillable text fields, checkboxes and signature fields onto any PDF so others can fill it in.} merge{Combines several PDFs into one file in the order you choose.} split{Splits a PDF into separate files by page ranges, every page or a fixed number of pages.} organize{Reorder, rotate, duplicate and delete pages using thumbnails.} extract_pages{Copies the pages you select into a new PDF and leaves the original unchanged.} crop_pages{Trims the margins of one page or all pages.} insert_pages{Adds blank pages, pages from another PDF or freshly scanned pages at any position.} remove_blank{Finds empty or nearly empty pages and lets you review them before they are deleted.} resize_pages{Scales every page to A4, Letter, Legal, A5 or A3 with the margin you choose.} toc{Creates and edits the bookmarks (table of contents) that PDF readers show in their side panel.} compress{Makes the PDF smaller by optimising images and structure, and shows the real size before and after.} flatten{Merges annotations and form fields into the page so they can no longer be changed.} repair{Repairs a PDF that won’t open or displays incorrectly and reconstructs its internal structure, keeping as much of the content as possible.} grayscale{Creates a gray or pure black-and-white copy of the PDF and keeps the text selectable.} pdf_to_jpg{Saves each page as a JPG image at the resolution you choose.} pdf_to_png{Saves each page as a lossless PNG image.} pdf_to_text{Exports all the text of the PDF as a plain TXT file.} extract_images{Saves the pictures embedded in a PDF as separate image files, skipping duplicates.} pdfa{Makes a PDF/A copy for long-term archiving, with its appearance fixed so it looks the same in years to come.} office_to_pdf{Converts Word, Excel and PowerPoint files (DOCX, XLSX, PPTX) to PDF on your phone.} pdf_to_office{Converts a PDF into an editable Word document, Excel spreadsheet or PowerPoint presentation. You see what will be kept before converting.} protect{Encrypts the PDF with a password (AES-256) and can block printing or copying.} unlock{Removes the password from a PDF you are allowed to open, using the correct password.} redact{Mark areas or search for words, adjust the black boxes, then permanently remove the content underneath so it can’t be recovered.} metadata{Shows and removes hidden document properties such as author, title, creator app and dates.} watermark{Adds CONFIDENTIAL, DRAFT, COPY or your own text across pages, with the colour, angle and opacity you choose.} page_numbers{Adds page numbers in any corner or the centre, with the format, size and starting number you choose.} header_footer{Builds headers and footers with left, centre and right zones for text, logos, dates, file names and page numbers, with a live preview.} stamp{Places a framed stamp such as APPROVED, REJECTED, REVIEWED, DRAFT or your own text, optionally with today’s date.} letterhead{Places your letterhead PDF or an image behind every page, or only behind the first page.} ocr{Recognises the text in scanned pages and photos on your phone so you can copy and edit it.} searchable_pdf{Adds an invisible text layer to scanned pages so the PDF can be searched and its text copied.} ask_pdf{Ask questions in your own words and get answers based only on the document, with the pages they come from.} summarize{Summarises the document and lists key points, dates and amounts, each linked to its page.} tasks{Lists the tasks, obligations and deadlines in a document, with who is responsible and the page each comes from.} compare{Compares two versions of a PDF and shows the added, removed and changed text.} extract_tables{Detects tables on the pages and exports them to CSV for spreadsheets.} receipt_extract{Reads the vendor, date, total and tax from receipts and exports them as CSV.} translate{Translates the text of the document into another language, on this phone with downloaded language models or with the cloud AI, and saves it as a new PDF.} study{Creates study material from a PDF: notes, flashcards, quizzes, practice and exam questions, glossaries, outlines and more, each linked to its page.} multi_ai{Ask one question across several documents and get an answer that names the document and page for each fact.} cert_sign{Signs a PDF digitally with your certificate (.p12 / .pfx). The signature proves who signed and shows if the file was changed afterwards.} other{}}'**
   String toolAbout(String id);
 
   /// One typical use of a tool, by tool id (info sheet).
   ///
   /// In en, this message translates to:
-  /// **'{id, select, reader{Open a contract from your email and search it for “termination”.} read_aloud{Listen to a report on your commute.} reading_mode{Read a long chapter in bed at night.} scan{Scan a signed contract and send it back as a PDF.} duplex_scan{Digitise a pile of double-sided letters in one go.} high_speed_scan{Scan a 20-page handout in a minute.} id_scan{Send a copy of your ID card to a landlord.} receipt_scan{Keep the receipts from a business trip for reimbursement.} book_scan{Scan a chapter of a library book.} image_to_pdf{Combine photos of your homework into one PDF.} text_to_pdf{Turn a quick note into a PDF you can share.} web_to_pdf{Keep an online article to read offline.} edit_text{Fix a typo in a PDF invoice.} annotate{Mark up a draft with comments for a colleague.} add_image{Add your company logo to a quotation.} whiteout{Hide a handwritten note before printing.} find_replace{Change “2025” to “2026” across a price list.} add_links{Make the website address in a brochure clickable.} sign{Sign a rental agreement and send it back.} fill_forms{Complete a job application form on your phone.} create_form{Make a registration form people can fill in on their phones.} merge{Join a cover letter, CV and certificates into one file.} split{Separate the chapters of a manual.} organize{Put scanned pages back in the right order.} extract_pages{Send only page 3 of a long report.} crop_pages{Remove wide white margins before printing.} insert_pages{Add a scanned, signed page into a contract.} remove_blank{Clean up a scan that included blank back sides.} resize_pages{Change a US Letter document to A4 before printing.} toc{Add chapter bookmarks to a long thesis.} compress{Shrink a scan to fit an email attachment limit.} flatten{Lock a completed form before sending it.} repair{Recover a PDF whose download was cut off.} grayscale{Save ink when printing colour slides.} pdf_to_jpg{Post one page of a flyer on social media.} pdf_to_png{Get a sharp image of a diagram.} pdf_to_text{Copy the text of a report into a notes app.} extract_images{Get the product photos out of a catalogue.} pdfa{Archive invoices for your accountant.} office_to_pdf{Turn a Word CV into a PDF before applying for a job.} pdf_to_office{Edit the text of a PDF letter in Word.} protect{Protect a payslip before emailing it.} unlock{Remove the password from a bank statement you open often.} redact{Remove personal data before sharing a document.} metadata{Remove your name from a file before publishing it.} watermark{Mark a proposal as DRAFT.} page_numbers{Number the pages of a printed booklet.} header_footer{Put your logo at the top and “Page 2 of 14” at the bottom.} stamp{Mark an invoice as APPROVED.} letterhead{Put a plain letter on company letterhead.} ocr{Copy a paragraph from a scanned book page.} searchable_pdf{Make a scanned archive searchable.} ask_pdf{Ask “What is the notice period?” about a contract.} summarize{Get the gist of a 40-page report.} tasks{See what you must do, and by when, in a lease.} compare{Check what changed in a revised contract.} extract_tables{Get a price table into Excel.} receipt_extract{Prepare an expense report.} translate{Read a German contract in English.} study{Revise a course chapter with flashcards and a practice quiz.} multi_ai{Compare the prices in three quotes.} other{}}'**
+  /// **'{id, select, reader{Open a contract from your email and search it for “termination”.} read_aloud{Turn a report into an MP3 for your commute.} reading_mode{Read a long chapter in bed at night.} scan{Scan a signed contract and send it back as a PDF.} duplex_scan{Digitise a pile of double-sided letters in one go.} high_speed_scan{Scan a 20-page handout in a minute.} id_scan{Send a copy of your ID card to a landlord.} receipt_scan{Keep the receipts from a business trip for reimbursement.} book_scan{Scan a chapter of a library book.} image_to_pdf{Combine photos of your homework into one PDF.} text_to_pdf{Turn a quick note into a PDF you can share.} create_pdf{Make a clean invoice for a client in two minutes.} web_to_pdf{Keep an online article to read offline.} edit_text{Fix a typo in a PDF invoice.} annotate{Mark up a draft with comments for a colleague.} add_image{Add your company logo to a quotation.} whiteout{Hide a handwritten note before printing.} find_replace{Change “2025” to “2026” across a price list.} add_links{Make the website address in a brochure clickable.} sign{Sign a rental agreement and send it back.} fill_forms{Complete a job application form on your phone.} create_form{Make a registration form people can fill in on their phones.} merge{Join a cover letter, CV and certificates into one file.} split{Separate the chapters of a manual.} organize{Put scanned pages back in the right order.} extract_pages{Send only page 3 of a long report.} crop_pages{Remove wide white margins before printing.} insert_pages{Add a scanned, signed page into a contract.} remove_blank{Clean up a scan that included blank back sides.} resize_pages{Change a US Letter document to A4 before printing.} toc{Add chapter bookmarks to a long thesis.} compress{Shrink a scan to fit an email attachment limit.} flatten{Lock a completed form before sending it.} repair{Recover a PDF whose download was cut off.} grayscale{Save ink when printing colour slides.} pdf_to_jpg{Post one page of a flyer on social media.} pdf_to_png{Get a sharp image of a diagram.} pdf_to_text{Copy the text of a report into a notes app.} extract_images{Get the product photos out of a catalogue.} pdfa{Archive invoices for your accountant.} office_to_pdf{Turn a Word CV into a PDF before applying for a job.} pdf_to_office{Edit the text of a PDF letter in Word.} protect{Protect a payslip before emailing it.} unlock{Remove the password from a bank statement you open often.} redact{Remove personal data before sharing a document.} metadata{Remove your name from a file before publishing it.} watermark{Mark a proposal as DRAFT.} page_numbers{Number the pages of a printed booklet.} header_footer{Put your logo at the top and “Page 2 of 14” at the bottom.} stamp{Mark an invoice as APPROVED.} letterhead{Put a plain letter on company letterhead.} ocr{Copy a paragraph from a scanned book page.} searchable_pdf{Make a scanned archive searchable.} ask_pdf{Ask “What is the notice period?” about a contract.} summarize{Get the gist of a 40-page report.} tasks{See what you must do, and by when, in a lease.} compare{Check what changed in a revised contract.} extract_tables{Get a price table into Excel.} receipt_extract{Prepare an expense report.} translate{Read a German contract in English.} study{Revise a course chapter with flashcards and a practice quiz.} multi_ai{Compare the prices in three quotes.} cert_sign{Sign a tender document with your company certificate.} other{}}'**
   String toolUseCase(String id);
 
   /// No description provided for @successSavedTo.
@@ -7041,13 +7035,13 @@ abstract class AppLocalizations {
   /// No description provided for @saveFolderLost.
   ///
   /// In en, this message translates to:
-  /// **'Paperly can no longer write to {folder}. Choose the folder again in Settings.'**
+  /// **'PDF NOVA can no longer write to {folder}. Choose the folder again in Settings.'**
   String saveFolderLost(String folder);
 
   /// No description provided for @saveFolderAskTitle.
   ///
   /// In en, this message translates to:
-  /// **'Where should Paperly save your files?'**
+  /// **'Where should PDF NOVA save your files?'**
   String get saveFolderAskTitle;
 
   /// No description provided for @saveFolderAskBody.
@@ -7095,7 +7089,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSaveLocationAppOnly.
   ///
   /// In en, this message translates to:
-  /// **'Only inside Paperly'**
+  /// **'Only inside PDF NOVA'**
   String get settingsSaveLocationAppOnly;
 
   /// No description provided for @settingsSaveLocationAppOnlyBody.
@@ -7287,13 +7281,13 @@ abstract class AppLocalizations {
   /// No description provided for @convertFidelityLayoutDocx.
   ///
   /// In en, this message translates to:
-  /// **'Converted on your phone into an editable Word document: text keeps its fonts, sizes, weight, colours and place on the page; coloured areas, lines, table borders, pictures (with transparency) and the header/footer are kept, and tables stay real tables. Charts and drawn logos are not redrawn.'**
+  /// **'Converted on your phone into an editable Word document: page size, text with its font family (Word substitutes a font that isn\'t installed), size, weight, italics, colour, alignment, line spacing and place on the page; lists, text columns, tables (cell fills, borders, merged headings), coloured areas, lines, pictures (with transparency) and the header/footer. Character spacing, charts, curves and drawn logos are not reproduced.'**
   String get convertFidelityLayoutDocx;
 
   /// No description provided for @convertFidelityLayoutPptx.
   ///
   /// In en, this message translates to:
-  /// **'Converted on your phone: one slide per page. Pictures, shapes and colours stay as they are, and all the text becomes editable text boxes in place.'**
+  /// **'Converted on your phone: one slide per page, at the page\'s size. Rectangles, lines and pictures become editable shapes over a picture of the page\'s other graphics (curves, charts); all text becomes editable text boxes in place, with its fonts, sizes, weight and colours. Scanned pages are read with OCR when it\'s on.'**
   String get convertFidelityLayoutPptx;
 
   /// No description provided for @studyConcepts.
@@ -7749,7 +7743,7 @@ abstract class AppLocalizations {
   /// No description provided for @accentIndigo.
   ///
   /// In en, this message translates to:
-  /// **'Paperly Indigo'**
+  /// **'PDF NOVA Indigo'**
   String get accentIndigo;
 
   /// No description provided for @accentViolet.
@@ -7785,13 +7779,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAppLockSub.
   ///
   /// In en, this message translates to:
-  /// **'Require fingerprint or face unlock when Paperly opens. Your screen lock works as a fallback.'**
+  /// **'Fingerprint or face authentication when PDF NOVA opens or comes back after 30 seconds away. Your screen lock works as a fallback.'**
   String get settingsAppLockSub;
 
   /// No description provided for @settingsAppLockCredential.
   ///
   /// In en, this message translates to:
-  /// **'No fingerprint or face is set up: Paperly will ask for your screen lock (PIN, pattern or password).'**
+  /// **'No fingerprint or face is set up: PDF NOVA will ask for your screen lock (PIN, pattern or password).'**
   String get settingsAppLockCredential;
 
   /// No description provided for @settingsAppLockNotEnrolled.
@@ -7803,19 +7797,19 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAppLockUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'This device has no biometric sensor and no screen lock, so Paperly can\'t be locked.'**
+  /// **'This device has no biometric sensor and no screen lock, so PDF NOVA can\'t be locked.'**
   String get settingsAppLockUnavailable;
 
   /// No description provided for @appLockReason.
   ///
   /// In en, this message translates to:
-  /// **'Unlock Paperly'**
+  /// **'Unlock PDF NOVA'**
   String get appLockReason;
 
   /// No description provided for @appLockTitle.
   ///
   /// In en, this message translates to:
-  /// **'Paperly is locked'**
+  /// **'PDF NOVA is locked'**
   String get appLockTitle;
 
   /// No description provided for @appLockBody.
@@ -7869,7 +7863,7 @@ abstract class AppLocalizations {
   /// No description provided for @signImageBody.
   ///
   /// In en, this message translates to:
-  /// **'Choose a photo or image of your signature. Paperly trims the empty margins around it.'**
+  /// **'Choose a photo or image of your signature. PDF NOVA trims the empty margins around it.'**
   String get signImageBody;
 
   /// No description provided for @signRemoveBackground.
@@ -7941,8 +7935,11732 @@ abstract class AppLocalizations {
   /// No description provided for @adPanelNote.
   ///
   /// In en, this message translates to:
-  /// **'Ads keep Paperly free'**
+  /// **'Ads keep PDF NOVA free'**
   String get adPanelNote;
+
+  /// No description provided for @settingsCloudStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud & storage'**
+  String get settingsCloudStorage;
+
+  /// No description provided for @settingsVaultSync.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF NOVA Vault Sync'**
+  String get settingsVaultSync;
+
+  /// No description provided for @settingsVaultSyncSub.
+  ///
+  /// In en, this message translates to:
+  /// **'End-to-end encrypted sync between your devices'**
+  String get settingsVaultSyncSub;
+
+  /// No description provided for @settingsStorageCleaner.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage cleaner'**
+  String get settingsStorageCleaner;
+
+  /// No description provided for @settingsStorageCleanerSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache, temporary and OCR working files. Your documents and exports are never removed.'**
+  String get settingsStorageCleanerSub;
+
+  /// No description provided for @settingsCleanSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean {size}'**
+  String settingsCleanSize(String size);
+
+  /// No description provided for @settingsNothingToClean.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to clean'**
+  String get settingsNothingToClean;
+
+  /// No description provided for @settingsSecurityBiometrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Document security & biometrics'**
+  String get settingsSecurityBiometrics;
+
+  /// No description provided for @settingsCryptoSignatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Cryptographic signatures'**
+  String get settingsCryptoSignatures;
+
+  /// No description provided for @settingsScanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanner'**
+  String get settingsScanner;
+
+  /// No description provided for @settingsAutoRectify.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-rectify & perspective'**
+  String get settingsAutoRectify;
+
+  /// No description provided for @settingsAutoRectifySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the page edges, straighten the perspective and crop each scan. Off: keep the whole photo (Detect edges stays available on the crop screen).'**
+  String get settingsAutoRectifySub;
+
+  /// No description provided for @settingsScanQualitySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher presets give sharper, larger scans and use more memory while scanning.'**
+  String get settingsScanQualitySub;
+
+  /// No description provided for @scanQualityFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast (120 DPI)'**
+  String get scanQualityFast;
+
+  /// No description provided for @settingsOfflineMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline mode'**
+  String get settingsOfflineMode;
+
+  /// No description provided for @settingsOfflineModeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Process supported tools locally on this device. Tools that need a cloud service (AI answers, translation, study tools, cloud Office conversion) are turned off.'**
+  String get settingsOfflineModeSub;
+
+  /// No description provided for @offlineModeBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline mode is on. This tool needs a cloud service, so it can\'t run while processing stays on this device.'**
+  String get offlineModeBlocked;
+
+  /// No description provided for @offlineModeOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline mode settings'**
+  String get offlineModeOpenSettings;
+
+  /// No description provided for @settingsVersionBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Version & build'**
+  String get settingsVersionBuild;
+
+  /// No description provided for @settingsVersionValue.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF NOVA v{version} • Build {build}'**
+  String settingsVersionValue(String version, String build);
+
+  /// No description provided for @settingsVersionUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates are delivered through Google Play.'**
+  String get settingsVersionUpdates;
+
+  /// No description provided for @protectLocalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted on this device'**
+  String get protectLocalTitle;
+
+  /// No description provided for @protectProtectedTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Password protected'**
+  String get protectProtectedTag;
+
+  /// No description provided for @protectUnprotectedTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Unprotected'**
+  String get protectUnprotectedTag;
+
+  /// No description provided for @protectEncryption.
+  ///
+  /// In en, this message translates to:
+  /// **'Encryption standard'**
+  String get protectEncryption;
+
+  /// No description provided for @protectRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get protectRecommended;
+
+  /// No description provided for @protectAes256Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Strongest protection, supported by current PDF readers.'**
+  String get protectAes256Sub;
+
+  /// No description provided for @protectAes128Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'For older PDF readers (Acrobat 7 and earlier).'**
+  String get protectAes128Sub;
+
+  /// No description provided for @protectOpenPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Document open password'**
+  String get protectOpenPassword;
+
+  /// No description provided for @protectOpenPasswordSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed every time the document is opened.'**
+  String get protectOpenPasswordSub;
+
+  /// No description provided for @protectStrengthDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} characters • about {bits} bits'**
+  String protectStrengthDetail(int count, int bits);
+
+  /// No description provided for @protectRestrict.
+  ///
+  /// In en, this message translates to:
+  /// **'Restrict editing & copying'**
+  String get protectRestrict;
+
+  /// No description provided for @protectRestrictSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what people who open the file may do.'**
+  String get protectRestrictSub;
+
+  /// No description provided for @protectPrintSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Print resolution allowed for readers'**
+  String get protectPrintSub;
+
+  /// No description provided for @protectPrintHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High resolution'**
+  String get protectPrintHigh;
+
+  /// No description provided for @protectPrintLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low resolution'**
+  String get protectPrintLow;
+
+  /// No description provided for @protectCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Content copying & extraction'**
+  String get protectCopy;
+
+  /// No description provided for @protectCopySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text and images to other apps. Screen readers always keep access.'**
+  String get protectCopySub;
+
+  /// No description provided for @protectAnnotations.
+  ///
+  /// In en, this message translates to:
+  /// **'Annotations & form filling'**
+  String get protectAnnotations;
+
+  /// No description provided for @protectAnnotationsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments, markup and filling form fields'**
+  String get protectAnnotationsSub;
+
+  /// No description provided for @protectAssembly.
+  ///
+  /// In en, this message translates to:
+  /// **'Page reordering & assembly'**
+  String get protectAssembly;
+
+  /// No description provided for @protectAssemblySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert, rotate, delete or extract pages'**
+  String get protectAssemblySub;
+
+  /// No description provided for @protectOwnerPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions password (optional)'**
+  String get protectOwnerPassword;
+
+  /// No description provided for @protectOwnerPasswordHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed to change the permissions later. Without it, anyone who knows the open password can lift the restrictions.'**
+  String get protectOwnerPasswordHelp;
+
+  /// No description provided for @protectOwnerSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different password from the open password, or the restrictions can be lifted by anyone who opens the file.'**
+  String get protectOwnerSame;
+
+  /// No description provided for @redactTabAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Text / Area'**
+  String get redactTabAreas;
+
+  /// No description provided for @redactTabFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Search PII'**
+  String get redactTabFind;
+
+  /// No description provided for @redactTabSanitize.
+  ///
+  /// In en, this message translates to:
+  /// **'Sanitize'**
+  String get redactTabSanitize;
+
+  /// No description provided for @redactOnPage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing marked on this page} =1{1 item marked on this page} other{{count} items marked on this page}}'**
+  String redactOnPage(int count);
+
+  /// No description provided for @redactWholePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Redact whole page'**
+  String get redactWholePage;
+
+  /// No description provided for @redactPiiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal data detection'**
+  String get redactPiiTitle;
+
+  /// No description provided for @redactPiiSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Finds emails, card numbers, IBANs, US SSNs and phone numbers by pattern, on this device. Scanned pages need OCR first.'**
+  String get redactPiiSub;
+
+  /// No description provided for @redactPiiScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan document'**
+  String get redactPiiScan;
+
+  /// No description provided for @redactPiiNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No personal data patterns found in the text of this document.'**
+  String get redactPiiNone;
+
+  /// No description provided for @redactPiiMark.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Select what to redact} =1{Mark 1 item} other{Mark {count} items}}'**
+  String redactPiiMark(int count);
+
+  /// No description provided for @redactPiiMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 area marked. Check it on the page before applying.} other{{count} areas marked. Check them on the pages before applying.}}'**
+  String redactPiiMarked(int count);
+
+  /// No description provided for @redactPiiEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email addresses'**
+  String get redactPiiEmail;
+
+  /// No description provided for @redactPiiCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card numbers'**
+  String get redactPiiCard;
+
+  /// No description provided for @redactPiiIban.
+  ///
+  /// In en, this message translates to:
+  /// **'IBANs'**
+  String get redactPiiIban;
+
+  /// No description provided for @redactPiiSsn.
+  ///
+  /// In en, this message translates to:
+  /// **'US SSNs'**
+  String get redactPiiSsn;
+
+  /// No description provided for @redactPiiPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone numbers'**
+  String get redactPiiPhone;
+
+  /// No description provided for @redactSanitizeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Always done when you apply redactions:'**
+  String get redactSanitizeSub;
+
+  /// No description provided for @redactSanitizeMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Document metadata removed'**
+  String get redactSanitizeMeta;
+
+  /// No description provided for @redactSanitizeMetaSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Title, author, creator app and dates are not copied to the redacted file.'**
+  String get redactSanitizeMetaSub;
+
+  /// No description provided for @redactSanitizeOutline.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks & attachments removed'**
+  String get redactSanitizeOutline;
+
+  /// No description provided for @redactSanitizeOutlineSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The outline, bookmarks and embedded files are not copied.'**
+  String get redactSanitizeOutlineSub;
+
+  /// No description provided for @redactSanitizePages.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden content under marks removed'**
+  String get redactSanitizePages;
+
+  /// No description provided for @redactSanitizePagesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages with marks are rebuilt as images: their text, vector content, annotations and form fields are gone. Other pages are copied unchanged.'**
+  String get redactSanitizePagesSub;
+
+  /// No description provided for @redactSanitizeVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Result verified'**
+  String get redactSanitizeVerify;
+
+  /// No description provided for @redactSanitizeVerifySub.
+  ///
+  /// In en, this message translates to:
+  /// **'The new file is reopened and checked: redacted pages carry no text and searched terms are gone. Nothing is saved if a check fails.'**
+  String get redactSanitizeVerifySub;
+
+  /// No description provided for @organizeApply.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Apply changes & export (1 page)} other{Apply changes & export ({count} pages)}}'**
+  String organizeApply(int count);
+
+  /// No description provided for @organizeAddFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Add files / merge'**
+  String get organizeAddFiles;
+
+  /// No description provided for @organizeInsertBlank.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert blank page'**
+  String get organizeInsertBlank;
+
+  /// No description provided for @organizeRotateAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate all'**
+  String get organizeRotateAll;
+
+  /// No description provided for @organizeSelectedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} selected'**
+  String organizeSelectedOf(int count, int total);
+
+  /// No description provided for @organizeBlankPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank page'**
+  String get organizeBlankPage;
+
+  /// No description provided for @organizeExtractShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Extract'**
+  String get organizeExtractShort;
+
+  /// No description provided for @tocOutline.
+  ///
+  /// In en, this message translates to:
+  /// **'Document outline'**
+  String get tocOutline;
+
+  /// No description provided for @tocPageBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Page bookmarks'**
+  String get tocPageBookmarks;
+
+  /// No description provided for @tocOpenPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this page'**
+  String get tocOpenPage;
+
+  /// No description provided for @tocExpandAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand all'**
+  String get tocExpandAll;
+
+  /// No description provided for @tocCollapseAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse all'**
+  String get tocCollapseAll;
+
+  /// No description provided for @tocNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No entry matches your search.'**
+  String get tocNoMatch;
+
+  /// No description provided for @tocPageChip.
+  ///
+  /// In en, this message translates to:
+  /// **'P. {page}'**
+  String tocPageChip(int page);
+
+  /// No description provided for @tocBookmarkPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark this page in PDF NOVA'**
+  String get tocBookmarkPage;
+
+  /// No description provided for @tocNoBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'No page bookmarks yet. Bookmark pages while reading, or with the star next to an outline entry. Bookmarks stay in PDF NOVA; the outline is saved into the PDF.'**
+  String get tocNoBookmarks;
+
+  /// No description provided for @tocAddToOutline.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to outline'**
+  String get tocAddToOutline;
+
+  /// No description provided for @tocEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No entries} =1{1 entry} other{{count} entries}}'**
+  String tocEntries(int count);
+
+  /// No description provided for @tocAddShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry'**
+  String get tocAddShort;
+
+  /// No description provided for @tocSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search headings or bookmarks…'**
+  String get tocSearchHint;
+
+  /// No description provided for @extractImagesEmbeddedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Embedded images, not whole pages'**
+  String get extractImagesEmbeddedTitle;
+
+  /// No description provided for @extractImagesWholePages.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert whole pages to images instead'**
+  String get extractImagesWholePages;
+
+  /// No description provided for @extractImagesZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom'**
+  String get extractImagesZoom;
+
+  /// No description provided for @extractImagesPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String extractImagesPage(int page);
+
+  /// No description provided for @extractImagesExport.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Select images to export} =1{Export 1 image} other{Export {count} images}}'**
+  String extractImagesExport(int count);
+
+  /// No description provided for @extractImagesSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 image selected • {size}} other{{count} images selected • {size}}}'**
+  String extractImagesSelected(int count, String size);
+
+  /// No description provided for @extractImagesScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for images…'**
+  String get extractImagesScanning;
+
+  /// No description provided for @extractImagesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No images} =1{1 image found} other{{count} images found}}'**
+  String extractImagesFound(int count);
+
+  /// No description provided for @extractImagesNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its pages are made of text and vector drawings only. To get pictures of the pages, convert them to JPG or PNG.'**
+  String get extractImagesNoneBody;
+
+  /// No description provided for @extractImagesAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 image} other{{count} images}}'**
+  String extractImagesAvailable(int count);
+
+  /// No description provided for @extractImagesSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Export settings'**
+  String get extractImagesSettings;
+
+  /// No description provided for @extractImagesFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get extractImagesFormat;
+
+  /// No description provided for @extractImagesOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get extractImagesOriginal;
+
+  /// No description provided for @extractImagesSkipSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip tiny images'**
+  String get extractImagesSkipSmall;
+
+  /// No description provided for @extractImagesSkipSmallSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Spacers, bullets and icons under 100 px'**
+  String get extractImagesSkipSmallSub;
+
+  /// No description provided for @extractImagesHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hidden} other{{count} hidden}}'**
+  String extractImagesHidden(int count);
+
+  /// No description provided for @designScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to'**
+  String get designScope;
+
+  /// No description provided for @designSkipFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'All but the cover'**
+  String get designSkipFirst;
+
+  /// No description provided for @designFirstOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'First page only'**
+  String get designFirstOnly;
+
+  /// No description provided for @designCustomRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom range'**
+  String get designCustomRange;
+
+  /// No description provided for @designType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get designType;
+
+  /// No description provided for @designTypeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get designTypeText;
+
+  /// No description provided for @designTypeLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo'**
+  String get designTypeLogo;
+
+  /// No description provided for @designPickLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a logo image'**
+  String get designPickLogo;
+
+  /// No description provided for @designPickLogoSub.
+  ///
+  /// In en, this message translates to:
+  /// **'PNG with transparency works best'**
+  String get designPickLogoSub;
+
+  /// No description provided for @designStampPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Stamps'**
+  String get designStampPresets;
+
+  /// No description provided for @designNewStamp.
+  ///
+  /// In en, this message translates to:
+  /// **'New stamp text'**
+  String get designNewStamp;
+
+  /// No description provided for @designLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout'**
+  String get designLayout;
+
+  /// No description provided for @designSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Single'**
+  String get designSingle;
+
+  /// No description provided for @designTiled.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiled'**
+  String get designTiled;
+
+  /// No description provided for @designOrientation.
+  ///
+  /// In en, this message translates to:
+  /// **'Orientation'**
+  String get designOrientation;
+
+  /// No description provided for @designDiagonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagonal'**
+  String get designDiagonal;
+
+  /// No description provided for @designHorizontal.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal'**
+  String get designHorizontal;
+
+  /// No description provided for @designTilt.
+  ///
+  /// In en, this message translates to:
+  /// **'Tilt'**
+  String get designTilt;
+
+  /// No description provided for @letterheadSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Letterhead or background'**
+  String get letterheadSource;
+
+  /// No description provided for @letterheadPdfSub.
+  ///
+  /// In en, this message translates to:
+  /// **'First page of a PDF, placed behind every page'**
+  String get letterheadPdfSub;
+
+  /// No description provided for @letterheadImageSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A picture (PNG or JPEG), placed behind each page'**
+  String get letterheadImageSub;
+
+  /// No description provided for @compareActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active comparison'**
+  String get compareActive;
+
+  /// No description provided for @compareSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap'**
+  String get compareSwap;
+
+  /// No description provided for @compareExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Diff Report (PDF / Summary)'**
+  String get compareExport;
+
+  /// No description provided for @comparePageCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Page count differs: {a} vs {b}'**
+  String comparePageCounts(int a, int b);
+
+  /// No description provided for @compareListView.
+  ///
+  /// In en, this message translates to:
+  /// **'List View'**
+  String get compareListView;
+
+  /// No description provided for @comparePageMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Page map'**
+  String get comparePageMap;
+
+  /// No description provided for @compareFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All changes'**
+  String get compareFilterAll;
+
+  /// No description provided for @compareFilterAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Additions'**
+  String get compareFilterAdded;
+
+  /// No description provided for @compareFilterRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletions'**
+  String get compareFilterRemoved;
+
+  /// No description provided for @compareBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get compareBoth;
+
+  /// No description provided for @compareOnePdfOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'In one PDF only'**
+  String get compareOnePdfOnly;
+
+  /// No description provided for @compareUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'unchanged'**
+  String get compareUnchanged;
+
+  /// No description provided for @comparePagesAnalyzed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page analyzed} other{{count} pages analyzed}}'**
+  String comparePagesAnalyzed(int count);
+
+  /// No description provided for @compareScopeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is compared'**
+  String get compareScopeTitle;
+
+  /// No description provided for @compareScopeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The text of each page word by word, pages that exist in only one file, page sizes and document properties. With \"Ignore whitespace & formatting\", words split across lines and typographic quotes or dashes do not count as changes. Images and colours are not compared.'**
+  String get compareScopeBody;
+
+  /// No description provided for @extractTabReceipts.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts & invoices'**
+  String get extractTabReceipts;
+
+  /// No description provided for @extractTabTables.
+  ///
+  /// In en, this message translates to:
+  /// **'Data tables'**
+  String get extractTabTables;
+
+  /// No description provided for @tablesEditCell.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit cell'**
+  String get tablesEditCell;
+
+  /// No description provided for @tablesHintEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Tables are detected from text alignment: check them. Tap a table title to include or skip it, tap any cell to correct it.'**
+  String get tablesHintEdit;
+
+  /// No description provided for @tablesAddRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Add row'**
+  String get tablesAddRow;
+
+  /// No description provided for @tablesOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Output format'**
+  String get tablesOutput;
+
+  /// No description provided for @tablesCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Comma-separated (.csv)'**
+  String get tablesCsv;
+
+  /// No description provided for @tablesCsvSub.
+  ///
+  /// In en, this message translates to:
+  /// **'One file per table, opens anywhere'**
+  String get tablesCsvSub;
+
+  /// No description provided for @tablesXlsx.
+  ///
+  /// In en, this message translates to:
+  /// **'Microsoft Excel (.xlsx)'**
+  String get tablesXlsx;
+
+  /// No description provided for @tablesXlsxSub.
+  ///
+  /// In en, this message translates to:
+  /// **'One workbook, a sheet per table; amounts stored as numbers'**
+  String get tablesXlsxSub;
+
+  /// No description provided for @tablesExportXlsx.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Select tables to export} =1{Export 1 table to Excel} other{Export {count} tables to Excel}}'**
+  String tablesExportXlsx(int count);
+
+  /// No description provided for @receiptExportXlsx.
+  ///
+  /// In en, this message translates to:
+  /// **'Export to Excel (.xlsx)'**
+  String get receiptExportXlsx;
+
+  /// No description provided for @receiptExtracted.
+  ///
+  /// In en, this message translates to:
+  /// **'Extracted fields'**
+  String get receiptExtracted;
+
+  /// No description provided for @receiptFieldsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} fields found'**
+  String receiptFieldsFound(int count, int total);
+
+  /// No description provided for @repairChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get repairChecking;
+
+  /// No description provided for @repairUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unreadable'**
+  String get repairUnreadable;
+
+  /// No description provided for @repairHealthy.
+  ///
+  /// In en, this message translates to:
+  /// **'No damage found'**
+  String get repairHealthy;
+
+  /// No description provided for @repairIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'Issues found'**
+  String get repairIssues;
+
+  /// No description provided for @repairDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Structure check'**
+  String get repairDiagnostics;
+
+  /// No description provided for @repairDiagnosticsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'What PDF NOVA can read in this file, checked on this device'**
+  String get repairDiagnosticsSub;
+
+  /// No description provided for @repairHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF header'**
+  String get repairHeader;
+
+  /// No description provided for @repairEof.
+  ///
+  /// In en, this message translates to:
+  /// **'End-of-file marker'**
+  String get repairEof;
+
+  /// No description provided for @repairEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens in the repair engine'**
+  String get repairEngine;
+
+  /// No description provided for @repairStrict.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict parser'**
+  String get repairStrict;
+
+  /// No description provided for @repairMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing'**
+  String get repairMissing;
+
+  /// No description provided for @repairFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Found'**
+  String get repairFound;
+
+  /// No description provided for @repairFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get repairFailed;
+
+  /// No description provided for @repairOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Readable'**
+  String get repairOk;
+
+  /// No description provided for @repairCantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This file can\'t be repaired here'**
+  String get repairCantTitle;
+
+  /// No description provided for @repairCantBody.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF NOVA\'s engine can\'t open it at all, so there is nothing to rebuild from. The file may be truncated, not a PDF, or damaged beyond on-device repair. Try getting a fresh copy from its source.'**
+  String get repairCantBody;
+
+  /// No description provided for @repairHealthyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF looks healthy'**
+  String get repairHealthyTitle;
+
+  /// No description provided for @repairHealthyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No structural damage was found. Rebuilding it anyway rewrites its structure, which can help apps that still refuse to open it.'**
+  String get repairHealthyBody;
+
+  /// No description provided for @repairMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconstruction mode'**
+  String get repairMode;
+
+  /// No description provided for @repairRebuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebuild structure'**
+  String get repairRebuild;
+
+  /// No description provided for @repairRebuildSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewrites the cross-reference table and page tree into a new file. Keeps text, images and vector quality.'**
+  String get repairRebuildSub;
+
+  /// No description provided for @repairRaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebuild pages as images'**
+  String get repairRaster;
+
+  /// No description provided for @repairRasterSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Redraws every page that still renders as a picture. For badly damaged drawing content; text is no longer selectable and pages that fail are skipped.'**
+  String get repairRasterSub;
+
+  /// No description provided for @repairText.
+  ///
+  /// In en, this message translates to:
+  /// **'Salvage text only'**
+  String get repairText;
+
+  /// No description provided for @repairTextSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovers the readable text into a new plain PDF. Layout and images are lost.'**
+  String get repairTextSub;
+
+  /// No description provided for @repairVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the repaired file…'**
+  String get repairVerifying;
+
+  /// No description provided for @repairLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Repaired on this device; the file is never uploaded. The original stays untouched.'**
+  String get repairLocal;
+
+  /// No description provided for @webAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Web address'**
+  String get webAddress;
+
+  /// No description provided for @webLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Page layout'**
+  String get webLayout;
+
+  /// No description provided for @webOrientation.
+  ///
+  /// In en, this message translates to:
+  /// **'Orientation'**
+  String get webOrientation;
+
+  /// No description provided for @webPortrait.
+  ///
+  /// In en, this message translates to:
+  /// **'Portrait'**
+  String get webPortrait;
+
+  /// No description provided for @webLandscape.
+  ///
+  /// In en, this message translates to:
+  /// **'Landscape'**
+  String get webLandscape;
+
+  /// No description provided for @webMargins.
+  ///
+  /// In en, this message translates to:
+  /// **'Margins'**
+  String get webMargins;
+
+  /// No description provided for @webMarginsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'About 1.3 cm around the page; off for edge-to-edge'**
+  String get webMarginsSub;
+
+  /// No description provided for @webStampSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Add source address & date'**
+  String get webStampSource;
+
+  /// No description provided for @webStampSourceSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Small line at the bottom of every page'**
+  String get webStampSourceSub;
+
+  /// No description provided for @webPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded by your phone'**
+  String get webPrivacyTitle;
+
+  /// No description provided for @webLimitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What gets captured'**
+  String get webLimitsTitle;
+
+  /// No description provided for @convertTabFromPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF to other formats'**
+  String get convertTabFromPdf;
+
+  /// No description provided for @convertTabToPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents to PDF'**
+  String get convertTabToPdf;
+
+  /// No description provided for @convertAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted: {formats}'**
+  String convertAccepted(String formats);
+
+  /// No description provided for @convertOfficeFormats.
+  ///
+  /// In en, this message translates to:
+  /// **'Office formats'**
+  String get convertOfficeFormats;
+
+  /// No description provided for @convertWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Word (.docx)'**
+  String get convertWord;
+
+  /// No description provided for @convertWordSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Text and layout, editable in Word'**
+  String get convertWordSub;
+
+  /// No description provided for @convertExcel.
+  ///
+  /// In en, this message translates to:
+  /// **'Excel (.xlsx)'**
+  String get convertExcel;
+
+  /// No description provided for @convertExcelSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Tables and text as spreadsheet cells'**
+  String get convertExcelSub;
+
+  /// No description provided for @convertPowerPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'PowerPoint (.pptx)'**
+  String get convertPowerPoint;
+
+  /// No description provided for @convertPowerPointSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Each page as a slide'**
+  String get convertPowerPointSub;
+
+  /// No description provided for @convertOtherTools.
+  ///
+  /// In en, this message translates to:
+  /// **'More conversions'**
+  String get convertOtherTools;
+
+  /// No description provided for @convertImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Images (JPG / PNG)'**
+  String get convertImages;
+
+  /// No description provided for @convertImagesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Each page as a picture'**
+  String get convertImagesSub;
+
+  /// No description provided for @convertCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Tables to CSV / Excel'**
+  String get convertCsv;
+
+  /// No description provided for @convertCsvSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected tables, editable before export'**
+  String get convertCsvSub;
+
+  /// No description provided for @convertPickFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a PDF first'**
+  String get convertPickFirst;
+
+  /// No description provided for @readPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing'**
+  String get readPlaying;
+
+  /// No description provided for @readPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get readPaused;
+
+  /// No description provided for @readMinutesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Less than a minute left on this page} =1{About 1 min left on this page} other{About {count} min left on this page}}'**
+  String readMinutesLeft(int count);
+
+  /// No description provided for @readSleepAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops at {time}'**
+  String readSleepAt(String time);
+
+  /// No description provided for @readTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a sentence on the page to read from there'**
+  String get readTapHint;
+
+  /// No description provided for @readVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get readVoice;
+
+  /// No description provided for @readNoVoices.
+  ///
+  /// In en, this message translates to:
+  /// **'No voices for this language were found. Install one in Android settings → Text-to-speech.'**
+  String get readNoVoices;
+
+  /// No description provided for @readVoiceSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice & speed'**
+  String get readVoiceSpeed;
+
+  /// No description provided for @readPitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch'**
+  String get readPitch;
+
+  /// No description provided for @readVoiceDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default voice'**
+  String get readVoiceDefault;
+
+  /// No description provided for @readSleepOff.
+  ///
+  /// In en, this message translates to:
+  /// **'No sleep timer'**
+  String get readSleepOff;
+
+  /// No description provided for @readSleepMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String readSleepMinutes(int minutes);
+
+  /// No description provided for @formsTabFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill & complete'**
+  String get formsTabFill;
+
+  /// No description provided for @formsTabBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Form builder'**
+  String get formsTabBuild;
+
+  /// No description provided for @formsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} fields completed'**
+  String formsCompleted(int done, int total);
+
+  /// No description provided for @formsJumpEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Next empty'**
+  String get formsJumpEmpty;
+
+  /// No description provided for @formsSignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign this document'**
+  String get formsSignTitle;
+
+  /// No description provided for @formsSignSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature fields are signed in Sign PDF (drawn, typed or image signature)'**
+  String get formsSignSub;
+
+  /// No description provided for @formFieldDropdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropdown'**
+  String get formFieldDropdown;
+
+  /// No description provided for @formDropdownOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropdown choices'**
+  String get formDropdownOptions;
+
+  /// No description provided for @formDropdownOptionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, No, Maybe'**
+  String get formDropdownOptionsHint;
+
+  /// No description provided for @formRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get formRename;
+
+  /// No description provided for @studyReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading…'**
+  String get studyReading;
+
+  /// No description provided for @studyTextReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Text ready'**
+  String get studyTextReady;
+
+  /// No description provided for @studyHowMany.
+  ///
+  /// In en, this message translates to:
+  /// **'How many'**
+  String get studyHowMany;
+
+  /// No description provided for @studyShuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get studyShuffle;
+
+  /// No description provided for @studyExportAnki.
+  ///
+  /// In en, this message translates to:
+  /// **'Anki deck (CSV)'**
+  String get studyExportAnki;
+
+  /// No description provided for @studyExportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Export PDF'**
+  String get studyExportPdf;
+
+  /// No description provided for @studyCardsRated.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} cards rated'**
+  String studyCardsRated(int done, int total);
+
+  /// No description provided for @studyMastery.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastery {percent}%'**
+  String studyMastery(int percent);
+
+  /// No description provided for @studyHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get studyHard;
+
+  /// No description provided for @studyGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get studyGood;
+
+  /// No description provided for @studyMastered.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastered'**
+  String get studyMastered;
+
+  /// No description provided for @translateSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Single document'**
+  String get translateSingle;
+
+  /// No description provided for @translateAcross.
+  ///
+  /// In en, this message translates to:
+  /// **'Across documents'**
+  String get translateAcross;
+
+  /// No description provided for @translateWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What to translate'**
+  String get translateWhat;
+
+  /// No description provided for @translateFromAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: detected'**
+  String get translateFromAuto;
+
+  /// No description provided for @translateOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation'**
+  String get translateOnly;
+
+  /// No description provided for @translateSideBySide.
+  ///
+  /// In en, this message translates to:
+  /// **'Side by side'**
+  String get translateSideBySide;
+
+  /// No description provided for @translateOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get translateOriginal;
+
+  /// No description provided for @translateSaveBilingual.
+  ///
+  /// In en, this message translates to:
+  /// **'Save bilingual PDF'**
+  String get translateSaveBilingual;
+
+  /// No description provided for @translateLayoutNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved PDFs contain the text only; the original layout is not kept.'**
+  String get translateLayoutNote;
+
+  /// No description provided for @findWholeWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Match whole word'**
+  String get findWholeWord;
+
+  /// No description provided for @replaceCaseAsTyped.
+  ///
+  /// In en, this message translates to:
+  /// **'As typed'**
+  String get replaceCaseAsTyped;
+
+  /// No description provided for @replaceCaseMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep original case'**
+  String get replaceCaseMatch;
+
+  /// No description provided for @replaceCaseUpper.
+  ///
+  /// In en, this message translates to:
+  /// **'UPPERCASE'**
+  String get replaceCaseUpper;
+
+  /// No description provided for @replaceCaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title Case'**
+  String get replaceCaseTitle;
+
+  /// No description provided for @findOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Search parameters'**
+  String get findOptions;
+
+  /// No description provided for @findPagePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Page preview'**
+  String get findPagePreview;
+
+  /// No description provided for @findPrev.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous match'**
+  String get findPrev;
+
+  /// No description provided for @findNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next match'**
+  String get findNext;
+
+  /// No description provided for @findMatchOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Match {n} of {total}'**
+  String findMatchOf(int n, int total);
+
+  /// No description provided for @findShowOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlighted original'**
+  String get findShowOriginal;
+
+  /// No description provided for @findShowReplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaced preview'**
+  String get findShowReplaced;
+
+  /// No description provided for @replaceScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Scope of replacement'**
+  String get replaceScope;
+
+  /// No description provided for @replaceScopeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace all matches'**
+  String get replaceScopeAll;
+
+  /// No description provided for @replaceScopeCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace current match only'**
+  String get replaceScopeCurrent;
+
+  /// No description provided for @replaceScopePages.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected pages only'**
+  String get replaceScopePages;
+
+  /// No description provided for @replaceScopePagesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom range, e.g. 1-5, 12'**
+  String get replaceScopePagesSub;
+
+  /// No description provided for @findByPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Occurrences by page'**
+  String get findByPage;
+
+  /// No description provided for @findPageMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 match} other{{count} matches}}'**
+  String findPageMatches(int count);
+
+  /// No description provided for @replaceConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Replace 1 occurrence?} other{Replace {count} occurrences?}}'**
+  String replaceConfirmTitle(int count);
+
+  /// No description provided for @replaceConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{pages, plural, =1{On 1 page of a new copy. The original stays unchanged.} other{On {pages} pages of a new copy. The original stays unchanged.}}'**
+  String replaceConfirmBody(int pages);
+
+  /// No description provided for @replaceConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get replaceConfirmAction;
+
+  /// No description provided for @replaceActionAll.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing to replace} =1{Replace 1 instance} other{Replace all ({count} instances)}}'**
+  String replaceActionAll(int count);
+
+  /// No description provided for @replaceActionCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace this match'**
+  String get replaceActionCurrent;
+
+  /// No description provided for @replaceActionPages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No match on these pages} =1{Replace 1 instance} other{Replace {count} instances}}'**
+  String replaceActionPages(int count);
+
+  /// No description provided for @insertNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get insertNew;
+
+  /// No description provided for @insertResult.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page inserted • {total} pages in total} other{{count} pages inserted • {total} pages in total}}'**
+  String insertResult(int count, int total);
+
+  /// No description provided for @insertResultScan.
+  ///
+  /// In en, this message translates to:
+  /// **'The pages you scan are inserted here.'**
+  String get insertResultScan;
+
+  /// No description provided for @insertActionN.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Insert pages} =1{Insert 1 page} other{Insert {count} pages}}'**
+  String insertActionN(int count);
+
+  /// No description provided for @insertImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get insertImages;
+
+  /// No description provided for @insertChooseImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photos'**
+  String get insertChooseImages;
+
+  /// No description provided for @insertImagesChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo selected} other{{count} photos selected}}'**
+  String insertImagesChosen(int count);
+
+  /// No description provided for @insertImagesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Each photo becomes an A4 page (JPG, PNG, WEBP; transparency kept on white).'**
+  String get insertImagesSub;
+
+  /// No description provided for @insertPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain'**
+  String get insertPlain;
+
+  /// No description provided for @insertLined.
+  ///
+  /// In en, this message translates to:
+  /// **'Lined'**
+  String get insertLined;
+
+  /// No description provided for @insertGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get insertGrid;
+
+  /// No description provided for @insertBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before page…'**
+  String get insertBefore;
+
+  /// No description provided for @insertAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After page…'**
+  String get insertAfter;
+
+  /// No description provided for @insertAtEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'At the end'**
+  String get insertAtEnd;
+
+  /// No description provided for @insertOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Resulting order'**
+  String get insertOrder;
+
+  /// No description provided for @blankFoundShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No blank pages} =1{1 suspected blank page} other{{count} suspected blank pages}}'**
+  String blankFoundShort(int count);
+
+  /// No description provided for @blankMarkedRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get blankMarkedRemove;
+
+  /// No description provided for @blankKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get blankKeep;
+
+  /// No description provided for @blankInk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink {percent}%'**
+  String blankInk(String percent);
+
+  /// No description provided for @blankSensitivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Detection sensitivity'**
+  String get blankSensitivity;
+
+  /// No description provided for @blankStrict.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict'**
+  String get blankStrict;
+
+  /// No description provided for @blankStrictSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Only pages with no ink and no text at all.'**
+  String get blankStrictSub;
+
+  /// No description provided for @blankSmart.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart'**
+  String get blankSmart;
+
+  /// No description provided for @blankSmartSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignores scanner dust, staple holes and faint bleed-through.'**
+  String get blankSmartSub;
+
+  /// No description provided for @blankAggressive.
+  ///
+  /// In en, this message translates to:
+  /// **'Aggressive'**
+  String get blankAggressive;
+
+  /// No description provided for @blankAggressiveSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Also flags pages with only a header, footer line or page number.'**
+  String get blankAggressiveSub;
+
+  /// No description provided for @blankCandidates.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected pages'**
+  String get blankCandidates;
+
+  /// No description provided for @blankKeepAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep all'**
+  String get blankKeepAll;
+
+  /// No description provided for @blankRemoveAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all'**
+  String get blankRemoveAll;
+
+  /// No description provided for @blankReviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is deleted until you apply. Tap a page to keep or remove it.'**
+  String get blankReviewHint;
+
+  /// No description provided for @blankImpact.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get blankImpact;
+
+  /// No description provided for @blankImpactBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{removed} of {total} pages removed • {left} pages left'**
+  String blankImpactBody(int removed, int total, int left);
+
+  /// No description provided for @blankSaveRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Also save the removed pages'**
+  String get blankSaveRemoved;
+
+  /// No description provided for @blankSaveRemovedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'As a separate PDF, for your records.'**
+  String get blankSaveRemovedSub;
+
+  /// No description provided for @recolorPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get recolorPreview;
+
+  /// No description provided for @recolorCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with the original'**
+  String get recolorCompare;
+
+  /// No description provided for @recolorMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversion mode'**
+  String get recolorMode;
+
+  /// No description provided for @recolorGraySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Smooth shades of gray for photos, charts and illustrations.'**
+  String get recolorGraySub;
+
+  /// No description provided for @recolorBwSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Crisp black ink on white paper. Adaptive, so faint text and signatures survive.'**
+  String get recolorBwSub;
+
+  /// No description provided for @recolorAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto document'**
+  String get recolorAuto;
+
+  /// No description provided for @recolorAutoSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Whitens the paper and darkens the ink, keeping gray tones. Best for scans and photos of pages.'**
+  String get recolorAutoSub;
+
+  /// No description provided for @recolorFineTune.
+  ///
+  /// In en, this message translates to:
+  /// **'Fine-tuning'**
+  String get recolorFineTune;
+
+  /// No description provided for @recolorReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get recolorReset;
+
+  /// No description provided for @recolorContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'Contrast'**
+  String get recolorContrast;
+
+  /// No description provided for @recolorBrightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get recolorBrightness;
+
+  /// No description provided for @recolorThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Black & white threshold'**
+  String get recolorThreshold;
+
+  /// No description provided for @recolorLighter.
+  ///
+  /// In en, this message translates to:
+  /// **'Lighter'**
+  String get recolorLighter;
+
+  /// No description provided for @recolorDarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Darker (keeps faint marks)'**
+  String get recolorDarker;
+
+  /// No description provided for @recolorBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get recolorBalanced;
+
+  /// No description provided for @recolorNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Searchable and print-ready'**
+  String get recolorNoteTitle;
+
+  /// No description provided for @resizeOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original size'**
+  String get resizeOriginal;
+
+  /// No description provided for @resizeFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get resizeFrom;
+
+  /// No description provided for @resizeTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get resizeTo;
+
+  /// No description provided for @resizeCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get resizeCustom;
+
+  /// No description provided for @resizeWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Width'**
+  String get resizeWidth;
+
+  /// No description provided for @resizeHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get resizeHeight;
+
+  /// No description provided for @resizeCustomRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Between 20 and 2000 mm'**
+  String get resizeCustomRange;
+
+  /// No description provided for @resizeAsPage.
+  ///
+  /// In en, this message translates to:
+  /// **'As each page'**
+  String get resizeAsPage;
+
+  /// No description provided for @resizeScaling.
+  ///
+  /// In en, this message translates to:
+  /// **'Content scaling'**
+  String get resizeScaling;
+
+  /// No description provided for @resizeFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale to fit'**
+  String get resizeFit;
+
+  /// No description provided for @resizeFitSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps proportions; white margins balance the rest.'**
+  String get resizeFitSub;
+
+  /// No description provided for @resizeFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Stretch to fill'**
+  String get resizeFill;
+
+  /// No description provided for @resizeFillSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills the sheet edge to edge; the content may look stretched.'**
+  String get resizeFillSub;
+
+  /// No description provided for @resizeCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep 100% and center'**
+  String get resizeCenter;
+
+  /// No description provided for @resizeCenterSub.
+  ///
+  /// In en, this message translates to:
+  /// **'No scaling: extra space is added, or the edges are cut off.'**
+  String get resizeCenterSub;
+
+  /// No description provided for @splitMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Split method'**
+  String get splitMethod;
+
+  /// No description provided for @splitBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'At chapter bookmarks'**
+  String get splitBookmarks;
+
+  /// No description provided for @splitNoChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'No chapters to split at'**
+  String get splitNoChapters;
+
+  /// No description provided for @splitNoChaptersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF has fewer than two top-level bookmarks. Add them in Table of contents, or split by page ranges.'**
+  String get splitNoChaptersBody;
+
+  /// No description provided for @splitNamePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Output file name'**
+  String get splitNamePrefix;
+
+  /// No description provided for @splitPageMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Page map'**
+  String get splitPageMap;
+
+  /// No description provided for @splitPartShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Part {n}'**
+  String splitPartShort(int n);
+
+  /// No description provided for @cropApplyN.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Choose pages to crop} =1{Crop 1 page} other{Crop {count} pages}}'**
+  String cropApplyN(int count);
+
+  /// No description provided for @cropConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Crop 1 page?} other{Crop {count} pages?}}'**
+  String cropConfirmTitle(int count);
+
+  /// No description provided for @cropNoContent.
+  ///
+  /// In en, this message translates to:
+  /// **'No content found on this page.'**
+  String get cropNoContent;
+
+  /// No description provided for @cropAspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Aspect'**
+  String get cropAspect;
+
+  /// No description provided for @cropFreeform.
+  ///
+  /// In en, this message translates to:
+  /// **'Freeform'**
+  String get cropFreeform;
+
+  /// No description provided for @cropSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'Square 1:1'**
+  String get cropSquare;
+
+  /// No description provided for @cropSnap.
+  ///
+  /// In en, this message translates to:
+  /// **'Snap to content'**
+  String get cropSnap;
+
+  /// No description provided for @cropMargins.
+  ///
+  /// In en, this message translates to:
+  /// **'Margins'**
+  String get cropMargins;
+
+  /// No description provided for @cropLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked'**
+  String get cropLinked;
+
+  /// No description provided for @cropUnlinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Per side'**
+  String get cropUnlinked;
+
+  /// No description provided for @cropTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get cropTop;
+
+  /// No description provided for @cropBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom'**
+  String get cropBottom;
+
+  /// No description provided for @cropLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get cropLeft;
+
+  /// No description provided for @cropRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get cropRight;
+
+  /// No description provided for @cropScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to'**
+  String get cropScope;
+
+  /// No description provided for @cropOdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Odd pages'**
+  String get cropOdd;
+
+  /// No description provided for @cropEven.
+  ///
+  /// In en, this message translates to:
+  /// **'Even pages'**
+  String get cropEven;
+
+  /// No description provided for @metaExifCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No photo carries EXIF data} =1{1 photo still carries EXIF data} other{{count} photos still carry EXIF data}}'**
+  String metaExifCount(int count);
+
+  /// No description provided for @metaActionN.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing selected} =1{Remove 1 item} other{Remove {count} items}}'**
+  String metaActionN(int count);
+
+  /// No description provided for @metaFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing found} =1{1 item found} other{{count} items found}}'**
+  String metaFound(int count);
+
+  /// No description provided for @metaPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Presets'**
+  String get metaPresets;
+
+  /// No description provided for @metaPresetAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove everything'**
+  String get metaPresetAll;
+
+  /// No description provided for @metaPresetKeepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep title & author'**
+  String get metaPresetKeepTitle;
+
+  /// No description provided for @metaCreatedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A PDF\'s creation date can\'t be deleted; when selected it is reset to 1 January 1970.'**
+  String get metaCreatedNote;
+
+  /// No description provided for @metaExif.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo EXIF data'**
+  String get metaExif;
+
+  /// No description provided for @metaExifNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No embedded photo carries EXIF data.'**
+  String get metaExifNone;
+
+  /// No description provided for @metaExifStrip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Remove EXIF from 1 photo} other{Remove EXIF from {count} photos}}'**
+  String metaExifStrip(int count);
+
+  /// No description provided for @metaExifStripSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera model, GPS position and capture time. The photos are re-embedded without it; the file may grow.'**
+  String get metaExifStripSub;
+
+  /// No description provided for @metaVerifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked after cleaning'**
+  String get metaVerifyTitle;
+
+  /// No description provided for @editPageItems.
+  ///
+  /// In en, this message translates to:
+  /// **'On this page ({count})'**
+  String editPageItems(int count);
+
+  /// No description provided for @editPageItemsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing added on this page yet.'**
+  String get editPageItemsNone;
+
+  /// No description provided for @editPageItemsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Items on this page'**
+  String get editPageItemsTip;
+
+  /// No description provided for @annFlattenOnSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Flatten annotations on save'**
+  String get annFlattenOnSave;
+
+  /// No description provided for @annFlattenOnSaveSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Burns them into the page: they can\'t be edited or removed afterwards.'**
+  String get annFlattenOnSaveSub;
+
+  /// No description provided for @editUseRedact.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Redact'**
+  String get editUseRedact;
+
+  /// No description provided for @editCoverColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover color'**
+  String get editCoverColor;
+
+  /// No description provided for @editSwapImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace image'**
+  String get editSwapImage;
+
+  /// No description provided for @editImageAspectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Corner handles keep the proportions.'**
+  String get editImageAspectHint;
+
+  /// No description provided for @coverWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get coverWhite;
+
+  /// No description provided for @coverPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get coverPaper;
+
+  /// No description provided for @coverGray.
+  ///
+  /// In en, this message translates to:
+  /// **'Light gray'**
+  String get coverGray;
+
+  /// No description provided for @coverBlack.
+  ///
+  /// In en, this message translates to:
+  /// **'Black'**
+  String get coverBlack;
+
+  /// No description provided for @linkCantOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'This link can\'t be opened on this phone.'**
+  String get linkCantOpen;
+
+  /// No description provided for @linkPageLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No links on this page} =1{1 link on this page} other{{count} links on this page}}'**
+  String linkPageLinks(int count);
+
+  /// No description provided for @linkVisibleFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible frame'**
+  String get linkVisibleFrame;
+
+  /// No description provided for @linkNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get linkNew;
+
+  /// No description provided for @linkEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited'**
+  String get linkEdited;
+
+  /// No description provided for @linkExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in the PDF'**
+  String get linkExisting;
+
+  /// No description provided for @linkTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test link'**
+  String get linkTest;
+
+  /// No description provided for @duplexOrderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How did you turn the stack over?'**
+  String get duplexOrderTitle;
+
+  /// No description provided for @duplexOrderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The backs are put after their fronts automatically. Pick how the stack was turned so they land on the right sheets.'**
+  String get duplexOrderBody;
+
+  /// No description provided for @duplexSameOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Same order'**
+  String get duplexSameOrder;
+
+  /// No description provided for @duplexSameOrderSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Flipped like a book page: sheet 1 is on top, backs come 2, 4, 6…'**
+  String get duplexSameOrderSub;
+
+  /// No description provided for @duplexReverseOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse order'**
+  String get duplexReverseOrder;
+
+  /// No description provided for @duplexReverseOrderSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned end over end: the last sheet is on top, backs come …6, 4, 2.'**
+  String get duplexReverseOrderSub;
+
+  /// No description provided for @duplexReviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fronts and backs are interleaved. Pages in the wrong order?'**
+  String get duplexReviewHint;
+
+  /// No description provided for @duplexFixOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse backs'**
+  String get duplexFixOrder;
+
+  /// No description provided for @duplexFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backs were put in the other order.'**
+  String get duplexFixed;
+
+  /// No description provided for @scanSpeedCareful.
+  ///
+  /// In en, this message translates to:
+  /// **'Careful'**
+  String get scanSpeedCareful;
+
+  /// No description provided for @scanSpeedBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get scanSpeedBalanced;
+
+  /// No description provided for @scanSpeedFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast'**
+  String get scanSpeedFast;
+
+  /// No description provided for @scanIdCard.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card • 2 sides'**
+  String get scanIdCard;
+
+  /// No description provided for @scanIdPassport.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport page'**
+  String get scanIdPassport;
+
+  /// No description provided for @aiSearchAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Search all PDFs'**
+  String get aiSearchAll;
+
+  /// No description provided for @aiSearchAllHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Word or phrase'**
+  String get aiSearchAllHint;
+
+  /// No description provided for @aiSearchAllAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get aiSearchAllAction;
+
+  /// No description provided for @aiCompareDocs.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare documents'**
+  String get aiCompareDocs;
+
+  /// No description provided for @aiConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'Find conflicts'**
+  String get aiConflicts;
+
+  /// No description provided for @aiCommonPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Common points'**
+  String get aiCommonPoints;
+
+  /// No description provided for @aiPromptCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare these documents: list their main similarities and differences, citing the document and page for each point.'**
+  String get aiPromptCompare;
+
+  /// No description provided for @aiPromptConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'Where do these documents contradict or differ from each other? Compare obligations, liability limits, amounts, dates and deadlines, and say which document says what.'**
+  String get aiPromptConflicts;
+
+  /// No description provided for @aiPromptCommon.
+  ///
+  /// In en, this message translates to:
+  /// **'What do these documents have in common? List the shared points with document and page references.'**
+  String get aiPromptCommon;
+
+  /// No description provided for @aiCorpusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents in this chat'**
+  String get aiCorpusTitle;
+
+  /// No description provided for @aiCorpusMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{docs, plural, =1{1 PDF • {pages} pages} other{{docs} PDFs • {pages} pages}}'**
+  String aiCorpusMeta(int docs, int pages);
+
+  /// No description provided for @aiAddPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a PDF'**
+  String get aiAddPdf;
+
+  /// No description provided for @hfMarginTight.
+  ///
+  /// In en, this message translates to:
+  /// **'Tight'**
+  String get hfMarginTight;
+
+  /// No description provided for @hfMarginStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get hfMarginStandard;
+
+  /// No description provided for @hfMarginSpacious.
+  ///
+  /// In en, this message translates to:
+  /// **'Spacious'**
+  String get hfMarginSpacious;
+
+  /// No description provided for @hfDividerHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Line under the header'**
+  String get hfDividerHeader;
+
+  /// No description provided for @hfDividerFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Line above the footer'**
+  String get hfDividerFooter;
+
+  /// No description provided for @hfDividerSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A thin rule in the text color, on every page that gets a header or footer'**
+  String get hfDividerSub;
+
+  /// No description provided for @hfDateFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Date format'**
+  String get hfDateFormat;
+
+  /// No description provided for @pnTypeface.
+  ///
+  /// In en, this message translates to:
+  /// **'Typeface'**
+  String get pnTypeface;
+
+  /// No description provided for @pnMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance from edge'**
+  String get pnMargin;
+
+  /// No description provided for @p2iJpgSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller files, best for photos and sharing'**
+  String get p2iJpgSub;
+
+  /// No description provided for @p2iPngSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Lossless, sharp text and line art'**
+  String get p2iPngSub;
+
+  /// No description provided for @p2iScreenSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones and screens, smallest files'**
+  String get p2iScreenSub;
+
+  /// No description provided for @p2iStandardSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear on any screen, balanced size'**
+  String get p2iStandardSub;
+
+  /// No description provided for @p2iPrintSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Print quality, large files'**
+  String get p2iPrintSub;
+
+  /// No description provided for @p2iGray.
+  ///
+  /// In en, this message translates to:
+  /// **'Grayscale'**
+  String get p2iGray;
+
+  /// No description provided for @p2iGraySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Black and white images, smaller files'**
+  String get p2iGraySub;
+
+  /// No description provided for @p2iTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Or tap the pages below'**
+  String get p2iTapHint;
+
+  /// No description provided for @p2iDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get p2iDestination;
+
+  /// No description provided for @p2iDestinationSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Also in the PDF NOVA library. Tap to change the folder'**
+  String get p2iDestinationSub;
+
+  /// No description provided for @convertPageScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages to convert'**
+  String get convertPageScope;
+
+  /// No description provided for @convertEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversion engine'**
+  String get convertEngine;
+
+  /// No description provided for @convertEngineLocalSub.
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone, nothing is uploaded. Scanned pages go through on-device OCR'**
+  String get convertEngineLocalSub;
+
+  /// No description provided for @convertEngineLocalNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available on this device for this format'**
+  String get convertEngineLocalNone;
+
+  /// No description provided for @convertEngineCloudSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Better layout fidelity. The file is uploaded after your consent'**
+  String get convertEngineCloudSub;
+
+  /// No description provided for @convertEngineCloudNone.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF NOVA Cloud is not configured in this build'**
+  String get convertEngineCloudNone;
+
+  /// No description provided for @ocrSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get ocrSource;
+
+  /// No description provided for @ocrPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get ocrPhotos;
+
+  /// No description provided for @ocrPhotosSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick JPG or PNG images to read instead'**
+  String get ocrPhotosSub;
+
+  /// No description provided for @ocrPhotosPicked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo selected. Tap to change} other{{count} photos selected. Tap to change}}'**
+  String ocrPhotosPicked(int count);
+
+  /// No description provided for @ocrPhotoN.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {n}'**
+  String ocrPhotoN(int n);
+
+  /// No description provided for @ocrTextStats.
+  ///
+  /// In en, this message translates to:
+  /// **'{words} words from {parts, plural, =1{1 page} other{{parts} pages}}'**
+  String ocrTextStats(int words, int parts);
+
+  /// No description provided for @ocrSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the recognized text'**
+  String get ocrSearchHint;
+
+  /// No description provided for @ocrMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No matches} =1{1 match} other{{count} matches}}'**
+  String ocrMatches(int count);
+
+  /// No description provided for @aiTasksWithDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'With deadline'**
+  String get aiTasksWithDeadline;
+
+  /// No description provided for @aiTasksWithAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'With amount'**
+  String get aiTasksWithAmount;
+
+  /// No description provided for @aiTasksUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'No owner'**
+  String get aiTasksUnassigned;
+
+  /// No description provided for @aiTasksExportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get aiTasksExportCsv;
+
+  /// No description provided for @aiTasksExportCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Calendar (.ics): no dates} =1{Add 1 date to calendar (.ics)} other{Add {count} dates to calendar (.ics)}}'**
+  String aiTasksExportCalendar(int count);
+
+  /// No description provided for @aiTasksFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get aiTasksFileName;
+
+  /// No description provided for @aiTaskTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get aiTaskTask;
+
+  /// No description provided for @aiSourcePages.
+  ///
+  /// In en, this message translates to:
+  /// **'Source pages'**
+  String get aiSourcePages;
+
+  /// No description provided for @aiSaveAsPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as PDF'**
+  String get aiSaveAsPdf;
+
+  /// No description provided for @aiSummaryFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get aiSummaryFileName;
+
+  /// No description provided for @studyAllDocs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} documents'**
+  String studyAllDocs(int count);
+
+  /// No description provided for @studyAddPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Add PDF'**
+  String get studyAddPdf;
+
+  /// No description provided for @studyAskAcross.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask across these'**
+  String get studyAskAcross;
+
+  /// No description provided for @studyAskDoc.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask this PDF'**
+  String get studyAskDoc;
+
+  /// No description provided for @aiStudyThese.
+  ///
+  /// In en, this message translates to:
+  /// **'Study & quiz'**
+  String get aiStudyThese;
+
+  /// No description provided for @readingPrefs.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading Preferences'**
+  String get readingPrefs;
+
+  /// No description provided for @readingPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper Palette'**
+  String get readingPaper;
+
+  /// No description provided for @readingDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get readingDay;
+
+  /// No description provided for @readingSepia.
+  ///
+  /// In en, this message translates to:
+  /// **'Sepia'**
+  String get readingSepia;
+
+  /// No description provided for @readingDusk.
+  ///
+  /// In en, this message translates to:
+  /// **'Dusk'**
+  String get readingDusk;
+
+  /// No description provided for @readingOled.
+  ///
+  /// In en, this message translates to:
+  /// **'OLED'**
+  String get readingOled;
+
+  /// No description provided for @readingReflow.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean reflow text'**
+  String get readingReflow;
+
+  /// No description provided for @readingReflowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the page\'s text sized for your screen. The PDF itself is not changed'**
+  String get readingReflowSub;
+
+  /// No description provided for @readingTextSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get readingTextSize;
+
+  /// No description provided for @readingLineSpacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Line spacing'**
+  String get readingLineSpacing;
+
+  /// No description provided for @readingNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'No text on this page (it may be a scan). Turn off reflow to see the original page.'**
+  String get readingNoText;
+
+  /// No description provided for @translateScopePages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get translateScopePages;
+
+  /// No description provided for @translateOutputText.
+  ///
+  /// In en, this message translates to:
+  /// **'This is translated text, not a translated copy of the PDF.'**
+  String get translateOutputText;
+
+  /// No description provided for @editFont.
+  ///
+  /// In en, this message translates to:
+  /// **'Font'**
+  String get editFont;
+
+  /// No description provided for @editStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get editStyle;
+
+  /// No description provided for @editChangeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit text'**
+  String get editChangeText;
+
+  /// No description provided for @toolCreatePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Create PDF'**
+  String get toolCreatePdf;
+
+  /// No description provided for @toolCreatePdfSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Professional PDFs from ready-made templates'**
+  String get toolCreatePdfSub;
+
+  /// No description provided for @settingsBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get settingsBackground;
+
+  /// No description provided for @settingsBackgroundSub.
+  ///
+  /// In en, this message translates to:
+  /// **'App screens only. Documents keep their own pages.'**
+  String get settingsBackgroundSub;
+
+  /// No description provided for @bgStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get bgStandard;
+
+  /// No description provided for @bgLavender.
+  ///
+  /// In en, this message translates to:
+  /// **'Lavender'**
+  String get bgLavender;
+
+  /// No description provided for @bgMist.
+  ///
+  /// In en, this message translates to:
+  /// **'Mist blue'**
+  String get bgMist;
+
+  /// No description provided for @bgPearl.
+  ///
+  /// In en, this message translates to:
+  /// **'Pearl'**
+  String get bgPearl;
+
+  /// No description provided for @bgLinen.
+  ///
+  /// In en, this message translates to:
+  /// **'Linen'**
+  String get bgLinen;
+
+  /// No description provided for @bgBlush.
+  ///
+  /// In en, this message translates to:
+  /// **'Blush'**
+  String get bgBlush;
+
+  /// No description provided for @bgGradient.
+  ///
+  /// In en, this message translates to:
+  /// **'Twilight'**
+  String get bgGradient;
+
+  /// No description provided for @tplTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Document templates'**
+  String get tplTitle;
+
+  /// No description provided for @tplAllTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'All templates'**
+  String get tplAllTemplates;
+
+  /// No description provided for @tplSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Print-ready designs you fill in and export as PDF.'**
+  String get tplSubtitle;
+
+  /// No description provided for @tplSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search CVs, invoices, letters…'**
+  String get tplSearchHint;
+
+  /// No description provided for @tplFreeFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get tplFreeFilter;
+
+  /// No description provided for @tplFree.
+  ///
+  /// In en, this message translates to:
+  /// **'FREE'**
+  String get tplFree;
+
+  /// No description provided for @tplNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No templates found'**
+  String get tplNoResults;
+
+  /// No description provided for @tplNoResultsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another word or browse all categories.'**
+  String get tplNoResultsBody;
+
+  /// No description provided for @tplResetFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset filters'**
+  String get tplResetFilters;
+
+  /// No description provided for @tplBlank.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank document'**
+  String get tplBlank;
+
+  /// No description provided for @tplBlankSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from empty text instead of a template'**
+  String get tplBlankSub;
+
+  /// No description provided for @tplProTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro template'**
+  String get tplProTitle;
+
+  /// No description provided for @tplProBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This design is part of PDF NOVA Pro. Free templates stay available in every category.'**
+  String get tplProBody;
+
+  /// No description provided for @tplUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Pro'**
+  String get tplUpgrade;
+
+  /// No description provided for @tplFormatA4.
+  ///
+  /// In en, this message translates to:
+  /// **'A4 · vector PDF'**
+  String get tplFormatA4;
+
+  /// No description provided for @tplEditableFields.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} editable fields'**
+  String tplEditableFields(int count);
+
+  /// No description provided for @tplSampleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The preview shows sample content. You replace it field by field in the next step.'**
+  String get tplSampleNote;
+
+  /// No description provided for @tplUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use template'**
+  String get tplUse;
+
+  /// No description provided for @tplProIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Included with PDF NOVA Pro'**
+  String get tplProIncluded;
+
+  /// No description provided for @tplExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export PDF'**
+  String get tplExport;
+
+  /// No description provided for @tplHidePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide preview'**
+  String get tplHidePreview;
+
+  /// No description provided for @tplShowPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Show preview'**
+  String get tplShowPreview;
+
+  /// No description provided for @tplHintList.
+  ///
+  /// In en, this message translates to:
+  /// **'One item per line'**
+  String get tplHintList;
+
+  /// No description provided for @tplHintRows.
+  ///
+  /// In en, this message translates to:
+  /// **'One line each: Description | Qty | Price'**
+  String get tplHintRows;
+
+  /// No description provided for @tplHintFigures.
+  ///
+  /// In en, this message translates to:
+  /// **'One line each: Label | Value'**
+  String get tplHintFigures;
+
+  /// No description provided for @tplHintEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank line between entries; the first line of each is its heading'**
+  String get tplHintEntries;
+
+  /// No description provided for @tplCatCv.
+  ///
+  /// In en, this message translates to:
+  /// **'CV / Resume'**
+  String get tplCatCv;
+
+  /// No description provided for @tplCatBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get tplCatBusiness;
+
+  /// No description provided for @tplCatInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice'**
+  String get tplCatInvoice;
+
+  /// No description provided for @tplCatLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter'**
+  String get tplCatLetter;
+
+  /// No description provided for @tplCatPlanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Planner'**
+  String get tplCatPlanner;
+
+  /// No description provided for @tplCatReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get tplCatReport;
+
+  /// No description provided for @tplCatForms.
+  ///
+  /// In en, this message translates to:
+  /// **'Forms'**
+  String get tplCatForms;
+
+  /// No description provided for @tplCatEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get tplCatEducation;
+
+  /// No description provided for @tplCatPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get tplCatPersonal;
+
+  /// No description provided for @tplCatChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist'**
+  String get tplCatChecklist;
+
+  /// No description provided for @tplInvoiceWord.
+  ///
+  /// In en, this message translates to:
+  /// **'INVOICE'**
+  String get tplInvoiceWord;
+
+  /// No description provided for @tplDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get tplDescription;
+
+  /// No description provided for @tplQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Qty'**
+  String get tplQty;
+
+  /// No description provided for @tplPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get tplPrice;
+
+  /// No description provided for @tplAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get tplAmount;
+
+  /// No description provided for @tplSubtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get tplSubtotal;
+
+  /// No description provided for @tplTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax'**
+  String get tplTax;
+
+  /// No description provided for @tplTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total balance'**
+  String get tplTotal;
+
+  /// No description provided for @tplPreparedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepared for'**
+  String get tplPreparedFor;
+
+  /// No description provided for @filesCloudDrives.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud drives'**
+  String get filesCloudDrives;
+
+  /// No description provided for @cloudManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get cloudManage;
+
+  /// No description provided for @cloudTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud storage'**
+  String get cloudTitle;
+
+  /// No description provided for @cloudSubGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal & Workspace files'**
+  String get cloudSubGoogle;
+
+  /// No description provided for @cloudSubDropbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders & shared links'**
+  String get cloudSubDropbox;
+
+  /// No description provided for @cloudSubOneDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal & Microsoft 365'**
+  String get cloudSubOneDrive;
+
+  /// No description provided for @cloudSubSharePoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Team libraries'**
+  String get cloudSubSharePoint;
+
+  /// No description provided for @cloudProTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud drives are Pro'**
+  String get cloudProTitle;
+
+  /// No description provided for @cloudProBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open and save PDFs in Google Drive, Dropbox, OneDrive and SharePoint with PDF NOVA Pro. Your local library stays free.'**
+  String get cloudProBody;
+
+  /// No description provided for @cloudNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration required'**
+  String get cloudNotConfigured;
+
+  /// No description provided for @cloudNotConfiguredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This build of PDF NOVA has no {drive} sign-in set up, so it can’t connect. Nothing was sent anywhere; your files stay on this device.'**
+  String cloudNotConfiguredBody(String drive);
+
+  /// No description provided for @cloudConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'{drive} connected: {account}'**
+  String cloudConnected(String drive, String account);
+
+  /// No description provided for @cloudConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get cloudConnect;
+
+  /// No description provided for @cloudHeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open and save anywhere'**
+  String get cloudHeroTitle;
+
+  /// No description provided for @cloudHeroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse your drives, open PDFs and save results back, without downloading by hand.'**
+  String get cloudHeroBody;
+
+  /// No description provided for @cloudProviders.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud providers'**
+  String get cloudProviders;
+
+  /// No description provided for @cloudLocalFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Local first'**
+  String get cloudLocalFirst;
+
+  /// No description provided for @cloudLocalFirstBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your library stays on this device. A drive is only used for the files you pick.'**
+  String get cloudLocalFirstBody;
+
+  /// No description provided for @tplFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get tplFieldName;
+
+  /// No description provided for @tplFieldJobTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Job title'**
+  String get tplFieldJobTitle;
+
+  /// No description provided for @tplFieldEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get tplFieldEmail;
+
+  /// No description provided for @tplFieldPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get tplFieldPhone;
+
+  /// No description provided for @tplFieldLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get tplFieldLocation;
+
+  /// No description provided for @tplFieldSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get tplFieldSummary;
+
+  /// No description provided for @tplFieldExperience.
+  ///
+  /// In en, this message translates to:
+  /// **'Experience'**
+  String get tplFieldExperience;
+
+  /// No description provided for @tplFieldEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get tplFieldEducation;
+
+  /// No description provided for @tplFieldSkills.
+  ///
+  /// In en, this message translates to:
+  /// **'Skills'**
+  String get tplFieldSkills;
+
+  /// No description provided for @tplFieldLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get tplFieldLanguages;
+
+  /// No description provided for @tplFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get tplFieldTitle;
+
+  /// No description provided for @tplFieldCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Company'**
+  String get tplFieldCompany;
+
+  /// No description provided for @tplFieldClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get tplFieldClient;
+
+  /// No description provided for @tplFieldDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get tplFieldDate;
+
+  /// No description provided for @tplFieldOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get tplFieldOverview;
+
+  /// No description provided for @tplFieldScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Scope of work'**
+  String get tplFieldScope;
+
+  /// No description provided for @tplFieldPricing.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing'**
+  String get tplFieldPricing;
+
+  /// No description provided for @tplFieldCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency symbol'**
+  String get tplFieldCurrency;
+
+  /// No description provided for @tplFieldTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms'**
+  String get tplFieldTerms;
+
+  /// No description provided for @tplFieldContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get tplFieldContact;
+
+  /// No description provided for @tplFieldFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get tplFieldFrom;
+
+  /// No description provided for @tplFieldBillTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill to'**
+  String get tplFieldBillTo;
+
+  /// No description provided for @tplFieldInvoiceNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice number'**
+  String get tplFieldInvoiceNo;
+
+  /// No description provided for @tplFieldDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get tplFieldDueDate;
+
+  /// No description provided for @tplFieldItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get tplFieldItems;
+
+  /// No description provided for @tplFieldTaxRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax rate (%)'**
+  String get tplFieldTaxRate;
+
+  /// No description provided for @tplFieldNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get tplFieldNotes;
+
+  /// No description provided for @tplFieldTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get tplFieldTo;
+
+  /// No description provided for @tplFieldSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get tplFieldSubject;
+
+  /// No description provided for @tplFieldBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter'**
+  String get tplFieldBody;
+
+  /// No description provided for @tplFieldClosing.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing'**
+  String get tplFieldClosing;
+
+  /// No description provided for @tplFieldSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature'**
+  String get tplFieldSignature;
+
+  /// No description provided for @tplFieldPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get tplFieldPeriod;
+
+  /// No description provided for @tplFieldGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get tplFieldGoals;
+
+  /// No description provided for @tplFieldTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get tplFieldTasks;
+
+  /// No description provided for @tplFieldSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle'**
+  String get tplFieldSubtitle;
+
+  /// No description provided for @tplFieldAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Author'**
+  String get tplFieldAuthor;
+
+  /// No description provided for @tplFieldFigures.
+  ///
+  /// In en, this message translates to:
+  /// **'Key figures'**
+  String get tplFieldFigures;
+
+  /// No description provided for @tplFieldConclusion.
+  ///
+  /// In en, this message translates to:
+  /// **'Conclusion'**
+  String get tplFieldConclusion;
+
+  /// No description provided for @tplFieldOrganization.
+  ///
+  /// In en, this message translates to:
+  /// **'Organization'**
+  String get tplFieldOrganization;
+
+  /// No description provided for @tplFieldIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions'**
+  String get tplFieldIntro;
+
+  /// No description provided for @tplFieldFormFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Form fields'**
+  String get tplFieldFormFields;
+
+  /// No description provided for @tplFieldConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent'**
+  String get tplFieldConsent;
+
+  /// No description provided for @tplFieldCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject (course)'**
+  String get tplFieldCourse;
+
+  /// No description provided for @tplFieldGrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Class / grade'**
+  String get tplFieldGrade;
+
+  /// No description provided for @tplFieldTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher'**
+  String get tplFieldTeacher;
+
+  /// No description provided for @tplFieldObjectives.
+  ///
+  /// In en, this message translates to:
+  /// **'Objectives'**
+  String get tplFieldObjectives;
+
+  /// No description provided for @tplFieldQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions'**
+  String get tplFieldQuestions;
+
+  /// No description provided for @tplFieldHighlights.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlights'**
+  String get tplFieldHighlights;
+
+  /// No description provided for @tplFieldOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get tplFieldOwner;
+
+  /// No description provided for @tplFieldChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist items'**
+  String get tplFieldChecklist;
+
+  /// No description provided for @tplFieldProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get tplFieldProfile;
+
+  /// No description provided for @settingsSecCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud Storage & Sync'**
+  String get settingsSecCloud;
+
+  /// No description provided for @settingsCloudDrives.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected Cloud Drives'**
+  String get settingsCloudDrives;
+
+  /// No description provided for @settingsDrivesConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{None connected} =1{1 connected} other{{count} connected}}'**
+  String settingsDrivesConnected(int count);
+
+  /// No description provided for @settingsLibraryUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Library {size} · {free} free on this device'**
+  String settingsLibraryUsage(String size, String free);
+
+  /// No description provided for @settingsSaveLocationSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Where exported files are also saved'**
+  String get settingsSaveLocationSub;
+
+  /// No description provided for @settingsSecSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Document Security & Biometrics'**
+  String get settingsSecSecurity;
+
+  /// No description provided for @settingsLocalFirstBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Local-First'**
+  String get settingsLocalFirstBadge;
+
+  /// No description provided for @settingsSecEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'Document & Engine Preferences'**
+  String get settingsSecEngine;
+
+  /// No description provided for @settingsOnDeviceOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device OCR'**
+  String get settingsOnDeviceOcr;
+
+  /// No description provided for @settingsPageFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Page Format'**
+  String get settingsPageFormat;
+
+  /// No description provided for @settingsPageFormatSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Page size for new PDFs from text and images'**
+  String get settingsPageFormatSub;
+
+  /// No description provided for @settingsPageA4.
+  ///
+  /// In en, this message translates to:
+  /// **'ISO A4 (210×297 mm)'**
+  String get settingsPageA4;
+
+  /// No description provided for @settingsPageLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'US Letter (8.5×11 in)'**
+  String get settingsPageLetter;
+
+  /// No description provided for @settingsOcrLanguageSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Language read by OCR and searchable PDFs'**
+  String get settingsOcrLanguageSub;
+
+  /// No description provided for @settingsCompressionSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting level of the Compress tool'**
+  String get settingsCompressionSub;
+
+  /// No description provided for @settingsViewerModeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'How pages scroll in the reader'**
+  String get settingsViewerModeSub;
+
+  /// No description provided for @settingsKeepAwakeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen stays on while you read'**
+  String get settingsKeepAwakeSub;
+
+  /// No description provided for @settingsSecApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App Preferences & Theme'**
+  String get settingsSecApp;
+
+  /// No description provided for @settingsThemeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the app colour atmosphere'**
+  String get settingsThemeSub;
+
+  /// No description provided for @settingsSecSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support & Trust'**
+  String get settingsSecSupport;
+
+  /// No description provided for @settingsHelpSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Guides and frequently asked questions'**
+  String get settingsHelpSub;
+
+  /// No description provided for @settingsPrivacyPolicySub.
+  ///
+  /// In en, this message translates to:
+  /// **'How your documents and data are handled'**
+  String get settingsPrivacyPolicySub;
+
+  /// No description provided for @settingsQaBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'QA build · Pro unlocked'**
+  String get settingsQaBuild;
+
+  /// No description provided for @settingsStatLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local'**
+  String get settingsStatLocal;
+
+  /// No description provided for @settingsStatCloudMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud'**
+  String get settingsStatCloudMode;
+
+  /// No description provided for @settingsStatProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get settingsStatProcessing;
+
+  /// No description provided for @toolsAllTools.
+  ///
+  /// In en, this message translates to:
+  /// **'All Tools'**
+  String get toolsAllTools;
+
+  /// No description provided for @toolsNoResultsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No tool matches your search. Try “compress”, “merge” or “scan”.'**
+  String get toolsNoResultsBody;
+
+  /// No description provided for @toolsViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all tools'**
+  String get toolsViewAll;
+
+  /// No description provided for @toolsSuggestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Can’t find a tool?'**
+  String get toolsSuggestTitle;
+
+  /// No description provided for @toolsSuggestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us which tool or workflow you need.'**
+  String get toolsSuggestBody;
+
+  /// No description provided for @toolsSuggest.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest'**
+  String get toolsSuggest;
+
+  /// No description provided for @findRegexInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid regular expression'**
+  String get findRegexInvalid;
+
+  /// No description provided for @findSearchParams.
+  ///
+  /// In en, this message translates to:
+  /// **'Search parameters'**
+  String get findSearchParams;
+
+  /// No description provided for @findRegex.
+  ///
+  /// In en, this message translates to:
+  /// **'Regex pattern'**
+  String get findRegex;
+
+  /// No description provided for @findIncludeComments.
+  ///
+  /// In en, this message translates to:
+  /// **'Include comments'**
+  String get findIncludeComments;
+
+  /// No description provided for @findCurrentOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Current: Original'**
+  String get findCurrentOriginal;
+
+  /// No description provided for @findCurrentReplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Current: Replaced'**
+  String get findCurrentReplaced;
+
+  /// No description provided for @replaceBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch process'**
+  String get replaceBatch;
+
+  /// No description provided for @replaceRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get replaceRecommended;
+
+  /// No description provided for @findBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as a new copy'**
+  String get findBackupTitle;
+
+  /// No description provided for @findCommentsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 match in comments} other{{count} matches in comments}}'**
+  String findCommentsCount(int count);
+
+  /// No description provided for @findReviewEach.
+  ///
+  /// In en, this message translates to:
+  /// **'Review each'**
+  String get findReviewEach;
+
+  /// No description provided for @findIndexed.
+  ///
+  /// In en, this message translates to:
+  /// **'Indexed'**
+  String get findIndexed;
+
+  /// No description provided for @woStudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Whiteout studio'**
+  String get woStudio;
+
+  /// No description provided for @woApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply whiteout & save'**
+  String get woApply;
+
+  /// No description provided for @woLayerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual whiteout layer only'**
+  String get woLayerOnly;
+
+  /// No description provided for @woLayerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Masks cover content on screen and in print, but the text and data underneath are not removed.'**
+  String get woLayerBody;
+
+  /// No description provided for @woSwitchRedact.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to secure redaction'**
+  String get woSwitchRedact;
+
+  /// No description provided for @woVector.
+  ///
+  /// In en, this message translates to:
+  /// **'Vector'**
+  String get woVector;
+
+  /// No description provided for @woScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get woScan;
+
+  /// No description provided for @woShowMasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Show masks'**
+  String get woShowMasks;
+
+  /// No description provided for @woHideMasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide masks to compare'**
+  String get woHideMasks;
+
+  /// No description provided for @woMaskingStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Masking style'**
+  String get woMaskingStyle;
+
+  /// No description provided for @woDragToDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag on the page to draw'**
+  String get woDragToDraw;
+
+  /// No description provided for @woBox.
+  ///
+  /// In en, this message translates to:
+  /// **'Box mask'**
+  String get woBox;
+
+  /// No description provided for @woStrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Text strip'**
+  String get woStrip;
+
+  /// No description provided for @woFreeform.
+  ///
+  /// In en, this message translates to:
+  /// **'Freeform erase'**
+  String get woFreeform;
+
+  /// No description provided for @woSurface.
+  ///
+  /// In en, this message translates to:
+  /// **'Mask surface match'**
+  String get woSurface;
+
+  /// No description provided for @woSampled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sampled'**
+  String get woSampled;
+
+  /// No description provided for @woEyedropper.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample the page colour'**
+  String get woEyedropper;
+
+  /// No description provided for @woGrain.
+  ///
+  /// In en, this message translates to:
+  /// **'Match paper grain / scan texture'**
+  String get woGrain;
+
+  /// No description provided for @woGrainSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds fine noise so the mask blends into scans'**
+  String get woGrainSub;
+
+  /// No description provided for @woFeather.
+  ///
+  /// In en, this message translates to:
+  /// **'Edge softness / feather'**
+  String get woFeather;
+
+  /// No description provided for @woActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active masks on page ({count})'**
+  String woActive(int count);
+
+  /// No description provided for @woNewMask.
+  ///
+  /// In en, this message translates to:
+  /// **'New mask'**
+  String get woNewMask;
+
+  /// No description provided for @woSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get woSelected;
+
+  /// No description provided for @woShowMask.
+  ///
+  /// In en, this message translates to:
+  /// **'Show mask'**
+  String get woShowMask;
+
+  /// No description provided for @woHideMask.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide mask (not applied)'**
+  String get woHideMask;
+
+  /// No description provided for @woNoMasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No masks on this page yet. Drag on the page or add a new mask.'**
+  String get woNoMasks;
+
+  /// No description provided for @woZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get woZoomIn;
+
+  /// No description provided for @woZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get woZoomOut;
+
+  /// No description provided for @woZoomFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit page'**
+  String get woZoomFit;
+
+  /// No description provided for @annAddNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note to this highlight'**
+  String get annAddNote;
+
+  /// No description provided for @annCallout.
+  ///
+  /// In en, this message translates to:
+  /// **'Callout'**
+  String get annCallout;
+
+  /// No description provided for @annColAmber.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber'**
+  String get annColAmber;
+
+  /// No description provided for @annColCoral.
+  ///
+  /// In en, this message translates to:
+  /// **'Coral pink'**
+  String get annColCoral;
+
+  /// No description provided for @annColGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get annColGreen;
+
+  /// No description provided for @annColIndigo.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo'**
+  String get annColIndigo;
+
+  /// No description provided for @annColInk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink black'**
+  String get annColInk;
+
+  /// No description provided for @annColLavender.
+  ///
+  /// In en, this message translates to:
+  /// **'Lavender'**
+  String get annColLavender;
+
+  /// No description provided for @annColMint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mint green'**
+  String get annColMint;
+
+  /// No description provided for @annColRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get annColRed;
+
+  /// No description provided for @annColSky.
+  ///
+  /// In en, this message translates to:
+  /// **'Sky blue'**
+  String get annColSky;
+
+  /// No description provided for @annColYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluorescent yellow'**
+  String get annColYellow;
+
+  /// No description provided for @annCustomColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom colour'**
+  String get annCustomColor;
+
+  /// No description provided for @annErase.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase'**
+  String get annErase;
+
+  /// No description provided for @annEraseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap or drag over an annotation to remove it. Undo brings it back.'**
+  String get annEraseHint;
+
+  /// No description provided for @annFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get annFilterAll;
+
+  /// No description provided for @annFilterMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks'**
+  String get annFilterMarks;
+
+  /// No description provided for @annFilterNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get annFilterNotes;
+
+  /// No description provided for @annFlattenSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Flatten & save annotations'**
+  String get annFlattenSave;
+
+  /// No description provided for @annMultiply.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiply text mode'**
+  String get annMultiply;
+
+  /// No description provided for @annMultiplySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker strokes let the text underneath show through cleanly'**
+  String get annMultiplySub;
+
+  /// No description provided for @annPalm.
+  ///
+  /// In en, this message translates to:
+  /// **'Palm rejection'**
+  String get annPalm;
+
+  /// No description provided for @annPalmSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a stylus draws; fingers scroll and zoom'**
+  String get annPalmSub;
+
+  /// No description provided for @annSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save annotations'**
+  String get annSave;
+
+  /// No description provided for @annShapes.
+  ///
+  /// In en, this message translates to:
+  /// **'Shapes'**
+  String get annShapes;
+
+  /// No description provided for @annStraighten.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-straighten shapes'**
+  String get annStraighten;
+
+  /// No description provided for @annStraightenSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Snaps hand-drawn boxes, circles and lines to geometry'**
+  String get annStraightenSub;
+
+  /// No description provided for @annStrokeWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Stroke width'**
+  String get annStrokeWidth;
+
+  /// No description provided for @annWidthBold.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold line'**
+  String get annWidthBold;
+
+  /// No description provided for @annWidthFine.
+  ///
+  /// In en, this message translates to:
+  /// **'Fine line'**
+  String get annWidthFine;
+
+  /// No description provided for @annWidthHair.
+  ///
+  /// In en, this message translates to:
+  /// **'Hairline'**
+  String get annWidthHair;
+
+  /// No description provided for @annWidthStd.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard line'**
+  String get annWidthStd;
+
+  /// No description provided for @annColorOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{tool} colour'**
+  String annColorOf(String tool);
+
+  /// No description provided for @annOnPage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 annotation on page {page}} other{{count} annotations on page {page}}}'**
+  String annOnPage(int count, int page);
+
+  /// No description provided for @imgCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop'**
+  String get imgCrop;
+
+  /// No description provided for @imgZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom: {percent}%'**
+  String imgZoom(int percent);
+
+  /// No description provided for @imgResetView.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset view'**
+  String get imgResetView;
+
+  /// No description provided for @imgStudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Add image studio'**
+  String get imgStudio;
+
+  /// No description provided for @imgEmbed.
+  ///
+  /// In en, this message translates to:
+  /// **'Flatten & embed image'**
+  String get imgEmbed;
+
+  /// No description provided for @imgDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get imgDiscard;
+
+  /// No description provided for @imgDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the pictures?'**
+  String get imgDiscardTitle;
+
+  /// No description provided for @imgDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The pictures you placed will be removed. The PDF is not changed.'**
+  String get imgDiscardBody;
+
+  /// No description provided for @imgActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No image on this page} =1{1 image active} other{{count} images active}}'**
+  String imgActive(int count);
+
+  /// No description provided for @imgSnapOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapping on'**
+  String get imgSnapOn;
+
+  /// No description provided for @imgSnapOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapping off'**
+  String get imgSnapOff;
+
+  /// No description provided for @imgTapToEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a picture on the page to edit it.'**
+  String get imgTapToEdit;
+
+  /// No description provided for @imgSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap'**
+  String get imgSwap;
+
+  /// No description provided for @imgCorners.
+  ///
+  /// In en, this message translates to:
+  /// **'Corner rounding'**
+  String get imgCorners;
+
+  /// No description provided for @imgCircle.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle'**
+  String get imgCircle;
+
+  /// No description provided for @imgSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get imgSquare;
+
+  /// No description provided for @imgRounded.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} pt rounded'**
+  String imgRounded(int points);
+
+  /// No description provided for @imgBorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Border & stroke'**
+  String get imgBorder;
+
+  /// No description provided for @imgBorderNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No border'**
+  String get imgBorderNone;
+
+  /// No description provided for @imgBlend.
+  ///
+  /// In en, this message translates to:
+  /// **'Blend mode'**
+  String get imgBlend;
+
+  /// No description provided for @imgBlendNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get imgBlendNormal;
+
+  /// No description provided for @imgBlendMultiply.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiply'**
+  String get imgBlendMultiply;
+
+  /// No description provided for @imgBlendDarken.
+  ///
+  /// In en, this message translates to:
+  /// **'Darken'**
+  String get imgBlendDarken;
+
+  /// No description provided for @imgBlendScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen'**
+  String get imgBlendScreen;
+
+  /// No description provided for @imgBlendOverlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlay'**
+  String get imgBlendOverlay;
+
+  /// No description provided for @imgArrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrangement & align'**
+  String get imgArrange;
+
+  /// No description provided for @imgToFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring to front'**
+  String get imgToFront;
+
+  /// No description provided for @imgToBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to back'**
+  String get imgToBack;
+
+  /// No description provided for @imgAlignTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Align top'**
+  String get imgAlignTop;
+
+  /// No description provided for @imgAlignMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'Align middle'**
+  String get imgAlignMiddle;
+
+  /// No description provided for @imgAlignBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Align bottom'**
+  String get imgAlignBottom;
+
+  /// No description provided for @imgCropReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole picture'**
+  String get imgCropReset;
+
+  /// No description provided for @linkActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get linkActive;
+
+  /// No description provided for @linkAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual appearance in export'**
+  String get linkAppearance;
+
+  /// No description provided for @linkCanvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Hotspot canvas & placement'**
+  String get linkCanvas;
+
+  /// No description provided for @linkConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Link configuration'**
+  String get linkConfig;
+
+  /// No description provided for @linkConfigSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Hotspot destination properties'**
+  String get linkConfigSub;
+
+  /// No description provided for @linkDeselect.
+  ///
+  /// In en, this message translates to:
+  /// **'Deselect'**
+  String get linkDeselect;
+
+  /// No description provided for @linkDestType.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination type'**
+  String get linkDestType;
+
+  /// No description provided for @linkDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New links are removed and edited links go back to how they were.'**
+  String get linkDiscardBody;
+
+  /// No description provided for @linkDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard link changes?'**
+  String get linkDiscardTitle;
+
+  /// No description provided for @linkDrawNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw new hotspot area'**
+  String get linkDrawNew;
+
+  /// No description provided for @linkExternal.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in external browser'**
+  String get linkExternal;
+
+  /// No description provided for @linkExternalSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Test web links in your browser app'**
+  String get linkExternalSub;
+
+  /// No description provided for @linkHttps.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTPS'**
+  String get linkHttps;
+
+  /// No description provided for @linkInteractive.
+  ///
+  /// In en, this message translates to:
+  /// **'Interactive mode'**
+  String get linkInteractive;
+
+  /// No description provided for @linkInternalPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal page'**
+  String get linkInternalPage;
+
+  /// No description provided for @linkInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the address'**
+  String get linkInvalid;
+
+  /// No description provided for @linkLookBox.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtle box'**
+  String get linkLookBox;
+
+  /// No description provided for @linkLookInvisible.
+  ///
+  /// In en, this message translates to:
+  /// **'Invisible hotspot'**
+  String get linkLookInvisible;
+
+  /// No description provided for @linkLookLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtle line'**
+  String get linkLookLine;
+
+  /// No description provided for @linkMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get linkMoveDown;
+
+  /// No description provided for @linkMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get linkMoveUp;
+
+  /// No description provided for @linkPageSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Page jump'**
+  String get linkPageSub;
+
+  /// No description provided for @linkPresentation.
+  ///
+  /// In en, this message translates to:
+  /// **'Hotspot presentation'**
+  String get linkPresentation;
+
+  /// No description provided for @linkPulse.
+  ///
+  /// In en, this message translates to:
+  /// **'Push on touch'**
+  String get linkPulse;
+
+  /// No description provided for @linkPulseSub.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF readers show the link pressing in when tapped'**
+  String get linkPulseSub;
+
+  /// No description provided for @linkReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-order'**
+  String get linkReorder;
+
+  /// No description provided for @linkSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a link or draw an area on the page to choose where it leads.'**
+  String get linkSelectHint;
+
+  /// No description provided for @linkTapToResize.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a box to move or resize it'**
+  String get linkTapToResize;
+
+  /// No description provided for @linkTargetEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get linkTargetEmail;
+
+  /// No description provided for @linkTargetPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination page'**
+  String get linkTargetPage;
+
+  /// No description provided for @linkTargetPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get linkTargetPhone;
+
+  /// No description provided for @linkTargetUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Target destination URL'**
+  String get linkTargetUrl;
+
+  /// No description provided for @linkValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid address'**
+  String get linkValid;
+
+  /// No description provided for @linkWebSub.
+  ///
+  /// In en, this message translates to:
+  /// **'External site'**
+  String get linkWebSub;
+
+  /// No description provided for @linkActiveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No hyperlinks} =1{1 hyperlink} other{{count} hyperlinks}}'**
+  String linkActiveCount(int count);
+
+  /// No description provided for @linkJumpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to page {page}'**
+  String linkJumpTo(int page);
+
+  /// No description provided for @linkPageList.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Page {page} hyperlinks} other{Page {page} hyperlinks ({count})}}'**
+  String linkPageList(int page, int count);
+
+  /// No description provided for @linksSaveEmbed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Save & embed hyperlinks} =1{Save & embed 1 change} other{Save & embed {count} changes}}'**
+  String linksSaveEmbed(int count);
+
+  /// No description provided for @batchAssembly.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage & assembly mode'**
+  String get batchAssembly;
+
+  /// No description provided for @batchAssemblyCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'High compression archive'**
+  String get batchAssemblyCompact;
+
+  /// No description provided for @batchAssemblyCompactBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Web / email'**
+  String get batchAssemblyCompactBadge;
+
+  /// No description provided for @batchAssemblyCompactSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller searchable PDF for sharing'**
+  String get batchAssemblyCompactSub;
+
+  /// No description provided for @batchAssemblyImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as image stack'**
+  String get batchAssemblyImages;
+
+  /// No description provided for @batchAssemblyImagesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'One processed picture per page, no PDF'**
+  String get batchAssemblyImagesSub;
+
+  /// No description provided for @batchAssemblyPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Instant PDF assembly'**
+  String get batchAssemblyPdf;
+
+  /// No description provided for @batchAssemblyPdfBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Searchable'**
+  String get batchAssemblyPdfBadge;
+
+  /// No description provided for @batchAssemblyPdfSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your scan-quality setting, OCR text layer'**
+  String get batchAssemblyPdfSub;
+
+  /// No description provided for @batchBlank.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank sheet auto-discard'**
+  String get batchBlank;
+
+  /// No description provided for @batchBlankSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty separator pages are left out of the result'**
+  String get batchBlankSub;
+
+  /// No description provided for @batchBurstOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto burst off'**
+  String get batchBurstOff;
+
+  /// No description provided for @batchBurstOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto burst'**
+  String get batchBurstOn;
+
+  /// No description provided for @batchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Captured pages appear here.'**
+  String get batchEmpty;
+
+  /// No description provided for @batchFeeder.
+  ///
+  /// In en, this message translates to:
+  /// **'Live feeder strip'**
+  String get batchFeeder;
+
+  /// No description provided for @batchHandsFreeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Hands-free off'**
+  String get batchHandsFreeOff;
+
+  /// No description provided for @batchHandsFreeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Hands-free auto burst on'**
+  String get batchHandsFreeOn;
+
+  /// No description provided for @batchHaptic.
+  ///
+  /// In en, this message translates to:
+  /// **'Page capture haptic pulse'**
+  String get batchHaptic;
+
+  /// No description provided for @batchHapticSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A short vibration when a page is taken'**
+  String get batchHapticSub;
+
+  /// No description provided for @batchHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Rapid auto-feeder & batch capture'**
+  String get batchHeader;
+
+  /// No description provided for @batchPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get batchPause;
+
+  /// No description provided for @batchResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get batchResume;
+
+  /// No description provided for @batchSensitivity.
+  ///
+  /// In en, this message translates to:
+  /// **'How long a page must hold still'**
+  String get batchSensitivity;
+
+  /// No description provided for @batchSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio capture cue'**
+  String get batchSound;
+
+  /// No description provided for @batchSoundSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A click sound for every page'**
+  String get batchSoundSub;
+
+  /// No description provided for @batchTelemetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Live telemetry'**
+  String get batchTelemetry;
+
+  /// No description provided for @batchTrigger.
+  ///
+  /// In en, this message translates to:
+  /// **'Motion burst trigger'**
+  String get batchTrigger;
+
+  /// No description provided for @duplexAutoCollate.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-collate'**
+  String get duplexAutoCollate;
+
+  /// No description provided for @duplexAutoShutter.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-shutter on stabilization'**
+  String get duplexAutoShutter;
+
+  /// No description provided for @duplexAutoShutterSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes the page once its edges settle'**
+  String get duplexAutoShutterSub;
+
+  /// No description provided for @duplexBackToFronts.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to fronts'**
+  String get duplexBackToFronts;
+
+  /// No description provided for @duplexBacksCaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Backs (evens)'**
+  String get duplexBacksCaps;
+
+  /// No description provided for @duplexEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-processing'**
+  String get duplexEngine;
+
+  /// No description provided for @duplexFeedOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Back stack feed order'**
+  String get duplexFeedOrder;
+
+  /// No description provided for @duplexFeedOrderSub.
+  ///
+  /// In en, this message translates to:
+  /// **'How the stack was turned over decides the order of the backs.'**
+  String get duplexFeedOrderSub;
+
+  /// No description provided for @duplexFronts.
+  ///
+  /// In en, this message translates to:
+  /// **'Fronts (odds)'**
+  String get duplexFronts;
+
+  /// No description provided for @duplexOrientationTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the paper facing the same way and turn the whole stack over once.'**
+  String get duplexOrientationTip;
+
+  /// No description provided for @duplexOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get duplexOutput;
+
+  /// No description provided for @duplexPhase1.
+  ///
+  /// In en, this message translates to:
+  /// **'Phase 1: Scanning fronts'**
+  String get duplexPhase1;
+
+  /// No description provided for @duplexPhase1Done.
+  ///
+  /// In en, this message translates to:
+  /// **'Phase 1: Fronts completed'**
+  String get duplexPhase1Done;
+
+  /// No description provided for @duplexPhase2.
+  ///
+  /// In en, this message translates to:
+  /// **'Phase 2: Scanning backs'**
+  String get duplexPhase2;
+
+  /// No description provided for @duplexPipeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Live interleaving'**
+  String get duplexPipeline;
+
+  /// No description provided for @duplexReorderInReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder'**
+  String get duplexReorderInReview;
+
+  /// No description provided for @duplexRotateBacks.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-rotate upside-down backs'**
+  String get duplexRotateBacks;
+
+  /// No description provided for @duplexRotateBacksSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns the backs 180° (stack flipped top to bottom)'**
+  String get duplexRotateBacksSub;
+
+  /// No description provided for @duplexSkipBlank.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank page auto-skip'**
+  String get duplexSkipBlank;
+
+  /// No description provided for @duplexSkipBlankSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Drops the empty backs of one-sided sheets'**
+  String get duplexSkipBlankSub;
+
+  /// No description provided for @duplexStrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Collation strip'**
+  String get duplexStrip;
+
+  /// No description provided for @scanAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'AUTO'**
+  String get scanAuto;
+
+  /// No description provided for @scanAutoEdge.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-edge active'**
+  String get scanAutoEdge;
+
+  /// No description provided for @scanAutoOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-capture off'**
+  String get scanAutoOff;
+
+  /// No description provided for @scanAutoOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-capture on'**
+  String get scanAutoOn;
+
+  /// No description provided for @scanBookOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Book only'**
+  String get scanBookOnly;
+
+  /// No description provided for @scanDeskew.
+  ///
+  /// In en, this message translates to:
+  /// **'De-skew & perspective'**
+  String get scanDeskew;
+
+  /// No description provided for @scanDeskewSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Straightens angled shots from their 4 corners'**
+  String get scanDeskewSub;
+
+  /// No description provided for @scanEdgeActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Edge detection active'**
+  String get scanEdgeActive;
+
+  /// No description provided for @scanLocalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Processed on this device'**
+  String get scanLocalOnly;
+
+  /// No description provided for @scanOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device'**
+  String get scanOnDevice;
+
+  /// No description provided for @scanOutputLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Output page layout'**
+  String get scanOutputLayout;
+
+  /// No description provided for @scanOutputProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Output & auto-processing'**
+  String get scanOutputProcessing;
+
+  /// No description provided for @scanPrintReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Print-ready'**
+  String get scanPrintReady;
+
+  /// No description provided for @scanReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get scanReady;
+
+  /// No description provided for @scanRetakeFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake front'**
+  String get scanRetakeFront;
+
+  /// No description provided for @scanScanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanned'**
+  String get scanScanned;
+
+  /// No description provided for @scanScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning…'**
+  String get scanScanning;
+
+  /// No description provided for @scanSeparatePages.
+  ///
+  /// In en, this message translates to:
+  /// **'2 separate pages'**
+  String get scanSeparatePages;
+
+  /// No description provided for @scanSeparatePagesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'One side per page'**
+  String get scanSeparatePagesSub;
+
+  /// No description provided for @scanSide1.
+  ///
+  /// In en, this message translates to:
+  /// **'Side 1 • Front'**
+  String get scanSide1;
+
+  /// No description provided for @scanSide2.
+  ///
+  /// In en, this message translates to:
+  /// **'Side 2 • Back'**
+  String get scanSide2;
+
+  /// No description provided for @scanSingleSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Single sheet'**
+  String get scanSingleSheet;
+
+  /// No description provided for @scanSingleSheetSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Front & back at true card size'**
+  String get scanSingleSheetSub;
+
+  /// No description provided for @scanSpine.
+  ///
+  /// In en, this message translates to:
+  /// **'Spine & page-curl flattening'**
+  String get scanSpine;
+
+  /// No description provided for @scanSpineSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Straightens curved lines near the binding'**
+  String get scanSpineSub;
+
+  /// No description provided for @scanStabilized.
+  ///
+  /// In en, this message translates to:
+  /// **'Stabilized capture'**
+  String get scanStabilized;
+
+  /// No description provided for @scanStudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan studio'**
+  String get scanStudio;
+
+  /// No description provided for @scanTabBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book spread'**
+  String get scanTabBook;
+
+  /// No description provided for @scanTabIdCard.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card (2 sides)'**
+  String get scanTabIdCard;
+
+  /// No description provided for @scanTabPassport.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport'**
+  String get scanTabPassport;
+
+  /// No description provided for @scanTipBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Press the book flat with your fingertips at the edges; both pages are split at the gutter.'**
+  String get scanTipBook;
+
+  /// No description provided for @scanTipId.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the phone 20–30 cm away on a dark surface and tilt slightly to avoid reflections on the laminate.'**
+  String get scanTipId;
+
+  /// No description provided for @scanTipReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Smooth long receipts flat and fill the frame; faded thermal paper reads best without flash.'**
+  String get scanTipReceipt;
+
+  /// No description provided for @scanTipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Need crisp text?'**
+  String get scanTipTitle;
+
+  /// No description provided for @scanTwoPagesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Each photo of an open book becomes two pages'**
+  String get scanTwoPagesSub;
+
+  /// No description provided for @scanWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get scanWaiting;
+
+  /// No description provided for @batchAcquired.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} acquired'**
+  String batchAcquired(int page);
+
+  /// No description provided for @batchCached.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No pages yet} =1{1 page captured} other{{count} pages captured}}'**
+  String batchCached(int count);
+
+  /// No description provided for @batchFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Finish & process} =1{Finish & process 1 page} other{Finish & process {count} pages}}'**
+  String batchFinish(int count);
+
+  /// No description provided for @batchItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String batchItems(int count);
+
+  /// No description provided for @batchRate.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s / sheet • {ppm} PPM'**
+  String batchRate(String seconds, int ppm);
+
+  /// No description provided for @duplexBacksSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Backs: pages {list}'**
+  String duplexBacksSub(String list);
+
+  /// No description provided for @duplexCollate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Collate PDF} =1{Collate 1-page PDF} other{Collate {count}-page PDF}}'**
+  String duplexCollate(int count);
+
+  /// No description provided for @duplexCollated.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% collated'**
+  String duplexCollated(int percent);
+
+  /// No description provided for @duplexFrontsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Fronts: pages {list}'**
+  String duplexFrontsSub(String list);
+
+  /// No description provided for @duplexOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String duplexOf(int done, int total);
+
+  /// No description provided for @duplexRetakeN.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake {page}'**
+  String duplexRetakeN(int page);
+
+  /// No description provided for @duplexScannedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} scanned'**
+  String duplexScannedCount(int count);
+
+  /// No description provided for @duplexSheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheets: {sheets} • Pages: {pages}'**
+  String duplexSheets(int sheets, int pages);
+
+  /// No description provided for @duplexStitched.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page stitched} other{{count} pages stitched}}'**
+  String duplexStitched(int count);
+
+  /// No description provided for @scanConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Edges {percent}%'**
+  String scanConfidence(int percent);
+
+  /// No description provided for @scanPagesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No pages yet} =1{1 page scanned} other{{count} pages scanned}}'**
+  String scanPagesDone(int count);
+
+  /// No description provided for @scanReviewCombine.
+  ///
+  /// In en, this message translates to:
+  /// **'Review & combine ({done}/2 done)'**
+  String scanReviewCombine(int done);
+
+  /// No description provided for @duplexStartBacks.
+  ///
+  /// In en, this message translates to:
+  /// **'Fronts done: scan the backs'**
+  String get duplexStartBacks;
+
+  /// No description provided for @metaAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate audit log (.json, SHA-256)'**
+  String get metaAudit;
+
+  /// No description provided for @metaDiff.
+  ///
+  /// In en, this message translates to:
+  /// **'Object dictionary diff'**
+  String get metaDiff;
+
+  /// No description provided for @metaDiffHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Document properties after cleaning'**
+  String get metaDiffHeader;
+
+  /// No description provided for @metaExifPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos with camera data'**
+  String get metaExifPhotos;
+
+  /// No description provided for @metaExposureHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High exposure'**
+  String get metaExposureHigh;
+
+  /// No description provided for @metaExposureLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low exposure'**
+  String get metaExposureLow;
+
+  /// No description provided for @metaFieldControls.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected items & field controls'**
+  String get metaFieldControls;
+
+  /// No description provided for @metaGroupDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Software traces'**
+  String get metaGroupDevice;
+
+  /// No description provided for @metaGroupExif.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo geotags & EXIF'**
+  String get metaGroupExif;
+
+  /// No description provided for @metaGroupIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Author & description'**
+  String get metaGroupIdentity;
+
+  /// No description provided for @metaGroupTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Timestamps'**
+  String get metaGroupTimes;
+
+  /// No description provided for @metaHideDiff.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get metaHideDiff;
+
+  /// No description provided for @metaLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sanitization level'**
+  String get metaLevel;
+
+  /// No description provided for @metaLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleaned on this device. Nothing is uploaded.'**
+  String get metaLocal;
+
+  /// No description provided for @metaPreserve.
+  ///
+  /// In en, this message translates to:
+  /// **'The original stays untouched (the clean PDF is saved as a new copy)'**
+  String get metaPreserve;
+
+  /// No description provided for @metaPresetComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete removal'**
+  String get metaPresetComplete;
+
+  /// No description provided for @metaPresetCompleteSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Clears every property and photo EXIF; the creation date is reset to 1970-01-01.'**
+  String get metaPresetCompleteSub;
+
+  /// No description provided for @metaPresetLegal.
+  ///
+  /// In en, this message translates to:
+  /// **'Court filing'**
+  String get metaPresetLegal;
+
+  /// No description provided for @metaPresetLegalBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps title'**
+  String get metaPresetLegalBadge;
+
+  /// No description provided for @metaPresetLegalSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps title and subject; removes author, software, keywords, dates and EXIF.'**
+  String get metaPresetLegalSub;
+
+  /// No description provided for @metaPresetSelective.
+  ///
+  /// In en, this message translates to:
+  /// **'Selective'**
+  String get metaPresetSelective;
+
+  /// No description provided for @metaPresetSelectiveSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps title and author; removes software traces, keywords, dates and EXIF.'**
+  String get metaPresetSelectiveSub;
+
+  /// No description provided for @metaShowDiff.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get metaShowDiff;
+
+  /// No description provided for @metaSpoof.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoof'**
+  String get metaSpoof;
+
+  /// No description provided for @metaSpoofBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Instead of emptying it, the property gets this neutral value.'**
+  String get metaSpoofBody;
+
+  /// No description provided for @metaSpoofClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove instead'**
+  String get metaSpoofClear;
+
+  /// No description provided for @metaSpoofHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Document'**
+  String get metaSpoofHint;
+
+  /// No description provided for @metaSpoofHintAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Anonymous'**
+  String get metaSpoofHintAuthor;
+
+  /// No description provided for @metaWipeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Wipe all hidden metadata (1 tap)'**
+  String get metaWipeAll;
+
+  /// No description provided for @metaApply.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Apply changes} =1{Apply 1 change} other{Apply {count} changes}}'**
+  String metaApply(int count);
+
+  /// No description provided for @metaExposure.
+  ///
+  /// In en, this message translates to:
+  /// **'{level} • {count, plural, =1{1 item found} other{{count} items found}}'**
+  String metaExposure(String level, int count);
+
+  /// No description provided for @metaPresetCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} presets'**
+  String metaPresetCount(int count);
+
+  /// No description provided for @metaSelectedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{selected} / {total} selected'**
+  String metaSelectedOf(int selected, int total);
+
+  /// No description provided for @metaSpoofTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace {field}'**
+  String metaSpoofTitle(String field);
+
+  /// No description provided for @recolorApplyTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to:'**
+  String get recolorApplyTo;
+
+  /// No description provided for @recolorBleed.
+  ///
+  /// In en, this message translates to:
+  /// **'Show-through removal'**
+  String get recolorBleed;
+
+  /// No description provided for @recolorBleedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Whitens faint ghosting from the back of the sheet (double-sided scans).'**
+  String get recolorBleedSub;
+
+  /// No description provided for @recolorChangeFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another document'**
+  String get recolorChangeFile;
+
+  /// No description provided for @recolorColorBlind.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour-blind optimized'**
+  String get recolorColorBlind;
+
+  /// No description provided for @recolorColorBlindSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Other luminance weights so red and green chart markers don’t turn into the same gray.'**
+  String get recolorColorBlindSub;
+
+  /// No description provided for @recolorColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get recolorColour;
+
+  /// No description provided for @recolorDarkerEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Darker (bold ink)'**
+  String get recolorDarkerEnd;
+
+  /// No description provided for @recolorDither.
+  ///
+  /// In en, this message translates to:
+  /// **'Halftone dither'**
+  String get recolorDither;
+
+  /// No description provided for @recolorDitherSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps photo midtones as fine dots in pure black and white, for thermal printers and fax.'**
+  String get recolorDitherSub;
+
+  /// No description provided for @recolorEstSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Est. file size'**
+  String get recolorEstSize;
+
+  /// No description provided for @recolorFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit'**
+  String get recolorFit;
+
+  /// No description provided for @recolorFromColour.
+  ///
+  /// In en, this message translates to:
+  /// **'from colour'**
+  String get recolorFromColour;
+
+  /// No description provided for @recolorGrayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Gray'**
+  String get recolorGrayShort;
+
+  /// No description provided for @recolorInk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink coverage'**
+  String get recolorInk;
+
+  /// No description provided for @recolorInkSub.
+  ///
+  /// In en, this message translates to:
+  /// **'this page'**
+  String get recolorInkSub;
+
+  /// No description provided for @recolorInvert.
+  ///
+  /// In en, this message translates to:
+  /// **'Invert (white on black)'**
+  String get recolorInvert;
+
+  /// No description provided for @recolorInvertSub.
+  ///
+  /// In en, this message translates to:
+  /// **'For night reading handouts'**
+  String get recolorInvertSub;
+
+  /// No description provided for @recolorLighterEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Lighter (keep paper clean)'**
+  String get recolorLighterEnd;
+
+  /// No description provided for @recolorOneBit.
+  ///
+  /// In en, this message translates to:
+  /// **'1-bit'**
+  String get recolorOneBit;
+
+  /// No description provided for @recolorOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get recolorOriginal;
+
+  /// No description provided for @recolorProof.
+  ///
+  /// In en, this message translates to:
+  /// **'Proof preview'**
+  String get recolorProof;
+
+  /// No description provided for @recolorStamps.
+  ///
+  /// In en, this message translates to:
+  /// **'Preserve stamp & seal darkness'**
+  String get recolorStamps;
+
+  /// No description provided for @recolorStampsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps red and blue ink from washing out'**
+  String get recolorStampsSub;
+
+  /// No description provided for @recolorAllPages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{All pages (1)} other{All pages (1–{count})}}'**
+  String recolorAllPages(int count);
+
+  /// No description provided for @recolorApply.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Convert 1 page} other{Convert {count} pages}}'**
+  String recolorApply(int count);
+
+  /// No description provided for @recolorBleedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% clean'**
+  String recolorBleedValue(int percent);
+
+  /// No description provided for @recolorCurrentPage.
+  ///
+  /// In en, this message translates to:
+  /// **'This page ({page})'**
+  String recolorCurrentPage(int page);
+
+  /// No description provided for @recolorLarger.
+  ///
+  /// In en, this message translates to:
+  /// **'+{percent}% larger'**
+  String recolorLarger(int percent);
+
+  /// No description provided for @recolorModesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} modes'**
+  String recolorModesCount(int count);
+
+  /// No description provided for @recolorOriginalInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Original: colour • {size}'**
+  String recolorOriginalInfo(String size);
+
+  /// No description provided for @recolorSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'−{percent}% saved'**
+  String recolorSaved(int percent);
+
+  /// No description provided for @aiActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Action items'**
+  String get aiActions;
+
+  /// No description provided for @aiActiveCorpus.
+  ///
+  /// In en, this message translates to:
+  /// **'Active corpus'**
+  String get aiActiveCorpus;
+
+  /// No description provided for @aiAddToCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to calendar'**
+  String get aiAddToCalendar;
+
+  /// No description provided for @aiAllTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'All tasks'**
+  String get aiAllTasks;
+
+  /// No description provided for @aiAskCopilot.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Copilot'**
+  String get aiAskCopilot;
+
+  /// No description provided for @aiCopyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get aiCopyText;
+
+  /// No description provided for @aiCrossDoc.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-doc synthesis'**
+  String get aiCrossDoc;
+
+  /// No description provided for @aiDirectRefs.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct references:'**
+  String get aiDirectRefs;
+
+  /// No description provided for @aiDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get aiDueToday;
+
+  /// No description provided for @aiEngineCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF NOVA AI (cloud)'**
+  String get aiEngineCloud;
+
+  /// No description provided for @aiEngineCloudSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Relevant passages are sent'**
+  String get aiEngineCloudSub;
+
+  /// No description provided for @aiEngineLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device engine'**
+  String get aiEngineLocal;
+
+  /// No description provided for @aiEngineLocalSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing leaves this device'**
+  String get aiEngineLocalSub;
+
+  /// No description provided for @aiExportCsvSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Columns with owner, deadline, amount and page'**
+  String get aiExportCsvSub;
+
+  /// No description provided for @aiExportIcal.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar file (.ics)'**
+  String get aiExportIcal;
+
+  /// No description provided for @aiExportIntegrations.
+  ///
+  /// In en, this message translates to:
+  /// **'Export & integrations'**
+  String get aiExportIntegrations;
+
+  /// No description provided for @aiExportNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Export note'**
+  String get aiExportNote;
+
+  /// No description provided for @aiExtractionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Extraction complete'**
+  String get aiExtractionDone;
+
+  /// No description provided for @aiFigures.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial figures'**
+  String get aiFigures;
+
+  /// No description provided for @aiFilterUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get aiFilterUpcoming;
+
+  /// No description provided for @aiFilterUrgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent / overdue'**
+  String get aiFilterUrgent;
+
+  /// No description provided for @aiFollowUps.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested follow-ups'**
+  String get aiFollowUps;
+
+  /// No description provided for @aiFooterCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF NOVA AI is on • only relevant passages are sent'**
+  String get aiFooterCloud;
+
+  /// No description provided for @aiFooterLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device search • nothing is uploaded'**
+  String get aiFooterLocal;
+
+  /// No description provided for @aiGroupDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get aiGroupDue;
+
+  /// No description provided for @aiGroupOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get aiGroupOwner;
+
+  /// No description provided for @aiGroupPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get aiGroupPage;
+
+  /// No description provided for @aiGroupedView.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorted by'**
+  String get aiGroupedView;
+
+  /// No description provided for @aiKeyDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical dates & deadlines'**
+  String get aiKeyDates;
+
+  /// No description provided for @aiLenBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get aiLenBalanced;
+
+  /// No description provided for @aiLenConcise.
+  ///
+  /// In en, this message translates to:
+  /// **'Concise'**
+  String get aiLenConcise;
+
+  /// No description provided for @aiLenDeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep dive'**
+  String get aiLenDeep;
+
+  /// No description provided for @aiModeBrief.
+  ///
+  /// In en, this message translates to:
+  /// **'Executive brief'**
+  String get aiModeBrief;
+
+  /// No description provided for @aiModeBullets.
+  ///
+  /// In en, this message translates to:
+  /// **'Bullet points & actions'**
+  String get aiModeBullets;
+
+  /// No description provided for @aiNoteFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get aiNoteFileName;
+
+  /// No description provided for @aiOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get aiOverdue;
+
+  /// No description provided for @aiPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get aiPin;
+
+  /// No description provided for @aiPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get aiPinned;
+
+  /// No description provided for @aiReadAloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read aloud'**
+  String get aiReadAloud;
+
+  /// No description provided for @aiReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading…'**
+  String get aiReading;
+
+  /// No description provided for @aiReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get aiReady;
+
+  /// No description provided for @aiRegenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate'**
+  String get aiRegenerate;
+
+  /// No description provided for @aiRescan.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-scan'**
+  String get aiRescan;
+
+  /// No description provided for @aiSaveBrief.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & export brief'**
+  String get aiSaveBrief;
+
+  /// No description provided for @aiShareList.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the task list'**
+  String get aiShareList;
+
+  /// No description provided for @aiShareListSub.
+  ///
+  /// In en, this message translates to:
+  /// **'As text to mail, chat or your task app'**
+  String get aiShareListSub;
+
+  /// No description provided for @aiSummaryCaps.
+  ///
+  /// In en, this message translates to:
+  /// **'AI summary'**
+  String get aiSummaryCaps;
+
+  /// No description provided for @aiSummaryCapsLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Extracted summary'**
+  String get aiSummaryCapsLocal;
+
+  /// No description provided for @aiSynthesisMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthesis mode'**
+  String get aiSynthesisMode;
+
+  /// No description provided for @aiDueIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{In 1 day} other{In {days} days}}'**
+  String aiDueIn(int days);
+
+  /// No description provided for @aiExportTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Export tasks (CSV)} =1{Export 1 task (CSV)} other{Export {count} tasks (CSV)}}'**
+  String aiExportTasks(int count);
+
+  /// No description provided for @aiFromDocs.
+  ///
+  /// In en, this message translates to:
+  /// **'From {used} of {total} documents'**
+  String aiFromDocs(int used, int total);
+
+  /// No description provided for @aiTookMs.
+  ///
+  /// In en, this message translates to:
+  /// **'{ms} ms'**
+  String aiTookMs(int ms);
+
+  /// No description provided for @cropAutoSnap.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-Snap'**
+  String get cropAutoSnap;
+
+  /// No description provided for @cropWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace'**
+  String get cropWorkspace;
+
+  /// No description provided for @cropPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop aspect presets'**
+  String get cropPresets;
+
+  /// No description provided for @cropCustomRatio.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom ratio'**
+  String get cropCustomRatio;
+
+  /// No description provided for @cropRatioWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Width'**
+  String get cropRatioWidth;
+
+  /// No description provided for @cropRatioHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get cropRatioHeight;
+
+  /// No description provided for @cropTrimHeaders.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim headers / footers'**
+  String get cropTrimHeaders;
+
+  /// No description provided for @cropLess.
+  ///
+  /// In en, this message translates to:
+  /// **'1 mm less'**
+  String get cropLess;
+
+  /// No description provided for @cropMore.
+  ///
+  /// In en, this message translates to:
+  /// **'1 mm more'**
+  String get cropMore;
+
+  /// No description provided for @cropScopeEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'Scope & engine settings'**
+  String get cropScopeEngine;
+
+  /// No description provided for @cropCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-centre the frame on the page'**
+  String get cropCenter;
+
+  /// No description provided for @cropCenterSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps equal margins left / right and top / bottom'**
+  String get cropCenterSub;
+
+  /// No description provided for @cropVector.
+  ///
+  /// In en, this message translates to:
+  /// **'Vector content preserved'**
+  String get cropVector;
+
+  /// No description provided for @cropVectorBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'CropBox'**
+  String get cropVectorBadge;
+
+  /// No description provided for @resizeTagOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Each page keeps its size'**
+  String get resizeTagOriginal;
+
+  /// No description provided for @resizeTagA4.
+  ///
+  /// In en, this message translates to:
+  /// **'Global print standard'**
+  String get resizeTagA4;
+
+  /// No description provided for @resizeTagPoster.
+  ///
+  /// In en, this message translates to:
+  /// **'Posters & spreads'**
+  String get resizeTagPoster;
+
+  /// No description provided for @resizeTagPocket.
+  ///
+  /// In en, this message translates to:
+  /// **'Pocket & booklets'**
+  String get resizeTagPocket;
+
+  /// No description provided for @resizeTagJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'Journals & manuals'**
+  String get resizeTagJournal;
+
+  /// No description provided for @resizeTagLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'US standard'**
+  String get resizeTagLetter;
+
+  /// No description provided for @resizeTagLegal.
+  ///
+  /// In en, this message translates to:
+  /// **'Contracts & forms'**
+  String get resizeTagLegal;
+
+  /// No description provided for @resizeTagMemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Memos & letters'**
+  String get resizeTagMemo;
+
+  /// No description provided for @resizeTagPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawings & plans'**
+  String get resizeTagPlans;
+
+  /// No description provided for @resizeSimulator.
+  ///
+  /// In en, this message translates to:
+  /// **'Target canvas simulator'**
+  String get resizeSimulator;
+
+  /// No description provided for @resizeAspectShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Aspect shift'**
+  String get resizeAspectShift;
+
+  /// No description provided for @resizeNoShift.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get resizeNoShift;
+
+  /// No description provided for @resizeTargetSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Target size'**
+  String get resizeTargetSize;
+
+  /// No description provided for @resizeScaleFactor.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale factor'**
+  String get resizeScaleFactor;
+
+  /// No description provided for @resizeTargetFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Target standard format'**
+  String get resizeTargetFormat;
+
+  /// No description provided for @resizeFamilyIso.
+  ///
+  /// In en, this message translates to:
+  /// **'ISO standard'**
+  String get resizeFamilyIso;
+
+  /// No description provided for @resizeFamilyNa.
+  ///
+  /// In en, this message translates to:
+  /// **'North America'**
+  String get resizeFamilyNa;
+
+  /// No description provided for @resizeFamilyArch.
+  ///
+  /// In en, this message translates to:
+  /// **'Architectural'**
+  String get resizeFamilyArch;
+
+  /// No description provided for @resizeZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual precision zoom'**
+  String get resizeZoom;
+
+  /// No description provided for @resizeZoomMin.
+  ///
+  /// In en, this message translates to:
+  /// **'50% (shrink)'**
+  String get resizeZoomMin;
+
+  /// No description provided for @resizeZoomMax.
+  ///
+  /// In en, this message translates to:
+  /// **'200% (expand)'**
+  String get resizeZoomMax;
+
+  /// No description provided for @resizeAnchor.
+  ///
+  /// In en, this message translates to:
+  /// **'Page anchor & alignment'**
+  String get resizeAnchor;
+
+  /// No description provided for @resizeAnchorCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Centre-anchored'**
+  String get resizeAnchorCenter;
+
+  /// No description provided for @resizeAnchorCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom anchor'**
+  String get resizeAnchorCustom;
+
+  /// No description provided for @resizeAnchorMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle'**
+  String get resizeAnchorMiddle;
+
+  /// No description provided for @resizeAutoCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-centre'**
+  String get resizeAutoCenter;
+
+  /// No description provided for @resizeAutoCenterSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Even space on every side'**
+  String get resizeAutoCenterSub;
+
+  /// No description provided for @resizeMirror.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror gutter'**
+  String get resizeMirror;
+
+  /// No description provided for @resizeMirrorSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Flips left / right on even pages'**
+  String get resizeMirrorSub;
+
+  /// No description provided for @resizeVector.
+  ///
+  /// In en, this message translates to:
+  /// **'Vector quality protection'**
+  String get resizeVector;
+
+  /// No description provided for @resizeApply.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Resize 1 page} other{Resize {count} pages}}'**
+  String resizeApply(int count);
+
+  /// No description provided for @resizeCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current: {size}'**
+  String resizeCurrent(String size);
+
+  /// No description provided for @blankChars.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no text} =1{1 character} other{{count} characters}}'**
+  String blankChars(int count);
+
+  /// No description provided for @blankMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked for deletion'**
+  String get blankMarked;
+
+  /// No description provided for @blankTag.
+  ///
+  /// In en, this message translates to:
+  /// **'BLANK'**
+  String get blankTag;
+
+  /// No description provided for @blankInspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspect'**
+  String get blankInspect;
+
+  /// No description provided for @blankSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Auto-select the blank page} other{Auto-select all {count} blank pages}}'**
+  String blankSelectAll(int count);
+
+  /// No description provided for @blankTolerance.
+  ///
+  /// In en, this message translates to:
+  /// **'Noise / bleed filter tolerance'**
+  String get blankTolerance;
+
+  /// No description provided for @blankTolMin.
+  ///
+  /// In en, this message translates to:
+  /// **'0% (raw scan)'**
+  String get blankTolMin;
+
+  /// No description provided for @blankTolMid.
+  ///
+  /// In en, this message translates to:
+  /// **'15% (optimal)'**
+  String get blankTolMid;
+
+  /// No description provided for @blankTolMax.
+  ///
+  /// In en, this message translates to:
+  /// **'40% (heavy bleed)'**
+  String get blankTolMax;
+
+  /// No description provided for @blankShowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing {shown} of {total}'**
+  String blankShowing(int shown, int total);
+
+  /// No description provided for @blankOnlyBlank.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank only'**
+  String get blankOnlyBlank;
+
+  /// No description provided for @blankAllPages.
+  ///
+  /// In en, this message translates to:
+  /// **'All pages'**
+  String get blankAllPages;
+
+  /// No description provided for @blankPagesCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages cut'**
+  String get blankPagesCut;
+
+  /// No description provided for @blankCutOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{removed} of {total}'**
+  String blankCutOf(int removed, int total);
+
+  /// No description provided for @blankCleanTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean total'**
+  String get blankCleanTotal;
+
+  /// No description provided for @blankThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink threshold'**
+  String get blankThreshold;
+
+  /// No description provided for @blankInkWord.
+  ///
+  /// In en, this message translates to:
+  /// **'ink'**
+  String get blankInkWord;
+
+  /// No description provided for @blankSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Data safety'**
+  String get blankSafety;
+
+  /// No description provided for @blankSaveCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as a new clean copy'**
+  String get blankSaveCopy;
+
+  /// No description provided for @splitAddRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new split range'**
+  String get splitAddRange;
+
+  /// No description provided for @splitEditRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit range {n}'**
+  String splitEditRange(int n);
+
+  /// No description provided for @splitSuite.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF operations'**
+  String get splitSuite;
+
+  /// No description provided for @splitChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose pages'**
+  String get splitChoose;
+
+  /// No description provided for @splitReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to split'**
+  String get splitReady;
+
+  /// No description provided for @splitHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Split & segment the file'**
+  String get splitHeadline;
+
+  /// No description provided for @splitSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranges, equal chunks, single pages or chapters; the pages are copied as they are, without recompression.'**
+  String get splitSub;
+
+  /// No description provided for @splitEveryNSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Burst into equal chunks'**
+  String get splitEveryNSub;
+
+  /// No description provided for @splitEveryPageSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 PDF file} other{{count} individual PDF files}}'**
+  String splitEveryPageSub(int count);
+
+  /// No description provided for @splitBookmarksSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Split at chapter breaks'**
+  String get splitBookmarksSub;
+
+  /// No description provided for @splitSelectedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'One PDF with the pages you tap'**
+  String get splitSelectedSub;
+
+  /// No description provided for @splitMapShowing.
+  ///
+  /// In en, this message translates to:
+  /// **'(showing {shown} of {total})'**
+  String splitMapShowing(int shown, int total);
+
+  /// No description provided for @splitExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand {count}'**
+  String splitExpand(int count);
+
+  /// No description provided for @splitCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse'**
+  String get splitCollapse;
+
+  /// No description provided for @splitTapToCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a page to start a new range there'**
+  String get splitTapToCut;
+
+  /// No description provided for @splitOutputs.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured output files ({count})'**
+  String splitOutputs(int count);
+
+  /// No description provided for @splitAllAllocated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The page is allocated} other{All {count} pages allocated}}'**
+  String splitAllAllocated(int count);
+
+  /// No description provided for @splitAllocated.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {total} pages'**
+  String splitAllocated(int used, int total);
+
+  /// No description provided for @splitNaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Dynamic file naming rule'**
+  String get splitNaming;
+
+  /// No description provided for @splitTokenName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get splitTokenName;
+
+  /// No description provided for @splitTokenRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Range'**
+  String get splitTokenRange;
+
+  /// No description provided for @splitTokenDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get splitTokenDate;
+
+  /// No description provided for @splitZip.
+  ///
+  /// In en, this message translates to:
+  /// **'Create ZIP archive'**
+  String get splitZip;
+
+  /// No description provided for @splitZipSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Package all split PDFs into a single file'**
+  String get splitZipSub;
+
+  /// No description provided for @splitLossless.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages are copied as they are: no recompression, the original stays untouched.'**
+  String get splitLossless;
+
+  /// No description provided for @insertAfterN.
+  ///
+  /// In en, this message translates to:
+  /// **'After P. {page}'**
+  String insertAfterN(int page);
+
+  /// No description provided for @insertIndex.
+  ///
+  /// In en, this message translates to:
+  /// **'At index {index}'**
+  String insertIndex(int index);
+
+  /// No description provided for @insertSelectedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{selected} of {total} pages selected for insertion'**
+  String insertSelectedOf(int selected, int total);
+
+  /// No description provided for @insertChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get insertChoose;
+
+  /// No description provided for @insertChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get insertChange;
+
+  /// No description provided for @insertBlankPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank page'**
+  String get insertBlankPage;
+
+  /// No description provided for @insertBlankSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain, lined, grid'**
+  String get insertBlankSub;
+
+  /// No description provided for @insertFromPdfTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From PDF'**
+  String get insertFromPdfTitle;
+
+  /// No description provided for @insertFromPdfSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages of another file'**
+  String get insertFromPdfSub;
+
+  /// No description provided for @insertCameraScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera scan'**
+  String get insertCameraScan;
+
+  /// No description provided for @insertCameraScanSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan new pages'**
+  String get insertCameraScanSub;
+
+  /// No description provided for @insertGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo gallery'**
+  String get insertGallery;
+
+  /// No description provided for @insertTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Placement visual track'**
+  String get insertTrack;
+
+  /// No description provided for @insertRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Integration rules'**
+  String get insertRules;
+
+  /// No description provided for @insertConform.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-conform to the document’s page size'**
+  String get insertConform;
+
+  /// No description provided for @insertConformSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Scales the incoming pages, proportions kept, onto the size of the page they follow'**
+  String get insertConformSub;
+
+  /// No description provided for @insertConformBlank.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank pages already take the size of the page they follow'**
+  String get insertConformBlank;
+
+  /// No description provided for @tplPreviewPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview PDF'**
+  String get tplPreviewPdf;
+
+  /// No description provided for @tplCurrencyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol or code, e.g. TND'**
+  String get tplCurrencyHint;
+
+  /// No description provided for @tplPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get tplPickDate;
+
+  /// No description provided for @tplRowDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get tplRowDescription;
+
+  /// No description provided for @tplRowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get tplRowLabel;
+
+  /// No description provided for @tplRowQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Qty'**
+  String get tplRowQty;
+
+  /// No description provided for @tplRowRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get tplRowRate;
+
+  /// No description provided for @tplRowValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get tplRowValue;
+
+  /// No description provided for @tplAddLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Add line item'**
+  String get tplAddLine;
+
+  /// No description provided for @tplAddRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Add row'**
+  String get tplAddRow;
+
+  /// No description provided for @tplUpdating.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating'**
+  String get tplUpdating;
+
+  /// No description provided for @tplUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get tplUpToDate;
+
+  /// No description provided for @tplMiniPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Mini preview'**
+  String get tplMiniPreview;
+
+  /// No description provided for @tplValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid'**
+  String get tplValid;
+
+  /// No description provided for @tplEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get tplEmpty;
+
+  /// No description provided for @tplSecInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Document information'**
+  String get tplSecInfo;
+
+  /// No description provided for @tplSecInfoSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Titles, numbers and dates'**
+  String get tplSecInfoSub;
+
+  /// No description provided for @tplSecPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender & recipient'**
+  String get tplSecPeople;
+
+  /// No description provided for @tplSecPeopleSub.
+  ///
+  /// In en, this message translates to:
+  /// **'People, companies and contacts'**
+  String get tplSecPeopleSub;
+
+  /// No description provided for @tplSecTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals & instructions'**
+  String get tplSecTotals;
+
+  /// No description provided for @tplSecTotalsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated from the line items'**
+  String get tplSecTotalsSub;
+
+  /// No description provided for @tplSecContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get tplSecContent;
+
+  /// No description provided for @tplSecContentSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Text and lists'**
+  String get tplSecContentSub;
+
+  /// No description provided for @tplTaxRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax'**
+  String get tplTaxRate;
+
+  /// No description provided for @tplRowsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String tplRowsCount(int count);
+
+  /// No description provided for @organizeStudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Organize & merge studio'**
+  String get organizeStudio;
+
+  /// No description provided for @organizeExtractSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Extract selected'**
+  String get organizeExtractSelected;
+
+  /// No description provided for @organizeInserted.
+  ///
+  /// In en, this message translates to:
+  /// **'Inserted'**
+  String get organizeInserted;
+
+  /// No description provided for @organizeInsertPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert position'**
+  String get organizeInsertPosition;
+
+  /// No description provided for @tocDetectNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No headings found in the text of this PDF.'**
+  String get tocDetectNone;
+
+  /// No description provided for @tocDetectNoNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Every heading found is already in the outline.'**
+  String get tocDetectNoNew;
+
+  /// No description provided for @tocDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 heading added} other{{count} headings added}}'**
+  String tocDetected(int count);
+
+  /// No description provided for @tocReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder'**
+  String get tocReorder;
+
+  /// No description provided for @tocChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No chapters} =1{1 chapter} other{{count} chapters}}'**
+  String tocChapters(int count);
+
+  /// No description provided for @tocOutlineShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Outline'**
+  String get tocOutlineShort;
+
+  /// No description provided for @tocDetect.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-detect from headings'**
+  String get tocDetect;
+
+  /// No description provided for @tocDetecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading headings…'**
+  String get tocDetecting;
+
+  /// No description provided for @protectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect Document'**
+  String get protectTitle;
+
+  /// No description provided for @protectStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} Standard'**
+  String protectStandard(String name);
+
+  /// No description provided for @protectChars.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} characters'**
+  String protectChars(int count);
+
+  /// No description provided for @protectEntropy.
+  ///
+  /// In en, this message translates to:
+  /// **'Entropy: {bits} bits'**
+  String protectEntropy(int bits);
+
+  /// No description provided for @protectPrintNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed'**
+  String get protectPrintNone;
+
+  /// No description provided for @compareSide.
+  ///
+  /// In en, this message translates to:
+  /// **'Side-by-Side'**
+  String get compareSide;
+
+  /// No description provided for @compareHeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Heatmap'**
+  String get compareHeat;
+
+  /// No description provided for @compareAddedN.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Added'**
+  String compareAddedN(int count);
+
+  /// No description provided for @compareDeletedN.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Deleted'**
+  String compareDeletedN(int count);
+
+  /// No description provided for @compareReplacedN.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Replaced'**
+  String compareReplacedN(int count);
+
+  /// No description provided for @compareNextChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Change ({index}/{total})'**
+  String compareNextChange(int index, int total);
+
+  /// No description provided for @compareFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspection Filters'**
+  String get compareFilters;
+
+  /// No description provided for @compareEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device word diff'**
+  String get compareEngine;
+
+  /// No description provided for @compareFilterAllN.
+  ///
+  /// In en, this message translates to:
+  /// **'All Changes ({count})'**
+  String compareFilterAllN(int count);
+
+  /// No description provided for @compareFilterText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text Only ({count})'**
+  String compareFilterText(int count);
+
+  /// No description provided for @compareFilterLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout ({count})'**
+  String compareFilterLayout(int count);
+
+  /// No description provided for @compareFilterMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Metadata ({count})'**
+  String compareFilterMeta(int count);
+
+  /// No description provided for @compareLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Page sizes'**
+  String get compareLayout;
+
+  /// No description provided for @compareMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Document properties'**
+  String get compareMetadata;
+
+  /// No description provided for @compareNoLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Every page has the same size in both files.'**
+  String get compareNoLayout;
+
+  /// No description provided for @compareNoMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Title, author and the other properties match.'**
+  String get compareNoMeta;
+
+  /// No description provided for @compareNoChangesPage.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes on this page.'**
+  String get compareNoChangesPage;
+
+  /// No description provided for @compareIgnoreFmt.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore whitespace & formatting'**
+  String get compareIgnoreFmt;
+
+  /// No description provided for @compareIgnoreFmtSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Suppresses false line-break modifications'**
+  String get compareIgnoreFmtSub;
+
+  /// No description provided for @compareDistribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Page Distribution Map'**
+  String get compareDistribution;
+
+  /// No description provided for @compareCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current: Page {page}'**
+  String compareCurrent(int page);
+
+  /// No description provided for @compareRemovedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from baseline'**
+  String get compareRemovedFrom;
+
+  /// No description provided for @compareAddedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Added in revised'**
+  String get compareAddedIn;
+
+  /// No description provided for @compareModified.
+  ///
+  /// In en, this message translates to:
+  /// **'Value modified'**
+  String get compareModified;
+
+  /// No description provided for @compareExportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF report'**
+  String get compareExportPdf;
+
+  /// No description provided for @compareExportTxt.
+  ///
+  /// In en, this message translates to:
+  /// **'Text summary'**
+  String get compareExportTxt;
+
+  /// No description provided for @compareShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share diff report'**
+  String get compareShare;
+
+  /// No description provided for @receiptChangePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the page to read'**
+  String get receiptChangePage;
+
+  /// No description provided for @receiptKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt & ledger'**
+  String get receiptKind;
+
+  /// No description provided for @receiptFirstPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages 1–{count} of {total}'**
+  String receiptFirstPages(int count, int total);
+
+  /// No description provided for @receiptParserReady.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device parser ready'**
+  String get receiptParserReady;
+
+  /// No description provided for @receiptSourceText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text layer'**
+  String get receiptSourceText;
+
+  /// No description provided for @receiptSourceOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device OCR'**
+  String get receiptSourceOcr;
+
+  /// No description provided for @receiptCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get receiptCategory;
+
+  /// No description provided for @receiptCatTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel & Lodging'**
+  String get receiptCatTravel;
+
+  /// No description provided for @receiptCatMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals & Dining'**
+  String get receiptCatMeals;
+
+  /// No description provided for @receiptCatFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel & Transport'**
+  String get receiptCatFuel;
+
+  /// No description provided for @receiptCatOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Office & Software'**
+  String get receiptCatOffice;
+
+  /// No description provided for @receiptCatUtilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Utilities & Telecom'**
+  String get receiptCatUtilities;
+
+  /// No description provided for @receiptEditVendor.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit vendor'**
+  String get receiptEditVendor;
+
+  /// No description provided for @receiptCompleteness.
+  ///
+  /// In en, this message translates to:
+  /// **'Extraction completeness'**
+  String get receiptCompleteness;
+
+  /// No description provided for @receiptLevelComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get receiptLevelComplete;
+
+  /// No description provided for @receiptLevelPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial — check it'**
+  String get receiptLevelPartial;
+
+  /// No description provided for @receiptLevelLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low — type the missing fields'**
+  String get receiptLevelLow;
+
+  /// No description provided for @receiptItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Itemized grid preview'**
+  String get receiptItems;
+
+  /// No description provided for @receiptItemsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 line item parsed. Tap any cell below to modify it.} other{{count} line items parsed. Tap any cell below to modify it.}}'**
+  String receiptItemsHint(int count);
+
+  /// No description provided for @receiptNoItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No item lines found. Add rows to itemise this receipt.'**
+  String get receiptNoItems;
+
+  /// No description provided for @receiptColDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Item Description'**
+  String get receiptColDesc;
+
+  /// No description provided for @receiptColQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Qty'**
+  String get receiptColQty;
+
+  /// No description provided for @receiptColPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get receiptColPrice;
+
+  /// No description provided for @receiptColAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get receiptColAmount;
+
+  /// No description provided for @receiptSubtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated subtotal'**
+  String get receiptSubtotal;
+
+  /// No description provided for @receiptOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Output format & destination'**
+  String get receiptOutput;
+
+  /// No description provided for @receiptXlsxSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Fields and items as sheets; amounts as number cells'**
+  String get receiptXlsxSub;
+
+  /// No description provided for @receiptCsvSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain text tables that open anywhere'**
+  String get receiptCsvSub;
+
+  /// No description provided for @receiptSheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Sheets sync'**
+  String get receiptSheets;
+
+  /// No description provided for @receiptSheetsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a linked Google account — not available in this version'**
+  String get receiptSheetsSub;
+
+  /// No description provided for @receiptAttachImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach receipt image'**
+  String get receiptAttachImage;
+
+  /// No description provided for @receiptAttachImageSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves the page as a JPEG next to the table'**
+  String get receiptAttachImageSub;
+
+  /// No description provided for @receiptAutoFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-format currencies & dates'**
+  String get receiptAutoFormat;
+
+  /// No description provided for @receiptAutoFormatSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates as YYYY-MM-DD, amounts as plain numbers'**
+  String get receiptAutoFormatSub;
+
+  /// No description provided for @tablesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No tables found} =1{1 table found} other{{count} tables found}}'**
+  String tablesFound(int count);
+
+  /// No description provided for @tablesDeleteRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete row'**
+  String get tablesDeleteRow;
+
+  /// No description provided for @redactUnmarkPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this page'**
+  String get redactUnmarkPage;
+
+  /// No description provided for @redactTabPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get redactTabPages;
+
+  /// No description provided for @redactPagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a page number to blank the whole page; tap it again to keep it. Long-press to view it.'**
+  String get redactPagesHint;
+
+  /// No description provided for @redactScanReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan ready'**
+  String get redactScanReady;
+
+  /// No description provided for @redactPiiFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{None found} =1{1 found} other{{count} found}}'**
+  String redactPiiFound(int count);
+
+  /// No description provided for @redactPiiCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} ({count})'**
+  String redactPiiCount(String kind, int count);
+
+  /// No description provided for @redactMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'marked'**
+  String get redactMarked;
+
+  /// No description provided for @redactFlatten.
+  ///
+  /// In en, this message translates to:
+  /// **'Flatten annotations & form fields'**
+  String get redactFlatten;
+
+  /// No description provided for @redactFlattenSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments and fillable fields on the other pages become part of the page and can no longer be edited'**
+  String get redactFlattenSub;
+
+  /// No description provided for @redactMarksTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{nothing marked} =1{1 area marked} other{{count} areas marked}}'**
+  String redactMarksTotal(int count);
+
+  /// No description provided for @redactPermanent.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanent removal'**
+  String get redactPermanent;
+
+  /// No description provided for @redactMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode:'**
+  String get redactMode;
+
+  /// No description provided for @redactBlackout.
+  ///
+  /// In en, this message translates to:
+  /// **'Blackout'**
+  String get redactBlackout;
+
+  /// No description provided for @redactWhiteout.
+  ///
+  /// In en, this message translates to:
+  /// **'Whiteout'**
+  String get redactWhiteout;
+
+  /// No description provided for @translateAcrossNeedTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one more PDF to compare documents.'**
+  String get translateAcrossNeedTwo;
+
+  /// No description provided for @translatePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get translatePreview;
+
+  /// No description provided for @translatePagesAction.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Translate 1 page} other{Translate {count} pages}}'**
+  String translatePagesAction(int count);
+
+  /// No description provided for @translateSourceDetectedName.
+  ///
+  /// In en, this message translates to:
+  /// **'{language} (source detected)'**
+  String translateSourceDetectedName(String language);
+
+  /// No description provided for @translateEngineReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud translation ready'**
+  String get translateEngineReady;
+
+  /// No description provided for @translateEngineOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud translation off'**
+  String get translateEngineOff;
+
+  /// No description provided for @translateEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted in transit'**
+  String get translateEncrypted;
+
+  /// No description provided for @translateDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Language direction'**
+  String get translateDirection;
+
+  /// No description provided for @translateAutoDetecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Source detected automatically'**
+  String get translateAutoDetecting;
+
+  /// No description provided for @translateAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get translateAuto;
+
+  /// No description provided for @translateSourceDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Source detected'**
+  String get translateSourceDetected;
+
+  /// No description provided for @translateSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate back into the source language'**
+  String get translateSwap;
+
+  /// No description provided for @translateTargetLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Target language'**
+  String get translateTargetLanguage;
+
+  /// No description provided for @translateArchitecture.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get translateArchitecture;
+
+  /// No description provided for @translateOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device model'**
+  String get translateOnDevice;
+
+  /// No description provided for @translateOnDeviceSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Translated on this phone: nothing is sent. Uses the language models (about 30 MB each, downloaded once).'**
+  String get translateOnDeviceSub;
+
+  /// No description provided for @translateCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI'**
+  String get translateCloud;
+
+  /// No description provided for @translateCloudSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected text is sent to PDF NOVA’s AI service, translated and returned; nothing is kept.'**
+  String get translateCloudSub;
+
+  /// No description provided for @translateHighPrecision.
+  ///
+  /// In en, this message translates to:
+  /// **'High precision'**
+  String get translateHighPrecision;
+
+  /// No description provided for @translateRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain & register'**
+  String get translateRegister;
+
+  /// No description provided for @translateRegisterGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get translateRegisterGeneral;
+
+  /// No description provided for @translateRegisterLegal.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal & contract'**
+  String get translateRegisterLegal;
+
+  /// No description provided for @translateRegisterBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business formal'**
+  String get translateRegisterBusiness;
+
+  /// No description provided for @translateRegisterAcademic.
+  ///
+  /// In en, this message translates to:
+  /// **'Academic'**
+  String get translateRegisterAcademic;
+
+  /// No description provided for @translateRegisterTechnical.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical spec'**
+  String get translateRegisterTechnical;
+
+  /// No description provided for @translateScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Scope & output'**
+  String get translateScope;
+
+  /// No description provided for @translatePagesSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page selected} other{{count} pages selected}}'**
+  String translatePagesSelected(int count);
+
+  /// No description provided for @translateAllPagesN.
+  ///
+  /// In en, this message translates to:
+  /// **'All pages (1–{count})'**
+  String translateAllPagesN(int count);
+
+  /// No description provided for @translateCustomRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom range'**
+  String get translateCustomRange;
+
+  /// No description provided for @translateKeepLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Preserve exact layout'**
+  String get translateKeepLayout;
+
+  /// No description provided for @translateBilingual.
+  ///
+  /// In en, this message translates to:
+  /// **'Bilingual dual-column output'**
+  String get translateBilingual;
+
+  /// No description provided for @translateBilingualSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved PDF puts each original paragraph next to its translation'**
+  String get translateBilingualSub;
+
+  /// No description provided for @translateLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Glossary & entity lock'**
+  String get translateLock;
+
+  /// No description provided for @translateLockSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Emails, links, amounts and the terms below are kept exactly as written'**
+  String get translateLockSub;
+
+  /// No description provided for @translateGlossaryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand names, people… (comma-separated)'**
+  String get translateGlossaryHint;
+
+  /// No description provided for @translateLivePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Live preview'**
+  String get translateLivePreview;
+
+  /// No description provided for @translateSourceParagraph.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get translateSourceParagraph;
+
+  /// No description provided for @translateWords.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 word} other{{count} words}}'**
+  String translateWords(int count);
+
+  /// No description provided for @translateListenSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to the original'**
+  String get translateListenSource;
+
+  /// No description provided for @translateListenTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to the translation'**
+  String get translateListenTranslation;
+
+  /// No description provided for @translatePreviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Preview to translate this page only.'**
+  String get translatePreviewHint;
+
+  /// No description provided for @translateAcrossSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions answered across several documents'**
+  String get translateAcrossSub;
+
+  /// No description provided for @translateAddPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Add PDF'**
+  String get translateAddPdf;
+
+  /// No description provided for @translateQueries.
+  ///
+  /// In en, this message translates to:
+  /// **'One-tap questions'**
+  String get translateQueries;
+
+  /// No description provided for @translateConflictsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add another PDF, then compare obligations, amounts and deadlines} other{Compares obligations, amounts and deadlines across {count} documents}}'**
+  String translateConflictsSub(int count);
+
+  /// No description provided for @aiKeyConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize the conflict points between these documents'**
+  String get aiKeyConflicts;
+
+  /// No description provided for @extractImagesReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get extractImagesReady;
+
+  /// No description provided for @extractImagesStatFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Found'**
+  String get extractImagesStatFound;
+
+  /// No description provided for @extractImagesStatVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Total size'**
+  String get extractImagesStatVolume;
+
+  /// No description provided for @extractImagesStatQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality'**
+  String get extractImagesStatQuality;
+
+  /// No description provided for @extractImagesAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 image} other{{count} images}}'**
+  String extractImagesAssets(int count);
+
+  /// No description provided for @extractImagesHighRes.
+  ///
+  /// In en, this message translates to:
+  /// **'High-res'**
+  String get extractImagesHighRes;
+
+  /// No description provided for @extractImagesStandardRes.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get extractImagesStandardRes;
+
+  /// No description provided for @extractImagesLowRes.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-res'**
+  String get extractImagesLowRes;
+
+  /// No description provided for @extractImagesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All formats ({count})'**
+  String extractImagesAll(int count);
+
+  /// No description provided for @extractImagesPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos · JPG ({count})'**
+  String extractImagesPhotos(int count);
+
+  /// No description provided for @extractImagesGraphics.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphics · PNG ({count})'**
+  String extractImagesGraphics(int count);
+
+  /// No description provided for @extractImagesLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large ≥ 1 MP ({count})'**
+  String extractImagesLarge(int count);
+
+  /// No description provided for @extractImagesPreviewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview all'**
+  String get extractImagesPreviewAll;
+
+  /// No description provided for @extractImagesLossless.
+  ///
+  /// In en, this message translates to:
+  /// **'Lossless quality'**
+  String get extractImagesLossless;
+
+  /// No description provided for @extractImagesReencoded.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-encoded as JPG'**
+  String get extractImagesReencoded;
+
+  /// No description provided for @extractImagesAllPng.
+  ///
+  /// In en, this message translates to:
+  /// **'All PNG'**
+  String get extractImagesAllPng;
+
+  /// No description provided for @extractImagesAllJpg.
+  ///
+  /// In en, this message translates to:
+  /// **'All JPG'**
+  String get extractImagesAllJpg;
+
+  /// No description provided for @extractImagesPackaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Packaging'**
+  String get extractImagesPackaging;
+
+  /// No description provided for @extractImagesZip.
+  ///
+  /// In en, this message translates to:
+  /// **'Single ZIP archive'**
+  String get extractImagesZip;
+
+  /// No description provided for @extractImagesZipSub.
+  ///
+  /// In en, this message translates to:
+  /// **'One file, easy to share or send to a cloud drive'**
+  String get extractImagesZipSub;
+
+  /// No description provided for @extractImagesSeparate.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate image files'**
+  String get extractImagesSeparate;
+
+  /// No description provided for @extractImagesSeparateSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Each image saved on its own in your library and save folder'**
+  String get extractImagesSeparateSub;
+
+  /// No description provided for @designApplyWatermark.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply watermark'**
+  String get designApplyWatermark;
+
+  /// No description provided for @designApplyNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply numbers'**
+  String get designApplyNumbers;
+
+  /// No description provided for @designBurnIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Burn in & save'**
+  String get designBurnIn;
+
+  /// No description provided for @designPreviewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview all'**
+  String get designPreviewAll;
+
+  /// No description provided for @designNotInScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in scope'**
+  String get designNotInScope;
+
+  /// No description provided for @designThisPage.
+  ///
+  /// In en, this message translates to:
+  /// **'This page'**
+  String get designThisPage;
+
+  /// No description provided for @designPagesThrough.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages 1 through {count}'**
+  String designPagesThrough(int count);
+
+  /// No description provided for @designStartsAtTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts at page 2'**
+  String get designStartsAtTwo;
+
+  /// No description provided for @designFirstOnlySub.
+  ///
+  /// In en, this message translates to:
+  /// **'The title page only'**
+  String get designFirstOnlySub;
+
+  /// No description provided for @designRangeExample.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 1-4, 8, 12-18'**
+  String get designRangeExample;
+
+  /// No description provided for @designWatermarkType.
+  ///
+  /// In en, this message translates to:
+  /// **'Watermark type'**
+  String get designWatermarkType;
+
+  /// No description provided for @designTextStamp.
+  ///
+  /// In en, this message translates to:
+  /// **'Text stamp'**
+  String get designTextStamp;
+
+  /// No description provided for @designLogoImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo / image'**
+  String get designLogoImage;
+
+  /// No description provided for @designScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale & coverage'**
+  String get designScale;
+
+  /// No description provided for @designWatermarkContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Watermark content'**
+  String get designWatermarkContent;
+
+  /// No description provided for @designCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get designCustom;
+
+  /// No description provided for @designAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance & geometry'**
+  String get designAppearance;
+
+  /// No description provided for @designLiveSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Live preview'**
+  String get designLiveSynced;
+
+  /// No description provided for @designPalette.
+  ///
+  /// In en, this message translates to:
+  /// **'Palette accent'**
+  String get designPalette;
+
+  /// No description provided for @designOpacityDensity.
+  ///
+  /// In en, this message translates to:
+  /// **'Opacity density'**
+  String get designOpacityDensity;
+
+  /// No description provided for @designDiagonal45.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagonal (45°)'**
+  String get designDiagonal45;
+
+  /// No description provided for @designHorizontal0.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal (0°)'**
+  String get designHorizontal0;
+
+  /// No description provided for @designTiledMatrix.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiled matrix'**
+  String get designTiledMatrix;
+
+  /// No description provided for @designUnderlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Behind text (multiply)'**
+  String get designUnderlay;
+
+  /// No description provided for @designUnderlaySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Blends into the page so text under it stays fully dark and readable'**
+  String get designUnderlaySub;
+
+  /// No description provided for @designApplicationScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Page application scope'**
+  String get designApplicationScope;
+
+  /// No description provided for @designVectorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vector text, not pixels'**
+  String get designVectorTitle;
+
+  /// No description provided for @designVectorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The watermark is drawn into the PDF as text, so it stays sharp at any zoom and print size. The original content is not modified.'**
+  String get designVectorBody;
+
+  /// No description provided for @designLandscape.
+  ///
+  /// In en, this message translates to:
+  /// **'Landscape'**
+  String get designLandscape;
+
+  /// No description provided for @designPortrait.
+  ///
+  /// In en, this message translates to:
+  /// **'Portrait'**
+  String get designPortrait;
+
+  /// No description provided for @posMiddleLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle left'**
+  String get posMiddleLeft;
+
+  /// No description provided for @posMiddleRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle right'**
+  String get posMiddleRight;
+
+  /// No description provided for @commonDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease'**
+  String get commonDecrease;
+
+  /// No description provided for @commonIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase'**
+  String get commonIncrease;
+
+  /// No description provided for @designActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get designActive;
+
+  /// No description provided for @designReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset numbering settings'**
+  String get designReset;
+
+  /// No description provided for @designNumberingScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbering scope'**
+  String get designNumberingScope;
+
+  /// No description provided for @designPositionAlign.
+  ///
+  /// In en, this message translates to:
+  /// **'Position & alignment'**
+  String get designPositionAlign;
+
+  /// No description provided for @designPositionAlignSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a spot to pin the page number'**
+  String get designPositionAlignSub;
+
+  /// No description provided for @designMarginDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Page margin distance'**
+  String get designMarginDistance;
+
+  /// No description provided for @designMarginTight.
+  ///
+  /// In en, this message translates to:
+  /// **'5 mm (tight)'**
+  String get designMarginTight;
+
+  /// No description provided for @designMarginStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard (15 mm)'**
+  String get designMarginStandard;
+
+  /// No description provided for @designMarginSpacious.
+  ///
+  /// In en, this message translates to:
+  /// **'35 mm (spacious)'**
+  String get designMarginSpacious;
+
+  /// No description provided for @designFormatStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Format & style'**
+  String get designFormatStyle;
+
+  /// No description provided for @designFormatStyleSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Number pattern and typography'**
+  String get designFormatStyleSub;
+
+  /// No description provided for @designNumberFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Number format'**
+  String get designNumberFormat;
+
+  /// No description provided for @designRoman.
+  ///
+  /// In en, this message translates to:
+  /// **'I, II, III (Roman)'**
+  String get designRoman;
+
+  /// No description provided for @designCustomFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom: REF-1…'**
+  String get designCustomFormat;
+
+  /// No description provided for @designCustomFormatHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} is the number, {total} the last number'**
+  String designCustomFormatHelp(String n, String total);
+
+  /// No description provided for @designStartFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Start numbering from'**
+  String get designStartFrom;
+
+  /// No description provided for @designStartFromSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts up across the chosen pages'**
+  String get designStartFromSub;
+
+  /// No description provided for @designFontInter.
+  ///
+  /// In en, this message translates to:
+  /// **'Inter (modern)'**
+  String get designFontInter;
+
+  /// No description provided for @designFontTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Times (formal)'**
+  String get designFontTimes;
+
+  /// No description provided for @designFontCourier.
+  ///
+  /// In en, this message translates to:
+  /// **'Courier (technical mono)'**
+  String get designFontCourier;
+
+  /// No description provided for @designSizePt.
+  ///
+  /// In en, this message translates to:
+  /// **'Size (pt)'**
+  String get designSizePt;
+
+  /// No description provided for @designInk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink color & tint'**
+  String get designInk;
+
+  /// No description provided for @designLiveSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Live sheet sample'**
+  String get designLiveSample;
+
+  /// No description provided for @designNumbersSafeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your text stays searchable'**
+  String get designNumbersSafeTitle;
+
+  /// No description provided for @designNumbersSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers are added on top; the original vector text of the PDF is untouched.'**
+  String get designNumbersSafe;
+
+  /// No description provided for @designChoosePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the page'**
+  String get designChoosePage;
+
+  /// No description provided for @designDragStamp.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the stamp on the page to place it'**
+  String get designDragStamp;
+
+  /// No description provided for @designAuditStamps.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit stamps'**
+  String get designAuditStamps;
+
+  /// No description provided for @designLetterheadFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Letterhead & frame'**
+  String get designLetterheadFrame;
+
+  /// No description provided for @designStampsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All ({count})'**
+  String designStampsAll(int count);
+
+  /// No description provided for @designStampsStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status & approvals'**
+  String get designStampsStatus;
+
+  /// No description provided for @designStampsLegal.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal & security'**
+  String get designStampsLegal;
+
+  /// No description provided for @designStampsFinancial.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial'**
+  String get designStampsFinancial;
+
+  /// No description provided for @designStampsCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get designStampsCustom;
+
+  /// No description provided for @designNewStampTile.
+  ///
+  /// In en, this message translates to:
+  /// **'New stamp'**
+  String get designNewStampTile;
+
+  /// No description provided for @designStampProperties.
+  ///
+  /// In en, this message translates to:
+  /// **'Stamp properties'**
+  String get designStampProperties;
+
+  /// No description provided for @designVectorStamp.
+  ///
+  /// In en, this message translates to:
+  /// **'Vector stamp'**
+  String get designVectorStamp;
+
+  /// No description provided for @designDynamicDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s date'**
+  String get designDynamicDate;
+
+  /// No description provided for @designDateIso.
+  ///
+  /// In en, this message translates to:
+  /// **'ISO (2026-10-26)'**
+  String get designDateIso;
+
+  /// No description provided for @designDateLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local format'**
+  String get designDateLocal;
+
+  /// No description provided for @designVerificationId.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification ID'**
+  String get designVerificationId;
+
+  /// No description provided for @designVerificationIdHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed under the stamp text, e.g. a file or case number'**
+  String get designVerificationIdHelp;
+
+  /// No description provided for @designInkDensity.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink density'**
+  String get designInkDensity;
+
+  /// No description provided for @designHandTilt.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand tilt'**
+  String get designHandTilt;
+
+  /// No description provided for @designSnapTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Snap to'**
+  String get designSnapTo;
+
+  /// No description provided for @letterheadPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Letterhead preset'**
+  String get letterheadPreset;
+
+  /// No description provided for @letterheadAppliedAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All pages'**
+  String get letterheadAppliedAll;
+
+  /// No description provided for @letterheadAppliedFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'First page'**
+  String get letterheadAppliedFirst;
+
+  /// No description provided for @letterheadHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Corporate header'**
+  String get letterheadHeader;
+
+  /// No description provided for @letterheadHeaderSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour band, your organisation name and a rule'**
+  String get letterheadHeaderSub;
+
+  /// No description provided for @letterheadOrgHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Organisation name'**
+  String get letterheadOrgHint;
+
+  /// No description provided for @letterheadTaglineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Address, registration no. or tagline (optional)'**
+  String get letterheadTaglineHint;
+
+  /// No description provided for @letterheadFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Geometric frame'**
+  String get letterheadFrame;
+
+  /// No description provided for @letterheadFrameSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Double-line border with corner marks'**
+  String get letterheadFrameSub;
+
+  /// No description provided for @letterheadWatermark.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagonal security watermark'**
+  String get letterheadWatermark;
+
+  /// No description provided for @letterheadWatermarkSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the watermark tool'**
+  String get letterheadWatermarkSub;
+
+  /// No description provided for @studyExportDeck.
+  ///
+  /// In en, this message translates to:
+  /// **'Export study deck (Anki / PDF)'**
+  String get studyExportDeck;
+
+  /// No description provided for @studyAiReady.
+  ///
+  /// In en, this message translates to:
+  /// **'AI ready'**
+  String get studyAiReady;
+
+  /// No description provided for @studyPracticeQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice quiz'**
+  String get studyPracticeQuiz;
+
+  /// No description provided for @studySmartNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart notes'**
+  String get studySmartNotes;
+
+  /// No description provided for @studyGenerating.
+  ///
+  /// In en, this message translates to:
+  /// **'Making {kind}…'**
+  String studyGenerating(String kind);
+
+  /// No description provided for @studyNewSet.
+  ///
+  /// In en, this message translates to:
+  /// **'New set'**
+  String get studyNewSet;
+
+  /// No description provided for @studyStartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a mode, then tap Generate. Every card and question links to the page it came from.'**
+  String get studyStartHint;
+
+  /// No description provided for @studyKeyTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'Key topics in this PDF'**
+  String get studyKeyTopics;
+
+  /// No description provided for @studyTopicsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 section} other{{count} sections}}'**
+  String studyTopicsCount(int count);
+
+  /// No description provided for @studyExamTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam simulation & practice quiz'**
+  String get studyExamTitle;
+
+  /// No description provided for @studyExamSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions sampled from {scope}'**
+  String studyExamSub(String scope);
+
+  /// No description provided for @studyMcq.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple choice (MCQ)'**
+  String get studyMcq;
+
+  /// No description provided for @studyQuestionsN.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} questions'**
+  String studyQuestionsN(int count);
+
+  /// No description provided for @studyMockTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate {count}-question mock test'**
+  String studyMockTest(int count);
+
+  /// No description provided for @studyMoreModes.
+  ///
+  /// In en, this message translates to:
+  /// **'All study modes & scope'**
+  String get studyMoreModes;
+
+  /// No description provided for @studyProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress:'**
+  String get studyProgress;
+
+  /// No description provided for @studyCardOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Card {n} of {total}'**
+  String studyCardOf(int n, int total);
+
+  /// No description provided for @studyDeckDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Deck complete'**
+  String get studyDeckDone;
+
+  /// No description provided for @studyReviewAgainAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Go through the deck again'**
+  String get studyReviewAgainAll;
+
+  /// No description provided for @studyFromPage.
+  ///
+  /// In en, this message translates to:
+  /// **'From page {page}'**
+  String studyFromPage(int page);
+
+  /// No description provided for @studyQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get studyQuestion;
+
+  /// No description provided for @studyAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get studyAnswer;
+
+  /// No description provided for @studyHardSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Again in 3 cards'**
+  String get studyHardSub;
+
+  /// No description provided for @studyGoodSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Again at the end'**
+  String get studyGoodSub;
+
+  /// No description provided for @studyMasteredSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of this session'**
+  String get studyMasteredSub;
+
+  /// No description provided for @convertPng.
+  ///
+  /// In en, this message translates to:
+  /// **'PNG images'**
+  String get convertPng;
+
+  /// No description provided for @convertPngSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Lossless, one picture per page'**
+  String get convertPngSub;
+
+  /// No description provided for @convertJpeg.
+  ///
+  /// In en, this message translates to:
+  /// **'JPEG gallery'**
+  String get convertJpeg;
+
+  /// No description provided for @convertJpegSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Compressed, photo-friendly pages'**
+  String get convertJpegSub;
+
+  /// No description provided for @convertPlainText.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain text (.txt)'**
+  String get convertPlainText;
+
+  /// No description provided for @convertContinueTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue: {target}'**
+  String convertContinueTo(String target);
+
+  /// No description provided for @convertTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert to {target}'**
+  String convertTo(String target);
+
+  /// No description provided for @convertPdfVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF {version}'**
+  String convertPdfVersion(String version);
+
+  /// No description provided for @convertReadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens fine'**
+  String get convertReadable;
+
+  /// No description provided for @convertChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get convertChoose;
+
+  /// No description provided for @convertChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get convertChange;
+
+  /// No description provided for @convertOnDeviceEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'100% on-device'**
+  String get convertOnDeviceEngine;
+
+  /// No description provided for @convertEditable.
+  ///
+  /// In en, this message translates to:
+  /// **'Editable output'**
+  String get convertEditable;
+
+  /// No description provided for @convertOcrBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'OCR for scans'**
+  String get convertOcrBadge;
+
+  /// No description provided for @convertImagesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Images & graphics'**
+  String get convertImagesSection;
+
+  /// No description provided for @convertRasterize.
+  ///
+  /// In en, this message translates to:
+  /// **'Page rasterization'**
+  String get convertRasterize;
+
+  /// No description provided for @convertArchival.
+  ///
+  /// In en, this message translates to:
+  /// **'Archival & plain text'**
+  String get convertArchival;
+
+  /// No description provided for @convertComplianceData.
+  ///
+  /// In en, this message translates to:
+  /// **'Compliance & data'**
+  String get convertComplianceData;
+
+  /// No description provided for @convertPagesDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page} other{{count} pages}}'**
+  String convertPagesDetected(int count);
+
+  /// No description provided for @convertEngineConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine configuration'**
+  String get convertEngineConfig;
+
+  /// No description provided for @convertOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'OCR for scanned pages'**
+  String get convertOcr;
+
+  /// No description provided for @convertOcrSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages without a text layer are read on-device so their text stays editable; off, they become pictures'**
+  String get convertOcrSub;
+
+  /// No description provided for @convertOnDeviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Converted on this phone'**
+  String get convertOnDeviceTitle;
+
+  /// No description provided for @repairCritical.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical'**
+  String get repairCritical;
+
+  /// No description provided for @repairIssueHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged header'**
+  String get repairIssueHeader;
+
+  /// No description provided for @repairIssueEof.
+  ///
+  /// In en, this message translates to:
+  /// **'Truncated end'**
+  String get repairIssueEof;
+
+  /// No description provided for @repairIssueOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Page tree unreadable'**
+  String get repairIssueOpen;
+
+  /// No description provided for @repairIssueXref.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-reference table broken'**
+  String get repairIssueXref;
+
+  /// No description provided for @repairChecksPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'{passed} of {total} checks OK'**
+  String repairChecksPassed(int passed, int total);
+
+  /// No description provided for @repairViability.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconstruction viability'**
+  String get repairViability;
+
+  /// No description provided for @repairViabilityPages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page recoverable} other{{count} pages recoverable}}'**
+  String repairViabilityPages(int count);
+
+  /// No description provided for @repairViabilityNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to rebuild from'**
+  String get repairViabilityNone;
+
+  /// No description provided for @repairFactVectors.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps vectors & images'**
+  String get repairFactVectors;
+
+  /// No description provided for @repairFactText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text stays selectable'**
+  String get repairFactText;
+
+  /// No description provided for @repairFactImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages as pictures'**
+  String get repairFactImages;
+
+  /// No description provided for @repairFactTextOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain text PDF'**
+  String get repairFactTextOnly;
+
+  /// No description provided for @repairSalvage.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced salvage rules'**
+  String get repairSalvage;
+
+  /// No description provided for @repairFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Fallback page rasterization'**
+  String get repairFallback;
+
+  /// No description provided for @repairFallbackSub.
+  ///
+  /// In en, this message translates to:
+  /// **'If the structure rebuild fails, pages are redrawn as pictures instead'**
+  String get repairFallbackSub;
+
+  /// No description provided for @repairStripMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Strip broken metadata'**
+  String get repairStripMeta;
+
+  /// No description provided for @repairStripMetaSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes the document properties, which can crash some viewers'**
+  String get repairStripMetaSub;
+
+  /// No description provided for @repairBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate bookmarks'**
+  String get repairBookmarks;
+
+  /// No description provided for @repairBookmarksSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Builds an outline from the headings found in the text'**
+  String get repairBookmarksSub;
+
+  /// No description provided for @repairPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages that render'**
+  String get repairPreview;
+
+  /// No description provided for @repairPagesRender.
+  ///
+  /// In en, this message translates to:
+  /// **'Rendered on device'**
+  String get repairPagesRender;
+
+  /// No description provided for @repairPageRenders.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String repairPageRenders(int page);
+
+  /// No description provided for @repairLocalShort.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device • nothing uploaded'**
+  String get repairLocalShort;
+
+  /// No description provided for @webConvertSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert & save as PDF'**
+  String get webConvertSave;
+
+  /// No description provided for @webEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'Print engine ready (on this phone)'**
+  String get webEngine;
+
+  /// No description provided for @webHttps.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTPS fetch'**
+  String get webHttps;
+
+  /// No description provided for @webLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get webLoading;
+
+  /// No description provided for @webLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded • {seconds} s'**
+  String webLoaded(String seconds);
+
+  /// No description provided for @webHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter or paste a web address'**
+  String get webHint;
+
+  /// No description provided for @webLivePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Preview'**
+  String get webLivePreview;
+
+  /// No description provided for @webPreviewStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Options changed: tap Preview again'**
+  String get webPreviewStale;
+
+  /// No description provided for @webGuides.
+  ///
+  /// In en, this message translates to:
+  /// **'Show print margin guides'**
+  String get webGuides;
+
+  /// No description provided for @webGuidesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Draws the page margins on the preview only'**
+  String get webGuidesSub;
+
+  /// No description provided for @webCaptureMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture mode'**
+  String get webCaptureMode;
+
+  /// No description provided for @webReader.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean reader'**
+  String get webReader;
+
+  /// No description provided for @webReaderSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Article only, no menus or ads'**
+  String get webReaderSub;
+
+  /// No description provided for @webExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact web page'**
+  String get webExact;
+
+  /// No description provided for @webExactSub.
+  ///
+  /// In en, this message translates to:
+  /// **'As the site prints it'**
+  String get webExactSub;
+
+  /// No description provided for @webCleansing.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean-up'**
+  String get webCleansing;
+
+  /// No description provided for @webBanners.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide cookie & consent banners'**
+  String get webBanners;
+
+  /// No description provided for @webBannersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden in the PDF only; nothing is accepted for you'**
+  String get webBannersSub;
+
+  /// No description provided for @webLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Print in light colours'**
+  String get webLight;
+
+  /// No description provided for @webLightSub.
+  ///
+  /// In en, this message translates to:
+  /// **'White background even on dark-themed sites'**
+  String get webLightSub;
+
+  /// No description provided for @webExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand accordions & tabs'**
+  String get webExpand;
+
+  /// No description provided for @webExpandSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens collapsed sections so their text is printed'**
+  String get webExpandSub;
+
+  /// No description provided for @webIso.
+  ///
+  /// In en, this message translates to:
+  /// **'ISO 216 / US'**
+  String get webIso;
+
+  /// No description provided for @webMarginWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Margin width'**
+  String get webMarginWidth;
+
+  /// No description provided for @webMarginNarrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Narrow (6 mm)'**
+  String get webMarginNarrow;
+
+  /// No description provided for @webMarginNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal (13 mm)'**
+  String get webMarginNormal;
+
+  /// No description provided for @webMarginNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None (0 mm)'**
+  String get webMarginNone;
+
+  /// No description provided for @formsTabFillComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill & complete'**
+  String get formsTabFillComplete;
+
+  /// No description provided for @formsTabExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get formsTabExport;
+
+  /// No description provided for @formsFlattenSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Flatten & save completed form'**
+  String get formsFlattenSave;
+
+  /// No description provided for @formsReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear my entries'**
+  String get formsReset;
+
+  /// No description provided for @formsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion progress'**
+  String get formsProgress;
+
+  /// No description provided for @formsProgressValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} / {total} fields ({percent}%)'**
+  String formsProgressValue(int done, int total, int percent);
+
+  /// No description provided for @formsValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Fillable'**
+  String get formsValid;
+
+  /// No description provided for @formsFilledPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{filled} filled • {pending} pending'**
+  String formsFilledPending(int filled, int pending);
+
+  /// No description provided for @formsExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export the form data'**
+  String get formsExportTitle;
+
+  /// No description provided for @formsExportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The values as they are now (including your unsaved entries)'**
+  String get formsExportSub;
+
+  /// No description provided for @formsExportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Spreadsheet (.csv)'**
+  String get formsExportCsv;
+
+  /// No description provided for @formsExportCsvSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Field, page and value per row'**
+  String get formsExportCsvSub;
+
+  /// No description provided for @formsExportJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Data file (.json)'**
+  String get formsExportJson;
+
+  /// No description provided for @formsExportJsonSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Field name → value, for other apps'**
+  String get formsExportJsonSub;
+
+  /// No description provided for @formsRemain.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 field remains} other{{count} fields remain}}'**
+  String formsRemain(int count);
+
+  /// No description provided for @formsNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {field}'**
+  String formsNext(String field);
+
+  /// No description provided for @formsJump.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump'**
+  String get formsJump;
+
+  /// No description provided for @formsAutofill.
+  ///
+  /// In en, this message translates to:
+  /// **'Autofill profile'**
+  String get formsAutofill;
+
+  /// No description provided for @formsOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get formsOnDevice;
+
+  /// No description provided for @formsProfileEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No profile yet'**
+  String get formsProfileEmpty;
+
+  /// No description provided for @formsProfileEmptySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your name, email, address… once to fill matching fields'**
+  String get formsProfileEmptySub;
+
+  /// No description provided for @formsProfileMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No empty field matches it} =1{Fills 1 empty field} other{Fills {count} empty fields}}'**
+  String formsProfileMatches(int count);
+
+  /// No description provided for @formsApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get formsApply;
+
+  /// No description provided for @formsAutofilled.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing to fill} =1{1 field filled} other{{count} fields filled}}'**
+  String formsAutofilled(int count);
+
+  /// No description provided for @formsProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Autofill profile'**
+  String get formsProfileTitle;
+
+  /// No description provided for @formsProfileLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored only on this phone. Only empty fields whose name matches are filled.'**
+  String get formsProfileLocal;
+
+  /// No description provided for @formsProfileFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get formsProfileFullName;
+
+  /// No description provided for @formsProfileFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'First name'**
+  String get formsProfileFirst;
+
+  /// No description provided for @formsProfileLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last name'**
+  String get formsProfileLast;
+
+  /// No description provided for @formsProfileEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get formsProfileEmail;
+
+  /// No description provided for @formsProfilePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get formsProfilePhone;
+
+  /// No description provided for @formsProfileCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Company'**
+  String get formsProfileCompany;
+
+  /// No description provided for @formsProfileAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Street address'**
+  String get formsProfileAddress;
+
+  /// No description provided for @formsProfileCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get formsProfileCity;
+
+  /// No description provided for @formsProfilePostcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Postcode'**
+  String get formsProfilePostcode;
+
+  /// No description provided for @formsProfileCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get formsProfileCountry;
+
+  /// No description provided for @formsEditable.
+  ///
+  /// In en, this message translates to:
+  /// **'Editable field'**
+  String get formsEditable;
+
+  /// No description provided for @formsSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get formsSelected;
+
+  /// No description provided for @formsToolbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Form builder toolbox'**
+  String get formsToolbox;
+
+  /// No description provided for @formsToolboxSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the builder'**
+  String get formsToolboxSub;
+
+  /// No description provided for @formsAddText.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Text field'**
+  String get formsAddText;
+
+  /// No description provided for @formsAddCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Checkbox'**
+  String get formsAddCheckbox;
+
+  /// No description provided for @formsAddSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Signature line'**
+  String get formsAddSignature;
+
+  /// No description provided for @readSleepTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer'**
+  String get readSleepTimer;
+
+  /// No description provided for @readRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'This page'**
+  String get readRemaining;
+
+  /// No description provided for @readMinutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'~{minutes} min'**
+  String readMinutesShort(int minutes);
+
+  /// No description provided for @readSyncView.
+  ///
+  /// In en, this message translates to:
+  /// **'Live text view'**
+  String get readSyncView;
+
+  /// No description provided for @readPageView.
+  ///
+  /// In en, this message translates to:
+  /// **'Page view'**
+  String get readPageView;
+
+  /// No description provided for @readTapToJump.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to jump'**
+  String get readTapToJump;
+
+  /// No description provided for @readAutoScrollOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-scroll: on'**
+  String get readAutoScrollOn;
+
+  /// No description provided for @readAutoScrollOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-scroll: off'**
+  String get readAutoScrollOff;
+
+  /// No description provided for @readSentenceShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sentence {n}'**
+  String readSentenceShort(int n);
+
+  /// No description provided for @readDeviceVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone\'s voice, offline'**
+  String get readDeviceVoice;
+
+  /// No description provided for @readSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading speed'**
+  String get readSpeed;
+
+  /// No description provided for @readPauseBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause between sentences'**
+  String get readPauseBetween;
+
+  /// No description provided for @readEnhancements.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening options'**
+  String get readEnhancements;
+
+  /// No description provided for @readKeepAwake.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the screen on'**
+  String get readKeepAwake;
+
+  /// No description provided for @readKeepAwakeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone doesn’t lock while it reads'**
+  String get readKeepAwakeSub;
+
+  /// No description provided for @readSkipMargins.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip headers & footers'**
+  String get readSkipMargins;
+
+  /// No description provided for @readSkipMarginsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Page numbers and short lines at the very top or bottom of the page are not read'**
+  String get readSkipMarginsSub;
+
+  /// No description provided for @readAutoScroll.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the reading'**
+  String get readAutoScroll;
+
+  /// No description provided for @readAutoScrollSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the sentence being read in view'**
+  String get readAutoScrollSub;
+
+  /// No description provided for @hfApplyTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Apply} =1{Apply to 1 page} other{Apply to {count} pages}}'**
+  String hfApplyTo(int count);
+
+  /// No description provided for @hfReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get hfReset;
+
+  /// No description provided for @hfPreviewing.
+  ///
+  /// In en, this message translates to:
+  /// **'Previewing page {page} of {total}'**
+  String hfPreviewing(int page, int total);
+
+  /// No description provided for @hfPg.
+  ///
+  /// In en, this message translates to:
+  /// **'Pg {page}'**
+  String hfPg(int page);
+
+  /// No description provided for @hfLiveRender.
+  ///
+  /// In en, this message translates to:
+  /// **'Live render'**
+  String get hfLiveRender;
+
+  /// No description provided for @hfMirrorsCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes show at once on every selected page'**
+  String get hfMirrorsCaption;
+
+  /// No description provided for @hfHeaderSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Header setup'**
+  String get hfHeaderSetup;
+
+  /// No description provided for @hfFooterSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Footer setup'**
+  String get hfFooterSetup;
+
+  /// No description provided for @hfTokensRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Tokens & rules'**
+  String get hfTokensRules;
+
+  /// No description provided for @hfHeaderSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'3-zone header slots'**
+  String get hfHeaderSlots;
+
+  /// No description provided for @hfFooterSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'3-zone footer slots'**
+  String get hfFooterSlots;
+
+  /// No description provided for @hfSlotsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Text and live values, left to right'**
+  String get hfSlotsSub;
+
+  /// No description provided for @hfAutoAlign.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-align'**
+  String get hfAutoAlign;
+
+  /// No description provided for @hfLeftSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Left slot'**
+  String get hfLeftSlot;
+
+  /// No description provided for @hfCenterSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Center slot'**
+  String get hfCenterSlot;
+
+  /// No description provided for @hfRightSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Right slot'**
+  String get hfRightSlot;
+
+  /// No description provided for @hfBlankSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this slot'**
+  String get hfBlankSlot;
+
+  /// No description provided for @hfValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value: {value}'**
+  String hfValue(String value);
+
+  /// No description provided for @hfDynamic.
+  ///
+  /// In en, this message translates to:
+  /// **'Dynamic'**
+  String get hfDynamic;
+
+  /// No description provided for @hfLocalized.
+  ///
+  /// In en, this message translates to:
+  /// **'Localized'**
+  String get hfLocalized;
+
+  /// No description provided for @hfTypography.
+  ///
+  /// In en, this message translates to:
+  /// **'Typography & styling'**
+  String get hfTypography;
+
+  /// No description provided for @hfTypographySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Font, size, weight and rule'**
+  String get hfTypographySub;
+
+  /// No description provided for @hfTypeSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Type size'**
+  String get hfTypeSize;
+
+  /// No description provided for @hfWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get hfWeight;
+
+  /// No description provided for @hfRegular.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular'**
+  String get hfRegular;
+
+  /// No description provided for @hfInk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink tone'**
+  String get hfInk;
+
+  /// No description provided for @hfTopMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'Top margin offset'**
+  String get hfTopMargin;
+
+  /// No description provided for @hfBottomMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom margin offset'**
+  String get hfBottomMargin;
+
+  /// No description provided for @hfTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'Live values'**
+  String get hfTokens;
+
+  /// No description provided for @hfTokensSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap one to add it to the selected text slot'**
+  String get hfTokensSub;
+
+  /// No description provided for @hfTokensHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Values are worked out for every page when the PDF is saved.'**
+  String get hfTokensHint;
+
+  /// No description provided for @hfDateFormatSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Used by the date slot and {date}'**
+  String hfDateFormatSub(String date);
+
+  /// No description provided for @hfScopeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Page scope & exceptions'**
+  String get hfScopeTitle;
+
+  /// No description provided for @hfScopeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Where headers and footers are added'**
+  String get hfScopeSub;
+
+  /// No description provided for @hfAllPagesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: choose a page range'**
+  String get hfAllPagesSub;
+
+  /// No description provided for @hfEffectiveScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective scope:'**
+  String get hfEffectiveScope;
+
+  /// No description provided for @hfScopePages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages {pages} ({count} total)'**
+  String hfScopePages(String pages, int count);
+
+  /// No description provided for @hfScopeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No pages'**
+  String get hfScopeNone;
+
+  /// No description provided for @ocrRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run on-device OCR'**
+  String get ocrRun;
+
+  /// No description provided for @ocrTestPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Test page {page}'**
+  String ocrTestPage(int page);
+
+  /// No description provided for @ocrHasTextLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Text layer found'**
+  String get ocrHasTextLayer;
+
+  /// No description provided for @ocrScanDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanned page (no text)'**
+  String get ocrScanDetected;
+
+  /// No description provided for @ocrOnDeviceEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'100% on-device engine'**
+  String get ocrOnDeviceEngine;
+
+  /// No description provided for @ocrNoUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is uploaded: recognition runs on this phone'**
+  String get ocrNoUpload;
+
+  /// No description provided for @ocrProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognition profile'**
+  String get ocrProfile;
+
+  /// No description provided for @ocrAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum accuracy'**
+  String get ocrAccuracy;
+
+  /// No description provided for @ocrAccuracySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages read at 400 DPI: small print and dense tables; slower'**
+  String get ocrAccuracySub;
+
+  /// No description provided for @ocrBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get ocrBalanced;
+
+  /// No description provided for @ocrBalancedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'300 DPI: the best choice for most documents'**
+  String get ocrBalancedSub;
+
+  /// No description provided for @ocrSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast draft'**
+  String get ocrSpeed;
+
+  /// No description provided for @ocrSpeedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'200 DPI: plain text and large print; quickest'**
+  String get ocrSpeedSub;
+
+  /// No description provided for @ocrEnhance.
+  ///
+  /// In en, this message translates to:
+  /// **'Contrast clean-up'**
+  String get ocrEnhance;
+
+  /// No description provided for @ocrEnhanceSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Greys and stretches faint or coloured scans before reading'**
+  String get ocrEnhanceSub;
+
+  /// No description provided for @ocrTextLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Interactive text layer'**
+  String get ocrTextLayer;
+
+  /// No description provided for @ocrConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% confidence'**
+  String ocrConfidence(int percent);
+
+  /// No description provided for @ocrTestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap “Test page” to see what the engine reads on this page before running the whole document.'**
+  String get ocrTestHint;
+
+  /// No description provided for @ocrCopyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy all'**
+  String get ocrCopyAll;
+
+  /// No description provided for @ocrRawScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Original page'**
+  String get ocrRawScan;
+
+  /// No description provided for @ocrExtracted.
+  ///
+  /// In en, this message translates to:
+  /// **'Extracted text'**
+  String get ocrExtracted;
+
+  /// No description provided for @ocrNothingRead.
+  ///
+  /// In en, this message translates to:
+  /// **'No text was recognised on this page.'**
+  String get ocrNothingRead;
+
+  /// No description provided for @ocrOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get ocrOutput;
+
+  /// No description provided for @ocrEmbedLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Embed invisible text layer'**
+  String get ocrEmbedLayer;
+
+  /// No description provided for @ocrExtractTxt.
+  ///
+  /// In en, this message translates to:
+  /// **'Extract plain text (.txt)'**
+  String get ocrExtractTxt;
+
+  /// No description provided for @ocrCopyToo.
+  ///
+  /// In en, this message translates to:
+  /// **'Also copy the text to the clipboard'**
+  String get ocrCopyToo;
+
+  /// No description provided for @p2iConvertTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Convert to {format} (1 page)} other{Convert to {format} ({count} pages)}}'**
+  String p2iConvertTo(String format, int count);
+
+  /// No description provided for @p2iOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Processed on this device • nothing uploaded'**
+  String get p2iOnDevice;
+
+  /// No description provided for @p2iReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to render'**
+  String get p2iReady;
+
+  /// No description provided for @p2iReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace file'**
+  String get p2iReplace;
+
+  /// No description provided for @p2iInspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick inspect'**
+  String get p2iInspect;
+
+  /// No description provided for @p2iPngTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PNG (lossless)'**
+  String get p2iPngTitle;
+
+  /// No description provided for @p2iResolutionSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Clarity & file size'**
+  String get p2iResolutionSub;
+
+  /// No description provided for @p2iArchival.
+  ///
+  /// In en, this message translates to:
+  /// **'Archival'**
+  String get p2iArchival;
+
+  /// No description provided for @p2iArchivalSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum detail; very large files'**
+  String get p2iArchivalSub;
+
+  /// No description provided for @p2iFidelity.
+  ///
+  /// In en, this message translates to:
+  /// **'JPG quality'**
+  String get p2iFidelity;
+
+  /// No description provided for @p2iSmaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller files'**
+  String get p2iSmaller;
+
+  /// No description provided for @p2iSharper.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharper'**
+  String get p2iSharper;
+
+  /// No description provided for @p2iColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour profile'**
+  String get p2iColor;
+
+  /// No description provided for @p2iGrayscale.
+  ///
+  /// In en, this message translates to:
+  /// **'Grayscale'**
+  String get p2iGrayscale;
+
+  /// No description provided for @p2iZip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack into one .zip'**
+  String get p2iZip;
+
+  /// No description provided for @p2iZipSub.
+  ///
+  /// In en, this message translates to:
+  /// **'One file instead of an image per page, easy to send'**
+  String get p2iZipSub;
+
+  /// No description provided for @p2iAssetsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Extract embedded images only'**
+  String get p2iAssetsOnly;
+
+  /// No description provided for @p2iAssetsOnlySub.
+  ///
+  /// In en, this message translates to:
+  /// **'The photos and logos inside the PDF, not whole pages'**
+  String get p2iAssetsOnlySub;
+
+  /// No description provided for @p2iSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all ({count})'**
+  String p2iSelectAll(int count);
+
+  /// No description provided for @p2iSelectedN.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected pages ({count})'**
+  String p2iSelectedN(int count);
+
+  /// No description provided for @p2iShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count} pages'**
+  String p2iShowAll(int count);
+
+  /// No description provided for @readingMinutesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'~{minutes} min left'**
+  String readingMinutesLeft(int minutes);
+
+  /// No description provided for @readingCleanReflow.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean Reflow'**
+  String get readingCleanReflow;
+
+  /// No description provided for @readingOriginalPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Original Page'**
+  String get readingOriginalPage;
+
+  /// No description provided for @readingMargins.
+  ///
+  /// In en, this message translates to:
+  /// **'Margins'**
+  String get readingMargins;
+
+  /// No description provided for @readingPg.
+  ///
+  /// In en, this message translates to:
+  /// **'Pg {page} / {total}'**
+  String readingPg(int page, int total);
+
+  /// No description provided for @studyCrossQa.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-doc Q&A'**
+  String get studyCrossQa;
+
+  /// No description provided for @studyComparative.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparative'**
+  String get studyComparative;
+
+  /// No description provided for @studyExamQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam quiz'**
+  String get studyExamQuiz;
+
+  /// No description provided for @studyBundle.
+  ///
+  /// In en, this message translates to:
+  /// **'Active study bundle'**
+  String get studyBundle;
+
+  /// No description provided for @studyDocLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Doc {label}'**
+  String studyDocLabel(String label);
+
+  /// No description provided for @studyIndexed.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% text'**
+  String studyIndexed(int percent);
+
+  /// No description provided for @studyBundleReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Read on this device: {count} passages, ready to cite'**
+  String studyBundleReady(int count);
+
+  /// No description provided for @zoomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinch with two fingers to zoom'**
+  String get zoomHint;
+
+  /// No description provided for @moreBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'More options below'**
+  String get moreBelow;
+
+  /// No description provided for @savedOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved successfully'**
+  String get savedOk;
+
+  /// No description provided for @viewFile.
+  ///
+  /// In en, this message translates to:
+  /// **'View file'**
+  String get viewFile;
+
+  /// No description provided for @unsavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get unsavedTitle;
+
+  /// No description provided for @unsavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your changes before you leave? Discarding keeps the original document as it is.'**
+  String get unsavedBody;
+
+  /// No description provided for @unsavedSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Continue'**
+  String get unsavedSave;
+
+  /// No description provided for @unsavedDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard Changes'**
+  String get unsavedDiscard;
+
+  /// No description provided for @searchRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get searchRecent;
+
+  /// No description provided for @searchClearHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get searchClearHistory;
+
+  /// No description provided for @searchRemoveItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {item} from history'**
+  String searchRemoveItem(String item);
+
+  /// No description provided for @vaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF NOVA Vault Sync'**
+  String get vaultTitle;
+
+  /// No description provided for @vaultOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get vaultOff;
+
+  /// No description provided for @vaultUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get vaultUpToDate;
+
+  /// No description provided for @vaultSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get vaultSyncing;
+
+  /// No description provided for @vaultOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get vaultOffline;
+
+  /// No description provided for @vaultFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed'**
+  String get vaultFailed;
+
+  /// No description provided for @vaultRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from vault'**
+  String get vaultRemoved;
+
+  /// No description provided for @vaultLastSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sync {time}'**
+  String vaultLastSync(String time);
+
+  /// No description provided for @vaultNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get vaultNever;
+
+  /// No description provided for @vaultProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String vaultProgress(String done, String total);
+
+  /// No description provided for @vaultPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change waiting to upload} other{{count} changes waiting to upload}}'**
+  String vaultPending(int count);
+
+  /// No description provided for @vaultConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 document was changed on two devices: both versions were kept} other{{count} documents were changed on two devices: both versions were kept}}'**
+  String vaultConflicts(int count);
+
+  /// No description provided for @vaultWhat1.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps your documents, names, folders and tags the same on all your phones and tablets.'**
+  String get vaultWhat1;
+
+  /// No description provided for @vaultWhat2.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is encrypted on this device (AES-256-GCM) before it is uploaded. The server only stores encrypted data.'**
+  String get vaultWhat2;
+
+  /// No description provided for @vaultWhat3.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vault code is the key: PDF NOVA can’t read your documents and can’t recover a lost code.'**
+  String get vaultWhat3;
+
+  /// No description provided for @vaultDeviceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of this device'**
+  String get vaultDeviceName;
+
+  /// No description provided for @vaultDeviceNameDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'My phone'**
+  String get vaultDeviceNameDefault;
+
+  /// No description provided for @vaultCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a vault on this device'**
+  String get vaultCreate;
+
+  /// No description provided for @vaultConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to an existing vault'**
+  String get vaultConnect;
+
+  /// No description provided for @vaultCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault code'**
+  String get vaultCodeLabel;
+
+  /// No description provided for @vaultCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste or type the code shown on your other device'**
+  String get vaultCodeHint;
+
+  /// No description provided for @vaultCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is incomplete or has a typo.'**
+  String get vaultCodeInvalid;
+
+  /// No description provided for @vaultCodeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'No vault matches this code.'**
+  String get vaultCodeWrong;
+
+  /// No description provided for @vaultConnectAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get vaultConnectAction;
+
+  /// No description provided for @vaultCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vault code'**
+  String get vaultCodeTitle;
+
+  /// No description provided for @vaultCodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter this code on your other device to connect it. Keep it somewhere safe: anyone with this code can open your vault, and it can’t be recovered if you lose it.'**
+  String get vaultCodeBody;
+
+  /// No description provided for @vaultCodeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'I saved my vault code'**
+  String get vaultCodeSaved;
+
+  /// No description provided for @vaultCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get vaultCopyCode;
+
+  /// No description provided for @vaultShowCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Show vault code'**
+  String get vaultShowCode;
+
+  /// No description provided for @vaultSyncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get vaultSyncNow;
+
+  /// No description provided for @vaultUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 document} other{{count} documents}} · {size} of {max} used'**
+  String vaultUsage(int count, String size, String max);
+
+  /// No description provided for @vaultDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices'**
+  String get vaultDevices;
+
+  /// No description provided for @vaultThisDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get vaultThisDevice;
+
+  /// No description provided for @vaultLastSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Last seen {time}'**
+  String vaultLastSeen(String time);
+
+  /// No description provided for @vaultRemoveDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove device'**
+  String get vaultRemoveDevice;
+
+  /// No description provided for @vaultRemoveDeviceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} stops syncing. Its documents stay on it.'**
+  String vaultRemoveDeviceBody(String name);
+
+  /// No description provided for @vaultTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off on this device'**
+  String get vaultTurnOff;
+
+  /// No description provided for @vaultTurnOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device leaves the vault. Your documents stay on this phone and in the vault.'**
+  String get vaultTurnOffBody;
+
+  /// No description provided for @vaultDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete vault from server'**
+  String get vaultDelete;
+
+  /// No description provided for @vaultDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything stored in the vault is deleted and every device stops syncing. Documents on your devices are kept.'**
+  String get vaultDeleteBody;
+
+  /// No description provided for @vaultConflictNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A document changed on two devices before they synced is kept twice: nothing is overwritten.'**
+  String get vaultConflictNote;
+
+  /// No description provided for @vaultNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault Sync needs the PDF NOVA server, which this build doesn’t have.'**
+  String get vaultNotAvailable;
+
+  /// No description provided for @vaultRemovedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device was removed from the vault on another device. Set it up again to sync.'**
+  String get vaultRemovedBody;
+
+  /// No description provided for @vaultSetUpAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up again'**
+  String get vaultSetUpAgain;
+
+  /// No description provided for @vaultErrorFull.
+  ///
+  /// In en, this message translates to:
+  /// **'The vault is full.'**
+  String get vaultErrorFull;
+
+  /// No description provided for @vaultSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up Vault Sync'**
+  String get vaultSetupTitle;
+
+  /// No description provided for @infoWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What it does'**
+  String get infoWhat;
+
+  /// No description provided for @infoStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Current status'**
+  String get infoStatus;
+
+  /// No description provided for @infoRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'What is required'**
+  String get infoRequired;
+
+  /// No description provided for @cloudAiWhat1.
+  ///
+  /// In en, this message translates to:
+  /// **'Summaries, answers, translation and study help from the AI.'**
+  String get cloudAiWhat1;
+
+  /// No description provided for @cloudAiWhat2.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the text needed for your request is sent, after you agree. Nothing is kept on the server.'**
+  String get cloudAiWhat2;
+
+  /// No description provided for @cloudAiReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready: cloud processing is on.'**
+  String get cloudAiReady;
+
+  /// No description provided for @cloudAiOfflineOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: Offline mode is on, nothing is sent.'**
+  String get cloudAiOfflineOn;
+
+  /// No description provided for @cloudAiMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available in this build: no PDF NOVA server is configured.'**
+  String get cloudAiMissing;
+
+  /// No description provided for @cloudAiNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'An internet connection, and Cloud processing on (Offline mode off).'**
+  String get cloudAiNeeds;
+
+  /// No description provided for @toolCertSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate Signature'**
+  String get toolCertSign;
+
+  /// No description provided for @toolCertSignSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign a PDF digitally with your .p12 / .pfx certificate'**
+  String get toolCertSignSub;
+
+  /// No description provided for @certCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Not set up} =1{1 certificate} other{{count} certificates}}'**
+  String certCount(int count);
+
+  /// No description provided for @certImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import certificate (.p12 / .pfx)'**
+  String get certImport;
+
+  /// No description provided for @certPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate password'**
+  String get certPassword;
+
+  /// No description provided for @certPasswordWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password, or this file isn’t a certificate.'**
+  String get certPasswordWrong;
+
+  /// No description provided for @certIssuedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued to {name}'**
+  String certIssuedTo(String name);
+
+  /// No description provided for @certIssuedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued by {name}'**
+  String certIssuedBy(String name);
+
+  /// No description provided for @certValidRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid {from} – {to}'**
+  String certValidRange(String from, String to);
+
+  /// No description provided for @certExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get certExpired;
+
+  /// No description provided for @certDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete certificate'**
+  String get certDelete;
+
+  /// No description provided for @certDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The certificate is removed from PDF NOVA. PDFs already signed keep their signature.'**
+  String get certDeleteBody;
+
+  /// No description provided for @certSignAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign with certificate'**
+  String get certSignAction;
+
+  /// No description provided for @certReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get certReason;
+
+  /// No description provided for @certLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location (optional)'**
+  String get certLocation;
+
+  /// No description provided for @certVisible.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a signature box on the last page'**
+  String get certVisible;
+
+  /// No description provided for @certChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate'**
+  String get certChoose;
+
+  /// No description provided for @certSignedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Digitally signed by {name}'**
+  String certSignedBy(String name);
+
+  /// No description provided for @certWhat1.
+  ///
+  /// In en, this message translates to:
+  /// **'Proves who signed the PDF and shows whether it was changed afterwards (PAdES/CAdES, SHA-256).'**
+  String get certWhat1;
+
+  /// No description provided for @certWhat2.
+  ///
+  /// In en, this message translates to:
+  /// **'Different from Sign PDF, which places a picture of your signature on the page.'**
+  String get certWhat2;
+
+  /// No description provided for @certNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'A certificate file (.p12 or .pfx) from your organisation or a certificate authority, and its password. The password is asked each time you sign and is never stored.'**
+  String get certNeeds;
+
+  /// No description provided for @certStoredHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported certificates stay in PDF NOVA’s private storage on this device.'**
+  String get certStoredHere;
+
+  /// No description provided for @certNoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No certificate imported yet.'**
+  String get certNoneYet;
+
+  /// No description provided for @translateEngineDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device translation ready'**
+  String get translateEngineDevice;
+
+  /// No description provided for @translateStaysHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays on this phone'**
+  String get translateStaysHere;
+
+  /// No description provided for @translateModelReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{language}: model ready'**
+  String translateModelReady(String language);
+
+  /// No description provided for @translateModelMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{language}: model not downloaded (about 30 MB)'**
+  String translateModelMissing(String language);
+
+  /// No description provided for @translateDownloadModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Download models'**
+  String get translateDownloadModels;
+
+  /// No description provided for @translateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the {language} model…'**
+  String translateDownloading(String language);
+
+  /// No description provided for @translateManageModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage language models'**
+  String get translateManageModels;
+
+  /// No description provided for @translateModelsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each model is about 30 MB. Downloaded models are reused and work without internet. English is built in.'**
+  String get translateModelsBody;
+
+  /// No description provided for @translateModelDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded'**
+  String get translateModelDownloaded;
+
+  /// No description provided for @translateModelNotDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not downloaded'**
+  String get translateModelNotDownloaded;
+
+  /// No description provided for @translateModelBuiltIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Built in'**
+  String get translateModelBuiltIn;
+
+  /// No description provided for @translateModelFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The model couldn’t be downloaded. Check your connection and try again.'**
+  String get translateModelFailed;
+
+  /// No description provided for @translateSourceAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Detect automatically'**
+  String get translateSourceAuto;
+
+  /// No description provided for @translateSourceLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Source language'**
+  String get translateSourceLanguage;
+
+  /// No description provided for @translateCloudOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI only'**
+  String get translateCloudOnly;
+
+  /// No description provided for @translateNeedSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the source language: there is too little text to detect it.'**
+  String get translateNeedSource;
+
+  /// No description provided for @translateDeviceProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating on this phone… {done}/{total}'**
+  String translateDeviceProgress(int done, int total);
+
+  /// No description provided for @readExportMp3.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as MP3'**
+  String get readExportMp3;
+
+  /// No description provided for @readExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as an audio file'**
+  String get readExportTitle;
+
+  /// No description provided for @readExportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The pages are read with the voice and speed you chose and saved as an MP3 you can play anywhere. Everything happens on this phone.'**
+  String get readExportBody;
+
+  /// No description provided for @readExportThisPage.
+  ///
+  /// In en, this message translates to:
+  /// **'This page'**
+  String get readExportThisPage;
+
+  /// No description provided for @readExportAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All pages'**
+  String get readExportAll;
+
+  /// No description provided for @readExportRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Page range'**
+  String get readExportRange;
+
+  /// No description provided for @readExportGenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create MP3'**
+  String get readExportGenerate;
+
+  /// No description provided for @readExportReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the text… {done}/{total}'**
+  String readExportReading(int done, int total);
+
+  /// No description provided for @readExportProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating audio… part {done} of {total}'**
+  String readExportProgress(int done, int total);
+
+  /// No description provided for @readExportReady.
+  ///
+  /// In en, this message translates to:
+  /// **'MP3 ready · {duration} · {size}'**
+  String readExportReady(String duration, String size);
+
+  /// No description provided for @readExportSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save MP3'**
+  String get readExportSave;
+
+  /// No description provided for @readExportNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'These pages have no readable text.'**
+  String get readExportNoText;
+
+  /// No description provided for @readExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The audio couldn’t be created with this phone’s voice engine.'**
+  String get readExportFailed;
+
+  /// No description provided for @readPreviewPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play preview'**
+  String get readPreviewPlay;
+
+  /// No description provided for @readPreviewPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause preview'**
+  String get readPreviewPause;
+
+  /// No description provided for @readingFontFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Font Family'**
+  String get readingFontFamily;
+
+  /// No description provided for @readingDyslexic.
+  ///
+  /// In en, this message translates to:
+  /// **'Dyslexic'**
+  String get readingDyslexic;
+
+  /// No description provided for @readingSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get readingSize;
+
+  /// No description provided for @readingLeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Leading'**
+  String get readingLeading;
+
+  /// No description provided for @readingMinShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m'**
+  String readingMinShort(int minutes);
+
+  /// No description provided for @readingNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get readingNotes;
+
+  /// No description provided for @readingNoteFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Note for page {page}'**
+  String readingNoteFor(int page);
+
+  /// No description provided for @readingNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a note…'**
+  String get readingNoteHint;
+
+  /// No description provided for @readingNoNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet. Notes are kept with the page they belong to.'**
+  String get readingNoNotes;
+
+  /// No description provided for @readingSaveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Save note'**
+  String get readingSaveNote;
+
+  /// No description provided for @readingToc.
+  ///
+  /// In en, this message translates to:
+  /// **'Table of contents'**
+  String get readingToc;
+
+  /// No description provided for @readingNightToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Night reading'**
+  String get readingNightToggle;
+
+  /// No description provided for @readingBackToReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Reading Mode'**
+  String get readingBackToReading;
+
+  /// No description provided for @readExportNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio generation may take about a minute for longer documents.'**
+  String get readExportNote;
+
+  /// No description provided for @readExportSections.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating audio… {done} / {total} sections'**
+  String readExportSections(int done, int total);
+
+  /// No description provided for @readExportEtaSec.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated time: ~{seconds} sec'**
+  String readExportEtaSec(int seconds);
+
+  /// No description provided for @readExportEtaMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated time: ~{minutes} min'**
+  String readExportEtaMin(int minutes);
+
+  /// No description provided for @readVoiceAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'System (Auto)'**
+  String get readVoiceAuto;
+
+  /// No description provided for @readVoiceFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get readVoiceFemale;
+
+  /// No description provided for @readVoiceMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get readVoiceMale;
+
+  /// No description provided for @homeCtaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore {count}+ PDF tools'**
+  String homeCtaTitle(int count);
+
+  /// No description provided for @homeCtaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you need for your documents: edit, convert, sign and more.'**
+  String get homeCtaBody;
+
+  /// No description provided for @homeCtaExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Tools'**
+  String get homeCtaExplore;
+
+  /// No description provided for @homeCtaUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Pro'**
+  String get homeCtaUpgrade;
+
+  /// No description provided for @scanQualityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake this page?'**
+  String get scanQualityTitle;
+
+  /// No description provided for @scanQualityBlurry.
+  ///
+  /// In en, this message translates to:
+  /// **'looks blurry'**
+  String get scanQualityBlurry;
+
+  /// No description provided for @scanQualityDark.
+  ///
+  /// In en, this message translates to:
+  /// **'too dark'**
+  String get scanQualityDark;
+
+  /// No description provided for @scanQualityBright.
+  ///
+  /// In en, this message translates to:
+  /// **'too bright'**
+  String get scanQualityBright;
+
+  /// No description provided for @scanQualityCutOff.
+  ///
+  /// In en, this message translates to:
+  /// **'a corner is cut off'**
+  String get scanQualityCutOff;
+
+  /// No description provided for @scanQualityPerspective.
+  ///
+  /// In en, this message translates to:
+  /// **'very steep angle'**
+  String get scanQualityPerspective;
+
+  /// No description provided for @scanQualityLowConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'corners uncertain'**
+  String get scanQualityLowConfidence;
+
+  /// No description provided for @scanQualityBorder.
+  ///
+  /// In en, this message translates to:
+  /// **'the outline may include the desk'**
+  String get scanQualityBorder;
+
+  /// No description provided for @scanAlignPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Align the page'**
+  String get scanAlignPage;
+
+  /// No description provided for @editFontDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected: {family} · {style} · {size} pt'**
+  String editFontDetected(String family, String style, String size);
+
+  /// No description provided for @editFontRegular.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular'**
+  String get editFontRegular;
+
+  /// No description provided for @editFontLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get editFontLight;
+
+  /// No description provided for @editFontOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original font'**
+  String get editFontOriginal;
+
+  /// No description provided for @editFontMetric.
+  ///
+  /// In en, this message translates to:
+  /// **'Metric-compatible: {family}'**
+  String editFontMetric(String family);
+
+  /// No description provided for @editFontSubstitute.
+  ///
+  /// In en, this message translates to:
+  /// **'Substitute: {family} (closest match)'**
+  String editFontSubstitute(String family);
+
+  /// No description provided for @editFontFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'No available font can write this text, so the original stays.'**
+  String get editFontFailed;
+
+  /// No description provided for @editTextLonger.
+  ///
+  /// In en, this message translates to:
+  /// **'Longer than the original:'**
+  String get editTextLonger;
+
+  /// No description provided for @editFitSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit size'**
+  String get editFitSize;
+
+  /// No description provided for @editFitExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand'**
+  String get editFitExpand;
+
+  /// No description provided for @editFitWrap.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap'**
+  String get editFitWrap;
+
+  /// No description provided for @editResetStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to original'**
+  String get editResetStyle;
+
+  /// No description provided for @accentCrimson.
+  ///
+  /// In en, this message translates to:
+  /// **'Crimson'**
+  String get accentCrimson;
+
+  /// No description provided for @ocrEditNoTextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No editable text detected'**
+  String get ocrEditNoTextTitle;
+
+  /// No description provided for @ocrEditNoTextBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This page looks like a scan or an image. OCR can turn its words into editable lines; the original stays underneath.'**
+  String get ocrEditNoTextBody;
+
+  /// No description provided for @ocrEditAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Make text editable with OCR'**
+  String get ocrEditAction;
+
+  /// No description provided for @ocrEditSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make text editable'**
+  String get ocrEditSheetTitle;
+
+  /// No description provided for @ocrEditSheetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Text is recognized on this device. The scan stays underneath, and nothing changes in your file until you save.'**
+  String get ocrEditSheetBody;
+
+  /// No description provided for @ocrEditLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get ocrEditLanguage;
+
+  /// No description provided for @ocrEditPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get ocrEditPages;
+
+  /// No description provided for @ocrEditScopeCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current page'**
+  String get ocrEditScopeCurrent;
+
+  /// No description provided for @ocrEditScopeSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected pages'**
+  String get ocrEditScopeSelected;
+
+  /// No description provided for @ocrEditScopeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole document'**
+  String get ocrEditScopeAll;
+
+  /// No description provided for @ocrEditStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognize text'**
+  String get ocrEditStart;
+
+  /// No description provided for @ocrEditProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognizing text · Page {page} / {total}'**
+  String ocrEditProgress(int page, int total);
+
+  /// No description provided for @ocrEditDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 line is now editable. Tap it to edit.} other{{count} lines are now editable. Tap one to edit.}}'**
+  String ocrEditDone(int count);
+
+  /// No description provided for @ocrEditNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No text was found on these pages.'**
+  String get ocrEditNone;
+
+  /// No description provided for @ocrEditCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognition cancelled. Nothing was changed.'**
+  String get ocrEditCancelled;
+
+  /// No description provided for @ocrEditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognized text: tap a line to edit it, or drag it to move.'**
+  String get ocrEditHint;
+
+  /// No description provided for @ocrEditRecognized.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognized with OCR · style estimated from the scan'**
+  String get ocrEditRecognized;
+
+  /// No description provided for @ocrEditBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The scan stays underneath: this line is covered with matching paper and your text is written over it.'**
+  String get ocrEditBody;
+
+  /// No description provided for @cloudConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get cloudConnecting;
+
+  /// No description provided for @cloudConnectedAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected · {account}'**
+  String cloudConnectedAs(String account);
+
+  /// No description provided for @cloudSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get cloudSyncing;
+
+  /// No description provided for @cloudAuthExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication expired'**
+  String get cloudAuthExpired;
+
+  /// No description provided for @cloudReconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect'**
+  String get cloudReconnect;
+
+  /// No description provided for @cloudFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection failed'**
+  String get cloudFailed;
+
+  /// No description provided for @cloudOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get cloudOffline;
+
+  /// No description provided for @cloudDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get cloudDisconnect;
+
+  /// No description provided for @cloudDisconnectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect {drive}?'**
+  String cloudDisconnectTitle(String drive);
+
+  /// No description provided for @cloudDisconnectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF NOVA removes its access to this account on this device. Files already in your library stay.'**
+  String get cloudDisconnectBody;
+
+  /// No description provided for @cloudDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'{drive} disconnected'**
+  String cloudDisconnected(String drive);
+
+  /// No description provided for @cloudBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse'**
+  String get cloudBrowse;
+
+  /// No description provided for @cloudUploadFromLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a file'**
+  String get cloudUploadFromLibrary;
+
+  /// No description provided for @cloudFromDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'From cloud drive'**
+  String get cloudFromDrive;
+
+  /// No description provided for @cloudSaveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to cloud drive'**
+  String get cloudSaveTo;
+
+  /// No description provided for @cloudPickDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a drive'**
+  String get cloudPickDrive;
+
+  /// No description provided for @cloudNoDrives.
+  ///
+  /// In en, this message translates to:
+  /// **'No cloud drive is connected yet.'**
+  String get cloudNoDrives;
+
+  /// No description provided for @cloudSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in {drive}'**
+  String cloudSearchHint(String drive);
+
+  /// No description provided for @cloudSupportedOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF, Office & images only'**
+  String get cloudSupportedOnly;
+
+  /// No description provided for @cloudEmptyFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here'**
+  String get cloudEmptyFolder;
+
+  /// No description provided for @cloudEmptyFolderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder has no files PDF NOVA can open.'**
+  String get cloudEmptyFolderBody;
+
+  /// No description provided for @cloudDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {name}'**
+  String cloudDownloading(String name);
+
+  /// No description provided for @cloudUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading {name}'**
+  String cloudUploading(String name);
+
+  /// No description provided for @cloudImported.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added to your library'**
+  String cloudImported(String name);
+
+  /// No description provided for @cloudSaveHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Save here'**
+  String get cloudSaveHere;
+
+  /// No description provided for @cloudPickLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a document library to save in it'**
+  String get cloudPickLibrary;
+
+  /// No description provided for @cloudSavedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to {drive}'**
+  String cloudSavedTo(String drive);
+
+  /// No description provided for @cloudConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” already exists'**
+  String cloudConflictTitle(String name);
+
+  /// No description provided for @cloudConflictBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A file with this name is already in this folder.'**
+  String get cloudConflictBody;
+
+  /// No description provided for @cloudKeepBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep both'**
+  String get cloudKeepBoth;
+
+  /// No description provided for @cloudReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get cloudReplace;
+
+  /// No description provided for @cloudRootFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'My files'**
+  String get cloudRootFiles;
+
+  /// No description provided for @cloudRootSites.
+  ///
+  /// In en, this message translates to:
+  /// **'Sites'**
+  String get cloudRootSites;
+
+  /// No description provided for @cloudLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get cloudLoadMore;
+
+  /// No description provided for @cloudCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled. Nothing was changed.'**
+  String get cloudCancelled;
+
+  /// No description provided for @cloudErrAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sign-in expired. Reconnect to continue.'**
+  String get cloudErrAuth;
+
+  /// No description provided for @cloudErrOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re offline, or Offline mode is on. Nothing was sent.'**
+  String get cloudErrOffline;
+
+  /// No description provided for @cloudErrRate.
+  ///
+  /// In en, this message translates to:
+  /// **'The drive is busy. Try again in a moment.'**
+  String get cloudErrRate;
+
+  /// No description provided for @cloudErrNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This item no longer exists on the drive.'**
+  String get cloudErrNotFound;
+
+  /// No description provided for @cloudErrScope.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF NOVA doesn’t have permission for this. Reconnect and allow access.'**
+  String get cloudErrScope;
+
+  /// No description provided for @cloudErrUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong with the drive. Try again.'**
+  String get cloudErrUnknown;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF NOVA account'**
+  String get accountTitle;
+
+  /// No description provided for @accountOptionalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Every local tool works without an account. Sign in to keep Pro and your preferences across devices.'**
+  String get accountOptionalBody;
+
+  /// No description provided for @accountSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get accountSignIn;
+
+  /// No description provided for @accountCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get accountCreate;
+
+  /// No description provided for @accountContinueWithout.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without account'**
+  String get accountContinueWithout;
+
+  /// No description provided for @accountConfigRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration required'**
+  String get accountConfigRequired;
+
+  /// No description provided for @accountConfigRequiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts aren’t set up in this build of PDF NOVA. Every local tool keeps working without one.'**
+  String get accountConfigRequiredBody;
+
+  /// No description provided for @accountProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get accountProfile;
+
+  /// No description provided for @accountEmailUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail not verified'**
+  String get accountEmailUnverified;
+
+  /// No description provided for @accountResendVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend verification e-mail'**
+  String get accountResendVerification;
+
+  /// No description provided for @accountVerificationSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification e-mail sent'**
+  String get accountVerificationSent;
+
+  /// No description provided for @accountSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get accountSubscription;
+
+  /// No description provided for @accountPlanPro.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF NOVA Pro'**
+  String get accountPlanPro;
+
+  /// No description provided for @accountPlanFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free plan'**
+  String get accountPlanFree;
+
+  /// No description provided for @accountProFromAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro restored from your account'**
+  String get accountProFromAccount;
+
+  /// No description provided for @accountManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get accountManage;
+
+  /// No description provided for @accountCloudDrives.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected cloud drives'**
+  String get accountCloudDrives;
+
+  /// No description provided for @accountSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get accountSync;
+
+  /// No description provided for @accountSyncBody.
+  ///
+  /// In en, this message translates to:
+  /// **'End-to-end encrypted Vault Sync'**
+  String get accountSyncBody;
+
+  /// No description provided for @accountSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get accountSecurity;
+
+  /// No description provided for @accountSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get accountSignOut;
+
+  /// No description provided for @accountSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out. Local tools keep working.'**
+  String get accountSignedOut;
+
+  /// No description provided for @accountEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail'**
+  String get accountEmail;
+
+  /// No description provided for @accountPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get accountPassword;
+
+  /// No description provided for @accountName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get accountName;
+
+  /// No description provided for @accountShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get accountShowPassword;
+
+  /// No description provided for @accountForgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get accountForgotPassword;
+
+  /// No description provided for @accountResetSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists for {email}, a reset link is on its way.'**
+  String accountResetSent(String email);
+
+  /// No description provided for @accountOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get accountOr;
+
+  /// No description provided for @accountContinueGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get accountContinueGoogle;
+
+  /// No description provided for @accountContinueMicrosoft.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Microsoft'**
+  String get accountContinueMicrosoft;
+
+  /// No description provided for @accountNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet? Create one'**
+  String get accountNoAccount;
+
+  /// No description provided for @accountHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? Sign in'**
+  String get accountHaveAccount;
+
+  /// No description provided for @accountCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created. Check your inbox to verify your e-mail.'**
+  String get accountCreated;
+
+  /// No description provided for @accountPasswordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get accountPasswordRule;
+
+  /// No description provided for @accountEmailInvalidField.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid e-mail address'**
+  String get accountEmailInvalidField;
+
+  /// No description provided for @accountErrWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong e-mail or password.'**
+  String get accountErrWrongPassword;
+
+  /// No description provided for @accountErrEmailInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'An account already exists for this e-mail.'**
+  String get accountErrEmailInUse;
+
+  /// No description provided for @accountErrWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'This password is too weak. Use at least 8 characters.'**
+  String get accountErrWeakPassword;
+
+  /// No description provided for @accountErrInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'This e-mail address isn’t valid.'**
+  String get accountErrInvalidEmail;
+
+  /// No description provided for @accountErrNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check your network and try again.'**
+  String get accountErrNetwork;
+
+  /// No description provided for @accountErrCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in cancelled.'**
+  String get accountErrCancelled;
+
+  /// No description provided for @accountErrExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication expired. Sign in again to continue.'**
+  String get accountErrExpired;
+
+  /// No description provided for @accountErrNotEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enabled for this app.'**
+  String get accountErrNotEnabled;
+
+  /// No description provided for @accountErrDifferentProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'This e-mail already uses another sign-in method. Sign in with that one first.'**
+  String get accountErrDifferentProvider;
+
+  /// No description provided for @accountErrTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again later.'**
+  String get accountErrTooMany;
+
+  /// No description provided for @accountErrUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get accountErrUnknown;
+
+  /// No description provided for @accountChangePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get accountChangePassword;
+
+  /// No description provided for @accountChangePasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Also signs you out on your other devices.'**
+  String get accountChangePasswordBody;
+
+  /// No description provided for @accountCurrentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get accountCurrentPassword;
+
+  /// No description provided for @accountNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get accountNewPassword;
+
+  /// No description provided for @accountPasswordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed'**
+  String get accountPasswordChanged;
+
+  /// No description provided for @accountSendReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Send password reset e-mail'**
+  String get accountSendReset;
+
+  /// No description provided for @accountDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get accountDelete;
+
+  /// No description provided for @accountDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes your PDF NOVA account and the settings synced with it. Files on this device and your Play purchases are kept.'**
+  String get accountDeleteBody;
+
+  /// No description provided for @accountDeleteReauth.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ll be asked to sign in again to confirm.'**
+  String get accountDeleteReauth;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted'**
+  String get accountDeleted;
+
+  /// No description provided for @accountSigningIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in…'**
+  String get accountSigningIn;
+
+  /// No description provided for @accountServerUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t reach the PDF NOVA server. Your account still works on this device.'**
+  String get accountServerUnreachable;
+
+  /// No description provided for @accountSignInRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to use this.'**
+  String get accountSignInRequired;
+
+  /// No description provided for @vaultSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in required'**
+  String get vaultSignedOut;
+
+  /// No description provided for @vaultSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to use Vault Sync'**
+  String get vaultSignInTitle;
+
+  /// No description provided for @vaultSignInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault Sync runs on your PDF NOVA account. Documents are encrypted on this device before upload, and the files on this device stay where they are.'**
+  String get vaultSignInBody;
+
+  /// No description provided for @vaultWrongAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'This vault belongs to another PDF NOVA account. Sign in with that account, or turn Vault Sync off on this device.'**
+  String get vaultWrongAccount;
+
+  /// No description provided for @vaultLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'This account already has 3 vaults. Delete one from a device that uses it, then try again.'**
+  String get vaultLimitReached;
+
+  /// No description provided for @vaultPausedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline mode is on: Vault Sync is paused and your changes wait on this device.'**
+  String get vaultPausedOffline;
+
+  /// No description provided for @accountEditName.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit name'**
+  String get accountEditName;
+
+  /// No description provided for @accountNameSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Name updated'**
+  String get accountNameSaved;
+
+  /// No description provided for @accountDeleteLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device, Vault Sync is turned off and connected cloud drives are disconnected. Your documents stay on this device.'**
+  String get accountDeleteLocal;
+
+  /// No description provided for @cloudErrTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The drive didn’t answer in time. Check your connection and try again.'**
+  String get cloudErrTimeout;
+
+  /// No description provided for @editLongPressMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press to select more'**
+  String get editLongPressMore;
+
+  /// No description provided for @toolStalled.
+  ///
+  /// In en, this message translates to:
+  /// **'This was taking too long, so it was stopped. Your original file is unchanged. Try again, or with fewer pages.'**
+  String get toolStalled;
+
+  /// No description provided for @scanPartlySearchableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Some pages aren\'t searchable'**
+  String get scanPartlySearchableTitle;
+
+  /// Scan saved: some pages got no text layer. pages = page numbers, e.g. "3" or "2, 5"
+  ///
+  /// In en, this message translates to:
+  /// **'The text read on page {pages} could not be checked (handwriting, for example), so it was left out. The other pages are searchable.'**
+  String scanOcrPartly(String pages);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

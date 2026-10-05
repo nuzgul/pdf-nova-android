@@ -7,14 +7,14 @@ plugins {
 }
 
 // Release signing: android/key.properties (never committed) pointing at the upload keystore. See
-// docs/PLAY_STORE_READINESS.md. Without it a release build stops, unless PAPERLY_DEBUG_SIGNED_RELEASE=1 is set for
+// docs/PLAY_STORE_READINESS.md. Without it a release build stops, unless PDFNOVA_DEBUG_SIGNED_RELEASE=1 is set for
 // a local test build: an app signed with the public Android debug key is what Play Protect blocks when sideloaded,
 // and Play Console refuses it.
 val keystoreProperties = Properties().apply {
     val f = rootProject.file("key.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
-val debugSignedRelease = System.getenv("PAPERLY_DEBUG_SIGNED_RELEASE") == "1"
+val debugSignedRelease = System.getenv("PDFNOVA_DEBUG_SIGNED_RELEASE") == "1"
 
 // `flutter build apk --target-platform android-arm64` passes -Ptarget-platform: package only those ABIs, so the
 // prebuilt ML Kit / Tesseract libraries don't add an x86_64 copy to a phone APK. App bundles keep both (Play
@@ -28,7 +28,7 @@ val targetAbis = (project.findProperty("target-platform") as String?)
 val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
 
 android {
-    namespace = "com.paperly.mobile"
+    namespace = "com.pdfnova.app"
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
@@ -38,7 +38,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.paperly.mobile"
+        applicationId = "com.pdfnova.app"
         minSdk = 24
         targetSdk = 36 // Google Play: new apps and updates must target Android 16 (API 36)
         versionCode = flutter.versionCode
@@ -47,6 +47,9 @@ android {
         ndk { abiFilters += targetAbis }
         manifestPlaceholders["admobAppId"] =
             (project.findProperty("admobAppId") as String?) ?: testAdmobAppId
+        // flutter_appauth (Dropbox / Microsoft OAuth with PKCE): the custom scheme of the redirect URI
+        // "com.pdfnova.app.oauth:/callback" (lib/core/cloud). Same scheme for every flavor; the OAuth apps register it.
+        manifestPlaceholders["appAuthRedirectScheme"] = "com.pdfnova.app.oauth"
     }
 
     // Prebuilt AARs (ML Kit, Tesseract…) still carry armeabi-v7a libs, but Flutter and plugin CMake libs are 64-bit
@@ -56,6 +59,28 @@ android {
             excludes += listOf("lib/armeabi-v7a/**", "lib/armeabi/**")
             // An APK built for some ABIs carries only those (the Flutter plugin resets ndk.abiFilters, not this).
             excludes += listOf("arm64-v8a", "x86_64").filter { it !in targetAbis }.map { "lib/$it/**" }
+        }
+    }
+
+    // prod: the Play Store app (real Google Play Billing entitlement).
+    // qa: internal testing only. Its own application id (com.pdfnova.app.qa, installs beside prod and can never be
+    // uploaded as the store app) and the only build where the Dart side unlocks Pro (AppConfig.qaPro checks appFlavor).
+    // Flavor-specific app names (resValue) need the feature switched on explicitly since AGP 8.
+    buildFeatures {
+        resValues = true
+    }
+
+    flavorDimensions += "channel"
+    productFlavors {
+        create("prod") {
+            dimension = "channel"
+            resValue("string", "app_name", "PDF NOVA")
+        }
+        create("qa") {
+            dimension = "channel"
+            applicationIdSuffix = ".qa"
+            versionNameSuffix = "-qa"
+            resValue("string", "app_name", "PDF NOVA QA")
         }
     }
 
@@ -81,11 +106,15 @@ android {
 }
 
 gradle.taskGraph.whenReady {
-    val release = allTasks.any { it.project == project && Regex("^(assemble|bundle|package)Release$").matches(it.name) }
+    // The QA flavor unlocks Pro for testers: it must never become a Play upload.
+    if (allTasks.any { it.project == project && it.name.startsWith("bundleQa") }) {
+        throw GradleException("The qa flavor is for internal APKs only; build the Play bundle with --flavor prod.")
+    }
+    val release = allTasks.any { it.project == project && Regex("^(assemble|bundle|package)(Prod|Qa)?Release$").matches(it.name) }
     if (release && keystoreProperties.isEmpty && !debugSignedRelease) {
         throw GradleException(
             "Release builds need android/key.properties (the upload keystore); see docs/PLAY_STORE_READINESS.md. " +
-                "For a local test build only: set PAPERLY_DEBUG_SIGNED_RELEASE=1 (debug key, blocked by Play Protect).",
+                "For a local test build only: set PDFNOVA_DEBUG_SIGNED_RELEASE=1 (debug key, blocked by Play Protect).",
         )
     }
 }

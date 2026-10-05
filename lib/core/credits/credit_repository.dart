@@ -19,7 +19,7 @@ class CreditSnapshot {
 /// Premium users bypass the ledger entirely (callers check entitlement first).
 class CreditRepository {
   CreditRepository(this._db);
-  final PaperlyDatabase _db;
+  final PdfNovaDatabase _db;
 
   static const _row = 1;
 

@@ -9,22 +9,22 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:integration_test/integration_test.dart';
-import 'package:paperly/core/ai/ai_models.dart';
-import 'package:paperly/core/ai/ai_service.dart';
-import 'package:paperly/core/ai/doc_index.dart';
-import 'package:paperly/core/conversion/conversion_provider.dart';
-import 'package:paperly/core/conversion/ooxml.dart';
-import 'package:paperly/core/conversion/pdf_layout.dart';
-import 'package:paperly/core/ocr/ocr_service.dart';
-import 'package:paperly/core/ocr/searchable_pdf.dart';
-import 'package:paperly/core/pdf/image_pdf.dart';
-import 'package:paperly/core/pdf/pdfium_edit.dart';
-import 'package:paperly/core/pdf/redaction.dart';
-import 'package:paperly/core/pdf/pdf_ops.dart';
-import 'package:paperly/core/pdf/pdf_tools.dart';
-import 'package:paperly/core/pdf/sf_ops.dart';
-import 'package:paperly/features/pdf_editor/edit_items.dart';
-import 'package:paperly/features/page_organizer/crop_screen.dart';
+import 'package:pdf_nova/core/ai/ai_models.dart';
+import 'package:pdf_nova/core/ai/ai_service.dart';
+import 'package:pdf_nova/core/ai/doc_index.dart';
+import 'package:pdf_nova/core/conversion/conversion_provider.dart';
+import 'package:pdf_nova/core/conversion/ooxml.dart';
+import 'package:pdf_nova/core/conversion/pdf_layout.dart';
+import 'package:pdf_nova/core/ocr/ocr_service.dart';
+import 'package:pdf_nova/core/ocr/searchable_pdf.dart';
+import 'package:pdf_nova/core/pdf/image_pdf.dart';
+import 'package:pdf_nova/core/pdf/pdfium_edit.dart';
+import 'package:pdf_nova/core/pdf/redaction.dart';
+import 'package:pdf_nova/core/pdf/pdf_ops.dart';
+import 'package:pdf_nova/core/pdf/pdf_tools.dart';
+import 'package:pdf_nova/core/pdf/sf_ops.dart';
+import 'package:pdf_nova/features/pdf_editor/edit_items.dart';
+import 'package:pdf_nova/features/page_organizer/crop_screen.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart' show PdfPageFormat;
 import 'package:pdf/widgets.dart' as pw;
@@ -69,7 +69,7 @@ Future<String> scanPdf() async {
   final im = img.Image(width: 1240, height: 1754);
   img.fill(im, color: img.ColorRgb8(255, 255, 255));
   var y = 120;
-  for (final line in ['PAPERLY INVOICE', 'TOTAL 1893.87', 'TERMINATION CLAUSE SEVEN']) {
+  for (final line in ['PDFNOVA INVOICE', 'TOTAL 1893.87', 'TERMINATION CLAUSE SEVEN']) {
     img.drawString(im, line, font: img.arial48, x: 100, y: y, color: img.ColorRgb8(0, 0, 0));
     y += 110;
   }
@@ -183,7 +183,7 @@ void main() {
     final objs = await pdfiumRead(src, (e) => e.withPage(0, (p) => [for (final o in p.textObjects()) (o.index, o.text)]));
     final target = objs.firstWhere((o) => o.$2.contains('marker'));
     final out = await applyEdits(src, [
-      TextItem(page: 0, box: const Rect.fromLTWH(50, 300, 300, 20), text: 'Added PAPERLY note', size: 14),
+      TextItem(page: 0, box: const Rect.fromLTWH(50, 300, 300, 20), text: 'Added PDFNOVA note', size: 14),
       WhiteoutItem(page: 0, box: const Rect.fromLTWH(40, 500, 100, 40)),
       MarkupItem(page: 0, kind: MarkupKind.highlight, viewRects: const [Rect.fromLTWH(40, 40, 100, 20)], pageRects: const [Rect.fromLTRB(40, 780, 140, 800)]),
       InkItem(
@@ -195,7 +195,7 @@ void main() {
       TextObjectEdit(page: 0, index: target.$1, original: Rect.zero, originalText: target.$2, style: const SourceTextStyle(), text: 'Page 1 shifted by Zhivago'),
     ]);
     final text = (await texts(out)).single;
-    expect(text, contains('Added PAPERLY note'));
+    expect(text, contains('Added PDFNOVA note'));
     expect(text, contains('Zhivago'), reason: text);
     expect(text, isNot(contains('marker')));
   });
@@ -209,11 +209,11 @@ void main() {
     expect(marker.style.size, closeTo(24, 1));
     final png = File('${(await getTemporaryDirectory()).path}/px.png')..writeAsBytesSync(img.encodePng(img.Image(width: 8, height: 4)..clear(img.ColorRgb8(200, 30, 30))));
     final out = await applyEdits(src, [
-      TextItem(page: 0, box: const Rect.fromLTWH(100, 300, 200, 20), text: 'Rotated PAPERLY', size: 14, rotation: 30),
+      TextItem(page: 0, box: const Rect.fromLTWH(100, 300, 200, 20), text: 'Rotated PDFNOVA', size: 14, rotation: 30),
       ImageItem(page: 0, box: const Rect.fromLTWH(100, 400, 80, 40), path: png.path, rotation: 45),
       for (final k in ShapeKind.values) ShapeItem(page: 0, kind: k, a: const Offset(50, 500), b: const Offset(150, 560), fill: 0xFF3525CD, opacity: .5, rotation: 15),
     ]);
-    expect((await texts(out)).single, contains('Rotated PAPERLY'));
+    expect((await texts(out)).single, contains('Rotated PDFNOVA'));
     final doc = await PdfDocument.openData(out);
     expect(doc.pages.length, 1);
     await doc.dispose();
@@ -294,13 +294,13 @@ void main() {
     final docx = await write(
       'c.docx',
       writeLayoutDocx([
-        page(['Quarterly PAPERLY report', 'Revenue grew twelve percent.']),
+        page(['Quarterly PDFNOVA report', 'Revenue grew twelve percent.']),
         page(['Second page conclusion']),
       ]),
     );
     final fromDocx = await conv.convert(File(docx), DocFormat.docx, DocFormat.pdf);
     final docxText = (await texts(fromDocx)).join(' ');
-    expect(docxText, contains('PAPERLY'));
+    expect(docxText, contains('PDFNOVA'));
     expect(docxText, contains('conclusion'));
 
     // A PDF with a real table, then PDF → XLSX / DOCX / PPTX.
@@ -310,7 +310,7 @@ void main() {
         build: (_) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            pw.Text('Order summary PAPERLY', style: const pw.TextStyle(fontSize: 18)),
+            pw.Text('Order summary PDFNOVA', style: const pw.TextStyle(fontSize: 18)),
             pw.SizedBox(height: 20),
             pw.TableHelper.fromTextArray(
               data: const [
@@ -329,7 +329,7 @@ void main() {
     expect(sheets.expand((s) => s.rows).expand((r) => r), containsAll(['Qty', 'Toner', '39.00']));
     final docxOut = await conv.convert(File(pdf), DocFormat.pdf, DocFormat.docx);
     final blocks = readDocx(docxOut);
-    expect(blocks.whereType<ParaBlock>().map((b) => b.text).join(' '), contains('Order summary PAPERLY'));
+    expect(blocks.whereType<ParaBlock>().map((b) => b.text).join(' '), contains('Order summary PDFNOVA'));
     expect(blocks.whereType<TableBlock>().expand((b) => b.rows).expand((r) => r), containsAll(['Qty', 'Toner', '39.00']), reason: 'the table stays a table');
     final xml = utf8.decode(ZipDecoder().decodeBytes(docxOut).findFile('word/document.xml')!.content);
     expect(xml, contains('<w:sz w:val="36"/>'), reason: 'the 18 pt title keeps its size');
@@ -337,7 +337,7 @@ void main() {
     final slides = readPptx(await conv.convert(File(pdf), DocFormat.pdf, DocFormat.pptx));
     expect(slides, hasLength(1));
     expect(slides.single.images.single.length, greaterThan(1000), reason: 'page graphics as the background');
-    expect([slides.single.title, ...slides.single.paragraphs].join(' '), contains('Order summary PAPERLY'), reason: 'text is editable');
+    expect([slides.single.title, ...slides.single.paragraphs].join(' '), contains('Order summary PDFNOVA'), reason: 'text is editable');
   });
 
   testWidgets('AI on device: analyzer and tasks on text extracted from a real PDF', (t) async {

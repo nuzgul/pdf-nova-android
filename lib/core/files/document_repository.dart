@@ -9,7 +9,7 @@ import 'package:uuid/uuid.dart';
 
 import '../config/app_config.dart';
 import '../database/database.dart';
-import '../errors/paperly_failure.dart';
+import '../errors/pdf_nova_failure.dart';
 import '../search/search_text.dart';
 import 'temporary_file_manager.dart';
 
@@ -30,6 +30,7 @@ String mimeFor(String path) => switch (p.extension(path).toLowerCase()) {
   '.ods' => 'application/vnd.oasis.opendocument.spreadsheet',
   '.odp' => 'application/vnd.oasis.opendocument.presentation',
   '.rtf' => 'application/rtf',
+  '.mp3' => 'audio/mpeg',
   _ => 'application/octet-stream',
 };
 
@@ -41,11 +42,11 @@ enum DocFilter { all, pdfs, scans, converted, signed, favorites }
 
 const documentCategories = ['receipts', 'invoices', 'tax', 'contracts', 'id_documents', 'school', 'work', 'forms', 'books', 'other'];
 
-/// Paperly keeps every document in a private library folder (no storage permission needed).
+/// PDF NOVA keeps every document in a private library folder (no storage permission needed).
 /// Files enter via SAF picker / share intent / scanner and leave via share or SAF "save as".
 class DocumentRepository {
   DocumentRepository(this._db, {Directory? rootOverride}) : _rootOverride = rootOverride;
-  final PaperlyDatabase _db;
+  final PdfNovaDatabase _db;
   final Directory? _rootOverride;
   final _uuid = const Uuid();
 
@@ -91,16 +92,16 @@ class DocumentRepository {
   /// Copies [source] into the library and records metadata. Never modifies the source.
   /// If identical bytes are already in the library, returns that document instead of a duplicate.
   Future<Document> importFile(File source, {String? displayName, SourceType sourceType = SourceType.imported, String? category, bool dedupe = true}) async {
-    if (!await source.exists()) throw const PaperlyFailure(FailureKind.fileNotFound);
+    if (!await source.exists()) throw const PdfNovaFailure(FailureKind.fileNotFound);
     final size = await source.length();
-    if (size > AppConfig.maxImportBytes) throw const PaperlyFailure(FailureKind.fileTooLarge);
+    if (size > AppConfig.maxImportBytes) throw const PdfNovaFailure(FailureKind.fileTooLarge);
     return importStream(source.openRead(), displayName ?? p.basename(source.path), knownSize: size, sourceType: sourceType, category: category, dedupe: dedupe);
   }
 
   /// Streams a picked file (content:// on Android) into the library without buffering it in memory.
   /// Bytes are hashed on the way in; an identical existing document is reused (and marked opened).
   Future<Document> importStream(Stream<List<int>> data, String name, {int? knownSize, SourceType sourceType = SourceType.imported, String? category, bool dedupe = true}) async {
-    if (knownSize != null && knownSize > AppConfig.maxImportBytes) throw const PaperlyFailure(FailureKind.fileTooLarge);
+    if (knownSize != null && knownSize > AppConfig.maxImportBytes) throw const PdfNovaFailure(FailureKind.fileTooLarge);
     final dest = await _uniquePath(sanitizeFileName(name));
     final tmp = File('$dest.part');
     var written = 0;
@@ -111,7 +112,7 @@ class DocumentRepository {
       try {
         await for (final chunk in data) {
           written += chunk.length;
-          if (written > AppConfig.maxImportBytes) throw const PaperlyFailure(FailureKind.fileTooLarge);
+          if (written > AppConfig.maxImportBytes) throw const PdfNovaFailure(FailureKind.fileTooLarge);
           sink.add(chunk);
           hasher.add(chunk);
         }
@@ -146,7 +147,7 @@ class DocumentRepository {
   /// Save safety: temp file (flushed) → atomic rename → validate (a PDF must open) + DB insert. If validation or
   /// the insert fails, the file is removed again: no orphan in the library, no fake success, no credit consumed.
   Future<Document> saveBytes(List<int> bytes, String fileName, {required SourceType sourceType, String? category}) async {
-    if (bytes.isEmpty) throw const PaperlyFailure(FailureKind.processingFailed, detail: 'empty output');
+    if (bytes.isEmpty) throw const PdfNovaFailure(FailureKind.processingFailed, detail: 'empty output');
     final dest = await _uniquePath(sanitizeFileName(fileName));
     final tmp = File('$dest.part');
     try {
@@ -196,7 +197,7 @@ class DocumentRepository {
     } on PdfPasswordException {
       return (pageCount: null, encrypted: true);
     } catch (_) {
-      throw const PaperlyFailure(FailureKind.corruptPdf);
+      throw const PdfNovaFailure(FailureKind.corruptPdf);
     } finally {
       await d?.dispose();
     }
@@ -266,7 +267,9 @@ class DocumentRepository {
   Future<void> markOpened(String id, {int? page}) =>
       (_db.update(_db.documents)..where((t) => t.id.equals(id))).write(DocumentsCompanion(lastOpenedAt: Value(DateTime.now()), lastPage: page == null ? const Value.absent() : Value(page)));
 
-  Future<void> saveLastPage(String id, int page) => (_db.update(_db.documents)..where((t) => t.id.equals(id))).write(DocumentsCompanion(lastPage: Value(page)));
+  /// The viewer saves its reading position on every page turn. Nothing on screen shows it, so the write doesn't
+  /// notify the library streams (Home, Files, folder counts, Vault Sync would otherwise all re-run per page turn).
+  Future<void> saveLastPage(String id, int page) => _db.customUpdate('UPDATE documents SET last_page = ? WHERE id = ?', variables: [Variable.withInt(page), Variable.withString(id)]);
 
   Future<void> setFavorite(String id, bool fav) => (_db.update(_db.documents)..where((t) => t.id.equals(id))).write(DocumentsCompanion(favorite: Value(fav)));
 
@@ -352,6 +355,16 @@ class DocumentRepository {
     }
   });
 
+  /// Reading-mode note on a page: the page's bookmark with its text (created when missing).
+  Future<void> saveBookmarkNote(String docId, int page, String note) => _db.transaction(() async {
+    final existing = await (_db.select(_db.bookmarks)..where((t) => t.documentId.equals(docId) & t.page.equals(page))).get();
+    if (existing.isEmpty) {
+      await _db.into(_db.bookmarks).insert(BookmarksCompanion.insert(documentId: docId, page: page, createdAt: DateTime.now(), label: Value(note.trim())));
+    } else {
+      await (_db.update(_db.bookmarks)..where((t) => t.documentId.equals(docId) & t.page.equals(page))).write(BookmarksCompanion(label: Value(note.trim())));
+    }
+  });
+
   Future<int> librarySizeBytes() async {
     final dir = await libraryDir();
     var total = 0;
@@ -361,7 +374,7 @@ class DocumentRepository {
     return total;
   }
 
-  /// Paperly's temporary files (see TemporaryFileManager / docs/TEMP_FILE_POLICY.md).
+  /// PDF NOVA's temporary files (see TemporaryFileManager / docs/TEMP_FILE_POLICY.md).
   Future<TemporaryFileManager> tempFiles() async => TemporaryFileManager(_rootOverride ?? await getTemporaryDirectory());
 
   /// Manual "Clear" removes every temporary file; automatic sweeps pass [olderThan] (24 h).

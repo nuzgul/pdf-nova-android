@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/ai/ai_models.dart';
-import 'package:paperly/core/ai/ai_prompts.dart';
-import 'package:paperly/core/ai/ai_service.dart';
-import 'package:paperly/core/ai/ai_transports.dart';
-import 'package:paperly/core/ai/doc_index.dart';
-import 'package:paperly/core/errors/paperly_failure.dart';
+import 'package:pdf_nova/core/ai/ai_models.dart';
+import 'package:pdf_nova/core/ai/ai_prompts.dart';
+import 'package:pdf_nova/core/ai/ai_service.dart';
+import 'package:pdf_nova/core/ai/ai_transports.dart';
+import 'package:pdf_nova/core/ai/doc_index.dart';
+import 'package:pdf_nova/core/errors/pdf_nova_failure.dart';
 
 AiCorpus contract(int pages) => AiCorpus(
   ['contract.pdf'],
@@ -67,7 +67,7 @@ void main() {
   test('offline: insights need the cloud model and say so', () {
     expect(
       () => const LocalAnalysisProvider().extractInsights(contract(2), InsightKind.terms, locale: 'en'),
-      throwsA(isA<PaperlyFailure>().having((f) => f.kind, 'kind', FailureKind.cloudNotConfigured)),
+      throwsA(isA<PdfNovaFailure>().having((f) => f.kind, 'kind', FailureKind.cloudNotConfigured)),
     );
   });
 }

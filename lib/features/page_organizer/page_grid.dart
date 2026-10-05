@@ -39,8 +39,8 @@ class _PdfDocLoaderState extends State<PdfDocLoader> {
       // Full-screen tools use this as the route root, so loading/error states bring their own surface + back.
       loadingBuilder: (_) => const Scaffold(body: Center(child: CircularProgressIndicator())),
       errorBuilder: (ctx, e, st) => Scaffold(
-        appBar: PaperlyFlowHeader(title: l.errTitle),
-        body: PaperlyErrorState(title: l.errTitle, message: e is PdfPasswordException ? l.errIncorrectPassword : l.errCorruptPdf),
+        appBar: PdfNovaFlowHeader(title: l.errTitle),
+        body: PdfNovaErrorState(title: l.errTitle, message: e is PdfPasswordException ? l.errIncorrectPassword : l.errCorruptPdf),
       ),
       builder: (ctx, doc) => doc == null ? const Scaffold(body: Center(child: CircularProgressIndicator())) : builder(ctx, doc),
     );
@@ -121,3 +121,49 @@ class PageTile extends StatelessWidget {
 }
 
 const pageGridDelegate = SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 120, childAspectRatio: .66, mainAxisSpacing: 14, crossAxisSpacing: 12);
+
+/// Page thumbnails in a sheet; returns the tapped page (0-based).
+Future<int?> pickPageSheet(BuildContext context, PdfDocument pdf, int current) {
+  final l = context.l10n;
+  final c = context.pc;
+  return showPdfNovaSheet<int>(
+    context,
+    builder: (ctx) => PdfNovaSheetBody(
+      icon: Icons.auto_stories_outlined,
+      title: l.viewerPages,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * .55),
+        child: GridView.builder(
+          shrinkWrap: true,
+          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 110, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: .72),
+          itemCount: pdf.pages.length,
+          itemBuilder: (_, i) => Semantics(
+            button: true,
+            selected: i == current,
+            label: l.commonPageN(i + 1),
+            child: InkWell(
+              onTap: () => Navigator.pop(ctx, i),
+              borderRadius: BorderRadius.circular(PRadius.sm),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(color: i == current ? c.brandStrong : c.border, width: i == current ? 2 : 1),
+                      ),
+                      child: PdfPageView(document: pdf, pageNumber: i + 1, maximumDpi: 40),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text('${i + 1}', style: PType.labelSm.copyWith(color: i == current ? c.brandStrong : c.textSecondary)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}

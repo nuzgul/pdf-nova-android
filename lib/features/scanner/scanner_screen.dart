@@ -18,9 +18,15 @@ import '../../core/analytics/analytics.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/providers.dart';
 import '../../core/scanner/edge_detect.dart';
+import '../../core/scanner/page_tracker.dart';
 import '../../core/utilities/l10n_x.dart';
+import '../premium/profile_sheet.dart';
 import '../scan_review/crop_editor.dart';
+import '../tools/tool_info_sheet.dart';
+import '../tools/tool_registry.dart';
 import 'scan_session.dart';
+
+part 'scanner_stitch.dart';
 
 /// Stitch "Scanner Camera". Live edge detection on the Y plane (≈6–7 fps, off the UI isolate, smoothed),
 /// manual/auto capture, flash, gallery import, multi-page counter, high-speed batch and ID front/back.
@@ -32,11 +38,36 @@ class ScannerScreen extends ConsumerStatefulWidget {
   final bool fromReview; // add-page from the review screen: pop back instead of opening another review
   final String? insertInto; // Insert pages → Scan: the export inserts the pages into this document
   final int insertAt;
+  static final debugState = ValueNotifier<ScannerDebugState?>(null); // never set in release builds
+
+  /// Debug/profile only: when non-null, every analysed frame is appended as JSON-ready data (time, sharpness, the
+  /// visible rect and the ranked outlines before the minScore cut; the first one also carries the gray frame). The
+  /// device harness records live sessions with it for test/core/scanner_live_replay_test.dart.
+  static List<Map<String, Object?>>? debugRecord;
   @override
   ConsumerState<ScannerScreen> createState() => _ScannerScreenState();
 }
 
 enum _CamState { permission, denied, starting, ready, error }
+
+/// What the live scanner last saw: a test hook for the device harness (integration_test/scanner_device_test.dart).
+/// Published through [ScannerScreen.debugState] in debug and profile builds only.
+class ScannerDebugState {
+  const ScannerDebugState({this.frame, this.preview, this.viewport, this.visible, this.sensor, this.quad, this.raw, this.confidence = 0, this.stable = false, this.captures = 0});
+  final ({int w, int h})? frame; // analysis frame (sensor orientation)
+  final Size? preview;
+  final Size? viewport; // the preview's on-screen box (logical px); BoxFit.cover crops the preview to it
+  final NRect? visible; // the part of the analysis frame shown in it (sensor orientation)
+  final int? sensor; // sensorOrientation in degrees
+  final Quad? quad; // smoothed detection in the upright preview frame (null: nothing found)
+  final Quad? raw; // the tracker leader's raw detection, upright: what a capture passes as the hint
+  final double confidence;
+  final bool stable; // auto-capture would fire
+  final int captures; // photos taken so far
+  @override
+  String toString() =>
+      'frame ${frame?.w}×${frame?.h} preview $preview viewport $viewport visible $visible sensor $sensor° quad $quad raw $raw conf ${confidence.toStringAsFixed(2)} stable $stable captures $captures';
+}
 
 class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindingObserver {
   CameraController? _cam;
@@ -48,15 +79,43 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   Detection? _det;
   bool _stable = false;
   bool _analyzing = false;
+  LiveAnalyzer? _analyzer; // the live detector's isolate, started with the first camera frame
+  Future<LiveAnalyzer>? _analyzerStarting;
   bool _capturing = false;
   bool _armed = true; // batch: re-armed once the previous page leaves the frame
   DateTime _lastFrame = DateTime.fromMillisecondsSinceEpoch(0);
   ({int w, int h})? _frame; // analysis frame size (sensor orientation)
+  Size? _viewport; // the camera preview's on-screen box, set at layout
   bool _detecting = false; // finding the page on the captured photo
   bool _duplexBacks = false; // double-sided: the stack has been turned over
   bool _twoPages = true; // book: split each photo into two pages
-  final _tracker = StabilityTracker();
-  final _smoother = QuadSmoother();
+  bool _passport = false; // ID mode: a passport's photo page (one side) instead of a card's two sides
+  int _speed = 1; // auto capture: 0 careful, 1 balanced, 2 fast (frames the page must hold still)
+  var _tracker = PageTracker(); // multi-hypothesis tracking + confidence gate (page_tracker.dart)
+  TrackState _track = TrackState.none; // the tracker's last verdict: its raw leader is the capture hint
+  bool _haptics = true; // batch: haptic pulse per page
+  bool _sound = false; // batch: click per page
+  final _shots = <DateTime>[]; // capture times (batch telemetry: seconds per sheet)
+  bool _frameLogged = false;
+
+  void _publishDebug() {
+    if (kReleaseMode) return;
+    final c = _cam;
+    ScannerScreen.debugState.value = ScannerDebugState(
+      frame: _frame,
+      preview: c?.value.previewSize,
+      viewport: _viewport,
+      visible: _visible,
+      sensor: c?.description.sensorOrientation,
+      quad: _det == null ? null : Quad.ordered(_det!.quad.map(_toPreview).points),
+      raw: _track.raw == null ? null : Quad.ordered(_track.raw!.map(_toPreview).points),
+      confidence: _det?.confidence ?? 0,
+      stable: _stable,
+      captures: _shots.length,
+    );
+  }
+
+  void _update(VoidCallback f) => setState(f); // for the Stitch layouts (extension)
 
   @override
   void initState() {
@@ -76,6 +135,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _cam?.dispose();
+    _analyzer?.close();
+    _analyzerStarting?.then((a) => a.close()).ignore();
     SystemChrome.setPreferredOrientations([]);
     super.dispose();
   }
@@ -123,7 +184,6 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
         _cam = c;
         _state = _CamState.ready;
       });
-      if (kDebugMode) debugPrint('[scan] preview ${c.value.previewSize}, sensor ${back.sensorOrientation}°');
     } catch (_) {
       if (mounted) setState(() => _state = _CamState.error);
     }
@@ -132,28 +192,91 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   void _onFrame(CameraImage f) {
     final now = DateTime.now();
     if (_analyzing || _capturing || now.difference(_lastFrame).inMilliseconds < 150) return;
+    final analyzer = _analyzer;
+    if (analyzer == null) {
+      _analyzerStarting ??= LiveAnalyzer.start().then((a) {
+        if (mounted) return _analyzer = a;
+        a.close();
+        return a;
+      });
+      return;
+    }
     _analyzing = true;
     _lastFrame = now;
-    // The plugin may reuse the plane buffer after this callback: sample it now (≈200px, cheap), analyse off-thread.
+    // The plugin may reuse the plane buffer after this callback: [LiveAnalyzer.analyze] copies it once and hands the
+    // copy to the analysis isolate, which downsamples and detects: the UI isolate does no per-pixel work.
     final y = f.planes.first;
     _frame = (w: f.width, h: f.height);
-    final s = downsampleLuma(y.bytes, f.width, f.height, y.bytesPerRow);
     final options = detectOptionsFor(_mode);
-    _analyzeFrame(s.gray, s.width, s.height, options)
+    final visible = _visible;
+    final turned = (_cam?.description.sensorOrientation ?? 90) % 180 != 0; // the sensor frame lies sideways
+    final record = !kReleaseMode && ScannerScreen.debugRecord != null;
+    analyzer
+        .analyze(y.bytes, f.width, f.height, y.bytesPerRow, options, _tracker.seeds, visible, turned, withGray: record && ScannerScreen.debugRecord!.isEmpty)
         .then((r) {
           if (!mounted) return;
-          final raw = r.det?.quad;
+          if (record && ScannerScreen.debugRecord != null) _record(r, visible, r.gray, r.width, r.height, now);
+          final ranked = [
+            for (final d in r.ranked)
+              if (d.confidence >= options.minScore) d,
+          ];
+          final raw = ranked.firstOrNull?.quad;
           // Batch: after a capture, wait until the page leaves (or moves) before arming again.
           if (!_armed && (raw == null || (_det != null && raw.maxCornerDistance(_det!.quad) > .12))) _armed = true;
-          final smooth = _smoother.push(raw);
-          final stable = _tracker.push(raw);
+          // The tracker keeps the leading hypothesis across frames; ready = confident, inside the part of the frame
+          // the user sees, still and sharp.
+          final track = _track = _tracker.push(
+            ranked,
+            sharpness: r.sharp,
+            visible: visible,
+            at: Duration(milliseconds: now.millisecondsSinceEpoch),
+          );
           setState(() {
-            _det = smooth == null ? null : Detection(smooth, r.det?.confidence ?? _det?.confidence ?? 0);
-            _stable = stable && r.sharp > 40;
+            _det = track.quad == null ? null : Detection(track.quad!, track.confidence, null, null, null, track.realSides);
+            _stable = track.ready;
           });
+          if (kDebugMode && !_frameLogged && _cam != null) {
+            _frameLogged = true;
+            debugPrint('[scan] analysis frame ${_frame?.w}×${_frame?.h}, preview ${_cam!.value.previewSize}, sensor ${_cam!.description.sensorOrientation}°');
+          }
+          _publishDebug();
           if (_auto && _stable && _armed && !_capturing) _capture(auto: true);
         })
+        // A frame that could not be analysed (scanner closing) is skipped; the next one is analysed.
+        .catchError((Object _) {})
         .whenComplete(() => _analyzing = false);
+  }
+
+  /// The part of the analysis frame the cover-fitted preview shows on screen (the whole frame until laid out).
+  NRect get _visible {
+    final v = _viewport, c = _cam, f = _frame;
+    final ps = c?.value.previewSize;
+    if (v == null || ps == null || f == null || v.isEmpty || !v.isFinite) return NRect.full;
+    final sensor = c!.description.sensorOrientation;
+    return coverVisible(v.width / v.height, ps.height / ps.width, _uprightAspect(f.w, f.h), sensor);
+  }
+
+  void _record(LiveFrame r, NRect visible, Uint8List? gray, int w, int h, DateTime at) {
+    final rec = ScannerScreen.debugRecord!;
+    List<double> round(Iterable<double> v) => [for (final x in v) (x * 10000).round() / 10000];
+    rec.add({
+      't': at.millisecondsSinceEpoch,
+      'ms': r.ms, // detection time in the isolate; the rest of the gap to the next frame is spawn + throttle
+      'sharp': (r.sharp * 10).round() / 10,
+      'visible': round([visible.x0, visible.y0, visible.x1, visible.y1]),
+      'ranked': [
+        for (final d in r.ranked)
+          {
+            'q': round(d.quad.toList()),
+            'c': (d.confidence * 10000).round() / 10000,
+            'real': d.realSides,
+            'src': d.source,
+            if (d.sides != null) 'sides': round(d.sides!),
+            if (d.terms != null) 'terms': {for (final e in d.terms!.entries) e.key: (e.value * 1000).round() / 1000},
+          },
+      ],
+      if (rec.isEmpty && gray != null) ...{'gray': gray, 'w': w, 'h': h},
+    });
   }
 
   /// Sensor-frame (landscape) normalised point → portrait preview point.
@@ -164,7 +287,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
 
   String? get _nextSide {
     if (_mode == ScanMode.duplex) return _duplexBacks ? 'back' : 'front';
-    if (_mode != ScanMode.id) return null;
+    if (_mode != ScanMode.id || _passport) return null;
     final pages = ref.read(scanSessionProvider).pages;
     return pages.any((p) => p.side == 'front') && !pages.any((p) => p.side == 'back') ? 'back' : 'front';
   }
@@ -173,25 +296,32 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     final c = _cam;
     if (c == null || _capturing || !c.value.isInitialized) return;
     setState(() => _capturing = true);
-    HapticFeedback.mediumImpact();
-    // The outline the user sees, in the upright frame: the hint for detection on the captured photo.
+    if (_haptics) HapticFeedback.mediumImpact();
+    if (_sound) SystemSound.play(SystemSoundType.click);
+    // The tracker's leader in the upright frame (its raw detection, not the smoothed outline drawn on screen) and
+    // its confidence: a prior for the detection on the captured photo (used from 0.6 up, never returned itself).
     // Rotating to upright moves the corners round (the sensor's top-left is the photo's top-right): re-order.
-    final live = _det == null ? null : Quad.ordered(_det!.quad.map(_toPreview).points);
+    final track = _track;
+    final live = track.raw == null ? null : Quad.ordered(track.raw!.map(_toPreview).points);
     final f = _frame;
     final liveAspect = f == null ? null : _uprightAspect(f.w, f.h);
     try {
       if (c.value.isStreamingImages) await c.stopImageStream();
       final shot = await c.takePicture();
-      if (kDebugMode) debugPrint('[scan] capture: frame ${f?.w}×${f?.h} (upright aspect ${liveAspect?.toStringAsFixed(3)}), live outline $live');
+      if (kDebugMode) debugPrint('[scan] capture: frame ${f?.w}×${f?.h} (upright aspect ${liveAspect?.toStringAsFixed(3)}), live leader $live conf ${track.confidence.toStringAsFixed(2)}');
       if (mounted) setState(() => _detecting = true);
       final side = _nextSide;
       final fast = (_mode == ScanMode.batch || _mode == ScanMode.duplex) && widget.replacePageId == null; // no crop step between pages
-      final id = await ref.read(scanSessionProvider.notifier).addPhoto(shot.path, replaceId: widget.replacePageId, side: side, awaitDetection: !fast, hint: live, hintAspect: liveAspect);
+      final id = await ref
+          .read(scanSessionProvider.notifier)
+          .addPhoto(shot.path, replaceId: widget.replacePageId, side: side, awaitDetection: !fast, hint: live, hintAspect: liveAspect, hintConfidence: track.confidence);
       if (mounted) setState(() => _detecting = false);
       Analytics.log(AnalyticsEvent.scanCompleted);
+      _shots.add(DateTime.now());
+      _publishDebug();
       _armed = !_auto; // auto modes wait for the next page before capturing again
       _tracker.reset();
-      _smoother.reset();
+      _track = TrackState.none;
       if (!fast) await _cropPage(id);
       if (!mounted) return;
       if (!_staysInCamera) {
@@ -200,7 +330,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
       }
       await c.startImageStream(_onFrame);
     } catch (e) {
-      if (mounted) showPaperlySnack(context, failureMessage(context.l10n, e));
+      if (mounted) showPdfNovaSnack(context, failureMessage(context.l10n, e));
       try {
         if (!c.value.isStreamingImages) await c.startImageStream(_onFrame);
       } catch (_) {}
@@ -263,7 +393,54 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   bool get _staysInCamera {
     if (widget.replacePageId != null) return false;
     final pages = ref.read(scanSessionProvider).pages;
-    return _mode == ScanMode.batch || _mode == ScanMode.duplex || _mode == ScanMode.book || (_mode == ScanMode.id && !pages.any((p) => p.side == 'back'));
+    return _mode == ScanMode.batch || _mode == ScanMode.duplex || _mode == ScanMode.book || (_mode == ScanMode.id && !_passport && !pages.any((p) => p.side == 'back'));
+  }
+
+  void _cycleSpeed() => setState(() {
+    _speed = (_speed + 1) % 3;
+    _tracker = PageTracker(frames: PageTracker.speedFrames[_speed]);
+  });
+
+  /// Turning to the backs: asks how the stack was turned over, which decides the order the backs come in.
+  Future<void> _toggleDuplex(bool hasPages) async {
+    if (!hasPages) return;
+    if (_duplexBacks) {
+      setState(() => _duplexBacks = false);
+      return;
+    }
+    final l = context.l10n;
+    final reverse = await showPdfNovaSheet<bool>(
+      context,
+      builder: (ctx) => PdfNovaSheetBody(
+        icon: Icons.flip_rounded,
+        title: l.duplexOrderTitle,
+        message: l.duplexOrderBody,
+        child: Column(
+          children: [
+            PdfNovaChoiceCard(
+              title: l.duplexSameOrder,
+              subtitle: l.duplexSameOrderSub,
+              icon: Icons.low_priority_rounded,
+              selected: false,
+              trailingIcon: Icons.chevron_right_rounded,
+              onTap: () => Navigator.pop(ctx, false),
+            ),
+            const SizedBox(height: PSpace.sm),
+            PdfNovaChoiceCard(
+              title: l.duplexReverseOrder,
+              subtitle: l.duplexReverseOrderSub,
+              icon: Icons.swap_vert_rounded,
+              selected: false,
+              trailingIcon: Icons.chevron_right_rounded,
+              onTap: () => Navigator.pop(ctx, true),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (reverse == null || !mounted) return;
+    ref.read(scanSessionProvider.notifier).setDuplexReverse(reverse);
+    setState(() => _duplexBacks = true);
   }
 
   void _review() {
@@ -288,7 +465,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     final pages = ref.read(scanSessionProvider).pages;
     if (pages.isEmpty || widget.replacePageId != null || widget.fromReview) return true;
     final l = context.l10n;
-    return showPaperlyConfirm(context, title: l.scanDiscardTitle, message: l.scanDiscardBody(pages.length), confirmLabel: l.scanDiscard, destructive: true);
+    return showPdfNovaConfirm(context, title: l.scanDiscardTitle, message: l.scanDiscardBody(pages.length), confirmLabel: l.scanDiscard, destructive: true);
   }
 
   String _modeLabel(ScanMode m) {
@@ -314,14 +491,14 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
 
     if (_state == _CamState.denied) {
       return Scaffold(
-        appBar: PaperlyFlowHeader(title: l.toolScan),
-        body: PaperlyErrorState(
+        appBar: PdfNovaFlowHeader(title: l.toolScan),
+        body: PdfNovaErrorState(
           icon: Icons.no_photography_outlined,
           title: l.permCameraTitle,
           message: l.permCameraBody,
           actions: [
-            PaperlyPrimaryButton(label: l.permOpenSettings, icon: Icons.settings_outlined, onPressed: openAppSettings),
-            PaperlySecondaryButton(
+            PdfNovaPrimaryButton(label: l.permOpenSettings, icon: Icons.settings_outlined, onPressed: openAppSettings),
+            PdfNovaSecondaryButton(
               label: l.scanImportInstead,
               icon: Icons.photo_library_outlined,
               onPressed: () async {
@@ -335,13 +512,13 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     }
     if (_state == _CamState.error) {
       return Scaffold(
-        appBar: PaperlyFlowHeader(title: l.toolScan),
-        body: PaperlyErrorState(
+        appBar: PdfNovaFlowHeader(title: l.toolScan),
+        body: PdfNovaErrorState(
           icon: Icons.videocam_off_outlined,
           title: l.errCameraUnavailable,
           actions: [
-            PaperlyPrimaryButton(label: l.commonRetry, onPressed: _start),
-            PaperlySecondaryButton(label: l.scanImportInstead, icon: Icons.photo_library_outlined, onPressed: _importFromGallery),
+            PdfNovaPrimaryButton(label: l.commonRetry, onPressed: _start),
+            PdfNovaSecondaryButton(label: l.scanImportInstead, icon: Icons.photo_library_outlined, onPressed: _importFromGallery),
           ],
         ),
       );
@@ -355,6 +532,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
       (_, true) => _auto ? l.scanHoldSteadyAuto(count + 1) : l.scanDocumentDetected(count + 1),
       _ => l.scanAlign,
     };
+    if (_stitchMode) return _stitchScaffold(context, status);
 
     return PopScope(
       canPop: false,
@@ -375,32 +553,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    if (cam != null && cam.value.isInitialized)
-                      FittedBox(
-                        fit: BoxFit.cover,
-                        child: SizedBox(
-                          width: cam.value.previewSize!.height,
-                          height: cam.value.previewSize!.width,
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              CameraPreview(cam),
-                              if (_grid) const CustomPaint(painter: _GridPainter()),
-                              if (_mode == ScanMode.id) const CustomPaint(painter: _IdGuidePainter()),
-                              if (_det != null)
-                                TweenAnimationBuilder<double>(
-                                  tween: Tween(begin: 0, end: 1),
-                                  duration: PMotion.base,
-                                  builder: (_, v, _) => CustomPaint(
-                                    painter: _QuadPainter(_det!.quad.map(_toPreview), locked: _stable, color: _stable ? const Color(0xFF34D399) : const Color(0xFF22D3EE)),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      )
-                    else
-                      const Center(child: CircularProgressIndicator(color: Colors.white)),
+                    if (cam != null && cam.value.isInitialized) _cameraView() else const Center(child: CircularProgressIndicator(color: Colors.white)),
                     // top controls
                     SafeArea(
                       child: Padding(
@@ -426,6 +579,10 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                                 ),
                                 const SizedBox(width: 8),
                                 _GlassPill(label: l.scanAutoScan, dot: true, active: _auto, onTap: () => setState(() => _auto = !_auto)),
+                                if (_auto && (_mode == ScanMode.batch || _mode == ScanMode.duplex)) ...[
+                                  const SizedBox(width: 8),
+                                  _GlassPill(icon: Icons.speed_rounded, label: [l.scanSpeedCareful, l.scanSpeedBalanced, l.scanSpeedFast][_speed], onTap: _cycleSpeed),
+                                ],
                                 const Spacer(),
                                 _GlassCircle(icon: Icons.grid_on_rounded, tooltip: l.scanGrid, active: _grid, onTap: () => setState(() => _grid = !_grid)),
                               ],
@@ -459,7 +616,23 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                                     ? l.duplexHint
                                     : l.duplexScanBacks,
                                 active: _duplexBacks,
-                                onTap: session.pages.isEmpty ? () {} : () => setState(() => _duplexBacks = !_duplexBacks),
+                                onTap: () => _toggleDuplex(session.pages.isNotEmpty),
+                              ),
+                              if (_duplexBacks) ...[
+                                const SizedBox(height: 6),
+                                _GlassPill(
+                                  icon: Icons.swap_vert_rounded,
+                                  label: session.duplexReverse ? l.duplexReverseOrder : l.duplexSameOrder,
+                                  onTap: () => ref.read(scanSessionProvider.notifier).setDuplexReverse(!session.duplexReverse),
+                                ),
+                              ],
+                            ],
+                            if (_mode == ScanMode.id) ...[
+                              const SizedBox(height: PSpace.sm),
+                              _GlassPill(
+                                icon: _passport ? Icons.menu_book_rounded : Icons.badge_outlined,
+                                label: _passport ? l.scanIdPassport : l.scanIdCard,
+                                onTap: session.pages.isNotEmpty ? () {} : () => setState(() => _passport = !_passport),
                               ),
                             ],
                             if (_mode == ScanMode.book) ...[
@@ -487,47 +660,49 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
             // mode carousel
             SizedBox(
               height: 52,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: PSpace.md),
-                children: [
-                  for (final m in ScanMode.values)
-                    Semantics(
-                      selected: m == _mode,
-                      button: true,
-                      child: InkWell(
-                        onTap: session.pages.isNotEmpty && m == ScanMode.id && _mode != ScanMode.id
-                            ? null
-                            : () {
-                                setState(() {
-                                  _mode = m;
-                                  if (m == ScanMode.batch || m == ScanMode.duplex) _auto = true;
-                                });
-                                ref.read(scanSessionProvider.notifier).setMode(m);
-                              },
-                        borderRadius: BorderRadius.circular(PRadius.pill),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                _modeLabel(m),
-                                style: PType.labelLg.copyWith(color: m == _mode ? const Color(0xFF34D399) : Colors.white70, fontWeight: m == _mode ? FontWeight.w700 : FontWeight.w500),
-                              ),
-                              const SizedBox(height: 4),
-                              AnimatedContainer(
-                                duration: PMotion.fast,
-                                width: m == _mode ? 6 : 0,
-                                height: 6,
-                                decoration: const BoxDecoration(color: Color(0xFF34D399), shape: BoxShape.circle),
-                              ),
-                            ],
+              child: PdfNovaScrollCue(
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: PSpace.md),
+                  children: [
+                    for (final m in ScanMode.values)
+                      Semantics(
+                        selected: m == _mode,
+                        button: true,
+                        child: InkWell(
+                          onTap: session.pages.isNotEmpty && m == ScanMode.id && _mode != ScanMode.id
+                              ? null
+                              : () {
+                                  setState(() {
+                                    _mode = m;
+                                    if (m == ScanMode.batch || m == ScanMode.duplex) _auto = true;
+                                  });
+                                  ref.read(scanSessionProvider.notifier).setMode(m);
+                                },
+                          borderRadius: BorderRadius.circular(PRadius.pill),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  _modeLabel(m),
+                                  style: PType.labelLg.copyWith(color: m == _mode ? const Color(0xFF34D399) : Colors.white70, fontWeight: m == _mode ? FontWeight.w700 : FontWeight.w500),
+                                ),
+                                const SizedBox(height: 4),
+                                AnimatedContainer(
+                                  duration: PMotion.fast,
+                                  width: m == _mode ? 6 : 0,
+                                  height: 6,
+                                  decoration: const BoxDecoration(color: Color(0xFF34D399), shape: BoxShape.circle),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
             // capture row
@@ -638,10 +813,75 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   }
 }
 
-/// Top-level on purpose: an isolate closure written inside the State would capture the State (and its
-/// CameraController), which can't be sent to an isolate, so every frame failed and no outline ever showed.
-Future<({Detection? det, double sharp})> _analyzeFrame(Uint8List gray, int w, int h, DetectOptions options) =>
-    Isolate.run(() => (det: detectDocument(gray, w, h, options: options), sharp: sharpness(gray, w, h)));
+/// One analysed live frame: the top outlines (the caller keeps those that reach the minimum score; the tracker weighs
+/// them across frames), its sharpness, the detection time, and (debug recordings) the downsampled frame.
+typedef LiveFrame = ({List<Detection> ranked, double sharp, int ms, Uint8List? gray, int width, int height});
+
+/// The live detector's long-lived isolate (one per open scanner, not one spawned per frame). The UI isolate only
+/// copies the camera's Y plane, once, into a [TransferableTypedData] (the plugin reuses its buffer); the analysis
+/// isolate downsamples it to about 426x320, detects the frame's top-3 outlines (seeded with the tracker's leaders,
+/// sized against the part of the frame the user sees, read sideways when the sensor frame is turned) and measures
+/// sharpness. One frame at a time: the screen waits for a result before it sends the next frame.
+class LiveAnalyzer {
+  LiveAnalyzer._(this._isolate, this._port);
+  final Isolate _isolate;
+  final ReceivePort _port;
+  late final SendPort _send;
+  Completer<LiveFrame>? _pending;
+  bool _closed = false;
+
+  static Future<LiveAnalyzer> start() async {
+    final port = ReceivePort();
+    final iso = await Isolate.spawn(_liveWorker, port.sendPort, errorsAreFatal: false, debugName: 'scanner-live');
+    final a = LiveAnalyzer._(iso, port);
+    final ready = Completer<SendPort>();
+    port.listen((m) {
+      if (m is SendPort) return ready.complete(m);
+      final job = a._pending;
+      a._pending = null;
+      if (m is String) {
+        job?.completeError(StateError(m));
+      } else {
+        job?.complete(m as LiveFrame);
+      }
+    });
+    a._send = await ready.future;
+    return a;
+  }
+
+  Future<LiveFrame> analyze(Uint8List plane, int width, int height, int rowStride, DetectOptions options, List<Quad> seeds, NRect visible, bool turned, {bool withGray = false}) {
+    if (_closed) return Future.error(StateError('closed'));
+    final job = _pending = Completer<LiveFrame>();
+    _send.send((TransferableTypedData.fromList([plane]), width, height, rowStride, options, seeds, visible, turned, withGray));
+    return job.future;
+  }
+
+  void close() {
+    if (_closed) return;
+    _closed = true;
+    _pending?.completeError(StateError('closed'));
+    _pending = null;
+    _port.close();
+    _isolate.kill(priority: Isolate.immediate);
+  }
+}
+
+void _liveWorker(SendPort reply) {
+  final inbox = ReceivePort();
+  reply.send(inbox.sendPort);
+  inbox.listen((m) {
+    try {
+      final (TransferableTypedData data, int width, int height, int rowStride, DetectOptions options, List<Quad> seeds, NRect visible, bool turned, bool withGray) =
+          m as (TransferableTypedData, int, int, int, DetectOptions, List<Quad>, NRect, bool, bool);
+      final s = downsampleLuma(data.materialize().asUint8List(), width, height, rowStride);
+      final r = detectCandidates(s.gray, s.width, s.height, options: options, seeds: seeds, visible: visible, turned: turned, keep: 3);
+      final LiveFrame out = (ranked: r.ranked, sharp: sharpness(s.gray, s.width, s.height), ms: r.timing['total'] ?? 0, gray: withGray ? s.gray : null, width: s.width, height: s.height);
+      reply.send(out);
+    } catch (e) {
+      reply.send('live analysis failed: $e');
+    }
+  });
+}
 
 class _GlassCircle extends StatelessWidget {
   const _GlassCircle({required this.icon, required this.tooltip, required this.onTap, this.active = false, this.size = 48});
@@ -763,10 +1003,11 @@ class _GridPainter extends CustomPainter {
 
 /// ID-1 card guide (85.6 × 54 mm) to help framing.
 class _IdGuidePainter extends CustomPainter {
-  const _IdGuidePainter();
+  const _IdGuidePainter({this.aspect = 1.586});
+  final double aspect; // ID-1 card 85.6 × 54 mm; passport page 125 × 88 mm
   @override
   void paint(Canvas canvas, Size s) {
-    final w = s.width * .86, h = w / 1.586;
+    final w = s.width * .86, h = w / aspect;
     final r = Rect.fromCenter(center: s.center(Offset.zero), width: w, height: h);
     canvas.drawPath(
       Path.combine(ui.PathOperation.difference, Path()..addRect(Offset.zero & s), Path()..addRRect(RRect.fromRectAndRadius(r, const Radius.circular(24)))),
@@ -782,5 +1023,5 @@ class _IdGuidePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _IdGuidePainter oldDelegate) => oldDelegate.aspect != aspect;
 }

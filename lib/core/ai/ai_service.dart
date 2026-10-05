@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import '../config/app_config.dart';
-import '../errors/paperly_failure.dart';
+import '../errors/pdf_nova_failure.dart';
 import 'ai_models.dart';
 import 'ai_transports.dart';
 import 'doc_index.dart';
@@ -39,14 +39,14 @@ AiAnswer parseAiResponse(String json, List<Passage> sent) {
   try {
     decoded = jsonDecode(json);
   } on FormatException {
-    throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'bad json');
+    throw const PdfNovaFailure(FailureKind.aiUnavailable, detail: 'bad json');
   }
   return parseAnswerJson(decoded, sent);
 }
 
 AiAnswer parseAnswerJson(Object? decoded, List<Passage> sent) {
-  if (decoded is! Map || decoded['answer'] is! String || (decoded['answer'] as String).trim().isEmpty) {
-    throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'no answer');
+  if (decoded is! Map || decoded['answer'] is! String || withoutModelMarks(decoded['answer'] as String).isEmpty) {
+    throw const PdfNovaFailure(FailureKind.aiUnavailable, detail: 'no answer');
   }
   final cites = <AiCitation>[];
   for (final c in (decoded['citations'] as List?) ?? const []) {
@@ -54,26 +54,31 @@ AiAnswer parseAnswerJson(Object? decoded, List<Passage> sent) {
     final ref = refFor(c['id'], sent, quote: c['quote']);
     if (ref != null) cites.add(AiCitation(doc: ref.doc, page: ref.page, quote: ref.quote));
   }
-  return AiAnswer(text: (decoded['answer'] as String).trim(), citations: cites);
+  return AiAnswer(text: withoutModelMarks(decoded['answer'] as String), citations: cites);
 }
 
 /// Everything the app can ask of an AI back end. Two implementations: [LocalAnalysisProvider] (on-device,
-/// offline, extraction only) and [CloudAiProvider] (a model behind an [AiTransport]: the Paperly backend in
+/// offline, extraction only) and [CloudAiProvider] (a model behind an [AiTransport]: the PDF NOVA backend in
 /// production, a developer key in debug builds, a mock in tests).
 abstract interface class AiProvider {
   String get label;
   bool get isCloud;
   Future<DocumentSummary> summarize(AiCorpus corpus, {int doc = 0, required String locale});
   Future<List<DocumentTask>> extractTasks(AiCorpus corpus, {int doc = 0, required String locale});
-  Future<AiAnswer> askDocument(AiCorpus corpus, String question, {List<(String, String)> history = const [], required String locale});
-  Future<String> translate(String text, {required String targetLanguage});
+
+  /// [wholeDocument]: a question about the whole document (key risks, contradictions): the context is spread over
+  /// every page instead of the passages that share words with the question.
+  Future<AiAnswer> askDocument(AiCorpus corpus, String question, {List<(String, String)> history = const [], required String locale, bool wholeDocument = false});
+
+  /// [register]: optional terminology / tone (legal, business, academic, technical).
+  Future<String> translate(String text, {required String targetLanguage, String? register});
 
   /// [topic]: what to compare (StudyKind.compare). [count]: how many items to aim for.
   Future<StudyMaterial> generateStudyMaterial(AiCorpus corpus, StudyKind kind, {List<Passage>? scope, String? topic, int? count, required String locale});
 
   /// "Ask me": checks [answer] to [question] against [expected] and the passages it came from ([scope]).
   Future<StudyAssessment> assessAnswer(AiCorpus corpus, {required String question, required String expected, required String answer, required List<Passage> scope, required String locale});
-  Future<AiAnswer> askAcrossDocuments(AiCorpus corpus, String question, {required String locale});
+  Future<AiAnswer> askAcrossDocuments(AiCorpus corpus, String question, {required String locale, bool wholeDocument = false});
 
   /// Document insights over the whole document [doc]: people and organisations, a timeline, or key terms/clauses.
   Future<List<InsightItem>> extractInsights(AiCorpus corpus, InsightKind kind, {int doc = 0, required String locale});
@@ -96,28 +101,28 @@ class LocalAnalysisProvider implements AiProvider {
   Future<List<DocumentTask>> extractTasks(AiCorpus corpus, {int doc = 0, required String locale}) async => tx.extractTasks(corpus, doc: doc);
 
   @override
-  Future<AiAnswer> askDocument(AiCorpus corpus, String question, {List<(String, String)> history = const [], required String locale}) async {
+  Future<AiAnswer> askDocument(AiCorpus corpus, String question, {List<(String, String)> history = const [], required String locale, bool wholeDocument = false}) async {
     final fact = corpus.names.length == 1 ? DocumentAnalyzer(corpus).answerField(question) : null;
     return AiAnswer(text: fact?.value ?? '', generated: false, passages: corpus.index.search(question, k: 6), fact: fact);
   }
 
   @override
-  Future<AiAnswer> askAcrossDocuments(AiCorpus corpus, String question, {required String locale}) async =>
+  Future<AiAnswer> askAcrossDocuments(AiCorpus corpus, String question, {required String locale, bool wholeDocument = false}) async =>
       AiAnswer(text: '', generated: false, passages: balancedSearch(corpus, question, perDoc: 3, total: 10));
 
   @override
-  Future<String> translate(String text, {required String targetLanguage}) => throw const PaperlyFailure(FailureKind.cloudNotConfigured);
+  Future<String> translate(String text, {required String targetLanguage, String? register}) => throw const PdfNovaFailure(FailureKind.cloudNotConfigured);
 
   @override
   Future<StudyMaterial> generateStudyMaterial(AiCorpus corpus, StudyKind kind, {List<Passage>? scope, String? topic, int? count, required String locale}) =>
-      throw const PaperlyFailure(FailureKind.cloudNotConfigured);
+      throw const PdfNovaFailure(FailureKind.cloudNotConfigured);
 
   @override
   Future<StudyAssessment> assessAnswer(AiCorpus corpus, {required String question, required String expected, required String answer, required List<Passage> scope, required String locale}) =>
-      throw const PaperlyFailure(FailureKind.cloudNotConfigured);
+      throw const PdfNovaFailure(FailureKind.cloudNotConfigured);
 
   @override
-  Future<List<InsightItem>> extractInsights(AiCorpus corpus, InsightKind kind, {int doc = 0, required String locale}) => throw const PaperlyFailure(FailureKind.cloudNotConfigured);
+  Future<List<InsightItem>> extractInsights(AiCorpus corpus, InsightKind kind, {int doc = 0, required String locale}) => throw const PdfNovaFailure(FailureKind.cloudNotConfigured);
 }
 
 /// Top passages across documents, at least [perDoc] from each document that matches, so one long document can't
@@ -223,10 +228,11 @@ class CloudAiProvider implements AiProvider {
   }
 
   @override
-  Future<AiAnswer> askDocument(AiCorpus corpus, String question, {List<(String, String)> history = const [], required String locale}) async {
+  Future<AiAnswer> askDocument(AiCorpus corpus, String question, {List<(String, String)> history = const [], required String locale, bool wholeDocument = false}) async {
+    if (corpus.passages.isEmpty) throw const PdfNovaFailure(FailureKind.noTextFound);
     final hits = [for (final h in corpus.index.search(question, k: 8)) h.passage];
-    // Nothing matched lexically: give the model the opening of the document rather than nothing.
-    final ctx = hits.isNotEmpty ? hits : _groups(corpus.passages).first.take(8).toList();
+    // A whole-document question sees every part of it; when nothing matched lexically, the opening of the document.
+    final ctx = wholeDocument ? coverPassages(corpus.passages, maxChars) : (hits.isNotEmpty ? hits : _groups(corpus.passages).first.take(8).toList());
     final r = await transport.send('ask', {
       ..._chunks(ctx, corpus),
       'locale': locale,
@@ -239,17 +245,19 @@ class CloudAiProvider implements AiProvider {
   }
 
   @override
-  Future<AiAnswer> askAcrossDocuments(AiCorpus corpus, String question, {required String locale}) async {
-    var ctx = [for (final h in balancedSearch(corpus, question, perDoc: 3, total: 14)) h.passage];
+  Future<AiAnswer> askAcrossDocuments(AiCorpus corpus, String question, {required String locale, bool wholeDocument = false}) async {
+    var ctx = wholeDocument
+        ? [for (var d = 0; d < corpus.names.length; d++) ...coverPassages(corpus.passages.where((p) => p.doc == d).toList(), maxChars ~/ corpus.names.length)]
+        : [for (final h in balancedSearch(corpus, question, perDoc: 3, total: 14)) h.passage];
     // No word overlap (e.g. "compare these"): give the model the opening passages of every document instead.
     if (ctx.isEmpty) ctx = [for (var d = 0; d < corpus.names.length; d++) ...corpus.passages.where((p) => p.doc == d).take(3)];
-    if (ctx.isEmpty) throw const PaperlyFailure(FailureKind.noTextFound);
+    if (ctx.isEmpty) throw const PdfNovaFailure(FailureKind.noTextFound);
     final r = await transport.send('ask_across', {..._chunks(ctx, corpus), 'locale': locale, 'question': question});
     return parseAnswerJson(r, ctx);
   }
 
   @override
-  Future<String> translate(String text, {required String targetLanguage}) async {
+  Future<String> translate(String text, {required String targetLanguage, String? register}) async {
     // Long text is translated paragraph-group by paragraph-group, in order.
     final parts = <String>[];
     final buf = StringBuffer();
@@ -264,7 +272,7 @@ class CloudAiProvider implements AiProvider {
     if (buf.isNotEmpty) parts.add(buf.toString());
     final out = <String>[];
     for (final p in parts) {
-      out.add(parseTranslationJson(await transport.send('translate', {'text': p, 'targetLanguage': targetLanguage})));
+      out.add(parseTranslationJson(await transport.send('translate', {'text': p, 'targetLanguage': targetLanguage, 'register': ?register})));
     }
     return out.join('\n\n');
   }
@@ -297,11 +305,11 @@ class CloudAiProvider implements AiProvider {
     for (final g in groups) {
       try {
         parts.addAll(parseStudyJson(await transport.send('study', task(g, n: perPart)), g, kind).items);
-      } on PaperlyFailure catch (e) {
+      } on PdfNovaFailure catch (e) {
         if (e.kind != FailureKind.aiUnavailable) rethrow; // a part with nothing to say (e.g. no formulas) is fine
       }
     }
-    if (parts.isEmpty) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'no study items');
+    if (parts.isEmpty) throw const PdfNovaFailure(FailureKind.aiUnavailable, detail: 'no study items');
     if (!structuredStudyKinds.contains(kind)) return StudyMaterial(kind, parts);
     // Reduce: the partial items (with their real pages) become the chunks of one merge request.
     final partials = [
@@ -315,7 +323,7 @@ class CloudAiProvider implements AiProvider {
   @override
   Future<List<InsightItem>> extractInsights(AiCorpus corpus, InsightKind kind, {int doc = 0, required String locale}) async {
     final picked = coverPassages(corpus.passages.where((p) => p.doc == doc).toList(), maxChars * studyParts);
-    if (picked.isEmpty) throw const PaperlyFailure(FailureKind.noTextFound);
+    if (picked.isEmpty) throw const PdfNovaFailure(FailureKind.noTextFound);
     final groups = _groups(picked);
     Map<String, Object?> task(List<Passage> g) => {..._chunks(g, corpus), 'locale': locale, 'kind': kind.name};
     if (groups.length <= 1) return parseInsightsJson(await transport.send('insights', task(picked)), picked);
@@ -369,7 +377,7 @@ double _substance(Passage p) {
 }
 
 /// The cloud provider for this build, or null when none is configured (the UI then says so).
-/// Production: PAPERLY_API_BASE_URL (Paperly backend). Debug builds only: a developer key (insecure).
+/// Production: PDFNOVA_API_BASE_URL (PDF NOVA backend). Debug builds only: a developer key (insecure).
 AiProvider? createCloudProvider() {
   if (AppConfig.aiBaseUrl.isNotEmpty) return CloudAiProvider(BackendTransport(AppConfig.aiBaseUrl), maxChars: AppConfig.aiMaxChars);
   if (DevAiConfig.enabled) return CloudAiProvider(DirectDevTransport(DevAiConfig.vendor, DevAiConfig.key, DevAiConfig.model));

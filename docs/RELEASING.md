@@ -18,26 +18,26 @@ Enrol in **Play App Signing**; the upload key above only signs uploads. Back up 
 offline — a lost upload key needs a Play support reset.
 
 Without `key.properties` a release build stops with an error. For a local test build only, set
-`PAPERLY_DEBUG_SIGNED_RELEASE=1` (debug key: Play rejects it and Play Protect blocks it when sideloaded).
+`PDFNOVA_DEBUG_SIGNED_RELEASE=1` (debug key: Play rejects it and Play Protect blocks it when sideloaded).
 
 ## 2. Production configuration
 | Item | Where |
 |---|---|
 | AdMob app id | environment `ORG_GRADLE_PROJECT_admobAppId=ca-app-pub-XXXXXXXX~YYYYYYYY` when running `flutter build` |
-| Rewarded / interstitial unit ids | `--dart-define=PAPERLY_ADMOB_REWARDED_ID=…`, `PAPERLY_ADMOB_INTERSTITIAL_ID=…` |
-| Subscription products | Create `paperly_pro_monthly` / `paperly_pro_yearly` (or your ids) in Play Console, then `--dart-define=PAPERLY_PRO_MONTHLY_ID=…`, `PAPERLY_PRO_YEARLY_ID=…` |
-| Backend (optional) | `--dart-define=PAPERLY_API_BASE_URL=https://…` (see AI_ARCHITECTURE.md) |
-| Legal URLs | `PAPERLY_PRIVACY_URL`, `PAPERLY_TERMS_URL`, `PAPERLY_SUPPORT_EMAIL` |
+| Rewarded / interstitial unit ids | `--dart-define=PDFNOVA_ADMOB_REWARDED_ID=…`, `PDFNOVA_ADMOB_INTERSTITIAL_ID=…` |
+| Subscription products | Create `pdf_nova_pro_monthly` / `pdf_nova_pro_yearly` (or your ids) in Play Console, then `--dart-define=PDFNOVA_PRO_MONTHLY_ID=…`, `PDFNOVA_PRO_YEARLY_ID=…` |
+| Backend (optional) | `--dart-define=PDFNOVA_API_BASE_URL=https://…` (see AI_ARCHITECTURE.md) |
+| Legal URLs | `PDFNOVA_PRIVACY_URL`, `PDFNOVA_TERMS_URL`, `PDFNOVA_SUPPORT_EMAIL` |
 
 Bump `version:` in `pubspec.yaml` (`1.0.0+1` → name+code) for every upload.
 
 ## 3. Build
 ```bash
 ORG_GRADLE_PROJECT_admobAppId=ca-app-pub-XXX~YYY flutter build appbundle --release --split-debug-info=build/symbols \
-  --dart-define=PAPERLY_ADMOB_REWARDED_ID=ca-app-pub-XXX/AAA \
-  --dart-define=PAPERLY_ADMOB_INTERSTITIAL_ID=ca-app-pub-XXX/BBB \
-  --dart-define=PAPERLY_PRO_MONTHLY_ID=paperly_pro_monthly \
-  --dart-define=PAPERLY_PRO_YEARLY_ID=paperly_pro_yearly
+  --dart-define=PDFNOVA_ADMOB_REWARDED_ID=ca-app-pub-XXX/AAA \
+  --dart-define=PDFNOVA_ADMOB_INTERSTITIAL_ID=ca-app-pub-XXX/BBB \
+  --dart-define=PDFNOVA_PRO_MONTHLY_ID=pdf_nova_pro_monthly \
+  --dart-define=PDFNOVA_PRO_YEARLY_ID=pdf_nova_pro_yearly
 ```
 Output: `build/app/outputs/bundle/release/app-release.aab`. An APK for sideload testing:
 `flutter build apk --release --target-platform android-arm64,android-x64 …` → `build/app/outputs/flutter-apk/app-release.apk`.

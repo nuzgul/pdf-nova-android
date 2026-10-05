@@ -1,4 +1,4 @@
-// Paperly backend on Cloudflare Workers (free plan, no card).
+// PDF NOVA backend on Cloudflare Workers (free plan, no card).
 //   App → HTTPS → this Worker → Groq (primary, free) → Cloudflare Workers AI (automatic fallback, same account).
 // Same contract as backend/src/server.ts (docs/CLOUD_SETUP.md): POST /v1/ai/{task}, GET /healthz,
 // GET /v1/convert/capabilities, POST /v1/convert?to=pdf|docx|xlsx|pptx (Adobe PDF Services, when configured).
@@ -8,15 +8,19 @@
 //     GOTENBERG_USER + GOTENBERG_PASSWORD when its basic auth is on. Preferred when set.
 //   PDF → Office (and Office → PDF without Gotenberg): Adobe PDF Services, ADOBE_CLIENT_ID + ADOBE_CLIENT_SECRET
 //     (free tier: 500 documents/month); ADOBE_REGION "eu" keeps files in Adobe's EU region.
-// Nothing is stored; request bodies and document text are never logged.
+// AI and conversion store nothing; request bodies and document text are never logged. Vault Sync (src/vault.ts)
+// stores only ciphertext encrypted on the user's devices, in D1 (binding VAULT_DB). Account routes (src/account.ts,
+// docs/ACCOUNTS.md) verify Firebase ID tokens and keep only the Play entitlement + small prefs per uid in the same D1.
 import contract from "../../prompts.json";
+import { vault, type VaultEnv } from "./vault";
+import { handleAccount, type AccountEnv } from "./account.ts";
 
-interface Env {
+interface Env extends VaultEnv, AccountEnv {
   AI: { run(model: string, input: unknown): Promise<unknown> };
   GROQ_API_KEY?: string;
   GROQ_MODEL?: string; // default openai/gpt-oss-120b
   WORKERS_AI_MODEL?: string; // default @cf/openai/gpt-oss-120b
-  PAPERLY_APP_TOKEN?: string;
+  PDFNOVA_APP_TOKEN?: string;
   MAX_AI_BODY_BYTES?: string;
   ADOBE_CLIENT_ID?: string;
   ADOBE_CLIENT_SECRET?: string;
@@ -122,7 +126,7 @@ async function runTask(env: Env, task: string, payload: string): Promise<{ resul
           // fall through to Workers AI
         }
       }
-      console.log(`[paperly] groq unavailable (${e instanceof Upstream ? e.status : (e as Error).name}) → workers-ai`);
+      console.log(`[pdf-nova] groq unavailable (${e instanceof Upstream ? e.status : (e as Error).name}) → workers-ai`);
     }
   }
   return { result: extractJson(await workersAi(env, system, payload)), via: "workers-ai" };
@@ -232,11 +236,11 @@ async function convert(req: Request, env: Env, url: URL): Promise<Response> {
   const engine = to === "pdf" && gotenbergConfigured(env) ? "libreoffice" : "adobe";
   try {
     const out = engine === "libreoffice" ? await gotenbergConvert(env, file) : await adobeConvert(env, await file.arrayBuffer(), from, to);
-    return new Response(out, { status: 200, headers: { "content-type": MEDIA[to], "cache-control": "no-store", "x-paperly-convert": engine } });
+    return new Response(out, { status: 200, headers: { "content-type": MEDIA[to], "cache-control": "no-store", "x-pdfnova-convert": engine } });
   } catch (e) {
     if (e instanceof Upstream || (e instanceof Error && e.name === "TimeoutError")) {
       const code = e instanceof Upstream ? e.status : 504;
-      console.log(`[paperly] convert ${from}->${to} failed: ${engine} ${code}`);
+      console.log(`[pdf-nova] convert ${from}->${to} failed: ${engine} ${code}`);
       if (!(e instanceof Upstream)) return json(504, { error: "conversion timed out" });
       return json(e.status === 422 ? 422 : e.status === 429 ? 429 : 502, { error: e.status === 429 ? "conversion quota reached" : "conversion failed" });
     }
@@ -266,8 +270,14 @@ export default {
       if (req.method === "GET" && url.pathname === "/v1/convert/capabilities") {
         return (status = 200), json(200, { toPdf: toPdfFormats(env), fromPdf: fromPdfFormats(env), engine: [gotenbergConfigured(env) && "gotenberg-libreoffice", adobeConfigured(env) && "adobe-pdf-services"].filter(Boolean).join("+") });
       }
+      // Vault Sync (end-to-end encrypted; its own device authentication): src/vault.ts
+      const vr = await vault(req, env, url);
+      if (vr) return (status = vr.status), vr;
+      // Optional PDF NOVA account (Firebase ID token verified here): src/account.ts
+      const ar = await handleAccount(req, env, url.pathname);
+      if (ar) return (status = ar.status), ar;
       if (req.method !== "POST") return (status = 405), json(405, { error: "method not allowed" });
-      if (env.PAPERLY_APP_TOKEN && req.headers.get("x-paperly-app-token") !== env.PAPERLY_APP_TOKEN) return (status = 401), json(401, { error: "unauthorized" });
+      if (env.PDFNOVA_APP_TOKEN && req.headers.get("x-pdfnova-app-token") !== env.PDFNOVA_APP_TOKEN) return (status = 401), json(401, { error: "unauthorized" });
       if (!allow(req.headers.get("cf-connecting-ip") ?? "?")) return (status = 429), json(429, { error: "rate limited" });
       if (url.pathname === "/v1/convert") {
         const res = await convert(req, env, url);
@@ -290,14 +300,14 @@ export default {
       const { result, via } = await runTask(env, task, raw);
       status = 200;
       const res = json(200, result);
-      res.headers.set("x-paperly-ai", via);
+      res.headers.set("x-pdfnova-ai", via);
       return res;
     } catch (e) {
       if (e instanceof Refused) return (status = 422), json(422, { error: "refused" });
-      console.log(`[paperly] ${url.pathname} failed: ${(e as Error).name}`); // never log bodies or document text
+      console.log(`[pdf-nova] ${url.pathname} failed: ${(e as Error).name}`); // never log bodies or document text
       return (status = 502), json(502, { error: "upstream failure" });
     } finally {
-      console.log(`[paperly] ${req.method} ${url.pathname} ${status} ${Date.now() - started}ms`);
+      console.log(`[pdf-nova] ${req.method} ${url.pathname} ${status} ${Date.now() - started}ms`);
     }
   },
 };

@@ -1,11 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../database/database.dart';
-import '../design_system/tokens.dart' show PaperlyAccent;
+import '../design_system/tokens.dart' show LightBackground, PdfNovaAccent;
 
 enum ViewerMode { continuous, horizontal, single }
 
-enum ScanQuality { standard, high, max }
+/// Where documents may be processed — the one source of truth behind Settings' "Offline mode" and "Cloud processing"
+/// switches, so they can never both be on. offline: nothing leaves the device, cloud-only tools say why they can't
+/// run. cloud: AI and cloud conversion are allowed (each still asks consent before its first upload).
+enum ProcessingMode { offline, cloud }
+
+/// Page size for new PDFs made from text, images and templates (Settings → Default page format).
+enum DefaultPageFormat { a4, letter }
+
+/// Scan Quality Preset: Fast / Standard / High / Super HD (300 DPI). Higher = sharper, larger files, more memory.
+enum ScanQuality { fast, standard, high, max }
 
 enum CompressionLevel { light, balanced, maximum }
 
@@ -16,8 +25,13 @@ enum SaveTarget { documents, folder, appOnly }
 class AppSettings {
   const AppSettings({
     this.themeMode = ThemeMode.system,
-    this.accent = PaperlyAccent.indigo,
+    this.accent = PdfNovaAccent.crimson,
+    this.lightBackground = LightBackground.standard,
+    this.toolsGrid = false,
     this.appLock = false,
+    this.autoRectify = true,
+    this.processingMode = ProcessingMode.cloud,
+    this.defaultPageFormat = DefaultPageFormat.a4,
     this.signatureAutoSave = false,
     this.defaultSignatureId,
     this.localeCode,
@@ -32,17 +46,27 @@ class AppSettings {
     this.autoPurgeTemp = true,
     this.smartCategories = true,
     this.ttsRate = 1.0,
+    this.ttsVoiceType = 'auto',
     this.nightReading = false,
+    this.readingPaper = 'sepia', // Stitch reading mode opens on sepia paper
     this.lockOrientation = false,
     this.saveTarget = SaveTarget.documents,
     this.saveFolderUri,
     this.saveFolderLabel,
     this.publishedFolder,
+    this.learnedHints = const {},
   });
 
   final ThemeMode themeMode;
-  final PaperlyAccent accent; // interface accent colour (never applied to document content)
+  final PdfNovaAccent accent; // interface accent colour (never applied to document content)
+  final LightBackground lightBackground; // Light theme: app background (never behind document pages)
+  final bool toolsGrid; // Tools tab: icon grid instead of the categorised list
   final bool appLock; // biometric / device-credential lock on launch and when coming back to the app
+  final bool autoRectify; // scanner: find the page edges, straighten and crop automatically
+  final ProcessingMode processingMode;
+  final DefaultPageFormat defaultPageFormat;
+  bool get offlineMode => processingMode == ProcessingMode.offline;
+  bool get cloudProcessing => processingMode == ProcessingMode.cloud;
   final bool signatureAutoSave; // Sign PDF: new signatures go to the vault
   final String? defaultSignatureId; // the vault signature marked as default
   final String? localeCode; // null = follow system
@@ -52,22 +76,30 @@ class AppSettings {
   final String ocrLanguage; // auto | en | fr | ar | es | de | it
   final bool keepScreenAwake;
   final bool onboardingDone;
-  final bool aiConsent; // explicit opt-in before any document text is sent to the Paperly backend
+  final bool aiConsent; // explicit opt-in before any document text is sent to the PDF NOVA backend
   final bool cloudConversionConsent;
   final bool autoPurgeTemp;
   final bool smartCategories; // on-device keyword categorisation
   final double ttsRate;
+  final String ttsVoiceType; // Read Aloud: 'auto' (the system's voice), 'female' or 'male' when the engine says so
   final bool nightReading;
+  final String readingPaper; // reading mode: day | sepia | dusk | oled (display only)
   final bool lockOrientation;
   final SaveTarget saveTarget;
   final String? saveFolderUri; // SaveTarget.folder: the picked folder (content:// tree URI, permission persisted)
   final String? saveFolderLabel; // what the user sees for it, e.g. "Documents/Work"
   final String? publishedFolder; // the Documents/<name> folder last written to (moves files when the name changes)
+  final Set<String> learnedHints; // one-time hints already taught: 'zoom:<tool>', 'more:<tool>', 'liveText'
 
   Map<String, String> toMap() => {
     'themeMode': themeMode.name,
-    'accent': accent.name,
+    'accent2': accent.name, // 'accent' was always written as indigo (the old implicit default): a new key keeps real choices
+    'lightBackground': lightBackground.name,
+    'toolsGrid': '$toolsGrid',
     'appLock': '$appLock',
+    'autoRectify': '$autoRectify',
+    'processingMode': processingMode.name,
+    'defaultPageFormat': defaultPageFormat.name,
     'signatureAutoSave': '$signatureAutoSave',
     'defaultSignatureId': defaultSignatureId ?? '',
     'localeCode': localeCode ?? '',
@@ -82,12 +114,15 @@ class AppSettings {
     'autoPurgeTemp': '$autoPurgeTemp',
     'smartCategories': '$smartCategories',
     'ttsRate': '$ttsRate',
+    'ttsVoiceType': ttsVoiceType,
     'nightReading': '$nightReading',
+    'readingPaper': readingPaper,
     'lockOrientation': '$lockOrientation',
     'saveTarget': saveTarget.name,
     'saveFolderUri': saveFolderUri ?? '',
     'saveFolderLabel': saveFolderLabel ?? '',
     'publishedFolder': publishedFolder ?? '',
+    'learnedHints': learnedHints.join(','),
   };
 
   static AppSettings fromMap(Map<String, String> m) {
@@ -95,8 +130,14 @@ class AppSettings {
     bool b(String k, bool d) => m[k] == null ? d : m[k] == 'true';
     return AppSettings(
       themeMode: pick(ThemeMode.values, m['themeMode'], ThemeMode.system),
-      accent: pick(PaperlyAccent.values, m['accent'], PaperlyAccent.indigo),
+      accent: pick(PdfNovaAccent.values, m['accent2'] ?? (m['accent'] == 'indigo' ? null : m['accent']), PdfNovaAccent.crimson),
+      lightBackground: pick(LightBackground.values, m['lightBackground'], LightBackground.standard),
+      toolsGrid: b('toolsGrid', false),
       appLock: b('appLock', false),
+      autoRectify: b('autoRectify', true),
+      defaultPageFormat: pick(DefaultPageFormat.values, m['defaultPageFormat'], DefaultPageFormat.a4),
+      // Older installs stored a plain offlineMode flag.
+      processingMode: m['processingMode'] != null ? pick(ProcessingMode.values, m['processingMode'], ProcessingMode.cloud) : (b('offlineMode', false) ? ProcessingMode.offline : ProcessingMode.cloud),
       signatureAutoSave: b('signatureAutoSave', false),
       defaultSignatureId: (m['defaultSignatureId'] ?? '').isEmpty ? null : m['defaultSignatureId'],
       localeCode: (m['localeCode'] ?? '').isEmpty ? null : m['localeCode'],
@@ -111,19 +152,27 @@ class AppSettings {
       autoPurgeTemp: b('autoPurgeTemp', true),
       smartCategories: b('smartCategories', true),
       ttsRate: double.tryParse(m['ttsRate'] ?? '') ?? 1.0,
+      ttsVoiceType: m['ttsVoiceType'] ?? 'auto',
       nightReading: b('nightReading', false),
+      readingPaper: m['readingPaper'] ?? 'sepia',
       lockOrientation: b('lockOrientation', false),
       saveTarget: pick(SaveTarget.values, m['saveTarget'], SaveTarget.documents),
       saveFolderUri: (m['saveFolderUri'] ?? '').isEmpty ? null : m['saveFolderUri'],
       saveFolderLabel: (m['saveFolderLabel'] ?? '').isEmpty ? null : m['saveFolderLabel'],
       publishedFolder: (m['publishedFolder'] ?? '').isEmpty ? null : m['publishedFolder'],
+      learnedHints: {...?m['learnedHints']?.split(',').where((k) => k.isNotEmpty)},
     );
   }
 
   AppSettings copyWith({
     ThemeMode? themeMode,
-    PaperlyAccent? accent,
+    PdfNovaAccent? accent,
+    LightBackground? lightBackground,
+    bool? toolsGrid,
     bool? appLock,
+    bool? autoRectify,
+    ProcessingMode? processingMode,
+    DefaultPageFormat? defaultPageFormat,
     bool? signatureAutoSave,
     String? Function()? defaultSignatureId,
     String? Function()? localeCode,
@@ -138,16 +187,24 @@ class AppSettings {
     bool? autoPurgeTemp,
     bool? smartCategories,
     double? ttsRate,
+    String? ttsVoiceType,
     bool? nightReading,
+    String? readingPaper,
     bool? lockOrientation,
     SaveTarget? saveTarget,
     String? Function()? saveFolderUri,
     String? Function()? saveFolderLabel,
     String? publishedFolder,
+    Set<String>? learnedHints,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     accent: accent ?? this.accent,
+    lightBackground: lightBackground ?? this.lightBackground,
+    toolsGrid: toolsGrid ?? this.toolsGrid,
     appLock: appLock ?? this.appLock,
+    autoRectify: autoRectify ?? this.autoRectify,
+    processingMode: processingMode ?? this.processingMode,
+    defaultPageFormat: defaultPageFormat ?? this.defaultPageFormat,
     signatureAutoSave: signatureAutoSave ?? this.signatureAutoSave,
     defaultSignatureId: defaultSignatureId == null ? this.defaultSignatureId : defaultSignatureId(),
     localeCode: localeCode == null ? this.localeCode : localeCode(),
@@ -162,23 +219,31 @@ class AppSettings {
     autoPurgeTemp: autoPurgeTemp ?? this.autoPurgeTemp,
     smartCategories: smartCategories ?? this.smartCategories,
     ttsRate: ttsRate ?? this.ttsRate,
+    ttsVoiceType: ttsVoiceType ?? this.ttsVoiceType,
     nightReading: nightReading ?? this.nightReading,
+    readingPaper: readingPaper ?? this.readingPaper,
     lockOrientation: lockOrientation ?? this.lockOrientation,
     saveTarget: saveTarget ?? this.saveTarget,
     saveFolderUri: saveFolderUri == null ? this.saveFolderUri : saveFolderUri(),
     saveFolderLabel: saveFolderLabel == null ? this.saveFolderLabel : saveFolderLabel(),
     publishedFolder: publishedFolder ?? this.publishedFolder,
+    learnedHints: learnedHints ?? this.learnedHints,
   );
 }
 
 class SettingsRepository {
   SettingsRepository(this._db);
-  final PaperlyDatabase _db;
+  final PdfNovaDatabase _db;
 
   Future<AppSettings> load() async {
     final rows = await _db.select(_db.settings).get();
     return AppSettings.fromMap({for (final r in rows) r.key: r.value});
   }
+
+  /// One extra value in the settings table (not part of [AppSettings]), e.g. the search history.
+  Future<String?> readValue(String key) async => (await (_db.select(_db.settings)..where((t) => t.key.equals(key))).getSingleOrNull())?.value;
+
+  Future<void> writeValue(String key, String value) => _db.into(_db.settings).insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
 
   Future<void> save(AppSettings s) => _db.batch((b) {
     b.insertAllOnConflictUpdate(_db.settings, [for (final e in s.toMap().entries) SettingsCompanion.insert(key: e.key, value: e.value)]);

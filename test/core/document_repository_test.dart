@@ -2,17 +2,17 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/database/database.dart';
-import 'package:paperly/core/files/document_repository.dart';
+import 'package:pdf_nova/core/database/database.dart';
+import 'package:pdf_nova/core/files/document_repository.dart';
 
 void main() {
   late Directory tmp;
-  late PaperlyDatabase db;
+  late PdfNovaDatabase db;
   late DocumentRepository repo;
 
   setUp(() {
-    tmp = Directory.systemTemp.createTempSync('paperly_repo');
-    db = PaperlyDatabase(NativeDatabase.memory());
+    tmp = Directory.systemTemp.createTempSync('pdf_nova_repo');
+    db = PdfNovaDatabase(NativeDatabase.memory());
     repo = DocumentRepository(db, rootOverride: tmp);
   });
   tearDown(() async {

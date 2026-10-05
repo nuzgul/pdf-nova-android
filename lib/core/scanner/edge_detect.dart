@@ -74,22 +74,47 @@ class Quad {
   String toString() => 'Quad($tl $tr $br $bl)';
 }
 
-class Detection {
-  const Detection(this.quad, this.confidence, [this.bend]);
-  final Quad quad;
-  final double confidence; // 0..1 quad score (edge support, contrast, geometry)
-  final List<double>? bend; // how much the sides curve ([coons]); null = straight
+/// A normalised rectangle of the frame: the part of the analysis frame the user can see on screen.
+class NRect {
+  const NRect(this.x0, this.y0, this.x1, this.y1);
+  final double x0, y0, x1, y1;
+  static const full = NRect(0, 0, 1, 1);
+  double get area => (x1 - x0) * (y1 - y0);
+  bool contains(NPoint p, [double margin = 0]) => p.x >= x0 + margin && p.x <= x1 - margin && p.y >= y0 + margin && p.y <= y1 - margin;
+  @override
+  String toString() => 'NRect(${x0.toStringAsFixed(2)} ${y0.toStringAsFixed(2)} ${x1.toStringAsFixed(2)} ${y1.toStringAsFixed(2)})';
 }
 
-/// What to look for. Receipts are long and narrow; cards are small in the frame.
+/// One scored page outline. [confidence] is the scorer's 0..1 value (see [detectCandidates]); [terms] holds the
+/// per-term values behind it, [sides] the per-side evidence (0.5 = completed from the aspect prior, or unseen:
+/// outside the frame), [realSides] how many sides have real edge evidence, [source] which generator made it.
+class Detection {
+  const Detection(this.quad, this.confidence, [this.bend, this.terms, this.sides, this.realSides = 4, this.source = '']);
+  final Quad quad;
+  final double confidence;
+  final List<double>? bend; // how much the sides curve ([coons]); null = straight
+  final Map<String, double>? terms;
+  final List<double>? sides;
+  final int realSides;
+  final String source;
+
+  Detection withOutline(Quad q, List<double>? b) => Detection(q, confidence, b, terms, sides, realSides, source);
+
+  String get termsLine => terms == null ? '' : terms!.entries.map((e) => '${e.key} ${e.value.toStringAsFixed(2)}').join(' ');
+}
+
+/// What to look for. Receipts are long and narrow; cards are small in the frame. [minArea] is a fraction of the
+/// VISIBLE part of the frame; [aspects] are the metric long/short ratios the page is expected to have (A4 1.414,
+/// Letter 1.294, ID-1 1.586; empty = anything).
 class DetectOptions {
-  const DetectOptions({this.minArea = .12, this.maxAspect = 2.4, this.minScore = .42});
-  final double minArea; // fraction of the frame
+  const DetectOptions({this.minArea = .08, this.maxAspect = 2.4, this.minScore = .5, this.aspects = const [1.414, 1.294]});
+  final double minArea;
   final double maxAspect; // long side / short side, in pixels
   final double minScore;
+  final List<double> aspects;
   static const document = DetectOptions();
-  static const receipt = DetectOptions(minArea: .035, maxAspect: 8);
-  static const card = DetectOptions(minArea: .035, maxAspect: 2.2);
+  static const receipt = DetectOptions(minArea: .035, maxAspect: 8, aspects: []);
+  static const card = DetectOptions(minArea: .035, maxAspect: 2.2, aspects: [1.586]);
 }
 
 /// Maps a quad normalised to one camera stream (e.g. the live analysis frame) onto another stream of the same
@@ -104,18 +129,61 @@ Quad mapBetweenStreams(Quad q, double fromAspect, double toAspect) {
   return q.map((p) => NPoint(.5 + (p.x - .5) * from.w / to.w, .5 + (p.y - .5) * from.h / to.h));
 }
 
-/// Samples an 8-bit luminance plane (e.g. camera Y plane with row stride) down to ≈[target] px wide.
-({Uint8List gray, int width, int height}) downsampleLuma(Uint8List plane, int width, int height, int rowStride, {int target = 320}) {
+/// Box-averages an 8-bit luminance plane (e.g. camera Y plane with row stride) down to ≈[target] px wide. With
+/// the camera's [u] and [v] planes (YUV420, [uvPixelStride] 1 planar / 2 interleaved, sampled at half size) a
+/// chroma plane comes along: 128 = neutral, below = warmer (red/yellow), above = bluer; see [chromaFromRgb].
+({Uint8List gray, int width, int height, Uint8List? chroma}) downsampleLuma(
+  Uint8List plane,
+  int width,
+  int height,
+  int rowStride, {
+  int target = 400,
+  Uint8List? u,
+  Uint8List? v,
+  int uvRowStride = 0,
+  int uvPixelStride = 1,
+}) {
   final step = math.max(1, width ~/ target);
-  final w = width ~/ step, h = height ~/ step;
+  final w = width ~/ step, h = height ~/ step, n = step * step;
   final out = Uint8List(w * h);
   for (var y = 0; y < h; y++) {
     final row = y * step * rowStride;
     for (var x = 0; x < w; x++) {
-      out[y * w + x] = plane[row + x * step];
+      var s = 0;
+      for (var dy = 0; dy < step; dy++) {
+        final o = row + dy * rowStride + x * step;
+        for (var dx = 0; dx < step; dx++) {
+          s += plane[o + dx];
+        }
+      }
+      out[y * w + x] = s ~/ n;
     }
   }
-  return (gray: out, width: w, height: h);
+  Uint8List? chroma;
+  if (u != null && v != null && uvRowStride > 0) {
+    chroma = Uint8List(w * h);
+    final uw = (width ~/ 2), uh = (height ~/ 2);
+    for (var y = 0; y < h; y++) {
+      final cy = math.min(uh - 1, (y * step + step ~/ 2) ~/ 2);
+      for (var x = 0; x < w; x++) {
+        final cx = math.min(uw - 1, (x * step + step ~/ 2) ~/ 2);
+        final i = cy * uvRowStride + cx * uvPixelStride;
+        if (i >= u.length || i >= v.length) continue;
+        // Cb − Cr ≈ 0.56·(B−Y) − 0.71·(R−Y): the same sign and roughly the scale of chromaFromRgb's 0.6·(B−R).
+        chroma[y * w + x] = (128 + (u[i] - v[i]) * .5).round().clamp(0, 255);
+      }
+    }
+  }
+  return (gray: out, width: w, height: h, chroma: chroma);
+}
+
+/// The chroma plane [detectDocument] takes, from packed RGB bytes: 128 + 0.6·(B − R).
+Uint8List chromaFromRgb(Uint8List rgb, int w, int h) {
+  final c = Uint8List(w * h);
+  for (var p = 0; p < c.length; p++) {
+    c[p] = (128 + (rgb[p * 3 + 2] - rgb[p * 3]) * .6).round().clamp(0, 255);
+  }
+  return c;
 }
 
 Uint8List _boxBlur(Uint8List src, int w, int h) {
@@ -166,42 +234,1230 @@ int otsuThreshold(Uint8List g) {
   return threshold;
 }
 
-/// Finds the most likely document quadrilateral in a small grayscale image, or null.
-///
-/// Two candidate generators feed one scorer:
-/// 1. **Edges → lines → quads:** Sobel gradients on a blurred frame, a Hough transform where each edge pixel
-///    only votes near its own gradient direction, the strongest lines split into "horizontal-ish" and
-///    "vertical-ish" families, and every pair × pair intersected into a quad. Works on low-contrast backgrounds
-///    and when a finger or clutter breaks the page outline.
-/// 2. **Bright region:** largest bright component after Otsu, corners from its extreme points (the original
-///    detector; good for a white page on a dark desk even with weak edges).
-/// Each quad is scored on edge support along its four sides, inside/outside contrast, corner angles, aspect and
-/// size (`_scoreQuad`); the best one above [DetectOptions.minScore] wins.
-///
-/// With a [hint] (the outline the user saw in the live camera), candidates are penalised by their distance from
-/// it, so a strong printed rule or a table edge can't replace the page the user framed; when no candidate is good
-/// enough the hint itself is returned.
-Detection? detectDocument(Uint8List gray, int w, int h, {DetectOptions options = DetectOptions.document, Quad? hint}) {
-  if (w < 16 || h < 16) return null;
-  final blurred = _boxBlur(_boxBlur(gray, w, h), w, h);
-  final g = _gradients(blurred, w, h);
-  final candidates = <Quad>[..._houghQuads(g, w, h, options)];
-  final region = _regionQuad(blurred, w, h);
-  if (region != null) candidates.add(region);
-  if (hint != null) candidates.add(hint);
-  Quad? best;
-  var bestScore = 0.0, bestRank = 0.0;
-  for (final q in candidates) {
-    final s = _scoreQuad(q, g, blurred, w, h, options);
-    final rank = hint == null ? s : s - 1.5 * q.maxCornerDistance(hint);
-    if (s > 0 && rank > bestRank) {
-      bestRank = rank;
-      bestScore = s;
-      best = q;
+// ───────────────────────────────────────────── preprocessing ─────────────────────────────────────────────
+
+/// Luma with the illumination flattened: each pixel divided by the paper-level background under it (a 1/16-scale
+/// max filter + blur, like the processing stage's _normalizeBackground), so a shadowed page corner and a lamp
+/// gradient no longer hide the page/desk step. Backgrounds far darker than the paper (a black desk) only get the
+/// global gain: they stay dark instead of being lifted to paper white. Paper ends up ≈ 240.
+Uint8List _flatten(Uint8List gray, int w, int h) {
+  const s = 16;
+  final sw = (w + s - 1) ~/ s, sh = (h + s - 1) ~/ s;
+  final small = Float32List(sw * sh);
+  for (var cy = 0; cy < sh; cy++) {
+    for (var cx = 0; cx < sw; cx++) {
+      var sum = 0, n = 0;
+      for (var y = cy * s; y < math.min(h, cy * s + s); y++) {
+        for (var x = cx * s; x < math.min(w, cx * s + s); x++) {
+          sum += gray[y * w + x];
+          n++;
+        }
+      }
+      small[cy * sw + cx] = sum / n;
     }
   }
-  if (best == null || bestScore < options.minScore) return hint == null ? null : Detection(hint, bestScore);
-  return Detection(best, bestScore);
+  Float32List maxF(Float32List a, int r) {
+    final t = Float32List(a.length), o = Float32List(a.length);
+    for (var y = 0; y < sh; y++) {
+      for (var x = 0; x < sw; x++) {
+        var m = 0.0;
+        for (var d = -r; d <= r; d++) {
+          m = math.max(m, a[y * sw + (x + d).clamp(0, sw - 1)]);
+        }
+        t[y * sw + x] = m;
+      }
+    }
+    for (var y = 0; y < sh; y++) {
+      for (var x = 0; x < sw; x++) {
+        var m = 0.0;
+        for (var d = -r; d <= r; d++) {
+          m = math.max(m, t[(y + d).clamp(0, sh - 1) * sw + x]);
+        }
+        o[y * sw + x] = m;
+      }
+    }
+    return o;
+  }
+
+  Float32List blurF(Float32List a) {
+    final o = Float32List(a.length);
+    for (var y = 0; y < sh; y++) {
+      for (var x = 0; x < sw; x++) {
+        var sum = 0.0, n = 0;
+        for (var dy = -1; dy <= 1; dy++) {
+          for (var dx = -1; dx <= 1; dx++) {
+            final yy = y + dy, xx = x + dx;
+            if (yy < 0 || yy >= sh || xx < 0 || xx >= sw) continue;
+            sum += a[yy * sw + xx];
+            n++;
+          }
+        }
+        o[y * sw + x] = sum / n;
+      }
+    }
+    return o;
+  }
+
+  final bg = blurF(blurF(maxF(small, 2)));
+  final sorted = Float32List.fromList(bg)..sort();
+  final paperLum = math.max(sorted[(sorted.length * .9).floor()], 48);
+  final gain = Float32List(bg.length);
+  for (var i = 0; i < bg.length; i++) {
+    final bl = math.max(bg[i], 16);
+    final wLocal = ((bl - .45 * paperLum) / (.2 * paperLum)).clamp(0.0, 1.0);
+    gain[i] = wLocal * 240 / bl + (1 - wLocal) * 240 / paperLum;
+  }
+  final out = Uint8List(w * h);
+  final x0s = Int32List(w), x1s = Int32List(w), txs = Float32List(w);
+  for (var x = 0; x < w; x++) {
+    final fx = ((x + .5) / s - .5).clamp(0.0, sw - 1.0);
+    x0s[x] = fx.floor();
+    x1s[x] = math.min(x0s[x] + 1, sw - 1);
+    txs[x] = fx - x0s[x];
+  }
+  for (var y = 0; y < h; y++) {
+    final fy = ((y + .5) / s - .5).clamp(0.0, sh - 1.0);
+    final y0 = fy.floor(), y1 = math.min(y0 + 1, sh - 1), ty = fy - y0;
+    for (var x = 0; x < w; x++) {
+      final a = gain[y0 * sw + x0s[x]], b = gain[y0 * sw + x1s[x]], c = gain[y1 * sw + x0s[x]], d = gain[y1 * sw + x1s[x]], tx = txs[x];
+      final top = a + (b - a) * tx, bottom = c + (d - c) * tx;
+      out[y * w + x] = (gray[y * w + x] * (top + (bottom - top) * ty)).round().clamp(0, 255);
+    }
+  }
+  return out;
+}
+
+/// Local texture: standard deviation of a 5 × 5 window (integral images). Paper ≈ sensor noise, a laminate or wood
+/// desk is 2–3 × that, text is far above.
+Uint8List _texture(Uint8List f, int w, int h) {
+  final ww = w + 1;
+  final s1 = Int32List(ww * (h + 1)), s2 = Float64List(ww * (h + 1));
+  for (var y = 0; y < h; y++) {
+    var r1 = 0, r2 = 0.0;
+    for (var x = 0; x < w; x++) {
+      final v = f[y * w + x];
+      r1 += v;
+      r2 += v * v;
+      s1[(y + 1) * ww + x + 1] = s1[y * ww + x + 1] + r1;
+      s2[(y + 1) * ww + x + 1] = s2[y * ww + x + 1] + r2;
+    }
+  }
+  final out = Uint8List(w * h);
+  for (var y = 0; y < h; y++) {
+    final y0 = math.max(0, y - 2), y1 = math.min(h - 1, y + 2);
+    for (var x = 0; x < w; x++) {
+      final x0 = math.max(0, x - 2), x1 = math.min(w - 1, x + 2);
+      final n = (x1 - x0 + 1) * (y1 - y0 + 1);
+      final a = (y1 + 1) * ww + x1 + 1, b = y0 * ww + x1 + 1, c = (y1 + 1) * ww + x0, d = y0 * ww + x0;
+      final sum = s1[a] - s1[b] - s1[c] + s1[d], sq = s2[a] - s2[b] - s2[c] + s2[d];
+      final mean = sum / n;
+      out[y * w + x] = math.sqrt(math.max(0, sq / n - mean * mean)).round().clamp(0, 255);
+    }
+  }
+  return out;
+}
+
+class _Grad {
+  _Grad(this.mag, this.angle, this.edge, this.thr, this.tiles);
+  final Uint16List mag;
+  final Uint8List angle; // gradient direction, degrees 0..179 (normal of the edge)
+  final Uint8List edge; // 1 where mag ≥ the local threshold
+  final Int32List thr; // per 32 × 32 tile
+  final int tiles; // tiles per row
+}
+
+/// Sobel gradients with a LOCAL edge threshold: per 32 × 32 tile, max(6, 1.5 × the tile's 75th percentile). A
+/// faint page edge on a quiet light desk is an edge in its own tile even when a keyboard elsewhere in the frame
+/// has gradients ten times stronger (a frame-wide percentile hid it).
+_Grad _gradients(Uint8List b, int w, int h) {
+  final mag = Uint16List(w * h);
+  final ang = Uint8List(w * h);
+  for (var y = 1; y < h - 1; y++) {
+    for (var x = 1; x < w - 1; x++) {
+      final i = y * w + x;
+      final gx = (b[i - w + 1] + 2 * b[i + 1] + b[i + w + 1]) - (b[i - w - 1] + 2 * b[i - 1] + b[i + w - 1]);
+      final gy = (b[i + w - 1] + 2 * b[i + w] + b[i + w + 1]) - (b[i - w - 1] + 2 * b[i - w] + b[i - w + 1]);
+      mag[i] = (gx.abs() + gy.abs()) >> 1; // L1 ≈ magnitude, 0..1020
+      var a = (math.atan2(gy, gx) * 180 / math.pi).round();
+      if (a < 0) a += 180;
+      ang[i] = a % 180;
+    }
+  }
+  const t = 32;
+  final tw = (w + t - 1) ~/ t, th = (h + t - 1) ~/ t;
+  final thr = Int32List(tw * th);
+  final buf = Uint16List(t * t);
+  for (var ty = 0; ty < th; ty++) {
+    for (var tx = 0; tx < tw; tx++) {
+      var n = 0;
+      for (var y = ty * t; y < math.min(h, ty * t + t); y++) {
+        for (var x = tx * t; x < math.min(w, tx * t + t); x++) {
+          buf[n++] = mag[y * w + x];
+        }
+      }
+      final v = buf.sublist(0, n)..sort();
+      thr[ty * tw + tx] = math.max(6, (1.5 * v[(n * .75).floor()]).round());
+    }
+  }
+  final edge = Uint8List(w * h);
+  for (var y = 1; y < h - 1; y++) {
+    final ty = y ~/ t;
+    for (var x = 1; x < w - 1; x++) {
+      if (mag[y * w + x] >= thr[ty * tw + x ~/ t]) edge[y * w + x] = 1;
+    }
+  }
+  return _Grad(mag, ang, edge, thr, tw);
+}
+
+/// Is (x, y) on a thin coloured line drawn on a neutral surface (a pen stroke, a coloured rule, a polygon overlay
+/// in a screenshot)? The strongest chroma within ±2 px along the normal (nx, ny) is far from neutral while both
+/// sides 4-8 px away are neutral. A page edge against a coloured desk keeps its colour on one side and is not one.
+/// Used by the refinement probe only: such a line next to a page edge would pull the snap onto itself.
+bool _colouredLine(Uint8List chroma, int w, int h, double x, double y, double nx, double ny) {
+  int at(double o) => chroma[(y + ny * o).round().clamp(0, h - 1) * w + (x + nx * o).round().clamp(0, w - 1)];
+  var peak = 0;
+  for (var o = -2; o <= 2; o++) {
+    peak = math.max(peak, (at(o.toDouble()) - 128).abs());
+  }
+  if (peak <= 35) return false;
+  bool neutral(double sign) => math.min((at(4 * sign) - 128).abs(), (at(8 * sign) - 128).abs()) < 20;
+  return neutral(1) && neutral(-1);
+}
+
+class _Line {
+  _Line(this.theta, this.rho, this.votes);
+  final int theta; // degrees, normal direction
+  final double rho;
+  final int votes;
+  double get c => math.cos(theta * math.pi / 180);
+  double get s => math.sin(theta * math.pi / 180);
+
+  /// Signed distance of a point from the line (along the normal).
+  double dist(double x, double y) => x * c + y * s - rho;
+  @override
+  String toString() => 'L(θ$theta ρ${rho.round()} v$votes)';
+}
+
+int _angDiff(int a, int b) {
+  final d = (a - b).abs() % 180;
+  return d > 90 ? 180 - d : d;
+}
+
+/// Distance between two near-parallel lines: from the foot of (cx, cy) on [a] to [b]. (Comparing their signed
+/// rhos fails when their normals point opposite ways, e.g. θ 1° and θ 169° for a page turned 10°.)
+double _separation(_Line a, _Line b, double cx, double cy) {
+  final d = a.dist(cx, cy);
+  return b.dist(cx - a.c * d, cy - a.s * d).abs();
+}
+
+/// Hough peaks of the local-threshold edge map: each edge pixel votes ±7° around its own gradient direction;
+/// non-maximum suppression; sorted by votes.
+List<_Line> _houghLines(_Grad g, int w, int h) {
+  final diag = math.sqrt(w * w + h * h).ceil();
+  const nTheta = 180, spread = 7;
+  final nRho = 2 * diag + 1;
+  final acc = Int32List(nTheta * nRho);
+  final cosT = Float64List(nTheta), sinT = Float64List(nTheta);
+  for (var t = 0; t < nTheta; t++) {
+    cosT[t] = math.cos(t * math.pi / 180);
+    sinT[t] = math.sin(t * math.pi / 180);
+  }
+  for (var y = 1; y < h - 1; y++) {
+    for (var x = 1; x < w - 1; x++) {
+      final i = y * w + x;
+      if (g.edge[i] == 0) continue;
+      final a = g.angle[i];
+      for (var d = -spread; d <= spread; d++) {
+        final t = (a + d + nTheta) % nTheta;
+        final r = (x * cosT[t] + y * sinT[t]).round() + diag;
+        acc[t * nRho + r]++;
+      }
+    }
+  }
+  final minVotes = (math.min(w, h) * .08).round();
+  final peaks = <_Line>[];
+  for (var t = 0; t < nTheta; t++) {
+    for (var r = 1; r < nRho - 1; r++) {
+      final v = acc[t * nRho + r];
+      if (v < minVotes) continue;
+      var isMax = true;
+      for (var dt = -3; dt <= 3 && isMax; dt++) {
+        final tt = (t + dt + nTheta) % nTheta;
+        final wrap = (t + dt) < 0 || (t + dt) >= nTheta; // past 180° the sign of rho flips
+        for (var dr = -4; dr <= 4; dr++) {
+          if (dt == 0 && dr == 0) continue;
+          final rr = wrap ? (2 * diag - r) + dr : r + dr;
+          if (rr < 0 || rr >= nRho) continue;
+          final o2 = acc[tt * nRho + rr];
+          if (o2 > v || (o2 == v && (dt < 0 || (dt == 0 && dr < 0)))) {
+            isMax = false;
+            break;
+          }
+        }
+      }
+      if (isMax) peaks.add(_Line(t, (r - diag).toDouble(), v));
+    }
+  }
+  peaks.sort((a, b) => b.votes.compareTo(a.votes));
+  return peaks.length > 80 ? peaks.sublist(0, 80) : peaks;
+}
+
+/// Hough peaks with the ones running inside paper moved to the end: bright on both sides with no step in the
+/// flattened luma, the raw luma (smooth rings only), the chroma or the texture = a printed rule or a text row, not
+/// a page edge. Pages carry many of those, and they out-vote a page's own (bowed, shaded, faint) edges.
+List<_Line> _rankLines(_Frame f, List<_Line> peaks) {
+  final ring = math.max(3.0, f.diag * .03);
+  bool interior(_Line l) {
+    // Clip the line to the frame: points p = (ρ·c, ρ·s) + t·(−s, c).
+    final px = l.rho * l.c, py = l.rho * l.s, dx = -l.s, dy = l.c;
+    var t0 = -1e9, t1 = 1e9;
+    for (final (p, d, lim) in [(px, dx, f.w - 2.0), (py, dy, f.h - 2.0)]) {
+      if (d.abs() < 1e-9) {
+        if (p < 1 || p > lim) return false;
+        continue;
+      }
+      final a = (1 - p) / d, b = (lim - p) / d;
+      t0 = math.max(t0, math.min(a, b));
+      t1 = math.min(t1, math.max(a, b));
+    }
+    if (t1 - t0 < 8) return false;
+    final fa = <double>[], fb = <double>[], ra = <double>[], rb = <double>[], ta = <double>[], tb = <double>[], ca = <double>[], cb = <double>[];
+    for (var k = 0; k < 24; k++) {
+      final t = t0 + (t1 - t0) * (k + .5) / 24, x = px + dx * t, y = py + dy * t;
+      final xa = x + l.c * ring, ya = y + l.s * ring, xb = x - l.c * ring, yb = y - l.s * ring;
+      if (!f.inside(xa, ya) || !f.inside(xb, yb)) continue;
+      final ia = f.idx(xa, ya), ib = f.idx(xb, yb);
+      fa.add(f.flat[ia].toDouble());
+      fb.add(f.flat[ib].toDouble());
+      ra.add(f.rawBlur[ia].toDouble());
+      rb.add(f.rawBlur[ib].toDouble());
+      ta.add(f.tex[ia].toDouble());
+      tb.add(f.tex[ib].toDouble());
+      if (f.chroma != null) {
+        ca.add(f.chroma![ia].toDouble());
+        cb.add(f.chroma![ib].toDouble());
+      }
+    }
+    if (fa.length < 8) return false;
+    final flatA = _median(fa), flatB = _median(fb), texA = _median(ta), texB = _median(tb);
+    if (flatA < 150 || flatB < 150 || (flatA - flatB).abs() >= 8) return false;
+    if (texA <= 12 && texB <= 12 && (_median(ra) - _median(rb)).abs() >= 6) return false;
+    if (ca.length >= 8 && (_median(ca) - _median(cb)).abs() >= 5) return false;
+    return true;
+  }
+
+  final edges = <_Line>[], inner = <_Line>[];
+  for (final l in peaks) {
+    (interior(l) ? inner : edges).add(l);
+  }
+  return [...edges, ...inner];
+}
+
+/// The maps every stage of one frame's detection reads. Built lazily: the live path needs all of them, a
+/// re-score of two quads only some.
+class _Frame {
+  _Frame(this.gray, this.w, this.h, this.chroma, this.visible, this.o, {this.turned = false});
+  final Uint8List gray;
+  final int w, h;
+  final Uint8List? chroma;
+  final NRect visible;
+  final DetectOptions o;
+  final bool turned; // the frame is the camera sensor's, a quarter turn from upright: text runs along the quad's v axis
+  late final double diag = math.sqrt(w * w + h * h);
+  late final Uint8List flat = _flatten(gray, w, h);
+  late final Uint8List blur = _boxBlur(flat, w, h);
+  late final Uint8List rawBlur = _boxBlur(gray, w, h); // 3 × 3 mean of the unflattened luma
+  late final _Grad g = _gradients(blur, w, h);
+  late final Uint8List tex = _texture(flat, w, h);
+  late final Uint8List paper = _paperness();
+  late final List<_Line> lines = _rankLines(this, _houghLines(g, w, h));
+
+  /// "Paperness": bright flattened luma × low texture × near-neutral chroma, 0..255.
+  Uint8List _paperness() {
+    final out = Uint8List(w * h);
+    for (var i = 0; i < out.length; i++) {
+      final b = ((flat[i] - 140) / 90).clamp(0.0, 1.0), t = (1 - tex[i] / 24).clamp(0.0, 1.0);
+      final c = chroma == null ? 1.0 : (1 - (chroma![i] - 128).abs() / 48).clamp(0.0, 1.0);
+      out[i] = (255 * b * t * c).round();
+    }
+    return out;
+  }
+
+  int idx(double x, double y) => y.round().clamp(0, h - 1) * w + x.round().clamp(0, w - 1);
+  bool inside(double x, double y) => x >= 1 && y >= 1 && x <= w - 2 && y <= h - 2;
+
+  /// Ink on paper at pixel [i]: a stroke nearby (texture) in a surround as bright as the paper at [ref] (raw luma,
+  /// so a keyboard's grey key caps, darker than the page under the same light, do not count).
+  bool inkLike(int i, double ref) => tex[i] >= 12 && rawBlur[i] >= 100 && rawBlur[i] >= .85 * ref;
+}
+
+// ───────────────────────────────────────────── candidates ─────────────────────────────────────────────
+
+/// A candidate before scoring: its corners and, for a 3-side completion, which side (index) was inferred.
+class _Cand {
+  _Cand(this.q, this.source, [this.completed = -1, this.completedFound = false]);
+  final Quad q;
+  final String source;
+  final int completed; // side index inferred from the aspect prior (3-side completion), or -1
+  final bool completedFound; // the slide found edge support for it (else it is the bare prior)
+}
+
+NPoint? _meet(_Line a, _Line b, int w, int h) {
+  final det = a.c * b.s - a.s * b.c;
+  if (det.abs() < 1e-6) return null;
+  final x = (a.rho * b.s - b.rho * a.s) / det, y = (b.rho * a.c - a.rho * b.c) / det;
+  final nx = x / w, ny = y / h;
+  if (nx < -.15 || nx > 1.15 || ny < -.15 || ny > 1.15) return null; // a corner may sit outside the frame
+  return NPoint(nx, ny);
+}
+
+/// Two line families (normals near θ and θ + 90°) for the dominant orientation(s) of the Hough peaks: pages on
+/// a desk are usually aligned with the clutter, but a page turned 20–30° on a cluttered desk gets its own pair.
+List<(List<_Line>, List<_Line>)> _families(List<_Line> peaks) {
+  if (peaks.isEmpty) return const [];
+  final fold = List<double>.filled(90, 0);
+  for (final l in peaks.take(60)) {
+    for (var d = -4; d <= 4; d++) {
+      fold[(l.theta + d + 180) % 90] += l.votes * (1 - d.abs() / 6);
+    }
+  }
+  int circ(int a, int b) {
+    final d = (a - b).abs() % 90;
+    return d > 45 ? 90 - d : d;
+  }
+
+  var t1 = 0;
+  for (var t = 1; t < 90; t++) {
+    if (fold[t] > fold[t1]) t1 = t;
+  }
+  final bases = [t1];
+  var t2 = -1;
+  for (var t = 0; t < 90; t++) {
+    if (circ(t, t1) >= 25 && (t2 < 0 || fold[t] > fold[t2])) t2 = t;
+  }
+  if (t2 >= 0 && fold[t2] >= .25 * fold[t1]) bases.add(t2);
+  final out = <(List<_Line>, List<_Line>)>[];
+  for (final b in bases) {
+    final fa = <_Line>[], fb = <_Line>[];
+    for (final l in peaks) {
+      if (_angDiff(l.theta, b) <= 30) {
+        if (fa.length < 16) fa.add(l);
+      } else if (_angDiff(l.theta, b + 90) <= 30) {
+        if (fb.length < 16) fb.add(l);
+      }
+    }
+    // "horizontal" family first (normal nearer 90°: the lines run left-right), to name top/bottom vs left/right.
+    out.add(_angDiff(b, 90) <= 45 ? (fa, fb) : (fb, fa));
+  }
+  return out;
+}
+
+/// Quads from every pair × pair of near-parallel lines in the two families.
+void _houghQuads(_Frame f, List<_Line> horiz, List<_Line> vert, List<_Cand> out) {
+  final w = f.w, h = f.h, cx = w / 2, cy = h / 2;
+  for (var i = 0; i < horiz.length; i++) {
+    for (var j = i + 1; j < horiz.length; j++) {
+      if (_angDiff(horiz[i].theta, horiz[j].theta) > 35 || _separation(horiz[i], horiz[j], cx, cy) < h * .1) continue;
+      for (var k = 0; k < vert.length; k++) {
+        for (var m = k + 1; m < vert.length; m++) {
+          if (_angDiff(vert[k].theta, vert[m].theta) > 35 || _separation(vert[k], vert[m], cx, cy) < w * .08) continue;
+          final a = _meet(horiz[i], vert[k], w, h), b = _meet(horiz[i], vert[m], w, h), c = _meet(horiz[j], vert[m], w, h), d = _meet(horiz[j], vert[k], w, h);
+          if (a == null || b == null || c == null || d == null) continue;
+          out.add(_Cand(Quad.ordered([a, b, c, d]), 'hough'));
+        }
+      }
+    }
+  }
+}
+
+/// Three-side completion: two near-parallel lines of one family plus one crossing line of the other make a "U";
+/// the fourth side is placed from the page-aspect prior (both ways round the crossing line, every expected
+/// ratio), then slid ±20 % to the position with the most edge support, if any. This is how a page whose fourth
+/// side is invisible in luma (white paper on a white desk under flat light) is still found.
+void _completedQuads(_Frame f, List<_Line> pair, List<_Line> cross, List<_Cand> out) {
+  final w = f.w, h = f.h, cx = w / 2, cy = h / 2;
+  final ratios = <double>{
+    for (final r in f.o.aspects) ...[r, 1 / r],
+    if (f.o.aspects.isEmpty) ...[1.414, 1 / 1.414, 1.0],
+  }.toList();
+  final pairN = math.min(pair.length, 10), crossN = math.min(cross.length, 10);
+  for (var i = 0; i < pairN; i++) {
+    for (var j = i + 1; j < pairN; j++) {
+      final a = pair[i], b = pair[j];
+      if (_angDiff(a.theta, b.theta) > 35 || _separation(a, b, cx, cy) < math.min(w, h) * .1) continue;
+      for (var k = 0; k < crossN; k++) {
+        final c = cross[k];
+        final p1 = _meet(a, c, w, h), p2 = _meet(b, c, w, h);
+        if (p1 == null || p2 == null) continue;
+        final x1 = p1.x * w, y1 = p1.y * h, x2 = p2.x * w, y2 = p2.y * h;
+        final len = math.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
+        if (len < math.min(w, h) * .1) continue;
+        // Directions along a and b (perpendicular to their normals), made to agree.
+        var dax = -a.s, day = a.c, dbx = -b.s, dby = b.c;
+        if (dax * dbx + day * dby < 0) (dbx, dby) = (-dbx, -dby);
+        for (final sign in const [1.0, -1.0]) {
+          for (final r in ratios) {
+            final (best, found) = _slideFourthSide(f, x1, y1, x2, y2, dax * sign, day * sign, dbx * sign, dby * sign, len * r);
+            final p4 = NPoint((x1 + dax * sign * best) / w, (y1 + day * sign * best) / h), p3 = NPoint((x2 + dbx * sign * best) / w, (y2 + dby * sign * best) / h);
+            if (p3.x < -.15 || p3.x > 1.15 || p3.y < -.15 || p3.y > 1.15 || p4.x < -.15 || p4.x > 1.15 || p4.y < -.15 || p4.y > 1.15) continue;
+            final q = Quad.ordered([p1, p2, p3, p4]);
+            final pts = q.points;
+            var side = -1;
+            for (var s = 0; s < 4; s++) {
+              final e1 = pts[s], e2 = pts[(s + 1) % 4];
+              if ((e1 == p3 && e2 == p4) || (e1 == p4 && e2 == p3)) side = s;
+            }
+            if (side >= 0) out.add(_Cand(q, 'complete', side, found));
+          }
+        }
+      }
+    }
+  }
+}
+
+/// The distance along the two rails at which the fourth side has the most edge support within ±20 % of the
+/// prior [d0], and whether any position had support; [d0] itself when nothing there looks like an edge.
+(double, bool) _slideFourthSide(_Frame f, double x1, double y1, double x2, double y2, double dax, double day, double dbx, double dby, double d0) {
+  var best = d0, bestSupport = .2, found = false;
+  for (var k = -4; k <= 4; k++) {
+    final d = d0 * (1 + .05 * k);
+    final ax = x1 + dax * d, ay = y1 + day * d, bx = x2 + dbx * d, by = y2 + dby * d;
+    final len = math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
+    if (len < 4) continue;
+    final nx = -(by - ay) / len, ny = (bx - ax) / len;
+    final nDeg = ((math.atan2(ny, nx) * 180 / math.pi).round() + 180) % 180;
+    var hit = 0, n = 0;
+    for (var s = 0; s < 24; s++) {
+      final t = .06 + .88 * s / 23, x = ax + (bx - ax) * t, y = ay + (by - ay) * t;
+      if (!f.inside(x, y)) continue;
+      n++;
+      for (var o = -2; o <= 2; o++) {
+        final i = f.idx(x + nx * o, y + ny * o);
+        if (f.g.edge[i] == 1 && _angDiff(f.g.angle[i], nDeg) <= 25) {
+          hit++;
+          break;
+        }
+      }
+    }
+    if (n < 8) continue;
+    final support = hit / n - .02 * k.abs(); // prefer the prior when support ties
+    if (support > bestSupport) (best, bestSupport, found) = (d, support, true);
+  }
+  return (best, found);
+}
+
+/// Blob candidates: three segmentations (Otsu on the flattened luma, Otsu on paperness, brighter than the local
+/// mean) → the 3 largest components each → convex hull → the 4 most significant hull corners AND the minimum-area
+/// rotated rectangle.
+void _blobQuads(_Frame f, List<_Cand> out) {
+  final w = f.w, h = f.h, n = w * h;
+  final masks = <(String, Uint8List)>[];
+  final tFlat = otsuThreshold(f.blur), tPaper = otsuThreshold(f.paper);
+  final m1 = Uint8List(n), m2 = Uint8List(n), m3 = Uint8List(n);
+  // Local mean of the flattened luma over a window of 1/6 of the frame (integral image).
+  final ww = w + 1;
+  final integral = Int32List(ww * (h + 1));
+  for (var y = 0; y < h; y++) {
+    var row = 0;
+    for (var x = 0; x < w; x++) {
+      row += f.blur[y * w + x];
+      integral[(y + 1) * ww + x + 1] = integral[y * ww + x + 1] + row;
+    }
+  }
+  final r = math.max(8, math.min(w, h) ~/ 6);
+  for (var y = 0; y < h; y++) {
+    final y0 = math.max(0, y - r), y1 = math.min(h - 1, y + r);
+    for (var x = 0; x < w; x++) {
+      final i = y * w + x;
+      m1[i] = f.blur[i] > tFlat ? 1 : 0;
+      m2[i] = f.paper[i] > tPaper ? 1 : 0;
+      final x0 = math.max(0, x - r), x1 = math.min(w - 1, x + r);
+      final cnt = (x1 - x0 + 1) * (y1 - y0 + 1);
+      final sum = integral[(y1 + 1) * ww + x1 + 1] - integral[y0 * ww + x1 + 1] - integral[(y1 + 1) * ww + x0] + integral[y0 * ww + x0];
+      m3[i] = f.blur[i] * cnt > sum * 1.01 ? 1 : 0;
+    }
+  }
+  masks.addAll([('otsu', m1), ('paper', m2), ('local', m3)]);
+  for (final (name, mask) in masks) {
+    for (final blob in _components(mask, w, h)) {
+      final hull = _hull(blob);
+      if (hull.length < 4) continue;
+      NPoint np((double, double) p) => NPoint((p.$1 + .5) / w, (p.$2 + .5) / h);
+      final corners = _fourCorners(hull);
+      if (corners != null) out.add(_Cand(Quad.ordered([for (final p in corners) np(p)]), 'blob-$name'));
+      final rect = _minAreaRect(hull);
+      if (rect != null) out.add(_Cand(Quad.ordered([for (final p in rect) np(p)]), 'rect-$name'));
+    }
+  }
+}
+
+/// Boundary pixels of the (up to 3) largest 4-connected components of [mask] that cover 3–98 % of the frame.
+List<List<(double, double)>> _components(Uint8List mask, int w, int h) {
+  final label = Int32List(w * h);
+  final sizes = <int>[0];
+  final stack = Int32List(w * h);
+  var next = 1;
+  for (var start = 0; start < mask.length; start++) {
+    if (mask[start] == 0 || label[start] != 0) continue;
+    var sp = 0, size = 0;
+    stack[sp++] = start;
+    label[start] = next;
+    while (sp > 0) {
+      final i = stack[--sp];
+      size++;
+      final x = i % w, y = i ~/ w;
+      if (x > 0 && mask[i - 1] == 1 && label[i - 1] == 0) {
+        label[i - 1] = next;
+        stack[sp++] = i - 1;
+      }
+      if (x < w - 1 && mask[i + 1] == 1 && label[i + 1] == 0) {
+        label[i + 1] = next;
+        stack[sp++] = i + 1;
+      }
+      if (y > 0 && mask[i - w] == 1 && label[i - w] == 0) {
+        label[i - w] = next;
+        stack[sp++] = i - w;
+      }
+      if (y < h - 1 && mask[i + w] == 1 && label[i + w] == 0) {
+        label[i + w] = next;
+        stack[sp++] = i + w;
+      }
+    }
+    sizes.add(size);
+    next++;
+  }
+  final order = [for (var l = 1; l < sizes.length; l++) l]..sort((a, b) => sizes[b].compareTo(sizes[a]));
+  final out = <List<(double, double)>>[];
+  for (final l in order.take(3)) {
+    final frac = sizes[l] / (w * h);
+    if (frac < .03 || frac > .98) continue;
+    final pts = <(double, double)>[];
+    for (var i = 0; i < label.length; i++) {
+      if (label[i] != l) continue;
+      final x = i % w, y = i ~/ w;
+      if (x == 0 || y == 0 || x == w - 1 || y == h - 1 || label[i - 1] != l || label[i + 1] != l || label[i - w] != l || label[i + w] != l) pts.add((x.toDouble(), y.toDouble()));
+    }
+    out.add(pts);
+  }
+  return out;
+}
+
+/// Convex hull (Andrew's monotone chain), counter-clockwise in image coordinates.
+List<(double, double)> _hull(List<(double, double)> pts) {
+  if (pts.length < 3) return pts;
+  final p = [...pts]..sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
+  double cross((double, double) o, (double, double) a, (double, double) b) => (a.$1 - o.$1) * (b.$2 - o.$2) - (a.$2 - o.$2) * (b.$1 - o.$1);
+  final lower = <(double, double)>[], upper = <(double, double)>[];
+  for (final q in p) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower.last, q) <= 0) {
+      lower.removeLast();
+    }
+    lower.add(q);
+  }
+  for (final q in p.reversed) {
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper.last, q) <= 0) {
+      upper.removeLast();
+    }
+    upper.add(q);
+  }
+  return [...lower.sublist(0, lower.length - 1), ...upper.sublist(0, upper.length - 1)];
+}
+
+/// The four most significant corners of a convex polygon: vertices are dropped one at a time, always the one
+/// whose triangle with its neighbours is smallest (Visvalingam–Whyatt), until four remain.
+List<(double, double)>? _fourCorners(List<(double, double)> hull) {
+  final v = [...hull];
+  while (v.length > 4) {
+    var worst = 0, worstArea = double.infinity;
+    for (var i = 0; i < v.length; i++) {
+      final a = v[(i + v.length - 1) % v.length], b = v[i], c = v[(i + 1) % v.length];
+      final area = ((b.$1 - a.$1) * (c.$2 - a.$2) - (b.$2 - a.$2) * (c.$1 - a.$1)).abs();
+      if (area < worstArea) (worst, worstArea) = (i, area);
+    }
+    v.removeAt(worst);
+  }
+  return v.length == 4 ? v : null;
+}
+
+/// Minimum-area rectangle around a convex polygon (one side is always flush with a hull edge).
+List<(double, double)>? _minAreaRect(List<(double, double)> hull) {
+  List<(double, double)>? best;
+  var bestArea = double.infinity;
+  for (var i = 0; i < hull.length; i++) {
+    final a = hull[i], b = hull[(i + 1) % hull.length];
+    final len = math.sqrt((b.$1 - a.$1) * (b.$1 - a.$1) + (b.$2 - a.$2) * (b.$2 - a.$2));
+    if (len < 1e-6) continue;
+    final ux = (b.$1 - a.$1) / len, uy = (b.$2 - a.$2) / len;
+    var lo1 = double.infinity, hi1 = -double.infinity, lo2 = double.infinity, hi2 = -double.infinity;
+    for (final p in hull) {
+      final d1 = p.$1 * ux + p.$2 * uy, d2 = -p.$1 * uy + p.$2 * ux;
+      lo1 = math.min(lo1, d1);
+      hi1 = math.max(hi1, d1);
+      lo2 = math.min(lo2, d2);
+      hi2 = math.max(hi2, d2);
+    }
+    final area = (hi1 - lo1) * (hi2 - lo2);
+    if (area < bestArea) {
+      bestArea = area;
+      (double, double) at(double d1, double d2) => (d1 * ux - d2 * uy, d1 * uy + d2 * ux);
+      best = [at(lo1, lo2), at(hi1, lo2), at(hi1, hi2), at(lo1, hi2)];
+    }
+  }
+  return best;
+}
+
+// ───────────────────────────────────────────── scoring ─────────────────────────────────────────────
+
+double _median(List<double> v) {
+  if (v.isEmpty) return double.nan;
+  v.sort();
+  return v[v.length ~/ 2];
+}
+
+/// Evidence for one side of a quad: edge inliers of the side's line on the local-threshold map (consistent
+/// in/out step counts fully, a bare edge half), inliers near each end (for the corners), and the difference
+/// between a ring just outside and just inside (flattened luma, chroma, texture).
+class _Side {
+  double support = .5, contrast = .5, startSupport = .5, endSupport = .5, lumaStep = 0;
+  double inkOut = 0; // share of the outside that looks like ink on paper: the page goes on beyond this side
+  double overrunStart = 0, overrunEnd = 0; // edge inliers on the side's line beyond each end: not a corner there
+  double crossing = 0; // share of samples with an edge running across the side just INSIDE it (the side cuts clutter or text)
+  double lumIn = -1, lumOut = -1, texIn = -1, texOut = -1, rawIn = -1, rawOut = -1; // ring medians (debug)
+  double inkRing = 0; // share of the outside ring that is ink on paper (text rows: the "textured outside" is still page)
+  bool seen = false;
+  bool border = false; // the side runs along the frame border: nothing is known about its outside
+}
+
+/// Share of sample points between two pixel points that have an edge of about the right direction within ±2 px.
+/// null when fewer than 6 samples lie inside the frame.
+double? _lineSupport(_Frame f, double x1, double y1, double x2, double y2, int nDeg, {int k = 12}) {
+  var hit = 0, n = 0;
+  final nx = math.cos(nDeg * math.pi / 180), ny = math.sin(nDeg * math.pi / 180);
+  for (var j = 0; j < k; j++) {
+    final t = (j + .5) / k, x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t;
+    if (!f.inside(x, y)) continue;
+    n++;
+    for (var o = -2; o <= 2; o++) {
+      final q = f.idx(x + nx * o, y + ny * o);
+      if (f.g.edge[q] == 1 && _angDiff(f.g.angle[q], nDeg) <= 25) {
+        hit++;
+        break;
+      }
+    }
+  }
+  return n < 6 ? null : hit / n;
+}
+
+/// Hard geometry gate: convex, corners within 15 % outside the frame, not tiny, not too narrow, corner angles
+/// 60–120°, area at least [DetectOptions.minArea] of the visible frame.
+bool _geometryOk(Quad q, _Frame f) {
+  if (!q.isConvex) return false;
+  for (final p in q.points) {
+    if (p.x < -.15 || p.x > 1.15 || p.y < -.15 || p.y > 1.15) return false;
+  }
+  final area = q.area;
+  if (area < f.o.minArea * f.visible.area || area > 1.3) return false;
+  final p = [for (final n in q.points) (x: n.x * f.w, y: n.y * f.h)];
+  final sides = <double>[];
+  for (var i = 0; i < 4; i++) {
+    final a = p[i], b = p[(i + 1) % 4];
+    sides.add(math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)));
+  }
+  if (sides.reduce(math.min) < math.min(f.w, f.h) * .08) return false;
+  final wAvg = (sides[0] + sides[2]) / 2, hAvg = (sides[1] + sides[3]) / 2;
+  if (math.max(wAvg, hAvg) / math.min(wAvg, hAvg) > f.o.maxAspect) return false;
+  for (var i = 0; i < 4; i++) {
+    final a = p[(i + 3) % 4], b = p[i], c = p[(i + 1) % 4];
+    final v1x = a.x - b.x, v1y = a.y - b.y, v2x = c.x - b.x, v2y = c.y - b.y;
+    final cos = (v1x * v2x + v1y * v2y) / (math.sqrt(v1x * v1x + v1y * v1y) * math.sqrt(v2x * v2x + v2y * v2y));
+    final deg = math.acos(cos.clamp(-1.0, 1.0)) * 180 / math.pi;
+    if (deg < 60 || deg > 120) return false;
+  }
+  return true;
+}
+
+_Side _sideEvidence(_Frame f, List<({double x, double y})> p, int i, double cx, double cy, double paperRef) {
+  final s = _Side();
+  final a = p[i], b = p[(i + 1) % 4];
+  final len = math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
+  if (len < 4) return s;
+  var nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
+  if ((cx - a.x) * nx + (cy - a.y) * ny < 0) (nx, ny) = (-nx, -ny); // inwards
+  final nDeg = ((math.atan2(ny, nx) * 180 / math.pi).round() + 180) % 180;
+  final ring = math.max(3.0, f.diag * .03), loose = math.max(4, (f.diag * .025).round());
+  const k = 32;
+  final found = List<bool>.filled(k, false), nearby = List<bool>.filled(k, false), diffs = Float64List(k), ts = Float64List(k), xs = Float64List(k), ys = Float64List(k);
+  var n = 0;
+  final lumIn = <double>[], lumOut = <double>[], chIn = <double>[], chOut = <double>[], txIn = <double>[], txOut = <double>[], rwIn = <double>[], rwOut = <double>[];
+  var crossing = 0, inkRing = 0;
+  for (var j = 0; j < k; j++) {
+    final t = .05 + .9 * j / (k - 1), x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
+    if (!f.inside(x, y)) continue;
+    var hit = false, across = false, near = false;
+    for (var o = -2; o <= 2; o++) {
+      final q = f.idx(x + nx * o, y + ny * o);
+      if (f.g.edge[q] == 1 && _angDiff(f.g.angle[q], nDeg) <= 25) hit = true;
+    }
+    if (!hit) {
+      for (var o = 3; o <= loose && !near; o++) {
+        for (final sg in const [1, -1]) {
+          final q = f.idx(x + nx * o * sg, y + ny * o * sg);
+          if (f.g.edge[q] == 1 && _angDiff(f.g.angle[q], nDeg) <= 25) near = true;
+        }
+      }
+    }
+    // Edges running across the side 3-5 px INSIDE it: a real page side has paper there (wood grain or cables
+    // outside stop at the paper); a side through text or desk clutter has across-edges on both sides.
+    for (var o = 3; o <= 5 && !across; o++) {
+      final q = f.idx(x + nx * o, y + ny * o);
+      if (f.g.edge[q] == 1 && _angDiff(f.g.angle[q], nDeg) >= 65) across = true;
+    }
+    found[n] = hit;
+    nearby[n] = near;
+    if (across) crossing++;
+    diffs[n] = f.flat[f.idx(x + nx * 3, y + ny * 3)] - f.flat[f.idx(x - nx * 3, y - ny * 3)].toDouble();
+    ts[n] = t;
+    xs[n] = x;
+    ys[n] = y;
+    n++;
+    final xi = x + nx * ring, yi = y + ny * ring, xo = x - nx * ring, yo = y - ny * ring;
+    if (f.inside(xi, yi)) {
+      final q = f.idx(xi, yi);
+      lumIn.add(f.flat[q].toDouble());
+      txIn.add(f.tex[q].toDouble());
+      rwIn.add(f.rawBlur[q].toDouble());
+      if (f.chroma != null) chIn.add(f.chroma![q].toDouble());
+    }
+    if (f.inside(xo, yo)) {
+      final q = f.idx(xo, yo);
+      lumOut.add(f.flat[q].toDouble());
+      txOut.add(f.tex[q].toDouble());
+      rwOut.add(f.rawBlur[q].toDouble());
+      if (f.chroma != null) chOut.add(f.chroma![q].toDouble());
+      if (f.inkLike(q, paperRef)) inkRing++;
+    }
+  }
+  if (n < k * .3) return s; // mostly outside the frame: nothing known either way
+  s.seen = true;
+  s.border = lumOut.length < 4; // the outside ring is off the frame
+  s.crossing = crossing / n;
+  if (lumOut.isNotEmpty) s.inkRing = inkRing / lumOut.length;
+  // Ink on paper beyond the side (text, a rule, as bright as the page's paper): the page continues there.
+  // Several distances, because a side along a text row sees one row phase at any one distance.
+  {
+    final ref = paperRef;
+    var ink = 0, seen = 0;
+    for (var j = 0; j < n; j++) {
+      var any = false, inFrame = false;
+      for (final m in const [.5, 1.0, 1.5, 2.0, 2.5]) {
+        final xm = xs[j] - nx * ring * m, ym = ys[j] - ny * ring * m;
+        if (!f.inside(xm, ym)) break;
+        inFrame = true;
+        if (f.inkLike(f.idx(xm, ym), ref)) {
+          any = true;
+          break;
+        }
+      }
+      if (inFrame) seen++;
+      if (any) ink++;
+    }
+    if (seen >= 6) s.inkOut = ink / seen;
+  }
+  s.lumIn = lumIn.isEmpty ? -1 : _median([...lumIn]);
+  s.lumOut = lumOut.isEmpty ? -1 : _median([...lumOut]);
+  s.rawIn = rwIn.isEmpty ? -1 : _median([...rwIn]);
+  s.rawOut = rwOut.isEmpty ? -1 : _median([...rwOut]);
+  s.texIn = txIn.isEmpty ? -1 : _median([...txIn]);
+  s.texOut = txOut.isEmpty ? -1 : _median([...txOut]);
+  // The side's line continued 4-16 % of its length past each end.
+  final ux = (b.x - a.x) / len, uy = (b.y - a.y) / len;
+  s.overrunStart = _lineSupport(f, a.x - ux * len * .16, a.y - uy * len * .16, a.x - ux * len * .04, a.y - uy * len * .04, nDeg) ?? 0;
+  s.overrunEnd = _lineSupport(f, b.x + ux * len * .04, b.y + uy * len * .04, b.x + ux * len * .16, b.y + uy * len * .16, nDeg) ?? 0;
+  var pos = 0, neg = 0;
+  for (var j = 0; j < n; j++) {
+    if (diffs[j] >= 4) pos++;
+    if (diffs[j] <= -4) neg++;
+  }
+  final sign = pos >= neg ? 1 : -1;
+  var sum = 0.0, startSum = 0.0, endSum = 0.0, startN = 0, endN = 0;
+  for (var j = 0; j < n; j++) {
+    final consistent = diffs[j].abs() >= 4 && diffs[j].sign == sign;
+    final v = found[j] ? (consistent ? 1.0 : .5) : (nearby[j] ? .7 : 0.0);
+    sum += v;
+    if (ts[j] < .3) {
+      startSum += v;
+      startN++;
+    }
+    if (ts[j] > .7) {
+      endSum += v;
+      endN++;
+    }
+  }
+  s.support = sum / n;
+  s.startSupport = startN == 0 ? .5 : startSum / startN;
+  s.endSupport = endN == 0 ? .5 : endSum / endN;
+  if (lumIn.length >= 4 && lumOut.length >= 4) {
+    final luma = _median(lumIn) - _median(lumOut);
+    s.lumaStep = luma;
+    // The flattening equalises a light desk with the paper (both become the local background): the raw luma
+    // keeps that 10-20 level step, at a lower weight because it also carries shading.
+    final raw = s.texIn <= 12 && s.texOut <= 12 ? (s.rawIn - s.rawOut).abs() : 0.0;
+    final chroma = chIn.length >= 4 && chOut.length >= 4 ? (_median(chIn) - _median(chOut)).abs() : 0.0;
+    // Texture outside vs smooth inside says "desk out, paper in" only when the textured outside is not ink on
+    // paper (a text row beyond a side that runs through the page's margin).
+    final texture = math.max(0.0, _median(txOut) - _median(txIn)) * (1 - s.inkRing / .3).clamp(0.0, 1.0);
+    // A flattened step with no raw step at all under it (or one the other way) is the flattening's own halo around
+    // a bright object on a dark desk (the background estimate dips next to it), not a page edge.
+    final confirmed = s.rawIn < 0 || s.rawOut < 0 ? 1.0 : (((s.rawIn - s.rawOut) * luma.sign) / 2).clamp(0.0, 1.0);
+    // Ink just inside and smooth paper as bright as the page's just outside: the side runs along a text row or a
+    // heading inside the page (its top margin beyond), and that step is the text's, not the page's edge.
+    final textEdge = luma < 0 && s.texIn > 12 && s.texOut <= 12 && s.rawOut >= .95 * paperRef;
+    s.contrast = [textEdge ? 0.0 : luma.abs() / 30 * confirmed, raw / 40, chroma / 14, texture / 6].reduce(math.max).clamp(0.0, 1.0);
+  }
+  return s;
+}
+
+/// Metric width / height of the page from its outline (Zhang & He 2007; same maths as scan_processing's
+/// pageAspect, kept here so the scorer has no dependency on the processing stage). Null when not computable.
+double? _metricAspect(Quad q, int w, int h) {
+  List<double> m(NPoint p) => [p.x * (w - 1), p.y * (h - 1), 1];
+  List<double> cross(List<double> a, List<double> b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  double dot(List<double> a, List<double> b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  final m1 = m(q.tl), m2 = m(q.tr), m3 = m(q.bl), m4 = m(q.br);
+  final k2 = dot(cross(m1, m4), m3) / dot(cross(m2, m4), m3);
+  final k3 = dot(cross(m1, m4), m2) / dot(cross(m3, m4), m2);
+  final n2 = [for (var i = 0; i < 3; i++) k2 * m2[i] - m1[i]];
+  final n3 = [for (var i = 0; i < 3; i++) k3 * m3[i] - m1[i]];
+  final u0 = (w - 1) / 2, v0 = (h - 1) / 2, long = math.max(w, h).toDouble();
+  var f = .75 * long;
+  final den = n2[2] * n3[2];
+  if (den.abs() > 1e-9) {
+    final f2 = -((n2[0] * n3[0] - (n2[0] * n3[2] + n2[2] * n3[0]) * u0 + n2[2] * n3[2] * u0 * u0) + (n2[1] * n3[1] - (n2[1] * n3[2] + n2[2] * n3[1]) * v0 + n2[2] * n3[2] * v0 * v0)) / den;
+    if (f2 > 0 && math.sqrt(f2) > .3 * long && math.sqrt(f2) < 3 * long) f = math.sqrt(f2);
+  }
+  double len2(List<double> n) {
+    final x = (n[0] - u0 * n[2]) / f, y = (n[1] - v0 * n[2]) / f;
+    return x * x + y * y + n[2] * n[2];
+  }
+
+  final r = math.sqrt(len2(n2) / len2(n3));
+  return r.isFinite && r > 0 ? r : null;
+}
+
+/// Cheap pre-score: soft-min over the sides of the edge inliers along each (completed side 0.5, unseen 0.45).
+double _quickSupport(_Frame f, _Cand cand) {
+  final p = [for (final n in cand.q.points) (x: n.x * f.w, y: n.y * f.h)];
+  var sum = 0.0, min = 1.0;
+  for (var i = 0; i < 4; i++) {
+    final a = p[i], b = p[(i + 1) % 4];
+    final nDeg = ((math.atan2(b.x - a.x, -(b.y - a.y)) * 180 / math.pi).round() + 360) % 180;
+    final sup = i == cand.completed ? .5 : (_lineSupport(f, a.x + (b.x - a.x) * .05, a.y + (b.y - a.y) * .05, a.x + (b.x - a.x) * .95, a.y + (b.y - a.y) * .95, nDeg, k: 24) ?? .45);
+    sum += sup;
+    min = math.min(min, sup);
+  }
+  final mean = sum / 4;
+  return mean - .5 * (mean - min);
+}
+
+/// 0..1 plausibility of [cand] as the document in this frame, with every term (null = rejected by geometry).
+///
+/// Terms: `sides` = soft-min over the four sides of (0.6 × edge inliers of the side's line + 0.4 × outside-vs-
+/// inside difference); `interior` = 1 − dark-pixel share penalty − penalty for region boundaries (strong lines
+/// with a luma step, not thin rules) crossing the interior; `text` = ink arranged in rows parallel to the top side
+/// (0.5 for a blank page); `corner` = inliers near each corner on both sides; `geometry` = right-ish corner angles
+/// and a metric aspect near a paper ratio; `fill` = covers at least a quarter of the visible frame. Combined as the
+/// weighted mean minus half its distance to the weaker of `sides` and `interior`, so one invisible side does not
+/// veto a page whose other cues are strong, but a quad that is bright and big yet full of clutter cannot win.
+Detection? _score(_Frame f, _Cand cand) {
+  final q = cand.q;
+  if (!_geometryOk(q, f)) return null;
+  final w = f.w, h = f.h;
+  final p = [for (final n in q.points) (x: n.x * w, y: n.y * h)];
+  final cx = p.fold(0.0, (s, e) => s + e.x) / 4, cy = p.fold(0.0, (s, e) => s + e.y) / 4;
+
+  // Interior: a grid of samples through the homography, 5 % inside the outline.
+  final hm = Homography.of(q);
+  const g = 20;
+  final lum = <double>[], raw = <double>[];
+  final rowInk = List<int>.filled(g, 0), rowN = List<int>.filled(g, 0), colInk = List<int>.filled(g, 0);
+  final samples = <(int, int, double, int)>[]; // (row, column, flattened luma, pixel index)
+  for (var j = 0; j < g; j++) {
+    for (var i = 0; i < g; i++) {
+      final m = hm.map(.05 + .9 * (i + .5) / g, .05 + .9 * (j + .5) / g);
+      final x = m.x * w, y = m.y * h;
+      if (!f.inside(x, y)) continue;
+      final q = f.idx(x, y), v = f.flat[q].toDouble();
+      lum.add(v);
+      raw.add(f.rawBlur[q].toDouble());
+      samples.add((j, i, v, q));
+    }
+  }
+  var interior = .5, text = .5, layout = .5, paperRef = 255.0;
+  if (lum.length >= 20) {
+    // Dark = below half the paper level (the 75th percentile: text and photos are a minority of a page; a quad
+    // that is half desk would make the desk its own median and see nothing dark).
+    final paper = ([...lum]..sort())[(lum.length * .75).floor()];
+    paperRef = ([...raw]..sort())[(raw.length * .75).floor()]; // the page's paper level (raw luma)
+    var dark = 0;
+    for (final (j, i, v, q) in samples) {
+      // Rows run along the text lines: the quad's u axis upright, its v axis in a sideways (sensor) frame.
+      final (row, col) = f.turned ? (i, j) : (j, i);
+      rowN[row]++;
+      if (v < .5 * paper) dark++;
+      if (f.inkLike(q, paperRef)) {
+        rowInk[row]++;
+        colInk[col]++;
+      }
+    }
+    // Printed pages have their text centred left-right: the ink's first and last columns are about as far from
+    // the sides. A page-plus-desk-strip quad has all its ink on one side.
+    var first = -1, last = -1;
+    for (var i = 0; i < g; i++) {
+      if (colInk[i] < 2) continue;
+      if (first < 0) first = i;
+      last = i;
+    }
+    if (first >= 0) layout = (1 - (((first - (g - 1 - last)).abs() / g) - .1) / .25).clamp(0.0, 1.0);
+    final darkShare = dark / lum.length;
+    var inkRows = 0, anyInk = 0;
+    for (var j = 0; j < g; j++) {
+      if (rowN[j] == 0) continue;
+      final fr = rowInk[j] / rowN[j];
+      if (fr > 0) anyInk++;
+      if (fr > .03 && fr < .6) inkRows++;
+    }
+    // Ink in rows is a (weak) vote for a page; a blank page is neutral, never below it.
+    text = anyInk == 0 ? .5 : .5 + .5 * (inkRows / (.35 * g)).clamp(0.0, 1.0);
+    interior = 1 - ((darkShare - .06) / .3).clamp(0.0, 1.0);
+  }
+
+  final sides = [for (var i = 0; i < 4; i++) _sideEvidence(f, p, i, cx, cy, paperRef)];
+  final ev = <double>[];
+  var real = 0;
+  for (var i = 0; i < 4; i++) {
+    final s = sides[i];
+    // A side outside the frame, or running along its border (a screenshot's inset, a page cut by the frame),
+    // has no evidence either way (0.45: a little below a completed side's prior).
+    final known = s.seen && !s.border;
+    var e = known ? .6 * s.support + .4 * s.contrast : .45;
+    if (i == cand.completed) {
+      // From the aspect prior: 0.4 bare, at least 0.45 when the slide found some edge support for it.
+      e = cand.completedFound ? math.max(.45, e) : .4;
+    } else if (known) {
+      real++;
+    }
+    // Ink beyond the side: a line inside a page (a text row, a completed side through the text), not an edge.
+    e *= 1 - ((s.inkOut - .25) / .3).clamp(0.0, 1.0);
+    // Edges running across the side: the side cuts through clutter (cables, keys) or through text.
+    e *= 1 - ((s.crossing - .1) / .3).clamp(0.0, 1.0);
+    // Both neighbouring sides' lines go on past this side's ends: the page goes on too (a half-page quad whose
+    // "side" is a blank band between paragraphs).
+    final prev = sides[(i + 3) % 4], next = sides[(i + 1) % 4];
+    final through = math.min(prev.border ? 0.0 : prev.overrunEnd, next.border ? 0.0 : next.overrunStart);
+    e *= 1 - ((through - .3) / .5).clamp(0.0, 1.0);
+    ev.add(e);
+  }
+  final evMean = ev.reduce((a, b) => a + b) / 4, evMin = ev.reduce(math.min);
+  final sideTerm = evMean - .5 * (evMean - evMin);
+
+  // Corners: inliers on both sides near each corner (unseen corner = neutral).
+  var cornerSum = 0.0;
+  for (var i = 0; i < 4; i++) {
+    final c = q.points[i];
+    if (c.x < 0 || c.x > 1 || c.y < 0 || c.y > 1) {
+      cornerSum += .5;
+      continue;
+    }
+    // Inliers on both sides near the corner; a side line that goes on past the corner means the page does too.
+    final before = sides[(i + 3) % 4], after = sides[i];
+    final b = before.border ? .5 : before.endSupport, a = after.border ? .5 : after.startSupport;
+    cornerSum += ((b + a) / 2 - .5 * math.max(before.border ? 0 : before.overrunEnd, after.border ? 0 : after.overrunStart)).clamp(0.0, 1.0);
+  }
+  final corner = cornerSum / 4;
+
+  // Geometry priors.
+  var worstAngle = 0.0;
+  for (var i = 0; i < 4; i++) {
+    final a = p[(i + 3) % 4], b = p[i], c = p[(i + 1) % 4];
+    final v1x = a.x - b.x, v1y = a.y - b.y, v2x = c.x - b.x, v2y = c.y - b.y;
+    final cos = (v1x * v2x + v1y * v2y) / (math.sqrt(v1x * v1x + v1y * v1y) * math.sqrt(v2x * v2x + v2y * v2y));
+    worstAngle = math.max(worstAngle, (math.acos(cos.clamp(-1.0, 1.0)) * 180 / math.pi - 90).abs());
+  }
+  final angle = (1 - worstAngle / 45).clamp(0.0, 1.0);
+  var aspect = .7;
+  if (f.o.aspects.isNotEmpty) {
+    final r = _metricAspect(q, w, h);
+    if (r != null) {
+      var dev = double.infinity;
+      for (final a in f.o.aspects) {
+        dev = math.min(dev, math.min((math.log(r / a)).abs(), (math.log(r * a)).abs()));
+      }
+      aspect = (1 - dev / .5).clamp(0.0, 1.0);
+    }
+  }
+  final geometry = .5 * angle + .5 * aspect;
+  final fill = (q.area / (.25 * f.visible.area)).clamp(0.0, 1.0);
+
+  const wSides = 3.0, wInterior = 2.0, wCorner = 1.0, wGeometry = 1.0, wFill = 1.0, wText = .5, wLayout = 1.0;
+  final mean =
+      (wSides * sideTerm + wInterior * interior + wCorner * corner + wGeometry * geometry + wFill * fill + wText * text + wLayout * layout) /
+      (wSides + wInterior + wCorner + wGeometry + wFill + wText + wLayout);
+  final score = (mean - .5 * (mean - math.min(sideTerm, interior))).clamp(0.0, 1.0);
+  final terms = <String, double>{
+    'sides': sideTerm,
+    'interior': interior,
+    'corner': corner,
+    'geometry': geometry,
+    'fill': fill,
+    'text': text,
+    'layout': layout,
+    for (var i = 0; i < 4; i++) 's$i': sides[i].seen ? sides[i].support : -1,
+    for (var i = 0; i < 4; i++) 'c$i': sides[i].seen ? sides[i].contrast : -1,
+    for (var i = 0; i < 4; i++) 'k$i': sides[i].inkOut,
+    for (var i = 0; i < 4; i++) 'o$i': math.max(sides[i].overrunStart, sides[i].overrunEnd),
+    for (var i = 0; i < 4; i++) 'x$i': sides[i].crossing,
+    for (var i = 0; i < 4; i++) 'li$i': sides[i].lumIn,
+    for (var i = 0; i < 4; i++) 'lo$i': sides[i].lumOut,
+    for (var i = 0; i < 4; i++) 'ti$i': sides[i].texIn,
+    for (var i = 0; i < 4; i++) 'to$i': sides[i].texOut,
+    for (var i = 0; i < 4; i++) 'ri$i': sides[i].rawIn,
+    for (var i = 0; i < 4; i++) 'ro$i': sides[i].rawOut,
+    for (var i = 0; i < 4; i++) 'ir$i': sides[i].inkRing,
+    for (var i = 0; i < 4; i++) 'b$i': sides[i].border ? 1 : 0,
+  };
+  return Detection(q, score, null, terms, ev, real, cand.source);
+}
+
+// ───────────────────────────────────────────── detection ─────────────────────────────────────────────
+
+/// Everything one detection pass produced: the ranked outlines (best first; [best] is the first one when it
+/// clears [DetectOptions.minScore]), how many quads were scored, and the stage timings in ms.
+class DetectResult {
+  const DetectResult(this.ranked, this.best, this.candidates, this.timing);
+  final List<Detection> ranked;
+  final Detection? best;
+  final int candidates;
+  final Map<String, int> timing;
+  static const empty = DetectResult([], null, 0, {});
+}
+
+/// Finds the most likely document quadrilateral in a small grayscale image, or null: [detectCandidates]' best.
+Detection? detectDocument(
+  Uint8List gray,
+  int w,
+  int h, {
+  DetectOptions options = DetectOptions.document,
+  Quad? hint,
+  double hintConfidence = 0,
+  Uint8List? chroma,
+  List<Quad> seeds = const [],
+  NRect visible = NRect.full,
+}) => detectCandidates(gray, w, h, options: options, hint: hint, hintConfidence: hintConfidence, chroma: chroma, seeds: seeds, visible: visible).best;
+
+/// The multi-cue page detector. [gray] is a few hundred px wide (the live analysis frame or a small copy of a
+/// photo), [chroma] its optional chroma plane ([downsampleLuma], [chromaFromRgb]), [visible] the part of it the
+/// user sees (sizes and the fill prior are relative to it). [turned]: the frame is a quarter turn from upright (the
+/// live camera's sensor frame), so the text-row and centred-text priors run along the quad's other axis.
+///
+/// 1. Preprocessing: illumination flattening, Sobel gradients with a local edge threshold, texture, paperness.
+/// 2. Candidates, tagged by source: Hough line pairs of the two dominant orientations; blobs of three
+///    segmentations (hull corners and min-area rectangles); three-side completions from the page-aspect prior;
+///    [seeds] (the tracker's previous leaders).
+/// 3. Scoring ([_score]): per-side edge support and outside/inside difference, interior paperness and crossing
+///    boundaries, text rows, corner support, geometry priors, fill.
+///
+/// [hint] (the outline the user saw in the live camera) is a prior, not a candidate: with [hintConfidence] ≥ 0.6
+/// candidates are ranked by score − 0.5·min(distance to the hint, 0.15); it is never returned itself, and a frame
+/// where nothing reaches minScore yields no detection (the crop editor then opens with the full frame).
+DetectResult detectCandidates(
+  Uint8List gray,
+  int w,
+  int h, {
+  DetectOptions options = DetectOptions.document,
+  Quad? hint,
+  double hintConfidence = 0,
+  Uint8List? chroma,
+  List<Quad> seeds = const [],
+  NRect visible = NRect.full,
+  bool turned = false,
+  int keep = 5,
+  void Function(Quad q, String source, Detection? scored)? trace, // every generated quad: scored, or null when rejected by geometry or a duplicate (source + '+dup')
+}) {
+  if (w < 16 || h < 16) return DetectResult.empty;
+  final sw = Stopwatch()..start();
+  final timing = <String, int>{};
+  final f = _Frame(gray, w, h, chroma != null && chroma.length == w * h ? chroma : null, visible, options, turned: turned);
+  f.lines;
+  f.paper;
+  timing['maps'] = sw.elapsedMilliseconds;
+  final cands = <_Cand>[];
+  for (final (horiz, vert) in _families(f.lines)) {
+    _houghQuads(f, horiz, vert, cands);
+    _completedQuads(f, horiz, vert, cands);
+    _completedQuads(f, vert, horiz, cands);
+  }
+  timing['lines'] = sw.elapsedMilliseconds - timing['maps']!;
+  _blobQuads(f, cands);
+  for (final s in seeds) {
+    cands.add(_Cand(Quad.ordered(s.points), 'seed'));
+  }
+  timing['blobs'] = sw.elapsedMilliseconds - timing['maps']! - timing['lines']!;
+  // Dedupe on a 1 % grid, gate on geometry, keep the 120 with the best edge support (soft-min over the sides), score.
+  final seen = <int>{};
+  final quick = <(double, _Cand)>[];
+  for (final c in cands) {
+    var key = 17;
+    for (final p in c.q.points) {
+      key = key * 1000003 + (p.x * 100).round() * 1009 + (p.y * 100).round();
+    }
+    if (!seen.add(key)) {
+      trace?.call(c.q, '${c.source}+dup', null);
+      continue;
+    }
+    if (!_geometryOk(c.q, f)) {
+      trace?.call(c.q, c.source, null);
+      continue;
+    }
+    quick.add((c.source == 'seed' || c.source.startsWith('blob') || c.source.startsWith('rect') ? 2.0 : _quickSupport(f, c), c));
+  }
+  quick.sort((a, b) => b.$1.compareTo(a.$1));
+  final scored = <Detection>[];
+  for (final (_, c) in quick.take(120)) {
+    final d = _score(f, c);
+    trace?.call(c.q, c.source, d);
+    if (d != null) scored.add(d);
+  }
+  final usePrior = hint != null && hintConfidence >= .6;
+  double rank(Detection d) => usePrior ? d.confidence - .5 * math.min(d.quad.maxCornerDistance(hint), .15) : d.confidence;
+  scored.sort((a, b) => rank(b).compareTo(rank(a)));
+  // Near-duplicates (within 2 %) of a better-ranked outline are dropped from the ranking.
+  final ranked = <Detection>[];
+  for (final d in scored) {
+    if (ranked.any((r) => r.quad.maxCornerDistance(d.quad) < .02)) continue;
+    ranked.add(d);
+    if (ranked.length == keep) break;
+  }
+  timing['score'] = sw.elapsedMilliseconds - timing['maps']! - timing['lines']! - timing['blobs']!;
+  timing['total'] = sw.elapsedMilliseconds;
+  final best = ranked.isNotEmpty && ranked.first.confidence >= options.minScore ? ranked.first : null;
+  return DetectResult(ranked, best, seen.length, timing);
+}
+
+/// Scores an outline on a frame it was not generated on (the refinement guard: refined vs original at work
+/// resolution). Null when it fails the geometry gate.
+Detection? scoreOutline(Uint8List gray, int w, int h, Quad q, {DetectOptions options = DetectOptions.document, Uint8List? chroma}) =>
+    _score(_Frame(gray, w, h, chroma != null && chroma.length == w * h ? chroma : null, NRect.full, options), _Cand(q, 'rescore'));
+
+/// Debug view of the preprocessing: the flattened luma, the edge map, the paperness and the Otsu segmentation
+/// on the flattened luma, each w × h bytes.
+({Uint8List flat, Uint8List edge, Uint8List paper, Uint8List segmentation, List<({int theta, double rho, int votes})> lines}) detectionMaps(Uint8List gray, int w, int h, {Uint8List? chroma}) {
+  final f = _Frame(gray, w, h, chroma, NRect.full, DetectOptions.document);
+  final t = otsuThreshold(f.blur);
+  final seg = Uint8List(w * h);
+  for (var i = 0; i < seg.length; i++) {
+    seg[i] = f.blur[i] > t ? 255 : 0;
+  }
+  return (flat: f.flat, edge: f.g.edge, paper: f.paper, segmentation: seg, lines: [for (final l in f.lines) (theta: l.theta, rho: l.rho, votes: l.votes)]);
 }
 
 /// Projective map from the unit square onto a quad in normalised image coordinates (Heckbert 1989):
@@ -292,80 +1548,133 @@ PageOutline subOutline(Quad quad, List<double>? bend, double u0, double u1) {
   return PageOutline(sub, b);
 }
 
-/// Finds where the page meets the background across a side, in a lightly blurred grayscale image.
-class _EdgeProbe {
-  _EdgeProbe(Uint8List gray, this.w, this.h) : g = _boxBlur(gray, w, h);
-  final Uint8List g;
-  final int w, h;
-  final _in = List<double>.filled(7, 0), _out = List<double>.filled(7, 0);
+// ───────────────────────────────────────────── refinement ─────────────────────────────────────────────
 
-  double at(double x, double y) {
+/// Finds where the page meets the background across a side, in a lightly blurred, illumination-flattened
+/// grayscale image.
+class _EdgeProbe {
+  _EdgeProbe(Uint8List gray, this.w, this.h, [this.chroma]) : g = _boxBlur(_flatten(gray, w, h), w, h), r = _boxBlur(gray, w, h);
+  final Uint8List g; // flattened: shadows and lamp gradients removed
+  final Uint8List r; // raw: a light desk's faint step survives here
+  final Uint8List? chroma; // drawn coloured lines are skipped as edge positions
+  final int w, h;
+  final _in = List<double>.filled(7, 0), _out = List<double>.filled(7, 0), _rin = List<double>.filled(7, 0), _rout = List<double>.filled(7, 0);
+
+  double at(double x, double y, [Uint8List? plane]) {
+    final g = plane ?? this.g;
     final x0 = x.floor().clamp(0, w - 2), y0 = y.floor().clamp(0, h - 2);
     final fx = (x - x0).clamp(0.0, 1.0), fy = (y - y0).clamp(0.0, 1.0);
     final i = y0 * w + x0;
     return (g[i] * (1 - fx) + g[i + 1] * fx) * (1 - fy) + (g[i + w] * (1 - fx) + g[i + w + 1] * fx) * fy;
   }
 
-  /// Offset along the outward normal (nx, ny) from (sx, sy), within ±[reach] px, of the page edge; null without
-  /// clear evidence. A page edge separates two even regions: of 7 pixels just inside, the second-darkest is still
-  /// brighter than the second-brightest of 7 just outside. One stray pixel (noise, wood grain, a speck) is ignored;
-  /// a printed rule near the edge has paper beyond it and fails.
-  double? edgeAt(double sx, double sy, double nx, double ny, int reach) {
+  /// Offset along the outward normal (nx, ny) from (sx, sy), within ±[reach] px, of the page edge, and the step
+  /// there; null without clear evidence. A page edge separates two even regions: of 7 pixels just inside, the
+  /// second-darkest is still brighter than the second-brightest of 7 just outside. One stray pixel (noise, wood
+  /// grain, a speck) is ignored; a printed rule near the edge has paper beyond it and fails.
+  (double, double)? edgeAt(double sx, double sy, double nx, double ny, int reach) {
     var best = 0.0, from = 0, to = 0;
     for (var d = -reach; d <= reach; d++) {
       final ex = sx + nx * d, ey = sy + ny * d;
       if (ex + nx * 9 < 0 || ey + ny * 9 < 0 || ex + nx * 9 > w - 1 || ey + ny * 9 > h - 1) continue; // beyond the photo
+      if (chroma != null && _colouredLine(chroma!, w, h, ex, ey, nx, ny)) continue;
       for (var o = 2; o <= 8; o++) {
         _in[o - 2] = at(ex - nx * o, ey - ny * o);
         _out[o - 2] = at(ex + nx * o, ey + ny * o);
+        _rin[o - 2] = at(ex - nx * o, ey - ny * o, r);
+        _rout[o - 2] = at(ex + nx * o, ey + ny * o, r);
       }
       _in.sort();
       _out.sort();
-      final step = _in[1] - _out[5];
+      _rin.sort();
+      _rout.sort();
+      final step = math.max(_in[1] - _out[5], _rin[1] - _rout[5]);
       if (step > best + .5) {
         (best, from, to) = (step, d, d);
       } else if (step >= best - .5 && d == to + 1) {
         to = d; // plateau of equally good positions: take its middle
       }
     }
-    return best >= 10 ? (from + to) / 2 : null;
+    return best >= 6 ? ((from + to) / 2, best) : null;
   }
 
-  /// Edge points (pixels) along side a → b of a page whose centre is (cx, cy), for t in [t0, 1 - t0].
-  List<(double t, double x, double y)> side(({double x, double y}) a, ({double x, double y}) b, double cx, double cy, int reach, {int samples = 60, double t0 = .08}) {
+  /// Edge points (pixels) along side a → b of a page whose centre is (cx, cy), for t in [t0, t1] (default 1 - t0).
+  List<(double t, double x, double y)> side(({double x, double y}) a, ({double x, double y}) b, double cx, double cy, int reach, {int samples = 60, double t0 = .08, double? t1}) {
     final len = math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
     if (len < 8) return const [];
     var nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
     if ((a.x + b.x) / 2 * nx + (a.y + b.y) / 2 * ny < cx * nx + cy * ny) (nx, ny) = (-nx, -ny); // outward
     final out = <(double, double, double)>[];
+    final end = t1 ?? 1 - t0;
     for (var k = 0; k < samples; k++) {
-      final t = t0 + (1 - 2 * t0) * k / (samples - 1);
+      final t = t0 + (end - t0) * k / (samples - 1);
       final sx = a.x + (b.x - a.x) * t, sy = a.y + (b.y - a.y) * t;
       final d = edgeAt(sx, sy, nx, ny, reach);
-      if (d != null) out.add((t, sx + nx * d, sy + ny * d));
+      if (d != null) out.add((t, sx + nx * d.$1, sy + ny * d.$1));
     }
     return out;
+  }
+
+  /// How much of a line (between pixel points a and b, outward normal towards the side away from (cx, cy)) is a
+  /// page edge: the count of samples with an edge within ±2 px and the median step there.
+  (int count, double step) evidence(({double x, double y}) a, ({double x, double y}) b, double cx, double cy) {
+    final len = math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
+    if (len < 8) return (0, 0);
+    var nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
+    if ((a.x + b.x) / 2 * nx + (a.y + b.y) / 2 * ny < cx * nx + cy * ny) (nx, ny) = (-nx, -ny);
+    var count = 0;
+    final steps = <double>[];
+    for (var k = 0; k < 40; k++) {
+      final t = .08 + .84 * k / 39, sx = a.x + (b.x - a.x) * t, sy = a.y + (b.y - a.y) * t;
+      final e = edgeAt(sx, sy, nx, ny, 2);
+      if (e == null) continue;
+      count++;
+      steps.add(e.$2);
+    }
+    return (count, steps.isEmpty ? 0 : _median(steps));
   }
 }
 
 /// Snaps [q] onto the page's real edges in a larger [gray] image (corners to about a pixel) and measures how much
 /// each side bends:
 /// 1. straight passes, coarse then fine: along each side the position where the page meets the background, a
-///    line through those points (least squares, outliers dropped), corners where neighbouring lines meet;
+///    line through those points (least squares, outliers dropped), corners where neighbouring lines meet. A side's
+///    new line is taken only when its edge evidence (inliers and in/out step) beats the current line's and it is
+///    not a jump of more than 2 % of the diagonal (a keyboard edge, a cable), and the refined outline is kept only
+///    when the scorer rates it at least as well as the start;
 /// 2. curve passes: those edge points in the unit square of the corners, a cubic through each side, corners moved
 ///    to where the curves meet (four rounds: a line fitted through a bowed side starts them off), then the curves
 ///    become the [PageOutline.bend].
 /// A side without enough evidence keeps its line; an implausible result falls back to [q] (straight).
-PageOutline refineOutline(Uint8List gray, int w, int h, Quad q) {
-  final probe = _EdgeProbe(gray, w, h);
+PageOutline refineOutline(Uint8List gray, int w, int h, Quad q, {DetectOptions options = DetectOptions.document, Uint8List? chroma, void Function(String)? log}) {
+  final probe = _EdgeProbe(gray, w, h, chroma != null && chroma.length == w * h ? chroma : null);
   final diag = math.sqrt(w * w + h * h);
   var quad = q;
   for (final reach in [.03, .012]) {
-    final r = _refineLines(probe, quad, math.max(4, (diag * reach).round()));
+    final r = _refineLines(probe, quad, math.max(4, (diag * reach).round()), diag, log: log);
+    log?.call('reach $reach -> ${r ?? 'null (non-convex)'}');
     if (r == null) break;
     quad = r;
   }
   if (!quad.isConvex || quad.area < q.area * .7) return PageOutline(q);
+  if (quad.maxCornerDistance(q) > .01) {
+    // The guard: refined vs original on a 560-px copy with the detector's own edge terms (a move below 1 % is
+    // what refinement is for: at 560 px the scorer cannot tell the two apart and would veto it on noise). Only the
+    // terms a snap onto a wrong edge changes: side evidence, interior (desk or keyboard pulled in) and corners —
+    // not the text layout, which swings on a 1 % move of a side next to a text column.
+    final sm = _shrink(gray, w, h, 560), sc = chroma == null ? null : _shrink(chroma, w, h, 560).gray;
+    double edges(Quad o) {
+      final t = scoreOutline(sm.gray, sm.width, sm.height, o, options: options, chroma: sc)?.terms;
+      return t == null ? 0 : (3 * t['sides']! + 2 * t['interior']! + t['corner']!) / 6;
+    }
+
+    final before = edges(q), after = edges(quad);
+    log?.call('guard: before ${before.toStringAsFixed(3)} after ${after.toStringAsFixed(3)}');
+    if (after < before - .03) return PageOutline(q);
+  }
+  // After the guard: on a curled page the true corners sit off the straight chords, which the 560-px scorer rates
+  // lower although they are right.
+  quad = _refineCorners(probe, quad, math.max(4, (diag * .008).round()), diag * .02, log: log);
 
   List<double>? bend;
   for (var pass = 0; pass < 5; pass++) {
@@ -375,9 +1684,9 @@ PageOutline refineOutline(Uint8List gray, int w, int h, Quad q) {
     final curves = <List<double>?>[];
     for (var i = 0; i < 4; i++) {
       final a = p[i], b = p[(i + 1) % 4];
-      // A bowed side can sit well away from its chord (a curled page: 2-3 % of the page), so search wide; the
-      // paper-vs-background test and the cubic's outlier pass keep other edges out.
-      final pts = probe.side(a, b, cx, cy, math.max(3, (diag * .035).round()), samples: 80, t0: .04);
+      // A bowed side sits within ±1.5 % of the chord the straight passes fitted through it; a wider search picks
+      // up neighbouring edges (a keyboard, a shadow) and bends the side onto them.
+      final pts = probe.side(a, b, cx, cy, math.max(3, (diag * .015).round()), samples: 80, t0: .04);
       final len = math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
       final ts = <double>[], offs = <double>[];
       for (final (_, x, y) in pts) {
@@ -399,9 +1708,25 @@ PageOutline refineOutline(Uint8List gray, int w, int h, Quad q) {
       return c == null ? 0 : c[0] + t * (c[1] + t * (c[2] + t * c[3]));
     }
 
+    // A curl bows a side between its corners: the line fitted through it sits off both ends alike (about 2/3 of
+    // the bow) and the middle bulges the other way. A curve that leaves the line at one end only, or shifts the
+    // whole side without bending it, has picked up a neighbouring edge (a cable or a keyboard next to a weak
+    // corner, a shadow along a faint side): that side stays straight and moves no corner.
+    for (var s = 0; s < 4; s++) {
+      final o0 = off(s, 0), o1 = off(s, 1), m = (o0 + o1) / 2, bow = off(s, .5) - m;
+      final oneSided = (o0 - o1).abs() > .004 + .5 * math.max(o0.abs(), o1.abs());
+      final shifted = m.abs() > .002 && (bow * m > 0 || bow.abs() < m.abs());
+      if (oneSided || shifted) {
+        log?.call('curve pass $pass: side $s ends ${o0.toStringAsFixed(4)} / ${o1.toStringAsFixed(4)} bow ${bow.toStringAsFixed(4)}: ${oneSided ? 'one-sided' : 'shifted'}, kept straight');
+        curves[s] = null;
+      }
+    }
     if (pass < 4) {
-      // Corners where the curves meet (first order: each corner takes the two offsets that end there).
-      final moved = Quad(hm.map(off(3, 0), off(0, 0)), hm.map(1 + off(1, 0), off(0, 1)), hm.map(1 + off(1, 1), 1 + off(2, 1)), hm.map(off(3, 1), 1 + off(2, 0)));
+      // Corners where the curves meet (first order: each corner takes the two offsets that end there). Ends within
+      // 0.6 % of the line are the cubic's extrapolation noise (the corner pass placed those corners): not moved.
+      final ends = [for (var s = 0; s < 4; s++) math.max(off(s, 0).abs(), off(s, 1).abs()) >= .006];
+      double end(int side, double t) => ends[side] ? off(side, t) : 0;
+      final moved = Quad(hm.map(end(3, 0), end(0, 0)), hm.map(1 + end(1, 0), end(0, 1)), hm.map(1 + end(1, 1), 1 + end(2, 1)), hm.map(end(3, 1), 1 + end(2, 0)));
       if (!moved.isConvex || moved.maxCornerDistance(quad) > .02) break;
       quad = moved;
     } else {
@@ -423,8 +1748,17 @@ PageOutline refineOutline(Uint8List gray, int w, int h, Quad q) {
   return PageOutline(quad, bend);
 }
 
-/// One straight pass of [refineOutline]: edge points along each side, a line through them, corners where lines meet.
-Quad? _refineLines(_EdgeProbe probe, Quad q, int reach) {
+/// Box-average shrink of a plane to [target] px on its long edge.
+({Uint8List gray, int width, int height}) _shrink(Uint8List plane, int w, int h, int target) {
+  final long = math.max(w, h);
+  if (long <= target) return (gray: plane, width: w, height: h);
+  final r = downsampleLuma(plane, w, h, w, target: w >= h ? target : (target * w / h).round());
+  return (gray: r.gray, width: r.width, height: r.height);
+}
+
+/// One straight pass of [refineOutline]: edge points along each side, a line through them, corners where lines
+/// meet. Guarded per side (see [refineOutline]).
+Quad? _refineLines(_EdgeProbe probe, Quad q, int reach, double diag, {void Function(String)? log}) {
   final w = probe.w, h = probe.h;
   final p = [for (final n in q.points) (x: n.x * (w - 1), y: n.y * (h - 1))];
   final cx = p.fold(0.0, (s, e) => s + e.x) / 4, cy = p.fold(0.0, (s, e) => s + e.y) / 4;
@@ -436,7 +1770,28 @@ Quad? _refineLines(_EdgeProbe probe, Quad q, int reach) {
     final pts = probe.side(a, b, cx, cy, reach);
     var line = (px: a.x, py: a.y, dx: ux, dy: uy);
     final fit = _fitLine([for (final e in pts) e.$2], [for (final e in pts) e.$3]);
-    if (fit != null && (fit.dx * ux + fit.dy * uy).abs() > math.cos(8 * math.pi / 180)) line = fit;
+    if (fit != null && (fit.dx * ux + fit.dy * uy).abs() > math.cos(8 * math.pi / 180)) {
+      // The fitted line between the projections of the side's ends; how far the side would move.
+      ({double x, double y}) proj(({double x, double y}) e) {
+        final t = (e.x - fit.px) * fit.dx + (e.y - fit.py) * fit.dy;
+        return (x: fit.px + fit.dx * t, y: fit.py + fit.dy * t);
+      }
+
+      final na = proj(a), nb = proj(b);
+      final move = math.max(math.sqrt(math.pow(na.x - a.x, 2) + math.pow(na.y - a.y, 2)), math.sqrt(math.pow(nb.x - b.x, 2) + math.pow(nb.y - b.y, 2)));
+      if (move <= diag * .02) {
+        final (oldN, oldStep) = probe.evidence(a, b, cx, cy);
+        final (newN, newStep) = probe.evidence(na, nb, cx, cy);
+        if (newN >= oldN && newStep >= oldStep * .9) line = fit;
+        log?.call(
+          'side $i: pts ${pts.length} move ${move.toStringAsFixed(1)} px old $oldN/${oldStep.toStringAsFixed(1)} new $newN/${newStep.toStringAsFixed(1)} -> ${line == fit ? 'accepted' : 'kept'}',
+        );
+      } else {
+        log?.call('side $i: pts ${pts.length} move ${move.toStringAsFixed(1)} px > 2 % -> kept');
+      }
+    } else {
+      log?.call('side $i: pts ${pts.length} no fit (${fit == null ? 'too few' : 'angle'})');
+    }
     lines.add(line);
   }
   final out = <NPoint>[];
@@ -449,10 +1804,54 @@ Quad? _refineLines(_EdgeProbe probe, Quad q, int reach) {
       final ix = l1.px + l1.dx * t, iy = l1.py + l1.dy * t;
       if ((ix - x) * (ix - x) + (iy - y) * (iy - y) <= 2.25 * reach * reach) (x, y) = (ix, iy);
     }
-    out.add(NPoint((x / (w - 1)).clamp(0.0, 1.0), (y / (h - 1)).clamp(0.0, 1.0)));
+    out.add(NPoint((x / (w - 1)).clamp(-.15, 1.15), (y / (h - 1)).clamp(-.15, 1.15)));
   }
   final r = Quad(out[0], out[1], out[2], out[3]);
   return r.isConvex ? r : null;
+}
+
+/// The corner pass of [refineOutline]: each corner moves to where lines through the edge points of the nearest
+/// quarter of its two sides meet. A page side is rarely straight end to end (a curled or dog-eared corner; on a
+/// light desk a side whose edge shows only near its ends), and a line through the whole side is a compromise that
+/// misses both corners by a few px — enough for a dark sliver in the scan. A corner moves only when both local
+/// lines are well supported (≥ 50 % of the samples within 2 px), stay within 10° of the side and meet within
+/// [maxMove] px; otherwise it keeps the full-side intersection.
+Quad _refineCorners(_EdgeProbe probe, Quad q, int reach, double maxMove, {void Function(String)? log}) {
+  final w = probe.w, h = probe.h;
+  final p = [for (final n in q.points) (x: n.x * (w - 1), y: n.y * (h - 1))];
+  final cx = p.fold(0.0, (s, e) => s + e.x) / 4, cy = p.fold(0.0, (s, e) => s + e.y) / 4;
+  const samples = 24;
+  ({double px, double py, double dx, double dy})? local(({double x, double y}) a, ({double x, double y}) b, bool atStart) {
+    final pts = probe.side(a, b, cx, cy, reach, samples: samples, t0: atStart ? .01 : .75, t1: atStart ? .25 : .99);
+    final fit = _fitLine([for (final e in pts) e.$2], [for (final e in pts) e.$3]);
+    if (fit == null) return null;
+    final len = math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
+    if ((fit.dx * (b.x - a.x) + fit.dy * (b.y - a.y)).abs() / len < math.cos(10 * math.pi / 180)) return null;
+    final inliers = pts.where((e) => ((e.$2 - fit.px) * fit.dy - (e.$3 - fit.py) * fit.dx).abs() <= 2).length;
+    return inliers >= samples * .5 ? fit : null;
+  }
+
+  final out = <NPoint>[];
+  for (var i = 0; i < 4; i++) {
+    final prev = p[(i + 3) % 4], c = p[i], next = p[(i + 1) % 4];
+    final l1 = local(prev, c, false), l2 = local(c, next, true);
+    var x = c.x, y = c.y;
+    if (l1 != null && l2 != null) {
+      final det = l1.dx * l2.dy - l1.dy * l2.dx;
+      if (det.abs() > .2) {
+        final t = ((l2.px - l1.px) * l2.dy - (l2.py - l1.py) * l2.dx) / det;
+        final ix = l1.px + l1.dx * t, iy = l1.py + l1.dy * t;
+        final move = math.sqrt((ix - x) * (ix - x) + (iy - y) * (iy - y));
+        log?.call('corner $i: local lines meet ${move.toStringAsFixed(1)} px away${move <= maxMove ? '' : ' > max, kept'}');
+        if (move <= maxMove) (x, y) = (ix, iy);
+      }
+    } else {
+      log?.call('corner $i: local evidence ${l1 == null ? 'missing before' : ''}${l2 == null ? ' missing after' : ''}, kept');
+    }
+    out.add(NPoint((x / (w - 1)).clamp(-.15, 1.15), (y / (h - 1)).clamp(-.15, 1.15)));
+  }
+  final r = Quad(out[0], out[1], out[2], out[3]);
+  return r.isConvex ? r : q;
 }
 
 /// Least-squares cubic y(t) = c0 + c1·t + c2·t² + c3·t³, refitted once without points further than [tolerance];
@@ -540,290 +1939,6 @@ List<double>? _fitCubic(List<double> ts, List<double> ys, {required double toler
   return fit(kept) ?? first;
 }
 
-class _Grad {
-  _Grad(this.mag, this.angle, this.threshold);
-  final Uint16List mag;
-  final Uint8List angle; // gradient direction, degrees 0..179 (normal of the edge)
-  final int threshold; // "is an edge" magnitude
-}
-
-_Grad _gradients(Uint8List b, int w, int h) {
-  final mag = Uint16List(w * h);
-  final ang = Uint8List(w * h);
-  final hist = List<int>.filled(1024, 0);
-  for (var y = 1; y < h - 1; y++) {
-    for (var x = 1; x < w - 1; x++) {
-      final i = y * w + x;
-      final gx = (b[i - w + 1] + 2 * b[i + 1] + b[i + w + 1]) - (b[i - w - 1] + 2 * b[i - 1] + b[i + w - 1]);
-      final gy = (b[i + w - 1] + 2 * b[i + w] + b[i + w + 1]) - (b[i - w - 1] + 2 * b[i - w] + b[i - w + 1]);
-      final m = (gx.abs() + gy.abs()) >> 1; // L1 ≈ magnitude, 0..1020
-      mag[i] = m;
-      hist[math.min(m, 1023)]++;
-      var a = (math.atan2(gy, gx) * 180 / math.pi).round();
-      if (a < 0) a += 180;
-      ang[i] = a % 180;
-    }
-  }
-  // Edge threshold: 90th percentile of the frame, bounded so flat frames don't invent edges.
-  final target = (w * h * .90).round();
-  var acc = 0, p = 0;
-  for (; p < 1024; p++) {
-    acc += hist[p];
-    if (acc >= target) break;
-  }
-  return _Grad(mag, ang, p.clamp(12, 220));
-}
-
-class _Line {
-  _Line(this.theta, this.rho, this.votes);
-  final int theta; // degrees, normal direction
-  final double rho;
-  final int votes;
-  double get _c => math.cos(theta * math.pi / 180);
-  double get _s => math.sin(theta * math.pi / 180);
-}
-
-List<Quad> _houghQuads(_Grad g, int w, int h, DetectOptions o) {
-  final diag = math.sqrt(w * w + h * h).ceil();
-  const nTheta = 180, spread = 7;
-  final nRho = 2 * diag + 1;
-  final acc = Int32List(nTheta * nRho);
-  final cosT = Float64List(nTheta), sinT = Float64List(nTheta);
-  for (var t = 0; t < nTheta; t++) {
-    cosT[t] = math.cos(t * math.pi / 180);
-    sinT[t] = math.sin(t * math.pi / 180);
-  }
-  for (var y = 1; y < h - 1; y++) {
-    for (var x = 1; x < w - 1; x++) {
-      final i = y * w + x;
-      if (g.mag[i] < g.threshold) continue;
-      final a = g.angle[i];
-      for (var d = -spread; d <= spread; d++) {
-        final t = (a + d + nTheta) % nTheta;
-        final r = (x * cosT[t] + y * sinT[t]).round() + diag;
-        acc[t * nRho + r]++;
-      }
-    }
-  }
-  // Peaks with non-maximum suppression.
-  final minVotes = (math.min(w, h) * .18).round();
-  final peaks = <_Line>[];
-  for (var t = 0; t < nTheta; t++) {
-    for (var r = 1; r < nRho - 1; r++) {
-      final v = acc[t * nRho + r];
-      if (v < minVotes) continue;
-      var isMax = true;
-      for (var dt = -3; dt <= 3 && isMax; dt++) {
-        final tt = (t + dt + nTheta) % nTheta;
-        // Wrapping past 180° flips the sign of rho.
-        final wrap = (t + dt) < 0 || (t + dt) >= nTheta;
-        for (var dr = -4; dr <= 4; dr++) {
-          if (dt == 0 && dr == 0) continue;
-          final rr = wrap ? (2 * diag - r) + dr : r + dr;
-          if (rr < 0 || rr >= nRho) continue;
-          final o2 = acc[tt * nRho + rr];
-          if (o2 > v || (o2 == v && (dt < 0 || (dt == 0 && dr < 0)))) {
-            isMax = false;
-            break;
-          }
-        }
-      }
-      if (isMax) peaks.add(_Line(t, (r - diag).toDouble(), v));
-    }
-  }
-  peaks.sort((a, b) => b.votes.compareTo(a.votes));
-  final horiz = <_Line>[], vert = <_Line>[];
-  for (final l in peaks) {
-    final isH = l.theta >= 45 && l.theta < 135; // normal points up/down → line runs left-right
-    final list = isH ? horiz : vert;
-    if (list.length < 7) list.add(l);
-    if (horiz.length >= 7 && vert.length >= 7) break;
-  }
-  // Position of a line across the frame centre, to order top/bottom and left/right.
-  final cx = w / 2, cy = h / 2;
-  double yAt(_Line l) => (l.rho - cx * l._c) / l._s;
-  double xAt(_Line l) => (l.rho - cy * l._s) / l._c;
-  NPoint? meet(_Line a, _Line b) {
-    final det = a._c * b._s - a._s * b._c;
-    if (det.abs() < 1e-6) return null;
-    final x = (a.rho * b._s - b.rho * a._s) / det, y = (b.rho * a._c - a.rho * b._c) / det;
-    final nx = x / w, ny = y / h;
-    if (nx < -.06 || nx > 1.06 || ny < -.06 || ny > 1.06) return null; // corner may sit just outside the frame
-    return NPoint(nx.clamp(0.0, 1.0), ny.clamp(0.0, 1.0));
-  }
-
-  int angleGap(_Line a, _Line b) {
-    final d = (a.theta - b.theta).abs();
-    return math.min(d, 180 - d);
-  }
-
-  final out = <Quad>[];
-  for (var i = 0; i < horiz.length; i++) {
-    for (var j = i + 1; j < horiz.length; j++) {
-      if (angleGap(horiz[i], horiz[j]) > 30) continue;
-      final (top, bottom) = yAt(horiz[i]) < yAt(horiz[j]) ? (horiz[i], horiz[j]) : (horiz[j], horiz[i]);
-      if (yAt(bottom) - yAt(top) < h * .12) continue;
-      for (var k = 0; k < vert.length; k++) {
-        for (var m = k + 1; m < vert.length; m++) {
-          if (angleGap(vert[k], vert[m]) > 30) continue;
-          final (left, right) = xAt(vert[k]) < xAt(vert[m]) ? (vert[k], vert[m]) : (vert[m], vert[k]);
-          if (xAt(right) - xAt(left) < w * .08) continue;
-          final tl = meet(top, left), tr = meet(top, right), br = meet(bottom, right), bl = meet(bottom, left);
-          if (tl == null || tr == null || br == null || bl == null) continue;
-          out.add(Quad(tl, tr, br, bl));
-        }
-      }
-    }
-  }
-  return out;
-}
-
-/// The original detector: largest bright connected region after Otsu, corners from extreme points.
-Quad? _regionQuad(Uint8List blurred, int w, int h) {
-  final t = otsuThreshold(blurred);
-  final mask = Uint8List(w * h);
-  for (var i = 0; i < mask.length; i++) {
-    mask[i] = blurred[i] > t ? 1 : 0;
-  }
-  final label = Int32List(w * h);
-  var bestLabel = 0, bestSize = 0, next = 1;
-  final stack = Int32List(w * h);
-  for (var start = 0; start < mask.length; start++) {
-    if (mask[start] == 0 || label[start] != 0) continue;
-    var sp = 0, size = 0;
-    stack[sp++] = start;
-    label[start] = next;
-    while (sp > 0) {
-      final i = stack[--sp];
-      size++;
-      final x = i % w, y = i ~/ w;
-      if (x > 0 && mask[i - 1] == 1 && label[i - 1] == 0) {
-        label[i - 1] = next;
-        stack[sp++] = i - 1;
-      }
-      if (x < w - 1 && mask[i + 1] == 1 && label[i + 1] == 0) {
-        label[i + 1] = next;
-        stack[sp++] = i + 1;
-      }
-      if (y > 0 && mask[i - w] == 1 && label[i - w] == 0) {
-        label[i - w] = next;
-        stack[sp++] = i - w;
-      }
-      if (y < h - 1 && mask[i + w] == 1 && label[i + w] == 0) {
-        label[i + w] = next;
-        stack[sp++] = i + w;
-      }
-    }
-    if (size > bestSize) {
-      bestSize = size;
-      bestLabel = next;
-    }
-    next++;
-  }
-  final areaFrac = bestSize / (w * h);
-  if (bestLabel == 0 || areaFrac < .03 || areaFrac > .985) return null;
-  var minSum = 1 << 30, maxSum = -1, minDiff = 1 << 30, maxDiff = -(1 << 30);
-  int tl = 0, br = 0, tr = 0, bl = 0;
-  for (var i = 0; i < label.length; i++) {
-    if (label[i] != bestLabel) continue;
-    final x = i % w, y = i ~/ w;
-    final s = x + y, d = x - y;
-    if (s < minSum) (minSum, tl) = (s, i);
-    if (s > maxSum) (maxSum, br) = (s, i);
-    if (d > maxDiff) (maxDiff, tr) = (d, i);
-    if (d < minDiff) (minDiff, bl) = (d, i);
-  }
-  NPoint np(int i) => NPoint((i % w + .5) / w, (i ~/ w + .5) / h);
-  return Quad(np(tl), np(tr), np(br), np(bl));
-}
-
-/// 0..1 plausibility of [q] as a document outline in this frame (0 = rejected by geometry).
-double _scoreQuad(Quad q, _Grad g, Uint8List blurred, int w, int h, DetectOptions o) {
-  if (!q.isConvex) return 0;
-  final area = q.area;
-  if (area < o.minArea || area > .985) return 0;
-  final p = [for (final n in q.points) (x: n.x * w, y: n.y * h)];
-  double len(int i) {
-    final a = p[i], b = p[(i + 1) % 4];
-    return math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
-  }
-
-  final sides = [for (var i = 0; i < 4; i++) len(i)];
-  if (sides.reduce(math.min) < math.min(w, h) * .08) return 0;
-  final wAvg = (sides[0] + sides[2]) / 2, hAvg = (sides[1] + sides[3]) / 2;
-  if (math.max(wAvg, hAvg) / math.min(wAvg, hAvg) > o.maxAspect) return 0;
-  for (var i = 0; i < 4; i++) {
-    final a = p[(i + 3) % 4], b = p[i], c = p[(i + 1) % 4];
-    final v1x = a.x - b.x, v1y = a.y - b.y, v2x = c.x - b.x, v2y = c.y - b.y;
-    final cos = (v1x * v2x + v1y * v2y) / (math.sqrt(v1x * v1x + v1y * v1y) * math.sqrt(v2x * v2x + v2y * v2y));
-    final deg = math.acos(cos.clamp(-1.0, 1.0)) * 180 / math.pi;
-    if (deg < 45 || deg > 135) return 0;
-  }
-
-  // Per-side evidence. Along each side (corners skipped: often out of frame or under a thumb) a sample counts
-  // fully when there is a strong gradient nearby AND the brightness just inside vs just outside differs
-  // consistently with the rest of that side (paper vs desk); a gradient alone counts half. Text lines, table
-  // rules and folds have edges but the same paper on both sides, so they score low as page sides. The weakest
-  // side weighs as much as the average so one strong line can't carry a bad quad.
-  final cx = p.map((e) => e.x).reduce((a, b) => a + b) / 4, cy = p.map((e) => e.y).reduce((a, b) => a + b) / 4;
-  final off = math.max(3.0, math.min(w, h) * .015);
-  double sampleAt(double x, double y) => blurred[(y.round().clamp(0, h - 1)) * w + x.round().clamp(0, w - 1)].toDouble();
-  final sideScores = <double>[];
-  for (var i = 0; i < 4; i++) {
-    final a = p[i], b = p[(i + 1) % 4];
-    final len = math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
-    var nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len; // a normal of the side
-    final mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-    if ((cx - mx) * nx + (cy - my) * ny < 0) (nx, ny) = (-nx, -ny); // make it point inwards
-    final edges = <bool>[], diffs = <double>[];
-    final bow = math.max(2, (len * .06).round());
-    for (var k = 1; k <= 24; k++) {
-      final t = .08 + .84 * k / 25;
-      final x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
-      final xi = x.round(), yi = y.round();
-      if (xi < 2 || yi < 2 || xi >= w - 2 || yi >= h - 2) continue; // outside the frame: no evidence either way
-      // The real edge may bow away from the straight side (paper that isn't flat, a curled page: several % of the
-      // side): look across the side, up to 6 % of its length, for the most edge-like spot, a strong gradient with
-      // the biggest inside/outside difference. A printed rule or text line on the way has paper on both sides and
-      // loses to the page edge.
-      var found = false;
-      double diff = double.nan;
-      for (var st = -bow; st <= bow; st++) {
-        final cx = (x + nx * st).round(), cy = (y + ny * st).round();
-        if (cx < 2 || cy < 2 || cx >= w - 2 || cy >= h - 2) continue;
-        final i = cy * w + cx;
-        if (g.mag[i] < g.threshold && g.mag[i - 1] < g.threshold && g.mag[i + 1] < g.threshold && g.mag[i - w] < g.threshold && g.mag[i + w] < g.threshold) continue;
-        final ox = cx - nx * off, oy = cy - ny * off, ix = cx + nx * off, iy = cy + ny * off;
-        if (ox < 0 || oy < 0 || ox >= w || oy >= h || ix < 0 || iy < 0 || ix >= w || iy >= h) continue;
-        final dd = sampleAt(ix, iy) - sampleAt(ox, oy);
-        if (!found || dd.abs() > diff.abs()) (found, diff) = (true, dd);
-      }
-      edges.add(found);
-      if (!found) {
-        final ox = x - nx * off, oy = y - ny * off;
-        diff = ox < 0 || oy < 0 || ox >= w || oy >= h ? double.nan : sampleAt(x + nx * off, y + ny * off) - sampleAt(ox, oy);
-      }
-      diffs.add(diff);
-    }
-    if (edges.length < 6) {
-      sideScores.add(.5);
-      continue;
-    }
-    final valid = diffs.where((d) => !d.isNaN && d.abs() >= 6);
-    final sign = valid.where((d) => d > 0).length >= valid.where((d) => d < 0).length ? 1 : -1;
-    var sum = 0.0;
-    for (var k = 0; k < edges.length; k++) {
-      final d = diffs[k];
-      final consistent = !d.isNaN && d.abs() >= 6 && d.sign == sign;
-      sum += edges[k] ? (consistent || d.isNaN ? 1 : .5) : (consistent ? .25 : 0);
-    }
-    sideScores.add(sum / edges.length);
-  }
-  final evidence = (sideScores.reduce((a, b) => a + b) / 4 + sideScores.reduce(math.min)) / 2;
-  final size = .6 + .4 * math.min(1.0, area / .5);
-  return evidence * .85 + size * .15;
-}
-
 /// Variance of the Laplacian — a standard focus measure (higher = sharper).
 double sharpness(Uint8List g, int w, int h) {
   var sum = 0.0, sq = 0.0, n = 0;
@@ -839,54 +1954,4 @@ double sharpness(Uint8List g, int w, int h) {
   if (n == 0) return 0;
   final mean = sum / n;
   return sq / n - mean * mean;
-}
-
-/// Temporal smoothing of live detections: corners glide (exponential average) instead of jittering, a jump
-/// larger than [jump] snaps to the new page, and a few missed frames keep the last outline instead of flickering.
-class QuadSmoother {
-  QuadSmoother({this.alpha = .4, this.jump = .12, this.hold = 2});
-  final double alpha, jump;
-  final int hold;
-  Quad? _q;
-  int _misses = 0;
-
-  Quad? get current => _q;
-
-  Quad? push(Quad? q) {
-    if (q == null) {
-      if (++_misses > hold) _q = null;
-      return _q;
-    }
-    _misses = 0;
-    final prev = _q;
-    return _q = prev == null || q.maxCornerDistance(prev) > jump ? q : prev.lerp(q, alpha);
-  }
-
-  void reset() {
-    _q = null;
-    _misses = 0;
-  }
-}
-
-/// Auto-capture gate: the quad must be present, well-filled and stable across recent frames.
-class StabilityTracker {
-  StabilityTracker({this.frames = 5, this.tolerance = .025});
-  final int frames;
-  final double tolerance;
-  final _recent = <Quad>[];
-
-  /// Returns true when the last [frames] detections moved less than [tolerance].
-  bool push(Quad? q) {
-    if (q == null) {
-      _recent.clear();
-      return false;
-    }
-    _recent.add(q);
-    if (_recent.length > frames) _recent.removeAt(0);
-    if (_recent.length < frames) return false;
-    final first = _recent.first;
-    return _recent.every((r) => r.maxCornerDistance(first) < tolerance);
-  }
-
-  void reset() => _recent.clear();
 }

@@ -6,7 +6,7 @@ import '../database/database.dart';
 /// Kept as two rows of the settings table.
 class AiQuota {
   AiQuota(this._db, {DateTime Function()? now}) : _now = now ?? DateTime.now;
-  final PaperlyDatabase _db;
+  final PdfNovaDatabase _db;
   final DateTime Function() _now;
   static const _dayKey = 'ai_quota_day', _usedKey = 'ai_quota_used';
 

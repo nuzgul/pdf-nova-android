@@ -1,11 +1,11 @@
-# Paperly Cloud: backend contract and setup
+# PDF NOVA Cloud: backend contract and setup
 
 Everything that needs a server goes through one HTTPS base URL, set at build time with
-`--dart-define=PAPERLY_API_BASE_URL=https://api.example.com`. There's a reference implementation in `backend/`
+`--dart-define=PDFNOVA_API_BASE_URL=https://api.example.com`. There's a reference implementation in `backend/`
 (Node 23.6+, no framework, official Anthropic SDK, Gotenberg for Office → PDF).
 
 ```
-Paperly app ──HTTPS──▶ Paperly backend ──▶ Anthropic / OpenAI / Gemini     (AI tasks)
+PDF NOVA app ──HTTPS──▶ PDF NOVA backend ──▶ Anthropic / OpenAI / Gemini     (AI tasks)
                                        └─▶ Gotenberg (LibreOffice)        (Office → PDF)
 ```
 
@@ -13,12 +13,12 @@ Paperly app ──HTTPS──▶ Paperly backend ──▶ Anthropic / OpenAI / 
 
 | | |
 |---|---|
-| URL | `https://paperly-api.paperly-api-worker.workers.dev` (Cloudflare account mobilenweb.innova@gmail.com) |
+| URL | `https://pdf-nova-api.paperly-api-worker.workers.dev` (Cloudflare account mobilenweb.innova@gmail.com) |
 | Code | `backend/worker/` (Cloudflare Worker, same contract as `backend/src/server.ts`) |
 | AI | **Groq free** `openai/gpt-oss-120b` with strict JSON schemas, then **Cloudflare Workers AI** `@cf/openai/gpt-oss-120b` as automatic fallback (Groq 429/413/5xx → Workers AI; a short `retry-after` is waited once) |
 | Secret | `GROQ_API_KEY` (Worker secret; set in the dashboard or with `npx wrangler secret put GROQ_API_KEY`) |
 | Cost | $0, no card: Workers free (100k requests/day), Groq free (1,000 requests/day, 8K tokens/min, 200K tokens/day), Workers AI free (10,000 neurons/day ≈ 15–60 fallback requests) |
-| App build | `--dart-define=PAPERLY_API_BASE_URL=https://paperly-api.paperly-api-worker.workers.dev --dart-define=PAPERLY_AI_MAX_CHARS=9000` (smaller chunks for the 8K tokens/min budget) |
+| App build | `--dart-define=PDFNOVA_API_BASE_URL=https://pdf-nova-api.paperly-api-worker.workers.dev --dart-define=PDFNOVA_AI_MAX_CHARS=9000` (smaller chunks for the 8K tokens/min budget) |
 | Not on this server | `/v1/convert` → 501 (LibreOffice can't run on Workers; DOCX/XLSX/PPTX → PDF work on the phone) |
 | Privacy | Groq: no retention of inference data by default; turn on Zero Data Retention in the Groq console. Workers AI: customer content not used for training. Name both as processors in the privacy policy. |
 
@@ -26,15 +26,15 @@ Measured live: summarize 2.3 s, tasks 1.3 s, ask 0.8 s, study 1.7 s, translate 0
 free per-minute budget was answered by Workers AI in ~17 s, then Groq resumed.
 
 Redeploy after changing prompts or code: `cd backend/worker && npx wrangler deploy` (regenerate `prompts.json`
-first if `ai_prompts.dart` changed — `PAPERLY_UPDATE_PROMPTS=1 flutter test test/core/ai_prompts_sync_test.dart`).
+first if `ai_prompts.dart` changed — `PDFNOVA_UPDATE_PROMPTS=1 flutter test test/core/ai_prompts_sync_test.dart`).
 
 ## Key placement (non-negotiable)
 
 - Provider keys (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`) live **only** in the backend's
   environment or secret manager. They are never in the app, the repository, logs, or a response.
-- The app has no secret. `PAPERLY_APP_TOKEN` (optional) is compiled into the app and **is extractable**. It only
+- The app has no secret. `PDFNOVA_APP_TOKEN` (optional) is compiled into the app and **is extractable**. It only
   keeps casual scripts away and is not authentication.
-- Developer-only direct keys (`PAPERLY_DEV_AI_*`) work in debug builds only and are compiled out of release.
+- Developer-only direct keys (`PDFNOVA_DEV_AI_*`) work in debug builds only and are compiled out of release.
 
 ## Environment variables (backend)
 
@@ -46,7 +46,7 @@ first if `ai_prompts.dart` changed — `PAPERLY_UPDATE_PROMPTS=1 flutter test te
 | `GEMINI_API_KEY` | when provider = gemini | — | Google AI Studio API key |
 | `AI_MODEL` | no | `claude-opus-5` / `gpt-4.1-mini` / `gemini-2.5-flash` | Model id for the chosen provider |
 | `GOTENBERG_URL` | for Office → PDF | — (disabled) | e.g. `http://gotenberg:3000` |
-| `PAPERLY_APP_TOKEN` | no | — | If set, requests must send `x-paperly-app-token` with this value |
+| `PDFNOVA_APP_TOKEN` | no | — | If set, requests must send `x-pdfnova-app-token` with this value |
 | `RATE_LIMIT_PER_MINUTE` | no | `20` | Per client IP (in memory; use a shared store for several instances) |
 | `MAX_AI_BODY_BYTES` | no | `1000000` | Largest AI request body |
 | `MAX_UPLOAD_BYTES` | no | `52428800` (50 MB) | Largest file for conversion |
@@ -57,8 +57,8 @@ first if `ai_prompts.dart` changed — `PAPERLY_UPDATE_PROMPTS=1 flutter test te
 
 | `--dart-define` | Meaning |
 |---|---|
-| `PAPERLY_API_BASE_URL` | HTTPS base URL of the backend. Empty = cloud features show "not configured" |
-| `PAPERLY_APP_TOKEN` | Optional, must match the backend's `PAPERLY_APP_TOKEN` |
+| `PDFNOVA_API_BASE_URL` | HTTPS base URL of the backend. Empty = cloud features show "not configured" |
+| `PDFNOVA_APP_TOKEN` | Optional, must match the backend's `PDFNOVA_APP_TOKEN` |
 
 ## Endpoints
 
@@ -138,7 +138,7 @@ is written to disk. PDF → Office is **not** offered by the cloud path; see `CO
 
 1. TLS in front of the backend (the app refuses cleartext in release builds).
 2. Real client attestation: Google Play Integrity or Firebase App Check tokens, verified on the backend.
-   `PAPERLY_APP_TOKEN` is not enough on its own.
+   `PDFNOVA_APP_TOKEN` is not enough on its own.
 3. Spend control: per-install quotas and provider-side spending limits; alerts on 429/5xx rates.
 4. Shared rate limiting (Redis or similar) when running more than one instance.
 5. Keep Gotenberg private (not exposed to the internet), with its own CPU/memory limits.

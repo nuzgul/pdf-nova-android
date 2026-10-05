@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/ai/doc_index.dart';
+import 'package:pdf_nova/core/ai/doc_index.dart';
 
 void main() {
   final pages = [

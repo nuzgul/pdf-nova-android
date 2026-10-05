@@ -1,7 +1,7 @@
 {
-  // Paperly API on Cloudflare Workers (free plan). Deploy: npx wrangler deploy
+  // PDF NOVA API on Cloudflare Workers (free plan). Deploy: npx wrangler deploy
   // Secret (once): npx wrangler secret put GROQ_API_KEY
-  "name": "paperly-api",
+  "name": "pdf-nova-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-09-01",
   "ai": { "binding": "AI" },
@@ -9,5 +9,16 @@
   "vars": {
     "GROQ_MODEL": "openai/gpt-oss-120b",
     "WORKERS_AI_MODEL": "@cf/openai/gpt-oss-120b"
-  }
+  },
+  // Optional account routes (docs/ACCOUNTS.md): set FIREBASE_PROJECT_ID (var) and, for Play verification, the
+  // secrets PLAY_SERVICE_ACCOUNT_JSON + PLAY_PACKAGE_NAME. Account tables: account_schema.sql (same D1).
+  // Vault Sync storage (ciphertext only). Schema: vault_schema.sql
+  // (npx wrangler d1 execute pdfnova-vault --remote --file vault_schema.sql)
+  "d1_databases": [
+    {
+      "binding": "VAULT_DB",
+      "database_name": "pdfnova-vault",
+      "database_id": "5c3eb518-8954-4f09-84a0-54af4d4dbc46"
+    }
+  ]
 }

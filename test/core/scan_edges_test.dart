@@ -2,8 +2,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:paperly/core/scanner/edge_detect.dart';
-import 'package:paperly/core/scanner/scan_processing.dart';
+import 'package:pdf_nova/core/scanner/edge_detect.dart';
+import 'package:pdf_nova/core/scanner/scan_processing.dart';
 
 /// 800×1000 photo: white sheet on a black table, ink lines on the sheet.
 const _sheet = [(120.0, 110.0), (690.0, 130.0), (700.0, 880.0), (100.0, 860.0)];
@@ -48,9 +48,13 @@ void main() {
     }
   });
 
-  test('corners a few pixels off: the thin wedge of desk is cleaned to white', () async {
-    final r = await processScan(_photo(), ScanEdit(quad: _quad(growTl: 9), filter: ScanFilter.original), maxLongEdge: 1000, quality: 95);
+  test('corners a few pixels off: a wedge of desk within the 3-px band is cleaned to white, a wider one is kept', () async {
+    // SPEC §10: only a conservative 1–3 px trim/whitening; a wider sliver stays visible (the quality check reports a
+    // border band instead), so the earlier 9-px expectation is now the opposite.
+    final r = await processScan(_photo(), ScanEdit(quad: _quad(growTl: 3), filter: ScanFilter.original), maxLongEdge: 1000, quality: 95);
     expect(_darkBorder(img.decodeJpg(r.jpeg)!), 0);
+    final wide = await processScan(_photo(), ScanEdit(quad: _quad(growTl: 9), filter: ScanFilter.original), maxLongEdge: 1000, quality: 95);
+    expect(_darkBorder(img.decodeJpg(wide.jpeg)!), greaterThan(0), reason: 'a 9-px wedge is not painted over');
   });
 
   test('corners badly off: nothing is painted over, so the mistake stays visible', () async {
@@ -63,7 +67,16 @@ void main() {
     img.fillRect(im, x1: 0, y1: 0, x2: 3, y2: 499, color: img.ColorRgb8(20, 20, 20)); // desk at the photo's edge
     const q = Quad(NPoint(-.05, 0), NPoint(1, 0), NPoint(1, 1), NPoint(-.05, 1));
     final r = await processScan(img.encodePng(im), const ScanEdit(quad: q, filter: ScanFilter.original), maxLongEdge: 600, quality: 95);
-    expect(_darkBorder(img.decodeJpg(r.jpeg)!, below: 200), 0);
+    final out = img.decodeJpg(r.jpeg)!;
+    // The 5 % outside the photo (≈ 20 output columns) is white; the desk strip the outline really covers stays as
+    // photographed (it is 4 px wide, beyond the 3-px whitening band).
+    var dark = 0;
+    for (var y = 0; y < out.height; y++) {
+      for (var x = 0; x < 15; x++) {
+        if (out.getPixel(x, y).luminance < 200) dark++;
+      }
+    }
+    expect(dark, 0);
   });
 
   test('whitenEdgeGaps leaves content away from the border alone', () {

@@ -19,12 +19,12 @@ Future<void> showToolInfo(BuildContext context, WidgetRef ref, ToolDef tool) {
   final l = context.l10n;
   final availability = availabilityOf(tool);
   final ready = availability == ToolAvailability.ready;
-  return showPaperlySheet<void>(
+  return showPdfNovaSheet<void>(
     context,
     builder: (ctx) {
       final c = ctx.pc;
       final use = l.toolUseCase(tool.id);
-      return PaperlySheetBody(
+      return PdfNovaSheetBody(
         icon: tool.icon,
         iconColor: tool.color,
         title: toolTitle(l, tool.id),
@@ -52,7 +52,7 @@ Future<void> showToolInfo(BuildContext context, WidgetRef ref, ToolDef tool) {
                   ],
                 ),
               ),
-        primary: PaperlyPrimaryButton(
+        primary: PdfNovaPrimaryButton(
           label: ready ? l.toolOpen : (availability == ToolAvailability.needsBackend ? l.toolDisabledNeedsBackend : l.toolDisabledNotReady),
           icon: ready ? Icons.arrow_forward_rounded : null,
           onPressed: ready

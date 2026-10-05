@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;margin:0;padding:0;min-height:100vh;}body{overscroll-behavior-y:none;-webkit-font-smoothing:antialiased;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-secondary-fixed-variant": "#372abf", "surface-variant": "#dae2fd", "primary-fixed": "#e2dfff", "on-surface-variant": "#464555", "surface-container-lowest": "#ffffff", "primary": "#3525cd", "background": "#faf8ff", "primary-fixed-dim": "#c3c0ff", "surface-container-high": "#e2e7ff", "surface-container-low": "#f2f3ff", "tertiary-container": "#006e4c", "primary-container": "#4f46e5", "outline-variant": "#c7c4d8", "tertiary-fixed": "#85f8c4", "on-background": "#131b2e", "error": "#ba1a1a", "on-error-container": "#93000a", "on-error": "#ffffff", "inverse-on-surface": "#eef0ff", "on-tertiary": "#ffffff", "on-surface": "#131b2e", "error-container": "#ffdad6", "secondary-fixed": "#e3dfff", "secondary": "#4e45d5", "on-secondary-fixed": "#100069", "outline": "#777587", "on-secondary-container": "#fffbff", "tertiary": "#005338", "surface": "#faf8ff", "inverse-primary": "#c3c0ff", "on-primary-fixed-variant": "#3323cc", "inverse-surface": "#283044", "on-tertiary-container": "#7df1bd", "tertiary-fixed-dim": "#68dba9", "on-primary-container": "#dad7ff", "surface-container-highest": "#dae2fd", "on-primary-fixed": "#0f0069", "on-secondary": "#ffffff", "surface-bright": "#faf8ff", "secondary-fixed-dim": "#c3c0ff", "surface-dim": "#d2d9f4", "on-tertiary-fixed-variant": "#005137", "surface-container": "#eaedff", "secondary-container": "#6860ef", "surface-tint": "#4d44e3", "on-primary": "#ffffff", "on-tertiary-fixed": "#002114" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-xl": "1.5rem", "margin-tablet": "1.5rem", "space-xs": "0.375rem", "margin-desktop": "2rem", "space-sm": "0.5rem", "gutter-tablet": "1.5rem", "margin": "1rem", "space-lg": "1rem", "space-2xl": "2rem", "space-md": "0.75rem", "gutter": "1rem", "gutter-desktop": "1.5rem", "space-2xs": "0.25rem" }, fontFamily: { "headline-md": ["Inter"], "headline-sm": ["Inter"], "title-sm": ["Inter"], "label-md": ["Inter"], "body-md": ["Inter"], "headline-lg": ["Inter"], "body-sm": ["Inter"], "body-lg": ["Inter"], "label-sm": ["Inter"], "section-header": ["Inter"], "headline-xl-mobile": ["Inter"], "headline-xl": ["Inter"], "title-md": ["Inter"] }, fontSize: { "headline-md": ["22px", { lineHeight: "30px", letterSpacing: "-0.015em", fontWeight: "600" }], "headline-sm": ["18px", { lineHeight: "26px", letterSpacing: "-0.01em", fontWeight: "600" }], "title-sm": ["14px", { lineHeight: "20px", letterSpacing: "0", fontWeight: "600" }], "label-md": ["13px", { lineHeight: "18px", letterSpacing: "0.01em", fontWeight: "500" }], "body-md": ["14px", { lineHeight: "21px", letterSpacing: "0", fontWeight: "400" }], "headline-lg": ["28px", { lineHeight: "36px", letterSpacing: "-0.02em", fontWeight: "600" }], "body-sm": ["12px", { lineHeight: "18px", letterSpacing: "0", fontWeight: "400" }], "body-lg": ["16px", { lineHeight: "24px", letterSpacing: "0", fontWeight: "400" }], "label-sm": ["11px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "500" }], "section-header": ["11px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "600" }], "headline-xl-mobile": ["28px", { lineHeight: "36px", letterSpacing: "-0.02em", fontWeight: "600" }], "headline-xl": ["36px", { lineHeight: "44px", letterSpacing: "-0.02em", fontWeight: "600" }], "title-md": ["16px", { lineHeight: "24px", letterSpacing: "-0.01em", fontWeight: "600" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-14 px-margin flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs"><button aria-label="Go back" class="w-11 h-11 min-w-[44px] min-h-[44px] -ml-2 rounded-xl flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low active:bg-surface-container transition-colors" onclick="window.history.back()" type="button"><span class="material-symbols-outlined text-[22px]">arrow_back</span></button><img alt="Brand logo. - Primary color: #4f46e5
+- Font: inter
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VL3nH8ZOkR9Uhb4QFAIAwKynvxQXfoyAZL-lr3Y1jLjjrS07zTFBDA3PNc9nSdzuCh80dDGs2s_75XoC-eLj5gPZ6vLIpmOwG7-8vhFNuerh3zwgn5t3qLXu6U8f6td8JyLMDc3TKhvZIyCbA8pGqDlYO8qJG7UPXvNDKRMpB0opEIluPRwC4Zp0ZRvUqysk8Ah3gpACRDP6oAKIYDQdpC87xeyiTDLtEOt8RyjwU9KaD4iLI_cYC8dA"/><div class="flex flex-col ml-space-xs"><span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Whiteout Studio</span><h1 class="font-title-md text-title-md text-on-surface font-semibold truncate leading-none mt-0.5">Find &amp; Replace</h1></div></div><div class="flex items-center gap-space-xs"><button aria-label="More actions" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low active:bg-surface-container transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">more_vert</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col w-full bg-surface pt-14 pb-safe"><div class="flex flex-col w-full">
+<!-- Interactive State Engine -->
+<script>
+    function togglePreviewState(isReplaced) {
+      const liveTextElements = document.querySelectorAll('.match-word-preview');
+      const pill = document.getElementById('preview-state-pill');
+      if (isReplaced) {
+        liveTextElements.forEach(el => {
+          el.innerText = 'Nova Dynamics Inc.';
+          el.className = 'match-word-preview px-1 rounded-sm bg-tertiary-fixed text-on-tertiary-fixed font-semibold transition-all duration-200';
+        });
+        if (pill) {
+          pill.innerText = 'Previewing: Replaced';
+          pill.className = 'font-label-sm text-label-sm px-space-xs py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-medium';
+        }
+      } else {
+        liveTextElements.forEach(el => {
+          el.innerText = 'ACME Corporation';
+          el.className = 'match-word-preview px-1 rounded-sm bg-amber-200 text-amber-950 font-semibold transition-all duration-200';
+        });
+        if (pill) {
+          pill.innerText = 'Current: Original';
+          pill.className = 'font-label-sm text-label-sm px-space-xs py-0.5 rounded-full bg-surface-container text-on-surface-variant font-medium';
+        }
+      }
+    }
+
+    function selectScope(id) {
+      ['scope-all', 'scope-current', 'scope-pages'].forEach(item => {
+        const el = document.getElementById(item);
+        const radio = document.getElementById(item + '-radio');
+        if (item === id) {
+          el.className = el.className.replace('bg-surface-container-lowest', 'bg-primary-fixed/40');
+          if (radio) {
+            radio.className = 'w-4 h-4 rounded-full bg-primary flex items-center justify-center';
+            radio.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-on-primary"></span>';
+          }
+        } else {
+          el.className = el.className.replace('bg-primary-fixed/40', 'bg-surface-container-lowest');
+          if (radio) {
+            radio.className = 'w-4 h-4 rounded-full bg-surface-container-highest flex items-center justify-center';
+            radio.innerHTML = '';
+          }
+        }
+      });
+    }
+
+    function toggleOption(btn) {
+      const isSelected = btn.getAttribute('data-active') === 'true';
+      if (isSelected) {
+        btn.setAttribute('data-active', 'false');
+        btn.classList.remove('bg-primary', 'text-on-primary');
+        btn.classList.add('bg-surface-container-low', 'text-on-surface-variant');
+      } else {
+        btn.setAttribute('data-active', 'true');
+        btn.classList.add('bg-primary', 'text-on-primary');
+        btn.classList.remove('bg-surface-container-low', 'text-on-surface-variant');
+      }
+    }
+  </script>
+<div class="px-margin flex flex-col gap-space-md pb-24">
+<!-- 1. Document Context Bar -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex items-center justify-between gap-space-sm mt-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 min-w-[40px] rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">picture_as_pdf</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate leading-tight">Employment_Agreement_2026_Final.pdf</span>
+<div class="flex items-center gap-space-xs mt-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant">18 pages • 3.2 MB</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1 bg-tertiary-fixed/60 text-on-tertiary-fixed px-2.5 py-1 rounded-full whitespace-nowrap shadow-none">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+<span class="font-label-sm text-label-sm font-semibold">Indexed</span>
+</div>
+</div>
+<!-- 2. Search & Replace Input Console -->
+<div class="w-full bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col gap-space-md">
+<!-- Find Field -->
+<div class="flex flex-col gap-space-2xs">
+<div class="flex items-center justify-between">
+<label class="font-label-md text-label-md text-on-surface-variant font-medium">Find</label>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-primary-fixed text-primary font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+            14 matches across 6 pages
+          </span>
+</div>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full h-11 pl-10 pr-10 bg-surface-container-low text-on-surface font-body-md text-body-md rounded-xl focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary shadow-inner" type="text" value="ACME Corporation"/>
+<button aria-label="Clear search" class="absolute right-2.5 w-7 h-7 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</div>
+<!-- Replace With Field -->
+<div class="flex flex-col gap-space-2xs">
+<label class="font-label-md text-label-md text-on-surface-variant font-medium">Replace with</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-secondary text-[20px]">find_replace</span>
+<input class="w-full h-11 pl-10 pr-10 bg-surface-container-low text-on-surface font-body-md text-body-md rounded-xl focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary shadow-inner" type="text" value="Nova Dynamics Inc."/>
+<button aria-label="Undo replacement string" class="absolute right-2.5 w-7 h-7 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[18px]">spellcheck</span>
+</button>
+</div>
+<!-- Case Formatting Chips -->
+<div class="flex items-center gap-space-xs mt-1 overflow-x-auto pb-1">
+<button class="px-2.5 py-1 rounded-lg bg-surface-container-high text-on-surface text-label-sm font-label-sm whitespace-nowrap active:bg-surface-variant" type="button">
+            Keep Original Case
+          </button>
+<button class="px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant text-label-sm font-label-sm whitespace-nowrap active:bg-surface-variant" type="button">
+            UPPERCASE
+          </button>
+<button class="px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant text-label-sm font-label-sm whitespace-nowrap active:bg-surface-variant" type="button">
+            Title Case
+          </button>
+</div>
+</div>
+<!-- Filter / Match Toggles -->
+<div class="flex flex-col gap-space-xs pt-1">
+<span class="font-section-header text-section-header text-on-surface-variant uppercase tracking-wider">Search Parameters</span>
+<div class="grid grid-cols-2 gap-space-xs">
+<!-- Toggle 1 -->
+<button class="h-10 px-space-xs rounded-xl bg-primary text-on-primary flex items-center justify-between transition-colors text-left" data-active="true" onclick="toggleOption(this)" type="button">
+<span class="font-label-sm text-label-sm font-medium truncate">Match whole word</span>
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+</button>
+<!-- Toggle 2 -->
+<button class="h-10 px-space-xs rounded-xl bg-primary text-on-primary flex items-center justify-between transition-colors text-left" data-active="true" onclick="toggleOption(this)" type="button">
+<span class="font-label-sm text-label-sm font-medium truncate">Match case (Aa)</span>
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+</button>
+<!-- Toggle 3 -->
+<button class="h-10 px-space-xs rounded-xl bg-surface-container-low text-on-surface-variant flex items-center justify-between transition-colors text-left" data-active="false" onclick="toggleOption(this)" type="button">
+<span class="font-label-sm text-label-sm font-medium truncate">Regex Pattern</span>
+<span class="material-symbols-outlined text-[18px] opacity-40">radio_button_unchecked</span>
+</button>
+<!-- Toggle 4 -->
+<button class="h-10 px-space-xs rounded-xl bg-primary text-on-primary flex items-center justify-between transition-colors text-left" data-active="true" onclick="toggleOption(this)" type="button">
+<span class="font-label-sm text-label-sm font-medium truncate">Include comments</span>
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+</button>
+</div>
+</div>
+</div>
+<!-- 3. Interactive Page Diff Viewport -->
+<div class="w-full bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col gap-space-sm relative overflow-hidden">
+<!-- Preview Header -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Page Preview</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-medium">Page 3 of 18</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded-full bg-surface-container text-on-surface-variant font-medium" id="preview-state-pill">Current: Original</span>
+</div>
+</div>
+<!-- Preview Switch Bar -->
+<div class="w-full bg-surface-container-low p-1 rounded-xl flex items-center">
+<button class="flex-1 py-1.5 text-center rounded-lg bg-surface-container-lowest shadow-sm text-on-surface font-label-md text-label-md font-semibold transition-all" onclick="togglePreviewState(false); this.className='flex-1 py-1.5 text-center rounded-lg bg-surface-container-lowest shadow-sm text-on-surface font-label-md text-label-md font-semibold transition-all'; this.nextElementSibling.className='flex-1 py-1.5 text-center rounded-lg text-on-surface-variant font-label-md text-label-md font-medium transition-all';" type="button">
+          Highlighted Original
+        </button>
+<button class="flex-1 py-1.5 text-center rounded-lg text-on-surface-variant font-label-md text-label-md font-medium transition-all" onclick="togglePreviewState(true); this.className='flex-1 py-1.5 text-center rounded-lg bg-surface-container-lowest shadow-sm text-primary font-label-md text-label-md font-semibold transition-all'; this.previousElementSibling.className='flex-1 py-1.5 text-center rounded-lg text-on-surface-variant font-label-md text-label-md font-medium transition-all';" type="button">
+          Show Replaced Preview
+        </button>
+</div>
+<!-- Document Sheet Canvas -->
+<div class="relative w-full bg-surface rounded-xl p-space-md shadow-inner flex flex-col gap-space-sm text-on-surface overflow-hidden">
+<!-- Floating Stepper Header within Sheet -->
+<div class="flex items-center justify-between bg-surface-container-lowest/90 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-sm">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Match 3 of 14</span>
+</div>
+<div class="flex items-center gap-1">
+<button aria-label="Previous Match" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container active:scale-95 transition" type="button">
+<span class="material-symbols-outlined text-[18px]">keyboard_arrow_up</span>
+</button>
+<button aria-label="Next Match" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container active:scale-95 transition" type="button">
+<span class="material-symbols-outlined text-[18px]">keyboard_arrow_down</span>
+</button>
+</div>
+</div>
+<!-- Document Text Snippet with Match Highlight & Floating Tooltip -->
+<div class="relative font-body-sm text-body-sm text-on-surface-variant leading-relaxed select-none">
+<p class="font-title-sm text-title-sm text-on-surface font-semibold mb-1">
+            Section 2: Intellectual Property &amp; Inventions Assignment
+          </p>
+<p class="mb-2">
+            2.1 Proprietary Assets. The Employee acknowledges that all trade secrets, work product, and patent applications developed during tenure belong exclusively to 
+            <span class="relative inline-block">
+<!-- Active Highlight -->
+<span class="match-word-preview px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 font-semibold shadow-[0_0_0_2px_rgba(79,70,229,0.9)]">
+                ACME Corporation
+              </span>
+<!-- Floating Replacement Tooltip -->
+<span class="absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-md bg-inverse-surface text-inverse-on-surface text-label-sm font-label-sm shadow-md whitespace-nowrap flex items-center gap-1 z-10">
+<span class="material-symbols-outlined text-[12px] text-tertiary-fixed">arrow_forward</span>
+                Nova Dynamics Inc.
+              </span>
+</span>
+            and its international affiliates.
+          </p>
+<p>
+            2.4 Non-Disclosure Warranty. All information marked confidential by 
+            <span class="match-word-preview px-1 py-0.2 rounded-sm bg-amber-100 text-amber-900 font-medium">ACME Corporation</span>
+            shall remain protected under this binding covenant for three (3) calendar years following contract separation.
+          </p>
+</div>
+<div class="flex items-center justify-between pt-1 border-t-0 text-on-surface-variant">
+<span class="font-label-sm text-label-sm italic opacity-75">Showing Section 2.1 – 2.4</span>
+<span class="font-label-sm text-label-sm font-medium">Page 3 of 18</span>
+</div>
+</div>
+</div>
+<!-- 4. Replacement Scope & Execution Options -->
+<div class="w-full bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Scope of Replacement</span>
+<span class="font-label-sm text-label-sm text-primary font-medium">Batch Processing</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<!-- Scope Card 1: All -->
+<div class="w-full bg-primary-fixed/40 p-space-sm rounded-xl flex items-center justify-between cursor-pointer transition-all" id="scope-all" onclick="selectScope('scope-all')">
+<div class="flex items-center gap-space-sm">
+<div class="w-4 h-4 rounded-full bg-primary flex items-center justify-center" id="scope-all-radio">
+<span class="w-1.5 h-1.5 rounded-full bg-on-primary"></span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Replace All Matches</span>
+<span class="bg-primary text-on-primary text-[10px] font-bold px-1.5 py-0.2 rounded-full uppercase tracking-wider">Recommended</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">14 occurrences across 6 pages</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-primary text-[20px]">auto_fix_high</span>
+</div>
+<!-- Scope Card 2: Current Only -->
+<div class="w-full bg-surface-container-lowest p-space-sm rounded-xl flex items-center justify-between cursor-pointer transition-all hover:bg-surface-container-low" id="scope-current" onclick="selectScope('scope-current')">
+<div class="flex items-center gap-space-sm">
+<div class="w-4 h-4 rounded-full bg-surface-container-highest flex items-center justify-center" id="scope-current-radio"></div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-medium text-on-surface">Replace Current Match Only</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Match #3 on Page 3</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">pin_drop</span>
+</div>
+<!-- Scope Card 3: Selected Pages -->
+<div class="w-full bg-surface-container-lowest p-space-sm rounded-xl flex items-center justify-between cursor-pointer transition-all hover:bg-surface-container-low" id="scope-pages" onclick="selectScope('scope-pages')">
+<div class="flex items-center gap-space-sm">
+<div class="w-4 h-4 rounded-full bg-surface-container-highest flex items-center justify-center" id="scope-pages-radio"></div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-medium text-on-surface">Selected Pages Only</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Custom range: e.g. 1-5, 12</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">layers</span>
+</div>
+</div>
+<!-- Safety Backup Revision Toggle -->
+<div class="w-full bg-surface-container p-space-sm rounded-xl flex items-start gap-space-sm">
+<div class="pt-0.5">
+<input checked="" class="w-5 h-5 rounded-md text-primary focus:ring-primary accent-primary cursor-pointer" id="backup-check" type="checkbox"/>
+</div>
+<div class="flex flex-col">
+<label class="font-label-md text-label-md text-on-surface font-semibold cursor-pointer" for="backup-check">
+            Create backup revision before applying
+          </label>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+            Allows 1-tap rollback in Document History. Original file hash remains preserved.
+          </span>
+</div>
+</div>
+<!-- Occurrence Distribution Summary List -->
+<div class="flex flex-col gap-space-xs pt-1">
+<span class="font-section-header text-section-header text-on-surface-variant uppercase tracking-wider">Occurrences by Page</span>
+<div class="flex flex-col gap-1.5">
+<!-- Page 1 -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded bg-surface-container flex items-center justify-center font-label-sm text-label-sm font-semibold text-on-surface">P1</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">Header &amp; Parties Introduction</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-semibold">2 matches</span>
+</div>
+<!-- Page 3 (Active) -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-primary-fixed/30 shadow-none">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded bg-primary text-on-primary flex items-center justify-center font-label-sm text-label-sm font-bold">P3</span>
+<span class="font-body-sm text-body-sm text-on-surface font-semibold">Section 2.1 &amp; 2.4 (Intellectual Property)</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-primary text-on-primary font-semibold">4 matches</span>
+</div>
+<!-- Page 7 -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded bg-surface-container flex items-center justify-center font-label-sm text-label-sm font-semibold text-on-surface">P7</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">Exhibit A: Compensation Schedules</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-semibold">3 matches</span>
+</div>
+<!-- Page 14 -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded bg-surface-container flex items-center justify-center font-label-sm text-label-sm font-semibold text-on-surface">P14</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">Signatures, Attestations &amp; Annex</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-semibold">5 matches</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 5. Docked Action Bar -->
+<div class="fixed bottom-0 left-0 right-0 z-40 bg-surface/90 backdrop-blur-xl px-margin py-3 shadow-[0_-4px_24px_rgba(0,0,0,0.06)] flex items-center gap-space-sm pb-safe">
+<!-- Secondary: Review Each -->
+<button class="h-12 px-4 rounded-xl bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 transition active:scale-[0.98]" type="button">
+<span class="material-symbols-outlined text-[20px]">rule</span>
+<span>Review Each</span>
+</button>
+<!-- Primary: Replace All -->
+<button class="flex-1 h-12 px-4 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-2 shadow-md transition active:scale-[0.98]" type="button">
+<span class="material-symbols-outlined text-[20px]">published_with_changes</span>
+<span>Replace All (14 Instances)</span>
+</button>
+</div>
+</div></main></body></html>

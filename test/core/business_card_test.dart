@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/scanner/business_card.dart';
+import 'package:pdf_nova/core/scanner/business_card.dart';
 
 void main() {
   test('reads the usual card fields', () {

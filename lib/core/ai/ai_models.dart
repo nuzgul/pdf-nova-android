@@ -1,6 +1,6 @@
 import 'dart:math' show Random;
 
-import '../errors/paperly_failure.dart';
+import '../errors/pdf_nova_failure.dart';
 import 'doc_index.dart';
 
 /// A place in the corpus: document index (in the current session) and 0-based page. Only ever built from a
@@ -167,7 +167,7 @@ class StudyMaterial {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Parsing model JSON. The same schemas are used by the Paperly backend and by the debug-only direct providers.
+// Parsing model JSON. The same schemas are used by the PDF NOVA backend and by the debug-only direct providers.
 // Rule: a reference is kept only if it points at a chunk id we sent; quotes must occur in that chunk.
 
 SourceRef? refFor(Object? id, List<Passage> sent, {Object? quote}) {
@@ -177,10 +177,20 @@ SourceRef? refFor(Object? id, List<Passage> sent, {Object? quote}) {
   return SourceRef(p.doc, p.page, quote: q);
 }
 
-String? _str(Object? v) => v is String && v.trim().isNotEmpty && !const {'null', 'n/a', 'not specified', 'unknown', '-'}.contains(v.trim().toLowerCase()) ? v.trim() : null;
+String? _str(Object? v) {
+  if (v is! String) return null;
+  final s = withoutModelMarks(v);
+  return s.isNotEmpty && !const {'null', 'n/a', 'not specified', 'unknown', '-'}.contains(s.toLowerCase()) ? s : null;
+}
+
+final _modelMarks = RegExp(r'\s*【[^】]*】|\s*\((?:cited|source|citation)\)', caseSensitive: false);
+
+/// [text] without the citation marks some models write inline (【1†"…"】, "(cited)"): the app shows its own
+/// validated page chips instead.
+String withoutModelMarks(String text) => text.replaceAll(_modelMarks, '').trim();
 
 Map<String, Object?> _map(Object? decoded) {
-  if (decoded is! Map) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'not an object');
+  if (decoded is! Map) throw const PdfNovaFailure(FailureKind.aiUnavailable, detail: 'not an object');
   return decoded.cast<String, Object?>();
 }
 
@@ -200,7 +210,7 @@ DocumentSummary parseSummaryJson(Object? decoded, List<Passage> sent, {DocType? 
   ];
   final overview = _str(m['overview']);
   if (overview == null && points.isEmpty && byKey.values.every((f) => f.value == null)) {
-    throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'empty summary');
+    throw const PdfNovaFailure(FailureKind.aiUnavailable, detail: 'empty summary');
   }
   return DocumentSummary(
     type: type,
@@ -215,7 +225,7 @@ DocumentSummary parseSummaryJson(Object? decoded, List<Passage> sent, {DocType? 
 List<DocumentTask> parseTasksJson(Object? decoded, List<Passage> sent) {
   final m = _map(decoded);
   final list = m['tasks'];
-  if (list is! List) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'no tasks array');
+  if (list is! List) throw const PdfNovaFailure(FailureKind.aiUnavailable, detail: 'no tasks array');
   return [
     for (final t in list)
       if (t is Map && _str(t['task']) != null)
@@ -250,7 +260,7 @@ StudyMaterial parseStudyJson(Object? decoded, List<Passage> sent, StudyKind kind
     final level = i['level'] is int ? (i['level'] as int).clamp(0, 3) : 0;
     items.add(StudyItem(front: _str(i['front'])!, back: _str(i['back']), options: opts, answer: key, level: level, source: refFor(i['chunk'], sent)));
   }
-  if (items.isEmpty) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'no study items');
+  if (items.isEmpty) throw const PdfNovaFailure(FailureKind.aiUnavailable, detail: 'no study items');
   return StudyMaterial(kind, items);
 }
 
@@ -269,7 +279,7 @@ class InsightItem {
 /// Empty when the document has none (no dates, no names); a reply without "items" is an error.
 List<InsightItem> parseInsightsJson(Object? decoded, List<Passage> sent) {
   final items = _map(decoded)['items'];
-  if (items is! List) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'no insights');
+  if (items is! List) throw const PdfNovaFailure(FailureKind.aiUnavailable, detail: 'no insights');
   return [
     for (final i in items)
       if (i is Map && _str(i['title']) != null) InsightItem(title: _str(i['title'])!, detail: _str(i['detail']), type: _str(i['type'])?.toLowerCase(), source: refFor(i['chunk'], sent)),
@@ -280,7 +290,7 @@ StudyAssessment parseAssessmentJson(Object? decoded, List<Passage> sent) {
   final m = _map(decoded);
   final score = m['score'] is num ? (m['score'] as num).round().clamp(0, 100) : null;
   final feedback = _str(m['feedback']);
-  if (score == null || feedback == null) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'no assessment');
+  if (score == null || feedback == null) throw const PdfNovaFailure(FailureKind.aiUnavailable, detail: 'no assessment');
   final verdict = const {'correct', 'partly', 'incorrect'}.contains(m['verdict']) ? m['verdict'] as String : (score >= 80 ? 'correct' : (score >= 40 ? 'partly' : 'incorrect'));
   return StudyAssessment(
     score: score,
@@ -296,7 +306,7 @@ StudyAssessment parseAssessmentJson(Object? decoded, List<Passage> sent) {
 
 String parseTranslationJson(Object? decoded) {
   final t = _str(_map(decoded)['translation']);
-  if (t == null) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'no translation');
+  if (t == null) throw const PdfNovaFailure(FailureKind.aiUnavailable, detail: 'no translation');
   return t;
 }
 

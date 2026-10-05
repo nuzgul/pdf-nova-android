@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/ocr/receipt_parser.dart';
+import 'package:pdf_nova/core/ocr/receipt_parser.dart';
 
 void main() {
   test('English receipt', () {
@@ -50,5 +50,32 @@ Total TTC 12,00 €
     expect(csvEscape('=HYPERLINK("x")'), '"\'=HYPERLINK(""x"")"');
     expect(csvEscape('a,b'), '"a,b"');
     expect(ReceiptFields(vendor: 'A').toCsv(), 'vendor,date,total,tax,currency,invoice_number\nA,,,,,\n');
+  });
+
+  test('line items, category and ISO dates', () {
+    const t = '''
+The Grand Meridian Hotel & Suites
+Tel 555-0101
+Deluxe King Suite (2 Nights) 2 190.00 380.00
+Executive High-Speed Wi-Fi 2 15.00 30.00
+Room Service Breakfast 40.00
+Subtotal 450.00
+Tax (VAT 8.5%) 38.25
+Total 488.25
+''';
+    expect(parseLineItems(t), [
+      ['Deluxe King Suite (2 Nights)', '2', '190.00', '380.00'],
+      ['Executive High-Speed Wi-Fi', '2', '15.00', '30.00'],
+      ['Room Service Breakfast', '', '40.00', '40.00'],
+    ]);
+    expect(guessReceiptCategory(t), 'travel');
+    expect(guessReceiptCategory('Boulangerie Dupont'), 'meals');
+    expect(guessReceiptCategory('ACME'), isNull);
+    expect(isoReceiptDate('24/10/2026'), '2026-10-24');
+    expect(isoReceiptDate('10/24/2026'), '2026-10-24');
+    expect(isoReceiptDate('Oct 24, 2026'), '2026-10-24');
+    expect(isoReceiptDate('3 févr. 2026'), '2026-02-03');
+    expect(isoReceiptDate('2026-10-24'), '2026-10-24');
+    expect(isoReceiptDate('soon'), isNull);
   });
 }

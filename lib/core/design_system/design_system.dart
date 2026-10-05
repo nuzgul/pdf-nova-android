@@ -1,9 +1,12 @@
 export 'brand_mark.dart';
 export 'buttons.dart';
 export 'carousel.dart';
+export 'decor.dart';
 export 'feedback.dart';
 export 'fit_text.dart';
 export 'surfaces.dart';
+export 'stitch_ui.dart';
+export 'tool_ui.dart';
 export 'theme.dart';
 export 'tokens.dart';
 export 'upgrade_cta.dart';

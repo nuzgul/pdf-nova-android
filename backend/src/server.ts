@@ -1,4 +1,4 @@
-// Paperly reference backend: the only place that holds AI provider keys.
+// PDF NOVA reference backend: the only place that holds AI provider keys.
 //   App → HTTPS → this server → Anthropic (default) / OpenAI / Gemini, and → Gotenberg (LibreOffice) for Office → PDF.
 // Runs with Node 23.6+ type stripping (`node src/server.ts`). Stateless: nothing is written to disk and request
 // bodies are never logged. See docs/CLOUD_SETUP.md for the full contract and deployment notes.
@@ -13,7 +13,7 @@ const { prompts } = JSON.parse(readFileSync(path.join(here, "..", "prompts.json"
 
 const env = (k: string, d = "") => process.env[k] ?? d;
 const PORT = Number(env("PORT", "8080"));
-const APP_TOKEN = env("PAPERLY_APP_TOKEN"); // optional; not a secret (it ships in the app), only keeps casual scripts out
+const APP_TOKEN = env("PDFNOVA_APP_TOKEN"); // optional; not a secret (it ships in the app), only keeps casual scripts out
 const MAX_AI_BODY = Number(env("MAX_AI_BODY_BYTES", String(1_000_000))); // ≈ 15 chunks × 60k chars + JSON overhead
 const MAX_UPLOAD = Number(env("MAX_UPLOAD_BYTES", String(50 * 1024 * 1024)));
 const RATE_PER_MIN = Number(env("RATE_LIMIT_PER_MINUTE", "20"));
@@ -104,7 +104,7 @@ const server = http.createServer(async (req, res) => {
   try {
     if (req.method === "GET" && url.pathname === "/healthz") return send(res, 200, { ok: true });
     if (req.method !== "POST") return send(res, 405, { error: "method not allowed" });
-    if (APP_TOKEN && req.headers["x-paperly-app-token"] !== APP_TOKEN) return send(res, 401, { error: "unauthorized" });
+    if (APP_TOKEN && req.headers["x-pdfnova-app-token"] !== APP_TOKEN) return send(res, 401, { error: "unauthorized" });
     if (!allow(ip)) return send(res, 429, { error: "rate limited" });
     const ai = url.pathname.match(/^\/v1\/ai\/([a-z_]+)$/);
     if (ai) return await handleAi(ai[1], req, res);
@@ -115,11 +115,11 @@ const server = http.createServer(async (req, res) => {
     if (err.status === 413) return send(res, 413, { error: "payload too large" });
     if (e instanceof ModelRefusal) return send(res, 422, { error: "refused" });
     if (err.name === "TimeoutError" || err.name === "AbortError") return send(res, 504, { error: "timeout" });
-    console.error(`[paperly] ${url.pathname} failed: ${err.name ?? "Error"}`); // never log bodies or document text
+    console.error(`[pdf-nova] ${url.pathname} failed: ${err.name ?? "Error"}`); // never log bodies or document text
     return send(res, 502, { error: "upstream failure" });
   } finally {
-    console.log(`[paperly] ${req.method} ${url.pathname} ${res.statusCode} ${Date.now() - started}ms`);
+    console.log(`[pdf-nova] ${req.method} ${url.pathname} ${res.statusCode} ${Date.now() - started}ms`);
   }
 });
 
-server.listen(PORT, () => console.log(`[paperly] listening on :${PORT}`));
+server.listen(PORT, () => console.log(`[pdf-nova] listening on :${PORT}`));

@@ -1,19 +1,41 @@
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/design_system/design_system.dart';
-import '../../core/pdf/pdfium_edit.dart' show PathVerb, PathOp;
+import '../../core/pdf/pdfium_edit.dart' show PathVerb, PathOp, RecognizedLine, TextFit;
 import '../../core/utilities/l10n_x.dart';
+import '../tools/workspace_ui.dart';
 import 'edit_items.dart';
 
-enum CanvasTool { select, text, pen, highlighterPen, highlight, underline, strikeout, note, shape, whiteout, stamp, editText }
+enum CanvasTool { select, text, pen, highlighterPen, highlight, underline, strikeout, note, shape, whiteout, stamp, editText, erase }
 
 /// Live style for new items.
 class ToolStyle {
-  const ToolStyle({this.color = 0xFF3525CD, this.fill = 0, this.width = 3, this.opacity = 1, this.fontSize = 14, this.font = FontKind.sans, this.stampText = 'APPROVED', this.shape = ShapeKind.rect});
+  const ToolStyle({
+    this.color = 0xFF3525CD,
+    this.fill = 0,
+    this.width = 3,
+    this.opacity = 1,
+    this.fontSize = 16,
+    this.font = FontKind.sans,
+    this.stampText = 'APPROVED',
+    this.shape = ShapeKind.rect,
+    this.cover = 0xFFFFFFFF,
+    this.coverStrip = false,
+    this.coverGrain = false,
+    this.coverFeather = 0,
+    this.straighten = false,
+  });
+  final bool straighten; // pen strokes that are nearly a line / box / ellipse become that shape
+  final int cover; // whiteout colour
+  final bool coverStrip; // whiteout snaps to the text lines under the drag
+  final bool coverGrain;
+  final double coverFeather;
   final int color;
   final int fill; // 0 = none
   final double width;
@@ -22,7 +44,26 @@ class ToolStyle {
   final FontKind font;
   final String stampText;
   final ShapeKind shape;
-  ToolStyle copyWith({int? color, int? fill, double? width, double? opacity, double? fontSize, FontKind? font, String? stampText, ShapeKind? shape}) => ToolStyle(
+  ToolStyle copyWith({
+    int? color,
+    int? fill,
+    double? width,
+    double? opacity,
+    double? fontSize,
+    FontKind? font,
+    String? stampText,
+    ShapeKind? shape,
+    int? cover,
+    bool? coverStrip,
+    bool? coverGrain,
+    double? coverFeather,
+    bool? straighten,
+  }) => ToolStyle(
+    straighten: straighten ?? this.straighten,
+    cover: cover ?? this.cover,
+    coverStrip: coverStrip ?? this.coverStrip,
+    coverGrain: coverGrain ?? this.coverGrain,
+    coverFeather: coverFeather ?? this.coverFeather,
     color: color ?? this.color,
     fill: fill ?? this.fill,
     width: width ?? this.width,
@@ -36,11 +77,14 @@ class ToolStyle {
 
 /// A text object that already exists in the PDF, shown for "Edit existing text".
 class ExistingText {
-  const ExistingText(this.index, this.text, this.viewRect, this.style);
+  const ExistingText(this.index, this.text, this.viewRect, this.style, {this.ocr});
   final int index;
   final String text;
   final Rect viewRect;
   final SourceTextStyle style;
+
+  /// A line recognised by OCR on a scan (no PDF object behind it; [index] is negative).
+  final RecognizedLine? ocr;
 }
 
 /// View-points rect → PDF page-space rect (y up, unrotated) for a pdfrx page.
@@ -65,6 +109,9 @@ String fontFamilyFor(FontKind f) => switch (f) {
 /// What a drag on the canvas is doing.
 enum _DragKind { move, resize, rotate, endA, endB, existing }
 
+/// What a touch on the zoomable canvas turned into: the selected object / the active tool, or the page view.
+enum _Gesture { edit, view }
+
 class _Drag {
   _Drag(this.kind, this.start, this.item, {this.handle});
   final _DragKind kind;
@@ -88,7 +135,39 @@ class PageEditCanvas extends StatefulWidget {
     this.onRequestText,
     this.existingText = const [],
     this.onTapExisting,
+    this.viewport,
+    this.focusId,
+    this.panOffObject = false,
+    this.onTapSelected,
+    this.hidden = const {},
+    this.stylusOnly = false,
+    this.snap = false,
+    this.sizeLabel = false,
+    this.selectionBar,
+    this.group = const {},
+    this.onLongPressItem,
   });
+
+  /// Multi-select: the other objects selected together with [selectedId]; dragging any of them moves them all.
+  final Set<String> group;
+
+  /// A long press on an added object (the host adds it to / removes it from the multi-selection).
+  final void Function(String id)? onLongPressItem;
+
+  /// Moving an object snaps its centre to the page's vertical / horizontal centre line (with guides).
+  final bool snap;
+
+  /// Shows the selected object's size (points) above it.
+  final bool sizeLabel;
+
+  /// Actions shown just under the selected object (Add Image: rotate · crop · duplicate · delete).
+  final Widget? selectionBar;
+
+  /// Palm rejection: pen / marker strokes only come from a stylus; a finger pans and zooms the page.
+  final bool stylusOnly;
+
+  /// Items not drawn and not hit (Whiteout studio: masks switched off with the eye).
+  final Set<String> hidden;
 
   final PdfDocument doc;
   final int pageIndex;
@@ -105,16 +184,42 @@ class PageEditCanvas extends StatefulWidget {
   final List<ExistingText> existingText;
   final void Function(ExistingText)? onTapExisting;
 
+  /// The pinch-zoom / pan view of the page, when the host controls it (focus zoom, reset on page change).
+  /// Without one the canvas keeps its own and takes the page's proportions.
+  final TransformationController? viewport;
+
+  /// The object being edited in focus: the view zooms to it (if it is small on screen); null zooms back out.
+  final String? focusId;
+
+  /// Focused editing: one finger off the selected object pans the page instead of using the tool.
+  final bool panOffObject;
+
+  /// A tap on the object that is already selected (e.g. to edit a text box's words).
+  final void Function(EditItem)? onTapSelected;
+
   @override
   State<PageEditCanvas> createState() => _PageEditCanvasState();
 }
 
-class _PageEditCanvasState extends State<PageEditCanvas> {
+class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProviderStateMixin {
   PdfPageText? _text;
   List<Offset>? _stroke;
   Offset? _dragStart, _dragNow;
   _Drag? _drag;
-  double _k = 1; // screen px per view point (set in build)
+  Map<String, EditItem>? _groupStart; // a multi-selection being dragged: where each member started
+  double _k = 1; // screen px per view point at zoom 1 (set in build)
+  // Zoomable canvas (editor)
+  Offset _pageOrigin = Offset.zero; // where the fitted page sits in the canvas
+  Size _box = Size.zero;
+  _Gesture? _gesture;
+  Matrix4? _viewStart;
+  Offset? _focalStart;
+  Matrix4? _animFrom;
+  bool _touched = false; // the pinch hint fades at the first touch
+  Offset? _down; // where the finger went down: an edit starts there, not where the gesture won its slop
+  final _ownView = TransformationController();
+  TransformationController get _vp => widget.viewport ?? _ownView;
+  late final _anim = AnimationController(vsync: this, duration: const Duration(milliseconds: 280))..addListener(_onAnim);
 
   PdfPage get _page => widget.doc.pages[widget.pageIndex];
   EditHistory get _h => widget.history;
@@ -122,7 +227,7 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
   /// This page's new content (text-object edits are drawn by the Edit Text overlay instead).
   List<EditItem> get _items => [
     for (final i in _h.items)
-      if (i.page == widget.pageIndex && i is! TextObjectEdit) i,
+      if (i.page == widget.pageIndex && i is! TextObjectEdit && !widget.hidden.contains(i.id)) i,
   ];
   EditItem? get _selected => _items.where((i) => i.id == widget.selectedId).firstOrNull;
   Map<int, TextObjectEdit> get _objectEdits => {
@@ -130,8 +235,10 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
       if (e.page == widget.pageIndex) e.index: e,
   };
 
-  double get _touch => 22 / _k; // handle hit radius in view points
-  double get _rotateGap => 30 / _k;
+  double get _zoom => _vp.value.getMaxScaleOnAxis();
+  double get _kv => _k * _zoom; // screen px per view point, zoom included
+  double get _touch => 22 / _kv; // handle hit radius in view points
+  double get _rotateGap => 30 / _kv;
 
   @override
   void initState() {
@@ -145,7 +252,94 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
     if (old.pageIndex != widget.pageIndex) {
       _text = null;
       _loadText();
+      _anim.stop();
+      _vp.value = Matrix4.identity();
+    } else if (old.focusId != widget.focusId) {
+      _animFrom = _vp.value.clone();
+      _anim.forward(from: 0);
     }
+  }
+
+  @override
+  void dispose() {
+    _anim.dispose();
+    _ownView.dispose();
+    super.dispose();
+  }
+
+  // ---------------------------------------------------------------------------------------------- zoom & pan
+
+  /// Scale [s] with translation [t], kept so the zoomed page area always covers the canvas.
+  Matrix4 _view(double s, Offset t) {
+    final tx = t.dx.clamp(_box.width * (1 - s), 0.0), ty = t.dy.clamp(_box.height * (1 - s), 0.0);
+    return Matrix4.diagonal3Values(s, s, 1)..setTranslationRaw(tx, ty, 0);
+  }
+
+  /// The view for the focused object: zoomed until text reads at about 22 px (at most 2.5×, and never so far
+  /// that the object stops fitting), centred on it. No focus: the whole page.
+  (double, Offset) _focusView() {
+    final it = _items.where((i) => i.id == widget.focusId).firstOrNull;
+    if (it == null || _box.isEmpty) return (1, Offset.zero);
+    final b = it.bounds;
+    final r = Rect.fromLTRB(b.left * _k, b.top * _k, b.right * _k, b.bottom * _k).shift(_pageOrigin);
+    final fit = (it is TextItem ? .9 : .6) * math.min(_box.width / math.max(r.width, 1), _box.height / math.max(r.height, 1));
+    final wanted = it is TextItem ? 22 / math.max(it.size * _k, .1) : fit;
+    final s = math.min(wanted, fit).clamp(1.0, 2.5);
+    return (s, _box.center(Offset.zero) - r.center * s);
+  }
+
+  void _onAnim() {
+    final from = _animFrom, v = _vp;
+    if (from == null) return;
+    final (s1, t1) = _focusView(); // re-read every frame: the canvas grows while the editor chrome slides away
+    final a = Curves.easeOutCubic.transform(_anim.value);
+    final s0 = from.getMaxScaleOnAxis();
+    v.value = _view(s0 + (s1 - s0) * a, Offset.lerp(Offset(from.storage[12], from.storage[13]), t1, a)!);
+  }
+
+  /// Canvas point → view point (page coordinates), through the zoom.
+  Offset _toPt(Offset local) {
+    final q = MatrixUtils.transformPoint(Matrix4.inverted(_vp.value), local);
+    return (q - _pageOrigin) / _k;
+  }
+
+  void _scaleStart(ScaleStartDetails d) {
+    _anim.stop();
+    // One finger on the selected object (or with a drawing tool) edits; two fingers, or one elsewhere, move the view.
+    final finger = d.kind == null || d.kind == PointerDeviceKind.touch;
+    final palm = widget.stylusOnly && finger && (widget.tool == CanvasTool.pen || widget.tool == CanvasTool.highlighterPen);
+    if (d.pointerCount == 1 && _panStart(_toPt(_down ?? d.localFocalPoint), keepSelection: widget.panOffObject || palm)) {
+      _gesture = _Gesture.edit;
+      return;
+    }
+    _gesture = _Gesture.view;
+    _viewStart = _vp.value.clone();
+    _focalStart = d.localFocalPoint;
+  }
+
+  void _scaleUpdate(ScaleUpdateDetails d) {
+    if (_gesture == _Gesture.edit) return _panUpdate(_toPt(d.localFocalPoint));
+    final m0 = _viewStart, f0 = _focalStart;
+    if (_gesture != _Gesture.view || m0 == null || f0 == null) return;
+    final s = (m0.getMaxScaleOnAxis() * d.scale).clamp(1.0, 5.0);
+    if (d.pointerCount >= 2 && (d.scale - 1).abs() > .04) markPinchLearned(context);
+    final under = MatrixUtils.transformPoint(Matrix4.inverted(m0), f0); // stays under the fingers
+    _vp.value = _view(s, d.localFocalPoint - under * s);
+  }
+
+  void _scaleEnd(ScaleEndDetails d) {
+    final g = _gesture;
+    _gesture = null;
+    if (g != _Gesture.edit) return;
+    // A second finger landed: the recognizer restarts as a pinch, so a just-begun stroke or frame is dropped.
+    if (d.pointerCount > 1 && _drag == null) {
+      setState(() {
+        _stroke = null;
+        _dragStart = _dragNow = null;
+      });
+      return;
+    }
+    _panEnd();
   }
 
   Future<void> _loadText() async {
@@ -159,7 +353,7 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
 
   EditItem? _hit(Offset p) {
     for (final i in _items.reversed) {
-      if (itemContains(i, p, tolerance: 6 / _k + 2)) return i;
+      if (itemContains(i, p, tolerance: 6 / _kv + 2)) return i;
     }
     return null;
   }
@@ -209,10 +403,16 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
 
   Future<void> _tap(Offset p) async {
     final s = widget.style;
-    // Objects win over tools: tapping an item selects it in every tool.
+    // Objects win over tools: tapping an item selects it in every tool (the eraser removes it).
     final hit = _hit(p);
+    if (hit != null && widget.tool == CanvasTool.erase) {
+      _h.remove(hit.id);
+      if (hit.id == widget.selectedId) widget.onSelect(null);
+      widget.onChanged();
+      return;
+    }
     if (hit != null) {
-      widget.onSelect(hit.id);
+      hit.id == widget.selectedId ? widget.onTapSelected?.call(hit) : widget.onSelect(hit.id);
       return;
     }
     final existing = _hitExisting(p);
@@ -230,13 +430,15 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
         final text = await widget.onRequestText?.call();
         if (text == null || text.trim().isEmpty) return;
         final lines = text.split('\n');
-        final w = lines.map((l) => approxTextWidth(l, s.fontSize, s.font)).reduce(math.max) + 8;
+        // Readable on any page: the size is meant for a Letter/A4-wide page and grows with larger (scanned) pages.
+        final size = (s.fontSize * math.max(1, _page.width / 612)).roundToDouble();
+        final w = lines.map((l) => approxTextWidth(l, size, s.font)).reduce(math.max) + 8;
         _add(
           TextItem(
             page: widget.pageIndex,
-            box: Rect.fromLTWH(p.dx, p.dy, w.clamp(40, math.max(40, _page.width - p.dx)).toDouble(), lines.length * s.fontSize * 1.25 + 4),
+            box: Rect.fromLTWH(p.dx, p.dy, w.clamp(40, math.max(40, _page.width - p.dx)).toDouble(), lines.length * size * 1.25 + 4),
             text: text,
-            size: s.fontSize,
+            size: size,
             color: s.color,
             font: s.font,
           ),
@@ -288,13 +490,43 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
         if (best != null) return _Drag(_DragKind.resize, p, sel, handle: best);
       }
     }
-    if (sel is! MarkupItem && itemContains(sel, p, tolerance: 6 / _k + 2)) return _Drag(_DragKind.move, p, sel);
+    if (sel is! MarkupItem && itemContains(sel, p, tolerance: 6 / _kv + 2)) return _Drag(_DragKind.move, p, sel);
     return null;
   }
 
-  void _panStart(Offset p) {
+  /// Starts a drag at [p]: the selected object's handles/body, then the tool. False when the drag does nothing
+  /// here (the zoomable canvas then pans instead). [keepSelection]: a drag off the object leaves it selected.
+  bool _erasing = false;
+  bool _snapX = false, _snapY = false; // the dragged object sits on the page's centre line (guides shown)
+
+  /// Erase tool: removes whatever added item is under the finger (one undo step per drag).
+  void _eraseAt(Offset p) {
+    final hit = _hit(p);
+    if (hit == null) return;
+    _h.live(_h.items.where((i) => i.id != hit.id).toList());
+    if (hit.id == widget.selectedId) widget.onSelect(null);
+    widget.onChanged();
+  }
+
+  bool _panStart(Offset p, {bool keepSelection = false}) {
+    if (widget.tool == CanvasTool.erase && !keepSelection) {
+      _erasing = true;
+      _h.beginGesture();
+      _eraseAt(p);
+      return true;
+    }
     final sel = _selected;
     var drag = sel == null ? null : _grabSelected(sel, p);
+    if (drag == null && widget.group.isNotEmpty) {
+      final hit = _hit(p);
+      if (hit != null && widget.group.contains(hit.id)) drag = _Drag(_DragKind.move, p, hit);
+    }
+    if (drag != null && drag.kind == _DragKind.move && widget.group.isNotEmpty) {
+      _groupStart = {
+        for (final i in _items)
+          if (i.id == widget.selectedId || widget.group.contains(i.id)) i.id: i,
+      };
+    }
     if (drag == null && widget.tool == CanvasTool.select) {
       final hit = _hit(p);
       if (hit != null && hit is! MarkupItem) {
@@ -305,40 +537,56 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
     if (drag == null && widget.tool == CanvasTool.editText) {
       final e = _hitExisting(p);
       if (e != null) {
-        final edit = _objectEdits[e.index] ?? TextObjectEdit(page: widget.pageIndex, index: e.index, original: e.viewRect, originalText: e.text, style: e.style);
+        final edit = _objectEdits[e.index] ?? TextObjectEdit(page: widget.pageIndex, index: e.index, original: e.viewRect, originalText: e.text, style: e.style, ocr: e.ocr);
         drag = _Drag(_DragKind.existing, p, edit);
       }
     }
     if (drag != null) {
       _drag = drag;
       _h.beginGesture();
-      return;
+      return true;
     }
+    if (keepSelection) return false;
     if (sel != null) widget.onSelect(null);
     switch (widget.tool) {
       case CanvasTool.pen || CanvasTool.highlighterPen:
         setState(() => _stroke = [p]);
       case CanvasTool.select || CanvasTool.editText || CanvasTool.text || CanvasTool.note || CanvasTool.stamp:
-        break;
+        return false;
       default:
         setState(() {
           _dragStart = p;
           _dragNow = p;
         });
     }
+    return true;
   }
 
   void _panUpdate(Offset p) {
+    if (_erasing) return _eraseAt(p);
     final d = _drag;
+    if (_groupStart case final g? when d != null && d.kind == _DragKind.move) {
+      final delta = p - d.start;
+      _h.live([for (final x in _h.items) g[x.id]?.moved(delta) ?? x]);
+      widget.onChanged();
+      return;
+    }
     if (d != null) {
       final it = d.item;
-      final EditItem next = switch (d.kind) {
+      var next = switch (d.kind) {
         _DragKind.move || _DragKind.existing => it.moved(p - d.start),
         _DragKind.rotate => it.rotatedTo(rotationFor(it.bounds.center, p)),
         _DragKind.endA => (it as ShapeItem).copy(a: p),
         _DragKind.endB => (it as ShapeItem).copy(b: p),
         _DragKind.resize => _resized(it, d.handle!, p),
       };
+      if (widget.snap && d.kind == _DragKind.move) {
+        final c = next.bounds.center, tol = 8 / _kv;
+        final dx = _page.width / 2 - c.dx, dy = _page.height / 2 - c.dy;
+        _snapX = dx.abs() < tol;
+        _snapY = dy.abs() < tol;
+        if (_snapX || _snapY) next = next.moved(Offset(_snapX ? dx : 0, _snapY ? dy : 0));
+      }
       _h.liveReplace(next);
       widget.onChanged();
       return;
@@ -359,8 +607,16 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
 
   void _panEnd() {
     final s = widget.style;
+    if (_erasing) {
+      _erasing = false;
+      _h.endGesture();
+      widget.onChanged();
+      return;
+    }
     if (_drag != null) {
       _drag = null;
+      _groupStart = null;
+      _snapX = _snapY = false;
       _h.endGesture();
       widget.onChanged();
       return;
@@ -368,6 +624,12 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
     if (_stroke != null) {
       if (_stroke!.length > 1) {
         final hl = widget.tool == CanvasTool.highlighterPen;
+        final shape = s.straighten && !hl ? straightenStroke(_stroke!) : null;
+        if (shape != null) {
+          _add(ShapeItem(page: widget.pageIndex, kind: shape.kind, a: shape.a, b: shape.b, color: s.color, width: s.width), select: false);
+          setState(() => _stroke = null);
+          return;
+        }
         // Ink isn't auto-selected: the next stroke often starts on the previous one.
         _add(InkItem(page: widget.pageIndex, strokes: [_stroke!], color: s.color, width: hl ? math.max(s.width, 12) : s.width, highlighter: hl), select: false);
       }
@@ -391,11 +653,61 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
       case CanvasTool.shape:
         final seg = s.shape == ShapeKind.line || s.shape == ShapeKind.arrow;
         _add(ShapeItem(page: widget.pageIndex, kind: s.shape, a: seg ? a : r.topLeft, b: seg ? b : r.bottomRight, color: s.color, fill: s.fill, width: s.width, opacity: s.opacity));
+      case CanvasTool.whiteout when s.coverStrip:
+        // Text strip: one mask per text line under the drag (the dragged area on scans).
+        final (view, _) = _textLinesIn(r);
+        final boxes = view.isEmpty ? [r] : [for (final v in view) v.inflate(1.5)];
+        for (final (n, b) in boxes.indexed) {
+          _add(
+            WhiteoutItem(page: widget.pageIndex, box: b, color: s.cover, grain: s.coverGrain, feather: s.coverFeather, strip: true),
+            select: n == boxes.length - 1,
+          );
+        }
       case CanvasTool.whiteout:
-        _add(WhiteoutItem(page: widget.pageIndex, box: r));
+        _add(WhiteoutItem(page: widget.pageIndex, box: r, color: s.cover, grain: s.coverGrain, feather: s.coverFeather));
       default:
         break;
     }
+  }
+
+  /// The page and everything drawn on it, in view points × [k] (no gestures).
+  List<Widget> _layers(PdfNovaColors c, double k, List<EditItem> items, Map<int, TextObjectEdit> edits, {required bool chrome}) {
+    Rect px(Rect r) => Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
+    return [
+      Positioned.fill(
+        child: DecoratedBox(
+          decoration: BoxDecoration(color: Colors.white, boxShadow: PShadow.modal(c)),
+          child: PdfPageView(document: widget.doc, pageNumber: widget.pageIndex + 1, maximumDpi: 220),
+        ),
+      ),
+      // existing text objects (Edit Text)
+      if (widget.tool == CanvasTool.editText)
+        for (final e in widget.existingText) ...[
+          // A changed recognised line: the paper patch the save draws over the scan's words.
+          if (e.ocr != null && _changedOcr(edits[e.index]))
+            Positioned(
+              left: (e.ocr!.box.left - 1) * k,
+              top: (e.ocr!.box.top - 1) * k,
+              width: (e.ocr!.box.width + 2) * k,
+              height: (e.ocr!.box.height + 2) * k,
+              child: IgnorePointer(child: ColoredBox(color: Color(e.ocr!.paper | 0xFF000000))),
+            ),
+          if (!(edits[e.index]?.deleted ?? false)) _existingOverlay(e, edits[e.index], k, c),
+        ],
+      // new content, in z-order (what the export writes)
+      for (final i in items) _itemWidget(i, k, px),
+      if (chrome) ...[
+        for (final i in items.where((i) => widget.group.contains(i.id))) _groupOutline(i, k, c),
+        for (final i in items.where((i) => i.id == widget.selectedId)) _selectionChrome(i, k, c),
+      ],
+      Positioned.fill(
+        child: IgnorePointer(
+          child: CustomPaint(
+            painter: _DraftPainter(k: k, brand: c.brand, stroke: _stroke, rect: _dragStart == null || _dragNow == null ? null : (_dragStart!, _dragNow!), tool: widget.tool, style: widget.style),
+          ),
+        ),
+      ),
+    ];
   }
 
   @override
@@ -404,67 +716,99 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
     final page = _page;
     final items = _items;
     final edits = _objectEdits;
-    return Semantics(
+    final label = context.l10n.commonPageOf(widget.pageIndex + 1, widget.doc.pages.length);
+    final viewport = _vp;
+    // Zoomable: the page is fitted in the whole canvas; one scale gesture decides between editing and moving
+    // the view, so dragging an object never scrolls the page at the same time.
+    final canvas = Semantics(
       container: true,
-      label: context.l10n.commonPageOf(widget.pageIndex + 1, widget.doc.pages.length),
-      child: AspectRatio(
-        aspectRatio: page.width / page.height,
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final k = _k = box.maxWidth / page.width;
-            Offset toPt(Offset px) => px / k;
-            Rect px(Rect r) => Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
-            return Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(color: Colors.white, boxShadow: PShadow.modal(c)),
-                    child: PdfPageView(document: widget.doc, pageNumber: widget.pageIndex + 1, maximumDpi: 220),
-                  ),
-                ),
-                // existing text objects (Edit Text)
-                if (widget.tool == CanvasTool.editText)
-                  for (final e in widget.existingText)
-                    if (!(edits[e.index]?.deleted ?? false)) _existingOverlay(e, edits[e.index], k, c),
-                // new content, in z-order (what the export writes)
-                for (final i in items) _itemWidget(i, k, px),
-                for (final i in items.where((i) => i.id == widget.selectedId)) _selectionChrome(i, k, c),
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: CustomPaint(
-                      painter: _DraftPainter(
-                        k: k,
-                        brand: c.brand,
-                        stroke: _stroke,
-                        rect: _dragStart == null || _dragNow == null ? null : (_dragStart!, _dragNow!),
-                        tool: widget.tool,
-                        style: widget.style,
+      label: label,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final size = _box = box.biggest;
+          final aspect = page.width / page.height;
+          final w = math.min(size.width, size.height * aspect);
+          final pageRect = Rect.fromLTWH((size.width - w) / 2, (size.height - w / aspect) / 2, w, w / aspect);
+          final k = _k = w / page.width;
+          _pageOrigin = pageRect.topLeft;
+          return SizedBox.fromSize(
+            size: size,
+            child: ClipRect(
+              child: Stack(
+                children: [
+                  AnimatedBuilder(
+                    animation: viewport,
+                    child: Stack(clipBehavior: Clip.none, children: _layers(c, k, items, edits, chrome: false)),
+                    builder: (context, content) => Transform(
+                      transform: viewport.value,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Positioned.fromRect(
+                            rect: pageRect,
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Positioned.fill(child: content!),
+                                for (final i in items.where((i) => widget.group.contains(i.id))) _groupOutline(i, k, c),
+                                for (final i in items.where((i) => i.id == widget.selectedId)) _selectionChrome(i, k, c),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                ),
-                Positioned.fill(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTapUp: (d) => _tap(toPt(d.localPosition)),
-                    onPanStart: (d) => _panStart(toPt(d.localPosition)),
-                    onPanUpdate: (d) => _panUpdate(toPt(d.localPosition)),
-                    onPanEnd: (_) => _panEnd(),
-                    onPanCancel: _panEnd,
+                  Positioned.fill(
+                    child: Listener(
+                      onPointerDown: (e) {
+                        _down = e.localPosition;
+                        if (!_touched) setState(() => _touched = true);
+                      },
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTapUp: (d) => _tap(_toPt(d.localPosition)),
+                        onLongPressStart: widget.onLongPressItem == null
+                            ? null
+                            : (d) {
+                                if (_hit(_toPt(d.localPosition)) case final hit?) widget.onLongPressItem!(hit.id);
+                              },
+                        onScaleStart: _scaleStart,
+                        onScaleUpdate: _scaleUpdate,
+                        onScaleEnd: _scaleEnd,
+                      ),
+                    ),
                   ),
-                ),
-              ],
-            );
-          },
-        ),
+                  if (widget.selectionBar case final bar? when _drag == null)
+                    if (_selected case final sel? when sel is! ShapeItem || !sel.isSegment)
+                      Positioned.fill(
+                        child: AnimatedBuilder(
+                          animation: viewport,
+                          builder: (context, _) => CustomSingleChildLayout(
+                            delegate: _BelowObject(_onScreen(sel, k, pageRect.topLeft, viewport.value), above: sel.canRotate ? 40 : 10),
+                            child: bar,
+                          ),
+                        ),
+                      ),
+                  PositionedDirectional(top: 2, end: 2, child: PinchZoomHint(dismissed: _touched)),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
+    return widget.viewport == null ? AspectRatio(aspectRatio: page.width / page.height, child: canvas) : canvas;
   }
 
-  Widget _existingOverlay(ExistingText e, TextObjectEdit? ed, double k, PaperlyColors c) {
+  /// A recognised line that saving will rewrite (moved, restyled, retyped or deleted).
+  static bool _changedOcr(TextObjectEdit? ed) => ed != null && (ed.text != null || ed.delta != Offset.zero || ed.deleted || !ed.overrides.isEmpty);
+
+  Widget _existingOverlay(ExistingText e, TextObjectEdit? ed, double k, PdfNovaColors c) {
     final r = e.viewRect.shift(ed?.delta ?? Offset.zero);
     final st = e.style;
+    // A recognised line is drawn over its paper patch, so a move or restyle previews its own words too.
+    final shown = ed?.text ?? (e.ocr != null && _changedOcr(ed) ? e.text : null);
     return Positioned(
       left: r.left * k - 2,
       top: r.top * k - 2,
@@ -472,7 +816,7 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
         child: Container(
           constraints: BoxConstraints(minWidth: r.width * k + 4, minHeight: r.height * k + 4),
           decoration: BoxDecoration(
-            color: ed?.text != null ? Colors.white : c.brand.withValues(alpha: .06),
+            color: shown != null ? (e.ocr != null ? Colors.transparent : Colors.white) : c.brand.withValues(alpha: .06),
             border: Border.all(
               color: c.brand.withValues(alpha: ed != null ? .9 : .35),
               width: ed != null ? 2 : 1,
@@ -480,24 +824,45 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
             borderRadius: BorderRadius.circular(3),
           ),
           padding: const EdgeInsets.all(2),
-          // Replaced text previews in the source style (family class, weight, slant, colour, effective size).
-          child: ed?.text == null
-              ? null
-              : Text(
-                  ed!.text!,
-                  softWrap: false,
-                  style: TextStyle(
-                    fontFamily: fontFamilyFor(st.font),
-                    fontSize: st.size * k,
-                    height: 1.0,
-                    color: Color(st.color | 0xFF000000),
-                    fontWeight: st.bold ? FontWeight.w700 : FontWeight.w400,
-                    fontStyle: st.italic ? FontStyle.italic : FontStyle.normal,
-                  ),
-                ),
+          // Replaced text previews in the face it resolves to (else the family class), weight, slant, colour and
+          // effective size, fitted / wrapped to the original box like the PDF edit.
+          child: shown == null ? null : _replacementPreview(ed!, st, r.width * k, k, text: shown, rtl: e.ocr?.rtl ?? false),
         ),
       ),
     );
+  }
+
+  static Widget _replacementPreview(TextObjectEdit ed, SourceTextStyle st, double boxWidth, double k, {required String text, bool rtl = false}) =>
+      Directionality(textDirection: rtl ? TextDirection.rtl : TextDirection.ltr, child: _preview(ed, st, boxWidth, k, text));
+
+  static Widget _preview(TextObjectEdit ed, SourceTextStyle st, double boxWidth, double k, String text) {
+    final ov = ed.overrides; // inspector overrides win over the detected style
+    final style = TextStyle(
+      fontFamily: ed.previewFamily ?? fontFamilyFor(st.font),
+      fontSize: (ov.size ?? st.size) * k,
+      height: ed.fit == TextFit.wrap ? 1.2 : 1.0,
+      color: Color((ov.argb ?? st.color) | 0xFF000000),
+      fontWeight: ov.bold ?? st.bold ? FontWeight.w700 : FontWeight.w400,
+      fontStyle: ov.italic ?? st.italic ? FontStyle.italic : FontStyle.normal,
+    );
+    if (ed.fit == TextFit.wrap) {
+      return SizedBox(
+        width: boxWidth,
+        child: Text(text, style: style),
+      );
+    }
+    if (ed.fit == TextFit.fit) {
+      final w = (TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+      )..layout()).width;
+      if (w > boxWidth + .5 && w > 0) {
+        final s = math.max(.85, boxWidth / w); // the engine's floor (PdfiumPage.editText)
+        return Text(text, softWrap: false, style: style.copyWith(fontSize: style.fontSize! * s));
+      }
+    }
+    return Text(text, softWrap: false, style: style);
   }
 
   Widget _itemWidget(EditItem i, double k, Rect Function(Rect) px) {
@@ -547,7 +912,7 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
           ),
         ),
       ),
-      ImageItem() => rotated(i.box, i.rotation, Image.file(File(i.path), fit: BoxFit.fill, gaplessPlayback: true)),
+      ImageItem() => rotated(i.box, i.rotation, PictureView(item: i, k: k)),
       _ => Positioned.fill(
         child: IgnorePointer(
           child: RepaintBoundary(child: CustomPaint(painter: _ItemPainter(i, k))),
@@ -556,21 +921,44 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
     };
   }
 
-  Widget _selectionChrome(EditItem i, double k, PaperlyColors c) {
+  /// The frame of an object that is part of a multi-selection (no handles: the group moves or is deleted as one).
+  Widget _groupOutline(EditItem i, double k, PdfNovaColors c) {
+    final z = _zoom;
+    final b = i is ShapeItem && i.isSegment ? Rect.fromPoints(i.a, i.b) : i.bounds;
+    return Positioned.fromRect(
+      rect: Rect.fromLTRB(b.left * k - 3 / z, b.top * k - 3 / z, b.right * k + 3 / z, b.bottom * k + 3 / z),
+      child: IgnorePointer(
+        child: Transform.rotate(
+          angle: i.rotation * math.pi / 180,
+          child: DecoratedBox(
+            key: ValueKey('group-${i.id}'),
+            decoration: BoxDecoration(
+              color: c.brand.withValues(alpha: .06),
+              border: Border.all(color: c.brand, width: 1.5 / z),
+              borderRadius: BorderRadius.circular(3 / z),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _selectionChrome(EditItem i, double k, PdfNovaColors c) {
+    final z = _zoom; // handles keep their on-screen size when the page is zoomed
     Widget dot(Offset view, {double size = 14, IconData? icon}) => Positioned(
-      left: view.dx * k - size / 2,
-      top: view.dy * k - size / 2,
-      width: size,
-      height: size,
+      left: view.dx * k - size / z / 2,
+      top: view.dy * k - size / z / 2,
+      width: size / z,
+      height: size / z,
       child: IgnorePointer(
         child: Container(
           decoration: BoxDecoration(
             color: icon == null ? Colors.white : c.brand,
             shape: BoxShape.circle,
-            border: Border.all(color: c.brand, width: 2),
+            border: Border.all(color: c.brand, width: 2 / z),
             boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .15), blurRadius: 3)],
           ),
-          child: icon == null ? null : Icon(icon, size: size * .6, color: Colors.white),
+          child: icon == null ? null : Icon(icon, size: size * .6 / z, color: Colors.white),
         ),
       ),
     );
@@ -581,7 +969,7 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
       );
     }
     final b = i.bounds;
-    final frame = Rect.fromLTRB(b.left * k - 3, b.top * k - 3, b.right * k + 3, b.bottom * k + 3);
+    final frame = Rect.fromLTRB(b.left * k - 3 / z, b.top * k - 3 / z, b.right * k + 3 / z, b.bottom * k + 3 / z);
     return Positioned.fill(
       child: Stack(
         clipBehavior: Clip.none,
@@ -593,8 +981,8 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
                 angle: i.rotation * math.pi / 180,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    border: Border.all(color: c.brand, width: 1.5),
-                    borderRadius: BorderRadius.circular(3),
+                    border: Border.all(color: c.brand, width: 1.5 / z),
+                    borderRadius: BorderRadius.circular(3 / z),
                   ),
                 ),
               ),
@@ -602,32 +990,190 @@ class _PageEditCanvasState extends State<PageEditCanvas> {
           ),
           if (i.canRotate) ...[
             Positioned.fill(
-              child: IgnorePointer(child: CustomPaint(painter: _StemPainter(handlePoint(b, i.rotation, Handle.top) * k, rotateHandlePoint(b, i.rotation, _rotateGap) * k, c.brand))),
+              child: IgnorePointer(child: CustomPaint(painter: _StemPainter(handlePoint(b, i.rotation, Handle.top) * k, rotateHandlePoint(b, i.rotation, _rotateGap) * k, c.brand, 1.5 / z))),
             ),
             dot(rotateHandlePoint(b, i.rotation, _rotateGap), size: 24, icon: Icons.rotate_right_rounded),
           ],
           if (i.canResize)
             for (final h in Handle.values) dot(handlePoint(b, i.rotation, h), size: h.isCorner ? 16 : 12),
+          if (_drag != null && _snapX) ...[
+            Positioned(
+              left: _page.width / 2 * k - .75 / z,
+              top: 0,
+              bottom: 0,
+              width: 1.5 / z,
+              child: IgnorePointer(child: ColoredBox(color: c.error.withValues(alpha: .8))),
+            ),
+            Positioned(left: _page.width / 2 * k, top: 4 / z, child: _guideTag('X: 50%', c.error, z)),
+          ],
+          if (_drag != null && _snapY) ...[
+            Positioned(
+              top: _page.height / 2 * k - .75 / z,
+              left: 0,
+              right: 0,
+              height: 1.5 / z,
+              child: IgnorePointer(child: ColoredBox(color: c.brand.withValues(alpha: .8))),
+            ),
+            Positioned(right: 4 / z, top: _page.height / 2 * k - 20 / z, child: _guideTag('Y: ${context.l10n.alignCenter}', c.brand, z)),
+          ],
+          if (widget.sizeLabel)
+            // Above the frame's top-left corner, or just inside it when the page edge is too close.
+            Positioned(
+              left: b.left * k,
+              top: b.top * k - 30 / z < 0 ? b.top * k + 6 / z : b.top * k - 30 / z,
+              child: IgnorePointer(
+                child: Transform.scale(
+                  scale: 1 / z,
+                  alignment: Alignment.topLeft,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(color: const Color(0xFF283044), borderRadius: BorderRadius.circular(6)),
+                    child: Text(
+                      '${b.width.round()} × ${b.height.round()} pt${i.keepAspect ? '  ${_ratio(b)}' : ''}',
+                      style: PType.labelSm.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
   }
+
+  /// The object's bounds on screen (rotation and zoom included).
+  static Rect _onScreen(EditItem i, double k, Offset origin, Matrix4 view) {
+    final pts = [for (final h in Handle.values) MatrixUtils.transformPoint(view, origin + handlePoint(i.bounds, i.rotation, h) * k)];
+    return Rect.fromLTRB(pts.map((p) => p.dx).reduce(math.min), pts.map((p) => p.dy).reduce(math.min), pts.map((p) => p.dx).reduce(math.max), pts.map((p) => p.dy).reduce(math.max));
+  }
+
+  static String _ratio(Rect b) {
+    final r = b.width / math.max(b.height, 1);
+    for (final (w, h) in const [(1, 1), (4, 3), (3, 2), (16, 9), (3, 4), (2, 3), (9, 16)]) {
+      if ((r - w / h).abs() < .03) return '$w:$h';
+    }
+    return '${r.toStringAsFixed(2)}:1';
+  }
+
+  static Widget _guideTag(String text, Color color, double z) => IgnorePointer(
+    child: Transform.scale(
+      scale: 1 / z,
+      alignment: Alignment.topLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)),
+        child: Text(text, style: PType.labelSm.copyWith(color: Colors.white, fontSize: 10)),
+      ),
+    ),
+  );
+}
+
+/// A placed picture as it will be written: cropped, faded, rounded or elliptical, bordered and blended with the
+/// page (drawn straight onto the page's canvas so Multiply / Screen / … mix with what is under it).
+class PictureView extends StatefulWidget {
+  const PictureView({super.key, required this.item, required this.k});
+  final ImageItem item;
+  final double k;
+  @override
+  State<PictureView> createState() => _PictureViewState();
+}
+
+class _PictureViewState extends State<PictureView> {
+  ImageStream? _stream;
+  late final _listener = ImageStreamListener((info, _) {
+    if (mounted) setState(() => _image = info.image);
+  });
+  ui.Image? _image;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _resolve();
+  }
+
+  @override
+  void didUpdateWidget(PictureView old) {
+    super.didUpdateWidget(old);
+    if (old.item.path != widget.item.path) _resolve();
+  }
+
+  void _resolve() {
+    final next = FileImage(File(widget.item.path)).resolve(createLocalImageConfiguration(context));
+    if (next.key == _stream?.key) return;
+    _stream?.removeListener(_listener);
+    _stream = next..addListener(_listener);
+  }
+
+  @override
+  void dispose() {
+    _stream?.removeListener(_listener);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final i = widget.item;
+    final radius = BorderRadius.circular(i.radius * widget.k);
+    final pic = CustomPaint(painter: _PicturePainter(_image, i), size: Size.infinite);
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        shape: i.circle ? BoxShape.circle : BoxShape.rectangle,
+        borderRadius: i.circle ? null : radius,
+        border: i.borderColor == 0 ? null : Border.all(color: Color(i.borderColor), width: i.borderWidth * widget.k, strokeAlign: BorderSide.strokeAlignCenter),
+      ),
+      child: i.circle ? ClipOval(child: pic) : (i.radius > 0 ? ClipRRect(borderRadius: radius, child: pic) : pic),
+    );
+  }
+}
+
+class _PicturePainter extends CustomPainter {
+  _PicturePainter(this.image, this.item);
+  final ui.Image? image;
+  final ImageItem item;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final im = image;
+    if (im == null) return;
+    final c = item.crop;
+    final src = Rect.fromLTRB(c.left * im.width, c.top * im.height, c.right * im.width, c.bottom * im.height);
+    canvas.drawImageRect(
+      im,
+      src,
+      Offset.zero & size,
+      Paint()
+        ..filterQuality = FilterQuality.medium
+        ..color = Color.fromRGBO(0, 0, 0, item.opacity.clamp(.1, 1))
+        ..blendMode = switch (item.blend) {
+          ImageBlend.normal => BlendMode.srcOver,
+          ImageBlend.multiply => BlendMode.multiply,
+          ImageBlend.darken => BlendMode.darken,
+          ImageBlend.screen => BlendMode.screen,
+          ImageBlend.overlay => BlendMode.overlay,
+        },
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PicturePainter o) => o.image != image || !identical(o.item, item);
 }
 
 class _StemPainter extends CustomPainter {
-  _StemPainter(this.a, this.b, this.color);
+  _StemPainter(this.a, this.b, this.color, this.width);
   final Offset a, b;
   final Color color;
+  final double width;
   @override
   void paint(Canvas canvas, Size size) => canvas.drawLine(
     a,
     b,
     Paint()
       ..color = color
-      ..strokeWidth = 1.5,
+      ..strokeWidth = width,
   );
   @override
-  bool shouldRepaint(_StemPainter o) => o.a != a || o.b != b;
+  bool shouldRepaint(_StemPainter o) => o.a != a || o.b != b || o.width != width;
 }
 
 Path pathFromOps(List<PathOp> ops, double k) {
@@ -667,7 +1213,29 @@ class _ItemPainter extends CustomPainter {
     final i = item;
     switch (i) {
       case WhiteoutItem():
-        canvas.drawRect(Rect.fromLTRB(i.box.left * k, i.box.top * k, i.box.right * k, i.box.bottom * k), Paint()..color = Color(i.color));
+        final r = Rect.fromLTRB(i.box.left * k, i.box.top * k, i.box.right * k, i.box.bottom * k);
+        if (i.feather > 0) {
+          canvas.drawRect(
+            r.inflate(i.feather * k * .5),
+            Paint()
+              ..color = Color(i.color)
+              ..maskFilter = MaskFilter.blur(BlurStyle.normal, i.feather * k * .5),
+          );
+        }
+        canvas.drawRect(r, Paint()..color = Color(i.color));
+        if (i.grain) {
+          // Preview of the scan grain (the export writes real per-pixel noise).
+          final rnd = math.Random(i.id.hashCode);
+          final dots = [for (var n = 0; n < math.min(1500, r.width * r.height ~/ 30); n++) Offset(r.left + rnd.nextDouble() * r.width, r.top + rnd.nextDouble() * r.height)];
+          final lum = Color(i.color).computeLuminance() > .5;
+          canvas.drawPoints(
+            ui.PointMode.points,
+            dots,
+            Paint()
+              ..color = (lum ? Colors.black : Colors.white).withValues(alpha: .07)
+              ..strokeWidth = 1.2,
+          );
+        }
       case InkItem():
         final p = Paint()
           ..color = i.highlighter ? Color(i.color).withValues(alpha: .4) : Color(i.color)
@@ -775,4 +1343,27 @@ class _DraftPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DraftPainter old) => true;
+}
+
+/// Places the selection bar just under the object, centred on it; above it when the canvas ends first. Always
+/// kept inside the canvas.
+class _BelowObject extends SingleChildLayoutDelegate {
+  _BelowObject(this.object, {required this.above});
+  final Rect object;
+  final double above; // gap kept above the object (room for the rotate handle)
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) => constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size child) {
+    const m = 6.0;
+    final x = (object.center.dx - child.width / 2).clamp(m, math.max(m, size.width - child.width - m)).toDouble();
+    double y = object.bottom + 12;
+    if (y + child.height > size.height - m) y = object.top - above - child.height;
+    return Offset(x, y.clamp(m, math.max(m, size.height - child.height - m)).toDouble());
+  }
+
+  @override
+  bool shouldRelayout(_BelowObject old) => old.object != object || old.above != above;
 }

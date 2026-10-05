@@ -15,14 +15,15 @@ import '../features/files/save_location.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'app_lock_gate.dart';
 import 'router.dart';
+import '../core/vault/vault_library.dart';
 
-class PaperlyApp extends ConsumerStatefulWidget {
-  const PaperlyApp({super.key});
+class PdfNovaApp extends ConsumerStatefulWidget {
+  const PdfNovaApp({super.key});
   @override
-  ConsumerState<PaperlyApp> createState() => _PaperlyAppState();
+  ConsumerState<PdfNovaApp> createState() => _PdfNovaAppState();
 }
 
-class _PaperlyAppState extends ConsumerState<PaperlyApp> with WidgetsBindingObserver {
+class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObserver {
   StreamSubscription<String>? _incoming;
   DateTime _lastTempSweep = DateTime.now(); // bootstrap just swept
   DateTime _lastEntitlementCheck = DateTime.fromMillisecondsSinceEpoch(0);
@@ -38,9 +39,10 @@ class _PaperlyAppState extends ConsumerState<PaperlyApp> with WidgetsBindingObse
   void didChangeAppLifecycleState(AppLifecycleState state) {
     ref.read(monetizationCoordinatorProvider).onLifecycle(state); // the 30 s session clock only runs in the foreground
     if (state != AppLifecycleState.resumed) return;
+    ref.read(vaultSyncProvider).schedule(const Duration(seconds: 1)); // Vault Sync: other devices' changes
     // Pro may have been bought, renewed, cancelled or refunded while away (throttled).
     if (DateTime.now().difference(_lastEntitlementCheck) > const Duration(minutes: 10)) _refreshEntitlement();
-    // Throttled background sweep of Paperly-generated temp files older than 24 h (docs/TEMP_FILE_POLICY.md).
+    // Throttled background sweep of PDF NOVA-generated temp files older than 24 h (docs/TEMP_FILE_POLICY.md).
     if (ref.read(settingsProvider).autoPurgeTemp && DateTime.now().difference(_lastTempSweep) > const Duration(hours: 1)) {
       _lastTempSweep = DateTime.now();
       unawaited(ref.read(documentRepositoryProvider).clearTemporaryFiles(olderThan: TemporaryFileManager.retention).catchError((_) => 0));
@@ -58,6 +60,7 @@ class _PaperlyAppState extends ConsumerState<PaperlyApp> with WidgetsBindingObse
       // Consent + ads SDK after first frame so startup is never blocked; no ad is shown here.
       if (ref.read(settingsProvider).onboardingDone) _initAds();
       _refreshEntitlement();
+      ref.read(vaultSyncProvider); // loads this device's vault (if set up) and starts syncing
       unawaited(migrateStorageFolder(ref).catchError((_) {})); // storage folder renamed → move saved files
     });
     // Pro ended (expired, refunded, cancelled): the Free experience comes back, ads included.
@@ -91,7 +94,7 @@ class _PaperlyAppState extends ConsumerState<PaperlyApp> with WidgetsBindingObse
     unawaited(ref.read(consentServiceProvider).gatherAndInitialize().then((_) => ref.read(adProviderProvider).preload()).catchError((Object e) => adsLog('init failed: ${e.runtimeType}')));
   }
 
-  /// "Open with Paperly": import into the library (dedup by being a fresh copy) and open in the viewer.
+  /// "Open with PDF NOVA": import into the library (dedup by being a fresh copy) and open in the viewer.
   Future<void> _openIncoming(String path) async {
     final ctx = rootNavigatorKey.currentContext;
     try {
@@ -103,7 +106,7 @@ class _PaperlyAppState extends ConsumerState<PaperlyApp> with WidgetsBindingObse
       }
       ref.read(routerProvider).push('/viewer?doc=${doc.id}');
     } catch (e) {
-      if (ctx != null && ctx.mounted) showPaperlySnack(ctx, failureMessage(ctx.l10n, e));
+      if (ctx != null && ctx.mounted) showPdfNovaSnack(ctx, failureMessage(ctx.l10n, e));
     }
   }
 
@@ -116,14 +119,17 @@ class _PaperlyAppState extends ConsumerState<PaperlyApp> with WidgetsBindingObse
 
   @override
   Widget build(BuildContext context) {
-    final settings = ref.watch(settingsProvider);
+    // Only what the app shell shows: any other setting (a learned hint, the reading paper, the TTS rate…) must not
+    // rebuild the theme and with it every screen.
+    final (accent, themeMode, background, localeCode) = ref.watch(settingsProvider.select((s) => (s.accent, s.themeMode, s.lightBackground, s.localeCode)));
     return MaterialApp.router(
       onGenerateTitle: (ctx) => ctx.l10n.appName,
       debugShowCheckedModeBanner: false,
-      theme: buildPaperlyTheme(Brightness.light, accent: settings.accent),
-      darkTheme: buildPaperlyTheme(Brightness.dark, accent: settings.accent),
-      themeMode: settings.themeMode,
-      locale: settings.localeCode == null ? null : Locale(settings.localeCode!),
+      // The background choice belongs to the explicit Light theme (Settings shows it only there).
+      theme: buildPdfNovaTheme(Brightness.light, accent: accent, background: themeMode == ThemeMode.light ? background : LightBackground.standard),
+      darkTheme: buildPdfNovaTheme(Brightness.dark, accent: accent),
+      themeMode: themeMode,
+      locale: localeCode == null ? null : Locale(localeCode),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
       routerConfig: ref.watch(routerProvider),
@@ -131,7 +137,7 @@ class _PaperlyAppState extends ConsumerState<PaperlyApp> with WidgetsBindingObse
       builder: (context, child) => Stack(
         children: [
           if (child != null) AppLockGate(child: child),
-          if (!_introDone) PaperlyIntro(onDone: () => setState(() => _introDone = true)),
+          if (!_introDone) PdfNovaIntro(onDone: () => setState(() => _introDone = true)),
         ],
       ),
     );

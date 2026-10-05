@@ -130,9 +130,9 @@ class _SignScreenState extends ConsumerState<SignScreen> {
         );
       case 'text':
         final ctrl = TextEditingController();
-        final t = await showPaperlySheet<String>(
+        final t = await showPdfNovaSheet<String>(
           context,
-          builder: (ctx) => PaperlySheetBody(
+          builder: (ctx) => PdfNovaSheetBody(
             icon: Icons.text_fields_rounded,
             title: l.editAddTextTitle,
             child: TextField(
@@ -140,7 +140,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
               autofocus: true,
               decoration: InputDecoration(hintText: l.editTextHint),
             ),
-            primary: PaperlyPrimaryButton(label: l.commonDone, onPressed: () => Navigator.pop(ctx, ctrl.text)),
+            primary: PdfNovaPrimaryButton(label: l.commonDone, onPressed: () => Navigator.pop(ctx, ctrl.text)),
           ),
         );
         if (t == null || t.trim().isEmpty) return;
@@ -192,7 +192,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
             ),
             unsavedChanges: _history.items.isNotEmpty,
             actions: [
-              PaperlyIconButton(
+              PdfNovaIconButton(
                 icon: Icons.undo_rounded,
                 tooltip: l.commonUndo,
                 onPressed: _history.canUndo
@@ -254,7 +254,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                     ),
                   ),
                   if (selectedItem != null)
-                    PaperlyIconButton(
+                    PdfNovaIconButton(
                       icon: Icons.delete_outline_rounded,
                       tooltip: l.commonDelete,
                       color: c.error,
@@ -311,7 +311,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
         ),
       ),
     );
-    final initials = PaperlyFilterChip(
+    final initials = PdfNovaFilterChip(
       label: l.signKindInitials,
       icon: _initials ? Icons.check_rounded : Icons.short_text_rounded,
       selected: _initials,
@@ -331,7 +331,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
             ),
           ),
           const SizedBox(height: PSpace.gutterSm),
-          PaperlySegmented<_SignTab>(
+          PdfNovaSegmented<_SignTab>(
             value: _tab,
             onChanged: (t) => setState(() => _tab = t),
             segments: [
@@ -399,8 +399,8 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                       builder: (_, _) => Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          PaperlyIconButton(icon: Icons.undo_rounded, tooltip: l.commonUndo, onPressed: _pad.isEmpty ? null : _pad.undo),
-                          PaperlyIconButton(icon: Icons.delete_sweep_outlined, tooltip: l.signClear, onPressed: _pad.isEmpty ? null : _pad.clear),
+                          PdfNovaIconButton(icon: Icons.undo_rounded, tooltip: l.commonUndo, onPressed: _pad.isEmpty ? null : _pad.undo),
+                          PdfNovaIconButton(icon: Icons.delete_sweep_outlined, tooltip: l.signClear, onPressed: _pad.isEmpty ? null : _pad.clear),
                         ],
                       ),
                     ),
@@ -429,10 +429,10 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                   onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: PSpace.gutterSm),
-                PaperlyHScroll(
+                PdfNovaHScroll(
                   children: [
                     for (final (i, st) in _typedStyles.indexed)
-                      PaperlyCard(
+                      PdfNovaCard(
                         selected: i == _typedFont,
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                         onTap: () => setState(() => _typedFont = i),
@@ -489,12 +489,12 @@ class _SignScreenState extends ConsumerState<SignScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PaperlyHScroll(
+          PdfNovaHScroll(
             children: [
               FilledButton.tonalIcon(onPressed: () => setState(() => _placing = false), icon: const Icon(Icons.draw_outlined), label: Text(l.signAddSignature)),
-              PaperlyFilterChip(label: l.signFieldDate, icon: Icons.today_outlined, selected: false, onTap: () => _addField('date', pageSize)),
-              PaperlyFilterChip(label: l.signFieldText, icon: Icons.text_fields_rounded, selected: false, onTap: () => _addField('text', pageSize)),
-              PaperlyFilterChip(label: l.signFieldCheck, icon: Icons.check_rounded, selected: false, onTap: () => _addField('check', pageSize)),
+              PdfNovaFilterChip(label: l.signFieldDate, icon: Icons.today_outlined, selected: false, onTap: () => _addField('date', pageSize)),
+              PdfNovaFilterChip(label: l.signFieldText, icon: Icons.text_fields_rounded, selected: false, onTap: () => _addField('text', pageSize)),
+              PdfNovaFilterChip(label: l.signFieldCheck, icon: Icons.check_rounded, selected: false, onTap: () => _addField('check', pageSize)),
             ],
           ),
           const SizedBox(height: 4),
@@ -525,18 +525,18 @@ class _SignScreenState extends ConsumerState<SignScreen> {
             Expanded(
               child: Text(l.signVaultTitle, style: PType.titleMd.copyWith(color: c.textPrimary)),
             ),
-            PaperlyTag(l.signVaultPrivate, icon: Icons.phonelink_lock_outlined, tone: TagTone.success),
+            PdfNovaTag(l.signVaultPrivate, icon: Icons.phonelink_lock_outlined, tone: TagTone.success),
           ],
         ),
         const SizedBox(height: PSpace.sm),
-        PaperlyHScroll(
+        PdfNovaHScroll(
           spacing: 10,
           children: [
             for (final s in ordered)
               SizedBox(
                 width: 132,
                 height: 108,
-                child: PaperlyCard(
+                child: PdfNovaCard(
                   padding: const EdgeInsets.fromLTRB(10, 6, 2, 8),
                   selected: s.id == defaultId,
                   semanticLabel: '${s.kind == 'initials' ? l.signKindInitials : l.signKindSignature}${s.id == defaultId ? ', ${l.signDefault}' : ''}',
@@ -565,7 +565,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                                 if (v == 'default') {
                                   ref.read(settingsProvider.notifier).update((st) => st.copyWith(defaultSignatureId: () => s.id));
                                 } else {
-                                  final ok = await showPaperlyConfirm(context, title: l.signDeleteSaved, message: l.signDeleteSavedBody, confirmLabel: l.commonDelete, destructive: true);
+                                  final ok = await showPdfNovaConfirm(context, title: l.signDeleteSaved, message: l.signDeleteSavedBody, confirmLabel: l.commonDelete, destructive: true);
                                   if (ok) {
                                     await deleteSavedSignature(ref, s);
                                     if (s.id == defaultId) ref.read(settingsProvider.notifier).update((st) => st.copyWith(defaultSignatureId: () => null));
@@ -596,17 +596,17 @@ class _SignScreenState extends ConsumerState<SignScreen> {
             SizedBox(
               width: 132,
               height: 108,
-              child: PaperlyCard(
+              child: PdfNovaCard(
                 onTap: () => setState(() => _tab = _SignTab.draw),
                 color: c.container,
                 padding: const EdgeInsets.all(8),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    PaperlyIconTile(icon: Icons.add_rounded, size: 34, color: c.brand),
+                    PdfNovaIconTile(icon: Icons.add_rounded, size: 34, color: c.brand),
                     const SizedBox(height: 6),
-                    PaperlyFitText(l.signAddNew, style: PType.labelLg.copyWith(fontWeight: FontWeight.w600)),
-                    PaperlyFitText(l.signAddNewBody, style: PType.labelSm.copyWith(color: c.textTertiary)),
+                    PdfNovaFitText(l.signAddNew, style: PType.labelLg.copyWith(fontWeight: FontWeight.w600)),
+                    PdfNovaFitText(l.signAddNewBody, style: PType.labelSm.copyWith(color: c.textTertiary)),
                   ],
                 ),
               ),

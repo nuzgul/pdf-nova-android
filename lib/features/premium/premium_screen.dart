@@ -46,7 +46,7 @@ class PlanOffer {
   }
 }
 
-/// Paperly Pro: benefits, plans (Yearly highlighted), Free vs Pro, Restore Purchases. Buying always goes through
+/// PDF NOVA Pro: benefits, plans (Yearly highlighted), Free vs Pro, Restore Purchases. Buying always goes through
 /// Google Play; this screen never marks Pro active by itself.
 class PremiumScreen extends ConsumerStatefulWidget {
   const PremiumScreen({super.key});
@@ -94,10 +94,10 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
     if (entitlement.isPremium && (_flow == PurchaseFlowState.success || _flow == PurchaseFlowState.restored)) {
       return Scaffold(
         body: SafeArea(
-          child: PaperlySuccessState(
+          child: PdfNovaSuccessState(
             title: l.premiumWelcome,
             message: l.premiumWelcomeBody,
-            actions: [PaperlyPrimaryButton(label: l.commonContinue, onPressed: () => Navigator.of(context).maybePop())],
+            actions: [PdfNovaPrimaryButton(label: l.commonContinue, onPressed: () => Navigator.of(context).maybePop())],
           ),
         ),
       );
@@ -112,13 +112,13 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
               padding: const EdgeInsets.fromLTRB(8, 4, PSpace.md, 0),
               child: Row(
                 children: [
-                  PaperlyIconButton(icon: Icons.close_rounded, tooltip: l.commonClose, color: c.textPrimary, onPressed: () => Navigator.of(context).maybePop()),
+                  PdfNovaIconButton(icon: Icons.close_rounded, tooltip: l.commonClose, color: c.textPrimary, onPressed: () => Navigator.of(context).maybePop()),
                   const Spacer(),
                   Flexible(
                     flex: 4,
                     child: TextButton(
                       onPressed: _flow == PurchaseFlowState.pending ? null : () => ref.read(entitlementServiceProvider).restore(),
-                      child: PaperlyFitText(l.premiumRestore, style: PType.labelLg.copyWith(fontWeight: FontWeight.w600)),
+                      child: PdfNovaFitText(l.premiumRestore, style: PType.labelLg.copyWith(fontWeight: FontWeight.w600)),
                     ),
                   ),
                 ],
@@ -165,7 +165,7 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                       ],
                     if (!products.isLoading && !storeReady) _Note(icon: Icons.info_outline_rounded, text: '${l.proStoreSoon} ${l.proUsdNote}'),
                     const SizedBox(height: PSpace.md),
-                    PaperlyPrimaryButton(
+                    PdfNovaPrimaryButton(
                       label: _flow == PurchaseFlowState.pending ? l.premiumProcessing : l.proGet,
                       loading: _flow == PurchaseFlowState.pending,
                       trailing: const Icon(Icons.arrow_forward_rounded, color: Colors.white),
@@ -274,7 +274,7 @@ class _ProHeroState extends State<_ProHero> with SingleTickerProviderStateMixin 
             ),
           );
         },
-        child: const PaperlyBrandMark(size: 96),
+        child: const PdfNovaBrandMark(size: 96),
       ),
     );
   }
@@ -308,7 +308,7 @@ class _Benefits extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.pc;
-    return PaperlyCard(
+    return PdfNovaCard(
       padding: const EdgeInsets.symmetric(horizontal: PSpace.md, vertical: PSpace.sm),
       child: Column(
         children: [
@@ -325,7 +325,7 @@ class _Benefits extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: PaperlyFitText(b, maxLines: 3, minScale: .8, style: PType.titleMd.copyWith(color: c.textPrimary)),
+                    child: PdfNovaFitText(b, maxLines: 3, minScale: .8, style: PType.titleMd.copyWith(color: c.textPrimary)),
                   ),
                 ],
               ),
@@ -383,8 +383,8 @@ class _PlanCard extends StatelessWidget {
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    PaperlyFitText(planName(l, offer.plan), style: PType.headlineSm.copyWith(color: c.textPrimary, fontSize: 19)),
-                    if (badge != null) PaperlyTag(badge, tone: yearly ? TagTone.success : TagTone.premium, solid: yearly),
+                    PdfNovaFitText(planName(l, offer.plan), style: PType.headlineSm.copyWith(color: c.textPrimary, fontSize: 19)),
+                    if (badge != null) PdfNovaTag(badge, tone: yearly ? TagTone.success : TagTone.premium, solid: yearly),
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -421,7 +421,7 @@ class _ProActiveCard extends StatelessWidget {
     final l = context.l10n;
     final c = context.pc;
     final plan = entitlement.plan;
-    return PaperlyCard(
+    return PdfNovaCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -432,7 +432,7 @@ class _ProActiveCard extends StatelessWidget {
               Expanded(
                 child: Text(l.proActive, style: PType.headlineSm.copyWith(color: c.textPrimary)),
               ),
-              if (plan != null) PaperlyTag(planName(l, plan), tone: TagTone.premium),
+              if (plan != null) PdfNovaTag(planName(l, plan), tone: TagTone.premium),
             ],
           ),
           const SizedBox(height: 6),
@@ -441,11 +441,10 @@ class _ProActiveCard extends StatelessWidget {
           if (plan == ProPlan.monthly || plan == ProPlan.yearly)
             Padding(
               padding: const EdgeInsets.only(top: PSpace.sm),
-              child: PaperlySecondaryButton(
+              child: PdfNovaSecondaryButton(
                 label: l.proManage,
                 icon: Icons.open_in_new_rounded,
-                onPressed: () =>
-                    launchUrl(Uri.parse('https://play.google.com/store/account/subscriptions?sku=${entitlement.productId}&package=com.paperly.mobile'), mode: LaunchMode.externalApplication),
+                onPressed: () => launchUrl(Uri.parse('https://play.google.com/store/account/subscriptions?sku=${entitlement.productId}&package=com.pdfnova.app'), mode: LaunchMode.externalApplication),
               ),
             ),
         ],
@@ -477,7 +476,7 @@ class _Note extends StatelessWidget {
   }
 }
 
-/// Free vs Paperly Pro, row by row. The Free column describes what the app does today: every tool works, with
+/// Free vs PDF NOVA Pro, row by row. The Free column describes what the app does today: every tool works, with
 /// the operation credits (rewarded ads add more) and the daily AI allowance.
 class _Comparison extends StatelessWidget {
   const _Comparison({required this.l});
@@ -506,12 +505,12 @@ class _Comparison extends StatelessWidget {
         children: [
           if (pro && better) ...[Icon(Icons.check_circle_rounded, size: 13, color: c.brand), const SizedBox(width: 3)],
           Flexible(
-            child: PaperlyFitText(text, minScale: .72, textAlign: TextAlign.center, style: pro ? proStyle : freeStyle),
+            child: PdfNovaFitText(text, minScale: .72, textAlign: TextAlign.center, style: pro ? proStyle : freeStyle),
           ),
         ],
       ),
     );
-    return PaperlyCard(
+    return PdfNovaCard(
       padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.md, PSpace.md, PSpace.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -545,7 +544,7 @@ class _Comparison extends StatelessWidget {
                   TableRow(
                     children: [
                       const SizedBox(),
-                      PaperlyFitText(
+                      PdfNovaFitText(
                         l.proColFree,
                         textAlign: TextAlign.center,
                         style: PType.labelLg.copyWith(color: c.textSecondary),
@@ -556,7 +555,7 @@ class _Comparison extends StatelessWidget {
                           color: c.brandTint,
                           borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
                         ),
-                        child: PaperlyFitText(
+                        child: PdfNovaFitText(
                           l.proColPro,
                           textAlign: TextAlign.center,
                           style: PType.labelLg.copyWith(color: c.brand, fontWeight: FontWeight.w700),
@@ -572,7 +571,7 @@ class _Comparison extends StatelessWidget {
                       children: [
                         Padding(
                           padding: const EdgeInsets.fromLTRB(0, 10, 6, 10),
-                          child: PaperlyFitText(label, maxLines: 4, minScale: .72, style: PType.bodyMd.copyWith(color: c.textPrimary)),
+                          child: PdfNovaFitText(label, maxLines: 4, minScale: .72, style: PType.bodyMd.copyWith(color: c.textPrimary)),
                         ),
                         cell(free, pro: false, better: better),
                         DecoratedBox(

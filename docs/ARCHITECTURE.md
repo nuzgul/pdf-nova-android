@@ -4,7 +4,7 @@ Feature-oriented layers. UI never talks to PDFium, Drift or the ad SDK directly;
 
 ```
 lib/
-  app/            bootstrap (DB, settings, credits, pdfrx init), PaperlyApp, GoRouter, shell (tabs / rail)
+  app/            bootstrap (DB, settings, credits, pdfrx init), PdfNovaApp, GoRouter, shell (tabs / rail)
   core/
     design_system/ tokens (light/dark), theme, buttons, surfaces, feedback (sheets, states, progress)
     database/      Drift schema v2 + migrations
@@ -32,7 +32,7 @@ lib/
 - **GoRouter**: a `StatefulShellRoute.indexedStack` holds the four tabs; every tool is a root-navigator route
   (`_flow`) so tab state survives underneath and tools get the full screen. Tools take `?doc=<id>`.
 - `ToolRegistry` is the single list of tools (id, category, icon, route, availability). `implementedTools` gates
-  what is enabled; anything else renders as "Coming soon" / "Needs the Paperly cloud service" — never a fake flow.
+  what is enabled; anything else renders as "Coming soon" / "Needs the PDF NOVA cloud service" — never a fake flow.
   `test/widget/tool_routes_test.dart` fails if an enabled tool points at a missing route.
 
 ## The tool pipeline (`ToolScaffold`)
@@ -54,8 +54,25 @@ Unsaved edits (editor, sign, redact, forms) set `unsavedChanges`, so Back asks b
 - Syncfusion, `pdf`, `image` work and scanner math run in `Isolate.run`.
 - Raster loops (compress, redact, OCR) process one page at a time and drop each bitmap before the next.
 
+## Performance rules (round 6, measured in `test/widget/perf_budget_test.dart`, `large_pdf_viewer_test.dart`)
+- Library streams (Drift `watch()`) re-run on every write to `documents`: writes nothing displays must not notify.
+  The viewer's reading position (`saveLastPage`, every page turn) is a silent `customUpdate` — before, 10 page turns
+  rebuilt Home + Files 18,430 elements, re-walked the library size and scheduled Vault Sync.
+- Watch the narrowest thing: `PdfNovaApp` selects accent / theme mode / background / locale (a learned hint rebuilt
+  the whole app); Home's Recent header and list are their own `Consumer`s; the library size is re-measured only when
+  the document count or total size changes.
+- Listener-driven UI stays local: the viewer's search bar listens to `PdfTextSearcher` itself (one notification per
+  searched page used to rebuild the whole viewer screen — 150× for a 150-page document).
+- Futures are created once per input, never in `build` (Reading Mode page text is cached per page).
+- PDF pages: pdfrx renders visible pages + one viewport of cache (100 MB image cap); thumbnail grids are lazy builders
+  of `PdfPageView(maximumDpi: 48)` that release off-screen pages; the disk thumbnail cache keeps one PNG per document.
+- PDFium is single-threaded (one pdfrx worker): long whole-document scans must run in page batches so a page render
+  or text request can get in between (open request for `detectHeadings`).
+- Start-up: PDFium init, settings, credits and Firebase load side by side before `runApp`; consent, ads, entitlement,
+  Vault Sync and the storage migration start after the first frame.
+
 ## Errors
-Everything user-facing maps to `PaperlyFailure(FailureKind)` → `failureMessage()` (localized). `detail` carries
+Everything user-facing maps to `PdfNovaFailure(FailureKind)` → `failureMessage()` (localized). `detail` carries
 developer info (exception type, HTTP status) and never document content.
 
 ## Data

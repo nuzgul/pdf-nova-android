@@ -9,16 +9,16 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
-import 'package:paperly/core/ads/ad_provider.dart';
-import 'package:paperly/core/ads/consent_service.dart';
-import 'package:paperly/core/credits/credit_repository.dart';
-import 'package:paperly/core/database/database.dart';
-import 'package:paperly/core/design_system/design_system.dart';
-import 'package:paperly/core/errors/paperly_failure.dart';
-import 'package:paperly/core/files/document_repository.dart';
-import 'package:paperly/core/providers.dart';
-import 'package:paperly/features/tools/tool_scaffold.dart';
-import 'package:paperly/l10n/generated/app_localizations.dart';
+import 'package:pdf_nova/core/ads/ad_provider.dart';
+import 'package:pdf_nova/core/ads/consent_service.dart';
+import 'package:pdf_nova/core/credits/credit_repository.dart';
+import 'package:pdf_nova/core/database/database.dart';
+import 'package:pdf_nova/core/design_system/design_system.dart';
+import 'package:pdf_nova/core/errors/pdf_nova_failure.dart';
+import 'package:pdf_nova/core/files/document_repository.dart';
+import 'package:pdf_nova/core/providers.dart';
+import 'package:pdf_nova/features/tools/tool_scaffold.dart';
+import 'package:pdf_nova/l10n/generated/app_localizations.dart';
 
 class _Consent extends ConsentService {
   @override
@@ -29,7 +29,7 @@ class _Consent extends ConsentService {
 
 class _Harness {
   _Harness(this.db, this.ads, this.dir);
-  final PaperlyDatabase db;
+  final PdfNovaDatabase db;
   final TestAdProvider ads;
   final Directory dir;
   int runs = 0;
@@ -37,8 +37,8 @@ class _Harness {
 }
 
 Future<_Harness> _pump(WidgetTester t, {required int credits, RewardOutcome? ad, bool premium = false, bool failRun = false}) async {
-  final dir = Directory.systemTemp.createTempSync('paperly_widget');
-  final db = PaperlyDatabase(NativeDatabase.memory());
+  final dir = Directory.systemTemp.createTempSync('pdf_nova_widget');
+  final db = PdfNovaDatabase(NativeDatabase.memory());
   final h = _Harness(db, TestAdProvider(next: ad ?? const RewardEarned('tok')), dir);
   await t.runAsync(() async {
     await h.credits.ensureInitialized();
@@ -57,7 +57,7 @@ Future<_Harness> _pump(WidgetTester t, {required int credits, RewardOutcome? ad,
         isPremiumProvider.overrideWithValue(premium),
       ],
       child: MaterialApp(
-        theme: buildPaperlyTheme(Brightness.light),
+        theme: buildPdfNovaTheme(Brightness.light),
         localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
         supportedLocales: AppLocalizations.supportedLocales,
         home: ToolScaffold(
@@ -67,7 +67,7 @@ Future<_Harness> _pump(WidgetTester t, {required int credits, RewardOutcome? ad,
           body: const TextField(key: Key('userInput')),
           run: (p) async {
             h.runs++;
-            if (failRun) throw const PaperlyFailure(FailureKind.processingFailed);
+            if (failRun) throw const PdfNovaFailure(FailureKind.processingFailed);
             return const ToolOutput([
               ToolResultFile(name: 'out.txt', sourceType: SourceType.converted, bytes: [104, 105]),
             ]);
@@ -89,7 +89,7 @@ Future<void> _settle(WidgetTester t) async {
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
     await t.pump(const Duration(milliseconds: 50));
     final now = snapshot();
-    final busy = find.byType(PaperlyProgressView).evaluate().isNotEmpty; // "Saving…" can sit still while IO runs
+    final busy = find.byType(PdfNovaProgressView).evaluate().isNotEmpty; // "Saving…" can sit still while IO runs
     stable = now == last && !busy ? stable + 1 : 0;
     last = now;
   }
@@ -180,6 +180,7 @@ void main() {
     expect(find.text('Done!'), findsOneWidget);
     expect(h.ads.interstitialShows, 0, reason: 'never during processing or saving');
     expect(Directory(p.join(h.dir.path, 'library')).listSync(), isNotEmpty, reason: 'saved before any ad');
+    await t.ensureVisible(find.text('Done'));
     await t.tap(find.text('Done'));
     await _settle(t);
     expect(h.ads.interstitialShows, 1);
@@ -202,6 +203,7 @@ void main() {
     expect(h.runs, 1);
     expect(h.ads.rewardedShows, 0);
     expect(await _credits(t, h), 0);
+    await t.ensureVisible(find.text('Done'));
     await t.tap(find.text('Done'));
     await _settle(t);
     expect(h.ads.interstitialShows, 0, reason: 'premium never sees interstitials');

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/tts/sentences.dart';
+import 'package:pdf_nova/core/tts/sentences.dart';
 
 void main() {
   String cut(String t, (int, int) r) => t.substring(r.$1, r.$2);

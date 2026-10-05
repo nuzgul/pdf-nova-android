@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/pdf/table_extract.dart' show PositionedWord;
 import '../pdf_editor/edit_items.dart' show Handle, resizeFrame;
+import '../tools/workspace_ui.dart';
 
 /// A rectangle on a page: [rect] in page points as displayed (top-left origin).
 class EditableBox {
@@ -67,7 +68,8 @@ enum _DragKind { draw, move, resize }
 /// drag its handles to resize it; the buttons next to it delete or edit it.
 /// With [words], long-press selects text (keep holding and slide to select more) and double-tap selects a word;
 /// a long-press on a picture ([images]) selects it. [textActions] then offers what to do with the selection.
-/// The page fits the available space (no outer scrolling), so a gesture always belongs to the page.
+/// The page fits the available space (no outer scrolling), so a gesture always belongs to the page. Two fingers
+/// pinch-zoom and pan the page (boxes, handles and selections stay on their words at every zoom).
 class PageBoxEditor extends StatefulWidget {
   const PageBoxEditor({
     super.key,
@@ -117,13 +119,58 @@ class _PageBoxEditorState extends State<PageBoxEditor> {
   int _a = -1, _b = -1; // selected words (inclusive, either order)
   Rect? _imageSel;
   Offset? _doubleTapAt;
-  double _k = 1;
+  double _k = 1; // screen px per page point at zoom 1
+  final _view = TransformationController();
+  bool _touched = false; // the pinch hint fades at the first touch
+  bool _viewing = false; // the current gesture zooms / pans the view
+  Offset? _down; // where the last finger went down (local)
+  Matrix4? _m0;
+  Offset? _f0;
+
+  double get _kz => _k * _view.value.getMaxScaleOnAxis(); // screen px per page point, zoom included
+
+  @override
+  void dispose() {
+    _view.dispose();
+    super.dispose();
+  }
 
   @override
   void didUpdateWidget(PageBoxEditor old) {
     super.didUpdateWidget(old);
     if (old.pageKey != widget.pageKey || old.words != widget.words) _clearText();
+    if (old.pageKey != widget.pageKey) _view.value = Matrix4.identity();
   }
+
+  /// Scale [s] at translation [t], kept so the zoomed page always covers its area.
+  Matrix4 _clamped(double s, Offset t, Size size) {
+    final tx = t.dx.clamp(size.width * (1 - s), 0.0), ty = t.dy.clamp(size.height * (1 - s), 0.0);
+    return Matrix4.diagonal3Values(s, s, 1)..setTranslationRaw(tx, ty, 0);
+  }
+
+  void _viewStart(Offset focal) {
+    _viewing = true;
+    _m0 = _view.value.clone();
+    _f0 = focal;
+  }
+
+  void _viewUpdate(ScaleUpdateDetails d, Size size) {
+    final m0 = _m0, f0 = _f0;
+    if (m0 == null || f0 == null) return;
+    final s = (m0.getMaxScaleOnAxis() * d.scale).clamp(1.0, 5.0);
+    if (d.pointerCount >= 2 && (d.scale - 1).abs() > .04) markPinchLearned(context);
+    final under = MatrixUtils.transformPoint(Matrix4.inverted(m0), f0);
+    _view.value = _clamped(s, d.localFocalPoint - under * s, size);
+  }
+
+  /// A drag that a second finger turned into a pinch: dropped, nothing is created or moved.
+  void _cancelDrag() => setState(() {
+    _kind = null;
+    _dragId = null;
+    _handle = null;
+    _start = null;
+    _live = null;
+  });
 
   void _clearText() {
     _a = _b = -1;
@@ -144,7 +191,7 @@ class _PageBoxEditorState extends State<PageBoxEditor> {
 
   Rect _rectOf(EditableBox b) => b.id == _dragId && _live != null ? _live! : b.rect;
 
-  EditableBox? _boxAt(Offset p) => widget.boxes.reversed.where((b) => b.rect.inflate(math.max(3, 8 / _k)).contains(p)).firstOrNull;
+  EditableBox? _boxAt(Offset p) => widget.boxes.reversed.where((b) => b.rect.inflate(math.max(3, 8 / _kz)).contains(p)).firstOrNull;
 
   /// The handle under [p]: the nearest one within 24 dp. The middle of the box always means "move", so a box that
   /// is small on screen (handle areas overlapping) can still be dragged.
@@ -154,7 +201,7 @@ class _PageBoxEditorState extends State<PageBoxEditor> {
     final r = s.rect;
     if (r.deflate(math.min(r.width, r.height) * .25).contains(p)) return null;
     Handle? best;
-    var bestD = 24 / _k;
+    var bestD = 24 / _kz;
     for (final h in Handle.values) {
       final d = (r.center + Offset(h.x * r.width / 2, h.y * r.height / 2) - p).distance;
       if (d <= bestD) {
@@ -249,7 +296,8 @@ class _PageBoxEditorState extends State<PageBoxEditor> {
         _k = k;
         final size = Size(page.width * k, page.height * k);
         Rect s(Rect r) => Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
-        Offset pt(Offset local) => local / k;
+        Offset pt(Offset local) => MatrixUtils.transformPoint(Matrix4.inverted(_view.value), local) / k;
+        Rect onScreen(Rect r) => MatrixUtils.transformRect(_view.value, r);
         final sel = _selected;
         final selRect = sel == null ? null : s(_rectOf(sel));
         final textAreas = _imageSel != null ? [_imageSel!] : lineRects(_selectedWords);
@@ -293,64 +341,104 @@ class _PageBoxEditorState extends State<PageBoxEditor> {
                 Positioned.fill(
                   child: MediaQuery(
                     data: mq.copyWith(gestureSettings: const DeviceGestureSettings(touchSlop: 6)),
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      dragStartBehavior: DragStartBehavior.down, // boxes start where the finger went down
-                      onTapUp: (d) {
-                        final hit = _boxAt(pt(d.localPosition));
-                        if (_hasText) setState(_clearText);
-                        widget.onSelect(hit?.id);
-                      },
-                      onDoubleTapDown: selectable ? (d) => _doubleTapAt = pt(d.localPosition) : null,
-                      onDoubleTap: selectable
-                          ? () {
-                              final at = _doubleTapAt;
-                              if (at != null) _longPressAt(at, extend: false);
-                            }
-                          : null,
-                      onLongPressStart: selectable ? (d) => _longPressAt(pt(d.localPosition), extend: false) : null,
-                      onLongPressMoveUpdate: selectable ? (d) => _longPressAt(pt(d.localPosition), extend: true) : null,
-                      onPanStart: (d) => _panStart(pt(d.localPosition)),
-                      onPanUpdate: (d) => _panUpdate(pt(d.localPosition)),
-                      onPanEnd: (_) => _panEnd(),
-                      onPanCancel: _panEnd,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Positioned.fill(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(color: Colors.white, boxShadow: PShadow.modal(c)),
-                              child: widget.page,
-                            ),
-                          ),
-                          for (final r in textAreas)
-                            Positioned.fromRect(
-                              rect: s(r).inflate(1),
-                              child: IgnorePointer(child: ColoredBox(color: c.brand.withValues(alpha: .28))),
-                            ),
-                          for (final b in widget.boxes) _box(context, b, s(_rectOf(b)), b.id == widget.selectedId),
-                          if (_kind == _DragKind.draw && _live != null)
-                            Positioned.fromRect(
-                              rect: s(_live!),
-                              child: IgnorePointer(
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: widget.previewDraw ? Colors.black.withValues(alpha: .6) : (widget.drawColor ?? c.brand).withValues(alpha: .14),
-                                    border: Border.all(color: widget.drawColor ?? c.brand, width: 2),
+                    child: Listener(
+                      onPointerDown: (e) => _down = e.localPosition,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        dragStartBehavior: DragStartBehavior.down, // boxes start where the finger went down
+                        onTapUp: (d) {
+                          final hit = _boxAt(pt(d.localPosition));
+                          if (_hasText) setState(_clearText);
+                          widget.onSelect(hit?.id);
+                        },
+                        onDoubleTapDown: selectable ? (d) => _doubleTapAt = pt(d.localPosition) : null,
+                        onDoubleTap: selectable
+                            ? () {
+                                final at = _doubleTapAt;
+                                if (at != null) _longPressAt(at, extend: false);
+                              }
+                            : null,
+                        onLongPressStart: selectable ? (d) => _longPressAt(pt(d.localPosition), extend: false) : null,
+                        onLongPressMoveUpdate: selectable ? (d) => _longPressAt(pt(d.localPosition), extend: true) : null,
+                        onScaleStart: (d) {
+                          if (!_touched) setState(() => _touched = true);
+                          if (d.pointerCount >= 2) return _viewStart(d.localFocalPoint);
+                          _viewing = false;
+                          // From where the finger went down (the recognizer starts after its slop).
+                          _panStart(pt(_down ?? d.localFocalPoint));
+                        },
+                        onScaleUpdate: (d) {
+                          if (d.pointerCount >= 2 && !_viewing) {
+                            _cancelDrag();
+                            _viewStart(d.localFocalPoint);
+                            return;
+                          }
+                          if (_viewing) return _viewUpdate(d, size);
+                          _panUpdate(pt(d.localFocalPoint));
+                        },
+                        onScaleEnd: (_) {
+                          if (_viewing) {
+                            _viewing = false;
+                            return;
+                          }
+                          _panEnd();
+                        },
+                        child: ClipRect(
+                          child: AnimatedBuilder(
+                            animation: _view,
+                            builder: (context, child) => Transform(transform: _view.value, child: child),
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Positioned.fill(
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(color: Colors.white, boxShadow: PShadow.modal(c)),
+                                    child: widget.page,
                                   ),
                                 ),
-                              ),
+                                for (final r in textAreas)
+                                  Positioned.fromRect(
+                                    rect: s(r).inflate(1),
+                                    child: IgnorePointer(child: ColoredBox(color: c.brand.withValues(alpha: .28))),
+                                  ),
+                                for (final b in widget.boxes) _box(context, b, s(_rectOf(b)), b.id == widget.selectedId),
+                                if (_kind == _DragKind.draw && _live != null)
+                                  Positioned.fromRect(
+                                    rect: s(_live!),
+                                    child: IgnorePointer(
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          color: widget.previewDraw ? Colors.black.withValues(alpha: .6) : (widget.drawColor ?? c.brand).withValues(alpha: .14),
+                                          border: Border.all(color: widget.drawColor ?? c.brand, width: 2),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
-                          if (selRect != null) ..._handles(c, selRect),
-                        ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
+                // Handles keep their size at every zoom.
+                if (selRect != null)
+                  // Zoomed in, handles of a box partly off the page area stay inside it.
+                  _view.value.getMaxScaleOnAxis() > 1.01
+                      ? Positioned.fill(
+                          child: ClipRect(
+                            child: Stack(clipBehavior: Clip.none, children: _handles(c, onScreen(selRect))),
+                          ),
+                        )
+                      : Positioned.fill(
+                          child: Stack(clipBehavior: Clip.none, children: _handles(c, onScreen(selRect))),
+                        ),
                 // Outside the page's gesture detector: taps on these never wait for a double-tap.
-                if (sel != null && _kind == null && widget.actionsFor != null) toolbar(selRect!, widget.actionsFor!(sel)),
+                if (sel != null && _kind == null && widget.actionsFor != null) toolbar(onScreen(selRect!), widget.actionsFor!(sel)),
                 if (_hasText && _kind == null && widget.textActions != null && textAreas.isNotEmpty)
-                  toolbar(s(textAreas.reduce((a, b) => a.expandToInclude(b))), widget.textActions!(textAreas, text, () => setState(_clearText))),
+                  toolbar(onScreen(s(textAreas.reduce((a, b) => a.expandToInclude(b)))), widget.textActions!(textAreas, text, () => setState(_clearText))),
+                PositionedDirectional(top: 2, end: 2, child: PinchZoomHint(dismissed: _touched)),
               ],
             ),
           ),
@@ -391,7 +479,7 @@ class _PageBoxEditorState extends State<PageBoxEditor> {
     );
   }
 
-  List<Widget> _handles(PaperlyColors c, Rect r) => [
+  List<Widget> _handles(PdfNovaColors c, Rect r) => [
     for (final h in Handle.values)
       Positioned(
         left: r.center.dx + h.x * r.width / 2 - (h.isCorner ? 7 : 5),

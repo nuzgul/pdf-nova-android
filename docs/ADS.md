@@ -52,7 +52,7 @@ loaded; if none is ready, nothing is shown, the ad stays due, and a new preload 
   - earned → "+2 unlocked", then Continue runs the export;
   - closed early → nothing granted, retry offered;
   - no fill, offline or no consent → an honest "Ad unavailable" and nothing granted.
-- Paperly never draws a fake ad, countdown or close button. The ad UI is Google's.
+- PDF NOVA never draws a fake ad, countdown or close button. The ad UI is Google's.
 - After a rewarded ad is shown, interstitials pause for 90 s.
 - Premium: no ads, no counter.
 
@@ -72,7 +72,7 @@ interstitial and never covers the app: while it shows, the page ends above it in
   shows removes it too: it is never left under another screen.
 - **Premium:** never loaded, never shown; becoming Pro closes an open panel.
 - Only loaded when consent allows ad requests and a native unit id is configured:
-  `PAPERLY_ADMOB_NATIVE_ID` in release (none → no panel; Google's test native unit in debug builds).
+  `PDFNOVA_ADMOB_NATIVE_ID` in release (none → no panel; Google's test native unit in debug builds).
 
 ## Consent, privacy, test ads
 
@@ -81,7 +81,7 @@ interstitial and never covers the app: while it shows, the page ends above it in
 - Ad requests carry no keywords or content URLs: document content never reaches ad networks.
 - Debug builds use Google's official **test ad units**. Never test with production ids; register test devices in
   AdMob instead. Release builds serve ads only when
-  `PAPERLY_ADMOB_REWARDED_ID` / `PAPERLY_ADMOB_INTERSTITIAL_ID` / `PAPERLY_ADMOB_NATIVE_ID` are provided, and otherwise show none. They never
+  `PDFNOVA_ADMOB_REWARDED_ID` / `PDFNOVA_ADMOB_INTERSTITIAL_ID` / `PDFNOVA_ADMOB_NATIVE_ID` are provided, and otherwise show none. They never
   serve test ads. The AdMob app id comes from the Gradle property `admobAppId`.
 - `[ads] …` logs (decision, reason, load/show results) are printed in debug builds only.
 

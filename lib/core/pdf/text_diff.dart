@@ -81,3 +81,40 @@ List<DiffPart> diffWords(String a, String b, {int maxEdits = 4000}) {
 }
 
 int changeCount(List<DiffPart> parts) => parts.where((p) => p.op != DiffOp.same).length;
+
+/// Prepares page text for [diffWords]. With [ignoreFormatting] words hyphenated at a line end are joined and
+/// typographic variants (curly quotes, dashes, non-breaking spaces) are unified, so reflowed text is not reported;
+/// without it every line break is a token ("¶") and a reflow shows up as a change.
+String normalizeForDiff(String s, {required bool ignoreFormatting}) {
+  s = s.replaceAll('\r\n', '\n');
+  if (!ignoreFormatting) return s.replaceAll('\n', ' ¶ ');
+  return s
+      .replaceAllMapped(RegExp(r'(\w)-\n(\w)'), (m) => '${m[1]}${m[2]}')
+      .replaceAll(RegExp('[\u2018\u2019\u201A]'), "'")
+      .replaceAll(RegExp('[\u201C\u201D\u201E]'), '"')
+      .replaceAll(RegExp('[\u2010-\u2015]'), '-')
+      .replaceAll('\u00A0', ' ');
+}
+
+enum ChangeKind { same, added, removed, replaced }
+
+typedef DiffSegment = ({ChangeKind kind, String before, String after});
+
+/// A diff as a sequence of unchanged runs and changes; a removal next to an addition is one replacement.
+List<DiffSegment> diffSegments(List<DiffPart> parts) {
+  final out = <DiffSegment>[];
+  for (var i = 0; i < parts.length; i++) {
+    final a = parts[i], b = i + 1 < parts.length ? parts[i + 1] : null;
+    if (a.op == DiffOp.same) {
+      out.add((kind: ChangeKind.same, before: a.text, after: a.text));
+    } else if (b != null && b.op != DiffOp.same && b.op != a.op) {
+      out.add((kind: ChangeKind.replaced, before: a.op == DiffOp.removed ? a.text : b.text, after: a.op == DiffOp.added ? a.text : b.text));
+      i++;
+    } else if (a.op == DiffOp.removed) {
+      out.add((kind: ChangeKind.removed, before: a.text, after: ''));
+    } else {
+      out.add((kind: ChangeKind.added, before: '', after: a.text));
+    }
+  }
+  return out;
+}

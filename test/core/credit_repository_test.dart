@@ -2,15 +2,15 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/credits/credit_repository.dart';
-import 'package:paperly/core/database/database.dart';
+import 'package:pdf_nova/core/credits/credit_repository.dart';
+import 'package:pdf_nova/core/database/database.dart';
 
 void main() {
   late Directory tmp;
-  setUp(() => tmp = Directory.systemTemp.createTempSync('paperly_credits'));
+  setUp(() => tmp = Directory.systemTemp.createTempSync('pdf_nova_credits'));
   tearDown(() => tmp.deleteSync(recursive: true));
 
-  PaperlyDatabase open() => PaperlyDatabase(NativeDatabase(File('${tmp.path}/db.sqlite')));
+  PdfNovaDatabase open() => PdfNovaDatabase(NativeDatabase(File('${tmp.path}/db.sqlite')));
 
   test('Section 102 acceptance: 3 free, reward +2, persists across restart, failures never decrement', () async {
     var db = open();

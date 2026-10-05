@@ -38,7 +38,7 @@ Columns 3–10: **audit baseline (2026-09-25, before the fix pass)**. Last colum
 | Create fillable form | `/create-form` | Yes | Yes | Syncfusion form fields | Yes | No | No | unit + emulator UI | text, paragraph, checkbox, signature; unrotated pages || New |
 | Add links | `/add-links` | Yes | Yes | Syncfusion link annotations | Yes | No | No | unit + emulator UI | website, email, phone, page || New |
 | Double-sided scan / blank backs / book split | `/scanner?mode=duplex` | Yes | Yes | scan session + gutter finder | Yes | No | No | unit (order) | backs interleave after their fronts; blank sides skipped on export; book photo → two pages || New |
-| **Office → PDF** | `/convert` | UI + HTTP client | **No** | Remote (none deployed) | No | Yes | Conversion server | — | tool greyed out ("needs cloud service") || **Yes on-device** for DOCX/XLSX/PPTX (basic layout, stated up front); DOC/XLS/PPT/ODF/RTF + high fidelity via Paperly Cloud (Gotenberg) when configured, else "This conversion requires Paperly Cloud." · unit + device |
+| **Office → PDF** | `/convert` | UI + HTTP client | **No** | Remote (none deployed) | No | Yes | Conversion server | — | tool greyed out ("needs cloud service") || **Yes on-device** for DOCX/XLSX/PPTX (basic layout, stated up front); DOC/XLS/PPT/ODF/RTF + high fidelity via PDF NOVA Cloud (Gotenberg) when configured, else "This conversion requires PDF NOVA Cloud." · unit + device |
 | **PDF → Office** | `/convert?dir=from_pdf` | UI + HTTP client | **No** | Remote (none deployed) | No | Yes | Conversion server | — | greyed out || **Yes on-device**: DOCX (editable text only), XLSX (detected tables), PPTX (pages as pictures), each stated before converting · unit + device + release UI (PDF → DOCX); PPTX to open in PowerPoint pending |
 | Protect / Unlock / Metadata | `/protect` `/unlock` `/metadata` | Yes | Yes | Syncfusion / pdfrx | Yes | No | No | device | || Unchanged |
 | Redact (true) | `/redact` | Yes | Yes | raster + verify | Yes | No | No | device | || Unchanged |
@@ -66,7 +66,7 @@ Columns 3–10: **audit baseline (2026-09-25, before the fix pass)**. Last colum
 | Splash | App name reveals left to right with one faint brand-colour sweep (~780 ms); reduced motion → still frame; name from `AppConfig.appName` | release UI |
 | Tool cards / info sheet | Title 1 line, description 2 lines (card height follows text size); info button (48 dp, own TalkBack node) and long-press open a sheet: icon, name, full description, typical use, Open tool; tap still opens the tool. All 61 descriptions rewritten in 6 languages | widget + release UI |
 | Popular Tools | Edit PDF, Scan to PDF, Find & Replace, Office to PDF, then Compress, Split, OCR, PDF → JPG | unit + release UI |
-| Visible storage | `Documents/Paperly/{PDF,Scans,Signed,Word,Excel,PowerPoint,CSV,Images,Converted,Exports}` (MediaStore, no permission); picked folder (SAF, persisted); app-only; Settings shows the real place; folder name configurable with migration | unit + release (files listed with adb) |
+| Visible storage | `Documents/PDF NOVA/{PDF,Scans,Signed,Word,Excel,PowerPoint,CSV,Images,Converted,Exports}` (MediaStore, no permission); picked folder (SAF, persisted); app-only; Settings shows the real place; folder name configurable with migration | unit + release (files listed with adb) |
 | Redact | Preview boxes: draw, move, resize, delete; search matches become boxes; "Apply redactions" does the permanent removal; terms re-verified only when all their boxes were kept | widget (editor) + device engine |
 | Add Link | Long-press / slide / double-tap text or long-press a picture → Copy, Highlight, Add link (target guessed from the text); custom areas; existing links editable/removable; move/resize/delete before saving | unit + widget |
 | Create form | Same editor: fields move/resize/delete | widget |
@@ -78,3 +78,26 @@ Columns 3–10: **audit baseline (2026-09-25, before the fix pass)**. Last colum
 | PDF → Excel | Amounts stored as numbers, columns sized | unit |
 | Cloud conversion | `CloudOfficeConversionProvider` offered only for what `GET /v1/convert/capabilities` reports; Worker converts through Adobe PDF Services once `ADOBE_CLIENT_ID`/`ADOBE_CLIENT_SECRET` are set | Worker deployed; capabilities endpoint live (empty until keys) |
 | AI Study | 15 modes (notes, key concepts, glossary, explain simply, section summary, outline, mind map, formulas, compare, flashcards, quiz, practice, exam mode, likely questions, memory review) + Ask me tutor; whole-document coverage; outline/summary/mind map merged across parts; page sources; copy/share/regenerate/save sets | unit + widget + live backend (compare, assess) |
+
+## Round 6 tool QA (2026-10-03)
+
+Every tool's engine was run end to end on host PDFium / Syncfusion with real input files and the options its screen
+passes; the written output was reopened by independent readers (list and test files in docs/PDF_ENGINE.md →
+"End-to-end tests"). Status per tool: docs/TOOL_STATUS.md. Defects found and fixed in this pass:
+
+| Area | Defect (before) | Fix | Regression test |
+|---|---|---|---|
+| Merge, split, extract, organize, insert, remove blank, redact, repair | Shared fonts / pictures copied for every page (30-page 41 KB file → Organize 639 KB, merge of two 1.28 MB, 5-page split 107 KB) | `assemblePdf`: one PDFium import per source, then move/rotate (43 KB / 85 KB / 25 KB) | organize_e2e "shared fonts and pictures stay shared" |
+| Compress Light | Syncfusion never recompressed loaded streams: every test file came out bigger → always "not smaller" | smaller of Syncfusion and PDFium rebuild (uncompressed report 198,769 → 181,316 B) | optimize_e2e "compress Light" |
+| Text → PDF, Repair (text only), AI / translation saves | `pw.MultiPage` default limit: more than 20 pages threw | `maxPages: 5000` | create_convert_e2e (70 pages), optimize_e2e (60 pages) |
+| Watermark, page numbers, stamps, header & footer | Drawn in unrotated space: sideways along an edge on /Rotate 90 pages | `displayedSpace` transform | design_e2e rotated-page tests |
+| Wrong password (all tools, organize add-file) | pdfrx retried `() => pw` forever (endless spinner on Android; "corrupt PDF" after ~30 s on Windows) | `passwordOnce` | security_e2e "wrong password" |
+| Protect AES-256 | Revision 5 (deprecated; single SHA-256 password check) | AES-256 revision 6 | security_e2e "protect AES-256" |
+| Extract images | Transparent logos / signatures lost their mask (filled rectangle) | masked bitmap at the picture's own size, PNG with alpha | create_convert_e2e "extract images" |
+| Annotate → Flatten on save | Pen / marker strokes stayed ink annotations (Syncfusion's flattener has no ink type) | strokes written as page content when flattening | editor_e2e "Annotate" |
+| Re-editing a PDF NOVA-edited file | Text set in a renamed bundled face read back as family "Nv Inter Bol" → nearest fallback | `normalizeFontName` strips the "Nv" prefix | editor_e2e "Edit Text" |
+| Tool flow (item 24) | Cancel only took effect when the engine call returned; no limit on a hung call | Cancel ends the wait at once; stall watchdog (10 min without progress) with a clear message | tool_scaffold_flow_test |
+| Edit PDF multi-select | Not available | Long-press adds/removes objects; drag moves all, Delete removes all (one undo step each) | editor_multiselect_test (widget), editor_e2e history |
+| PDF → Word | A landscape page after a two-column portrait page came back with the first page's size (section opened by the column break kept the old size) | the section that starts on a page takes that page's size | create_convert_e2e "PDF -> Word keeps each section page size" |
+| XLSX → PDF | Default-width columns printed 5 % wider than Excel (51.55 pt vs 49.06 pt) | default width = base + 5 px, no round-up to 8 px | test/core/office_to_pdf_test.dart (calibrated value), Office QA NCC 0.13 → 0.28 |
+| Remove metadata | Incremental save: the removed author / keywords were still in the file's earlier revision | full rewrite (one revision) | security_e2e "metadata" (raw bytes) |

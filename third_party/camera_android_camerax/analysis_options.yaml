@@ -1,0 +1,7 @@
+# Vendored upstream code: keep the upstream 100-column (flutter/packages) layout so PATCHES.md stays a three-hunk diff.
+include: package:flutter_lints/flutter.yaml
+formatter:
+  page_width: 100
+analyzer:
+  exclude:
+    - android/**

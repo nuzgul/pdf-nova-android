@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 /// stay on [maxLines] lines: when the longest word (one line: the whole text) is wider than the space, the font
 /// shrinks, at most down to [minScale] of its size; only past that does the text end with an ellipsis.
 /// Wrapping, when [maxLines] > 1, happens between words.
-class PaperlyFitText extends StatelessWidget {
-  const PaperlyFitText(this.text, {super.key, required this.style, this.maxLines = 1, this.minScale = .78, this.textAlign});
+class PdfNovaFitText extends StatelessWidget {
+  const PdfNovaFitText(this.text, {super.key, required this.style, this.maxLines = 1, this.minScale = .78, this.textAlign});
   final String text;
   final TextStyle style;
   final int maxLines;

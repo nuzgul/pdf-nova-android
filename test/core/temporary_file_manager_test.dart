@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/files/temporary_file_manager.dart';
+import 'package:pdf_nova/core/files/temporary_file_manager.dart';
 import 'package:path/path.dart' as p;
 
 void main() {
@@ -16,7 +16,7 @@ void main() {
   }
 
   setUp(() {
-    sandbox = Directory.systemTemp.createTempSync('paperly_tmp');
+    sandbox = Directory.systemTemp.createTempSync('pdf_nova_tmp');
     cache = Directory(p.join(sandbox.path, 'cache'))..createSync();
     library = Directory(p.join(sandbox.path, 'app_flutter', 'library'))..createSync(recursive: true);
     support = Directory(p.join(sandbox.path, 'files', 'signatures'))..createSync(recursive: true);

@@ -1,3 +1,4 @@
+import 'dart:developer' as developer;
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:math' as math;
@@ -7,13 +8,15 @@ import 'package:image/image.dart' as img;
 
 import 'edge_detect.dart';
 
-/// original: untouched colours · enhanced ("Auto"): levels + sharpen · document ("magic colour"): white paper,
-/// shadows and colour cast removed, darker ink, colours kept · color: vivid · grayscale · bw: adaptive threshold.
+/// original: untouched · enhanced ("Auto"): illumination fixed, mild contrast, colours kept · document ("magic
+/// colour"): white paper, darker ink, colours kept · color: background gone, vivid colours · grayscale · bw:
+/// adaptive threshold. Every mode but original runs the illumination stage ([_flatten]); [ScanEdit.cleanup] sets
+/// its strength.
 enum ScanFilter { original, enhanced, document, color, grayscale, bw }
 
 /// Everything needed to (re)produce a processed page from its original photo. Plain data → isolate-safe.
 class ScanEdit {
-  const ScanEdit({this.quad = Quad.full, this.bend, this.turns = 0, this.filter = ScanFilter.enhanced, this.brightness = 0, this.contrast = 1, this.sharpen = false, this.cleanup = false});
+  const ScanEdit({this.quad = Quad.full, this.bend, this.turns = 0, this.filter = ScanFilter.enhanced, this.brightness = 0, this.contrast = 1, this.sharpen = false, this.cleanup = true});
   final Quad quad;
   final List<double>? bend; // curvature of the sides from edge detection ([coons]); null = straight
   final int turns; // clockwise quarter turns
@@ -21,7 +24,7 @@ class ScanEdit {
   final double brightness; // -0.5..0.5
   final double contrast; // 0.5..2
   final bool sharpen;
-  final bool cleanup; // shadow / uneven-light / background noise removal
+  final bool cleanup; // "Clean up": true = local shadow / uneven-light removal, false = global white balance only
 
   ScanEdit copyWith({Quad? quad, int? turns, ScanFilter? filter, double? brightness, double? contrast, bool? sharpen, bool? cleanup}) => ScanEdit(
     quad: quad ?? this.quad,
@@ -53,22 +56,34 @@ img.Image _upright(img.Image im) => (im.exif.imageIfd.orientation ?? 1) == 1 ? i
 
 /// What [preparePhoto] found for a captured or imported photo.
 class PreparedPhoto {
-  const PreparedPhoto(this.workJpeg, this.detection, {this.hint, this.raw, this.log = ''});
+  const PreparedPhoto(this.workJpeg, this.detection, {this.hint, this.raw, this.ranked = const [], this.log = ''});
   final Uint8List workJpeg; // upright copy (long edge ≤ workEdge, no EXIF): the crop screen and previews use it
-  final Detection? detection; // final page corners, normalised to the upright image (so valid for the original too)
+  final Detection? detection; // final page corners, normalised to the upright image (so valid for the original too); null = nothing found
   final Quad? hint; // live-camera outline mapped onto this photo
   final Quad? raw; // detector output before edge refinement
-  final String log; // sizes and corners, printed in debug builds
+  final List<Detection> ranked; // the detector's top candidates with their per-term scores (debugging)
+  final String log; // sizes, corners, candidates and timings, printed in debug builds
 }
 
 /// One pipeline for camera and gallery photos: decode, apply EXIF orientation, make an upright working copy,
-/// find the page on a small copy (preferring candidates near [hint], the outline the user saw in the live
-/// camera, whose frame had aspect [hintAspect]), then snap the corners onto the page edges in the working copy.
-Future<PreparedPhoto> preparePhoto(Uint8List bytes, {DetectOptions options = DetectOptions.document, Quad? hint, double? hintAspect, int workEdge = 2000}) =>
-    Isolate.run(() => _prepare(bytes, options, hint, hintAspect, workEdge, encode: true));
+/// find the page on a small copy, then snap the corners onto the page edges in the working copy (guarded: the
+/// refined outline is kept only when it scores at least as well). [hint] is the outline the user saw in the live
+/// camera (its frame had aspect [hintAspect]) and is a PRIOR, never an answer: with [hintConfidence] ≥ 0.6 the
+/// candidates near it are preferred (bounded penalty); it is never returned itself, and a photo where no
+/// candidate reaches [DetectOptions.minScore] yields a null detection (the crop screen opens with the full
+/// frame). Debug builds pass [debugDir] to get 03_segmentation.png and 04_detected_quad.png written there.
+Future<PreparedPhoto> preparePhoto(
+  Uint8List bytes, {
+  DetectOptions options = DetectOptions.document,
+  Quad? hint,
+  double? hintAspect,
+  double hintConfidence = 0,
+  int workEdge = 2000,
+  String? debugDir,
+}) => Isolate.run(() => _prepare(bytes, options, hint, hintAspect, hintConfidence, workEdge, encode: true, debugDir: debugDir));
 
 /// Page corners on a photo (the crop screen's "Detect edges"): the same detection and refinement as [preparePhoto].
-Future<Detection?> detectOnStill(Uint8List bytes, {DetectOptions options = DetectOptions.document}) => Isolate.run(() => _prepare(bytes, options, null, null, 2000, encode: false).detection);
+Future<Detection?> detectOnStill(Uint8List bytes, {DetectOptions options = DetectOptions.document}) => Isolate.run(() => _prepare(bytes, options, null, null, 0, 2000, encode: false).detection);
 
 Uint8List _luma(img.Image im) {
   if (im.numChannels < 3 || im.hasPalette || im.format != img.Format.uint8) return Uint8List.fromList([for (final p in im) p.luminance.toInt()]);
@@ -80,7 +95,8 @@ Uint8List _luma(img.Image im) {
   return gray;
 }
 
-PreparedPhoto _prepare(Uint8List bytes, DetectOptions options, Quad? hint, double? hintAspect, int workEdge, {required bool encode}) {
+PreparedPhoto _prepare(Uint8List bytes, DetectOptions options, Quad? hint, double? hintAspect, double hintConfidence, int workEdge, {required bool encode, String? debugDir}) {
+  final sw = Stopwatch()..start();
   final raw = img.decodeImage(bytes);
   if (raw == null) throw const FormatException('unsupported image');
   final exif = raw.exif.imageIfd.orientation ?? 1;
@@ -94,18 +110,69 @@ PreparedPhoto _prepare(Uint8List bytes, DetectOptions options, Quad? hint, doubl
   work.exif = img.ExifData(); // orientation is baked in; location and camera metadata stay out of the copy
   final aspect = work.width / work.height;
   final mapped = hint == null ? null : mapBetweenStreams(Quad.ordered(hint.points), hintAspect ?? aspect, aspect);
+  final tDecode = sw.elapsedMilliseconds;
   // Detection on a small copy (the detector is tuned for a few hundred pixels), refinement at working size.
   final small = work.width >= work.height ? img.copyResize(work, width: 560, interpolation: img.Interpolation.average) : img.copyResize(work, height: 560, interpolation: img.Interpolation.average);
-  final found = detectDocument(_luma(small), small.width, small.height, options: options, hint: mapped);
-  final outline = found == null ? null : refineOutline(_luma(work), work.width, work.height, Quad.ordered(found.quad.points));
-  final refined = outline == null ? null : Detection(outline.quad, found!.confidence, outline.bend);
+  final gray = _luma(small);
+  final chroma = small.numChannels >= 3 && !small.hasPalette && small.format == img.Format.uint8 ? chromaFromRgb(small.getBytes(order: img.ChannelOrder.rgb), small.width, small.height) : null;
+  final result = detectCandidates(gray, small.width, small.height, options: options, hint: mapped, hintConfidence: hintConfidence, chroma: chroma);
+  final found = result.best;
+  final tDetect = sw.elapsedMilliseconds - tDecode;
+  final workChroma = found != null && work.numChannels >= 3 && !work.hasPalette && work.format == img.Format.uint8
+      ? chromaFromRgb(work.getBytes(order: img.ChannelOrder.rgb), work.width, work.height)
+      : null;
+  final outline = found == null ? null : refineOutline(_luma(work), work.width, work.height, Quad.ordered(found.quad.points), options: options, chroma: workChroma);
+  final refined = outline == null ? null : found!.withOutline(outline.quad, outline.bend);
+  final tRefine = sw.elapsedMilliseconds - tDecode - tDetect;
+  if (debugDir != null) _writeDetectionDebug(debugDir, small, gray, chroma, result, found, mapped);
   String px(Quad? q) => q == null ? '-' : q.points.map((p) => '(${(p.x * (upright.width - 1)).round()},${(p.y * (upright.height - 1)).round()})').join(' ');
   final log =
-      'photo ${raw.width}×${raw.height} exif $exif → upright ${upright.width}×${upright.height}, work ${work.width}×${work.height}\n'
-      'live ${hint ?? '-'} (frame aspect ${hintAspect?.toStringAsFixed(3) ?? '-'}) → photo $mapped\n'
-      'detected ${found?.quad ?? '-'} score ${found?.confidence.toStringAsFixed(2) ?? '-'}\n'
-      'refined ${refined?.quad ?? '-'} = full-res px ${px(refined?.quad)}, sides bend ${refined?.bend == null ? 'no' : 'max ${(refined!.bend!.map((v) => v.abs()).reduce(math.max) * 100).toStringAsFixed(1)} %'}';
-  return PreparedPhoto(encode ? img.encodeJpg(work, quality: 90) : Uint8List(0), refined, hint: mapped, raw: found?.quad, log: log);
+      'photo ${raw.width}×${raw.height} exif $exif → upright ${upright.width}×${upright.height}, work ${work.width}×${work.height}, detect ${small.width}×${small.height}\n'
+      'live ${hint ?? '-'} conf ${hintConfidence.toStringAsFixed(2)} (frame aspect ${hintAspect?.toStringAsFixed(3) ?? '-'}) → photo $mapped\n'
+      'candidates ${result.candidates}, ${result.timing}; top:\n'
+      '${result.ranked.take(3).map((d) => '  ${d.source} ${d.confidence.toStringAsFixed(3)} ${d.quad} [${d.termsLine}]').join('\n')}\n'
+      'detected ${found?.quad ?? '-'} score ${found?.confidence.toStringAsFixed(2) ?? '-'} (min ${options.minScore})\n'
+      'refined ${refined?.quad ?? '-'} = full-res px ${px(refined?.quad)}, sides bend ${refined?.bend == null ? 'no' : 'max ${(refined!.bend!.map((v) => v.abs()).reduce(math.max) * 100).toStringAsFixed(1)} %'}\n'
+      'ms: decode $tDecode, detect $tDetect, refine $tRefine';
+  return PreparedPhoto(encode ? img.encodeJpg(work, quality: 90) : Uint8List(0), refined, hint: mapped, raw: found?.quad, ranked: result.ranked, log: log);
+}
+
+/// 03_segmentation.png (flattened luma | edges | paperness | Otsu, side by side) and 04_detected_quad.png (the
+/// top-3 candidates red/orange/yellow, the chosen one green, the live hint blue) on the detection-size copy.
+void _writeDetectionDebug(String dir, img.Image small, Uint8List gray, Uint8List? chroma, DetectResult result, Detection? found, Quad? hint) {
+  try {
+    Directory(dir).createSync(recursive: true);
+    final w = small.width, h = small.height;
+    final maps = detectionMaps(gray, w, h, chroma: chroma);
+    final seg = img.Image(width: w * 4, height: h, numChannels: 3);
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        final i = y * w + x;
+        for (final (k, v) in [maps.flat[i], maps.edge[i] * 255, maps.paper[i], maps.segmentation[i]].indexed) {
+          seg.setPixelRgb(x + k * w, y, v, v, v);
+        }
+      }
+    }
+    File('$dir/03_segmentation.png').writeAsBytesSync(img.encodePng(seg));
+    final view = img.Image.from(small);
+    void draw(Quad? q, img.Color c, int t) {
+      if (q == null) return;
+      final p = [for (final n in q.points) (x: (n.x * (w - 1)).round(), y: (n.y * (h - 1)).round())];
+      for (var k = 0; k < 4; k++) {
+        img.drawLine(view, x1: p[k].x, y1: p[k].y, x2: p[(k + 1) % 4].x, y2: p[(k + 1) % 4].y, color: c, thickness: t);
+      }
+    }
+
+    final cols = [img.ColorRgb8(230, 30, 30), img.ColorRgb8(255, 140, 0), img.ColorRgb8(255, 230, 0)];
+    for (final (i, d) in result.ranked.take(3).indexed.toList().reversed) {
+      draw(d.quad, cols[i], 2);
+    }
+    draw(hint, img.ColorRgb8(40, 120, 255), 2);
+    draw(found?.quad, img.ColorRgb8(40, 220, 90), 3);
+    File('$dir/04_detected_quad.png').writeAsBytesSync(img.encodePng(view));
+  } catch (e) {
+    developer.log('scan debug images: $e', name: 'scan');
+  }
 }
 
 /// Where the gutter of a book spread is, 0..1 across the outline: the darkest vertical band (the shadow where the
@@ -136,8 +203,9 @@ Future<double> findGutter(Uint8List photo, Quad quad, List<double>? bend) => Iso
 Future<({Uint8List jpeg, int width, int height})> processScan(Uint8List original, ScanEdit e, {int maxLongEdge = 2339, int quality = 85}) =>
     Isolate.run(() => _process(original, e, maxLongEdge, quality));
 
-/// Debug builds only: one page's stages as JPEGs in [dir] (01 original … 05 enhanced), to see exactly where a
-/// scan goes wrong. Quads on 03: yellow = live outline, red = detector, green = corners used.
+/// Debug builds only: one page's stages in [dir] (01 original, 02 upright, 03 detected quad, 05 warped,
+/// 06 illumination corrected, 07 final), to see exactly where a scan goes wrong. Quads on 03: yellow = live
+/// outline, red = detector, green = corners used.
 Future<void> writeScanDebugImages(String dir, Uint8List original, Uint8List work, ScanEdit edit, {Quad? hint, Quad? raw}) => Isolate.run(() {
   Directory(dir).createSync(recursive: true);
   File('$dir/01_original.jpg').writeAsBytesSync(original);
@@ -180,22 +248,40 @@ Future<void> writeScanDebugImages(String dir, Uint8List original, Uint8List work
     );
   }
   File('$dir/03_detected_quad.jpg').writeAsBytesSync(img.encodeJpg(im, quality: 85));
-  File('$dir/04_warped.jpg').writeAsBytesSync(_process(work, edit.copyWith(filter: ScanFilter.original, cleanup: false), 2339, 90).jpeg);
-  File('$dir/05_enhanced.jpg').writeAsBytesSync(_process(work, edit, 2339, 90).jpeg);
+  // Processing stages (PNG, lossless, 1600 px): the warped page as photographed, after the illumination stage
+  // alone, and the final page with the chosen filter.
+  final warped = warpPage(work, edit, 1600);
+  File('$dir/05_warped.png').writeAsBytesSync(img.encodePng(warped));
+  final lit = img.Image.from(warped);
+  _flatten(lit, local: edit.cleanup);
+  File('$dir/06_illumination_corrected.png').writeAsBytesSync(img.encodePng(lit));
+  File('$dir/07_final.png').writeAsBytesSync(img.encodePng(_finish(img.Image.from(warped), edit)));
 });
 
 ({Uint8List jpeg, int width, int height}) _process(Uint8List original, ScanEdit e, int maxLongEdge, int quality) {
+  final im = _finish(warpPage(original, e, maxLongEdge), e);
+  return (jpeg: img.encodeJpg(im, quality: quality), width: im.width, height: im.height);
+}
+
+/// The page as photographed: decoded, upright, warped by [e]'s outline and turned, before any enhancement
+/// (8-bit RGB, or 1-channel for a grey photo). Long edge ≤ [maxLongEdge].
+img.Image warpPage(Uint8List original, ScanEdit e, int maxLongEdge) {
   var im = decodeUpright(original);
   // 8-bit RGB from here on (gallery PNGs can be RGBA, 16-bit or palette).
   if (im.numChannels == 4 || im.hasPalette || im.format != img.Format.uint8) im = im.convert(format: img.Format.uint8, numChannels: 3);
   im = _warp(im, e.quad, e.bend, maxLongEdge);
   if (e.turns % 4 != 0) im = img.copyRotate(im, angle: 90 * (e.turns % 4));
-  if (e.cleanup || e.filter == ScanFilter.bw || e.filter == ScanFilter.document || e.filter == ScanFilter.enhanced) _normalizeBackground(im);
+  return im;
+}
+
+/// Illumination → filter → adjustments → sharpening on a warped page.
+img.Image _finish(img.Image im, ScanEdit e) {
+  final noise = e.filter == ScanFilter.original ? null : _flatten(im, local: e.cleanup);
   switch (e.filter) {
     case ScanFilter.original:
       break;
     case ScanFilter.enhanced:
-      _autoLevels(im);
+      img.adjustColor(im, contrast: 1.1);
     case ScanFilter.document:
       _inkCurve(im, saturation: 1.3);
     case ScanFilter.color:
@@ -209,8 +295,8 @@ Future<void> writeScanDebugImages(String dir, Uint8List original, Uint8List work
       _adaptiveThreshold(im);
   }
   if (e.brightness != 0 || e.contrast != 1) img.adjustColor(im, brightness: 1 + e.brightness, contrast: e.contrast);
-  if (e.sharpen || e.filter == ScanFilter.enhanced || e.filter == ScanFilter.document) _sharpen(im);
-  return (jpeg: img.encodeJpg(im, quality: quality), width: im.width, height: im.height);
+  if (e.sharpen || e.filter == ScanFilter.enhanced || e.filter == ScanFilter.document) _unsharp(im, noise);
+  return im;
 }
 
 /// Four-point perspective transform (homography), following curved sides when the page isn't flat ([coons]): the
@@ -222,12 +308,12 @@ Future<void> writeScanDebugImages(String dir, Uint8List original, Uint8List work
 img.Image _warp(img.Image im, Quad q, List<double>? bend, int maxLongEdge) {
   var out = im;
   if (q.maxCornerDistance(Quad.full) >= .002 || bend != null) {
-    final sw = im.width, sh = im.height, ch = im.numChannels.clamp(1, 3);
-    final c = [for (final n in q.points) (x: n.x * (sw - 1), y: n.y * (sh - 1))];
+    final ch = im.numChannels.clamp(1, 3);
+    final c = [for (final n in q.points) (x: n.x * (im.width - 1), y: n.y * (im.height - 1))];
     double d(int i, int j) => math.sqrt(math.pow(c[i].x - c[j].x, 2) + math.pow(c[i].y - c[j].y, 2));
     final sidesW = math.max(d(0, 1), d(3, 2)), sidesH = math.max(d(0, 3), d(1, 2));
     // Tilt shortens the sides leaning away from the camera (a 40° tilt made A4 come out almost square).
-    final byPerspective = pageAspect(q, sw, sh);
+    final byPerspective = pageAspect(q, im.width, im.height);
     var ratio = byPerspective == null ? sidesW / sidesH : byPerspective.clamp(sidesW / sidesH / 1.8, sidesW / sidesH * 1.8);
     for (final paper in const [210 / 297, 8.5 / 11, 8.5 / 14, 53.98 / 85.6]) {
       for (final r in [paper, 1 / paper]) {
@@ -238,9 +324,17 @@ img.Image _warp(img.Image im, Quad q, List<double>? bend, int maxLongEdge) {
     final s = math.min(1.0, maxLongEdge / math.max(ow, oh));
     final w = math.max(16, (ow * s).round()), h = math.max(16, (oh * s).round());
     final t = (math.min(w, h) * .002).round().clamp(2, 6);
+    // Minifying by more than 1.5× with point samples aliases halftones and fine text: the source is first shrunk
+    // by area averaging to ≈ 1.3× the output, which bilinear then filters properly. The outline is normalised, so
+    // the homography is the same on the smaller photo.
+    final minify = math.max(sidesW / w, sidesH / h);
+    final photo = minify > 1.5
+        ? img.copyResize(im, width: math.max(16, (im.width * 1.3 / minify).round()), height: math.max(16, (im.height * 1.3 / minify).round()), interpolation: img.Interpolation.average)
+        : im;
+    final sw = photo.width, sh = photo.height;
     final hm = Homography.of(q);
     final order = ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb;
-    final src = im.getBytes(order: order);
+    final src = photo.getBytes(order: order);
     final dst = Uint8List(w * h * ch);
     var o = 0;
     for (var y = 0; y < h; y++) {
@@ -279,49 +373,49 @@ img.Image _warp(img.Image im, Quad q, List<double>? bend, int maxLongEdge) {
   return out;
 }
 
-/// Last safeguard after the warp: removes up to 1.5 % per side of rows/columns that are clearly not paper (over a
-/// third of their pixels far darker than the page's paper level). Geometry does the real work; this only catches
-/// a thin strip of desk the edge fit missed.
+/// Last safeguard after the warp: removes up to 3 px per side of rows/columns that are clearly not paper: over a
+/// third of their pixels far darker (< 0.62×) than the page 5 px further in, but not a feature uniform across the
+/// whole row or column (a dark page border, a header bar: that is content). Judging against the pixels just inside
+/// rather than the page's paper level keeps shadowed page rows (shadow inside and outside the row alike) and never
+/// touches a strip wider than the cap. Geometry does the real work; this only drops the last pixel or two of desk
+/// the edge fit missed, and never hides a wrong outline.
 img.Image _trimEdges(img.Image im) {
   final w = im.width, h = im.height;
+  if (w < 16 || h < 16) return im;
   final l = _luma(im);
-  final centre = <int>[
-    for (var y = h ~/ 5; y < h * 4 ~/ 5; y += 4)
-      for (var x = w ~/ 5; x < w * 4 ~/ 5; x += 4) l[y * w + x],
-  ]..sort();
-  if (centre.isEmpty) return im;
-  final dark = centre[(centre.length * .9).floor()] * .62; // well below the paper level
-  bool background(int x0, int y0, int dx, int dy, int n) {
+  const maxX = 3, maxY = 3, inward = 5;
+  bool background(int x0, int y0, int dx, int dy, int n, int ix, int iy) {
     var count = 0;
     for (var i = 0; i < n; i++) {
-      if (l[(y0 + dy * i) * w + x0 + dx * i] < dark) count++;
+      final x = x0 + dx * i, y = y0 + dy * i;
+      if (l[y * w + x] < .62 * l[(y + iy) * w + x + ix]) count++;
     }
-    return count > n / 3;
+    return count > n / 3 && count < n * .97;
   }
 
-  final maxX = (w * .015).floor(), maxY = (h * .015).floor();
   var top = 0, bottom = 0, left = 0, right = 0;
-  while (top < maxY && background(0, top, 1, 0, w)) {
+  while (top < maxY && background(0, top, 1, 0, w, 0, inward)) {
     top++;
   }
-  while (bottom < maxY && background(0, h - 1 - bottom, 1, 0, w)) {
+  while (bottom < maxY && background(0, h - 1 - bottom, 1, 0, w, 0, -inward)) {
     bottom++;
   }
-  while (left < maxX && background(left, 0, 0, 1, h)) {
+  while (left < maxX && background(left, 0, 0, 1, h, inward, 0)) {
     left++;
   }
-  while (right < maxX && background(w - 1 - right, 0, 0, 1, h)) {
+  while (right < maxX && background(w - 1 - right, 0, 0, 1, h, -inward, 0)) {
     right++;
   }
   if (top + bottom + left + right == 0) return im;
   return img.copyCrop(im, x: left, y: top, width: w - left - right, height: h - top - bottom);
 }
 
-/// Last cleanup at the page border: desk that still touches the edge after the warp and [_trimEdges] (a small
-/// wedge at a corner, a partial strip the outline missed by a few pixels) is painted white. Only pixels far darker
-/// than the paper, connected to the border and within a narrow band (2.5 % of the short side) qualify, and nothing
-/// is painted when that would cover more than 1.5 % of the page: then the corners are clearly wrong, and a big
-/// white patch would only hide it (the user fixes the corners instead).
+/// Last cleanup at the page border: desk that still touches the edge after the warp and [_trimEdges] (a sliver at
+/// a corner, a partial strip the outline missed by a pixel or two) is painted white. Only pixels far darker (< 0.7×)
+/// than the page 5 px further in, connected to the border and within a 3-px band qualify (a shadowed corner is as
+/// dark 5 px in: untouched), and nothing is painted when that would cover more than 1.5 % of the page: then the
+/// corners are clearly wrong, and a white patch would only hide it (the quality check reports it and the user fixes
+/// the corners instead). Debug builds log how many pixels were painted.
 img.Image whitenEdgeGaps(img.Image im) {
   final w = im.width, h = im.height;
   if (w < 16 || h < 16) return im;
@@ -332,36 +426,59 @@ img.Image whitenEdgeGaps(img.Image im) {
   ]..sort();
   final paper = centre[(centre.length * .9).floor()];
   if (paper < 120) return im; // a dark page (or a photo of one): nothing to call "desk"
-  final dark = paper * .7;
-  final band = math.max(3, (math.min(w, h) * .025).round());
+  const band = 3, inward = 5;
   final mark = Uint8List(w * h);
   final queue = <int>[];
+  bool dark(int x, int y) {
+    // against the pixel [inward] px away from the nearest border, same row or column
+    final ix = x < band ? x + inward : (x >= w - band ? x - inward : x), iy = y < band ? y + inward : (y >= h - band ? y - inward : y);
+    return l[y * w + x] < .7 * l[iy * w + ix];
+  }
+
   void seed(int x, int y) {
     final i = y * w + x;
-    if (mark[i] == 0 && l[i] < dark) {
+    if (mark[i] == 0 && dark(x, y)) {
       mark[i] = 1;
       queue.add(i);
     }
   }
 
+  // A side whose whole border line is dark is a page feature (a coloured strip, a dark border), not desk: its band
+  // is left alone (no seeds, no flood into it).
+  final feature = List<bool>.filled(4, false); // top, bottom, left, right
+  for (final (side, vertical, k) in [(0, false, 0), (1, false, h - 1), (2, true, 0), (3, true, w - 1)]) {
+    final n = vertical ? h : w;
+    var count = 0;
+    for (var i = 0; i < n; i++) {
+      if (vertical ? dark(k, i) : dark(i, k)) count++;
+    }
+    feature[side] = count >= n * .97;
+  }
+  bool protected(int x, int y) => (feature[0] && y < band) || (feature[1] && y >= h - band) || (feature[2] && x < band) || (feature[3] && x >= w - band);
   for (var x = 0; x < w; x++) {
-    seed(x, 0);
-    seed(x, h - 1);
+    for (final y in [0, h - 1]) {
+      if (!protected(x, y)) seed(x, y);
+    }
   }
   for (var y = 1; y < h - 1; y++) {
-    seed(0, y);
-    seed(w - 1, y);
+    for (final x in [0, w - 1]) {
+      if (!protected(x, y)) seed(x, y);
+    }
   }
   for (var head = 0; head < queue.length; head++) {
     if (queue.length > w * h * .015) return im; // too much: wrong corners, don't hide them
     final i = queue[head], x = i % w, y = i ~/ w;
     for (final (nx, ny) in [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]) {
       if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
-      if (math.min(math.min(nx, ny), math.min(w - 1 - nx, h - 1 - ny)) >= band) continue;
+      if (math.min(math.min(nx, ny), math.min(w - 1 - nx, h - 1 - ny)) >= band || protected(nx, ny)) continue;
       seed(nx, ny);
     }
   }
   if (queue.isEmpty) return im;
+  assert(() {
+    developer.log('whitenEdgeGaps: ${queue.length} px of border painted white ($w×$h)', name: 'scan');
+    return true;
+  }());
   final ch = im.numChannels.clamp(1, 3);
   final order = ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb;
   final bytes = im.getBytes(order: order);
@@ -376,8 +493,9 @@ img.Image whitenEdgeGaps(img.Image im) {
 
 /// Width / height of the real page from its perspective outline in a [w]×[h] photo (Zhang & He 2007,
 /// "Whiteboard scanning and image enhancement"). The focal length comes from the two vanishing points when both
-/// exist; with only one (a page tilted straight away from the camera) a typical phone lens is assumed, 0.75 × the
-/// long edge (≈26 mm equivalent). The principal point is taken at the image centre. Null when not computable.
+/// are well defined; otherwise (a page tilted mostly in one direction, the usual case) a typical phone lens is
+/// assumed, 0.75 × the long edge (≈26 mm equivalent). The principal point is taken at the image centre. Null when
+/// not computable.
 double? pageAspect(Quad q, int w, int h) {
   List<double> m(NPoint p) => [p.x * (w - 1), p.y * (h - 1), 1];
   List<double> cross(List<double> a, List<double> b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -390,7 +508,12 @@ double? pageAspect(Quad q, int w, int h) {
   final u0 = (w - 1) / 2, v0 = (h - 1) / 2, long = math.max(w, h).toDouble();
   var f = .75 * long;
   final den = n2[2] * n3[2];
-  if (den.abs() > 1e-9) {
+  // A nearly parallel pair of sides (|k − 1| small) puts its vanishing point near infinity, where 0.1 % of corner
+  // noise moves the estimated focal length by ±40 % (a 40° tilt came out 14.5 % off A4, a coloured page 6.6 %).
+  // ponytail: one weak vanishing point leaves the focal length unobservable, so a 26 mm-equivalent main camera is
+  // assumed; a wider lens or a cropped photo of a strongly tilted page comes out a few % off (the emulator's poster
+  // geometry, 0.6 × long edge: 7 % at 40°). Read EXIF FocalLengthIn35mmFilm when that matters.
+  if (den.abs() > 1e-9 && (k2 - 1).abs() > .1 && (k3 - 1).abs() > .1) {
     final f2 = -((n2[0] * n3[0] - (n2[0] * n3[2] + n2[2] * n3[0]) * u0 + n2[2] * n3[2] * u0 * u0) + (n2[1] * n3[1] - (n2[1] * n3[2] + n2[2] * n3[1]) * v0 + n2[2] * n3[2] * v0 * v0)) / den;
     if (f2 > 0 && math.sqrt(f2) > .3 * long && math.sqrt(f2) < 3 * long) f = math.sqrt(f2);
   }
@@ -441,70 +564,364 @@ void _autoLevels(img.Image im) {
   _writeBack(im, bytes, ch);
 }
 
-/// Divides by a heavily blurred estimate of the paper under each pixel: flattens shadows, gradients and paper
-/// texture, and removes colour casts (warm lamps, blue daylight), so paper comes out white.
-/// - Brightness: areas whose "background" is far darker than the paper (photos, dark boxes, big signatures)
-///   fade from local to global correction, so they keep their tones.
-/// - Colour: light tints paper only slightly and smoothly, while coloured content (a logo, a banner, a photo,
-///   a big highlight) differs strongly from the paper colour. So the local colour correction applies only where
-///   the background is within ~6 % of the paper's colour and fades out by 14 %; elsewhere only the page-wide
-///   white balance applies, and colours are kept.
-/// The gain is computed on a 1/16 copy and interpolated per pixel (it varies slowly by construction).
-void _normalizeBackground(img.Image im) {
-  final small = img.copyResize(im, width: math.max(8, im.width ~/ 16), interpolation: img.Interpolation.average);
-  // "Closing" towards the paper colour: a max filter then blur keeps ink out of the background estimate.
-  final bg = img.gaussianBlur(_maxFilter(small, 2), radius: 3);
-  final ch = im.numChannels.clamp(1, 3);
+/// Per coarse cell of [s] px, how much [_flatten] lifted it: 0 = gain ≤ 1.5× (noise as photographed), 1 = ≤ 2.5×,
+/// 2 = more (a deep shadow, its noise lifted with it). The denoise in [_flatten] and [_unsharp] read it.
+class _Noise {
+  const _Noise(this.cls, this.cw, this.s);
+  final Uint8List cls;
+  final int cw, s;
+  int at(int x, int y) => cls[(y ~/ s) * cw + x ~/ s];
+}
+
+/// Illumination correction: every pixel is divided by the paper brightness under it, so shadows, lamp gradients
+/// and colour casts go and paper comes out a neutral ≈ 245 while ink, photos and colours keep their tones relative
+/// to the paper (Dart port of scratchpad r4_proposal_proto.py). On a grid of [s] = longEdge / 200 px cells:
+/// 1. each cell's paper level is the 90th percentile of its luma, closed over 5×5 cells: ink, handwriting, text
+///    lines and rules (dips up to 4 cells wide) drop out of the background estimate, big dark blocks (photos, filled
+///    boxes, banners) stay dark in it with their exact edges;
+/// 2. a text-free slope map on 2-px cells (3×3 max closing: strokes under ~3 px vanish, anything the 90th percentile
+///    keeps stays a crisp edge) tells a printed edge (the step within 2–4 px) from a penumbra (spread over > 7 px);
+/// 3. paper = the cells reached from the brightest paper (≥ 92 % of its 95th percentile) by region growing through
+///    smooth shading (≤ 12 levels per cell) or a penumbra: shadows of any depth are paper, printed content with
+///    crisp edges is not;
+/// 4. the illumination field is the closing on paper cells, inpainted under content by normalised convolution at
+///    growing radii (a photo inside a shadow gets the correction of the paper around it). Per channel, the local
+///    tint is followed where it is within 6 % of the page's paper tint (a colour cast), fading to the page's paper
+///    tint by 14 % (a coloured area is content and keeps its colour);
+/// 5. out = in × 245 / field, bilinear between cells, refined per pixel from the 2-px closing inside ramp cells (a
+///    penumbra shorter than a cell); near-paper pixels of cells lifted more than 1.5× get a 3×3 (more than 2.5×:
+///    5×5) mean over their near-paper neighbours, since the gain multiplies the noise too.
+/// [local] false: the global white balance only (the paper's 95th percentile → 245 neutral), nothing local.
+_Noise _flatten(img.Image im, {required bool local}) {
+  final w = im.width, h = im.height, ch = im.numChannels.clamp(1, 3);
   final order = ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb;
-  final sb = bg.getBytes(order: order);
-  final bw = bg.width, bh = bg.height, n = bw * bh;
-  final lum = Uint8List(n);
-  for (var p = 0; p < n; p++) {
-    lum[p] = ch == 1 ? sb[p] : (sb[p * 3] * 299 + sb[p * 3 + 1] * 587 + sb[p * 3 + 2] * 114) ~/ 1000;
-  }
-  final paperLum = math.max(_percentile(lum, .9), 48);
-  final paper = [
-    for (var c = 0; c < ch; c++) math.max(_percentile(Uint8List.fromList([for (var p = c; p < sb.length; p += ch) sb[p]]), .9), 24),
-  ];
-  final gain = Float32List(n * ch);
-  for (var p = 0; p < n; p++) {
-    // weight 1 = paper-like background (full local correction), 0 = content-dark (global only)
-    final bl = math.max(lum[p], 16);
-    final wLocal = ((bl - .45 * paperLum) / (.2 * paperLum)).clamp(0.0, 1.0);
-    final lumGain = wLocal * 245 / bl + (1 - wLocal) * 245 / paperLum;
-    // How far the local background's colour is from the paper's (0 = same tint).
-    var dev = 0.0;
-    for (var c = 0; c < ch; c++) {
-      dev = math.max(dev, ((math.max(sb[p * ch + c], 16) / bl) / (paper[c] / paperLum) - 1).abs());
-    }
-    final wChroma = ch == 1 ? 0.0 : wLocal * ((.14 - dev) / .08).clamp(0.0, 1.0);
-    for (var c = 0; c < ch; c++) {
-      final local = bl / math.max(sb[p * ch + c], 16), global = paperLum / paper[c];
-      gain[p * ch + c] = lumGain * (wChroma * local + (1 - wChroma) * global);
-    }
-  }
-  final w = im.width, h = im.height;
   final bytes = im.getBytes(order: order);
+  final s = math.max(4, (math.max(w, h) / 200).round());
+  final cw = (w + s - 1) ~/ s, chh = (h + s - 1) ~/ s, n = cw * chh;
+  final w2 = (w + 1) ~/ 2, h2 = (h + 1) ~/ 2;
+  // Cell sums per channel on the s grid, luma on the 2-px grid, and per cell the 90th percentile of the luma: the
+  // paper level with the ink (up to 90 % of the cell) ignored, without spreading across cells as a max filter would
+  // (which shifts a shadow's edge by a cell and leaves a dark band along hard penumbras).
+  final sum = Int32List(n * ch), cnt = Int32List(n), sum2 = Int32List(w2 * h2), cnt2 = Int32List(w2 * h2);
+  final p90 = Float32List(n), hist = Int32List(cw * 256);
+  final col = Int32List(w), col2 = Int32List(w);
+  for (var x = 0; x < w; x++) {
+    col[x] = x ~/ s;
+    col2[x] = x >> 1;
+  }
+  var i = 0;
+  for (var y = 0; y < h; y++) {
+    final cy = (y ~/ s) * cw, qy = (y >> 1) * w2;
+    for (var x = 0; x < w; x++) {
+      final c = cy + col[x], q = qy + col2[x];
+      int l;
+      if (ch == 1) {
+        l = bytes[i++];
+        sum[c] += l;
+      } else {
+        final r = bytes[i++], g = bytes[i++], b = bytes[i++];
+        sum[c * 3] += r;
+        sum[c * 3 + 1] += g;
+        sum[c * 3 + 2] += b;
+        l = (r * 299 + g * 587 + b * 114) ~/ 1000;
+      }
+      cnt[c]++;
+      sum2[q] += l;
+      cnt2[q]++;
+      hist[col[x] * 256 + l]++;
+    }
+    if (y % s == s - 1 || y == h - 1) {
+      for (var cx = 0; cx < cw; cx++) {
+        final c = cy + cx, target = cnt[c] * .9;
+        var acc = 0, v = 0;
+        while (v < 255 && acc + hist[cx * 256 + v] < target) {
+          acc += hist[cx * 256 + v];
+          v++;
+        }
+        p90[c] = v.toDouble();
+      }
+      hist.fillRange(0, hist.length, 0);
+    }
+  }
+  // Closing (5×5 max then 5×5 min) of the cell paper levels: dips up to 4 cells wide (a blurred text line that fills
+  // its cells, a rule, a small logo: ≈ 2 % of the page) drop out of the background estimate; wider dark areas keep
+  // their exact edges (the min undoes the max's shift), so a hard shadow gets no bright band on its dark side.
+  final braw = _extreme(_extreme(p90, cw, chh, 2), cw, chh, 2, min: true);
+  Float32List lumaOf(Float32List v) => ch == 1 ? v : Float32List.fromList([for (var p = 0; p < n; p++) v[p * 3] * .299 + v[p * 3 + 1] * .587 + v[p * 3 + 2] * .114]);
+  final gc = Float32List(n * ch);
+  for (var p = 0; p < n; p++) {
+    for (var c = 0; c < ch; c++) {
+      gc[p * ch + c] = sum[p * ch + c] / math.max(1, cnt[p]);
+    }
+  }
+  // Closing per channel (3×3 max, blurred): the colour of the paper around each cell, for the tint only.
+  final bc = Float32List(n * ch);
+  for (var c = 0; c < ch; c++) {
+    final closed = _box(_extreme(Float32List.fromList([for (var p = 0; p < n; p++) gc[p * ch + c]]), cw, chh, 1), cw, chh, 1);
+    for (var p = 0; p < n; p++) {
+      bc[p * ch + c] = closed[p];
+    }
+  }
+  // Slope of the text-free luminance on the 2-px grid: the steepest drop over a 4-px span, in levels per px, each
+  // direction averaged over 3 cells across (noise σ6 would otherwise push a 12-px penumbra's measured slope past a
+  // crisp edge's), per cell the steepest sub-cell, dilated by one cell so a printed edge guards its neighbours. (A
+  // 4-px grid removed strokes up to 8 px that the 90th percentile keeps at s ≤ 8: a thick stroke then looked like a
+  // step with no edge, i.e. a penumbra, and was bleached.)
+  final g2 = Float32List(w2 * h2);
+  for (var q = 0; q < g2.length; q++) {
+    g2[q] = sum2[q] / math.max(1, cnt2[q]);
+  }
+  final c2 = _extreme(g2, w2, h2, 1), ax = Float32List(w2 * h2), ay = Float32List(w2 * h2), e = Float32List(n);
+  // Proper closing (max then min) for the per-pixel field in ramp cells: strokes under ~4 px vanish and a ramp keeps
+  // its position (the max alone shifts it 2–4 px towards the dark side, which left half the dip in place).
+  final cl2 = _extreme(c2, w2, h2, 1, min: true);
+  for (var y2 = 0; y2 < h2; y2++) {
+    final up = math.max(0, y2 - 1) * w2, dn = math.min(h2 - 1, y2 + 1) * w2, row = y2 * w2;
+    for (var x2 = 0; x2 < w2; x2++) {
+      ax[row + x2] = (c2[up + x2] + c2[row + x2] + c2[dn + x2]) / 3;
+      ay[row + x2] = (c2[row + math.max(0, x2 - 1)] + c2[row + x2] + c2[row + math.min(w2 - 1, x2 + 1)]) / 3;
+    }
+  }
+  for (var y2 = 0; y2 < h2; y2++) {
+    final cy = ((y2 * 2) ~/ s) * cw;
+    for (var x2 = 0; x2 < w2; x2++) {
+      final q = y2 * w2 + x2;
+      var sl = x2 + 2 < w2 ? (ax[q + 2] - ax[q]).abs() : 0.0;
+      if (y2 + 2 < h2) sl = math.max(sl, (ay[q + 2 * w2] - ay[q]).abs());
+      final cell = cy + (x2 * 2) ~/ s;
+      if (sl / 4 > e[cell]) e[cell] = sl / 4;
+    }
+  }
+  final edge = _extreme(e, cw, chh, 1);
+  // The drop a cell sits in: the range of the paper level over its 3×3 neighbourhood. A penumbra wider than a cell
+  // puts only part of its drop into one cell step, while the slope is the whole ramp's: the width test must
+  // compare that slope with the whole drop.
+  final hi = _extreme(braw, cw, chh, 1), lo = _extreme(braw, cw, chh, 1, min: true);
+  // Paper: region growing from the brightest cells (within 8 % of the page's paper: a thick faint stroke at 80 %
+  // the 90th percentile keeps must not seed).
+  final pLum = _p95(braw);
+  final reach = Uint8List(n), queue = Int32List(n);
+  var qn = 0;
+  for (var p = 0; p < n; p++) {
+    if (braw[p] >= .92 * pLum) {
+      reach[p] = 1;
+      queue[qn++] = p;
+    }
+  }
+  for (var head = 0; head < qn; head++) {
+    final m = queue[head], mx = m % cw, my = m ~/ cw;
+    for (final nb in [if (mx > 0) m - 1, if (mx + 1 < cw) m + 1, if (my > 0) m - cw, if (my + 1 < chh) m + cw]) {
+      if (reach[nb] != 0) continue;
+      // Smooth shading, or a drop spread over more than 7 px (a crisp edge measures 4 px with the 4-px span, a
+      // printed edge blurred by the optics ≈ max(4, blur) + 2, a penumbra ≥ 8).
+      final step = braw[m] - braw[nb], drop = math.max(hi[m] - lo[m], hi[nb] - lo[nb]);
+      if (step <= 12 || math.max(edge[m], edge[nb]) * 7 < drop) {
+        reach[nb] = 1;
+        queue[qn++] = nb;
+      }
+    }
+  }
+  // Hard weights: a softened mask would let a one-cell stroke (a thick faint line the 90th percentile keeps) count
+  // as half-known paper and be bleached to white.
+  final wgt = Float32List.fromList([for (var p = 0; p < n; p++) reach[p].toDouble()]);
+  // The page's paper colour (95th percentile over paper cells) as a tint relative to its luma.
+  final paper = [
+    for (var c = 0; c < ch; c++)
+      _p95(
+        Float32List.fromList([
+          for (var p = 0; p < n; p++)
+            if (reach[p] != 0) bc[p * ch + c],
+        ]),
+      ),
+  ];
+  final paperLum = ch == 1 ? paper[0] : paper[0] * .299 + paper[1] * .587 + paper[2] * .114;
+  final pt = [for (var c = 0; c < ch; c++) math.max(paper[c], 1) / math.max(paperLum, 1)];
+  final field = _inpaint(braw, wgt, cw, chh, pLum);
+  final tf = <Float32List>[];
+  if (ch == 3) {
+    final bl = lumaOf(bc), tint = [for (var c = 0; c < 3; c++) Float32List(n)];
+    for (var p = 0; p < n; p++) {
+      var dev = 0.0;
+      for (var c = 0; c < 3; c++) {
+        dev = math.max(dev, (bc[p * 3 + c] / math.max(bl[p], 1) / pt[c] - 1).abs());
+      }
+      final wc = ((.14 - dev) / .08).clamp(0.0, 1.0);
+      for (var c = 0; c < 3; c++) {
+        tint[c][p] = wc * bc[p * 3 + c] / math.max(bl[p], 1) + (1 - wc) * pt[c];
+      }
+    }
+    for (var c = 0; c < 3; c++) {
+      tf.add(_inpaint(tint[c], wgt, cw, chh, pt[c]));
+    }
+  }
+  final gain = Float32List(n * ch), cls = Uint8List(n), fl = Float32List(n), ramp = Float32List(n);
+  for (var p = 0; p < n; p++) {
+    final lum = math.max(local ? field[p] : pLum, 16.0), g = 245 / lum;
+    fl[p] = lum;
+    cls[p] = g > 2.5 ? 2 : (g > 1.5 ? 1 : 0);
+    for (var c = 0; c < ch; c++) {
+      gain[p * ch + c] = ch == 1 ? g : 245 / math.max(lum * (local ? tf[c][p] : pt[c]), 16);
+    }
+    // A ramp cell: paper whose paper neighbours differ by more than 12 levels (a penumbra, a contact shadow). The
+    // cell field cannot follow a ramp shorter than a cell (a dark band stayed along hard penumbras, black in B&W), so
+    // in these cells the field is refined per pixel from the 2-px closing. Not next to content: there the closing
+    // follows the block and would bleach its rim.
+    if (local && reach[p] != 0) {
+      final px = p % cw, py = p ~/ cw;
+      for (final q in [if (px > 0) p - 1, if (px + 1 < cw) p + 1, if (py > 0) p - cw, if (py + 1 < chh) p + cw]) {
+        if (reach[q] != 0 && (braw[p] - braw[q]).abs() > 12) ramp[p] = 1;
+      }
+    }
+  }
+  // Per pixel: bilinear between cell centres.
   final x0s = Int32List(w), x1s = Int32List(w), txs = Float32List(w);
   for (var x = 0; x < w; x++) {
-    final fx = ((x + .5) * bw / w - .5).clamp(0.0, bw - 1.0);
+    final fx = ((x + .5) / s - .5).clamp(0.0, cw - 1.0);
     x0s[x] = fx.floor();
-    x1s[x] = math.min(x0s[x] + 1, bw - 1);
+    x1s[x] = math.min(x0s[x] + 1, cw - 1);
     txs[x] = fx - x0s[x];
   }
+  i = 0;
   for (var y = 0; y < h; y++) {
-    final fy = ((y + .5) * bh / h - .5).clamp(0.0, bh - 1.0);
-    final y0 = fy.floor(), y1 = math.min(y0 + 1, bh - 1), ty = fy - y0;
+    final fy = ((y + .5) / s - .5).clamp(0.0, chh - 1.0);
+    final y0 = fy.floor(), y1 = math.min(y0 + 1, chh - 1), ty = fy - y0;
+    final row2 = (y >> 1) * w2;
     for (var x = 0; x < w; x++) {
-      final a = (y0 * bw + x0s[x]) * ch, b = (y0 * bw + x1s[x]) * ch, c2 = (y1 * bw + x0s[x]) * ch, d = (y1 * bw + x1s[x]) * ch, tx = txs[x];
-      final i = (y * w + x) * ch;
+      final ia = y0 * cw + x0s[x], ib = y0 * cw + x1s[x], ic = y1 * cw + x0s[x], id = y1 * cw + x1s[x], tx = txs[x];
+      final wa = (1 - tx) * (1 - ty), wb = tx * (1 - ty), wc = (1 - tx) * ty, wd = tx * ty;
+      var refine = 1.0;
+      if (ramp[ia] + ramp[ib] + ramp[ic] + ramp[id] > 0) {
+        // the field as the pixel's own closed luminance says, within ±50 % of the cell field
+        final rt = ramp[ia] * wa + ramp[ib] * wb + ramp[ic] * wc + ramp[id] * wd;
+        final ref = (cl2[row2 + (x >> 1)] / math.max(fl[ia] * wa + fl[ib] * wb + fl[ic] * wc + fl[id] * wd, 16)).clamp(.5, 1.5);
+        refine = 1 - rt + rt / ref;
+      }
       for (var c = 0; c < ch; c++) {
-        final top = gain[a + c] + (gain[b + c] - gain[a + c]) * tx, bottom = gain[c2 + c] + (gain[d + c] - gain[c2 + c]) * tx;
-        bytes[i + c] = (bytes[i + c] * (top + (bottom - top) * ty)).round().clamp(0, 255);
+        final g = gain[ia * ch + c] * wa + gain[ib * ch + c] * wb + gain[ic * ch + c] * wc + gain[id * ch + c] * wd;
+        bytes[i] = (bytes[i] * g * refine).round().clamp(0, 255);
+        i++;
+      }
+    }
+  }
+  // Denoise where the gain lifted the noise: near-paper pixels only, averaged with near-paper neighbours only, so
+  // ink edges don't bleed into the paper.
+  if (cls.any((v) => v != 0)) {
+    final src = Uint8List.fromList(bytes);
+    bool paperAt(int j) {
+      for (var c = 0; c < ch; c++) {
+        if ((src[j + c] - 245).abs() >= 25) return false;
+      }
+      return true;
+    }
+
+    for (var y = 0; y < h; y++) {
+      final cy = (y ~/ s) * cw;
+      for (var x = 0; x < w; x++) {
+        final r = cls[cy + col[x]];
+        if (r == 0) continue;
+        final j = (y * w + x) * ch;
+        if (!paperAt(j)) continue;
+        var k = 0, a0 = 0, a1 = 0, a2 = 0;
+        for (var yy = math.max(0, y - r); yy <= math.min(h - 1, y + r); yy++) {
+          for (var xx = math.max(0, x - r); xx <= math.min(w - 1, x + r); xx++) {
+            final jj = (yy * w + xx) * ch;
+            if (!paperAt(jj)) continue;
+            k++;
+            a0 += src[jj];
+            if (ch == 3) {
+              a1 += src[jj + 1];
+              a2 += src[jj + 2];
+            }
+          }
+        }
+        bytes[j] = (a0 / k).round();
+        if (ch == 3) {
+          bytes[j + 1] = (a1 / k).round();
+          bytes[j + 2] = (a2 / k).round();
+        }
       }
     }
   }
   _writeBack(im, bytes, ch);
+  return _Noise(cls, cw, s);
+}
+
+/// Normalised convolution: [v] is known where [wgt] ≈ 1; cells with weight < 0.5 take the weighted mean of a
+/// growing neighbourhood (radii 1, 2, 4, 8, 16 cells) until every cell has one; [fallback] where nothing is near.
+Float32List _inpaint(Float32List v, Float32List wgt, int w, int h, double fallback) {
+  final n = w * h, l = Float32List(n), wt = Float32List.fromList(wgt);
+  for (var p = 0; p < n; p++) {
+    l[p] = v[p] * wgt[p];
+  }
+  for (final r in const [1, 2, 4, 8, 16]) {
+    final lb = _box(l, w, h, r), wb = _box(wt, w, h, r);
+    for (var p = 0; p < n; p++) {
+      if (wt[p] < .5) {
+        l[p] = lb[p];
+        wt[p] = wb[p];
+      }
+    }
+  }
+  for (var p = 0; p < n; p++) {
+    l[p] = wt[p] > 1e-3 ? l[p] / wt[p] : fallback;
+  }
+  return l;
+}
+
+/// Separable (2r+1)² maximum (or [min]imum) on a [w]×[h] grid (edges replicated).
+Float32List _extreme(Float32List a, int w, int h, int r, {bool min = false}) {
+  final t = Float32List(a.length), o = Float32List(a.length);
+  final pick = min ? math.min<double> : math.max<double>;
+  for (var y = 0; y < h; y++) {
+    for (var x = 0; x < w; x++) {
+      var v = a[y * w + x];
+      for (var d = -r; d <= r; d++) {
+        v = pick(v, a[y * w + (x + d).clamp(0, w - 1)]);
+      }
+      t[y * w + x] = v;
+    }
+  }
+  for (var y = 0; y < h; y++) {
+    for (var x = 0; x < w; x++) {
+      var v = t[y * w + x];
+      for (var d = -r; d <= r; d++) {
+        v = pick(v, t[(y + d).clamp(0, h - 1) * w + x]);
+      }
+      o[y * w + x] = v;
+    }
+  }
+  return o;
+}
+
+/// Separable (2r+1)² box mean on a [w]×[h] grid (edges replicated).
+Float32List _box(Float32List a, int w, int h, int r) {
+  final t = Float32List(a.length), o = Float32List(a.length);
+  final k = 2 * r + 1;
+  for (var y = 0; y < h; y++) {
+    for (var x = 0; x < w; x++) {
+      var acc = 0.0;
+      for (var d = -r; d <= r; d++) {
+        acc += a[y * w + (x + d).clamp(0, w - 1)];
+      }
+      t[y * w + x] = acc / k;
+    }
+  }
+  for (var y = 0; y < h; y++) {
+    for (var x = 0; x < w; x++) {
+      var acc = 0.0;
+      for (var d = -r; d <= r; d++) {
+        acc += t[(y + d).clamp(0, h - 1) * w + x];
+      }
+      o[y * w + x] = acc / k;
+    }
+  }
+  return o;
+}
+
+double _p95(Float32List v) {
+  if (v.isEmpty) return 0;
+  final s = Float32List.fromList(v)..sort();
+  return s[((s.length - 1) * .95).floor()];
 }
 
 /// "Magic colour" tone curve, after background normalisation (paper ≈ 245): paper (≥ 236) → pure white; below that
@@ -532,78 +949,95 @@ void _inkCurve(img.Image im, {double saturation = 1}) {
   _writeBack(im, bytes, ch);
 }
 
-/// Light sharpening: centre × 3 − half of each 4-neighbour (the same kernel img.convolution applied, on bytes).
-void _sharpen(img.Image im) {
+/// Thresholded unsharp mask (3×3 box ≈ radius 1 px): a pixel moves by 0.6 × its difference from the local mean, only
+/// where that difference exceeds 8 levels, so paper noise and JPEG grain are not amplified. Where [_flatten] lifted
+/// the noise the amount drops (0.4 at gain > 1.5×, nothing at > 2.5×).
+// ponytail: the amount follows the known gain, not a measured local σ; measure σ if real photos still show grain.
+void _unsharp(img.Image im, _Noise? noise) {
   final w = im.width, h = im.height, ch = im.numChannels.clamp(1, 3);
+  if (w < 3 || h < 3) return;
   final bytes = im.getBytes(order: ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb);
-  final src = Uint8List.fromList(bytes);
-  final row = w * ch;
+  final src = Uint8List.fromList(bytes), row = w * ch;
+  final hs = Uint16List(src.length); // horizontal 3-sums
+  for (var y = 0; y < h; y++) {
+    final r0 = y * row;
+    for (var i = r0 + ch; i < r0 + row - ch; i++) {
+      hs[i] = src[i - ch] + src[i] + src[i + ch];
+    }
+  }
+  const amount = [.6, .4, 0.0];
   for (var y = 1; y < h - 1; y++) {
-    for (var i = y * row + ch; i < (y + 1) * row - ch; i++) {
-      bytes[i] = ((6 * src[i] - src[i - ch] - src[i + ch] - src[i - row] - src[i + row]) >> 1).clamp(0, 255);
+    for (var x = 1; x < w - 1; x++) {
+      final a = noise == null ? .6 : amount[noise.at(x, y)];
+      if (a == 0) continue;
+      for (var c = 0; c < ch; c++) {
+        final i = (y * w + x) * ch + c;
+        final d = src[i] - (hs[i - row] + hs[i] + hs[i + row]) / 9;
+        if (d.abs() > 8) bytes[i] = (src[i] + a * d).round().clamp(0, 255);
+      }
     }
   }
   _writeBack(im, bytes, ch);
 }
 
-int _percentile(Uint8List v, double q) {
-  final hist = List<int>.filled(256, 0);
-  for (final x in v) {
-    hist[x]++;
-  }
-  final target = (v.length * q).round();
-  var acc = 0;
-  for (var i = 0; i < 256; i++) {
-    acc += hist[i];
-    if (acc >= target) return i;
-  }
-  return 255;
-}
-
-/// Per-channel maximum over a (2r+1)² window (separable).
-img.Image _maxFilter(img.Image g, int r) {
-  final w = g.width, h = g.height, ch = g.numChannels.clamp(1, 3);
-  final order = ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb;
-  final src = g.getBytes(order: order);
-  final tmp = Uint8List(src.length), out = Uint8List(src.length);
-  for (final (from, to, horizontal) in [(src, tmp, true), (tmp, out, false)]) {
-    for (var y = 0; y < h; y++) {
-      for (var x = 0; x < w; x++) {
-        for (var c = 0; c < ch; c++) {
-          var m = 0;
-          for (var d = -r; d <= r; d++) {
-            final i = horizontal ? y * w + (x + d).clamp(0, w - 1) : (y + d).clamp(0, h - 1) * w + x;
-            if (from[i * ch + c] > m) m = from[i * ch + c];
-          }
-          to[(y * w + x) * ch + c] = m;
-        }
-      }
-    }
-  }
-  return img.Image.fromBytes(width: w, height: h, bytes: out.buffer, numChannels: ch, order: order);
-}
-
-/// Mean-based adaptive threshold via an integral image (window ≈ 1/24 of the width).
+/// Sauvola-style adaptive threshold on 8-px cells: T = m · (0.88 − 0.1 · max(0, 1 − σ/30)) over a window of
+/// ≈ 1/4 of the width (mean m and deviation σ from cell sums and sums of squares, bilinear between cells). Where the
+/// window holds only paper (σ small) the threshold drops to 0.78·m, so residual shading and penumbras never turn
+/// black; where there is ink (σ ≥ 30) it is the plain 0.88·m that keeps faint text.
 void _adaptiveThreshold(img.Image gray) {
   final w = gray.width, h = gray.height;
   final src = gray.getBytes(order: img.ChannelOrder.red);
-  final integral = Uint32List((w + 1) * (h + 1));
+  const cs = 8;
+  final cw = (w + cs - 1) ~/ cs, chh = (h + cs - 1) ~/ cs, n = cw * chh;
+  final sum = Float64List(n), sq = Float64List(n), cnt = Int32List(n);
   for (var y = 0; y < h; y++) {
-    var row = 0;
+    final cy = (y ~/ cs) * cw;
     for (var x = 0; x < w; x++) {
-      row += src[y * w + x];
-      integral[(y + 1) * (w + 1) + x + 1] = integral[y * (w + 1) + x + 1] + row;
+      final v = src[y * w + x], c = cy + x ~/ cs;
+      sum[c] += v;
+      sq[c] += v * v;
+      cnt[c]++;
     }
   }
-  final r = math.max(4, w ~/ 48);
+  // Integral images over cells.
+  final iw = cw + 1, isum = Float64List(iw * (chh + 1)), isq = Float64List(iw * (chh + 1)), icnt = Float64List(iw * (chh + 1));
+  for (var y = 0; y < chh; y++) {
+    var rs = 0.0, rq = 0.0, rc = 0.0;
+    for (var x = 0; x < cw; x++) {
+      rs += sum[y * cw + x];
+      rq += sq[y * cw + x];
+      rc += cnt[y * cw + x];
+      isum[(y + 1) * iw + x + 1] = isum[y * iw + x + 1] + rs;
+      isq[(y + 1) * iw + x + 1] = isq[y * iw + x + 1] + rq;
+      icnt[(y + 1) * iw + x + 1] = icnt[y * iw + x + 1] + rc;
+    }
+  }
+  final r = math.max(1, (w / 384).round());
+  final t = Float32List(n);
+  for (var y = 0; y < chh; y++) {
+    final y0 = math.max(0, y - r), y1 = math.min(chh - 1, y + r);
+    for (var x = 0; x < cw; x++) {
+      final x0 = math.max(0, x - r), x1 = math.min(cw - 1, x + r);
+      double win(Float64List im) => im[(y1 + 1) * iw + x1 + 1] - im[y0 * iw + x1 + 1] - im[(y1 + 1) * iw + x0] + im[y0 * iw + x0];
+      final k = win(icnt), m = win(isum) / k, sigma = math.sqrt(math.max(0, win(isq) / k - m * m));
+      t[y * cw + x] = m * (.88 - .1 * math.max(0, 1 - sigma / 30));
+    }
+  }
+  final x0s = Int32List(w), x1s = Int32List(w), txs = Float32List(w);
+  for (var x = 0; x < w; x++) {
+    final fx = ((x + .5) / cs - .5).clamp(0.0, cw - 1.0);
+    x0s[x] = fx.floor();
+    x1s[x] = math.min(x0s[x] + 1, cw - 1);
+    txs[x] = fx - x0s[x];
+  }
   final out = Uint8List(w * h);
   for (var y = 0; y < h; y++) {
-    final y0 = math.max(0, y - r), y1 = math.min(h - 1, y + r);
+    final fy = ((y + .5) / cs - .5).clamp(0.0, chh - 1.0);
+    final y0 = fy.floor(), y1 = math.min(y0 + 1, chh - 1), ty = fy - y0;
     for (var x = 0; x < w; x++) {
-      final x0 = math.max(0, x - r), x1 = math.min(w - 1, x + r);
-      final count = (x1 - x0 + 1) * (y1 - y0 + 1);
-      final sum = integral[(y1 + 1) * (w + 1) + x1 + 1] - integral[y0 * (w + 1) + x1 + 1] - integral[(y1 + 1) * (w + 1) + x0] + integral[y0 * (w + 1) + x0];
-      out[y * w + x] = src[y * w + x] * count < sum * .88 ? 0 : 255;
+      final a = t[y0 * cw + x0s[x]], b = t[y0 * cw + x1s[x]], c = t[y1 * cw + x0s[x]], d = t[y1 * cw + x1s[x]];
+      final top = a + (b - a) * txs[x], bottom = c + (d - c) * txs[x];
+      out[y * w + x] = src[y * w + x] < top + (bottom - top) * ty ? 0 : 255;
     }
   }
   _writeBack(gray, out, 1);

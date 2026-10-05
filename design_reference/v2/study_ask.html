@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-secondary-fixed-variant": "#372abf", "secondary-container": "#6860ef", "on-tertiary-container": "#7df1bd", "surface-tint": "#4d44e3", "surface-container-high": "#e2e7ff", "error": "#ba1a1a", "on-primary-fixed-variant": "#3323cc", "secondary-fixed-dim": "#c3c0ff", "inverse-primary": "#c3c0ff", "tertiary-container": "#006e4c", "inverse-surface": "#283044", "tertiary": "#005338", "on-primary": "#ffffff", "secondary-fixed": "#e3dfff", "surface-container-lowest": "#ffffff", "outline": "#777587", "on-tertiary-fixed": "#002114", "error-container": "#ffdad6", "surface-variant": "#dae2fd", "primary-container": "#4f46e5", "surface-bright": "#faf8ff", "primary-fixed-dim": "#c3c0ff", "on-error": "#ffffff", "tertiary-fixed-dim": "#68dba9", "on-tertiary": "#ffffff", "surface": "#faf8ff", "surface-dim": "#d2d9f4", "tertiary-fixed": "#85f8c4", "background": "#faf8ff", "on-primary-container": "#dad7ff", "secondary": "#4e45d5", "on-surface-variant": "#464555", "surface-container-low": "#f2f3ff", "on-background": "#131b2e", "on-primary-fixed": "#0f0069", "surface-container-highest": "#dae2fd", "on-secondary": "#ffffff", "on-secondary-container": "#fffbff", "on-tertiary-fixed-variant": "#005137", "outline-variant": "#c7c4d8", "on-secondary-fixed": "#100069", "on-error-container": "#93000a", "primary-fixed": "#e2dfff", "surface-container": "#eaedff", "on-surface": "#131b2e", "inverse-on-surface": "#eef0ff", "primary": "#3525cd" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-2xs": "0.25rem", "margin-tablet": "1.5rem", "space-xl": "1.5rem", "gutter-desktop": "1.5rem", "space-sm": "0.5rem", "margin-desktop": "2rem", "gutter": "1rem", "margin": "1rem", "space-xs": "0.375rem", "space-md": "0.75rem", "gutter-tablet": "1.5rem", "space-2xl": "2rem", "space-lg": "1rem" }, "fontFamily": { "title-md": ["Inter"], "label-sm": ["Inter"], "label-md": ["Inter"], "title-sm": ["Inter"], "body-sm": ["Inter"], "headline-xl": ["Inter"], "body-lg": ["Inter"], "headline-xl-mobile": ["Inter"], "section-header": ["Inter"], "headline-sm": ["Inter"], "headline-md": ["Inter"], "body-md": ["Inter"], "headline-lg": ["Inter"] }, "fontSize": { "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "500" }], "title-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0", "fontWeight": "400" }], "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400" }], "headline-xl-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "section-header": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "21px", "letterSpacing": "0", "fontWeight": "400" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }] } } } };</script><style>@layer base{html,body{width:100%;margin:0;padding:0;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-20 px-margin flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs min-w-0"><button aria-label="Go back" class="w-11 h-11 -ml-2 rounded-xl flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><img alt="Brand logo. - Primary color: #4f46e5
+- Font: inter
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain flex-shrink-0" src="https://lh3.googleusercontent.com/aida/AEtjO1VL3nH8ZOkR9Uhb4QFAIAwKynvxQXfoyAZL-lr3Y1jLjjrS07zTFBDA3PNc9nSdzuCh80dDGs2s_75XoC-eLj5gPZ6vLIpmOwG7-8vhFNuerh3zwgn5t3qLXu6U8f6td8JyLMDc3TKhvZIyCbA8pGqDlYO8qJG7UPXvNDKRMpB0opEIluPRwC4Zp0ZRvUqysk8Ah3gpACRDP6oAKIYDQdpC87xeyiTDLtEOt8RyjwU9KaD4iLI_cYC8dA"/><div class="flex flex-col min-w-0 pl-space-2xs"><div class="flex items-center gap-space-2xs"><span class="font-label-sm text-label-sm text-primary tracking-wide uppercase font-semibold">PDF NOVA</span><span class="text-outline-variant font-label-sm">•</span><span class="font-label-sm text-label-sm text-on-surface-variant truncate">Multi-Doc Synthesis &amp; Quiz Studio</span></div><h1 class="font-title-sm text-title-sm text-on-surface truncate tracking-tight">Study Copilot Across Pdfs</h1></div></div><div class="flex items-center gap-space-2xs flex-shrink-0"><button aria-label="Search and filter" class="w-11 h-11 rounded-xl flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[22px]">tune</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0 shadow-sm"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-20 pb-safe bg-surface"><div class="flex flex-col w-full">
+<!-- Interactive Toast Notification (Micro-Delight) -->
+<div class="hidden fixed top-24 left-4 right-4 z-50 p-space-md rounded-xl bg-inverse-surface text-inverse-on-surface shadow-xl flex items-center justify-between gap-space-sm transition-all duration-300 transform translate-y-[-10px] opacity-0" id="toastNotification">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-tertiary-fixed text-[20px] flex-shrink-0">verified</span>
+<span class="font-body-sm text-body-sm truncate" id="toastMessage">Source citation opened in reader</span>
+</div>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-inverse-on-surface/80 hover:text-inverse-on-surface hover:bg-inverse-surface/60" onclick="dismissToast()">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Workspace Container with 2026 Structural Fluidity -->
+<div class="px-margin flex flex-col gap-space-lg pb-28 pt-space-xs">
+<!-- 1. MULTI-DOCUMENT KNOWLEDGE CORPUS (ACTIVE BUNDLE STACK) -->
+<section class="flex flex-col gap-space-sm">
+<!-- Section Header with Quick Actions -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></div>
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant font-semibold">Active Study Bundle</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-medium">3 Docs • 142 Pgs</span>
+</div>
+<button class="h-8 px-space-md rounded-lg bg-surface-container-low hover:bg-surface-container text-primary font-label-sm text-label-sm font-semibold flex items-center gap-1 transition-colors" onclick="triggerFeedback('Attach PDF modal loaded')">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Add PDF</span>
+</button>
+</div>
+<!-- Corpus Connected Documents Scroll Stream -->
+<div class="flex gap-space-sm overflow-x-auto no-scrollbar -mx-margin px-margin py-1">
+<!-- Doc A Card -->
+<div class="flex-shrink-0 w-64 p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-space-sm">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">menu_book</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-md bg-surface-container-high text-primary font-semibold">Doc A</span>
+</div>
+<div>
+<p class="font-title-sm text-title-sm text-on-surface truncate font-semibold">Neurobiology_Principles_Ch4-7.pdf</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">64 pgs • <span class="text-tertiary font-medium">98% Indexed</span></p>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 98%"></div>
+</div>
+</div>
+<!-- Doc B Card -->
+<div class="flex-shrink-0 w-64 p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-space-sm">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-tertiary-container/15 text-tertiary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">psychology</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-md bg-tertiary-container/10 text-tertiary font-semibold">Doc B</span>
+</div>
+<div>
+<p class="font-title-sm text-title-sm text-on-surface truncate font-semibold">Cognitive_Psychology_Monograph.pdf</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">48 pgs • <span class="text-tertiary font-medium">100% Indexed</span></p>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full overflow-hidden">
+<div class="bg-tertiary h-full rounded-full" style="width: 100%"></div>
+</div>
+</div>
+<!-- Doc C Card -->
+<div class="flex-shrink-0 w-64 p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-space-sm">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">notes</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-md bg-secondary-fixed text-on-secondary-fixed font-semibold">Doc C</span>
+</div>
+<div>
+<p class="font-title-sm text-title-sm text-on-surface truncate font-semibold">Lecture_Notes_Neural_Circuits.pdf</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">30 pgs • <span class="text-tertiary font-medium">95% Indexed</span></p>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 95%"></div>
+</div>
+</div>
+</div>
+<!-- Corpus Stats Security & Knowledge Pill -->
+<div class="p-space-sm px-space-md rounded-xl bg-surface-container-low flex items-center justify-between gap-space-xs">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0">lock</span>
+<span class="font-label-sm text-label-sm text-on-surface font-medium truncate">On-Device Graph: <strong class="font-semibold text-primary">3,420 Concepts</strong> • Zero Cloud Leakage</span>
+</div>
+<button class="text-primary hover:text-on-surface text-label-sm font-label-sm font-semibold flex items-center" onclick="triggerFeedback('Neural graph inspection active')">
+<span class="material-symbols-outlined text-[16px]">account_tree</span>
+</button>
+</div>
+</section>
+<!-- 2. MODE SELECTOR PILL TABS -->
+<div class="flex gap-space-xs overflow-x-auto no-scrollbar -mx-margin px-margin py-0.5">
+<button class="flex-shrink-0 px-4 py-2 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-semibold shadow-sm flex items-center gap-1.5 transition-all">
+<span class="material-symbols-outlined text-[18px]">forum</span>
+<span>Cross-Doc Q&amp;A</span>
+</button>
+<button class="flex-shrink-0 px-4 py-2 rounded-xl bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium shadow-sm flex items-center gap-1.5 transition-colors" onclick="triggerFeedback('Switching to Flashcard Studio Deck')">
+<span class="material-symbols-outlined text-[18px]">style</span>
+<span>Flashcards (24)</span>
+</button>
+<button class="flex-shrink-0 px-4 py-2 rounded-xl bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium shadow-sm flex items-center gap-1.5 transition-colors" onclick="triggerFeedback('Comparative matrix loading')">
+<span class="material-symbols-outlined text-[18px]">compare</span>
+<span>Comparative</span>
+</button>
+<button class="flex-shrink-0 px-4 py-2 rounded-xl bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium shadow-sm flex items-center gap-1.5 transition-colors" onclick="triggerFeedback('Launching practice exam suite')">
+<span class="material-symbols-outlined text-[18px]">quiz</span>
+<span>Exam Quiz</span>
+</button>
+</div>
+<!-- 3. MULTI-DOCUMENT AI SYNTHESIS & ANSWER CARD -->
+<section class="flex flex-col gap-space-md">
+<!-- User Multi-Doc Prompt Bubble -->
+<div class="flex items-start justify-end gap-space-xs pl-8">
+<div class="p-space-md rounded-2xl rounded-tr-sm bg-primary text-on-primary shadow-sm flex flex-col gap-1 max-w-[92%]">
+<div class="flex items-center gap-1 opacity-80">
+<span class="material-symbols-outlined text-[14px]">query_stats</span>
+<span class="font-label-sm text-label-sm">Cross-Document Question</span>
+</div>
+<p class="font-body-md text-body-md leading-snug">Compare the synaptic plasticity models between the Neurobiology textbook and Lecture 5 notes.</p>
+</div>
+<div class="w-8 h-8 rounded-full bg-surface-container-high text-primary flex items-center justify-center flex-shrink-0 mt-1 shadow-sm">
+<span class="material-symbols-outlined text-[18px]">person</span>
+</div>
+</div>
+<!-- AI Synthesis Answer Box Container -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-md">
+<!-- Answer Header & Attribution Badges -->
+<div class="flex items-center justify-between flex-wrap gap-2 pb-space-xs">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-xl bg-surface-container-high text-primary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">neurology</span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm font-semibold text-on-surface">Cross-Corpus Synthesis</span>
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Synthesized from 2 Sources • 3 Citations</p>
+</div>
+</div>
+<span class="font-label-sm text-label-sm px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-medium">99.4% Match</span>
+</div>
+<!-- Comparative Structural Synthesis Content -->
+<div class="flex flex-col gap-space-sm font-body-md text-body-md text-on-surface">
+<div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-primary font-semibold uppercase tracking-wide">Key Divergence &amp; Model Synthesis</span>
+<p class="text-on-surface">While both texts agree on calcium influx via NMDA receptors as the trigger, their scope of plasticity differs significantly:</p>
+</div>
+<!-- Comparative Bullet Point 1 -->
+<div class="flex items-start gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px] mt-0.5 flex-shrink-0">check_circle</span>
+<div class="flex-1 min-w-0">
+<p class="text-on-surface leading-relaxed">
+<strong>Structural LTP Focus:</strong> The Neurobiology textbook emphasizes postsynaptic dendritic spine enlargement and AMPA receptor trafficking over chronic 48-hour periods.
+              </p>
+<div class="mt-1 flex items-center gap-1.5">
+<button class="h-6 px-2 rounded-md bg-surface-container text-primary font-label-sm text-label-sm font-semibold hover:bg-surface-container-high transition-colors flex items-center gap-1" onclick="showCitation('Doc A: Principles of Neurobiology', 'Chapter 5, page 52: Structural modifications and AMPA phosphorylation cascades.')">
+<span class="material-symbols-outlined text-[13px]">description</span>
+<span>Doc A • p. 52</span>
+</button>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Synaptic LTD Section</span>
+</div>
+</div>
+</div>
+<!-- Comparative Bullet Point 2 -->
+<div class="flex items-start gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px] mt-0.5 flex-shrink-0">check_circle</span>
+<div class="flex-1 min-w-0">
+<p class="text-on-surface leading-relaxed">
+<strong>Temporal Spike-Timing (STDP):</strong> The Lecture Notes argue that classical LTP is insufficient for continuous sensory input and relies on millisecond pre/post timing.
+              </p>
+<div class="mt-1 flex items-center gap-1.5">
+<button class="h-6 px-2 rounded-md bg-surface-container text-secondary font-label-sm text-label-sm font-semibold hover:bg-surface-container-high transition-colors flex items-center gap-1" onclick="showCitation('Doc C: Lecture Notes', 'Slide 14: STDP temporal window curves and Hebbian decay coefficients.')">
+<span class="material-symbols-outlined text-[13px]">description</span>
+<span>Doc C • p. 14</span>
+</button>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Spike-timing Graph</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Inline Visual Citation Diagram (Lightweight SVG Data Exhibit) -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Consolidated STDP Temporal Curve (Doc A ∩ Doc C)</span>
+<span class="font-label-sm text-label-sm text-primary font-medium">Δt (ms) vs Δw (%)</span>
+</div>
+<div class="w-full h-24 flex items-center justify-center py-1">
+<svg class="w-full h-full text-primary" fill="none" viewbox="0 0 320 80">
+<!-- Grid Baseline -->
+<line stroke="#c7c4d8" stroke-dasharray="3 3" stroke-width="1" x1="10" x2="310" y1="40" y2="40"></line>
+<line stroke="#c7c4d8" stroke-dasharray="3 3" stroke-width="1" x1="160" x2="160" y1="5" y2="75"></line>
+<!-- STDP Curve (LTP on left, LTD on right) -->
+<path d="M 40 38 C 110 38, 140 10, 155 12" stroke="#4f46e5" stroke-linecap="round" stroke-width="2.5"></path>
+<path d="M 165 68 C 180 70, 210 42, 280 40" stroke="#005338" stroke-linecap="round" stroke-width="2.5"></path>
+<!-- Markers -->
+<circle cx="155" cy="12" fill="#4f46e5" r="3.5"></circle>
+<circle cx="165" cy="68" fill="#005338" r="3.5"></circle>
+<!-- Labels inside SVG -->
+<text class="fill-current text-primary" font-size="9" font-weight="600" x="70" y="24">LTP (Doc A)</text>
+<text fill="#005338" font-size="9" font-weight="600" x="220" y="65">LTD (Doc C)</text>
+<text fill="#777587" font-size="8" x="164" y="36">Δt = 0</text>
+</svg>
+</div>
+</div>
+<!-- Quick Action Micro-Pills -->
+<div class="flex items-center gap-space-xs flex-wrap pt-space-2xs">
+<button class="h-9 px-space-md rounded-xl bg-surface-container hover:bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold flex items-center gap-1.5 transition-colors" onclick="triggerFeedback('Generated 4 active flashcards into deck')">
+<span class="material-symbols-outlined text-[16px]">add_card</span>
+<span>Make 4 Flashcards</span>
+</button>
+<button class="h-9 px-space-md rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold flex items-center gap-1.5 transition-colors" onclick="triggerFeedback('Summary added to active Study Guide')">
+<span class="material-symbols-outlined text-[16px]">bookmark_add</span>
+<span>Save to Guide</span>
+</button>
+<button aria-label="Copy Answer" class="w-9 h-9 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-colors ml-auto" onclick="triggerFeedback('Full synthesis copied with references')">
+<span class="material-symbols-outlined text-[18px]">content_copy</span>
+</button>
+</div>
+</div>
+</section>
+<!-- 4. QUICK CROSS-DOCUMENT STUDY PROMPTS -->
+<section class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant font-semibold">Suggested Synthesis Inquiries</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[16px]">auto_awesome</span>
+</div>
+<div class="flex gap-space-xs overflow-x-auto no-scrollbar -mx-margin px-margin py-1">
+<button class="flex-shrink-0 h-9 px-3.5 rounded-xl bg-surface-container-lowest text-on-surface hover:bg-surface-container-high font-label-sm text-label-sm font-medium shadow-sm flex items-center gap-1.5 transition-colors" onclick="insertPrompt('Identify contradictions between Doc A &amp; C on neurotransmitter reuptake')">
+<span class="material-symbols-outlined text-primary text-[15px]">difference</span>
+<span>Contradictions between Doc A &amp; C</span>
+</button>
+<button class="flex-shrink-0 h-9 px-3.5 rounded-xl bg-surface-container-lowest text-on-surface hover:bg-surface-container-high font-label-sm text-label-sm font-medium shadow-sm flex items-center gap-1.5 transition-colors" onclick="insertPrompt('Summarize key mathematical formulas across all 3 docs')">
+<span class="material-symbols-outlined text-tertiary text-[15px]">functions</span>
+<span>Formulas across all 3</span>
+</button>
+<button class="flex-shrink-0 h-9 px-3.5 rounded-xl bg-surface-container-lowest text-on-surface hover:bg-surface-container-high font-label-sm text-label-sm font-medium shadow-sm flex items-center gap-1.5 transition-colors" onclick="insertPrompt('Generate 10 tough exam questions with multi-source justifications')">
+<span class="material-symbols-outlined text-secondary text-[15px]">help_center</span>
+<span>10 tough exam questions</span>
+</button>
+<button class="flex-shrink-0 h-9 px-3.5 rounded-xl bg-surface-container-lowest text-on-surface hover:bg-surface-container-high font-label-sm text-label-sm font-medium shadow-sm flex items-center gap-1.5 transition-colors" onclick="insertPrompt('Extract consolidated glossary across textbooks')">
+<span class="material-symbols-outlined text-on-surface text-[15px]">spellcheck</span>
+<span>Consolidated glossary</span>
+</button>
+</div>
+</section>
+<!-- 5. AI GENERATED STUDY TOOLS (CARDS ACCROSS ALL 3 DOCS) -->
+<section class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant font-semibold">Synthesized Study Pack</span>
+<span class="font-title-sm text-title-sm font-semibold text-on-surface">Auto-Generated Study Assets</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-semibold">View All (4)</span>
+</div>
+<!-- Studio Pack Cards Stack -->
+<div class="flex flex-col gap-space-sm">
+<!-- Tool Card 1: Interactive Flashcard Set -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-md cursor-pointer transition-transform active:scale-[0.99]" id="flashcardPreview" onclick="flipFlashcard()">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[22px]">view_carousel</span>
+</div>
+<div>
+<p class="font-title-sm text-title-sm font-semibold text-on-surface">High-Yield Concept Cards</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">24 terms synthesized • Covers Doc A &amp; B</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-primary text-[20px]">touch_app</span>
+</div>
+<!-- Flip Card Container Surface -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between min-h-[90px] relative overflow-hidden transition-all">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container-high text-primary font-semibold uppercase" id="flashcardSide">Question (Card 1/24)</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Tap to flip</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium mt-2" id="flashcardText">
+              What is the key functional distinction between Hebbian plasticity (Doc B) and Spike-Timing Dependent Plasticity (Doc C)?
+            </p>
+</div>
+<div class="flex items-center justify-between pt-space-2xs">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-label-sm text-label-sm text-on-surface font-medium">Spaced repetition active</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-semibold flex items-center gap-0.5">
+              Practice Deck <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</span>
+</div>
+</div>
+<!-- Tool Card 2: Mock Exam Prep Quiz -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-md">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-10 h-10 rounded-xl bg-tertiary-container/15 text-tertiary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[22px]">assignment_turned_in</span>
+</div>
+<div>
+<p class="font-title-sm text-title-sm font-semibold text-on-surface">Cross-Document Exam Quiz</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">10 Multi-Source Questions • ~8 Mins</p>
+</div>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-tertiary-container/10 text-tertiary font-bold">READY</span>
+</div>
+<!-- Quiz Breakdown Progress Visual -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant font-medium">Difficulty: Advanced Conceptual</span>
+<span class="text-on-surface font-semibold">100% Prepared</span>
+</div>
+<div class="flex gap-1 h-2 w-full rounded-full overflow-hidden bg-surface-container-high">
+<div class="h-full bg-primary rounded-l-full" style="width: 40%"></div>
+<div class="h-full bg-secondary" style="width: 30%"></div>
+<div class="h-full bg-tertiary rounded-r-full" style="width: 30%"></div>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant mt-0.5">
+<span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-primary"></span> 4 Doc A</span>
+<span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> 3 Doc B</span>
+<span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> 3 Doc C</span>
+</div>
+</div>
+<!-- Start Practice CTA Button -->
+<button class="w-full h-11 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-2 hover:bg-on-primary-fixed-variant transition-colors shadow-sm" onclick="triggerFeedback('Starting 10-question practice simulator')">
+<span class="material-symbols-outlined text-[18px]">play_arrow</span>
+<span>Start Practice Session</span>
+</button>
+</div>
+</div>
+</section>
+</div>
+<!-- 6. PERSISTENT DOCKED AI QUERY BAR (MOBILE CONTEXT) -->
+<div class="fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-xl pb-safe shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+<div class="px-margin pt-space-xs pb-3 flex flex-col gap-1.5 max-w-xl mx-auto">
+<!-- Query Shell Input Container -->
+<div class="h-12 w-full rounded-2xl bg-surface-container-lowest shadow-sm flex items-center px-space-sm gap-2">
+<button aria-label="Filter Docs" class="w-8 h-8 rounded-lg flex items-center justify-center text-primary hover:bg-surface-container transition-colors flex-shrink-0" onclick="toggleDocFilter()">
+<span class="material-symbols-outlined text-[20px]">filter_alt</span>
+</button>
+<input class="flex-1 bg-transparent font-body-md text-body-md text-on-surface placeholder:text-outline outline-none min-w-0" id="crossQueryInput" onkeydown="if(event.key==='Enter') executeQuery()" placeholder="Ask across 3 indexed PDFs..." type="text"/>
+<div class="flex items-center gap-1 flex-shrink-0">
+<button aria-label="Voice Query" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors" onclick="triggerFeedback('Microphone ready for voice synthesis prompt')">
+<span class="material-symbols-outlined text-[20px]">mic</span>
+</button>
+<button aria-label="Send Query" class="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center hover:bg-on-primary-fixed-variant transition-transform active:scale-95 shadow-sm" onclick="executeQuery()">
+<span class="material-symbols-outlined text-[18px]">arrow_upward</span>
+</button>
+</div>
+</div>
+<!-- Trust Indicator Bar -->
+<div class="flex items-center justify-between px-space-xs font-label-sm text-label-sm text-on-surface-variant">
+<span class="flex items-center gap-1 font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+<span>Neural RAG Engine active • All citations verified</span>
+</span>
+<span class="text-outline">142 Pgs in Scope</span>
+</div>
+</div>
+</div>
+</div>
+<script>
+  let isCardFlipped = false;
+
+  function showCitation(docTitle, citationDetails) {
+    const toast = document.getElementById('toastNotification');
+    const toastMessage = document.getElementById('toastMessage');
+    toastMessage.innerHTML = `<strong>${docTitle}:</strong> ${citationDetails}`;
+    
+    toast.classList.remove('hidden');
+    setTimeout(() => {
+      toast.classList.remove('translate-y-[-10px]', 'opacity-0');
+    }, 10);
+
+    setTimeout(() => {
+      dismissToast();
+    }, 4500);
+  }
+
+  function dismissToast() {
+    const toast = document.getElementById('toastNotification');
+    toast.classList.add('translate-y-[-10px]', 'opacity-0');
+    setTimeout(() => {
+      toast.classList.add('hidden');
+    }, 300);
+  }
+
+  function triggerFeedback(msg) {
+    const toast = document.getElementById('toastNotification');
+    const toastMessage = document.getElementById('toastMessage');
+    toastMessage.textContent = msg;
+    
+    toast.classList.remove('hidden');
+    setTimeout(() => {
+      toast.classList.remove('translate-y-[-10px]', 'opacity-0');
+    }, 10);
+
+    setTimeout(() => {
+      dismissToast();
+    }, 3200);
+  }
+
+  function flipFlashcard() {
+    isCardFlipped = !isCardFlipped;
+    const badge = document.getElementById('flashcardSide');
+    const content = document.getElementById('flashcardText');
+
+    if (isCardFlipped) {
+      badge.textContent = "Answer (Card 1/24)";
+      badge.classList.remove('bg-surface-container-high', 'text-primary');
+      badge.classList.add('bg-tertiary-container/20', 'text-tertiary');
+      content.innerHTML = "<strong>Hebbian theory</strong> states neurons that fire together wire together regardless of order. <strong>STDP (Doc C)</strong> proves sequence matters: pre-before-post fires strengthen (LTP), while post-before-pre weakens (LTD).";
+    } else {
+      badge.textContent = "Question (Card 1/24)";
+      badge.classList.add('bg-surface-container-high', 'text-primary');
+      badge.classList.remove('bg-tertiary-container/20', 'text-tertiary');
+      content.textContent = "What is the key functional distinction between Hebbian plasticity (Doc B) and Spike-Timing Dependent Plasticity (Doc C)?";
+    }
+  }
+
+  function insertPrompt(query) {
+    const input = document.getElementById('crossQueryInput');
+    input.value = query;
+    input.focus();
+    triggerFeedback(`Prompt loaded: "${query.substring(0, 30)}..."`);
+  }
+
+  function executeQuery() {
+    const input = document.getElementById('crossQueryInput');
+    if (input.value.trim().length > 0) {
+      triggerFeedback(`Cross-indexing 3 PDFs for: "${input.value.trim()}"`);
+      input.value = '';
+    } else {
+      triggerFeedback("Please type or select a study question across your bundle.");
+    }
+  }
+
+  function toggleDocFilter() {
+    triggerFeedback("Corpus filter: All 3 active PDFs selected for synthesis.");
+  }
+</script></main></body></html>

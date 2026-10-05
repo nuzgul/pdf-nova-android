@@ -1,6 +1,6 @@
 import 'ai_models.dart';
 
-/// Task instructions shared by every cloud path. The Paperly backend loads the same text (backend/prompts.json),
+/// Task instructions shared by every cloud path. The PDF NOVA backend loads the same text (backend/prompts.json),
 /// so behaviour doesn't change when switching from a developer key to production.
 ///
 /// Input is always a JSON object with `chunks: [{id, doc, page, text}]` (pages are 1-based) plus task fields.
@@ -59,7 +59,9 @@ Schema: {"answer": string, "citations": [{"id": integer, "quote": string|null}]}
   'translate': '''
 You translate document text into the language given by "targetLanguage" (an ISO code such as en, fr, ar, es,
 de, it). Keep the meaning, numbers, names, line breaks and list structure. Do not summarise, explain or add
-anything. The text to translate is in "text".
+anything. The text to translate is in "text". Copy tokens such as [[3]] unchanged: they stand for protected
+terms. When "register" is given (legal, business, academic or technical), use that field's usual terminology
+and tone.
 Respond with a single JSON object and nothing else.
 Schema: {"translation": string}''',
   'study':

@@ -99,34 +99,49 @@ List<FoundTable> extractTablesWithBounds(List<PositionedWord> words, {double gap
   return tables;
 }
 
+/// The column of [cols] (x-ranges, left to right) that the text spanning [left]..[right] belongs to: the leftmost
+/// column it covers at least half of (a value reaching over several columns starts in the first), else the one it
+/// overlaps most, else the nearest.
+int columnOfSpan(List<(double, double)> cols, double left, double right) {
+  var best = 0;
+  var bestScore = double.negativeInfinity;
+  for (final (k, col) in cols.indexed) {
+    final overlap = (right < col.$2 ? right : col.$2) - (left > col.$1 ? left : col.$1);
+    final small = (right - left) < (col.$2 - col.$1) ? right - left : col.$2 - col.$1;
+    if (overlap > 0 && overlap >= small * .5) return k;
+    final score = overlap > 0 ? overlap : -((left + right) / 2 - (col.$1 + col.$2) / 2).abs();
+    if (score > bestScore) {
+      bestScore = score;
+      best = k;
+    }
+  }
+  return best;
+}
+
 ({List<List<String>> rows, List<(double, double)> cols, List<bool> right}) _grid(List<List<(double, double, String)>> block) {
   // Column intervals from the body (first row may be a differently aligned header).
   final body = block.length >= 3 ? block.skip(1) : block;
+  // Narrowest cells first: a cell reaching over two columns the narrow cells already made (a value spanning them)
+  // must not merge the two into one.
   final spans = [
     for (final r in body)
       for (final c in r) (c.$1, c.$2),
-  ]..sort((a, b) => a.$1.compareTo(b.$1));
+  ]..sort((a, b) => (a.$2 - a.$1).compareTo(b.$2 - b.$1));
   final cols = <(double, double)>[];
   for (final s in spans) {
-    if (cols.isNotEmpty && s.$1 <= cols.last.$2) {
-      cols[cols.length - 1] = (cols.last.$1, s.$2 > cols.last.$2 ? s.$2 : cols.last.$2);
-    } else {
+    final hit = [
+      for (final (k, c) in cols.indexed)
+        if (s.$1 <= c.$2 && s.$2 >= c.$1) k,
+    ];
+    if (hit.isEmpty) {
       cols.add(s);
+    } else if (hit.length == 1) {
+      final c = cols[hit.single];
+      cols[hit.single] = (s.$1 < c.$1 ? s.$1 : c.$1, s.$2 > c.$2 ? s.$2 : c.$2);
     }
   }
-  int colOf((double, double, String) c) {
-    var best = 0;
-    var bestScore = double.negativeInfinity;
-    for (final (k, col) in cols.indexed) {
-      final overlap = (c.$2 < col.$2 ? c.$2 : col.$2) - (c.$1 > col.$1 ? c.$1 : col.$1);
-      final score = overlap > 0 ? overlap : -((c.$1 + c.$2) / 2 - (col.$1 + col.$2) / 2).abs();
-      if (score > bestScore) {
-        bestScore = score;
-        best = k;
-      }
-    }
-    return best;
-  }
+  cols.sort((a, b) => a.$1.compareTo(b.$1));
+  int colOf((double, double, String) c) => columnOfSpan(cols, c.$1, c.$2);
 
   // A column is right-aligned when its body cells end together but start at different places (amounts).
   final ends = [for (final _ in cols) <(double, double)>[]];

@@ -1,0 +1,12 @@
+{
+ "source": "PDF NOVA live preview screenshot (388x806) of white paper on a light desk with a keyboard above; the mandatory SPEC case",
+ "crop": [0, 120, 388, 655],
+ "cropNote": "camera area of the screenshot; the green overlay polygon and status pill stay inside it",
+ "truthCrop": [[79.9, 118.1], [282.4, 99.1], [378.7, 383.9], [45.5, 417.7]],
+ "truthNote": "TL TR BR BL in crop px, least-squares fit of the four page edges traced by luma gradient (scratchpad/r4/truth_nova.png); +-3 px",
+ "wrongLiveQuad": [[81, 85], [312, 45], [308, 318], [4, 336]],
+ "analysisWidth": 320,
+ "analysisHeight": 441,
+ "wrongLiveQuadNote": "the page+desk blob the live detector showed on screen (audit scanner-detection), in the 320x441 analysis frame",
+ "sensorRotation": 90
+}

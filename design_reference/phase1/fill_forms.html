@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#faf8ff;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary-fixed-dim": "#c3c0ff", "on-secondary-fixed": "#100069", "on-tertiary-fixed": "#002114", "inverse-primary": "#c3c0ff", "on-error": "#ffffff", "surface-container-high": "#e2e7ff", "secondary-fixed": "#e3dfff", "tertiary-container": "#006e4c", "on-tertiary-fixed-variant": "#005137", "on-primary-container": "#dad7ff", "tertiary-fixed-dim": "#68dba9", "on-primary-fixed-variant": "#3323cc", "surface-tint": "#4d44e3", "outline-variant": "#c7c4d8", "inverse-on-surface": "#eef0ff", "on-secondary-container": "#fffbff", "primary-container": "#4f46e5", "on-tertiary": "#ffffff", "primary-fixed": "#e2dfff", "outline": "#777587", "inverse-surface": "#283044", "background": "#faf8ff", "primary": "#3525cd", "on-primary": "#ffffff", "tertiary-fixed": "#85f8c4", "surface-container-highest": "#dae2fd", "surface-bright": "#faf8ff", "on-tertiary-container": "#7df1bd", "on-primary-fixed": "#0f0069", "surface-dim": "#d2d9f4", "error-container": "#ffdad6", "primary-fixed-dim": "#c3c0ff", "on-secondary": "#ffffff", "on-secondary-fixed-variant": "#372abf", "secondary": "#4e45d5", "surface": "#faf8ff", "surface-container-lowest": "#ffffff", "secondary-container": "#6860ef", "error": "#ba1a1a", "tertiary": "#005338", "on-surface": "#131b2e", "surface-variant": "#dae2fd", "on-background": "#131b2e", "on-error-container": "#93000a", "surface-container": "#eaedff", "surface-container-low": "#f2f3ff", "on-surface-variant": "#464555" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-lg": "1rem", "space-xs": "0.375rem", "space-md": "0.75rem", "margin-desktop": "2rem", "gutter-desktop": "1.5rem", "space-2xl": "2rem", "space-sm": "0.5rem", "margin-tablet": "1.5rem", "margin": "1rem", "space-2xs": "0.25rem", "space-xl": "1.5rem", "gutter-tablet": "1.5rem", "gutter": "1rem" }, "fontFamily": { "headline-lg": ["Inter"], "body-lg": ["Inter"], "label-md": ["Inter"], "body-md": ["Inter"], "headline-md": ["Inter"], "title-md": ["Inter"], "label-sm": ["Inter"], "section-header": ["Inter"], "title-sm": ["Inter"], "body-sm": ["Inter"], "headline-xl-mobile": ["Inter"], "headline-sm": ["Inter"], "headline-xl": ["Inter"] }, "fontSize": { "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400" }], "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "500" }], "body-md": ["14px", { "lineHeight": "21px", "letterSpacing": "0", "fontWeight": "400" }], "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "section-header": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }], "title-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0", "fontWeight": "400" }], "headline-xl-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }] } } } }</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-space-md flex items-center justify-between"><div class="flex items-center gap-space-xs min-w-0 pr-space-sm"><button aria-label="Go back" class="w-11 h-11 rounded-xl flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[22px]">arrow_back</span></button><div class="flex flex-col min-w-0"><span class="text-on-surface font-title-sm text-title-sm truncate font-semibold">Fill Forms &amp; Builder</span><span class="text-on-surface-variant font-label-sm text-label-sm tracking-wide uppercase">PDF NOVA Tool</span></div></div><div class="flex items-center gap-space-2xs flex-shrink-0"><button aria-label="Tool options" class="w-11 h-11 rounded-xl flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">more_vert</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0 ml-space-2xs"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-safe bg-surface min-h-screen"><div class="flex flex-col w-full">
+<!-- Active Document Header Card -->
+<div class="px-space-md pt-space-md pb-space-sm flex flex-col gap-space-sm">
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-xs">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center flex-shrink-0 text-primary">
+<span class="material-symbols-outlined text-[24px]">description</span>
+</div>
+<div class="flex flex-col min-w-0">
+<h1 class="text-on-surface font-title-sm text-title-sm truncate font-semibold">W9_Taxpayer_Identification_Form_2026.pdf</h1>
+<p class="text-on-surface-variant font-body-sm text-body-sm truncate">2 Pages • AcroForm v2.1 • 1.8 MB</p>
+</div>
+</div>
+<span class="px-space-xs py-space-2xs bg-tertiary-fixed text-on-tertiary-fixed rounded-md font-label-sm text-label-sm font-semibold flex items-center gap-1 flex-shrink-0">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+          Valid
+        </span>
+</div>
+<!-- Telemetry Strip -->
+<div class="mt-space-2xs flex items-center justify-between bg-surface-container-low px-space-sm py-space-xs rounded-lg">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="w-2 h-2 rounded-full bg-tertiary-container animate-pulse flex-shrink-0"></span>
+<span class="text-on-surface font-label-md text-label-md truncate">14 Fields Detected</span>
+</div>
+<div class="flex items-center gap-space-xs flex-shrink-0">
+<span class="text-tertiary font-label-sm text-label-sm font-semibold">10 Auto-Filled</span>
+<span class="text-outline-variant font-label-sm text-label-sm">•</span>
+<span class="text-secondary font-label-sm text-label-sm font-semibold">4 Pending</span>
+</div>
+</div>
+</div>
+<!-- Tool Segmented Tabs -->
+<div class="grid grid-cols-3 gap-space-2xs bg-surface-container-high p-space-2xs rounded-xl" role="tablist">
+<button class="py-space-xs px-space-2xs rounded-lg bg-surface-container-lowest text-primary shadow-sm font-label-md text-label-md text-center transition-all flex items-center justify-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">edit_note</span>
+<span class="truncate">Fill &amp; Complete</span>
+</button>
+<button class="py-space-xs px-space-2xs rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md text-center transition-all flex items-center justify-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">add_box</span>
+<span class="truncate">Builder</span>
+</button>
+<button class="py-space-xs px-space-2xs rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md text-center transition-all flex items-center justify-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">ios_share</span>
+<span class="truncate">Export</span>
+</button>
+</div>
+</div>
+<!-- Diagnostic Action Banner -->
+<div class="px-space-md pb-space-sm">
+<div class="bg-surface-container-highest p-space-sm rounded-xl flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-xs min-w-0">
+<div class="w-7 h-7 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">rule</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="text-on-surface font-title-sm text-title-sm truncate font-semibold">4 required fields remain</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm truncate">Review Field 7 (Exemption Code)</span>
+</div>
+</div>
+<button class="px-space-sm py-space-2xs bg-primary text-on-primary rounded-lg font-label-sm text-label-sm font-semibold flex-shrink-0 shadow-sm" type="button">
+        Jump
+      </button>
+</div>
+</div>
+<!-- PDF NOVA Autofill Profile Quick Card -->
+<div class="px-space-md pb-space-md">
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">auto_awesome</span>
+<span class="text-on-surface font-title-sm text-title-sm font-semibold">Autofill Profile Synced</span>
+</div>
+<span class="text-secondary font-label-sm text-label-sm font-medium">Cloud Vault</span>
+</div>
+<div class="flex items-center justify-between bg-surface-container-low p-space-sm rounded-lg">
+<div class="flex items-center gap-space-xs min-w-0">
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-title-sm text-title-sm flex-shrink-0">
+            AM
+          </div>
+<div class="flex flex-col min-w-0">
+<span class="text-on-surface font-label-md text-label-md truncate font-semibold">Alex M. Personal &amp; Tax Profile</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm truncate">SSN, EIN • Mercer Cog. Systems</span>
+</div>
+</div>
+<button class="px-space-sm py-space-xs bg-surface-container-high hover:bg-surface-container-highest text-primary rounded-lg font-label-md text-label-md font-semibold flex-shrink-0 transition-colors" type="button">
+          Re-apply
+        </button>
+</div>
+</div>
+</div>
+<!-- Interactive Form Canvas / Field Viewport -->
+<div class="px-space-md flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="text-on-surface font-title-md text-title-md font-semibold">Part I: Identification</span>
+<span class="px-space-2xs py-0.5 rounded bg-surface-container-high text-primary font-label-sm text-label-sm">Sec. 1446</span>
+</div>
+<span class="text-on-surface-variant font-label-sm text-label-sm">Fields 1-5 of 14</span>
+</div>
+<!-- Field 1: Full Legal Name -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<label class="text-on-surface font-label-md text-label-md font-semibold flex items-center gap-1">
+          1. Name as shown on income tax return
+          <span class="text-error font-body-sm text-body-sm">*</span>
+</label>
+<span class="px-space-xs py-space-2xs rounded bg-surface-container-low text-tertiary font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">lock</span>
+          Verified ID
+        </span>
+</div>
+<div class="relative flex items-center">
+<input class="w-full h-11 bg-surface-container-low text-on-surface rounded-xl px-space-md font-body-md text-body-md outline-none cursor-not-allowed font-medium pr-10" readonly="" type="text" value="Alex Mercer"/>
+<span class="material-symbols-outlined text-tertiary absolute right-3 text-[18px]">check_circle</span>
+</div>
+<span class="text-on-surface-variant font-body-sm text-body-sm">Matches IRS database record #AM-9402</span>
+</div>
+<!-- Field 2: Business / Entity Name -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<label class="text-on-surface font-label-md text-label-md font-semibold" for="entity-name">
+          2. Business Name / Disregarded Entity
+        </label>
+<span class="text-secondary font-label-sm text-label-sm font-medium">Editable AcroField</span>
+</div>
+<div class="relative flex items-center">
+<input class="w-full h-11 bg-surface-container-lowest text-on-surface rounded-xl px-space-md font-body-md text-body-md outline-none shadow-sm transition-all focus:bg-surface-container-low font-medium" id="entity-name" type="text" value="Mercer Cognitive Systems LLC"/>
+</div>
+<span class="text-on-surface-variant font-body-sm text-body-sm">Leave blank if identical to line 1</span>
+</div>
+<!-- Field 3: Tax Classification (Radios) -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-sm">
+<label class="text-on-surface font-label-md text-label-md font-semibold flex items-center gap-1">
+        3. Federal Tax Classification
+        <span class="text-error font-body-sm text-body-sm">*</span>
+</label>
+<div class="grid grid-cols-1 gap-space-xs">
+<div class="flex items-center justify-between p-space-sm bg-surface-container-low rounded-xl cursor-pointer">
+<div class="flex items-center gap-space-sm">
+<div class="w-5 h-5 rounded-full bg-surface-container-highest flex items-center justify-center">
+<div class="w-2 h-2 rounded-full bg-transparent"></div>
+</div>
+<span class="text-on-surface font-body-md text-body-md">Individual / Sole Proprietor</span>
+</div>
+<span class="text-on-surface-variant font-label-sm text-label-sm">Form 1040</span>
+</div>
+<div class="flex items-center justify-between p-space-sm bg-surface-container-low rounded-xl cursor-pointer">
+<div class="flex items-center gap-space-sm">
+<div class="w-5 h-5 rounded-full bg-surface-container-highest flex items-center justify-center">
+<div class="w-2 h-2 rounded-full bg-transparent"></div>
+</div>
+<span class="text-on-surface font-body-md text-body-md">C Corporation</span>
+</div>
+<span class="text-on-surface-variant font-label-sm text-label-sm">Form 1120</span>
+</div>
+<div class="flex items-center justify-between p-space-sm bg-primary-container text-on-primary-container rounded-xl shadow-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-5 h-5 rounded-full bg-surface-container-lowest text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px]">done</span>
+</div>
+<span class="font-body-md text-body-md font-semibold">Limited Liability Company (LLC)</span>
+</div>
+<span class="px-space-xs py-space-2xs rounded bg-surface-container-lowest/20 text-on-primary-container font-label-sm text-label-sm font-semibold">Selected</span>
+</div>
+</div>
+</div>
+<!-- Field 4: SSN / EIN Identification (Masked) -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<label class="text-on-surface font-label-md text-label-md font-semibold flex items-center gap-1">
+          4. Social Security Number (SSN) / EIN
+          <span class="text-error font-body-sm text-body-sm">*</span>
+</label>
+<span class="px-space-xs py-space-2xs rounded bg-surface-container-high text-primary font-label-sm text-label-sm flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-[12px]">enhanced_encryption</span>
+          Enclave Masked
+        </span>
+</div>
+<div class="relative flex items-center">
+<input class="w-full h-11 bg-surface-container-low text-on-surface rounded-xl px-space-md font-body-md text-body-md outline-none pr-12 font-medium tracking-wider" id="masked-tax-id" readonly="" type="text" value="XX-XXX7842"/>
+<button aria-label="Toggle reveal ID" class="absolute right-2 w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" id="toggle-reveal-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</div>
+<span class="text-on-surface-variant font-body-sm text-body-sm">Encrypted with device hardware keystore</span>
+</div>
+<!-- Field 5: Part II Certification Signature -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<label class="text-on-surface font-label-md text-label-md font-semibold flex items-center gap-1">
+            5. Certification Signature (Part II)
+            <span class="text-error font-body-sm text-body-sm">*</span>
+</label>
+<span class="text-on-surface-variant font-body-sm text-body-sm">Under penalties of perjury, I certify...</span>
+</div>
+<span class="px-space-xs py-space-2xs bg-tertiary-fixed text-on-tertiary-fixed rounded font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">shield_person</span>
+          Legally Valid
+        </span>
+</div>
+<!-- Signature Visual Block -->
+<div class="p-space-md bg-surface-container-low rounded-xl flex flex-col gap-space-xs relative overflow-hidden">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Acrobat Signature Stamp</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Oct 26, 2026 • 10:42 AM EST</span>
+</div>
+<!-- Cursive Signature Preview Render -->
+<div class="py-space-xs flex items-center">
+<span class="font-headline-md text-headline-md italic text-primary font-serif tracking-wide select-none">
+            Alex Mercer
+          </span>
+</div>
+<div class="flex items-center justify-between pt-space-2xs">
+<span class="font-label-sm text-label-sm text-tertiary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+            SHA-256: 4cf8...91ea
+          </span>
+<button class="px-space-sm py-space-2xs rounded-full bg-surface-container-lowest hover:bg-surface-container text-primary font-label-sm text-label-sm font-semibold shadow-sm transition-colors" type="button">
+            Tap to Re-sign
+          </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Form Builder Toolbox Drawer Preview -->
+<div class="px-space-md pt-space-lg pb-space-sm flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">build</span>
+<span class="text-on-surface font-title-sm text-title-sm font-semibold">Form Builder Toolbox</span>
+</div>
+<span class="text-on-surface-variant font-label-sm text-label-sm">Drag to PDF canvas</span>
+</div>
+<div class="flex items-center gap-space-xs overflow-x-auto py-space-2xs no-scrollbar">
+<button class="px-space-sm py-space-xs bg-surface-container-lowest hover:bg-surface-container-low text-on-surface rounded-xl shadow-sm font-label-md text-label-md flex items-center gap-1.5 flex-shrink-0 transition-colors" type="button">
+<span class="material-symbols-outlined text-primary text-[16px]">title</span>
+        + Text Field
+      </button>
+<button class="px-space-sm py-space-xs bg-surface-container-lowest hover:bg-surface-container-low text-on-surface rounded-xl shadow-sm font-label-md text-label-md flex items-center gap-1.5 flex-shrink-0 transition-colors" type="button">
+<span class="material-symbols-outlined text-primary text-[16px]">check_box</span>
+        + Checkbox
+      </button>
+<button class="px-space-sm py-space-xs bg-surface-container-lowest hover:bg-surface-container-low text-on-surface rounded-xl shadow-sm font-label-md text-label-md flex items-center gap-1.5 flex-shrink-0 transition-colors" type="button">
+<span class="material-symbols-outlined text-primary text-[16px]">draw</span>
+        + Signature Line
+      </button>
+<button class="px-space-sm py-space-xs bg-surface-container-lowest hover:bg-surface-container-low text-on-surface rounded-xl shadow-sm font-label-md text-label-md flex items-center gap-1.5 flex-shrink-0 transition-colors" type="button">
+<span class="material-symbols-outlined text-primary text-[16px]">calendar_today</span>
+        + Date Picker
+      </button>
+<button class="px-space-sm py-space-xs bg-surface-container-lowest hover:bg-surface-container-low text-on-surface rounded-xl shadow-sm font-label-md text-label-md flex items-center gap-1.5 flex-shrink-0 transition-colors" type="button">
+<span class="material-symbols-outlined text-primary text-[16px]">arrow_drop_down_circle</span>
+        + Dropdown
+      </button>
+</div>
+</div>
+<!-- Sticky Bottom Summary & Flatten/Export Action -->
+<div class="sticky bottom-0 w-full bg-surface-container-lowest/95 backdrop-blur-md p-space-md shadow-xl flex flex-col gap-space-sm z-30">
+<!-- Progress Indicator Strip -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="text-on-surface font-label-md text-label-md font-semibold">Completion Progress</span>
+<span class="text-primary font-label-md text-label-md font-semibold">10 / 14 Fields (71%)</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full bg-primary rounded-full transition-all duration-300" style="width: 71%;"></div>
+</div>
+</div>
+<!-- Action Buttons Row -->
+<div class="flex items-center gap-space-xs">
+<button aria-label="Clear form entries" class="w-11 h-11 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-error flex items-center justify-center transition-colors flex-shrink-0" type="button">
+<span class="material-symbols-outlined text-[20px]">delete_sweep</span>
+</button>
+<button class="flex-1 h-11 px-space-md rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-space-xs shadow-md transition-all active:scale-[0.99]" id="save-flatten-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+<span>Flatten &amp; Save Completed Form</span>
+</button>
+</div>
+</div>
+</div>
+<script>
+  (function() {
+    const revealBtn = document.getElementById('toggle-reveal-btn');
+    const maskedInput = document.getElementById('masked-tax-id');
+    let isRevealed = false;
+
+    if (revealBtn && maskedInput) {
+      revealBtn.addEventListener('click', function() {
+        isRevealed = !isRevealed;
+        if (isRevealed) {
+          maskedInput.value = '84-2197842';
+          revealBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">visibility_off</span>';
+        } else {
+          maskedInput.value = 'XX-XXX7842';
+          revealBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">visibility</span>';
+        }
+      });
+    }
+
+    const saveBtn = document.getElementById('save-flatten-btn');
+    if (saveBtn) {
+      saveBtn.addEventListener('click', function() {
+        const originalText = saveBtn.innerHTML;
+        saveBtn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">sync</span><span>Flattening PDF & Securing...</span>';
+        setTimeout(function() {
+          saveBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">check_circle</span><span>Form Saved & Locked</span>';
+          setTimeout(function() {
+            saveBtn.innerHTML = originalText;
+          }, 2400);
+        }, 1200);
+      });
+    }
+  })();
+</script></main></body></html>

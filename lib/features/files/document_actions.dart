@@ -16,6 +16,7 @@ import '../../core/files/document_repository.dart';
 import '../../core/files/smart_category.dart';
 import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
+import '../cloud/cloud_browser_screen.dart' show saveToCloudDrive;
 import '../tools/tool_registry.dart';
 import 'document_thumbnail.dart';
 
@@ -32,7 +33,7 @@ Future<List<Document>> importFromDevice(BuildContext context, WidgetRef ref, {bo
     try {
       out.add(await repo.importStream(f.readAsByteStream(), f.name, knownSize: f.lengthSync()));
     } catch (e) {
-      if (context.mounted) showPaperlySnack(context, '${f.name}: ${failureMessage(l, e)}');
+      if (context.mounted) showPdfNovaSnack(context, '${f.name}: ${failureMessage(l, e)}');
     }
   }
   await repo.discardTemp(picked.map((f) => f.path));
@@ -63,23 +64,23 @@ Future<void> saveCopyToDevice(BuildContext context, String path, {String? mimeTy
   try {
     final bytes = await File(path).readAsBytes();
     final uri = await FilePicker.saveFile(fileName: p.basename(path), bytes: bytes, mimeType: mimeType ?? (path.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'application/octet-stream'));
-    if (uri != null && context.mounted) showPaperlySnack(context, l.commonSavedToDevice);
+    if (uri != null && context.mounted) showPdfNovaSnack(context, l.commonSavedToDevice);
   } catch (e) {
-    if (context.mounted) showPaperlySnack(context, failureMessage(l, e));
+    if (context.mounted) showPdfNovaSnack(context, failureMessage(l, e));
   }
 }
 
 List<Widget> documentTags(BuildContext context, Document d) {
   final l = context.l10n;
   return [
-    if (d.encrypted) PaperlyTag(l.tagEncrypted, icon: Icons.lock_outline_rounded),
-    if (d.sourceType == SourceType.signed.name) PaperlyTag(l.tagSigned, icon: Icons.verified_outlined, tone: TagTone.success),
-    if (d.sourceType == SourceType.ocr.name) PaperlyTag(l.tagOcr, icon: Icons.document_scanner_outlined, tone: TagTone.ai),
-    if (d.sourceType == SourceType.scan.name) PaperlyTag(l.tagScanned),
-    if (d.sourceType == SourceType.converted.name) PaperlyTag(l.tagConverted),
-    if (d.sourceType == SourceType.edited.name) PaperlyTag(l.tagEdited),
-    if (d.category != null) PaperlyTag(categoryLabel(l, d.category), tone: TagTone.brand),
-    for (final t in d.tags.split(',').where((t) => t.isNotEmpty).take(2)) PaperlyTag(t, tone: TagTone.brand),
+    if (d.encrypted) PdfNovaTag(l.tagEncrypted, icon: Icons.lock_outline_rounded),
+    if (d.sourceType == SourceType.signed.name) PdfNovaTag(l.tagSigned, icon: Icons.verified_outlined, tone: TagTone.success),
+    if (d.sourceType == SourceType.ocr.name) PdfNovaTag(l.tagOcr, icon: Icons.document_scanner_outlined, tone: TagTone.ai),
+    if (d.sourceType == SourceType.scan.name) PdfNovaTag(l.tagScanned),
+    if (d.sourceType == SourceType.converted.name) PdfNovaTag(l.tagConverted),
+    if (d.sourceType == SourceType.edited.name) PdfNovaTag(l.tagEdited),
+    if (d.category != null) PdfNovaTag(categoryLabel(l, d.category), tone: TagTone.brand),
+    for (final t in d.tags.split(',').where((t) => t.isNotEmpty).take(2)) PdfNovaTag(t, tone: TagTone.brand),
   ];
 }
 
@@ -98,7 +99,7 @@ class DocumentListRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    return PaperlyDocumentRow(
+    return PdfNovaDocumentRow(
       title: doc.displayName,
       meta: documentMeta(context, doc),
       thumbnail: DocumentThumbnail(doc: doc),
@@ -124,7 +125,7 @@ Future<void> showDocumentActions(BuildContext context, WidgetRef ref, Document d
     minTileHeight: 52,
     onTap: onTap,
   );
-  await showPaperlySheet<void>(
+  await showPdfNovaSheet<void>(
     context,
     builder: (ctx) => SafeArea(
       child: SingleChildScrollView(
@@ -170,13 +171,17 @@ Future<void> showDocumentActions(BuildContext context, WidgetRef ref, Document d
               Navigator.pop(ctx);
               saveCopyToDevice(context, doc.path, mimeType: doc.mimeType);
             }),
+            item(Icons.cloud_upload_outlined, l.cloudSaveTo, () {
+              Navigator.pop(ctx);
+              saveToCloudDrive(context, ref, doc);
+            }),
             item(Icons.content_copy_rounded, l.docActionDuplicate, () async {
               Navigator.pop(ctx);
               try {
                 await repo.duplicate(doc);
-                if (context.mounted) showPaperlySnack(context, l.docDuplicated);
+                if (context.mounted) showPdfNovaSnack(context, l.docDuplicated);
               } catch (e) {
-                if (context.mounted) showPaperlySnack(context, failureMessage(l, e));
+                if (context.mounted) showPdfNovaSnack(context, failureMessage(l, e));
               }
             }),
             item(Icons.drive_file_move_outline, l.docActionMove, () async {
@@ -204,16 +209,16 @@ Future<void> showDocumentActions(BuildContext context, WidgetRef ref, Document d
 
 Future<void> deleteDocument(BuildContext context, WidgetRef ref, Document doc) async {
   final l = context.l10n;
-  final ok = await showPaperlyConfirm(context, title: l.docDeleteTitle, message: l.docDeleteBody(doc.displayName), confirmLabel: l.commonDelete, destructive: true);
+  final ok = await showPdfNovaConfirm(context, title: l.docDeleteTitle, message: l.docDeleteBody(doc.displayName), confirmLabel: l.commonDelete, destructive: true);
   if (ok) await ref.read(documentRepositoryProvider).delete(doc);
 }
 
 Future<void> renameDocument(BuildContext context, WidgetRef ref, Document doc) async {
   final l = context.l10n;
   final ctrl = TextEditingController(text: p.basenameWithoutExtension(doc.displayName));
-  final name = await showPaperlySheet<String>(
+  final name = await showPdfNovaSheet<String>(
     context,
-    builder: (ctx) => PaperlySheetBody(
+    builder: (ctx) => PdfNovaSheetBody(
       icon: Icons.drive_file_rename_outline_rounded,
       title: l.docRenameTitle,
       child: TextField(
@@ -223,14 +228,14 @@ Future<void> renameDocument(BuildContext context, WidgetRef ref, Document doc) a
         inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'[\\/:*?"<>|]'))],
         onSubmitted: (v) => Navigator.pop(ctx, v),
       ),
-      primary: PaperlyPrimaryButton(label: l.commonSave, onPressed: () => Navigator.pop(ctx, ctrl.text)),
+      primary: PdfNovaPrimaryButton(label: l.commonSave, onPressed: () => Navigator.pop(ctx, ctrl.text)),
     ),
   );
   if (name == null || name.trim().isEmpty) return;
   try {
     await ref.read(documentRepositoryProvider).rename(doc, name);
   } catch (e) {
-    if (context.mounted) showPaperlySnack(context, failureMessage(l, e));
+    if (context.mounted) showPdfNovaSnack(context, failureMessage(l, e));
   }
 }
 
@@ -239,9 +244,9 @@ Future<void> moveDocument(BuildContext context, WidgetRef ref, Document doc) asy
   final repo = ref.read(documentRepositoryProvider);
   final folders = await repo.watchFolders().first;
   if (!context.mounted) return;
-  final choice = await showPaperlySheet<Value<String?>>(
+  final choice = await showPdfNovaSheet<Value<String?>>(
     context,
-    builder: (ctx) => PaperlySheetBody(
+    builder: (ctx) => PdfNovaSheetBody(
       icon: Icons.drive_file_move_outline,
       title: l.docMoveTitle,
       child: Column(
@@ -276,9 +281,9 @@ Future<void> moveDocument(BuildContext context, WidgetRef ref, Document doc) asy
 Future<String?> promptFolderName(BuildContext context) async {
   final l = context.l10n;
   final ctrl = TextEditingController();
-  final name = await showPaperlySheet<String>(
+  final name = await showPdfNovaSheet<String>(
     context,
-    builder: (ctx) => PaperlySheetBody(
+    builder: (ctx) => PdfNovaSheetBody(
       icon: Icons.create_new_folder_outlined,
       title: l.filesNewFolder,
       child: TextField(
@@ -287,7 +292,7 @@ Future<String?> promptFolderName(BuildContext context) async {
         decoration: InputDecoration(hintText: l.filesFolderName),
         onSubmitted: (v) => Navigator.pop(ctx, v),
       ),
-      primary: PaperlyPrimaryButton(label: l.commonSave, onPressed: () => Navigator.pop(ctx, ctrl.text)),
+      primary: PdfNovaPrimaryButton(label: l.commonSave, onPressed: () => Navigator.pop(ctx, ctrl.text)),
     ),
   );
   return (name == null || name.trim().isEmpty) ? null : name.trim();
@@ -299,10 +304,10 @@ Future<void> editTags(BuildContext context, WidgetRef ref, Document doc) async {
   var category = doc.category;
   final ctrl = TextEditingController(text: doc.tags.replaceAll(',', ', '));
   final suggested = doc.category == null && ref.read(settingsProvider).smartCategories ? suggestCategory(doc.displayName) : null;
-  final save = await showPaperlySheet<bool>(
+  final save = await showPdfNovaSheet<bool>(
     context,
     builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setState) => PaperlySheetBody(
+      builder: (ctx, setState) => PdfNovaSheetBody(
         icon: Icons.sell_outlined,
         title: l.docTagsTitle,
         child: Column(
@@ -330,7 +335,7 @@ Future<void> editTags(BuildContext context, WidgetRef ref, Document doc) async {
             ),
           ],
         ),
-        primary: PaperlyPrimaryButton(label: l.commonSave, onPressed: () => Navigator.pop(ctx, true)),
+        primary: PdfNovaPrimaryButton(label: l.commonSave, onPressed: () => Navigator.pop(ctx, true)),
       ),
     ),
   );
@@ -357,9 +362,9 @@ void showDocumentDetails(BuildContext context, Document d) {
       ],
     ),
   );
-  showPaperlySheet<void>(
+  showPdfNovaSheet<void>(
     context,
-    builder: (ctx) => PaperlySheetBody(
+    builder: (ctx) => PdfNovaSheetBody(
       icon: Icons.info_outline_rounded,
       title: l.docDetailsTitle,
       child: Column(
@@ -385,7 +390,7 @@ void showDocumentDetails(BuildContext context, Document d) {
 /// Library picker with "Import from device". Returns the chosen documents (PDFs only).
 Future<List<Document>> pickDocuments(BuildContext context, WidgetRef ref, {bool multi = false}) async {
   final l = context.l10n;
-  final result = await showPaperlySheet<List<Document>>(
+  final result = await showPdfNovaSheet<List<Document>>(
     context,
     builder: (ctx) => _DocumentPickerSheet(multi: multi, title: multi ? l.pickerTitleMulti : l.pickerTitle),
   );
@@ -435,16 +440,16 @@ class _DocumentPickerSheetState extends ConsumerState<_DocumentPickerSheet> {
           Expanded(
             child: docs.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => PaperlyErrorState(title: l.errTitle, message: failureMessage(l, e)),
+              error: (e, _) => PdfNovaErrorState(title: l.errTitle, message: failureMessage(l, e)),
               data: (list) => list.isEmpty
-                  ? PaperlyEmptyState(icon: Icons.folder_open_outlined, title: l.commonNoDocumentsYet)
+                  ? PdfNovaEmptyState(icon: Icons.folder_open_outlined, title: l.commonNoDocumentsYet)
                   : ListView.separated(
                       padding: const EdgeInsets.symmetric(horizontal: PSpace.md),
                       itemCount: list.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 10),
                       itemBuilder: (_, i) {
                         final d = list[i];
-                        return PaperlyDocumentRow(
+                        return PdfNovaDocumentRow(
                           title: d.displayName,
                           meta: documentMeta(context, d),
                           thumbnail: DocumentThumbnail(doc: d),
@@ -465,7 +470,7 @@ class _DocumentPickerSheetState extends ConsumerState<_DocumentPickerSheet> {
             SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(PSpace.md),
-                child: PaperlyPrimaryButton(label: l.pickerUseSelected(_selected.length), onPressed: _selected.isEmpty ? null : () => Navigator.pop(context, _selected.values.toList())),
+                child: PdfNovaPrimaryButton(label: l.pickerUseSelected(_selected.length), onPressed: _selected.isEmpty ? null : () => Navigator.pop(context, _selected.values.toList())),
               ),
             ),
         ],
@@ -481,14 +486,14 @@ Future<void> launchTool(BuildContext context, WidgetRef ref, ToolDef tool, {Stri
   final l = context.l10n;
   final availability = availabilityOf(tool);
   if (availability != ToolAvailability.ready) {
-    await showPaperlySheet<void>(
+    await showPdfNovaSheet<void>(
       context,
-      builder: (ctx) => PaperlySheetBody(
+      builder: (ctx) => PdfNovaSheetBody(
         icon: tool.icon,
         iconColor: tool.color,
         title: toolTitle(l, tool.id),
         message: availability == ToolAvailability.needsBackend ? l.toolDisabledNeedsBackend : l.toolDisabledNotReady,
-        primary: PaperlySecondaryButton(label: l.commonClose, onPressed: () => Navigator.pop(ctx)),
+        primary: PdfNovaSecondaryButton(label: l.commonClose, onPressed: () => Navigator.pop(ctx)),
       ),
     );
     return;

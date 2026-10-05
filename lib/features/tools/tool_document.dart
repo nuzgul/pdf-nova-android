@@ -57,11 +57,35 @@ class _ToolDocumentState extends ConsumerState<ToolDocument> {
     final l = context.l10n;
     if (_missing) {
       return Scaffold(
-        appBar: PaperlyFlowHeader(title: l.appName),
-        body: PaperlyErrorState(title: l.errTitle, message: l.errFileNotFound),
+        appBar: PdfNovaFlowHeader(title: l.appName),
+        body: PdfNovaErrorState(title: l.errTitle, message: l.errFileNotFound),
       );
     }
     if (!_ready) return const Scaffold(body: Center(child: CircularProgressIndicator()));
     return widget.builder(context, _doc!, _password);
   }
+}
+
+/// "12 pages • 2.4 MB" for a tool's document summary.
+String docMeta(BuildContext context, Document d) => [if (d.pageCount != null) context.l10n.commonPages(d.pageCount!), formatBytes(d.sizeBytes)].join(' • ');
+
+/// The document card on top of a tool screen (Stitch phase 1): name, pages and size, an optional status tag.
+class ToolDocHeader extends StatelessWidget {
+  const ToolDocHeader({super.key, required this.doc, this.status, this.statusTone = TagTone.brand, this.icon = Icons.description_outlined, this.trailing});
+  final Document doc;
+  final String? status;
+  final TagTone statusTone;
+  final IconData icon;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => PdfNovaDocSummary(
+    name: doc.displayName,
+    meta: docMeta(context, doc),
+    icon: Icons.picture_as_pdf_outlined, // Stitch: every document card shows the PDF glyph
+    status: status,
+    statusTone: statusTone,
+    badgeIcon: doc.encrypted ? Icons.lock_rounded : null,
+    trailing: trailing,
+  );
 }

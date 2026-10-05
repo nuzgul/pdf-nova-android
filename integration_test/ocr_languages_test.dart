@@ -1,4 +1,4 @@
-// Searchable PDF in the six Paperly languages, on a device with the real engines (ML Kit, Tesseract, PDFium).
+// Searchable PDF in the six PDF NOVA languages, on a device with the real engines (ML Kit, Tesseract, PDFium).
 // Each sample page is rendered as an image-only "scan"; OCR runs, the invisible text layer is written, and the
 // words are then read back from the exported PDF (the text that search, selection and copy use).
 // Run: flutter test integration_test/ocr_languages_test.dart -d <device>
@@ -8,10 +8,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:paperly/core/ocr/ocr_service.dart';
-import 'package:paperly/core/ocr/searchable_pdf.dart';
-import 'package:paperly/core/pdf/image_pdf.dart';
-import 'package:paperly/core/pdf/pdf_ops.dart';
+import 'package:pdf_nova/core/ocr/ocr_service.dart';
+import 'package:pdf_nova/core/ocr/searchable_pdf.dart';
+import 'package:pdf_nova/core/pdf/image_pdf.dart';
+import 'package:pdf_nova/core/pdf/pdf_ops.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart' show PdfPageFormat;
 import 'package:pdf/widgets.dart' as pw;

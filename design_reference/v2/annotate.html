@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;margin:0;padding:0;min-height:100vh;}body{overscroll-behavior-y:none;-webkit-font-smoothing:antialiased;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-secondary-fixed-variant": "#372abf", "surface-variant": "#dae2fd", "primary-fixed": "#e2dfff", "on-surface-variant": "#464555", "surface-container-lowest": "#ffffff", "primary": "#3525cd", "background": "#faf8ff", "primary-fixed-dim": "#c3c0ff", "surface-container-high": "#e2e7ff", "surface-container-low": "#f2f3ff", "tertiary-container": "#006e4c", "primary-container": "#4f46e5", "outline-variant": "#c7c4d8", "tertiary-fixed": "#85f8c4", "on-background": "#131b2e", "error": "#ba1a1a", "on-error-container": "#93000a", "on-error": "#ffffff", "inverse-on-surface": "#eef0ff", "on-tertiary": "#ffffff", "on-surface": "#131b2e", "error-container": "#ffdad6", "secondary-fixed": "#e3dfff", "secondary": "#4e45d5", "on-secondary-fixed": "#100069", "outline": "#777587", "on-secondary-container": "#fffbff", "tertiary": "#005338", "surface": "#faf8ff", "inverse-primary": "#c3c0ff", "on-primary-fixed-variant": "#3323cc", "inverse-surface": "#283044", "on-tertiary-container": "#7df1bd", "tertiary-fixed-dim": "#68dba9", "on-primary-container": "#dad7ff", "surface-container-highest": "#dae2fd", "on-primary-fixed": "#0f0069", "on-secondary": "#ffffff", "surface-bright": "#faf8ff", "secondary-fixed-dim": "#c3c0ff", "surface-dim": "#d2d9f4", "on-tertiary-fixed-variant": "#005137", "surface-container": "#eaedff", "secondary-container": "#6860ef", "surface-tint": "#4d44e3", "on-primary": "#ffffff", "on-tertiary-fixed": "#002114" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-xl": "1.5rem", "margin-tablet": "1.5rem", "space-xs": "0.375rem", "margin-desktop": "2rem", "space-sm": "0.5rem", "gutter-tablet": "1.5rem", "margin": "1rem", "space-lg": "1rem", "space-2xl": "2rem", "space-md": "0.75rem", "gutter": "1rem", "gutter-desktop": "1.5rem", "space-2xs": "0.25rem" }, fontFamily: { "headline-md": ["Inter"], "headline-sm": ["Inter"], "title-sm": ["Inter"], "label-md": ["Inter"], "body-md": ["Inter"], "headline-lg": ["Inter"], "body-sm": ["Inter"], "body-lg": ["Inter"], "label-sm": ["Inter"], "section-header": ["Inter"], "headline-xl-mobile": ["Inter"], "headline-xl": ["Inter"], "title-md": ["Inter"] }, fontSize: { "headline-md": ["22px", { lineHeight: "30px", letterSpacing: "-0.015em", fontWeight: "600" }], "headline-sm": ["18px", { lineHeight: "26px", letterSpacing: "-0.01em", fontWeight: "600" }], "title-sm": ["14px", { lineHeight: "20px", letterSpacing: "0", fontWeight: "600" }], "label-md": ["13px", { lineHeight: "18px", letterSpacing: "0.01em", fontWeight: "500" }], "body-md": ["14px", { lineHeight: "21px", letterSpacing: "0", fontWeight: "400" }], "headline-lg": ["28px", { lineHeight: "36px", letterSpacing: "-0.02em", fontWeight: "600" }], "body-sm": ["12px", { lineHeight: "18px", letterSpacing: "0", fontWeight: "400" }], "body-lg": ["16px", { lineHeight: "24px", letterSpacing: "0", fontWeight: "400" }], "label-sm": ["11px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "500" }], "section-header": ["11px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "600" }], "headline-xl-mobile": ["28px", { lineHeight: "36px", letterSpacing: "-0.02em", fontWeight: "600" }], "headline-xl": ["36px", { lineHeight: "44px", letterSpacing: "-0.02em", fontWeight: "600" }], "title-md": ["16px", { lineHeight: "24px", letterSpacing: "-0.01em", fontWeight: "600" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-14 px-margin flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs"><button aria-label="Go back" class="w-11 h-11 min-w-[44px] min-h-[44px] -ml-2 rounded-xl flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low active:bg-surface-container transition-colors" onclick="window.history.back()" type="button"><span class="material-symbols-outlined text-[22px]">arrow_back</span></button><img alt="Brand logo. - Primary color: #4f46e5
+- Font: inter
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VL3nH8ZOkR9Uhb4QFAIAwKynvxQXfoyAZL-lr3Y1jLjjrS07zTFBDA3PNc9nSdzuCh80dDGs2s_75XoC-eLj5gPZ6vLIpmOwG7-8vhFNuerh3zwgn5t3qLXu6U8f6td8JyLMDc3TKhvZIyCbA8pGqDlYO8qJG7UPXvNDKRMpB0opEIluPRwC4Zp0ZRvUqysk8Ah3gpACRDP6oAKIYDQdpC87xeyiTDLtEOt8RyjwU9KaD4iLI_cYC8dA"/><div class="flex flex-col ml-space-xs"><span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">PDF NOVA Studio</span><h1 class="font-title-md text-title-md text-on-surface font-semibold truncate leading-none mt-0.5">PDF NOVA   Annotate Pdf &amp; Markup</h1></div></div><div class="flex items-center gap-space-xs"><button aria-label="Tools and actions" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low active:bg-surface-container transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">tune</span></button><button aria-label="More actions" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low active:bg-surface-container transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">more_vert</span></button></div></div></header><main class="flex-1 flex flex-col w-full bg-surface pt-14 pb-safe"><div class="flex flex-col w-full pb-8 select-none">
+<!-- Top Document Sub-Header & Metadata Strip -->
+<div class="w-full bg-surface-container-low px-margin py-space-sm flex flex-col gap-space-xs shadow-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0" style="font-variation-settings: 'FILL' 1;">description</span>
+<div class="flex flex-col min-w-0">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Quarterly_Board_Report_Q3.pdf</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span>Page 5 of 24</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span>300 DPI Vector Canvas</span>
+</span>
+</div>
+</div>
+<!-- Action Utilities -->
+<div class="flex items-center gap-1 shrink-0">
+<button aria-label="Undo" class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all" id="undo-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">undo</span>
+</button>
+<button aria-label="Redo" class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all" id="redo-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">redo</span>
+</button>
+<div class="flex items-center gap-1 bg-surface-container-high px-2 py-1 rounded-full ml-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-container animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Palm Rejection</span>
+</div>
+</div>
+</div>
+</div>
+<!-- PDF Viewport with Active Annotations -->
+<div class="px-margin pt-space-md">
+<div class="relative w-full bg-surface-container-lowest rounded-xl shadow-md p-space-lg overflow-hidden select-none">
+<!-- Document Page Header Replica -->
+<div class="flex justify-between items-end pb-3 mb-3 bg-surface-container-low/40 px-2 py-1.5 rounded-lg">
+<div class="flex items-center gap-2">
+<span class="font-section-header text-section-header uppercase text-primary font-bold tracking-wider">PDFNOVA EXECUTIVE</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Confidential • Series C</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Q3 FY26</span>
+</div>
+<!-- Typography / Report Body -->
+<div class="space-y-4 text-on-surface font-body-sm text-body-sm relative leading-relaxed">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight mb-1">1. Financial Trajectory &amp; Expansion</h2>
+<p class="text-on-surface-variant">The third quarter exhibited accelerated enterprise momentum across North American operations. Net retention closed at 134%, marking fourth consecutive quarters above baseline targets.</p>
+</div>
+<!-- Highlighted Sentence (Live Highlight Annotation) with Floating Palette -->
+<div class="relative group my-2">
+<!-- Floating Interactive Mini-Toolbar for active highlight -->
+<div class="absolute -top-11 left-0 z-20 flex items-center gap-1.5 bg-inverse-surface text-inverse-on-surface px-2.5 py-1.5 rounded-xl shadow-xl transition-all scale-100">
+<span class="w-4 h-4 rounded-full bg-[#fde047] shadow-inner shrink-0 cursor-pointer"></span>
+<span class="w-4 h-4 rounded-full bg-[#86efac] shadow-inner shrink-0 cursor-pointer"></span>
+<span class="w-4 h-4 rounded-full bg-[#93c5fd] shadow-inner shrink-0 cursor-pointer"></span>
+<div class="w-px h-3.5 bg-outline mx-0.5"></div>
+<span class="font-label-sm text-label-sm font-medium px-1">80%</span>
+<button aria-label="Add note to highlight" class="p-1 hover:bg-white/10 rounded-md text-inverse-on-surface" type="button">
+<span class="material-symbols-outlined text-[16px]">add_comment</span>
+</button>
+<button aria-label="Delete annotation" class="p-1 hover:bg-error/30 rounded-md text-[#fca5a5]" type="button">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+</div>
+<p class="relative inline">
+            Operational cadence improved markedly. 
+            <!-- Yellow highlight span with active selection styling -->
+<span class="relative bg-[#fef08a] px-1 py-0.5 rounded-sm text-on-surface font-medium shadow-[0_0_0_2px_#4f46e5]">
+              Revenue surpassed expectations by 18.4% driven by enterprise expansion.
+              <!-- Selection pins -->
+<span class="absolute -top-1.5 -left-1.5 w-3 h-3 bg-primary rounded-full shadow-sm"></span>
+<span class="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-primary rounded-full shadow-sm"></span>
+</span>
+            Growth was particularly pronounced across automated compliance modules and digital attestations.
+          </p>
+</div>
+<!-- Squiggly Underline Annotation Section -->
+<p class="text-on-surface-variant">
+          Initial underwriting audits concluded without material findings, though recurring 
+          <span class="relative inline-block text-on-surface font-medium underline decoration-wavy decoration-error decoration-2 underline-offset-4">
+            contractual risk provisions
+          </span>
+          require secondary legal countersignatures before general rollout.
+        </p>
+<!-- KPI Metrics Table within Rounded Highlight Box Annotation (Cyan) -->
+<div class="relative mt-2">
+<!-- Cyan bounding box markup -->
+<div class="absolute inset-0 bg-[#e0f2fe]/60 rounded-xl pointer-events-none shadow-[0_0_0_2px_#0284c7]"></div>
+<div class="relative p-space-sm bg-surface-container-lowest/90 rounded-xl space-y-2">
+<div class="flex justify-between items-center">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Metric Indicator</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Q3 Realized</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-tertiary font-bold">Variance</span>
+</div>
+<div class="flex justify-between items-center text-body-sm text-on-surface pt-1">
+<span>Annual Recurring Rev</span>
+<span class="font-semibold">$48.2M</span>
+<span class="text-tertiary font-semibold">+18.4%</span>
+</div>
+<div class="flex justify-between items-center text-body-sm text-on-surface">
+<span>Gross Margin Rate</span>
+<span class="font-semibold">78.6%</span>
+<span class="text-tertiary font-semibold">+3.1%</span>
+</div>
+<div class="flex justify-between items-center text-body-sm text-on-surface">
+<span>CAC Payback Period</span>
+<span class="font-semibold">9.2 Mo</span>
+<span class="text-tertiary font-semibold">-1.4 Mo</span>
+</div>
+</div>
+</div>
+<!-- SVG Hand-Drawn Ink & Arrow Annotation Overlay -->
+<div class="relative w-full h-12 my-1 pointer-events-none">
+<svg class="absolute inset-0 w-full h-full overflow-visible" fill="none" viewbox="0 0 320 48">
+<path d="M 12 36 C 50 10, 110 40, 180 18 S 260 26, 290 14" fill="none" opacity="0.9" stroke="#4f46e5" stroke-dasharray="0" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+<path d="M 282 8 L 292 14 L 284 22" fill="none" stroke="#4f46e5" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+<text class="font-label-sm text-[10px] font-semibold tracking-wide" fill="#3525cd" x="70" y="44">Review runway impact here</text>
+</svg>
+</div>
+<!-- Margin Sticky Note Callout Tag (Amber) -->
+<div class="flex items-start gap-2 bg-[#fef3c7] p-space-sm rounded-xl shadow-sm text-[#78350f]">
+<span class="material-symbols-outlined text-[18px] text-[#b45309] shrink-0 mt-0.5" style="font-variation-settings: 'FILL' 1;">sticky_note_2</span>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-0.5">
+<span class="font-title-sm text-title-sm font-bold text-[#92400e]">Alex Chen (General Counsel)</span>
+<span class="font-label-sm text-label-sm text-[#b45309]/80">14m ago</span>
+</div>
+<p class="font-body-sm text-body-sm leading-snug">
+              Legal team needs to verify Annex 4 before Thursday board packet circulation.
+            </p>
+</div>
+<button aria-label="Resolve note" class="w-6 h-6 flex items-center justify-center rounded-full hover:bg-[#fde68a] text-[#92400e]" type="button">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+</div>
+</div>
+<!-- Watermark / Canvas Metadata Footer -->
+<div class="mt-4 pt-3 flex justify-between items-center text-on-surface-variant font-label-sm text-label-sm">
+<span>Confidential &amp; Proprietary</span>
+<span class="bg-surface-container px-2 py-0.5 rounded-full font-semibold">Page 5</span>
+</div>
+</div>
+</div>
+<!-- Primary Markup Tool Dock (Scrollable Segmented Bar) -->
+<div class="px-margin mt-space-md">
+<div class="bg-surface-container-lowest p-1.5 rounded-xl shadow-sm flex items-center justify-between gap-1 overflow-x-auto no-scrollbar">
+<!-- Tool 1: Highlighter (Active) -->
+<button class="tool-btn flex flex-col items-center justify-center min-w-[54px] h-14 rounded-lg bg-primary text-on-primary shadow-sm transition-all" data-tool="highlighter" type="button">
+<div class="relative flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">ink_highlighter</span>
+<span class="w-1.5 h-1.5 rounded-full bg-[#fef08a] absolute -top-0.5 -right-0.5"></span>
+</div>
+<span class="font-label-sm text-label-sm font-semibold mt-0.5">Highlight</span>
+</button>
+<!-- Tool 2: Underline & Strike -->
+<button class="tool-btn flex flex-col items-center justify-center min-w-[54px] h-14 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-all" data-tool="underline" type="button">
+<span class="material-symbols-outlined text-[20px]">format_underlined</span>
+<span class="font-label-sm text-label-sm mt-0.5">Underline</span>
+</button>
+<!-- Tool 3: Freehand Ink / Stylus -->
+<button class="tool-btn flex flex-col items-center justify-center min-w-[54px] h-14 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-all" data-tool="pen" type="button">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+<span class="font-label-sm text-label-sm mt-0.5">Pen</span>
+</button>
+<!-- Tool 4: Sticky Note -->
+<button class="tool-btn flex flex-col items-center justify-center min-w-[54px] h-14 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-all" data-tool="note" type="button">
+<span class="material-symbols-outlined text-[20px]">sticky_note_2</span>
+<span class="font-label-sm text-label-sm mt-0.5">Note</span>
+</button>
+<!-- Tool 5: Shapes -->
+<button class="tool-btn flex flex-col items-center justify-center min-w-[54px] h-14 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-all" data-tool="shapes" type="button">
+<span class="material-symbols-outlined text-[20px]">category</span>
+<span class="font-label-sm text-label-sm mt-0.5">Shapes</span>
+</button>
+<!-- Tool 6: Callout Box -->
+<button class="tool-btn flex flex-col items-center justify-center min-w-[54px] h-14 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-all" data-tool="callout" type="button">
+<span class="material-symbols-outlined text-[20px]">chat_bubble_outline</span>
+<span class="font-label-sm text-label-sm mt-0.5">Callout</span>
+</button>
+<!-- Tool 7: Eraser -->
+<button class="tool-btn flex flex-col items-center justify-center min-w-[54px] h-14 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-all" data-tool="eraser" type="button">
+<span class="material-symbols-outlined text-[20px]">ink_eraser</span>
+<span class="font-label-sm text-label-sm mt-0.5">Erase</span>
+</button>
+</div>
+</div>
+<!-- Tool Properties & Adjustment Drawer (Highlighter Configuration) -->
+<div class="px-margin mt-space-md">
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm space-y-4">
+<!-- Palette & Color Presets -->
+<div class="flex items-center justify-between">
+<span class="font-section-header text-section-header text-on-surface-variant uppercase tracking-wider font-semibold">Highlight Color</span>
+<span class="font-label-sm text-label-sm text-primary font-medium">Fluorescent Yellow</span>
+</div>
+<div class="flex items-center justify-between gap-2">
+<!-- Neon Yellow (Selected) -->
+<button aria-label="Neon Yellow" class="w-9 h-9 rounded-full bg-[#fde047] flex items-center justify-center shadow-sm ring-2 ring-primary ring-offset-2 scale-105 transition-all" type="button">
+<span class="material-symbols-outlined text-slate-800 text-[18px] font-bold">check</span>
+</button>
+<!-- Mint Green -->
+<button aria-label="Mint Green" class="w-9 h-9 rounded-full bg-[#86efac] flex items-center justify-center shadow-sm hover:scale-105 transition-all" type="button"></button>
+<!-- Sky Blue -->
+<button aria-label="Sky Blue" class="w-9 h-9 rounded-full bg-[#7dd3fc] flex items-center justify-center shadow-sm hover:scale-105 transition-all" type="button"></button>
+<!-- Coral Pink -->
+<button aria-label="Coral Pink" class="w-9 h-9 rounded-full bg-[#fda4af] flex items-center justify-center shadow-sm hover:scale-105 transition-all" type="button"></button>
+<!-- Vibrant Lavender -->
+<button aria-label="Lavender" class="w-9 h-9 rounded-full bg-[#d8b4fe] flex items-center justify-center shadow-sm hover:scale-105 transition-all" type="button"></button>
+<!-- Custom Color Picker -->
+<button aria-label="Custom Color Picker" class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:scale-105 transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">colorize</span>
+</button>
+</div>
+<!-- Stroke / Thickness Width Selector with Live Indicator -->
+<div class="space-y-1.5 pt-1">
+<div class="flex justify-between items-center">
+<span class="font-section-header text-section-header text-on-surface-variant uppercase tracking-wider font-semibold">Stroke Width</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">6 pt (Standard Line)</span>
+</div>
+<div class="grid grid-cols-4 gap-2 pt-1">
+<button class="h-10 rounded-lg bg-surface-container-low flex flex-col items-center justify-center gap-1 hover:bg-surface-container transition-colors" type="button">
+<span class="w-6 h-0.5 bg-on-surface rounded-full"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">1pt</span>
+</button>
+<button class="h-10 rounded-lg bg-surface-container-low flex flex-col items-center justify-center gap-1 hover:bg-surface-container transition-colors" type="button">
+<span class="w-6 h-1 bg-on-surface rounded-full"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">3pt</span>
+</button>
+<button class="h-10 rounded-lg bg-primary-fixed text-primary flex flex-col items-center justify-center gap-1 shadow-sm font-semibold" type="button">
+<span class="w-6 h-2 bg-primary rounded-full"></span>
+<span class="font-label-sm text-label-sm">6pt</span>
+</button>
+<button class="h-10 rounded-lg bg-surface-container-low flex flex-col items-center justify-center gap-1 hover:bg-surface-container transition-colors" type="button">
+<span class="w-6 h-3 bg-on-surface rounded-full"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">12pt</span>
+</button>
+</div>
+</div>
+<!-- Blend Mode & Hardware Controls -->
+<div class="pt-2 space-y-3">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface font-medium">Multiply Text Mode</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Allows underlying vector text to show through cleanly</span>
+</div>
+<!-- Toggle Switch ON -->
+<button aria-checked="true" class="w-12 h-6 bg-primary rounded-full relative p-0.5 transition-colors cursor-pointer" role="switch" type="button">
+<span class="w-5 h-5 bg-white rounded-full block shadow-sm transform translate-x-6 transition-transform"></span>
+</button>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface font-medium">Auto-Straighten Shapes</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Snaps hand-drawn boxes, circles and lines to geometry</span>
+</div>
+<!-- Toggle Switch ON -->
+<button aria-checked="true" class="w-12 h-6 bg-primary rounded-full relative p-0.5 transition-colors cursor-pointer" role="switch" type="button">
+<span class="w-5 h-5 bg-white rounded-full block shadow-sm transform translate-x-6 transition-transform"></span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Annotation Summary Banner & Page Navigation -->
+<div class="px-margin mt-space-md">
+<div class="bg-surface-container-high/60 rounded-xl p-space-sm flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="flex h-2 w-2 relative">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">8 Annotations on Page 5</span>
+</div>
+<!-- Filter Chips -->
+<div class="flex items-center gap-1.5">
+<span class="font-label-sm text-label-sm px-2.5 py-1 bg-surface-container-lowest text-primary font-semibold rounded-lg shadow-sm">All (8)</span>
+<span class="font-label-sm text-label-sm px-2 py-1 bg-transparent text-on-surface-variant font-medium rounded-lg">Notes (2)</span>
+<span class="font-label-sm text-label-sm px-2 py-1 bg-transparent text-on-surface-variant font-medium rounded-lg">Marks (6)</span>
+</div>
+</div>
+</div>
+<!-- Sticky Export & Share Bottom Command Dock -->
+<div class="px-margin mt-space-lg flex flex-col gap-2.5">
+<button class="w-full h-11 bg-primary text-on-primary rounded-xl font-label-md text-label-md font-semibold flex items-center justify-center gap-2 shadow-md hover:bg-primary-container active:scale-[0.99] transition-all" id="save-flatten-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">layers</span>
+<span>Flatten &amp; Save Annotations</span>
+</button>
+<div class="flex items-center gap-2">
+<button class="flex-1 h-10 bg-secondary-fixed text-on-secondary-fixed rounded-xl font-label-md text-label-md font-medium flex items-center justify-center gap-1.5 hover:bg-secondary-fixed-dim transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">share</span>
+<span>Share Marked PDF</span>
+</button>
+<button aria-label="Page thumbnail viewer" class="w-10 h-10 bg-surface-container-lowest text-on-surface rounded-xl flex items-center justify-center shadow-sm hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">grid_view</span>
+</button>
+</div>
+</div>
+</div>
+<script>
+  // Tool Dock Selection Interaction
+  const toolButtons = document.querySelectorAll('.tool-btn');
+  toolButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      toolButtons.forEach(b => {
+        b.className = 'tool-btn flex flex-col items-center justify-center min-w-[54px] h-14 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-all';
+      });
+      btn.className = 'tool-btn flex flex-col items-center justify-center min-w-[54px] h-14 rounded-lg bg-primary text-on-primary shadow-sm transition-all';
+    });
+  });
+
+  // Undo / Redo Micro-Feedback
+  const undoBtn = document.getElementById('undo-btn');
+  const redoBtn = document.getElementById('redo-btn');
+  if (undoBtn) {
+    undoBtn.addEventListener('click', () => {
+      undoBtn.classList.add('scale-75');
+      setTimeout(() => undoBtn.classList.remove('scale-75'), 150);
+    });
+  }
+  if (redoBtn) {
+    redoBtn.addEventListener('click', () => {
+      redoBtn.classList.add('scale-75');
+      setTimeout(() => redoBtn.classList.remove('scale-75'), 150);
+    });
+  }
+
+  // Flatten Button Feedback
+  const saveBtn = document.getElementById('save-flatten-btn');
+  if (saveBtn) {
+    saveBtn.addEventListener('click', () => {
+      const originalHTML = saveBtn.innerHTML;
+      saveBtn.innerHTML = '<span class="material-symbols-outlined text-[20px] animate-spin">sync</span><span>Processing Vector Layers...</span>';
+      setTimeout(() => {
+        saveBtn.innerHTML = '<span class="material-symbols-outlined text-[20px]">check_circle</span><span>Annotations Saved!</span>';
+        setTimeout(() => {
+          saveBtn.innerHTML = originalHTML;
+        }, 1800);
+      }, 700);
+    });
+  }
+</script></main></body></html>

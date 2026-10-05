@@ -77,7 +77,7 @@ class _MergeScreenState extends ConsumerState<MergeScreen> {
       body: ListView(
         padding: const EdgeInsets.all(PSpace.margin),
         children: [
-          PaperlyCard(
+          PdfNovaCard(
             color: c.container,
             child: Row(
               children: [
@@ -99,11 +99,11 @@ class _MergeScreenState extends ConsumerState<MergeScreen> {
             decoration: InputDecoration(labelText: l.outputName, suffixText: '.pdf'),
           ),
           const SizedBox(height: PSpace.lg),
-          PaperlySectionHeader(title: l.mergeOrder, caps: true, trailingText: _items.length > 1 ? l.mergeDragHint.toUpperCase() : null),
+          PdfNovaSectionHeader(title: l.mergeOrder, caps: true, trailingText: _items.length > 1 ? l.mergeDragHint.toUpperCase() : null),
           if (_items.isEmpty)
             SizedBox(
               height: 220,
-              child: PaperlyEmptyState(icon: Icons.library_add_outlined, title: l.mergeEmpty, message: l.mergeEmptyBody),
+              child: PdfNovaEmptyState(icon: Icons.library_add_outlined, title: l.mergeEmpty, message: l.mergeEmptyBody),
             )
           else
             ReorderableListView.builder(
@@ -117,7 +117,7 @@ class _MergeScreenState extends ConsumerState<MergeScreen> {
                 return Padding(
                   key: ValueKey(d.id),
                   padding: const EdgeInsets.only(bottom: PSpace.gutterSm),
-                  child: PaperlyCard(
+                  child: PdfNovaCard(
                     padding: const EdgeInsets.fromLTRB(4, 10, 8, 10),
                     child: Row(
                       children: [
@@ -154,7 +154,7 @@ class _MergeScreenState extends ConsumerState<MergeScreen> {
                             ],
                           ),
                         ),
-                        PaperlyIconButton(icon: Icons.close_rounded, tooltip: l.mergeRemove, onPressed: () => setState(() => _items.removeAt(i))),
+                        PdfNovaIconButton(icon: Icons.close_rounded, tooltip: l.mergeRemove, onPressed: () => setState(() => _items.removeAt(i))),
                       ],
                     ),
                   ),
@@ -162,7 +162,7 @@ class _MergeScreenState extends ConsumerState<MergeScreen> {
               },
             ),
           const SizedBox(height: PSpace.sm),
-          PaperlySecondaryButton(label: l.mergeAddFiles, icon: Icons.add_rounded, onPressed: () async => _add(await pickDocuments(context, ref, multi: true))),
+          PdfNovaSecondaryButton(label: l.mergeAddFiles, icon: Icons.add_rounded, onPressed: () async => _add(await pickDocuments(context, ref, multi: true))),
           const SizedBox(height: PSpace.md),
           Row(
             children: [

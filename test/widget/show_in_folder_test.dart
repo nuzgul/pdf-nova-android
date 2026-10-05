@@ -6,15 +6,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/ads/ad_provider.dart';
-import 'package:paperly/core/ads/consent_service.dart';
-import 'package:paperly/core/database/database.dart';
-import 'package:paperly/core/design_system/design_system.dart';
-import 'package:paperly/core/files/document_repository.dart';
-import 'package:paperly/core/providers.dart';
-import 'package:paperly/core/services/platform_bridge.dart';
-import 'package:paperly/features/tools/tool_scaffold.dart';
-import 'package:paperly/l10n/generated/app_localizations.dart';
+import 'package:pdf_nova/core/ads/ad_provider.dart';
+import 'package:pdf_nova/core/ads/consent_service.dart';
+import 'package:pdf_nova/core/database/database.dart';
+import 'package:pdf_nova/core/design_system/design_system.dart';
+import 'package:pdf_nova/core/files/document_repository.dart';
+import 'package:pdf_nova/core/providers.dart';
+import 'package:pdf_nova/core/services/platform_bridge.dart';
+import 'package:pdf_nova/features/tools/tool_scaffold.dart';
+import 'package:pdf_nova/l10n/generated/app_localizations.dart';
 
 class _Consent extends ConsentService {
   @override
@@ -28,7 +28,7 @@ List<MethodCall> _android({required String? publishedAs}) {
   final calls = <MethodCall>[];
   PlatformBridge.debugAndroid = true;
   addTearDown(() => PlatformBridge.debugAndroid = null);
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('paperly/intent'), (call) async {
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('pdfnova/intent'), (call) async {
     calls.add(call);
     return switch (call.method) {
       'sdkInt' => 34,
@@ -37,14 +37,14 @@ List<MethodCall> _android({required String? publishedAs}) {
       _ => null,
     };
   });
-  addTearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('paperly/intent'), null));
+  addTearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('pdfnova/intent'), null));
   return calls;
 }
 
 Future<void> _export(WidgetTester t) async {
-  final dir = Directory.systemTemp.createTempSync('paperly_folder');
+  final dir = Directory.systemTemp.createTempSync('pdf_nova_folder');
   addTearDown(() => dir.deleteSync(recursive: true));
-  final db = PaperlyDatabase(NativeDatabase.memory());
+  final db = PdfNovaDatabase(NativeDatabase.memory());
   await t.pumpWidget(
     ProviderScope(
       overrides: [
@@ -55,7 +55,7 @@ Future<void> _export(WidgetTester t) async {
         isPremiumProvider.overrideWithValue(true),
       ],
       child: MaterialApp(
-        theme: buildPaperlyTheme(Brightness.light),
+        theme: buildPdfNovaTheme(Brightness.light),
         localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
         supportedLocales: AppLocalizations.supportedLocales,
         home: ToolScaffold(
@@ -72,24 +72,25 @@ Future<void> _export(WidgetTester t) async {
   );
   await t.pump();
   await t.tap(find.text('Export'));
-  for (var i = 0; i < 20 && find.text('Done').evaluate().isEmpty; i++) {
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-    await t.pump();
+  // The success view, with where the file went (waits longer when the machine is busy running other tests).
+  for (var i = 0; i < 300 && find.textContaining('Saved ').evaluate().isEmpty; i++) {
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+    await t.pump(const Duration(milliseconds: 30));
   }
 }
 
 void main() {
-  testWidgets('saved in the Paperly folder: "Show in folder" opens that folder, no redundant "Save to device"', (t) async {
-    final calls = _android(publishedAs: 'Documents/Paperly/Signed/contract signed.txt');
+  testWidgets('saved in the PDF NOVA folder: "Show in folder" opens that folder, no redundant "Save to device"', (t) async {
+    final calls = _android(publishedAs: 'Documents/PDF NOVA/Signed/contract signed.txt');
     await _export(t);
-    expect(find.textContaining('Saved to Documents/Paperly/Signed'), findsOneWidget);
+    expect(find.textContaining('Saved to Documents/PDF NOVA/Signed'), findsOneWidget);
     expect(find.text('Save to device'), findsNothing);
     await t.tap(find.text('Show in folder'));
     await t.pump();
     final reveal = calls.lastWhere((c) => c.method == 'reveal');
-    expect(reveal.arguments, containsPair('shown', 'Documents/Paperly/Signed'));
-    expect(reveal.arguments, containsPair('dir', 'Paperly/Signed'));
-    expect(calls.where((c) => c.method == 'publish').single.arguments, containsPair('dir', 'Paperly/Signed'));
+    expect(reveal.arguments, containsPair('shown', 'Documents/PDF NOVA/Signed'));
+    expect(reveal.arguments, containsPair('dir', 'PDF NOVA/Signed'));
+    expect(calls.where((c) => c.method == 'publish').single.arguments, containsPair('dir', 'PDF NOVA/Signed'));
   });
 
   testWidgets('kept in the app only: "Save to device" stays', (t) async {

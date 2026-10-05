@@ -1,6 +1,6 @@
 // Visual QA: renders flow screens on a device and writes PNGs to the app cache.
 // Run: flutter test integration_test/ui_screens_test.dart -d <device>
-// Pull: adb exec-out run-as com.paperly.mobile cat cache/qa/<name>.png > <name>.png
+// Pull: adb exec-out run-as com.pdfnova.app cat cache/qa/<name>.png > <name>.png
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -10,12 +10,12 @@ import 'package:flutter/rendering.dart' show OffsetLayer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:paperly/app/app.dart';
-import 'package:paperly/app/router.dart';
-import 'package:paperly/core/database/database.dart';
-import 'package:paperly/core/files/document_repository.dart';
-import 'package:paperly/core/providers.dart';
-import 'package:paperly/core/settings/app_settings.dart';
+import 'package:pdf_nova/app/app.dart';
+import 'package:pdf_nova/app/router.dart';
+import 'package:pdf_nova/core/database/database.dart';
+import 'package:pdf_nova/core/files/document_repository.dart';
+import 'package:pdf_nova/core/providers.dart';
+import 'package:pdf_nova/core/settings/app_settings.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart' show PdfPageFormat;
 import 'package:pdf/widgets.dart' as pw;
@@ -123,7 +123,7 @@ void main() {
 
   testWidgets('editing flows render', (t) async {
     await t.runAsync(pdfrxFlutterInitialize);
-    final db = PaperlyDatabase(NativeDatabase.memory());
+    final db = PdfNovaDatabase(NativeDatabase.memory());
     final repo = DocumentRepository(db);
     final docs = await t.runAsync(
       () async => [
@@ -140,7 +140,7 @@ void main() {
         isPremiumProvider.overrideWithValue(true), // no consent/ad SDK during QA captures
       ],
     );
-    await t.pumpWidget(UncontrolledProviderScope(container: container, child: const PaperlyApp()));
+    await t.pumpWidget(UncontrolledProviderScope(container: container, child: const PdfNovaApp()));
     await settle(t, 1500);
     final router = container.read(routerProvider);
 
@@ -158,6 +158,11 @@ void main() {
       ('compare', '/compare?doc=${agreement.id}'),
       ('tables', '/tables?doc=${table.id}'),
       ('ai_ask', '/ai/ask?doc=${agreement.id}'),
+      ('vault', '/vault?x=1'),
+      ('certificates', '/certificates?x=1'),
+      ('reading', '/viewer?doc=${agreement.id}&reading=1'),
+      ('web', '/web-to-pdf?x=1'),
+      ('translate', '/ai/translate?doc=${agreement.id}'),
     ]) {
       if (_only.isNotEmpty && !_only.split(',').contains(name)) continue;
       final shell = const {'/home', '/files', '/tools', '/settings'}.contains(route);

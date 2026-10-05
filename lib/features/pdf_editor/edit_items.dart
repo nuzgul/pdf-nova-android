@@ -9,6 +9,8 @@ import 'package:image/image.dart' as img;
 import 'package:pdfium_dart/pdfium_dart.dart' as pd;
 import 'package:uuid/uuid.dart';
 
+import '../../core/fonts/bundled_fonts.dart';
+import '../../core/pdf/pdf_fonts.dart';
 import '../../core/pdf/pdfium_edit.dart';
 
 /// All geometry is in *view points* of a page: the page as displayed (rotation applied), top-left origin.
@@ -111,10 +113,45 @@ class TextItem extends EditItem {
   );
 }
 
+/// PDF blend modes offered for pictures (Add Image → Blend mode).
+enum ImageBlend {
+  normal('Normal'),
+  multiply('Multiply'),
+  darken('Darken'),
+  screen('Screen'),
+  overlay('Overlay');
+
+  const ImageBlend(this.pdfName);
+  final String pdfName;
+}
+
+const fullCrop = Rect.fromLTRB(0, 0, 1, 1);
+
 class ImageItem extends EditItem {
-  ImageItem({super.id, required super.page, required this.box, required this.path, this.rotation = 0, this.isSignature = false});
+  ImageItem({
+    super.id,
+    required super.page,
+    required this.box,
+    required this.path,
+    this.rotation = 0,
+    this.isSignature = false,
+    this.opacity = 1,
+    this.radius = 0,
+    this.circle = false,
+    this.borderColor = 0,
+    this.borderWidth = 2,
+    this.blend = ImageBlend.normal,
+    this.crop = fullCrop,
+  });
   final Rect box;
   final String path; // PNG/JPEG in the private work dir
+  final double opacity; // 0.1–1, written into the picture's alpha
+  final double radius; // corner rounding in points (Add Image → Corner rounding)
+  final bool circle; // clipped to the ellipse of its frame
+  final int borderColor; // ARGB; 0 = no border
+  final double borderWidth;
+  final ImageBlend blend;
+  final Rect crop; // part of the picture shown, as fractions of its width / height
   @override
   final double rotation;
   final bool isSignature;
@@ -126,8 +163,46 @@ class ImageItem extends EditItem {
   bool get canRotate => true;
   @override
   bool get keepAspect => true; // corners keep the aspect; edge handles may still stretch
-  ImageItem _with({Rect? box, double? rotation, String? id}) =>
-      ImageItem(id: id ?? this.id, page: page, box: box ?? this.box, path: path, rotation: rotation ?? this.rotation, isSignature: isSignature);
+  ImageItem _with({
+    Rect? box,
+    double? rotation,
+    String? id,
+    double? opacity,
+    String? path,
+    double? radius,
+    bool? circle,
+    int? borderColor,
+    double? borderWidth,
+    ImageBlend? blend,
+    Rect? crop,
+    bool newId = false,
+  }) => ImageItem(
+    id: newId ? null : id ?? this.id,
+    page: page,
+    box: box ?? this.box,
+    path: path ?? this.path,
+    rotation: rotation ?? this.rotation,
+    isSignature: isSignature,
+    opacity: opacity ?? this.opacity,
+    radius: radius ?? this.radius,
+    circle: circle ?? this.circle,
+    borderColor: borderColor ?? this.borderColor,
+    borderWidth: borderWidth ?? this.borderWidth,
+    blend: blend ?? this.blend,
+    crop: crop ?? this.crop,
+  );
+  ImageItem withOpacity(double v) => _with(opacity: v);
+  ImageItem styled({double? radius, bool? circle, int? borderColor, double? borderWidth, ImageBlend? blend}) =>
+      _with(radius: radius, circle: circle, borderColor: borderColor, borderWidth: borderWidth, blend: blend);
+
+  /// Cropped to [c] (fractions of the whole picture); the frame keeps its width and follows the new proportions.
+  ImageItem cropped(Rect c, double imageAspect) {
+    final aspect = imageAspect * c.width / c.height;
+    return _with(crop: c, box: Rect.fromLTWH(box.left, box.top, box.width, box.width / aspect));
+  }
+
+  /// Another picture in the same place, as wide as this one and as tall as its own proportions need.
+  ImageItem swapped(String newPath, double aspect) => _with(path: newPath, crop: fullCrop, box: Rect.fromLTWH(box.left, box.top, box.width, box.width / aspect));
   @override
   ImageItem moved(Offset d) => _with(box: box.shift(d));
   @override
@@ -135,7 +210,7 @@ class ImageItem extends EditItem {
   @override
   ImageItem rotatedTo(double degrees) => _with(rotation: degrees);
   @override
-  ImageItem cloned() => ImageItem(page: page, box: box.shift(_cloneShift), path: path, rotation: rotation, isSignature: isSignature);
+  ImageItem cloned() => _with(box: box.shift(_cloneShift), newId: true);
   ImageItem rotated() => rotatedTo(normalizeDegrees(rotation + 90));
 }
 
@@ -270,30 +345,77 @@ class NoteItem extends EditItem {
 }
 
 /// Opaque cover (visual only — NOT redaction; the text underneath still exists).
+/// Opaque cover. [grain] adds scan-like luminance noise and [feather] (points) a soft edge fading out *beyond* the
+/// box, so the box itself always stays fully covered; either one writes the mask as an image instead of a vector
+/// rectangle. [strip] marks masks snapped to text lines (Whiteout → Text strip).
 class WhiteoutItem extends EditItem {
-  WhiteoutItem({super.id, required super.page, required this.box, this.color = 0xFFFFFFFF});
+  WhiteoutItem({super.id, required super.page, required this.box, this.color = 0xFFFFFFFF, this.grain = false, this.feather = 0, this.strip = false});
   final Rect box;
   final int color;
+  final bool grain;
+  final double feather;
+  final bool strip;
   @override
   Rect get bounds => box;
   @override
   bool get canResize => true;
+  bool get textured => grain || feather > 0;
+  WhiteoutItem copy({Rect? box, int? color, bool? grain, double? feather, bool keepId = true}) =>
+      WhiteoutItem(id: keepId ? id : null, page: page, box: box ?? this.box, color: color ?? this.color, grain: grain ?? this.grain, feather: feather ?? this.feather, strip: strip);
   @override
-  WhiteoutItem moved(Offset d) => WhiteoutItem(id: id, page: page, box: box.shift(d), color: color);
+  WhiteoutItem moved(Offset d) => copy(box: box.shift(d));
   @override
-  WhiteoutItem resized(Rect r) => WhiteoutItem(id: id, page: page, box: r, color: color);
+  WhiteoutItem resized(Rect r) => copy(box: r);
   @override
-  WhiteoutItem cloned() => WhiteoutItem(page: page, box: box.shift(_cloneShift), color: color);
+  WhiteoutItem cloned() => copy(box: box.shift(_cloneShift), keepId: false);
+  WhiteoutItem recolored(int c) => copy(color: c);
+}
+
+/// Pixels of a textured / feathered whiteout: its box grown by the feather, 2 px per point (≤ 1600 px a side).
+/// Fully opaque inside the box; alpha ramps to 0 across the feather band; grain is ±6 luminance noise.
+({Uint8List bgra, int w, int h}) whiteoutBitmap(WhiteoutItem m) {
+  final outer = m.box.inflate(m.feather);
+  final s = math.min(2.0, 1600 / math.max(1, math.max(outer.width, outer.height)));
+  final w = math.max(1, (outer.width * s).round()), h = math.max(1, (outer.height * s).round());
+  final f = m.feather * s;
+  final rnd = math.Random(m.id.hashCode);
+  final r0 = (m.color >> 16) & 0xFF, g0 = (m.color >> 8) & 0xFF, b0 = m.color & 0xFF;
+  final out = Uint8List(w * h * 4);
+  for (var y = 0; y < h; y++) {
+    for (var x = 0; x < w; x++) {
+      final n = m.grain ? rnd.nextInt(13) - 6 : 0;
+      final edge = math.min(math.min(x + .5, w - x - .5), math.min(y + .5, h - y - .5)); // px from the outer edge
+      final o = (y * w + x) * 4;
+      out[o] = (b0 + n).clamp(0, 255);
+      out[o + 1] = (g0 + n).clamp(0, 255);
+      out[o + 2] = (r0 + n).clamp(0, 255);
+      out[o + 3] = f <= 0 ? 255 : (255 * (edge / f).clamp(0.0, 1.0)).round();
+    }
+  }
+  return (bgra: out, w: w, h: h);
 }
 
 /// Style of a text object already in the PDF (read through PDFium), reused when its text is replaced.
 class SourceTextStyle {
-  const SourceTextStyle({this.size = 12, this.color = 0xFF000000, this.font = FontKind.sans, this.bold = false, this.italic = false, this.fontName = ''});
+  const SourceTextStyle({this.size = 12, this.color = 0xFF000000, this.font = FontKind.sans, this.bold = false, this.italic = false, this.fontName = '', this.source});
   final double size; // effective size in points (font size × matrix scale)
   final int color;
   final FontKind font;
   final bool bold, italic;
   final String fontName; // e.g. "TimesNewRomanPS-BoldMT" (subset prefix removed)
+
+  /// Everything PDFium reported about the object (SPEC §24): normalised family, weight, slant, embedding, letter / word
+  /// spacing, matrix, baseline … for the inspector; null for styles made by hand.
+  final PdfFontDescriptor? source;
+
+  /// Normalised family ("Arial", "Times New Roman", "Calibri" …), the raw name when nothing better is known.
+  String get family => source?.family ?? fontName;
+  int get weight => source?.weight ?? (bold ? 700 : 400);
+  bool get embedded => source?.embedded ?? false;
+
+  /// Letter / word spacing as drawn (points), 0 when none or not inferable.
+  double get charSpacing => source?.charSpacing ?? 0;
+  double get wordSpacing => source?.wordSpacing ?? 0;
 }
 
 /// Edit of a text object that already exists in the PDF (Edit Text tab): move, replace text, or delete.
@@ -309,14 +431,31 @@ class TextObjectEdit extends EditItem {
     this.delta = Offset.zero,
     this.text,
     this.deleted = false,
+    this.fit = TextFit.fit,
+    this.previewFamily,
+    this.overrides = const TextOverrides(),
+    this.ocr,
   });
-  final int index; // PDFium object index on the page
+  final int index; // PDFium object index on the page; negative for a recognised (OCR) line: -(order + 1)
   final Rect original; // view rect before editing
   final String originalText;
   final SourceTextStyle style;
   final Offset delta;
   final String? text; // null = unchanged
   final bool deleted;
+
+  /// How a replacement wider than the original box is written (the inspector's Fit size · Expand · Wrap).
+  final TextFit fit;
+
+  /// Flutter family of the face the replacement resolves to (see [previewFamilyFor]); null = the generic class.
+  final String? previewFamily;
+
+  /// Inspector style overrides (size / colour / bold / italic); empty = the original style kept exactly.
+  final TextOverrides overrides;
+
+  /// Set when the "object" is a line recognised by OCR on a scanned page: there is no PDF object; saving covers its
+  /// box with the sampled paper colour and writes the text over it ([PdfiumPage.applyRecognized]).
+  final RecognizedLine? ocr;
 
   @override
   Rect get bounds => original.shift(delta);
@@ -325,7 +464,7 @@ class TextObjectEdit extends EditItem {
   @override
   TextObjectEdit cloned() => this; // an existing PDF object can't be duplicated by index
 
-  TextObjectEdit copy({Offset? delta, String? Function()? text, bool? deleted}) => TextObjectEdit(
+  TextObjectEdit copy({Offset? delta, String? Function()? text, bool? deleted, TextFit? fit, String? Function()? previewFamily, TextOverrides? overrides}) => TextObjectEdit(
     id: id,
     page: page,
     index: index,
@@ -335,7 +474,25 @@ class TextObjectEdit extends EditItem {
     delta: delta ?? this.delta,
     text: text == null ? this.text : text(),
     deleted: deleted ?? this.deleted,
+    fit: fit ?? this.fit,
+    previewFamily: previewFamily == null ? this.previewFamily : previewFamily(),
+    overrides: overrides ?? this.overrides,
+    ocr: ocr,
   );
+}
+
+/// Flutter family to preview a replacement set in [r]'s face: the bundled face of that family (Helvetica → "Nova
+/// LiberationSans", registered on first use), the app's Inter, or null (generic class) when nothing is bundled.
+Future<String?> previewFamilyFor(FontResolution r) async {
+  if (r.familyUsed.isEmpty) return null;
+  if (r.familyUsed == 'Inter') return 'Inter';
+  try {
+    final reg = await BundledFonts.load();
+    final face = reg.resolve(family: r.familyUsed);
+    return face == null ? null : await reg.ensureFlutterFamily(face);
+  } catch (_) {
+    return null; // assets unavailable: the generic class still previews size, weight and colour
+  }
 }
 
 const _cloneShift = Offset(12, 12);
@@ -392,6 +549,9 @@ class EditHistory {
   void add(EditItem i) => set([...items, i]);
   void replace(EditItem i) => set(_replaced(i));
   void remove(String id) => set(items.where((x) => x.id != id).toList());
+
+  /// Removes every item of a multi-selection in one undo step.
+  void removeAll(Set<String> ids) => set(items.where((x) => !ids.contains(x.id)).toList());
 
   /// Adds a copy right above the original; returns it.
   EditItem duplicate(String id) {
@@ -585,11 +745,15 @@ List<PathOp> rectOutline(Rect r, Offset pivot, double degrees) => [
 // ---------------------------------------------------------------------------------------------------------------
 // Export
 
-Future<({Uint8List bgra, int w, int h})> _decodeBgra(String path, int maxEdge) async {
+Future<({Uint8List bgra, int w, int h})> _decodeBgra(String path, int maxEdge, {Rect crop = fullCrop}) async {
   final bytes = await File(path).readAsBytes();
   return Isolate.run(() {
     var im = img.decodeImage(bytes)!;
     im = img.bakeOrientation(im);
+    if (crop != fullCrop) {
+      final x = (crop.left * im.width).round(), y = (crop.top * im.height).round();
+      im = img.copyCrop(im, x: x, y: y, width: math.max(1, (crop.width * im.width).round()), height: math.max(1, (crop.height * im.height).round()));
+    }
     if (im.width > maxEdge || im.height > maxEdge) {
       im = im.width >= im.height ? img.copyResize(im, width: maxEdge) : img.copyResize(im, height: maxEdge);
     }
@@ -599,16 +763,105 @@ Future<({Uint8List bgra, int w, int h})> _decodeBgra(String path, int maxEdge) a
 }
 
 /// Writes every item (new content and edits of existing text objects) into a copy of the PDF in one PDFium session.
-Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? password}) async {
+/// Rounded corners ([radiusPx]) or, with a null radius, the inscribed ellipse: pixels outside get alpha 0, the edge
+/// is anti-aliased over one pixel.
+void maskPictureCorners(Uint8List bgra, int w, int h, double? radiusPx) {
+  final rx = radiusPx == null ? w / 2 : math.min(radiusPx, w / 2), ry = radiusPx == null ? h / 2 : math.min(radiusPx, h / 2);
+  if (rx <= 0 || ry <= 0) return;
+  for (var y = 0; y < h; y++) {
+    for (var x = 0; x < w; x++) {
+      final px = x + .5, py = y + .5;
+      // Distance into the corner zone: the whole picture for an ellipse, the four corner squares otherwise.
+      final cx = px < rx ? rx : (px > w - rx ? w - rx : px), cy = py < ry ? ry : (py > h - ry ? h - ry : py);
+      if (cx == px && cy == py) continue;
+      final dx = (px - cx) / rx, dy = (py - cy) / ry;
+      final d = (math.sqrt(dx * dx + dy * dy) - 1) * math.min(rx, ry); // px beyond the curve
+      if (d <= -.5) continue;
+      final o = (y * w + x) * 4 + 3;
+      bgra[o] = d >= .5 ? 0 : (bgra[o] * (.5 - d)).round();
+    }
+  }
+}
+
+/// Border path of a picture's frame (rounded / elliptical like its clip), turned with the picture.
+List<PathOp> imageFrameOps(ImageItem i) {
+  final r = i.box;
+  const k = 0.5522847498;
+  final ops = <PathOp>[];
+  void m(Offset p) => ops.add((PathVerb.move, [p]));
+  void l(Offset p) => ops.add((PathVerb.line, [p]));
+  void c(Offset c1, Offset c2, Offset p) => ops.add((PathVerb.cubic, [c1, c2, p]));
+  final rx = i.circle ? r.width / 2 : math.min(i.radius, r.width / 2), ry = i.circle ? r.height / 2 : math.min(i.radius, r.height / 2);
+  final ox = rx * (1 - k), oy = ry * (1 - k);
+  m(Offset(r.left + rx, r.top));
+  l(Offset(r.right - rx, r.top));
+  if (rx > 0) c(Offset(r.right - ox, r.top), Offset(r.right, r.top + oy), Offset(r.right, r.top + ry));
+  l(Offset(r.right, r.bottom - ry));
+  if (rx > 0) c(Offset(r.right, r.bottom - oy), Offset(r.right - ox, r.bottom), Offset(r.right - rx, r.bottom));
+  l(Offset(r.left + rx, r.bottom));
+  if (rx > 0) c(Offset(r.left + ox, r.bottom), Offset(r.left, r.bottom - oy), Offset(r.left, r.bottom - ry));
+  l(Offset(r.left, r.top + ry));
+  if (rx > 0) c(Offset(r.left, r.top + oy), Offset(r.left + ox, r.top), Offset(r.left + rx, r.top));
+  ops.add((PathVerb.close, const []));
+  if (i.rotation == 0) return ops;
+  return [
+    for (final (v, pts) in ops) (v, [for (final pt in pts) rotateAround(pt, r.center, i.rotation)]),
+  ];
+}
+
+/// Auto-straighten: a hand-drawn stroke that is nearly a line, box or ellipse, as that shape (null otherwise).
+({ShapeKind kind, Offset a, Offset b})? straightenStroke(List<Offset> s) {
+  if (s.length < 3) return null;
+  final r = s.skip(1).fold(Rect.fromPoints(s.first, s.first), (Rect r, p) => r.expandToInclude(Rect.fromPoints(p, p)));
+  final diag = math.sqrt(r.width * r.width + r.height * r.height);
+  if (diag < 12) return null;
+  if ((s.first - s.last).distance > diag * .2) {
+    // Open stroke: a line when no point strays more than 8 % of its length from the chord.
+    final a = s.first, b = s.last, ab = b - a, len = ab.distance;
+    if (len < diag * .8) return null;
+    double dev(Offset p) => ((p.dx - a.dx) * ab.dy - (p.dy - a.dy) * ab.dx).abs() / len;
+    return s.map(dev).reduce(math.max) < len * .08 ? (kind: ShapeKind.line, a: a, b: b) : null;
+  }
+  final m = math.min(r.width, r.height);
+  if (m < 8) return null;
+  double rectErr(Offset p) => math.min(math.min((p.dx - r.left).abs(), (p.dx - r.right).abs()), math.min((p.dy - r.top).abs(), (p.dy - r.bottom).abs()));
+  double ellErr(Offset p) {
+    final c = r.center, rx = r.width / 2, ry = r.height / 2;
+    final dx = (p.dx - c.dx) / rx, dy = (p.dy - c.dy) / ry;
+    return (math.sqrt(dx * dx + dy * dy) - 1).abs() * math.min(rx, ry);
+  }
+
+  double mean(double Function(Offset) f) => s.map(f).reduce((x, y) => x + y) / s.length;
+  final er = mean(rectErr), ee = mean(ellErr);
+  if (math.min(er, ee) > m * .12) return null;
+  return (kind: er <= ee ? ShapeKind.rect : ShapeKind.ellipse, a: r.topLeft, b: r.bottomRight);
+}
+
+/// [multiplyMarkers]: marker strokes are written into the page with the Multiply blend mode (text beneath stays
+/// crisp) instead of as semi-transparent ink annotations.
+/// [inkAsContent]: pen and marker strokes become page content instead of ink annotations (Annotate → Flatten on save:
+/// Syncfusion's flattening, which burns in the markups and notes, has no ink annotation type).
+Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? password, bool multiplyMarkers = false, bool inkAsContent = false}) async {
   // Decode images up front (off the UI isolate); PDFium work then runs synchronously.
   final images = <String, ({Uint8List bgra, int w, int h})>{};
   for (final i in items.whereType<ImageItem>()) {
-    images[i.id] = await _decodeBgra(i.path, 2000);
+    final im = await _decodeBgra(i.path, 2000, crop: i.crop);
+    if (i.circle || i.radius > 0) maskPictureCorners(im.bgra, im.w, im.h, i.circle ? null : i.radius * im.w / math.max(1, i.box.width));
+    if (i.opacity < 1) {
+      final a = i.opacity.clamp(0.0, 1.0);
+      for (var k = 3; k < im.bgra.length; k += 4) {
+        im.bgra[k] = (im.bgra[k] * a).round();
+      }
+    }
+    images[i.id] = im;
+  }
+  for (final i in items.whereType<WhiteoutItem>().where((i) => i.textured)) {
+    images[i.id] = whiteoutBitmap(i);
   }
   final latin = (await rootBundle.load('assets/fonts/Inter-Regular.ttf')).buffer.asUint8List();
   final latinBold = (await rootBundle.load('assets/fonts/Inter-Bold.ttf')).buffer.asUint8List();
   final arabic = (await rootBundle.load('assets/fonts/NotoNaskhArabic-Regular.ttf')).buffer.asUint8List();
-  final objectEdits = [for (final e in items.whereType<TextObjectEdit>()) (page: e.page, index: e.index, delta: e.delta, text: e.text, delete: e.deleted)];
+  final objectEdits = [for (final e in items.whereType<TextObjectEdit>()) (page: e.page, index: e.index, delta: e.delta, text: e.text, delete: e.deleted, fit: e.fit, ov: e.overrides, ocr: e.ocr)];
   final newItems = items.where((i) => i is! TextObjectEdit).toList();
   final pages = {...newItems.map((i) => i.page), ...objectEdits.map((e) => e.page)};
 
@@ -621,28 +874,50 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
       e.withPage(pageIndex, (p) {
         // 1. Existing objects: move, then replace (new objects are appended so indices stay valid),
         //    removals last in descending order.
-        final edits = objectEdits.where((o) => o.page == pageIndex).toList();
+        final edits = objectEdits.where((o) => o.page == pageIndex && o.ocr == null).toList();
         final remove = <int>{for (final o in edits.where((o) => o.delete)) o.index};
         for (final o in edits.where((o) => !o.delete)) {
           if (o.delta != Offset.zero) {
             final a = p.fromView(0, 0), b = p.fromView(o.delta.dx, o.delta.dy);
             p.moveObject(o.index, b.dx - a.dx, b.dy - a.dy);
           }
-          if (o.text != null && p.replaceText(o.index, o.text!)) remove.add(o.index);
+          if (o.text != null && p.replaceText(o.index, o.text!, fit: o.fit, overrides: o.ov)) remove.add(o.index);
         }
         for (final i in remove.toList()..sort((a, b) => b.compareTo(a))) {
           p.removeObject(i);
         }
+        // 1b. Lines recognised by OCR on a scan: paper patch over the old words, new words over it.
+        for (final o in objectEdits.where((o) => o.page == pageIndex && o.ocr != null)) {
+          p.applyRecognized(o.ocr!, text: o.text, delta: o.delta, delete: o.delete, fit: o.fit, overrides: o.ov);
+        }
         // 2. New content, in z-order.
         for (final item in newItems.where((i) => i.page == pageIndex)) {
           switch (item) {
+            case WhiteoutItem() when images[item.id] != null:
+              final im = images[item.id]!;
+              p.addViewImage(im.bgra, im.w, im.h, item.box.inflate(item.feather));
             case WhiteoutItem():
               p.addRect(p.rectFromView(item.box), item.color);
             case TextItem():
               _writeText(p, item);
             case ImageItem():
               final im = images[item.id]!;
-              p.addViewImage(im.bgra, im.w, im.h, item.box, rotation: item.rotation);
+              p.addViewImage(im.bgra, im.w, im.h, item.box, rotation: item.rotation, blendMode: item.blend == ImageBlend.normal ? null : item.blend.pdfName);
+              if (item.borderColor != 0) p.addViewPath(imageFrameOps(item), strokeArgb: item.borderColor, strokeWidth: item.borderWidth);
+            case InkItem() when inkAsContent || (item.highlighter && multiplyMarkers):
+              final multiply = item.highlighter && multiplyMarkers;
+              for (final st in item.strokes.where((st) => st.length > 1)) {
+                p.addViewPath(
+                  [
+                    (PathVerb.move, [st.first]),
+                    for (final pt in st.skip(1)) (PathVerb.line, [pt]),
+                  ],
+                  // The same colour as the annotation would have (markers semi-transparent), or opaque with Multiply.
+                  strokeArgb: multiply ? item.color | 0xFF000000 : (item.highlighter ? (item.color & 0x00FFFFFF) | 0x66000000 : item.color),
+                  strokeWidth: item.width,
+                  blendMode: multiply ? 'Multiply' : null,
+                );
+              }
             case InkItem():
               p.addInk(
                 [
@@ -701,8 +976,8 @@ void _writeText(PdfiumPage p, TextItem item) {
 
 /// Existing text objects on [page] with view-space rects and style. Top-level on purpose: the closure sent to
 /// the PDFium worker must capture only sendable values (a closure built inside a State method drags `this`).
-Future<List<({int index, String text, Rect viewRect, SourceTextStyle style})>> readTextObjects(String path, int page, {String? password}) {
-  return pdfiumRead(
+Future<List<({int index, String text, Rect viewRect, SourceTextStyle style})>> readTextObjects(String path, int page, {String? password}) async {
+  final list = await pdfiumRead(
     path,
     password: password,
     (e) => e.withPage(
@@ -713,9 +988,20 @@ Future<List<({int index, String text, Rect viewRect, SourceTextStyle style})>> r
             index: o.index,
             text: o.text,
             viewRect: p.rectToView(o.bounds),
-            style: SourceTextStyle(size: o.effectiveSize, color: o.argb, font: FontKind.values.byName(o.traits.family), bold: o.traits.bold, italic: o.traits.italic, fontName: o.fontName),
+            style: SourceTextStyle(
+              size: o.effectiveSize,
+              color: o.argb,
+              font: FontKind.values.byName(o.traits.family),
+              bold: o.traits.bold,
+              italic: o.traits.italic,
+              fontName: o.fontName,
+              source: o.style,
+            ),
           ),
       ],
     ),
   );
+  // The bundled faces these families resolve to are loaded now, so applying an edit does not wait for them.
+  PdfFontPack.warm([for (final o in list) o.style.source!]);
+  return list;
 }

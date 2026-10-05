@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/app/app_lock_gate.dart';
-import 'package:paperly/core/design_system/design_system.dart';
-import 'package:paperly/core/providers.dart';
-import 'package:paperly/core/settings/app_settings.dart';
-import 'package:paperly/l10n/generated/app_localizations.dart';
+import 'package:pdf_nova/app/app_lock_gate.dart';
+import 'package:pdf_nova/core/design_system/design_system.dart';
+import 'package:pdf_nova/core/providers.dart';
+import 'package:pdf_nova/core/settings/app_settings.dart';
+import 'package:pdf_nova/l10n/generated/app_localizations.dart';
 
 import 'screen_harness.dart' show FakeLock;
 
@@ -18,7 +18,7 @@ Future<void> _pump(WidgetTester t, FakeLock lock, {bool enabled = true}) async {
         appLockAuthProvider.overrideWithValue(lock),
       ],
       child: MaterialApp(
-        theme: buildPaperlyTheme(Brightness.light),
+        theme: buildPdfNovaTheme(Brightness.light),
         localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => AppLockGate(grace: const Duration(milliseconds: 200), child: child!),
@@ -37,13 +37,13 @@ void main() {
     final lock = FakeLock(passes: false);
     await _pump(t, lock);
     expect(lock.prompts, 1, reason: 'the system prompt opens by itself');
-    expect(find.text('Paperly is locked'), findsOneWidget);
+    expect(find.text('PDF NOVA is locked'), findsOneWidget);
     expect(find.text('My documents').hitTestable(), findsNothing);
     lock.passes = true;
     await t.tap(find.text('Unlock'));
     await t.pump();
     await t.pump();
-    expect(find.text('Paperly is locked'), findsNothing);
+    expect(find.text('PDF NOVA is locked'), findsNothing);
     expect(find.text('My documents').hitTestable(), findsOneWidget);
   });
 
@@ -55,7 +55,7 @@ void main() {
     _lifecycle(t, AppLifecycleState.inactive);
     await t.pump();
     expect(find.text('My documents').hitTestable(), findsNothing, reason: 'covered before the recent-apps snapshot');
-    expect(find.text('Paperly is locked'), findsNothing, reason: 'covered, not locked');
+    expect(find.text('PDF NOVA is locked'), findsNothing, reason: 'covered, not locked');
     _lifecycle(t, AppLifecycleState.hidden);
     _lifecycle(t, AppLifecycleState.paused);
     _lifecycle(t, AppLifecycleState.hidden);
@@ -88,7 +88,7 @@ void main() {
     await t.pump();
     await t.pump();
     expect(lock.prompts, 1, reason: 'no prompt loop');
-    expect(find.text('Paperly is locked'), findsOneWidget);
+    expect(find.text('PDF NOVA is locked'), findsOneWidget);
     expect(find.text('My documents').hitTestable(), findsNothing);
   });
 

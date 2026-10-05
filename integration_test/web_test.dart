@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:paperly/core/conversion/web_to_pdf.dart';
-import 'package:paperly/core/pdf/pdf_ops.dart';
+import 'package:pdf_nova/core/conversion/web_to_pdf.dart';
+import 'package:pdf_nova/core/pdf/pdf_ops.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 // Needs network on the device. Run: flutter test integration_test/web_test.dart -d <device>

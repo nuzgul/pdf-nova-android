@@ -12,11 +12,16 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../core/database/database.dart';
+import '../../core/files/document_repository.dart' show DocumentRepository;
 import '../../core/design_system/design_system.dart';
+import '../../core/config/app_config.dart';
+import '../../core/pdf/pdf_ops.dart' show pageText;
+import '../../core/pdf/pdf_tools.dart' show detectHeadings;
 import '../../core/providers.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../files/document_actions.dart';
+import '../premium/profile_sheet.dart';
 import '../tools/tool_registry.dart';
 import 'password_sheet.dart';
 
@@ -46,18 +51,30 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
   Document? _doc;
   String? _password;
   bool _passwordResolved = false;
-  int _page = 1;
+
+  /// The page shown. Only the widgets that display it listen (page chip, progress, scrubber, reading view): a page
+  /// turn while scrolling no longer rebuilds the whole screen and the PDF view with it.
+  final _pageN = ValueNotifier<int>(1);
+  int get _page => _pageN.value;
   int _pageCount = 0;
   bool _chrome = true;
   bool _searching = false;
   late bool _reading = widget.readingMode;
+  late bool _reflow = widget.readingMode; // reading mode opens on the page's text, reflowed (the PDF is untouched)
+  bool _fromReflow = false; // "Original Page" was opened from the reading view: back returns to it
+  double _reflowSize = 18;
+  double _reflowHeight = 1.6;
+  String _reflowFont = 'serif';
+  double _reflowMargin = 16; // Stitch margins: compact 8 · normal 16 · wide 32
+  List<({String title, int page, int level})>? _headings; // detected once for reading mode
   late ViewerMode _mode = ref.read(settingsProvider).viewerMode;
   Timer? _saveDebounce;
-  late final _repo = ref.read(documentRepositoryProvider); // usable in dispose()
+  late final DocumentRepository _repo; // read in initState so dispose() never touches ref
 
   @override
   void initState() {
     super.initState();
+    _repo = ref.read(documentRepositoryProvider);
     _init();
   }
 
@@ -70,7 +87,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
       return;
     }
     _doc = d;
-    _page = widget.initialPage ?? d.lastPage;
+    _pageN.value = widget.initialPage ?? d.lastPage;
     await repo.markOpened(d.id);
     if (!mounted) return;
     if (d.encrypted) {
@@ -89,20 +106,16 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
   void _applyReadingMode() {
     final s = ref.read(settingsProvider);
     if (_reading && s.keepScreenAwake) {
-      WakelockPlus.enable();
+      WakelockPlus.enable().catchError((_) {});
     } else {
-      WakelockPlus.disable();
+      WakelockPlus.disable().catchError((_) {});
     }
     SystemChrome.setEnabledSystemUIMode(_reading && !_chrome ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge);
   }
 
-  void _onSearch() {
-    if (mounted) setState(() {});
-  }
-
   void _onPageChanged(int? page) {
-    if (page == null || page == _page) return;
-    setState(() => _page = page);
+    if (page == null || page == _page || !mounted) return;
+    _pageN.value = page;
     _saveDebounce?.cancel();
     _saveDebounce = Timer(const Duration(milliseconds: 600), () => _repo.saveLastPage(widget.docId, page));
   }
@@ -111,11 +124,11 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
   void dispose() {
     _saveDebounce?.cancel();
     if (_page > 0) _repo.saveLastPage(widget.docId, _page);
-    _searcher?.removeListener(_onSearch);
+    _pageN.dispose();
     _searcher?.dispose();
     _searchCtrl.dispose();
     _searchFocus.dispose();
-    WakelockPlus.disable();
+    WakelockPlus.disable().catchError((_) {});
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     SystemChrome.setPreferredOrientations([]);
     super.dispose();
@@ -141,9 +154,9 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
   Future<void> _jumpToPageDialog() async {
     final l = context.l10n;
     final ctrl = TextEditingController();
-    final v = await showPaperlySheet<int>(
+    final v = await showPdfNovaSheet<int>(
       context,
-      builder: (ctx) => PaperlySheetBody(
+      builder: (ctx) => PdfNovaSheetBody(
         icon: Icons.low_priority_rounded,
         title: l.viewerGoToPage,
         child: TextField(
@@ -154,7 +167,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
           decoration: InputDecoration(hintText: '1 – $_pageCount'),
           onSubmitted: (s) => Navigator.pop(ctx, int.tryParse(s)),
         ),
-        primary: PaperlyPrimaryButton(label: l.viewerGo, onPressed: () => Navigator.pop(ctx, int.tryParse(ctrl.text))),
+        primary: PdfNovaPrimaryButton(label: l.viewerGo, onPressed: () => Navigator.pop(ctx, int.tryParse(ctrl.text))),
       ),
     );
     if (v != null) await _goTo(v);
@@ -174,7 +187,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     if (!_controller.isReady) return;
     final l = context.l10n;
     final doc = _controller.document;
-    final page = await showPaperlySheet<int>(
+    final page = await showPdfNovaSheet<int>(
       context,
       builder: (ctx) => SizedBox(
         height: MediaQuery.sizeOf(ctx).height * .75,
@@ -220,7 +233,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     }
 
     walk(outline, 0);
-    final target = await showPaperlySheet<Object>(
+    final target = await showPdfNovaSheet<Object>(
       context,
       builder: (ctx) => DefaultTabController(
         length: 2,
@@ -241,7 +254,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                       stream: repo.watchBookmarks(widget.docId),
                       builder: (_, snap) {
                         final b = snap.data ?? const [];
-                        if (b.isEmpty) return PaperlyEmptyState(icon: Icons.bookmark_border_rounded, title: l.viewerNoBookmarks, message: l.viewerNoBookmarksBody);
+                        if (b.isEmpty) return PdfNovaEmptyState(icon: Icons.bookmark_border_rounded, title: l.viewerNoBookmarks, message: l.viewerNoBookmarksBody);
                         return ListView(
                           children: [
                             for (final bm in b)
@@ -256,7 +269,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                       },
                     ),
                     flat.isEmpty
-                        ? PaperlyEmptyState(icon: Icons.segment_rounded, title: l.viewerNoOutline)
+                        ? PdfNovaEmptyState(icon: Icons.segment_rounded, title: l.viewerNoOutline)
                         : ListView(
                             children: [
                               for (final (depth, n) in flat)
@@ -286,15 +299,15 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     try {
       await Printing.layoutPdf(name: d.displayName, onLayout: (_) => File(d.path).readAsBytes());
     } catch (e) {
-      if (mounted) showPaperlySnack(context, failureMessage(context.l10n, e));
+      if (mounted) showPdfNovaSnack(context, failureMessage(context.l10n, e));
     }
   }
 
   Future<void> _chooseMode() async {
     final l = context.l10n;
-    final v = await showPaperlySheet<ViewerMode>(
+    final v = await showPdfNovaSheet<ViewerMode>(
       context,
-      builder: (ctx) => PaperlySheetBody(
+      builder: (ctx) => PdfNovaSheetBody(
         icon: Icons.view_carousel_outlined,
         title: l.settingsViewerMode,
         child: RadioGroup<ViewerMode>(
@@ -321,6 +334,53 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     });
   }
 
+  /// Reading mode look: paper palette, and the clean reflow text view with its typeface, size and line spacing.
+  Future<void> _readingPrefs() async {
+    final l = context.l10n;
+    await showPdfNovaSheet<void>(
+      context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) {
+          void set(VoidCallback f) {
+            setState(f);
+            setSheet(() {});
+          }
+
+          final paper = ref.read(settingsProvider).readingPaper;
+          Widget chips<T>(List<(T, String)> items, T value, ValueChanged<T> on) => Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [for (final (v, label) in items) PdfNovaFilterChip(label: label, selected: v == value, onTap: () => set(() => on(v)))],
+          );
+          return PdfNovaSheetBody(
+            icon: Icons.text_fields_rounded,
+            title: l.readingPrefs,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                PdfNovaCapsLabel(l.readingPaper),
+                chips<String>(
+                  [('day', l.readingDay), ('sepia', l.readingSepia), ('dusk', l.readingDusk), ('oled', l.readingOled)],
+                  paper,
+                  (v) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(readingPaper: v)),
+                ),
+                PdfNovaSwitchRow(title: l.readingReflow, subtitle: l.readingReflowSub, value: _reflow, onChanged: (v) => set(() => _reflow = v)),
+                if (_reflow) ...[
+                  PdfNovaCapsLabel(l.pnTypeface),
+                  chips<String>([('serif', 'Serif'), ('Inter', 'Sans'), ('monospace', 'Mono'), ('wide', l.readingDyslexic)], _reflowFont, (v) => _reflowFont = v),
+                  PdfNovaCapsLabel(l.readingTextSize, trailing: Text('${_reflowSize.round()} px')),
+                  Slider(value: _reflowSize, min: 12, max: 32, divisions: 20, onChanged: (v) => set(() => _reflowSize = v)),
+                  PdfNovaCapsLabel(l.readingLineSpacing),
+                  chips<double>([(1.3, '1.3'), (1.6, '1.6'), (1.9, '1.9')], _reflowHeight, (v) => _reflowHeight = v),
+                ],
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Future<void> _more() async {
     final l = context.l10n;
     final d = _doc;
@@ -328,7 +388,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     final s = ref.read(settingsProvider);
     final ctl = ref.read(settingsProvider.notifier);
     Widget item(IconData i, String t, VoidCallback f) => ListTile(leading: Icon(i), title: Text(t), minTileHeight: 52, onTap: f);
-    await showPaperlySheet<void>(
+    await showPdfNovaSheet<void>(
       context,
       builder: (ctx) => SafeArea(
         child: SingleChildScrollView(
@@ -349,9 +409,18 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
               }),
               item(_reading ? Icons.fullscreen_exit_rounded : Icons.menu_book_outlined, _reading ? l.viewerExitReading : l.toolReadingMode, () {
                 Navigator.pop(ctx);
-                setState(() => _reading = !_reading);
+                setState(() {
+                  _reading = !_reading;
+                  _reflow = _reading;
+                  _fromReflow = false;
+                });
                 _applyReadingMode();
               }),
+              if (_reading)
+                item(Icons.text_fields_rounded, l.readingPrefs, () {
+                  Navigator.pop(ctx);
+                  _readingPrefs();
+                }),
               SwitchListTile(
                 secondary: const Icon(Icons.nightlight_outlined),
                 title: Text(l.settingsNightReading),
@@ -418,12 +487,13 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     }
     if (d == null) {
       return Scaffold(
-        appBar: PaperlyFlowHeader(title: l.toolReader),
-        body: PaperlyErrorState(title: l.errTitle, message: l.errFileNotFound),
+        appBar: PdfNovaFlowHeader(title: l.toolReader),
+        body: PdfNovaErrorState(title: l.errTitle, message: l.errFileNotFound),
       );
     }
 
     final showChrome = _chrome || !_reading;
+    if (_reading && _reflow && _headings == null) WidgetsBinding.instance.addPostFrameCallback((_) => _loadHeadings());
     final viewer = PdfViewer.file(
       d.path,
       key: ValueKey('${d.path}|${_mode.name}'),
@@ -442,7 +512,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
         activeMatchTextColor: const Color(0x99F59E0B),
         onPageChanged: _onPageChanged,
         onViewerReady: (document, controller) {
-          _searcher ??= PdfTextSearcher(_controller)..addListener(_onSearch);
+          _searcher ??= PdfTextSearcher(_controller);
           setState(() => _pageCount = document.pages.length);
           if (d.pageCount != document.pages.length) ref.read(documentRepositoryProvider).refreshFileInfo(d.id);
         },
@@ -461,17 +531,17 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
           return false;
         },
         loadingBannerBuilder: (ctx, bytes, total) => Center(child: CircularProgressIndicator(value: total != null && total > 0 ? bytes / total : null)),
-        errorBannerBuilder: (ctx, error, st, ref) => PaperlyErrorState(
+        errorBannerBuilder: (ctx, error, st, ref) => PdfNovaErrorState(
           title: l.errTitle,
           message: error is PdfPasswordException ? l.errIncorrectPassword : l.errCorruptPdf,
-          actions: [PaperlySecondaryButton(label: l.commonClose, onPressed: () => Navigator.of(ctx).maybePop())],
+          actions: [PdfNovaSecondaryButton(label: l.commonClose, onPressed: () => Navigator.of(ctx).maybePop())],
         ),
         linkHandlerParams: PdfLinkHandlerParams(
           onLinkTap: (link) async {
             if (link.dest != null) {
               await _controller.goToDest(link.dest);
             } else if (link.url != null) {
-              final ok = await showPaperlyConfirm(context, title: l.viewerOpenLink, message: link.url.toString(), confirmLabel: l.commonOpen, icon: Icons.link_rounded);
+              final ok = await showPdfNovaConfirm(context, title: l.viewerOpenLink, message: link.url.toString(), confirmLabel: l.commonOpen, icon: Icons.link_rounded);
               if (ok) await launchUrl(link.url!, mode: LaunchMode.externalApplication);
             }
           },
@@ -482,27 +552,99 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     final body = Stack(
       children: [
         Positioned.fill(
-          child: settings.nightReading
-              ? ColorFiltered(
-                  // Warm invert: dims white paper for night reading; purely visual, the file is untouched.
-                  colorFilter: const ColorFilter.matrix([
-                    -0.85, 0, 0, 0, 230, //
-                    0, -0.85, 0, 0, 215, //
-                    0, 0, -0.85, 0, 190, //
-                    0, 0, 0, 1, 0,
-                  ]),
-                  child: viewer,
-                )
-              : viewer,
+          // Under the reading view the PDF is hidden: not painted, so its pages aren't rendered for nothing (each
+          // reading-mode page turn rendered the hidden page on the single PDFium worker before the next text).
+          child: Offstage(
+            offstage: _reading && _reflow,
+            child: switch (paperFilter(_reading ? settings.readingPaper : 'day', night: settings.nightReading)) {
+              final f? => ColorFiltered(colorFilter: f, child: viewer), // purely visual, the file is untouched
+              null => viewer,
+            },
+          ),
         ),
-        if (_pageCount > 1 && showChrome && _mode == ViewerMode.continuous)
+        if (_reading && (_reflow || _fromReflow) && _controller.isReady)
+          Positioned.fill(
+            child: Offstage(
+              offstage: !_reflow,
+              child: TickerMode(
+                enabled: _reflow,
+                child: ValueListenableBuilder<int>(
+                  valueListenable: _pageN,
+                  builder: (_, page, _) => _ReflowView(
+                    page: page,
+                    count: _pageCount,
+                    text: () => pageText(_controller.document.pages[page - 1]),
+                    paper: settings.readingPaper,
+                    look: (font: _reflowFont, size: _reflowSize, height: _reflowHeight, margin: _reflowMargin),
+                    night: settings.nightReading,
+                    notes: bookmarks.length,
+                    chapter: _chapterAt(page),
+                    docName: d.displayName.replaceFirst(RegExp(r'\.pdf$', caseSensitive: false), ''),
+                    headings: [
+                      for (final h in _headings ?? const <({String title, int page, int level})>[])
+                        if (h.page == page - 1) h.title,
+                    ],
+                    onNotes: _showNotes,
+                    onLook: (v) => setState(() {
+                      _reflowFont = v.font;
+                      _reflowSize = v.size;
+                      _reflowHeight = v.height;
+                      _reflowMargin = v.margin;
+                    }),
+                    onPaper: (v) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(readingPaper: v)),
+                    onTap: () {
+                      setState(() => _chrome = !_chrome);
+                      _applyReadingMode();
+                    },
+                    onPage: (n) {
+                      _onPageChanged(n);
+                      _goTo(n);
+                    },
+                    onOriginal: () => setState(() {
+                      _reflow = false;
+                      _fromReflow = true;
+                    }),
+                    onReadAloud: () => launchTool(context, ref, toolById('read_aloud').withQuery({'page': '$page'}), docId: d.id),
+                    onOutline: _showOutlineAndBookmarks,
+                    onNight: () => ref.read(settingsProvider.notifier).update((s) => s.copyWith(nightReading: !s.nightReading)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        if (_reading && !_reflow && _fromReflow)
+          // Just above the action dock, away from the page's heading.
+          PositionedDirectional(
+            bottom: (showChrome ? 100 : 20) + MediaQuery.paddingOf(context).bottom,
+            start: 0,
+            end: 0,
+            child: Center(
+              child: FilledButton.icon(
+                key: const Key('backToReading'),
+                onPressed: _backToReading,
+                style: FilledButton.styleFrom(
+                  backgroundColor: c.brandStrong,
+                  foregroundColor: c.brandOn,
+                  shape: const StadiumBorder(),
+                  elevation: 3,
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                ),
+                icon: const Icon(Icons.chrome_reader_mode_outlined, size: 20),
+                label: Text(l.readingBackToReading),
+              ),
+            ),
+          ),
+        if (_pageCount > 1 && showChrome && !_reflow && _mode == ViewerMode.continuous)
           PositionedDirectional(
             end: 6,
             top: 24,
             bottom: 120,
-            child: _PageScrubber(page: _page, count: _pageCount, onJump: _goTo),
+            child: ValueListenableBuilder<int>(
+              valueListenable: _pageN,
+              builder: (_, page, _) => _PageScrubber(page: page, count: _pageCount, onJump: _goTo),
+            ),
           ),
-        if (showChrome)
+        if (showChrome && !(_reading && _reflow)) // the reflow view has its own reading bar
           Positioned(
             left: PSpace.md,
             right: PSpace.md,
@@ -522,15 +664,20 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     );
 
     return PopScope(
-      canPop: !_searching,
+      canPop: !_searching && !(_reading && !_reflow && _fromReflow),
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && _searching) _toggleSearch();
+        if (didPop) return;
+        if (_searching) {
+          _toggleSearch();
+        } else if (_reading && !_reflow && _fromReflow) {
+          _backToReading(); // back from the original page returns to the reading view, not out of the document
+        }
       },
       child: Scaffold(
         backgroundColor: c.pageBackdrop,
         appBar: showChrome
             ? PreferredSize(
-                preferredSize: const Size.fromHeight(76),
+                preferredSize: Size.fromHeight(_reading && _reflow && !_searching ? 64 : 76),
                 child: Material(
                   color: c.canvas,
                   elevation: 0,
@@ -538,8 +685,18 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                     bottom: false,
                     child: Column(
                       children: [
-                        SizedBox(height: 72, child: _searching ? _searchBar(c) : _titleBar(c, d, bookmarks.contains(_page))),
-                        LinearProgressIndicator(value: _pageCount == 0 ? 0 : _page / _pageCount, minHeight: 3, semanticsLabel: l.viewerReadingProgress),
+                        if (_reading && _reflow && !_searching)
+                          SizedBox(height: 64, child: _readingBar(c))
+                        else ...[
+                          SizedBox(
+                            height: 72,
+                            child: _searching ? _searchBar(c) : ValueListenableBuilder<int>(valueListenable: _pageN, builder: (_, page, _) => _titleBar(c, d, bookmarks.contains(page))),
+                          ),
+                          ValueListenableBuilder<int>(
+                            valueListenable: _pageN,
+                            builder: (_, page, _) => LinearProgressIndicator(value: _pageCount == 0 ? 0 : page / _pageCount, minHeight: 3, semanticsLabel: l.viewerReadingProgress),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -552,7 +709,10 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                   if (_controller.isReady)
                     SizedBox(
                       width: 132,
-                      child: _ThumbRail(controller: _controller, page: _page, onTap: _goTo),
+                      child: ValueListenableBuilder<int>(
+                        valueListenable: _pageN,
+                        builder: (_, page, _) => _ThumbRail(controller: _controller, page: page, onTap: _goTo),
+                      ),
                     ),
                   Expanded(child: body),
                 ],
@@ -562,11 +722,159 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     );
   }
 
-  Widget _titleBar(PaperlyColors c, Document d, bool bookmarked) {
+  void _backToReading() => setState(() {
+    _reflow = true;
+    _fromReflow = false;
+    _chrome = true;
+  });
+
+  /// Stitch reading header: back · "PDF NOVA Reading Mode" · more · profile.
+  Widget _readingBar(PdfNovaColors c) => Row(
+    children: [
+      const SizedBox(width: 4),
+      PdfNovaIconButton(icon: Icons.arrow_back_rounded, tooltip: MaterialLocalizations.of(context).backButtonTooltip, color: c.textPrimary, onPressed: () => Navigator.of(context).maybePop()),
+      const SizedBox(width: 4),
+      Expanded(
+        child: Text(
+          '${AppConfig.appName} ${context.l10n.toolReadingMode}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: PType.headlineSm.copyWith(color: c.textPrimary, letterSpacing: -.2),
+        ),
+      ),
+      PdfNovaIconButton(icon: Icons.more_vert_rounded, tooltip: context.l10n.viewerMore, color: c.textSecondary, onPressed: _more),
+      PdfNovaProfileButton(tooltip: context.l10n.profileTooltip, onTap: () => showProfileSheet(context, ref)),
+      const SizedBox(width: 8),
+    ],
+  );
+
+  /// The chapter a page belongs to: the last top-level heading found at or before it.
+  String? _chapterAt(int page) {
+    final hs = _headings;
+    if (hs == null || hs.isEmpty) return null;
+    final top = hs.map((h) => h.level).reduce(math.min);
+    String? out;
+    for (final h in hs) {
+      if (h.level == top && h.page <= page - 1) out = h.title;
+    }
+    return out;
+  }
+
+  Future<void> _loadHeadings() async {
+    final d = _doc;
+    if (d == null || _headings != null) return;
+    _headings = const [];
+    try {
+      final hs = await detectHeadings(d.path, password: _password);
+      if (mounted) setState(() => _headings = hs);
+    } catch (_) {
+      // no structure found: the pill shows the page number
+    }
+  }
+
+  /// Reading-mode notes: one note per page (kept with the page's bookmark), listed, edited, deleted, opened.
+  Future<void> _showNotes() async {
+    final l = context.l10n;
+    final repo = ref.read(documentRepositoryProvider);
+    final note = TextEditingController();
+    final existing = (await repo.watchBookmarks(widget.docId).first).where((b) => b.page == _page).firstOrNull;
+    note.text = existing?.label ?? '';
+    if (!mounted) return;
+    final target = await showPdfNovaSheet<int>(
+      context,
+      builder: (ctx) {
+        final c = ctx.pc;
+        return SizedBox(
+          height: MediaQuery.sizeOf(ctx).height * .72,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, PSpace.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l.readingNotes, style: PType.headlineSm.copyWith(color: c.textPrimary)),
+                const SizedBox(height: 12),
+                TextField(
+                  key: const Key('noteField'),
+                  controller: note,
+                  minLines: 2,
+                  maxLines: 4,
+                  decoration: InputDecoration(labelText: l.readingNoteFor(_page), hintText: l.readingNoteHint),
+                ),
+                const SizedBox(height: 8),
+                PdfNovaPrimaryButton(
+                  key: const Key('saveNote'),
+                  label: l.readingSaveNote,
+                  icon: Icons.edit_note_rounded,
+                  onPressed: () async {
+                    await repo.saveBookmarkNote(widget.docId, _page, note.text);
+                    if (ctx.mounted) showPdfNovaSnack(ctx, l.savedOk);
+                  },
+                ),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: StreamBuilder<List<Bookmark>>(
+                    stream: repo.watchBookmarks(widget.docId),
+                    builder: (_, snap) {
+                      final list = snap.data ?? const <Bookmark>[];
+                      if (list.isEmpty) {
+                        return Center(
+                          child: Text(
+                            l.readingNoNotes,
+                            textAlign: TextAlign.center,
+                            style: PType.bodyMd.copyWith(color: c.textSecondary),
+                          ),
+                        );
+                      }
+                      return ListView(
+                        children: [
+                          for (final b in list)
+                            Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(PRadius.card),
+                                onTap: () => Navigator.pop(ctx, b.page),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 8),
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Icon(b.label.isEmpty ? Icons.bookmark_rounded : Icons.sticky_note_2_outlined, color: c.brandStrong),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(l.commonPageOf(b.page, _pageCount), style: PType.titleSm.copyWith(color: c.textPrimary)),
+                                            if (b.label.isNotEmpty) Text(b.label, style: PType.bodySm.copyWith(color: c.textSecondary)),
+                                          ],
+                                        ),
+                                      ),
+                                      IconButton(tooltip: l.commonDelete, icon: const Icon(Icons.close_rounded), onPressed: () => repo.toggleBookmark(widget.docId, b.page)),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    note.dispose();
+    if (target != null) await _goTo(target);
+  }
+
+  Widget _titleBar(PdfNovaColors c, Document d, bool bookmarked) {
     return Row(
       children: [
         const SizedBox(width: 4),
-        PaperlyIconButton(icon: Icons.arrow_back_rounded, tooltip: MaterialLocalizations.of(context).backButtonTooltip, color: c.textPrimary, onPressed: () => Navigator.of(context).maybePop()),
+        PdfNovaIconButton(icon: Icons.arrow_back_rounded, tooltip: MaterialLocalizations.of(context).backButtonTooltip, color: c.textPrimary, onPressed: () => Navigator.of(context).maybePop()),
         Expanded(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -605,32 +913,39 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                       ),
                     ),
                   ),
-                  if (d.encrypted) ...[const SizedBox(width: 8), PaperlyTag(context.l10n.tagEncrypted, icon: Icons.lock_outline_rounded, tone: TagTone.success)],
+                  if (d.encrypted) ...[const SizedBox(width: 8), PdfNovaTag(context.l10n.tagEncrypted, icon: Icons.lock_outline_rounded, tone: TagTone.success)],
                 ],
               ),
             ],
           ),
         ),
-        PaperlyIconButton(icon: Icons.search_rounded, tooltip: context.l10n.commonSearch, onPressed: _toggleSearch),
-        PaperlyIconButton(
+        if (_reading) PdfNovaIconButton(icon: Icons.text_fields_rounded, tooltip: context.l10n.readingPrefs, onPressed: _readingPrefs),
+        PdfNovaIconButton(icon: Icons.search_rounded, tooltip: context.l10n.commonSearch, onPressed: _toggleSearch),
+        PdfNovaIconButton(
           icon: bookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
           tooltip: bookmarked ? context.l10n.viewerRemoveBookmark : context.l10n.viewerAddBookmark,
           color: c.brand,
           onPressed: () => ref.read(documentRepositoryProvider).toggleBookmark(widget.docId, _page),
         ),
-        PaperlyIconButton(icon: Icons.more_vert_rounded, tooltip: context.l10n.viewerMore, onPressed: _more),
+        PdfNovaIconButton(icon: Icons.more_vert_rounded, tooltip: context.l10n.viewerMore, onPressed: _more),
       ],
     );
   }
 
-  Widget _searchBar(PaperlyColors c) {
-    final searcher = _searcher;
+  /// Only the search bar follows a running search (one notification per page searched): the rest of the viewer
+  /// isn't rebuilt 150 times for a 150-page document.
+  Widget _searchBar(PdfNovaColors c) {
+    final s = _searcher;
+    return s == null ? _searchRow(c, null) : ListenableBuilder(listenable: s, builder: (_, _) => _searchRow(c, s));
+  }
+
+  Widget _searchRow(PdfNovaColors c, PdfTextSearcher? searcher) {
     final matches = searcher?.matches.length ?? 0;
     final idx = searcher?.currentIndex;
     return Row(
       children: [
         const SizedBox(width: 4),
-        PaperlyIconButton(icon: Icons.close_rounded, tooltip: context.l10n.commonClose, onPressed: _toggleSearch),
+        PdfNovaIconButton(icon: Icons.close_rounded, tooltip: context.l10n.commonClose, onPressed: _toggleSearch),
         Expanded(
           child: TextField(
             controller: _searchCtrl,
@@ -666,8 +981,8 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
             ),
           ),
         ),
-        PaperlyIconButton(icon: Icons.keyboard_arrow_up_rounded, tooltip: context.l10n.viewerPrevMatch, onPressed: matches == 0 ? null : searcher!.goToPrevMatch),
-        PaperlyIconButton(icon: Icons.keyboard_arrow_down_rounded, tooltip: context.l10n.viewerNextMatch, onPressed: matches == 0 ? null : searcher!.goToNextMatch),
+        PdfNovaIconButton(icon: Icons.keyboard_arrow_up_rounded, tooltip: context.l10n.viewerPrevMatch, onPressed: matches == 0 ? null : searcher!.goToPrevMatch),
+        PdfNovaIconButton(icon: Icons.keyboard_arrow_down_rounded, tooltip: context.l10n.viewerNextMatch, onPressed: matches == 0 ? null : searcher!.goToNextMatch),
       ],
     );
   }
@@ -866,4 +1181,715 @@ class _ThumbRail extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The viewer's color filter for a reading [paper] (day | sepia | dusk | oled); day keeps the night-reading setting.
+ColorFilter? paperFilter(String paper, {bool night = false}) => switch (paper) {
+  'sepia' => const ColorFilter.matrix([
+    0.95, 0, 0, 0, 0, //
+    0, 0.88, 0, 0, 0, //
+    0, 0, 0.72, 0, 0, //
+    0, 0, 0, 1, 0,
+  ]),
+  // Warm invert: dims white paper for night reading.
+  'dusk' => const ColorFilter.matrix([
+    -0.85, 0, 0, 0, 230, //
+    0, -0.85, 0, 0, 215, //
+    0, 0, -0.85, 0, 190, //
+    0, 0, 0, 1, 0,
+  ]),
+  'oled' => const ColorFilter.matrix([
+    -1, 0, 0, 0, 255, //
+    0, -1, 0, 0, 255, //
+    0, 0, -1, 0, 255, //
+    0, 0, 0, 1, 0,
+  ]),
+  _ => night ? paperFilter('dusk') : null,
+};
+
+/// Reading look, kept by the viewer: typeface, size, line spacing and side margins of the reflow view.
+typedef _ReadingLook = ({String font, double size, double height, double margin});
+
+/// Paper of the reading canvas (Stitch "Reading Mode" theme configs): background, body text, headings, paragraphs.
+({Color bg, Color text, Color heading, Color body, bool dark}) _paperColors(String paper) => switch (paper) {
+  'sepia' => (bg: const Color(0xFFFBF0D9), text: const Color(0xFF2C241E), heading: const Color(0xFF1E1712), body: const Color(0xFF322820), dark: false),
+  'dusk' => (bg: const Color(0xFF1F232D), text: const Color(0xFFE2E8F0), heading: const Color(0xFFF8FAFC), body: const Color(0xFFCBD5E1), dark: true),
+  'oled' => (bg: const Color(0xFF0A0C10), text: const Color(0xFFE6EDF3), heading: Colors.white, body: const Color(0xFFD0D7DE), dark: true),
+  _ => (bg: Colors.white, text: const Color(0xFF111827), heading: const Color(0xFF030712), body: const Color(0xFF1F2937), dark: false),
+};
+
+/// Stitch "PDF NOVA – Reading Mode" (design_reference/r2/reading_mode.png, screen 4cf3c0d9…): the page's text
+/// reflowed on a paper canvas — status pill (chapter · progress · time left), Clean Reflow / Original Page switch,
+/// the Reading Preferences card (paper palette, font family, size, leading, margins), the article (chapter
+/// overline, headings, drop cap, justified paragraphs) and the floating dock (page slider, Read Aloud, Notes,
+/// table of contents, night). The PDF itself is never changed.
+class _ReflowView extends StatefulWidget {
+  const _ReflowView({
+    required this.page,
+    required this.count,
+    required this.text,
+    required this.paper,
+    required this.look,
+    required this.night,
+    required this.notes,
+    required this.chapter,
+    required this.docName,
+    required this.headings,
+    required this.onLook,
+    required this.onPaper,
+    required this.onTap,
+    required this.onPage,
+    required this.onOriginal,
+    required this.onReadAloud,
+    required this.onNotes,
+    required this.onOutline,
+    required this.onNight,
+  });
+  final int page, count;
+  final Future<String> Function() text;
+  final String paper;
+  final _ReadingLook look;
+  final bool night;
+  final int notes; // page notes (bookmarks) in this document
+  final String? chapter; // the chapter this page belongs to (detected headings), if any
+  final String docName;
+  final List<String> headings; // headings that start on this page
+  final ValueChanged<_ReadingLook> onLook;
+  final ValueChanged<String> onPaper;
+  final VoidCallback onTap;
+  final ValueChanged<int> onPage;
+  final VoidCallback onOriginal;
+  final VoidCallback onReadAloud;
+  final VoidCallback onNotes;
+  final VoidCallback onOutline;
+  final VoidCallback onNight;
+
+  @override
+  State<_ReflowView> createState() => _ReflowViewState();
+}
+
+class _ReflowViewState extends State<_ReflowView> {
+  bool _prefsOpen = true; // Stitch: the preferences card starts open
+  double? _drag; // page slider while dragging
+  ({int page, Future<String> text})? _text; // the page's text, read once per page (not on every rebuild)
+
+  Future<String> _pageText() => (_text?.page == widget.page ? _text! : _text = (page: widget.page, text: widget.text())).text;
+
+  static String _norm(String s) => s.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.pc;
+    final look = widget.look;
+    // Night flips a light paper to OLED black (dusk stays dusk).
+    final paperKey = widget.night && widget.paper != 'dusk' ? 'oled' : widget.paper;
+    final paper = _paperColors(paperKey);
+    final dark = paper.dark;
+    // App surfaces of the Stitch cards (white on light paper, deep panels on dark paper).
+    final card = dark ? const Color(0xFF181B23) : c.card;
+    final low = dark ? const Color(0xFF242833) : c.container; // surface-container-low
+    final mid = dark ? const Color(0xFF2B303C) : c.surfaceContainer; // surface-container
+    final high = dark ? const Color(0xFF353B48) : c.containerHigh; // surface-container-high
+    final onCard = dark ? const Color(0xFFE6EDF3) : c.textPrimary;
+    final onCardMuted = dark ? const Color(0xFFA5ADBB) : c.textSecondary;
+    final primary = dark ? const Color(0xFFA9A3FF) : c.brandStrong;
+    final progress = widget.count <= 1 ? 1.0 : (widget.page - 1) / (widget.count - 1);
+    final shadowSm = [BoxShadow(color: Colors.black.withValues(alpha: .06), blurRadius: 3, offset: const Offset(0, 1))];
+
+    // Segmented row of the preferences card: grid of equal options, the chosen one lifted on white.
+    Widget seg<T>(List<(T, Widget)> items, T value, ValueChanged<T> on, {double height = 28, EdgeInsets pad = const EdgeInsets.all(2), Color? bg}) => Container(
+      padding: pad,
+      decoration: BoxDecoration(color: bg ?? low, borderRadius: BorderRadius.circular(8)),
+      child: Row(
+        children: [
+          for (final (v, w) in items)
+            Expanded(
+              child: GestureDetector(
+                onTap: () => on(v),
+                child: AnimatedContainer(
+                  duration: PMotion.fast,
+                  height: height,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: v == value ? card : Colors.transparent, borderRadius: BorderRadius.circular(6), boxShadow: v == value ? shadowSm : null),
+                  child: IconTheme(
+                    data: IconThemeData(size: 16, color: v == value ? primary : onCardMuted),
+                    child: DefaultTextStyle(
+                      style: PType.labelSm.copyWith(color: v == value ? primary : onCardMuted, fontWeight: v == value ? FontWeight.w600 : FontWeight.w500),
+                      child: w,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+    Widget label(String t) => Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Text(
+        t,
+        style: PType.labelSm.copyWith(color: onCardMuted, fontWeight: FontWeight.w500),
+      ),
+    );
+    Widget dot(Color color) => Container(
+      width: 4,
+      height: 4,
+      margin: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    );
+
+    return GestureDetector(
+      onTap: widget.onTap,
+      onHorizontalDragEnd: (d) {
+        final v = d.primaryVelocity ?? 0;
+        final next = Directionality.of(context) == TextDirection.rtl ? v > 0 : v < 0;
+        if (v.abs() > 200) widget.onPage((widget.page + (next ? 1 : -1)).clamp(1, widget.count));
+      },
+      child: ColoredBox(
+        color: paper.bg,
+        child: SafeArea(
+          top: false,
+          child: FutureBuilder<String>(
+            key: ValueKey(widget.page),
+            future: _pageText(),
+            builder: (context, snap) {
+              // PDF text breaks lines at the page edge: join them back into paragraphs.
+              // Lines that are headings of this page stay on their own, then PDF line breaks (at the page edge) are
+              // joined back into paragraphs.
+              var raw = (snap.data ?? '').replaceAll('\r', '');
+              for (final h in widget.headings) {
+                raw = raw.replaceAll(RegExp('^[ \\t]*${RegExp.escape(h.trim())}[ \\t]*\$', multiLine: true), '\n\n${h.trim()}\n\n');
+              }
+              final text = raw.replaceAll(RegExp(r'(?<![.!?:;»"”])\n(?!\n)'), ' ').trim();
+              final words = RegExp(r'\S+').allMatches(text).length;
+              final minutes = ((widget.count - widget.page + 1) * words / 230).ceil();
+              final family = look.font == 'wide' ? 'OpenDyslexic' : look.font;
+              final body = TextStyle(fontFamily: family, fontSize: look.size, height: look.height, color: paper.body);
+              final heads = {for (final h in widget.headings) _norm(h)};
+              final paragraphs = text.split(RegExp(r'\n+')).where((p) => p.trim().isNotEmpty).toList();
+              final firstBody = paragraphs.indexWhere((p) => !heads.contains(_norm(p)));
+              // A drop cap opens a section (a heading on this page) or the document.
+              final dropCap = (heads.isNotEmpty || widget.page == 1) && firstBody >= 0;
+              return Stack(
+                children: [
+                  ListView(
+                    padding: EdgeInsets.fromLTRB(math.min(16, look.margin), 8, math.min(16, look.margin), 150),
+                    children: [
+                      // Status pill
+                      Center(
+                        child: Container(
+                          key: const Key('readingStatus'),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                          decoration: BoxDecoration(color: card.withValues(alpha: .8), borderRadius: BorderRadius.circular(PRadius.pill), boxShadow: shadowSm),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.auto_stories_rounded, size: 15, color: primary),
+                              const SizedBox(width: 6),
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 210),
+                                child: Text(
+                                  widget.chapter ?? l.commonPageOf(widget.page, widget.count),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: PType.labelSm.copyWith(color: onCard, fontWeight: FontWeight.w600),
+                                ),
+                              ),
+                              dot(onCardMuted.withValues(alpha: .5)),
+                              Text(
+                                '${(progress * 100).round()}%',
+                                style: PType.labelSm.copyWith(color: onCardMuted, fontWeight: FontWeight.w500),
+                              ),
+                              dot(onCardMuted.withValues(alpha: .5)),
+                              Icon(Icons.schedule_rounded, size: 13, color: onCardMuted),
+                              const SizedBox(width: 2),
+                              Text(l.readingMinShort(minutes), style: PType.labelSm.copyWith(color: onCardMuted)),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      // Clean Reflow / Original Page
+                      Center(
+                        child: Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(color: high.withValues(alpha: .7), borderRadius: BorderRadius.circular(PRadius.pill)),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (final (on, icon, t) in [(true, Icons.format_align_left_rounded, l.readingCleanReflow), (false, Icons.picture_as_pdf_outlined, l.readingOriginalPage)])
+                                GestureDetector(
+                                  onTap: on ? null : widget.onOriginal,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                                    decoration: BoxDecoration(color: on ? card : Colors.transparent, borderRadius: BorderRadius.circular(PRadius.pill), boxShadow: on ? shadowSm : null),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(icon, size: 14, color: on ? primary : onCardMuted),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          t,
+                                          style: PType.labelSm.copyWith(color: on ? primary : onCardMuted, fontWeight: on ? FontWeight.w600 : FontWeight.w500),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      // Reading Preferences card
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(color: card, borderRadius: BorderRadius.circular(PRadius.card), boxShadow: PShadow.md(c)),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(Icons.tune_rounded, size: 18, color: primary),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(l.readingPrefs, style: PType.titleSm.copyWith(color: onCard)),
+                                ),
+                                Material(
+                                  color: mid,
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: InkWell(
+                                    key: const Key('readingPrefsToggle'),
+                                    borderRadius: BorderRadius.circular(8),
+                                    onTap: () => setState(() => _prefsOpen = !_prefsOpen),
+                                    child: SizedBox.square(dimension: 28, child: Icon(_prefsOpen ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 16, color: onCardMuted)),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (_prefsOpen) ...[
+                              const SizedBox(height: 12),
+                              label(l.readingPaper),
+                              Row(
+                                children: [
+                                  for (final (i, (key, name, swatch, check)) in [
+                                    ('day', l.readingDay, Colors.white, const Color(0xFF1E293B)),
+                                    ('sepia', l.readingSepia, const Color(0xFFFBF0D9), const Color(0xFF4A3B2C)),
+                                    ('dusk', l.readingDusk, const Color(0xFF252836), const Color(0xFFE0E2EC)),
+                                    ('oled', l.readingOled, const Color(0xFF0A0C10), Colors.white),
+                                  ].indexed) ...[
+                                    if (i > 0) const SizedBox(width: 8),
+                                    Expanded(
+                                      child: GestureDetector(
+                                        onTap: () => widget.onPaper(key),
+                                        child: Container(
+                                          padding: const EdgeInsets.all(6),
+                                          decoration: BoxDecoration(color: widget.paper == key ? high : low, borderRadius: BorderRadius.circular(8)),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                                            children: [
+                                              Container(
+                                                height: 28,
+                                                decoration: BoxDecoration(color: swatch, borderRadius: BorderRadius.circular(6), boxShadow: shadowSm),
+                                                child: widget.paper == key ? Icon(Icons.check_rounded, size: 14, color: check) : null,
+                                              ),
+                                              const SizedBox(height: 4),
+                                              PdfNovaFitText(
+                                                name,
+                                                textAlign: TextAlign.center,
+                                                style: PType.labelSm.copyWith(
+                                                  fontSize: 10,
+                                                  color: widget.paper == key ? primary : onCardMuted,
+                                                  fontWeight: widget.paper == key ? FontWeight.w700 : FontWeight.w500,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              label(l.readingFontFamily),
+                              seg<String>(
+                                [
+                                  ('serif', const Text('Serif', style: TextStyle(fontFamily: 'serif'))),
+                                  ('Inter', const Text('Sans')),
+                                  ('monospace', const Text('Mono', style: TextStyle(fontFamily: 'monospace'))),
+                                  ('wide', Text(l.readingDyslexic, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                                ],
+                                look.font,
+                                (v) => widget.onLook((font: v, size: look.size, height: look.height, margin: look.margin)),
+                                bg: mid,
+                                pad: const EdgeInsets.all(4),
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                                      children: [
+                                        label(l.readingSize),
+                                        Container(
+                                          height: 32,
+                                          padding: const EdgeInsets.all(4),
+                                          decoration: BoxDecoration(color: low, borderRadius: BorderRadius.circular(8)),
+                                          child: Row(
+                                            children: [
+                                              _small(mid, onCard, 'A-', look.size > 12 ? () => widget.onLook((font: look.font, size: look.size - 1, height: look.height, margin: look.margin)) : null),
+                                              Expanded(
+                                                child: FittedBox(
+                                                  fit: BoxFit.scaleDown,
+                                                  child: Text(
+                                                    '${look.size.round()}px',
+                                                    style: PType.labelSm.copyWith(color: onCard, fontWeight: FontWeight.w600),
+                                                  ),
+                                                ),
+                                              ),
+                                              _small(mid, onCard, 'A+', look.size < 32 ? () => widget.onLook((font: look.font, size: look.size + 1, height: look.height, margin: look.margin)) : null),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                                      children: [
+                                        label(l.readingLeading),
+                                        seg<double>(
+                                          [
+                                            for (final h in const [1.3, 1.6, 1.9]) (h, Text('$h', style: const TextStyle(fontSize: 11))),
+                                          ],
+                                          look.height,
+                                          (v) => widget.onLook((font: look.font, size: look.size, height: v, margin: look.margin)),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                                      children: [
+                                        label(l.readingMargins),
+                                        seg<double>(
+                                          [(8.0, const Icon(Icons.format_align_justify_rounded)), (16.0, const Icon(Icons.menu_rounded)), (32.0, const Icon(Icons.density_medium_rounded))],
+                                          look.margin,
+                                          (v) => widget.onLook((font: look.font, size: look.size, height: look.height, margin: v)),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      // Article (the Margins choice widens or narrows it)
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: math.max(0, look.margin - 16)),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (widget.chapter != null)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        widget.chapter!.toUpperCase(),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: PType.sectionHeader.copyWith(color: primary, letterSpacing: 1),
+                                      ),
+                                    ),
+                                    if (_norm(widget.docName) != _norm(widget.chapter!)) ...[
+                                      dot(paper.text.withValues(alpha: .35)),
+                                      Flexible(
+                                        child: Text(
+                                          widget.docName,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: PType.labelSm.copyWith(color: paper.text.withValues(alpha: .7)),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            if (!snap.hasData)
+                              const Center(child: CircularProgressIndicator())
+                            else if (text.isEmpty)
+                              Text(l.readingNoText, style: PType.bodyMd.copyWith(color: paper.text))
+                            else
+                              SelectionArea(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    for (final (i, para) in paragraphs.indexed)
+                                      if (heads.contains(_norm(para)))
+                                        Padding(
+                                          padding: const EdgeInsets.only(bottom: 24),
+                                          child: Text(
+                                            para.trim(),
+                                            style: PType.headlineMd.copyWith(color: paper.heading, fontWeight: FontWeight.w700, letterSpacing: -.3, height: 1.25),
+                                          ),
+                                        )
+                                      else
+                                        Padding(
+                                          padding: const EdgeInsets.only(bottom: 24),
+                                          child: dropCap && i == firstBody && para.length > 1 && RegExp(r'^\p{L}', unicode: true).hasMatch(para) && !RegExp('[؀-ۿ]').hasMatch(para)
+                                              ? _DropCapParagraph(text: para.trim(), style: body, capColor: primary)
+                                              : Text(para.trim(), style: body, textAlign: TextAlign.justify),
+                                        ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  // Floating reading dock
+                  Positioned(
+                    left: 16,
+                    right: 16,
+                    bottom: 12,
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        child: Container(
+                          key: const Key('readingDock'),
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: card.withValues(alpha: .95),
+                            borderRadius: BorderRadius.circular(16),
+                            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .14), blurRadius: 24, offset: const Offset(0, 8))],
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Row(
+                                children: [
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    l.readingPg(_drag?.round() ?? widget.page, widget.count),
+                                    style: PType.labelSm.copyWith(fontSize: 11, color: onCardMuted, fontWeight: FontWeight.w500),
+                                  ),
+                                  Expanded(
+                                    child: SliderTheme(
+                                      data: SliderTheme.of(context).copyWith(
+                                        trackHeight: 6,
+                                        activeTrackColor: primary,
+                                        inactiveTrackColor: high,
+                                        thumbColor: primary,
+                                        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+                                        overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+                                        tickMarkShape: SliderTickMarkShape.noTickMark,
+                                      ),
+                                      child: Slider(
+                                        value: widget.count > 1 ? (_drag ?? widget.page.toDouble()).clamp(1, widget.count.toDouble()) : 1,
+                                        min: 1,
+                                        max: widget.count > 1 ? widget.count.toDouble() : 2,
+                                        divisions: widget.count > 1 ? widget.count - 1 : null,
+                                        onChanged: widget.count > 1 ? (v) => setState(() => _drag = v) : null,
+                                        onChangeEnd: (v) {
+                                          setState(() => _drag = null);
+                                          widget.onPage(v.round());
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    '${(progress * 100).round()}%',
+                                    style: PType.labelSm.copyWith(fontSize: 11, color: primary, fontWeight: FontWeight.w700),
+                                  ),
+                                  const SizedBox(width: 4),
+                                ],
+                              ),
+                              Row(
+                                children: [
+                                  _dockButton(
+                                    key: const Key('readingReadAloud'),
+                                    bg: mid,
+                                    onTap: widget.onReadAloud,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(Icons.volume_up_outlined, size: 18, color: primary),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          l.aiReadAloud,
+                                          style: PType.labelSm.copyWith(color: onCard, fontWeight: FontWeight.w600),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  _dockButton(
+                                    key: const Key('readingNotes'),
+                                    onTap: widget.onNotes,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(Icons.edit_note_rounded, size: 18, color: onCard),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          l.readingNotes,
+                                          style: PType.labelSm.copyWith(color: onCardMuted, fontWeight: FontWeight.w500),
+                                        ),
+                                        if (widget.notes > 0) ...[
+                                          const SizedBox(width: 4),
+                                          Container(
+                                            constraints: const BoxConstraints(minWidth: 16),
+                                            height: 16,
+                                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                                            alignment: Alignment.center,
+                                            decoration: BoxDecoration(color: primary, borderRadius: BorderRadius.circular(8)),
+                                            child: Text(
+                                              '${widget.notes}',
+                                              style: PType.labelSm.copyWith(fontSize: 9, color: dark ? Colors.black : Colors.white, fontWeight: FontWeight.w700),
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  Tooltip(
+                                    message: l.readingToc,
+                                    child: _dockButton(
+                                      onTap: widget.onOutline,
+                                      square: true,
+                                      child: Icon(Icons.format_list_bulleted_rounded, size: 20, color: onCardMuted),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Tooltip(
+                                    message: l.readingNightToggle,
+                                    child: _dockButton(
+                                      key: const Key('readingNight'),
+                                      bg: widget.night ? primary.withValues(alpha: .18) : mid,
+                                      onTap: widget.onNight,
+                                      square: true,
+                                      child: Icon(widget.night ? Icons.dark_mode_rounded : Icons.dark_mode_outlined, size: 19, color: widget.night ? primary : onCard),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _dockButton({Key? key, required VoidCallback onTap, required Widget child, Color? bg, bool square = false}) => Material(
+    key: key,
+    color: bg ?? Colors.transparent,
+    borderRadius: BorderRadius.circular(12),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 40, minWidth: 40),
+        padding: square ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 8),
+        alignment: Alignment.center,
+        child: child,
+      ),
+    ),
+  );
+
+  Widget _small(Color bg, Color fg, String label, VoidCallback? onTap) => Material(
+    color: bg,
+    borderRadius: BorderRadius.circular(4),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(4),
+      onTap: onTap,
+      child: SizedBox(
+        width: 24,
+        height: 24,
+        child: Center(
+          child: Text(
+            label,
+            style: PType.labelSm.copyWith(fontSize: 11, color: onTap == null ? fg.withValues(alpha: .3) : fg, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// A first paragraph whose large initial sits beside its first two lines (Stitch drop cap: 48 px, primary,
+/// bold, serif), the rest flowing under it.
+class _DropCapParagraph extends StatelessWidget {
+  const _DropCapParagraph({required this.text, required this.style, required this.capColor});
+  final String text;
+  final TextStyle style;
+  final Color capColor;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final scaler = MediaQuery.textScalerOf(context);
+      final capStyle = TextStyle(fontFamily: 'serif', fontSize: (style.fontSize ?? 18) * 2.6, height: 1, color: capColor, fontWeight: FontWeight.w700);
+      final cap = (TextPainter(
+        text: TextSpan(text: text[0], style: capStyle),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+      )..layout());
+      final rest = text.substring(1);
+      final side = box.maxWidth - cap.width - 8;
+      final tp = TextPainter(
+        text: TextSpan(text: rest, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+        maxLines: 2,
+      )..layout(maxWidth: side);
+      final lines = tp.computeLineMetrics();
+      var cut = rest.length;
+      if (tp.didExceedMaxLines && lines.length >= 2) {
+        final end = tp.getPositionForOffset(Offset(side, lines[0].height + lines[1].height / 2)).offset;
+        final boundary = rest.lastIndexOf(' ', end);
+        cut = boundary > 0 ? boundary : end;
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 4, right: 8),
+                child: Text(text[0], style: capStyle),
+              ),
+              Expanded(
+                child: Text(rest.substring(0, cut), style: style, textAlign: TextAlign.justify),
+              ),
+            ],
+          ),
+          if (cut < rest.length) Text(rest.substring(cut).trimLeft(), style: style, textAlign: TextAlign.justify),
+        ],
+      );
+    },
+  );
 }

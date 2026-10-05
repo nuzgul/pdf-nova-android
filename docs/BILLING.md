@@ -1,16 +1,16 @@
-# Billing (Paperly Pro)
+# Billing (PDF NOVA Pro)
 
 ## Plans
 
 | Plan | Play Console product id | Type | List price (USD) |
 |---|---|---|---|
-| Monthly | `paperly_pro_monthly` | Subscription, auto-renewing, base plan P1M | $2.99 / month |
-| Yearly (BEST VALUE, selected by default) | `paperly_pro_yearly` | Subscription, auto-renewing, base plan P1Y | $19.99 / year |
-| Lifetime (LAUNCH OFFER, optional) | `paperly_pro_lifetime` | One-time product, **non-consumable** | $39.99 |
+| Monthly | `pdf_nova_pro_monthly` | Subscription, auto-renewing, base plan P1M | $2.99 / month |
+| Yearly (BEST VALUE, selected by default) | `pdf_nova_pro_yearly` | Subscription, auto-renewing, base plan P1Y | $19.99 / year |
+| Lifetime (LAUNCH OFFER, optional) | `pdf_nova_pro_lifetime` | One-time product, **non-consumable** | $39.99 |
 
 The ids are compiled in as defaults (`AppConfig.proMonthlyId` / `proYearlyId` / `proLifetimeId`) and can be
-overridden per build with `--dart-define=PAPERLY_PRO_*_ID=…`. Lifetime can be hidden with
-`--dart-define=PAPERLY_OFFER_LIFETIME=false`. It also disappears on its own if Play doesn't return that product.
+overridden per build with `--dart-define=PDFNOVA_PRO_*_ID=…`. Lifetime can be hidden with
+`--dart-define=PDFNOVA_OFFER_LIFETIME=false`. It also disappears on its own if Play doesn't return that product.
 
 **Prices:** whenever Google Play answers, the screen shows Play's localized price (`ProductDetails.price`), and the
 "≈ per month" and "SAVE %" figures are computed from Play's raw prices in the same currency. The USD list prices
@@ -29,7 +29,7 @@ buy button is then disabled. Nothing can be "bought" without Google Play, and th
 
 All of it reads **one** entitlement: `entitlementProvider` → `Entitlement(isPremium, productId)`, with
 `isPremiumProvider` as its boolean. Consumers: `MonetizationCoordinator` (interstitials), `ToolScaffold` (credits +
-rewarded gate), `requireCloud` (AI allowance), `PaperlyApp._initAds` (the ads SDK and consent form are never
+rewarded gate), `requireCloud` (AI allowance), `PdfNovaApp._initAds` (the ads SDK and consent form are never
 started for Pro), the top bar (UPGRADE vs PRO badge), Settings and the profile sheet.
 
 **When Pro ends** (expired, cancelled, refunded, account hold): the next check with Play turns `isPremium` off. Ads
@@ -53,23 +53,23 @@ signature or setting is touched.** Nothing in the code deletes content based on 
 
 ## What you need to create in Google Play Console
 
-1. **Developer account** ($25 once) → **Create app** with package name **`com.paperly.mobile`**.
+1. **Developer account** ($25 once) → **Create app** with package name **`com.pdfnova.app`**.
 2. **Payments profile** (Setup → Payments profile), required to sell anything. Also set up a merchant account.
 3. **Upload a build first:** Play only lets you create products once an APK/AAB with the billing permission is
    uploaded (Testing → Internal testing → create release → upload the `.aab`). `in_app_purchase` adds
    `com.android.vending.BILLING`.
 4. **Monetize → Products → Subscriptions → Create subscription**:
-   - Product id `paperly_pro_monthly`, name "Paperly Pro Monthly" → add a **base plan**: auto-renewing, billing
+   - Product id `pdf_nova_pro_monthly`, name "PDF NOVA Pro Monthly" → add a **base plan**: auto-renewing, billing
      period **1 month**, price **$2.99** (Play converts it to other countries; adjust if you like) → **Activate**.
-   - Product id `paperly_pro_yearly`, name "Paperly Pro Yearly" → base plan: auto-renewing, **1 year**,
+   - Product id `pdf_nova_pro_yearly`, name "PDF NOVA Pro Yearly" → base plan: auto-renewing, **1 year**,
      **$19.99** → **Activate**.
    - Optional: a free-trial *offer* on either. The app shows the base-plan price, and Play shows the trial at
      checkout.
-5. **Monetize → Products → In-app products → Create product**: product id `paperly_pro_lifetime`, name
-   "Paperly Pro Lifetime", price **$39.99** → **Activate**. Leave it out if you don't want Lifetime now.
+5. **Monetize → Products → In-app products → Create product**: product id `pdf_nova_pro_lifetime`, name
+   "PDF NOVA Pro Lifetime", price **$39.99** → **Activate**. Leave it out if you don't want Lifetime now.
 6. The ids must match **exactly** (they can never be reused or renamed once created).
 7. Recommended before scale: Real-time developer notifications (Pub/Sub) plus server-side verification of
-   purchase tokens with the Play Developer API (`purchases.subscriptionsv2.get`) on the Paperly backend. The app
+   purchase tokens with the Play Developer API (`purchases.subscriptionsv2.get`) on the PDF NOVA backend. The app
    works without it (Play acknowledgment is done client-side), but a server is what stops tampered clients from
    getting server resources such as unlimited cloud AI.
 
@@ -79,10 +79,10 @@ signature or setting is touched.** Nothing in the code deletes content based on 
    Testers' purchases use test cards ("Test card, always approves", "…always declines", "…slow") and are never
    charged.
 2. **Testing → Internal testing**: add the same accounts as testers, open the opt-in link on the phone, and
-   **install Paperly from Play** (the build must come from Play or have the same package, version code and
+   **install PDF NOVA from Play** (the build must come from Play or have the same package, version code and
    signing key as a Play build. A sideloaded debug build signed with another key can't buy).
 3. In the app: ✦ UPGRADE → Premium screen. Prices now come from Play (localized; the USD note disappears).
-   - **Monthly**: select → Get Paperly Pro → test card "always approves". PRO badge, no ads, unlimited tools,
+   - **Monthly**: select → Get PDF NOVA Pro → test card "always approves". PRO badge, no ads, unlimited tools,
      "You're Pro · Monthly", Manage subscription opens Play. **Test subscriptions renew every 5 minutes** (a
      month = 5 min; up to 6 renewals, then they expire).
    - **Yearly**: same flow; a test year renews every **30 minutes**.

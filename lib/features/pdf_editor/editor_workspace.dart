@@ -1,11 +1,21 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
+import 'package:pdfrx/pdfrx.dart' show PdfDocument;
 
+import '../../core/database/database.dart' show Document;
 import '../../core/design_system/design_system.dart';
 import '../../core/files/document_repository.dart';
+import '../../core/pdf/pdf_fonts.dart' show FontMatch, FontNotice, FontResolution;
+import '../../core/ocr/ocr_service.dart' show ocrLanguageFromSetting;
+import '../../core/pdf/pdfium_edit.dart' show RecognizedLine, TextFit, TextMeasure, TextOverrides, measureRecognized, measureText;
+import '../../core/providers.dart' show settingsProvider;
+import '../../core/pdf/sf_ops.dart' show flattenPdf;
 import '../../core/utilities/l10n_x.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../image_to_pdf/image_to_pdf_screen.dart';
@@ -13,13 +23,19 @@ import '../page_organizer/page_grid.dart';
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
 import 'edit_items.dart';
+import 'ocr_edit.dart';
 import 'page_edit_canvas.dart';
+
+part 'annotate_layout.dart';
 
 enum EditorMode { editor, annotate }
 
 const _deleteMarker = '\u0000delete'; // sheet result for "Delete text" (can't collide with typed text)
 
 const editorPalette = [0xFF171B26, 0xFF3525CD, 0xFFDC2626, 0xFF0E9F6E, 0xFF64748B, 0xFFF59E0B, 0xFFFDE047, 0xFFFFFFFF];
+
+/// Whiteout covers: pure white, off-white paper, light gray (scans), black.
+const coverPalette = [0xFFFFFFFF, 0xFFFAF7F0, 0xFFE5E7EB, 0xFF000000];
 
 /// Stitch "Edit PDF (Add & Modify Text)" and the Annotation Studio share this workspace.
 class EditorWorkspace extends ConsumerStatefulWidget {
@@ -38,15 +54,28 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   ToolStyle _style = const ToolStyle();
   int _page = 0;
   String? _selected;
+  final _group = <String>{}; // multi-select: objects selected together with _selected (long press)
   // Edit-existing-text state
   final _existing = <int, List<ExistingText>>{};
+  String? _docPath, _password; // the document the existing text was read from (for the inspector's measurements)
   bool _loadingExisting = false;
+  bool _flatten = false; // annotate: burn the annotations into the page on save
+  bool _multiply = false; // annotate: marker strokes written with the Multiply blend mode
+  bool _palm = false; // annotate: palm rejection — only a stylus draws ink
+  bool _canvasTouch = false; // a finger on the page: the Annotate list must not scroll
+  final _viewport = TransformationController(); // pinch-zoom / pan of the page; zooms to the object in focus
 
   @override
   void initState() {
     super.initState();
     if (widget.mode == EditorMode.annotate) _style = _style.copyWith(color: 0xFFFDE047);
     if (widget.pickImage) WidgetsBinding.instance.addPostFrameCallback((_) => _addImage());
+  }
+
+  @override
+  void dispose() {
+    _viewport.dispose();
+    super.dispose();
   }
 
   void _setTool(CanvasTool t) {
@@ -65,16 +94,24 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   }
 
   Future<void> _loadExisting(String path, String? password) async {
+    _docPath = path;
+    _password = password;
     if (_existing.containsKey(_page) || _loadingExisting) return;
     setState(() => _loadingExisting = true);
     final page = _page;
     try {
       final list = await readTextObjects(path, page, password: password);
       if (!mounted) return;
-      setState(() => _existing[page] = [for (final o in list) ExistingText(o.index, o.text, o.viewRect, o.style)]);
+      // Invisible text (the OCR layer of a Searchable PDF) is not what the reader sees: such a page is still a scan.
+      setState(
+        () => _existing[page] = [
+          for (final o in list)
+            if (o.style.source?.renderMode != 3) ExistingText(o.index, o.text, o.viewRect, o.style),
+        ],
+      );
     } catch (e) {
       _existing[page] = const []; // no retry loop; the info bar then offers "Add text"
-      if (mounted) showPaperlySnack(context, failureMessage(context.l10n, e));
+      if (mounted) showPdfNovaSnack(context, failureMessage(context.l10n, e));
     } finally {
       if (mounted) setState(() => _loadingExisting = false);
     }
@@ -83,9 +120,9 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   Future<String?> _askText({String? initial, bool note = false, String? title}) async {
     final l = context.l10n;
     final ctrl = TextEditingController(text: initial);
-    return showPaperlySheet<String>(
+    return showPdfNovaSheet<String>(
       context,
-      builder: (ctx) => PaperlySheetBody(
+      builder: (ctx) => PdfNovaSheetBody(
         icon: note ? Icons.sticky_note_2_outlined : Icons.text_fields_rounded,
         title: title ?? (note ? l.editNoteTitle : l.editAddTextTitle),
         child: TextField(
@@ -95,33 +132,347 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
           maxLines: 6,
           decoration: InputDecoration(hintText: note ? l.editNoteHint : l.editTextHint),
         ),
-        primary: PaperlyPrimaryButton(label: l.commonDone, onPressed: () => Navigator.pop(ctx, ctrl.text)),
+        primary: PdfNovaPrimaryButton(label: l.commonDone, onPressed: () => Navigator.pop(ctx, ctrl.text)),
       ),
     );
   }
 
   TextObjectEdit _editOf(ExistingText t) =>
       _history.items.whereType<TextObjectEdit>().where((e) => e.page == _page && e.index == t.index).firstOrNull ??
-      TextObjectEdit(page: _page, index: t.index, original: t.viewRect, originalText: t.text, style: t.style);
+      TextObjectEdit(page: _page, index: t.index, original: t.viewRect, originalText: t.text, style: t.style, ocr: t.ocr);
 
+  /// Edit Text → "Make text editable with OCR" (SPEC 14–18): language and pages, recognition with progress and Cancel,
+  /// then the recognised lines are outlined on their pages like existing text. Nothing is written to the document
+  /// until a line is edited and the document saved.
+  Future<void> _makeEditable(String path, String? password, int count) async {
+    final l = context.l10n;
+    final cache = ref.read(editableOcrCacheProvider);
+    final req = await showOcrEditSheet(context, pageCount: count, page: _page, language: cache.languageOf(path) ?? ocrLanguageFromSetting(ref.read(settingsProvider).ocrLanguage));
+    if (req == null || !mounted) return;
+    final res = await runOcrEdit(context, ref, path: path, password: password, pages: req.pages, language: req.language, pageCount: count);
+    if (res == null || !mounted) return;
+    final found = {
+      for (final e in res.entries)
+        if (e.value.lines.isNotEmpty) e.key: e.value.lines,
+    };
+    if (found.isEmpty) {
+      showPdfNovaSnack(context, l.ocrEditNone);
+      return;
+    }
+    setState(() {
+      for (final MapEntry(key: page, value: lines) in found.entries) {
+        _existing[page] = [for (final ln in lines) ExistingText(-(ln.order + 1), ln.text, ln.box, _recognizedStyle(ln), ocr: ln)];
+      }
+      if (!found.containsKey(_page)) {
+        _page = found.keys.reduce(math.min);
+        _selected = null;
+      }
+      _tool = CanvasTool.editText;
+    });
+    showPdfNovaSnack(context, l.ocrEditDone(found.values.fold(0, (n, v) => n + v.length)));
+  }
+
+  /// What the inspector shows as "Detected" for a recognised line: the style estimated from the scan, in the face the
+  /// line is written in.
+  static SourceTextStyle _recognizedStyle(RecognizedLine l) => SourceTextStyle(size: l.size, color: l.argb, font: l.serif ? FontKind.serif : FontKind.sans, bold: l.bold, fontName: l.family);
+
+  /// Edit existing text: the sheet shows what was detected about the original (family, weight / slant, size,
+  /// colour) and, once the text changes, which face the replacement will be written in and — when it is longer than
+  /// the original box — how to fit it (SPEC §25 / §26 / §28).
   Future<void> _editExisting(ExistingText t) async {
     final l = context.l10n;
+    final c = context.pc;
     final cur = _editOf(t);
     final ctrl = TextEditingController(text: cur.text ?? t.text);
-    final r = await showPaperlySheet<String>(
+    final path = _docPath, password = _password, page = _page;
+    final ocr = t.ocr;
+    var fit = cur.fit;
+    TextMeasure? m;
+    String? family = cur.previewFamily;
+    Timer? debounce;
+    var seq = 0;
+    // Style controls start at the detected values; only the ones moved away from them become overrides.
+    final det = t.style;
+    final detArgb = det.color | 0xFF000000, detBold = det.weight >= 600 || det.bold;
+    var size = cur.overrides.size ?? det.size;
+    var argb = cur.overrides.argb ?? detArgb;
+    var bold = cur.overrides.bold ?? detBold, italic = cur.overrides.italic ?? det.italic;
+    TextOverrides overrides() =>
+        TextOverrides(size: (size - det.size).abs() < 1e-6 ? null : size, argb: argb == detArgb ? null : argb, bold: bold == detBold ? null : bold, italic: italic == det.italic ? null : italic);
+    final palette = [
+      detArgb,
+      for (final col in _styleColours)
+        if (col != detArgb) col,
+    ];
+    final r = await showPdfNovaSheet<(String, TextFit, TextOverrides)>(
       context,
-      builder: (ctx) => PaperlySheetBody(
-        icon: Icons.edit_note_rounded,
-        title: l.editExistingTitle,
-        message: l.editExistingBody,
-        child: TextField(controller: ctrl, autofocus: true, maxLines: 4),
-        primary: PaperlyPrimaryButton(label: l.commonApply, onPressed: () => Navigator.pop(ctx, ctrl.text)),
-        secondary: PaperlySecondaryButton(label: l.editDeleteText, icon: Icons.delete_outline_rounded, foreground: context.pc.error, onPressed: () => Navigator.pop(ctx, _deleteMarker)),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) {
+          void measure([String? _]) {
+            debounce?.cancel();
+            final text = ctrl.text, ov = overrides();
+            if (path == null || text.trim().isEmpty || (text == t.text && ov.isEmpty)) {
+              setSheet(() => m = null);
+              return;
+            }
+            debounce = Timer(const Duration(milliseconds: 250), () async {
+              final n = ++seq;
+              try {
+                final res = ocr == null
+                    ? await measureText(path, page, t.index, text, overrides: ov, password: password)
+                    : await measureRecognized(path, page, ocr, text, overrides: ov, password: password);
+                final fam = await previewFamilyFor(res.resolution);
+                if (n == seq && ctx.mounted) {
+                  setSheet(() {
+                    m = res;
+                    family = fam;
+                  });
+                }
+              } catch (_) {} // the note is advisory; applying still verifies the face
+            });
+          }
+
+          final note = switch (m?.resolution) {
+            null => null,
+            FontResolution(notice: != FontNotice.failed, :final familyUsed) when ocr != null => l.editFontSubstitute(familyUsed),
+            FontResolution(notice: FontNotice.none || FontNotice.reusedEmbedded) => l.editFontOriginal,
+            FontResolution(notice: FontNotice.standardFont || FontNotice.metricCompatible, :final familyUsed) => l.editFontMetric(familyUsed),
+            FontResolution(notice: FontNotice.failed) => l.editFontFailed,
+            FontResolution(:final familyUsed) => l.editFontSubstitute(familyUsed),
+          };
+          final longer = m != null && m!.resolution.match != FontMatch.failed && !m!.fits;
+          void restyle(VoidCallback f) {
+            setSheet(f);
+            measure();
+          }
+
+          double step(int dir) => ((dir > 0 ? (size * 2 + 1e-6).floor() + 1 : (size * 2 - 1e-6).ceil() - 1) / 2).clamp(6, 96).toDouble();
+          return PdfNovaSheetBody(
+            icon: Icons.edit_note_rounded,
+            title: l.editExistingTitle,
+            message: ocr == null ? l.editExistingBody : l.ocrEditBody,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  key: const Key('detectedFont'),
+                  children: [
+                    Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: Color(t.style.color | 0xFF000000),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: c.border),
+                      ),
+                    ),
+                    const SizedBox(width: PSpace.xs),
+                    Expanded(
+                      child: Text(l.editFontDetected(_familyLabel(t.style), _styleLabel(l, t.style), _pt(t.style.size)), style: PType.labelSm.copyWith(color: c.textSecondary)),
+                    ),
+                  ],
+                ),
+                if (ocr != null)
+                  Text(
+                    l.ocrEditRecognized,
+                    key: const Key('ocrDetected'),
+                    style: PType.labelSm.copyWith(color: c.textTertiary),
+                  ),
+                const SizedBox(height: PSpace.xs),
+                Wrap(
+                  key: const Key('styleControls'),
+                  spacing: PSpace.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(l.designFontSize, style: PType.labelSm.copyWith(color: c.textSecondary)),
+                        IconButton(
+                          key: const Key('sizeDown'),
+                          tooltip: l.editSmaller,
+                          icon: const Icon(Icons.remove_rounded, size: 18),
+                          onPressed: size <= 6 ? null : () => restyle(() => size = step(-1)),
+                        ),
+                        Text('${_pt(size)} pt', key: const Key('sizeValue'), style: PType.labelMd),
+                        IconButton(key: const Key('sizeUp'), tooltip: l.editLarger, icon: const Icon(Icons.add_rounded, size: 18), onPressed: size >= 96 ? null : () => restyle(() => size = step(1))),
+                      ],
+                    ),
+                    FilterChip(key: const Key('boldToggle'), label: Text(l.editBold), selected: bold, showCheckmark: false, onSelected: (v) => restyle(() => bold = v)),
+                    FilterChip(key: const Key('italicToggle'), label: Text(l.editItalic), selected: italic, showCheckmark: false, onSelected: (v) => restyle(() => italic = v)),
+                  ],
+                ),
+                Row(
+                  children: [
+                    Text(l.designColor, style: PType.labelSm.copyWith(color: c.textSecondary)),
+                    const SizedBox(width: PSpace.sm),
+                    Expanded(child: colorSwatches(ctx, argb, (v) => restyle(() => argb = v), palette: palette, dot: 32)),
+                  ],
+                ),
+                if (!overrides().isEmpty)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      key: const Key('resetStyle'),
+                      style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
+                      onPressed: () => restyle(() {
+                        size = det.size;
+                        argb = detArgb;
+                        bold = detBold;
+                        italic = det.italic;
+                      }),
+                      child: Text(l.editResetStyle),
+                    ),
+                  ),
+                const SizedBox(height: PSpace.xs),
+                TextField(controller: ctrl, autofocus: true, maxLines: 4, onChanged: measure),
+                if (note != null) ...[
+                  const SizedBox(height: PSpace.xs),
+                  Text(
+                    note,
+                    key: const Key('fontNote'),
+                    style: PType.labelSm.copyWith(color: c.textTertiary),
+                  ),
+                ],
+                if (longer) ...[
+                  const SizedBox(height: PSpace.sm),
+                  Text(l.editTextLonger, style: PType.labelSm.copyWith(color: c.textSecondary)),
+                  const SizedBox(height: PSpace.xs),
+                  SegmentedButton<TextFit>(
+                    key: const Key('fitChoice'),
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment(value: TextFit.fit, label: Text(l.editFitSize)),
+                      ButtonSegment(value: TextFit.expand, label: Text(l.editFitExpand)),
+                      ButtonSegment(value: TextFit.wrap, label: Text(l.editFitWrap)),
+                    ],
+                    selected: {fit},
+                    onSelectionChanged: (v) => setSheet(() => fit = v.first),
+                  ),
+                ],
+              ],
+            ),
+            primary: PdfNovaPrimaryButton(label: l.commonApply, onPressed: () => Navigator.pop(ctx, (ctrl.text, fit, overrides()))),
+            secondary: PdfNovaSecondaryButton(
+              label: l.editDeleteText,
+              icon: Icons.delete_outline_rounded,
+              foreground: context.pc.error,
+              onPressed: () => Navigator.pop(ctx, (_deleteMarker, fit, overrides())),
+            ),
+          );
+        },
       ),
     );
-    if (r == null) return;
-    setState(() => _history.replace(r == _deleteMarker ? cur.copy(deleted: true) : cur.copy(text: () => r == t.text ? null : r, deleted: false)));
+    debounce?.cancel();
+    if (r == null || !mounted) return;
+    final (text, how, ov) = r;
+    // Style-only changes still rewrite the object (with its own text).
+    setState(
+      () => _history.replace(
+        text == _deleteMarker ? cur.copy(deleted: true) : cur.copy(text: () => text == t.text && ov.isEmpty ? null : text, deleted: false, fit: how, previewFamily: () => family, overrides: ov),
+      ),
+    );
   }
+
+  /// Colours offered after the detected one: black, dark grey, red, blue, green.
+  static const _styleColours = [0xFF000000, 0xFF4B5563, 0xFFDC2626, 0xFF1D4ED8, 0xFF0E9F6E];
+
+  /// Normalised family ("Arial" for "ABCDEE+Arial-BoldMT"), the raw name when there is no better one.
+  static String _familyLabel(SourceTextStyle s) => s.family.isNotEmpty ? s.family : (s.fontName.isNotEmpty ? s.fontName : '—');
+
+  static String _styleLabel(AppLocalizations l, SourceTextStyle s) {
+    final w = s.weight >= 600 || s.bold ? l.editBold : (s.weight <= 300 ? l.editFontLight : null);
+    if (s.italic) return w == null ? l.editItalic : '$w ${l.editItalic}';
+    return w ?? l.editFontRegular;
+  }
+
+  static String _pt(double v) {
+    final r = (v * 10).round() / 10;
+    return r == r.roundToDouble() ? r.toStringAsFixed(0) : r.toStringAsFixed(1);
+  }
+
+  /// Replaces the selected picture's image, keeping its place and width.
+  Future<void> _swapImage(ImageItem sel) async {
+    final paths = await pickImagesToWork(context, ref);
+    if (paths.isEmpty || !mounted) return;
+    final image = await decodeImageFromList(await File(paths.first).readAsBytes());
+    final aspect = image.width / image.height;
+    image.dispose();
+    if (mounted) setState(() => _history.replace(sel.swapped(paths.first, aspect)));
+  }
+
+  /// Everything added on this page, to find, select or delete an item that is hard to tap.
+  void _update(VoidCallback f) => setState(f); // for the Annotate layout extension
+
+  Future<void> _showItems({bool Function(EditItem)? where}) async {
+    final l = context.l10n;
+    final c = context.pc;
+    final items = [
+      for (final i in _history.items)
+        if (i.page == _page && i is! TextObjectEdit && (where?.call(i) ?? true)) i,
+    ];
+    final picked = await showPdfNovaSheet<String>(
+      context,
+      builder: (ctx) => PdfNovaSheetBody(
+        icon: Icons.layers_outlined,
+        title: l.editPageItems(items.length),
+        message: items.isEmpty ? l.editPageItemsNone : null,
+        child: items.isEmpty
+            ? null
+            : ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * .5),
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final i in items.reversed)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(_itemIcon(i), color: c.brand),
+                        title: Text(_itemLabel(l, i), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        onTap: () => Navigator.pop(ctx, i.id),
+                        trailing: IconButton(
+                          tooltip: l.commonDelete,
+                          icon: Icon(Icons.delete_outline_rounded, color: c.error),
+                          onPressed: () {
+                            setState(() => _history.remove(i.id));
+                            Navigator.pop(ctx);
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+      ),
+    );
+    if (picked != null && mounted) setState(() => _selected = picked);
+  }
+
+  static IconData _itemIcon(EditItem i) => switch (i) {
+    MarkupItem() => Icons.border_color_outlined,
+    InkItem() => Icons.gesture_rounded,
+    ShapeItem() => shapeIcon(i.kind),
+    NoteItem() => Icons.sticky_note_2_outlined,
+    TextItem() => Icons.text_fields_rounded,
+    ImageItem() => Icons.image_outlined,
+    WhiteoutItem() => Icons.format_color_reset_outlined,
+    _ => Icons.layers_outlined,
+  };
+
+  static String _itemLabel(AppLocalizations l, EditItem i) => switch (i) {
+    MarkupItem(:final kind) => switch (kind) {
+      MarkupKind.highlight => l.annHighlight,
+      MarkupKind.underline => l.annUnderline,
+      MarkupKind.strikeout => l.annStrike,
+    },
+    InkItem(:final highlighter) => highlighter ? l.annMarker : l.annPen,
+    ShapeItem(:final kind) => shapeLabel(l, kind),
+    NoteItem(:final text) => '${l.annNote}: $text',
+    TextItem(:final text) => text,
+    ImageItem() => l.editTabImage,
+    WhiteoutItem() => l.toolWhiteout,
+    _ => '',
+  };
 
   Future<void> _addImage() async {
     final paths = await pickImagesToWork(context, ref);
@@ -141,6 +492,299 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
 
   EditItem? get _selectedItem => _history.items.where((i) => i.id == _selected).firstOrNull;
 
+  /// The multi-selection still on this page (empty when nothing is selected).
+  Set<String> get _groupNow => _selected == null
+      ? const {}
+      : {
+          for (final i in _history.items)
+            if (_group.contains(i.id) && i.page == _page) i.id,
+        };
+
+  /// Long press on an object: adds it to the selection, or takes it out again.
+  void _toggleGroup(String id) => setState(() {
+    if (_selected == null) {
+      _group.clear();
+      _selected = id;
+    } else if (id == _selected) {
+      final next = _groupNow.firstOrNull;
+      _group.remove(next);
+      _selected = next;
+    } else if (!_group.remove(id)) {
+      _group.add(id);
+    }
+  });
+
+  /// Focused editing: a selected text box, stamp, picture or shape takes the screen. The editor chrome slides
+  /// away, the page grows (and zooms to the object when it is small), a compact toolbar styles it and Done
+  /// returns to the editor. Changes are already in the history; Save still writes the PDF.
+  /// The object edited in focus (zoomed, its own toolbar). Several selected objects are never in focus: the page zooms
+  /// back out so all of them stay visible, and the selection bar moves or deletes them together.
+  EditItem? get _focusItem => switch (_selectedItem) {
+    final i? when _groupNow.isEmpty && (i is TextItem || i is ImageItem || i is ShapeItem) => i,
+    _ => null,
+  };
+
+  void _done() => setState(() => _selected = null);
+
+  static const _fonts = [(FontKind.sans, 'Inter'), (FontKind.serif, 'Serif'), (FontKind.mono, 'Mono')];
+
+  /// [t] at [size]; its frame scales with it so the whole text stays selectable.
+  static TextItem _textSized(TextItem t, double size) {
+    final r = size / t.size;
+    return t.copy(size: size, box: Rect.fromLTWH(t.box.left, t.box.top, t.box.width * r, t.box.height * r));
+  }
+
+  Future<void> _editText(TextItem sel) async {
+    final text = await _askText(initial: sel.text, title: context.l10n.editChangeText);
+    if (text == null || text.trim().isEmpty || !mounted) return;
+    final lines = text.split('\n');
+    final fitted = lines.map((l) => approxTextWidth(l, sel.size, sel.font)).reduce(math.max) + 8;
+    // Left-aligned boxes fit the new words; centred / right boxes keep the width they were given.
+    final w = math.max(math.max(40.0, fitted), sel.align == TextAlignKind.left ? 0.0 : sel.box.width);
+    final box = Rect.fromLTWH(sel.box.left, sel.box.top, w, lines.length * sel.size * 1.25 + 4);
+    setState(() => _history.replace(sel.border ? sel.copy(text: text) : sel.copy(text: text, box: box)));
+  }
+
+  Future<void> _enterSize(TextItem it) async {
+    final l = context.l10n;
+    final ctrl = TextEditingController(text: _sizeLabel(it.size));
+    double? parse(String v) => double.tryParse(v.replaceAll(',', '.'));
+    final v = await showPdfNovaSheet<double>(
+      context,
+      builder: (ctx) => PdfNovaSheetBody(
+        icon: Icons.format_size_rounded,
+        title: l.designFontSize,
+        child: TextField(
+          controller: ctrl,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(suffixText: 'pt'),
+          onSubmitted: (v) => Navigator.pop(ctx, parse(v)),
+        ),
+        primary: PdfNovaPrimaryButton(label: l.commonApply, onPressed: () => Navigator.pop(ctx, parse(ctrl.text))),
+      ),
+    );
+    if (v != null && mounted) setState(() => _history.replace(_textSized(it, v.clamp(4, 200).toDouble())));
+  }
+
+  static String _sizeLabel(double v) => v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
+
+  Future<void> _pickColor(TextItem it) async {
+    final l = context.l10n;
+    final v = await showPdfNovaSheet<int>(
+      context,
+      builder: (ctx) => PdfNovaSheetBody(icon: Icons.palette_outlined, title: l.designColor, child: colorSwatches(ctx, it.color, (v) => Navigator.pop(ctx, v))),
+    );
+    if (v != null && mounted) setState(() => _history.replace(it.copy(color: v)));
+  }
+
+  /// Secondary controls of the object in focus.
+  Future<void> _moreSheet(EditItem it) async {
+    final l = context.l10n;
+    Widget tile(String id, IconData icon, String label, {bool? on}) => ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon),
+      title: Text(label),
+      trailing: on == null ? null : Icon(on ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded, color: context.pc.brand),
+      onTap: () => Navigator.pop(context, id),
+    );
+    final a = await showPdfNovaSheet<String>(
+      context,
+      builder: (ctx) => PdfNovaSheetBody(
+        icon: Icons.more_horiz_rounded,
+        title: l.viewerMore,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (it is TextItem) ...[tile('underline', Icons.format_underlined_rounded, l.annUnderline, on: it.underline), tile('strike', Icons.strikethrough_s_rounded, l.annStrike, on: it.strike)],
+            if (it is ShapeItem || it is ImageItem) tile('style', Icons.tune_rounded, l.editStyle),
+            tile('duplicate', Icons.copy_rounded, l.organizeDuplicate),
+            tile('forward', Icons.flip_to_front_rounded, l.editBringForward),
+            tile('backward', Icons.flip_to_back_rounded, l.editSendBackward),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || a == null) return;
+    setState(() {
+      switch (a) {
+        case 'underline' when it is TextItem:
+          _history.replace(it.copy(underline: !it.underline));
+        case 'strike' when it is TextItem:
+          _history.replace(it.copy(strike: !it.strike));
+        case 'duplicate':
+          _selected = _history.duplicate(it.id).id;
+        case 'forward':
+          _history.reorder(it.id, 1);
+        case 'backward':
+          _history.reorder(it.id, -1);
+      }
+    });
+    if (a == 'style') await _styleSheet();
+  }
+
+  /// Colour, fill, width and opacity of the shape / picture in focus, in a small sheet over the page.
+  Future<void> _styleSheet() => showPdfNovaSheet<void>(
+    context,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setSheet) {
+        final it = _selectedItem;
+        if (it == null) return const SizedBox.shrink();
+        return SafeArea(
+          child: _ItemStylePanel(
+            item: it,
+            history: _history,
+            onChanged: () {
+              setState(() {});
+              setSheet(() {});
+            },
+            onSwap: it is ImageItem
+                ? () {
+                    Navigator.pop(ctx);
+                    _swapImage(it);
+                  }
+                : null,
+          ),
+        );
+      },
+    ),
+  );
+
+  /// The compact toolbar under the page while an object is in focus; Delete stays in reach at the end.
+  Widget _focusBar(EditItem it) {
+    final l = context.l10n;
+    final c = context.pc;
+    void set(EditItem next) => setState(() => _history.replace(next));
+    Widget btn(IconData icon, String tip, VoidCallback? f, {bool on = false, Color? color}) => Semantics(
+      selected: on,
+      child: PdfNovaIconButton(icon: icon, tooltip: tip, tinted: on, color: color ?? (on ? c.brand : c.textSecondary), onPressed: f),
+    );
+    final tools = <Widget>[
+      if (it is TextItem) ...[
+        PopupMenuButton<FontKind>(
+          tooltip: l.editFont,
+          initialValue: it.font,
+          onSelected: (f) => set(it.copy(font: f)),
+          itemBuilder: (_) => [
+            for (final (f, name) in _fonts)
+              PopupMenuItem(
+                value: f,
+                child: Text(name, style: TextStyle(fontFamily: fontFamilyFor(f))),
+              ),
+          ],
+          child: Container(
+            height: 40,
+            padding: const EdgeInsets.only(left: 12, right: 4),
+            decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.pill)),
+            child: Row(
+              children: [
+                Text(
+                  _fonts.firstWhere((f) => f.$1 == it.font).$2,
+                  style: PType.labelLg.copyWith(fontFamily: fontFamilyFor(it.font), fontWeight: FontWeight.w600),
+                ),
+                Icon(Icons.arrow_drop_down_rounded, color: c.textSecondary),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 4),
+        btn(Icons.remove_rounded, l.editSmaller, it.size > 4 ? () => set(_textSized(it, math.max(4, it.size.roundToDouble() - 1))) : null),
+        Semantics(
+          button: true,
+          label: l.designFontSize,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(PRadius.input),
+            onTap: () => _enterSize(it),
+            child: SizedBox(
+              width: 46,
+              height: 44,
+              child: Center(
+                child: Text(
+                  '${_sizeLabel(it.size)}\npt',
+                  textAlign: TextAlign.center,
+                  style: PType.labelLg.copyWith(height: 1.1, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+          ),
+        ),
+        btn(Icons.add_rounded, l.editLarger, it.size < 200 ? () => set(_textSized(it, math.min(200, it.size.roundToDouble() + 1))) : null),
+        btn(Icons.format_bold_rounded, l.editBold, () => set(it.copy(bold: !it.bold)), on: it.bold),
+        btn(Icons.format_italic_rounded, l.editItalic, () => set(it.copy(italic: !it.italic)), on: it.italic),
+        Semantics(
+          button: true,
+          label: l.designColor,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () => _pickColor(it),
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  color: Color(it.color),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: c.divider, width: 2),
+                ),
+              ),
+            ),
+          ),
+        ),
+        switch (it.align) {
+          TextAlignKind.left => btn(Icons.format_align_left_rounded, l.alignLeft, () => set(it.copy(align: TextAlignKind.center))),
+          TextAlignKind.center => btn(Icons.format_align_center_rounded, l.alignCenter, () => set(it.copy(align: TextAlignKind.right))),
+          TextAlignKind.right => btn(Icons.format_align_right_rounded, l.alignRight, () => set(it.copy(align: TextAlignKind.left))),
+        },
+        btn(Icons.edit_outlined, l.editChangeText, () => _editText(it)),
+      ] else ...[
+        btn(Icons.tune_rounded, l.editStyle, _styleSheet),
+        if (it is ImageItem) ...[btn(Icons.swap_horiz_rounded, l.editSwapImage, () => _swapImage(it)), btn(Icons.rotate_90_degrees_cw_outlined, l.organizeRotateRight, () => set(it.rotated()))],
+        btn(Icons.copy_rounded, l.organizeDuplicate, () => setState(() => _selected = _history.duplicate(it.id).id)),
+      ],
+      btn(Icons.more_horiz_rounded, l.viewerMore, () => _moreSheet(it)),
+    ];
+    return Container(
+      key: const Key('focusBar'),
+      height: 60,
+      decoration: BoxDecoration(
+        color: c.card,
+        border: Border(top: BorderSide(color: c.divider)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: PdfNovaScrollCue(
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: PSpace.sm),
+                children: [for (final w in tools) Center(child: w)],
+              ),
+            ),
+          ),
+          VerticalDivider(width: 1, indent: 14, endIndent: 14, color: c.divider),
+          btn(
+            Icons.delete_outline_rounded,
+            l.commonDelete,
+            () => setState(() {
+              _history.remove(it.id); // undo brings it back
+              _selected = null;
+            }),
+            color: c.error,
+          ),
+          const SizedBox(width: PSpace.xs),
+        ],
+      ),
+    );
+  }
+
+  static Widget _collapse(bool open, Widget child) => AnimatedSize(
+    duration: PMotion.base,
+    curve: PMotion.curve,
+    alignment: Alignment.topCenter,
+    child: open ? child : const SizedBox(width: double.infinity),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -152,86 +796,169 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
         password: password,
         builder: (context, pdf) {
           if (_tool == CanvasTool.editText) WidgetsBinding.instance.addPostFrameCallback((_) => _loadExisting(doc.path, password));
+          final focus = _focusItem;
+          final focused = focus != null;
+          final existing = _existing[_page];
+          // Edit Text only, once the page is known to have no editable text (never while it is being read).
+          final offerOcr = !focused && _tool == CanvasTool.editText && !_loadingExisting && existing != null && existing.isEmpty;
+          if (widget.mode == EditorMode.annotate && !focused) return _annotateScaffold(context, doc, password, pdf);
           return ToolScaffold(
             unsavedChanges: _dirty,
+            chrome: !focused,
             toolId: widget.mode == EditorMode.editor ? 'edit_text' : 'annotate',
             title: widget.mode == EditorMode.editor ? l.toolEditText : l.toolAnnotate,
-            subtitle: Text(
-              '${doc.displayName} • ${l.commonPageOf(_page + 1, pdf.pages.length)}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: PType.bodySm.copyWith(color: c.textSecondary),
-            ),
+            subtitle: focused
+                ? null
+                : Text(
+                    '${doc.displayName} • ${l.commonPageOf(_page + 1, pdf.pages.length)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: PType.bodySm.copyWith(color: c.textSecondary),
+                  ),
             actions: [
-              PaperlyIconButton(icon: Icons.undo_rounded, tooltip: l.commonUndo, onPressed: _history.canUndo ? () => setState(_history.undo) : null),
-              PaperlyIconButton(icon: Icons.redo_rounded, tooltip: l.commonRedo, onPressed: _history.canRedo ? () => setState(_history.redo) : null),
+              if (!focused) PdfNovaIconButton(icon: Icons.layers_outlined, tooltip: l.editPageItemsTip, onPressed: _showItems),
+              PdfNovaIconButton(icon: Icons.undo_rounded, tooltip: l.commonUndo, onPressed: _history.canUndo ? () => setState(_history.undo) : null),
+              PdfNovaIconButton(icon: Icons.redo_rounded, tooltip: l.commonRedo, onPressed: _history.canRedo ? () => setState(_history.redo) : null),
             ],
             actionLabel: l.editSave,
             actionIcon: Icons.check_circle_outline_rounded,
             canRun: _dirty,
+            bottomExtra: widget.mode == EditorMode.annotate && _dirty
+                ? SwitchListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l.annFlattenOnSave, style: PType.labelLg),
+                    subtitle: Text(l.annFlattenOnSaveSub, style: PType.labelSm.copyWith(color: c.textTertiary)),
+                    value: _flatten,
+                    onChanged: (v) => setState(() => _flatten = v),
+                  )
+                : null,
             run: (progress) async {
               progress.indeterminate(l.processingSaving);
-              final bytes = await applyEdits(doc.path, _history.items, password: password);
+              final flatten = widget.mode == EditorMode.annotate && _flatten;
+              var bytes = await applyEdits(doc.path, _history.items, password: password, multiplyMarkers: _multiply, inkAsContent: flatten);
+              if (flatten) bytes = await flattenPdf(bytes);
               final base = p.basenameWithoutExtension(doc.displayName);
               return ToolOutput([ToolResultFile(name: '$base ${widget.mode == EditorMode.editor ? 'edited' : 'annotated'}.pdf', sourceType: SourceType.edited, bytes: bytes)]);
             },
             body: Column(
               children: [
-                _ToolTabs(mode: widget.mode, tool: _tool, onTool: _setTool, onImage: _addImage),
-                if (_tool == CanvasTool.editText)
-                  EditorInfoBar(icon: Icons.touch_app_outlined, text: _loadingExisting ? l.editLoadingText : ((_existing[_page]?.isEmpty ?? false) ? l.editNoTextObjects : l.editExistingHint)),
-                if (_tool == CanvasTool.whiteout) EditorInfoBar(icon: Icons.warning_amber_rounded, text: l.editWhiteoutWarning, warning: true),
-                // ponytail: page is fitted, no pinch-zoom (gesture arena would fight the drawing tools); add a zoom mode if users need it.
+                _collapse(
+                  !focused,
+                  Column(
+                    children: [
+                      _ToolTabs(mode: widget.mode, tool: _tool, onTool: _setTool, onImage: _addImage),
+                      if (_tool == CanvasTool.editText && !offerOcr)
+                        EditorInfoBar(
+                          icon: Icons.touch_app_outlined,
+                          text: _loadingExisting ? l.editLoadingText : ((existing?.any((e) => e.ocr != null) ?? false) ? l.ocrEditHint : l.editExistingHint),
+                        ),
+                      if (_tool == CanvasTool.whiteout)
+                        EditorInfoBar(
+                          icon: Icons.warning_amber_rounded,
+                          text: l.editWhiteoutWarning,
+                          warning: true,
+                          action: TextButton(onPressed: () => context.push('/redact?doc=${doc.id}'), child: Text(l.editUseRedact)),
+                        ),
+                    ],
+                  ),
+                ),
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(PSpace.md),
-                    child: Center(
-                      child: PageEditCanvas(
-                        doc: pdf,
-                        pageIndex: _page,
-                        history: _history,
-                        onChanged: () => setState(() {}),
-                        tool: _tool,
-                        style: _style,
-                        selectedId: _selected,
-                        onSelect: (id) => setState(() => _selected = id),
-                        onRequestText: ({String? initial, bool note = false}) => _askText(initial: initial, note: note),
-                        existingText: _existing[_page] ?? const [],
-                        onTapExisting: _editExisting,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: AnimatedPadding(
+                          duration: PMotion.base,
+                          curve: PMotion.curve,
+                          padding: EdgeInsets.fromLTRB(focused ? PSpace.xs : 6, focused ? PSpace.xs : 6, focused ? PSpace.xs : 6, focused || pdf.pages.length < 2 ? PSpace.xs : 52),
+                          child: PageEditCanvas(
+                            doc: pdf,
+                            pageIndex: _page,
+                            history: _history,
+                            onChanged: () => setState(() {}),
+                            tool: _tool,
+                            style: _style,
+                            selectedId: _selected,
+                            onSelect: (id) => setState(() {
+                              _selected = id;
+                              _group.clear();
+                            }),
+                            group: _groupNow,
+                            onLongPressItem: _toggleGroup,
+                            onRequestText: ({String? initial, bool note = false}) => _askText(initial: initial, note: note),
+                            existingText: _existing[_page] ?? const [],
+                            onTapExisting: _editExisting,
+                            viewport: _viewport,
+                            focusId: focus?.id,
+                            panOffObject: focused,
+                            onTapSelected: (i) {
+                              if (i is TextItem) _editText(i);
+                            },
+                          ),
+                        ),
                       ),
+                      if (offerOcr)
+                        PositionedDirectional(
+                          start: PSpace.md,
+                          end: PSpace.md,
+                          bottom: pdf.pages.length > 1 ? 60 : PSpace.md,
+                          child: Center(child: OcrEditCta(onPressed: () => _makeEditable(doc.path, password, pdf.pages.length))),
+                        ),
+                      if (!focused && pdf.pages.length > 1)
+                        PositionedDirectional(
+                          start: 0,
+                          end: 0,
+                          bottom: 6,
+                          child: EditorPageBar(
+                            page: _page,
+                            count: pdf.pages.length,
+                            onPage: (v) => setState(() {
+                              _page = v;
+                              _selected = null;
+                            }),
+                          ),
+                        ),
+                      PositionedDirectional(
+                        end: PSpace.md,
+                        bottom: PSpace.md,
+                        child: AnimatedSwitcher(
+                          duration: PMotion.base,
+                          transitionBuilder: (child, a) => ScaleTransition(
+                            scale: a,
+                            child: FadeTransition(opacity: a, child: child),
+                          ),
+                          child: focused
+                              ? FilledButton.icon(
+                                  key: const Key('focusDone'),
+                                  onPressed: _done,
+                                  style: FilledButton.styleFrom(shape: const StadiumBorder(), padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12), elevation: 3),
+                                  icon: const Icon(Icons.check_rounded, size: 20),
+                                  label: Text(l.commonDone),
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (focus != null)
+                  _focusBar(focus)
+                else if (_selectedItem case final sel?) ...[
+                  if (sel is InkItem || sel is WhiteoutItem) _ItemStylePanel(item: sel, history: _history, onChanged: () => setState(() {})),
+                  if (_groupNow case final group)
+                    SelectionActions(
+                      key: const Key('selectionActions'),
+                      label: group.isEmpty ? l.editLongPressMore : l.commonFilesSelected(group.length + 1),
+                      // Several objects: they move together and are deleted together (one undo step).
+                      onDuplicate: sel is MarkupItem || group.isNotEmpty ? null : () => setState(() => _selected = _history.duplicate(sel.id).id),
+                      onForward: group.isNotEmpty ? null : () => setState(() => _history.reorder(sel.id, 1)),
+                      onBackward: group.isNotEmpty ? null : () => setState(() => _history.reorder(sel.id, -1)),
+                      onDelete: () => setState(() {
+                        _history.removeAll({sel.id, ...group});
+                        _selected = null;
+                        _group.clear();
+                      }),
                     ),
-                  ),
-                ),
-                EditorPageBar(
-                  page: _page,
-                  count: pdf.pages.length,
-                  onPage: (v) => setState(() {
-                    _page = v;
-                    _selected = null;
-                  }),
-                ),
-                if (_selectedItem case final sel?) ...[
-                  if (sel is TextItem)
-                    _TypographyStudio(
-                      item: sel,
-                      onChange: (t) => setState(() => _history.replace(t)),
-                      onEdit: () async {
-                        final text = await _askText(initial: sel.text);
-                        if (text != null && text.trim().isNotEmpty) setState(() => _history.replace(sel.copy(text: text)));
-                      },
-                    )
-                  else if (sel is ShapeItem || sel is InkItem)
-                    _ItemStylePanel(item: sel, history: _history, onChanged: () => setState(() {})),
-                  SelectionActions(
-                    onDuplicate: sel is MarkupItem ? null : () => setState(() => _selected = _history.duplicate(sel.id).id),
-                    onForward: () => setState(() => _history.reorder(sel.id, 1)),
-                    onBackward: () => setState(() => _history.reorder(sel.id, -1)),
-                    onRotate: sel is ImageItem ? () => setState(() => _history.replace(sel.rotated())) : null,
-                    onDelete: () => setState(() {
-                      _history.remove(sel.id);
-                      _selected = null;
-                    }),
-                  ),
                 ] else if (_tool != CanvasTool.editText && _tool != CanvasTool.select)
                   _StylePanel(tool: _tool, style: _style, onChange: (s) => setState(() => _style = s)),
               ],
@@ -244,16 +971,17 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
 }
 
 class EditorInfoBar extends StatelessWidget {
-  const EditorInfoBar({super.key, required this.icon, required this.text, this.warning = false});
+  const EditorInfoBar({super.key, required this.icon, required this.text, this.warning = false, this.action});
   final IconData icon;
   final String text;
   final bool warning;
+  final Widget? action;
   @override
   Widget build(BuildContext context) {
     final c = context.pc;
     return Container(
-      margin: const EdgeInsets.fromLTRB(PSpace.md, 4, PSpace.md, 0),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      margin: const EdgeInsets.fromLTRB(PSpace.sm, 4, PSpace.sm, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(color: warning ? c.warningTint : c.aiTint, borderRadius: BorderRadius.circular(PRadius.pill)),
       child: Row(
         children: [
@@ -265,6 +993,7 @@ class EditorInfoBar extends StatelessWidget {
               style: PType.labelMd.copyWith(color: warning ? c.warningOn : c.brand, fontWeight: FontWeight.w600),
             ),
           ),
+          ?action,
         ],
       ),
     );
@@ -303,43 +1032,50 @@ class _ToolTabs extends StatelessWidget {
       ],
     ];
     return Container(
-      height: 62,
-      margin: const EdgeInsets.fromLTRB(PSpace.md, PSpace.sm, PSpace.md, 0),
-      decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.card)),
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.all(5),
-        children: [
-          for (final (t, icon, label) in tabs)
-            Padding(
-              padding: const EdgeInsets.only(right: 4),
-              child: Semantics(
-                selected: t == tool,
-                button: true,
-                label: label,
-                excludeSemantics: true,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(PRadius.input),
-                  onTap: () => t == null ? onImage() : onTool(t),
-                  child: AnimatedContainer(
-                    duration: PMotion.fast,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(color: t == tool ? c.card : Colors.transparent, borderRadius: BorderRadius.circular(PRadius.input), boxShadow: t == tool ? PShadow.card(c) : null),
-                    child: Row(
-                      children: [
-                        Icon(icon, size: 20, color: t == tool ? c.brand : c.textSecondary),
-                        const SizedBox(width: 6),
-                        Text(
-                          label,
-                          style: PType.labelLg.copyWith(color: t == tool ? c.brand : c.textSecondary, fontWeight: FontWeight.w600),
-                        ),
-                      ],
+      height: 52,
+      margin: const EdgeInsets.fromLTRB(PSpace.sm, PSpace.xs, PSpace.sm, 0),
+      decoration: BoxDecoration(
+        color: c.container,
+        borderRadius: BorderRadius.circular(PRadius.card),
+        border: Border.all(color: c.border.withValues(alpha: .7)),
+        boxShadow: PShadow.raised(c),
+      ),
+      child: PdfNovaScrollCue(
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.all(4),
+          children: [
+            for (final (t, icon, label) in tabs)
+              Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: Semantics(
+                  selected: t == tool,
+                  button: true,
+                  label: label,
+                  excludeSemantics: true,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(PRadius.input),
+                    onTap: () => t == null ? onImage() : onTool(t),
+                    child: AnimatedContainer(
+                      duration: PMotion.fast,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(color: t == tool ? c.card : Colors.transparent, borderRadius: BorderRadius.circular(PRadius.input), boxShadow: t == tool ? PShadow.card(c) : null),
+                      child: Row(
+                        children: [
+                          Icon(icon, size: 20, color: t == tool ? c.brand : c.textSecondary),
+                          const SizedBox(width: 6),
+                          Text(
+                            label,
+                            style: PType.labelLg.copyWith(color: t == tool ? c.brand : c.textSecondary, fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -353,49 +1089,116 @@ class EditorPageBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        PaperlyIconButton(icon: Icons.chevron_left_rounded, tooltip: l.editPrevPage, onPressed: page > 0 ? () => onPage(page - 1) : null),
-        Text(l.commonPageOf(page + 1, count), style: PType.labelLg.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
-        PaperlyIconButton(icon: Icons.chevron_right_rounded, tooltip: l.editNextPage, onPressed: page < count - 1 ? () => onPage(page + 1) : null),
-      ],
+    final c = context.pc;
+    // At either end the arrow stays as a faint, disabled placeholder so the chip keeps its balance.
+    Widget arrow(bool can, IconData icon, String tip, int to) => IconButton(
+      tooltip: tip,
+      visualDensity: VisualDensity.compact,
+      constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+      padding: EdgeInsets.zero,
+      icon: Icon(icon, size: 22, color: can ? c.brandStrong : c.textTertiary.withValues(alpha: .35)),
+      onPressed: can ? () => onPage(to) : null,
+    );
+    return Center(
+      child: Container(
+        key: const ValueKey('page-navigator'),
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        decoration: BoxDecoration(
+          color: c.card,
+          borderRadius: BorderRadius.circular(PRadius.pill),
+          border: Border.all(color: c.border),
+          boxShadow: PShadow.raised(c),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            arrow(page > 0, Icons.chevron_left_rounded, l.editPrevPage, page - 1),
+            Semantics(
+              label: l.commonPageOf(page + 1, count),
+              excludeSemantics: true,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  '${page + 1} / $count',
+                  style: PType.labelLg.copyWith(color: c.textPrimary, fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()]),
+                ),
+              ),
+            ),
+            arrow(page < count - 1, Icons.chevron_right_rounded, l.editNextPage, page + 1),
+          ],
+        ),
+      ),
     );
   }
 }
 
-Widget colorSwatches(BuildContext context, int selected, ValueChanged<int> onPick) {
+Widget colorSwatches(BuildContext context, int selected, ValueChanged<int> onPick, {List<int> palette = editorPalette, double dot = 44}) {
   final c = context.pc;
   return SizedBox(
-    height: 48,
-    child: ListView(
-      scrollDirection: Axis.horizontal,
-      children: [
-        for (final col in editorPalette)
-          Padding(
-            padding: const EdgeInsets.only(right: 10),
-            child: Semantics(
-              button: true,
-              selected: col == selected,
-              label: '#${(col & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}',
-              child: GestureDetector(
-                onTap: () => onPick(col),
-                child: AnimatedContainer(
-                  duration: PMotion.fast,
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: Color(col),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: col == selected ? c.brand : c.divider, width: col == selected ? 3 : 1),
+    height: dot + 4,
+    child: PdfNovaScrollCue(
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          for (final col in palette)
+            Padding(
+              padding: EdgeInsets.only(right: dot < 44 ? 6 : 10),
+              child: Semantics(
+                button: true,
+                selected: col == selected,
+                label: '#${(col & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}',
+                child: GestureDetector(
+                  onTap: () => onPick(col),
+                  child: AnimatedContainer(
+                    duration: PMotion.fast,
+                    width: dot,
+                    height: dot,
+                    decoration: BoxDecoration(
+                      color: Color(col),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: col == selected ? c.brand : c.divider, width: col == selected ? 3 : 1),
+                    ),
+                    child: col == selected ? Icon(Icons.check_rounded, color: col == 0xFFFFFFFF || col == 0xFFFDE047 ? Colors.black : Colors.white) : null,
                   ),
-                  child: col == selected ? Icon(Icons.check_rounded, color: col == 0xFFFFFFFF || col == 0xFFFDE047 ? Colors.black : Colors.white) : null,
                 ),
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     ),
+  );
+}
+
+/// Whiteout cover colours, same look as [colorSwatches].
+Widget coverSwatches(BuildContext context, int selected, ValueChanged<int> onPick) {
+  final c = context.pc;
+  final l = context.l10n;
+  final names = [l.coverWhite, l.coverPaper, l.coverGray, l.coverBlack];
+  return Wrap(
+    spacing: 10,
+    runSpacing: 6,
+    children: [
+      for (final (i, col) in coverPalette.indexed)
+        Semantics(
+          button: true,
+          selected: col == selected,
+          label: names[i],
+          child: GestureDetector(
+            onTap: () => onPick(col),
+            child: AnimatedContainer(
+              duration: PMotion.fast,
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: Color(col),
+                shape: BoxShape.circle,
+                border: Border.all(color: col == selected ? c.brand : c.divider, width: col == selected ? 3 : 1),
+              ),
+              child: col == selected ? Icon(Icons.check_rounded, color: col == 0xFF000000 ? Colors.white : Colors.black) : null,
+            ),
+          ),
+        ),
+    ],
   );
 }
 
@@ -481,26 +1284,32 @@ class _StylePanel extends StatelessWidget {
             if (shape)
               SizedBox(
                 height: 48,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    for (final k in ShapeKind.values)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: PaperlyFilterChip(
-                          label: shapeLabel(l, k),
-                          icon: shapeIcon(k),
-                          selected: style.shape == k,
-                          onTap: () => onChange(style.copyWith(shape: k)),
+                child: PdfNovaScrollCue(
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      for (final k in ShapeKind.values)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: PdfNovaFilterChip(
+                            label: shapeLabel(l, k),
+                            icon: shapeIcon(k),
+                            selected: style.shape == k,
+                            onTap: () => onChange(style.copyWith(shape: k)),
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             if (shape) Text(l.editStroke, style: PType.labelMd.copyWith(color: c.textSecondary)),
-            if (tool != CanvasTool.whiteout) colorSwatches(context, style.color, (v) => onChange(style.copyWith(color: v))),
+            if (tool == CanvasTool.whiteout) ...[
+              Text(l.editCoverColor, style: PType.labelMd.copyWith(color: c.textSecondary)),
+              coverSwatches(context, style.cover, (v) => onChange(style.copyWith(cover: v))),
+            ] else
+              colorSwatches(context, style.color, (v) => onChange(style.copyWith(color: v))),
             if (closed) ...[Text(l.editFill, style: PType.labelMd.copyWith(color: c.textSecondary)), fillSwatches(context, style.fill, (v) => onChange(style.copyWith(fill: v)))],
-            if (stroke)
+            if (stroke) ...[
               Row(
                 children: [
                   Text(l.annWidth, style: PType.labelMd),
@@ -514,6 +1323,18 @@ class _StylePanel extends StatelessWidget {
                   ),
                 ],
               ),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final w in const [1.0, 3.0, 6.0, 12.0])
+                    PdfNovaFilterChip(
+                      label: '${w.round()} pt',
+                      selected: style.width == w,
+                      onTap: () => onChange(style.copyWith(width: w)),
+                    ),
+                ],
+              ),
+            ],
             if (shape)
               Row(
                 children: [
@@ -547,19 +1368,21 @@ class _StylePanel extends StatelessWidget {
             if (tool == CanvasTool.stamp)
               SizedBox(
                 height: 48,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    for (final s in const ['APPROVED', 'REJECTED', 'DRAFT', 'CONFIDENTIAL', 'REVIEWED', 'PAID'])
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: PaperlyFilterChip(
-                          label: s,
-                          selected: style.stampText == s,
-                          onTap: () => onChange(style.copyWith(stampText: s)),
+                child: PdfNovaScrollCue(
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      for (final s in const ['APPROVED', 'REJECTED', 'DRAFT', 'CONFIDENTIAL', 'REVIEWED', 'PAID'])
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: PdfNovaFilterChip(
+                            label: s,
+                            selected: style.stampText == s,
+                            onTap: () => onChange(style.copyWith(stampText: s)),
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             Text(_hint(l, tool), style: PType.labelMd.copyWith(color: c.textTertiary)),
@@ -581,10 +1404,11 @@ class _StylePanel extends StatelessWidget {
 
 /// Style of the selected shape or ink. Each slider drag is one undo step.
 class _ItemStylePanel extends StatelessWidget {
-  const _ItemStylePanel({required this.item, required this.history, required this.onChanged});
+  const _ItemStylePanel({required this.item, required this.history, required this.onChanged, this.onSwap});
   final EditItem item;
   final EditHistory history;
   final VoidCallback onChanged;
+  final VoidCallback? onSwap; // pictures: pick another image for the same place
 
   @override
   Widget build(BuildContext context) {
@@ -638,6 +1462,20 @@ class _ItemStylePanel extends StatelessWidget {
               slider(l.designOpacity, it.opacity, .1, 1, (v) => it.copy(opacity: v)),
             ],
             if (it is InkItem) ...[colorSwatches(context, it.color, (v) => set(it.styled(color: v))), slider(l.annWidth, it.width, 1, 24, (v) => it.styled(width: v))],
+            if (it is ImageItem) ...[
+              slider(l.designOpacity, it.opacity, .1, 1, (v) => it.withOpacity(v)),
+              Wrap(
+                spacing: 8,
+                children: [
+                  if (onSwap != null) TextButton.icon(onPressed: onSwap, icon: const Icon(Icons.swap_horiz_rounded, size: 18), label: Text(l.editSwapImage)),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(l.editImageAspectHint, style: PType.labelSm.copyWith(color: c.textTertiary)),
+                  ),
+                ],
+              ),
+            ],
+            if (it is WhiteoutItem) ...[Text(l.editCoverColor, style: PType.labelMd.copyWith(color: c.textSecondary)), coverSwatches(context, it.color, (v) => set(it.recolored(v)))],
           ],
         ),
       ),
@@ -647,9 +1485,12 @@ class _ItemStylePanel extends StatelessWidget {
 
 /// Contextual actions for the selected object (editor, annotate, sign).
 class SelectionActions extends StatelessWidget {
-  const SelectionActions({super.key, required this.onDelete, this.onDuplicate, this.onForward, this.onBackward, this.onRotate});
+  const SelectionActions({super.key, required this.onDelete, this.onDuplicate, this.onForward, this.onBackward, this.onRotate, this.label});
   final VoidCallback onDelete;
   final VoidCallback? onDuplicate, onForward, onBackward, onRotate;
+
+  /// Short text at the start of the bar (Edit PDF: how many objects are selected, or how to select more).
+  final String? label;
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -661,113 +1502,23 @@ class SelectionActions extends StatelessWidget {
         border: Border(top: BorderSide(color: c.divider)),
       ),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(left: 8),
+          if (label case final t?)
+            Expanded(
               child: Text(
-                l.editSelectionHint,
+                t,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: PType.labelMd.copyWith(color: c.textSecondary),
               ),
             ),
-          ),
-          if (onRotate != null) PaperlyIconButton(icon: Icons.rotate_90_degrees_cw_outlined, tooltip: l.organizeRotateRight, onPressed: onRotate),
-          if (onDuplicate != null) PaperlyIconButton(icon: Icons.copy_rounded, tooltip: l.organizeDuplicate, onPressed: onDuplicate),
-          if (onForward != null) PaperlyIconButton(icon: Icons.flip_to_front_rounded, tooltip: l.editBringForward, onPressed: onForward),
-          if (onBackward != null) PaperlyIconButton(icon: Icons.flip_to_back_rounded, tooltip: l.editSendBackward, onPressed: onBackward),
-          PaperlyIconButton(icon: Icons.delete_outline_rounded, tooltip: l.commonDelete, color: c.error, onPressed: onDelete),
+          if (onRotate != null) PdfNovaIconButton(icon: Icons.rotate_90_degrees_cw_outlined, tooltip: l.organizeRotateRight, onPressed: onRotate),
+          if (onDuplicate != null) PdfNovaIconButton(icon: Icons.copy_rounded, tooltip: l.organizeDuplicate, onPressed: onDuplicate),
+          if (onForward != null) PdfNovaIconButton(icon: Icons.flip_to_front_rounded, tooltip: l.editBringForward, onPressed: onForward),
+          if (onBackward != null) PdfNovaIconButton(icon: Icons.flip_to_back_rounded, tooltip: l.editSendBackward, onPressed: onBackward),
+          PdfNovaIconButton(icon: Icons.delete_outline_rounded, tooltip: l.commonDelete, color: c.error, onPressed: onDelete),
         ],
-      ),
-    );
-  }
-}
-
-/// Stitch "Typography Studio" for the selected text box.
-class _TypographyStudio extends StatelessWidget {
-  const _TypographyStudio({required this.item, required this.onChange, required this.onEdit});
-  final TextItem item;
-  final ValueChanged<TextItem> onChange;
-  final VoidCallback onEdit;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final c = context.pc;
-    Widget toggle(IconData icon, String tip, bool on, VoidCallback f) => Semantics(
-      selected: on,
-      child: PaperlyIconButton(icon: icon, tooltip: tip, tinted: on, color: on ? c.brand : c.textSecondary, onPressed: f),
-    );
-    return Container(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .3),
-      decoration: BoxDecoration(
-        color: c.card,
-        boxShadow: PShadow.modal(c),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(PRadius.sheet)),
-      ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.md, PSpace.md, PSpace.sm),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                PaperlyIconTile(icon: Icons.text_fields_rounded, size: 36, color: c.brand),
-                const SizedBox(width: 10),
-                Expanded(child: Text(l.editTypography, style: PType.titleMd)),
-                TextButton.icon(onPressed: onEdit, icon: const Icon(Icons.edit_outlined, size: 18), label: Text(l.editEditText)),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final (f, label) in [(FontKind.sans, 'Inter'), (FontKind.serif, 'Serif'), (FontKind.mono, 'Mono')])
-                        PaperlyFilterChip(
-                          label: label,
-                          selected: item.font == f,
-                          onTap: () => onChange(item.copy(font: f)),
-                        ),
-                    ],
-                  ),
-                ),
-                PaperlyIconButton(
-                  icon: Icons.remove_rounded,
-                  tooltip: l.editSmaller,
-                  tinted: true,
-                  onPressed: item.size > 6 ? () => onChange(item.copy(size: item.size - 1)) : null,
-                ),
-                SizedBox(
-                  width: 44,
-                  child: Text('${item.size.round()}\npt', textAlign: TextAlign.center, style: PType.labelLg),
-                ),
-                PaperlyIconButton(
-                  icon: Icons.add_rounded,
-                  tooltip: l.editLarger,
-                  tinted: true,
-                  onPressed: item.size < 96 ? () => onChange(item.copy(size: item.size + 1)) : null,
-                ),
-              ],
-            ),
-            Row(
-              children: [
-                toggle(Icons.format_bold_rounded, l.editBold, item.bold, () => onChange(item.copy(bold: !item.bold))),
-                toggle(Icons.format_italic_rounded, l.editItalic, item.italic, () => onChange(item.copy(italic: !item.italic))),
-                toggle(Icons.format_underlined_rounded, l.annUnderline, item.underline, () => onChange(item.copy(underline: !item.underline))),
-                toggle(Icons.strikethrough_s_rounded, l.annStrike, item.strike, () => onChange(item.copy(strike: !item.strike))),
-                const Spacer(),
-                toggle(Icons.format_align_left_rounded, l.alignLeft, item.align == TextAlignKind.left, () => onChange(item.copy(align: TextAlignKind.left))),
-                toggle(Icons.format_align_center_rounded, l.alignCenter, item.align == TextAlignKind.center, () => onChange(item.copy(align: TextAlignKind.center))),
-                toggle(Icons.format_align_right_rounded, l.alignRight, item.align == TextAlignKind.right, () => onChange(item.copy(align: TextAlignKind.right))),
-              ],
-            ),
-            colorSwatches(context, item.color, (v) => onChange(item.copy(color: v))),
-          ],
-        ),
       ),
     );
   }

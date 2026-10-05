@@ -1,4 +1,4 @@
-# Paperly — task tracker
+# PDF NOVA — task tracker
 
 Legend: `[ ]` Pending · `[~]` Partial · `[x]` Complete (verified) · `[!]` Blocked on an external service/credential
 
@@ -23,7 +23,7 @@ Legend: `[ ]` Pending · `[~]` Partial · `[x]` Complete (verified) · `[!]` Blo
 - [x] Merge · Split · Extract · Organize (reorder, rotate, duplicate, delete)
 - [x] Compress (honest sizes), Flatten, Repair
 - [x] Image → PDF, PDF → JPG/PNG/TXT, Text → PDF, Web page → PDF
-- [!] Office ↔ PDF — client + consent done; needs the conversion backend (`PAPERLY_API_BASE_URL`)
+- [!] Office ↔ PDF — client + consent done; needs the conversion backend (`PDFNOVA_API_BASE_URL`)
 - [x] Protect (AES-256), Unlock (valid password), Remove metadata
 - [x] True redaction (rasterized, verified) with find-and-mark
 - [x] Watermark, page numbers, header/footer, stamps (live preview)

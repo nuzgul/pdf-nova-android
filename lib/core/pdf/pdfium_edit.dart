@@ -7,7 +7,10 @@ import 'package:ffi/ffi.dart';
 import 'package:pdfium_dart/pdfium_dart.dart' as pd;
 import 'package:pdfrx/pdfrx.dart';
 
-import '../errors/paperly_failure.dart';
+import '../errors/pdf_nova_failure.dart';
+import '../fonts/bundled_fonts.dart';
+import 'arabic_shape.dart';
+import 'pdf_fonts.dart';
 import 'pdf_ops.dart';
 
 /// Direct PDFium edits on a copy of [path], saved as a new PDF (the source file is never written).
@@ -16,43 +19,50 @@ import 'pdf_ops.dart';
 /// isolate, so [edits] is executed *on that worker* via [PdfrxEntryFunctions.compute] — calling PDFium
 /// from any other isolate can hit those callbacks and abort the process. [edits] must therefore be a
 /// sendable closure that only captures plain data (strings, numbers, typed data, simple objects).
-Future<Uint8List> pdfiumEdit(String path, void Function(PdfiumEditor e) edits, {String? password, bool removeSecurity = false}) async {
+/// [fonts]: bundled faces for re-setting existing text in a matching font (default: [PdfFontPack.ready], the shared pack).
+Future<Uint8List> pdfiumEdit(String path, void Function(PdfiumEditor e) edits, {String? password, bool removeSecurity = false, PdfFontPack? fonts}) async =>
+    (await pdfiumEditResult(path, edits, password: password, removeSecurity: removeSecurity, fonts: fonts)).pdf;
+
+/// [pdfiumEdit] that also hands back what [edits] returns (sendable data only: the worker runs on another isolate,
+/// so nothing it captures is updated here), e.g. the [TextEdit] outcomes of [PdfiumPage.editText].
+Future<({Uint8List pdf, T result})> pdfiumEditResult<T>(String path, T Function(PdfiumEditor e) edits, {String? password, bool removeSecurity = false, PdfFontPack? fonts}) async {
+  fonts ??= await PdfFontPack.ready();
   final doc = await openForProcessing(path, password: password);
   try {
     final handle = await doc.useNativeDocumentHandle((h) => h);
-    await PdfrxEntryFunctions.instance.compute(_runOnWorker, (handle: handle, module: Pdfrx.pdfiumModulePath, edits: edits));
+    final result = await PdfrxEntryFunctions.instance.compute(_runOnWorker<T>, (handle: handle, module: Pdfrx.pdfiumModulePath, edits: edits, fonts: fonts));
     await doc.reloadPages();
-    return await doc.encodePdf(removeSecurity: removeSecurity);
+    return (pdf: await doc.encodePdf(removeSecurity: removeSecurity), result: result);
   } finally {
     await doc.dispose();
   }
 }
 
 /// Read-only PDFium access on the worker (e.g. list existing text objects). [read] must return sendable data.
-Future<T> pdfiumRead<T>(String path, T Function(PdfiumEditor e) read, {String? password}) async {
+Future<T> pdfiumRead<T>(String path, T Function(PdfiumEditor e) read, {String? password, PdfFontPack? fonts}) async {
   final doc = await openForProcessing(path, password: password);
   try {
     final handle = await doc.useNativeDocumentHandle((h) => h);
-    return await PdfrxEntryFunctions.instance.compute(_readOnWorker<T>, (handle: handle, module: Pdfrx.pdfiumModulePath, read: read));
+    return await PdfrxEntryFunctions.instance.compute(_readOnWorker<T>, (handle: handle, module: Pdfrx.pdfiumModulePath, read: read, fonts: fonts ?? PdfFontPack.cached));
   } finally {
     await doc.dispose();
   }
 }
 
-void _runOnWorker(({int handle, String? module, void Function(PdfiumEditor) edits}) m) {
+T _runOnWorker<T>(({int handle, String? module, T Function(PdfiumEditor) edits, PdfFontPack? fonts}) m) {
   final arena = Arena();
-  final editor = PdfiumEditor._(pd.getPdfium(modulePath: m.module), pd.FPDF_DOCUMENT.fromAddress(m.handle), arena);
+  final editor = PdfiumEditor._(pd.getPdfium(modulePath: m.module), pd.FPDF_DOCUMENT.fromAddress(m.handle), arena)..fonts = m.fonts;
   try {
-    m.edits(editor);
+    return m.edits(editor);
   } finally {
     editor._closeFonts();
     arena.releaseAll();
   }
 }
 
-T _readOnWorker<T>(({int handle, String? module, T Function(PdfiumEditor) read}) m) {
+T _readOnWorker<T>(({int handle, String? module, T Function(PdfiumEditor) read, PdfFontPack? fonts}) m) {
   final arena = Arena();
-  final editor = PdfiumEditor._(pd.getPdfium(modulePath: m.module), pd.FPDF_DOCUMENT.fromAddress(m.handle), arena);
+  final editor = PdfiumEditor._(pd.getPdfium(modulePath: m.module), pd.FPDF_DOCUMENT.fromAddress(m.handle), arena)..fonts = m.fonts;
   try {
     return m.read(editor);
   } finally {
@@ -66,6 +76,110 @@ class PdfTemplate {
   const PdfTemplate(this.handle, this.width, this.height);
   final int handle;
   final double width, height;
+}
+
+/// Geometry and font of a replacement for text object #[index] on [page] before it is applied (the editor's live
+/// preview / inspector): see [PdfiumPage.measureText]. Top-level so the worker closure captures only plain values.
+Future<TextMeasure> measureText(String path, int page, int index, String newText, {TextOverrides? overrides, String? password, PdfFontPack? fonts}) async {
+  fonts ??= await PdfFontPack.ready();
+  final ov = overrides;
+  return pdfiumRead(
+    path,
+    password: password,
+    fonts: fonts,
+    (e) => e.withPage(page, (p) => p.measureText(index, newText, overrides: ov)),
+  );
+}
+
+/// How a replacement wider than the original box is handled (SPEC §28): [expand] writes it at its natural width (it
+/// may run into free space to the right), [fit] scales the text matrix down to the box width (floor 85 %), [wrap]
+/// breaks it into lines one pitch apart. Other objects never move.
+enum TextFit { expand, fit, wrap }
+
+/// Inspector overrides for a replacement. [size] is the effective size wanted (points as displayed), [argb] the fill
+/// colour; [bold] / [italic] ask for another face of the family (which rules out reusing the original font program).
+class TextOverrides {
+  const TextOverrides({this.size, this.argb, this.bold, this.italic});
+  final double? size;
+  final int? argb;
+  final bool? bold, italic;
+  bool get isEmpty => size == null && argb == null && bold == null && italic == null;
+}
+
+/// Outcome of [PdfiumPage.editText]: [appended] when the replacement was written as new object(s) at the end of the
+/// page (the caller removes the original once all index-based edits are done), [lines] how many were written,
+/// [bounds] their page-space bounds, [resolution] which face they are in.
+class TextEdit {
+  const TextEdit(this.appended, this.resolution, this.bounds, {this.lines = 1});
+  final bool appended;
+  final FontResolution resolution;
+  final Rect bounds;
+  final int lines;
+  bool get ok => resolution.match != FontMatch.failed;
+  static const failed = TextEdit(false, FontResolution.failed, Rect.zero, lines: 0);
+}
+
+/// What [PdfiumPage.measureText] found out (view points of the displayed page): the natural [width] / line [height]
+/// of the new text in the resolved face, the [box] of the original, free room to the [spaceRight] of it on the same
+/// line and [spaceBelow] it, and the [linePitch] of the neighbouring line (null when the object has no neighbour)
+/// for wrapping. [resolution] tells the inspector which face the replacement will use.
+class TextMeasure {
+  const TextMeasure({required this.width, required this.height, required this.box, required this.resolution, required this.spaceRight, required this.spaceBelow, this.linePitch});
+  final double width, height;
+  final Rect box;
+  final FontResolution resolution;
+  final double spaceRight, spaceBelow;
+  final double? linePitch;
+  bool get fits => width <= box.width + .5;
+}
+
+/// [measureText] for a line recognised by OCR on a scanned page (Edit Text → Make text editable with OCR): the face and
+/// natural width [newText] would be written with by [PdfiumPage.applyRecognized]. The page is left as it was.
+Future<TextMeasure> measureRecognized(String path, int page, RecognizedLine line, String newText, {TextOverrides? overrides, String? password, PdfFontPack? fonts}) async {
+  fonts ??= await PdfFontPack.ready();
+  final ov = overrides;
+  return pdfiumRead(
+    path,
+    password: password,
+    fonts: fonts,
+    (e) => e.withPage(page, (p) => p.measureRecognized(line, newText, overrides: ov)),
+  );
+}
+
+enum LineAlign { left, center, right }
+
+/// One text line read by OCR from a page image, made editable (SPEC 15/16): where it is ([box], [baseline]; view
+/// points of the displayed page), how it looks as estimated from the scan ([size] in points, [bold], [serif], ink
+/// [argb]), the [paper] colour around it (the patch that covers it when edited), its [align]ment within its paragraph
+/// and its reading [order]. Plain data, so it can travel to the PDFium worker.
+class RecognizedLine {
+  const RecognizedLine({
+    required this.text,
+    required this.box,
+    required this.baseline,
+    required this.size,
+    this.argb = 0xFF000000,
+    this.paper = 0xFFFFFFFF,
+    this.bold = false,
+    this.serif = false,
+    this.rtl = false,
+    this.align = LineAlign.left,
+    this.order = 0,
+  });
+  final String text;
+  final Rect box;
+  final double baseline, size;
+  final int argb, paper;
+  final bool bold, serif, rtl;
+  final LineAlign align;
+  final int order;
+
+  /// The face the line is written in when its words allow it (the standard face of its class, or Noto Naskh).
+  String get family => rtl ? 'Noto Naskh Arabic' : (serif ? 'Times' : 'Helvetica');
+
+  RecognizedLine shifted(Offset d) => d == Offset.zero
+      ? this
+      : RecognizedLine(text: text, box: box.shift(d), baseline: baseline + d.dy, size: size, argb: argb, paper: paper, bold: bold, serif: serif, rtl: rtl, align: align, order: order);
 }
 
 final _rtlChar = RegExp(r'[֐-ࣿיִ-﷿ﹰ-﻿]');
@@ -99,6 +213,20 @@ List<(String, String)> _clusters(String s) {
     }
   }
   return out;
+}
+
+/// Whether [data] is a JPEG with an APP1 "Exif" segment (pure; unit tested).
+bool jpegHasExif(Uint8List data) {
+  if (data.length < 4 || data[0] != 0xFF || data[1] != 0xD8) return false;
+  var i = 2;
+  while (i + 10 < data.length && data[i] == 0xFF) {
+    final marker = data[i + 1];
+    if (marker == 0xDA || marker == 0xD9) return false; // image data starts: no more metadata segments
+    final size = (data[i + 2] << 8) | data[i + 3];
+    if (marker == 0xE1 && data[i + 4] == 0x45 && data[i + 5] == 0x78 && data[i + 6] == 0x69 && data[i + 7] == 0x66 && data[i + 8] == 0) return true;
+    i += 2 + size;
+  }
+  return false;
 }
 
 /// Page-space geometry: PDF user space, origin bottom-left, points, *unrotated* page.
@@ -175,15 +303,15 @@ class PdfiumPage {
   }
 
   /// BGRA image filling the view-space [box], turned [rotation] degrees clockwise about its centre.
-  void addViewImage(Uint8List bgra, int w, int h, Rect box, {double rotation = 0}) {
+  void addViewImage(Uint8List bgra, int w, int h, Rect box, {double rotation = 0, String? blendMode}) {
     // Image space is the unit square with its top row at y = 1.
     var m = Affine(box.width, 0, 0, -box.height, box.left, box.top + box.height);
     if (rotation != 0) m = m.then(Affine.rotationAbout(box.center, rotation));
-    _insertImage(bgra, w, h, m.then(viewToPage));
+    _insertImage(bgra, w, h, m.then(viewToPage), blendMode: blendMode);
   }
 
   /// Vector path given in view space (shapes, rotated bars). Null colours mean no stroke / no fill.
-  void addViewPath(List<(PathVerb, List<Offset>)> ops, {int? strokeArgb, double strokeWidth = 1, int? fillArgb}) {
+  void addViewPath(List<(PathVerb, List<Offset>)> ops, {int? strokeArgb, double strokeWidth = 1, int? fillArgb, String? blendMode}) {
     if (ops.isEmpty || (strokeArgb == null && fillArgb == null)) return;
     final lib = _e._lib;
     final v = viewToPage;
@@ -210,6 +338,7 @@ class PdfiumPage {
       lib.FPDFPageObj_SetLineJoin(obj, pd.FPDF_LINEJOIN_ROUND);
     }
     lib.FPDFPath_SetDrawMode(obj, fillArgb != null ? pd.FPDF_FILLMODE_WINDING : pd.FPDF_FILLMODE_NONE, strokeArgb != null ? 1 : 0);
+    if (blendMode != null) lib.FPDFPageObj_SetBlendMode(obj, _e._bytes(blendMode));
     lib.FPDFPage_InsertObject(handle, obj);
     dirty = true;
   }
@@ -219,15 +348,36 @@ class PdfiumPage {
   /// Resize pages: the page becomes [w]×[h] points (portrait/landscape follows the page as displayed) and its
   /// content is scaled to fit inside [margin], centred, proportions kept. Annotations (links, form fields) keep
   /// their old positions.
-  void fitInto(double w, double h, double margin) {
+  /// Makes the page [w]×[h] points. [orientation]: 0 follows the page, 1 portrait, 2 landscape. [scale]: 0 fits the
+  /// content inside [margin] keeping its proportions, 1 stretches it to fill, 2 keeps it at 100 % and centres it.
+  /// [zoom] multiplies the chosen scale; [ax] / [ay] (0–1, as displayed: 0 = left / top) anchor the content in the
+  /// space that is left (.5 = centred).
+  void fitInto(double w, double h, double margin, {int orientation = 0, int scale = 0, double zoom = 1, double ax = .5, double ay = .5}) {
     final lib = _e._lib;
-    final landscape = (rotation.isOdd ? height : width) > (rotation.isOdd ? width : height);
+    final landscape = switch (orientation) {
+      1 => false,
+      2 => true,
+      _ => (rotation.isOdd ? height : width) > (rotation.isOdd ? width : height),
+    };
     var (tw, th) = landscape == (w > h) ? (w, h) : (h, w); // target as displayed
     if (rotation.isOdd) (tw, th) = (th, tw); // the page's own (unrotated) axes
-    final s = math.min((tw - 2 * margin) / width, (th - 2 * margin) / height);
-    final dx = (tw - width * s) / 2 - origin.dx * s, dy = (th - height * s) / 2 - origin.dy * s;
+    final fit = math.min((tw - 2 * margin) / width, (th - 2 * margin) / height);
+    final (bx, by) = switch (scale) {
+      1 => ((tw - 2 * margin) / width, (th - 2 * margin) / height),
+      2 => (1.0, 1.0),
+      _ => (fit, fit),
+    };
+    final sx = bx * zoom, sy = by * zoom;
+    // The anchor in the page's own axes (x from the left, y from the bottom), whatever its rotation.
+    final (px, py) = switch (rotation % 4) {
+      1 => (ay, ax),
+      2 => (1 - ax, ay),
+      3 => (1 - ay, 1 - ax),
+      _ => (ax, 1 - ay),
+    };
+    final dx = margin + (tw - 2 * margin - width * sx) * px - origin.dx * sx, dy = margin + (th - 2 * margin - height * sy) * py - origin.dy * sy;
     for (var i = 0; i < lib.FPDFPage_CountObjects(handle); i++) {
-      lib.FPDFPageObj_Transform(lib.FPDFPage_GetObject(handle, i), s, 0, 0, s, dx, dy);
+      lib.FPDFPageObj_Transform(lib.FPDFPage_GetObject(handle, i), sx, 0, 0, sy, dx, dy);
     }
     lib.FPDFPage_SetMediaBox(handle, 0, 0, tw, th);
     lib.FPDFPage_SetCropBox(handle, 0, 0, tw, th);
@@ -264,6 +414,32 @@ class PdfiumPage {
   }
 
   /// Pictures drawn on this page at their own resolution, as BGRA (smaller than [minSide] px on a side skipped).
+  /// JPEG pictures on this page that carry EXIF data (camera model, GPS position, capture time): the raw stream
+  /// starts a JPEG and has an APP1 "Exif" segment. With [strip], each is re-embedded from its decoded pixels, which
+  /// leaves the EXIF block out (the file may grow). Returns how many were found.
+  int exifImages({bool strip = false}) {
+    final lib = _e._lib;
+    var n = 0;
+    for (var i = 0; i < lib.FPDFPage_CountObjects(handle); i++) {
+      final obj = lib.FPDFPage_GetObject(handle, i);
+      if (lib.FPDFPageObj_GetType(obj) != pd.FPDF_PAGEOBJ_IMAGE) continue;
+      final len = lib.FPDFImageObj_GetImageDataRaw(obj, ffi.nullptr, 0);
+      if (len < 16) continue;
+      final buf = _e._arenaAlloc<ffi.Uint8>(len);
+      lib.FPDFImageObj_GetImageDataRaw(obj, buf.cast(), len);
+      if (!jpegHasExif(buf.asTypedList(len))) continue;
+      n++;
+      if (!strip) continue;
+      final bmp = lib.FPDFImageObj_GetBitmap(obj);
+      if (bmp == ffi.nullptr) continue;
+      final pages = _e._arenaAlloc<pd.FPDF_PAGE>(1)..value = handle;
+      lib.FPDFImageObj_SetBitmap(pages, 1, obj, bmp);
+      lib.FPDFBitmap_Destroy(bmp);
+      dirty = true;
+    }
+    return n;
+  }
+
   List<({Uint8List bgra, int w, int h})> images({int minSide = 24}) {
     final lib = _e._lib;
     final out = <({Uint8List bgra, int w, int h})>[];
@@ -275,7 +451,9 @@ class PdfiumPage {
         }
       }
       if (type != pd.FPDF_PAGEOBJ_IMAGE) return;
-      final bmp = lib.FPDFImageObj_GetBitmap(obj);
+      // With its /SMask or /Mask applied: FPDFImageObj_GetBitmap alone returns the colour data of a transparent logo or
+      // signature without its mask, so it came out as a filled (often black) rectangle.
+      final bmp = (depth == 0 ? _maskedBitmap(obj, 16000000, native: true) : null) ?? lib.FPDFImageObj_GetBitmap(obj);
       if (bmp == ffi.nullptr) return;
       try {
         final w = lib.FPDFBitmap_GetWidth(bmp), h = lib.FPDFBitmap_GetHeight(bmp), stride = lib.FPDFBitmap_GetStride(bmp);
@@ -361,13 +539,14 @@ class PdfiumPage {
   /// picture goes this way), at about its own resolution; null when it is rotated. FPDFImageObj_GetRenderedBitmap
   /// renders one pixel per point of the image matrix, so the matrix is scaled up while rendering (this is a
   /// read-only copy of the document) and put back afterwards.
-  pd.FPDF_BITMAP? _maskedBitmap(pd.FPDF_PAGEOBJECT obj, int maxPixels) {
+  /// [native]: exactly the picture's own pixel size (extraction); otherwise never below one pixel per point.
+  pd.FPDF_BITMAP? _maskedBitmap(pd.FPDF_PAGEOBJECT obj, int maxPixels, {bool native = false}) {
     final lib = _e._lib;
     final m = _e._matrix(obj);
     if (m.b.abs() > 1e-3 || m.c.abs() > 1e-3 || m.a <= 0 || m.d <= 0) return null;
     final px = _e._arenaAlloc<ffi.UnsignedInt>(2);
     if (lib.FPDFImageObj_GetImagePixelSize(obj, px, px + 1) == 0 || px[0] < 2 || px[1] < 2) return null;
-    var k = math.max(1.0, px[0] / m.a);
+    var k = native ? px[0] / m.a : math.max(1.0, px[0] / m.a);
     k = math.min(k, math.sqrt(maxPixels / (m.a * m.d))); // stay within the pixel budget
     _e._setMatrix(obj, Affine(m.a * k, 0, 0, m.d * k, m.e, m.f));
     try {
@@ -494,7 +673,7 @@ class PdfiumPage {
     ].where((r) => r.width >= minSide && r.height >= minSide).toList();
   }
 
-  void _insertImage(Uint8List bgra, int w, int h, Affine m) {
+  void _insertImage(Uint8List bgra, int w, int h, Affine m, {String? blendMode}) {
     final lib = _e._lib;
     final buf = _e._arenaAlloc<ffi.Uint8>(bgra.length);
     buf.asTypedList(bgra.length).setAll(0, bgra);
@@ -504,6 +683,7 @@ class PdfiumPage {
     lib.FPDFImageObj_SetBitmap(pages, 1, obj, bmp);
     lib.FPDFBitmap_Destroy(bmp);
     _e._setMatrix(obj, m);
+    if (blendMode != null) lib.FPDFPageObj_SetBlendMode(obj, _e._bytes(blendMode));
     lib.FPDFPage_InsertObject(handle, obj);
     dirty = true;
   }
@@ -563,7 +743,7 @@ class PdfiumPage {
     if (text.isEmpty) return;
     final lib = _e._lib;
     final font = arabic ? _e._arabicFont : _e._latinFont;
-    if (font == ffi.nullptr) throw const PaperlyFailure(FailureKind.processingFailed, detail: 'font');
+    if (font == ffi.nullptr) throw const PdfNovaFailure(FailureKind.processingFailed, detail: 'font');
     final obj = lib.FPDFPageObj_CreateTextObj(_e.doc, font, size);
     lib.FPDFText_SetText(obj, _e._wide(text));
     lib.FPDFPageObj_SetFillColor(obj, (argb >> 16) & 0xff, (argb >> 8) & 0xff, argb & 0xff, (argb >> 24) & 0xff);
@@ -653,6 +833,7 @@ class PdfiumPage {
     final lib = _e._lib;
     final textPage = lib.FPDFText_LoadPage(handle);
     try {
+      final ti = _TextIndex(_e, textPage);
       final n = lib.FPDFPage_CountObjects(handle);
       final out = <PdfTextObject>[];
       for (var i = 0; i < n; i++) {
@@ -660,9 +841,7 @@ class PdfiumPage {
         if (lib.FPDFPageObj_GetType(obj) != pd.FPDF_PAGEOBJ_TEXT) continue;
         final text = _e._objText(obj, textPage);
         if (text.isEmpty) continue;
-        final st = _e._textStyle(obj);
-        final m = _e._matrix(obj);
-        out.add(PdfTextObject(i, text, _e._bounds(obj), st.size, fontName: st.name, traits: st.traits, argb: st.argb, effectiveSize: st.size * math.sqrt(m.c * m.c + m.d * m.d)));
+        out.add(PdfTextObject(i, text, _e._bounds(obj), _e._textStyle(obj, ti)));
       }
       return out;
     } finally {
@@ -677,9 +856,10 @@ class PdfiumPage {
     final lib = _e._lib;
     final tp = lib.FPDFText_LoadPage(handle);
     try {
+      final ti = _TextIndex(_e, tp);
       final n = lib.FPDFText_CountChars(tp);
       final r = _e._arenaAlloc<pd.FS_RECTF>(1);
-      final styles = <int, ({double size, int argb, String name, FontTraits traits})>{};
+      final styles = <int, PdfFontDescriptor>{};
       final out = <PdfTextObject>[];
       final buf = StringBuffer();
       Rect? box, last;
@@ -687,10 +867,7 @@ class PdfiumPage {
       var size = 0.0;
       void flush() {
         final t = buf.toString().trimRight();
-        if (t.trim().isNotEmpty && box != null && style != null) {
-          final st = styles[style]!;
-          out.add(PdfTextObject(-1, t, box!, st.size, fontName: st.name, traits: st.traits, argb: st.argb, effectiveSize: size));
-        }
+        if (t.trim().isNotEmpty && box != null && style != null) out.add(PdfTextObject(-1, t, box!, styles[style]!));
         buf.clear();
         box = last = null;
         style = null;
@@ -712,13 +889,13 @@ class PdfiumPage {
         if (c.width <= 0 && c.height <= 0) continue;
         final obj = lib.FPDFText_GetTextObject(tp, i);
         final key = obj == ffi.nullptr ? (style ?? 0) : obj.address;
-        styles.putIfAbsent(key, () => obj == ffi.nullptr ? (size: 11, argb: 0xFF000000, name: '', traits: const FontTraits('sans', false, false)) : _e._textStyle(obj));
+        styles.putIfAbsent(key, () => obj == ffi.nullptr ? const PdfFontDescriptor(size: 11, effectiveSize: 11) : _e._textStyle(obj, ti));
         final s = lib.FPDFText_GetFontSize(tp, i);
         if (last != null) {
           final st = styles[key]!, prev = styles[style]!;
           final gap = math.max(c.left - last!.right, last!.left - c.right); // either direction: Arabic runs right to left
           final sameLine = (c.center.dy - last!.center.dy).abs() < math.max(c.height, last!.height) * .5;
-          final sameStyle = key == style || (st.name == prev.name && st.argb == prev.argb && (s - size).abs() < .6);
+          final sameStyle = key == style || (st.baseFont == prev.baseFont && st.fillArgb == prev.fillArgb && (s - size).abs() < .6);
           if (!sameLine || gap > math.max(s, size) * .9 || !sameStyle) flush();
         }
         if (buf.isEmpty) size = s;
@@ -734,32 +911,400 @@ class PdfiumPage {
     }
   }
 
-  /// Replaces the text of object #[index] (edit existing text).
-  /// If [newText] only reuses characters the object already shows, the original (often subset) font is kept
-  /// untouched. Otherwise those glyphs may be missing from the subset, so the text is redrawn with the closest
-  /// available font (same family class sans/serif/mono, weight and slant) at the same size, colour, render mode
-  /// and matrix, appended as a new object, and this returns true: the caller must then remove the original
-  /// object (after all index-based edits on the page).
-  bool replaceText(int index, String newText) {
+  /// Replaces the text of object #[index] (edit existing text) in a face that matches the original: [editText] with
+  /// just the outcome the index-based callers need. Returns true when the replacement was appended as new object(s)
+  /// and the caller must remove the original (after all index-based edits on the page); false when the object was
+  /// changed in place, or when nothing could write the text (the object is then untouched).
+  bool replaceText(int index, String newText, {TextFit fit = TextFit.expand, TextOverrides? overrides}) => editText(index, newText, fit: fit, overrides: overrides).appended;
+
+  /// Re-sets text object #[index] to [newText] keeping its look (SPEC §24–29): size, colour, render mode, matrix
+  /// (position, rotation, skew), letter / word spacing, and a face chosen in this order, each step verified by reading
+  /// the text back through PDFium (a font that cannot encode a character writes glyph 0 and still reports success):
+  ///  (a) the object's own font program when every new rune is drawn with that font somewhere on the page (a subset
+  ///      lacks the others) or the font is not embedded, and its licence allows editing (OS/2 fsType) — in place;
+  ///  (b) the matching standard-14 face for the Helvetica / Arial, Times and Courier classes (WinAnsi text), which is
+  ///      what PDFium renders a non-embedded original with anyway;
+  ///  (c) the bundled metric-compatible face of the family (Arial → Liberation Sans, Calibri → Carlito, …);
+  ///  (d) the nearest bundled face by class, weight and slant;
+  ///  (e) full Inter / Noto Naskh for text outside the bundled Latin subsets; Arabic is shaped to presentation forms
+  ///      and written in visual order, PDFium having no shaper.
+  /// Spacing: FPDFPage_GenerateContent drops Tc / Tw from every text object of a regenerated page, so a replacement
+  /// of letter-spaced text is written one object per glyph at the positions the spacing dictates (and [withPage]
+  /// does the same for untouched spaced objects before regenerating). Trade-off: such headings become one object per
+  /// letter — the editor then lists them letter by letter and the stream grows — but they keep their look, which
+  /// readers would otherwise lose silently.
+  /// [fit] / [overrides] as documented on their types; [maxWidth] (page points) bounds wrapped lines, default the
+  /// original box; [linePitch] (page points) is the wrap pitch, default 1.2 × the effective size. Other objects never
+  /// move. Returns [TextEdit.failed] when no face could write the text.
+  TextEdit editText(int index, String newText, {TextFit fit = TextFit.expand, TextOverrides? overrides, double? maxWidth, double? linePitch}) {
     final lib = _e._lib;
     final obj = lib.FPDFPage_GetObject(handle, index);
-    if (obj == ffi.nullptr || lib.FPDFPageObj_GetType(obj) != pd.FPDF_PAGEOBJ_TEXT) return false;
-    final textPage = lib.FPDFText_LoadPage(handle);
-    final old = _e._objText(obj, textPage).runes.toSet();
-    lib.FPDFText_ClosePage(textPage);
+    if (obj == ffi.nullptr || lib.FPDFPageObj_GetType(obj) != pd.FPDF_PAGEOBJ_TEXT || newText.trim().isEmpty) return TextEdit.failed;
+    final (st, oldText, coverage) = _inspect(obj);
+    final ov = overrides ?? const TextOverrides();
+    final bold = ov.bold ?? st.bold, italic = ov.italic ?? st.italic;
+    final argb = ov.argb ?? st.fillArgb;
+    final m0 = _e._matrix(obj);
+    final k = ov.size == null || st.effectiveSize <= 0 ? 1.0 : ov.size! / st.effectiveSize;
+    final box = _e._bounds(obj);
+    final sx = math.sqrt(m0.a * m0.a + m0.b * m0.b), sy = math.sqrt(m0.c * m0.c + m0.d * m0.d);
+    final pitch = linePitch ?? st.effectiveSize * k * 1.2; // a size override changes the pitch with it
     dirty = true;
-    if (newText.runes.every((r) => r == 0x20 || old.contains(r)) && lib.FPDFText_SetText(obj, _e._wide(newText)) != 0) return false;
-    final st = _e._textStyle(obj);
-    final pick = _e._pickFont(newText, family: st.traits.family, bold: st.traits.bold, italic: st.traits.italic);
-    final n = lib.FPDFPageObj_CreateTextObj(_e.doc, pick.font, st.size);
-    lib.FPDFText_SetText(n, _e._wide(newText));
-    final a = st.argb;
-    lib.FPDFPageObj_SetFillColor(n, (a >> 16) & 0xff, (a >> 8) & 0xff, a & 0xff, (a >> 24) & 0xff);
-    lib.FPDFTextObj_SetTextRenderMode(n, lib.FPDFTextObj_GetTextRenderMode(obj)); // invisible OCR layers stay invisible
-    final m = _e._matrix(obj);
-    _e._setMatrix(n, pick.fakeItalic ? Affine.skewX(.21).then(m) : m);
-    lib.FPDFPage_InsertObject(handle, n);
-    return true;
+    for (final face in _e._candidates(st, newText, bold: bold, italic: italic, allowOwn: bold == st.bold && italic == st.italic, coverage: coverage)) {
+      if (face.own && fit != TextFit.wrap && !st.hasSpacing) {
+        // One line in its own font: change the object itself (keeps its z-order).
+        if (lib.FPDFText_SetText(obj, _e._wide(newText)) != 0 && _verify([obj], newText)) {
+          var m = _scaled(m0, k);
+          _e._setMatrix(obj, m);
+          if (fit == TextFit.fit) {
+            final w = _e._bounds(obj).width;
+            if (w > box.width + .5) _e._setMatrix(obj, m = _scaled(m, math.max(.85, box.width / w)));
+          }
+          if (argb != st.fillArgb) _e._fill(obj, argb);
+          return TextEdit(false, face.resolution, _e._bounds(obj));
+        }
+        lib.FPDFText_SetText(obj, _e._wide(oldText)); // best effort: a broken object goes with the original once a fallback is appended
+        continue; // the same font cannot write it as a new object either
+      }
+      final lines = fit == TextFit.wrap && sx * k > 0 ? _wrap(face, st, newText, (maxWidth ?? box.width) / (sx * k)) : [newText];
+      var m = _scaled(m0, k);
+      if (fit == TextFit.fit) {
+        final w = _advance(face, st, newText) * sx * k;
+        if (w > box.width + .5) m = _scaled(m, math.max(.85, box.width / w));
+      }
+      final made = <pd.FPDF_PAGEOBJECT>[];
+      for (final (n, line) in lines.indexed) {
+        // Line n sits n pitches down the matrix's vertical direction.
+        final lm = n == 0 || sy <= 0 ? m : Affine(m.a, m.b, m.c, m.d, m.e - n * pitch * m0.c / sy, m.f - n * pitch * m0.d / sy);
+        if (st.hasSpacing && !face.shape) {
+          made.addAll(_glyphObjects(face, st, line, lm, argb, obj));
+        } else {
+          made.add(_textObj(face, st, line, lm, argb, obj));
+        }
+      }
+      for (final o in made) {
+        lib.FPDFPage_InsertObject(handle, o);
+      }
+      if (made.isNotEmpty && _verify(made, lines.join(), hide: obj, hideIndex: index)) {
+        return TextEdit(true, face.resolution, made.map(_e._bounds).reduce((a, b) => a.expandToInclude(b)), lines: lines.length);
+      }
+      _discard(made);
+    }
+    return TextEdit.failed;
+  }
+
+  /// Geometry and face of a replacement for text object #[index] before anything is written (live preview and the
+  /// inspector's font notice): the natural width of [newText] in the face [editText] would pick, the original box,
+  /// free room to its right on the same line and below it, and the pitch of the nearest line. View points. The page
+  /// is left as it was.
+  TextMeasure measureText(int index, String newText, {TextOverrides? overrides}) {
+    final lib = _e._lib;
+    final obj = lib.FPDFPage_GetObject(handle, index);
+    if (obj == ffi.nullptr || lib.FPDFPageObj_GetType(obj) != pd.FPDF_PAGEOBJ_TEXT) {
+      return const TextMeasure(width: 0, height: 0, box: Rect.zero, resolution: FontResolution.failed, spaceRight: 0, spaceBelow: 0);
+    }
+    final (st, _, coverage) = _inspect(obj);
+    final ov = overrides ?? const TextOverrides();
+    final bold = ov.bold ?? st.bold, italic = ov.italic ?? st.italic;
+    final k = ov.size == null || st.effectiveSize <= 0 ? 1.0 : ov.size! / st.effectiveSize;
+    final sx = math.sqrt(st.a * st.a + st.b * st.b), sy = math.sqrt(st.c * st.c + st.d * st.d);
+    var res = FontResolution.failed;
+    var adv = 0.0;
+    if (newText.trim().isNotEmpty) {
+      for (final face in _e._candidates(st, newText, bold: bold, italic: italic, allowOwn: bold == st.bold && italic == st.italic, coverage: coverage)) {
+        final o = _textObj(face, st, newText, Affine(st.a, st.b, st.c, st.d, st.e, st.f), st.fillArgb, obj);
+        lib.FPDFPage_InsertObject(handle, o);
+        final ok = _verify([o], newText, hide: obj, hideIndex: index);
+        _discard([o]);
+        if (ok) {
+          res = face.resolution;
+          adv = _advance(face, st, newText);
+          break;
+        }
+      }
+    }
+    final box = rectToView(_e._bounds(obj));
+    final others = [
+      for (final o in textObjects())
+        if (o.index != index) rectToView(o.bounds),
+    ];
+    final viewW = rotation.isOdd ? height : width, viewH = rotation.isOdd ? width : height;
+    bool overlapsX(Rect r) => r.left < box.right && r.right > box.left;
+    final right = [
+      for (final r in others)
+        if ((r.center.dy - box.center.dy).abs() < box.height / 2 && r.left >= box.right - 1) r.left,
+    ];
+    final below = [
+      for (final r in others)
+        if (r.top >= box.bottom - 1 && overlapsX(r)) r,
+    ];
+    final above = [
+      for (final r in others)
+        if (r.bottom <= box.top + 1 && overlapsX(r)) r,
+    ];
+    final pitches = [for (final r in below) r.bottom - box.bottom, for (final r in above) box.bottom - r.bottom].where((p) => p > 1).toList();
+    return TextMeasure(
+      width: adv * sx * k,
+      height: (st.ascent - st.descent) * sy * k,
+      box: box,
+      resolution: res,
+      spaceRight: (right.isEmpty ? viewW : right.reduce(math.min)) - box.right,
+      spaceBelow: (below.isEmpty ? viewH : below.map((r) => r.top).reduce(math.min)) - box.bottom,
+      linePitch: pitches.isEmpty ? null : pitches.reduce(math.min),
+    );
+  }
+
+  /// The style a recognised line is written in: the standard face of its class (Helvetica / Times, metric-compatible
+  /// with Arial / Times New Roman), which the face chain of [editText] widens to the bundled Liberation faces for Latin
+  /// text outside WinAnsi and to Noto Naskh (shaped, visual order) for Arabic.
+  static PdfFontDescriptor _recognizedStyle(RecognizedLine l) => PdfFontDescriptor(
+    baseFont: l.serif ? (l.bold ? 'Times-Bold' : 'Times-Roman') : (l.bold ? 'Helvetica-Bold' : 'Helvetica'),
+    family: l.serif ? 'Times' : 'Helvetica',
+    genericClass: l.serif ? 'serif' : 'sans',
+    bold: l.bold,
+    weight: l.bold ? 700 : 400,
+    size: l.size,
+    effectiveSize: l.size,
+    fillArgb: l.argb | 0xFF000000,
+  );
+
+  /// First face that verifiably writes [text] in [st], with its natural advance (text space at [st]'s size).
+  (_Face, double)? _recognizedFace(PdfFontDescriptor st, String text, {required bool bold, required bool italic}) {
+    for (final face in _e._candidates(st, text, bold: bold, italic: italic, allowOwn: false)) {
+      final o = _textObj(face, st, text, Affine.identity, st.fillArgb, null);
+      _e._lib.FPDFPage_InsertObject(handle, o);
+      final ok = _verify([o], text);
+      _discard([o]);
+      if (ok) return (face, _advance(face, st, text));
+    }
+    return null;
+  }
+
+  /// Horizontal scale that makes the line's own words, in the face they are written in, as wide as the scan shows them
+  /// (bounded to 0.8–1.25 so a poor face guess doesn't distort glyphs). Replacements keep it.
+  double _recognizedScale(RecognizedLine l, PdfFontDescriptor st) {
+    final r = _recognizedFace(st, l.text, bold: l.bold, italic: false);
+    if (r == null || r.$2 <= 0) return 1;
+    return (l.box.width / r.$2).clamp(.8, 1.25).toDouble();
+  }
+
+  /// [measureText] for a recognised [line]: natural width of [newText] (view points) in the face [applyRecognized]
+  /// would use, the line's box, and the free room to the page's edges.
+  TextMeasure measureRecognized(RecognizedLine line, String newText, {TextOverrides? overrides}) {
+    final ov = overrides ?? const TextOverrides();
+    final st = _recognizedStyle(line);
+    final k = ov.size == null || line.size <= 0 ? 1.0 : ov.size! / line.size;
+    final hs = _recognizedScale(line, st);
+    final r = newText.trim().isEmpty ? null : _recognizedFace(st, newText, bold: ov.bold ?? line.bold, italic: ov.italic ?? false);
+    final viewW = rotation.isOdd ? height : width, viewH = rotation.isOdd ? width : height;
+    return TextMeasure(
+      width: (r?.$2 ?? 0) * hs * k,
+      height: line.size * k * 1.2,
+      box: line.box,
+      resolution: r?.$1.resolution ?? FontResolution.failed,
+      spaceRight: viewW - line.box.right,
+      spaceBelow: viewH - line.box.bottom,
+    );
+  }
+
+  /// Applies an edit of a recognised (OCR) line (SPEC 15/19). The scan image is never touched: the [line]'s box is
+  /// covered with a patch of the paper colour sampled around it, then — unless [delete] — [text] (the line's own words
+  /// when null: a move or restyle) is written in the line's estimated style at its place shifted by [delta], anchored
+  /// the way the line was aligned. Words of an invisible OCR text layer (a Searchable PDF) under the line are removed so
+  /// search finds the new words, not the old ones. Nothing happens when nothing changed. Returns the write outcome
+  /// ([TextEdit.failed] when nothing was written; the patch is drawn anyway).
+  TextEdit applyRecognized(RecognizedLine line, {String? text, Offset delta = Offset.zero, bool delete = false, TextFit fit = TextFit.fit, TextOverrides? overrides}) {
+    final ov = overrides ?? const TextOverrides();
+    if (text == null && delta == Offset.zero && !delete && ov.isEmpty) return TextEdit.failed;
+    final lib = _e._lib;
+    final stale = [
+      for (final o in textObjects())
+        if (o.style.renderMode == 3 && line.box.contains(rectToView(o.bounds).center)) o.index,
+    ];
+    for (final i in stale.reversed) {
+      removeObject(i);
+    }
+    // A hair wider than the box: OCR boxes hug the glyphs, and the anti-aliased edge of the ink lies just outside.
+    final pad = math.min(1.5, line.size * .08);
+    addRect(rectFromView(line.box.inflate(pad)), line.paper | 0xFF000000);
+    if (delete) return TextEdit.failed;
+    final l = line.shifted(delta);
+    final words = text ?? line.text;
+    final st = _recognizedStyle(line);
+    final k = ov.size == null || line.size <= 0 ? 1.0 : ov.size! / line.size;
+    final hs = _recognizedScale(line, st);
+    final argb = (ov.argb ?? line.argb) | 0xFF000000;
+    final r = _recognizedFace(st, words, bold: ov.bold ?? line.bold, italic: ov.italic ?? false);
+    if (r == null) return TextEdit.failed;
+    final face = r.$1;
+    final lines = fit == TextFit.wrap ? _wrap(face, st, words, l.box.width / (hs * k)) : [words];
+    var f = 1.0;
+    if (fit == TextFit.fit) {
+      final w = r.$2 * hs * k;
+      if (w > l.box.width + .5) f = math.max(.85, l.box.width / w);
+    }
+    final made = <pd.FPDF_PAGEOBJECT>[];
+    for (final (n, s) in lines.indexed) {
+      final w = _advance(face, st, s) * hs * k * f;
+      final x = switch (l.align) {
+        LineAlign.left => l.box.left,
+        LineAlign.center => l.box.center.dx - w / 2,
+        LineAlign.right => l.box.right - w,
+      };
+      // glyph space (y up) → view (y down) on the baseline, n line pitches down → page
+      final o = _textObj(face, st, s, Affine(hs * k * f, 0, 0, -k * f, x, l.baseline + n * line.size * k * 1.2).then(viewToPage), argb, null);
+      lib.FPDFPage_InsertObject(handle, o);
+      made.add(o);
+    }
+    dirty = true;
+    if (_verify(made, lines.join())) return TextEdit(true, face.resolution, made.map(_e._bounds).reduce((a, b) => a.expandToInclude(b)), lines: lines.length);
+    _discard(made);
+    return TextEdit.failed;
+  }
+
+  /// Style, current text and the page-wide rune coverage of the font of [obj].
+  (PdfFontDescriptor, String, Set<int>?) _inspect(pd.FPDF_PAGEOBJECT obj) {
+    final lib = _e._lib;
+    final tp = lib.FPDFText_LoadPage(handle);
+    try {
+      final ti = _TextIndex(_e, tp);
+      final st = _e._textStyle(obj, ti);
+      return (st, _e._objText(obj, tp), ti.runes[st.fontHandle]);
+    } finally {
+      lib.FPDFText_ClosePage(tp);
+    }
+  }
+
+  static Affine _scaled(Affine m, double k) => k == 1 ? m : Affine(m.a * k, m.b * k, m.c * k, m.d * k, m.e, m.f);
+
+  /// A new text object in [face] at [st]'s size, paint and render mode (copied from [like], else filled) with matrix [m].
+  pd.FPDF_PAGEOBJECT _textObj(_Face face, PdfFontDescriptor st, String text, Affine m, int argb, pd.FPDF_PAGEOBJECT? like) {
+    final lib = _e._lib;
+    final n = lib.FPDFPageObj_CreateTextObj(_e.doc, face.font, st.size);
+    lib.FPDFText_SetText(n, _e._wide(face.shape ? visualOrder(shapeArabic(text)) : text));
+    _e._fill(n, argb);
+    if (like != null) lib.FPDFTextObj_SetTextRenderMode(n, lib.FPDFTextObj_GetTextRenderMode(like)); // invisible OCR layers stay invisible
+    if (st.stroked) {
+      final s = st.strokeArgb ?? argb;
+      lib.FPDFPageObj_SetStrokeColor(n, (s >> 16) & 0xff, (s >> 8) & 0xff, s & 0xff, (s >> 24) & 0xff);
+      lib.FPDFPageObj_SetStrokeWidth(n, st.strokeWidth);
+    }
+    _e._setMatrix(n, face.fakeItalic ? Affine.skewX(.21).then(m) : m);
+    return n;
+  }
+
+  /// One text object per glyph of [line], each at the advance the original's Tc / Tw dictate (text space along the
+  /// baseline, mapped through [m]), so the letter spacing survives content regeneration. Whitespace draws nothing.
+  List<pd.FPDF_PAGEOBJECT> _glyphObjects(_Face face, PdfFontDescriptor st, String line, Affine m, int argb, pd.FPDF_PAGEOBJECT like) {
+    final sx = math.sqrt(st.a * st.a + st.b * st.b);
+    final tc = sx > 0 ? st.charSpacing / sx : 0.0, tw = sx > 0 ? st.wordSpacing / sx : 0.0;
+    final out = <pd.FPDF_PAGEOBJECT>[];
+    var x = 0.0;
+    for (final r in line.runes) {
+      if (r != 32 && r != 0xA0) out.add(_textObj(face, st, String.fromCharCode(r), Affine(m.a, m.b, m.c, m.d, m.e + m.a * x, m.f + m.b * x), argb, like));
+      x += _e._glyphWidth(face.font, r, st.size) + tc + (r == 32 ? tw : 0);
+    }
+    return out;
+  }
+
+  /// Advance of [text] in [face] at [st]'s size, text-space units (× the matrix's horizontal scale = page points),
+  /// including the original's letter / word spacing when known.
+  double _advance(_Face face, PdfFontDescriptor st, String text) {
+    final sx = math.sqrt(st.a * st.a + st.b * st.b);
+    final tc = st.hasSpacing && sx > 0 ? st.charSpacing / sx : 0.0, tw = st.hasSpacing && sx > 0 ? st.wordSpacing / sx : 0.0;
+    var x = 0.0;
+    for (final r in (face.shape ? shapeArabic(text) : text).runes) {
+      x += _e._glyphWidth(face.font, r, st.size) + tc + (r == 32 ? tw : 0);
+    }
+    return x;
+  }
+
+  /// Greedy word wrap of [text] to [maxAdvance] text-space units; explicit line breaks are kept.
+  List<String> _wrap(_Face face, PdfFontDescriptor st, String text, double maxAdvance) {
+    final out = <String>[];
+    for (final para in text.split('\n')) {
+      var line = '';
+      for (final word in para.split(' ')) {
+        if (word.isEmpty) continue;
+        final t = line.isEmpty ? word : '$line $word';
+        if (line.isNotEmpty && _advance(face, st, t) > maxAdvance) {
+          out.add(line);
+          line = word;
+        } else {
+          line = t;
+        }
+      }
+      if (line.isNotEmpty) out.add(line);
+    }
+    return out.isEmpty ? [text] : out;
+  }
+
+  /// Reads [objs] back through a fresh text page: what PDFium extracts must be [intended] (whitespace and Arabic
+  /// presentation forms aside). Catches fonts that silently wrote glyph 0 for characters they cannot encode and
+  /// Arabic written in the wrong order. [hide] (at [hideIndex]) is taken off the page meanwhile: PDFium drops a text
+  /// object that duplicates the one before it, which a replacement drawn over its original would be.
+  bool _verify(List<pd.FPDF_PAGEOBJECT> objs, String intended, {pd.FPDF_PAGEOBJECT? hide, int hideIndex = 0}) {
+    final lib = _e._lib;
+    final hidden = hide != null && lib.FPDFPage_RemoveObject(handle, hide) != 0;
+    final tp = lib.FPDFText_LoadPage(handle);
+    try {
+      return _canon(objs.map((o) => _e._objText(o, tp)).join()) == _canon(intended);
+    } finally {
+      lib.FPDFText_ClosePage(tp);
+      if (hidden) lib.FPDFPage_InsertObjectAtIndex(handle, hide, hideIndex);
+    }
+  }
+
+  /// Yeh, alef maksura and Farsi yeh are one letter here: Noto Naskh draws their joined forms with shared glyphs, and
+  /// PDFium extracts the yeh of a shaped word as Farsi yeh (ی), so "يرجى" reads back as "یرجی".
+  static String _canon(String s) => unshapeArabic(s).replaceAll(RegExp('[ىی]'), 'ي').replaceAll(RegExp(r'\s'), '');
+
+  void _discard(List<pd.FPDF_PAGEOBJECT> objs) {
+    for (final o in objs) {
+      if (_e._lib.FPDFPage_RemoveObject(handle, o) != 0) _e._lib.FPDFPageObj_Destroy(o);
+    }
+  }
+
+  /// Before the content stream is regenerated: text objects whose letter / word spacing (Tc / Tw, which the generator
+  /// does not write) was inferred are split into one object per glyph at the measured origins, so spaced headings keep
+  /// their look after any edit on the page. See [editText] for the trade-off.
+  void _preserveSpacing() {
+    final lib = _e._lib;
+    final tp = lib.FPDFText_LoadPage(handle);
+    final victims = <(int, pd.FPDF_PAGEOBJECT, PdfFontDescriptor, List<(int, double, double)>)>[];
+    try {
+      final ti = _TextIndex(_e, tp);
+      for (var i = 0; i < lib.FPDFPage_CountObjects(handle); i++) {
+        final obj = lib.FPDFPage_GetObject(handle, i);
+        if (lib.FPDFPageObj_GetType(obj) != pd.FPDF_PAGEOBJ_TEXT) continue;
+        final g = ti.glyphs(obj);
+        if (g.length < 3) continue; // single glyphs carry no spacing (and are what an earlier split produced)
+        final st = _e._textStyle(obj, ti);
+        if (st.hasSpacing) victims.add((i, obj, st, g));
+      }
+    } finally {
+      lib.FPDFText_ClosePage(tp);
+    }
+    // Highest index first: removing a victim shifts only the objects after it, and its glyphs go to the end.
+    for (final (i, obj, st, g) in victims.reversed) {
+      final face = _Face(pd.FPDF_FONT.fromAddress(st.fontHandle), FontResolution.failed);
+      final m = _e._matrix(obj);
+      final made = <pd.FPDF_PAGEOBJECT>[];
+      final buf = StringBuffer();
+      for (final (u, x, y) in g) {
+        if (u == 32 || u == 0xA0 || u == 9) continue; // no ink; readers regenerate the spaces from the gaps
+        made.add(_textObj(face, st, String.fromCharCode(u), Affine(m.a, m.b, m.c, m.d, x, y), st.fillArgb, obj));
+        buf.writeCharCode(u);
+      }
+      for (final o in made) {
+        lib.FPDFPage_InsertObject(handle, o);
+      }
+      if (made.isNotEmpty && _verify(made, buf.toString(), hide: obj, hideIndex: i)) {
+        removeObject(i);
+      } else {
+        _discard(made); // the font cannot re-encode its own glyphs (odd ToUnicode): the spacing is lost, as before
+      }
+    }
   }
 
   int get objectCount => _e._lib.FPDFPage_CountObjects(handle);
@@ -787,17 +1332,116 @@ class PdfiumPage {
 }
 
 class PdfTextObject {
-  const PdfTextObject(this.index, this.text, this.bounds, this.fontSize, {this.fontName = '', this.traits = const FontTraits('sans', false, false), this.argb = 0xFF000000, double? effectiveSize})
-    : effectiveSize = effectiveSize ?? fontSize;
+  const PdfTextObject(this.index, this.text, this.bounds, this.style);
   final int index;
   final String text;
   final Rect bounds; // page space
-  final double fontSize;
-  final double effectiveSize; // font size x vertical matrix scale = what the reader sees, in points
-  final String fontName;
-  final FontTraits traits;
-  final int argb;
+
+  /// Everything PDFium reports about the object's font and paint (plus the inferred spacing).
+  final PdfFontDescriptor style;
+
+  double get fontSize => style.size;
+  double get effectiveSize => style.effectiveSize; // font size x vertical matrix scale = what the reader sees, in points
+  String get fontName => style.baseFont;
+  FontTraits get traits => FontTraits(style.genericClass, style.bold, style.italic);
+  int get argb => style.fillArgb;
+
+  /// Letter spacing as drawn (page points; 0 when none or not inferable), for converters' character spacing.
+  double get charSpacing => style.charSpacing;
 }
+
+/// A font able to write a replacement, with how it relates to the original ([resolution]). [own]: the object's own
+/// font program (the object can be changed in place); [fakeItalic]: slant the matrix; [shape]: Arabic text must be
+/// shaped to presentation forms and written in visual order.
+class _Face {
+  const _Face(this.font, this.resolution, {this.own = false, this.fakeItalic = false, this.shape = false});
+  final pd.FPDF_FONT font;
+  final FontResolution resolution;
+  final bool own, fakeItalic, shape;
+}
+
+/// One pass over a text page: the characters each text object draws (PDFium's extraction order, generated spaces
+/// left out) and the runes each font handle draws anywhere on the page — the coverage a subset font can be trusted
+/// with when text is re-set in it.
+class _TextIndex {
+  _TextIndex(this._e, this.tp) {
+    final lib = _e._lib;
+    final n = lib.FPDFText_CountChars(tp);
+    final fontOf = <int, int>{};
+    for (var i = 0; i < n; i++) {
+      final obj = lib.FPDFText_GetTextObject(tp, i);
+      if (obj == ffi.nullptr || lib.FPDFText_IsGenerated(tp, i) != 0) continue;
+      final u = lib.FPDFText_GetUnicode(tp, i);
+      if (u == 0) continue;
+      (chars[obj.address] ??= []).add(i);
+      final f = fontOf[obj.address] ??= lib.FPDFTextObj_GetFont(obj).address;
+      (runes[f] ??= {}).add(u);
+    }
+  }
+  final PdfiumEditor _e;
+  final pd.FPDF_TEXTPAGE tp;
+  final chars = <int, List<int>>{};
+  final runes = <int, Set<int>>{};
+
+  /// (unicode, origin x, origin y) in page space of the characters [obj] draws.
+  List<(int, double, double)> glyphs(pd.FPDF_PAGEOBJECT obj) {
+    final lib = _e._lib;
+    final xy = _e._d2;
+    return [
+      for (final i in chars[obj.address] ?? const <int>[])
+        if (lib.FPDFText_GetCharOrigin(tp, i, xy, xy + 1) != 0) (lib.FPDFText_GetUnicode(tp, i), xy[0], xy[1]),
+    ];
+  }
+
+  /// Letter (Tc) and word (Tw) spacing of [obj] as drawn, from the gaps between consecutive glyph origins and the
+  /// glyphs' advance widths: a constant residual is Tc, the extra after spaces Tw. Unknown when the residuals vary
+  /// (kerned or justified text), for right-to-left text, or with fewer than two usable gaps.
+  ({double tc, double tw, bool known}) spacing(pd.FPDF_PAGEOBJECT obj, pd.FPDF_FONT font, double size, Affine m) {
+    const none = (tc: 0.0, tw: 0.0, known: false);
+    final g = glyphs(obj);
+    final sx = math.sqrt(m.a * m.a + m.b * m.b), sy = math.sqrt(m.c * m.c + m.d * m.d);
+    if (g.length < 3 || sx < 1e-6) return none;
+    final ux = m.a / sx, uy = m.b / sx; // baseline direction
+    final res = <double>[], spaces = <double>[];
+    for (var k = 0; k + 1 < g.length; k++) {
+      final (u, x, y) = g[k];
+      if (_rtlChar.hasMatch(String.fromCharCode(u))) return none;
+      final dx = g[k + 1].$2 - x, dy = g[k + 1].$3 - y;
+      final along = dx * ux + dy * uy, across = (dx * uy - dy * ux).abs();
+      if (across > size * sy * .3) continue; // next line of the same object
+      final w = _e._glyphWidth(font, u, size);
+      if (w <= 0) return none;
+      (u == 32 ? spaces : res).add(along - w * sx);
+    }
+    if (res.length < 2) return none;
+    res.sort();
+    if (res.last - res.first > math.max(.2, size * sx * .02)) return none;
+    var tc = res[res.length ~/ 2];
+    if (tc.abs() < .05) tc = 0;
+    spaces.sort();
+    var tw = spaces.isEmpty ? 0.0 : spaces[spaces.length ~/ 2] - tc;
+    if (tw.abs() < .05) tw = 0;
+    return (tc: tc, tw: tw, known: true);
+  }
+}
+
+/// Standard-14 face for [family] (normalised, or a raw BaseFont) in the Helvetica / Arial, Times / Times New Roman and
+/// Courier / Courier New classes with the wanted style; null for other families. PDFium renders a non-embedded original
+/// of these classes with these very faces, and the Microsoft names share their metrics.
+String? standardFontFor(String family, {bool bold = false, bool italic = false}) {
+  final key = normalizeFontName(family).family.toLowerCase().replaceAll(RegExp(r'[^a-z]'), '');
+  final base = switch (key) {
+    'helvetica' || 'arial' => 'Helvetica',
+    'times' || 'timesnewroman' => 'Times',
+    'courier' || 'couriernew' => 'Courier',
+    _ => null,
+  };
+  if (base == null) return null;
+  final v = (bold ? 1 : 0) + (italic ? 2 : 0);
+  return base == 'Times' ? const ['Times-Roman', 'Times-Bold', 'Times-Italic', 'Times-BoldItalic'][v] : [base, '$base-Bold', '$base-Oblique', '$base-BoldOblique'][v];
+}
+
+typedef _FontFacts = ({String baseFont, bool subset, NormalizedFontName norm, FontTraits traits, int weight, int italicAngle, int flags, bool embedded, int dataLength, int fsType});
 
 /// Font class used to pick a replacement when a subset font can't render edited text.
 class FontTraits {
@@ -853,8 +1497,18 @@ class PdfiumEditor {
   Uint8List? latinFontBytes;
   Uint8List? latinBoldFontBytes;
   Uint8List? arabicFontBytes;
+
+  /// Bundled faces for [PdfiumPage.editText]; null leaves the standard-14 faces and the bytes above.
+  PdfFontPack? fonts;
+  BundledFonts? _reg;
+  BundledFonts? get _registry => fonts == null ? null : (_reg ??= fonts!.registry);
+
   pd.FPDF_FONT? _latin, _latinBold, _arabicF, _helv;
   final _std = <String, pd.FPDF_FONT>{};
+  final _loaded = <String, pd.FPDF_FONT>{}; // pack asset → face loaded under its Nova PostScript name
+  final _psNames = <int, String>{}; // loaded font handle → PostScript name written to the PDF
+  final _facts = <int, _FontFacts>{}; // per font handle: what the font program / dictionary says (document-lived)
+  late final _f1 = _arenaAlloc<ffi.Float>(1), _d2 = _arenaAlloc<ffi.Double>(2);
 
   /// Chooses the font for [text]: Arabic -> embedded Noto Naskh; serif/mono -> the standard Times/Courier faces
   /// (real bold/italic variants) when every character is WinAnsi-encodable; otherwise embedded Inter, with a
@@ -864,38 +1518,262 @@ class PdfiumEditor {
     if ((family == 'serif' || family == 'mono') && _winAnsi(text)) {
       final v = (bold ? 1 : 0) + (italic ? 2 : 0);
       final name = family == 'serif' ? const ['Times-Roman', 'Times-Bold', 'Times-Italic', 'Times-BoldItalic'][v] : const ['Courier', 'Courier-Bold', 'Courier-Oblique', 'Courier-BoldOblique'][v];
-      return (font: _check(_std.putIfAbsent(name, () => _lib.FPDFText_LoadStandardFont(doc, _bytes(name)))), fakeItalic: false);
+      return (font: _check(_standard(name)), fakeItalic: false);
     }
-    return (font: _check(bold ? (_latinBold ??= _loadTtf(latinBoldFontBytes ?? latinFontBytes)) : _latinFont), fakeItalic: italic);
+    return (font: _check(bold ? _latinBoldFont : _latinFont), fakeItalic: italic);
+  }
+
+  /// Faces able to write [text] for an object in style [st], best first (the order documented on
+  /// [PdfiumPage.editText]); the caller tries and verifies each. [coverage]: runes drawn with the object's own font
+  /// anywhere on the page; [allowOwn] is false when another weight / slant is wanted.
+  Iterable<_Face> _candidates(PdfFontDescriptor st, String text, {required bool bold, required bool italic, required bool allowOwn, Set<int>? coverage}) sync* {
+    final runes = text.runes.where((r) => r != 32 && r != 0xA0).toSet();
+    final rtl = _rtlChar.hasMatch(text);
+    if (!rtl) {
+      if (allowOwn && st.fontHandle != 0 && !st.restrictedLicense) {
+        final own = pd.FPDF_FONT.fromAddress(st.fontHandle);
+        final covered = st.embedded ? runes.every((r) => coverage?.contains(r) ?? false) : _winAnsi(text);
+        if (covered && runes.every((r) => _glyphWidth(own, r, st.size) > 0)) {
+          yield _Face(own, FontResolution(FontMatch.exact, st.embedded ? FontNotice.reusedEmbedded : FontNotice.none, requested: st.family, familyUsed: st.family, psName: st.baseFont), own: true);
+        }
+      }
+      final std = standardFontFor(st.family, bold: bold, italic: italic);
+      if (std != null && _winAnsi(text)) {
+        final same = std.split('-').first == st.baseFont.split('-').first; // another style of the same standard family is no substitution
+        yield _Face(
+          _standard(std),
+          FontResolution(same ? FontMatch.exact : FontMatch.metricCompatible, same ? FontNotice.none : FontNotice.standardFont, requested: st.family, familyUsed: std.split('-').first, psName: std),
+        );
+      }
+      final reg = _registry;
+      if (reg != null && _latinSubset(text)) {
+        if (st.family == 'Inter' && !italic) {
+          // Upright Inter is shipped whole outside the registry (the app's UI font).
+          final f = _packFont(bold ? PdfFontPack.interBold : PdfFontPack.interRegular);
+          if (f != null) yield _Face(f, FontResolution(FontMatch.exact, FontNotice.none, requested: 'Inter', familyUsed: 'Inter', psName: _psNames[f.address] ?? ''));
+        }
+        final face = reg.resolve(family: st.family, bold: bold, italic: italic);
+        final f = face != null && face.bold == bold ? _bundled(face) : null;
+        if (face != null && f != null) {
+          final same = face.family == st.family;
+          yield _Face(
+            f,
+            FontResolution(
+              same ? FontMatch.exact : FontMatch.metricCompatible,
+              same ? FontNotice.none : FontNotice.metricCompatible,
+              requested: st.family,
+              familyUsed: face.family,
+              psName: _psNames[f.address] ?? '',
+            ),
+            fakeItalic: italic && !face.italic,
+          );
+        }
+        final mono = st.genericClass == 'mono';
+        final near = reg.nearest(serif: mono ? null : st.genericClass == 'serif', mono: mono, weight: bold ? math.max(600, st.weight) : math.min(500, st.weight), italic: italic);
+        final nf = near == face ? null : _bundled(near);
+        if (nf != null) {
+          yield _Face(
+            nf,
+            FontResolution(FontMatch.fallback, FontNotice.nearestFallback, requested: st.family, familyUsed: near.family, psName: _psNames[nf.address] ?? ''),
+            fakeItalic: italic && !near.italic,
+          );
+        }
+      }
+    }
+    // (e) scripts outside the bundled Latin subsets: the full faces the app ships.
+    if (rtl || _arabicRe.hasMatch(text)) {
+      final f = _arabicFont;
+      if (f != ffi.nullptr) {
+        yield _Face(f, FontResolution(FontMatch.fallback, FontNotice.scriptFallback, requested: st.family, familyUsed: 'Noto Naskh Arabic', psName: _psNames[f.address] ?? ''), shape: true);
+      }
+    } else {
+      final f = bold ? _latinBoldFont : _latinFont;
+      if (f != ffi.nullptr) {
+        yield _Face(
+          f,
+          FontResolution(FontMatch.fallback, FontNotice.scriptFallback, requested: st.family, familyUsed: 'Inter', psName: _psNames[f.address] ?? ''),
+          fakeItalic: italic,
+        );
+      }
+    }
   }
 
   static final _arabicRe = RegExp('[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]');
 
-  static pd.FPDF_FONT _check(pd.FPDF_FONT f) => f == ffi.nullptr ? throw const PaperlyFailure(FailureKind.processingFailed, detail: 'font') : f;
+  static pd.FPDF_FONT _check(pd.FPDF_FONT f) => f == ffi.nullptr ? throw const PdfNovaFailure(FailureKind.processingFailed, detail: 'font') : f;
 
   /// Latin-1 plus the WinAnsi extras in 0x80-0x9F (euro, quotes, dashes, bullet, trademark, ...).
   static final _winAnsiExtras = '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ'.runes.toSet();
   static bool _winAnsi(String s) => s.runes.every((r) => r < 0x80 || (r >= 0xA0 && r <= 0xFF) || _winAnsiExtras.contains(r));
 
-  ({double size, int argb, String name, FontTraits traits}) _textStyle(pd.FPDF_PAGEOBJECT obj) {
-    final size = _arenaAlloc<ffi.Float>(1);
-    _lib.FPDFTextObj_GetFontSize(obj, size);
-    final rgba = _arenaAlloc<ffi.UnsignedInt>(4);
-    _lib.FPDFPageObj_GetFillColor(obj, rgba, rgba + 1, rgba + 2, rgba + 3);
-    final argb = (rgba[3] << 24) | (rgba[0] << 16) | (rgba[1] << 8) | rgba[2];
-    final font = _lib.FPDFTextObj_GetFont(obj);
-    if (font == ffi.nullptr) return (size: size.value, argb: argb, name: '', traits: const FontTraits('sans', false, false));
-    var name = '';
-    final len = _lib.FPDFFont_GetBaseFontName(font, ffi.nullptr, 0);
-    if (len > 1) {
-      final buf = _arenaAlloc<ffi.Char>(len);
-      _lib.FPDFFont_GetBaseFontName(font, buf, len);
-      name = buf.cast<Utf8>().toDartString();
-    }
+  /// The character set the registry faces are subset to (tool/fonts/build_fonts.py UNICODES).
+  static bool _latinSubset(String s) => s.runes.every(
+    (r) =>
+        r < 0x180 ||
+        (r >= 0x2C6 && r <= 0x2C7) ||
+        (r >= 0x2D8 && r <= 0x2DD) ||
+        (r >= 0x2000 && r <= 0x206F) ||
+        (r >= 0x20A0 && r <= 0x20CF) ||
+        r == 0x2116 ||
+        r == 0x2122 ||
+        r == 0x2126 ||
+        r == 0x2212 ||
+        r == 0x25AA ||
+        r == 0x25E6 ||
+        r == 0xFB01 ||
+        r == 0xFB02,
+  );
+
+  /// Advance width of [rune] in [font] at [size] (text-space points); 0 when PDFium cannot map it.
+  double _glyphWidth(pd.FPDF_FONT font, int rune, double size) => _lib.FPDFFont_GetGlyphWidth(font, rune, size, _f1) != 0 ? _f1.value : 0;
+
+  void _fill(pd.FPDF_PAGEOBJECT obj, int argb) => _lib.FPDFPageObj_SetFillColor(obj, (argb >> 16) & 0xff, (argb >> 8) & 0xff, argb & 0xff, (argb >> 24) & 0xff);
+
+  String _fontName(pd.FPDF_FONT font, int Function(pd.FPDF_FONT, ffi.Pointer<ffi.Char>, int) f) {
+    final len = f(font, ffi.nullptr, 0);
+    if (len <= 1) return '';
+    final buf = _arenaAlloc<ffi.Char>(len);
+    f(font, buf, len);
+    return buf.cast<Utf8>().toDartString();
+  }
+
+  /// What the font program / dictionary behind [font] says, read once per handle (fonts are document-lived).
+  _FontFacts _fontFacts(pd.FPDF_FONT font) => _facts.putIfAbsent(font.address, () {
+    final raw = _fontName(font, _lib.FPDFFont_GetBaseFontName);
+    final base = raw.replaceFirst(_subsetPrefix, '');
+    final norm = normalizeFontName(base);
+    final pdfWeight = _lib.FPDFFont_GetWeight(font);
     final angle = _arenaAlloc<ffi.Int>(1)..value = 0;
     _lib.FPDFFont_GetItalicAngle(font, angle);
-    final traits = fontTraits(name, weight: _lib.FPDFFont_GetWeight(font), italicAngle: angle.value, flags: _lib.FPDFFont_GetFlags(font));
-    return (size: size.value, argb: argb, name: name.replaceFirst(_subsetPrefix, ''), traits: traits);
+    final flags = _lib.FPDFFont_GetFlags(font);
+    final traits = fontTraits(base, weight: pdfWeight, italicAngle: angle.value, flags: flags);
+    final embedded = _lib.FPDFFont_GetIsEmbedded(font) != 0;
+    var dataLength = 0, fsType = -1;
+    if (embedded) {
+      final len = _arenaAlloc<ffi.Size>(1);
+      if (_lib.FPDFFont_GetFontData(font, ffi.nullptr, 0, len) != 0 && len.value > 0) {
+        dataLength = len.value;
+        final buf = calloc<ffi.Uint8>(dataLength); // transient: a full font can be hundreds of KB
+        try {
+          if (_lib.FPDFFont_GetFontData(font, buf, dataLength, len) != 0) fsType = _fsType(buf.asTypedList(dataLength));
+        } finally {
+          calloc.free(buf);
+        }
+      }
+    }
+    // Weight: the name's token, else PDFium's StemV-based estimate rounded to the CSS steps.
+    final weight = norm.weightHint ?? (traits.bold ? 700 : (pdfWeight > 0 ? ((pdfWeight / 100).round() * 100).clamp(100, 900) : 400));
+    return (
+      baseFont: base,
+      subset: raw.length != base.length,
+      norm: norm,
+      traits: traits,
+      weight: weight,
+      italicAngle: angle.value,
+      flags: flags,
+      embedded: embedded,
+      dataLength: dataLength,
+      fsType: fsType,
+    );
+  });
+
+  /// OS/2 fsType of an sfnt font program; -1 when there is none (bare CFF / Type 1 programs, no OS/2 table).
+  static int _fsType(Uint8List b) {
+    if (b.length < 12) return -1;
+    final d = ByteData.sublistView(b);
+    final tag = d.getUint32(0);
+    if (tag != 0x00010000 && tag != 0x74727565 && tag != 0x4F54544F) return -1; // 1.0, 'true', 'OTTO'
+    final n = d.getUint16(4);
+    for (var i = 0; i < n; i++) {
+      final o = 12 + i * 16;
+      if (o + 16 > b.length) break;
+      if (String.fromCharCodes(b, o, o + 4) != 'OS/2') continue;
+      final off = d.getUint32(o + 8);
+      return off + 10 <= b.length ? d.getUint16(off + 8) : -1;
+    }
+    return -1;
+  }
+
+  /// Everything the editor needs to know about text object [obj]; [ti] (the page's text index) adds the inferred
+  /// spacing and the first glyph's origin.
+  PdfFontDescriptor _textStyle(pd.FPDF_PAGEOBJECT obj, [_TextIndex? ti]) {
+    _lib.FPDFTextObj_GetFontSize(obj, _f1);
+    final size = _f1.value;
+    final rgba = _arenaAlloc<ffi.UnsignedInt>(4);
+    _lib.FPDFPageObj_GetFillColor(obj, rgba, rgba + 1, rgba + 2, rgba + 3);
+    final fill = (rgba[3] << 24) | (rgba[0] << 16) | (rgba[1] << 8) | rgba[2];
+    final mode = _lib.FPDFTextObj_GetTextRenderMode(obj).value;
+    int? stroke;
+    var strokeWidth = 1.0;
+    if (mode == 1 || mode == 2 || mode == 5 || mode == 6) {
+      if (_lib.FPDFPageObj_GetStrokeColor(obj, rgba, rgba + 1, rgba + 2, rgba + 3) != 0) stroke = (rgba[3] << 24) | (rgba[0] << 16) | (rgba[1] << 8) | rgba[2];
+      if (_lib.FPDFPageObj_GetStrokeWidth(obj, _f1) != 0) strokeWidth = _f1.value;
+    }
+    final m = _matrix(obj);
+    // Vertical scale: |d| when there is no rotation (a skew must not inflate it), else the column length.
+    final sx = math.sqrt(m.a * m.a + m.b * m.b), sy = m.b.abs() < 1e-3 ? m.d.abs() : math.sqrt(m.c * m.c + m.d * m.d);
+    final font = _lib.FPDFTextObj_GetFont(obj);
+    final glyphs = ti?.glyphs(obj);
+    final origin = glyphs == null || glyphs.isEmpty ? null : glyphs.first;
+    if (font == ffi.nullptr) {
+      return PdfFontDescriptor(
+        size: size,
+        effectiveSize: size * sy,
+        renderMode: mode,
+        fillArgb: fill,
+        strokeArgb: stroke,
+        strokeWidth: strokeWidth,
+        a: m.a,
+        b: m.b,
+        c: m.c,
+        d: m.d,
+        e: m.e,
+        f: m.f,
+        baselineX: origin?.$2 ?? m.e,
+        baselineY: origin?.$3 ?? m.f,
+        horizontalScaling: sy > 0 ? sx / sy : 1,
+      );
+    }
+    final fx = _fontFacts(font);
+    final asc = _arenaAlloc<ffi.Float>(2);
+    _lib.FPDFFont_GetAscent(font, size, asc);
+    _lib.FPDFFont_GetDescent(font, size, asc + 1);
+    final sp = ti?.spacing(obj, font, size, m) ?? (tc: 0.0, tw: 0.0, known: false);
+    return PdfFontDescriptor(
+      baseFont: fx.baseFont,
+      subset: fx.subset,
+      family: fx.norm.family,
+      genericClass: fx.traits.family,
+      bold: fx.norm.bold || fx.traits.bold,
+      italic: fx.norm.italic || fx.traits.italic,
+      weight: fx.weight,
+      italicAngle: fx.italicAngle,
+      flags: fx.flags,
+      embedded: fx.embedded,
+      fontHandle: font.address,
+      fontDataLength: fx.dataLength,
+      fsType: fx.fsType,
+      size: size,
+      effectiveSize: size * sy,
+      ascent: asc[0],
+      descent: asc[1],
+      renderMode: mode,
+      fillArgb: fill,
+      strokeArgb: stroke,
+      strokeWidth: strokeWidth,
+      a: m.a,
+      b: m.b,
+      c: m.c,
+      d: m.d,
+      e: m.e,
+      f: m.f,
+      baselineX: origin?.$2 ?? m.e,
+      baselineY: origin?.$3 ?? m.f,
+      charSpacing: sp.tc,
+      wordSpacing: sp.tw,
+      horizontalScaling: sy > 0 ? sx / sy : 1,
+      spacingKnown: sp.known,
+    );
   }
 
   Affine _matrix(pd.FPDF_PAGEOBJECT obj) {
@@ -937,20 +1815,42 @@ class PdfiumEditor {
 
   pd.FPDF_BYTESTRING _bytes(String s) => s.toNativeUtf8(allocator: _arenaAlloc).cast();
 
+  /// Loads a TrueType program as a CID font under a Nova PostScript name ([novaPsName]). PDFium merges font resources
+  /// by BaseFont when it regenerates a page, so a face named like one already subset into the document (every PDF
+  /// NOVA-made PDF embeds "Inter-Regular") would be written with that subset's glyph ids and render as garbage.
   pd.FPDF_FONT _loadTtf(Uint8List? bytes) {
     if (bytes == null) return ffi.nullptr;
-    final p = _arenaAlloc<ffi.Uint8>(bytes.length);
-    p.asTypedList(bytes.length).setAll(0, bytes);
-    return _lib.FPDFText_LoadFont(doc, p, bytes.length, pd.FPDF_FONT_TRUETYPE, 1);
+    final renamed = psRename(bytes, novaPsName(readPsName(bytes) ?? 'NovaFont'));
+    final p = _arenaAlloc<ffi.Uint8>(renamed.length);
+    p.asTypedList(renamed.length).setAll(0, renamed);
+    final f = _lib.FPDFText_LoadFont(doc, p, renamed.length, pd.FPDF_FONT_TRUETYPE, 1);
+    if (f != ffi.nullptr) _psNames[f.address] = readPsName(renamed) ?? '';
+    return f;
   }
 
-  pd.FPDF_FONT get _latinFont => _latin ??= _loadTtf(latinFontBytes);
-  pd.FPDF_FONT get _arabicFont => _arabicF ??= _loadTtf(arabicFontBytes);
-  pd.FPDF_FONT get _helvetica => _helv ??= _lib.FPDFText_LoadStandardFont(doc, _bytes('Helvetica'));
+  pd.FPDF_FONT _standard(String name) => _std.putIfAbsent(name, () => _lib.FPDFText_LoadStandardFont(doc, _bytes(name)));
+
+  /// A face of the pack by asset path (null without the pack or the bytes).
+  pd.FPDF_FONT? _packFont(String asset) {
+    final bytes = fonts?.bytes[asset];
+    if (bytes == null) return null;
+    final f = _loaded[asset] ??= _loadTtf(bytes);
+    return f == ffi.nullptr ? null : f;
+  }
+
+  pd.FPDF_FONT? _bundled(BundledFont face) => _packFont(face.asset);
+
+  pd.FPDF_FONT get _latinFont => _latin ??= _loadTtf(fonts?.bytes[PdfFontPack.interRegular] ?? latinFontBytes);
+  pd.FPDF_FONT get _latinBoldFont => _latinBold ??= _loadTtf(fonts?.bytes[PdfFontPack.interBold] ?? latinBoldFontBytes ?? latinFontBytes);
+  pd.FPDF_FONT get _arabicFont => _arabicF ??= _loadTtf(arabicFontBytes ?? fonts?.bytes[PdfFontPack.notoNaskh]);
+  pd.FPDF_FONT get _helvetica => _helv ??= _standard('Helvetica');
 
   void _closeFonts() {
-    for (final f in [_latin, _latinBold, _arabicF, _helv, ..._std.values]) {
-      if (f != null && f != ffi.nullptr) _lib.FPDFFont_Close(f);
+    // A handle can sit in two caches (Helvetica is both _helv and _std['Helvetica']): close each one once, or PDFium
+    // frees it twice and the process crashes.
+    final seen = <int>{};
+    for (final f in [_latin, _latinBold, _arabicF, _helv, ..._std.values, ..._loaded.values]) {
+      if (f != null && f != ffi.nullptr && seen.add(f.address)) _lib.FPDFFont_Close(f);
     }
     for (final x in _templates) {
       _lib.FPDF_CloseXObject(x);
@@ -1003,7 +1903,7 @@ class PdfiumEditor {
   /// Loads page [index] (0-based), runs [f], regenerates the content stream if changed, closes the page.
   T withPage<T>(int index, T Function(PdfiumPage page) f) {
     final page = _lib.FPDF_LoadPage(doc, index);
-    if (page == ffi.nullptr) throw const PaperlyFailure(FailureKind.corruptPdf, detail: 'page');
+    if (page == ffi.nullptr) throw const PdfNovaFailure(FailureKind.corruptPdf, detail: 'page');
     try {
       final w = _lib.FPDF_GetPageWidthF(page), h = _lib.FPDF_GetPageHeightF(page);
       final rot = _lib.FPDFPage_GetRotation(page) % 4;
@@ -1014,7 +1914,10 @@ class PdfiumEditor {
       final origin = hasBox ? Offset(box[0] < box[2] ? box[0] : box[2], box[1] < box[3] ? box[1] : box[3]) : Offset.zero;
       final p = PdfiumPage._(this, page, uw, uh, rot, origin);
       final r = f(p);
-      if (p.dirty) _lib.FPDFPage_GenerateContent(page);
+      if (p.dirty) {
+        p._preserveSpacing();
+        _lib.FPDFPage_GenerateContent(page);
+      }
       return r;
     } finally {
       _lib.FPDF_ClosePage(page);

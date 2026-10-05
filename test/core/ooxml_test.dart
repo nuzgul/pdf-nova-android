@@ -5,8 +5,12 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:paperly/core/conversion/office_render.dart';
-import 'package:paperly/core/conversion/ooxml.dart';
+import 'package:pdf_nova/core/conversion/docx_read.dart';
+import 'package:pdf_nova/core/conversion/office_fonts.dart';
+import 'package:pdf_nova/core/conversion/office_layout.dart';
+import 'package:pdf_nova/core/conversion/office_render.dart';
+import 'package:pdf_nova/core/conversion/ooxml.dart';
+import 'package:pdf_nova/core/conversion/xlsx_read.dart';
 
 Uint8List zip(Map<String, String> files, {Map<String, List<int>> binary = const {}}) {
   final a = Archive();
@@ -16,19 +20,18 @@ Uint8List zip(Map<String, String> files, {Map<String, List<int>> binary = const 
 }
 
 final png = Uint8List.fromList(img.encodePng(img.Image(width: 4, height: 3)..clear(img.ColorRgb8(10, 120, 200))));
-OfficeFonts fonts() =>
-    OfficeFonts(File('assets/fonts/Inter-Regular.ttf').readAsBytesSync(), File('assets/fonts/Inter-Bold.ttf').readAsBytesSync(), File('assets/fonts/NotoNaskhArabic-Regular.ttf').readAsBytesSync());
 
-/// Optional: drop samples for external validation (python-docx / openpyxl) when PAPERLY_OOXML_OUT is set.
+/// Optional: drop samples for external validation (python-docx / openpyxl) when PDFNOVA_OOXML_OUT is set.
 void dump(String name, Uint8List bytes) {
-  final dir = Platform.environment['PAPERLY_OOXML_OUT'];
+  final dir = Platform.environment['PDFNOVA_OOXML_OUT'];
   if (dir != null) File('$dir/$name').writeAsBytesSync(bytes);
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized(); // rootBundle for the bundled Office fonts
   test('hand-built DOCX: headings, bold/italic runs, bullets, table, image, page break', () async {
     const w =
-        'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"';
+        'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
     final docx = zip(
       {
         'word/document.xml':
@@ -37,7 +40,7 @@ void main() {
             '<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Revenue</w:t></w:r><w:r><w:t xml:space="preserve"> grew </w:t></w:r><w:r><w:rPr><w:i/><w:b w:val="0"/></w:rPr><w:t>12%</w:t></w:r></w:p>'
             '<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr></w:pPr><w:r><w:t>First bullet</w:t></w:r></w:p>'
             '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Region</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Sales</w:t></w:r></w:p></w:tc></w:tr><w:tr><w:tc><w:p><w:r><w:t>North</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>1,200</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'
-            '<w:p><w:r><w:drawing><a:graphic><a:graphicData><a:blip r:embed="rId9"/></a:graphicData></a:graphic></w:drawing></w:r></w:p>'
+            '<w:p><w:r><w:drawing><wp:inline><wp:extent cx="381000" cy="285750"/><a:graphic><a:graphicData><a:blip r:embed="rId9"/></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'
             '<w:p><w:r><w:br w:type="page"/></w:r></w:p>'
             '<w:p><w:r><w:t>مرحبا بالعالم</w:t></w:r></w:p>'
             '</w:body></w:document>',
@@ -58,8 +61,18 @@ void main() {
     ]);
     expect(blocks.whereType<ImageBlock>().single.bytes, png);
     expect(blocks.whereType<PageBreakBlock>(), hasLength(1));
-    final pdf = await blocksToPdf(blocks, fonts());
+    // Office → PDF path: layout reader + renderer.
+    final layout = readDocxLayout(docx);
+    final lp = layout.sections.single.blocks.whereType<OfficePara>().toList();
+    expect(lp.first.text, 'Quarterly report');
+    expect(lp[1].runs.map((r) => (r.text, r.bold, r.italic)), [('Revenue', true, false), (' grew ', false, false), ('12%', false, true)]);
+    expect(layout.sections.single.blocks.whereType<OfficeTable>().single.rows, hasLength(2));
+    expect(lp.expand((p) => p.inlines).whereType<OfficeImage>().single.bytes, png);
+    expect(layout.sections.single.blocks.whereType<OfficePageBreak>(), hasLength(1));
+    expect(lp.last.rtl || rtlScript.hasMatch(lp.last.text), isTrue);
+    final pdf = await docxToPdfSync(layout, await loadOfficeFontPack(officeFontsOf(layout.allBlocks)));
     expect(utf8.decode(pdf.sublist(0, 5)), '%PDF-');
+    expect(RegExp(r'/Type\s*/Page[^s]').allMatches(latin1.decode(pdf)).length, 2, reason: 'page break → two pages');
   });
 
   test('XLSX writer → reader round trip (sheets, numbers, text, safe unique names)', () async {
@@ -77,13 +90,17 @@ void main() {
         ['y'],
       ]),
     ]);
-    dump('paperly_test.xlsx', bytes);
+    dump('pdf_nova_test.xlsx', bytes);
     final sheets = readXlsx(bytes);
     expect(sheets.map((s) => s.name), ['Page 1', 'Page 1 (2)', 'bad name']);
     expect(sheets.first.rows[1], ['Paper A4', '10', '4.50']);
     expect(sheets.first.rows[3], ['Total', '', '45']);
-    final pdf = await sheetsToPdf(sheets, fonts(), truncatedNote: 'truncated');
+    final wb = readXlsxLayout(bytes);
+    expect(wb.sheets.map((s) => s.name), ['Page 1', 'Page 1 (2)', 'bad name']);
+    expect(wb.sheets.first.cells[1]![0]!.text, 'Paper A4');
+    final pdf = await xlsxToPdfSync(wb, await loadOfficeFontPack(xlsxFontsOf(wb)));
     expect(utf8.decode(pdf.sublist(0, 5)), '%PDF-');
+    expect(RegExp(r'/Type\s*/Page[^s]').allMatches(latin1.decode(pdf)).length, 3, reason: 'one page per sheet');
   });
 
   test('XLSX reader: shared strings, booleans, sparse cells, limits', () {

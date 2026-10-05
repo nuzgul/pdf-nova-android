@@ -1,9 +1,9 @@
-# Paperly
+# PDF NOVA
 
 Local-first PDF reader, scanner, editor, converter, OCR toolkit, e-signature app and document assistant for
-Android, built with Flutter from the Stitch design project *Paperly Mobile PDF Toolkit*.
+Android, built with Flutter from the Stitch design project *PDF NOVA Mobile PDF Toolkit*.
 
-- **Package**: `com.paperly.mobile` · minSdk 24 · compileSdk 37 · Flutter 3.47.5 (Dart 3.x)
+- **Package**: `com.pdfnova.app` · minSdk 24 · compileSdk 37 · Flutter 3.47.5 (Dart 3.x)
 - **Languages**: English, Français, العربية (RTL), Español, Deutsch, Italiano
 - **Privacy**: documents stay on the device. Only the optional cloud features (generative AI answers, Office
   conversion) upload anything, only after explicit consent, and only when a backend is configured.
@@ -23,7 +23,7 @@ Android, built with Flutter from the Stitch design project *Paperly Mobile PDF T
 | Security | AES-256 protect, unlock with the valid password, metadata removal, **true redaction** (rasterized + verified) |
 | Design | Watermarks, page numbers, header/footer, stamps with live preview |
 | Smart | Ask your PDF: on-device passage search with page citations, key-sentence summary, dates/amounts finder; generative answers *(cloud, consent-gated)*; compare PDFs (word diff); table extraction to CSV |
-| Business | 3 free operations, +2 per completed rewarded ad (SDK callback only, idempotent), one natural-break interstitial, Paperly Pro via Google Play Billing, UMP consent |
+| Business | 3 free operations, +2 per completed rewarded ad (SDK callback only, idempotent), one natural-break interstitial, PDF NOVA Pro via Google Play Billing, UMP consent |
 
 ## Quick start
 

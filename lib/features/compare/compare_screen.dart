@@ -1,23 +1,45 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 
 import '../../core/database/database.dart';
 import '../../core/design_system/design_system.dart';
+import '../../core/files/document_repository.dart';
 import '../../core/pdf/pdf_ops.dart';
+import '../../core/pdf/sf_ops.dart' show Fonts, readMetadata;
 import '../../core/pdf/text_diff.dart';
 import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
+import '../conversion/simple_tools.dart' show textToPdf;
 import '../files/document_actions.dart';
-import '../files/document_thumbnail.dart';
+import '../files/save_location.dart';
+import '../premium/profile_sheet.dart';
+import '../tools/tool_document.dart' show docMeta;
+import '../tools/tool_info_sheet.dart';
+import '../tools/tool_registry.dart';
 import '../viewer/password_sheet.dart';
+import '../tools/workspace_ui.dart';
 
-typedef _PageDiff = ({int page, List<DiffPart> parts, bool onlyA, bool onlyB});
+typedef _PageDiff = ({int page, List<DiffPart> parts, List<DiffSegment> segments, bool onlyA, bool onlyB});
+typedef _Loaded = ({List<String> texts, List<Size> sizes, Map<String, String> meta});
 
-/// Text comparison of two PDFs, page by page, fully on-device. Scanned PDFs need OCR first and the
-/// screen says so instead of reporting "no differences".
+enum _Filter { all, text, added, removed, layout, metadata }
+
+enum _View { side, heat, list }
+
+/// Stitch "Compare PDFs & Diff Viewer" (design_reference/v2/compare.png). Text comparison of two PDFs, page by page,
+/// fully on-device: word additions / deletions / replacements per page, pages that exist in only one file, page-size
+/// (layout) differences and document-property differences. Images and colours are not compared (the screen says
+/// so). Scanned PDFs need OCR first and the screen says so instead of reporting "no differences".
 class CompareScreen extends ConsumerStatefulWidget {
-  const CompareScreen({super.key, this.initialDocId});
+  const CompareScreen({super.key, this.initialDocId, this.otherDocId});
   final String? initialDocId;
+
+  /// The revised file when both are known up front (`/compare?doc=a&doc2=b`, e.g. two files picked in Files).
+  final String? otherDocId;
   @override
   ConsumerState<CompareScreen> createState() => _CompareScreenState();
 }
@@ -27,16 +49,33 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
   String? _pwA, _pwB;
   bool _running = false;
   int _done = 0, _total = 0;
+  _Loaded? _la, _lb;
   List<_PageDiff>? _result;
   Object? _error;
   bool _noText = false;
+  _View _view = _View.side;
+  _Filter _filter = _Filter.all;
+  bool _ignoreFormatting = true;
+  int _page = 0;
+  int _cursor = 0; // the change "Next change" stands on
+  double _zoom = 1;
+  final _pageKeys = <int, GlobalKey>{};
+  final _viewerKey = GlobalKey();
+  bool _exporting = false;
 
   @override
   void initState() {
     super.initState();
+    final repo = ref.read(documentRepositoryProvider);
     if (widget.initialDocId != null) {
-      ref.read(documentRepositoryProvider).byId(widget.initialDocId!).then((d) {
+      repo.byId(widget.initialDocId!).then((d) {
         if (mounted && d != null) setState(() => _a = d);
+      });
+    }
+    final other = widget.otherDocId;
+    if (other != null && other.isNotEmpty) {
+      repo.byId(other).then((d) {
+        if (mounted && d != null) setState(() => _b = d);
       });
     }
   }
@@ -62,18 +101,38 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
     });
   }
 
-  Future<List<String>> _texts(Document d, String? pw) async {
+  void _swap() {
+    final had = _result != null;
+    setState(() {
+      final a = _a, pw = _pwA;
+      _a = _b;
+      _pwA = _pwB;
+      _b = a;
+      _pwB = pw;
+      _result = null;
+    });
+    if (had && _a != null && _b != null) _compare(); // an active comparison stays active
+  }
+
+  Future<_Loaded> _load(Document d, String? pw) async {
     final doc = await openForProcessing(d.path, password: pw);
+    final texts = <String>[], sizes = <Size>[];
     try {
-      final out = <String>[];
-      for (final p in doc.pages) {
-        out.add(await pageText(p));
+      for (final page in doc.pages) {
+        texts.add(await pageText(page));
+        sizes.add(Size(page.width, page.height));
         if (mounted) setState(() => _done++);
       }
-      return out;
     } finally {
       await doc.dispose();
     }
+    var meta = const <String, String>{};
+    try {
+      meta = (await readMetadata(await File(d.path).readAsBytes(), password: pw)).fields;
+    } catch (_) {
+      // Properties are a bonus: a file Syncfusion cannot open still gets its text compared.
+    }
+    return (texts: texts, sizes: sizes, meta: meta);
   }
 
   Future<void> _compare() async {
@@ -85,20 +144,168 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
       _total = (_a!.pageCount ?? 0) + (_b!.pageCount ?? 0);
     });
     try {
-      final ta = await _texts(_a!, _pwA), tb = await _texts(_b!, _pwB);
-      _noText = ta.every((t) => t.trim().isEmpty) || tb.every((t) => t.trim().isEmpty);
-      final pages = ta.length > tb.length ? ta.length : tb.length;
-      final out = <_PageDiff>[];
-      for (var i = 0; i < pages; i++) {
-        final a = i < ta.length ? ta[i] : '', b = i < tb.length ? tb[i] : '';
-        out.add((page: i, parts: diffWords(a, b), onlyA: i >= tb.length, onlyB: i >= ta.length));
-        if (i % 10 == 9) await Future<void>.delayed(Duration.zero); // keep the UI responsive on long docs
-      }
-      if (mounted) setState(() => _result = out);
+      _la = await _load(_a!, _pwA);
+      _lb = await _load(_b!, _pwB);
+      await _diff();
     } catch (e) {
       if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _running = false);
+    }
+  }
+
+  /// Re-runs only the diff on the texts already read (the "ignore formatting" switch).
+  Future<void> _diff() async {
+    final ta = _la!.texts, tb = _lb!.texts;
+    _noText = ta.every((t) => t.trim().isEmpty) || tb.every((t) => t.trim().isEmpty);
+    final pages = ta.length > tb.length ? ta.length : tb.length;
+    final out = <_PageDiff>[];
+    for (var i = 0; i < pages; i++) {
+      final a = normalizeForDiff(i < ta.length ? ta[i] : '', ignoreFormatting: _ignoreFormatting);
+      final b = normalizeForDiff(i < tb.length ? tb[i] : '', ignoreFormatting: _ignoreFormatting);
+      final parts = diffWords(a, b);
+      out.add((page: i, parts: parts, segments: diffSegments(parts), onlyA: i >= tb.length, onlyB: i >= ta.length));
+      if (i % 10 == 9) await Future<void>.delayed(Duration.zero); // keep the UI responsive on long docs
+    }
+    if (!mounted) return;
+    setState(() {
+      _result = out;
+      _cursor = 0;
+      final first = out.where((x) => _changes(x).isNotEmpty).firstOrNull;
+      _page = first?.page ?? 0;
+    });
+  }
+
+  static List<DiffSegment> _changes(_PageDiff x) => [
+    for (final s in x.segments)
+      if (s.kind != ChangeKind.same) s,
+  ];
+
+  bool _keeps(DiffSegment s) => switch (_filter) {
+    _Filter.added => s.kind == ChangeKind.added || s.kind == ChangeKind.replaced,
+    _Filter.removed => s.kind == ChangeKind.removed || s.kind == ChangeKind.replaced,
+    _ => true,
+  };
+
+  /// Pages whose size differs, plus pages that exist in one file only.
+  List<({int page, String a, String b})> get _layout {
+    final sa = _la?.sizes ?? const <Size>[], sb = _lb?.sizes ?? const <Size>[];
+    String f(Size s) => '${s.width.round()} × ${s.height.round()} pt';
+    return [
+      for (var i = 0; i < (sa.length > sb.length ? sa.length : sb.length); i++)
+        if (i >= sa.length)
+          (page: i, a: '—', b: f(sb[i]))
+        else if (i >= sb.length)
+          (page: i, a: f(sa[i]), b: '—')
+        else if ((sa[i].width - sb[i].width).abs() > 1 || (sa[i].height - sb[i].height).abs() > 1)
+          (page: i, a: f(sa[i]), b: f(sb[i])),
+    ];
+  }
+
+  List<({String field, String a, String b})> get _meta {
+    final ma = _la?.meta ?? const <String, String>{}, mb = _lb?.meta ?? const <String, String>{};
+    return [
+      for (final k in {...ma.keys, ...mb.keys})
+        if ((ma[k] ?? '') != (mb[k] ?? '')) (field: k, a: ma[k] ?? '—', b: mb[k] ?? '—'),
+    ];
+  }
+
+  void _goTo(int page) {
+    setState(() => _page = page);
+    if (_view != _View.list) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _pageKeys[page]?.currentContext;
+      if (ctx != null) Scrollable.ensureVisible(ctx, duration: PMotion.base, alignment: .05);
+    });
+  }
+
+  void _nextChange(List<({int page, int index})> flat) {
+    if (flat.isEmpty) return;
+    final next = (_cursor + 1) % flat.length;
+    setState(() {
+      _cursor = next;
+      if (_filter == _Filter.layout || _filter == _Filter.metadata) _filter = _Filter.all;
+    });
+    _goTo(flat[next].page);
+    final ctx = _viewerKey.currentContext;
+    if (ctx != null && _view != _View.list) Scrollable.ensureVisible(ctx, duration: PMotion.base, alignment: .02);
+  }
+
+  String _report(List<_PageDiff> result) {
+    final l = context.l10n;
+    final b = StringBuffer()
+      ..writeln('${l.compareOriginal}: ${_a!.displayName}')
+      ..writeln('${l.compareRevised}: ${_b!.displayName}')
+      ..writeln();
+    for (final x in result.where((x) => _changes(x).isNotEmpty)) {
+      b.writeln('— ${l.commonPageN(x.page + 1)}${x.onlyA ? ' (${l.compareOnlyOriginal})' : (x.onlyB ? ' (${l.compareOnlyRevised})' : '')}');
+      for (final s in _changes(x)) {
+        if (s.before.isNotEmpty) b.writeln('  − ${s.before}');
+        if (s.after.isNotEmpty) b.writeln('  + ${s.after}');
+      }
+      b.writeln();
+    }
+    if (_layout.isNotEmpty) {
+      b.writeln('— ${l.compareLayout}');
+      for (final d in _layout) {
+        b.writeln('  ${l.commonPageN(d.page + 1)}: ${d.a} → ${d.b}');
+      }
+      b.writeln();
+    }
+    if (_meta.isNotEmpty) {
+      b.writeln('— ${l.compareMetadata}');
+      for (final d in _meta) {
+        b.writeln('  ${d.field}: ${d.a} → ${d.b}');
+      }
+    }
+    return b.toString();
+  }
+
+  String get _reportName => '${context.l10n.toolCompare} ${p.basenameWithoutExtension(_a!.displayName)} vs ${p.basenameWithoutExtension(_b!.displayName)}';
+
+  /// The report of every change as a PDF or plain text, saved like any other output (library + chosen save location).
+  Future<void> _export(List<_PageDiff> result) async {
+    final l = context.l10n;
+    final pdf = await showPdfNovaSheet<bool>(
+      context,
+      builder: (ctx) => PdfNovaSheetBody(
+        title: l.compareExport,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(leading: const Icon(Icons.picture_as_pdf_outlined), title: Text(l.compareExportPdf), onTap: () => Navigator.pop(ctx, true)),
+            ListTile(leading: const Icon(Icons.notes_rounded), title: Text(l.compareExportTxt), onTap: () => Navigator.pop(ctx, false)),
+          ],
+        ),
+      ),
+    );
+    if (pdf == null || !mounted) return;
+    setState(() => _exporting = true);
+    try {
+      final text = _report(result);
+      final bytes = pdf ? await textToPdf(text, await Fonts.load()) : utf8.encode(text);
+      final doc = await ref.read(documentRepositoryProvider).saveBytes(bytes, '$_reportName.${pdf ? 'pdf' : 'txt'}', sourceType: SourceType.converted);
+      if (!mounted) return;
+      final where = await publishSaved(context, ref, [doc]);
+      if (!mounted) return;
+      showPdfNovaSnack(context, where == null ? l.successSavedToLibrary : l.successSavedTo(where.shown));
+    } catch (e) {
+      if (mounted) showPdfNovaSnack(context, failureMessage(l, e));
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
+  Future<void> _share(List<_PageDiff> result) async {
+    final l = context.l10n;
+    try {
+      final dir = (await ref.read(documentRepositoryProvider).tempFiles()).dir('work');
+      await dir.create(recursive: true);
+      final file = File(p.join(dir.path, '${DocumentRepository.sanitizeFileName(_reportName)}.txt'));
+      await file.writeAsString(_report(result));
+      if (mounted) await shareFiles(context, [file.path]);
+    } catch (e) {
+      if (mounted) showPdfNovaSnack(context, failureMessage(l, e));
     }
   }
 
@@ -107,93 +314,711 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
     final l = context.l10n;
     final c = context.pc;
     final result = _result;
-    final changed = result?.where((p) => changeCount(p.parts) > 0).toList() ?? const [];
-    int words(DiffOp op) => result == null ? 0 : [for (final p in result) ...p.parts].where((x) => x.op == op).fold(0, (n, x) => n + diffTokens(x.text).length);
+    final changed = result?.where((x) => _changes(x).isNotEmpty).toList() ?? const <_PageDiff>[];
+    final flat = [
+      for (final x in changed)
+        for (var i = 0; i < _changes(x).length; i++) (page: x.page, index: i),
+    ];
+    int kind(ChangeKind k) => changed.fold(0, (n, x) => n + x.segments.where((s) => s.kind == k).length);
+    final pagesA = _la?.texts.length ?? 0, pagesB = _lb?.texts.length ?? 0;
+    final layout = result == null ? const <({int page, String a, String b})>[] : _layout;
+    final meta = result == null ? const <({String field, String a, String b})>[] : _meta;
+    final ready = result != null && !_noText;
+    final tool = allTools.where((t) => t.id == 'compare').firstOrNull;
     return Scaffold(
-      appBar: PaperlyFlowHeader(title: l.toolCompare),
-      body: ListView(
-        padding: const EdgeInsets.all(PSpace.md),
-        children: [
-          _slot(context, l.compareOriginal, _a, () => _pick(true)),
-          const SizedBox(height: PSpace.sm),
-          _slot(context, l.compareRevised, _b, () => _pick(false)),
-          const SizedBox(height: PSpace.md),
-          PaperlyPrimaryButton(label: l.compareRun, icon: Icons.compare_arrows_rounded, loading: _running, onPressed: _a != null && _b != null && !_running && _a!.id != _b!.id ? _compare : null),
-          if (_running && _total > 0) ...[const SizedBox(height: PSpace.md), LinearProgressIndicator(value: (_done / _total).clamp(0, 1))],
-          if (_error != null) ...[const SizedBox(height: PSpace.md), PaperlyErrorState(title: l.errTitle, message: failureMessage(l, _error!))],
-          if (result != null) ...[
-            const SizedBox(height: PSpace.lg),
-            if (_noText)
-              PaperlyEmptyState(icon: Icons.document_scanner_outlined, title: l.compareNoTextTitle, message: l.compareNoTextBody)
-            else ...[
-              PaperlyCard(
-                child: Row(
+      appBar: PdfNovaFlowHeader(
+        title: l.toolCompare,
+        actions: [
+          if (tool != null) PdfNovaIconButton(icon: Icons.more_vert_rounded, tooltip: l.toolInfoFor(l.toolCompare), color: c.textSecondary, onPressed: () => showToolInfo(context, ref, tool)),
+          PdfNovaProfileButton(tooltip: l.profileTooltip, onTap: () => showProfileSheet(context, ref)),
+        ],
+      ),
+      bottomNavigationBar: ready && (flat.isNotEmpty || layout.isNotEmpty || meta.isNotEmpty)
+          ? Container(
+              decoration: BoxDecoration(
+                color: c.card,
+                border: Border(top: BorderSide(color: c.outlineVariant.withValues(alpha: .3))),
+              ),
+              child: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(PSpace.margin, 12, PSpace.margin, 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: PdfNovaPrimaryButton(label: l.compareExport, icon: Icons.download_rounded, loading: _exporting, onPressed: _exporting ? null : () => _export(result)),
+                      ),
+                      const SizedBox(width: 12),
+                      Semantics(
+                        button: true,
+                        label: l.compareShare,
+                        child: Material(
+                          color: c.surfaceContainer,
+                          borderRadius: BorderRadius.circular(PRadius.card),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(PRadius.card),
+                            onTap: () => _share(result),
+                            child: SizedBox(width: 48, height: 48, child: Icon(Icons.share_outlined, size: 22, color: c.brandStrong)),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          : null,
+      body: MoreBelowHint(
+        hintKey: 'compare',
+        child: ListView(
+          padding: const EdgeInsets.all(PSpace.margin),
+          children: [
+            PdfNovaSection(
+              icon: Icons.difference_outlined,
+              title: l.compareActive,
+              trailing: StitchSmallButton(label: l.compareSwap, icon: Icons.swap_horiz_rounded, onPressed: _a != null || _b != null ? _swap : null),
+              children: [
+                _slot(context, l.compareOriginal, _a, () => _pick(true), false),
+                const SizedBox(height: PSpace.sm),
+                _slot(context, l.compareRevised, _b, () => _pick(false), true),
+                if (result == null) ...[
+                  const SizedBox(height: 12),
+                  PdfNovaPrimaryButton(
+                    label: l.compareRun,
+                    icon: Icons.compare_arrows_rounded,
+                    loading: _running,
+                    onPressed: _a != null && _b != null && !_running && _a!.id != _b!.id ? _compare : null,
+                  ),
+                  if (_running && _total > 0) ...[const SizedBox(height: 12), LinearProgressIndicator(value: (_done / _total).clamp(0, 1))],
+                ],
+                if (ready) ...[
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _stat(c.surfaceContainer, c.textPrimary, l.compareChanges(flat.length), dot: c.brandStrong),
+                      _stat(c.successOn, Colors.white, l.compareAddedN(kind(ChangeKind.added)), icon: Icons.add_rounded),
+                      _stat(c.error, Colors.white, l.compareDeletedN(kind(ChangeKind.removed)), icon: Icons.remove_rounded),
+                      _stat(c.brand, Colors.white, l.compareReplacedN(kind(ChangeKind.replaced)), icon: Icons.edit_outlined),
+                      _stat(c.surfaceContainer, c.textSecondary, '${changed.length}/${result.length} ${l.comparePagesChanged}'),
+                      if (pagesA != pagesB) _stat(c.warningTint, c.warningOn, l.comparePageCounts(pagesA, pagesB), icon: Icons.warning_amber_rounded),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+            if (_error != null) ...[const SizedBox(height: PSpace.md), PdfNovaErrorState(title: l.errTitle, message: failureMessage(l, _error!))],
+            if (result != null) ...[
+              const SizedBox(height: PSpace.md),
+              if (_noText)
+                PdfNovaEmptyState(icon: Icons.document_scanner_outlined, title: l.compareNoTextTitle, message: l.compareNoTextBody)
+              else ...[
+                PdfNovaSegmented<_View>(
+                  value: _view,
+                  onChanged: (v) => setState(() => _view = v),
+                  segments: [
+                    (value: _View.side, label: l.compareSide, icon: Icons.vertical_split_outlined),
+                    (value: _View.heat, label: l.compareHeat, icon: Icons.layers_outlined),
+                    (value: _View.list, label: l.compareListView, icon: Icons.format_list_bulleted_rounded),
+                  ],
+                ),
+                const SizedBox(height: PSpace.md),
+                if (flat.isEmpty && _filter != _Filter.layout && _filter != _Filter.metadata)
+                  PdfNovaSuccessState(title: l.compareIdentical, message: l.compareIdenticalBody)
+                else
+                  _viewer(context, result, changed, flat, layout, meta),
+                const SizedBox(height: PSpace.md),
+                _filters(context, flat.length, layout.length, meta.length),
+                const SizedBox(height: PSpace.md),
+                _PageMap(result: result, current: _page, onPage: _goTo),
+                const SizedBox(height: PSpace.md),
+                PdfNovaNoteCard(title: l.compareScopeTitle, body: l.compareScopeBody, icon: Icons.info_outline_rounded),
+              ],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _stat(Color bg, Color fg, String label, {IconData? icon, Color? dot}) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(PRadius.pill)),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (dot != null) ...[
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+        ],
+        if (icon != null) ...[Icon(icon, size: 14, color: fg), const SizedBox(width: 4)],
+        Flexible(
+          child: Text(
+            label,
+            style: PType.labelSm.copyWith(color: fg, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _slot(BuildContext context, String label, Document? d, VoidCallback onPick, bool revised) {
+    final l = context.l10n;
+    final c = context.pc;
+    return Material(
+      color: c.container,
+      borderRadius: BorderRadius.circular(PRadius.input),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(PRadius.input),
+        onTap: onPick,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(color: revised ? c.successTint : c.errorTint, borderRadius: BorderRadius.circular(PRadius.sm)),
+                child: Icon(d == null ? Icons.add_rounded : (revised ? Icons.description_outlined : Icons.picture_as_pdf_outlined), size: 20, color: revised ? c.successOn : c.error),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(child: _metric(context, '${changed.length}/${result.length}', l.comparePagesChanged)),
-                    Expanded(child: _metric(context, '+${words(DiffOp.added)}', l.compareWordsAdded, color: c.success)),
-                    Expanded(child: _metric(context, '−${words(DiffOp.removed)}', l.compareWordsRemoved, color: c.error)),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                      decoration: BoxDecoration(color: revised ? c.successOn : c.errorTint, borderRadius: BorderRadius.circular(4)),
+                      child: Text(
+                        label,
+                        style: PType.labelSm.copyWith(color: revised ? Colors.white : c.error, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      d?.displayName ?? l.compareChoose,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: PType.titleSm.copyWith(color: c.textPrimary),
+                    ),
+                    if (d != null) Text(docMeta(context, d), style: PType.bodySm.copyWith(color: c.textSecondary)),
                   ],
                 ),
               ),
-              const SizedBox(height: PSpace.md),
-              if (changed.isEmpty)
-                PaperlySuccessState(title: l.compareIdentical, message: l.compareIdenticalBody)
-              else
-                for (final p in changed) ...[
-                  PaperlySectionHeader(title: l.commonPageN(p.page + 1), trailingText: p.onlyA ? l.compareOnlyOriginal : (p.onlyB ? l.compareOnlyRevised : l.compareChanges(changeCount(p.parts)))),
-                  const SizedBox(height: PSpace.sm),
-                  PaperlyCard(child: _DiffText(parts: p.parts)),
-                  const SizedBox(height: PSpace.md),
-                ],
             ],
-          ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _viewer(
+    BuildContext context,
+    List<_PageDiff> result,
+    List<_PageDiff> changed,
+    List<({int page, int index})> flat,
+    List<({int page, String a, String b})> layout,
+    List<({String field, String a, String b})> meta,
+  ) {
+    final l = context.l10n;
+    final c = context.pc;
+    final page = result[_page.clamp(0, result.length - 1)];
+    final active = flat.isEmpty ? null : flat[_cursor.clamp(0, flat.length - 1)];
+    final special = _filter == _Filter.layout || _filter == _Filter.metadata;
+    final paged = !special && _view != _View.list;
+
+    Widget zoomButton(IconData icon, String tip, VoidCallback? onTap) =>
+        IconButton(onPressed: onTap, tooltip: tip, icon: Icon(icon, size: 18), color: c.textSecondary, constraints: const BoxConstraints.tightFor(width: 36, height: 36), padding: EdgeInsets.zero);
+
+    final Widget content;
+    if (_filter == _Filter.layout) {
+      content = layout.isEmpty
+          ? Text(l.compareNoLayout, style: PType.bodyMd.copyWith(color: c.textSecondary))
+          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final d in layout) _valueChange(context, l.commonPageN(d.page + 1), d.a, d.b)]);
+    } else if (_filter == _Filter.metadata) {
+      content = meta.isEmpty
+          ? Text(l.compareNoMeta, style: PType.bodyMd.copyWith(color: c.textSecondary))
+          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final d in meta) _valueChange(context, d.field, d.a, d.b)]);
+    } else if (_view == _View.list) {
+      content = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final x in changed)
+            if (_changes(x).any(_keeps)) ...[
+              Padding(
+                key: _pageKeys.putIfAbsent(x.page, GlobalKey.new),
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(l.commonPageN(x.page + 1), style: PType.titleSm.copyWith(color: c.textPrimary)),
+                    ),
+                    Text(x.onlyA ? l.compareOnlyOriginal : (x.onlyB ? l.compareOnlyRevised : l.compareChanges(_changes(x).length)), style: PType.labelSm.copyWith(color: c.textSecondary)),
+                  ],
+                ),
+              ),
+              for (final (i, s) in _changes(x).indexed)
+                if (_keeps(s)) _block(context, s, active: active?.page == x.page && active?.index == i),
+              const SizedBox(height: 8),
+            ],
+        ],
+      );
+    } else if (_view == _View.heat) {
+      content = _changes(page).isEmpty ? Text(l.compareNoChangesPage, style: PType.bodyMd.copyWith(color: c.textSecondary)) : _DiffText(parts: page.parts);
+    } else {
+      // Side-by-side: the page's text in order, each change as a block (a replacement shows old | new).
+      var n = -1;
+      final indexed = [for (final s in page.segments) (s, s.kind == ChangeKind.same ? -1 : ++n)];
+      content = _changes(page).isEmpty
+          ? Text(l.compareNoChangesPage, style: PType.bodyMd.copyWith(color: c.textSecondary))
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (s, i) in indexed)
+                  if (s.kind == ChangeKind.same)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Text(_short(s.before), style: PType.bodyMd.copyWith(color: c.textSecondary, height: 1.6)),
+                    )
+                  else if (_keeps(s))
+                    _block(context, s, active: active?.page == page.page && active?.index == i),
+              ],
+            );
+    }
+
+    return Container(
+      key: _viewerKey,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.card), boxShadow: PShadow.card(c)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            color: c.container,
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 4, 4),
+            child: Row(
+              children: [
+                Icon(Icons.menu_book_outlined, size: 18, color: c.outline),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          special ? (_filter == _Filter.layout ? l.compareLayout : l.compareMetadata) : (paged ? '${l.commonPageN(page.page + 1)} / ${result.length}' : l.compareFilterAll),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: PType.labelMd.copyWith(color: c.textPrimary, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      if (paged) ...[
+                        const SizedBox(width: 8),
+                        Flexible(child: StitchPill(page.onlyA ? l.compareOnlyOriginal : (page.onlyB ? l.compareOnlyRevised : l.compareChanges(_changes(page).length)))),
+                      ],
+                    ],
+                  ),
+                ),
+                zoomButton(Icons.zoom_out_rounded, l.woZoomOut, _zoom > .85 ? () => setState(() => _zoom = (_zoom - .1).clamp(.8, 1.6)) : null),
+                SizedBox(
+                  width: 40,
+                  child: Text(
+                    '${(_zoom * 100).round()}%',
+                    textAlign: TextAlign.center,
+                    style: PType.labelSm.copyWith(color: c.textSecondary),
+                  ),
+                ),
+                zoomButton(Icons.zoom_in_rounded, l.woZoomIn, _zoom < 1.55 ? () => setState(() => _zoom = (_zoom + .1).clamp(.8, 1.6)) : null),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(PSpace.margin),
+            child: MediaQuery(
+              data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(MediaQuery.textScalerOf(context).scale(1) * _zoom)),
+              child: content,
+            ),
+          ),
+          if (!special)
+            Container(
+              color: c.container,
+              padding: const EdgeInsets.all(12),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (paged)
+                    Container(
+                      decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.pill), boxShadow: PShadow.card(c)),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          zoomButton(Icons.chevron_left_rounded, l.editPrevPage, page.page > 0 ? () => _goTo(page.page - 1) : null),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: Text(l.commonPageOf(page.page + 1, result.length), style: PType.labelMd.copyWith(color: c.textPrimary)),
+                          ),
+                          zoomButton(Icons.chevron_right_rounded, l.editNextPage, page.page < result.length - 1 ? () => _goTo(page.page + 1) : null),
+                        ],
+                      ),
+                    ),
+                  if (flat.isNotEmpty)
+                    Material(
+                      color: c.brandStrong,
+                      borderRadius: BorderRadius.circular(PRadius.pill),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(PRadius.pill),
+                        onTap: () => _nextChange(flat),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  l.compareNextChange(_cursor.clamp(0, flat.length - 1) + 1, flat.length),
+                                  style: PType.labelMd.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              const Icon(Icons.arrow_downward_rounded, size: 18, color: Colors.white),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
         ],
       ),
     );
   }
 
-  Widget _metric(BuildContext context, String value, String label, {Color? color}) {
+  // Long unchanged runs are shortened to their ends so the changes stay readable.
+  static String _short(String s) {
+    final w = diffTokens(s);
+    return w.length <= 40 ? s : '${w.take(18).join(' ')} … ${w.skip(w.length - 18).join(' ')}';
+  }
+
+  /// One change, Stitch-style: red "removed" block, green "added" block, or old | new for a replacement.
+  Widget _block(BuildContext context, DiffSegment s, {required bool active}) {
+    final l = context.l10n;
     final c = context.pc;
-    return Column(
+    Widget head(IconData icon, String t, Color fg) => Row(
       children: [
-        Text(value, style: PType.metric.copyWith(fontSize: 22, color: color ?? c.textPrimary)),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          style: PType.labelSm.copyWith(color: c.textSecondary),
+        Icon(icon, size: 16, color: fg),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            t,
+            style: PType.labelSm.copyWith(color: fg, fontWeight: FontWeight.w600),
+          ),
         ),
       ],
     );
+    final removed = Text(
+      s.before,
+      style: PType.bodyMd.copyWith(color: c.error, decoration: TextDecoration.lineThrough, decorationColor: c.error),
+    );
+    final added = Text(
+      s.after,
+      style: PType.bodyMd.copyWith(color: c.successOn, fontWeight: FontWeight.w600),
+    );
+    final (bg, child) = switch (s.kind) {
+      ChangeKind.removed => (
+        c.errorTint,
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [head(Icons.remove_circle_outline_rounded, l.compareRemovedFrom, c.error), const SizedBox(height: 4), removed]),
+      ),
+      ChangeKind.added => (
+        c.successTint,
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [head(Icons.check_circle_outline_rounded, l.compareAddedIn, c.successOn), const SizedBox(height: 4), added]),
+      ),
+      _ => (
+        c.container,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            head(Icons.edit_outlined, l.compareModified, c.brandStrong),
+            const SizedBox(height: 6),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(color: c.errorTint, borderRadius: BorderRadius.circular(6)),
+                    child: removed,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(color: c.successTint, borderRadius: BorderRadius.circular(6)),
+                    child: added,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    };
+    return Semantics(
+      label: l.compareSemantics,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(PRadius.sm),
+          border: active ? Border.all(color: c.brandStrong, width: 2) : null,
+        ),
+        child: child,
+      ),
+    );
   }
 
-  Widget _slot(BuildContext context, String label, Document? d, VoidCallback onPick) {
+  Widget _valueChange(BuildContext context, String title, String a, String b) {
+    final c = context.pc;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.sm)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: PType.titleSm.copyWith(color: c.textPrimary)),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(color: c.errorTint, borderRadius: BorderRadius.circular(4)),
+                child: Text(
+                  a,
+                  style: PType.bodySm.copyWith(color: c.error, decoration: TextDecoration.lineThrough, decorationColor: c.error),
+                ),
+              ),
+              Icon(Icons.arrow_forward_rounded, size: 14, color: c.textTertiary),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(4)),
+                child: Text(
+                  b,
+                  style: PType.bodySm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _filters(BuildContext context, int text, int layout, int meta) {
     final l = context.l10n;
     final c = context.pc;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: PType.labelLg.copyWith(color: c.textSecondary)),
-        const SizedBox(height: 6),
-        d == null
-            ? PaperlyCard(
-                onTap: onPick,
-                color: c.container,
-                child: Row(
-                  children: [
-                    PaperlyIconTile(icon: Icons.add_rounded, size: 40, color: c.brand),
-                    const SizedBox(width: PSpace.md),
-                    Expanded(child: Text(l.compareChoose, style: PType.titleMd)),
-                  ],
+    final chips = [
+      (_Filter.all, l.compareFilterAllN(text + layout + meta)),
+      (_Filter.text, l.compareFilterText(text)),
+      (_Filter.added, l.compareFilterAdded),
+      (_Filter.removed, l.compareFilterRemoved),
+      (_Filter.layout, l.compareFilterLayout(layout)),
+      (_Filter.metadata, l.compareFilterMeta(meta)),
+    ];
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.card), boxShadow: PShadow.card(c)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(l.compareFilters, style: PType.titleSm.copyWith(color: c.textPrimary)),
                 ),
-              )
-            : PaperlyDocumentRow(
-                title: d.displayName,
-                meta: documentMeta(context, d),
-                thumbnail: DocumentThumbnail(doc: d),
-                onTap: onPick,
+                Text(l.compareEngine, style: PType.labelSm.copyWith(color: c.textTertiary)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          PdfNovaScrollCue(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  for (final (f, t) in chips)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: PdfNovaFilterChip(label: t, selected: _filter == f, onTap: () => setState(() => _filter = f)),
+                    ),
+                ],
               ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.sm)),
+                  child: Icon(Icons.space_bar_rounded, size: 18, color: c.brandStrong),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l.compareIgnoreFmt, style: PType.titleSm.copyWith(color: c.textPrimary)),
+                      Text(l.compareIgnoreFmtSub, style: PType.bodySm.copyWith(color: c.textSecondary)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                StitchToggle(
+                  key: const Key('compareIgnoreFormatting'),
+                  value: _ignoreFormatting,
+                  semanticLabel: l.compareIgnoreFmt,
+                  onChanged: (v) {
+                    setState(() => _ignoreFormatting = v);
+                    _diff();
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Stitch "Page Distribution Map": every page as a cell: "+n" = only additions (green), "−n" = only deletions (red),
+/// "~n" = both (brand tint), amber = page in one file only, plain number = unchanged; the current page is filled.
+class _PageMap extends StatelessWidget {
+  const _PageMap({required this.result, required this.current, required this.onPage});
+  final List<_PageDiff> result;
+  final int current;
+  final ValueChanged<int> onPage;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.pc;
+    final l = context.l10n;
+    Widget legend(Color color, String t) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Text(t, style: PType.labelSm.copyWith(color: c.textSecondary)),
       ],
+    );
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.card), boxShadow: PShadow.card(c)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(l.compareDistribution, style: PType.titleSm.copyWith(color: c.textPrimary)),
+              ),
+              Text(
+                l.comparePagesAnalyzed(result.length),
+                style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          LayoutBuilder(
+            builder: (context, box) {
+              const gap = 6.0;
+              final cols = (box.maxWidth / 50).floor().clamp(4, 12);
+              final w = (box.maxWidth - gap * (cols - 1)) / cols;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final x in result)
+                    Builder(
+                      builder: (context) {
+                        final add = x.segments.where((s) => s.kind == ChangeKind.added).length;
+                        final del = x.segments.where((s) => s.kind == ChangeKind.removed).length;
+                        final rep = x.segments.where((s) => s.kind == ChangeKind.replaced).length;
+                        final n = add + del + rep;
+                        final isCurrent = x.page == current;
+                        final (bg, fg, text) = isCurrent
+                            ? (c.brandStrong, Colors.white, '${x.page + 1}')
+                            : x.onlyA || x.onlyB
+                            ? (c.warningTint, c.warningOn, '${x.page + 1}')
+                            : n == 0
+                            ? (c.container, c.textTertiary, '${x.page + 1}')
+                            : rep > 0 || (add > 0 && del > 0)
+                            ? (c.brandTint, c.brandStrong, '~$n')
+                            : add > 0
+                            ? (c.successTint, c.successOn, '+$add')
+                            : (c.errorTint, c.error, '−$del');
+                        return Semantics(
+                          button: true,
+                          selected: isCurrent,
+                          label: '${l.commonPageN(x.page + 1)}, ${n > 0 ? l.compareChanges(n) : l.compareUnchanged}',
+                          excludeSemantics: true,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(6),
+                            onTap: () => onPage(x.page),
+                            child: Container(
+                              width: w,
+                              height: 36,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(6)),
+                              child: Text(
+                                text,
+                                style: PType.labelSm.copyWith(color: fg, fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 14,
+            runSpacing: 6,
+            children: [
+              legend(c.brandStrong, l.compareCurrent(current + 1)),
+              legend(c.successTint, l.compareFilterAdded),
+              legend(c.errorTint, l.compareFilterRemoved),
+              legend(c.brandTint, l.compareBoth),
+              legend(c.warningTint, l.compareOnePdfOnly),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

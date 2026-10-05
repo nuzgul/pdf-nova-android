@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "surface-container-lowest": "#ffffff", "surface-container-highest": "#dae2fd", "surface-container-low": "#f2f3ff", "surface-container": "#eaedff", "primary": "#3525cd", "secondary-container": "#6860ef", "background": "#faf8ff", "surface": "#faf8ff", "surface-variant": "#dae2fd", "on-secondary-fixed-variant": "#372abf", "on-tertiary-fixed": "#002114", "on-tertiary-fixed-variant": "#005137", "on-tertiary-container": "#7df1bd", "surface-bright": "#faf8ff", "primary-container": "#4f46e5", "on-surface": "#131b2e", "on-primary": "#ffffff", "outline": "#777587", "on-tertiary": "#ffffff", "on-error-container": "#93000a", "on-primary-container": "#dad7ff", "primary-fixed": "#e2dfff", "tertiary-fixed-dim": "#68dba9", "surface-dim": "#d2d9f4", "secondary": "#4e45d5", "on-error": "#ffffff", "on-primary-fixed-variant": "#3323cc", "on-secondary": "#ffffff", "on-background": "#131b2e", "on-secondary-fixed": "#100069", "surface-container-high": "#e2e7ff", "error-container": "#ffdad6", "inverse-on-surface": "#eef0ff", "outline-variant": "#c7c4d8", "tertiary-container": "#006e4c", "inverse-surface": "#283044", "on-secondary-container": "#fffbff", "tertiary": "#005338", "inverse-primary": "#c3c0ff", "primary-fixed-dim": "#c3c0ff", "on-primary-fixed": "#0f0069", "secondary-fixed-dim": "#c3c0ff", "secondary-fixed": "#e3dfff", "surface-tint": "#4d44e3", "error": "#ba1a1a", "tertiary-fixed": "#85f8c4", "on-surface-variant": "#464555" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "margin-tablet": "1.5rem", "gutter": "1rem", "space-lg": "1rem", "margin": "1rem", "gutter-desktop": "1.5rem", "space-2xs": "0.25rem", "space-xl": "1.5rem", "space-xs": "0.375rem", "space-2xl": "2rem", "space-sm": "0.5rem", "gutter-tablet": "1.5rem", "margin-desktop": "2rem", "space-md": "0.75rem" }, fontFamily: { "headline-lg": ["Inter"], "body-lg": ["Inter"], "body-sm": ["Inter"], "headline-xl-mobile": ["Inter"], "label-sm": ["Inter"], "body-md": ["Inter"], "headline-md": ["Inter"], "title-sm": ["Inter"], "section-header": ["Inter"], "headline-xl": ["Inter"], "headline-sm": ["Inter"], "label-md": ["Inter"], "title-md": ["Inter"] }, fontSize: { "headline-lg": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600"}], "body-lg": ["16px", {"lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400"}], "body-sm": ["12px", {"lineHeight": "18px", "letterSpacing": "0", "fontWeight": "400"}], "headline-xl-mobile": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600"}], "label-sm": ["11px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500"}], "body-md": ["14px", {"lineHeight": "21px", "letterSpacing": "0", "fontWeight": "400"}], "headline-md": ["22px", {"lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "600"}], "title-sm": ["14px", {"lineHeight": "20px", "letterSpacing": "0", "fontWeight": "600"}], "section-header": ["11px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}], "headline-xl": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600"}], "headline-sm": ["18px", {"lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600"}], "label-md": ["13px", {"lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "500"}], "title-md": ["16px", {"lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600"}] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-gutter flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs"><button aria-label="Go back" class="w-11 h-11 flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-container-low transition-colors" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[20px]">arrow_back_ios_new</span></button><img alt="Brand logo. - Primary color: #4f46e5
+- Font: inter
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain hidden sm:block" src="https://lh3.googleusercontent.com/aida/AEtjO1VL3nH8ZOkR9Uhb4QFAIAwKynvxQXfoyAZL-lr3Y1jLjjrS07zTFBDA3PNc9nSdzuCh80dDGs2s_75XoC-eLj5gPZ6vLIpmOwG7-8vhFNuerh3zwgn5t3qLXu6U8f6td8JyLMDc3TKhvZIyCbA8pGqDlYO8qJG7UPXvNDKRMpB0opEIluPRwC4Zp0ZRvUqysk8Ah3gpACRDP6oAKIYDQdpC87xeyiTDLtEOt8RyjwU9KaD4iLI_cYC8dA"/></div><div class="flex flex-col items-center justify-center text-center flex-1 px-space-xs min-w-0"><div class="flex items-center gap-space-2xs max-w-full"><span class="font-title-sm text-title-sm text-on-surface truncate">PDF NOVA Studio</span></div><span class="font-label-sm text-label-sm text-on-surface-variant truncate">Document Processor</span></div><div class="flex items-center gap-space-xs"><button aria-label="Tool Information" class="w-11 h-11 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">info</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-safe bg-surface flex-1 min-h-screen"><div class="flex flex-col w-full pb-28">
+<div class="px-gutter pt-space-sm pb-space-xs flex flex-col gap-space-2xs">
+<div class="flex items-center justify-between">
+<span class="font-section-header text-section-header uppercase tracking-wider text-secondary">Rapid Auto-Feeder &amp; Batch Capture</span>
+<span class="inline-flex items-center gap-space-2xs px-2 py-0.5 rounded-full bg-surface-container-highest text-primary font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+        Burst Engine v4
+      </span>
+</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px] text-primary">dynamic_feed</span>
+<span class="truncate">Batch_Session_20261026 • 24 Pages Cached</span>
+</div>
+</div>
+<div class="px-gutter my-space-xs">
+<div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-inverse-surface shadow-md">
+<div class="w-full h-full bg-cover bg-center" data-alt="Top down overhead angle of clean warm oak wooden studio desk with dynamic stack of business documents, clean white invoices, subtle paper textures, focused studio lighting with crisp shadows, PDF NOVA 2026 high tech aesthetic" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAvPlORYaOsCs1qRuIbLAnHQXbI4IZm_BH-OB7UvhDqRUJ2pJI6usz6s3pu8TTnnxFrw8e5RlxN_l3Vf6_15xNC3ZugmgB4BMIz2n-DEDV9gIU6lx3rfOftQBZZ8a8ujzQopPQBMG7r_O0eG4tJZe6S1nh6S5cyeQrriGJOZjq3lbCyj8G7st5hVX2JeBulrlsnUyZ7CgD0PuasgnkoinWJeDYH3j-5tb6inRS49rN8oLw2-Ofg2Dgt')">
+</div>
+<div class="absolute inset-0 bg-inverse-surface/30 backdrop-blur-[0.5px] pointer-events-none"></div>
+<div class="absolute inset-4 rounded-lg pointer-events-none transition-all duration-300">
+<div class="absolute inset-0 bg-tertiary/10 rounded-lg"></div>
+<div class="absolute -top-1 -left-1 w-6 h-6 border-t-2 border-l-2 border-tertiary-fixed"></div>
+<div class="absolute -top-1 -right-1 w-6 h-6 border-t-2 border-r-2 border-tertiary-fixed"></div>
+<div class="absolute -bottom-1 -left-1 w-6 h-6 border-b-2 border-l-2 border-tertiary-fixed"></div>
+<div class="absolute -bottom-1 -right-1 w-6 h-6 border-b-2 border-r-2 border-tertiary-fixed"></div>
+<div class="absolute top-2 left-2 flex items-center gap-1.5 px-2 py-1 rounded bg-tertiary-container/90 text-on-tertiary-container backdrop-blur-md">
+<span class="material-symbols-outlined text-[14px]">document_scanner</span>
+<span class="font-label-sm text-label-sm font-semibold">Page 25 Acquired • 120ms Shutter</span>
+</div>
+</div>
+<div class="absolute top-3 right-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-inverse-surface/85 text-inverse-on-surface backdrop-blur-md shadow-sm">
+<span class="w-2 h-2 rounded-full bg-error animate-ping"></span>
+<span class="font-label-sm text-label-sm font-medium">Hands-Free Auto Burst ON</span>
+</div>
+<div class="absolute bottom-3 left-3 right-3 flex items-center justify-between pointer-events-none">
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-inverse-surface/80 text-inverse-on-surface backdrop-blur-md">
+<span class="material-symbols-outlined text-tertiary-fixed text-[18px]">speed</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm leading-tight text-surface-container-highest">Live Telemetry</span>
+<span class="font-title-sm text-title-sm leading-tight font-semibold">1.4s / sheet • 42 PPM</span>
+</div>
+</div>
+<div class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container-lowest/90 text-on-surface shadow-sm">
+<span class="material-symbols-outlined text-primary text-[18px]">auto_fix_high</span>
+<span class="font-label-sm text-label-sm font-semibold">Deskew 99.8%</span>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-space-sm">
+<div class="px-gutter flex items-center justify-between mb-space-xs">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm text-on-surface">Live Feeder Strip</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">25 Items</span>
+</div>
+<button class="text-primary font-label-md text-label-md font-semibold hover:underline" type="button">Reorder</button>
+</div>
+<div class="flex items-center gap-space-sm px-gutter overflow-x-auto no-scrollbar py-1">
+<div class="relative flex-shrink-0 w-20 aspect-[3/4] rounded-lg overflow-hidden bg-surface-container-lowest shadow-sm group">
+<div class="w-full h-full bg-cover bg-center" data-alt="Miniature top down snapshot of document page 21 with financial analytics table, crisp dark indigo fonts, clean white background, PDF NOVA light mode style" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCbXnb6xLA3x5atkj7W9YgQ6CBM6by7WS26dsvY7gPpg7Ly4NIxnALmhn6ZVcsC0UhIP1egmJbtkTH56aZhfYbs7bTqfEjn5j62mPSgMi2LBIAxBhShJh7_nETulm1eJyezcWmQCqAAGUGOQK0aLauFg52juuBellyG6Kad74MVNOYWlScxkHzoGCQNX51tOIkvkWX7tTPrbkYb0mq8qH-VAhTi_368h9rOYpjnkv451TUu7OuLUCt2')">
+</div>
+<div class="absolute bottom-1 left-1 px-1 rounded bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-label-sm">#21</div>
+<div class="absolute top-1 right-1 w-4 h-4 rounded-full bg-tertiary text-on-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[11px]">check</span>
+</div>
+<button aria-label="Delete page 21" class="absolute top-1 left-1 w-4 h-4 rounded-full bg-error text-on-error flex items-center justify-center opacity-80 hover:opacity-100" type="button">
+<span class="material-symbols-outlined text-[10px]">close</span>
+</button>
+</div>
+<div class="relative flex-shrink-0 w-20 aspect-[3/4] rounded-lg overflow-hidden bg-surface-container-lowest shadow-sm group">
+<div class="w-full h-full bg-cover bg-center" data-alt="Miniature scan preview of document page 22 with dense bulleted paragraphs and a legal signature section on pure clean paper" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC_YC3CZF8aSHhzHnCClpXXVbt7y3ssN-iVHqXwjT7k6934xu7UDIl8nXN6jLgLFFoxdoOZvezgb2x6I6z6xrI9zCHoWMb8WME9ShR76uGkffDonWcetr-ALzak_cAunZkGhsQF7deXr25pO92m0EvdYbvHY6yVMPcxzfumSvwZ3gFD9vU9eMq0YXBemps4TKqBp6LIhTA9jDcUSQ97cIy7rfl6HFpwKDBIrGdHVmHsaXkCQvcbgq-D')">
+</div>
+<div class="absolute bottom-1 left-1 px-1 rounded bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-label-sm">#22</div>
+<div class="absolute top-1 right-1 w-4 h-4 rounded-full bg-tertiary text-on-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[11px]">check</span>
+</div>
+<button aria-label="Delete page 22" class="absolute top-1 left-1 w-4 h-4 rounded-full bg-error text-on-error flex items-center justify-center opacity-80 hover:opacity-100" type="button">
+<span class="material-symbols-outlined text-[10px]">close</span>
+</button>
+</div>
+<div class="relative flex-shrink-0 w-20 aspect-[3/4] rounded-lg overflow-hidden bg-surface-container-lowest shadow-sm group">
+<div class="w-full h-full bg-cover bg-center" data-alt="Miniature document scan preview of page 23 displaying architectural floor plan drawing on light paper" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDNdQR29EDcT7uh2rN0HUTp2KLMGg1RsB_FdxMP3sjbPFoN-h2nd2K1c93siA-ddgJ645PWaAJkqrfJ16BN0yVhZaoNNhLZjobDUNA6LJM2YjOd4OntLEkmPuZbLcE8wQxlEgr6mZbWscZBnjE1JMfSiFEnSttoh3jwnGhH4cjMiTJcZ9D3mpDFagnNzytCdLDNr0MhgpwMpxG4OOZyT0GFJX6qYtKZ4Twuhbz2b6GuD_YmbTWwhP_i')">
+</div>
+<div class="absolute bottom-1 left-1 px-1 rounded bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-label-sm">#23</div>
+<div class="absolute top-1 right-1 w-4 h-4 rounded-full bg-tertiary text-on-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[11px]">check</span>
+</div>
+<button aria-label="Delete page 23" class="absolute top-1 left-1 w-4 h-4 rounded-full bg-error text-on-error flex items-center justify-center opacity-80 hover:opacity-100" type="button">
+<span class="material-symbols-outlined text-[10px]">close</span>
+</button>
+</div>
+<div class="relative flex-shrink-0 w-20 aspect-[3/4] rounded-lg overflow-hidden bg-surface-container-lowest shadow-sm group">
+<div class="w-full h-full bg-cover bg-center" data-alt="Miniature document scan preview of page 24 featuring invoice summary items with bold headings and numerical price columns" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCmiD0pfdOogijbspqAGH4EWjiodhWe488k5XSEST8Mr-BjOGrw8WVorw2QCw4JqkadtigjCubO91Xx_ctKs61fOSbvZ08bPQ5I9hzO0njMlTCE9Jb0AE_Eh9J7w-B9i2Vl482Zhu3bHjx8Tl3lIPq5SO2qSyYP8_JRp5kMdPmbEHEC5z3lmwpG5JcHOPVmsCY07noJzBjcuP3AU6r1c7NNqgKYbAgHHt7rxjAwQcvOduIu-xQOn1lB')">
+</div>
+<div class="absolute bottom-1 left-1 px-1 rounded bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-label-sm">#24</div>
+<div class="absolute top-1 right-1 w-4 h-4 rounded-full bg-tertiary text-on-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[11px]">check</span>
+</div>
+<button aria-label="Delete page 24" class="absolute top-1 left-1 w-4 h-4 rounded-full bg-error text-on-error flex items-center justify-center opacity-80 hover:opacity-100" type="button">
+<span class="material-symbols-outlined text-[10px]">close</span>
+</button>
+</div>
+<div class="relative flex-shrink-0 w-20 aspect-[3/4] rounded-lg overflow-hidden bg-surface-container-lowest shadow-md">
+<div class="absolute inset-0 bg-primary/10 flex flex-col items-center justify-center p-1 text-center">
+<span class="material-symbols-outlined text-primary text-[24px] animate-spin">sync</span>
+<span class="font-label-sm text-label-sm font-semibold text-primary mt-1">#25</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant scale-90">Processing</span>
+</div>
+</div>
+</div>
+</div>
+<div class="px-gutter mt-space-md">
+<div class="p-space-md bg-surface-container-lowest rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">tune</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Motion Burst Trigger</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary font-medium">Smart Gyro Active</span>
+</div>
+<div class="flex flex-col gap-space-2xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Motion Detection Sensitivity</span>
+<div class="grid grid-cols-3 gap-1 bg-surface-container-low p-1 rounded-lg" id="sensitivity-selector">
+<button class="py-1.5 rounded-md font-label-md text-label-md text-on-surface-variant transition-colors" onclick="setSensitivity(this)" type="button">Low</button>
+<button class="py-1.5 rounded-md font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm font-semibold transition-colors" onclick="setSensitivity(this)" type="button">Balanced (0.8s)</button>
+<button class="py-1.5 rounded-md font-label-md text-label-md text-on-surface-variant transition-colors" onclick="setSensitivity(this)" type="button">Instant (0.4s)</button>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<div class="flex items-center justify-between py-1">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">vibration</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">Page Flip Haptic Pulse</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Tactile click when edge turning finishes</span>
+</div>
+</div>
+<button aria-pressed="true" class="w-11 h-6 rounded-full bg-primary p-0.5 transition-colors relative flex items-center" onclick="toggleSwitch(this)" type="button">
+<span class="w-5 h-5 rounded-full bg-surface-container-lowest shadow-sm transform translate-x-5 transition-transform"></span>
+</button>
+</div>
+<div class="flex items-center justify-between py-1">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">volume_up</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">Audio Capture Cue</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Subtle tone confirm per paper capture</span>
+</div>
+</div>
+<button aria-pressed="true" class="w-11 h-6 rounded-full bg-primary p-0.5 transition-colors relative flex items-center" onclick="toggleSwitch(this)" type="button">
+<span class="w-5 h-5 rounded-full bg-surface-container-lowest shadow-sm transform translate-x-5 transition-transform"></span>
+</button>
+</div>
+<div class="flex items-center justify-between py-1">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">filter_frames</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">Blank Sheet Auto-Discard</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Intelligently ignores blank separator pages</span>
+</div>
+</div>
+<button aria-pressed="true" class="w-11 h-6 rounded-full bg-primary p-0.5 transition-colors relative flex items-center" onclick="toggleSwitch(this)" type="button">
+<span class="w-5 h-5 rounded-full bg-surface-container-lowest shadow-sm transform translate-x-5 transition-transform"></span>
+</button>
+</div>
+<div class="flex items-center justify-between py-1">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">layers_clear</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">Multi-Feed / Overlap Warning</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Vision analysis flags stuck adjacent sheets</span>
+</div>
+</div>
+<button aria-pressed="true" class="w-11 h-6 rounded-full bg-primary p-0.5 transition-colors relative flex items-center" onclick="toggleSwitch(this)" type="button">
+<span class="w-5 h-5 rounded-full bg-surface-container-lowest shadow-sm transform translate-x-5 transition-transform"></span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="px-gutter mt-space-md">
+<div class="p-space-md bg-surface-container-lowest rounded-xl shadow-sm flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs mb-space-2xs">
+<span class="material-symbols-outlined text-primary text-[20px]">inventory_2</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Storage &amp; Assembly Mode</span>
+</div>
+<div class="flex flex-col gap-space-xs" id="assembly-modes">
+<label class="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-container-low cursor-pointer transition-colors">
+<input checked="" class="w-4 h-4 text-primary accent-primary" name="output_mode" onchange="updateStorageStyles()" type="radio"/>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<span class="font-body-md text-body-md font-semibold text-on-surface">Instant PDF Assembly</span>
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">300 DPI</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">Lossless vector OCR embedded document</span>
+</div>
+</label>
+<label class="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-container-lowest hover:bg-surface-container-low cursor-pointer transition-colors">
+<input class="w-4 h-4 text-primary accent-primary" name="output_mode" onchange="updateStorageStyles()" type="radio"/>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<span class="font-body-md text-body-md font-semibold text-on-surface">High Compression Archive</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">Web/Email</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">JBIG2/WebP compact packaging for rapid sharing</span>
+</div>
+</label>
+<label class="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-container-lowest hover:bg-surface-container-low cursor-pointer transition-colors">
+<input class="w-4 h-4 text-primary accent-primary" name="output_mode" onchange="updateStorageStyles()" type="radio"/>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<span class="font-body-md text-body-md font-semibold text-on-surface">Save as Raw TIFF / PNG Stack</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">Uncompressed</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">Zero processing latency, unedited raster layers</span>
+</div>
+</label>
+</div>
+</div>
+</div>
+<div class="px-gutter mt-space-md flex items-center justify-center gap-space-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-tertiary">memory</span>
+<span class="font-label-sm text-label-sm">Hardware GPU acceleration active • Zero heat throttling</span>
+</div>
+<div class="fixed bottom-0 left-0 right-0 p-space-md bg-surface-container-lowest/95 backdrop-blur-xl shadow-xl flex items-center gap-space-sm z-40">
+<button class="h-11 px-4 rounded-xl bg-surface-container text-on-surface flex items-center gap-1.5 font-label-md text-label-md font-semibold hover:bg-surface-container-high transition-colors" id="pause-btn" onclick="togglePause(this)" type="button">
+<span class="material-symbols-outlined text-[18px]">pause</span>
+<span>Pause</span>
+</button>
+<button class="h-11 flex-1 rounded-xl bg-primary-container text-on-primary flex items-center justify-center gap-space-xs font-title-sm text-title-sm shadow-md hover:bg-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">bolt</span>
+<span>Finish &amp; Process 24 Pages</span>
+</button>
+</div>
+</div>
+<script>
+  function setSensitivity(target) {
+    const parent = target.parentElement;
+    parent.querySelectorAll('button').forEach(btn => {
+      btn.className = "py-1.5 rounded-md font-label-md text-label-md text-on-surface-variant transition-colors";
+    });
+    target.className = "py-1.5 rounded-md font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm font-semibold transition-colors";
+  }
+
+  function toggleSwitch(btn) {
+    const isChecked = btn.getAttribute('aria-pressed') === 'true';
+    const knob = btn.querySelector('span');
+    if (isChecked) {
+      btn.setAttribute('aria-pressed', 'false');
+      btn.classList.replace('bg-primary', 'bg-surface-container-highest');
+      knob.classList.replace('translate-x-5', 'translate-x-0');
+    } else {
+      btn.setAttribute('aria-pressed', 'true');
+      btn.classList.replace('bg-surface-container-highest', 'bg-primary');
+      knob.classList.replace('translate-x-0', 'translate-x-5');
+    }
+  }
+
+  function togglePause(btn) {
+    const icon = btn.querySelector('.material-symbols-outlined');
+    const label = btn.querySelector('span:last-child');
+    if (label.innerText === 'Pause') {
+      label.innerText = 'Resume';
+      icon.innerText = 'play_arrow';
+      btn.classList.replace('bg-surface-container', 'bg-tertiary-fixed');
+      btn.classList.add('text-on-tertiary-fixed');
+    } else {
+      label.innerText = 'Pause';
+      icon.innerText = 'pause';
+      btn.classList.replace('bg-tertiary-fixed', 'bg-surface-container');
+      btn.classList.remove('text-on-tertiary-fixed');
+    }
+  }
+
+  function updateStorageStyles() {
+    const container = document.getElementById('assembly-modes');
+    const labels = container.querySelectorAll('label');
+    labels.forEach(lbl => {
+      const radio = lbl.querySelector('input[type="radio"]');
+      if (radio.checked) {
+        lbl.className = "flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-container-low cursor-pointer transition-colors";
+      } else {
+        lbl.className = "flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-container-lowest hover:bg-surface-container-low cursor-pointer transition-colors";
+      }
+    });
+  }
+</script></main></body></html>

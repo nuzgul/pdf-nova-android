@@ -12,8 +12,8 @@ tool registry. It is kept up to date at the bottom ("After the fix pass").
 | **Current model** | **None.** No model id exists anywhere in the app. |
 | **Local or cloud** | Only local, non-AI text processing ran. |
 | **API configured** | No. The app never shipped an API key (by design). |
-| **Backend configured** | No. `PAPERLY_API_BASE_URL` was empty in every build (debug, release, the test APK). |
-| Client code for a backend | `RemoteAiService` (`lib/core/ai/ai_service.dart`) posted to `{PAPERLY_API_BASE_URL}/v1/ai/{ask,summary,study,translate}`; it was never reachable because no URL was set. No backend was ever written. |
+| **Backend configured** | No. `PDFNOVA_API_BASE_URL` was empty in every build (debug, release, the test APK). |
+| Client code for a backend | `RemoteAiService` (`lib/core/ai/ai_service.dart`) posted to `{PDFNOVA_API_BASE_URL}/v1/ai/{ask,summary,study,translate}`; it was never reachable because no URL was set. No backend was ever written. |
 
 ### What each "AI" feature actually did
 
@@ -23,14 +23,14 @@ tool registry. It is kept up to date at the bottom ("After the fix pass").
 | Find action items (Home) | Opened the same assistant screen (`/ai/summary?focus=actions`) and listed sentences containing words like *must/shall/deadline/doit/يجب*, rendered in the same bullet-list card as the summary. It looked identical to the summary. | **No** (keyword filter) |
 | Ask PDF | BM25 keyword search over ~700-character passages; showed the best passages with real page numbers. No answer was written. | **No** (lexical retrieval) |
 | Find dates / Find amounts | Regex matches with page numbers. | **No** |
-| Translate | Disabled: tool availability `needsBackend` → greyed row "Needs the Paperly cloud service". | Not implemented beyond the HTTP client |
+| Translate | Disabled: tool availability `needsBackend` → greyed row "Needs the PDF NOVA cloud service". | Not implemented beyond the HTTP client |
 | AI Study tools | Disabled the same way. | Not implemented |
 | Ask across PDFs | Disabled the same way (the screen itself could index up to 5 PDFs locally). | Not implemented |
 | Settings → "AI engine: Not configured — on-device passage finder only" | Accurate but unclear wording; "passage finder" = the BM25 keyword search above. | — |
 
 ### Why the cloud features said "Needs cloud service"
 `tool_registry.dart` gives Translate, AI Study and Ask Across `availability: _backend`, which returns
-`needsBackend` whenever `AppConfig.aiBaseUrl` (`--dart-define=PAPERLY_API_BASE_URL`) is empty — which it always
+`needsBackend` whenever `AppConfig.aiBaseUrl` (`--dart-define=PDFNOVA_API_BASE_URL`) is empty — which it always
 was. `launchTool` then shows the "needs cloud service" sheet instead of opening the screen.
 
 ### Fallback behaviour
@@ -50,7 +50,7 @@ AiProvider (summarize · extractTasks · askDocument · translate · generateStu
 │     DocumentAnalyzer (type classifier + fields with pages) · extractTasks · BM25 retrieval
 └── CloudAiProvider: chunking, map→reduce for long documents, citation validation
       └── AiTransport
-            ├── BackendTransport: production. App → HTTPS → Paperly backend → Anthropic / OpenAI / Gemini
+            ├── BackendTransport: production. App → HTTPS → PDF NOVA backend → Anthropic / OpenAI / Gemini
             ├── DirectDevTransport: debug builds only, developer key, INSECURE (compiled out of release)
             └── MockAiTransport: tests
 ```
@@ -73,3 +73,13 @@ and a quote is kept only if it appears in that chunk.
 Nothing is uploaded until the user agrees (consent sheet), and only the passages a task needs are sent, never
 the file. See `docs/AI_SETUP_REQUIRED.md` for the exact credentials and `docs/CLOUD_SETUP.md` for the
 backend contract.
+
+## Round 6 state (2026-10-03)
+
+- Provider in use: the PDF NOVA Worker `https://pdf-nova-api.paperly-api-worker.workers.dev` → **Cloudflare Workers AI**
+  `@cf/openai/gpt-oss-120b` (Groq is not configured on this Worker until the owner sets `GROQ_API_KEY`). No key in the app.
+- Every AI tool was run against it with real PDFs and checked for grounding and page references: see
+  `docs/AI_ARCHITECTURE.md` → "Round 6" (test `test/core/ai_live_test.dart`). Free-tier note: Workers AI's free
+  allowance is about 10,000 neurons a day; one summary of a long document costs several requests.
+- On-device tools (Find dates, Find amounts, on-device Summarize / Tasks / Ask / Ask across) and the unavailable states
+  are tested without network in the same file.

@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Paperly';
+  String get appName => 'PDF NOVA';
 
   @override
   String get tagline => 'Everything you need to work with documents.';
@@ -144,16 +144,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profileTooltip => 'Your Paperly';
+  String get profileTooltip => 'Your PDF NOVA';
 
   @override
-  String get profileTitle => 'Your Paperly';
+  String get profileTitle => 'Your PDF NOVA';
 
   @override
   String get profilePlanFree => 'Free plan';
 
   @override
-  String get profilePlanPremium => 'Paperly Pro';
+  String get profilePlanPremium => 'PDF NOVA Pro';
 
   @override
   String profileCredits(int count) {
@@ -204,7 +204,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeUtilitySuite => 'Utility Suite';
 
   @override
-  String get homeStorageTitle => 'Paperly Library';
+  String get homeStorageTitle => 'PDF NOVA Library';
 
   @override
   String homeStorageUsed(String size) {
@@ -370,7 +370,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String docDeleteBody(String name) {
-    return '“$name” will be permanently removed from Paperly. Copies you saved elsewhere are not affected.';
+    return '“$name” will be permanently removed from PDF NOVA. Copies you saved elsewhere are not affected.';
   }
 
   @override
@@ -419,7 +419,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get docDetailsLocation => 'Stored in';
 
   @override
-  String get docDetailsLocationValue => 'Paperly private library (this device)';
+  String get docDetailsLocationValue => 'PDF NOVA private library (this device)';
 
   @override
   String get docTagsTitle => 'Category & tags';
@@ -540,7 +540,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolsRecent => 'Recently used';
 
   @override
-  String get toolDisabledNeedsBackend => 'Needs the Paperly cloud service (not configured)';
+  String get toolDisabledNeedsBackend => 'Needs the PDF NOVA cloud service (not configured)';
 
   @override
   String get toolDisabledNotReady => 'Coming soon';
@@ -606,10 +606,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolReaderSub => 'Open and read any PDF';
 
   @override
-  String get toolReadAloud => 'Read Aloud';
+  String get toolReadAloud => 'Read Aloud & Audio Reader';
 
   @override
-  String get toolReadAloudSub => 'Listen to a PDF with device voices';
+  String get toolReadAloudSub => 'Listen to a PDF or save it as an MP3';
 
   @override
   String get toolReadingMode => 'Reading Mode';
@@ -738,10 +738,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolFlattenSub => 'Merge annotations and forms into pages';
 
   @override
-  String get toolRepair => 'Repair PDF';
+  String get toolRepair => 'Repair & Reconstruct PDF';
 
   @override
-  String get toolRepairSub => 'Rebuild a damaged file\'s structure';
+  String get toolRepairSub => 'Repair a damaged PDF and rebuild its structure';
 
   @override
   String get toolPdfToJpg => 'PDF to JPG';
@@ -969,7 +969,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSaveLocation => 'Default save location';
 
   @override
-  String get settingsScanQuality => 'Scan capture quality';
+  String get settingsScanQuality => 'Scan quality preset';
 
   @override
   String get scanQualityStandard => 'Standard (150 DPI)';
@@ -978,7 +978,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanQualityHigh => 'High (200 DPI)';
 
   @override
-  String get scanQualityMax => 'Maximum (300 DPI)';
+  String get scanQualityMax => 'Super HD (300 DPI)';
 
   @override
   String get settingsCompression => 'PDF compression default';
@@ -1017,7 +1017,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get langItalian => 'Italian';
 
   @override
-  String get settingsPrivacy => 'Privacy & security';
+  String get settingsPrivacy => 'Privacy & processing';
 
   @override
   String get settingsLocalFirst => 'Local-first';
@@ -1029,13 +1029,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsCloudProcessingSub => 'Allow AI and cloud conversion after asking each time';
 
   @override
-  String get settingsCloudNote => 'Documents are processed on this device. Content is only sent to the Paperly service when you start an AI or cloud conversion feature and confirm.';
+  String get settingsCloudNote => 'Documents are processed on this device. Content is only sent to the PDF NOVA service when you start an AI or cloud conversion feature and confirm.';
 
   @override
   String get settingsAutoPurge => 'Auto-purge temporary files';
 
   @override
-  String get settingsAutoPurgeSub => 'Removes Paperly\'s temporary files older than 24 hours when the app starts or reopens';
+  String get settingsAutoPurgeSub => 'Removes PDF NOVA\'s temporary files older than 24 hours when the app starts or reopens';
 
   @override
   String get settingsStorage => 'Storage footprint';
@@ -1072,7 +1072,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAiEngine => 'AI engine';
 
   @override
-  String get settingsAiEngineCloud => 'Paperly cloud (asks before sending)';
+  String get settingsAiEngineCloud => 'PDF NOVA cloud (asks before sending)';
 
   @override
   String get settingsAiEngineOff => 'Not configured — on-device passage finder only';
@@ -1105,7 +1105,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTerms => 'Terms of service';
 
   @override
-  String get settingsAbout => 'About Paperly';
+  String get settingsAbout => 'About PDF NOVA';
 
   @override
   String get settingsReading => 'Reading';
@@ -1121,7 +1121,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsVersion(String version) {
-    return 'Paperly for Android • v$version';
+    return 'PDF NOVA for Android • v$version';
   }
 
   @override
@@ -1137,10 +1137,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDebugPremium => 'Developer: simulate Pro';
 
   @override
-  String get aboutTitle => 'About Paperly';
+  String get aboutTitle => 'About PDF NOVA';
 
   @override
-  String get aboutBody => 'Paperly is a local-first document workspace for reading, scanning, editing, signing and converting PDFs.';
+  String get aboutBody => 'PDF NOVA is a local-first document workspace for reading, scanning, editing, signing and converting PDFs.';
 
   @override
   String get aboutLicenses => 'Open-source licenses';
@@ -1152,7 +1152,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpFaqOpen => 'How do I open a PDF from another app?';
 
   @override
-  String get helpFaqOpenA => 'Choose “Open with” or “Share” in any app and pick Paperly. The file is copied into your private Paperly library.';
+  String get helpFaqOpenA => 'Choose “Open with” or “Share” in any app and pick PDF NOVA. The file is copied into your private PDF NOVA library.';
 
   @override
   String get helpFaqCredits => 'What are free operations?';
@@ -1171,7 +1171,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpFaqRedact => 'Is redaction permanent?';
 
   @override
-  String get helpFaqRedactA => 'Yes. Redacted pages are rebuilt as images with the marked areas removed, then Paperly verifies the text can no longer be extracted.';
+  String get helpFaqRedactA => 'Yes. Redacted pages are rebuilt as images with the marked areas removed, then PDF NOVA verifies the text can no longer be extracted.';
 
   @override
   String get helpContact => 'Contact support';
@@ -1189,7 +1189,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onbPrivacyTitle => 'Your documents stay yours';
 
   @override
-  String get onbPrivacyBody => 'Paperly works on your device. Nothing is uploaded unless you choose a cloud feature, and you\'ll be asked first.';
+  String get onbPrivacyBody => 'PDF NOVA works on your device. Nothing is uploaded unless you choose a cloud feature, and you\'ll be asked first.';
 
   @override
   String get onbScanTitle => 'Scan anything, instantly';
@@ -1207,7 +1207,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errFileNotFound => 'The file could not be found. It may have been moved or deleted.';
 
   @override
-  String get errPermissionDenied => 'Paperly doesn\'t have permission to do that.';
+  String get errPermissionDenied => 'PDF NOVA doesn\'t have permission to do that.';
 
   @override
   String get errUnsupportedFile => 'This file type isn\'t supported.';
@@ -1240,7 +1240,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errCameraUnavailable => 'The camera isn\'t available right now.';
 
   @override
-  String get errAiUnavailable => 'AI is unavailable. The Paperly service isn\'t configured or reachable.';
+  String get errAiUnavailable => 'AI is unavailable. The PDF NOVA service isn\'t configured or reachable.';
 
   @override
   String get errAdUnavailable => 'Ad unavailable.';
@@ -1270,7 +1270,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permCameraTitle => 'Camera access needed';
 
   @override
-  String get permCameraBody => 'Paperly uses the camera only to scan documents. Photos stay on this device.';
+  String get permCameraBody => 'PDF NOVA uses the camera only to scan documents. Photos stay on this device.';
 
   @override
   String get permOpenSettings => 'Open settings';
@@ -1308,7 +1308,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get successTitle => 'Done!';
 
   @override
-  String get successSavedToLibrary => 'Saved to your Paperly library';
+  String get successSavedToLibrary => 'Saved to your PDF NOVA library';
 
   @override
   String successFiles(int count) {
@@ -1389,7 +1389,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordTitle => 'Password required';
 
   @override
-  String get passwordBody => 'This PDF is protected. Enter its password to open it. Paperly never stores it.';
+  String get passwordBody => 'This PDF is protected. Enter its password to open it. PDF NOVA never stores it.';
 
   @override
   String get passwordHint => 'Password';
@@ -1401,7 +1401,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordHide => 'Hide password';
 
   @override
-  String get premiumAccess => 'PAPERLY PRO ACCESS';
+  String get premiumAccess => 'PDFNOVA PRO ACCESS';
 
   @override
   String get premiumHeadline => 'Do more with your documents.';
@@ -1476,10 +1476,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get premiumRestore => 'Restore Purchases';
 
   @override
-  String get premiumUnavailable => 'Subscriptions aren\'t available yet on this build or device. Paperly stays fully usable for free.';
+  String get premiumUnavailable => 'Subscriptions aren\'t available yet on this build or device. PDF NOVA stays fully usable for free.';
 
   @override
-  String get premiumWelcome => 'Welcome to Paperly Pro';
+  String get premiumWelcome => 'Welcome to PDF NOVA Pro';
 
   @override
   String get premiumWelcomeBody => 'Ads are gone and your operations are unlimited.';
@@ -1510,7 +1510,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rewardViewPremium => 'View Premium';
 
   @override
-  String get rewardFootnote => 'Ad-supported Paperly • your document stays open and unchanged';
+  String get rewardFootnote => 'Ad-supported PDF NOVA • your document stays open and unchanged';
 
   @override
   String get rewardLoading => 'Loading ad…';
@@ -1524,7 +1524,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rewardGrantedBody => 'Thanks for supporting Paperly. Your export will continue now.';
+  String get rewardGrantedBody => 'Thanks for supporting PDF NOVA. Your export will continue now.';
 
   @override
   String get rewardDismissed => 'Ad closed early';
@@ -1551,7 +1551,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get outputName => 'Output file name';
 
   @override
-  String get originalsUntouched => 'Your original files are never modified — Paperly writes a new document.';
+  String get originalsUntouched => 'Your original files are never modified — PDF NOVA writes a new document.';
 
   @override
   String get reorderHandle => 'Drag to reorder';
@@ -1649,7 +1649,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rangeReversed => 'A range must go from low to high (e.g. 3-7)';
 
   @override
-  String get organizeHint => 'Tap to select • long-press and drag to reorder';
+  String get organizeHint => 'Tap to select • long-press and drag to reorder. New pages go after the selection.';
 
   @override
   String get organizeSave => 'Save organized PDF';
@@ -1700,7 +1700,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imgPaper => 'Paper size';
 
   @override
-  String get imgFitImage => 'Fit to image';
+  String get imgFitImage => 'Fit image';
 
   @override
   String get imgOrientation => 'Orientation';
@@ -1718,7 +1718,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imgMargin => 'Margin';
 
   @override
-  String get imgNone => 'None';
+  String get imgNone => 'Add a picture from your gallery, camera or files, then drag it into place.';
 
   @override
   String get imgSmall => 'Small';
@@ -1868,10 +1868,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get compressReclaimed => 'Storage reclaimed';
 
   @override
-  String get protectAction => 'Protect PDF';
+  String get protectAction => 'Lock & Protect PDF';
 
   @override
-  String get protectInfo => 'Encrypts a new copy with AES-256. Anyone opening it will need the password.';
+  String get protectInfo => 'A new encrypted copy is made on this device. Your password and document are never uploaded.';
 
   @override
   String get protectPassword => 'Password';
@@ -1901,13 +1901,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get protectAllowCopy => 'Allow copying text';
 
   @override
-  String get protectNoRecovery => 'Paperly never stores this password and can\'t recover it. Keep it somewhere safe.';
+  String get protectNoRecovery => 'PDF NOVA never stores this password and can\'t recover it. Keep it somewhere safe.';
 
   @override
   String get unlockAction => 'Remove password';
 
   @override
-  String get unlockInfo => 'You entered the correct password. Paperly will save an unprotected copy; the protected original is kept.';
+  String get unlockInfo => 'You entered the correct password. PDF NOVA will save an unprotected copy; the protected original is kept.';
 
   @override
   String get unlockNotProtected => 'This PDF isn\'t password protected';
@@ -1928,7 +1928,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get metaNone => 'No identifying properties found.';
 
   @override
-  String get metaInfo => 'Removes title, author, subject, keywords, creator, producer and modification date from a new copy. Some viewers require a creation date, so it may remain.';
+  String get metaInfo =>
+      'The clean copy is read again and the result screen lists every property still in it. The original is untouched. Hidden text, comments and form data are not metadata: use Redact or Flatten for those.';
 
   @override
   String get metaTitle => 'Title';
@@ -2051,14 +2052,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get flattenInfo => 'Merges form fields, annotations and signatures into the page so they look the same everywhere and can\'t be changed.';
 
   @override
-  String get flattenWarning => 'Flattening reduces editability: fields can no longer be filled and annotations can\'t be edited. Paperly saves a new copy and keeps your original.';
+  String get flattenWarning => 'Flattening reduces editability: fields can no longer be filled and annotations can\'t be edited. PDF NOVA saves a new copy and keeps your original.';
 
   @override
   String get repairAction => 'Repair & save copy';
 
   @override
   String get repairInfo =>
-      'Paperly re-reads the file with a tolerant PDF engine and writes a clean new structure. This fixes many damaged files (broken cross-reference tables, truncated saves). Files that can\'t be opened at all can\'t be repaired on-device.';
+      'PDF NOVA re-reads the file with a tolerant PDF engine and writes a clean new structure. This fixes many damaged files (broken cross-reference tables, truncated saves). Files that can\'t be opened at all can\'t be repaired on-device.';
 
   @override
   String get pdfToTextAction => 'Export text';
@@ -2271,7 +2272,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanIdTwoPages => 'Two pages';
 
   @override
-  String get scanIdPrivacy => 'ID scans stay on this device. Paperly never uploads or reads identity data from them.';
+  String get scanIdPrivacy => 'ID scans stay on this device. PDF NOVA never uploads or reads identity data from them.';
 
   @override
   String get scanMakeSearchable => 'Make searchable (OCR)';
@@ -2310,7 +2311,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ocrTextInfo => 'Recognizes text on each page and saves it as a .txt file you can copy, share or search.';
 
   @override
-  String get ocrSearchableInfo => 'Keeps every page exactly as it looks and adds an invisible text layer, so the PDF becomes searchable and selectable. Paperly checks the result before saving.';
+  String get ocrSearchableInfo => 'Keeps every page exactly as it looks and adds an invisible text layer, so the PDF becomes searchable and selectable. PDF NOVA checks the result before saving.';
 
   @override
   String get ocrOnDevice => 'Runs on this device — nothing is uploaded. English, French, Spanish, German and Italian are read by Google ML Kit\'s Latin-script recognizer; Arabic by Tesseract.';
@@ -2337,7 +2338,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptReview => 'Check the extracted fields and correct anything that\'s off. They\'re suggestions, not verified data.';
 
   @override
-  String get receiptNothingFound => 'Paperly couldn\'t find receipt fields. You can type them in and export anyway.';
+  String get receiptNothingFound => 'PDF NOVA couldn\'t find receipt fields. You can type them in and export anyway.';
 
   @override
   String get receiptVendor => 'Vendor';
@@ -2406,7 +2407,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get annHintTap => 'Tap the page where it should go.';
 
   @override
-  String get annHintWhiteout => 'Drag to cover an area with white.';
+  String get annHintWhiteout => 'Drag to cover an area. Tap a cover to move, resize, recolor, duplicate or delete it.';
 
   @override
   String get annHintShape => 'Drag on the page to draw.';
@@ -2445,7 +2446,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editExistingTitle => 'Edit text';
 
   @override
-  String get editExistingBody => 'Changes replace this text in the PDF. Characters the original font doesn\'t include are drawn in Inter.';
+  String get editExistingBody => 'Your text replaces this one in the PDF, in the same font, size and colour.';
 
   @override
   String get editDeleteText => 'Delete this text';
@@ -2645,7 +2646,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get compareOriginal => 'Original';
+  String get compareOriginal => 'Baseline';
 
   @override
   String get compareRevised => 'Revised';
@@ -2669,7 +2670,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get compareIdentical => 'No text differences';
 
   @override
-  String get compareIdenticalBody => 'The text on every page matches. Images and layout are not compared.';
+  String get compareIdenticalBody => 'The text on every page matches. Images and colours are not compared.';
 
   @override
   String get compareNoTextTitle => 'Nothing to compare';
@@ -2735,7 +2736,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiSubtitle => 'Search, cite and summarise';
 
   @override
-  String get aiName => 'Paperly Intelligence';
+  String get aiName => 'PDF NOVA Intelligence';
 
   @override
   String get aiIndexed => 'Text indexed';
@@ -2755,24 +2756,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiModeLocalBody => 'Nothing leaves your phone. Answers are passages quoted from the document with their page numbers — not AI-generated text.';
 
   @override
-  String get aiModeLocalBodyCanEnable => 'Nothing leaves your phone. Answers are quoted passages with page numbers. Turn on Paperly AI for written answers.';
+  String get aiModeLocalBodyCanEnable => 'Nothing leaves your phone. Answers are quoted passages with page numbers. Turn on PDF NOVA AI for written answers.';
 
   @override
-  String get aiModeCloud => 'Paperly AI is on';
+  String get aiModeCloud => 'PDF NOVA AI is on';
 
   @override
   String get aiModeCloudBody =>
-      'Only the passages relevant to your question are sent to Paperly\'s server to write a cited answer. They are not stored or used for training. Turn off anytime in Settings.';
+      'Only the passages relevant to your question are sent to PDF NOVA\'s server to write a cited answer. They are not stored or used for training. Turn off anytime in Settings.';
 
   @override
-  String get aiEnableCloud => 'Turn on Paperly AI';
+  String get aiEnableCloud => 'Turn on PDF NOVA AI';
 
   @override
-  String get aiConsentTitle => 'Send passages to Paperly AI?';
+  String get aiConsentTitle => 'Send passages to PDF NOVA AI?';
 
   @override
   String get aiConsentBody =>
-      'To write answers, Paperly sends the parts of your document that match your question (not the whole file) to Paperly\'s server, which uses an AI model to reply. Nothing is kept after the answer is returned, and nothing is used for training or ads. You can turn this off in Settings.';
+      'To write answers, PDF NOVA sends the parts of your document that match your question (not the whole file) to PDF NOVA\'s server, which uses an AI model to reply. Nothing is kept after the answer is returned, and nothing is used for training or ads. You can turn this off in Settings.';
 
   @override
   String get aiConsentAllow => 'Allow';
@@ -2832,7 +2833,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiTagLocal => 'On-device';
 
   @override
-  String get aiTagCloud => 'Paperly AI';
+  String get aiTagCloud => 'PDF NOVA AI';
 
   @override
   String get aiPassagesIntro => 'Best matching passages:';
@@ -2867,10 +2868,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get webInvalidUrl => 'Enter a web address, like example.com/page';
 
   @override
-  String get webPrivacy => 'Your phone downloads the page directly. Paperly\'s servers are not involved.';
+  String get webPrivacy => 'Your phone downloads the page directly. PDF NOVA\'s servers are not involved.';
 
   @override
-  String get webLimits => 'Pages that need a login or build their content with scripts may not render completely. Check the result before sharing.';
+  String get webLimits =>
+      'The page prints as the site shows it to this phone. PDF NOVA never bypasses sign-ins, paywalls or site restrictions, so such pages may be incomplete. Pages built by scripts may not render fully: check the result before sharing.';
 
   @override
   String get convertRun => 'Convert';
@@ -2886,10 +2888,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get convertConsentBody =>
-      'Office conversion runs on Paperly\'s server. The file is sent over an encrypted connection, converted, returned to you and deleted from the server right away. It is never used for anything else.';
+      'Office conversion runs on PDF NOVA\'s server. The file is sent over an encrypted connection, converted, returned to you and deleted from the server right away. It is never used for anything else.';
 
   @override
-  String get convertPrivacy => 'Conversion happens on Paperly\'s server after you agree to upload. Everything else in Paperly stays on your phone.';
+  String get convertPrivacy => 'Conversion happens on PDF NOVA\'s server after you agree to upload. Everything else in PDF NOVA stays on your phone.';
 
   @override
   String get toolCropPages => 'Crop Pages';
@@ -2934,14 +2936,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAiExplain => 'Local search finds passages, dates, amounts and tasks in your documents on this device. Cloud AI adds written summaries, answers, translation and study tools.';
 
   @override
-  String get settingsCloudAiInfo =>
-      'Cloud AI sends only the parts of a document needed for your request to the Paperly server, and only after you agree. This build has no Paperly server configured, so cloud features show as unavailable. Everything on this device keeps working.';
-
-  @override
   String get topUpgrade => 'UPGRADE';
 
   @override
-  String get topUpgradeSemantics => 'Upgrade to Paperly Premium';
+  String get topUpgradeSemantics => 'Upgrade to PDF NOVA Premium';
 
   @override
   String get shapeRoundRect => 'Rounded';
@@ -2995,7 +2993,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanNoContactFields => 'No contact details were recognised on this card.';
 
   @override
-  String get errCloudNotConfigured => 'This needs Cloud AI, which isn\'t configured in this version of Paperly yet.';
+  String get errCloudNotConfigured => 'This needs Cloud AI, which isn\'t configured in this version of PDF NOVA yet.';
 
   @override
   String get toolTasks => 'Tasks & Deadlines';
@@ -3089,7 +3087,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiFactFound => 'Found in the document';
 
   @override
-  String get aiTasksNone => 'No explicit tasks or deadlines were found in this document.';
+  String get aiTasksNone => 'No explicit tasks or deadlines were found.';
 
   @override
   String aiTasksCount(int count) {
@@ -3110,7 +3108,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiTaskSource => 'Source';
 
   @override
-  String get aiSummaryLocalNote => 'Read on your device: facts and sentences found in the document, with their pages. Turn on Paperly AI for a written summary.';
+  String get aiSummaryLocalNote => 'Read on your device: facts and sentences found in the document, with their pages. Turn on PDF NOVA AI for a written summary.';
 
   @override
   String get aiSummaryLocalNoCloud => 'Read on your device: facts and sentences found in the document, with their pages. A written summary needs Cloud AI, which isn\'t configured yet.';
@@ -3212,19 +3210,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get convertOnDevice => 'On device';
 
   @override
-  String get convertCloudHigh => 'Paperly Cloud · high fidelity';
+  String get convertCloudHigh => 'PDF NOVA Cloud · high fidelity';
 
   @override
-  String get convertNeedsCloud => 'This conversion requires Paperly Cloud.';
+  String get convertNeedsCloud => 'This conversion requires PDF NOVA Cloud.';
 
   @override
   String get convertFidelityBasic => 'Converted on your phone: text, headings, lists, tables and pictures are kept. Exact fonts and positions may differ (basic layout).';
 
   @override
-  String get convertFidelityTables => 'Converted on your phone: the tables in the PDF become sheets, with amounts as numbers. Text outside tables isn\'t included.';
+  String get convertFidelityTables =>
+      'Converted on your phone: each page\'s tables become a sheet with real cells. Numbers, percentages and unambiguous dates are stored as values; bold, colours, cell fills, borders and merged headings are kept. The text outside tables goes to a “Text” sheet. Pictures and charts aren\'t included.';
 
   @override
-  String get convertFidelityHigh => 'High fidelity with Paperly Cloud (Adobe PDF Services): the file is uploaded, converted and then deleted.';
+  String get convertFidelityHigh => 'High fidelity with PDF NOVA Cloud (Adobe PDF Services): the file is uploaded, converted and then deleted.';
 
   @override
   String get convertUnsupported => 'This file type can\'t be converted.';
@@ -3245,7 +3244,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanHoldCompare => 'Hold to see the original photo';
 
   @override
-  String get proTitle => 'Paperly Pro';
+  String get proTitle => 'PDF NOVA Pro';
 
   @override
   String get proSubtitle => 'Unlock the complete document workspace.';
@@ -3288,10 +3287,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get proGet => 'Get Paperly Pro';
+  String get proGet => 'Get PDF NOVA Pro';
 
   @override
-  String get proStoreSoon => 'Purchases open as soon as Paperly is on Google Play. Everything else works for free.';
+  String get proStoreSoon => 'Purchases open as soon as PDF NOVA is on Google Play. Everything else works for free.';
 
   @override
   String get proUsdNote => 'Prices in US dollars; Google Play shows the price in your currency before you pay.';
@@ -3372,11 +3371,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String aiQuotaBody(int count) {
-    return 'The free plan includes $count AI actions a day (summaries, answers, translation, study). Paperly Pro removes the limit, or try again tomorrow.';
+    return 'The free plan includes $count AI actions a day (summaries, answers, translation, study). PDF NOVA Pro removes the limit, or try again tomorrow.';
   }
 
   @override
-  String get aiQuotaSeePro => 'See Paperly Pro';
+  String get aiQuotaSeePro => 'See PDF NOVA Pro';
 
   @override
   String get toolInsertPages => 'Insert pages';
@@ -3572,13 +3571,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marginLarge => 'Large (2 cm)';
 
   @override
-  String get resizeInfo => 'The content of each page is scaled to fit the new size and centred, without distortion.';
+  String get resizeInfo => 'Each page gets the new size and its content is moved and scaled. Comments, links and form fields keep their original position.';
 
   @override
   String get extractImagesAction => 'Extract images';
 
   @override
-  String get extractImagesInfo => 'Saves every picture embedded in the PDF as its own image file, at its original quality. Duplicates are skipped.';
+  String get extractImagesInfo =>
+      'Only pictures embedded in the PDF (photos, logos, scanned pages) are extracted, at their original quality; duplicates are skipped. Text and vector drawings are not images: to capture whole pages as they look, convert them to JPG or PNG.';
 
   @override
   String get extractImagesNone => 'This PDF has no embedded images.';
@@ -3749,16 +3749,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String toolAbout(String id) {
     String _temp0 = intl.Intl.selectLogic(id, {
       'reader': 'Opens any PDF with smooth zoom, search, bookmarks and page thumbnails, and remembers where you stopped.',
-      'read_aloud': 'Reads the document aloud with your phone’s voices, highlighting each sentence. Choose the voice, speed and starting page.',
+      'read_aloud': 'Reads the document aloud with your phone’s voices, highlighting each sentence, and can save the reading as an MP3. Choose the voice, speed and pages.',
       'reading_mode': 'Shows pages full screen without toolbars, with a night option that is easier on the eyes.',
-      'scan': 'Captures paper documents with the camera: Paperly finds the page edges, straightens the page, cleans the background and saves a PDF.',
-      'duplex_scan': 'Scan all the front sides of a stack, turn it over and scan the backs. Paperly puts every page in order and can drop blank backs.',
+      'scan': 'Captures paper documents with the camera: PDF NOVA finds the page edges, straightens the page, cleans the background and saves a PDF.',
+      'duplex_scan': 'Scan all the front sides of a stack, turn it over and scan the backs. PDF NOVA puts every page in order and can drop blank backs.',
       'high_speed_scan': 'Captures a page automatically each time a new one is held steady under the camera, so you can scan a stack without tapping.',
       'id_scan': 'Scans the front and back of an ID card and places both at real size on one page.',
       'receipt_scan': 'Scans long, narrow receipts and reads the store, date, total and tax for expense reports.',
       'book_scan': 'Scans open books, flattens curved pages and can split a two-page spread into separate pages.',
       'image_to_pdf': 'Turns photos and pictures (JPG, PNG, WEBP) into one PDF with the order, page size and margins you choose.',
       'text_to_pdf': 'Creates a clean PDF from text you type or paste.',
+      'create_pdf': 'Fills a ready-made template (CV, invoice, letter, planner, report and more) with your details and exports a print-ready PDF.',
       'web_to_pdf': 'Saves a public web page as a PDF using your phone’s own browser engine.',
       'edit_text': 'Change existing text, add new text and place images directly on the pages. Fonts are matched as closely as possible.',
       'annotate': 'Highlight, underline, draw and add notes, shapes and stamps. Annotations stay editable in other PDF readers.',
@@ -3781,7 +3782,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'toc': 'Creates and edits the bookmarks (table of contents) that PDF readers show in their side panel.',
       'compress': 'Makes the PDF smaller by optimising images and structure, and shows the real size before and after.',
       'flatten': 'Merges annotations and form fields into the page so they can no longer be changed.',
-      'repair': 'Rebuilds the internal structure of a PDF that won’t open or displays incorrectly.',
+      'repair': 'Repairs a PDF that won’t open or displays incorrectly and reconstructs its internal structure, keeping as much of the content as possible.',
       'grayscale': 'Creates a gray or pure black-and-white copy of the PDF and keeps the text selectable.',
       'pdf_to_jpg': 'Saves each page as a JPG image at the resolution you choose.',
       'pdf_to_png': 'Saves each page as a lossless PNG image.',
@@ -3807,9 +3808,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'compare': 'Compares two versions of a PDF and shows the added, removed and changed text.',
       'extract_tables': 'Detects tables on the pages and exports them to CSV for spreadsheets.',
       'receipt_extract': 'Reads the vendor, date, total and tax from receipts and exports them as CSV.',
-      'translate': 'Translates the text of the document into another language and saves it as a new PDF.',
+      'translate': 'Translates the text of the document into another language, on this phone with downloaded language models or with the cloud AI, and saves it as a new PDF.',
       'study': 'Creates study material from a PDF: notes, flashcards, quizzes, practice and exam questions, glossaries, outlines and more, each linked to its page.',
       'multi_ai': 'Ask one question across several documents and get an answer that names the document and page for each fact.',
+      'cert_sign': 'Signs a PDF digitally with your certificate (.p12 / .pfx). The signature proves who signed and shows if the file was changed afterwards.',
       'other': '',
     });
     return '$_temp0';
@@ -3819,7 +3821,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String toolUseCase(String id) {
     String _temp0 = intl.Intl.selectLogic(id, {
       'reader': 'Open a contract from your email and search it for “termination”.',
-      'read_aloud': 'Listen to a report on your commute.',
+      'read_aloud': 'Turn a report into an MP3 for your commute.',
       'reading_mode': 'Read a long chapter in bed at night.',
       'scan': 'Scan a signed contract and send it back as a PDF.',
       'duplex_scan': 'Digitise a pile of double-sided letters in one go.',
@@ -3829,6 +3831,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'book_scan': 'Scan a chapter of a library book.',
       'image_to_pdf': 'Combine photos of your homework into one PDF.',
       'text_to_pdf': 'Turn a quick note into a PDF you can share.',
+      'create_pdf': 'Make a clean invoice for a client in two minutes.',
       'web_to_pdf': 'Keep an online article to read offline.',
       'edit_text': 'Fix a typo in a PDF invoice.',
       'annotate': 'Mark up a draft with comments for a colleague.',
@@ -3879,6 +3882,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'translate': 'Read a German contract in English.',
       'study': 'Revise a course chapter with flashcards and a practice quiz.',
       'multi_ai': 'Compare the prices in three quotes.',
+      'cert_sign': 'Sign a tender document with your company certificate.',
       'other': '',
     });
     return '$_temp0';
@@ -3891,11 +3895,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String saveFolderLost(String folder) {
-    return 'Paperly can no longer write to $folder. Choose the folder again in Settings.';
+    return 'PDF NOVA can no longer write to $folder. Choose the folder again in Settings.';
   }
 
   @override
-  String get saveFolderAskTitle => 'Where should Paperly save your files?';
+  String get saveFolderAskTitle => 'Where should PDF NOVA save your files?';
 
   @override
   String saveFolderAskBody(String folder) {
@@ -3923,7 +3927,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSaveLocationPickBody => 'Save into a folder you choose, on the phone or an SD card.';
 
   @override
-  String get settingsSaveLocationAppOnly => 'Only inside Paperly';
+  String get settingsSaveLocationAppOnly => 'Only inside PDF NOVA';
 
   @override
   String get settingsSaveLocationAppOnlyBody => 'Files stay in the app’s private library. Use Share or Save to device to copy one out.';
@@ -4027,10 +4031,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get convertFidelityLayoutDocx =>
-      'Converted on your phone into an editable Word document: text keeps its fonts, sizes, weight, colours and place on the page; coloured areas, lines, table borders, pictures (with transparency) and the header/footer are kept, and tables stay real tables. Charts and drawn logos are not redrawn.';
+      'Converted on your phone into an editable Word document: page size, text with its font family (Word substitutes a font that isn\'t installed), size, weight, italics, colour, alignment, line spacing and place on the page; lists, text columns, tables (cell fills, borders, merged headings), coloured areas, lines, pictures (with transparency) and the header/footer. Character spacing, charts, curves and drawn logos are not reproduced.';
 
   @override
-  String get convertFidelityLayoutPptx => 'Converted on your phone: one slide per page. Pictures, shapes and colours stay as they are, and all the text becomes editable text boxes in place.';
+  String get convertFidelityLayoutPptx =>
+      'Converted on your phone: one slide per page, at the page\'s size. Rectangles, lines and pictures become editable shapes over a picture of the page\'s other graphics (curves, charts); all text becomes editable text boxes in place, with its fonts, sizes, weight and colours. Scanned pages are read with OCR when it\'s on.';
 
   @override
   String get studyConcepts => 'Key concepts';
@@ -4280,7 +4285,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAccent => 'Accent tint';
 
   @override
-  String get accentIndigo => 'Paperly Indigo';
+  String get accentIndigo => 'PDF NOVA Indigo';
 
   @override
   String get accentViolet => 'Violet';
@@ -4298,22 +4303,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAppLock => 'Biometric app lock';
 
   @override
-  String get settingsAppLockSub => 'Require fingerprint or face unlock when Paperly opens. Your screen lock works as a fallback.';
+  String get settingsAppLockSub => 'Fingerprint or face authentication when PDF NOVA opens or comes back after 30 seconds away. Your screen lock works as a fallback.';
 
   @override
-  String get settingsAppLockCredential => 'No fingerprint or face is set up: Paperly will ask for your screen lock (PIN, pattern or password).';
+  String get settingsAppLockCredential => 'No fingerprint or face is set up: PDF NOVA will ask for your screen lock (PIN, pattern or password).';
 
   @override
   String get settingsAppLockNotEnrolled => 'Set up a fingerprint, face or screen lock in Android settings to use this.';
 
   @override
-  String get settingsAppLockUnavailable => 'This device has no biometric sensor and no screen lock, so Paperly can\'t be locked.';
+  String get settingsAppLockUnavailable => 'This device has no biometric sensor and no screen lock, so PDF NOVA can\'t be locked.';
 
   @override
-  String get appLockReason => 'Unlock Paperly';
+  String get appLockReason => 'Unlock PDF NOVA';
 
   @override
-  String get appLockTitle => 'Paperly is locked';
+  String get appLockTitle => 'PDF NOVA is locked';
 
   @override
   String get appLockBody => 'Unlock with your fingerprint, face or screen lock.';
@@ -4340,7 +4345,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signImageTab => 'Image';
 
   @override
-  String get signImageBody => 'Choose a photo or image of your signature. Paperly trims the empty margins around it.';
+  String get signImageBody => 'Choose a photo or image of your signature. PDF NOVA trims the empty margins around it.';
 
   @override
   String get signRemoveBackground => 'Remove white background';
@@ -4376,5 +4381,6450 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signSetDefault => 'Set as default';
 
   @override
-  String get adPanelNote => 'Ads keep Paperly free';
+  String get adPanelNote => 'Ads keep PDF NOVA free';
+
+  @override
+  String get settingsCloudStorage => 'Cloud & storage';
+
+  @override
+  String get settingsVaultSync => 'PDF NOVA Vault Sync';
+
+  @override
+  String get settingsVaultSyncSub => 'End-to-end encrypted sync between your devices';
+
+  @override
+  String get settingsStorageCleaner => 'Storage cleaner';
+
+  @override
+  String get settingsStorageCleanerSub => 'Cache, temporary and OCR working files. Your documents and exports are never removed.';
+
+  @override
+  String settingsCleanSize(String size) {
+    return 'Clean $size';
+  }
+
+  @override
+  String get settingsNothingToClean => 'Nothing to clean';
+
+  @override
+  String get settingsSecurityBiometrics => 'Document security & biometrics';
+
+  @override
+  String get settingsCryptoSignatures => 'Cryptographic signatures';
+
+  @override
+  String get settingsScanner => 'Scanner';
+
+  @override
+  String get settingsAutoRectify => 'Auto-rectify & perspective';
+
+  @override
+  String get settingsAutoRectifySub => 'Find the page edges, straighten the perspective and crop each scan. Off: keep the whole photo (Detect edges stays available on the crop screen).';
+
+  @override
+  String get settingsScanQualitySub => 'Higher presets give sharper, larger scans and use more memory while scanning.';
+
+  @override
+  String get scanQualityFast => 'Fast (120 DPI)';
+
+  @override
+  String get settingsOfflineMode => 'Offline mode';
+
+  @override
+  String get settingsOfflineModeSub =>
+      'Process supported tools locally on this device. Tools that need a cloud service (AI answers, translation, study tools, cloud Office conversion) are turned off.';
+
+  @override
+  String get offlineModeBlocked => 'Offline mode is on. This tool needs a cloud service, so it can\'t run while processing stays on this device.';
+
+  @override
+  String get offlineModeOpenSettings => 'Offline mode settings';
+
+  @override
+  String get settingsVersionBuild => 'Version & build';
+
+  @override
+  String settingsVersionValue(String version, String build) {
+    return 'PDF NOVA v$version • Build $build';
+  }
+
+  @override
+  String get settingsVersionUpdates => 'Updates are delivered through Google Play.';
+
+  @override
+  String get protectLocalTitle => 'Encrypted on this device';
+
+  @override
+  String get protectProtectedTag => 'Password protected';
+
+  @override
+  String get protectUnprotectedTag => 'Unprotected';
+
+  @override
+  String get protectEncryption => 'Encryption standard';
+
+  @override
+  String get protectRecommended => 'Recommended';
+
+  @override
+  String get protectAes256Sub => 'Strongest protection, supported by current PDF readers.';
+
+  @override
+  String get protectAes128Sub => 'For older PDF readers (Acrobat 7 and earlier).';
+
+  @override
+  String get protectOpenPassword => 'Document open password';
+
+  @override
+  String get protectOpenPasswordSub => 'Needed every time the document is opened.';
+
+  @override
+  String protectStrengthDetail(int count, int bits) {
+    return '$count characters • about $bits bits';
+  }
+
+  @override
+  String get protectRestrict => 'Restrict editing & copying';
+
+  @override
+  String get protectRestrictSub => 'Choose what people who open the file may do.';
+
+  @override
+  String get protectPrintSub => 'Print resolution allowed for readers';
+
+  @override
+  String get protectPrintHigh => 'High resolution';
+
+  @override
+  String get protectPrintLow => 'Low resolution';
+
+  @override
+  String get protectCopy => 'Content copying & extraction';
+
+  @override
+  String get protectCopySub => 'Copy text and images to other apps. Screen readers always keep access.';
+
+  @override
+  String get protectAnnotations => 'Annotations & form filling';
+
+  @override
+  String get protectAnnotationsSub => 'Comments, markup and filling form fields';
+
+  @override
+  String get protectAssembly => 'Page reordering & assembly';
+
+  @override
+  String get protectAssemblySub => 'Insert, rotate, delete or extract pages';
+
+  @override
+  String get protectOwnerPassword => 'Permissions password (optional)';
+
+  @override
+  String get protectOwnerPasswordHelp => 'Needed to change the permissions later. Without it, anyone who knows the open password can lift the restrictions.';
+
+  @override
+  String get protectOwnerSame => 'Use a different password from the open password, or the restrictions can be lifted by anyone who opens the file.';
+
+  @override
+  String get redactTabAreas => 'Text / Area';
+
+  @override
+  String get redactTabFind => 'Search PII';
+
+  @override
+  String get redactTabSanitize => 'Sanitize';
+
+  @override
+  String redactOnPage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items marked on this page', one: '1 item marked on this page', zero: 'Nothing marked on this page');
+    return '$_temp0';
+  }
+
+  @override
+  String get redactWholePage => 'Redact whole page';
+
+  @override
+  String get redactPiiTitle => 'Personal data detection';
+
+  @override
+  String get redactPiiSub => 'Finds emails, card numbers, IBANs, US SSNs and phone numbers by pattern, on this device. Scanned pages need OCR first.';
+
+  @override
+  String get redactPiiScan => 'Scan document';
+
+  @override
+  String get redactPiiNone => 'No personal data patterns found in the text of this document.';
+
+  @override
+  String redactPiiMark(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Mark $count items', one: 'Mark 1 item', zero: 'Select what to redact');
+    return '$_temp0';
+  }
+
+  @override
+  String redactPiiMarked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count areas marked. Check them on the pages before applying.',
+      one: '1 area marked. Check it on the page before applying.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get redactPiiEmail => 'Email addresses';
+
+  @override
+  String get redactPiiCard => 'Card numbers';
+
+  @override
+  String get redactPiiIban => 'IBANs';
+
+  @override
+  String get redactPiiSsn => 'US SSNs';
+
+  @override
+  String get redactPiiPhone => 'Phone numbers';
+
+  @override
+  String get redactSanitizeSub => 'Always done when you apply redactions:';
+
+  @override
+  String get redactSanitizeMeta => 'Document metadata removed';
+
+  @override
+  String get redactSanitizeMetaSub => 'Title, author, creator app and dates are not copied to the redacted file.';
+
+  @override
+  String get redactSanitizeOutline => 'Bookmarks & attachments removed';
+
+  @override
+  String get redactSanitizeOutlineSub => 'The outline, bookmarks and embedded files are not copied.';
+
+  @override
+  String get redactSanitizePages => 'Hidden content under marks removed';
+
+  @override
+  String get redactSanitizePagesSub => 'Pages with marks are rebuilt as images: their text, vector content, annotations and form fields are gone. Other pages are copied unchanged.';
+
+  @override
+  String get redactSanitizeVerify => 'Result verified';
+
+  @override
+  String get redactSanitizeVerifySub => 'The new file is reopened and checked: redacted pages carry no text and searched terms are gone. Nothing is saved if a check fails.';
+
+  @override
+  String organizeApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Apply changes & export ($count pages)', one: 'Apply changes & export (1 page)');
+    return '$_temp0';
+  }
+
+  @override
+  String get organizeAddFiles => 'Add files / merge';
+
+  @override
+  String get organizeInsertBlank => 'Insert blank page';
+
+  @override
+  String get organizeRotateAll => 'Rotate all';
+
+  @override
+  String organizeSelectedOf(int count, int total) {
+    return '$count of $total selected';
+  }
+
+  @override
+  String get organizeBlankPage => 'Blank page';
+
+  @override
+  String get organizeExtractShort => 'Extract';
+
+  @override
+  String get tocOutline => 'Document outline';
+
+  @override
+  String get tocPageBookmarks => 'Page bookmarks';
+
+  @override
+  String get tocOpenPage => 'Open this page';
+
+  @override
+  String get tocExpandAll => 'Expand all';
+
+  @override
+  String get tocCollapseAll => 'Collapse all';
+
+  @override
+  String get tocNoMatch => 'No entry matches your search.';
+
+  @override
+  String tocPageChip(int page) {
+    return 'P. $page';
+  }
+
+  @override
+  String get tocBookmarkPage => 'Bookmark this page in PDF NOVA';
+
+  @override
+  String get tocNoBookmarks => 'No page bookmarks yet. Bookmark pages while reading, or with the star next to an outline entry. Bookmarks stay in PDF NOVA; the outline is saved into the PDF.';
+
+  @override
+  String get tocAddToOutline => 'Add to outline';
+
+  @override
+  String tocEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count entries', one: '1 entry', zero: 'No entries');
+    return '$_temp0';
+  }
+
+  @override
+  String get tocAddShort => 'Entry';
+
+  @override
+  String get tocSearchHint => 'Search headings or bookmarks…';
+
+  @override
+  String get extractImagesEmbeddedTitle => 'Embedded images, not whole pages';
+
+  @override
+  String get extractImagesWholePages => 'Convert whole pages to images instead';
+
+  @override
+  String get extractImagesZoom => 'Zoom';
+
+  @override
+  String extractImagesPage(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String extractImagesExport(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Export $count images', one: 'Export 1 image', zero: 'Select images to export');
+    return '$_temp0';
+  }
+
+  @override
+  String extractImagesSelected(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count images selected • $size', one: '1 image selected • $size');
+    return '$_temp0';
+  }
+
+  @override
+  String get extractImagesScanning => 'Looking for images…';
+
+  @override
+  String extractImagesFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count images found', one: '1 image found', zero: 'No images');
+    return '$_temp0';
+  }
+
+  @override
+  String get extractImagesNoneBody => 'Its pages are made of text and vector drawings only. To get pictures of the pages, convert them to JPG or PNG.';
+
+  @override
+  String extractImagesAvailable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count images', one: '1 image');
+    return '$_temp0';
+  }
+
+  @override
+  String get extractImagesSettings => 'Export settings';
+
+  @override
+  String get extractImagesFormat => 'Format';
+
+  @override
+  String get extractImagesOriginal => 'Original';
+
+  @override
+  String get extractImagesSkipSmall => 'Skip tiny images';
+
+  @override
+  String get extractImagesSkipSmallSub => 'Spacers, bullets and icons under 100 px';
+
+  @override
+  String extractImagesHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count hidden', one: '1 hidden');
+    return '$_temp0';
+  }
+
+  @override
+  String get designScope => 'Apply to';
+
+  @override
+  String get designSkipFirst => 'All but the cover';
+
+  @override
+  String get designFirstOnly => 'First page only';
+
+  @override
+  String get designCustomRange => 'Custom range';
+
+  @override
+  String get designType => 'Type';
+
+  @override
+  String get designTypeText => 'Text';
+
+  @override
+  String get designTypeLogo => 'Logo';
+
+  @override
+  String get designPickLogo => 'Choose a logo image';
+
+  @override
+  String get designPickLogoSub => 'PNG with transparency works best';
+
+  @override
+  String get designStampPresets => 'Stamps';
+
+  @override
+  String get designNewStamp => 'New stamp text';
+
+  @override
+  String get designLayout => 'Layout';
+
+  @override
+  String get designSingle => 'Single';
+
+  @override
+  String get designTiled => 'Tiled';
+
+  @override
+  String get designOrientation => 'Orientation';
+
+  @override
+  String get designDiagonal => 'Diagonal';
+
+  @override
+  String get designHorizontal => 'Horizontal';
+
+  @override
+  String get designTilt => 'Tilt';
+
+  @override
+  String get letterheadSource => 'Letterhead or background';
+
+  @override
+  String get letterheadPdfSub => 'First page of a PDF, placed behind every page';
+
+  @override
+  String get letterheadImageSub => 'A picture (PNG or JPEG), placed behind each page';
+
+  @override
+  String get compareActive => 'Active comparison';
+
+  @override
+  String get compareSwap => 'Swap';
+
+  @override
+  String get compareExport => 'Export Diff Report (PDF / Summary)';
+
+  @override
+  String comparePageCounts(int a, int b) {
+    return 'Page count differs: $a vs $b';
+  }
+
+  @override
+  String get compareListView => 'List View';
+
+  @override
+  String get comparePageMap => 'Page map';
+
+  @override
+  String get compareFilterAll => 'All changes';
+
+  @override
+  String get compareFilterAdded => 'Additions';
+
+  @override
+  String get compareFilterRemoved => 'Deletions';
+
+  @override
+  String get compareBoth => 'Both';
+
+  @override
+  String get compareOnePdfOnly => 'In one PDF only';
+
+  @override
+  String get compareUnchanged => 'unchanged';
+
+  @override
+  String comparePagesAnalyzed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages analyzed', one: '1 page analyzed');
+    return '$_temp0';
+  }
+
+  @override
+  String get compareScopeTitle => 'What is compared';
+
+  @override
+  String get compareScopeBody =>
+      'The text of each page word by word, pages that exist in only one file, page sizes and document properties. With \"Ignore whitespace & formatting\", words split across lines and typographic quotes or dashes do not count as changes. Images and colours are not compared.';
+
+  @override
+  String get extractTabReceipts => 'Receipts & invoices';
+
+  @override
+  String get extractTabTables => 'Data tables';
+
+  @override
+  String get tablesEditCell => 'Edit cell';
+
+  @override
+  String get tablesHintEdit => 'Tables are detected from text alignment: check them. Tap a table title to include or skip it, tap any cell to correct it.';
+
+  @override
+  String get tablesAddRow => 'Add row';
+
+  @override
+  String get tablesOutput => 'Output format';
+
+  @override
+  String get tablesCsv => 'Comma-separated (.csv)';
+
+  @override
+  String get tablesCsvSub => 'One file per table, opens anywhere';
+
+  @override
+  String get tablesXlsx => 'Microsoft Excel (.xlsx)';
+
+  @override
+  String get tablesXlsxSub => 'One workbook, a sheet per table; amounts stored as numbers';
+
+  @override
+  String tablesExportXlsx(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Export $count tables to Excel', one: 'Export 1 table to Excel', zero: 'Select tables to export');
+    return '$_temp0';
+  }
+
+  @override
+  String get receiptExportXlsx => 'Export to Excel (.xlsx)';
+
+  @override
+  String get receiptExtracted => 'Extracted fields';
+
+  @override
+  String receiptFieldsFound(int count, int total) {
+    return '$count of $total fields found';
+  }
+
+  @override
+  String get repairChecking => 'Checking…';
+
+  @override
+  String get repairUnreadable => 'Unreadable';
+
+  @override
+  String get repairHealthy => 'No damage found';
+
+  @override
+  String get repairIssues => 'Issues found';
+
+  @override
+  String get repairDiagnostics => 'Structure check';
+
+  @override
+  String get repairDiagnosticsSub => 'What PDF NOVA can read in this file, checked on this device';
+
+  @override
+  String get repairHeader => 'PDF header';
+
+  @override
+  String get repairEof => 'End-of-file marker';
+
+  @override
+  String get repairEngine => 'Opens in the repair engine';
+
+  @override
+  String get repairStrict => 'Strict parser';
+
+  @override
+  String get repairMissing => 'Missing';
+
+  @override
+  String get repairFound => 'Found';
+
+  @override
+  String get repairFailed => 'Failed';
+
+  @override
+  String get repairOk => 'Readable';
+
+  @override
+  String get repairCantTitle => 'This file can\'t be repaired here';
+
+  @override
+  String get repairCantBody =>
+      'PDF NOVA\'s engine can\'t open it at all, so there is nothing to rebuild from. The file may be truncated, not a PDF, or damaged beyond on-device repair. Try getting a fresh copy from its source.';
+
+  @override
+  String get repairHealthyTitle => 'This PDF looks healthy';
+
+  @override
+  String get repairHealthyBody => 'No structural damage was found. Rebuilding it anyway rewrites its structure, which can help apps that still refuse to open it.';
+
+  @override
+  String get repairMode => 'Reconstruction mode';
+
+  @override
+  String get repairRebuild => 'Rebuild structure';
+
+  @override
+  String get repairRebuildSub => 'Rewrites the cross-reference table and page tree into a new file. Keeps text, images and vector quality.';
+
+  @override
+  String get repairRaster => 'Rebuild pages as images';
+
+  @override
+  String get repairRasterSub => 'Redraws every page that still renders as a picture. For badly damaged drawing content; text is no longer selectable and pages that fail are skipped.';
+
+  @override
+  String get repairText => 'Salvage text only';
+
+  @override
+  String get repairTextSub => 'Recovers the readable text into a new plain PDF. Layout and images are lost.';
+
+  @override
+  String get repairVerifying => 'Checking the repaired file…';
+
+  @override
+  String get repairLocal => 'Repaired on this device; the file is never uploaded. The original stays untouched.';
+
+  @override
+  String get webAddress => 'Web address';
+
+  @override
+  String get webLayout => 'Page layout';
+
+  @override
+  String get webOrientation => 'Orientation';
+
+  @override
+  String get webPortrait => 'Portrait';
+
+  @override
+  String get webLandscape => 'Landscape';
+
+  @override
+  String get webMargins => 'Margins';
+
+  @override
+  String get webMarginsSub => 'About 1.3 cm around the page; off for edge-to-edge';
+
+  @override
+  String get webStampSource => 'Add source address & date';
+
+  @override
+  String get webStampSourceSub => 'Small line at the bottom of every page';
+
+  @override
+  String get webPrivacyTitle => 'Loaded by your phone';
+
+  @override
+  String get webLimitsTitle => 'What gets captured';
+
+  @override
+  String get convertTabFromPdf => 'PDF to other formats';
+
+  @override
+  String get convertTabToPdf => 'Documents to PDF';
+
+  @override
+  String convertAccepted(String formats) {
+    return 'Accepted: $formats';
+  }
+
+  @override
+  String get convertOfficeFormats => 'Office formats';
+
+  @override
+  String get convertWord => 'Word (.docx)';
+
+  @override
+  String get convertWordSub => 'Text and layout, editable in Word';
+
+  @override
+  String get convertExcel => 'Excel (.xlsx)';
+
+  @override
+  String get convertExcelSub => 'Tables and text as spreadsheet cells';
+
+  @override
+  String get convertPowerPoint => 'PowerPoint (.pptx)';
+
+  @override
+  String get convertPowerPointSub => 'Each page as a slide';
+
+  @override
+  String get convertOtherTools => 'More conversions';
+
+  @override
+  String get convertImages => 'Images (JPG / PNG)';
+
+  @override
+  String get convertImagesSub => 'Each page as a picture';
+
+  @override
+  String get convertCsv => 'Tables to CSV / Excel';
+
+  @override
+  String get convertCsvSub => 'Detected tables, editable before export';
+
+  @override
+  String get convertPickFirst => 'Choose a PDF first';
+
+  @override
+  String get readPlaying => 'Playing';
+
+  @override
+  String get readPaused => 'Paused';
+
+  @override
+  String readMinutesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'About $count min left on this page', one: 'About 1 min left on this page', zero: 'Less than a minute left on this page');
+    return '$_temp0';
+  }
+
+  @override
+  String readSleepAt(String time) {
+    return 'Stops at $time';
+  }
+
+  @override
+  String get readTapHint => 'Tap a sentence on the page to read from there';
+
+  @override
+  String get readVoice => 'Voice';
+
+  @override
+  String get readNoVoices => 'No voices for this language were found. Install one in Android settings → Text-to-speech.';
+
+  @override
+  String get readVoiceSpeed => 'Voice & speed';
+
+  @override
+  String get readPitch => 'Pitch';
+
+  @override
+  String get readVoiceDefault => 'Default voice';
+
+  @override
+  String get readSleepOff => 'No sleep timer';
+
+  @override
+  String readSleepMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get formsTabFill => 'Fill & complete';
+
+  @override
+  String get formsTabBuild => 'Form builder';
+
+  @override
+  String formsCompleted(int done, int total) {
+    return '$done of $total fields completed';
+  }
+
+  @override
+  String get formsJumpEmpty => 'Next empty';
+
+  @override
+  String get formsSignTitle => 'Sign this document';
+
+  @override
+  String get formsSignSub => 'Signature fields are signed in Sign PDF (drawn, typed or image signature)';
+
+  @override
+  String get formFieldDropdown => 'Dropdown';
+
+  @override
+  String get formDropdownOptions => 'Dropdown choices';
+
+  @override
+  String get formDropdownOptionsHint => 'Yes, No, Maybe';
+
+  @override
+  String get formRename => 'Rename';
+
+  @override
+  String get studyReading => 'Reading…';
+
+  @override
+  String get studyTextReady => 'Text ready';
+
+  @override
+  String get studyHowMany => 'How many';
+
+  @override
+  String get studyShuffle => 'Shuffle';
+
+  @override
+  String get studyExportAnki => 'Anki deck (CSV)';
+
+  @override
+  String get studyExportPdf => 'Export PDF';
+
+  @override
+  String studyCardsRated(int done, int total) {
+    return '$done of $total cards rated';
+  }
+
+  @override
+  String studyMastery(int percent) {
+    return 'Mastery $percent%';
+  }
+
+  @override
+  String get studyHard => 'Hard';
+
+  @override
+  String get studyGood => 'Good';
+
+  @override
+  String get studyMastered => 'Mastered';
+
+  @override
+  String get translateSingle => 'Single document';
+
+  @override
+  String get translateAcross => 'Across documents';
+
+  @override
+  String get translateWhat => 'What to translate';
+
+  @override
+  String get translateFromAuto => 'Source: detected';
+
+  @override
+  String get translateOnly => 'Translation';
+
+  @override
+  String get translateSideBySide => 'Side by side';
+
+  @override
+  String get translateOriginal => 'Original';
+
+  @override
+  String get translateSaveBilingual => 'Save bilingual PDF';
+
+  @override
+  String get translateLayoutNote => 'Saved PDFs contain the text only; the original layout is not kept.';
+
+  @override
+  String get findWholeWord => 'Match whole word';
+
+  @override
+  String get replaceCaseAsTyped => 'As typed';
+
+  @override
+  String get replaceCaseMatch => 'Keep original case';
+
+  @override
+  String get replaceCaseUpper => 'UPPERCASE';
+
+  @override
+  String get replaceCaseTitle => 'Title Case';
+
+  @override
+  String get findOptions => 'Search parameters';
+
+  @override
+  String get findPagePreview => 'Page preview';
+
+  @override
+  String get findPrev => 'Previous match';
+
+  @override
+  String get findNext => 'Next match';
+
+  @override
+  String findMatchOf(int n, int total) {
+    return 'Match $n of $total';
+  }
+
+  @override
+  String get findShowOriginal => 'Highlighted original';
+
+  @override
+  String get findShowReplaced => 'Replaced preview';
+
+  @override
+  String get replaceScope => 'Scope of replacement';
+
+  @override
+  String get replaceScopeAll => 'Replace all matches';
+
+  @override
+  String get replaceScopeCurrent => 'Replace current match only';
+
+  @override
+  String get replaceScopePages => 'Selected pages only';
+
+  @override
+  String get replaceScopePagesSub => 'Custom range, e.g. 1-5, 12';
+
+  @override
+  String get findByPage => 'Occurrences by page';
+
+  @override
+  String findPageMatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count matches', one: '1 match');
+    return '$_temp0';
+  }
+
+  @override
+  String replaceConfirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Replace $count occurrences?', one: 'Replace 1 occurrence?');
+    return '$_temp0';
+  }
+
+  @override
+  String replaceConfirmBody(int pages) {
+    String _temp0 = intl.Intl.pluralLogic(
+      pages,
+      locale: localeName,
+      other: 'On $pages pages of a new copy. The original stays unchanged.',
+      one: 'On 1 page of a new copy. The original stays unchanged.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get replaceConfirmAction => 'Replace';
+
+  @override
+  String replaceActionAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Replace all ($count instances)', one: 'Replace 1 instance', zero: 'Nothing to replace');
+    return '$_temp0';
+  }
+
+  @override
+  String get replaceActionCurrent => 'Replace this match';
+
+  @override
+  String replaceActionPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Replace $count instances', one: 'Replace 1 instance', zero: 'No match on these pages');
+    return '$_temp0';
+  }
+
+  @override
+  String get insertNew => 'New';
+
+  @override
+  String insertResult(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages inserted • $total pages in total', one: '1 page inserted • $total pages in total');
+    return '$_temp0';
+  }
+
+  @override
+  String get insertResultScan => 'The pages you scan are inserted here.';
+
+  @override
+  String insertActionN(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Insert $count pages', one: 'Insert 1 page', zero: 'Insert pages');
+    return '$_temp0';
+  }
+
+  @override
+  String get insertImages => 'Photos';
+
+  @override
+  String get insertChooseImages => 'Choose photos';
+
+  @override
+  String insertImagesChosen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count photos selected', one: '1 photo selected');
+    return '$_temp0';
+  }
+
+  @override
+  String get insertImagesSub => 'Each photo becomes an A4 page (JPG, PNG, WEBP; transparency kept on white).';
+
+  @override
+  String get insertPlain => 'Plain';
+
+  @override
+  String get insertLined => 'Lined';
+
+  @override
+  String get insertGrid => 'Grid';
+
+  @override
+  String get insertBefore => 'Before page…';
+
+  @override
+  String get insertAfter => 'After page…';
+
+  @override
+  String get insertAtEnd => 'At the end';
+
+  @override
+  String get insertOrder => 'Resulting order';
+
+  @override
+  String blankFoundShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count suspected blank pages', one: '1 suspected blank page', zero: 'No blank pages');
+    return '$_temp0';
+  }
+
+  @override
+  String get blankMarkedRemove => 'Remove';
+
+  @override
+  String get blankKeep => 'Keep';
+
+  @override
+  String blankInk(String percent) {
+    return 'Ink $percent%';
+  }
+
+  @override
+  String get blankSensitivity => 'Detection sensitivity';
+
+  @override
+  String get blankStrict => 'Strict';
+
+  @override
+  String get blankStrictSub => 'Only pages with no ink and no text at all.';
+
+  @override
+  String get blankSmart => 'Smart';
+
+  @override
+  String get blankSmartSub => 'Ignores scanner dust, staple holes and faint bleed-through.';
+
+  @override
+  String get blankAggressive => 'Aggressive';
+
+  @override
+  String get blankAggressiveSub => 'Also flags pages with only a header, footer line or page number.';
+
+  @override
+  String get blankCandidates => 'Detected pages';
+
+  @override
+  String get blankKeepAll => 'Keep all';
+
+  @override
+  String get blankRemoveAll => 'Remove all';
+
+  @override
+  String get blankReviewHint => 'Nothing is deleted until you apply. Tap a page to keep or remove it.';
+
+  @override
+  String get blankImpact => 'Result';
+
+  @override
+  String blankImpactBody(int removed, int total, int left) {
+    return '$removed of $total pages removed • $left pages left';
+  }
+
+  @override
+  String get blankSaveRemoved => 'Also save the removed pages';
+
+  @override
+  String get blankSaveRemovedSub => 'As a separate PDF, for your records.';
+
+  @override
+  String get recolorPreview => 'Preview';
+
+  @override
+  String get recolorCompare => 'Compare with the original';
+
+  @override
+  String get recolorMode => 'Conversion mode';
+
+  @override
+  String get recolorGraySub => 'Smooth shades of gray for photos, charts and illustrations.';
+
+  @override
+  String get recolorBwSub => 'Crisp black ink on white paper. Adaptive, so faint text and signatures survive.';
+
+  @override
+  String get recolorAuto => 'Auto document';
+
+  @override
+  String get recolorAutoSub => 'Whitens the paper and darkens the ink, keeping gray tones. Best for scans and photos of pages.';
+
+  @override
+  String get recolorFineTune => 'Fine-tuning';
+
+  @override
+  String get recolorReset => 'Reset';
+
+  @override
+  String get recolorContrast => 'Contrast';
+
+  @override
+  String get recolorBrightness => 'Brightness';
+
+  @override
+  String get recolorThreshold => 'Black & white threshold';
+
+  @override
+  String get recolorLighter => 'Lighter';
+
+  @override
+  String get recolorDarker => 'Darker (keeps faint marks)';
+
+  @override
+  String get recolorBalanced => 'Balanced';
+
+  @override
+  String get recolorNoteTitle => 'Searchable and print-ready';
+
+  @override
+  String get resizeOriginal => 'Original size';
+
+  @override
+  String get resizeFrom => 'From';
+
+  @override
+  String get resizeTo => 'To';
+
+  @override
+  String get resizeCustom => 'Custom';
+
+  @override
+  String get resizeWidth => 'Width';
+
+  @override
+  String get resizeHeight => 'Height';
+
+  @override
+  String get resizeCustomRange => 'Between 20 and 2000 mm';
+
+  @override
+  String get resizeAsPage => 'As each page';
+
+  @override
+  String get resizeScaling => 'Content scaling';
+
+  @override
+  String get resizeFit => 'Scale to fit';
+
+  @override
+  String get resizeFitSub => 'Keeps proportions; white margins balance the rest.';
+
+  @override
+  String get resizeFill => 'Stretch to fill';
+
+  @override
+  String get resizeFillSub => 'Fills the sheet edge to edge; the content may look stretched.';
+
+  @override
+  String get resizeCenter => 'Keep 100% and center';
+
+  @override
+  String get resizeCenterSub => 'No scaling: extra space is added, or the edges are cut off.';
+
+  @override
+  String get splitMethod => 'Split method';
+
+  @override
+  String get splitBookmarks => 'At chapter bookmarks';
+
+  @override
+  String get splitNoChapters => 'No chapters to split at';
+
+  @override
+  String get splitNoChaptersBody => 'This PDF has fewer than two top-level bookmarks. Add them in Table of contents, or split by page ranges.';
+
+  @override
+  String get splitNamePrefix => 'Output file name';
+
+  @override
+  String get splitPageMap => 'Page map';
+
+  @override
+  String splitPartShort(int n) {
+    return 'Part $n';
+  }
+
+  @override
+  String cropApplyN(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Crop $count pages', one: 'Crop 1 page', zero: 'Choose pages to crop');
+    return '$_temp0';
+  }
+
+  @override
+  String cropConfirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Crop $count pages?', one: 'Crop 1 page?');
+    return '$_temp0';
+  }
+
+  @override
+  String get cropNoContent => 'No content found on this page.';
+
+  @override
+  String get cropAspect => 'Aspect';
+
+  @override
+  String get cropFreeform => 'Freeform';
+
+  @override
+  String get cropSquare => 'Square 1:1';
+
+  @override
+  String get cropSnap => 'Snap to content';
+
+  @override
+  String get cropMargins => 'Margins';
+
+  @override
+  String get cropLinked => 'Linked';
+
+  @override
+  String get cropUnlinked => 'Per side';
+
+  @override
+  String get cropTop => 'Top';
+
+  @override
+  String get cropBottom => 'Bottom';
+
+  @override
+  String get cropLeft => 'Left';
+
+  @override
+  String get cropRight => 'Right';
+
+  @override
+  String get cropScope => 'Apply to';
+
+  @override
+  String get cropOdd => 'Odd pages';
+
+  @override
+  String get cropEven => 'Even pages';
+
+  @override
+  String metaExifCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count photos still carry EXIF data', one: '1 photo still carries EXIF data', zero: 'No photo carries EXIF data');
+    return '$_temp0';
+  }
+
+  @override
+  String metaActionN(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Remove $count items', one: 'Remove 1 item', zero: 'Nothing selected');
+    return '$_temp0';
+  }
+
+  @override
+  String metaFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items found', one: '1 item found', zero: 'Nothing found');
+    return '$_temp0';
+  }
+
+  @override
+  String get metaPresets => 'Presets';
+
+  @override
+  String get metaPresetAll => 'Remove everything';
+
+  @override
+  String get metaPresetKeepTitle => 'Keep title & author';
+
+  @override
+  String get metaCreatedNote => 'A PDF\'s creation date can\'t be deleted; when selected it is reset to 1 January 1970.';
+
+  @override
+  String get metaExif => 'Photo EXIF data';
+
+  @override
+  String get metaExifNone => 'No embedded photo carries EXIF data.';
+
+  @override
+  String metaExifStrip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Remove EXIF from $count photos', one: 'Remove EXIF from 1 photo');
+    return '$_temp0';
+  }
+
+  @override
+  String get metaExifStripSub => 'Camera model, GPS position and capture time. The photos are re-embedded without it; the file may grow.';
+
+  @override
+  String get metaVerifyTitle => 'Checked after cleaning';
+
+  @override
+  String editPageItems(int count) {
+    return 'On this page ($count)';
+  }
+
+  @override
+  String get editPageItemsNone => 'Nothing added on this page yet.';
+
+  @override
+  String get editPageItemsTip => 'Items on this page';
+
+  @override
+  String get annFlattenOnSave => 'Flatten annotations on save';
+
+  @override
+  String get annFlattenOnSaveSub => 'Burns them into the page: they can\'t be edited or removed afterwards.';
+
+  @override
+  String get editUseRedact => 'Use Redact';
+
+  @override
+  String get editCoverColor => 'Cover color';
+
+  @override
+  String get editSwapImage => 'Replace image';
+
+  @override
+  String get editImageAspectHint => 'Corner handles keep the proportions.';
+
+  @override
+  String get coverWhite => 'White';
+
+  @override
+  String get coverPaper => 'Paper';
+
+  @override
+  String get coverGray => 'Light gray';
+
+  @override
+  String get coverBlack => 'Black';
+
+  @override
+  String get linkCantOpen => 'This link can\'t be opened on this phone.';
+
+  @override
+  String linkPageLinks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count links on this page', one: '1 link on this page', zero: 'No links on this page');
+    return '$_temp0';
+  }
+
+  @override
+  String get linkVisibleFrame => 'Visible frame';
+
+  @override
+  String get linkNew => 'New';
+
+  @override
+  String get linkEdited => 'Edited';
+
+  @override
+  String get linkExisting => 'Already in the PDF';
+
+  @override
+  String get linkTest => 'Test link';
+
+  @override
+  String get duplexOrderTitle => 'How did you turn the stack over?';
+
+  @override
+  String get duplexOrderBody => 'The backs are put after their fronts automatically. Pick how the stack was turned so they land on the right sheets.';
+
+  @override
+  String get duplexSameOrder => 'Same order';
+
+  @override
+  String get duplexSameOrderSub => 'Flipped like a book page: sheet 1 is on top, backs come 2, 4, 6…';
+
+  @override
+  String get duplexReverseOrder => 'Reverse order';
+
+  @override
+  String get duplexReverseOrderSub => 'Turned end over end: the last sheet is on top, backs come …6, 4, 2.';
+
+  @override
+  String get duplexReviewHint => 'Fronts and backs are interleaved. Pages in the wrong order?';
+
+  @override
+  String get duplexFixOrder => 'Reverse backs';
+
+  @override
+  String get duplexFixed => 'The backs were put in the other order.';
+
+  @override
+  String get scanSpeedCareful => 'Careful';
+
+  @override
+  String get scanSpeedBalanced => 'Balanced';
+
+  @override
+  String get scanSpeedFast => 'Fast';
+
+  @override
+  String get scanIdCard => 'ID card • 2 sides';
+
+  @override
+  String get scanIdPassport => 'Passport page';
+
+  @override
+  String get aiSearchAll => 'Search all PDFs';
+
+  @override
+  String get aiSearchAllHint => 'Word or phrase';
+
+  @override
+  String get aiSearchAllAction => 'Search';
+
+  @override
+  String get aiCompareDocs => 'Compare documents';
+
+  @override
+  String get aiConflicts => 'Find conflicts';
+
+  @override
+  String get aiCommonPoints => 'Common points';
+
+  @override
+  String get aiPromptCompare => 'Compare these documents: list their main similarities and differences, citing the document and page for each point.';
+
+  @override
+  String get aiPromptConflicts =>
+      'Where do these documents contradict or differ from each other? Compare obligations, liability limits, amounts, dates and deadlines, and say which document says what.';
+
+  @override
+  String get aiPromptCommon => 'What do these documents have in common? List the shared points with document and page references.';
+
+  @override
+  String get aiCorpusTitle => 'Documents in this chat';
+
+  @override
+  String aiCorpusMeta(int docs, int pages) {
+    String _temp0 = intl.Intl.pluralLogic(docs, locale: localeName, other: '$docs PDFs • $pages pages', one: '1 PDF • $pages pages');
+    return '$_temp0';
+  }
+
+  @override
+  String get aiAddPdf => 'Add a PDF';
+
+  @override
+  String get hfMarginTight => 'Tight';
+
+  @override
+  String get hfMarginStandard => 'Standard';
+
+  @override
+  String get hfMarginSpacious => 'Spacious';
+
+  @override
+  String get hfDividerHeader => 'Line under the header';
+
+  @override
+  String get hfDividerFooter => 'Line above the footer';
+
+  @override
+  String get hfDividerSub => 'A thin rule in the text color, on every page that gets a header or footer';
+
+  @override
+  String get hfDateFormat => 'Date format';
+
+  @override
+  String get pnTypeface => 'Typeface';
+
+  @override
+  String get pnMargin => 'Distance from edge';
+
+  @override
+  String get p2iJpgSub => 'Smaller files, best for photos and sharing';
+
+  @override
+  String get p2iPngSub => 'Lossless, sharp text and line art';
+
+  @override
+  String get p2iScreenSub => 'Phones and screens, smallest files';
+
+  @override
+  String get p2iStandardSub => 'Clear on any screen, balanced size';
+
+  @override
+  String get p2iPrintSub => 'Print quality, large files';
+
+  @override
+  String get p2iGray => 'Grayscale';
+
+  @override
+  String get p2iGraySub => 'Black and white images, smaller files';
+
+  @override
+  String get p2iTapHint => 'Or tap the pages below';
+
+  @override
+  String get p2iDestination => 'Destination';
+
+  @override
+  String get p2iDestinationSub => 'Also in the PDF NOVA library. Tap to change the folder';
+
+  @override
+  String get convertPageScope => 'Pages to convert';
+
+  @override
+  String get convertEngine => 'Conversion engine';
+
+  @override
+  String get convertEngineLocalSub => 'On this phone, nothing is uploaded. Scanned pages go through on-device OCR';
+
+  @override
+  String get convertEngineLocalNone => 'Not available on this device for this format';
+
+  @override
+  String get convertEngineCloudSub => 'Better layout fidelity. The file is uploaded after your consent';
+
+  @override
+  String get convertEngineCloudNone => 'PDF NOVA Cloud is not configured in this build';
+
+  @override
+  String get ocrSource => 'Source';
+
+  @override
+  String get ocrPhotos => 'Photos';
+
+  @override
+  String get ocrPhotosSub => 'Pick JPG or PNG images to read instead';
+
+  @override
+  String ocrPhotosPicked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count photos selected. Tap to change', one: '1 photo selected. Tap to change');
+    return '$_temp0';
+  }
+
+  @override
+  String ocrPhotoN(int n) {
+    return 'Photo $n';
+  }
+
+  @override
+  String ocrTextStats(int words, int parts) {
+    String _temp0 = intl.Intl.pluralLogic(parts, locale: localeName, other: '$parts pages', one: '1 page');
+    return '$words words from $_temp0';
+  }
+
+  @override
+  String get ocrSearchHint => 'Search the recognized text';
+
+  @override
+  String ocrMatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count matches', one: '1 match', zero: 'No matches');
+    return '$_temp0';
+  }
+
+  @override
+  String get aiTasksWithDeadline => 'With deadline';
+
+  @override
+  String get aiTasksWithAmount => 'With amount';
+
+  @override
+  String get aiTasksUnassigned => 'No owner';
+
+  @override
+  String get aiTasksExportCsv => 'Export CSV';
+
+  @override
+  String aiTasksExportCalendar(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Add $count dates to calendar (.ics)', one: 'Add 1 date to calendar (.ics)', zero: 'Calendar (.ics): no dates');
+    return '$_temp0';
+  }
+
+  @override
+  String get aiTasksFileName => 'Tasks';
+
+  @override
+  String get aiTaskTask => 'Task';
+
+  @override
+  String get aiSourcePages => 'Source pages';
+
+  @override
+  String get aiSaveAsPdf => 'Save as PDF';
+
+  @override
+  String get aiSummaryFileName => 'Summary';
+
+  @override
+  String studyAllDocs(int count) {
+    return '$count documents';
+  }
+
+  @override
+  String get studyAddPdf => 'Add PDF';
+
+  @override
+  String get studyAskAcross => 'Ask across these';
+
+  @override
+  String get studyAskDoc => 'Ask this PDF';
+
+  @override
+  String get aiStudyThese => 'Study & quiz';
+
+  @override
+  String get readingPrefs => 'Reading Preferences';
+
+  @override
+  String get readingPaper => 'Paper Palette';
+
+  @override
+  String get readingDay => 'Day';
+
+  @override
+  String get readingSepia => 'Sepia';
+
+  @override
+  String get readingDusk => 'Dusk';
+
+  @override
+  String get readingOled => 'OLED';
+
+  @override
+  String get readingReflow => 'Clean reflow text';
+
+  @override
+  String get readingReflowSub => 'Shows the page\'s text sized for your screen. The PDF itself is not changed';
+
+  @override
+  String get readingTextSize => 'Text size';
+
+  @override
+  String get readingLineSpacing => 'Line spacing';
+
+  @override
+  String get readingNoText => 'No text on this page (it may be a scan). Turn off reflow to see the original page.';
+
+  @override
+  String get translateScopePages => 'Pages';
+
+  @override
+  String get translateOutputText => 'This is translated text, not a translated copy of the PDF.';
+
+  @override
+  String get editFont => 'Font';
+
+  @override
+  String get editStyle => 'Style';
+
+  @override
+  String get editChangeText => 'Edit text';
+
+  @override
+  String get toolCreatePdf => 'Create PDF';
+
+  @override
+  String get toolCreatePdfSub => 'Professional PDFs from ready-made templates';
+
+  @override
+  String get settingsBackground => 'Background';
+
+  @override
+  String get settingsBackgroundSub => 'App screens only. Documents keep their own pages.';
+
+  @override
+  String get bgStandard => 'Default';
+
+  @override
+  String get bgLavender => 'Lavender';
+
+  @override
+  String get bgMist => 'Mist blue';
+
+  @override
+  String get bgPearl => 'Pearl';
+
+  @override
+  String get bgLinen => 'Linen';
+
+  @override
+  String get bgBlush => 'Blush';
+
+  @override
+  String get bgGradient => 'Twilight';
+
+  @override
+  String get tplTitle => 'Document templates';
+
+  @override
+  String get tplAllTemplates => 'All templates';
+
+  @override
+  String get tplSubtitle => 'Print-ready designs you fill in and export as PDF.';
+
+  @override
+  String get tplSearchHint => 'Search CVs, invoices, letters…';
+
+  @override
+  String get tplFreeFilter => 'Free';
+
+  @override
+  String get tplFree => 'FREE';
+
+  @override
+  String get tplNoResults => 'No templates found';
+
+  @override
+  String get tplNoResultsBody => 'Try another word or browse all categories.';
+
+  @override
+  String get tplResetFilters => 'Reset filters';
+
+  @override
+  String get tplBlank => 'Blank document';
+
+  @override
+  String get tplBlankSub => 'Start from empty text instead of a template';
+
+  @override
+  String get tplProTitle => 'Pro template';
+
+  @override
+  String get tplProBody => 'This design is part of PDF NOVA Pro. Free templates stay available in every category.';
+
+  @override
+  String get tplUpgrade => 'Upgrade to Pro';
+
+  @override
+  String get tplFormatA4 => 'A4 · vector PDF';
+
+  @override
+  String tplEditableFields(int count) {
+    return '$count editable fields';
+  }
+
+  @override
+  String get tplSampleNote => 'The preview shows sample content. You replace it field by field in the next step.';
+
+  @override
+  String get tplUse => 'Use template';
+
+  @override
+  String get tplProIncluded => 'Included with PDF NOVA Pro';
+
+  @override
+  String get tplExport => 'Export PDF';
+
+  @override
+  String get tplHidePreview => 'Hide preview';
+
+  @override
+  String get tplShowPreview => 'Show preview';
+
+  @override
+  String get tplHintList => 'One item per line';
+
+  @override
+  String get tplHintRows => 'One line each: Description | Qty | Price';
+
+  @override
+  String get tplHintFigures => 'One line each: Label | Value';
+
+  @override
+  String get tplHintEntries => 'Blank line between entries; the first line of each is its heading';
+
+  @override
+  String get tplCatCv => 'CV / Resume';
+
+  @override
+  String get tplCatBusiness => 'Business';
+
+  @override
+  String get tplCatInvoice => 'Invoice';
+
+  @override
+  String get tplCatLetter => 'Letter';
+
+  @override
+  String get tplCatPlanner => 'Planner';
+
+  @override
+  String get tplCatReport => 'Report';
+
+  @override
+  String get tplCatForms => 'Forms';
+
+  @override
+  String get tplCatEducation => 'Education';
+
+  @override
+  String get tplCatPersonal => 'Personal';
+
+  @override
+  String get tplCatChecklist => 'Checklist';
+
+  @override
+  String get tplInvoiceWord => 'INVOICE';
+
+  @override
+  String get tplDescription => 'Description';
+
+  @override
+  String get tplQty => 'Qty';
+
+  @override
+  String get tplPrice => 'Price';
+
+  @override
+  String get tplAmount => 'Amount';
+
+  @override
+  String get tplSubtotal => 'Subtotal';
+
+  @override
+  String get tplTax => 'Tax';
+
+  @override
+  String get tplTotal => 'Total balance';
+
+  @override
+  String get tplPreparedFor => 'Prepared for';
+
+  @override
+  String get filesCloudDrives => 'Cloud drives';
+
+  @override
+  String get cloudManage => 'Manage';
+
+  @override
+  String get cloudTitle => 'Cloud storage';
+
+  @override
+  String get cloudSubGoogle => 'Personal & Workspace files';
+
+  @override
+  String get cloudSubDropbox => 'Folders & shared links';
+
+  @override
+  String get cloudSubOneDrive => 'Personal & Microsoft 365';
+
+  @override
+  String get cloudSubSharePoint => 'Team libraries';
+
+  @override
+  String get cloudProTitle => 'Cloud drives are Pro';
+
+  @override
+  String get cloudProBody => 'Open and save PDFs in Google Drive, Dropbox, OneDrive and SharePoint with PDF NOVA Pro. Your local library stays free.';
+
+  @override
+  String get cloudNotConfigured => 'Configuration required';
+
+  @override
+  String cloudNotConfiguredBody(String drive) {
+    return 'This build of PDF NOVA has no $drive sign-in set up, so it can’t connect. Nothing was sent anywhere; your files stay on this device.';
+  }
+
+  @override
+  String cloudConnected(String drive, String account) {
+    return '$drive connected: $account';
+  }
+
+  @override
+  String get cloudConnect => 'Connect';
+
+  @override
+  String get cloudHeroTitle => 'Open and save anywhere';
+
+  @override
+  String get cloudHeroBody => 'Browse your drives, open PDFs and save results back, without downloading by hand.';
+
+  @override
+  String get cloudProviders => 'Cloud providers';
+
+  @override
+  String get cloudLocalFirst => 'Local first';
+
+  @override
+  String get cloudLocalFirstBody => 'Your library stays on this device. A drive is only used for the files you pick.';
+
+  @override
+  String get tplFieldName => 'Full name';
+
+  @override
+  String get tplFieldJobTitle => 'Job title';
+
+  @override
+  String get tplFieldEmail => 'Email';
+
+  @override
+  String get tplFieldPhone => 'Phone';
+
+  @override
+  String get tplFieldLocation => 'Location';
+
+  @override
+  String get tplFieldSummary => 'Summary';
+
+  @override
+  String get tplFieldExperience => 'Experience';
+
+  @override
+  String get tplFieldEducation => 'Education';
+
+  @override
+  String get tplFieldSkills => 'Skills';
+
+  @override
+  String get tplFieldLanguages => 'Languages';
+
+  @override
+  String get tplFieldTitle => 'Title';
+
+  @override
+  String get tplFieldCompany => 'Company';
+
+  @override
+  String get tplFieldClient => 'Client';
+
+  @override
+  String get tplFieldDate => 'Date';
+
+  @override
+  String get tplFieldOverview => 'Overview';
+
+  @override
+  String get tplFieldScope => 'Scope of work';
+
+  @override
+  String get tplFieldPricing => 'Pricing';
+
+  @override
+  String get tplFieldCurrency => 'Currency symbol';
+
+  @override
+  String get tplFieldTerms => 'Terms';
+
+  @override
+  String get tplFieldContact => 'Contact';
+
+  @override
+  String get tplFieldFrom => 'From';
+
+  @override
+  String get tplFieldBillTo => 'Bill to';
+
+  @override
+  String get tplFieldInvoiceNo => 'Invoice number';
+
+  @override
+  String get tplFieldDueDate => 'Due date';
+
+  @override
+  String get tplFieldItems => 'Items';
+
+  @override
+  String get tplFieldTaxRate => 'Tax rate (%)';
+
+  @override
+  String get tplFieldNotes => 'Notes';
+
+  @override
+  String get tplFieldTo => 'To';
+
+  @override
+  String get tplFieldSubject => 'Subject';
+
+  @override
+  String get tplFieldBody => 'Letter';
+
+  @override
+  String get tplFieldClosing => 'Closing';
+
+  @override
+  String get tplFieldSignature => 'Signature';
+
+  @override
+  String get tplFieldPeriod => 'Period';
+
+  @override
+  String get tplFieldGoals => 'Goals';
+
+  @override
+  String get tplFieldTasks => 'Tasks';
+
+  @override
+  String get tplFieldSubtitle => 'Subtitle';
+
+  @override
+  String get tplFieldAuthor => 'Author';
+
+  @override
+  String get tplFieldFigures => 'Key figures';
+
+  @override
+  String get tplFieldConclusion => 'Conclusion';
+
+  @override
+  String get tplFieldOrganization => 'Organization';
+
+  @override
+  String get tplFieldIntro => 'Instructions';
+
+  @override
+  String get tplFieldFormFields => 'Form fields';
+
+  @override
+  String get tplFieldConsent => 'Consent';
+
+  @override
+  String get tplFieldCourse => 'Subject (course)';
+
+  @override
+  String get tplFieldGrade => 'Class / grade';
+
+  @override
+  String get tplFieldTeacher => 'Teacher';
+
+  @override
+  String get tplFieldObjectives => 'Objectives';
+
+  @override
+  String get tplFieldQuestions => 'Questions';
+
+  @override
+  String get tplFieldHighlights => 'Highlights';
+
+  @override
+  String get tplFieldOwner => 'Owner';
+
+  @override
+  String get tplFieldChecklist => 'Checklist items';
+
+  @override
+  String get tplFieldProfile => 'Profile';
+
+  @override
+  String get settingsSecCloud => 'Cloud Storage & Sync';
+
+  @override
+  String get settingsCloudDrives => 'Connected Cloud Drives';
+
+  @override
+  String settingsDrivesConnected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count connected', one: '1 connected', zero: 'None connected');
+    return '$_temp0';
+  }
+
+  @override
+  String settingsLibraryUsage(String size, String free) {
+    return 'Library $size · $free free on this device';
+  }
+
+  @override
+  String get settingsSaveLocationSub => 'Where exported files are also saved';
+
+  @override
+  String get settingsSecSecurity => 'Document Security & Biometrics';
+
+  @override
+  String get settingsLocalFirstBadge => 'Local-First';
+
+  @override
+  String get settingsSecEngine => 'Document & Engine Preferences';
+
+  @override
+  String get settingsOnDeviceOcr => 'On-device OCR';
+
+  @override
+  String get settingsPageFormat => 'Default Page Format';
+
+  @override
+  String get settingsPageFormatSub => 'Page size for new PDFs from text and images';
+
+  @override
+  String get settingsPageA4 => 'ISO A4 (210×297 mm)';
+
+  @override
+  String get settingsPageLetter => 'US Letter (8.5×11 in)';
+
+  @override
+  String get settingsOcrLanguageSub => 'Language read by OCR and searchable PDFs';
+
+  @override
+  String get settingsCompressionSub => 'Starting level of the Compress tool';
+
+  @override
+  String get settingsViewerModeSub => 'How pages scroll in the reader';
+
+  @override
+  String get settingsKeepAwakeSub => 'Screen stays on while you read';
+
+  @override
+  String get settingsSecApp => 'App Preferences & Theme';
+
+  @override
+  String get settingsThemeSub => 'Select the app colour atmosphere';
+
+  @override
+  String get settingsSecSupport => 'Support & Trust';
+
+  @override
+  String get settingsHelpSub => 'Guides and frequently asked questions';
+
+  @override
+  String get settingsPrivacyPolicySub => 'How your documents and data are handled';
+
+  @override
+  String get settingsQaBuild => 'QA build · Pro unlocked';
+
+  @override
+  String get settingsStatLocal => 'Local';
+
+  @override
+  String get settingsStatCloudMode => 'Cloud';
+
+  @override
+  String get settingsStatProcessing => 'Processing';
+
+  @override
+  String get toolsAllTools => 'All Tools';
+
+  @override
+  String get toolsNoResultsBody => 'No tool matches your search. Try “compress”, “merge” or “scan”.';
+
+  @override
+  String get toolsViewAll => 'View all tools';
+
+  @override
+  String get toolsSuggestTitle => 'Can’t find a tool?';
+
+  @override
+  String get toolsSuggestBody => 'Tell us which tool or workflow you need.';
+
+  @override
+  String get toolsSuggest => 'Suggest';
+
+  @override
+  String get findRegexInvalid => 'Invalid regular expression';
+
+  @override
+  String get findSearchParams => 'Search parameters';
+
+  @override
+  String get findRegex => 'Regex pattern';
+
+  @override
+  String get findIncludeComments => 'Include comments';
+
+  @override
+  String get findCurrentOriginal => 'Current: Original';
+
+  @override
+  String get findCurrentReplaced => 'Current: Replaced';
+
+  @override
+  String get replaceBatch => 'Batch process';
+
+  @override
+  String get replaceRecommended => 'Recommended';
+
+  @override
+  String get findBackupTitle => 'Save as a new copy';
+
+  @override
+  String findCommentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count matches in comments', one: '1 match in comments');
+    return '$_temp0';
+  }
+
+  @override
+  String get findReviewEach => 'Review each';
+
+  @override
+  String get findIndexed => 'Indexed';
+
+  @override
+  String get woStudio => 'Whiteout studio';
+
+  @override
+  String get woApply => 'Apply whiteout & save';
+
+  @override
+  String get woLayerOnly => 'Visual whiteout layer only';
+
+  @override
+  String get woLayerBody => 'Masks cover content on screen and in print, but the text and data underneath are not removed.';
+
+  @override
+  String get woSwitchRedact => 'Switch to secure redaction';
+
+  @override
+  String get woVector => 'Vector';
+
+  @override
+  String get woScan => 'Scan';
+
+  @override
+  String get woShowMasks => 'Show masks';
+
+  @override
+  String get woHideMasks => 'Hide masks to compare';
+
+  @override
+  String get woMaskingStyle => 'Masking style';
+
+  @override
+  String get woDragToDraw => 'Drag on the page to draw';
+
+  @override
+  String get woBox => 'Box mask';
+
+  @override
+  String get woStrip => 'Text strip';
+
+  @override
+  String get woFreeform => 'Freeform erase';
+
+  @override
+  String get woSurface => 'Mask surface match';
+
+  @override
+  String get woSampled => 'Sampled';
+
+  @override
+  String get woEyedropper => 'Sample the page colour';
+
+  @override
+  String get woGrain => 'Match paper grain / scan texture';
+
+  @override
+  String get woGrainSub => 'Adds fine noise so the mask blends into scans';
+
+  @override
+  String get woFeather => 'Edge softness / feather';
+
+  @override
+  String woActive(int count) {
+    return 'Active masks on page ($count)';
+  }
+
+  @override
+  String get woNewMask => 'New mask';
+
+  @override
+  String get woSelected => 'Selected';
+
+  @override
+  String get woShowMask => 'Show mask';
+
+  @override
+  String get woHideMask => 'Hide mask (not applied)';
+
+  @override
+  String get woNoMasks => 'No masks on this page yet. Drag on the page or add a new mask.';
+
+  @override
+  String get woZoomIn => 'Zoom in';
+
+  @override
+  String get woZoomOut => 'Zoom out';
+
+  @override
+  String get woZoomFit => 'Fit page';
+
+  @override
+  String get annAddNote => 'Add a note to this highlight';
+
+  @override
+  String get annCallout => 'Callout';
+
+  @override
+  String get annColAmber => 'Amber';
+
+  @override
+  String get annColCoral => 'Coral pink';
+
+  @override
+  String get annColGreen => 'Green';
+
+  @override
+  String get annColIndigo => 'Indigo';
+
+  @override
+  String get annColInk => 'Ink black';
+
+  @override
+  String get annColLavender => 'Lavender';
+
+  @override
+  String get annColMint => 'Mint green';
+
+  @override
+  String get annColRed => 'Red';
+
+  @override
+  String get annColSky => 'Sky blue';
+
+  @override
+  String get annColYellow => 'Fluorescent yellow';
+
+  @override
+  String get annCustomColor => 'Custom colour';
+
+  @override
+  String get annErase => 'Erase';
+
+  @override
+  String get annEraseHint => 'Tap or drag over an annotation to remove it. Undo brings it back.';
+
+  @override
+  String get annFilterAll => 'All';
+
+  @override
+  String get annFilterMarks => 'Marks';
+
+  @override
+  String get annFilterNotes => 'Notes';
+
+  @override
+  String get annFlattenSave => 'Flatten & save annotations';
+
+  @override
+  String get annMultiply => 'Multiply text mode';
+
+  @override
+  String get annMultiplySub => 'Marker strokes let the text underneath show through cleanly';
+
+  @override
+  String get annPalm => 'Palm rejection';
+
+  @override
+  String get annPalmSub => 'Only a stylus draws; fingers scroll and zoom';
+
+  @override
+  String get annSave => 'Save annotations';
+
+  @override
+  String get annShapes => 'Shapes';
+
+  @override
+  String get annStraighten => 'Auto-straighten shapes';
+
+  @override
+  String get annStraightenSub => 'Snaps hand-drawn boxes, circles and lines to geometry';
+
+  @override
+  String get annStrokeWidth => 'Stroke width';
+
+  @override
+  String get annWidthBold => 'Bold line';
+
+  @override
+  String get annWidthFine => 'Fine line';
+
+  @override
+  String get annWidthHair => 'Hairline';
+
+  @override
+  String get annWidthStd => 'Standard line';
+
+  @override
+  String annColorOf(String tool) {
+    return '$tool colour';
+  }
+
+  @override
+  String annOnPage(int count, int page) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count annotations on page $page', one: '1 annotation on page $page');
+    return '$_temp0';
+  }
+
+  @override
+  String get imgCrop => 'Crop';
+
+  @override
+  String imgZoom(int percent) {
+    return 'Zoom: $percent%';
+  }
+
+  @override
+  String get imgResetView => 'Reset view';
+
+  @override
+  String get imgStudio => 'Add image studio';
+
+  @override
+  String get imgEmbed => 'Flatten & embed image';
+
+  @override
+  String get imgDiscard => 'Discard';
+
+  @override
+  String get imgDiscardTitle => 'Discard the pictures?';
+
+  @override
+  String get imgDiscardBody => 'The pictures you placed will be removed. The PDF is not changed.';
+
+  @override
+  String imgActive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count images active', one: '1 image active', zero: 'No image on this page');
+    return '$_temp0';
+  }
+
+  @override
+  String get imgSnapOn => 'Snapping on';
+
+  @override
+  String get imgSnapOff => 'Snapping off';
+
+  @override
+  String get imgTapToEdit => 'Tap a picture on the page to edit it.';
+
+  @override
+  String get imgSwap => 'Swap';
+
+  @override
+  String get imgCorners => 'Corner rounding';
+
+  @override
+  String get imgCircle => 'Circle';
+
+  @override
+  String get imgSquare => 'Square';
+
+  @override
+  String imgRounded(int points) {
+    return '$points pt rounded';
+  }
+
+  @override
+  String get imgBorder => 'Border & stroke';
+
+  @override
+  String get imgBorderNone => 'No border';
+
+  @override
+  String get imgBlend => 'Blend mode';
+
+  @override
+  String get imgBlendNormal => 'Normal';
+
+  @override
+  String get imgBlendMultiply => 'Multiply';
+
+  @override
+  String get imgBlendDarken => 'Darken';
+
+  @override
+  String get imgBlendScreen => 'Screen';
+
+  @override
+  String get imgBlendOverlay => 'Overlay';
+
+  @override
+  String get imgArrange => 'Arrangement & align';
+
+  @override
+  String get imgToFront => 'Bring to front';
+
+  @override
+  String get imgToBack => 'Send to back';
+
+  @override
+  String get imgAlignTop => 'Align top';
+
+  @override
+  String get imgAlignMiddle => 'Align middle';
+
+  @override
+  String get imgAlignBottom => 'Align bottom';
+
+  @override
+  String get imgCropReset => 'Whole picture';
+
+  @override
+  String get linkActive => 'Active';
+
+  @override
+  String get linkAppearance => 'Visual appearance in export';
+
+  @override
+  String get linkCanvas => 'Hotspot canvas & placement';
+
+  @override
+  String get linkConfig => 'Link configuration';
+
+  @override
+  String get linkConfigSub => 'Hotspot destination properties';
+
+  @override
+  String get linkDeselect => 'Deselect';
+
+  @override
+  String get linkDestType => 'Destination type';
+
+  @override
+  String get linkDiscardBody => 'New links are removed and edited links go back to how they were.';
+
+  @override
+  String get linkDiscardTitle => 'Discard link changes?';
+
+  @override
+  String get linkDrawNew => 'Draw new hotspot area';
+
+  @override
+  String get linkExternal => 'Open in external browser';
+
+  @override
+  String get linkExternalSub => 'Test web links in your browser app';
+
+  @override
+  String get linkHttps => 'HTTPS';
+
+  @override
+  String get linkInteractive => 'Interactive mode';
+
+  @override
+  String get linkInternalPage => 'Internal page';
+
+  @override
+  String get linkInvalid => 'Check the address';
+
+  @override
+  String get linkLookBox => 'Subtle box';
+
+  @override
+  String get linkLookInvisible => 'Invisible hotspot';
+
+  @override
+  String get linkLookLine => 'Subtle line';
+
+  @override
+  String get linkMoveDown => 'Move down';
+
+  @override
+  String get linkMoveUp => 'Move up';
+
+  @override
+  String get linkPageSub => 'Page jump';
+
+  @override
+  String get linkPresentation => 'Hotspot presentation';
+
+  @override
+  String get linkPulse => 'Push on touch';
+
+  @override
+  String get linkPulseSub => 'PDF readers show the link pressing in when tapped';
+
+  @override
+  String get linkReorder => 'Re-order';
+
+  @override
+  String get linkSelectHint => 'Select a link or draw an area on the page to choose where it leads.';
+
+  @override
+  String get linkTapToResize => 'Tap a box to move or resize it';
+
+  @override
+  String get linkTargetEmail => 'Email address';
+
+  @override
+  String get linkTargetPage => 'Destination page';
+
+  @override
+  String get linkTargetPhone => 'Phone number';
+
+  @override
+  String get linkTargetUrl => 'Target destination URL';
+
+  @override
+  String get linkValid => 'Valid address';
+
+  @override
+  String get linkWebSub => 'External site';
+
+  @override
+  String linkActiveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count hyperlinks', one: '1 hyperlink', zero: 'No hyperlinks');
+    return '$_temp0';
+  }
+
+  @override
+  String linkJumpTo(int page) {
+    return 'Jump to page $page';
+  }
+
+  @override
+  String linkPageList(int page, int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Page $page hyperlinks ($count)', zero: 'Page $page hyperlinks');
+    return '$_temp0';
+  }
+
+  @override
+  String linksSaveEmbed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Save & embed $count changes', one: 'Save & embed 1 change', zero: 'Save & embed hyperlinks');
+    return '$_temp0';
+  }
+
+  @override
+  String get batchAssembly => 'Storage & assembly mode';
+
+  @override
+  String get batchAssemblyCompact => 'High compression archive';
+
+  @override
+  String get batchAssemblyCompactBadge => 'Web / email';
+
+  @override
+  String get batchAssemblyCompactSub => 'Smaller searchable PDF for sharing';
+
+  @override
+  String get batchAssemblyImages => 'Save as image stack';
+
+  @override
+  String get batchAssemblyImagesSub => 'One processed picture per page, no PDF';
+
+  @override
+  String get batchAssemblyPdf => 'Instant PDF assembly';
+
+  @override
+  String get batchAssemblyPdfBadge => 'Searchable';
+
+  @override
+  String get batchAssemblyPdfSub => 'Your scan-quality setting, OCR text layer';
+
+  @override
+  String get batchBlank => 'Blank sheet auto-discard';
+
+  @override
+  String get batchBlankSub => 'Empty separator pages are left out of the result';
+
+  @override
+  String get batchBurstOff => 'Auto burst off';
+
+  @override
+  String get batchBurstOn => 'Auto burst';
+
+  @override
+  String get batchEmpty => 'Captured pages appear here.';
+
+  @override
+  String get batchFeeder => 'Live feeder strip';
+
+  @override
+  String get batchHandsFreeOff => 'Hands-free off';
+
+  @override
+  String get batchHandsFreeOn => 'Hands-free auto burst on';
+
+  @override
+  String get batchHaptic => 'Page capture haptic pulse';
+
+  @override
+  String get batchHapticSub => 'A short vibration when a page is taken';
+
+  @override
+  String get batchHeader => 'Rapid auto-feeder & batch capture';
+
+  @override
+  String get batchPause => 'Pause';
+
+  @override
+  String get batchResume => 'Resume';
+
+  @override
+  String get batchSensitivity => 'How long a page must hold still';
+
+  @override
+  String get batchSound => 'Audio capture cue';
+
+  @override
+  String get batchSoundSub => 'A click sound for every page';
+
+  @override
+  String get batchTelemetry => 'Live telemetry';
+
+  @override
+  String get batchTrigger => 'Motion burst trigger';
+
+  @override
+  String get duplexAutoCollate => 'Auto-collate';
+
+  @override
+  String get duplexAutoShutter => 'Auto-shutter on stabilization';
+
+  @override
+  String get duplexAutoShutterSub => 'Takes the page once its edges settle';
+
+  @override
+  String get duplexBackToFronts => 'Back to fronts';
+
+  @override
+  String get duplexBacksCaps => 'Backs (evens)';
+
+  @override
+  String get duplexEngine => 'Auto-processing';
+
+  @override
+  String get duplexFeedOrder => 'Back stack feed order';
+
+  @override
+  String get duplexFeedOrderSub => 'How the stack was turned over decides the order of the backs.';
+
+  @override
+  String get duplexFronts => 'Fronts (odds)';
+
+  @override
+  String get duplexOrientationTip => 'Keep the paper facing the same way and turn the whole stack over once.';
+
+  @override
+  String get duplexOutput => 'Output';
+
+  @override
+  String get duplexPhase1 => 'Phase 1: Scanning fronts';
+
+  @override
+  String get duplexPhase1Done => 'Phase 1: Fronts completed';
+
+  @override
+  String get duplexPhase2 => 'Phase 2: Scanning backs';
+
+  @override
+  String get duplexPipeline => 'Live interleaving';
+
+  @override
+  String get duplexReorderInReview => 'Reorder';
+
+  @override
+  String get duplexRotateBacks => 'Auto-rotate upside-down backs';
+
+  @override
+  String get duplexRotateBacksSub => 'Turns the backs 180° (stack flipped top to bottom)';
+
+  @override
+  String get duplexSkipBlank => 'Blank page auto-skip';
+
+  @override
+  String get duplexSkipBlankSub => 'Drops the empty backs of one-sided sheets';
+
+  @override
+  String get duplexStrip => 'Collation strip';
+
+  @override
+  String get scanAuto => 'AUTO';
+
+  @override
+  String get scanAutoEdge => 'Auto-edge active';
+
+  @override
+  String get scanAutoOff => 'Auto-capture off';
+
+  @override
+  String get scanAutoOn => 'Auto-capture on';
+
+  @override
+  String get scanBookOnly => 'Book only';
+
+  @override
+  String get scanDeskew => 'De-skew & perspective';
+
+  @override
+  String get scanDeskewSub => 'Straightens angled shots from their 4 corners';
+
+  @override
+  String get scanEdgeActive => 'Edge detection active';
+
+  @override
+  String get scanLocalOnly => 'Processed on this device';
+
+  @override
+  String get scanOnDevice => 'On-device';
+
+  @override
+  String get scanOutputLayout => 'Output page layout';
+
+  @override
+  String get scanOutputProcessing => 'Output & auto-processing';
+
+  @override
+  String get scanPrintReady => 'Print-ready';
+
+  @override
+  String get scanReady => 'Ready';
+
+  @override
+  String get scanRetakeFront => 'Retake front';
+
+  @override
+  String get scanScanned => 'Scanned';
+
+  @override
+  String get scanScanning => 'Scanning…';
+
+  @override
+  String get scanSeparatePages => '2 separate pages';
+
+  @override
+  String get scanSeparatePagesSub => 'One side per page';
+
+  @override
+  String get scanSide1 => 'Side 1 • Front';
+
+  @override
+  String get scanSide2 => 'Side 2 • Back';
+
+  @override
+  String get scanSingleSheet => 'Single sheet';
+
+  @override
+  String get scanSingleSheetSub => 'Front & back at true card size';
+
+  @override
+  String get scanSpine => 'Spine & page-curl flattening';
+
+  @override
+  String get scanSpineSub => 'Straightens curved lines near the binding';
+
+  @override
+  String get scanStabilized => 'Stabilized capture';
+
+  @override
+  String get scanStudio => 'Scan studio';
+
+  @override
+  String get scanTabBook => 'Book spread';
+
+  @override
+  String get scanTabIdCard => 'ID card (2 sides)';
+
+  @override
+  String get scanTabPassport => 'Passport';
+
+  @override
+  String get scanTipBook => 'Press the book flat with your fingertips at the edges; both pages are split at the gutter.';
+
+  @override
+  String get scanTipId => 'Hold the phone 20–30 cm away on a dark surface and tilt slightly to avoid reflections on the laminate.';
+
+  @override
+  String get scanTipReceipt => 'Smooth long receipts flat and fill the frame; faded thermal paper reads best without flash.';
+
+  @override
+  String get scanTipTitle => 'Need crisp text?';
+
+  @override
+  String get scanTwoPagesSub => 'Each photo of an open book becomes two pages';
+
+  @override
+  String get scanWaiting => 'Waiting';
+
+  @override
+  String batchAcquired(int page) {
+    return 'Page $page acquired';
+  }
+
+  @override
+  String batchCached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages captured', one: '1 page captured', zero: 'No pages yet');
+    return '$_temp0';
+  }
+
+  @override
+  String batchFinish(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Finish & process $count pages', one: 'Finish & process 1 page', zero: 'Finish & process');
+    return '$_temp0';
+  }
+
+  @override
+  String batchItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items', one: '1 item');
+    return '$_temp0';
+  }
+
+  @override
+  String batchRate(String seconds, int ppm) {
+    return '$seconds s / sheet • $ppm PPM';
+  }
+
+  @override
+  String duplexBacksSub(String list) {
+    return 'Backs: pages $list';
+  }
+
+  @override
+  String duplexCollate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Collate $count-page PDF', one: 'Collate 1-page PDF', zero: 'Collate PDF');
+    return '$_temp0';
+  }
+
+  @override
+  String duplexCollated(int percent) {
+    return '$percent% collated';
+  }
+
+  @override
+  String duplexFrontsSub(String list) {
+    return 'Fronts: pages $list';
+  }
+
+  @override
+  String duplexOf(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String duplexRetakeN(int page) {
+    return 'Retake $page';
+  }
+
+  @override
+  String duplexScannedCount(int count) {
+    return '$count scanned';
+  }
+
+  @override
+  String duplexSheets(int sheets, int pages) {
+    return 'Sheets: $sheets • Pages: $pages';
+  }
+
+  @override
+  String duplexStitched(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages stitched', one: '1 page stitched');
+    return '$_temp0';
+  }
+
+  @override
+  String scanConfidence(int percent) {
+    return 'Edges $percent%';
+  }
+
+  @override
+  String scanPagesDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages scanned', one: '1 page scanned', zero: 'No pages yet');
+    return '$_temp0';
+  }
+
+  @override
+  String scanReviewCombine(int done) {
+    return 'Review & combine ($done/2 done)';
+  }
+
+  @override
+  String get duplexStartBacks => 'Fronts done: scan the backs';
+
+  @override
+  String get metaAudit => 'Generate audit log (.json, SHA-256)';
+
+  @override
+  String get metaDiff => 'Object dictionary diff';
+
+  @override
+  String get metaDiffHeader => 'Document properties after cleaning';
+
+  @override
+  String get metaExifPhotos => 'Photos with camera data';
+
+  @override
+  String get metaExposureHigh => 'High exposure';
+
+  @override
+  String get metaExposureLow => 'Low exposure';
+
+  @override
+  String get metaFieldControls => 'Detected items & field controls';
+
+  @override
+  String get metaGroupDevice => 'Software traces';
+
+  @override
+  String get metaGroupExif => 'Photo geotags & EXIF';
+
+  @override
+  String get metaGroupIdentity => 'Author & description';
+
+  @override
+  String get metaGroupTimes => 'Timestamps';
+
+  @override
+  String get metaHideDiff => 'Hide';
+
+  @override
+  String get metaLevel => 'Sanitization level';
+
+  @override
+  String get metaLocal => 'Cleaned on this device. Nothing is uploaded.';
+
+  @override
+  String get metaPreserve => 'The original stays untouched (the clean PDF is saved as a new copy)';
+
+  @override
+  String get metaPresetComplete => 'Complete removal';
+
+  @override
+  String get metaPresetCompleteSub => 'Clears every property and photo EXIF; the creation date is reset to 1970-01-01.';
+
+  @override
+  String get metaPresetLegal => 'Court filing';
+
+  @override
+  String get metaPresetLegalBadge => 'Keeps title';
+
+  @override
+  String get metaPresetLegalSub => 'Keeps title and subject; removes author, software, keywords, dates and EXIF.';
+
+  @override
+  String get metaPresetSelective => 'Selective';
+
+  @override
+  String get metaPresetSelectiveSub => 'Keeps title and author; removes software traces, keywords, dates and EXIF.';
+
+  @override
+  String get metaShowDiff => 'Show';
+
+  @override
+  String get metaSpoof => 'Spoof';
+
+  @override
+  String get metaSpoofBody => 'Instead of emptying it, the property gets this neutral value.';
+
+  @override
+  String get metaSpoofClear => 'Remove instead';
+
+  @override
+  String get metaSpoofHint => 'e.g. Document';
+
+  @override
+  String get metaSpoofHintAuthor => 'e.g. Anonymous';
+
+  @override
+  String get metaWipeAll => 'Wipe all hidden metadata (1 tap)';
+
+  @override
+  String metaApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Apply $count changes', one: 'Apply 1 change', zero: 'Apply changes');
+    return '$_temp0';
+  }
+
+  @override
+  String metaExposure(String level, int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items found', one: '1 item found');
+    return '$level • $_temp0';
+  }
+
+  @override
+  String metaPresetCount(int count) {
+    return '$count presets';
+  }
+
+  @override
+  String metaSelectedOf(int selected, int total) {
+    return '$selected / $total selected';
+  }
+
+  @override
+  String metaSpoofTitle(String field) {
+    return 'Replace $field';
+  }
+
+  @override
+  String get recolorApplyTo => 'Apply to:';
+
+  @override
+  String get recolorBleed => 'Show-through removal';
+
+  @override
+  String get recolorBleedSub => 'Whitens faint ghosting from the back of the sheet (double-sided scans).';
+
+  @override
+  String get recolorChangeFile => 'Choose another document';
+
+  @override
+  String get recolorColorBlind => 'Colour-blind optimized';
+
+  @override
+  String get recolorColorBlindSub => 'Other luminance weights so red and green chart markers don’t turn into the same gray.';
+
+  @override
+  String get recolorColour => 'Colour';
+
+  @override
+  String get recolorDarkerEnd => 'Darker (bold ink)';
+
+  @override
+  String get recolorDither => 'Halftone dither';
+
+  @override
+  String get recolorDitherSub => 'Keeps photo midtones as fine dots in pure black and white, for thermal printers and fax.';
+
+  @override
+  String get recolorEstSize => 'Est. file size';
+
+  @override
+  String get recolorFit => 'Fit';
+
+  @override
+  String get recolorFromColour => 'from colour';
+
+  @override
+  String get recolorGrayShort => 'Gray';
+
+  @override
+  String get recolorInk => 'Ink coverage';
+
+  @override
+  String get recolorInkSub => 'this page';
+
+  @override
+  String get recolorInvert => 'Invert (white on black)';
+
+  @override
+  String get recolorInvertSub => 'For night reading handouts';
+
+  @override
+  String get recolorLighterEnd => 'Lighter (keep paper clean)';
+
+  @override
+  String get recolorOneBit => '1-bit';
+
+  @override
+  String get recolorOriginal => 'Original';
+
+  @override
+  String get recolorProof => 'Proof preview';
+
+  @override
+  String get recolorStamps => 'Preserve stamp & seal darkness';
+
+  @override
+  String get recolorStampsSub => 'Keeps red and blue ink from washing out';
+
+  @override
+  String recolorAllPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'All pages (1–$count)', one: 'All pages (1)');
+    return '$_temp0';
+  }
+
+  @override
+  String recolorApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Convert $count pages', one: 'Convert 1 page');
+    return '$_temp0';
+  }
+
+  @override
+  String recolorBleedValue(int percent) {
+    return '$percent% clean';
+  }
+
+  @override
+  String recolorCurrentPage(int page) {
+    return 'This page ($page)';
+  }
+
+  @override
+  String recolorLarger(int percent) {
+    return '+$percent% larger';
+  }
+
+  @override
+  String recolorModesCount(int count) {
+    return '$count modes';
+  }
+
+  @override
+  String recolorOriginalInfo(String size) {
+    return 'Original: colour • $size';
+  }
+
+  @override
+  String recolorSaved(int percent) {
+    return '−$percent% saved';
+  }
+
+  @override
+  String get aiActions => 'Action items';
+
+  @override
+  String get aiActiveCorpus => 'Active corpus';
+
+  @override
+  String get aiAddToCalendar => 'Add to calendar';
+
+  @override
+  String get aiAllTasks => 'All tasks';
+
+  @override
+  String get aiAskCopilot => 'Ask Copilot';
+
+  @override
+  String get aiCopyText => 'Copy text';
+
+  @override
+  String get aiCrossDoc => 'Cross-doc synthesis';
+
+  @override
+  String get aiDirectRefs => 'Direct references:';
+
+  @override
+  String get aiDueToday => 'Due today';
+
+  @override
+  String get aiEngineCloud => 'PDF NOVA AI (cloud)';
+
+  @override
+  String get aiEngineCloudSub => 'Relevant passages are sent';
+
+  @override
+  String get aiEngineLocal => 'On-device engine';
+
+  @override
+  String get aiEngineLocalSub => 'Nothing leaves this device';
+
+  @override
+  String get aiExportCsvSub => 'Columns with owner, deadline, amount and page';
+
+  @override
+  String get aiExportIcal => 'Calendar file (.ics)';
+
+  @override
+  String get aiExportIntegrations => 'Export & integrations';
+
+  @override
+  String get aiExportNote => 'Export note';
+
+  @override
+  String get aiExtractionDone => 'Extraction complete';
+
+  @override
+  String get aiFigures => 'Financial figures';
+
+  @override
+  String get aiFilterUpcoming => 'Upcoming';
+
+  @override
+  String get aiFilterUrgent => 'Urgent / overdue';
+
+  @override
+  String get aiFollowUps => 'Suggested follow-ups';
+
+  @override
+  String get aiFooterCloud => 'PDF NOVA AI is on • only relevant passages are sent';
+
+  @override
+  String get aiFooterLocal => 'On-device search • nothing is uploaded';
+
+  @override
+  String get aiGroupDue => 'Due date';
+
+  @override
+  String get aiGroupOwner => 'Owner';
+
+  @override
+  String get aiGroupPage => 'Page';
+
+  @override
+  String get aiGroupedView => 'Sorted by';
+
+  @override
+  String get aiKeyDates => 'Critical dates & deadlines';
+
+  @override
+  String get aiLenBalanced => 'Balanced';
+
+  @override
+  String get aiLenConcise => 'Concise';
+
+  @override
+  String get aiLenDeep => 'Deep dive';
+
+  @override
+  String get aiModeBrief => 'Executive brief';
+
+  @override
+  String get aiModeBullets => 'Bullet points & actions';
+
+  @override
+  String get aiNoteFileName => 'Note';
+
+  @override
+  String get aiOverdue => 'Overdue';
+
+  @override
+  String get aiPin => 'Pin';
+
+  @override
+  String get aiPinned => 'Pinned';
+
+  @override
+  String get aiReadAloud => 'Read aloud';
+
+  @override
+  String get aiReading => 'Reading…';
+
+  @override
+  String get aiReady => 'Ready';
+
+  @override
+  String get aiRegenerate => 'Regenerate';
+
+  @override
+  String get aiRescan => 'Re-scan';
+
+  @override
+  String get aiSaveBrief => 'Save & export brief';
+
+  @override
+  String get aiShareList => 'Share the task list';
+
+  @override
+  String get aiShareListSub => 'As text to mail, chat or your task app';
+
+  @override
+  String get aiSummaryCaps => 'AI summary';
+
+  @override
+  String get aiSummaryCapsLocal => 'Extracted summary';
+
+  @override
+  String get aiSynthesisMode => 'Synthesis mode';
+
+  @override
+  String aiDueIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(days, locale: localeName, other: 'In $days days', one: 'In 1 day');
+    return '$_temp0';
+  }
+
+  @override
+  String aiExportTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Export $count tasks (CSV)', one: 'Export 1 task (CSV)', zero: 'Export tasks (CSV)');
+    return '$_temp0';
+  }
+
+  @override
+  String aiFromDocs(int used, int total) {
+    return 'From $used of $total documents';
+  }
+
+  @override
+  String aiTookMs(int ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get cropAutoSnap => 'Auto-Snap';
+
+  @override
+  String get cropWorkspace => 'Workspace';
+
+  @override
+  String get cropPresets => 'Crop aspect presets';
+
+  @override
+  String get cropCustomRatio => 'Custom ratio';
+
+  @override
+  String get cropRatioWidth => 'Width';
+
+  @override
+  String get cropRatioHeight => 'Height';
+
+  @override
+  String get cropTrimHeaders => 'Trim headers / footers';
+
+  @override
+  String get cropLess => '1 mm less';
+
+  @override
+  String get cropMore => '1 mm more';
+
+  @override
+  String get cropScopeEngine => 'Scope & engine settings';
+
+  @override
+  String get cropCenter => 'Auto-centre the frame on the page';
+
+  @override
+  String get cropCenterSub => 'Keeps equal margins left / right and top / bottom';
+
+  @override
+  String get cropVector => 'Vector content preserved';
+
+  @override
+  String get cropVectorBadge => 'CropBox';
+
+  @override
+  String get resizeTagOriginal => 'Each page keeps its size';
+
+  @override
+  String get resizeTagA4 => 'Global print standard';
+
+  @override
+  String get resizeTagPoster => 'Posters & spreads';
+
+  @override
+  String get resizeTagPocket => 'Pocket & booklets';
+
+  @override
+  String get resizeTagJournal => 'Journals & manuals';
+
+  @override
+  String get resizeTagLetter => 'US standard';
+
+  @override
+  String get resizeTagLegal => 'Contracts & forms';
+
+  @override
+  String get resizeTagMemo => 'Memos & letters';
+
+  @override
+  String get resizeTagPlans => 'Drawings & plans';
+
+  @override
+  String get resizeSimulator => 'Target canvas simulator';
+
+  @override
+  String get resizeAspectShift => 'Aspect shift';
+
+  @override
+  String get resizeNoShift => 'None';
+
+  @override
+  String get resizeTargetSize => 'Target size';
+
+  @override
+  String get resizeScaleFactor => 'Scale factor';
+
+  @override
+  String get resizeTargetFormat => 'Target standard format';
+
+  @override
+  String get resizeFamilyIso => 'ISO standard';
+
+  @override
+  String get resizeFamilyNa => 'North America';
+
+  @override
+  String get resizeFamilyArch => 'Architectural';
+
+  @override
+  String get resizeZoom => 'Manual precision zoom';
+
+  @override
+  String get resizeZoomMin => '50% (shrink)';
+
+  @override
+  String get resizeZoomMax => '200% (expand)';
+
+  @override
+  String get resizeAnchor => 'Page anchor & alignment';
+
+  @override
+  String get resizeAnchorCenter => 'Centre-anchored';
+
+  @override
+  String get resizeAnchorCustom => 'Custom anchor';
+
+  @override
+  String get resizeAnchorMiddle => 'Middle';
+
+  @override
+  String get resizeAutoCenter => 'Auto-centre';
+
+  @override
+  String get resizeAutoCenterSub => 'Even space on every side';
+
+  @override
+  String get resizeMirror => 'Mirror gutter';
+
+  @override
+  String get resizeMirrorSub => 'Flips left / right on even pages';
+
+  @override
+  String get resizeVector => 'Vector quality protection';
+
+  @override
+  String resizeApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Resize $count pages', one: 'Resize 1 page');
+    return '$_temp0';
+  }
+
+  @override
+  String resizeCurrent(String size) {
+    return 'Current: $size';
+  }
+
+  @override
+  String blankChars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count characters', one: '1 character', zero: 'no text');
+    return '$_temp0';
+  }
+
+  @override
+  String get blankMarked => 'Marked for deletion';
+
+  @override
+  String get blankTag => 'BLANK';
+
+  @override
+  String get blankInspect => 'Inspect';
+
+  @override
+  String blankSelectAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Auto-select all $count blank pages', one: 'Auto-select the blank page');
+    return '$_temp0';
+  }
+
+  @override
+  String get blankTolerance => 'Noise / bleed filter tolerance';
+
+  @override
+  String get blankTolMin => '0% (raw scan)';
+
+  @override
+  String get blankTolMid => '15% (optimal)';
+
+  @override
+  String get blankTolMax => '40% (heavy bleed)';
+
+  @override
+  String blankShowing(int shown, int total) {
+    return 'Showing $shown of $total';
+  }
+
+  @override
+  String get blankOnlyBlank => 'Blank only';
+
+  @override
+  String get blankAllPages => 'All pages';
+
+  @override
+  String get blankPagesCut => 'Pages cut';
+
+  @override
+  String blankCutOf(int removed, int total) {
+    return '$removed of $total';
+  }
+
+  @override
+  String get blankCleanTotal => 'Clean total';
+
+  @override
+  String get blankThreshold => 'Ink threshold';
+
+  @override
+  String get blankInkWord => 'ink';
+
+  @override
+  String get blankSafety => 'Data safety';
+
+  @override
+  String get blankSaveCopy => 'Save as a new clean copy';
+
+  @override
+  String get splitAddRange => 'Add new split range';
+
+  @override
+  String splitEditRange(int n) {
+    return 'Edit range $n';
+  }
+
+  @override
+  String get splitSuite => 'PDF operations';
+
+  @override
+  String get splitChoose => 'Choose pages';
+
+  @override
+  String get splitReady => 'Ready to split';
+
+  @override
+  String get splitHeadline => 'Split & segment the file';
+
+  @override
+  String get splitSub => 'Ranges, equal chunks, single pages or chapters; the pages are copied as they are, without recompression.';
+
+  @override
+  String get splitEveryNSub => 'Burst into equal chunks';
+
+  @override
+  String splitEveryPageSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count individual PDF files', one: '1 PDF file');
+    return '$_temp0';
+  }
+
+  @override
+  String get splitBookmarksSub => 'Split at chapter breaks';
+
+  @override
+  String get splitSelectedSub => 'One PDF with the pages you tap';
+
+  @override
+  String splitMapShowing(int shown, int total) {
+    return '(showing $shown of $total)';
+  }
+
+  @override
+  String splitExpand(int count) {
+    return 'Expand $count';
+  }
+
+  @override
+  String get splitCollapse => 'Collapse';
+
+  @override
+  String get splitTapToCut => 'Tap a page to start a new range there';
+
+  @override
+  String splitOutputs(int count) {
+    return 'Configured output files ($count)';
+  }
+
+  @override
+  String splitAllAllocated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'All $count pages allocated', one: 'The page is allocated');
+    return '$_temp0';
+  }
+
+  @override
+  String splitAllocated(int used, int total) {
+    return '$used of $total pages';
+  }
+
+  @override
+  String get splitNaming => 'Dynamic file naming rule';
+
+  @override
+  String get splitTokenName => 'Name';
+
+  @override
+  String get splitTokenRange => 'Range';
+
+  @override
+  String get splitTokenDate => 'Date';
+
+  @override
+  String get splitZip => 'Create ZIP archive';
+
+  @override
+  String get splitZipSub => 'Package all split PDFs into a single file';
+
+  @override
+  String get splitLossless => 'Pages are copied as they are: no recompression, the original stays untouched.';
+
+  @override
+  String insertAfterN(int page) {
+    return 'After P. $page';
+  }
+
+  @override
+  String insertIndex(int index) {
+    return 'At index $index';
+  }
+
+  @override
+  String insertSelectedOf(int selected, int total) {
+    return '$selected of $total pages selected for insertion';
+  }
+
+  @override
+  String get insertChoose => 'Choose';
+
+  @override
+  String get insertChange => 'Change';
+
+  @override
+  String get insertBlankPage => 'Blank page';
+
+  @override
+  String get insertBlankSub => 'Plain, lined, grid';
+
+  @override
+  String get insertFromPdfTitle => 'From PDF';
+
+  @override
+  String get insertFromPdfSub => 'Pages of another file';
+
+  @override
+  String get insertCameraScan => 'Camera scan';
+
+  @override
+  String get insertCameraScanSub => 'Scan new pages';
+
+  @override
+  String get insertGallery => 'Photo gallery';
+
+  @override
+  String get insertTrack => 'Placement visual track';
+
+  @override
+  String get insertRules => 'Integration rules';
+
+  @override
+  String get insertConform => 'Auto-conform to the document’s page size';
+
+  @override
+  String get insertConformSub => 'Scales the incoming pages, proportions kept, onto the size of the page they follow';
+
+  @override
+  String get insertConformBlank => 'Blank pages already take the size of the page they follow';
+
+  @override
+  String get tplPreviewPdf => 'Preview PDF';
+
+  @override
+  String get tplCurrencyHint => 'Symbol or code, e.g. TND';
+
+  @override
+  String get tplPickDate => 'Pick a date';
+
+  @override
+  String get tplRowDescription => 'Description';
+
+  @override
+  String get tplRowLabel => 'Label';
+
+  @override
+  String get tplRowQty => 'Qty';
+
+  @override
+  String get tplRowRate => 'Rate';
+
+  @override
+  String get tplRowValue => 'Value';
+
+  @override
+  String get tplAddLine => 'Add line item';
+
+  @override
+  String get tplAddRow => 'Add row';
+
+  @override
+  String get tplUpdating => 'Updating';
+
+  @override
+  String get tplUpToDate => 'Up to date';
+
+  @override
+  String get tplMiniPreview => 'Mini preview';
+
+  @override
+  String get tplValid => 'Valid';
+
+  @override
+  String get tplEmpty => 'Empty';
+
+  @override
+  String get tplSecInfo => 'Document information';
+
+  @override
+  String get tplSecInfoSub => 'Titles, numbers and dates';
+
+  @override
+  String get tplSecPeople => 'Sender & recipient';
+
+  @override
+  String get tplSecPeopleSub => 'People, companies and contacts';
+
+  @override
+  String get tplSecTotals => 'Totals & instructions';
+
+  @override
+  String get tplSecTotalsSub => 'Calculated from the line items';
+
+  @override
+  String get tplSecContent => 'Content';
+
+  @override
+  String get tplSecContentSub => 'Text and lists';
+
+  @override
+  String get tplTaxRate => 'Tax';
+
+  @override
+  String tplRowsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items', one: '1 item');
+    return '$_temp0';
+  }
+
+  @override
+  String get organizeStudio => 'Organize & merge studio';
+
+  @override
+  String get organizeExtractSelected => 'Extract selected';
+
+  @override
+  String get organizeInserted => 'Inserted';
+
+  @override
+  String get organizeInsertPosition => 'Insert position';
+
+  @override
+  String get tocDetectNone => 'No headings found in the text of this PDF.';
+
+  @override
+  String get tocDetectNoNew => 'Every heading found is already in the outline.';
+
+  @override
+  String tocDetected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count headings added', one: '1 heading added');
+    return '$_temp0';
+  }
+
+  @override
+  String get tocReorder => 'Drag to reorder';
+
+  @override
+  String tocChapters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count chapters', one: '1 chapter', zero: 'No chapters');
+    return '$_temp0';
+  }
+
+  @override
+  String get tocOutlineShort => 'Outline';
+
+  @override
+  String get tocDetect => 'Auto-detect from headings';
+
+  @override
+  String get tocDetecting => 'Reading headings…';
+
+  @override
+  String get protectTitle => 'Protect Document';
+
+  @override
+  String protectStandard(String name) {
+    return '$name Standard';
+  }
+
+  @override
+  String protectChars(int count) {
+    return '$count characters';
+  }
+
+  @override
+  String protectEntropy(int bits) {
+    return 'Entropy: $bits bits';
+  }
+
+  @override
+  String get protectPrintNone => 'Not allowed';
+
+  @override
+  String get compareSide => 'Side-by-Side';
+
+  @override
+  String get compareHeat => 'Heatmap';
+
+  @override
+  String compareAddedN(int count) {
+    return '$count Added';
+  }
+
+  @override
+  String compareDeletedN(int count) {
+    return '$count Deleted';
+  }
+
+  @override
+  String compareReplacedN(int count) {
+    return '$count Replaced';
+  }
+
+  @override
+  String compareNextChange(int index, int total) {
+    return 'Next Change ($index/$total)';
+  }
+
+  @override
+  String get compareFilters => 'Inspection Filters';
+
+  @override
+  String get compareEngine => 'On-device word diff';
+
+  @override
+  String compareFilterAllN(int count) {
+    return 'All Changes ($count)';
+  }
+
+  @override
+  String compareFilterText(int count) {
+    return 'Text Only ($count)';
+  }
+
+  @override
+  String compareFilterLayout(int count) {
+    return 'Layout ($count)';
+  }
+
+  @override
+  String compareFilterMeta(int count) {
+    return 'Metadata ($count)';
+  }
+
+  @override
+  String get compareLayout => 'Page sizes';
+
+  @override
+  String get compareMetadata => 'Document properties';
+
+  @override
+  String get compareNoLayout => 'Every page has the same size in both files.';
+
+  @override
+  String get compareNoMeta => 'Title, author and the other properties match.';
+
+  @override
+  String get compareNoChangesPage => 'No changes on this page.';
+
+  @override
+  String get compareIgnoreFmt => 'Ignore whitespace & formatting';
+
+  @override
+  String get compareIgnoreFmtSub => 'Suppresses false line-break modifications';
+
+  @override
+  String get compareDistribution => 'Page Distribution Map';
+
+  @override
+  String compareCurrent(int page) {
+    return 'Current: Page $page';
+  }
+
+  @override
+  String get compareRemovedFrom => 'Removed from baseline';
+
+  @override
+  String get compareAddedIn => 'Added in revised';
+
+  @override
+  String get compareModified => 'Value modified';
+
+  @override
+  String get compareExportPdf => 'PDF report';
+
+  @override
+  String get compareExportTxt => 'Text summary';
+
+  @override
+  String get compareShare => 'Share diff report';
+
+  @override
+  String get receiptChangePage => 'Choose the page to read';
+
+  @override
+  String get receiptKind => 'Receipt & ledger';
+
+  @override
+  String receiptFirstPages(int count, int total) {
+    return 'Pages 1–$count of $total';
+  }
+
+  @override
+  String get receiptParserReady => 'On-device parser ready';
+
+  @override
+  String get receiptSourceText => 'Text layer';
+
+  @override
+  String get receiptSourceOcr => 'On-device OCR';
+
+  @override
+  String get receiptCategory => 'Category';
+
+  @override
+  String get receiptCatTravel => 'Travel & Lodging';
+
+  @override
+  String get receiptCatMeals => 'Meals & Dining';
+
+  @override
+  String get receiptCatFuel => 'Fuel & Transport';
+
+  @override
+  String get receiptCatOffice => 'Office & Software';
+
+  @override
+  String get receiptCatUtilities => 'Utilities & Telecom';
+
+  @override
+  String get receiptEditVendor => 'Edit vendor';
+
+  @override
+  String get receiptCompleteness => 'Extraction completeness';
+
+  @override
+  String get receiptLevelComplete => 'Complete';
+
+  @override
+  String get receiptLevelPartial => 'Partial — check it';
+
+  @override
+  String get receiptLevelLow => 'Low — type the missing fields';
+
+  @override
+  String get receiptItems => 'Itemized grid preview';
+
+  @override
+  String receiptItemsHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count line items parsed. Tap any cell below to modify it.', one: '1 line item parsed. Tap any cell below to modify it.');
+    return '$_temp0';
+  }
+
+  @override
+  String get receiptNoItems => 'No item lines found. Add rows to itemise this receipt.';
+
+  @override
+  String get receiptColDesc => 'Item Description';
+
+  @override
+  String get receiptColQty => 'Qty';
+
+  @override
+  String get receiptColPrice => 'Price';
+
+  @override
+  String get receiptColAmount => 'Amount';
+
+  @override
+  String get receiptSubtotal => 'Calculated subtotal';
+
+  @override
+  String get receiptOutput => 'Output format & destination';
+
+  @override
+  String get receiptXlsxSub => 'Fields and items as sheets; amounts as number cells';
+
+  @override
+  String get receiptCsvSub => 'Plain text tables that open anywhere';
+
+  @override
+  String get receiptSheets => 'Google Sheets sync';
+
+  @override
+  String get receiptSheetsSub => 'Needs a linked Google account — not available in this version';
+
+  @override
+  String get receiptAttachImage => 'Attach receipt image';
+
+  @override
+  String get receiptAttachImageSub => 'Saves the page as a JPEG next to the table';
+
+  @override
+  String get receiptAutoFormat => 'Auto-format currencies & dates';
+
+  @override
+  String get receiptAutoFormatSub => 'Dates as YYYY-MM-DD, amounts as plain numbers';
+
+  @override
+  String tablesFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count tables found', one: '1 table found', zero: 'No tables found');
+    return '$_temp0';
+  }
+
+  @override
+  String get tablesDeleteRow => 'Delete row';
+
+  @override
+  String get redactUnmarkPage => 'Keep this page';
+
+  @override
+  String get redactTabPages => 'Pages';
+
+  @override
+  String get redactPagesHint => 'Tap a page number to blank the whole page; tap it again to keep it. Long-press to view it.';
+
+  @override
+  String get redactScanReady => 'Scan ready';
+
+  @override
+  String redactPiiFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count found', one: '1 found', zero: 'None found');
+    return '$_temp0';
+  }
+
+  @override
+  String redactPiiCount(String kind, int count) {
+    return '$kind ($count)';
+  }
+
+  @override
+  String get redactMarked => 'marked';
+
+  @override
+  String get redactFlatten => 'Flatten annotations & form fields';
+
+  @override
+  String get redactFlattenSub => 'Comments and fillable fields on the other pages become part of the page and can no longer be edited';
+
+  @override
+  String redactMarksTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count areas marked', one: '1 area marked', zero: 'nothing marked');
+    return '$_temp0';
+  }
+
+  @override
+  String get redactPermanent => 'Permanent removal';
+
+  @override
+  String get redactMode => 'Mode:';
+
+  @override
+  String get redactBlackout => 'Blackout';
+
+  @override
+  String get redactWhiteout => 'Whiteout';
+
+  @override
+  String get translateAcrossNeedTwo => 'Add at least one more PDF to compare documents.';
+
+  @override
+  String get translatePreview => 'Preview';
+
+  @override
+  String translatePagesAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Translate $count pages', one: 'Translate 1 page');
+    return '$_temp0';
+  }
+
+  @override
+  String translateSourceDetectedName(String language) {
+    return '$language (source detected)';
+  }
+
+  @override
+  String get translateEngineReady => 'Cloud translation ready';
+
+  @override
+  String get translateEngineOff => 'Cloud translation off';
+
+  @override
+  String get translateEncrypted => 'Encrypted in transit';
+
+  @override
+  String get translateDirection => 'Language direction';
+
+  @override
+  String get translateAutoDetecting => 'Source detected automatically';
+
+  @override
+  String get translateAuto => 'Auto';
+
+  @override
+  String get translateSourceDetected => 'Source detected';
+
+  @override
+  String get translateSwap => 'Translate back into the source language';
+
+  @override
+  String get translateTargetLanguage => 'Target language';
+
+  @override
+  String get translateArchitecture => 'Processing';
+
+  @override
+  String get translateOnDevice => 'On-device model';
+
+  @override
+  String get translateOnDeviceSub => 'Translated on this phone: nothing is sent. Uses the language models (about 30 MB each, downloaded once).';
+
+  @override
+  String get translateCloud => 'Cloud AI';
+
+  @override
+  String get translateCloudSub => 'The selected text is sent to PDF NOVA’s AI service, translated and returned; nothing is kept.';
+
+  @override
+  String get translateHighPrecision => 'High precision';
+
+  @override
+  String get translateRegister => 'Domain & register';
+
+  @override
+  String get translateRegisterGeneral => 'General';
+
+  @override
+  String get translateRegisterLegal => 'Legal & contract';
+
+  @override
+  String get translateRegisterBusiness => 'Business formal';
+
+  @override
+  String get translateRegisterAcademic => 'Academic';
+
+  @override
+  String get translateRegisterTechnical => 'Technical spec';
+
+  @override
+  String get translateScope => 'Scope & output';
+
+  @override
+  String translatePagesSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages selected', one: '1 page selected');
+    return '$_temp0';
+  }
+
+  @override
+  String translateAllPagesN(int count) {
+    return 'All pages (1–$count)';
+  }
+
+  @override
+  String get translateCustomRange => 'Custom range';
+
+  @override
+  String get translateKeepLayout => 'Preserve exact layout';
+
+  @override
+  String get translateBilingual => 'Bilingual dual-column output';
+
+  @override
+  String get translateBilingualSub => 'The saved PDF puts each original paragraph next to its translation';
+
+  @override
+  String get translateLock => 'Glossary & entity lock';
+
+  @override
+  String get translateLockSub => 'Emails, links, amounts and the terms below are kept exactly as written';
+
+  @override
+  String get translateGlossaryHint => 'Brand names, people… (comma-separated)';
+
+  @override
+  String get translateLivePreview => 'Live preview';
+
+  @override
+  String get translateSourceParagraph => 'Source';
+
+  @override
+  String translateWords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count words', one: '1 word');
+    return '$_temp0';
+  }
+
+  @override
+  String get translateListenSource => 'Listen to the original';
+
+  @override
+  String get translateListenTranslation => 'Listen to the translation';
+
+  @override
+  String get translatePreviewHint => 'Tap Preview to translate this page only.';
+
+  @override
+  String get translateAcrossSub => 'Questions answered across several documents';
+
+  @override
+  String get translateAddPdf => 'Add PDF';
+
+  @override
+  String get translateQueries => 'One-tap questions';
+
+  @override
+  String translateConflictsSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Compares obligations, amounts and deadlines across $count documents',
+      one: 'Add another PDF, then compare obligations, amounts and deadlines',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiKeyConflicts => 'Summarize the conflict points between these documents';
+
+  @override
+  String get extractImagesReady => 'Ready';
+
+  @override
+  String get extractImagesStatFound => 'Found';
+
+  @override
+  String get extractImagesStatVolume => 'Total size';
+
+  @override
+  String get extractImagesStatQuality => 'Quality';
+
+  @override
+  String extractImagesAssets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count images', one: '1 image');
+    return '$_temp0';
+  }
+
+  @override
+  String get extractImagesHighRes => 'High-res';
+
+  @override
+  String get extractImagesStandardRes => 'Standard';
+
+  @override
+  String get extractImagesLowRes => 'Low-res';
+
+  @override
+  String extractImagesAll(int count) {
+    return 'All formats ($count)';
+  }
+
+  @override
+  String extractImagesPhotos(int count) {
+    return 'Photos · JPG ($count)';
+  }
+
+  @override
+  String extractImagesGraphics(int count) {
+    return 'Graphics · PNG ($count)';
+  }
+
+  @override
+  String extractImagesLarge(int count) {
+    return 'Large ≥ 1 MP ($count)';
+  }
+
+  @override
+  String get extractImagesPreviewAll => 'Preview all';
+
+  @override
+  String get extractImagesLossless => 'Lossless quality';
+
+  @override
+  String get extractImagesReencoded => 'Re-encoded as JPG';
+
+  @override
+  String get extractImagesAllPng => 'All PNG';
+
+  @override
+  String get extractImagesAllJpg => 'All JPG';
+
+  @override
+  String get extractImagesPackaging => 'Packaging';
+
+  @override
+  String get extractImagesZip => 'Single ZIP archive';
+
+  @override
+  String get extractImagesZipSub => 'One file, easy to share or send to a cloud drive';
+
+  @override
+  String get extractImagesSeparate => 'Separate image files';
+
+  @override
+  String get extractImagesSeparateSub => 'Each image saved on its own in your library and save folder';
+
+  @override
+  String get designApplyWatermark => 'Apply watermark';
+
+  @override
+  String get designApplyNumbers => 'Apply numbers';
+
+  @override
+  String get designBurnIn => 'Burn in & save';
+
+  @override
+  String get designPreviewAll => 'Preview all';
+
+  @override
+  String get designNotInScope => 'Not in scope';
+
+  @override
+  String get designThisPage => 'This page';
+
+  @override
+  String designPagesThrough(int count) {
+    return 'Pages 1 through $count';
+  }
+
+  @override
+  String get designStartsAtTwo => 'Starts at page 2';
+
+  @override
+  String get designFirstOnlySub => 'The title page only';
+
+  @override
+  String get designRangeExample => 'e.g. 1-4, 8, 12-18';
+
+  @override
+  String get designWatermarkType => 'Watermark type';
+
+  @override
+  String get designTextStamp => 'Text stamp';
+
+  @override
+  String get designLogoImage => 'Logo / image';
+
+  @override
+  String get designScale => 'Scale & coverage';
+
+  @override
+  String get designWatermarkContent => 'Watermark content';
+
+  @override
+  String get designCustom => 'Custom';
+
+  @override
+  String get designAppearance => 'Appearance & geometry';
+
+  @override
+  String get designLiveSynced => 'Live preview';
+
+  @override
+  String get designPalette => 'Palette accent';
+
+  @override
+  String get designOpacityDensity => 'Opacity density';
+
+  @override
+  String get designDiagonal45 => 'Diagonal (45°)';
+
+  @override
+  String get designHorizontal0 => 'Horizontal (0°)';
+
+  @override
+  String get designTiledMatrix => 'Tiled matrix';
+
+  @override
+  String get designUnderlay => 'Behind text (multiply)';
+
+  @override
+  String get designUnderlaySub => 'Blends into the page so text under it stays fully dark and readable';
+
+  @override
+  String get designApplicationScope => 'Page application scope';
+
+  @override
+  String get designVectorTitle => 'Vector text, not pixels';
+
+  @override
+  String get designVectorBody => 'The watermark is drawn into the PDF as text, so it stays sharp at any zoom and print size. The original content is not modified.';
+
+  @override
+  String get designLandscape => 'Landscape';
+
+  @override
+  String get designPortrait => 'Portrait';
+
+  @override
+  String get posMiddleLeft => 'Middle left';
+
+  @override
+  String get posMiddleRight => 'Middle right';
+
+  @override
+  String get commonDecrease => 'Decrease';
+
+  @override
+  String get commonIncrease => 'Increase';
+
+  @override
+  String get designActive => 'Active';
+
+  @override
+  String get designReset => 'Reset numbering settings';
+
+  @override
+  String get designNumberingScope => 'Numbering scope';
+
+  @override
+  String get designPositionAlign => 'Position & alignment';
+
+  @override
+  String get designPositionAlignSub => 'Tap a spot to pin the page number';
+
+  @override
+  String get designMarginDistance => 'Page margin distance';
+
+  @override
+  String get designMarginTight => '5 mm (tight)';
+
+  @override
+  String get designMarginStandard => 'Standard (15 mm)';
+
+  @override
+  String get designMarginSpacious => '35 mm (spacious)';
+
+  @override
+  String get designFormatStyle => 'Format & style';
+
+  @override
+  String get designFormatStyleSub => 'Number pattern and typography';
+
+  @override
+  String get designNumberFormat => 'Number format';
+
+  @override
+  String get designRoman => 'I, II, III (Roman)';
+
+  @override
+  String get designCustomFormat => 'Custom: REF-1…';
+
+  @override
+  String designCustomFormatHelp(String n, String total) {
+    return '$n is the number, $total the last number';
+  }
+
+  @override
+  String get designStartFrom => 'Start numbering from';
+
+  @override
+  String get designStartFromSub => 'Counts up across the chosen pages';
+
+  @override
+  String get designFontInter => 'Inter (modern)';
+
+  @override
+  String get designFontTimes => 'Times (formal)';
+
+  @override
+  String get designFontCourier => 'Courier (technical mono)';
+
+  @override
+  String get designSizePt => 'Size (pt)';
+
+  @override
+  String get designInk => 'Ink color & tint';
+
+  @override
+  String get designLiveSample => 'Live sheet sample';
+
+  @override
+  String get designNumbersSafeTitle => 'Your text stays searchable';
+
+  @override
+  String get designNumbersSafe => 'Numbers are added on top; the original vector text of the PDF is untouched.';
+
+  @override
+  String get designChoosePage => 'Choose the page';
+
+  @override
+  String get designDragStamp => 'Drag the stamp on the page to place it';
+
+  @override
+  String get designAuditStamps => 'Audit stamps';
+
+  @override
+  String get designLetterheadFrame => 'Letterhead & frame';
+
+  @override
+  String designStampsAll(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String get designStampsStatus => 'Status & approvals';
+
+  @override
+  String get designStampsLegal => 'Legal & security';
+
+  @override
+  String get designStampsFinancial => 'Financial';
+
+  @override
+  String get designStampsCustom => 'Custom';
+
+  @override
+  String get designNewStampTile => 'New stamp';
+
+  @override
+  String get designStampProperties => 'Stamp properties';
+
+  @override
+  String get designVectorStamp => 'Vector stamp';
+
+  @override
+  String get designDynamicDate => 'Today\'s date';
+
+  @override
+  String get designDateIso => 'ISO (2026-10-26)';
+
+  @override
+  String get designDateLocal => 'Local format';
+
+  @override
+  String get designVerificationId => 'Verification ID';
+
+  @override
+  String get designVerificationIdHelp => 'Printed under the stamp text, e.g. a file or case number';
+
+  @override
+  String get designInkDensity => 'Ink density';
+
+  @override
+  String get designHandTilt => 'Hand tilt';
+
+  @override
+  String get designSnapTo => 'Snap to';
+
+  @override
+  String get letterheadPreset => 'Letterhead preset';
+
+  @override
+  String get letterheadAppliedAll => 'All pages';
+
+  @override
+  String get letterheadAppliedFirst => 'First page';
+
+  @override
+  String get letterheadHeader => 'Corporate header';
+
+  @override
+  String get letterheadHeaderSub => 'Colour band, your organisation name and a rule';
+
+  @override
+  String get letterheadOrgHint => 'Organisation name';
+
+  @override
+  String get letterheadTaglineHint => 'Address, registration no. or tagline (optional)';
+
+  @override
+  String get letterheadFrame => 'Geometric frame';
+
+  @override
+  String get letterheadFrameSub => 'Double-line border with corner marks';
+
+  @override
+  String get letterheadWatermark => 'Diagonal security watermark';
+
+  @override
+  String get letterheadWatermarkSub => 'Opens the watermark tool';
+
+  @override
+  String get studyExportDeck => 'Export study deck (Anki / PDF)';
+
+  @override
+  String get studyAiReady => 'AI ready';
+
+  @override
+  String get studyPracticeQuiz => 'Practice quiz';
+
+  @override
+  String get studySmartNotes => 'Smart notes';
+
+  @override
+  String studyGenerating(String kind) {
+    return 'Making $kind…';
+  }
+
+  @override
+  String get studyNewSet => 'New set';
+
+  @override
+  String get studyStartHint => 'Choose a mode, then tap Generate. Every card and question links to the page it came from.';
+
+  @override
+  String get studyKeyTopics => 'Key topics in this PDF';
+
+  @override
+  String studyTopicsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count sections', one: '1 section');
+    return '$_temp0';
+  }
+
+  @override
+  String get studyExamTitle => 'Exam simulation & practice quiz';
+
+  @override
+  String studyExamSub(String scope) {
+    return 'Questions sampled from $scope';
+  }
+
+  @override
+  String get studyMcq => 'Multiple choice (MCQ)';
+
+  @override
+  String studyQuestionsN(int count) {
+    return '$count questions';
+  }
+
+  @override
+  String studyMockTest(int count) {
+    return 'Generate $count-question mock test';
+  }
+
+  @override
+  String get studyMoreModes => 'All study modes & scope';
+
+  @override
+  String get studyProgress => 'Progress:';
+
+  @override
+  String studyCardOf(int n, int total) {
+    return 'Card $n of $total';
+  }
+
+  @override
+  String get studyDeckDone => 'Deck complete';
+
+  @override
+  String get studyReviewAgainAll => 'Go through the deck again';
+
+  @override
+  String studyFromPage(int page) {
+    return 'From page $page';
+  }
+
+  @override
+  String get studyQuestion => 'Question';
+
+  @override
+  String get studyAnswer => 'Answer';
+
+  @override
+  String get studyHardSub => 'Again in 3 cards';
+
+  @override
+  String get studyGoodSub => 'Again at the end';
+
+  @override
+  String get studyMasteredSub => 'Out of this session';
+
+  @override
+  String get convertPng => 'PNG images';
+
+  @override
+  String get convertPngSub => 'Lossless, one picture per page';
+
+  @override
+  String get convertJpeg => 'JPEG gallery';
+
+  @override
+  String get convertJpegSub => 'Compressed, photo-friendly pages';
+
+  @override
+  String get convertPlainText => 'Plain text (.txt)';
+
+  @override
+  String convertContinueTo(String target) {
+    return 'Continue: $target';
+  }
+
+  @override
+  String convertTo(String target) {
+    return 'Convert to $target';
+  }
+
+  @override
+  String convertPdfVersion(String version) {
+    return 'PDF $version';
+  }
+
+  @override
+  String get convertReadable => 'Opens fine';
+
+  @override
+  String get convertChoose => 'Choose';
+
+  @override
+  String get convertChange => 'Change';
+
+  @override
+  String get convertOnDeviceEngine => '100% on-device';
+
+  @override
+  String get convertEditable => 'Editable output';
+
+  @override
+  String get convertOcrBadge => 'OCR for scans';
+
+  @override
+  String get convertImagesSection => 'Images & graphics';
+
+  @override
+  String get convertRasterize => 'Page rasterization';
+
+  @override
+  String get convertArchival => 'Archival & plain text';
+
+  @override
+  String get convertComplianceData => 'Compliance & data';
+
+  @override
+  String convertPagesDetected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages', one: '1 page');
+    return '$_temp0';
+  }
+
+  @override
+  String get convertEngineConfig => 'Engine configuration';
+
+  @override
+  String get convertOcr => 'OCR for scanned pages';
+
+  @override
+  String get convertOcrSub => 'Pages without a text layer are read on-device so their text stays editable; off, they become pictures';
+
+  @override
+  String get convertOnDeviceTitle => 'Converted on this phone';
+
+  @override
+  String get repairCritical => 'Critical';
+
+  @override
+  String get repairIssueHeader => 'Damaged header';
+
+  @override
+  String get repairIssueEof => 'Truncated end';
+
+  @override
+  String get repairIssueOpen => 'Page tree unreadable';
+
+  @override
+  String get repairIssueXref => 'Cross-reference table broken';
+
+  @override
+  String repairChecksPassed(int passed, int total) {
+    return '$passed of $total checks OK';
+  }
+
+  @override
+  String get repairViability => 'Reconstruction viability';
+
+  @override
+  String repairViabilityPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages recoverable', one: '1 page recoverable');
+    return '$_temp0';
+  }
+
+  @override
+  String get repairViabilityNone => 'Nothing to rebuild from';
+
+  @override
+  String get repairFactVectors => 'Keeps vectors & images';
+
+  @override
+  String get repairFactText => 'Text stays selectable';
+
+  @override
+  String get repairFactImages => 'Pages as pictures';
+
+  @override
+  String get repairFactTextOnly => 'Plain text PDF';
+
+  @override
+  String get repairSalvage => 'Advanced salvage rules';
+
+  @override
+  String get repairFallback => 'Fallback page rasterization';
+
+  @override
+  String get repairFallbackSub => 'If the structure rebuild fails, pages are redrawn as pictures instead';
+
+  @override
+  String get repairStripMeta => 'Strip broken metadata';
+
+  @override
+  String get repairStripMetaSub => 'Removes the document properties, which can crash some viewers';
+
+  @override
+  String get repairBookmarks => 'Regenerate bookmarks';
+
+  @override
+  String get repairBookmarksSub => 'Builds an outline from the headings found in the text';
+
+  @override
+  String get repairPreview => 'Pages that render';
+
+  @override
+  String get repairPagesRender => 'Rendered on device';
+
+  @override
+  String repairPageRenders(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get repairLocalShort => 'On this device • nothing uploaded';
+
+  @override
+  String get webConvertSave => 'Convert & save as PDF';
+
+  @override
+  String get webEngine => 'Print engine ready (on this phone)';
+
+  @override
+  String get webHttps => 'HTTPS fetch';
+
+  @override
+  String get webLoading => 'Loading…';
+
+  @override
+  String webLoaded(String seconds) {
+    return 'Loaded • $seconds s';
+  }
+
+  @override
+  String get webHint => 'Enter or paste a web address';
+
+  @override
+  String get webLivePreview => 'Live Preview';
+
+  @override
+  String get webPreviewStale => 'Options changed: tap Preview again';
+
+  @override
+  String get webGuides => 'Show print margin guides';
+
+  @override
+  String get webGuidesSub => 'Draws the page margins on the preview only';
+
+  @override
+  String get webCaptureMode => 'Capture mode';
+
+  @override
+  String get webReader => 'Clean reader';
+
+  @override
+  String get webReaderSub => 'Article only, no menus or ads';
+
+  @override
+  String get webExact => 'Exact web page';
+
+  @override
+  String get webExactSub => 'As the site prints it';
+
+  @override
+  String get webCleansing => 'Clean-up';
+
+  @override
+  String get webBanners => 'Hide cookie & consent banners';
+
+  @override
+  String get webBannersSub => 'Hidden in the PDF only; nothing is accepted for you';
+
+  @override
+  String get webLight => 'Print in light colours';
+
+  @override
+  String get webLightSub => 'White background even on dark-themed sites';
+
+  @override
+  String get webExpand => 'Expand accordions & tabs';
+
+  @override
+  String get webExpandSub => 'Opens collapsed sections so their text is printed';
+
+  @override
+  String get webIso => 'ISO 216 / US';
+
+  @override
+  String get webMarginWidth => 'Margin width';
+
+  @override
+  String get webMarginNarrow => 'Narrow (6 mm)';
+
+  @override
+  String get webMarginNormal => 'Normal (13 mm)';
+
+  @override
+  String get webMarginNone => 'None (0 mm)';
+
+  @override
+  String get formsTabFillComplete => 'Fill & complete';
+
+  @override
+  String get formsTabExport => 'Export';
+
+  @override
+  String get formsFlattenSave => 'Flatten & save completed form';
+
+  @override
+  String get formsReset => 'Clear my entries';
+
+  @override
+  String get formsProgress => 'Completion progress';
+
+  @override
+  String formsProgressValue(int done, int total, int percent) {
+    return '$done / $total fields ($percent%)';
+  }
+
+  @override
+  String get formsValid => 'Fillable';
+
+  @override
+  String formsFilledPending(int filled, int pending) {
+    return '$filled filled • $pending pending';
+  }
+
+  @override
+  String get formsExportTitle => 'Export the form data';
+
+  @override
+  String get formsExportSub => 'The values as they are now (including your unsaved entries)';
+
+  @override
+  String get formsExportCsv => 'Spreadsheet (.csv)';
+
+  @override
+  String get formsExportCsvSub => 'Field, page and value per row';
+
+  @override
+  String get formsExportJson => 'Data file (.json)';
+
+  @override
+  String get formsExportJsonSub => 'Field name → value, for other apps';
+
+  @override
+  String formsRemain(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count fields remain', one: '1 field remains');
+    return '$_temp0';
+  }
+
+  @override
+  String formsNext(String field) {
+    return 'Next: $field';
+  }
+
+  @override
+  String get formsJump => 'Jump';
+
+  @override
+  String get formsAutofill => 'Autofill profile';
+
+  @override
+  String get formsOnDevice => 'On this device';
+
+  @override
+  String get formsProfileEmpty => 'No profile yet';
+
+  @override
+  String get formsProfileEmptySub => 'Save your name, email, address… once to fill matching fields';
+
+  @override
+  String formsProfileMatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Fills $count empty fields', one: 'Fills 1 empty field', zero: 'No empty field matches it');
+    return '$_temp0';
+  }
+
+  @override
+  String get formsApply => 'Apply';
+
+  @override
+  String formsAutofilled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count fields filled', one: '1 field filled', zero: 'Nothing to fill');
+    return '$_temp0';
+  }
+
+  @override
+  String get formsProfileTitle => 'Autofill profile';
+
+  @override
+  String get formsProfileLocal => 'Stored only on this phone. Only empty fields whose name matches are filled.';
+
+  @override
+  String get formsProfileFullName => 'Full name';
+
+  @override
+  String get formsProfileFirst => 'First name';
+
+  @override
+  String get formsProfileLast => 'Last name';
+
+  @override
+  String get formsProfileEmail => 'Email';
+
+  @override
+  String get formsProfilePhone => 'Phone';
+
+  @override
+  String get formsProfileCompany => 'Company';
+
+  @override
+  String get formsProfileAddress => 'Street address';
+
+  @override
+  String get formsProfileCity => 'City';
+
+  @override
+  String get formsProfilePostcode => 'Postcode';
+
+  @override
+  String get formsProfileCountry => 'Country';
+
+  @override
+  String get formsEditable => 'Editable field';
+
+  @override
+  String get formsSelected => 'Selected';
+
+  @override
+  String get formsToolbox => 'Form builder toolbox';
+
+  @override
+  String get formsToolboxSub => 'Opens the builder';
+
+  @override
+  String get formsAddText => '+ Text field';
+
+  @override
+  String get formsAddCheckbox => '+ Checkbox';
+
+  @override
+  String get formsAddSignature => '+ Signature line';
+
+  @override
+  String get readSleepTimer => 'Sleep timer';
+
+  @override
+  String get readRemaining => 'This page';
+
+  @override
+  String readMinutesShort(int minutes) {
+    return '~$minutes min';
+  }
+
+  @override
+  String get readSyncView => 'Live text view';
+
+  @override
+  String get readPageView => 'Page view';
+
+  @override
+  String get readTapToJump => 'Tap to jump';
+
+  @override
+  String get readAutoScrollOn => 'Auto-scroll: on';
+
+  @override
+  String get readAutoScrollOff => 'Auto-scroll: off';
+
+  @override
+  String readSentenceShort(int n) {
+    return 'Sentence $n';
+  }
+
+  @override
+  String get readDeviceVoice => 'Phone\'s voice, offline';
+
+  @override
+  String get readSpeed => 'Reading speed';
+
+  @override
+  String get readPauseBetween => 'Pause between sentences';
+
+  @override
+  String get readEnhancements => 'Listening options';
+
+  @override
+  String get readKeepAwake => 'Keep the screen on';
+
+  @override
+  String get readKeepAwakeSub => 'The phone doesn’t lock while it reads';
+
+  @override
+  String get readSkipMargins => 'Skip headers & footers';
+
+  @override
+  String get readSkipMarginsSub => 'Page numbers and short lines at the very top or bottom of the page are not read';
+
+  @override
+  String get readAutoScroll => 'Follow the reading';
+
+  @override
+  String get readAutoScrollSub => 'Keeps the sentence being read in view';
+
+  @override
+  String hfApplyTo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Apply to $count pages', one: 'Apply to 1 page', zero: 'Apply');
+    return '$_temp0';
+  }
+
+  @override
+  String get hfReset => 'Reset';
+
+  @override
+  String hfPreviewing(int page, int total) {
+    return 'Previewing page $page of $total';
+  }
+
+  @override
+  String hfPg(int page) {
+    return 'Pg $page';
+  }
+
+  @override
+  String get hfLiveRender => 'Live render';
+
+  @override
+  String get hfMirrorsCaption => 'Changes show at once on every selected page';
+
+  @override
+  String get hfHeaderSetup => 'Header setup';
+
+  @override
+  String get hfFooterSetup => 'Footer setup';
+
+  @override
+  String get hfTokensRules => 'Tokens & rules';
+
+  @override
+  String get hfHeaderSlots => '3-zone header slots';
+
+  @override
+  String get hfFooterSlots => '3-zone footer slots';
+
+  @override
+  String get hfSlotsSub => 'Text and live values, left to right';
+
+  @override
+  String get hfAutoAlign => 'Auto-align';
+
+  @override
+  String get hfLeftSlot => 'Left slot';
+
+  @override
+  String get hfCenterSlot => 'Center slot';
+
+  @override
+  String get hfRightSlot => 'Right slot';
+
+  @override
+  String get hfBlankSlot => 'Nothing in this slot';
+
+  @override
+  String hfValue(String value) {
+    return 'Value: $value';
+  }
+
+  @override
+  String get hfDynamic => 'Dynamic';
+
+  @override
+  String get hfLocalized => 'Localized';
+
+  @override
+  String get hfTypography => 'Typography & styling';
+
+  @override
+  String get hfTypographySub => 'Font, size, weight and rule';
+
+  @override
+  String get hfTypeSize => 'Type size';
+
+  @override
+  String get hfWeight => 'Weight';
+
+  @override
+  String get hfRegular => 'Regular';
+
+  @override
+  String get hfInk => 'Ink tone';
+
+  @override
+  String get hfTopMargin => 'Top margin offset';
+
+  @override
+  String get hfBottomMargin => 'Bottom margin offset';
+
+  @override
+  String get hfTokens => 'Live values';
+
+  @override
+  String get hfTokensSub => 'Tap one to add it to the selected text slot';
+
+  @override
+  String get hfTokensHint => 'Values are worked out for every page when the PDF is saved.';
+
+  @override
+  String hfDateFormatSub(String date) {
+    return 'Used by the date slot and $date';
+  }
+
+  @override
+  String get hfScopeTitle => 'Page scope & exceptions';
+
+  @override
+  String get hfScopeSub => 'Where headers and footers are added';
+
+  @override
+  String get hfAllPagesSub => 'Off: choose a page range';
+
+  @override
+  String get hfEffectiveScope => 'Effective scope:';
+
+  @override
+  String hfScopePages(String pages, int count) {
+    return 'Pages $pages ($count total)';
+  }
+
+  @override
+  String get hfScopeNone => 'No pages';
+
+  @override
+  String get ocrRun => 'Run on-device OCR';
+
+  @override
+  String ocrTestPage(int page) {
+    return 'Test page $page';
+  }
+
+  @override
+  String get ocrHasTextLayer => 'Text layer found';
+
+  @override
+  String get ocrScanDetected => 'Scanned page (no text)';
+
+  @override
+  String get ocrOnDeviceEngine => '100% on-device engine';
+
+  @override
+  String get ocrNoUpload => 'Nothing is uploaded: recognition runs on this phone';
+
+  @override
+  String get ocrProfile => 'Recognition profile';
+
+  @override
+  String get ocrAccuracy => 'Maximum accuracy';
+
+  @override
+  String get ocrAccuracySub => 'Pages read at 400 DPI: small print and dense tables; slower';
+
+  @override
+  String get ocrBalanced => 'Balanced';
+
+  @override
+  String get ocrBalancedSub => '300 DPI: the best choice for most documents';
+
+  @override
+  String get ocrSpeed => 'Fast draft';
+
+  @override
+  String get ocrSpeedSub => '200 DPI: plain text and large print; quickest';
+
+  @override
+  String get ocrEnhance => 'Contrast clean-up';
+
+  @override
+  String get ocrEnhanceSub => 'Greys and stretches faint or coloured scans before reading';
+
+  @override
+  String get ocrTextLayer => 'Interactive text layer';
+
+  @override
+  String ocrConfidence(int percent) {
+    return '$percent% confidence';
+  }
+
+  @override
+  String get ocrTestHint => 'Tap “Test page” to see what the engine reads on this page before running the whole document.';
+
+  @override
+  String get ocrCopyAll => 'Copy all';
+
+  @override
+  String get ocrRawScan => 'Original page';
+
+  @override
+  String get ocrExtracted => 'Extracted text';
+
+  @override
+  String get ocrNothingRead => 'No text was recognised on this page.';
+
+  @override
+  String get ocrOutput => 'Output';
+
+  @override
+  String get ocrEmbedLayer => 'Embed invisible text layer';
+
+  @override
+  String get ocrExtractTxt => 'Extract plain text (.txt)';
+
+  @override
+  String get ocrCopyToo => 'Also copy the text to the clipboard';
+
+  @override
+  String p2iConvertTo(String format, int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Convert to $format ($count pages)', one: 'Convert to $format (1 page)');
+    return '$_temp0';
+  }
+
+  @override
+  String get p2iOnDevice => 'Processed on this device • nothing uploaded';
+
+  @override
+  String get p2iReady => 'Ready to render';
+
+  @override
+  String get p2iReplace => 'Replace file';
+
+  @override
+  String get p2iInspect => 'Quick inspect';
+
+  @override
+  String get p2iPngTitle => 'PNG (lossless)';
+
+  @override
+  String get p2iResolutionSub => 'Clarity & file size';
+
+  @override
+  String get p2iArchival => 'Archival';
+
+  @override
+  String get p2iArchivalSub => 'Maximum detail; very large files';
+
+  @override
+  String get p2iFidelity => 'JPG quality';
+
+  @override
+  String get p2iSmaller => 'Smaller files';
+
+  @override
+  String get p2iSharper => 'Sharper';
+
+  @override
+  String get p2iColor => 'Colour profile';
+
+  @override
+  String get p2iGrayscale => 'Grayscale';
+
+  @override
+  String get p2iZip => 'Pack into one .zip';
+
+  @override
+  String get p2iZipSub => 'One file instead of an image per page, easy to send';
+
+  @override
+  String get p2iAssetsOnly => 'Extract embedded images only';
+
+  @override
+  String get p2iAssetsOnlySub => 'The photos and logos inside the PDF, not whole pages';
+
+  @override
+  String p2iSelectAll(int count) {
+    return 'Select all ($count)';
+  }
+
+  @override
+  String p2iSelectedN(int count) {
+    return 'Selected pages ($count)';
+  }
+
+  @override
+  String p2iShowAll(int count) {
+    return 'Show all $count pages';
+  }
+
+  @override
+  String readingMinutesLeft(int minutes) {
+    return '~$minutes min left';
+  }
+
+  @override
+  String get readingCleanReflow => 'Clean Reflow';
+
+  @override
+  String get readingOriginalPage => 'Original Page';
+
+  @override
+  String get readingMargins => 'Margins';
+
+  @override
+  String readingPg(int page, int total) {
+    return 'Pg $page / $total';
+  }
+
+  @override
+  String get studyCrossQa => 'Cross-doc Q&A';
+
+  @override
+  String get studyComparative => 'Comparative';
+
+  @override
+  String get studyExamQuiz => 'Exam quiz';
+
+  @override
+  String get studyBundle => 'Active study bundle';
+
+  @override
+  String studyDocLabel(String label) {
+    return 'Doc $label';
+  }
+
+  @override
+  String studyIndexed(int percent) {
+    return '$percent% text';
+  }
+
+  @override
+  String studyBundleReady(int count) {
+    return 'Read on this device: $count passages, ready to cite';
+  }
+
+  @override
+  String get zoomHint => 'Pinch with two fingers to zoom';
+
+  @override
+  String get moreBelow => 'More options below';
+
+  @override
+  String get savedOk => 'Saved successfully';
+
+  @override
+  String get viewFile => 'View file';
+
+  @override
+  String get unsavedTitle => 'Unsaved changes';
+
+  @override
+  String get unsavedBody => 'Save your changes before you leave? Discarding keeps the original document as it is.';
+
+  @override
+  String get unsavedSave => 'Save & Continue';
+
+  @override
+  String get unsavedDiscard => 'Discard Changes';
+
+  @override
+  String get searchRecent => 'Recent searches';
+
+  @override
+  String get searchClearHistory => 'Clear history';
+
+  @override
+  String searchRemoveItem(String item) {
+    return 'Remove $item from history';
+  }
+
+  @override
+  String get vaultTitle => 'PDF NOVA Vault Sync';
+
+  @override
+  String get vaultOff => 'Off';
+
+  @override
+  String get vaultUpToDate => 'Up to date';
+
+  @override
+  String get vaultSyncing => 'Syncing…';
+
+  @override
+  String get vaultOffline => 'Offline';
+
+  @override
+  String get vaultFailed => 'Sync failed';
+
+  @override
+  String get vaultRemoved => 'Removed from vault';
+
+  @override
+  String vaultLastSync(String time) {
+    return 'Last sync $time';
+  }
+
+  @override
+  String get vaultNever => 'Not synced yet';
+
+  @override
+  String vaultProgress(String done, String total) {
+    return '$done of $total';
+  }
+
+  @override
+  String vaultPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count changes waiting to upload', one: '1 change waiting to upload');
+    return '$_temp0';
+  }
+
+  @override
+  String vaultConflicts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents were changed on two devices: both versions were kept',
+      one: '1 document was changed on two devices: both versions were kept',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultWhat1 => 'Keeps your documents, names, folders and tags the same on all your phones and tablets.';
+
+  @override
+  String get vaultWhat2 => 'Everything is encrypted on this device (AES-256-GCM) before it is uploaded. The server only stores encrypted data.';
+
+  @override
+  String get vaultWhat3 => 'Your vault code is the key: PDF NOVA can’t read your documents and can’t recover a lost code.';
+
+  @override
+  String get vaultDeviceName => 'Name of this device';
+
+  @override
+  String get vaultDeviceNameDefault => 'My phone';
+
+  @override
+  String get vaultCreate => 'Create a vault on this device';
+
+  @override
+  String get vaultConnect => 'Connect to an existing vault';
+
+  @override
+  String get vaultCodeLabel => 'Vault code';
+
+  @override
+  String get vaultCodeHint => 'Paste or type the code shown on your other device';
+
+  @override
+  String get vaultCodeInvalid => 'This code is incomplete or has a typo.';
+
+  @override
+  String get vaultCodeWrong => 'No vault matches this code.';
+
+  @override
+  String get vaultConnectAction => 'Connect';
+
+  @override
+  String get vaultCodeTitle => 'Your vault code';
+
+  @override
+  String get vaultCodeBody => 'Enter this code on your other device to connect it. Keep it somewhere safe: anyone with this code can open your vault, and it can’t be recovered if you lose it.';
+
+  @override
+  String get vaultCodeSaved => 'I saved my vault code';
+
+  @override
+  String get vaultCopyCode => 'Copy code';
+
+  @override
+  String get vaultShowCode => 'Show vault code';
+
+  @override
+  String get vaultSyncNow => 'Sync now';
+
+  @override
+  String vaultUsage(int count, String size, String max) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count documents', one: '1 document');
+    return '$_temp0 · $size of $max used';
+  }
+
+  @override
+  String get vaultDevices => 'Devices';
+
+  @override
+  String get vaultThisDevice => 'This device';
+
+  @override
+  String vaultLastSeen(String time) {
+    return 'Last seen $time';
+  }
+
+  @override
+  String get vaultRemoveDevice => 'Remove device';
+
+  @override
+  String vaultRemoveDeviceBody(String name) {
+    return '$name stops syncing. Its documents stay on it.';
+  }
+
+  @override
+  String get vaultTurnOff => 'Turn off on this device';
+
+  @override
+  String get vaultTurnOffBody => 'This device leaves the vault. Your documents stay on this phone and in the vault.';
+
+  @override
+  String get vaultDelete => 'Delete vault from server';
+
+  @override
+  String get vaultDeleteBody => 'Everything stored in the vault is deleted and every device stops syncing. Documents on your devices are kept.';
+
+  @override
+  String get vaultConflictNote => 'A document changed on two devices before they synced is kept twice: nothing is overwritten.';
+
+  @override
+  String get vaultNotAvailable => 'Vault Sync needs the PDF NOVA server, which this build doesn’t have.';
+
+  @override
+  String get vaultRemovedBody => 'This device was removed from the vault on another device. Set it up again to sync.';
+
+  @override
+  String get vaultSetUpAgain => 'Set up again';
+
+  @override
+  String get vaultErrorFull => 'The vault is full.';
+
+  @override
+  String get vaultSetupTitle => 'Set up Vault Sync';
+
+  @override
+  String get infoWhat => 'What it does';
+
+  @override
+  String get infoStatus => 'Current status';
+
+  @override
+  String get infoRequired => 'What is required';
+
+  @override
+  String get cloudAiWhat1 => 'Summaries, answers, translation and study help from the AI.';
+
+  @override
+  String get cloudAiWhat2 => 'Only the text needed for your request is sent, after you agree. Nothing is kept on the server.';
+
+  @override
+  String get cloudAiReady => 'Ready: cloud processing is on.';
+
+  @override
+  String get cloudAiOfflineOn => 'Paused: Offline mode is on, nothing is sent.';
+
+  @override
+  String get cloudAiMissing => 'Not available in this build: no PDF NOVA server is configured.';
+
+  @override
+  String get cloudAiNeeds => 'An internet connection, and Cloud processing on (Offline mode off).';
+
+  @override
+  String get toolCertSign => 'Certificate Signature';
+
+  @override
+  String get toolCertSignSub => 'Sign a PDF digitally with your .p12 / .pfx certificate';
+
+  @override
+  String certCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count certificates', one: '1 certificate', zero: 'Not set up');
+    return '$_temp0';
+  }
+
+  @override
+  String get certImport => 'Import certificate (.p12 / .pfx)';
+
+  @override
+  String get certPassword => 'Certificate password';
+
+  @override
+  String get certPasswordWrong => 'Wrong password, or this file isn’t a certificate.';
+
+  @override
+  String certIssuedTo(String name) {
+    return 'Issued to $name';
+  }
+
+  @override
+  String certIssuedBy(String name) {
+    return 'Issued by $name';
+  }
+
+  @override
+  String certValidRange(String from, String to) {
+    return 'Valid $from – $to';
+  }
+
+  @override
+  String get certExpired => 'Expired';
+
+  @override
+  String get certDelete => 'Delete certificate';
+
+  @override
+  String get certDeleteBody => 'The certificate is removed from PDF NOVA. PDFs already signed keep their signature.';
+
+  @override
+  String get certSignAction => 'Sign with certificate';
+
+  @override
+  String get certReason => 'Reason (optional)';
+
+  @override
+  String get certLocation => 'Location (optional)';
+
+  @override
+  String get certVisible => 'Show a signature box on the last page';
+
+  @override
+  String get certChoose => 'Certificate';
+
+  @override
+  String certSignedBy(String name) {
+    return 'Digitally signed by $name';
+  }
+
+  @override
+  String get certWhat1 => 'Proves who signed the PDF and shows whether it was changed afterwards (PAdES/CAdES, SHA-256).';
+
+  @override
+  String get certWhat2 => 'Different from Sign PDF, which places a picture of your signature on the page.';
+
+  @override
+  String get certNeeds => 'A certificate file (.p12 or .pfx) from your organisation or a certificate authority, and its password. The password is asked each time you sign and is never stored.';
+
+  @override
+  String get certStoredHere => 'Imported certificates stay in PDF NOVA’s private storage on this device.';
+
+  @override
+  String get certNoneYet => 'No certificate imported yet.';
+
+  @override
+  String get translateEngineDevice => 'On-device translation ready';
+
+  @override
+  String get translateStaysHere => 'Stays on this phone';
+
+  @override
+  String translateModelReady(String language) {
+    return '$language: model ready';
+  }
+
+  @override
+  String translateModelMissing(String language) {
+    return '$language: model not downloaded (about 30 MB)';
+  }
+
+  @override
+  String get translateDownloadModels => 'Download models';
+
+  @override
+  String translateDownloading(String language) {
+    return 'Downloading the $language model…';
+  }
+
+  @override
+  String get translateManageModels => 'Manage language models';
+
+  @override
+  String get translateModelsBody => 'Each model is about 30 MB. Downloaded models are reused and work without internet. English is built in.';
+
+  @override
+  String get translateModelDownloaded => 'Downloaded';
+
+  @override
+  String get translateModelNotDownloaded => 'Not downloaded';
+
+  @override
+  String get translateModelBuiltIn => 'Built in';
+
+  @override
+  String get translateModelFailed => 'The model couldn’t be downloaded. Check your connection and try again.';
+
+  @override
+  String get translateSourceAuto => 'Detect automatically';
+
+  @override
+  String get translateSourceLanguage => 'Source language';
+
+  @override
+  String get translateCloudOnly => 'Cloud AI only';
+
+  @override
+  String get translateNeedSource => 'Choose the source language: there is too little text to detect it.';
+
+  @override
+  String translateDeviceProgress(int done, int total) {
+    return 'Translating on this phone… $done/$total';
+  }
+
+  @override
+  String get readExportMp3 => 'Export as MP3';
+
+  @override
+  String get readExportTitle => 'Save as an audio file';
+
+  @override
+  String get readExportBody => 'The pages are read with the voice and speed you chose and saved as an MP3 you can play anywhere. Everything happens on this phone.';
+
+  @override
+  String get readExportThisPage => 'This page';
+
+  @override
+  String get readExportAll => 'All pages';
+
+  @override
+  String get readExportRange => 'Page range';
+
+  @override
+  String get readExportGenerate => 'Create MP3';
+
+  @override
+  String readExportReading(int done, int total) {
+    return 'Reading the text… $done/$total';
+  }
+
+  @override
+  String readExportProgress(int done, int total) {
+    return 'Creating audio… part $done of $total';
+  }
+
+  @override
+  String readExportReady(String duration, String size) {
+    return 'MP3 ready · $duration · $size';
+  }
+
+  @override
+  String get readExportSave => 'Save MP3';
+
+  @override
+  String get readExportNoText => 'These pages have no readable text.';
+
+  @override
+  String get readExportFailed => 'The audio couldn’t be created with this phone’s voice engine.';
+
+  @override
+  String get readPreviewPlay => 'Play preview';
+
+  @override
+  String get readPreviewPause => 'Pause preview';
+
+  @override
+  String get readingFontFamily => 'Font Family';
+
+  @override
+  String get readingDyslexic => 'Dyslexic';
+
+  @override
+  String get readingSize => 'Size';
+
+  @override
+  String get readingLeading => 'Leading';
+
+  @override
+  String readingMinShort(int minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String get readingNotes => 'Notes';
+
+  @override
+  String readingNoteFor(int page) {
+    return 'Note for page $page';
+  }
+
+  @override
+  String get readingNoteHint => 'Write a note…';
+
+  @override
+  String get readingNoNotes => 'No notes yet. Notes are kept with the page they belong to.';
+
+  @override
+  String get readingSaveNote => 'Save note';
+
+  @override
+  String get readingToc => 'Table of contents';
+
+  @override
+  String get readingNightToggle => 'Night reading';
+
+  @override
+  String get readingBackToReading => 'Back to Reading Mode';
+
+  @override
+  String get readExportNote => 'Audio generation may take about a minute for longer documents.';
+
+  @override
+  String readExportSections(int done, int total) {
+    return 'Generating audio… $done / $total sections';
+  }
+
+  @override
+  String readExportEtaSec(int seconds) {
+    return 'Estimated time: ~$seconds sec';
+  }
+
+  @override
+  String readExportEtaMin(int minutes) {
+    return 'Estimated time: ~$minutes min';
+  }
+
+  @override
+  String get readVoiceAuto => 'System (Auto)';
+
+  @override
+  String get readVoiceFemale => 'Female';
+
+  @override
+  String get readVoiceMale => 'Male';
+
+  @override
+  String homeCtaTitle(int count) {
+    return 'Explore $count+ PDF tools';
+  }
+
+  @override
+  String get homeCtaBody => 'Everything you need for your documents: edit, convert, sign and more.';
+
+  @override
+  String get homeCtaExplore => 'Explore Tools';
+
+  @override
+  String get homeCtaUpgrade => 'Upgrade to Pro';
+
+  @override
+  String get scanQualityTitle => 'Retake this page?';
+
+  @override
+  String get scanQualityBlurry => 'looks blurry';
+
+  @override
+  String get scanQualityDark => 'too dark';
+
+  @override
+  String get scanQualityBright => 'too bright';
+
+  @override
+  String get scanQualityCutOff => 'a corner is cut off';
+
+  @override
+  String get scanQualityPerspective => 'very steep angle';
+
+  @override
+  String get scanQualityLowConfidence => 'corners uncertain';
+
+  @override
+  String get scanQualityBorder => 'the outline may include the desk';
+
+  @override
+  String get scanAlignPage => 'Align the page';
+
+  @override
+  String editFontDetected(String family, String style, String size) {
+    return 'Detected: $family · $style · $size pt';
+  }
+
+  @override
+  String get editFontRegular => 'Regular';
+
+  @override
+  String get editFontLight => 'Light';
+
+  @override
+  String get editFontOriginal => 'Original font';
+
+  @override
+  String editFontMetric(String family) {
+    return 'Metric-compatible: $family';
+  }
+
+  @override
+  String editFontSubstitute(String family) {
+    return 'Substitute: $family (closest match)';
+  }
+
+  @override
+  String get editFontFailed => 'No available font can write this text, so the original stays.';
+
+  @override
+  String get editTextLonger => 'Longer than the original:';
+
+  @override
+  String get editFitSize => 'Fit size';
+
+  @override
+  String get editFitExpand => 'Expand';
+
+  @override
+  String get editFitWrap => 'Wrap';
+
+  @override
+  String get editResetStyle => 'Reset to original';
+
+  @override
+  String get accentCrimson => 'Crimson';
+
+  @override
+  String get ocrEditNoTextTitle => 'No editable text detected';
+
+  @override
+  String get ocrEditNoTextBody => 'This page looks like a scan or an image. OCR can turn its words into editable lines; the original stays underneath.';
+
+  @override
+  String get ocrEditAction => 'Make text editable with OCR';
+
+  @override
+  String get ocrEditSheetTitle => 'Make text editable';
+
+  @override
+  String get ocrEditSheetBody => 'Text is recognized on this device. The scan stays underneath, and nothing changes in your file until you save.';
+
+  @override
+  String get ocrEditLanguage => 'Language';
+
+  @override
+  String get ocrEditPages => 'Pages';
+
+  @override
+  String get ocrEditScopeCurrent => 'Current page';
+
+  @override
+  String get ocrEditScopeSelected => 'Selected pages';
+
+  @override
+  String get ocrEditScopeAll => 'Whole document';
+
+  @override
+  String get ocrEditStart => 'Recognize text';
+
+  @override
+  String ocrEditProgress(int page, int total) {
+    return 'Recognizing text · Page $page / $total';
+  }
+
+  @override
+  String ocrEditDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count lines are now editable. Tap one to edit.', one: '1 line is now editable. Tap it to edit.');
+    return '$_temp0';
+  }
+
+  @override
+  String get ocrEditNone => 'No text was found on these pages.';
+
+  @override
+  String get ocrEditCancelled => 'Recognition cancelled. Nothing was changed.';
+
+  @override
+  String get ocrEditHint => 'Recognized text: tap a line to edit it, or drag it to move.';
+
+  @override
+  String get ocrEditRecognized => 'Recognized with OCR · style estimated from the scan';
+
+  @override
+  String get ocrEditBody => 'The scan stays underneath: this line is covered with matching paper and your text is written over it.';
+
+  @override
+  String get cloudConnecting => 'Connecting…';
+
+  @override
+  String cloudConnectedAs(String account) {
+    return 'Connected · $account';
+  }
+
+  @override
+  String get cloudSyncing => 'Syncing…';
+
+  @override
+  String get cloudAuthExpired => 'Authentication expired';
+
+  @override
+  String get cloudReconnect => 'Reconnect';
+
+  @override
+  String get cloudFailed => 'Connection failed';
+
+  @override
+  String get cloudOffline => 'Offline';
+
+  @override
+  String get cloudDisconnect => 'Disconnect';
+
+  @override
+  String cloudDisconnectTitle(String drive) {
+    return 'Disconnect $drive?';
+  }
+
+  @override
+  String get cloudDisconnectBody => 'PDF NOVA removes its access to this account on this device. Files already in your library stay.';
+
+  @override
+  String cloudDisconnected(String drive) {
+    return '$drive disconnected';
+  }
+
+  @override
+  String get cloudBrowse => 'Browse';
+
+  @override
+  String get cloudUploadFromLibrary => 'Upload a file';
+
+  @override
+  String get cloudFromDrive => 'From cloud drive';
+
+  @override
+  String get cloudSaveTo => 'Save to cloud drive';
+
+  @override
+  String get cloudPickDrive => 'Choose a drive';
+
+  @override
+  String get cloudNoDrives => 'No cloud drive is connected yet.';
+
+  @override
+  String cloudSearchHint(String drive) {
+    return 'Search in $drive';
+  }
+
+  @override
+  String get cloudSupportedOnly => 'PDF, Office & images only';
+
+  @override
+  String get cloudEmptyFolder => 'Nothing here';
+
+  @override
+  String get cloudEmptyFolderBody => 'This folder has no files PDF NOVA can open.';
+
+  @override
+  String cloudDownloading(String name) {
+    return 'Downloading $name';
+  }
+
+  @override
+  String cloudUploading(String name) {
+    return 'Uploading $name';
+  }
+
+  @override
+  String cloudImported(String name) {
+    return '$name added to your library';
+  }
+
+  @override
+  String get cloudSaveHere => 'Save here';
+
+  @override
+  String get cloudPickLibrary => 'Open a document library to save in it';
+
+  @override
+  String cloudSavedTo(String drive) {
+    return 'Saved to $drive';
+  }
+
+  @override
+  String cloudConflictTitle(String name) {
+    return '“$name” already exists';
+  }
+
+  @override
+  String get cloudConflictBody => 'A file with this name is already in this folder.';
+
+  @override
+  String get cloudKeepBoth => 'Keep both';
+
+  @override
+  String get cloudReplace => 'Replace';
+
+  @override
+  String get cloudRootFiles => 'My files';
+
+  @override
+  String get cloudRootSites => 'Sites';
+
+  @override
+  String get cloudLoadMore => 'Load more';
+
+  @override
+  String get cloudCancelled => 'Cancelled. Nothing was changed.';
+
+  @override
+  String get cloudErrAuth => 'Your sign-in expired. Reconnect to continue.';
+
+  @override
+  String get cloudErrOffline => 'You’re offline, or Offline mode is on. Nothing was sent.';
+
+  @override
+  String get cloudErrRate => 'The drive is busy. Try again in a moment.';
+
+  @override
+  String get cloudErrNotFound => 'This item no longer exists on the drive.';
+
+  @override
+  String get cloudErrScope => 'PDF NOVA doesn’t have permission for this. Reconnect and allow access.';
+
+  @override
+  String get cloudErrUnknown => 'Something went wrong with the drive. Try again.';
+
+  @override
+  String get accountTitle => 'PDF NOVA account';
+
+  @override
+  String get accountOptionalBody => 'Optional. Every local tool works without an account. Sign in to keep Pro and your preferences across devices.';
+
+  @override
+  String get accountSignIn => 'Sign in';
+
+  @override
+  String get accountCreate => 'Create account';
+
+  @override
+  String get accountContinueWithout => 'Continue without account';
+
+  @override
+  String get accountConfigRequired => 'Configuration required';
+
+  @override
+  String get accountConfigRequiredBody => 'Accounts aren’t set up in this build of PDF NOVA. Every local tool keeps working without one.';
+
+  @override
+  String get accountProfile => 'Profile';
+
+  @override
+  String get accountEmailUnverified => 'E-mail not verified';
+
+  @override
+  String get accountResendVerification => 'Resend verification e-mail';
+
+  @override
+  String get accountVerificationSent => 'Verification e-mail sent';
+
+  @override
+  String get accountSubscription => 'Subscription';
+
+  @override
+  String get accountPlanPro => 'PDF NOVA Pro';
+
+  @override
+  String get accountPlanFree => 'Free plan';
+
+  @override
+  String get accountProFromAccount => 'Pro restored from your account';
+
+  @override
+  String get accountManage => 'Manage';
+
+  @override
+  String get accountCloudDrives => 'Connected cloud drives';
+
+  @override
+  String get accountSync => 'Sync';
+
+  @override
+  String get accountSyncBody => 'End-to-end encrypted Vault Sync';
+
+  @override
+  String get accountSecurity => 'Security';
+
+  @override
+  String get accountSignOut => 'Sign out';
+
+  @override
+  String get accountSignedOut => 'Signed out. Local tools keep working.';
+
+  @override
+  String get accountEmail => 'E-mail';
+
+  @override
+  String get accountPassword => 'Password';
+
+  @override
+  String get accountName => 'Name (optional)';
+
+  @override
+  String get accountShowPassword => 'Show password';
+
+  @override
+  String get accountForgotPassword => 'Forgot password?';
+
+  @override
+  String accountResetSent(String email) {
+    return 'If an account exists for $email, a reset link is on its way.';
+  }
+
+  @override
+  String get accountOr => 'or';
+
+  @override
+  String get accountContinueGoogle => 'Continue with Google';
+
+  @override
+  String get accountContinueMicrosoft => 'Continue with Microsoft';
+
+  @override
+  String get accountNoAccount => 'No account yet? Create one';
+
+  @override
+  String get accountHaveAccount => 'Already have an account? Sign in';
+
+  @override
+  String get accountCreated => 'Account created. Check your inbox to verify your e-mail.';
+
+  @override
+  String get accountPasswordRule => 'At least 8 characters';
+
+  @override
+  String get accountEmailInvalidField => 'Enter a valid e-mail address';
+
+  @override
+  String get accountErrWrongPassword => 'Wrong e-mail or password.';
+
+  @override
+  String get accountErrEmailInUse => 'An account already exists for this e-mail.';
+
+  @override
+  String get accountErrWeakPassword => 'This password is too weak. Use at least 8 characters.';
+
+  @override
+  String get accountErrInvalidEmail => 'This e-mail address isn’t valid.';
+
+  @override
+  String get accountErrNetwork => 'No connection. Check your network and try again.';
+
+  @override
+  String get accountErrCancelled => 'Sign-in cancelled.';
+
+  @override
+  String get accountErrExpired => 'Authentication expired. Sign in again to continue.';
+
+  @override
+  String get accountErrNotEnabled => 'Not enabled for this app.';
+
+  @override
+  String get accountErrDifferentProvider => 'This e-mail already uses another sign-in method. Sign in with that one first.';
+
+  @override
+  String get accountErrTooMany => 'Too many attempts. Try again later.';
+
+  @override
+  String get accountErrUnknown => 'Something went wrong. Try again.';
+
+  @override
+  String get accountChangePassword => 'Change password';
+
+  @override
+  String get accountChangePasswordBody => 'Also signs you out on your other devices.';
+
+  @override
+  String get accountCurrentPassword => 'Current password';
+
+  @override
+  String get accountNewPassword => 'New password';
+
+  @override
+  String get accountPasswordChanged => 'Password changed';
+
+  @override
+  String get accountSendReset => 'Send password reset e-mail';
+
+  @override
+  String get accountDelete => 'Delete account';
+
+  @override
+  String get accountDeleteBody => 'Deletes your PDF NOVA account and the settings synced with it. Files on this device and your Play purchases are kept.';
+
+  @override
+  String get accountDeleteReauth => 'You’ll be asked to sign in again to confirm.';
+
+  @override
+  String get accountDeleted => 'Account deleted';
+
+  @override
+  String get accountSigningIn => 'Signing in…';
+
+  @override
+  String get accountServerUnreachable => 'Couldn’t reach the PDF NOVA server. Your account still works on this device.';
+
+  @override
+  String get accountSignInRequired => 'Sign in to use this.';
+
+  @override
+  String get vaultSignedOut => 'Sign in required';
+
+  @override
+  String get vaultSignInTitle => 'Sign in to use Vault Sync';
+
+  @override
+  String get vaultSignInBody => 'Vault Sync runs on your PDF NOVA account. Documents are encrypted on this device before upload, and the files on this device stay where they are.';
+
+  @override
+  String get vaultWrongAccount => 'This vault belongs to another PDF NOVA account. Sign in with that account, or turn Vault Sync off on this device.';
+
+  @override
+  String get vaultLimitReached => 'This account already has 3 vaults. Delete one from a device that uses it, then try again.';
+
+  @override
+  String get vaultPausedOffline => 'Offline mode is on: Vault Sync is paused and your changes wait on this device.';
+
+  @override
+  String get accountEditName => 'Edit name';
+
+  @override
+  String get accountNameSaved => 'Name updated';
+
+  @override
+  String get accountDeleteLocal => 'On this device, Vault Sync is turned off and connected cloud drives are disconnected. Your documents stay on this device.';
+
+  @override
+  String get cloudErrTimeout => 'The drive didn’t answer in time. Check your connection and try again.';
+
+  @override
+  String get editLongPressMore => 'Long-press to select more';
+
+  @override
+  String get toolStalled => 'This was taking too long, so it was stopped. Your original file is unchanged. Try again, or with fewer pages.';
+
+  @override
+  String get scanPartlySearchableTitle => 'Some pages aren\'t searchable';
+
+  @override
+  String scanOcrPartly(String pages) {
+    return 'The text read on page $pages could not be checked (handwriting, for example), so it was left out. The other pages are searchable.';
+  }
 }

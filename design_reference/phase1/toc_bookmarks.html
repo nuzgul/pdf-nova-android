@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#faf8ff;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-background": "#131b2e", "on-secondary-container": "#fffbff", "primary-container": "#4f46e5", "on-secondary": "#ffffff", "secondary": "#4e45d5", "on-primary": "#ffffff", "surface-container-highest": "#dae2fd", "on-tertiary-fixed-variant": "#005137", "secondary-fixed": "#e3dfff", "inverse-primary": "#c3c0ff", "surface-tint": "#4d44e3", "inverse-surface": "#283044", "primary-fixed-dim": "#c3c0ff", "surface-container": "#eaedff", "on-tertiary-fixed": "#002114", "outline-variant": "#c7c4d8", "tertiary": "#005338", "on-secondary-fixed": "#100069", "on-tertiary-container": "#7df1bd", "secondary-fixed-dim": "#c3c0ff", "surface-container-low": "#f2f3ff", "error": "#ba1a1a", "surface-container-high": "#e2e7ff", "inverse-on-surface": "#eef0ff", "tertiary-fixed-dim": "#68dba9", "on-error-container": "#93000a", "on-surface": "#131b2e", "secondary-container": "#6860ef", "outline": "#777587", "surface-bright": "#faf8ff", "surface-container-lowest": "#ffffff", "on-primary-fixed": "#0f0069", "on-secondary-fixed-variant": "#372abf", "tertiary-container": "#006e4c", "on-surface-variant": "#464555", "error-container": "#ffdad6", "surface-dim": "#d2d9f4", "surface-variant": "#dae2fd", "surface": "#faf8ff", "on-primary-container": "#dad7ff", "on-tertiary": "#ffffff", "tertiary-fixed": "#85f8c4", "on-error": "#ffffff", "primary-fixed": "#e2dfff", "primary": "#3525cd", "background": "#faf8ff", "on-primary-fixed-variant": "#3323cc" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-2xl": "2rem", "margin": "1rem", "space-lg": "1rem", "gutter-tablet": "1.5rem", "space-sm": "0.5rem", "margin-desktop": "2rem", "space-md": "0.75rem", "space-2xs": "0.25rem", "margin-tablet": "1.5rem", "space-xl": "1.5rem", "gutter": "1rem", "space-xs": "0.375rem", "gutter-desktop": "1.5rem" }, fontFamily: { "label-sm": ["Inter"], "label-md": ["Inter"], "title-sm": ["Inter"], "headline-xl-mobile": ["Inter"], "headline-lg": ["Inter"], "headline-sm": ["Inter"], "headline-xl": ["Inter"], "body-sm": ["Inter"], "headline-md": ["Inter"], "title-md": ["Inter"], "section-header": ["Inter"], "body-lg": ["Inter"], "body-md": ["Inter"] }, fontSize: { "label-sm": ["11px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "500" }], "label-md": ["13px", { lineHeight: "18px", letterSpacing: "0.01em", fontWeight: "500" }], "title-sm": ["14px", { lineHeight: "20px", letterSpacing: "0", fontWeight: "600" }], "headline-xl-mobile": ["28px", { lineHeight: "36px", letterSpacing: "-0.02em", fontWeight: "600" }], "headline-lg": ["28px", { lineHeight: "36px", letterSpacing: "-0.02em", fontWeight: "600" }], "headline-sm": ["18px", { lineHeight: "26px", letterSpacing: "-0.01em", fontWeight: "600" }], "headline-xl": ["36px", { lineHeight: "44px", letterSpacing: "-0.02em", fontWeight: "600" }], "body-sm": ["12px", { lineHeight: "18px", letterSpacing: "0", fontWeight: "400" }], "headline-md": ["22px", { lineHeight: "30px", letterSpacing: "-0.015em", fontWeight: "600" }], "title-md": ["16px", { lineHeight: "24px", letterSpacing: "-0.01em", fontWeight: "600" }], "section-header": ["11px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "600" }], "body-lg": ["16px", { lineHeight: "24px", letterSpacing: "0", fontWeight: "400" }], "body-md": ["14px", { lineHeight: "21px", letterSpacing: "0", fontWeight: "400" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface flex flex-col min-h-screen antialiased selection:bg-primary-fixed"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-space-xs flex items-center justify-between gap-space-xs"><div class="flex items-center gap-space-2xs min-w-0 flex-1"><button aria-label="Go back" class="w-11 h-11 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-low transition-colors shrink-0" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><img alt="Brand logo. - Primary color: #4f46e5
+- Font: inter
+- Mode: light
+- Roundness: rounded-md
+" class="h-7 w-auto object-contain shrink-0" src="https://lh3.googleusercontent.com/aida/AEtjO1VL3nH8ZOkR9Uhb4QFAIAwKynvxQXfoyAZL-lr3Y1jLjjrS07zTFBDA3PNc9nSdzuCh80dDGs2s_75XoC-eLj5gPZ6vLIpmOwG7-8vhFNuerh3zwgn5t3qLXu6U8f6td8JyLMDc3TKhvZIyCbA8pGqDlYO8qJG7UPXvNDKRMpB0opEIluPRwC4Zp0ZRvUqysk8Ah3gpACRDP6oAKIYDQdpC87xeyiTDLtEOt8RyjwU9KaD4iLI_cYC8dA"/><div class="flex items-center gap-space-2xs min-w-0"><span class="font-title-sm text-title-sm text-on-surface truncate">Compress Pdf</span></div></div><div class="flex items-center gap-space-xs shrink-0 pr-space-xs"><button aria-label="Search document" class="w-11 h-11 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low transition-colors"><span class="material-symbols-outlined text-[22px]">search</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-safe bg-surface min-h-screen"><div class="flex flex-col w-full px-margin pb-32">
+<!-- Document Meta & Segmented Controls -->
+<div class="mt-space-sm mb-space-md bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between gap-space-sm mb-space-md">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center shrink-0 text-primary">
+<span class="material-symbols-outlined text-[22px]">description</span>
+</div>
+<div class="min-w-0">
+<h2 class="font-title-sm text-title-sm text-on-surface truncate">Executive_Financial_Report.pdf</h2>
+<div class="flex items-center gap-space-xs font-body-sm text-body-sm text-on-surface-variant">
+<span>48 pages</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span>6 Chapters</span>
+</div>
+</div>
+</div>
+<button class="h-8 px-space-sm rounded-lg bg-surface-container-low text-primary font-label-md text-label-md flex items-center gap-space-2xs active:bg-surface-container transition-colors shrink-0" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Chapter</span>
+</button>
+</div>
+<!-- Segmented Tab: Bookmarks vs Annotations -->
+<div class="grid grid-cols-2 p-1 bg-surface-container-low rounded-xl gap-1">
+<button class="py-space-xs rounded-lg bg-surface-container-lowest text-primary shadow-sm font-label-md text-label-md text-center transition-all flex items-center justify-center gap-space-xs" type="button">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">bookmarks</span>
+<span>Bookmarks</span>
+<span class="px-1.5 py-0.2 bg-primary-fixed text-on-primary-fixed rounded-full text-label-sm font-label-sm">8</span>
+</button>
+<button class="py-space-xs rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md text-center transition-all flex items-center justify-center gap-space-xs" type="button">
+<span class="material-symbols-outlined text-[16px]">edit_note</span>
+<span>Annotations</span>
+<span class="px-1.5 py-0.2 bg-surface-container-highest text-on-surface-variant rounded-full text-label-sm font-label-sm">14</span>
+</button>
+</div>
+</div>
+<!-- Search Input -->
+<div class="relative w-full mb-space-md">
+<div class="absolute inset-y-0 left-0 pl-space-md flex items-center pointer-events-none text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</div>
+<input class="w-full h-11 pl-10 pr-space-md bg-surface-container-lowest rounded-xl font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-lowest shadow-sm" placeholder="Search headings or bookmarks..." type="text"/>
+</div>
+<!-- Tree Header Actions -->
+<div class="flex items-center justify-between mb-space-sm px-1">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant">Document Outline</span>
+<div class="flex items-center gap-space-sm">
+<button class="font-label-sm text-label-sm text-primary flex items-center gap-space-2xs" type="button">
+<span class="material-symbols-outlined text-[14px]">unfold_less</span>
+<span>Collapse All</span>
+</button>
+</div>
+</div>
+<!-- Outline Tree Container -->
+<div class="flex flex-col gap-space-xs">
+<!-- Chapter 1 (Parent) -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+<!-- Item Row -->
+<div class="flex items-center h-14 px-space-sm gap-space-xs hover:bg-surface-container-low transition-colors">
+<button aria-label="Reorder Chapter 1" class="w-8 h-10 flex items-center justify-center text-outline cursor-grab active:cursor-grabbing" type="button">
+<span class="material-symbols-outlined text-[20px]">drag_indicator</span>
+</button>
+<button aria-label="Collapse Chapter 1" class="w-6 h-6 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-transform" type="button">
+<span class="material-symbols-outlined text-[18px]">expand_more</span>
+</button>
+<div class="flex-1 min-w-0 flex items-center gap-space-sm">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Chapter 1: Executive Summary</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-primary shrink-0">P. 1</span>
+<button aria-label="Options" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+<!-- Nested Subtree with vertical guide-line -->
+<div class="relative pl-10 pr-space-sm pb-space-xs flex flex-col gap-1">
+<!-- Visual guide line -->
+<div class="absolute left-8 top-1 bottom-4 w-px bg-surface-container-highest"></div>
+<!-- Sub-item 1.1 -->
+<div class="relative flex items-center h-12 px-space-xs rounded-lg hover:bg-surface-container-low transition-colors gap-space-xs">
+<div class="absolute -left-2 top-1/2 w-2 h-px bg-surface-container-highest"></div>
+<button aria-label="Reorder sub-item" class="w-6 h-8 flex items-center justify-center text-outline cursor-grab" type="button">
+<span class="material-symbols-outlined text-[16px]">drag_indicator</span>
+</button>
+<div class="flex-1 min-w-0 pr-space-xs">
+<p class="font-body-md text-body-md text-on-surface truncate">1.1 FY25 Financial Highlights</p>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-low font-label-sm text-label-sm text-on-surface-variant shrink-0">P. 3</span>
+<button aria-label="Star bookmark" class="w-8 h-8 rounded-full flex items-center justify-center text-outline-variant hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">star</span>
+</button>
+<button aria-label="Options" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+<!-- Sub-item 1.2 (Active Bookmark) -->
+<div class="relative flex items-center h-12 px-space-xs rounded-lg bg-surface-container-low/60 hover:bg-surface-container-low transition-colors gap-space-xs">
+<div class="absolute -left-2 top-1/2 w-2 h-px bg-surface-container-highest"></div>
+<button aria-label="Reorder sub-item" class="w-6 h-8 flex items-center justify-center text-outline cursor-grab" type="button">
+<span class="material-symbols-outlined text-[16px]">drag_indicator</span>
+</button>
+<div class="flex-1 min-w-0 pr-space-xs">
+<p class="font-body-md text-body-md text-on-surface font-semibold truncate">1.2 EBITDA Margin Performance</p>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm shrink-0">P. 7</span>
+<button aria-label="Starred bookmark" class="w-8 h-8 rounded-full flex items-center justify-center text-secondary-container" type="button">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</button>
+<button aria-label="Options" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Chapter 2 (Parent) -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+<!-- Item Row -->
+<div class="flex items-center h-14 px-space-sm gap-space-xs hover:bg-surface-container-low transition-colors">
+<button aria-label="Reorder Chapter 2" class="w-8 h-10 flex items-center justify-center text-outline cursor-grab" type="button">
+<span class="material-symbols-outlined text-[20px]">drag_indicator</span>
+</button>
+<button aria-label="Collapse Chapter 2" class="w-6 h-6 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[18px]">expand_more</span>
+</button>
+<div class="flex-1 min-w-0 flex items-center gap-space-sm">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Chapter 2: Operational Restructuring</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-primary shrink-0">P. 12</span>
+<button aria-label="Options" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+<!-- Nested Subtree -->
+<div class="relative pl-10 pr-space-sm pb-space-xs flex flex-col gap-1">
+<div class="absolute left-8 top-1 bottom-4 w-px bg-surface-container-highest"></div>
+<!-- Sub-item 2.1 -->
+<div class="relative flex items-center h-12 px-space-xs rounded-lg hover:bg-surface-container-low transition-colors gap-space-xs">
+<div class="absolute -left-2 top-1/2 w-2 h-px bg-surface-container-highest"></div>
+<button aria-label="Reorder sub-item" class="w-6 h-8 flex items-center justify-center text-outline cursor-grab" type="button">
+<span class="material-symbols-outlined text-[16px]">drag_indicator</span>
+</button>
+<div class="flex-1 min-w-0 pr-space-xs">
+<p class="font-body-md text-body-md text-on-surface truncate">2.1 Cloud Infrastructure Costs</p>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-low font-label-sm text-label-sm text-on-surface-variant shrink-0">P. 16</span>
+<button aria-label="Star bookmark" class="w-8 h-8 rounded-full flex items-center justify-center text-outline-variant hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">star</span>
+</button>
+<button aria-label="Options" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+<!-- Sub-item 2.2 -->
+<div class="relative flex items-center h-12 px-space-xs rounded-lg hover:bg-surface-container-low transition-colors gap-space-xs">
+<div class="absolute -left-2 top-1/2 w-2 h-px bg-surface-container-highest"></div>
+<button aria-label="Reorder sub-item" class="w-6 h-8 flex items-center justify-center text-outline cursor-grab" type="button">
+<span class="material-symbols-outlined text-[16px]">drag_indicator</span>
+</button>
+<div class="flex-1 min-w-0 pr-space-xs">
+<p class="font-body-md text-body-md text-on-surface truncate">2.2 Enterprise ARR Growth</p>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-low font-label-sm text-label-sm text-on-surface-variant shrink-0">P. 24</span>
+<button aria-label="Star bookmark" class="w-8 h-8 rounded-full flex items-center justify-center text-outline-variant hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">star</span>
+</button>
+<button aria-label="Options" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Chapter 3 (Expanded State with Inline Edit Context) -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+<!-- Main Row -->
+<div class="flex items-center h-14 px-space-sm gap-space-xs bg-surface-container-low/40">
+<button aria-label="Reorder Chapter 3" class="w-8 h-10 flex items-center justify-center text-outline cursor-grab" type="button">
+<span class="material-symbols-outlined text-[20px]">drag_indicator</span>
+</button>
+<button aria-label="Collapse Chapter 3" class="w-6 h-6 rounded flex items-center justify-center text-on-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px]">expand_more</span>
+</button>
+<div class="flex-1 min-w-0 flex items-center gap-space-sm">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Chapter 3: Risk Disclosures &amp; Regulatory</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-primary shrink-0">P. 35</span>
+<button aria-label="Close options" class="w-8 h-8 rounded-full flex items-center justify-center text-primary bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+<!-- Expanded Quick Action Bar for Chapter 3 -->
+<div class="px-space-md py-space-sm bg-surface-container-low flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-xs">
+<button class="h-8 px-space-sm rounded-lg bg-surface-container-lowest text-on-surface hover:text-primary font-label-md text-label-md flex items-center gap-space-2xs shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+<span>Rename</span>
+</button>
+<button class="h-8 px-space-sm rounded-lg bg-surface-container-lowest text-on-surface hover:text-primary font-label-md text-label-md flex items-center gap-space-2xs shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">tag</span>
+<span>Page 35</span>
+</button>
+<button class="h-8 px-space-sm rounded-lg bg-surface-container-lowest text-on-surface hover:text-primary font-label-md text-label-md flex items-center gap-space-2xs shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">format_indent_increase</span>
+<span>Indent</span>
+</button>
+</div>
+<button aria-label="Delete entry" class="h-8 w-8 rounded-lg bg-error-container text-on-error-container flex items-center justify-center hover:opacity-80 transition-opacity shrink-0" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Sticky Bottom Controls Container -->
+<div class="fixed bottom-0 inset-x-0 p-space-md bg-surface/90 backdrop-blur-xl flex flex-col gap-space-xs z-40 max-w-lg mx-auto shadow-lg">
+<!-- Secondary AI Heading detection -->
+<button class="w-full h-11 px-space-md rounded-xl bg-surface-container-high text-primary hover:bg-surface-container-highest transition-colors font-label-md text-label-md flex items-center justify-center gap-space-xs" type="button">
+<span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+<span>Auto-Detect from Headings (AI OCR)</span>
+</button>
+<!-- Primary Save Action -->
+<button class="w-full h-12 px-space-lg rounded-xl bg-primary text-on-primary hover:opacity-95 active:scale-[0.99] transition-all font-title-sm text-title-sm flex items-center justify-center gap-space-xs shadow-md" type="button">
+<span class="material-symbols-outlined text-[20px]">check</span>
+<span>Save Outline</span>
+</button>
+</div>
+</div></main></body></html>

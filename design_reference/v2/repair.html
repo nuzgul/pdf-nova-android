@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;min-height:100%;margin:0;padding:0;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary-fixed-dim": "#c3c0ff", "on-error": "#ffffff", "on-secondary-fixed": "#100069", "surface-variant": "#dae2fd", "on-secondary": "#ffffff", "secondary": "#4e45d5", "on-primary-container": "#dad7ff", "error-container": "#ffdad6", "on-primary-fixed-variant": "#3323cc", "outline-variant": "#c7c4d8", "error": "#ba1a1a", "inverse-primary": "#c3c0ff", "secondary-container": "#6860ef", "on-surface": "#131b2e", "on-primary-fixed": "#0f0069", "surface-container": "#eaedff", "surface-bright": "#faf8ff", "on-surface-variant": "#464555", "primary-container": "#4f46e5", "surface-tint": "#4d44e3", "on-tertiary-fixed-variant": "#005137", "on-background": "#131b2e", "surface-container-high": "#e2e7ff", "inverse-surface": "#283044", "tertiary-fixed": "#85f8c4", "on-tertiary": "#ffffff", "inverse-on-surface": "#eef0ff", "on-tertiary-fixed": "#002114", "background": "#faf8ff", "tertiary-fixed-dim": "#68dba9", "surface": "#faf8ff", "on-secondary-fixed-variant": "#372abf", "surface-container-lowest": "#ffffff", "outline": "#777587", "tertiary": "#005338", "on-error-container": "#93000a", "on-tertiary-container": "#7df1bd", "on-primary": "#ffffff", "surface-dim": "#d2d9f4", "surface-container-low": "#f2f3ff", "primary": "#3525cd", "on-secondary-container": "#fffbff", "surface-container-highest": "#dae2fd", "primary-fixed": "#e2dfff", "secondary-fixed": "#e3dfff", "primary-fixed-dim": "#c3c0ff", "tertiary-container": "#006e4c" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-sm": "0.5rem", "space-2xs": "0.25rem", "space-2xl": "2rem", "gutter-desktop": "1.5rem", "gutter-tablet": "1.5rem", "margin": "1rem", "margin-tablet": "1.5rem", "gutter": "1rem", "space-xl": "1.5rem", "space-xs": "0.375rem", "space-md": "0.75rem", "space-lg": "1rem", "margin-desktop": "2rem" }, "fontFamily": { "title-sm": ["Inter"], "body-lg": ["Inter"], "headline-xl-mobile": ["Inter"], "title-md": ["Inter"], "headline-xl": ["Inter"], "label-sm": ["Inter"], "section-header": ["Inter"], "headline-lg": ["Inter"], "headline-md": ["Inter"], "label-md": ["Inter"], "body-sm": ["Inter"], "headline-sm": ["Inter"], "body-md": ["Inter"] }, "fontSize": { "title-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400" }], "headline-xl-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "section-header": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "500" }], "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0", "fontWeight": "400" }], "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "21px", "letterSpacing": "0", "fontWeight": "400" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-screen antialiased selection:bg-primary-fixed selection:text-on-primary-fixed"><header class="fixed top-0 inset-x-0 z-50 bg-surface/85 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.03)]"><div class="h-16 px-margin flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs min-w-0"><button aria-label="Go back" class="w-11 h-11 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container active:scale-95 transition-all" onclick="history.back()"><span class="material-symbols-outlined text-[22px]">arrow_back</span></button><div class="flex items-center gap-space-xs min-w-0"><img alt="PDF NOVA" class="h-7 w-auto object-contain flex-shrink-0" src="https://lh3.googleusercontent.com/aida/AEtjO1VL3nH8ZOkR9Uhb4QFAIAwKynvxQXfoyAZL-lr3Y1jLjjrS07zTFBDA3PNc9nSdzuCh80dDGs2s_75XoC-eLj5gPZ6vLIpmOwG7-8vhFNuerh3zwgn5t3qLXu6U8f6td8JyLMDc3TKhvZIyCbA8pGqDlYO8qJG7UPXvNDKRMpB0opEIluPRwC4Zp0ZRvUqysk8Ah3gpACRDP6oAKIYDQdpC87xeyiTDLtEOt8RyjwU9KaD4iLI_cYC8dA"/><div class="flex flex-col min-w-0"><span class="font-label-sm text-label-sm text-primary tracking-wide uppercase truncate">PDF NOVA Tools</span><h1 class="font-title-md text-title-md text-on-surface truncate">Pdf Redaction Suite</h1></div></div></div><div class="flex items-center gap-space-2xs flex-shrink-0"><button aria-label="Tool actions" class="w-11 h-11 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container active:scale-95 transition-all"><span class="material-symbols-outlined text-[20px]">tune</span></button><button aria-label="Tool info" class="w-11 h-11 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container active:scale-95 transition-all"><span class="material-symbols-outlined text-[20px]">info</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm flex-shrink-0 ml-space-2xs"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-surface"><div class="flex flex-col w-full px-margin pb-space-2xl space-y-space-lg">
+<!-- Target Damaged File Hero Banner -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden">
+<div class="flex items-start gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[26px]">healing</span>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center justify-between gap-space-2xs">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Corrupted_Financial_Audit_2025.pdf</span>
+<span class="px-space-xs py-[2px] rounded-full bg-error-container text-error font-label-sm text-label-sm shrink-0">CRITICAL</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-2xs">
+          Reported size: <span class="font-medium text-error">0 B (Corrupted)</span> • Raw payload: <span class="font-medium text-on-surface">14.8 MB</span>
+</p>
+<div class="flex flex-wrap items-center gap-space-2xs mt-space-sm">
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded-md bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[13px] text-error">warning</span>
+            Damaged Header
+          </span>
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded-md bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[13px] text-error">broken_image</span>
+            XREF Table Fractured
+          </span>
+</div>
+</div>
+</div>
+</div>
+<!-- Deep Diagnostic Health Audit -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">biotech</span>
+</div>
+<div>
+<h2 class="font-title-sm text-title-sm text-on-surface">Structural Diagnostic Audit</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Neural signature inspection complete</p>
+</div>
+</div>
+<span class="px-space-xs py-0.5 rounded-full bg-tertiary-container/15 text-tertiary font-label-sm text-label-sm font-semibold">94% Salvageable</span>
+</div>
+<!-- Overall Salvage Probability Bar -->
+<div class="space-y-1.5 p-space-sm bg-surface-container-low rounded-lg">
+<div class="flex justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant font-medium">Reconstruction Viability</span>
+<span class="text-tertiary font-bold">94% Confidence</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-variant overflow-hidden">
+<div class="h-full bg-tertiary rounded-full transition-all duration-700 ease-out" style="width: 94%"></div>
+</div>
+</div>
+<!-- Diagnostic Parameter Grid -->
+<div class="grid grid-cols-1 gap-space-xs pt-space-2xs">
+<div class="flex items-center justify-between py-space-xs px-space-sm rounded-lg bg-surface-container-low/70">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-[18px] text-error">table_rows_narrow</span>
+<span class="font-body-sm text-body-sm text-on-surface truncate">XREF Offset Table</span>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-error-container text-error font-label-sm text-label-sm shrink-0">Severely Broken</span>
+</div>
+<div class="flex items-center justify-between py-space-xs px-space-sm rounded-lg bg-surface-container-low/70">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-[18px] text-secondary">account_tree</span>
+<span class="font-body-sm text-body-sm text-on-surface truncate">Page Tree Hierarchy</span>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-error-container text-error font-label-sm text-label-sm shrink-0">Missing Root Pointer</span>
+</div>
+<div class="flex items-center justify-between py-space-xs px-space-sm rounded-lg bg-surface-container-low/70">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">font_download</span>
+<span class="font-body-sm text-body-sm text-on-surface truncate">Embedded Font Streams</span>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-surface-variant text-on-surface font-label-sm text-label-sm shrink-0">3 of 4 Intact</span>
+</div>
+<div class="flex items-center justify-between py-space-xs px-space-sm rounded-lg bg-surface-container-low/70">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-[18px] text-tertiary">photo_library</span>
+<span class="font-body-sm text-body-sm text-on-surface truncate">Embedded Image Blobs</span>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-tertiary-container/20 text-tertiary font-label-sm text-label-sm shrink-0">18 / 18 Preserved</span>
+</div>
+</div>
+</div>
+<!-- Reconstruction Strategy Selector -->
+<div class="w-full space-y-space-sm">
+<div class="flex items-center justify-between px-space-2xs">
+<h2 class="font-title-sm text-title-sm text-on-surface">Reconstruction Mode</h2>
+<span class="font-label-sm text-label-sm text-primary cursor-pointer hover:underline">Compare Methods</span>
+</div>
+<!-- Option A: Deep XREF Rebuild (Selected by default) -->
+<div class="strategy-card group w-full bg-primary-fixed/25 rounded-xl p-space-md cursor-pointer transition-all duration-200" data-mode="deep" onclick="selectStrategy(this)">
+<div class="flex items-start gap-space-sm">
+<div class="strategy-radio w-5 h-5 rounded-full bg-primary flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+<div class="w-2 h-2 rounded-full bg-surface-container-lowest"></div>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface">Deep XREF Rebuild</span>
+<span class="px-space-xs py-0.2 rounded-full bg-primary text-on-primary font-label-sm text-label-sm tracking-wide">RECOMMENDED</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            Reconstructs byte offsets directly from raw byte scan, patches trailers, and restores full vector sharpness.
+          </p>
+<div class="flex items-center gap-space-md mt-space-xs font-label-sm text-label-sm text-primary">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">verified</span>Lossless vectors</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">timer</span>~3 sec</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Option B: Content Stream Extraction -->
+<div class="strategy-card group w-full bg-surface-container-lowest rounded-xl p-space-md cursor-pointer transition-all duration-200 shadow-sm" data-mode="stream" onclick="selectStrategy(this)">
+<div class="flex items-start gap-space-sm">
+<div class="strategy-radio w-5 h-5 rounded-full bg-surface-container flex items-center justify-center shrink-0 mt-0.5">
+<div class="w-2 h-2 rounded-full bg-transparent"></div>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<span class="font-title-sm text-title-sm text-on-surface">Content Stream Extraction</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            Salvages plain raw text passages and media assets into a brand new PDF envelope container.
+          </p>
+<div class="flex items-center gap-space-md mt-space-xs font-label-sm text-label-sm text-on-surface-variant">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">text_fields</span>Pure OCR &amp; Assets</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">timer</span>~6 sec</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Option C: Ghostscript & Poppler Pass -->
+<div class="strategy-card group w-full bg-surface-container-lowest rounded-xl p-space-md cursor-pointer transition-all duration-200 shadow-sm" data-mode="raster" onclick="selectStrategy(this)">
+<div class="flex items-start gap-space-sm">
+<div class="strategy-radio w-5 h-5 rounded-full bg-surface-container flex items-center justify-center shrink-0 mt-0.5">
+<div class="w-2 h-2 rounded-full bg-transparent"></div>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<span class="font-title-sm text-title-sm text-on-surface">Ghostscript Postscript Pass</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            Forces re-interpretation of unreadable PostScript blocks. Heavy repair for severely damaged files.
+          </p>
+<div class="flex items-center gap-space-md mt-space-xs font-label-sm text-label-sm text-on-surface-variant">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">memory</span>High Resilient</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">timer</span>~9 sec</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Interactive Salvage Toggles -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-space-md">
+<h3 class="font-title-sm text-title-sm text-on-surface flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-primary">tune</span>
+      Advanced Salvage Rules
+    </h3>
+<div class="space-y-space-sm">
+<!-- Toggle 1 -->
+<div class="flex items-start justify-between gap-space-sm py-space-xs cursor-pointer" onclick="toggleSwitch('toggle-images')">
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md text-on-surface font-medium">Fallback Page Rasterization</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Converts unreadable drawing streams to high-DPI bitmaps</span>
+</div>
+<button aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full bg-primary transition-colors duration-200 ease-in-out focus:outline-none" id="toggle-images" role="switch">
+<span class="translate-x-5 inline-block h-5 w-5 transform rounded-full bg-surface-container-lowest shadow-sm transition duration-200 ease-in-out mt-0.5 ml-0.5"></span>
+</button>
+</div>
+<!-- Toggle 2 -->
+<div class="flex items-start justify-between gap-space-sm py-space-xs cursor-pointer" onclick="toggleSwitch('toggle-sanitize')">
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md text-on-surface font-medium">Strip Null Bytes &amp; Broken Metadata</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Removes malformed XMP headers that crash mobile PDF viewers</span>
+</div>
+<button aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full bg-primary transition-colors duration-200 ease-in-out focus:outline-none" id="toggle-sanitize" role="switch">
+<span class="translate-x-5 inline-block h-5 w-5 transform rounded-full bg-surface-container-lowest shadow-sm transition duration-200 ease-in-out mt-0.5 ml-0.5"></span>
+</button>
+</div>
+<!-- Toggle 3 -->
+<div class="flex items-start justify-between gap-space-sm py-space-xs cursor-pointer" onclick="toggleSwitch('toggle-bookmarks')">
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md text-on-surface font-medium">Regenerate Lost Bookmarks</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Uses heading detection algorithms to recreate outline tree</span>
+</div>
+<button aria-checked="false" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full bg-surface-container transition-colors duration-200 ease-in-out focus:outline-none" id="toggle-bookmarks" role="switch">
+<span class="translate-x-0 inline-block h-5 w-5 transform rounded-full bg-surface-container-lowest shadow-sm transition duration-200 ease-in-out mt-0.5 ml-0.5"></span>
+</button>
+</div>
+</div>
+</div>
+<!-- Visual Recovery Preview Reel -->
+<div class="w-full space-y-space-sm">
+<div class="flex items-center justify-between px-space-2xs">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-tertiary">visibility</span>
+<h2 class="font-title-sm text-title-sm text-on-surface">Live Reconstruction Preview</h2>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-medium bg-tertiary-container/15 px-space-xs py-0.5 rounded-full">Stream Verified</span>
+</div>
+<!-- Preview Carousel / Cards -->
+<div class="grid grid-cols-2 gap-space-sm">
+<!-- Page 1 Restored -->
+<div class="relative bg-surface-container-lowest rounded-xl p-space-xs shadow-sm overflow-hidden flex flex-col group">
+<div class="w-full aspect-[3/4] bg-surface-container-low rounded-lg overflow-hidden relative flex flex-col p-space-sm">
+<img class="w-full h-full object-cover rounded-md opacity-90 transition-transform group-hover:scale-105 duration-300" data-alt="A clean corporate financial document layout preview showing balanced balance sheets, verified audit graphs, and official seal in modern crisp blue monochrome palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC-qrTIAt2GE8ssWulfBux8YHUNtiteer9M4m5P3u9514APVDFjefwmo_6TqW3C8gav_kKtwcvwqIsrN54zZg9iewkngA1TRIsP9fgwywFnliWi4Lmcjx0iUYsgVm_JOWPWBz3RLEZ55n6me6O2JRSdov-8_WTAsWikPLJyZ4beRWQXmLZmhj0xvFBsHSs88T8mJIaVDtwemIXUo5hl8E00S5wPIzfjOIi0ckJEFvBBxjqxfYSdbXXl"/>
+<div class="absolute inset-0 bg-gradient-to-t from-on-surface/60 via-transparent to-transparent pointer-events-none"></div>
+<span class="absolute bottom-2 left-2 px-1.5 py-0.5 rounded bg-tertiary text-on-tertiary font-label-sm text-label-sm font-semibold">Page 1 Recovered</span>
+</div>
+<div class="flex items-center justify-between px-space-2xs pt-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface font-medium truncate">Cover &amp; Executive Summary</span>
+<span class="material-symbols-outlined text-[16px] text-tertiary">check_circle</span>
+</div>
+</div>
+<!-- Page 2 Restored -->
+<div class="relative bg-surface-container-lowest rounded-xl p-space-xs shadow-sm overflow-hidden flex flex-col group">
+<div class="w-full aspect-[3/4] bg-surface-container-low rounded-lg overflow-hidden relative flex flex-col p-space-sm">
+<img class="w-full h-full object-cover rounded-md opacity-90 transition-transform group-hover:scale-105 duration-300" data-alt="A detailed financial ledger preview with tabular audit reports, organized cash flow metrics, and crisp typographic numbers rendered on textured clean archival stock." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA77UpbF2nVehMaoxksVuoKp33KvbporQTLtWPYL8-tlbQ6mGh702CGcRcC1ceo4SxKEjcpZDaboqo4k-yk9pk9B6_Eyk3yIQGEqp2HOnua8DpIEcjvs421fJh0Duo6IKaOTEb8031DQYPTPmj1idE_AGdDOMMrn7g7cy7_PvEAtA7k-Lu9kSTboAA9VoZLv54OFrlPrhvyqnXWpmBCPBmenCvsTzfDQ9vylj6GaIXVf2FnbgTS-Thx"/>
+<div class="absolute inset-0 bg-gradient-to-t from-on-surface/60 via-transparent to-transparent pointer-events-none"></div>
+<span class="absolute bottom-2 left-2 px-1.5 py-0.5 rounded bg-tertiary text-on-tertiary font-label-sm text-label-sm font-semibold">Page 2 Recovered</span>
+</div>
+<div class="flex items-center justify-between px-space-2xs pt-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface font-medium truncate">Audit Balance Sheets</span>
+<span class="material-symbols-outlined text-[16px] text-tertiary">check_circle</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Primary Action Stack -->
+<div class="w-full pt-space-sm space-y-space-sm">
+<button class="w-full h-12 bg-primary text-on-primary rounded-xl font-label-md text-label-md font-semibold flex items-center justify-center gap-space-xs shadow-md hover:bg-on-primary-fixed-variant active:scale-[0.99] transition-all" id="repair-button" onclick="executeRepair()">
+<span class="material-symbols-outlined text-[20px]">auto_fix_high</span>
+<span id="repair-label">Rebuild &amp; Repair File (~3s)</span>
+</button>
+<button class="w-full h-10 bg-surface-container text-on-surface rounded-xl font-label-md text-label-md font-medium hover:bg-surface-variant transition-colors flex items-center justify-center" onclick="history.back()">
+      Cancel Operation
+    </button>
+<div class="flex items-center justify-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm pt-space-2xs">
+<span class="material-symbols-outlined text-[14px] text-tertiary">lock</span>
+<span>Encrypted sandbox memory • Zero data uploaded</span>
+</div>
+</div>
+</div>
+<script>
+  function selectStrategy(card) {
+    document.querySelectorAll('.strategy-card').forEach(c => {
+      c.classList.remove('bg-primary-fixed/25');
+      c.classList.add('bg-surface-container-lowest');
+      const radio = c.querySelector('.strategy-radio');
+      radio.classList.remove('bg-primary');
+      radio.classList.add('bg-surface-container');
+      radio.firstElementChild.classList.remove('bg-surface-container-lowest');
+      radio.firstElementChild.classList.add('bg-transparent');
+    });
+
+    card.classList.remove('bg-surface-container-lowest');
+    card.classList.add('bg-primary-fixed/25');
+    const activeRadio = card.querySelector('.strategy-radio');
+    activeRadio.classList.remove('bg-surface-container');
+    activeRadio.classList.add('bg-primary');
+    activeRadio.firstElementChild.classList.remove('bg-transparent');
+    activeRadio.firstElementChild.classList.add('bg-surface-container-lowest');
+  }
+
+  function toggleSwitch(id) {
+    const btn = document.getElementById(id);
+    const thumb = btn.querySelector('span');
+    const isChecked = btn.getAttribute('aria-checked') === 'true';
+
+    if (isChecked) {
+      btn.setAttribute('aria-checked', 'false');
+      btn.classList.remove('bg-primary');
+      btn.classList.add('bg-surface-container');
+      thumb.classList.remove('translate-x-5');
+      thumb.classList.add('translate-x-0');
+    } else {
+      btn.setAttribute('aria-checked', 'true');
+      btn.classList.remove('bg-surface-container');
+      btn.classList.add('bg-primary');
+      thumb.classList.remove('translate-x-0');
+      thumb.classList.add('translate-x-5');
+    }
+  }
+
+  function executeRepair() {
+    const btn = document.getElementById('repair-button');
+    const label = document.getElementById('repair-label');
+    btn.disabled = true;
+    btn.classList.add('opacity-90');
+    label.textContent = "Rebuilding XREF Offsets...";
+
+    setTimeout(() => {
+      label.textContent = "Validating Page Objects...";
+    }, 1200);
+
+    setTimeout(() => {
+      label.textContent = "Repair Complete! Downloading...";
+      btn.classList.remove('bg-primary');
+      btn.classList.add('bg-tertiary');
+      setTimeout(() => {
+        label.textContent = "Done • Document Restored";
+      }, 1000);
+    }, 2600);
+  }
+</script></main></body></html>

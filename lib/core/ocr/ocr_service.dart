@@ -1,11 +1,13 @@
 import 'dart:io';
+import 'dart:isolate';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-import '../errors/paperly_failure.dart';
+import '../errors/pdf_nova_failure.dart';
 
 class OcrWord {
   const OcrWord(this.text, this.box);
@@ -36,9 +38,12 @@ class OcrPage {
   String get text => lines.map((l) => l.text).join('\n');
   int get charCount => lines.fold(0, (s, l) => s + l.text.replaceAll(' ', '').length);
   bool get isEmpty => charCount == 0;
+
+  /// The same reading with every box multiplied by [k] (another rendering of the page).
+  OcrPage scaled(double k) => k == 1 ? this : OcrPage([for (final l in lines) l.scaled(k)], engine: engine, language: language);
 }
 
-/// The six Paperly languages plus Automatic. English, French, Spanish, German and Italian are Latin script and are
+/// The six PDF NOVA languages plus Automatic. English, French, Spanish, German and Italian are Latin script and are
 /// read by ML Kit's Latin recognizer (one model covers them all; it has no per-language setting). Arabic is read by
 /// Tesseract (ara+eng), since ML Kit has no Arabic model. Automatic reads with ML Kit and adds a Tesseract pass
 /// when the page looks like another script (little text, or lines ML Kit itself is unsure of), keeping the
@@ -79,18 +84,18 @@ class MlKitLatinEngine implements OcrEngine {
         language: const ['fr', 'es', 'de', 'it'].firstWhere(langs.contains, orElse: () => 'en'),
       );
     } catch (e) {
-      throw PaperlyFailure(FailureKind.ocrFailed, detail: e.runtimeType.toString());
+      throw PdfNovaFailure(FailureKind.ocrFailed, detail: e.runtimeType.toString());
     }
   }
 
   Future<void> close() async => _recognizer?.close();
 }
 
-/// Tesseract 4 via Tesseract4Android (MainActivity "paperly/tesseract"); tessdata_fast ara+eng bundled.
+/// Tesseract 4 via Tesseract4Android (MainActivity "pdfnova/tesseract"); tessdata_fast ara+eng bundled.
 class TesseractEngine implements OcrEngine {
   TesseractEngine({this.language = 'ara+eng'});
   final String language;
-  static const _ch = MethodChannel('paperly/tesseract');
+  static const _ch = MethodChannel('pdfnova/tesseract');
   static Future<String>? _dataPath;
 
   /// Copies bundled traineddata to app storage once (Tesseract reads files, not assets).
@@ -115,12 +120,13 @@ class TesseractEngine implements OcrEngine {
       final scale = (r?['scale'] as num?)?.toDouble() ?? 1;
       return OcrPage([for (final l in parseHocr(r?['hocr'] as String? ?? '')) l.scaled(1 / scale)], engine: 'tesseract', language: 'ar');
     } catch (e) {
-      throw PaperlyFailure(FailureKind.ocrFailed, detail: e.runtimeType.toString());
+      throw PdfNovaFailure(FailureKind.ocrFailed, detail: e.runtimeType.toString());
     }
   }
 }
 
 final _bboxRe = RegExp(r'bbox (\d+) (\d+) (\d+) (\d+)');
+final _confRe = RegExp(r'x_wconf (\d+)');
 final _lineRe = RegExp(
   r"""<span class=['"]ocr_(?:line|header|caption|textfloat)['"][^>]*title=['"]([^'"]*)['"][^>]*>(.*?)</span>\s*(?=<span class=['"]ocr_(?:line|header|caption|textfloat)|</p>)""",
   dotAll: true,
@@ -146,14 +152,19 @@ List<OcrLine> parseHocr(String hocr) {
     final lineBox = _bbox(lm.group(1)!);
     if (lineBox == null) continue;
     final words = <OcrWord>[];
+    final confs = <int>[];
     for (final wm in _wordRe.allMatches(lm.group(2)!)) {
       final box = _bbox(wm.group(1)!);
       final text = _unescape(wm.group(2)!);
-      if (box != null && text.isNotEmpty) words.add(OcrWord(text, box));
+      if (box != null && text.isNotEmpty) {
+        words.add(OcrWord(text, box));
+        if (_confRe.firstMatch(wm.group(1)!) case final m?) confs.add(int.parse(m.group(1)!));
+      }
     }
     if (words.isEmpty) continue;
     final text = words.map((w) => w.text).join(' ');
-    lines.add(OcrLine(text, lineBox, words, rtl: _arabicRe.hasMatch(text)));
+    // Tesseract's word confidences (x_wconf, 0..100) averaged: the line's confidence, as ML Kit reports it.
+    lines.add(OcrLine(text, lineBox, words, rtl: _arabicRe.hasMatch(text), confidence: confs.isEmpty ? null : confs.reduce((a, b) => a + b) / confs.length / 100));
   }
   return lines;
 }
@@ -164,6 +175,9 @@ class OcrService {
   OcrService({OcrEngine? latin, OcrEngine? arabic}) : _latin = latin ?? MlKitLatinEngine(), _arabic = arabic ?? TesseractEngine();
   final OcrEngine _latin;
   final OcrEngine _arabic;
+
+  /// Pages of PDFs this service has read, shared by every tool that uses it (see [OcrPageCache]).
+  final cache = OcrPageCache();
 
   Future<OcrPage> recognize(String imagePath, OcrLanguage lang) async {
     if (lang == OcrLanguage.ar) return _arabic.recognize(imagePath);
@@ -183,11 +197,24 @@ bool looksLikeOtherScript(OcrPage latin) {
   return rated.where((l) => l.confidence! < .55).length >= rated.length * .2;
 }
 
+/// Tesseract lines below this confidence are guesses, not text: on the emulator a handwritten page came back as
+/// "Arabic" lines at 0.29–0.39 and the stamp and photo of a coloured Latin page at 0.36–0.56, while printed Arabic
+/// read at 0.66–0.92. In Automatic they neither replace ML Kit's lines nor count as the page's text.
+const autoArabicMinConfidence = .6;
+
 /// Automatic mode's merge: Tesseract's Arabic lines, plus ML Kit's lines that don't sit on one of them (the Latin
 /// text of a bilingual page, read by the better Latin engine). Without Arabic lines, the richer result wins.
 OcrPage mergeAuto(OcrPage latin, OcrPage arabic) {
-  final arLines = arabic.lines.where((l) => l.rtl && l.text.replaceAll(RegExp(r'[^؀-ۿ]'), '').length >= 2).toList();
-  if (arLines.isEmpty) return arabic.charCount > latin.charCount ? arabic : latin;
+  final trusted = OcrPage(
+    [
+      for (final l in arabic.lines)
+        if ((l.confidence ?? 1) >= autoArabicMinConfidence) l,
+    ],
+    engine: arabic.engine,
+    language: arabic.language,
+  );
+  final arLines = trusted.lines.where((l) => l.rtl && l.text.replaceAll(RegExp(r'[^؀-ۿ]'), '').length >= 2).toList();
+  if (arLines.isEmpty) return trusted.charCount > latin.charCount ? trusted : latin;
   bool onArabic(OcrLine l) => arLines.any((a) {
     final i = a.box.intersect(l.box);
     return i.width > 0 && i.height > 0 && i.width * i.height >= l.box.width * l.box.height * .3;
@@ -201,3 +228,57 @@ OcrPage mergeAuto(OcrPage latin, OcrPage arabic) {
 }
 
 OcrLanguage ocrLanguageFromSetting(String code) => OcrLanguage.values.where((e) => e.name == code).firstOrNull ?? OcrLanguage.auto;
+
+/// Bump when an engine, its model or the page pre-processing changes: readings of an older engine are not reused.
+const ocrEngineVersion = 'mlkit-latin-0.17|tess4-ara+eng-fast|r6';
+
+/// A cached reading of one PDF page: [ocr] in the pixels of the image that was read, [pxToPt] from those pixels to
+/// view points, and how the page was rendered for it.
+typedef CachedOcr = ({OcrPage ocr, double pxToPt, double dpi, bool enhance});
+
+/// Recognition results for this app session, per document content (SHA-1 of the file), page, language and
+/// [ocrEngineVersion]: a page is read once and reused by Searchable PDF, OCR Text, Edit Text (OCR fallback), AI,
+/// Read Aloud and conversions. An edited or replaced file has another hash, so a stale reading is never reused.
+class OcrPageCache {
+  OcrPageCache({this.maxPages = 400});
+  final int maxPages; // ponytail: session-only LRU; persist to disk when cross-session reuse matters
+  final _pages = <String, CachedOcr>{}; // insertion-ordered: least recently used first
+  final _hashes = <String, Future<String>>{};
+  int hits = 0, misses = 0;
+
+  /// SHA-1 of the file's bytes (in an isolate), computed once per path, size and modification time.
+  Future<String> docHash(String path) {
+    final st = File(path).statSync();
+    final key = '$path|${st.size}|${st.modified.microsecondsSinceEpoch}';
+    if (_hashes.length > 64) _hashes.clear();
+    return _hashes[key] ??= Isolate.run(() => sha1.convert(File(path).readAsBytesSync()).toString());
+  }
+
+  static String _key(String hash, int page, OcrLanguage lang, bool enhance) => '$hash|$page|${lang.name}|$ocrEngineVersion|${enhance ? 'e' : 'p'}';
+
+  /// A reading of [page] made at [dpi] or more; [enhance] null = with or without the contrast clean-up.
+  CachedOcr? get(String hash, int page, OcrLanguage lang, {required double dpi, bool? enhance}) {
+    for (final e in [
+      ?enhance,
+      if (enhance == null) ...[false, true],
+    ]) {
+      final key = _key(hash, page, lang, e);
+      final hit = _pages.remove(key);
+      if (hit == null) continue;
+      _pages[key] = hit; // most recently used last
+      if (hit.dpi >= dpi) {
+        hits++;
+        return hit;
+      }
+    }
+    misses++;
+    return null;
+  }
+
+  void put(String hash, int page, OcrLanguage lang, CachedOcr reading) {
+    _pages[_key(hash, page, lang, reading.enhance)] = reading;
+    while (_pages.length > maxPages) {
+      _pages.remove(_pages.keys.first);
+    }
+  }
+}

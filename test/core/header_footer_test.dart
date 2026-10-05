@@ -4,8 +4,8 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:paperly/core/pdf/header_footer.dart';
-import 'package:paperly/core/pdf/sf_ops.dart' show Fonts;
+import 'package:pdf_nova/core/pdf/header_footer.dart';
+import 'package:pdf_nova/core/pdf/sf_ops.dart' show Fonts;
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sf;
 
 import 'pdf_tools_sf_test.dart' show threePages;

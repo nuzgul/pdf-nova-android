@@ -1,0 +1,272 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart' hide GoogleIdentity;
+import 'package:http/http.dart' as http;
+
+import 'account_api.dart';
+import 'firebase_setup.dart';
+import 'google_identity.dart';
+
+/// The signed-in PDF NOVA account (Firebase Authentication user).
+@immutable
+class AccountUser {
+  const AccountUser({required this.uid, this.email, this.displayName, this.emailVerified = false, this.providers = const []});
+
+  factory AccountUser.fromFirebase(User u) =>
+      AccountUser(uid: u.uid, email: u.email, displayName: u.displayName, emailVerified: u.emailVerified, providers: [for (final p in u.providerData) p.providerId]);
+
+  final String uid;
+  final String? email;
+  final String? displayName;
+  final bool emailVerified;
+
+  /// Firebase provider ids: "password", "google.com", "microsoft.com", "apple.com".
+  final List<String> providers;
+
+  bool get hasPassword => providers.contains('password');
+
+  /// Up to two letters for the avatar: from the name, else the e-mail.
+  String get initials {
+    final src = (displayName?.trim().isNotEmpty ?? false) ? displayName!.trim() : (email ?? '?');
+    final words = src.split(RegExp(r'[\s._@-]+')).where((w) => w.isNotEmpty).toList();
+    if (words.isEmpty) return '?';
+    if (words.length == 1 || src == email) return words.first.characters.first.toUpperCase();
+    return (words[0].characters.first + words[1].characters.first).toUpperCase();
+  }
+}
+
+enum AuthErrorKind { wrongPassword, emailInUse, weakPassword, invalidEmail, network, cancelled, expired, notEnabled, differentProvider, tooManyRequests, configurationRequired, unknown }
+
+sealed class AuthState {
+  const AuthState();
+}
+
+class AuthSignedOut extends AuthState {
+  const AuthSignedOut();
+}
+
+class AuthSigningIn extends AuthState {
+  const AuthSigningIn();
+}
+
+class AuthSignedIn extends AuthState {
+  const AuthSignedIn(this.user);
+  final AccountUser user;
+}
+
+/// Firebase is not configured in this build (missing dart-defines) or failed to start.
+class AuthConfigurationRequired extends AuthState {
+  const AuthConfigurationRequired();
+}
+
+/// The last sign-in / sign-up attempt failed; the user is signed out.
+class AuthError extends AuthState {
+  const AuthError(this.kind);
+  final AuthErrorKind kind;
+}
+
+AuthErrorKind authErrorKindOf(Object e) {
+  // The PDF NOVA server (account data deletion) or the network on the way to it.
+  if (e is SocketException || e is TimeoutException || e is http.ClientException || e is HandshakeException) return AuthErrorKind.network;
+  if (e is AccountApiException) {
+    if (e.code == 'recent_login_required' || e.status == 401) return AuthErrorKind.expired;
+    return e.status == 0 || e.status >= 500 ? AuthErrorKind.network : AuthErrorKind.unknown;
+  }
+  if (e is GoogleSignInException) {
+    return switch (e.code) {
+      GoogleSignInExceptionCode.canceled || GoogleSignInExceptionCode.interrupted => AuthErrorKind.cancelled,
+      GoogleSignInExceptionCode.clientConfigurationError || GoogleSignInExceptionCode.providerConfigurationError => AuthErrorKind.configurationRequired,
+      _ => AuthErrorKind.unknown,
+    };
+  }
+  if (e is FirebaseAuthException) {
+    return switch (e.code) {
+      'wrong-password' || 'invalid-credential' || 'invalid-login-credentials' || 'user-not-found' => AuthErrorKind.wrongPassword,
+      'email-already-in-use' || 'credential-already-in-use' => AuthErrorKind.emailInUse,
+      'weak-password' => AuthErrorKind.weakPassword,
+      'invalid-email' || 'missing-email' => AuthErrorKind.invalidEmail,
+      'network-request-failed' => AuthErrorKind.network,
+      'web-context-canceled' || 'web-context-cancelled' || 'canceled' || 'cancelled' || 'popup-closed-by-user' => AuthErrorKind.cancelled,
+      'requires-recent-login' || 'user-token-expired' || 'invalid-user-token' || 'expired-action-code' => AuthErrorKind.expired,
+      'operation-not-allowed' || 'admin-restricted-operation' => AuthErrorKind.notEnabled,
+      'account-exists-with-different-credential' => AuthErrorKind.differentProvider,
+      'too-many-requests' => AuthErrorKind.tooManyRequests,
+      'invalid-api-key' || 'app-not-authorized' || 'unauthorized-domain' => AuthErrorKind.configurationRequired,
+      _ => AuthErrorKind.unknown,
+    };
+  }
+  return AuthErrorKind.unknown;
+}
+
+/// Optional PDF NOVA account. Every action returns null on success or the
+/// [AuthErrorKind] that stopped it; nothing here ever stores a password —
+/// the Firebase SDK keeps its own refresh token in app-private storage.
+class AuthService extends Notifier<AuthState> {
+  StreamSubscription<User?>? _sub;
+  bool _leaving = false; // our own sign-out / delete (vs. the session ending by itself)
+
+  FirebaseAuth get _auth => FirebaseAuth.instance;
+
+  /// Social buttons are shown only for providers this build can actually use.
+  bool get googleAvailable => FirebaseSetup.ready && GoogleIdentity.configured;
+  bool get microsoftAvailable => FirebaseSetup.ready;
+
+  @override
+  AuthState build() {
+    if (!FirebaseSetup.ready) return const AuthConfigurationRequired();
+    _sub = _auth.userChanges().listen((u) {
+      if (u != null) {
+        state = AuthSignedIn(AccountUser.fromFirebase(u));
+      } else if (state is AuthSignedIn) {
+        // Ended without the user asking (refresh token revoked or expired, account disabled): say so.
+        state = _leaving ? const AuthSignedOut() : const AuthError(AuthErrorKind.expired);
+      }
+    });
+    ref.onDispose(() => _sub?.cancel());
+    final u = _auth.currentUser;
+    return u == null ? const AuthSignedOut() : AuthSignedIn(AccountUser.fromFirebase(u));
+  }
+
+  AccountUser? get user => switch (state) {
+    AuthSignedIn(:final user) => user,
+    _ => null,
+  };
+
+  /// Fresh Firebase ID token for the PDF NOVA backend (the SDK refreshes it when it is about to expire).
+  Future<String?> idToken({bool forceRefresh = false}) async => FirebaseSetup.ready ? _auth.currentUser?.getIdToken(forceRefresh) : null;
+
+  /// Runs a sign-in style action: signingIn → signedIn, or → error(kind) while signed out.
+  Future<AuthErrorKind?> _signIn(Future<void> Function() op) async {
+    if (!FirebaseSetup.ready) return AuthErrorKind.configurationRequired;
+    state = const AuthSigningIn();
+    try {
+      await op();
+      _publishCurrent();
+      return null;
+    } catch (e) {
+      final kind = authErrorKindOf(e);
+      final u = _auth.currentUser;
+      state = u != null ? AuthSignedIn(AccountUser.fromFirebase(u)) : AuthError(kind);
+      return kind;
+    }
+  }
+
+  /// Runs an action on the signed-in account; failures leave the state alone.
+  Future<AuthErrorKind?> _act(Future<void> Function() op) async {
+    if (!FirebaseSetup.ready) return AuthErrorKind.configurationRequired;
+    try {
+      await op();
+      return null;
+    } catch (e) {
+      return authErrorKindOf(e);
+    }
+  }
+
+  Future<AuthErrorKind?> _leave(Future<void> Function() op) async {
+    _leaving = true;
+    try {
+      return await _act(op);
+    } finally {
+      _leaving = false;
+    }
+  }
+
+  void _publishCurrent() {
+    final u = _auth.currentUser;
+    state = u == null ? const AuthSignedOut() : AuthSignedIn(AccountUser.fromFirebase(u));
+  }
+
+  /// Back to plain signed-out after the user dismissed an error.
+  void clearError() {
+    if (state is AuthError) state = const AuthSignedOut();
+  }
+
+  Future<AuthErrorKind?> createAccount({required String email, required String password, String? displayName}) => _signIn(() async {
+    final cred = await _auth.createUserWithEmailAndPassword(email: email.trim(), password: password);
+    final u = cred.user!;
+    if (displayName != null && displayName.trim().isNotEmpty) await u.updateDisplayName(displayName.trim());
+    await u.sendEmailVerification();
+    await u.reload();
+  });
+
+  Future<AuthErrorKind?> signIn({required String email, required String password}) => _signIn(() => _auth.signInWithEmailAndPassword(email: email.trim(), password: password));
+
+  Future<AuthErrorKind?> sendPasswordReset(String email) => _act(() => _auth.sendPasswordResetEmail(email: email.trim()));
+
+  Future<AuthErrorKind?> resendVerification() => _act(() async => _auth.currentUser?.sendEmailVerification());
+
+  /// Profile: the name shown on the account (and on the avatar initials).
+  Future<AuthErrorKind?> updateDisplayName(String name) => _act(() async {
+    final u = _auth.currentUser!;
+    await u.updateDisplayName(name.trim().isEmpty ? null : name.trim());
+    await u.reload();
+    _publishCurrent();
+  });
+
+  Future<AuthErrorKind?> signInWithGoogle() => _signIn(() async => _auth.signInWithCredential(GoogleAuthProvider.credential(idToken: await _googleIdToken())));
+
+  /// Google sign-in from an already obtained Google ID token (the account picker
+  /// result; also how tests drive the Auth emulator, which accepts unsigned tokens).
+  Future<AuthErrorKind?> signInWithGoogleIdToken(String idToken) => _signIn(() => _auth.signInWithCredential(GoogleAuthProvider.credential(idToken: idToken)));
+
+  /// Microsoft through Firebase's hosted OAuth flow (Custom Tab); the Azure client
+  /// secret lives only in the Firebase console.
+  Future<AuthErrorKind?> signInWithMicrosoft() => _signIn(() => _auth.signInWithProvider(_microsoft()));
+
+  MicrosoftAuthProvider _microsoft() => MicrosoftAuthProvider()..setCustomParameters({'prompt': 'select_account'});
+
+  Future<String> _googleIdToken() async {
+    await GoogleIdentity.instance.ensureInitialized();
+    final account = await GoogleSignIn.instance.authenticate();
+    final token = account.authentication.idToken;
+    if (token == null) throw FirebaseAuthException(code: 'invalid-credential');
+    return token;
+  }
+
+  Future<void> _reauthenticate(String? password) async {
+    final u = _auth.currentUser!;
+    final providers = [for (final p in u.providerData) p.providerId];
+    if (providers.contains('password') && password != null) {
+      await u.reauthenticateWithCredential(EmailAuthProvider.credential(email: u.email!, password: password));
+    } else if (providers.contains('google.com')) {
+      await u.reauthenticateWithCredential(GoogleAuthProvider.credential(idToken: await _googleIdToken()));
+    } else if (providers.contains('microsoft.com')) {
+      await u.reauthenticateWithProvider(_microsoft());
+    } else {
+      throw FirebaseAuthException(code: 'requires-recent-login');
+    }
+  }
+
+  /// Changing the password also ends the sessions on the user's other devices
+  /// (Firebase revokes refresh tokens on a password change).
+  Future<AuthErrorKind?> changePassword({required String currentPassword, required String newPassword}) => _act(() async {
+    await _reauthenticate(currentPassword);
+    await _auth.currentUser!.updatePassword(newPassword);
+  });
+
+  Future<AuthErrorKind?> signOut() => _leave(() async {
+    if (user?.providers.contains('google.com') ?? false) {
+      try {
+        await GoogleSignIn.instance.signOut();
+      } catch (_) {}
+    }
+    await _auth.signOut();
+    state = const AuthSignedOut();
+  });
+
+  /// Deletes the Firebase account (re-authenticating first: with [password] for
+  /// e-mail accounts, through the provider otherwise). [beforeDelete] runs with a
+  /// valid session, e.g. to erase the account's server-side data.
+  Future<AuthErrorKind?> deleteAccount({String? password, Future<void> Function()? beforeDelete}) => _leave(() async {
+    await _reauthenticate(password);
+    await beforeDelete?.call();
+    await _auth.currentUser!.delete();
+    state = const AuthSignedOut();
+  });
+}
+
+final authServiceProvider = NotifierProvider<AuthService, AuthState>(AuthService.new);

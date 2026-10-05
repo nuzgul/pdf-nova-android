@@ -1,8 +1,8 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/pdf/table_extract.dart';
-import 'package:paperly/core/pdf/text_diff.dart';
+import 'package:pdf_nova/core/pdf/table_extract.dart';
+import 'package:pdf_nova/core/pdf/text_diff.dart';
 
 void main() {
   group('diffWords', () {

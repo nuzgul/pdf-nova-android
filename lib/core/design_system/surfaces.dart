@@ -1,17 +1,31 @@
 import 'dart:math' as math;
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
+
+import '../config/app_config.dart';
 
 import 'brand_mark.dart';
 import 'buttons.dart';
 import 'fit_text.dart';
 import 'tokens.dart';
 
-/// Level-1 card: white, 16px radius, hairline border, ultra-diffuse ambient shadow.
-class PaperlyCard extends StatelessWidget {
-  const PaperlyCard({super.key, required this.child, this.padding = const EdgeInsets.all(PSpace.md), this.onTap, this.onLongPress, this.color, this.semanticLabel, this.selected = false});
+/// Level-1 card: the [PdfNovaSurface] (white, 12 px radius, hairline border, soft lift).
+class PdfNovaCard extends StatelessWidget {
+  const PdfNovaCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(PSpace.md),
+    this.onTap,
+    this.onLongPress,
+    this.color,
+    this.semanticLabel,
+    this.selected = false,
+    this.raised = false,
+  });
   final Widget child;
+
+  /// A soft lift ([PShadow.raised]) for cards that should stand off the page (tool cards).
+  final bool raised;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
@@ -25,13 +39,9 @@ class PaperlyCard extends StatelessWidget {
     final body = AnimatedContainer(
       duration: PMotion.base,
       padding: padding,
-      decoration: BoxDecoration(
-        color: color ?? c.card,
-        borderRadius: BorderRadius.circular(PRadius.card),
-        border: Border.all(color: selected ? c.brand : c.border, width: selected ? 2 : 1),
-        boxShadow: PShadow.card(c),
-      ),
-      child: child,
+      decoration: PdfNovaSurface.of(c, color: color, selected: selected, raised: raised),
+      // Ink (ListTile, InkWell) inside the card paints on the card, not hidden under its decoration.
+      child: Material(type: MaterialType.transparency, child: child),
     );
     if (onTap == null && onLongPress == null) return body;
     return Pressable(onTap: onTap, onLongPress: onLongPress, borderRadius: BorderRadius.circular(PRadius.card), semanticLabel: semanticLabel, child: body);
@@ -41,8 +51,8 @@ class PaperlyCard extends StatelessWidget {
 enum TagTone { neutral, brand, success, warning, error, ai, premium }
 
 /// Micro badges: "Encrypted", "Signed", "OCR Ready", "PDF", "-80%", "AI Copilot".
-class PaperlyTag extends StatelessWidget {
-  const PaperlyTag(this.label, {super.key, this.icon, this.tone = TagTone.neutral, this.solid = false});
+class PdfNovaTag extends StatelessWidget {
+  const PdfNovaTag(this.label, {super.key, this.icon, this.tone = TagTone.neutral, this.solid = false});
   final String label;
   final IconData? icon;
   final TagTone tone;
@@ -84,24 +94,24 @@ class PaperlyTag extends StatelessWidget {
   }
 }
 
-class PaperlyAiBadge extends StatelessWidget {
-  const PaperlyAiBadge({super.key, this.label = 'AI Copilot', this.solid = false});
+class PdfNovaAiBadge extends StatelessWidget {
+  const PdfNovaAiBadge({super.key, this.label = 'AI Copilot', this.solid = false});
   final String label;
   final bool solid;
   @override
-  Widget build(BuildContext context) => PaperlyTag(label, icon: Icons.auto_awesome, tone: TagTone.ai, solid: solid);
+  Widget build(BuildContext context) => PdfNovaTag(label, icon: Icons.auto_awesome, tone: TagTone.ai, solid: solid);
 }
 
-class PaperlyPremiumBadge extends StatelessWidget {
-  const PaperlyPremiumBadge({super.key, this.label = 'PRO'});
+class PdfNovaPremiumBadge extends StatelessWidget {
+  const PdfNovaPremiumBadge({super.key, this.label = 'PRO'});
   final String label;
   @override
-  Widget build(BuildContext context) => PaperlyTag(label, icon: Icons.workspace_premium_outlined, tone: TagTone.premium);
+  Widget build(BuildContext context) => PdfNovaTag(label, icon: Icons.workspace_premium_outlined, tone: TagTone.premium);
 }
 
 /// "Recent Documents (14) ........ See all"
-class PaperlySectionHeader extends StatelessWidget {
-  const PaperlySectionHeader({super.key, required this.title, this.count, this.actionLabel, this.onAction, this.caps = false, this.dotColor, this.leadingIcon, this.trailingText});
+class PdfNovaSectionHeader extends StatelessWidget {
+  const PdfNovaSectionHeader({super.key, required this.title, this.count, this.actionLabel, this.onAction, this.caps = false, this.dotColor, this.leadingIcon, this.trailingText});
   final String title;
   final int? count;
   final String? actionLabel;
@@ -133,7 +143,7 @@ class PaperlySectionHeader extends StatelessWidget {
             Expanded(
               child: Row(
                 children: [
-                  Flexible(child: PaperlyFitText(caps ? title.toUpperCase() : title, maxLines: 2, minScale: .8, style: style)),
+                  Flexible(child: PdfNovaFitText(caps ? title.toUpperCase() : title, maxLines: 2, minScale: .8, style: style)),
                   if (count != null) ...[
                     const SizedBox(width: 8),
                     Container(
@@ -158,8 +168,8 @@ class PaperlySectionHeader extends StatelessWidget {
 }
 
 /// Square rounded tile holding a tool icon on a tinted background.
-class PaperlyIconTile extends StatelessWidget {
-  const PaperlyIconTile({super.key, required this.icon, this.color, this.background, this.size = 48, this.iconSize});
+class PdfNovaIconTile extends StatelessWidget {
+  const PdfNovaIconTile({super.key, required this.icon, this.color, this.background, this.size = 48, this.iconSize});
   final IconData icon;
   final Color? color;
   final Color? background;
@@ -179,11 +189,13 @@ class PaperlyIconTile extends StatelessWidget {
   }
 }
 
-/// Header: [mark] Paperly ..... [cta] search (avatar). The section name is not shown (the bottom nav already
+/// Header: [mark] PDF NOVA ..... [cta] search (avatar). The section name is not shown (the bottom nav already
 /// says where you are) but stays the screen-reader heading.
-class PaperlyTopBar extends StatelessWidget implements PreferredSizeWidget {
-  const PaperlyTopBar({super.key, required this.section, this.cta, this.onSearch, this.onProfile, this.profileTooltip = 'Your Paperly'});
+class PdfNovaTopBar extends StatelessWidget implements PreferredSizeWidget {
+  const PdfNovaTopBar({super.key, required this.section, this.cta, this.onSearch, this.onProfile, this.profileTooltip = 'Your ${AppConfig.appName}', this.breadcrumb = false, this.proChip = false});
   final String section;
+  final bool breadcrumb; // Stitch Settings header: "PDF NOVA › Settings"
+  final bool proChip; // Premium: a PRO chip beside the name (Stitch main-tab header)
   final Widget? cta; // ✦ UPGRADE, or the PRO badge for Premium users
   final VoidCallback? onSearch;
   final VoidCallback? onProfile;
@@ -195,53 +207,107 @@ class PaperlyTopBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.pc;
+    // No backdrop blur: the tab screens never scroll under this bar, so it would only blur the flat page background
+    // (same pixels) while costing a full-width blur pass on every frame of every main tab.
     return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          decoration: BoxDecoration(
-            color: c.glass,
-            boxShadow: [BoxShadow(color: c.shadow.withValues(alpha: .04), blurRadius: 12, offset: const Offset(0, 4))],
-          ),
-          child: SafeArea(
-            bottom: false,
-            child: SizedBox(
-              height: 64,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: PSpace.margin - 4),
-                child: MediaQuery.withClampedTextScaling(
-                  maxScaleFactor: 1.2,
-                  child: Row(
-                    children: [
-                      const PaperlyBrandMark(size: 32),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Semantics(
-                          header: true,
-                          label: 'Paperly, $section',
-                          excludeSemantics: true,
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Text(
-                              'Paperly',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: PType.headlineSm.copyWith(color: c.textPrimary, fontWeight: FontWeight.w700),
-                            ),
-                          ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: c.glass,
+          boxShadow: [BoxShadow(color: c.shadow.withValues(alpha: .04), blurRadius: 12, offset: const Offset(0, 4))],
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: SizedBox(
+            height: 64,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: PSpace.margin - 4),
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.2,
+                child: Row(
+                  children: [
+                    const PdfNovaBrandMark(size: 32),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        label: '${AppConfig.appName}, $section',
+                        excludeSemantics: true,
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: breadcrumb
+                              ? Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        AppConfig.appName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: PType.titleSm.copyWith(color: c.textPrimary),
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                                      child: Icon(Icons.chevron_right_rounded, size: 16, color: c.outline),
+                                    ),
+                                    Flexible(
+                                      child: Text(
+                                        section,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: PType.bodyMd.copyWith(color: c.textSecondary),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              // Stitch main tabs: the name (+ PRO) with the section under it.
+                              : Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            AppConfig.appName,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: PType.headlineSm.copyWith(color: c.textPrimary, height: 1.2),
+                                          ),
+                                        ),
+                                        if (proChip) ...[
+                                          const SizedBox(width: 6),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                            decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.pill)),
+                                            child: Text(
+                                              'PRO',
+                                              style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                    Text(
+                                      section,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: PType.labelSm.copyWith(color: c.textSecondary, height: 1.2),
+                                    ),
+                                  ],
+                                ),
                         ),
                       ),
-                      if (cta != null) Padding(padding: const EdgeInsetsDirectional.only(end: 4), child: cta),
-                      if (onSearch != null)
-                        PaperlyIconButton(
-                          icon: Icons.search_rounded,
-                          glyph: (color, size) => PaperlySearchGlyph(color: color, size: size),
-                          tooltip: MaterialLocalizations.of(context).searchFieldLabel,
-                          onPressed: onSearch,
-                        ),
-                      if (onProfile != null) PaperlyIconButton(icon: Icons.person_outline_rounded, tooltip: profileTooltip, filled: true, size: 40, onPressed: onProfile),
-                    ],
-                  ),
+                    ),
+                    if (cta != null) Padding(padding: const EdgeInsetsDirectional.only(end: 4), child: cta),
+                    if (onSearch != null)
+                      PdfNovaIconButton(
+                        icon: Icons.search_rounded,
+                        glyph: (color, size) => PdfNovaSearchGlyph(color: color, size: size),
+                        tooltip: MaterialLocalizations.of(context).searchFieldLabel,
+                        onPressed: onSearch,
+                      ),
+                    if (onProfile != null) PdfNovaProfileButton(tooltip: profileTooltip, onTap: onProfile!),
+                  ],
                 ),
               ),
             ),
@@ -253,60 +319,125 @@ class PaperlyTopBar extends StatelessWidget implements PreferredSizeWidget {
 }
 
 /// Screen header for pushed flows: back • title/subtitle • actions.
-class PaperlyFlowHeader extends StatelessWidget implements PreferredSizeWidget {
-  const PaperlyFlowHeader({super.key, required this.title, this.subtitle, this.actions = const [], this.onBack, this.backIcon = Icons.arrow_back_rounded, this.titleBadge});
+/// Stitch: a 32 px primary avatar inside a 44 px touch target (main tabs and tool headers).
+class PdfNovaProfileButton extends StatelessWidget {
+  const PdfNovaProfileButton({super.key, required this.tooltip, required this.onTap});
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: tooltip,
+    excludeSemantics: true,
+    child: Tooltip(
+      message: tooltip,
+      child: InkResponse(
+        onTap: onTap,
+        radius: 22,
+        child: SizedBox.square(
+          dimension: 44,
+          child: Center(
+            child: Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(color: context.pc.brandStrong, shape: BoxShape.circle),
+              child: const Icon(Icons.person_rounded, size: 18, color: Colors.white),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class PdfNovaFlowHeader extends StatelessWidget implements PreferredSizeWidget {
+  const PdfNovaFlowHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.actions = const [],
+    this.onBack,
+    this.backIcon = Icons.arrow_back_rounded,
+    this.titleBadge,
+    this.overline,
+    this.showLogo = true,
+  });
   final String title;
   final Widget? subtitle;
   final List<Widget> actions;
   final VoidCallback? onBack;
   final IconData backIcon;
   final Widget? titleBadge;
+  final String? overline; // Stitch: small primary caps above the title (the tool's family)
+  final bool showLogo;
+
+  bool get _tall => subtitle != null && overline != null;
 
   @override
-  Size get preferredSize => const Size.fromHeight(72);
+  Size get preferredSize => Size.fromHeight(_tall ? 72 : 56);
 
   @override
   Widget build(BuildContext context) {
     final c = context.pc;
-    return Material(
-      color: c.canvas,
-      child: SafeArea(
-        bottom: false,
-        child: SizedBox(
-          height: 72,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Row(
-              children: [
-                PaperlyIconButton(icon: backIcon, tooltip: MaterialLocalizations.of(context).backButtonTooltip, color: c.textPrimary, onPressed: onBack ?? () => Navigator.of(context).maybePop()),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+    // Stitch tool header: h-14, back · logo · overline + title-md · actions, on a frosted surface with a hairline shadow.
+    return Container(
+      decoration: BoxDecoration(
+        color: c.canvas.withValues(alpha: .96),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .04), blurRadius: 8, offset: const Offset(0, 1))],
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: SafeArea(
+          bottom: false,
+          child: SizedBox(
+            height: _tall ? 72 : 56,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: 8, end: 12),
+              child: Row(
+                children: [
+                  PdfNovaIconButton(icon: backIcon, tooltip: MaterialLocalizations.of(context).backButtonTooltip, color: c.textSecondary, onPressed: onBack ?? () => Navigator.of(context).maybePop()),
+                  // With four or more actions (editors: layers, undo, redo, more) the logo gives its room to the title.
+                  if (showLogo && actions.length < 4) ...[const PdfNovaBrandMark(size: 32), const SizedBox(width: 8)] else const SizedBox(width: 4),
+                  Expanded(
+                    // Title lines stop growing at 130 % text (the body keeps the user's full size) so the bar never overflows.
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.3,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Flexible(
-                            child: Semantics(
-                              header: true,
-                              child: Text(
-                                title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: PType.headlineSm.copyWith(color: c.textPrimary, fontSize: 20),
-                              ),
+                          if (overline != null)
+                            Text(
+                              overline!.toUpperCase(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: PType.labelSm.copyWith(color: c.brandStrong, letterSpacing: .8, height: 1.2),
                             ),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Semantics(
+                                  header: true,
+                                  child: Text(
+                                    title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: PType.titleMd.copyWith(color: c.textPrimary, height: 1.25),
+                                  ),
+                                ),
+                              ),
+                              if (titleBadge != null) ...[const SizedBox(width: 8), titleBadge!],
+                            ],
                           ),
-                          if (titleBadge != null) ...[const SizedBox(width: 8), titleBadge!],
+                          if (subtitle != null) Padding(padding: const EdgeInsets.only(top: 1), child: subtitle!),
                         ],
                       ),
-                      if (subtitle != null) Padding(padding: const EdgeInsets.only(top: 2), child: subtitle!),
-                    ],
+                    ),
                   ),
-                ),
-                ...actions,
-              ],
+                  ...actions,
+                ],
+              ),
             ),
           ),
         ),
@@ -317,8 +448,8 @@ class PaperlyFlowHeader extends StatelessWidget implements PreferredSizeWidget {
 
 /// Stylised page thumbnail from Stitch: tinted top band, text lines, "PDF" footer label.
 /// Used as placeholder until (or instead of) a real rendered page.
-class PaperlyThumbPlaceholder extends StatelessWidget {
-  const PaperlyThumbPlaceholder({super.key, this.accent, this.width = 56, this.height = 64, this.label = 'PDF'});
+class PdfNovaThumbPlaceholder extends StatelessWidget {
+  const PdfNovaThumbPlaceholder({super.key, this.accent, this.width = 56, this.height = 64, this.label = 'PDF'});
   final Color? accent;
   final double width;
   final double height;
@@ -361,8 +492,8 @@ class PaperlyThumbPlaceholder extends StatelessWidget {
 }
 
 /// Document list row: thumbnail • title • meta • tags • star • more.
-class PaperlyDocumentRow extends StatelessWidget {
-  const PaperlyDocumentRow({
+class PdfNovaDocumentRow extends StatelessWidget {
+  const PdfNovaDocumentRow({
     super.key,
     required this.title,
     required this.meta,
@@ -393,7 +524,7 @@ class PaperlyDocumentRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.pc;
-    return PaperlyCard(
+    return PdfNovaCard(
       onTap: onTap,
       onLongPress: onLongPress,
       selected: selected,
@@ -428,14 +559,14 @@ class PaperlyDocumentRow extends StatelessWidget {
             ),
           ),
           if (onFavorite != null)
-            PaperlyIconButton(
+            PdfNovaIconButton(
               icon: favorite ? Icons.star_rounded : Icons.star_outline_rounded,
               tooltip: favoriteTooltip,
               color: favorite ? c.warning : c.textTertiary,
               onPressed: onFavorite,
               size: 40,
             ),
-          if (onMore != null) PaperlyIconButton(icon: Icons.more_vert_rounded, tooltip: moreTooltip, onPressed: onMore, size: 40),
+          if (onMore != null) PdfNovaIconButton(icon: Icons.more_vert_rounded, tooltip: moreTooltip, onPressed: onMore, size: 40),
         ],
       ),
     );
@@ -443,8 +574,8 @@ class PaperlyDocumentRow extends StatelessWidget {
 }
 
 /// Grid card variant of a document (Files grid mode).
-class PaperlyDocumentCard extends StatelessWidget {
-  const PaperlyDocumentCard({
+class PdfNovaDocumentCard extends StatelessWidget {
+  const PdfNovaDocumentCard({
     super.key,
     required this.title,
     required this.meta,
@@ -469,7 +600,7 @@ class PaperlyDocumentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.pc;
-    return PaperlyCard(
+    return PdfNovaCard(
       onTap: onTap,
       onLongPress: onLongPress,
       selected: selected,
@@ -510,7 +641,7 @@ class PaperlyDocumentCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (onMore != null) PaperlyIconButton(icon: Icons.more_vert_rounded, tooltip: moreTooltip, onPressed: onMore, size: 36),
+              if (onMore != null) PdfNovaIconButton(icon: Icons.more_vert_rounded, tooltip: moreTooltip, onPressed: onMore, size: 36),
             ],
           ),
         ],
@@ -521,8 +652,8 @@ class PaperlyDocumentCard extends StatelessWidget {
 
 /// Tools-suite row: icon tile • title (+badge) • two-line description • info button. Tapping the row opens the
 /// tool; the info button (and long-press) explain it.
-class PaperlyToolRow extends StatelessWidget {
-  const PaperlyToolRow({
+class PdfNovaToolRow extends StatelessWidget {
+  const PdfNovaToolRow({
     super.key,
     required this.icon,
     required this.title,
@@ -551,14 +682,14 @@ class PaperlyToolRow extends StatelessWidget {
     final c = context.pc;
     return Opacity(
       opacity: enabled ? 1 : .5,
-      child: PaperlyCard(
+      child: PdfNovaCard(
         onTap: onTap,
         onLongPress: onInfo,
         semanticLabel: enabled ? '$title. $subtitle' : '$title. ${disabledReason ?? ''}',
         padding: EdgeInsets.fromLTRB(PSpace.md, 14, onInfo != null ? 4 : PSpace.md, 14),
         child: Row(
           children: [
-            PaperlyIconTile(icon: icon, color: color, size: 48),
+            PdfNovaIconTile(icon: icon, color: color, size: 48),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -596,7 +727,7 @@ class PaperlyToolRow extends StatelessWidget {
               // Its own node: TalkBack can reach "About …" separately from the row (which opens the tool).
               Semantics(
                 container: true,
-                child: PaperlyIconButton(icon: Icons.info_outline_rounded, tooltip: infoTooltip ?? title, onPressed: onInfo, color: c.textTertiary),
+                child: PdfNovaIconButton(icon: Icons.info_outline_rounded, tooltip: infoTooltip ?? title, onPressed: onInfo, color: c.textTertiary),
               )
             else
               Icon(Icons.chevron_right_rounded, color: c.disabled),
@@ -608,8 +739,8 @@ class PaperlyToolRow extends StatelessWidget {
 }
 
 /// Popular-tools grid card (Home): icon, badge and info button on top, then the title and a two-line description.
-class PaperlyToolCard extends StatelessWidget {
-  const PaperlyToolCard({super.key, required this.icon, required this.title, required this.subtitle, required this.color, this.badge, this.onTap, this.onInfo, this.infoTooltip});
+class PdfNovaToolCard extends StatelessWidget {
+  const PdfNovaToolCard({super.key, required this.icon, required this.title, required this.subtitle, required this.color, this.badge, this.onTap, this.onInfo, this.infoTooltip});
   final IconData icon;
   final String title;
   final String subtitle;
@@ -628,7 +759,8 @@ class PaperlyToolCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.pc;
-    return PaperlyCard(
+    return PdfNovaCard(
+      raised: true,
       onTap: onTap,
       onLongPress: onInfo,
       semanticLabel: '$title. $subtitle',
@@ -641,7 +773,7 @@ class PaperlyToolCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                PaperlyIconTile(icon: icon, color: color, size: 48),
+                PdfNovaIconTile(icon: icon, color: color, size: 48),
                 Expanded(
                   child: Align(
                     alignment: AlignmentDirectional.topEnd,
@@ -657,7 +789,7 @@ class PaperlyToolCard extends StatelessWidget {
                     offset: Offset(Directionality.of(context) == TextDirection.rtl ? -10 : 10, -10), // the 48 dp target reaches into the padding
                     child: Semantics(
                       container: true,
-                      child: PaperlyIconButton(icon: Icons.info_outline_rounded, tooltip: infoTooltip ?? title, onPressed: onInfo, color: c.textTertiary),
+                      child: PdfNovaIconButton(icon: Icons.info_outline_rounded, tooltip: infoTooltip ?? title, onPressed: onInfo, color: c.textTertiary),
                     ),
                   ),
               ],
@@ -685,8 +817,8 @@ class PaperlyToolCard extends StatelessWidget {
 
 /// Home Quick Actions card (2×2 grid): icon tile, title, one-line subtitle. [primary] = the emphasised Scan card,
 /// filled with the accent.
-class PaperlyActionCard extends StatelessWidget {
-  const PaperlyActionCard({super.key, required this.icon, required this.title, required this.subtitle, required this.onTap, this.primary = false});
+class PdfNovaActionCard extends StatelessWidget {
+  const PdfNovaActionCard({super.key, required this.icon, required this.title, required this.subtitle, required this.onTap, this.primary = false});
   final IconData icon;
   final String title;
   final String subtitle;
@@ -704,7 +836,7 @@ class PaperlyActionCard extends StatelessWidget {
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: lines,
-    )..layout(maxWidth: math.max(1, width - 26));
+    )..layout(maxWidth: math.max(1, width - 32)); // padding 26 + border 2, and a margin: a line too few overflows
     return 14 + 40 + 14 + measure(title, _title, 1).height + 2 + measure(subtitle, _subtitle, 2).height + 14 + 2;
   }
 
@@ -723,10 +855,10 @@ class PaperlyActionCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
           decoration: BoxDecoration(
             color: primary ? null : c.card,
-            gradient: primary ? LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c.brandStrong, c.brand]) : null,
+            gradient: primary ? LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c.brandStrong, Color.lerp(c.brandStrong, c.brandDeep, .6)!]) : null,
             borderRadius: BorderRadius.circular(PRadius.card + 2),
             border: primary ? null : Border.all(color: c.border),
-            boxShadow: primary ? PShadow.bloom(c) : PShadow.card(c),
+            boxShadow: primary ? PShadow.bloom(c) : PShadow.raised(c),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -739,9 +871,9 @@ class PaperlyActionCard extends StatelessWidget {
                 child: Icon(icon, size: 22, color: primary ? Colors.white : c.brand),
               ),
               const SizedBox(height: 14),
-              PaperlyFitText(title, style: _title.copyWith(color: fg)),
+              PdfNovaFitText(title, style: _title.copyWith(color: fg)),
               const SizedBox(height: 2),
-              PaperlyFitText(subtitle, maxLines: 2, style: _subtitle.copyWith(color: primary ? Colors.white.withValues(alpha: .78) : c.textSecondary)),
+              PdfNovaFitText(subtitle, maxLines: 2, style: _subtitle.copyWith(color: primary ? Colors.white.withValues(alpha: .78) : c.textSecondary)),
             ],
           ),
         ),
@@ -751,13 +883,13 @@ class PaperlyActionCard extends StatelessWidget {
 }
 
 /// Settings group card with dividers between children.
-class PaperlySettingsGroup extends StatelessWidget {
-  const PaperlySettingsGroup({super.key, required this.children});
+class PdfNovaSettingsGroup extends StatelessWidget {
+  const PdfNovaSettingsGroup({super.key, required this.children});
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    return PaperlyCard(
+    return PdfNovaCard(
       padding: EdgeInsets.zero,
       child: Column(
         children: [
@@ -768,8 +900,8 @@ class PaperlySettingsGroup extends StatelessWidget {
   }
 }
 
-class PaperlySettingsTile extends StatelessWidget {
-  const PaperlySettingsTile({super.key, required this.icon, required this.title, this.subtitle, this.trailing, this.onTap, this.iconColor, this.value});
+class PdfNovaSettingsTile extends StatelessWidget {
+  const PdfNovaSettingsTile({super.key, required this.icon, required this.title, this.subtitle, this.trailing, this.onTap, this.iconColor, this.value});
   final IconData icon;
   final String title;
   final String? subtitle;
@@ -805,14 +937,14 @@ class PaperlySettingsTile extends StatelessWidget {
               final stacked = value != null && w(value!, valueStyle) + 8 + side + w(title.split(' ').reduce((a, b) => a.length >= b.length ? a : b), PType.titleMd) * 1.6 > box.maxWidth;
               return Row(
                 children: [
-                  PaperlyIconTile(icon: icon, size: 36, color: iconColor ?? c.textSecondary, background: (iconColor ?? c.brand).withValues(alpha: .08)),
+                  PdfNovaIconTile(icon: icon, size: 36, color: iconColor ?? c.textSecondary, background: (iconColor ?? c.brand).withValues(alpha: .08)),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        PaperlyFitText(title, maxLines: 3, minScale: .85, style: PType.titleMd.copyWith(color: c.textPrimary)),
-                        if (subtitle != null) ...[const SizedBox(height: 2), PaperlyFitText(subtitle!, maxLines: 6, minScale: .9, style: PType.bodySm.copyWith(color: c.textSecondary))],
+                        PdfNovaFitText(title, maxLines: 3, minScale: .85, style: PType.titleMd.copyWith(color: c.textPrimary)),
+                        if (subtitle != null) ...[const SizedBox(height: 2), PdfNovaFitText(subtitle!, maxLines: 6, minScale: .9, style: PType.bodySm.copyWith(color: c.textSecondary))],
                         if (stacked) ...[
                           const SizedBox(height: 2),
                           Text(

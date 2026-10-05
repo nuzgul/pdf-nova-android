@@ -6,12 +6,12 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../config/app_config.dart';
-import '../errors/paperly_failure.dart';
+import '../errors/pdf_nova_failure.dart';
 import 'ai_prompts.dart';
 
 /// Sends one AI task (see ai_prompts.dart for the contract) and returns the decoded JSON object.
 abstract interface class AiTransport {
-  /// Shown in Settings / diagnostics: "Paperly Cloud", "Anthropic (developer key)", …
+  /// Shown in Settings / diagnostics: "PDF NOVA Cloud", "Anthropic (developer key)", …
   String get label;
   Future<Object?> send(String task, Map<String, Object?> payload);
 }
@@ -20,11 +20,11 @@ Future<http.Response> _post(http.Client c, Uri uri, Map<String, String> headers,
   try {
     return await c.post(uri, headers: {'content-type': 'application/json', ...headers}, body: jsonEncode(body)).timeout(timeout);
   } on SocketException {
-    throw const PaperlyFailure(FailureKind.networkUnavailable);
+    throw const PdfNovaFailure(FailureKind.networkUnavailable);
   } on TimeoutException {
-    throw const PaperlyFailure(FailureKind.networkUnavailable, detail: 'timeout');
+    throw const PdfNovaFailure(FailureKind.networkUnavailable, detail: 'timeout');
   } on http.ClientException {
-    throw const PaperlyFailure(FailureKind.networkUnavailable);
+    throw const PdfNovaFailure(FailureKind.networkUnavailable);
   }
 }
 
@@ -32,36 +32,41 @@ Object? _decode(String body, {String what = 'json'}) {
   try {
     return jsonDecode(body);
   } on FormatException {
-    throw PaperlyFailure(FailureKind.aiUnavailable, detail: 'bad $what');
+    throw PdfNovaFailure(FailureKind.aiUnavailable, detail: 'bad $what');
   }
 }
 
 /// Models sometimes wrap JSON in prose or fences; take the outermost object.
 Object? decodeModelJson(String text) {
   final start = text.indexOf('{'), end = text.lastIndexOf('}');
-  if (start < 0 || end <= start) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'no json object');
+  if (start < 0 || end <= start) throw const PdfNovaFailure(FailureKind.aiUnavailable, detail: 'no json object');
   return _decode(text.substring(start, end + 1), what: 'model json');
 }
 
-/// Production path: App → HTTPS → Paperly backend (holds the provider key) → model. See docs/CLOUD_SETUP.md.
+/// Production path: App → HTTPS → PDF NOVA backend (holds the provider key) → model. See docs/CLOUD_SETUP.md.
 class BackendTransport implements AiTransport {
-  BackendTransport(this.baseUrl, {http.Client? client, this.appVersion = ''}) : _client = client ?? http.Client();
+  BackendTransport(this.baseUrl, {http.Client? client, this.appVersion = '', this.retryDelay = const Duration(seconds: 1)}) : _client = client ?? http.Client();
   final String baseUrl;
   final String appVersion;
+  final Duration retryDelay;
   final http.Client _client;
 
   @override
-  String get label => 'Paperly Cloud';
+  String get label => 'PDF NOVA Cloud';
 
   @override
   Future<Object?> send(String task, Map<String, Object?> payload) async {
-    final res = await _post(_client, Uri.parse('$baseUrl/v1/ai/$task'), {
-      'x-paperly-client': 'android/$appVersion',
-      if (AppConfig.appToken.isNotEmpty) 'x-paperly-app-token': AppConfig.appToken,
-    }, payload);
-    if (res.statusCode == 429) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'rate limited');
-    if (res.statusCode == 413) throw const PaperlyFailure(FailureKind.fileTooLarge, detail: 'payload too large');
-    if (res.statusCode != 200) throw PaperlyFailure(FailureKind.aiUnavailable, detail: 'HTTP ${res.statusCode}');
+    Future<http.Response> post() =>
+        _post(_client, Uri.parse('$baseUrl/v1/ai/$task'), {'x-pdfnova-client': 'android/$appVersion', if (AppConfig.appToken.isNotEmpty) 'x-pdfnova-app-token': AppConfig.appToken}, payload);
+    var res = await post();
+    // The model occasionally fails one request (the backend answers 502 when its reply was not usable): one retry.
+    if (res.statusCode >= 502 && res.statusCode <= 504) {
+      await Future<void>.delayed(retryDelay);
+      res = await post();
+    }
+    if (res.statusCode == 429) throw const PdfNovaFailure(FailureKind.aiUnavailable, detail: 'rate limited');
+    if (res.statusCode == 413) throw const PdfNovaFailure(FailureKind.fileTooLarge, detail: 'payload too large');
+    if (res.statusCode != 200) throw PdfNovaFailure(FailureKind.aiUnavailable, detail: 'HTTP ${res.statusCode}');
     return _decode(res.body);
   }
 }
@@ -69,13 +74,13 @@ class BackendTransport implements AiTransport {
 enum DevAiVendor { anthropic, openai, gemini }
 
 /// ⚠ DEVELOPMENT ONLY — INSECURE FOR PRODUCTION. Calls a model vendor directly with a key passed at build time:
-///   flutter run --dart-define=PAPERLY_DEV_AI_PROVIDER=anthropic --dart-define=PAPERLY_DEV_AI_KEY=…
+///   flutter run --dart-define=PDFNOVA_DEV_AI_PROVIDER=anthropic --dart-define=PDFNOVA_DEV_AI_KEY=…
 /// Anything compiled into an APK can be extracted, so release builds ignore these defines entirely
 /// ([DevAiConfig] is a compile-time constant that is empty when kReleaseMode is true).
 abstract final class DevAiConfig {
-  static const key = kReleaseMode ? '' : String.fromEnvironment('PAPERLY_DEV_AI_KEY');
-  static const _vendor = kReleaseMode ? '' : String.fromEnvironment('PAPERLY_DEV_AI_PROVIDER', defaultValue: 'anthropic');
-  static const _model = kReleaseMode ? '' : String.fromEnvironment('PAPERLY_DEV_AI_MODEL');
+  static const key = kReleaseMode ? '' : String.fromEnvironment('PDFNOVA_DEV_AI_KEY');
+  static const _vendor = kReleaseMode ? '' : String.fromEnvironment('PDFNOVA_DEV_AI_PROVIDER', defaultValue: 'anthropic');
+  static const _model = kReleaseMode ? '' : String.fromEnvironment('PDFNOVA_DEV_AI_MODEL');
 
   static DevAiVendor get vendor => DevAiVendor.values.asNameMap()[_vendor] ?? DevAiVendor.anthropic;
   static String get model => _model.isNotEmpty
@@ -115,8 +120,8 @@ class DirectDevTransport implements AiTransport {
   }
 
   void _check(http.Response r) {
-    if (r.statusCode == 429) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'rate limited');
-    if (r.statusCode != 200) throw PaperlyFailure(FailureKind.aiUnavailable, detail: '${vendor.name} HTTP ${r.statusCode}');
+    if (r.statusCode == 429) throw const PdfNovaFailure(FailureKind.aiUnavailable, detail: 'rate limited');
+    if (r.statusCode != 200) throw PdfNovaFailure(FailureKind.aiUnavailable, detail: '${vendor.name} HTTP ${r.statusCode}');
   }
 
   /// Claude Messages API over raw HTTP (Dart has no official Anthropic SDK). Refusals are routed server-side to
@@ -139,8 +144,8 @@ class DirectDevTransport implements AiTransport {
     );
     _check(r);
     final m = _decode(r.body);
-    if (m is! Map) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'anthropic shape');
-    if (m['stop_reason'] == 'refusal') throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'refusal');
+    if (m is! Map) throw const PdfNovaFailure(FailureKind.aiUnavailable, detail: 'anthropic shape');
+    if (m['stop_reason'] == 'refusal') throw const PdfNovaFailure(FailureKind.aiUnavailable, detail: 'refusal');
     return [
       for (final b in (m['content'] as List?) ?? const [])
         if (b is Map && b['type'] == 'text') b['text'] as String,
@@ -164,7 +169,7 @@ class DirectDevTransport implements AiTransport {
     _check(r);
     final m = _decode(r.body);
     final content = m is Map ? ((m['choices'] as List?)?.firstOrNull as Map?)?['message']?['content'] : null;
-    if (content is! String) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'openai shape');
+    if (content is! String) throw const PdfNovaFailure(FailureKind.aiUnavailable, detail: 'openai shape');
     return content;
   }
 
@@ -195,7 +200,7 @@ class DirectDevTransport implements AiTransport {
     final m = _decode(r.body);
     final parts = m is Map ? ((((m['candidates'] as List?)?.firstOrNull as Map?)?['content'] as Map?)?['parts'] as List?) : null;
     final text = parts?.whereType<Map>().map((p) => p['text']).whereType<String>().join();
-    if (text == null || text.isEmpty) throw const PaperlyFailure(FailureKind.aiUnavailable, detail: 'gemini shape');
+    if (text == null || text.isEmpty) throw const PdfNovaFailure(FailureKind.aiUnavailable, detail: 'gemini shape');
     return text;
   }
 }

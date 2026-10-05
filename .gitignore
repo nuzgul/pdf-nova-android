@@ -48,7 +48,7 @@ app.*.map.json
 .widget_preview/
 test_assets/
 
-# Paperly local
+# PDF NOVA local
 /dist/
 .flutter_tool_state
 android/key.properties
@@ -73,3 +73,6 @@ android/build/
 *-credentials.json
 # release debug symbols (flutter build --split-debug-info)
 /build/symbols/
+
+# snapshot dev tool output
+test/tool/snap_*.png

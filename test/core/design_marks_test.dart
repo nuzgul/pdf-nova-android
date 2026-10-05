@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/pdf/sf_ops.dart';
+import 'package:pdf_nova/core/pdf/sf_ops.dart';
 
 void main() {
   test('page numbers honour start page, start number and formats', () {
@@ -14,5 +14,13 @@ void main() {
   test('stamp gets a border, watermark does not', () {
     expect(marksFor(const DesignSpec(kind: DesignKind.stamp, text: 'APPROVED'), 1, 1).single.border, isTrue);
     expect(marksFor(const DesignSpec(kind: DesignKind.watermark, text: 'DRAFT'), 1, 1).single.border, isFalse);
+  });
+
+  test('tiled watermark: 2 × 3 marks placed inside the page, only on chosen pages', () {
+    const s = DesignSpec(kind: DesignKind.watermark, text: 'DRAFT', tiled: true, pages: {2});
+    expect(marksFor(s, 1, 3), isEmpty);
+    final m = marksFor(s, 2, 3);
+    expect(m, hasLength(6));
+    expect(m.every((d) => d.at != null && d.at!.$1 > 0 && d.at!.$1 < 1 && d.at!.$2 > 0 && d.at!.$2 < 1), isTrue);
   });
 }

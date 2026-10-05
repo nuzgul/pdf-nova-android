@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior-y:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "primary-container": "#4f46e5", "surface-container-high": "#e2e7ff", "on-surface": "#131b2e", "surface-container-highest": "#dae2fd", "on-tertiary-fixed": "#002114", "tertiary-container": "#006e4c", "on-error": "#ffffff", "surface-container-lowest": "#ffffff", "primary": "#3525cd", "on-background": "#131b2e", "surface-bright": "#faf8ff", "tertiary-fixed": "#85f8c4", "surface-container": "#eaedff", "secondary-container": "#6860ef", "on-error-container": "#93000a", "secondary-fixed": "#e3dfff", "outline": "#777587", "tertiary-fixed-dim": "#68dba9", "surface": "#faf8ff", "on-tertiary": "#ffffff", "secondary-fixed-dim": "#c3c0ff", "error": "#ba1a1a", "on-tertiary-container": "#7df1bd", "on-primary-fixed-variant": "#3323cc", "on-surface-variant": "#464555", "inverse-primary": "#c3c0ff", "primary-fixed-dim": "#c3c0ff", "inverse-on-surface": "#eef0ff", "outline-variant": "#c7c4d8", "on-tertiary-fixed-variant": "#005137", "on-secondary-container": "#fffbff", "surface-dim": "#d2d9f4", "surface-tint": "#4d44e3", "tertiary": "#005338", "error-container": "#ffdad6", "surface-variant": "#dae2fd", "primary-fixed": "#e2dfff", "on-primary-container": "#dad7ff", "on-secondary": "#ffffff", "background": "#faf8ff", "on-secondary-fixed-variant": "#372abf", "inverse-surface": "#283044", "on-primary-fixed": "#0f0069", "on-secondary-fixed": "#100069", "surface-container-low": "#f2f3ff", "on-primary": "#ffffff", "secondary": "#4e45d5" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "margin-desktop": "2rem", "margin-tablet": "1.5rem", "space-2xs": "0.25rem", "gutter-tablet": "1.5rem", "space-2xl": "2rem", "space-md": "0.75rem", "space-xs": "0.375rem", "space-xl": "1.5rem", "space-lg": "1rem", "gutter-desktop": "1.5rem", "space-sm": "0.5rem", "gutter": "1rem", "margin": "1rem" }, fontFamily: { "headline-sm": ["Inter"], "headline-lg": ["Inter"], "label-md": ["Inter"], "body-lg": ["Inter"], "headline-md": ["Inter"], "body-md": ["Inter"], "headline-xl": ["Inter"], "section-header": ["Inter"], "headline-xl-mobile": ["Inter"], "label-sm": ["Inter"], "body-sm": ["Inter"], "title-md": ["Inter"], "title-sm": ["Inter"] }, fontSize: { "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "500" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400" }], "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "21px", "letterSpacing": "0", "fontWeight": "400" }], "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "section-header": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }], "headline-xl-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0", "fontWeight": "400" }], "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "title-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0", "fontWeight": "600" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface min-h-screen flex flex-col antialiased selection:bg-primary-fixed selection:text-on-primary-fixed"><header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-margin flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs min-w-0 flex-1"><button aria-label="Go back" class="min-w-[44px] min-h-[44px] -ml-space-xs flex items-center justify-center rounded-xl text-on-surface hover:bg-surface-container active:bg-surface-container-high transition-colors" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[22px]">arrow_back_ios_new</span></button><div class="flex flex-col min-w-0 pr-space-xs"><h1 class="font-title-md text-title-md text-on-surface truncate">PDF NOVA   Summarize Pdf (Ai Executive Brief &amp; Key Points)</h1><div class="flex items-center gap-space-2xs text-on-surface-variant font-label-sm text-label-sm"><span class="material-symbols-outlined text-[14px] text-primary-container">description</span><span class="truncate max-w-[140px]">PDF NOVA Workspace</span></div></div></div><div class="flex items-center gap-space-xs flex-shrink-0"><button aria-label="Document Information" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container active:bg-surface-container-high transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">info</span></button><button aria-label="More actions" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container active:bg-surface-container-high transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">more_vert</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm ml-space-2xs"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 w-full bg-surface pt-16 pb-safe px-margin flex flex-col"><div class="flex flex-col w-full pb-28">
+<!-- Telemetry & Document Status Panel -->
+<section class="w-full bg-surface-container-low rounded-xl p-space-md shadow-sm mb-space-md relative overflow-hidden">
+<div class="flex items-start justify-between gap-space-sm mb-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 rounded-lg bg-primary-container/10 flex items-center justify-center text-primary-container shrink-0">
+<span class="material-symbols-outlined text-[24px]">picture_as_pdf</span>
+</div>
+<div class="min-w-0">
+<h2 class="font-title-sm text-title-sm text-on-surface truncate">Q3_Global_Logistics_Operations_Report.pdf</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-space-2xs mt-0.5">
+<span>54 Pages</span>
+<span>•</span>
+<span>22.8 MB</span>
+<span>•</span>
+<span class="font-medium text-primary">Executive Report</span>
+</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold shrink-0">
+<span class="material-symbols-outlined text-[14px]">bolt</span>
+        Ready
+      </span>
+</div>
+<!-- Live Model Engine Badge & Micro Sparkline -->
+<div class="flex items-center justify-between pt-space-xs border-t border-outline-variant/30 text-on-surface-variant font-label-sm text-label-sm">
+<div class="flex items-center gap-1.5 text-tertiary">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span class="font-medium">On-Device Engine (Llama-3.2 3B)</span>
+</div>
+<span class="text-on-surface-variant/80 font-mono text-[10px]">Zero Cloud Leakage</span>
+</div>
+</section>
+<!-- Summary Mode Horizontal Selector Pills -->
+<section class="w-full mb-space-md">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant">Synthesis Mode</span>
+<span class="font-label-sm text-label-sm text-primary font-medium flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[14px]">tune</span> Custom Presets
+      </span>
+</div>
+<div class="flex items-center gap-space-xs overflow-x-auto pb-1 -mx-margin px-margin no-scrollbar" id="modePillGroup">
+<button class="mode-pill shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-on-primary font-label-md text-label-md shadow-sm transition-all" data-mode="exec" type="button">
+<span class="material-symbols-outlined text-[16px]">summarize</span>
+        Executive Brief (1-Min)
+      </button>
+<button class="mode-pill shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-all" data-mode="bullets" type="button">
+<span class="material-symbols-outlined text-[16px]">checklist</span>
+        Bullet Points &amp; Actions
+      </button>
+<button class="mode-pill shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-all" data-mode="figures" type="button">
+<span class="material-symbols-outlined text-[16px]">query_stats</span>
+        Financials &amp; Audit
+      </button>
+<button class="mode-pill shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-all" data-mode="chapters" type="button">
+<span class="material-symbols-outlined text-[16px]">menu_book</span>
+        Chapter Breakdown
+      </button>
+</div>
+</section>
+<!-- Target Length Segmented Switcher -->
+<section class="w-full mb-space-lg">
+<div class="bg-surface-container-low p-1 rounded-xl flex items-center gap-1">
+<button class="length-pill flex-1 py-1.5 px-2 rounded-lg font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface text-center transition-all" data-length="concise" type="button">
+        Concise <span class="opacity-70">(250w)</span>
+</button>
+<button class="length-pill flex-1 py-1.5 px-2 rounded-lg bg-surface-container-lowest text-primary font-label-sm text-label-sm font-semibold shadow-xs text-center transition-all" data-length="balanced" type="button">
+        Balanced <span class="opacity-80">(600w)</span>
+</button>
+<button class="length-pill flex-1 py-1.5 px-2 rounded-lg font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface text-center transition-all" data-length="detailed" type="button">
+        Deep Dive <span class="opacity-70">(1.5kw)</span>
+</button>
+</div>
+</section>
+<!-- Main Generated Summary Card -->
+<article class="w-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm mb-space-md relative">
+<!-- Header of Summary Card -->
+<div class="flex items-start justify-between pb-space-sm border-b border-surface-container gap-2">
+<div>
+<div class="flex items-center gap-1.5 text-primary mb-0.5">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span class="font-section-header text-section-header uppercase tracking-wider">Verified Executive Summary</span>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface leading-tight">Strategic Highlights &amp; Operational Review</h3>
+</div>
+<span class="px-2 py-1 rounded bg-secondary-fixed/50 text-on-secondary-fixed-variant font-label-sm text-[10px] shrink-0 font-mono">
+        340ms • On-Device
+      </span>
+</div>
+<!-- Section 1: Core Operational Highlights -->
+<div class="py-space-md">
+<div class="flex items-center gap-1.5 mb-space-xs text-on-surface">
+<span class="material-symbols-outlined text-[18px] text-primary">insights</span>
+<h4 class="font-title-sm text-title-sm">Core Operational Highlights</h4>
+</div>
+<ul class="space-y-space-xs text-on-surface-variant font-body-md text-body-md">
+<li class="flex items-start gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0"></span>
+<p class="leading-snug">
+            Gross consolidated revenue increased <span class="font-semibold text-on-surface">+18.4% YoY</span> reaching <span class="font-semibold text-on-surface">$42.8M</span>, outpacing sector benchmark guidance by 310 bps.
+            <button class="citation-btn inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-semibold hover:bg-primary-container hover:text-on-primary transition-colors ml-1 align-baseline" data-page="4" type="button">
+<span>P. 4</span>
+<span class="material-symbols-outlined text-[12px]">north_east</span>
+</button>
+</p>
+</li>
+<li class="flex items-start gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0"></span>
+<p class="leading-snug">
+            Supply chain cycle duration compressed from <span class="font-semibold text-on-surface">14.2 days to 9.8 days</span> across Western EU freight corridors following automated cross-dock deployment.
+            <button class="citation-btn inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-semibold hover:bg-primary-container hover:text-on-primary transition-colors ml-1 align-baseline" data-page="12" type="button">
+<span>P. 12</span>
+<span class="material-symbols-outlined text-[12px]">north_east</span>
+</button>
+</p>
+</li>
+<li class="flex items-start gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0"></span>
+<p class="leading-snug">
+            Tier-1 carrier compliance rose to <span class="font-semibold text-on-surface">97.2%</span>, mitigating SLA penalties by $1.1M in carrier dispute concessions.
+            <button class="citation-btn inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-semibold hover:bg-primary-container hover:text-on-primary transition-colors ml-1 align-baseline" data-page="19" type="button">
+<span>P. 19</span>
+<span class="material-symbols-outlined text-[12px]">north_east</span>
+</button>
+</p>
+</li>
+</ul>
+</div>
+<!-- Section 2: Critical Dates & Milestones (Timeline layout) -->
+<div class="py-space-md border-t border-surface-container">
+<div class="flex items-center gap-1.5 mb-space-sm text-on-surface">
+<span class="material-symbols-outlined text-[18px] text-tertiary">calendar_clock</span>
+<h4 class="font-title-sm text-title-sm">Critical Dates &amp; Deadlines</h4>
+</div>
+<div class="space-y-2">
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="material-symbols-outlined text-primary text-[18px]">event</span>
+<div class="min-w-0">
+<p class="font-label-md text-label-md text-on-surface font-semibold truncate">Q4 Inventory Rebalance Sign-off</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Mandatory regional warehouse freeze</p>
+</div>
+</div>
+<div class="flex items-center gap-1.5 shrink-0 pl-2">
+<span class="font-mono text-label-sm text-primary font-bold">Oct 31, 2026</span>
+<button class="citation-btn inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-[11px]" data-page="28" type="button">
+              P. 28
+            </button>
+</div>
+</div>
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="material-symbols-outlined text-error text-[18px]">priority_high</span>
+<div class="min-w-0">
+<p class="font-label-md text-label-md text-on-surface font-semibold truncate">Vendor Contract Renegotiation Cutoff</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Top-3 maritime freight forwarders</p>
+</div>
+</div>
+<div class="flex items-center gap-1.5 shrink-0 pl-2">
+<span class="font-mono text-label-sm text-error font-bold">Nov 15, 2026</span>
+<button class="citation-btn inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-[11px]" data-page="35" type="button">
+              P. 35
+            </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 3: Financial Figures & Key Risks -->
+<div class="py-space-md border-t border-surface-container">
+<div class="flex items-center gap-1.5 mb-space-sm text-on-surface">
+<span class="material-symbols-outlined text-[18px] text-secondary">account_balance</span>
+<h4 class="font-title-sm text-title-sm">Financial Figures &amp; Key Exposures</h4>
+</div>
+<div class="grid grid-cols-2 gap-space-xs mb-space-sm">
+<div class="p-2.5 rounded-lg bg-surface-container-low flex flex-col justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">CapEx Allocated</span>
+<div class="flex items-baseline justify-between mt-1">
+<span class="font-headline-sm text-headline-sm text-on-surface">$12.5M</span>
+<span class="font-label-sm text-[11px] text-tertiary font-medium">On Track</span>
+</div>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-low flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Fuel Variance</span>
+<button class="citation-btn text-[10px] text-primary font-semibold" data-page="41" type="button">P. 41 ↗</button>
+</div>
+<div class="flex items-baseline justify-between mt-1">
+<span class="font-headline-sm text-headline-sm text-error">-$840K</span>
+<span class="font-label-sm text-[11px] text-error font-medium">Unhedged</span>
+</div>
+</div>
+</div>
+<div class="p-2.5 rounded-lg bg-error-container/40 text-on-surface">
+<div class="flex items-start gap-2">
+<span class="material-symbols-outlined text-error text-[18px] shrink-0 mt-0.5">warning</span>
+<p class="font-body-sm text-body-sm leading-tight text-on-surface-variant">
+<strong class="text-on-surface font-semibold">Bunker Fuel Surcharge Risk:</strong> Anticipated crude volatility in Rotterdam bunkering poses an unhedged $1.4M tail risk for Q4 voyages if Brent stays &gt; $88/bbl.
+          </p>
+</div>
+</div>
+</div>
+<!-- Verified Page Jump Citation Chips -->
+<div class="pt-space-md border-t border-surface-container">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant block mb-2">Source Document Pages</span>
+<div class="flex flex-wrap gap-1.5">
+<button class="citation-chip flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors" data-page="4" type="button">
+<span class="material-symbols-outlined text-[14px] text-primary">bookmark</span>
+          P. 4 Exec Summary
+        </button>
+<button class="citation-chip flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors" data-page="12" type="button">
+<span class="material-symbols-outlined text-[14px] text-primary">bookmark</span>
+          P. 12 Supply Chain
+        </button>
+<button class="citation-chip flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors" data-page="28" type="button">
+<span class="material-symbols-outlined text-[14px] text-primary">bookmark</span>
+          P. 28 Operations
+        </button>
+<button class="citation-chip flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors" data-page="41" type="button">
+<span class="material-symbols-outlined text-[14px] text-error">bookmark</span>
+          P. 41 Fuel Risk
+        </button>
+</div>
+</div>
+</article>
+<!-- Quick Action Toolbar -->
+<section class="grid grid-cols-4 gap-2 mb-space-lg">
+<button class="flex flex-col items-center justify-center p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface active:scale-95 transition-all text-center" id="copyBtn" type="button">
+<span class="material-symbols-outlined text-[20px] text-primary mb-1">content_copy</span>
+<span class="font-label-sm text-[11px] font-medium leading-none">Copy Text</span>
+</button>
+<button class="flex flex-col items-center justify-center p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface active:scale-95 transition-all text-center" id="listenBtn" type="button">
+<span class="material-symbols-outlined text-[20px] text-tertiary mb-1">volume_up</span>
+<span class="font-label-sm text-[11px] font-medium leading-none">Read Aloud</span>
+</button>
+<button class="flex flex-col items-center justify-center p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface active:scale-95 transition-all text-center" id="chatBtn" type="button">
+<span class="material-symbols-outlined text-[20px] text-secondary mb-1">forum</span>
+<span class="font-label-sm text-[11px] font-medium leading-none">Ask Copilot</span>
+</button>
+<button class="flex flex-col items-center justify-center p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface active:scale-95 transition-all text-center" id="shareBtn" type="button">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant mb-1">share</span>
+<span class="font-label-sm text-[11px] font-medium leading-none">Share</span>
+</button>
+</section>
+<!-- Feedback Toast Notification (Hidden by default) -->
+<div class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-inverse-surface text-inverse-on-surface px-4 py-2 rounded-full font-label-md text-label-md shadow-lg flex items-center gap-2 pointer-events-none opacity-0 transition-opacity duration-200" id="toastNotification">
+<span class="material-symbols-outlined text-[18px] text-tertiary-fixed">check_circle</span>
+<span id="toastMsg">Summary copied to clipboard</span>
+</div>
+<!-- Docked Bottom Floating Command Bar -->
+<div class="fixed bottom-0 left-0 right-0 z-40 bg-surface/90 backdrop-blur-xl border-t border-surface-container-high px-margin py-3 pb-safe flex items-center gap-space-sm">
+<button class="min-h-[44px] px-3.5 rounded-xl bg-surface-container text-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 hover:bg-surface-container-high active:scale-95 transition-all shrink-0" id="regenerateBtn" title="Regenerate with revised prompt" type="button">
+<span class="material-symbols-outlined text-[18px]">cached</span>
+<span>Regenerate</span>
+</button>
+<button class="min-h-[44px] flex-1 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-2 shadow-md hover:bg-primary-container active:scale-[0.98] transition-all" id="exportBtn" type="button">
+<span class="material-symbols-outlined text-[20px]">ios_share</span>
+<span>Save &amp; Export Brief</span>
+</button>
+</div>
+</div>
+<script>
+  (function() {
+    // Mode pill toggle interaction
+    const modePills = document.querySelectorAll('.mode-pill');
+    modePills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        modePills.forEach(p => {
+          p.classList.remove('bg-primary', 'text-on-primary', 'shadow-sm');
+          p.classList.add('bg-surface-container', 'text-on-surface');
+        });
+        pill.classList.remove('bg-surface-container', 'text-on-surface');
+        pill.classList.add('bg-primary', 'text-on-primary', 'shadow-sm');
+        triggerToast('Switched to ' + pill.textContent.trim());
+      });
+    });
+
+    // Length segment switcher
+    const lengthPills = document.querySelectorAll('.length-pill');
+    lengthPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        lengthPills.forEach(p => {
+          p.classList.remove('bg-surface-container-lowest', 'text-primary', 'font-semibold', 'shadow-xs');
+          p.classList.add('text-on-surface-variant');
+        });
+        pill.classList.remove('text-on-surface-variant');
+        pill.classList.add('bg-surface-container-lowest', 'text-primary', 'font-semibold', 'shadow-xs');
+        triggerToast('Target length set: ' + pill.textContent.trim());
+      });
+    });
+
+    // Toast helper
+    const toast = document.getElementById('toastNotification');
+    const toastMsg = document.getElementById('toastMsg');
+    let toastTimeout = null;
+
+    function triggerToast(text) {
+      if (!toast) return;
+      toastMsg.textContent = text;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2000);
+    }
+
+    // Copy action
+    const copyBtn = document.getElementById('copyBtn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        triggerToast('Executive Brief copied to clipboard');
+      });
+    }
+
+    // Audio readout simulation
+    const listenBtn = document.getElementById('listenBtn');
+    let isSpeaking = false;
+    if (listenBtn) {
+      listenBtn.addEventListener('click', () => {
+        isSpeaking = !isSpeaking;
+        listenBtn.querySelector('span:first-child').textContent = isSpeaking ? 'stop_circle' : 'volume_up';
+        listenBtn.querySelector('span:last-child').textContent = isSpeaking ? 'Playing...' : 'Read Aloud';
+        triggerToast(isSpeaking ? 'Reading executive brief aloud...' : 'Audio paused');
+      });
+    }
+
+    // Citations interactive jump
+    const citations = document.querySelectorAll('.citation-btn, .citation-chip');
+    citations.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const page = btn.getAttribute('data-page');
+        triggerToast('Navigating to PDF Page ' + page + '...');
+      });
+    });
+
+    // Regenerate action
+    const regenerateBtn = document.getElementById('regenerateBtn');
+    if (regenerateBtn) {
+      regenerateBtn.addEventListener('click', () => {
+        const icon = regenerateBtn.querySelector('.material-symbols-outlined');
+        icon.classList.add('animate-spin');
+        triggerToast('Re-synthesizing document brief...');
+        setTimeout(() => {
+          icon.classList.remove('animate-spin');
+          triggerToast('Brief updated in 312ms');
+        }, 1200);
+      });
+    }
+
+    // Export action
+    const exportBtn = document.getElementById('exportBtn');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', () => {
+        triggerToast('Preparing PDF Executive Summary export...');
+      });
+    }
+
+    // Chat Copilot action
+    const chatBtn = document.getElementById('chatBtn');
+    if (chatBtn) {
+      chatBtn.addEventListener('click', () => {
+        triggerToast('Opening Copilot conversation for Report Q3...');
+      });
+    }
+  })();
+</script></main></body></html>

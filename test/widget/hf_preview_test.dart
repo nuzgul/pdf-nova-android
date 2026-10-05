@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/design_system/design_system.dart';
-import 'package:paperly/core/pdf/header_footer.dart';
-import 'package:paperly/features/watermark/header_footer_screen.dart';
+import 'package:pdf_nova/core/design_system/design_system.dart';
+import 'package:pdf_nova/core/pdf/header_footer.dart';
+import 'package:pdf_nova/features/watermark/header_footer_screen.dart';
 import 'package:pdf/pdf.dart' show PdfPageFormat;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdfrx/pdfrx.dart';
@@ -22,7 +22,7 @@ void main() {
   tearDownAll(() => doc.dispose());
 
   Widget preview({required bool header, required bool focused}) => MaterialApp(
-    theme: buildPaperlyTheme(Brightness.light),
+    theme: buildPdfNovaTheme(Brightness.light),
     home: Scaffold(
       body: Align(
         alignment: Alignment.topLeft,

@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/ads/ad_provider.dart';
-import 'package:paperly/core/ads/monetization_coordinator.dart';
-import 'package:paperly/core/config/app_config.dart';
+import 'package:pdf_nova/core/ads/ad_provider.dart';
+import 'package:pdf_nova/core/ads/monetization_coordinator.dart';
+import 'package:pdf_nova/core/config/app_config.dart';
 
 void main() {
   late DateTime now;

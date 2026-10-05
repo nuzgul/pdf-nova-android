@@ -1,0 +1,345 @@
+import 'dart:io';
+import 'dart:isolate';
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' show Rect;
+
+import 'package:path/path.dart' as p;
+import 'package:uuid/uuid.dart';
+
+import '../errors/pdf_nova_failure.dart';
+import '../pdf/pdf_ops.dart';
+import '../pdf/pdfium_edit.dart';
+import 'ocr_service.dart';
+import 'searchable_pdf.dart' show ocrDpi;
+
+/// Editable OCR (Edit PDF → Edit Text → "Make text editable with OCR"): a scanned page's text recognised into
+/// [RecognizedLine]s the editor shows like existing text. Unlike the Searchable PDF tool (an invisible text layer added
+/// to every recognised page), nothing is written until a line is edited and saved; then only that line's box is
+/// covered with the sampled paper colour and the new words are written over it (see [PdfiumPage.applyRecognized]).
+
+/// The recognised lines of one page, and what read them.
+class RecognizedPage {
+  const RecognizedPage(this.pageIndex, this.lines, {required this.language, required this.engine});
+  final int pageIndex; // 0-based
+  final List<RecognizedLine> lines;
+  final String language; // as the engine reported it (en, fr, … | ar)
+  final String engine;
+}
+
+/// Recognition results for this app session, per document page, image DPI and language, so Edit Text never reads the
+/// same page twice (reopening the document, switching pages, or running OCR again on a wider scope).
+class EditableOcrCache {
+  // ponytail: unbounded for the session; a page is a few KB of text and boxes.
+  final _pages = <String, RecognizedPage>{};
+  final _languages = <String, OcrLanguage>{};
+  int hits = 0;
+
+  static String _key(String path, int page, double dpi, OcrLanguage lang) {
+    final st = File(path).statSync();
+    return '$path|${st.size}|${st.modified.microsecondsSinceEpoch}|$page|$dpi|${lang.name}';
+  }
+
+  RecognizedPage? get(String path, int page, double dpi, OcrLanguage lang) => _pages[_key(path, page, dpi, lang)];
+
+  void put(String path, double dpi, OcrLanguage lang, RecognizedPage page) {
+    _pages[_key(path, page.pageIndex, dpi, lang)] = page;
+    _languages[path] = lang;
+  }
+
+  /// The language last used to recognise [path] in this session (the editor's preselection), if any.
+  OcrLanguage? languageOf(String path) => _languages[path];
+}
+
+/// Recognises [pages] (0-based) of the PDF at [path] for editing: each page is rendered at [dpi] (long edge ≤ 4000 px),
+/// read by [service] in [language], and its lines turned into [RecognizedLine]s with their style estimated from the
+/// pixels ([recognizedLines]). Pages that already carry visible text are skipped (their text is edited directly), and
+/// pages in [cache] are not read again. [onProgress] gets (pages done, pages to read, page being read). Throws
+/// [FailureKind.cancelled] when [isCancelled] says so between pages; nothing else changes then.
+Future<Map<int, RecognizedPage>> recognizeForEdit(
+  String path,
+  List<int> pages, {
+  required OcrService service,
+  required OcrLanguage language,
+  required Directory workDir,
+  required EditableOcrCache cache,
+  String? password,
+  double dpi = ocrDpi,
+  void Function(int done, int total, int page)? onProgress,
+  bool Function()? isCancelled,
+}) async {
+  final withText = await pdfiumRead(
+    path,
+    password: password,
+    (e) => <int>{
+      for (final i in pages)
+        if (e.withPage(i, (p) => p.textObjects().any((o) => o.style.renderMode != 3 && o.text.trim().isNotEmpty))) i,
+    },
+  );
+  final todo = [
+    for (final i in pages)
+      if (!withText.contains(i)) i,
+  ];
+  final out = <int, RecognizedPage>{};
+  final hash = await service.cache.docHash(path);
+  final doc = await openForProcessing(path, password: password);
+  try {
+    for (final (n, i) in todo.indexed) {
+      if (isCancelled?.call() ?? false) throw const PdfNovaFailure(FailureKind.cancelled);
+      onProgress?.call(n, todo.length, i);
+      final hit = cache.get(path, i, dpi, language);
+      if (hit != null) {
+        cache.hits++;
+        out[i] = hit;
+        continue;
+      }
+      final page = doc.pages[i];
+      final at = math.min(dpi, 4000 / math.max(page.width, page.height) * 72);
+      final r = await renderPageBgra(page, at); // the style is estimated from these pixels, even for a cached reading
+      final k = page.width / r.width;
+      // A reading made by another tool (Searchable PDF, OCR Text, AI…) is reused, its boxes moved to this rendering.
+      final cached = service.cache.get(hash, i, language, dpi: dpi);
+      final OcrPage ocr;
+      if (cached != null) {
+        ocr = cached.ocr.scaled(cached.pxToPt / k);
+      } else {
+        final file = File(p.join(workDir.path, 'ocr_edit_${const Uuid().v4()}.jpg'));
+        await file.writeAsBytes(await encodeBgra(r.bgra, r.width, r.height, quality: 92));
+        try {
+          ocr = await service.recognize(file.path, language);
+        } finally {
+          if (await file.exists()) await file.delete();
+        }
+        service.cache.put(hash, i, language, (ocr: ocr, pxToPt: k, dpi: dpi, enhance: false));
+      }
+      if (isCancelled?.call() ?? false) throw const PdfNovaFailure(FailureKind.cancelled);
+      final bgra = r.bgra, w = r.width, h = r.height;
+      final lines = await Isolate.run(() => recognizedLines(ocr, k, bgra, w, h));
+      cache.put(path, dpi, language, out[i] = RecognizedPage(i, lines, language: ocr.language, engine: ocr.engine));
+    }
+    onProgress?.call(todo.length, todo.length, todo.isEmpty ? -1 : todo.last);
+    return out;
+  } finally {
+    await doc.dispose();
+  }
+}
+
+// x-height and cap height of the faces lines are written in (Adobe AFM / Noto metrics, per em).
+const _xHeight = {(false, false): .523, (false, true): .532, (true, false): .450, (true, true): .461};
+const _capHeight = {(false, false): .718, (false, true): .718, (true, false): .662, (true, true): .676};
+
+/// Ink extent of an Arabic line (OCR box height) per em of Noto Naskh: the box runs from the tallest letters (alif,
+/// lam) to the deepest descenders.
+const arabicBoxPerEm = 1.0;
+
+/// [ocr]'s lines as editable lines (SPEC 16), their style estimated from the page image [bgra] ([w]×[h] px, the
+/// image [ocr] read; [pxToPt] converts its pixels to view points):
+/// - baseline and size: the densest band of ink rows is the x-height of Latin text (the cap height of a line in
+///   capitals), its bottom the baseline; the size is the one at which the face the line is written in has that
+///   x-height (cap height). Arabic, which has no x-height, is sized from the box height ([arabicBoxPerEm]).
+/// - weight: the median thickness of vertical strokes per em (≥ 0.12 em is bold). Latin only; Arabic lines stay regular.
+/// - serif: stroke contrast. Serif text faces draw thin horizontals against thick stems (Times about 2.5 : 1), sans
+///   faces are close to monoline: measured with anti-aliasing at 150–300 DPI, Times reads 1.85–2.0 : 1, Helvetica
+///   1.25–1.35 : 1 (bold too), so a ratio ≥ 1.6 means serif.
+/// - colour: the median of the core ink pixels in the box; paper: the median of the brightest half of a ring around
+///   it (so a neighbouring line's ink does not tint it).
+/// - alignment: lines are grouped into paragraphs (same size, close line pitch, overlapping); the paragraph's aligned
+///   edge (left, right, centre) is each line's anchor. A paragraph is never one object: re-wrapped in a substitute
+///   face, it would reflow differently from the scan, so the line stays the editable unit.
+/// - order: the engine's reading order.
+/// Pure (no Flutter), so it runs on a background isolate.
+List<RecognizedLine> recognizedLines(OcrPage ocr, double pxToPt, Uint8List bgra, int w, int h) {
+  final pageW = w * pxToPt;
+  final out = <RecognizedLine>[];
+  for (final line in ocr.lines) {
+    final text = line.text.trim();
+    if (text.isEmpty || line.box.width < 2 || line.box.height < 2) continue;
+    final rtl = line.rtl || isArabicText(text);
+    final s = _inkStats(bgra, w, h, line.box);
+    final box = Rect.fromLTRB(line.box.left * pxToPt, line.box.top * pxToPt, line.box.right * pxToPt, line.box.bottom * pxToPt);
+    final letters = text.runes.map(String.fromCharCode).where((c) => c.toLowerCase() != c.toUpperCase()).toList();
+    final lower = letters.where((c) => c == c.toLowerCase()).length;
+    var size = rtl ? box.height / arabicBoxPerEm : box.height;
+    var serif = false, bold = false;
+    if (s != null) {
+      if (!rtl && s.band >= 4) {
+        serif = s.hStroke > 0 && s.stem / s.hStroke >= 1.6;
+        final small = letters.isEmpty || lower * 2 >= letters.length;
+        // Bold is decided at the regular size first; the size then uses the bold face's metrics.
+        final est = s.band * pxToPt / (small ? _xHeight : _capHeight)[(serif, false)]!;
+        bold = s.stem * pxToPt / est >= .12;
+        size = s.band * pxToPt / (small ? _xHeight : _capHeight)[(serif, bold)]!;
+        size = size.clamp(box.height * .5, box.height * 2.2).toDouble();
+      }
+    }
+    size = math.max(4, size);
+    final baseline = s == null || s.band < 2 ? box.bottom - (rtl ? box.height * .25 : 0) : s.baseline * pxToPt;
+    out.add(
+      RecognizedLine(
+        text: text,
+        box: box,
+        baseline: baseline.clamp(box.top, box.bottom).toDouble(),
+        size: size,
+        argb: s?.ink ?? 0xFF000000,
+        paper: s?.paper ?? 0xFFFFFFFF,
+        bold: bold,
+        serif: serif,
+        rtl: rtl,
+        align: rtl ? LineAlign.right : LineAlign.left,
+        order: out.length,
+      ),
+    );
+  }
+  return _aligned(out, pageW);
+}
+
+/// Each line's alignment from its paragraph (see [recognizedLines]).
+List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
+  final paras = <List<RecognizedLine>>[];
+  for (final l in lines) {
+    final prev = paras.isEmpty ? null : paras.last.last;
+    final same =
+        prev != null &&
+        prev.rtl == l.rtl &&
+        (l.size - prev.size).abs() <= .25 * math.max(l.size, prev.size) &&
+        l.box.top - prev.box.bottom <= prev.size * 1.0 &&
+        l.box.top >= prev.box.top + prev.box.height * .5 &&
+        math.min(l.box.right, prev.box.right) - math.max(l.box.left, prev.box.left) > .3 * math.min(l.box.width, prev.box.width);
+    same ? paras.last.add(l) : paras.add([l]);
+  }
+  LineAlign alignOf(List<RecognizedLine> para) {
+    final rtl = para.first.rtl;
+    if (para.length == 1) {
+      final b = para.first.box;
+      if ((b.center.dx - pageW / 2).abs() <= pageW * .03 && b.width < pageW * .75) return LineAlign.center;
+      if (!rtl && b.left > pageW * .5 && pageW - b.right < pageW * .15) return LineAlign.right;
+      return rtl ? LineAlign.right : LineAlign.left;
+    }
+    final tol = math.max(2.0, para.first.size * .6);
+    double spread(double Function(Rect) f) {
+      final v = para.map((l) => f(l.box));
+      return v.reduce(math.max) - v.reduce(math.min);
+    }
+
+    final left = spread((b) => b.left) <= tol, right = spread((b) => b.right) <= tol;
+    if (left && right) return rtl ? LineAlign.right : LineAlign.left; // justified: the start edge anchors
+    if (left) return LineAlign.left;
+    if (right) return LineAlign.right;
+    if (spread((b) => b.center.dx) <= tol) return LineAlign.center;
+    return rtl ? LineAlign.right : LineAlign.left;
+  }
+
+  return [
+    for (final para in paras)
+      for (final l in para)
+        RecognizedLine(text: l.text, box: l.box, baseline: l.baseline, size: l.size, argb: l.argb, paper: l.paper, bold: l.bold, serif: l.serif, rtl: l.rtl, align: alignOf(para), order: l.order),
+  ];
+}
+
+/// What the pixels of one line box say: [paper] and [ink] colours, the densest band of ink rows ([band] px tall,
+/// bottom row [baseline] + 1 in image px), the median [stem] (horizontal run) and [hStroke] (vertical run) thickness.
+/// Null when the box holds no contrast.
+({int paper, int ink, double band, double baseline, double stem, double hStroke})? _inkStats(Uint8List bgra, int w, int h, Rect r) {
+  final l = r.left.floor().clamp(0, w - 1), t = r.top.floor().clamp(0, h - 1);
+  final rr = r.right.ceil().clamp(l + 1, w), b = r.bottom.ceil().clamp(t + 1, h);
+  int lum(int o) => (bgra[o + 2] * 299 + bgra[o + 1] * 587 + bgra[o] * 114) ~/ 1000;
+  final bw = rr - l, bh = b - t;
+  final lums = Uint8List(bw * bh);
+  for (var y = 0; y < bh; y++) {
+    for (var x = 0; x < bw; x++) {
+      lums[y * bw + x] = lum(((t + y) * w + l + x) * 4);
+    }
+  }
+  final sorted = Uint8List.fromList(lums)..sort();
+  final inkL = sorted[(sorted.length * .05).floor()];
+  // Paper: the brightest half of a ring around the box (a neighbour's ink stays in the darker half).
+  final m = 2, ring = math.max(3, (bh * .3).round());
+  final ringPx = <int>[];
+  for (var y = math.max(0, t - m - ring); y < math.min(h, b + m + ring); y++) {
+    for (var x = math.max(0, l - m - ring); x < math.min(w, rr + m + ring); x++) {
+      if (x >= l - m && x < rr + m && y >= t - m && y < b + m) continue;
+      ringPx.add((y * w + x) * 4);
+    }
+  }
+  final paperPx = ringPx.isEmpty
+      ? [
+          for (var y = t; y < b; y++)
+            for (var x = l; x < rr; x++) (y * w + x) * 4,
+        ]
+      : ringPx;
+  paperPx.sort((a, c) => lum(c).compareTo(lum(a)));
+  final paper = _median(bgra, paperPx.sublist(0, math.max(1, paperPx.length ~/ 2)));
+  final paperL = _lum(paper);
+  final contrast = paperL - inkL;
+  if (contrast < 30) return null;
+  final thr = inkL + contrast * .5, core = inkL + contrast * .25;
+  final coreIdx = <int>[];
+  final rows = List<int>.filled(bh, 0);
+  for (var y = 0; y < bh; y++) {
+    for (var x = 0; x < bw; x++) {
+      final v = lums[y * bw + x];
+      if (v < thr) rows[y]++;
+      if (v <= core) coreIdx.add(((t + y) * w + l + x) * 4);
+    }
+  }
+  final ink = coreIdx.isEmpty ? 0xFF000000 : _median(bgra, coreIdx);
+  // Densest band: the longest run of rows at ≥ 40 % of the fullest row (one-row gaps bridged).
+  final maxRow = rows.reduce(math.max);
+  var bestStart = 0, bestLen = 0, start = -1, gap = 0;
+  for (var y = 0; y <= bh; y++) {
+    final dense = y < bh && rows[y] >= maxRow * .4;
+    if (dense) {
+      if (start < 0) start = y;
+      gap = 0;
+    } else if (start >= 0) {
+      if (y < bh && ++gap <= 1) continue;
+      final end = y - gap; // exclusive
+      if (end - start > bestLen) {
+        bestLen = end - start;
+        bestStart = start;
+      }
+      start = -1;
+      gap = 0;
+    }
+  }
+  // Stroke thickness: horizontal runs through the middle of the band (stems) and vertical runs across it (bars,
+  // bowls, serifs), the long runs (a bar read lengthwise, a stem read along its height) left out. A run's thickness is
+  // the ink coverage summed across it, anti-aliased edge pixels counting in part, so 1–2 px hairlines are told from
+  // 4–5 px stems at 300 DPI.
+  final runsH = <double>[], runsV = <double>[];
+  final edge = paperL - contrast * .1;
+  double cover(int v) => ((paperL - v) / contrast).clamp(0.0, 1.0);
+  void scan(int n, int Function(int) at, List<double> out, double maxLen) {
+    var len = 0;
+    var sum = 0.0;
+    for (var i = 0; i <= n; i++) {
+      final v = i < n ? at(i) : 255;
+      if (i < n && v < edge) {
+        len++;
+        sum += cover(v);
+      } else if (len > 0) {
+        if (sum >= .5 && sum <= maxLen) out.add(sum);
+        len = 0;
+        sum = 0;
+      }
+    }
+  }
+
+  final y0 = bestStart + bestLen ~/ 4, y1 = bestStart + (bestLen * 3) ~/ 4;
+  for (var y = y0; y <= y1 && y < bh; y++) {
+    scan(bw, (x) => lums[y * bw + x], runsH, bestLen * .6);
+  }
+  for (var x = 0; x < bw; x++) {
+    scan(math.min(bestLen, bh - bestStart), (i) => lums[(bestStart + i) * bw + x], runsV, bestLen * .45);
+  }
+  double med(List<double> v) => v.isEmpty ? 0 : (v..sort())[v.length ~/ 2];
+  return (paper: paper, ink: ink, band: bestLen.toDouble(), baseline: (t + bestStart + bestLen).toDouble(), stem: med(runsH), hStroke: med(runsV));
+}
+
+int _lum(int argb) => (((argb >> 16) & 0xFF) * 299 + ((argb >> 8) & 0xFF) * 587 + (argb & 0xFF) * 114) ~/ 1000;
+
+/// Per-channel median of the BGRA pixels at byte offsets [px], as opaque ARGB.
+int _median(Uint8List bgra, List<int> px) {
+  int ch(int c) => ([for (final o in px) bgra[o + c]]..sort())[px.length ~/ 2];
+  return 0xFF000000 | (ch(2) << 16) | (ch(1) << 8) | ch(0);
+}

@@ -2,22 +2,22 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/database/database.dart';
-import 'package:paperly/core/design_system/design_system.dart';
-import 'package:paperly/core/files/document_repository.dart';
-import 'package:paperly/core/security/app_lock.dart';
-import 'package:paperly/core/settings/app_settings.dart';
-import 'package:paperly/features/files/files_screen.dart';
-import 'package:paperly/features/files/quick_folders.dart';
-import 'package:paperly/features/home/home_screen.dart';
-import 'package:paperly/features/home/search_screen.dart';
-import 'package:paperly/features/settings/settings_screen.dart';
-import 'package:paperly/features/tools/tool_registry.dart';
+import 'package:pdf_nova/core/database/database.dart';
+import 'package:pdf_nova/core/design_system/design_system.dart';
+import 'package:pdf_nova/core/files/document_repository.dart';
+import 'package:pdf_nova/core/security/app_lock.dart';
+import 'package:pdf_nova/core/settings/app_settings.dart';
+import 'package:pdf_nova/features/files/files_screen.dart';
+import 'package:pdf_nova/features/files/quick_folders.dart';
+import 'package:pdf_nova/features/home/home_screen.dart';
+import 'package:pdf_nova/features/home/search_screen.dart';
+import 'package:pdf_nova/features/settings/settings_screen.dart';
+import 'package:pdf_nova/features/tools/tool_registry.dart';
 
 import 'screen_harness.dart';
 
 /// Library: a scan, a signed contract, a tax notice, a receipt; one user folder.
-Future<void> _library(PaperlyDatabase db, DocumentRepository repo) async {
+Future<void> _library(PdfNovaDatabase db, DocumentRepository repo) async {
   Future<void> doc(String name, SourceType type, {String? category}) async {
     final d = await repo.importFile((File('${Directory.systemTemp.createTempSync().path}/$name')..writeAsStringSync(name)), sourceType: type, dedupe: false);
     if (category != null) await repo.setCategory(d.id, category);
@@ -37,12 +37,12 @@ void main() {
     for (final g in ['Good morning', 'Good afternoon', 'Good evening']) {
       expect(find.text(g), findsNothing);
     }
-    final cards = t.widgetList<PaperlyActionCard>(find.byType(PaperlyActionCard)).toList();
+    final cards = t.widgetList<PdfNovaActionCard>(find.byType(PdfNovaActionCard)).toList();
     expect(cards.map((c) => c.title), ['Scan', 'Import PDF', 'Edit PDF', 'Tools Suite']);
     expect(cards.first.primary, isTrue, reason: 'Scan is the emphasised card');
     final utilities = allTools.where((x) => availabilityOf(x) == ToolAvailability.ready).length;
     expect(cards.last.subtitle, '$utilities utilities', reason: 'counted from the registry');
-    Offset at(String title) => t.getTopLeft(find.widgetWithText(PaperlyActionCard, title));
+    Offset at(String title) => t.getTopLeft(find.widgetWithText(PdfNovaActionCard, title));
     expect(at('Scan').dy, at('Import PDF').dy);
     expect(at('Edit PDF').dy, at('Tools Suite').dy);
     expect(at('Edit PDF').dy, greaterThan(at('Scan').dy));
@@ -53,7 +53,7 @@ void main() {
 
   testWidgets('Home: Ask your PDF offers nine AI actions in one horizontal row', (t) async {
     await pumpScreen(t, const HomeScreen());
-    final row = find.byType(PaperlyHScroll).first;
+    final row = find.byType(PdfNovaHScroll).first;
     for (final a in ['Ask PDF', 'Summarize', 'Translate', 'Tasks & Deadlines', 'AI Study', 'Ask Across PDFs', 'Key risks', 'Find dates', 'Find amounts']) {
       expect(
         find.descendant(of: row, matching: find.text(a)),
@@ -74,7 +74,7 @@ void main() {
     }
 
     await query('tax');
-    expect(find.widgetWithText(PaperlyCard, 'Tax & Fiscal'), findsWidgets, reason: 'quick folder');
+    expect(find.widgetWithText(PdfNovaCard, 'Tax & Fiscal'), findsWidgets, reason: 'quick folder');
     expect(find.text('Taxes 2025'), findsOneWidget, reason: 'user folder');
     expect(find.text('Avis impot 2025.txt'), findsOneWidget, reason: 'document by its category');
 
@@ -92,19 +92,19 @@ void main() {
     final names = [for (final f in QuickFolder.values) f.name];
     expect(names, ['receipts', 'tax', 'contracts', 'scans', 'signed', 'converted']);
     for (final (label, count) in [('All files', '4 files'), ('Receipts', '1 file'), ('Tax & Fiscal', '1 file'), ('Contracts', '1 file')]) {
-      final card = find.ancestor(of: find.text(label), matching: find.byType(PaperlyCard)).first;
+      final card = find.ancestor(of: find.text(label), matching: find.byType(PdfNovaCard)).first;
       expect(
         find.descendant(of: card, matching: find.text(count)),
         findsOneWidget,
         reason: label,
       );
     }
-    expect(t.getSize(find.ancestor(of: find.text('All files'), matching: find.byType(PaperlyCard)).first).width, lessThanOrEqualTo(120));
+    expect(t.getSize(find.ancestor(of: find.text('All files'), matching: find.byType(PdfNovaCard)).first).width, lessThanOrEqualTo(120));
     await t.tap(find.text('View all'));
     await t.pumpAndSettle();
     expect(find.text('All folders'), findsOneWidget);
     expect(find.text('Taxes 2025'), findsWidgets);
-    expect(find.widgetWithText(PaperlySecondaryButton, 'New folder'), findsOneWidget);
+    expect(find.widgetWithText(PdfNovaSecondaryButton, 'New folder'), findsOneWidget);
     await closeScreen(t);
   });
 
@@ -123,16 +123,16 @@ void main() {
   });
 
   testWidgets('Accent tint: choosing Emerald recolours the interface and is saved', (t) async {
-    final db = await pumpScreen(t, const SettingsScreen(), size: const Size(412, 2600));
-    expect(Theme.of(t.element(find.byType(SettingsScreen))).colorScheme.primary, PaperlyAccent.indigo.light.brandStrong);
+    final db = await pumpScreen(t, const SettingsScreen(), size: const Size(412, 6000));
+    expect(Theme.of(t.element(find.byType(SettingsScreen))).colorScheme.primary, PdfNovaAccent.crimson.light.brandStrong);
     await t.tap(find.bySemanticsLabel('Emerald'));
     await t.pump();
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await t.pump(const Duration(milliseconds: 400)); // the theme change animates
-    expect(Theme.of(t.element(find.byType(SettingsScreen))).extension<PaperlyColors>()!.brand, PaperlyAccent.emerald.light.brand);
+    expect(Theme.of(t.element(find.byType(SettingsScreen))).extension<PdfNovaColors>()!.brand, PdfNovaAccent.emerald.light.brand);
     final saved = await t.runAsync(() => SettingsRepository(db).load());
-    expect(saved!.accent, PaperlyAccent.emerald, reason: 'persisted for the next launch');
-    expect(AppSettings.fromMap(saved.toMap()).accent, PaperlyAccent.emerald);
+    expect(saved!.accent, PdfNovaAccent.emerald, reason: 'persisted for the next launch');
+    expect(AppSettings.fromMap(saved.toMap()).accent, PdfNovaAccent.emerald);
     await closeScreen(t);
   });
 
@@ -140,14 +140,14 @@ void main() {
     await pumpScreen(
       t,
       const SettingsScreen(),
-      size: const Size(412, 2600),
+      size: const Size(412, 6000),
       lock: FakeLock(supports: LockSupport.unavailable),
     );
     expect(find.textContaining('no biometric sensor and no screen lock'), findsOneWidget);
-    final sw = t.widget<Switch>(
+    final sw = t.widget<StitchToggle>(
       find.descendant(
-        of: find.ancestor(of: find.text('Biometric app lock'), matching: find.byType(PaperlySettingsTile)),
-        matching: find.byType(Switch),
+        of: find.ancestor(of: find.textContaining(RegExp(r'Biometric app\slock')), matching: find.byType(StitchRow)),
+        matching: find.byType(StitchToggle),
       ),
     );
     expect(sw.onChanged, isNull);
@@ -156,22 +156,22 @@ void main() {
 
   testWidgets('Biometric lock: turning it on first proves the unlock works', (t) async {
     final lock = FakeLock(passes: false);
-    final db = await pumpScreen(t, const SettingsScreen(), size: const Size(412, 2600), lock: lock);
-    final tile = find.ancestor(of: find.text('Biometric app lock'), matching: find.byType(PaperlySettingsTile));
-    await t.tap(find.descendant(of: tile, matching: find.byType(Switch)));
+    final db = await pumpScreen(t, const SettingsScreen(), size: const Size(412, 6000), lock: lock);
+    final tile = find.ancestor(of: find.textContaining(RegExp(r'Biometric app\slock')), matching: find.byType(StitchRow));
+    await t.tap(find.descendant(of: tile, matching: find.byType(StitchToggle)));
     await t.pump();
     expect(lock.prompts, 1);
     expect(
-      t.widget<Switch>(find.descendant(of: tile, matching: find.byType(Switch))).value,
+      t.widget<StitchToggle>(find.descendant(of: tile, matching: find.byType(StitchToggle))).value,
       isFalse,
       reason: 'failed check: stays off',
     );
     lock.passes = true;
-    await t.tap(find.descendant(of: tile, matching: find.byType(Switch)));
+    await t.tap(find.descendant(of: tile, matching: find.byType(StitchToggle)));
     await t.pump();
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await t.pump();
-    expect(t.widget<Switch>(find.descendant(of: tile, matching: find.byType(Switch))).value, isTrue);
+    expect(t.widget<StitchToggle>(find.descendant(of: tile, matching: find.byType(StitchToggle))).value, isTrue);
     expect((await t.runAsync(() => SettingsRepository(db).load()))!.appLock, isTrue);
     await closeScreen(t);
   });

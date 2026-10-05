@@ -11,6 +11,11 @@ import '../../core/utilities/l10n_x.dart';
 
 /// Manual perspective crop: drag the four corners; the page is rectified to that quadrilateral.
 /// Opens right after a capture or import with the detected corners, and from the review screen.
+/// A corner may go up to [overhang] past the photo's edge (a page cut off by the frame): its handle stays pinned
+/// at the border, the outline runs through the real point, and the warp fills the part nobody photographed with
+/// white. What Apply returns is exactly what [processScan] warps (it becomes [ScanEdit.quad]).
+const overhang = .15;
+
 class CropEditor extends StatefulWidget {
   const CropEditor({super.key, required this.photoPath, required this.initial, this.bend, this.options = DetectOptions.document});
   final String photoPath;
@@ -91,7 +96,7 @@ class _CropEditorState extends State<CropEditor> {
         _bend = d.bend;
       }
     });
-    if (d == null) showPaperlySnack(context, context.l10n.scanNoEdges);
+    if (d == null) showPdfNovaSnack(context, context.l10n.scanNoEdges);
   }
 
   @override
@@ -117,7 +122,8 @@ class _CropEditorState extends State<CropEditor> {
                       final fitted = applyBoxFit(BoxFit.contain, _imgSize!, Size(box.maxWidth - 32, box.maxHeight - 32));
                       final r = Alignment.center.inscribe(fitted.destination, Offset.zero & box.biggest);
                       Offset toPx(NPoint p) => Offset(r.left + p.x * r.width, r.top + p.y * r.height);
-                      NPoint toN(Offset o) => NPoint(((o.dx - r.left) / r.width).clamp(0, 1), ((o.dy - r.top) / r.height).clamp(0, 1));
+                      NPoint toN(Offset o) => NPoint(((o.dx - r.left) / r.width).clamp(-overhang, 1 + overhang), ((o.dy - r.top) / r.height).clamp(-overhang, 1 + overhang));
+                      NPoint pin(NPoint p) => NPoint(p.x.clamp(0, 1), p.y.clamp(0, 1)); // where the handle is drawn
                       return Stack(
                         children: [
                           Positioned.fromRect(
@@ -131,8 +137,8 @@ class _CropEditorState extends State<CropEditor> {
                           ),
                           for (var i = 0; i < 4; i++)
                             Positioned(
-                              left: toPx(_pts[i]).dx - 24,
-                              top: toPx(_pts[i]).dy - 24,
+                              left: toPx(pin(_pts[i])).dx - 24,
+                              top: toPx(pin(_pts[i])).dy - 24,
                               child: Semantics(
                                 label: l.scanCorner(i + 1),
                                 child: GestureDetector(
@@ -165,8 +171,8 @@ class _CropEditorState extends State<CropEditor> {
                           if (_dragging != null && _pixels != null)
                             Positioned(
                               top: 12,
-                              left: toPx(_pts[_dragging!]).dx < box.maxWidth / 2 ? null : 12,
-                              right: toPx(_pts[_dragging!]).dx < box.maxWidth / 2 ? 12 : null,
+                              left: toPx(pin(_pts[_dragging!])).dx < box.maxWidth / 2 ? null : 12,
+                              right: toPx(pin(_pts[_dragging!])).dx < box.maxWidth / 2 ? 12 : null,
                               child: CustomPaint(
                                 size: const Size.square(128),
                                 painter: _Loupe(_pixels!, point: _pts[_dragging!], prev: _pts[(_dragging! + 3) % 4], next: _pts[(_dragging! + 1) % 4], shown: r.size, color: c.brand),
@@ -202,7 +208,7 @@ class _CropEditorState extends State<CropEditor> {
                     ],
                   ),
                   const SizedBox(height: PSpace.sm),
-                  PaperlyPrimaryButton(
+                  PdfNovaPrimaryButton(
                     label: l.commonApply,
                     icon: Icons.check_rounded,
                     onPressed: valid

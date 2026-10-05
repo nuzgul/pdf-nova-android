@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/design_system/design_system.dart';
-import 'package:paperly/features/sign/sign_layout.dart';
-import 'package:paperly/features/sign/signature_capture.dart';
+import 'package:pdf_nova/core/design_system/design_system.dart';
+import 'package:pdf_nova/features/sign/sign_layout.dart';
+import 'package:pdf_nova/features/sign/signature_capture.dart';
 
 Widget _app(Widget child) => MaterialApp(
-  theme: buildPaperlyTheme(Brightness.light),
+  theme: buildPdfNovaTheme(Brightness.light),
   home: Scaffold(body: child),
 );
 

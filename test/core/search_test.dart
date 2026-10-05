@@ -1,10 +1,10 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/search/search_text.dart';
-import 'package:paperly/features/tools/tool_registry.dart';
-import 'package:paperly/features/tools/tool_search.dart';
-import 'package:paperly/l10n/generated/app_localizations.dart';
+import 'package:pdf_nova/core/search/search_text.dart';
+import 'package:pdf_nova/features/tools/tool_registry.dart';
+import 'package:pdf_nova/features/tools/tool_search.dart';
+import 'package:pdf_nova/l10n/generated/app_localizations.dart';
 
 void main() {
   final en = lookupAppLocalizations(const Locale('en'));

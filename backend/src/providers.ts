@@ -1,4 +1,4 @@
-// Model providers for the Paperly backend. The key lives only in this process's environment.
+// Model providers for the PDF NOVA backend. The key lives only in this process's environment.
 import type Anthropic from "@anthropic-ai/sdk";
 
 export class ModelRefusal extends Error {}

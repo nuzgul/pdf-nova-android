@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,7 +8,7 @@ import 'package:path/path.dart' as p;
 import '../../core/analytics/analytics.dart';
 import '../../core/database/database.dart';
 import '../../core/design_system/design_system.dart';
-import '../../core/errors/paperly_failure.dart';
+import '../../core/errors/pdf_nova_failure.dart';
 import '../../core/files/document_repository.dart';
 import '../../core/pdf/pdf_ops.dart';
 import '../../core/pdf/sf_ops.dart';
@@ -17,6 +18,55 @@ import '../../core/utilities/l10n_x.dart';
 import '../files/document_thumbnail.dart';
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
+
+/// What Compress writes: Light = lossless (text, pictures and links kept); Balanced / Maximum = every page
+/// re-rendered as a JPEG (150 dpi q70 / 100 dpi q50; text no longer selectable, said in the UI). Throws
+/// [FailureKind.notSmaller] when the result is not smaller than the original (the original is then kept).
+/// [onProgress] may throw to cancel between pages.
+Future<Uint8List> compressPdf(String path, CompressionLevel level, {String? password, bool stripMetadata = true, PageProgress? onProgress}) async {
+  final original = await File(path).length();
+  late final Uint8List out;
+  if (level == CompressionLevel.light) {
+    out = await _lossless(path, password: password, stripMetadata: stripMetadata);
+  } else {
+    final (dpi, q) = level == CompressionLevel.balanced ? (150.0, 70) : (100.0, 50);
+    final src = await openForProcessing(path, password: password);
+    try {
+      final n = src.pages.length;
+      out = await jpegPagesToPdf(n, (i) async {
+        onProgress?.call(i, n);
+        final page = src.pages[i];
+        final r = await renderPageBgra(page, dpi);
+        return (jpeg: await encodeBgra(r.bgra, r.width, r.height, quality: q), widthPt: page.width, heightPt: page.height);
+      }, onProgress: onProgress);
+    } finally {
+      await src.dispose();
+    }
+  }
+  if (out.length >= original) throw const PdfNovaFailure(FailureKind.notSmaller);
+  return out;
+}
+
+/// Light: the smaller of two lossless re-saves. Syncfusion keeps everything but never recompresses streams it
+/// loaded (alone it made every test file a little bigger); the PDFium rebuild Flate-compresses uncompressed streams
+/// and drops unused objects (5–12 % smaller on real files), but starts a new file, so it is used only for files
+/// without form fields or encryption, and the outline and document properties are copied back.
+Future<Uint8List> _lossless(String path, {String? password, required bool stripMetadata}) async {
+  final bytes = await File(path).readAsBytes();
+  var best = await recompressPdf(bytes, password: password, stripMetadata: stripMetadata);
+  if (password == null && (await readFormFields(bytes)).isEmpty) {
+    var rebuilt = await resavePdf(path);
+    final toc = await readToc(bytes);
+    if (toc.entries.isNotEmpty) rebuilt = await writeToc(rebuilt, toc.entries);
+    final meta = (await readMetadata(bytes)).fields;
+    final keep = {
+      for (final k in stripMetadata ? const ['title'] : const ['title', 'author', 'subject', 'keywords', 'creator', 'producer']) k: ?meta[k],
+    };
+    if (keep.isNotEmpty) rebuilt = await removeMetadata(rebuilt, fields: const {}, replace: keep);
+    if (rebuilt.length < best.length) best = rebuilt;
+  }
+  return best;
+}
 
 /// Stitch "Compress PDF". No estimates are shown up front — only real sizes after the file is written.
 class CompressScreen extends ConsumerStatefulWidget {
@@ -33,26 +83,8 @@ class _CompressScreenState extends ConsumerState<CompressScreen> {
 
   Future<ToolOutput> _run(Document doc, String? password, ToolProgress progress) async {
     final original = await File(doc.path).length();
-    late final List<int> out;
-    if (_level == CompressionLevel.light) {
-      progress.indeterminate(null);
-      out = await recompressPdf(await File(doc.path).readAsBytes(), password: password, stripMetadata: _stripMetadata);
-    } else {
-      final (dpi, q) = _level == CompressionLevel.balanced ? (150.0, 70) : (100.0, 50);
-      final src = await openForProcessing(doc.path, password: password);
-      try {
-        final n = src.pages.length;
-        out = await jpegPagesToPdf(n, (i) async {
-          progress.report(i, n);
-          final page = src.pages[i];
-          final r = await renderPageBgra(page, dpi);
-          return (jpeg: await encodeBgra(r.bgra, r.width, r.height, quality: q), widthPt: page.width, heightPt: page.height);
-        }, onProgress: (d, t) => progress.report(d, t));
-      } finally {
-        await src.dispose();
-      }
-    }
-    if (out.length >= original) throw const PaperlyFailure(FailureKind.notSmaller);
+    if (_level == CompressionLevel.light) progress.indeterminate(null);
+    final out = await compressPdf(doc.path, _level, password: password, stripMetadata: _stripMetadata, onProgress: (d, t) => progress.report(d, t));
     final base = p.basenameWithoutExtension(doc.displayName);
     return ToolOutput([
       ToolResultFile(name: '$base compressed.pdf', sourceType: SourceType.compressed, bytes: out),
@@ -72,12 +104,12 @@ class _CompressScreenState extends ConsumerState<CompressScreen> {
           title: l.toolCompress,
           analyticsEvent: AnalyticsEvent.compressionCompleted,
           actions: [
-            PaperlyIconButton(
+            PdfNovaIconButton(
               icon: Icons.info_outline_rounded,
               tooltip: l.compressAbout,
-              onPressed: () => showPaperlySheet<void>(
+              onPressed: () => showPdfNovaSheet<void>(
                 context,
-                builder: (ctx) => PaperlySheetBody(icon: Icons.info_outline_rounded, title: l.compressAbout, message: l.compressAboutBody),
+                builder: (ctx) => PdfNovaSheetBody(icon: Icons.info_outline_rounded, title: l.compressAbout, message: l.compressAboutBody),
               ),
             ),
           ],
@@ -88,7 +120,7 @@ class _CompressScreenState extends ConsumerState<CompressScreen> {
           body: ListView(
             padding: const EdgeInsets.all(PSpace.margin),
             children: [
-              PaperlyCard(
+              PdfNovaCard(
                 padding: const EdgeInsets.all(PSpace.md + 2),
                 child: Row(
                   children: [
@@ -116,7 +148,7 @@ class _CompressScreenState extends ConsumerState<CompressScreen> {
                             '${doc.pageCount == null ? '' : '${l.commonPages(doc.pageCount!)} • '}${l.compressOriginal(formatBytes(doc.sizeBytes))}',
                             style: PType.bodyMd.copyWith(color: c.textSecondary),
                           ),
-                          if (doc.encrypted) ...[const SizedBox(height: 4), PaperlyTag(l.tagEncrypted, icon: Icons.lock_outline_rounded, tone: TagTone.brand)],
+                          if (doc.encrypted) ...[const SizedBox(height: 4), PdfNovaTag(l.tagEncrypted, icon: Icons.lock_outline_rounded, tone: TagTone.brand)],
                         ],
                       ),
                     ),
@@ -124,7 +156,7 @@ class _CompressScreenState extends ConsumerState<CompressScreen> {
                 ),
               ),
               const SizedBox(height: PSpace.lg),
-              PaperlySectionHeader(title: l.compressMode, caps: true),
+              PdfNovaSectionHeader(title: l.compressMode, caps: true),
               for (final lv in CompressionLevel.values)
                 Padding(
                   padding: const EdgeInsets.only(bottom: PSpace.gutterSm),
@@ -166,7 +198,7 @@ class _CompressScreenState extends ConsumerState<CompressScreen> {
                   ),
                 ),
               const SizedBox(height: PSpace.md),
-              PaperlyCard(
+              PdfNovaCard(
                 padding: EdgeInsets.zero,
                 child: Column(
                   children: [
@@ -210,7 +242,7 @@ class _ModeCard extends StatelessWidget {
     return Semantics(
       selected: selected,
       inMutuallyExclusiveGroup: true,
-      child: PaperlyCard(
+      child: PdfNovaCard(
         onTap: onTap,
         selected: selected,
         color: selected ? c.aiTint : c.card,
@@ -237,7 +269,7 @@ class _ModeCard extends StatelessWidget {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(title, style: PType.headlineSm.copyWith(color: c.textPrimary)),
-                      PaperlyTag(tag, tone: tagTone),
+                      PdfNovaTag(tag, tone: tagTone),
                     ],
                   ),
                   const SizedBox(height: 6),
@@ -280,7 +312,7 @@ class CompressionResult extends StatelessWidget {
     final c = context.pc;
     final saved = original - compressed;
     final pct = original == 0 ? 0 : (saved * 100 / original);
-    return PaperlyCard(
+    return PdfNovaCard(
       color: c.container,
       padding: const EdgeInsets.all(PSpace.lg),
       child: Column(
@@ -298,7 +330,7 @@ class CompressionResult extends StatelessWidget {
               ),
               Text(formatBytes(compressed), style: PType.metric.copyWith(fontSize: 28, color: c.brand)),
               const Spacer(),
-              PaperlyTag(l.compressSavedPct(pct.round()), icon: Icons.eco_outlined, tone: TagTone.success, solid: true),
+              PdfNovaTag(l.compressSavedPct(pct.round()), icon: Icons.eco_outlined, tone: TagTone.success, solid: true),
             ],
           ),
           const SizedBox(height: PSpace.md),

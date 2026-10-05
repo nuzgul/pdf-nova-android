@@ -59,8 +59,8 @@ class _StateView extends StatelessWidget {
   }
 }
 
-class PaperlyEmptyState extends StatelessWidget {
-  const PaperlyEmptyState({super.key, required this.icon, required this.title, this.message, this.actions = const []});
+class PdfNovaEmptyState extends StatelessWidget {
+  const PdfNovaEmptyState({super.key, required this.icon, required this.title, this.message, this.actions = const []});
   final IconData icon;
   final String title;
   final String? message;
@@ -69,8 +69,8 @@ class PaperlyEmptyState extends StatelessWidget {
   Widget build(BuildContext context) => _StateView(icon: icon, color: context.pc.brand, title: title, message: message, actions: actions);
 }
 
-class PaperlyErrorState extends StatelessWidget {
-  const PaperlyErrorState({super.key, required this.title, this.message, this.actions = const [], this.icon = Icons.error_outline_rounded});
+class PdfNovaErrorState extends StatelessWidget {
+  const PdfNovaErrorState({super.key, required this.title, this.message, this.actions = const [], this.icon = Icons.error_outline_rounded});
   final String title;
   final String? message;
   final List<Widget> actions;
@@ -79,8 +79,8 @@ class PaperlyErrorState extends StatelessWidget {
   Widget build(BuildContext context) => _StateView(icon: icon, color: context.pc.error, title: title, message: message, actions: actions);
 }
 
-class PaperlySuccessState extends StatelessWidget {
-  const PaperlySuccessState({super.key, required this.title, this.message, this.actions = const [], this.details});
+class PdfNovaSuccessState extends StatelessWidget {
+  const PdfNovaSuccessState({super.key, required this.title, this.message, this.actions = const [], this.details});
   final String title;
   final String? message;
   final List<Widget> actions;
@@ -142,8 +142,8 @@ class PaperlySuccessState extends StatelessWidget {
 }
 
 /// Real progress: pass [fraction] only when measurable; otherwise indeterminate. Never invented.
-class PaperlyProgressView extends StatelessWidget {
-  const PaperlyProgressView({super.key, required this.title, this.detail, this.fraction, this.onCancel, this.cancelLabel});
+class PdfNovaProgressView extends StatelessWidget {
+  const PdfNovaProgressView({super.key, required this.title, this.detail, this.fraction, this.onCancel, this.cancelLabel});
   final String title;
   final String? detail; // e.g. "Processing page 18 of 74"
   final double? fraction;
@@ -196,7 +196,7 @@ class PaperlyProgressView extends StatelessWidget {
               ],
               if (onCancel != null) ...[
                 const SizedBox(height: PSpace.lg),
-                PaperlySecondaryButton(label: cancelLabel ?? MaterialLocalizations.of(context).cancelButtonLabel, onPressed: onCancel, expand: false),
+                PdfNovaSecondaryButton(label: cancelLabel ?? MaterialLocalizations.of(context).cancelButtonLabel, onPressed: onCancel, expand: false),
               ],
             ],
           ),
@@ -206,7 +206,7 @@ class PaperlyProgressView extends StatelessWidget {
   }
 }
 
-Future<T?> showPaperlySheet<T>(BuildContext context, {required WidgetBuilder builder, bool scrollControlled = true}) {
+Future<T?> showPdfNovaSheet<T>(BuildContext context, {required WidgetBuilder builder, bool scrollControlled = true}) {
   return showModalBottomSheet<T>(
     context: context,
     useRootNavigator: true, // above the tab bar
@@ -221,8 +221,8 @@ Future<T?> showPaperlySheet<T>(BuildContext context, {required WidgetBuilder bui
 }
 
 /// Standard sheet body: title, optional message, content, primary/secondary actions.
-class PaperlySheetBody extends StatelessWidget {
-  const PaperlySheetBody({super.key, required this.title, this.message, this.child, this.primary, this.secondary, this.icon, this.iconColor});
+class PdfNovaSheetBody extends StatelessWidget {
+  const PdfNovaSheetBody({super.key, required this.title, this.message, this.child, this.primary, this.secondary, this.icon, this.iconColor});
   final String title;
   final String? message;
   final Widget? child;
@@ -243,7 +243,7 @@ class PaperlySheetBody extends StatelessWidget {
           if (icon != null) ...[
             Align(
               alignment: Alignment.centerLeft,
-              child: PaperlyIconTile(icon: icon!, color: iconColor ?? c.brand, size: 52),
+              child: PdfNovaIconTile(icon: icon!, color: iconColor ?? c.brand, size: 52),
             ),
             const SizedBox(height: PSpace.md),
           ],
@@ -261,7 +261,7 @@ class PaperlySheetBody extends StatelessWidget {
   }
 }
 
-Future<bool> showPaperlyConfirm(
+Future<bool> showPdfNovaConfirm(
   BuildContext context, {
   required String title,
   required String message,
@@ -271,21 +271,21 @@ Future<bool> showPaperlyConfirm(
   IconData? icon,
 }) async {
   final c = context.pc;
-  final r = await showPaperlySheet<bool>(
+  final r = await showPdfNovaSheet<bool>(
     context,
-    builder: (ctx) => PaperlySheetBody(
+    builder: (ctx) => PdfNovaSheetBody(
       icon: icon ?? (destructive ? Icons.delete_outline_rounded : Icons.help_outline_rounded),
       iconColor: destructive ? c.error : c.brand,
       title: title,
       message: message,
-      primary: PaperlyPrimaryButton(label: confirmLabel, destructive: destructive, onPressed: () => Navigator.pop(ctx, true)),
-      secondary: PaperlySecondaryButton(label: cancelLabel ?? MaterialLocalizations.of(ctx).cancelButtonLabel, onPressed: () => Navigator.pop(ctx, false)),
+      primary: PdfNovaPrimaryButton(label: confirmLabel, destructive: destructive, onPressed: () => Navigator.pop(ctx, true)),
+      secondary: PdfNovaSecondaryButton(label: cancelLabel ?? MaterialLocalizations.of(ctx).cancelButtonLabel, onPressed: () => Navigator.pop(ctx, false)),
     ),
   );
   return r ?? false;
 }
 
-void showPaperlySnack(BuildContext context, String message, {String? actionLabel, VoidCallback? onAction}) {
+void showPdfNovaSnack(BuildContext context, String message, {String? actionLabel, VoidCallback? onAction}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(

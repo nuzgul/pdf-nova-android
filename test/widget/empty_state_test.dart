@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/design_system/design_system.dart';
+import 'package:pdf_nova/core/design_system/design_system.dart';
 
 void main() {
   testWidgets('empty-state action inside a scrolling tool body is visible and tappable', (t) async {
@@ -10,16 +10,16 @@ void main() {
     var taps = 0;
     await t.pumpWidget(
       MaterialApp(
-        theme: buildPaperlyTheme(Brightness.light),
+        theme: buildPdfNovaTheme(Brightness.light),
         home: Scaffold(
           body: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              PaperlyEmptyState(
+              PdfNovaEmptyState(
                 icon: Icons.add_photo_alternate_outlined,
                 title: 'Add images',
                 message: 'JPG, PNG and WEBP images become one page each.',
-                actions: [PaperlyPrimaryButton(label: 'Pick', expand: false, onPressed: () => taps++)],
+                actions: [PdfNovaPrimaryButton(label: 'Pick', expand: false, onPressed: () => taps++)],
               ),
               const SizedBox(height: 400, child: Placeholder()),
             ],

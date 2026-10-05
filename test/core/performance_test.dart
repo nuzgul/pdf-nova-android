@@ -1,11 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/ai/doc_index.dart';
-import 'package:paperly/core/ai/document_analyzer.dart';
-import 'package:paperly/core/ai/task_extractor.dart';
-import 'package:paperly/features/tools/tool_search.dart';
-import 'package:paperly/l10n/generated/app_localizations.dart';
+import 'package:pdf_nova/core/ai/doc_index.dart';
+import 'package:pdf_nova/core/ai/document_analyzer.dart';
+import 'package:pdf_nova/core/ai/task_extractor.dart';
+import 'package:pdf_nova/features/tools/tool_search.dart';
+import 'package:pdf_nova/l10n/generated/app_localizations.dart';
 import 'package:flutter/widgets.dart' show Locale;
 
 /// Regression budgets for the heavy pure-Dart paths on a 200-page document. Host (JIT) numbers; devices run AOT.

@@ -1,6 +1,6 @@
 # PDF → Word visual check (Windows + Microsoft Word)
 
-Compares a PDF page with what Word shows for Paperly's DOCX of it, without saving anything in Word.
+Compares a PDF page with what Word shows for PDF NOVA's DOCX of it, without saving anything in Word.
 
 1. Convert with the app's own converter on the PC (host PDFium): copy `convert_probe_test.dart.txt` to
    `scratch_tests/convert_probe_test.dart` (git-ignored) and run

@@ -4,7 +4,7 @@ import '../config/app_config.dart';
 import '../settings/app_settings.dart';
 import 'document_repository.dart' show SourceType;
 
-/// Subfolders of the user-visible storage folder (Documents/Paperly/…). Names are shown in file managers.
+/// Subfolders of the user-visible storage folder (Documents/PDF NOVA/…). Names are shown in file managers.
 enum OutputFolder {
   pdf('PDF'),
   scans('Scans'),
@@ -13,6 +13,7 @@ enum OutputFolder {
   powerPoint('PowerPoint'),
   csv('CSV'),
   images('Images'),
+  audio('Audio'),
   converted('Converted'),
   signed('Signed'),
   exports('Exports');
@@ -32,15 +33,16 @@ OutputFolder outputFolderFor(String fileName, SourceType source) {
     '.pptx' || '.ppt' || '.odp' => OutputFolder.powerPoint,
     '.csv' => OutputFolder.csv,
     '.jpg' || '.jpeg' || '.png' || '.webp' => OutputFolder.images,
+    '.mp3' => OutputFolder.audio,
     '.txt' || '.md' || '.html' || '.json' => OutputFolder.converted,
     _ => OutputFolder.exports,
   };
 }
 
-/// The folder a file is written to, relative to Documents (or to the picked folder): "Paperly/Scans" or "Scans".
+/// The folder a file is written to, relative to Documents (or to the picked folder): "PDF NOVA/Scans" or "Scans".
 String publishDir(AppSettings s, OutputFolder f) => s.saveTarget == SaveTarget.folder ? f.dirName : '${AppConfig.storageFolderName}/${f.dirName}';
 
-/// The save location as shown in Settings, e.g. "Documents/Paperly"; null = only inside the app.
+/// The save location as shown in Settings, e.g. "Documents/PDF NOVA"; null = only inside the app.
 String? saveLocationLabel(AppSettings s) => switch (s.saveTarget) {
   SaveTarget.documents => 'Documents/${AppConfig.storageFolderName}',
   SaveTarget.folder => s.saveFolderUri == null ? null : (s.saveFolderLabel ?? 'Folder'),

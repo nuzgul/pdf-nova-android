@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/conversion/pdf_layout.dart';
-import 'package:paperly/core/conversion/pdf_to_office.dart';
-import 'package:paperly/core/pdf/pdf_ops.dart';
+import 'package:pdf_nova/core/conversion/pdf_layout.dart';
+import 'package:pdf_nova/core/conversion/pdf_to_office.dart';
+import 'package:pdf_nova/core/pdf/pdf_ops.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 void main() {

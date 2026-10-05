@@ -1,14 +1,16 @@
 import 'dart:io';
 import 'dart:ui' show Rect;
 import 'dart:math' as math;
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 import 'package:pdfrx/pdfrx.dart';
 import 'package:uuid/uuid.dart';
 
-import '../errors/paperly_failure.dart';
+import '../errors/pdf_nova_failure.dart';
 import '../pdf/pdf_ops.dart';
 import '../pdf/pdfium_edit.dart';
 import '../pdf/table_extract.dart' show PositionedWord;
@@ -45,12 +47,13 @@ Future<List<String>> pageTextsWithOcr(
   void Function(int done, int total)? onText,
   void Function(int done, int total)? onOcr,
   bool Function()? isCancelled,
+  Set<int>? only, // 0-based pages to read; the others come back empty (nothing extracted or recognised)
 }) async {
   final doc = await openForProcessing(path, password: password);
   final texts = <String>[];
   try {
-    for (final page in doc.pages) {
-      texts.add(await pageText(page));
+    for (final (i, page) in doc.pages.indexed) {
+      texts.add(only == null || only.contains(i) ? await pageText(page) : '');
       onText?.call(texts.length, doc.pages.length);
     }
   } finally {
@@ -58,7 +61,7 @@ Future<List<String>> pageTextsWithOcr(
   }
   final scans = [
     for (final (i, t) in texts.indexed)
-      if (lacksText(t)) i,
+      if ((only == null || only.contains(i)) && lacksText(t)) i,
   ];
   if (ocr != null && scans.isNotEmpty) {
     for (final po in await ocr(path, scans, password: password, onProgress: onOcr, isCancelled: isCancelled)) {
@@ -74,7 +77,9 @@ Future<List<String>> pageTextsWithOcr(
 const realTextChars = 200;
 
 /// Renders and recognises pages. With [skipPagesWithText], pages that already carry a real text layer are skipped
-/// ([skipped]), and on pages with a little text only new words are kept.
+/// ([skipped]), and on pages with a little text only new words are kept. A page [service] has already read (same
+/// file content, language, at least [dpi]; with the contrast clean-up when [enhance] is true, without when false,
+/// either when null) is not read again ([OcrPageCache]).
 Future<({List<PageOcr> pages, int skipped})> ocrPdf(
   String path, {
   required OcrService service,
@@ -85,14 +90,17 @@ Future<({List<PageOcr> pages, int skipped})> ocrPdf(
   bool skipPagesWithText = true,
   void Function(int done, int total)? onProgress,
   bool Function()? isCancelled,
+  double dpi = ocrDpi,
+  bool? enhance,
 }) async {
+  final hash = await service.cache.docHash(path);
   final doc = await openForProcessing(path, password: password);
   final results = <PageOcr>[];
   var skipped = 0;
   try {
     final indices = onlyPages ?? [for (var i = 0; i < doc.pages.length; i++) i];
     for (final (n, i) in indices.indexed) {
-      if (isCancelled?.call() ?? false) throw const PaperlyFailure(FailureKind.cancelled);
+      if (isCancelled?.call() ?? false) throw const PdfNovaFailure(FailureKind.cancelled);
       onProgress?.call(n, indices.length);
       final page = doc.pages[i];
       final existing = skipPagesWithText ? await page.loadText() : null;
@@ -101,26 +109,30 @@ Future<({List<PageOcr> pages, int skipped})> ocrPdf(
         skipped++;
         continue;
       }
-      // 300 DPI, but cap the long edge so huge pages don't exhaust memory.
-      final dpi = math.min(ocrDpi, 4000 / math.max(page.width, page.height) * 72);
-      final r = await renderPageBgra(page, dpi);
-      final jpg = await encodeBgra(r.bgra, r.width, r.height, quality: 92);
-      final file = File(p.join(workDir.path, 'ocr_${const Uuid().v4()}.jpg'));
-      await file.writeAsBytes(jpg);
-      try {
-        var ocr = await service.recognize(file.path, language);
-        final pxToPt = page.width / r.width;
-        if (chars > 0) {
-          ocr = withoutWordsOn(ocr, [for (final c in existing!.charRects) c.toRect(page: page)], pxToPt);
-          if (ocr.isEmpty) {
-            skipped++; // everything readable is already in the text layer
-            continue;
-          }
+      var reading = service.cache.get(hash, i, language, dpi: dpi, enhance: enhance);
+      if (reading == null) {
+        // [dpi] (300 by default), but cap the long edge so huge pages don't exhaust memory.
+        final at = math.min(dpi, 4000 / math.max(page.width, page.height) * 72);
+        final r = await renderPageBgra(page, at);
+        final jpg = enhance ?? false ? await enhancedForOcr(r.bgra, r.width, r.height) : await encodeBgra(r.bgra, r.width, r.height, quality: 92);
+        final file = File(p.join(workDir.path, 'ocr_${const Uuid().v4()}.jpg'));
+        await file.writeAsBytes(jpg);
+        try {
+          reading = (ocr: await service.recognize(file.path, language), pxToPt: page.width / r.width, dpi: dpi, enhance: enhance ?? false);
+          service.cache.put(hash, i, language, reading);
+        } finally {
+          await file.delete();
         }
-        results.add(PageOcr(i, ocr, pxToPt));
-      } finally {
-        await file.delete();
       }
+      var ocr = reading.ocr;
+      if (chars > 0) {
+        ocr = withoutWordsOn(ocr, [for (final c in existing!.charRects) c.toRect(page: page)], reading.pxToPt);
+        if (ocr.isEmpty) {
+          skipped++; // everything readable is already in the text layer
+          continue;
+        }
+      }
+      results.add(PageOcr(i, ocr, reading.pxToPt));
     }
     onProgress?.call(indices.length, indices.length);
     return (pages: results, skipped: skipped);
@@ -154,8 +166,16 @@ Future<Uint8List> applyTextLayer(String path, List<PageOcr> pages, {String? pass
     for (final po in pages) {
       if (po.ocr.isEmpty) continue;
       e.withPage(po.pageIndex, (page) {
-        for (final w in po.words) {
-          page.addInvisibleText(searchableForm(w.text), page.rectFromView(w.box), arabic: isArabicText(w.text));
+        Rect pt(Rect r) => Rect.fromLTRB(r.left * po.pxToPt, r.top * po.pxToPt, r.right * po.pxToPt, r.bottom * po.pxToPt);
+        for (final l in po.ocr.lines) {
+          for (final (i, w) in l.words.indexed) {
+            // Every word but the line's last carries its space. Readers that infer spaces from gaps (PDFium: Chrome,
+            // Android viewers) ran tightly boxed OCR words together on copy ("dellariunione", "presentidiciotto").
+            // The box is still the word's own: a text object's bounds end at its last glyph, so the letters fill
+            // the word's box and the space falls just after it (before it, in a right-to-left run).
+            final text = searchableForm(w.text) + (i + 1 < l.words.length ? ' ' : '');
+            page.addInvisibleText(text, page.rectFromView(pt(w.box)), arabic: isArabicText(w.text));
+          }
         }
       });
     }
@@ -171,7 +191,14 @@ String searchableForm(String text) => text.replaceAllMapped(RegExp('[ﬀ-ﬆ]'),
 /// search, selection and copy use) must contain the recognised words, Arabic and Latin checked separately so one
 /// script can't hide the other failing. Throws [FailureKind.ocrFailed] if not; nothing is saved then.
 Future<void> verifySearchable(Uint8List pdf, List<PageOcr> pages, {String? password}) async {
+  final failed = await _unverified(pdf, pages, password: password);
+  if (failed.isNotEmpty) throw PdfNovaFailure(FailureKind.ocrFailed, detail: failed.values.first);
+}
+
+/// The pages of [pages] (by index) whose recognised words the text layer of [pdf] does not give back, with why.
+Future<Map<int, String>> _unverified(Uint8List pdf, List<PageOcr> pages, {String? password}) async {
   final doc = await PdfDocument.openData(pdf, passwordProvider: password == null ? null : () => password, firstAttemptByEmptyPassword: password == null);
+  final failed = <int, String>{};
   try {
     for (final po in pages.where((p) => !p.ocr.isEmpty)) {
       final text = (await pageText(doc.pages[po.pageIndex])).replaceAll(RegExp(r'\s+'), ' ');
@@ -181,13 +208,59 @@ Future<void> verifySearchable(Uint8List pdf, List<PageOcr> pages, {String? passw
         if (checked.isEmpty) continue;
         final sample = [for (var i = 0; i < checked.length; i += (checked.length / 40).ceil()) checked[i]];
         final found = sample.where(text.contains).length;
-        if (found < sample.length * .9) throw PaperlyFailure(FailureKind.ocrFailed, detail: 'verify p${po.pageIndex + 1} ${arabic ? 'ar' : 'latin'}: $found/${sample.length}');
+        if (found < sample.length * .9) failed[po.pageIndex] ??= 'verify p${po.pageIndex + 1} ${arabic ? 'ar' : 'latin'}: $found/${sample.length}';
       }
     }
+    return failed;
   } finally {
     await doc.dispose();
   }
 }
 
+/// Adds the text layer to [path] and checks it page by page. A page whose words cannot be read back from its layer
+/// (an engine's guess at handwriting, characters the layer can't carry) is left without a layer instead of costing
+/// every other page its own. Returns the PDF and the pages that are searchable; [FailureKind.ocrFailed] when none is.
+Future<({Uint8List pdf, List<PageOcr> pages})> searchableLayer(String path, List<PageOcr> pages, {String? password}) async {
+  final recognised = pages.where((p) => !p.ocr.isEmpty).toList();
+  var out = await applyTextLayer(path, recognised, password: password);
+  final bad = await _unverified(out, recognised, password: password);
+  if (bad.isEmpty) return (pdf: out, pages: recognised);
+  // On a failing page, keep the words its layer does give back (the page's real text) and drop the rest (the
+  // guesses: a stamp, a photo or handwriting read as words).
+  final doc = await PdfDocument.openData(out, passwordProvider: password == null ? null : () => password, firstAttemptByEmptyPassword: password == null);
+  final ok = <PageOcr>[];
+  try {
+    for (final po in recognised) {
+      if (!bad.containsKey(po.pageIndex)) {
+        ok.add(po);
+        continue;
+      }
+      final text = (await pageText(doc.pages[po.pageIndex])).replaceAll(RegExp(r'\s+'), ' ');
+      final lines = [
+        for (final l in po.ocr.lines)
+          if (l.words.where((w) => text.contains(searchableForm(w.text).trim())).toList() case final ws when ws.isNotEmpty)
+            OcrLine(ws.map((w) => w.text).join(' '), l.box, ws, rtl: l.rtl, confidence: l.confidence),
+      ];
+      final kept = PageOcr(po.pageIndex, OcrPage(lines, engine: po.ocr.engine, language: po.ocr.language), po.pxToPt);
+      if (kept.ocr.charCount >= 20) ok.add(kept);
+    }
+  } finally {
+    await doc.dispose();
+  }
+  if (ok.isEmpty) throw PdfNovaFailure(FailureKind.ocrFailed, detail: bad.values.first);
+  out = await applyTextLayer(path, ok, password: password);
+  await verifySearchable(out, ok, password: password);
+  return (pdf: out, pages: ok);
+}
+
 /// Characters the standard Helvetica of the text layer can carry (Latin-1 and the WinAnsi extras).
 bool _winAnsi(String s) => s.runes.every((r) => r < 0x80 || (r >= 0xA0 && r <= 0xFF) || '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ'.runes.contains(r));
+
+/// Grey, contrast-stretched JPEG for OCR ("contrast clean-up"): faint scans and coloured paper read better.
+Future<Uint8List> enhancedForOcr(Uint8List bgra, int width, int height) => Isolate.run(() {
+  final im = img.Image.fromBytes(width: width, height: height, bytes: bgra.buffer, order: img.ChannelOrder.bgra, numChannels: 4);
+  final g = img.grayscale(im.convert(numChannels: 3));
+  img.normalize(g, min: 0, max: 255);
+  img.adjustColor(g, contrast: 1.25);
+  return img.encodeJpg(g, quality: 92);
+});

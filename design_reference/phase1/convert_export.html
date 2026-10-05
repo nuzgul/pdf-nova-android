@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "outline": "#777587", "on-secondary-fixed": "#100069", "on-primary-fixed-variant": "#3323cc", "on-error-container": "#93000a", "secondary": "#4e45d5", "on-primary-fixed": "#0f0069", "outline-variant": "#c7c4d8", "primary-container": "#4f46e5", "on-surface": "#131b2e", "primary-fixed-dim": "#c3c0ff", "error": "#ba1a1a", "inverse-on-surface": "#eef0ff", "on-secondary-fixed-variant": "#372abf", "on-tertiary-fixed": "#002114", "surface": "#faf8ff", "on-secondary": "#ffffff", "on-tertiary-container": "#7df1bd", "on-tertiary": "#ffffff", "on-surface-variant": "#464555", "on-secondary-container": "#fffbff", "secondary-fixed-dim": "#c3c0ff", "secondary-container": "#6860ef", "on-primary-container": "#dad7ff", "background": "#faf8ff", "surface-container-lowest": "#ffffff", "surface-bright": "#faf8ff", "surface-tint": "#4d44e3", "on-tertiary-fixed-variant": "#005137", "surface-variant": "#dae2fd", "error-container": "#ffdad6", "tertiary": "#005338", "secondary-fixed": "#e3dfff", "surface-container": "#eaedff", "tertiary-fixed": "#85f8c4", "on-primary": "#ffffff", "primary": "#3525cd", "tertiary-fixed-dim": "#68dba9", "on-background": "#131b2e", "surface-container-low": "#f2f3ff", "on-error": "#ffffff", "surface-dim": "#d2d9f4", "inverse-surface": "#283044", "surface-container-high": "#e2e7ff", "surface-container-highest": "#dae2fd", "tertiary-container": "#006e4c", "inverse-primary": "#c3c0ff", "primary-fixed": "#e2dfff" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-2xl": "2rem", "space-lg": "1rem", "space-xs": "0.375rem", "gutter-tablet": "1.5rem", "space-md": "0.75rem", "gutter-desktop": "1.5rem", "gutter": "1rem", "space-sm": "0.5rem", "margin-tablet": "1.5rem", "space-2xs": "0.25rem", "space-xl": "1.5rem", "margin": "1rem", "margin-desktop": "2rem" }, "fontFamily": { "headline-xl": ["Inter"], "body-md": ["Inter"], "title-sm": ["Inter"], "label-md": ["Inter"], "label-sm": ["Inter"], "section-header": ["Inter"], "title-md": ["Inter"], "body-lg": ["Inter"], "headline-sm": ["Inter"], "headline-xl-mobile": ["Inter"], "headline-lg": ["Inter"], "body-sm": ["Inter"], "headline-md": ["Inter"] }, "fontSize": { "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "21px", "letterSpacing": "0", "fontWeight": "400" }], "title-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0", "fontWeight": "600" }], "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "500" }], "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "section-header": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400" }], "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-xl-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0", "fontWeight": "400" }], "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "600" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-screen antialiased"><header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-margin flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs"><button aria-label="Go back" class="w-11 h-11 flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-container-high transition-colors" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><div class="flex items-center gap-space-xs pl-space-2xs"><img alt="Brand logo. - Primary color: #4f46e5
+- Font: inter
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VL3nH8ZOkR9Uhb4QFAIAwKynvxQXfoyAZL-lr3Y1jLjjrS07zTFBDA3PNc9nSdzuCh80dDGs2s_75XoC-eLj5gPZ6vLIpmOwG7-8vhFNuerh3zwgn5t3qLXu6U8f6td8JyLMDc3TKhvZIyCbA8pGqDlYO8qJG7UPXvNDKRMpB0opEIluPRwC4Zp0ZRvUqysk8Ah3gpACRDP6oAKIYDQdpC87xeyiTDLtEOt8RyjwU9KaD4iLI_cYC8dA"/><h1 class="font-title-md text-title-md text-on-surface truncate max-w-[140px] sm:max-w-xs">Export &amp; Convert</h1></div></div><div class="flex items-center gap-space-2xs"><button aria-label="Document actions" class="w-11 h-11 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">more_vert</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-surface"><div class="flex flex-col w-full px-margin pb-24 gap-space-lg">
+<!-- Active Source Document Card -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden transition-all duration-200">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-start gap-space-sm min-w-0">
+<div class="w-12 h-12 rounded-lg bg-primary-fixed flex items-center justify-center flex-shrink-0 text-primary">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">picture_as_pdf</span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-space-2xs flex-wrap">
+<span class="bg-surface-container px-space-xs py-0.5 rounded-full font-label-sm text-label-sm text-primary font-semibold tracking-wide">PDF 1.7 Standard</span>
+<span class="bg-surface-container px-space-xs py-0.5 rounded-full font-label-sm text-label-sm text-tertiary font-semibold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[13px]">verified</span> Validated
+            </span>
+</div>
+<h2 class="font-title-md text-title-md text-on-surface truncate mt-1">Quarterly_Performance_Report.pdf</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1.5 mt-0.5">
+<span>38 pages</span>
+<span class="inline-block w-1 h-1 rounded-full bg-outline-variant"></span>
+<span>12.4 MB</span>
+<span class="inline-block w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="truncate">Vector text + high-res images</span>
+</p>
+</div>
+</div>
+<button class="text-primary hover:bg-surface-container-high px-space-xs py-1 rounded-lg font-label-md text-label-md flex items-center gap-1 transition-colors flex-shrink-0" type="button">
+<span class="material-symbols-outlined text-[18px]">sync_alt</span>
+<span>Change</span>
+</button>
+</div>
+</section>
+<!-- Segmented Conversion Direction Tabs -->
+<section class="w-full">
+<div class="bg-surface-container p-1 rounded-xl flex items-center">
+<button class="flex-1 py-2 rounded-lg font-label-md text-label-md text-center bg-surface-container-lowest text-primary shadow-sm font-semibold transition-all flex items-center justify-center gap-1.5" id="tab-pdf-to-others" type="button">
+<span class="material-symbols-outlined text-[18px]">transform</span>
+<span>PDF to Other Formats</span>
+</button>
+<button class="flex-1 py-2 rounded-lg font-label-md text-label-md text-center text-on-surface-variant hover:text-on-surface transition-all flex items-center justify-center gap-1.5" id="tab-others-to-pdf" type="button">
+<span class="material-symbols-outlined text-[18px]">note_add</span>
+<span>Documents to PDF</span>
+</button>
+</div>
+</section>
+<!-- Format Categories -->
+<div class="flex flex-col gap-space-lg">
+<!-- Group 1: Microsoft Office Formats -->
+<section class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between px-space-2xs">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant">Microsoft Office Formats</span>
+<span class="font-label-sm text-label-sm text-primary font-medium">Editable Worksheets</span>
+</div>
+<!-- Word Option (Checked) -->
+<label class="group relative flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-lowest shadow-sm cursor-pointer transition-all hover:bg-surface-container-low" data-format="docx">
+<input checked="" class="sr-only peer" name="target_format" type="radio" value="docx"/>
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center flex-shrink-0 text-primary group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-[24px]">description</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Word Document (.docx)</span>
+<span class="bg-surface-container-high text-primary px-space-xs py-0.5 rounded font-label-sm text-label-sm font-semibold">OCR Enhanced</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Fully editable dynamic layout, font synthesis &amp; preserved tables</p>
+</div>
+<div class="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors bg-primary text-on-primary">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</div>
+</label>
+<!-- Excel Option -->
+<label class="group relative flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-lowest shadow-sm cursor-pointer transition-all hover:bg-surface-container-low" data-format="xlsx">
+<input class="sr-only peer" name="target_format" type="radio" value="xlsx"/>
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center flex-shrink-0 text-tertiary group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-[24px]">table_chart</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Excel Spreadsheet (.xlsx)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Extract tabular grids, numerical column data &amp; multi-sheet structure</p>
+</div>
+<div class="w-5 h-5 rounded-full bg-surface-container-high flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors">
+<span class="material-symbols-outlined text-[14px] text-transparent">check</span>
+</div>
+</label>
+<!-- PowerPoint Option -->
+<label class="group relative flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-lowest shadow-sm cursor-pointer transition-all hover:bg-surface-container-low" data-format="pptx">
+<input class="sr-only peer" name="target_format" type="radio" value="pptx"/>
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center flex-shrink-0 text-secondary group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-[24px]">slideshow</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">PowerPoint Slides (.pptx)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Converts visual pages to editable canvas slides with vector shapes</p>
+</div>
+<div class="w-5 h-5 rounded-full bg-surface-container-high flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors">
+<span class="material-symbols-outlined text-[14px] text-transparent">check</span>
+</div>
+</label>
+</section>
+<!-- Group 2: Images & Graphics -->
+<section class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between px-space-2xs">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant">Images &amp; Graphics</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Page Rasterization</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm">
+<!-- PNG Card -->
+<label class="group relative flex flex-col p-space-md rounded-xl bg-surface-container-lowest shadow-sm cursor-pointer transition-all hover:bg-surface-container-low" data-format="png">
+<input class="sr-only peer" name="target_format" type="radio" value="png"/>
+<div class="flex items-center justify-between mb-2">
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-[20px]">image</span>
+</div>
+<div class="w-4 h-4 rounded-full bg-surface-container-high flex items-center justify-center">
+<span class="material-symbols-outlined text-[12px] text-transparent">check</span>
+</div>
+</div>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">PNG Images</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 line-clamp-2">Lossless fidelity, 300 DPI transparency</span>
+</label>
+<!-- JPG Card -->
+<label class="group relative flex flex-col p-space-md rounded-xl bg-surface-container-lowest shadow-sm cursor-pointer transition-all hover:bg-surface-container-low" data-format="jpg">
+<input class="sr-only peer" name="target_format" type="radio" value="jpg"/>
+<div class="flex items-center justify-between mb-2">
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-secondary group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-[20px]">photo_library</span>
+</div>
+<div class="w-4 h-4 rounded-full bg-surface-container-high flex items-center justify-center">
+<span class="material-symbols-outlined text-[12px] text-transparent">check</span>
+</div>
+</div>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">JPEG Gallery</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 line-clamp-2">Compressed bundle, photo-tuned ZIP pack</span>
+</label>
+</div>
+</section>
+<!-- Group 3: Archival & Raw Stream -->
+<section class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between px-space-2xs">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant">Archival &amp; Plain Text</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Compliance &amp; Data</span>
+</div>
+<!-- PDF/A Option -->
+<label class="group relative flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-lowest shadow-sm cursor-pointer transition-all hover:bg-surface-container-low" data-format="pdfa">
+<input class="sr-only peer" name="target_format" type="radio" value="pdfa"/>
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center flex-shrink-0 text-primary group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-[24px]">verified_user</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">PDF/A Preservation (.pdf)</span>
+<span class="bg-surface-container-high text-tertiary px-space-xs py-0.5 rounded font-label-sm text-label-sm font-semibold">ISO 19005</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Embeds fonts and color profiles for permanent institutional compliance</p>
+</div>
+<div class="w-5 h-5 rounded-full bg-surface-container-high flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors">
+<span class="material-symbols-outlined text-[14px] text-transparent">check</span>
+</div>
+</label>
+<!-- Plain Text Option -->
+<label class="group relative flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-lowest shadow-sm cursor-pointer transition-all hover:bg-surface-container-low" data-format="txt">
+<input class="sr-only peer" name="target_format" type="radio" value="txt"/>
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center flex-shrink-0 text-on-surface-variant group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-[24px]">text_fields</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Plain Text (.txt)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Raw UTF-8 structured text stream without stylistic overhead</p>
+</div>
+<div class="w-5 h-5 rounded-full bg-surface-container-high flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors">
+<span class="material-symbols-outlined text-[14px] text-transparent">check</span>
+</div>
+</label>
+</section>
+</div>
+<!-- Conversion Engine Fine-Tuning & Preferences -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">tune</span>
+<h3 class="font-title-md text-title-md text-on-surface font-semibold">Engine Settings</h3>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-semibold bg-surface-container px-space-xs py-0.5 rounded-full">v2.6 WASM</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<!-- OCR Switch -->
+<div class="flex items-center justify-between p-space-xs rounded-lg hover:bg-surface-container-low transition-colors">
+<div class="flex flex-col pr-space-sm">
+<span class="font-title-sm text-title-sm text-on-surface font-medium">OCR Text Recognition</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Neural on-device engine (99.4% accuracy, multi-lingual)</span>
+</div>
+<button aria-checked="true" class="w-12 h-6 bg-primary rounded-full relative p-0.5 transition-colors flex items-center flex-shrink-0 focus:outline-none" id="toggle-ocr" role="switch" type="button">
+<span class="w-5 h-5 bg-surface-container-lowest rounded-full shadow-sm transform translate-x-6 transition-transform block"></span>
+</button>
+</div>
+<!-- Layout Flow Switch -->
+<div class="flex items-center justify-between p-space-xs rounded-lg hover:bg-surface-container-low transition-colors">
+<div class="flex flex-col pr-space-sm">
+<span class="font-title-sm text-title-sm text-on-surface font-medium">Preserve Layout &amp; Natural Flow</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Synthesize continuous paragraphs instead of fixed boxes</span>
+</div>
+<button aria-checked="true" class="w-12 h-6 bg-primary rounded-full relative p-0.5 transition-colors flex items-center flex-shrink-0 focus:outline-none" id="toggle-flow" role="switch" type="button">
+<span class="w-5 h-5 bg-surface-container-lowest rounded-full shadow-sm transform translate-x-6 transition-transform block"></span>
+</button>
+</div>
+<!-- Quick Option Selectors (Page range & Resolution) -->
+<div class="grid grid-cols-2 gap-space-sm pt-space-xs">
+<div class="bg-surface-container-low p-space-xs rounded-lg flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-medium">Page Scope</span>
+<button class="flex items-center justify-between text-left font-label-md text-label-md text-on-surface font-semibold py-1" type="button">
+<span class="truncate">All Pages (1-38)</span>
+<span class="material-symbols-outlined text-[16px] text-primary">edit</span>
+</button>
+</div>
+<div class="bg-surface-container-low p-space-xs rounded-lg flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-medium">Raster Density</span>
+<button class="flex items-center justify-between text-left font-label-md text-label-md text-on-surface font-semibold py-1" type="button">
+<span>High (300 DPI)</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Local Safe Processing Badge & Footprint Estimate -->
+<section class="bg-surface-container rounded-xl p-space-md flex flex-col gap-space-xs">
+<div class="flex items-start gap-space-xs">
+<span class="material-symbols-outlined text-tertiary text-[20px] flex-shrink-0 mt-0.5">shield</span>
+<div class="flex-1">
+<h4 class="font-title-sm text-title-sm text-on-surface font-semibold">100% On-Device Processing</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Your documents stay private. Conversions run via client-side WebAssembly sandbox without cloud transmission.</p>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">data_usage</span>
+        Estimated output weight:
+      </span>
+<span class="font-semibold text-primary" id="output-size-pill">~4.2 MB (.docx)</span>
+</div>
+</section>
+<!-- Docked Bottom Floating Command Bar -->
+<div class="fixed bottom-0 left-0 right-0 p-margin bg-surface/90 backdrop-blur-md shadow-xl flex flex-col gap-1 z-40 max-w-screen-md mx-auto">
+<button class="w-full h-11 bg-primary hover:bg-secondary text-on-primary rounded-xl font-label-md text-label-md font-semibold flex items-center justify-center gap-space-xs shadow-md transition-all active:scale-[0.99]" id="execute-btn" type="button">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<span id="execute-label">Convert to Word (.docx)</span>
+</button>
+<div class="flex items-center justify-center gap-space-xs py-0.5">
+<span class="material-symbols-outlined text-primary text-[14px]">schedule</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Estimated runtime: ~4.0 seconds (WASM multithreaded)</span>
+</div>
+</div>
+</div>
+<script>
+  // Simple interactive radio state sync & format updater
+  const formatCards = document.querySelectorAll('[data-format]');
+  const executeLabel = document.getElementById('execute-label');
+  const outputSizePill = document.getElementById('output-size-pill');
+
+  const metaMapping = {
+    docx: { label: 'Convert to Word (.docx)', size: '~4.2 MB (.docx)' },
+    xlsx: { label: 'Convert to Excel (.xlsx)', size: '~1.8 MB (.xlsx)' },
+    pptx: { label: 'Convert to PowerPoint (.pptx)', size: '~8.9 MB (.pptx)' },
+    png:  { label: 'Export as High-Res PNGs', size: '~24.5 MB (ZIP)' },
+    jpg:  { label: 'Export as JPEG Gallery', size: '~9.1 MB (ZIP)' },
+    pdfa: { label: 'Preserve to PDF/A Archive', size: '~13.1 MB (.pdf)' },
+    txt:  { label: 'Extract Plain Text (.txt)', size: '~180 KB (.txt)' }
+  };
+
+  formatCards.forEach(card => {
+    card.addEventListener('click', () => {
+      const format = card.getAttribute('data-format');
+      const radio = card.querySelector('input[type="radio"]');
+      if (radio) radio.checked = true;
+
+      // Update appearance of all items
+      formatCards.forEach(c => {
+        const isCurrent = c === card;
+        const iconContainer = c.querySelector('.w-5, .w-4');
+        const icon = iconContainer ? iconContainer.querySelector('span') : null;
+        
+        if (isCurrent) {
+          iconContainer?.classList.remove('bg-surface-container-high');
+          iconContainer?.classList.add('bg-primary', 'text-on-primary');
+          icon?.classList.remove('text-transparent');
+          icon?.classList.add('text-on-primary');
+        } else {
+          iconContainer?.classList.remove('bg-primary', 'text-on-primary');
+          iconContainer?.classList.add('bg-surface-container-high');
+          icon?.classList.add('text-transparent');
+          icon?.classList.remove('text-on-primary');
+        }
+      });
+
+      if (metaMapping[format]) {
+        executeLabel.textContent = metaMapping[format].label;
+        outputSizePill.textContent = metaMapping[format].size;
+      }
+    });
+  });
+
+  // Switch Toggles Micro-interaction
+  function setupToggle(toggleId) {
+    const btn = document.getElementById(toggleId);
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const isChecked = btn.getAttribute('aria-checked') === 'true';
+      const next = !isChecked;
+      btn.setAttribute('aria-checked', String(next));
+      const dot = btn.firstElementChild;
+      if (next) {
+        btn.classList.remove('bg-outline-variant');
+        btn.classList.add('bg-primary');
+        dot.classList.remove('translate-x-0.5');
+        dot.classList.add('translate-x-6');
+      } else {
+        btn.classList.remove('bg-primary');
+        btn.classList.add('bg-outline-variant');
+        dot.classList.remove('translate-x-6');
+        dot.classList.add('translate-x-0.5');
+      }
+    });
+  }
+
+  setupToggle('toggle-ocr');
+  setupToggle('toggle-flow');
+
+  // Segmented Pill Direction Switcher Toggle
+  const tabPdfToOthers = document.getElementById('tab-pdf-to-others');
+  const tabOthersToPdf = document.getElementById('tab-others-to-pdf');
+
+  function setTab(active, inactive) {
+    active.classList.add('bg-surface-container-lowest', 'text-primary', 'shadow-sm', 'font-semibold');
+    active.classList.remove('text-on-surface-variant');
+    inactive.classList.remove('bg-surface-container-lowest', 'text-primary', 'shadow-sm', 'font-semibold');
+    inactive.classList.add('text-on-surface-variant');
+  }
+
+  tabPdfToOthers?.addEventListener('click', () => setTab(tabPdfToOthers, tabOthersToPdf));
+  tabOthersToPdf?.addEventListener('click', () => setTab(tabOthersToPdf, tabPdfToOthers));
+</script></main></body></html>

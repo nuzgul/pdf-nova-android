@@ -1,10 +1,10 @@
-# Paperly design system — "Luminous Utility" (Stitch asset 0d9828d0a9934c81a94082127f02343f)
+# PDF NOVA design system — "Luminous Utility" (Stitch asset 0d9828d0a9934c81a94082127f02343f)
 
 Retrieved with `stitch-api/list_design_systems(projectId=3398896760604376403)`. Implemented in
 `lib/core/design_system/tokens.dart` + `theme.dart`.
 
 ## Colors (light)
-| Token | Value | Paperly token |
+| Token | Value | PDF NOVA token |
 |---|---|---|
 | Canvas (Level 0) | `#FAF8FF` (screens) / `#F9FAFC` (spec prose) | `canvas` |
 | Card (Level 1) | `#FFFFFF` + 1px `rgba(15,23,42,.06)` | `card`, `border` |

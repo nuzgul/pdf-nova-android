@@ -5,14 +5,14 @@ import 'dart:ui' show Rect;
 
 import 'package:pdfrx/pdfrx.dart';
 
-import '../errors/paperly_failure.dart';
+import '../errors/pdf_nova_failure.dart';
 import '../ocr/searchable_pdf.dart';
 import '../pdf/pdf_ops.dart';
 import '../pdf/pdfium_edit.dart';
 import 'ooxml.dart';
 import 'pdf_layout.dart';
 
-typedef _RawText = (String text, Rect box, double size, bool bold, bool italic, String font, int argb);
+typedef _RawText = (String text, Rect box, double size, bool bold, bool italic, String font, int argb, double charSpacing);
 typedef _RawPage = ({List<_RawText> texts, List<({Rect box, Uint8List bgra, int w, int h})> images, List<LayoutShape> shapes});
 
 /// Text objects (and pictures) of pages [from]..[to). Top-level so the PDFium closure captures only plain values.
@@ -24,7 +24,20 @@ Future<List<_RawPage>> _readPages(String path, String? password, int from, int t
       e.withPage(
         i,
         (p) => (
-          texts: [for (final o in p.textRuns()) (o.text, p.rectToView(o.bounds), o.effectiveSize, o.traits.bold, o.traits.italic, officeFont(o.fontName, o.traits.family), o.argb)],
+          // Weight and slant: the font's traits, or its name when the descriptor's flags miss them.
+          texts: [
+            for (final o in p.textRuns())
+              (
+                o.text,
+                p.rectToView(o.bounds),
+                o.effectiveSize,
+                o.traits.bold || styleFromName(o.fontName).bold,
+                o.traits.italic || styleFromName(o.fontName).italic,
+                officeFont(o.fontName, o.traits.family),
+                o.argb,
+                o.charSpacing,
+              ),
+          ],
           images: images ? p.placedImages() : const <({Rect box, Uint8List bgra, int w, int h})>[],
           shapes: images ? p.vectorShapes().shapes : const <LayoutShape>[],
         ),
@@ -47,8 +60,9 @@ class PdfLayout {
   final double headerDistance, footerDistance;
 }
 
-Future<PdfLayout> readPdfLayout(File file, {String? password, ScanOcr? ocr, bool withImages = true, void Function(int done, int total)? onProgress}) async {
-  // withImages: false also skips turning unreadable pages into pictures (PowerPoint draws every page itself).
+/// [withImages]: read the pictures and shapes; [pagePictures]: a page with no readable text and no picture becomes a
+/// picture of itself (off for PowerPoint, which draws every page itself).
+Future<PdfLayout> readPdfLayout(File file, {String? password, ScanOcr? ocr, bool withImages = true, bool pagePictures = true, void Function(int done, int total)? onProgress}) async {
   final pdf = await openForProcessing(file.path, password: password);
   try {
     final n = pdf.pages.length;
@@ -58,7 +72,8 @@ Future<PdfLayout> readPdfLayout(File file, {String? password, ScanOcr? ocr, bool
       onProgress?.call(math.min(n, i + 8), n);
     }
     final pieces = <List<TextPiece>>[
-      for (final p in raw) [for (final (text, box, size, bold, italic, font, argb) in p.texts) TextPiece(text, box, size: size, bold: bold, italic: italic, font: font, argb: argb)],
+      for (final p in raw)
+        [for (final (text, box, size, bold, italic, font, argb, cs) in p.texts) TextPiece(text, box, size: size, bold: bold, italic: italic, font: font, argb: argb, charSpacing: cs)],
     ];
     final scanned = {
       for (var i = 0; i < n; i++)
@@ -82,7 +97,7 @@ Future<PdfLayout> readPdfLayout(File file, {String? password, ScanOcr? ocr, bool
         final png = await encodeBgra(im.bgra, im.w, im.h, png: true);
         images.add(LayoutImage(im.box, png, im.w, im.h, floating: background));
       }
-      if (withImages && !hasText && images.isEmpty) {
+      if (withImages && pagePictures && !hasText && images.isEmpty) {
         // Nothing readable: keep the page as a picture so the Word page isn't blank.
         final r = await renderPageBgra(pdf.pages[i], 150);
         images.add(LayoutImage(Rect.fromLTWH(0, 0, width, height), await encodeBgra(r.bgra, r.width, r.height, png: true), r.width, r.height));
@@ -117,7 +132,7 @@ Future<PdfLayout> readPdfLayout(File file, {String? password, ScanOcr? ocr, bool
 /// PDF → editable DOCX with the recovered layout.
 Future<Uint8List> pdfToDocx(File file, {String? password, ScanOcr? ocr, void Function(int, int)? onProgress, String title = ''}) async {
   final layout = await readPdfLayout(file, password: password, ocr: ocr, onProgress: onProgress);
-  if (layout.pages.every((p) => p.blocks.isEmpty)) throw const PaperlyFailure(FailureKind.noTextFound);
+  if (layout.pages.every((p) => p.blocks.isEmpty)) throw const PdfNovaFailure(FailureKind.noTextFound);
   return writeLayoutDocx(
     layout.pages,
     header: layout.header,
@@ -128,22 +143,18 @@ Future<Uint8List> pdfToDocx(File file, {String? password, ScanOcr? ocr, void Fun
   );
 }
 
-/// PDF → PPTX: each page's graphics as the slide background (text removed from it), its text as editable boxes.
-Future<Uint8List> pdfToPptx(File file, {String? password, void Function(int, int)? onProgress}) async {
-  final layout = await readPdfLayout(file, password: password, withImages: false);
+/// PDF → PPTX: each page's graphics as the slide background (text removed from it), its rectangles, rules and
+/// pictures as editable shapes over it, its text as editable boxes. Scanned pages are read with [ocr] (their text
+/// in boxes over the picture); without it they stay pictures.
+Future<Uint8List> pdfToPptx(File file, {String? password, ScanOcr? ocr, void Function(int, int)? onProgress}) async {
+  final layout = await readPdfLayout(file, password: password, ocr: ocr, pagePictures: false, onProgress: onProgress);
   final stripped = await pdfiumEdit(file.path, _stripAllText, password: password, removeSecurity: true);
   final pdf = await PdfDocument.openData(stripped);
   try {
-    final slides = <PptxPage>[];
+    final slides = <PptxSlide>[];
     for (final (i, page) in layout.pages.indexed) {
       final r = await renderPageBgra(pdf.pages[i], 144);
-      final scanned = layout.scanned.contains(i);
-      slides.add((
-        // A scanned page keeps its picture and gets no text boxes (they would double the text).
-        page: scanned ? LayoutPage(page.width, page.height, const [], const [], left: 0, top: 0, right: 0, bottom: 0) : page,
-        background: await encodeBgra(r.bgra, r.width, r.height, quality: 85),
-        jpeg: true,
-      ));
+      slides.add(PptxSlide(page, await encodeBgra(r.bgra, r.width, r.height, quality: 85), scanned: layout.scanned.contains(i)));
       onProgress?.call(i + 1, layout.pages.length);
     }
     return writeLayoutPptx(slides);

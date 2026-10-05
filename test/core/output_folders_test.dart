@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/config/app_config.dart';
-import 'package:paperly/core/files/document_repository.dart';
-import 'package:paperly/core/files/output_folders.dart';
-import 'package:paperly/core/settings/app_settings.dart';
+import 'package:pdf_nova/core/config/app_config.dart';
+import 'package:pdf_nova/core/files/document_repository.dart';
+import 'package:pdf_nova/core/files/output_folders.dart';
+import 'package:pdf_nova/core/settings/app_settings.dart';
 
 void main() {
   test('outputs are routed to their subfolder', () {
@@ -32,9 +32,9 @@ void main() {
   });
 
   test('default save location survives a settings round trip', () {
-    final s = const AppSettings().copyWith(saveTarget: SaveTarget.folder, saveFolderUri: () => 'content://t', saveFolderLabel: () => 'SD card/Scans', publishedFolder: 'Paperly');
+    final s = const AppSettings().copyWith(saveTarget: SaveTarget.folder, saveFolderUri: () => 'content://t', saveFolderLabel: () => 'SD card/Scans', publishedFolder: 'PDF NOVA');
     final back = AppSettings.fromMap(s.toMap());
-    expect((back.saveTarget, back.saveFolderUri, back.saveFolderLabel, back.publishedFolder), (SaveTarget.folder, 'content://t', 'SD card/Scans', 'Paperly'));
+    expect((back.saveTarget, back.saveFolderUri, back.saveFolderLabel, back.publishedFolder), (SaveTarget.folder, 'content://t', 'SD card/Scans', 'PDF NOVA'));
     expect(AppSettings.fromMap(const {}).saveTarget, SaveTarget.documents);
   });
 

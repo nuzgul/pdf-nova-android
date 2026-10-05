@@ -11,8 +11,8 @@ import '../features/ads/compact_ad_panel.dart';
 
 /// Home / Files / Tools / Settings. Phones: frosted bottom dock (Stitch). ≥840dp: navigation rail
 /// so the bar never stretches across a tablet.
-class PaperlyShell extends ConsumerWidget {
-  const PaperlyShell({super.key, required this.navigationShell});
+class PdfNovaShell extends ConsumerWidget {
+  const PdfNovaShell({super.key, required this.navigationShell});
   final StatefulNavigationShell navigationShell;
 
   @override
@@ -41,7 +41,7 @@ class PaperlyShell extends ConsumerWidget {
                 selectedIndex: navigationShell.currentIndex,
                 onDestinationSelected: go,
                 labelType: NavigationRailLabelType.all,
-                leading: const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: PaperlyBrandMark(size: 40)),
+                leading: const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: PdfNovaBrandMark(size: 40)),
                 destinations: [for (final (icon, sel, label) in items) NavigationRailDestination(icon: Icon(icon), selectedIcon: Icon(sel), label: Text(label))],
               ),
             ),

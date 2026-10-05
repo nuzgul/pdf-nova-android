@@ -2439,9 +2439,9 @@ class AiHistoryCompanion extends UpdateCompanion<AiHistoryData> {
   }
 }
 
-abstract class _$PaperlyDatabase extends GeneratedDatabase {
-  _$PaperlyDatabase(QueryExecutor e) : super(e);
-  $PaperlyDatabaseManager get managers => $PaperlyDatabaseManager(this);
+abstract class _$PdfNovaDatabase extends GeneratedDatabase {
+  _$PdfNovaDatabase(QueryExecutor e) : super(e);
+  $PdfNovaDatabaseManager get managers => $PdfNovaDatabaseManager(this);
   late final $DocumentsTable documents = $DocumentsTable(this);
   late final $FoldersTable folders = $FoldersTable(this);
   late final $BookmarksTable bookmarks = $BookmarksTable(this);
@@ -2506,10 +2506,10 @@ typedef $$DocumentsTableUpdateCompanionBuilder = DocumentsCompanion Function({
   Value<int> rowid,
 });
 
-final class $$DocumentsTableReferences extends BaseReferences<_$PaperlyDatabase, $DocumentsTable, Document> {
+final class $$DocumentsTableReferences extends BaseReferences<_$PdfNovaDatabase, $DocumentsTable, Document> {
   $$DocumentsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static MultiTypedResultKey<$BookmarksTable, List<Bookmark>> _bookmarksRefsTable(_$PaperlyDatabase db) =>
+  static MultiTypedResultKey<$BookmarksTable, List<Bookmark>> _bookmarksRefsTable(_$PdfNovaDatabase db) =>
       MultiTypedResultKey.fromTable(db.bookmarks, aliasName: 'documents__id__bookmarks__document_id');
 
   $$BookmarksTableProcessedTableManager get bookmarksRefs {
@@ -2520,7 +2520,7 @@ final class $$DocumentsTableReferences extends BaseReferences<_$PaperlyDatabase,
   }
 }
 
-class $$DocumentsTableFilterComposer extends Composer<_$PaperlyDatabase, $DocumentsTable> {
+class $$DocumentsTableFilterComposer extends Composer<_$PdfNovaDatabase, $DocumentsTable> {
   $$DocumentsTableFilterComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
@@ -2574,7 +2574,7 @@ class $$DocumentsTableFilterComposer extends Composer<_$PaperlyDatabase, $Docume
   }
 }
 
-class $$DocumentsTableOrderingComposer extends Composer<_$PaperlyDatabase, $DocumentsTable> {
+class $$DocumentsTableOrderingComposer extends Composer<_$PdfNovaDatabase, $DocumentsTable> {
   $$DocumentsTableOrderingComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
@@ -2611,7 +2611,7 @@ class $$DocumentsTableOrderingComposer extends Composer<_$PaperlyDatabase, $Docu
   ColumnOrderings<String> get contentHash => $composableBuilder(column: $table.contentHash, builder: (column) => ColumnOrderings(column));
 }
 
-class $$DocumentsTableAnnotationComposer extends Composer<_$PaperlyDatabase, $DocumentsTable> {
+class $$DocumentsTableAnnotationComposer extends Composer<_$PdfNovaDatabase, $DocumentsTable> {
   $$DocumentsTableAnnotationComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -2668,7 +2668,7 @@ class $$DocumentsTableAnnotationComposer extends Composer<_$PaperlyDatabase, $Do
 class $$DocumentsTableTableManager
     extends
         RootTableManager<
-          _$PaperlyDatabase,
+          _$PdfNovaDatabase,
           $DocumentsTable,
           Document,
           $$DocumentsTableFilterComposer,
@@ -2680,7 +2680,7 @@ class $$DocumentsTableTableManager
           Document,
           PrefetchHooks Function({bool bookmarksRefs})
         > {
-  $$DocumentsTableTableManager(_$PaperlyDatabase db, $DocumentsTable table)
+  $$DocumentsTableTableManager(_$PdfNovaDatabase db, $DocumentsTable table)
     : super(
         TableManagerState(
           db: db,
@@ -2794,7 +2794,7 @@ class $$DocumentsTableTableManager
 
 typedef $$DocumentsTableProcessedTableManager =
     ProcessedTableManager<
-      _$PaperlyDatabase,
+      _$PdfNovaDatabase,
       $DocumentsTable,
       Document,
       $$DocumentsTableFilterComposer,
@@ -2809,7 +2809,7 @@ typedef $$DocumentsTableProcessedTableManager =
 typedef $$FoldersTableCreateCompanionBuilder = FoldersCompanion Function({required String id, required String name, required DateTime createdAt, Value<int> rowid});
 typedef $$FoldersTableUpdateCompanionBuilder = FoldersCompanion Function({Value<String> id, Value<String> name, Value<DateTime> createdAt, Value<int> rowid});
 
-class $$FoldersTableFilterComposer extends Composer<_$PaperlyDatabase, $FoldersTable> {
+class $$FoldersTableFilterComposer extends Composer<_$PdfNovaDatabase, $FoldersTable> {
   $$FoldersTableFilterComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
@@ -2818,7 +2818,7 @@ class $$FoldersTableFilterComposer extends Composer<_$PaperlyDatabase, $FoldersT
   ColumnFilters<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$FoldersTableOrderingComposer extends Composer<_$PaperlyDatabase, $FoldersTable> {
+class $$FoldersTableOrderingComposer extends Composer<_$PdfNovaDatabase, $FoldersTable> {
   $$FoldersTableOrderingComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
@@ -2827,7 +2827,7 @@ class $$FoldersTableOrderingComposer extends Composer<_$PaperlyDatabase, $Folder
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$FoldersTableAnnotationComposer extends Composer<_$PaperlyDatabase, $FoldersTable> {
+class $$FoldersTableAnnotationComposer extends Composer<_$PdfNovaDatabase, $FoldersTable> {
   $$FoldersTableAnnotationComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -2839,7 +2839,7 @@ class $$FoldersTableAnnotationComposer extends Composer<_$PaperlyDatabase, $Fold
 class $$FoldersTableTableManager
     extends
         RootTableManager<
-          _$PaperlyDatabase,
+          _$PdfNovaDatabase,
           $FoldersTable,
           Folder,
           $$FoldersTableFilterComposer,
@@ -2847,11 +2847,11 @@ class $$FoldersTableTableManager
           $$FoldersTableAnnotationComposer,
           $$FoldersTableCreateCompanionBuilder,
           $$FoldersTableUpdateCompanionBuilder,
-          (Folder, BaseReferences<_$PaperlyDatabase, $FoldersTable, Folder>),
+          (Folder, BaseReferences<_$PdfNovaDatabase, $FoldersTable, Folder>),
           Folder,
           PrefetchHooks Function()
         > {
-  $$FoldersTableTableManager(_$PaperlyDatabase db, $FoldersTable table)
+  $$FoldersTableTableManager(_$PdfNovaDatabase db, $FoldersTable table)
     : super(
         TableManagerState(
           db: db,
@@ -2867,7 +2867,7 @@ class $$FoldersTableTableManager
           }) => FoldersCompanion(id: id, name: name, createdAt: createdAt, rowid: rowid),
           createCompanionCallback: ({required String id, required String name, required DateTime createdAt, Value<int> rowid = const Value.absent()}) =>
               FoldersCompanion.insert(id: id, name: name, createdAt: createdAt, rowid: rowid),
-          withReferenceMapper: (p0) => p0.map((e) => (e.readTable<$FoldersTable, Folder>(table), BaseReferences<_$PaperlyDatabase, $FoldersTable, Folder>(db, table, e))).toList(),
+          withReferenceMapper: (p0) => p0.map((e) => (e.readTable<$FoldersTable, Folder>(table), BaseReferences<_$PdfNovaDatabase, $FoldersTable, Folder>(db, table, e))).toList(),
           prefetchHooksCallback: null,
         ),
       );
@@ -2875,7 +2875,7 @@ class $$FoldersTableTableManager
 
 typedef $$FoldersTableProcessedTableManager =
     ProcessedTableManager<
-      _$PaperlyDatabase,
+      _$PdfNovaDatabase,
       $FoldersTable,
       Folder,
       $$FoldersTableFilterComposer,
@@ -2883,17 +2883,17 @@ typedef $$FoldersTableProcessedTableManager =
       $$FoldersTableAnnotationComposer,
       $$FoldersTableCreateCompanionBuilder,
       $$FoldersTableUpdateCompanionBuilder,
-      (Folder, BaseReferences<_$PaperlyDatabase, $FoldersTable, Folder>),
+      (Folder, BaseReferences<_$PdfNovaDatabase, $FoldersTable, Folder>),
       Folder,
       PrefetchHooks Function()
     >;
 typedef $$BookmarksTableCreateCompanionBuilder = BookmarksCompanion Function({Value<int> id, required String documentId, required int page, Value<String> label, required DateTime createdAt});
 typedef $$BookmarksTableUpdateCompanionBuilder = BookmarksCompanion Function({Value<int> id, Value<String> documentId, Value<int> page, Value<String> label, Value<DateTime> createdAt});
 
-final class $$BookmarksTableReferences extends BaseReferences<_$PaperlyDatabase, $BookmarksTable, Bookmark> {
+final class $$BookmarksTableReferences extends BaseReferences<_$PdfNovaDatabase, $BookmarksTable, Bookmark> {
   $$BookmarksTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $DocumentsTable _documentIdTable(_$PaperlyDatabase db) => db.documents.createAlias('bookmarks__document_id__documents__id');
+  static $DocumentsTable _documentIdTable(_$PdfNovaDatabase db) => db.documents.createAlias('bookmarks__document_id__documents__id');
 
   $$DocumentsTableProcessedTableManager get documentId {
     final $_column = $_itemColumn<String>('document_id')!;
@@ -2905,7 +2905,7 @@ final class $$BookmarksTableReferences extends BaseReferences<_$PaperlyDatabase,
   }
 }
 
-class $$BookmarksTableFilterComposer extends Composer<_$PaperlyDatabase, $BookmarksTable> {
+class $$BookmarksTableFilterComposer extends Composer<_$PdfNovaDatabase, $BookmarksTable> {
   $$BookmarksTableFilterComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
@@ -2933,7 +2933,7 @@ class $$BookmarksTableFilterComposer extends Composer<_$PaperlyDatabase, $Bookma
   }
 }
 
-class $$BookmarksTableOrderingComposer extends Composer<_$PaperlyDatabase, $BookmarksTable> {
+class $$BookmarksTableOrderingComposer extends Composer<_$PdfNovaDatabase, $BookmarksTable> {
   $$BookmarksTableOrderingComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
@@ -2961,7 +2961,7 @@ class $$BookmarksTableOrderingComposer extends Composer<_$PaperlyDatabase, $Book
   }
 }
 
-class $$BookmarksTableAnnotationComposer extends Composer<_$PaperlyDatabase, $BookmarksTable> {
+class $$BookmarksTableAnnotationComposer extends Composer<_$PdfNovaDatabase, $BookmarksTable> {
   $$BookmarksTableAnnotationComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -2992,7 +2992,7 @@ class $$BookmarksTableAnnotationComposer extends Composer<_$PaperlyDatabase, $Bo
 class $$BookmarksTableTableManager
     extends
         RootTableManager<
-          _$PaperlyDatabase,
+          _$PdfNovaDatabase,
           $BookmarksTable,
           Bookmark,
           $$BookmarksTableFilterComposer,
@@ -3004,7 +3004,7 @@ class $$BookmarksTableTableManager
           Bookmark,
           PrefetchHooks Function({bool documentId})
         > {
-  $$BookmarksTableTableManager(_$PaperlyDatabase db, $BookmarksTable table)
+  $$BookmarksTableTableManager(_$PdfNovaDatabase db, $BookmarksTable table)
     : super(
         TableManagerState(
           db: db,
@@ -3049,7 +3049,7 @@ class $$BookmarksTableTableManager
 
 typedef $$BookmarksTableProcessedTableManager =
     ProcessedTableManager<
-      _$PaperlyDatabase,
+      _$PdfNovaDatabase,
       $BookmarksTable,
       Bookmark,
       $$BookmarksTableFilterComposer,
@@ -3070,7 +3070,7 @@ typedef $$SavedSignaturesTableCreateCompanionBuilder = SavedSignaturesCompanion 
 });
 typedef $$SavedSignaturesTableUpdateCompanionBuilder = SavedSignaturesCompanion Function({Value<String> id, Value<String> kind, Value<String> path, Value<DateTime> createdAt, Value<int> rowid});
 
-class $$SavedSignaturesTableFilterComposer extends Composer<_$PaperlyDatabase, $SavedSignaturesTable> {
+class $$SavedSignaturesTableFilterComposer extends Composer<_$PdfNovaDatabase, $SavedSignaturesTable> {
   $$SavedSignaturesTableFilterComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
@@ -3081,7 +3081,7 @@ class $$SavedSignaturesTableFilterComposer extends Composer<_$PaperlyDatabase, $
   ColumnFilters<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$SavedSignaturesTableOrderingComposer extends Composer<_$PaperlyDatabase, $SavedSignaturesTable> {
+class $$SavedSignaturesTableOrderingComposer extends Composer<_$PdfNovaDatabase, $SavedSignaturesTable> {
   $$SavedSignaturesTableOrderingComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
@@ -3092,7 +3092,7 @@ class $$SavedSignaturesTableOrderingComposer extends Composer<_$PaperlyDatabase,
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$SavedSignaturesTableAnnotationComposer extends Composer<_$PaperlyDatabase, $SavedSignaturesTable> {
+class $$SavedSignaturesTableAnnotationComposer extends Composer<_$PdfNovaDatabase, $SavedSignaturesTable> {
   $$SavedSignaturesTableAnnotationComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -3106,7 +3106,7 @@ class $$SavedSignaturesTableAnnotationComposer extends Composer<_$PaperlyDatabas
 class $$SavedSignaturesTableTableManager
     extends
         RootTableManager<
-          _$PaperlyDatabase,
+          _$PdfNovaDatabase,
           $SavedSignaturesTable,
           SavedSignature,
           $$SavedSignaturesTableFilterComposer,
@@ -3114,11 +3114,11 @@ class $$SavedSignaturesTableTableManager
           $$SavedSignaturesTableAnnotationComposer,
           $$SavedSignaturesTableCreateCompanionBuilder,
           $$SavedSignaturesTableUpdateCompanionBuilder,
-          (SavedSignature, BaseReferences<_$PaperlyDatabase, $SavedSignaturesTable, SavedSignature>),
+          (SavedSignature, BaseReferences<_$PdfNovaDatabase, $SavedSignaturesTable, SavedSignature>),
           SavedSignature,
           PrefetchHooks Function()
         > {
-  $$SavedSignaturesTableTableManager(_$PaperlyDatabase db, $SavedSignaturesTable table)
+  $$SavedSignaturesTableTableManager(_$PdfNovaDatabase db, $SavedSignaturesTable table)
     : super(
         TableManagerState(
           db: db,
@@ -3136,7 +3136,7 @@ class $$SavedSignaturesTableTableManager
           createCompanionCallback: ({required String id, required String kind, required String path, required DateTime createdAt, Value<int> rowid = const Value.absent()}) =>
               SavedSignaturesCompanion.insert(id: id, kind: kind, path: path, createdAt: createdAt, rowid: rowid),
           withReferenceMapper: (p0) =>
-              p0.map((e) => (e.readTable<$SavedSignaturesTable, SavedSignature>(table), BaseReferences<_$PaperlyDatabase, $SavedSignaturesTable, SavedSignature>(db, table, e))).toList(),
+              p0.map((e) => (e.readTable<$SavedSignaturesTable, SavedSignature>(table), BaseReferences<_$PdfNovaDatabase, $SavedSignaturesTable, SavedSignature>(db, table, e))).toList(),
           prefetchHooksCallback: null,
         ),
       );
@@ -3144,7 +3144,7 @@ class $$SavedSignaturesTableTableManager
 
 typedef $$SavedSignaturesTableProcessedTableManager =
     ProcessedTableManager<
-      _$PaperlyDatabase,
+      _$PdfNovaDatabase,
       $SavedSignaturesTable,
       SavedSignature,
       $$SavedSignaturesTableFilterComposer,
@@ -3152,28 +3152,28 @@ typedef $$SavedSignaturesTableProcessedTableManager =
       $$SavedSignaturesTableAnnotationComposer,
       $$SavedSignaturesTableCreateCompanionBuilder,
       $$SavedSignaturesTableUpdateCompanionBuilder,
-      (SavedSignature, BaseReferences<_$PaperlyDatabase, $SavedSignaturesTable, SavedSignature>),
+      (SavedSignature, BaseReferences<_$PdfNovaDatabase, $SavedSignaturesTable, SavedSignature>),
       SavedSignature,
       PrefetchHooks Function()
     >;
 typedef $$SettingsTableCreateCompanionBuilder = SettingsCompanion Function({required String key, required String value, Value<int> rowid});
 typedef $$SettingsTableUpdateCompanionBuilder = SettingsCompanion Function({Value<String> key, Value<String> value, Value<int> rowid});
 
-class $$SettingsTableFilterComposer extends Composer<_$PaperlyDatabase, $SettingsTable> {
+class $$SettingsTableFilterComposer extends Composer<_$PdfNovaDatabase, $SettingsTable> {
   $$SettingsTableFilterComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   ColumnFilters<String> get key => $composableBuilder(column: $table.key, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get value => $composableBuilder(column: $table.value, builder: (column) => ColumnFilters(column));
 }
 
-class $$SettingsTableOrderingComposer extends Composer<_$PaperlyDatabase, $SettingsTable> {
+class $$SettingsTableOrderingComposer extends Composer<_$PdfNovaDatabase, $SettingsTable> {
   $$SettingsTableOrderingComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   ColumnOrderings<String> get key => $composableBuilder(column: $table.key, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get value => $composableBuilder(column: $table.value, builder: (column) => ColumnOrderings(column));
 }
 
-class $$SettingsTableAnnotationComposer extends Composer<_$PaperlyDatabase, $SettingsTable> {
+class $$SettingsTableAnnotationComposer extends Composer<_$PdfNovaDatabase, $SettingsTable> {
   $$SettingsTableAnnotationComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   GeneratedColumn<String> get key => $composableBuilder(column: $table.key, builder: (column) => column);
 
@@ -3183,7 +3183,7 @@ class $$SettingsTableAnnotationComposer extends Composer<_$PaperlyDatabase, $Set
 class $$SettingsTableTableManager
     extends
         RootTableManager<
-          _$PaperlyDatabase,
+          _$PdfNovaDatabase,
           $SettingsTable,
           Setting,
           $$SettingsTableFilterComposer,
@@ -3191,11 +3191,11 @@ class $$SettingsTableTableManager
           $$SettingsTableAnnotationComposer,
           $$SettingsTableCreateCompanionBuilder,
           $$SettingsTableUpdateCompanionBuilder,
-          (Setting, BaseReferences<_$PaperlyDatabase, $SettingsTable, Setting>),
+          (Setting, BaseReferences<_$PdfNovaDatabase, $SettingsTable, Setting>),
           Setting,
           PrefetchHooks Function()
         > {
-  $$SettingsTableTableManager(_$PaperlyDatabase db, $SettingsTable table)
+  $$SettingsTableTableManager(_$PdfNovaDatabase db, $SettingsTable table)
     : super(
         TableManagerState(
           db: db,
@@ -3206,7 +3206,7 @@ class $$SettingsTableTableManager
           updateCompanionCallback: ({Value<String> key = const Value.absent(), Value<String> value = const Value.absent(), Value<int> rowid = const Value.absent()}) =>
               SettingsCompanion(key: key, value: value, rowid: rowid),
           createCompanionCallback: ({required String key, required String value, Value<int> rowid = const Value.absent()}) => SettingsCompanion.insert(key: key, value: value, rowid: rowid),
-          withReferenceMapper: (p0) => p0.map((e) => (e.readTable<$SettingsTable, Setting>(table), BaseReferences<_$PaperlyDatabase, $SettingsTable, Setting>(db, table, e))).toList(),
+          withReferenceMapper: (p0) => p0.map((e) => (e.readTable<$SettingsTable, Setting>(table), BaseReferences<_$PdfNovaDatabase, $SettingsTable, Setting>(db, table, e))).toList(),
           prefetchHooksCallback: null,
         ),
       );
@@ -3214,7 +3214,7 @@ class $$SettingsTableTableManager
 
 typedef $$SettingsTableProcessedTableManager =
     ProcessedTableManager<
-      _$PaperlyDatabase,
+      _$PdfNovaDatabase,
       $SettingsTable,
       Setting,
       $$SettingsTableFilterComposer,
@@ -3222,14 +3222,14 @@ typedef $$SettingsTableProcessedTableManager =
       $$SettingsTableAnnotationComposer,
       $$SettingsTableCreateCompanionBuilder,
       $$SettingsTableUpdateCompanionBuilder,
-      (Setting, BaseReferences<_$PaperlyDatabase, $SettingsTable, Setting>),
+      (Setting, BaseReferences<_$PdfNovaDatabase, $SettingsTable, Setting>),
       Setting,
       PrefetchHooks Function()
     >;
 typedef $$ToolHistoryTableCreateCompanionBuilder = ToolHistoryCompanion Function({Value<int> id, required String toolId, required DateTime usedAt});
 typedef $$ToolHistoryTableUpdateCompanionBuilder = ToolHistoryCompanion Function({Value<int> id, Value<String> toolId, Value<DateTime> usedAt});
 
-class $$ToolHistoryTableFilterComposer extends Composer<_$PaperlyDatabase, $ToolHistoryTable> {
+class $$ToolHistoryTableFilterComposer extends Composer<_$PdfNovaDatabase, $ToolHistoryTable> {
   $$ToolHistoryTableFilterComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
@@ -3238,7 +3238,7 @@ class $$ToolHistoryTableFilterComposer extends Composer<_$PaperlyDatabase, $Tool
   ColumnFilters<DateTime> get usedAt => $composableBuilder(column: $table.usedAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$ToolHistoryTableOrderingComposer extends Composer<_$PaperlyDatabase, $ToolHistoryTable> {
+class $$ToolHistoryTableOrderingComposer extends Composer<_$PdfNovaDatabase, $ToolHistoryTable> {
   $$ToolHistoryTableOrderingComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
@@ -3247,7 +3247,7 @@ class $$ToolHistoryTableOrderingComposer extends Composer<_$PaperlyDatabase, $To
   ColumnOrderings<DateTime> get usedAt => $composableBuilder(column: $table.usedAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$ToolHistoryTableAnnotationComposer extends Composer<_$PaperlyDatabase, $ToolHistoryTable> {
+class $$ToolHistoryTableAnnotationComposer extends Composer<_$PdfNovaDatabase, $ToolHistoryTable> {
   $$ToolHistoryTableAnnotationComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -3259,7 +3259,7 @@ class $$ToolHistoryTableAnnotationComposer extends Composer<_$PaperlyDatabase, $
 class $$ToolHistoryTableTableManager
     extends
         RootTableManager<
-          _$PaperlyDatabase,
+          _$PdfNovaDatabase,
           $ToolHistoryTable,
           ToolHistoryData,
           $$ToolHistoryTableFilterComposer,
@@ -3267,11 +3267,11 @@ class $$ToolHistoryTableTableManager
           $$ToolHistoryTableAnnotationComposer,
           $$ToolHistoryTableCreateCompanionBuilder,
           $$ToolHistoryTableUpdateCompanionBuilder,
-          (ToolHistoryData, BaseReferences<_$PaperlyDatabase, $ToolHistoryTable, ToolHistoryData>),
+          (ToolHistoryData, BaseReferences<_$PdfNovaDatabase, $ToolHistoryTable, ToolHistoryData>),
           ToolHistoryData,
           PrefetchHooks Function()
         > {
-  $$ToolHistoryTableTableManager(_$PaperlyDatabase db, $ToolHistoryTable table)
+  $$ToolHistoryTableTableManager(_$PdfNovaDatabase db, $ToolHistoryTable table)
     : super(
         TableManagerState(
           db: db,
@@ -3283,7 +3283,7 @@ class $$ToolHistoryTableTableManager
               ToolHistoryCompanion(id: id, toolId: toolId, usedAt: usedAt),
           createCompanionCallback: ({Value<int> id = const Value.absent(), required String toolId, required DateTime usedAt}) => ToolHistoryCompanion.insert(id: id, toolId: toolId, usedAt: usedAt),
           withReferenceMapper: (p0) =>
-              p0.map((e) => (e.readTable<$ToolHistoryTable, ToolHistoryData>(table), BaseReferences<_$PaperlyDatabase, $ToolHistoryTable, ToolHistoryData>(db, table, e))).toList(),
+              p0.map((e) => (e.readTable<$ToolHistoryTable, ToolHistoryData>(table), BaseReferences<_$PdfNovaDatabase, $ToolHistoryTable, ToolHistoryData>(db, table, e))).toList(),
           prefetchHooksCallback: null,
         ),
       );
@@ -3291,7 +3291,7 @@ class $$ToolHistoryTableTableManager
 
 typedef $$ToolHistoryTableProcessedTableManager =
     ProcessedTableManager<
-      _$PaperlyDatabase,
+      _$PdfNovaDatabase,
       $ToolHistoryTable,
       ToolHistoryData,
       $$ToolHistoryTableFilterComposer,
@@ -3299,7 +3299,7 @@ typedef $$ToolHistoryTableProcessedTableManager =
       $$ToolHistoryTableAnnotationComposer,
       $$ToolHistoryTableCreateCompanionBuilder,
       $$ToolHistoryTableUpdateCompanionBuilder,
-      (ToolHistoryData, BaseReferences<_$PaperlyDatabase, $ToolHistoryTable, ToolHistoryData>),
+      (ToolHistoryData, BaseReferences<_$PdfNovaDatabase, $ToolHistoryTable, ToolHistoryData>),
       ToolHistoryData,
       PrefetchHooks Function()
     >;
@@ -3320,7 +3320,7 @@ typedef $$CreditStateTableUpdateCompanionBuilder = CreditStateCompanion Function
   Value<DateTime?> lastInterstitialAt,
 });
 
-class $$CreditStateTableFilterComposer extends Composer<_$PaperlyDatabase, $CreditStateTable> {
+class $$CreditStateTableFilterComposer extends Composer<_$PdfNovaDatabase, $CreditStateTable> {
   $$CreditStateTableFilterComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
@@ -3335,7 +3335,7 @@ class $$CreditStateTableFilterComposer extends Composer<_$PaperlyDatabase, $Cred
   ColumnFilters<DateTime> get lastInterstitialAt => $composableBuilder(column: $table.lastInterstitialAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$CreditStateTableOrderingComposer extends Composer<_$PaperlyDatabase, $CreditStateTable> {
+class $$CreditStateTableOrderingComposer extends Composer<_$PdfNovaDatabase, $CreditStateTable> {
   $$CreditStateTableOrderingComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
@@ -3350,7 +3350,7 @@ class $$CreditStateTableOrderingComposer extends Composer<_$PaperlyDatabase, $Cr
   ColumnOrderings<DateTime> get lastInterstitialAt => $composableBuilder(column: $table.lastInterstitialAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$CreditStateTableAnnotationComposer extends Composer<_$PaperlyDatabase, $CreditStateTable> {
+class $$CreditStateTableAnnotationComposer extends Composer<_$PdfNovaDatabase, $CreditStateTable> {
   $$CreditStateTableAnnotationComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -3368,7 +3368,7 @@ class $$CreditStateTableAnnotationComposer extends Composer<_$PaperlyDatabase, $
 class $$CreditStateTableTableManager
     extends
         RootTableManager<
-          _$PaperlyDatabase,
+          _$PdfNovaDatabase,
           $CreditStateTable,
           CreditStateData,
           $$CreditStateTableFilterComposer,
@@ -3376,11 +3376,11 @@ class $$CreditStateTableTableManager
           $$CreditStateTableAnnotationComposer,
           $$CreditStateTableCreateCompanionBuilder,
           $$CreditStateTableUpdateCompanionBuilder,
-          (CreditStateData, BaseReferences<_$PaperlyDatabase, $CreditStateTable, CreditStateData>),
+          (CreditStateData, BaseReferences<_$PdfNovaDatabase, $CreditStateTable, CreditStateData>),
           CreditStateData,
           PrefetchHooks Function()
         > {
-  $$CreditStateTableTableManager(_$PaperlyDatabase db, $CreditStateTable table)
+  $$CreditStateTableTableManager(_$PdfNovaDatabase db, $CreditStateTable table)
     : super(
         TableManagerState(
           db: db,
@@ -3421,7 +3421,7 @@ class $$CreditStateTableTableManager
                 lastInterstitialAt: lastInterstitialAt,
               ),
           withReferenceMapper: (p0) =>
-              p0.map((e) => (e.readTable<$CreditStateTable, CreditStateData>(table), BaseReferences<_$PaperlyDatabase, $CreditStateTable, CreditStateData>(db, table, e))).toList(),
+              p0.map((e) => (e.readTable<$CreditStateTable, CreditStateData>(table), BaseReferences<_$PdfNovaDatabase, $CreditStateTable, CreditStateData>(db, table, e))).toList(),
           prefetchHooksCallback: null,
         ),
       );
@@ -3429,7 +3429,7 @@ class $$CreditStateTableTableManager
 
 typedef $$CreditStateTableProcessedTableManager =
     ProcessedTableManager<
-      _$PaperlyDatabase,
+      _$PdfNovaDatabase,
       $CreditStateTable,
       CreditStateData,
       $$CreditStateTableFilterComposer,
@@ -3437,14 +3437,14 @@ typedef $$CreditStateTableProcessedTableManager =
       $$CreditStateTableAnnotationComposer,
       $$CreditStateTableCreateCompanionBuilder,
       $$CreditStateTableUpdateCompanionBuilder,
-      (CreditStateData, BaseReferences<_$PaperlyDatabase, $CreditStateTable, CreditStateData>),
+      (CreditStateData, BaseReferences<_$PdfNovaDatabase, $CreditStateTable, CreditStateData>),
       CreditStateData,
       PrefetchHooks Function()
     >;
 typedef $$RewardGrantsTableCreateCompanionBuilder = RewardGrantsCompanion Function({required String token, required int amount, required DateTime grantedAt, Value<int> rowid});
 typedef $$RewardGrantsTableUpdateCompanionBuilder = RewardGrantsCompanion Function({Value<String> token, Value<int> amount, Value<DateTime> grantedAt, Value<int> rowid});
 
-class $$RewardGrantsTableFilterComposer extends Composer<_$PaperlyDatabase, $RewardGrantsTable> {
+class $$RewardGrantsTableFilterComposer extends Composer<_$PdfNovaDatabase, $RewardGrantsTable> {
   $$RewardGrantsTableFilterComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   ColumnFilters<String> get token => $composableBuilder(column: $table.token, builder: (column) => ColumnFilters(column));
 
@@ -3453,7 +3453,7 @@ class $$RewardGrantsTableFilterComposer extends Composer<_$PaperlyDatabase, $Rew
   ColumnFilters<DateTime> get grantedAt => $composableBuilder(column: $table.grantedAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$RewardGrantsTableOrderingComposer extends Composer<_$PaperlyDatabase, $RewardGrantsTable> {
+class $$RewardGrantsTableOrderingComposer extends Composer<_$PdfNovaDatabase, $RewardGrantsTable> {
   $$RewardGrantsTableOrderingComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   ColumnOrderings<String> get token => $composableBuilder(column: $table.token, builder: (column) => ColumnOrderings(column));
 
@@ -3462,7 +3462,7 @@ class $$RewardGrantsTableOrderingComposer extends Composer<_$PaperlyDatabase, $R
   ColumnOrderings<DateTime> get grantedAt => $composableBuilder(column: $table.grantedAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$RewardGrantsTableAnnotationComposer extends Composer<_$PaperlyDatabase, $RewardGrantsTable> {
+class $$RewardGrantsTableAnnotationComposer extends Composer<_$PdfNovaDatabase, $RewardGrantsTable> {
   $$RewardGrantsTableAnnotationComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   GeneratedColumn<String> get token => $composableBuilder(column: $table.token, builder: (column) => column);
 
@@ -3474,7 +3474,7 @@ class $$RewardGrantsTableAnnotationComposer extends Composer<_$PaperlyDatabase, 
 class $$RewardGrantsTableTableManager
     extends
         RootTableManager<
-          _$PaperlyDatabase,
+          _$PdfNovaDatabase,
           $RewardGrantsTable,
           RewardGrant,
           $$RewardGrantsTableFilterComposer,
@@ -3482,11 +3482,11 @@ class $$RewardGrantsTableTableManager
           $$RewardGrantsTableAnnotationComposer,
           $$RewardGrantsTableCreateCompanionBuilder,
           $$RewardGrantsTableUpdateCompanionBuilder,
-          (RewardGrant, BaseReferences<_$PaperlyDatabase, $RewardGrantsTable, RewardGrant>),
+          (RewardGrant, BaseReferences<_$PdfNovaDatabase, $RewardGrantsTable, RewardGrant>),
           RewardGrant,
           PrefetchHooks Function()
         > {
-  $$RewardGrantsTableTableManager(_$PaperlyDatabase db, $RewardGrantsTable table)
+  $$RewardGrantsTableTableManager(_$PdfNovaDatabase db, $RewardGrantsTable table)
     : super(
         TableManagerState(
           db: db,
@@ -3502,7 +3502,7 @@ class $$RewardGrantsTableTableManager
           }) => RewardGrantsCompanion(token: token, amount: amount, grantedAt: grantedAt, rowid: rowid),
           createCompanionCallback: ({required String token, required int amount, required DateTime grantedAt, Value<int> rowid = const Value.absent()}) =>
               RewardGrantsCompanion.insert(token: token, amount: amount, grantedAt: grantedAt, rowid: rowid),
-          withReferenceMapper: (p0) => p0.map((e) => (e.readTable<$RewardGrantsTable, RewardGrant>(table), BaseReferences<_$PaperlyDatabase, $RewardGrantsTable, RewardGrant>(db, table, e))).toList(),
+          withReferenceMapper: (p0) => p0.map((e) => (e.readTable<$RewardGrantsTable, RewardGrant>(table), BaseReferences<_$PdfNovaDatabase, $RewardGrantsTable, RewardGrant>(db, table, e))).toList(),
           prefetchHooksCallback: null,
         ),
       );
@@ -3510,7 +3510,7 @@ class $$RewardGrantsTableTableManager
 
 typedef $$RewardGrantsTableProcessedTableManager =
     ProcessedTableManager<
-      _$PaperlyDatabase,
+      _$PdfNovaDatabase,
       $RewardGrantsTable,
       RewardGrant,
       $$RewardGrantsTableFilterComposer,
@@ -3518,14 +3518,14 @@ typedef $$RewardGrantsTableProcessedTableManager =
       $$RewardGrantsTableAnnotationComposer,
       $$RewardGrantsTableCreateCompanionBuilder,
       $$RewardGrantsTableUpdateCompanionBuilder,
-      (RewardGrant, BaseReferences<_$PaperlyDatabase, $RewardGrantsTable, RewardGrant>),
+      (RewardGrant, BaseReferences<_$PdfNovaDatabase, $RewardGrantsTable, RewardGrant>),
       RewardGrant,
       PrefetchHooks Function()
     >;
 typedef $$PremiumStateTableCreateCompanionBuilder = PremiumStateCompanion Function({Value<int> id, required bool isPremium, Value<String?> productId, required DateTime updatedAt});
 typedef $$PremiumStateTableUpdateCompanionBuilder = PremiumStateCompanion Function({Value<int> id, Value<bool> isPremium, Value<String?> productId, Value<DateTime> updatedAt});
 
-class $$PremiumStateTableFilterComposer extends Composer<_$PaperlyDatabase, $PremiumStateTable> {
+class $$PremiumStateTableFilterComposer extends Composer<_$PdfNovaDatabase, $PremiumStateTable> {
   $$PremiumStateTableFilterComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
@@ -3536,7 +3536,7 @@ class $$PremiumStateTableFilterComposer extends Composer<_$PaperlyDatabase, $Pre
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$PremiumStateTableOrderingComposer extends Composer<_$PaperlyDatabase, $PremiumStateTable> {
+class $$PremiumStateTableOrderingComposer extends Composer<_$PdfNovaDatabase, $PremiumStateTable> {
   $$PremiumStateTableOrderingComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
@@ -3547,7 +3547,7 @@ class $$PremiumStateTableOrderingComposer extends Composer<_$PaperlyDatabase, $P
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$PremiumStateTableAnnotationComposer extends Composer<_$PaperlyDatabase, $PremiumStateTable> {
+class $$PremiumStateTableAnnotationComposer extends Composer<_$PdfNovaDatabase, $PremiumStateTable> {
   $$PremiumStateTableAnnotationComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -3561,7 +3561,7 @@ class $$PremiumStateTableAnnotationComposer extends Composer<_$PaperlyDatabase, 
 class $$PremiumStateTableTableManager
     extends
         RootTableManager<
-          _$PaperlyDatabase,
+          _$PdfNovaDatabase,
           $PremiumStateTable,
           PremiumStateData,
           $$PremiumStateTableFilterComposer,
@@ -3569,11 +3569,11 @@ class $$PremiumStateTableTableManager
           $$PremiumStateTableAnnotationComposer,
           $$PremiumStateTableCreateCompanionBuilder,
           $$PremiumStateTableUpdateCompanionBuilder,
-          (PremiumStateData, BaseReferences<_$PaperlyDatabase, $PremiumStateTable, PremiumStateData>),
+          (PremiumStateData, BaseReferences<_$PdfNovaDatabase, $PremiumStateTable, PremiumStateData>),
           PremiumStateData,
           PrefetchHooks Function()
         > {
-  $$PremiumStateTableTableManager(_$PaperlyDatabase db, $PremiumStateTable table)
+  $$PremiumStateTableTableManager(_$PdfNovaDatabase db, $PremiumStateTable table)
     : super(
         TableManagerState(
           db: db,
@@ -3590,7 +3590,7 @@ class $$PremiumStateTableTableManager
           createCompanionCallback: ({Value<int> id = const Value.absent(), required bool isPremium, Value<String?> productId = const Value.absent(), required DateTime updatedAt}) =>
               PremiumStateCompanion.insert(id: id, isPremium: isPremium, productId: productId, updatedAt: updatedAt),
           withReferenceMapper: (p0) =>
-              p0.map((e) => (e.readTable<$PremiumStateTable, PremiumStateData>(table), BaseReferences<_$PaperlyDatabase, $PremiumStateTable, PremiumStateData>(db, table, e))).toList(),
+              p0.map((e) => (e.readTable<$PremiumStateTable, PremiumStateData>(table), BaseReferences<_$PdfNovaDatabase, $PremiumStateTable, PremiumStateData>(db, table, e))).toList(),
           prefetchHooksCallback: null,
         ),
       );
@@ -3598,7 +3598,7 @@ class $$PremiumStateTableTableManager
 
 typedef $$PremiumStateTableProcessedTableManager =
     ProcessedTableManager<
-      _$PaperlyDatabase,
+      _$PdfNovaDatabase,
       $PremiumStateTable,
       PremiumStateData,
       $$PremiumStateTableFilterComposer,
@@ -3606,14 +3606,14 @@ typedef $$PremiumStateTableProcessedTableManager =
       $$PremiumStateTableAnnotationComposer,
       $$PremiumStateTableCreateCompanionBuilder,
       $$PremiumStateTableUpdateCompanionBuilder,
-      (PremiumStateData, BaseReferences<_$PaperlyDatabase, $PremiumStateTable, PremiumStateData>),
+      (PremiumStateData, BaseReferences<_$PdfNovaDatabase, $PremiumStateTable, PremiumStateData>),
       PremiumStateData,
       PrefetchHooks Function()
     >;
 typedef $$AiHistoryTableCreateCompanionBuilder = AiHistoryCompanion Function({Value<int> id, Value<String?> documentId, required String feature, required DateTime createdAt});
 typedef $$AiHistoryTableUpdateCompanionBuilder = AiHistoryCompanion Function({Value<int> id, Value<String?> documentId, Value<String> feature, Value<DateTime> createdAt});
 
-class $$AiHistoryTableFilterComposer extends Composer<_$PaperlyDatabase, $AiHistoryTable> {
+class $$AiHistoryTableFilterComposer extends Composer<_$PdfNovaDatabase, $AiHistoryTable> {
   $$AiHistoryTableFilterComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
@@ -3624,7 +3624,7 @@ class $$AiHistoryTableFilterComposer extends Composer<_$PaperlyDatabase, $AiHist
   ColumnFilters<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$AiHistoryTableOrderingComposer extends Composer<_$PaperlyDatabase, $AiHistoryTable> {
+class $$AiHistoryTableOrderingComposer extends Composer<_$PdfNovaDatabase, $AiHistoryTable> {
   $$AiHistoryTableOrderingComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
@@ -3635,7 +3635,7 @@ class $$AiHistoryTableOrderingComposer extends Composer<_$PaperlyDatabase, $AiHi
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$AiHistoryTableAnnotationComposer extends Composer<_$PaperlyDatabase, $AiHistoryTable> {
+class $$AiHistoryTableAnnotationComposer extends Composer<_$PdfNovaDatabase, $AiHistoryTable> {
   $$AiHistoryTableAnnotationComposer({required super.$db, required super.$table, super.joinBuilder, super.$addJoinBuilderToRootComposer, super.$removeJoinBuilderFromRootComposer});
   GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -3649,7 +3649,7 @@ class $$AiHistoryTableAnnotationComposer extends Composer<_$PaperlyDatabase, $Ai
 class $$AiHistoryTableTableManager
     extends
         RootTableManager<
-          _$PaperlyDatabase,
+          _$PdfNovaDatabase,
           $AiHistoryTable,
           AiHistoryData,
           $$AiHistoryTableFilterComposer,
@@ -3657,11 +3657,11 @@ class $$AiHistoryTableTableManager
           $$AiHistoryTableAnnotationComposer,
           $$AiHistoryTableCreateCompanionBuilder,
           $$AiHistoryTableUpdateCompanionBuilder,
-          (AiHistoryData, BaseReferences<_$PaperlyDatabase, $AiHistoryTable, AiHistoryData>),
+          (AiHistoryData, BaseReferences<_$PdfNovaDatabase, $AiHistoryTable, AiHistoryData>),
           AiHistoryData,
           PrefetchHooks Function()
         > {
-  $$AiHistoryTableTableManager(_$PaperlyDatabase db, $AiHistoryTable table)
+  $$AiHistoryTableTableManager(_$PdfNovaDatabase db, $AiHistoryTable table)
     : super(
         TableManagerState(
           db: db,
@@ -3677,7 +3677,7 @@ class $$AiHistoryTableTableManager
           }) => AiHistoryCompanion(id: id, documentId: documentId, feature: feature, createdAt: createdAt),
           createCompanionCallback: ({Value<int> id = const Value.absent(), Value<String?> documentId = const Value.absent(), required String feature, required DateTime createdAt}) =>
               AiHistoryCompanion.insert(id: id, documentId: documentId, feature: feature, createdAt: createdAt),
-          withReferenceMapper: (p0) => p0.map((e) => (e.readTable<$AiHistoryTable, AiHistoryData>(table), BaseReferences<_$PaperlyDatabase, $AiHistoryTable, AiHistoryData>(db, table, e))).toList(),
+          withReferenceMapper: (p0) => p0.map((e) => (e.readTable<$AiHistoryTable, AiHistoryData>(table), BaseReferences<_$PdfNovaDatabase, $AiHistoryTable, AiHistoryData>(db, table, e))).toList(),
           prefetchHooksCallback: null,
         ),
       );
@@ -3685,7 +3685,7 @@ class $$AiHistoryTableTableManager
 
 typedef $$AiHistoryTableProcessedTableManager =
     ProcessedTableManager<
-      _$PaperlyDatabase,
+      _$PdfNovaDatabase,
       $AiHistoryTable,
       AiHistoryData,
       $$AiHistoryTableFilterComposer,
@@ -3693,14 +3693,14 @@ typedef $$AiHistoryTableProcessedTableManager =
       $$AiHistoryTableAnnotationComposer,
       $$AiHistoryTableCreateCompanionBuilder,
       $$AiHistoryTableUpdateCompanionBuilder,
-      (AiHistoryData, BaseReferences<_$PaperlyDatabase, $AiHistoryTable, AiHistoryData>),
+      (AiHistoryData, BaseReferences<_$PdfNovaDatabase, $AiHistoryTable, AiHistoryData>),
       AiHistoryData,
       PrefetchHooks Function()
     >;
 
-class $PaperlyDatabaseManager {
-  final _$PaperlyDatabase _db;
-  $PaperlyDatabaseManager(this._db);
+class $PdfNovaDatabaseManager {
+  final _$PdfNovaDatabase _db;
+  $PdfNovaDatabaseManager(this._db);
   $$DocumentsTableTableManager get documents => $$DocumentsTableTableManager(_db, _db.documents);
   $$FoldersTableTableManager get folders => $$FoldersTableTableManager(_db, _db.folders);
   $$BookmarksTableTableManager get bookmarks => $$BookmarksTableTableManager(_db, _db.bookmarks);

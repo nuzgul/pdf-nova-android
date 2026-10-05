@@ -11,12 +11,12 @@ import '../../core/utilities/l10n_x.dart';
 
 enum _Phase { offer, loading, granted, dismissed, unavailable }
 
-/// Paperly's UX around a rewarded ad (Stitch "30-Sec In-App Interstitial" reference). The ad itself —
+/// PDF NOVA's UX around a rewarded ad (Stitch "30-Sec In-App Interstitial" reference). The ad itself —
 /// duration, skip timing, close button — belongs to Google Mobile Ads; this sheet never simulates it.
 /// Credits are granted only from the SDK's onUserEarnedReward via an idempotent token.
 /// Returns true when the user now has credits and the pending export can continue.
 Future<bool> showRewardUnlock(BuildContext context) async {
-  final r = await showPaperlySheet<bool>(context, builder: (_) => const _RewardUnlockSheet());
+  final r = await showPdfNovaSheet<bool>(context, builder: (_) => const _RewardUnlockSheet());
   return r ?? false;
 }
 
@@ -80,56 +80,56 @@ class _RewardUnlockSheetState extends ConsumerState<_RewardUnlockSheet> {
       ),
     );
     return switch (_phase) {
-      _Phase.offer => PaperlySheetBody(
+      _Phase.offer => PdfNovaSheetBody(
         icon: Icons.lock_open_rounded,
         title: l.rewardTitle,
         message: l.rewardBody(AppConfig.creditsPerReward),
         child: adFootnote,
-        primary: PaperlyPrimaryButton(label: l.rewardWatch(AppConfig.creditsPerReward), icon: Icons.play_circle_outline_rounded, onPressed: _watch),
+        primary: PdfNovaPrimaryButton(label: l.rewardWatch(AppConfig.creditsPerReward), icon: Icons.play_circle_outline_rounded, onPressed: _watch),
         secondary: Row(
           children: [
             Expanded(
-              child: PaperlySecondaryButton(label: l.rewardViewPremium, icon: Icons.workspace_premium_outlined, onPressed: _premium),
+              child: PdfNovaSecondaryButton(label: l.rewardViewPremium, icon: Icons.workspace_premium_outlined, onPressed: _premium),
             ),
             const SizedBox(width: PSpace.sm),
             Expanded(
-              child: PaperlySecondaryButton(label: l.commonCancel, onPressed: () => Navigator.pop(context, false)),
+              child: PdfNovaSecondaryButton(label: l.commonCancel, onPressed: () => Navigator.pop(context, false)),
             ),
           ],
         ),
       ),
       _Phase.loading => SizedBox(
         height: 280,
-        child: PaperlyProgressView(title: l.rewardLoading, detail: l.rewardLoadingBody),
+        child: PdfNovaProgressView(title: l.rewardLoading, detail: l.rewardLoadingBody),
       ),
-      _Phase.granted => PaperlySheetBody(
+      _Phase.granted => PdfNovaSheetBody(
         icon: Icons.celebration_outlined,
         iconColor: c.success,
         title: l.rewardGranted(AppConfig.creditsPerReward),
         message: l.rewardGrantedBody,
-        primary: PaperlyPrimaryButton(label: l.commonContinue, onPressed: () => Navigator.pop(context, true)),
+        primary: PdfNovaPrimaryButton(label: l.commonContinue, onPressed: () => Navigator.pop(context, true)),
       ),
-      _Phase.dismissed => PaperlySheetBody(
+      _Phase.dismissed => PdfNovaSheetBody(
         icon: Icons.info_outline_rounded,
         title: l.rewardDismissed,
         message: l.rewardDismissedBody,
-        primary: PaperlyPrimaryButton(label: l.commonRetry, onPressed: _watch),
-        secondary: PaperlySecondaryButton(label: l.commonCancel, onPressed: () => Navigator.pop(context, false)),
+        primary: PdfNovaPrimaryButton(label: l.commonRetry, onPressed: _watch),
+        secondary: PdfNovaSecondaryButton(label: l.commonCancel, onPressed: () => Navigator.pop(context, false)),
       ),
-      _Phase.unavailable => PaperlySheetBody(
+      _Phase.unavailable => PdfNovaSheetBody(
         icon: Icons.signal_wifi_statusbar_connected_no_internet_4_outlined,
         iconColor: c.warning,
         title: l.errAdUnavailable,
         message: l.rewardUnavailableBody,
-        primary: PaperlyPrimaryButton(label: l.commonRetry, onPressed: _watch),
+        primary: PdfNovaPrimaryButton(label: l.commonRetry, onPressed: _watch),
         secondary: Row(
           children: [
             Expanded(
-              child: PaperlySecondaryButton(label: l.rewardViewPremium, onPressed: _premium),
+              child: PdfNovaSecondaryButton(label: l.rewardViewPremium, onPressed: _premium),
             ),
             const SizedBox(width: PSpace.sm),
             Expanded(
-              child: PaperlySecondaryButton(label: l.commonCancel, onPressed: () => Navigator.pop(context, false)),
+              child: PdfNovaSecondaryButton(label: l.commonCancel, onPressed: () => Navigator.pop(context, false)),
             ),
           ],
         ),

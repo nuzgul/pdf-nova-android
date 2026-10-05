@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// Paperly design tokens, taken from the Stitch "Luminous Utility" design system
+/// PDF NOVA design tokens, taken from the Stitch "Luminous Utility" design system
 /// (project 3398896760604376403, asset 0d9828d0a9934c81a94082127f02343f).
 /// See design_reference/design_system/DESIGN.md for the source values.
 @immutable
-class PaperlyColors extends ThemeExtension<PaperlyColors> {
-  const PaperlyColors({
+class PdfNovaColors extends ThemeExtension<PdfNovaColors> {
+  const PdfNovaColors({
     required this.canvas,
     required this.card,
     required this.container,
@@ -38,6 +38,10 @@ class PaperlyColors extends ThemeExtension<PaperlyColors> {
     required this.shadow,
     required this.scrim,
     required this.pageBackdrop,
+    required this.surfaceContainer,
+    required this.outline,
+    required this.outlineVariant,
+    required this.tertiary,
   });
 
   final Color canvas; // Level 0
@@ -50,8 +54,8 @@ class PaperlyColors extends ThemeExtension<PaperlyColors> {
   final Color textSecondary;
   final Color textTertiary;
   final Color disabled;
-  final Color brand; // #4F46E5 Deep Indigo
-  final Color brandStrong; // #3525CD filled CTAs
+  final Color brand; // primary accent: text, icons, outlines (default PDF NOVA crimson)
+  final Color brandStrong; // primary fills with white text / icons (CTAs, selected controls)
   final Color brandOn;
   final Color iris; // #7C6EE6 Electric Iris
   final Color brandTint;
@@ -72,23 +76,28 @@ class PaperlyColors extends ThemeExtension<PaperlyColors> {
   final Color shadow;
   final Color scrim;
   final Color pageBackdrop; // behind PDF pages in the viewer
+  // Stitch roles: surface-container (icon tiles, tracks), outline, outline-variant (hairlines), tertiary (positive).
+  final Color surfaceContainer;
+  final Color outline;
+  final Color outlineVariant;
+  final Color tertiary;
 
-  static const light = PaperlyColors(
+  static const light = PdfNovaColors(
     canvas: Color(0xFFFAF8FF),
     card: Color(0xFFFFFFFF),
-    container: Color(0xFFF2F3FF),
-    containerHigh: Color(0xFFE5E7F6),
-    border: Color(0x0F0F172A), // rgba(15,23,42,.06)
-    divider: Color(0x140F172A),
+    container: Color(0xFFF3F3F8), // neutral greys (not lavender) so the red primary reads clean
+    containerHigh: Color(0xFFE8E8F0),
+    border: Color(0x80C7C4D8), // the surface hairline (outline-variant at 50 %)
+    divider: Color(0xFFECECF3),
     textPrimary: Color(0xFF171B26),
     textSecondary: Color(0xFF464555),
     textTertiary: Color(0xFF64748B),
     disabled: Color(0xFFC7C4D8),
-    brand: Color(0xFF4F46E5),
-    brandStrong: Color(0xFF3525CD),
+    brand: Color(0xFFC62839), // PDF NOVA crimson (white on it 5.6:1)
+    brandStrong: Color(0xFFB3243A), // filled CTAs (white on it 6.5:1)
     brandOn: Color(0xFFFFFFFF),
-    iris: Color(0xFF7C6EE6),
-    brandTint: Color(0xFFE2DFFF),
+    iris: Color(0xFF7C6EE6), // supporting indigo-iris (AI, secondary)
+    brandTint: Color(0xFFFCE4E8),
     aiTint: Color(0xFFEEF2FF),
     aiOn: Color(0xFF4F46E5),
     success: Color(0xFF10B981),
@@ -106,26 +115,30 @@ class PaperlyColors extends ThemeExtension<PaperlyColors> {
     shadow: Color(0xFF0F172A),
     scrim: Color(0x990B0F19),
     pageBackdrop: Color(0xFFEEF0FA),
+    surfaceContainer: Color(0xFFEDEDF3),
+    outline: Color(0xFF777587),
+    outlineVariant: Color(0xFFC7C4D8),
+    tertiary: Color(0xFF005338),
   );
 
-  /// Dark mode from the spec's dark surfaces (obsidian #0B0F19, slate #131A29, midnight #1E2738),
-  /// keeping indigo as the focal accent with lifted tints for contrast on dark.
-  static const dark = PaperlyColors(
+  /// Dark mode from the spec's dark surfaces (obsidian #0B0F19, slate #131A29, midnight #1E2738), with a lifted
+  /// coral-red accent for contrast on dark.
+  static const dark = PdfNovaColors(
     canvas: Color(0xFF0B0F19),
     card: Color(0xFF1E2738),
     container: Color(0xFF131A29),
     containerHigh: Color(0xFF2A3447),
-    border: Color(0x14FFFFFF), // rgba(255,255,255,.08)
+    border: Color(0x1CFFFFFF), // rgba(255,255,255,.11): on dark the hairline carries the separation
     divider: Color(0x1AFFFFFF),
     textPrimary: Color(0xFFEEF0FF),
     textSecondary: Color(0xFFC7C4D8),
     textTertiary: Color(0xFF94A3B8),
     disabled: Color(0xFF464555),
-    brand: Color(0xFF8B85FF),
-    brandStrong: Color(0xFF4F46E5),
+    brand: Color(0xFFFF7A8A), // coral red for text / icons on dark (7.7:1 on the canvas)
+    brandStrong: Color(0xFFD0384C), // filled CTAs (white on it 4.8:1)
     brandOn: Color(0xFFFFFFFF),
     iris: Color(0xFF9D92FF),
-    brandTint: Color(0xFF2B2870),
+    brandTint: Color(0xFF4A1622),
     aiTint: Color(0x265B4DFF), // rgba(91,77,255,.15)
     aiOn: Color(0xFFC3C0FF),
     success: Color(0xFF34D399),
@@ -143,14 +156,22 @@ class PaperlyColors extends ThemeExtension<PaperlyColors> {
     shadow: Color(0xFF000000),
     scrim: Color(0xB3000000),
     pageBackdrop: Color(0xFF131A29),
+    surfaceContainer: Color(0xFF252F42),
+    outline: Color(0xFF8E8CA0),
+    outlineVariant: Color(0xFF3A4256),
+    tertiary: Color(0xFF4ADE9B),
   );
+
+  /// The far end of the primary gradients (Upgrade, the Explore banner, the Scan card): the primary deepened
+  /// towards plum, so white text stays readable along the whole gradient in both themes.
+  Color get brandDeep => Color.lerp(brandStrong, const Color(0xFF3B1E5E), .5)!;
 
   /// The same palette with another accent (Settings → Appearance → Accent tint). Only the interface accent
   /// changes (buttons, selection, chips, icons, switches, highlights); document content is never recoloured.
-  PaperlyColors withAccent(PaperlyAccent a) {
-    if (a == PaperlyAccent.indigo) return this;
+  PdfNovaColors withAccent(PdfNovaAccent a) {
+    if (a == PdfNovaAccent.crimson) return this;
     final v = identical(this, dark) || canvas == dark.canvas ? a.dark : a.light;
-    return PaperlyColors(
+    return PdfNovaColors(
       canvas: canvas,
       card: card,
       container: container,
@@ -183,21 +204,90 @@ class PaperlyColors extends ThemeExtension<PaperlyColors> {
       shadow: shadow,
       scrim: scrim,
       pageBackdrop: pageBackdrop,
+      surfaceContainer: surfaceContainer,
+      outline: outline,
+      outlineVariant: outlineVariant,
+      tertiary: tertiary,
     );
   }
 
-  @override
-  PaperlyColors copyWith() => this;
+  /// The same palette on another app background (Light theme → Background). Cards stay white.
+  PdfNovaColors withCanvas(Color canvas) => PdfNovaColors(
+    canvas: canvas,
+    card: card,
+    container: container,
+    containerHigh: containerHigh,
+    border: border,
+    divider: divider,
+    textPrimary: textPrimary,
+    textSecondary: textSecondary,
+    textTertiary: textTertiary,
+    disabled: disabled,
+    brand: brand,
+    brandStrong: brandStrong,
+    brandOn: brandOn,
+    iris: iris,
+    brandTint: brandTint,
+    aiTint: aiTint,
+    aiOn: aiOn,
+    success: success,
+    successTint: successTint,
+    successOn: successOn,
+    warning: warning,
+    warningTint: warningTint,
+    warningOn: warningOn,
+    error: error,
+    errorTint: errorTint,
+    premium: premium,
+    premiumTint: premiumTint,
+    glass: glass,
+    glassBorder: glassBorder,
+    shadow: shadow,
+    scrim: scrim,
+    pageBackdrop: pageBackdrop,
+    surfaceContainer: surfaceContainer,
+    outline: outline,
+    outlineVariant: outlineVariant,
+    tertiary: tertiary,
+  );
 
   @override
-  PaperlyColors lerp(PaperlyColors? other, double t) => t < .5 ? this : (other ?? this);
+  PdfNovaColors copyWith() => this;
+
+  @override
+  PdfNovaColors lerp(PdfNovaColors? other, double t) => t < .5 ? this : (other ?? this);
+}
+
+/// Light theme app backgrounds (Settings → Appearance → Light). Soft, low-saturation tints only; they colour app
+/// screens, never document pages. [gradient]: painted behind every page (each route carries its own copy, so page
+/// transitions stay clean); [canvas] is its top colour for bars and panels.
+enum LightBackground {
+  standard(Color(0xFFFAF8FF)),
+  lavender(Color(0xFFE5DDF3)),
+  mist(Color(0xFFE3EAF4)),
+  pearl(Color(0xFFF1F1F5)),
+  linen(Color(0xFFF4F0E9)),
+  blush(Color(0xFFF3EAF0)),
+  twilight(
+    Color(0xFFE3EAF4),
+    gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFE3EAF4), Color(0xFFE8E3F5), Color(0xFFF2EDF7)]),
+  );
+
+  const LightBackground(this.canvas, {this.gradient});
+  final Color canvas;
+  final Gradient? gradient;
 }
 
 typedef AccentSet = ({Color brand, Color brandStrong, Color iris, Color brandTint, Color aiTint, Color aiOn});
 
-/// Interface accents. Indigo is Paperly's own; the others keep the same contrast steps (600/700 on light,
-/// 400/600 on dark) so text and controls stay readable in both themes.
-enum PaperlyAccent {
+/// Interface accents. Crimson is PDF NOVA's own (the default); the others keep the same contrast steps (600/700 on
+/// light, 400/600 on dark) so text and controls stay readable in both themes. White on every brandStrong passes
+/// WCAG AA (4.5:1). Indigo / iris stay the supporting AI colours (aiTint / aiOn) of the crimson palette.
+enum PdfNovaAccent {
+  crimson(
+    light: (brand: Color(0xFFC62839), brandStrong: Color(0xFFB3243A), iris: Color(0xFF7C6EE6), brandTint: Color(0xFFFCE4E8), aiTint: Color(0xFFEEF2FF), aiOn: Color(0xFF4F46E5)),
+    dark: (brand: Color(0xFFFF7A8A), brandStrong: Color(0xFFD0384C), iris: Color(0xFF9D92FF), brandTint: Color(0xFF4A1622), aiTint: Color(0x265B4DFF), aiOn: Color(0xFFC3C0FF)),
+  ),
   indigo(
     light: (brand: Color(0xFF4F46E5), brandStrong: Color(0xFF3525CD), iris: Color(0xFF7C6EE6), brandTint: Color(0xFFE2DFFF), aiTint: Color(0xFFEEF2FF), aiOn: Color(0xFF4F46E5)),
     dark: (brand: Color(0xFF8B85FF), brandStrong: Color(0xFF4F46E5), iris: Color(0xFF9D92FF), brandTint: Color(0xFF2B2870), aiTint: Color(0x265B4DFF), aiOn: Color(0xFFC3C0FF)),
@@ -208,7 +298,7 @@ enum PaperlyAccent {
   ),
   emerald(
     light: (brand: Color(0xFF059669), brandStrong: Color(0xFF047857), iris: Color(0xFF34D399), brandTint: Color(0xFFD1FAE5), aiTint: Color(0xFFECFDF5), aiOn: Color(0xFF047857)),
-    dark: (brand: Color(0xFF34D399), brandStrong: Color(0xFF059669), iris: Color(0xFF6EE7B7), brandTint: Color(0xFF064E3B), aiTint: Color(0x26059669), aiOn: Color(0xFFA7F3D0)),
+    dark: (brand: Color(0xFF34D399), brandStrong: Color(0xFF047857), iris: Color(0xFF6EE7B7), brandTint: Color(0xFF064E3B), aiTint: Color(0x26059669), aiOn: Color(0xFFA7F3D0)),
   ),
   blue(
     light: (brand: Color(0xFF2563EB), brandStrong: Color(0xFF1D4ED8), iris: Color(0xFF60A5FA), brandTint: Color(0xFFDBEAFE), aiTint: Color(0xFFEFF6FF), aiOn: Color(0xFF1D4ED8)),
@@ -219,7 +309,7 @@ enum PaperlyAccent {
     dark: (brand: Color(0xFFFB7185), brandStrong: Color(0xFFE11D48), iris: Color(0xFFFDA4AF), brandTint: Color(0xFF4C0519), aiTint: Color(0x26E11D48), aiOn: Color(0xFFFECDD3)),
   );
 
-  const PaperlyAccent({required this.light, required this.dark});
+  const PdfNovaAccent({required this.light, required this.dark});
   final AccentSet light;
   final AccentSet dark;
 }
@@ -230,7 +320,7 @@ abstract final class PSpace {
   static const sm = 8.0;
   static const gutterSm = 12.0;
   static const md = 16.0;
-  static const margin = 20.0;
+  static const margin = 16.0; // Stitch px-margin
   static const lg = 24.0;
   static const xl = 32.0;
 }
@@ -239,8 +329,8 @@ abstract final class PRadius {
   static const badge = 6.0;
   static const sm = 8.0;
   static const input = 12.0;
-  static const button = 14.0;
-  static const card = 16.0;
+  static const button = 12.0;
+  static const card = 12.0; // Stitch rounded-xl
   static const sheet = 24.0;
   static const pill = 999.0;
 }
@@ -260,29 +350,82 @@ abstract final class PType {
   static const _tnum = [FontFeature.tabularFigures()];
 
   static const displayLg = TextStyle(fontFamily: family, fontSize: 30, height: 38 / 30, fontWeight: FontWeight.w700, letterSpacing: -0.6);
-  static const headlineLg = TextStyle(fontFamily: family, fontSize: 26, height: 34 / 26, fontWeight: FontWeight.w600, letterSpacing: -0.52);
-  static const headlineMd = TextStyle(fontFamily: family, fontSize: 22, height: 28 / 22, fontWeight: FontWeight.w600, letterSpacing: -0.33);
-  static const headlineSm = TextStyle(fontFamily: family, fontSize: 18, height: 24 / 18, fontWeight: FontWeight.w600, letterSpacing: -0.18);
-  static const titleMd = TextStyle(fontFamily: family, fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w600, letterSpacing: -0.16);
+  // Stitch type scale (design_reference/v2 tailwind config): headline-lg 28/36, headline-md 22/30, headline-sm 18/26,
+  // title-md 16/24, title-sm 14/20, body 16/24 · 14/21 · 12/18, label 13/18 · 11/16, section-header 11/16 caps.
+  static const headlineLg = TextStyle(fontFamily: family, fontSize: 28, height: 36 / 28, fontWeight: FontWeight.w600, letterSpacing: -0.56);
+  static const headlineMd = TextStyle(fontFamily: family, fontSize: 22, height: 30 / 22, fontWeight: FontWeight.w600, letterSpacing: -0.33);
+  static const headlineSm = TextStyle(fontFamily: family, fontSize: 18, height: 26 / 18, fontWeight: FontWeight.w600, letterSpacing: -0.18);
+  static const titleMd = TextStyle(fontFamily: family, fontSize: 16, height: 24 / 16, fontWeight: FontWeight.w600, letterSpacing: -0.16);
+  static const titleSm = TextStyle(fontFamily: family, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600);
   static const bodyLg = TextStyle(fontFamily: family, fontSize: 16, height: 24 / 16, fontWeight: FontWeight.w400);
-  static const bodyMd = TextStyle(fontFamily: family, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w400);
-  static const bodySm = TextStyle(fontFamily: family, fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w400, letterSpacing: 0.07, fontFeatures: _tnum);
+  static const bodyMd = TextStyle(fontFamily: family, fontSize: 14, height: 21 / 14, fontWeight: FontWeight.w400);
+  static const bodySm = TextStyle(fontFamily: family, fontSize: 12, height: 18 / 12, fontWeight: FontWeight.w400, fontFeatures: _tnum);
   static const labelLg = TextStyle(fontFamily: family, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w500, letterSpacing: 0.14);
-  static const labelMd = TextStyle(fontFamily: family, fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w500, letterSpacing: 0.24);
-  static const labelSm = TextStyle(fontFamily: family, fontSize: 11, height: 14 / 11, fontWeight: FontWeight.w600, letterSpacing: 0.33);
+  static const labelMd = TextStyle(fontFamily: family, fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w500, letterSpacing: 0.13);
+  static const labelSm = TextStyle(fontFamily: family, fontSize: 11, height: 16 / 11, fontWeight: FontWeight.w500, letterSpacing: 0.22);
+  static const sectionHeader = TextStyle(fontFamily: family, fontSize: 11, height: 16 / 11, fontWeight: FontWeight.w600, letterSpacing: 0.55);
   static const micro = TextStyle(fontFamily: family, fontSize: 10, height: 12 / 10, fontWeight: FontWeight.w600, letterSpacing: 0.4);
   static const metric = TextStyle(fontFamily: family, fontWeight: FontWeight.w700, fontFeatures: _tnum);
 }
 
 abstract final class PShadow {
-  static List<BoxShadow> card(PaperlyColors c) => [
-    BoxShadow(color: c.shadow.withValues(alpha: .04), blurRadius: 8, offset: const Offset(0, 2), spreadRadius: -2),
-    BoxShadow(color: c.shadow.withValues(alpha: .06), blurRadius: 24, offset: const Offset(0, 8), spreadRadius: -4),
+  static bool _dark(PdfNovaColors c) => c.shadow == PdfNovaColors.dark.shadow;
+
+  /// The PDF NOVA surface lift (cards, chips, filter pills, option bars): a soft ambient drop plus a 1 px contact
+  /// shadow — clear separation from the background, never heavy. On dark the hairline border does most of the work.
+  static List<BoxShadow> card(PdfNovaColors c) => [
+    BoxShadow(
+      color: c.shadow.withValues(alpha: _dark(c) ? .30 : .065),
+      blurRadius: 14,
+      offset: const Offset(0, 4),
+      spreadRadius: -3,
+    ),
+    BoxShadow(
+      color: c.shadow.withValues(alpha: _dark(c) ? .22 : .05),
+      blurRadius: 2,
+      offset: const Offset(0, 1),
+    ),
   ];
-  static List<BoxShadow> modal(PaperlyColors c) => [BoxShadow(color: c.shadow.withValues(alpha: .16), blurRadius: 36, offset: const Offset(0, 16), spreadRadius: -8)];
-  static List<BoxShadow> bloom(PaperlyColors c) => [BoxShadow(color: c.brand.withValues(alpha: .35), blurRadius: 20, offset: const Offset(0, 8), spreadRadius: -4)];
+
+  /// Stitch shadow-md (0 4 6 -1 / 0 2 4 -2, black 10 %): raised page cards.
+  static List<BoxShadow> md(PdfNovaColors c) => [
+    BoxShadow(color: c.shadow.withValues(alpha: .10), blurRadius: 6, offset: const Offset(0, 4), spreadRadius: -1),
+    BoxShadow(color: c.shadow.withValues(alpha: .10), blurRadius: 4, offset: const Offset(0, 2), spreadRadius: -2),
+  ];
+
+  /// Toolbars, option bars, tool cards and floating controls: one step above [card].
+  static List<BoxShadow> raised(PdfNovaColors c) => [
+    BoxShadow(
+      color: c.shadow.withValues(alpha: _dark(c) ? .38 : .09),
+      blurRadius: 20,
+      offset: const Offset(0, 6),
+      spreadRadius: -4,
+    ),
+    BoxShadow(
+      color: c.shadow.withValues(alpha: _dark(c) ? .24 : .05),
+      blurRadius: 2,
+      offset: const Offset(0, 1),
+    ),
+  ];
+  static List<BoxShadow> glow(PdfNovaColors c) => [BoxShadow(color: c.brand.withValues(alpha: .06), blurRadius: 20, offset: const Offset(0, 4))];
+  static List<BoxShadow> modal(PdfNovaColors c) => [BoxShadow(color: c.shadow.withValues(alpha: .16), blurRadius: 36, offset: const Offset(0, 16), spreadRadius: -8)];
+  static List<BoxShadow> bloom(PdfNovaColors c) => [BoxShadow(color: c.brand.withValues(alpha: .35), blurRadius: 20, offset: const Offset(0, 8), spreadRadius: -4)];
 }
 
-extension PaperlyThemeX on BuildContext {
-  PaperlyColors get pc => Theme.of(this).extension<PaperlyColors>()!;
+/// The one PDF NOVA surface: the [PdfNovaColors.card] tone, a hairline [PdfNovaColors.border] and the soft
+/// [PShadow.card] lift ([PShadow.raised] for floating pieces and tool cards). Cards, chips, filter pills, option
+/// bars, search fields and floating controls all use it, so everything separates from the background the same way.
+abstract final class PdfNovaSurface {
+  static BoxDecoration of(PdfNovaColors c, {double radius = PRadius.card, Color? color, bool selected = false, bool raised = false, bool circle = false, Gradient? gradient}) => BoxDecoration(
+    color: gradient == null ? (color ?? c.card) : null,
+    gradient: gradient,
+    shape: circle ? BoxShape.circle : BoxShape.rectangle,
+    borderRadius: circle ? null : BorderRadius.circular(radius),
+    border: Border.all(color: selected ? c.brand : c.border, width: selected ? 2 : 1),
+    boxShadow: raised ? PShadow.raised(c) : PShadow.card(c),
+  );
+}
+
+extension PdfNovaThemeX on BuildContext {
+  PdfNovaColors get pc => Theme.of(this).extension<PdfNovaColors>()!;
 }

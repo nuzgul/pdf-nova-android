@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:paperly/features/sign/signature_capture.dart';
+import 'package:pdf_nova/features/sign/signature_capture.dart';
 
 /// 400×200 canvas with a dark stroke from (150, 90) to (250, 110), on [background].
 Uint8List _image(img.Color background, {bool png = true}) {

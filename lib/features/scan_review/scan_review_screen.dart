@@ -8,9 +8,19 @@ import '../../core/design_system/design_system.dart';
 import '../../core/providers.dart';
 import '../../core/scanner/edge_detect.dart';
 import '../../core/scanner/scan_processing.dart';
+import '../../core/scanner/scan_quality.dart';
 import '../../core/utilities/l10n_x.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../scanner/scan_session.dart';
 import 'crop_editor.dart';
+
+/// Quality signals (blur, exposure, cut-off corner, steep angle, desk inside the outline) of a page's photo with its
+/// current outline, off the UI thread; keyed by the page id and its outline so a corner edit re-checks.
+final scanQualityProvider = FutureProvider.autoDispose.family<ScanQuality, (String pageId, String outlineKey)>((ref, a) async {
+  final pg = ref.read(scanSessionProvider).pages.where((p) => p.id == a.$1).firstOrNull;
+  if (pg == null) return ScanQuality.fine;
+  return assessScanPhoto(await File(pg.viewPath).readAsBytes(), pg.edit);
+});
 
 /// Stitch "Scan Review & Enhancement".
 class ScanReviewScreen extends ConsumerStatefulWidget {
@@ -22,6 +32,9 @@ class ScanReviewScreen extends ConsumerStatefulWidget {
 class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
   final _pager = PageController();
   int _index = 0;
+  final _qualityDismissed = <String>{}; // page ids whose "Retake?" banner was closed
+
+  void _retake(ScanPage page, ScanMode mode) => context.push(Uri(path: '/scanner', queryParameters: {'replace': page.id, 'mode': mode.name}).toString());
 
   @override
   void dispose() {
@@ -41,7 +54,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
 
   Future<void> _delete(ScanPage page) async {
     final l = context.l10n;
-    final ok = await showPaperlyConfirm(context, title: l.scanDeletePageTitle, message: l.scanDeletePageBody, confirmLabel: l.commonDelete, destructive: true);
+    final ok = await showPdfNovaConfirm(context, title: l.scanDeletePageTitle, message: l.scanDeletePageBody, confirmLabel: l.commonDelete, destructive: true);
     if (!ok) return;
     ref.read(scanSessionProvider.notifier).remove(page.id);
     final n = ref.read(scanSessionProvider).pages.length;
@@ -54,7 +67,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
 
   Future<void> _adjust(ScanPage page) async {
     final l = context.l10n;
-    await showPaperlySheet<void>(
+    await showPdfNovaSheet<void>(
       context,
       builder: (ctx) => Consumer(
         builder: (ctx, ref, _) {
@@ -62,7 +75,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
           if (pg == null) return const SizedBox();
           final e = pg.edit;
           void up(ScanEdit Function(ScanEdit) f) => ref.read(scanSessionProvider.notifier).updateEdit(pg.id, f);
-          return PaperlySheetBody(
+          return PdfNovaSheetBody(
             icon: Icons.tune_rounded,
             title: l.scanAdjust,
             child: Column(
@@ -93,7 +106,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
                 TextButton(onPressed: () => up((e) => e.copyWith(brightness: 0, contrast: 1, sharpen: false)), child: Text(l.scanReset)),
               ],
             ),
-            primary: PaperlyPrimaryButton(label: l.commonDone, onPressed: () => Navigator.pop(ctx)),
+            primary: PdfNovaPrimaryButton(label: l.commonDone, onPressed: () => Navigator.pop(ctx)),
           );
         },
       ),
@@ -108,8 +121,8 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
     final pages = session.pages;
     if (pages.isEmpty) {
       return Scaffold(
-        appBar: PaperlyFlowHeader(title: l.scanReviewTitle),
-        body: PaperlyEmptyState(icon: Icons.document_scanner_outlined, title: l.scanNoPages),
+        appBar: PdfNovaFlowHeader(title: l.scanReviewTitle),
+        body: PdfNovaEmptyState(icon: Icons.document_scanner_outlined, title: l.scanNoPages),
       );
     }
     final i = _index.clamp(0, pages.length - 1);
@@ -132,12 +145,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
               padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.sm, PSpace.md, PSpace.sm),
               child: Row(
                 children: [
-                  PaperlySecondaryButton(
-                    label: l.scanRetake,
-                    icon: Icons.chevron_left_rounded,
-                    expand: false,
-                    onPressed: () => context.push(Uri(path: '/scanner', queryParameters: {'replace': page.id, 'mode': session.mode.name}).toString()),
-                  ),
+                  PdfNovaSecondaryButton(label: l.scanRetake, icon: Icons.chevron_left_rounded, expand: false, onPressed: () => _retake(page, session.mode)),
                   Expanded(
                     child: Column(
                       children: [
@@ -190,33 +198,83 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
                 ),
               ),
             ),
+            // Non-blocking quality check: reasons to retake, with the action; the scan is never rejected.
+            if (!_qualityDismissed.contains(page.id))
+              ref
+                  .watch(scanQualityProvider((page.id, '${page.edit.quad.toList().map((v) => v.toStringAsFixed(3)).join(',')}|${page.edit.turns}')))
+                  .maybeWhen(
+                    data: (q) => q.suggestRetake
+                        ? Padding(
+                            padding: const EdgeInsets.fromLTRB(PSpace.md, 0, PSpace.md, 4),
+                            child: Container(
+                              padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+                              decoration: BoxDecoration(color: c.warningTint, borderRadius: BorderRadius.circular(PRadius.card)),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.warning_amber_rounded, size: 18, color: c.warningOn),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text('${l.scanQualityTitle} ${q.issues.map((i) => _issueLabel(l, i)).join(', ')}', style: PType.labelMd.copyWith(color: c.warningOn)),
+                                  ),
+                                  TextButton(onPressed: () => _retake(page, session.mode), child: Text(l.scanRetake)),
+                                  IconButton(tooltip: l.commonClose, icon: const Icon(Icons.close_rounded, size: 18), onPressed: () => setState(() => _qualityDismissed.add(page.id))),
+                                ],
+                              ),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                    orElse: () => const SizedBox.shrink(),
+                  ),
+            // Double-sided: the backs can be put in the other order if the stack was turned the other way.
+            if (session.mode == ScanMode.duplex && pages.any((p) => p.side == 'back'))
+              Padding(
+                padding: const EdgeInsets.fromLTRB(PSpace.md, 0, PSpace.md, 4),
+                child: Row(
+                  children: [
+                    Icon(Icons.flip_rounded, size: 18, color: c.brand),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(l.duplexReviewHint, style: PType.labelMd.copyWith(color: c.textSecondary)),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        ref.read(scanSessionProvider.notifier).reverseBacks();
+                        showPdfNovaSnack(context, l.duplexFixed);
+                      },
+                      child: Text(l.duplexFixOrder),
+                    ),
+                  ],
+                ),
+              ),
             // page strip (drag to reorder)
             if (pages.length > 1)
               SizedBox(
                 height: 70,
-                child: ReorderableListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: PSpace.md, vertical: 6),
-                  itemCount: pages.length,
-                  onReorderItem: (a, b) {
-                    ref.read(scanSessionProvider.notifier).reorder(a, b);
-                    setState(() => _index = b);
-                    _pager.jumpToPage(b);
-                  },
-                  itemBuilder: (_, n) => GestureDetector(
-                    key: ValueKey(pages[n].id),
-                    onTap: () => _pager.animateToPage(n, duration: PMotion.base, curve: PMotion.curve),
-                    child: Container(
-                      width: 44,
-                      margin: const EdgeInsets.only(right: 8),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: n == i ? c.brand : c.border, width: n == i ? 2.5 : 1),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: Semantics(
-                        label: l.commonPageOf(n + 1, pages.length),
-                        child: Image.file(File(pages[n].photoPath), fit: BoxFit.cover, cacheWidth: 100),
+                child: PdfNovaScrollCue(
+                  child: ReorderableListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: PSpace.md, vertical: 6),
+                    itemCount: pages.length,
+                    onReorderItem: (a, b) {
+                      ref.read(scanSessionProvider.notifier).reorder(a, b);
+                      setState(() => _index = b);
+                      _pager.jumpToPage(b);
+                    },
+                    itemBuilder: (_, n) => GestureDetector(
+                      key: ValueKey(pages[n].id),
+                      onTap: () => _pager.animateToPage(n, duration: PMotion.base, curve: PMotion.curve),
+                      child: Container(
+                        width: 44,
+                        margin: const EdgeInsets.only(right: 8),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: n == i ? c.brand : c.border, width: n == i ? 2.5 : 1),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Semantics(
+                          label: l.commonPageOf(n + 1, pages.length),
+                          child: Image.file(File(pages[n].photoPath), fit: BoxFit.cover, cacheWidth: 100),
+                        ),
                       ),
                     ),
                   ),
@@ -236,23 +294,25 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
             ),
             SizedBox(
               height: 104,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: PSpace.md),
-                children: [
-                  for (final (f, label, icon, color) in filters)
-                    _FilterTile(
-                      label: label,
-                      icon: icon,
-                      color: color,
-                      selected: page.edit.filter == f,
-                      onTap: () => ref.read(scanSessionProvider.notifier).updateEdit(page.id, (e) => e.copyWith(filter: f)),
-                      onLongPress: () {
-                        ref.read(scanSessionProvider.notifier).applyFilterToAll(f);
-                        showPaperlySnack(context, l.scanFilterAppliedAll);
-                      },
-                    ),
-                ],
+              child: PdfNovaScrollCue(
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: PSpace.md),
+                  children: [
+                    for (final (f, label, icon, color) in filters)
+                      _FilterTile(
+                        label: label,
+                        icon: icon,
+                        color: color,
+                        selected: page.edit.filter == f,
+                        onTap: () => ref.read(scanSessionProvider.notifier).updateEdit(page.id, (e) => e.copyWith(filter: f)),
+                        onLongPress: () {
+                          ref.read(scanSessionProvider.notifier).applyFilterToAll(f);
+                          showPdfNovaSnack(context, l.scanFilterAppliedAll);
+                        },
+                      ),
+                  ],
+                ),
               ),
             ),
             // tools
@@ -269,10 +329,12 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
                     label: l.scanRotate,
                     onTap: () => ref.read(scanSessionProvider.notifier).updateEdit(page.id, (e) => e.copyWith(turns: (e.turns + 1) % 4)),
                   ),
+                  // Clean Up = local shadow / uneven-light removal (off: global white balance only); Original is untouched
+                  // either way, so the button shows off for it.
                   _ToolButton(
                     icon: Icons.cleaning_services_outlined,
                     label: l.scanCleanUp,
-                    active: page.edit.cleanup,
+                    active: page.edit.cleanup && page.edit.filter != ScanFilter.original,
                     onTap: () => ref.read(scanSessionProvider.notifier).updateEdit(page.id, (e) => e.copyWith(cleanup: !e.cleanup)),
                   ),
                   _ToolButton(icon: Icons.delete_outline_rounded, label: l.commonDelete, destructive: true, onTap: () => _delete(page)),
@@ -285,7 +347,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
               child: Row(
                 children: [
                   Expanded(
-                    child: PaperlySecondaryButton(
+                    child: PdfNovaSecondaryButton(
                       label: l.scanAddPage,
                       icon: Icons.add_a_photo_outlined,
                       onPressed: () => context.push(Uri(path: '/scanner', queryParameters: {'mode': session.mode.name, 'fromReview': '1'}).toString()),
@@ -294,7 +356,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
                   const SizedBox(width: PSpace.sm),
                   Expanded(
                     flex: 2,
-                    child: PaperlyPrimaryButton(label: l.scanExportPdf, icon: Icons.picture_as_pdf_outlined, onPressed: () => context.push('/scan-export')),
+                    child: PdfNovaPrimaryButton(label: l.scanExportPdf, icon: Icons.picture_as_pdf_outlined, onPressed: () => context.push('/scan-export')),
                   ),
                 ],
               ),
@@ -305,6 +367,16 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
     );
   }
 }
+
+String _issueLabel(AppLocalizations l, ScanIssue i) => switch (i) {
+  ScanIssue.blurry => l.scanQualityBlurry,
+  ScanIssue.dark => l.scanQualityDark,
+  ScanIssue.bright => l.scanQualityBright,
+  ScanIssue.cutOff => l.scanQualityCutOff,
+  ScanIssue.perspective => l.scanQualityPerspective,
+  ScanIssue.lowConfidence => l.scanQualityLowConfidence,
+  ScanIssue.border => l.scanQualityBorder,
+};
 
 class _PagePreview extends ConsumerStatefulWidget {
   const _PagePreview({required this.page, required this.quality});
@@ -331,9 +403,9 @@ class _PagePreviewState extends ConsumerState<_PagePreview> {
         children: [
           Row(
             children: [
-              if (page.autoDetected && page.edit.quad.maxCornerDistance(Quad.full) > .01) PaperlyTag(l.scanAutoRectified, icon: Icons.auto_awesome, tone: TagTone.ai),
+              if (page.autoDetected && page.edit.quad.maxCornerDistance(Quad.full) > .01) PdfNovaTag(l.scanAutoRectified, icon: Icons.auto_awesome, tone: TagTone.ai),
               const Spacer(),
-              PaperlyTag(page.side == null ? quality : (page.side == 'front' ? l.scanIdFrontLabel : l.scanIdBackLabel), icon: Icons.circle, tone: TagTone.success),
+              PdfNovaTag(page.side == null ? quality : (page.side == 'front' ? l.scanIdFrontLabel : l.scanIdBackLabel), icon: Icons.circle, tone: TagTone.success),
             ],
           ),
           const SizedBox(height: PSpace.sm),
@@ -367,7 +439,7 @@ class _PagePreviewState extends ConsumerState<_PagePreview> {
                 ],
               ),
               // The original photo is kept; the user can move the corners and the preview is rebuilt.
-              error: (e, _) => PaperlyErrorState(title: l.errTitle, message: l.scanProcessFailed),
+              error: (e, _) => PdfNovaErrorState(title: l.errTitle, message: l.scanProcessFailed),
             ),
           ),
           const SizedBox(height: 6),

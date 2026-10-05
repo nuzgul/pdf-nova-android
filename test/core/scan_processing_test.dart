@@ -1,9 +1,11 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:paperly/core/scanner/edge_detect.dart';
-import 'package:paperly/core/scanner/scan_processing.dart';
+import 'package:pdf_nova/core/scanner/edge_detect.dart';
+import 'package:pdf_nova/core/scanner/scan_processing.dart';
+import 'package:pdf_nova/core/scanner/scan_quality.dart';
 
 /// 800×1000 "photo": dark desk, a light sheet (with a soft shadow gradient) and some "ink" lines.
 Uint8List photo() {
@@ -21,6 +23,55 @@ Uint8List photo() {
     }
   }
   return img.encodeJpg(im, quality: 90);
+}
+
+/// A flat 1200×1600 page (no desk): paper 240 under a diagonal shadow gradient down to [darkest] at the bottom-right,
+/// text lines every 44 px (dark 30, every third line light-grey 175), a 'photo' block at the bottom-right and, with
+/// [hard], a hard shadow instead (110 beyond the diagonal x + y = 1800, 12-px penumbra), a black box and noise σ ≈ 6.
+img.Image _shadowPage({int darkest = 90, bool hard = false}) {
+  const w = 1200, h = 1600;
+  final im = img.Image(width: w, height: h);
+  final rnd = math.Random(7);
+  for (var y = 0; y < h; y++) {
+    for (var x = 0; x < w; x++) {
+      double k;
+      if (hard) {
+        final d = x + y - 1800; // signed distance to the shadow edge (diagonal: ×1/√2 px)
+        k = d < -6 ? 1 : (d > 6 ? 110 / 240 : 1 - (d + 6) / 12 * (1 - 110 / 240));
+      } else {
+        k = (240 - (240 - darkest) * ((x / w) * .5 + (y / h) * .5)) / 240;
+      }
+      var v = 240.0;
+      final onLine = (y % 44) < 4 && x > 80 && x < w - 80 && y > 120 && y < h - 120;
+      if (onLine) v = (y ~/ 44) % 3 == 0 ? 175 : 30;
+      if (x > w * .55 && x < w * .85 && y > h * .62 && y < h * .78) v = 60 + ((x + y) % 7) * 4; // photo
+      if (hard && x > 700 && x < 1000 && y > 300 && y < 420) v = 20; // black box
+      if (hard) v += (rnd.nextDouble() + rnd.nextDouble() + rnd.nextDouble() - 1.5) * 12; // σ ≈ 6
+      final o = (v * k).round().clamp(0, 255);
+      im.setPixelRgb(x, y, o, o, (o * .97).round());
+    }
+  }
+  return im;
+}
+
+/// Median luma of the paper pixels (off the lines, off the photo and box) of each cell of a 10 × 8 grid.
+List<int> _paperCellMedians(img.Image out) {
+  final w = out.width, h = out.height, meds = <int>[];
+  for (var r = 0; r < 10; r++) {
+    for (var c = 0; c < 8; c++) {
+      final v = <int>[];
+      for (var y = r * h ~/ 10; y < (r + 1) * h ~/ 10; y += 2) {
+        for (var x = c * w ~/ 8; x < (c + 1) * w ~/ 8; x += 2) {
+          final sy = y * 1600 ~/ h, sx = x * 1200 ~/ w; // source page coordinates
+          if ((sy % 44) < 8 || (sx > 650 && sx < 1030 && sy > 980 && sy < 1260) || (sx > 690 && sx < 1010 && sy > 290 && sy < 430)) continue;
+          v.add(out.getPixel(x, y).luminance.toInt());
+        }
+      }
+      v.sort();
+      meds.add(v[v.length ~/ 2]);
+    }
+  }
+  return meds;
 }
 
 void main() {
@@ -81,6 +132,112 @@ void main() {
     expect(mean(380, 470, 510, 600), lessThan(150), reason: 'photo keeps its tones');
     expect(out.getPixel(200, 110).luminance, lessThan(110), reason: 'ink in the shadow stays dark');
   });
+
+  test('240→90 shadow gradient: paper white everywhere, grey ink equal lit and shadowed, photo keeps its tones', () async {
+    final png = img.encodePng(_shadowPage());
+    for (final f in [ScanFilter.document, ScanFilter.enhanced]) {
+      final r = await processScan(png, ScanEdit(filter: f), maxLongEdge: 1600, quality: 95);
+      final out = img.decodeJpg(r.jpeg)!;
+      expect(out.width, 1200);
+      expect(_paperCellMedians(out).reduce(math.min), greaterThanOrEqualTo(235), reason: '$f: every paper cell median ≥ 235');
+      int lum(int x, int y) => out.getPixel(x, y).luminance.toInt();
+      expect((lum(200, 133) - lum(1000, 1453)).abs(), lessThanOrEqualTo(10), reason: '$f: light-grey ink lit (${lum(200, 133)}) vs shadowed (${lum(1000, 1453)})');
+      expect(lum(1000, 1409), lessThan(60), reason: '$f: dark ink in the shadow stays dark');
+      var s = 0.0;
+      for (var y = 1000; y < 1240; y += 4) {
+        for (var x = 680; x < 1000; x += 4) {
+          s += lum(x, y);
+        }
+      }
+      expect(s / (60 * 80), lessThan(150), reason: '$f: photo block mean');
+    }
+  }, timeout: const Timeout(Duration(minutes: 2)));
+
+  test('hard shadow with a 12-px penumbra and noise: paper white, no black band in B&W, shadowed paper denoised', () async {
+    final png = img.encodePng(_shadowPage(hard: true));
+    final doc = img.decodeJpg((await processScan(png, const ScanEdit(filter: ScanFilter.document), maxLongEdge: 1600, quality: 95)).jpeg)!;
+    expect(_paperCellMedians(doc).reduce(math.min), greaterThanOrEqualTo(230));
+    // σ of the shadowed paper between two text lines (rows 1300..1315 are paper: 1276 + 24 .. 1320 − 4)
+    var s = 0.0, s2 = 0.0;
+    var n = 0;
+    for (var y = 1300; y < 1316; y++) {
+      for (var x = 900; x < 1100; x++) {
+        final v = doc.getPixel(x, y).luminance;
+        s += v;
+        s2 += v * v;
+        n++;
+      }
+    }
+    final mean = s / n;
+    expect(math.sqrt(math.max(0, s2 / n - mean * mean)), lessThan(12), reason: 'shadowed paper σ (mean ${mean.round()})');
+    expect(mean, greaterThan(235));
+    // B&W: black pixels in the 20-px band along the penumbra (off the lines, the box and the photo)
+    final bw = img.decodeJpg((await processScan(png, const ScanEdit(filter: ScanFilter.bw), maxLongEdge: 1600, quality: 95)).jpeg)!;
+    var black = 0, all = 0;
+    for (var y = 500; y < 1500; y++) {
+      for (var x = 1780 - y; x <= 1820 - y; x++) {
+        if (x < 100 || x >= 1100 || (y % 44) < 8 || (x > 690 && x < 1010 && y > 290 && y < 430) || (x > 650 && x < 1030 && y > 980 && y < 1260)) continue;
+        all++;
+        if (bw.getPixel(x, y).r < 128) black++;
+      }
+    }
+    expect(black / all, lessThan(.02), reason: 'black band along the penumbra: ${(100 * black / all).toStringAsFixed(1)} %');
+    expect(bw.getPixel(850, 360).r, lessThan(128), reason: 'the black box stays black');
+  }, timeout: const Timeout(Duration(minutes: 2)));
+
+  test('a red strip along the page edge survives the warp (≤ 3 px trim, no whitening of a uniform feature)', () async {
+    final im = img.Image(width: 1000, height: 1000)..clear(img.ColorRgb8(236, 236, 236));
+    img.fillRect(im, x1: 98, y1: 98, x2: 901, y2: 901, color: img.ColorRgb8(20, 20, 20)); // desk ring
+    img.fillRect(im, x1: 100, y1: 100, x2: 899, y2: 899, color: img.ColorRgb8(236, 236, 236));
+    img.fillRect(im, x1: 100, y1: 100, x2: 899, y2: 105, color: img.ColorRgb8(200, 0, 0)); // 6-px red strip at the top edge
+    const q = Quad(NPoint(100 / 999, 100 / 999), NPoint(899 / 999, 100 / 999), NPoint(899 / 999, 899 / 999), NPoint(100 / 999, 899 / 999));
+    final r = await processScan(img.encodePng(im), const ScanEdit(quad: q, filter: ScanFilter.original), maxLongEdge: 2000, quality: 100);
+    final out = img.decodeJpg(r.jpeg)!;
+    expect(out.height, greaterThanOrEqualTo(797), reason: 'at most the 2-px inset and 1 px of trim per side');
+    final top = out.getPixel(400, 0);
+    expect(top.r, greaterThan(150), reason: 'row 0 is red (${top.r}/${top.g}/${top.b})');
+    expect(top.g, lessThan(80));
+  });
+
+  test('a 20-px light-desk strip inside the outline is not whitened and the quality check reports it', () async {
+    final im = img.Image(width: 1000, height: 1000)..clear(img.ColorRgb8(200, 200, 200));
+    img.fillRect(im, x1: 100, y1: 100, x2: 899, y2: 899, color: img.ColorRgb8(236, 236, 236));
+    for (var y = 160; y < 840; y += 40) {
+      img.fillRect(im, x1: 160, y1: y, x2: 840, y2: y + 4, color: img.ColorRgb8(30, 30, 30));
+    }
+    const q = Quad(NPoint(80 / 999, 80 / 999), NPoint(920 / 999, 80 / 999), NPoint(920 / 999, 920 / 999), NPoint(80 / 999, 920 / 999)); // 20 px too wide
+    final png = img.encodePng(im);
+    final r = await processScan(png, const ScanEdit(quad: q, filter: ScanFilter.document), maxLongEdge: 2000, quality: 100);
+    final out = img.decodeJpg(r.jpeg)!;
+    expect(out.width, greaterThan(830));
+    expect(out.getPixel(400, 8).luminance, lessThan(225), reason: 'the desk strip stays visibly grey');
+    expect(out.getPixel(400, 420).luminance, greaterThan(250), reason: 'the paper is white (between two lines)');
+    final quality = await assessScanPhoto(png, const ScanEdit(quad: q));
+    expect(quality.issues, contains(ScanIssue.border));
+  });
+
+  test('timing: 12 MP photo, Document and Original at 2339 px', () async {
+    final im = img.Image(width: 4000, height: 3000);
+    img.fill(im, color: img.ColorRgb8(70, 60, 50));
+    img.fillPolygon(im, vertices: [img.Point(600, 300), img.Point(3500, 350), img.Point(3400, 2800), img.Point(500, 2700)], color: img.ColorRgb8(236, 234, 230));
+    for (var y = 500; y < 2600; y += 60) {
+      img.drawLine(im, x1: 800, y1: y, x2: 3200, y2: y, color: img.ColorRgb8(30, 30, 30), thickness: 4);
+    }
+    final jpeg = img.encodeJpg(im, quality: 92);
+    const q = Quad(NPoint(600 / 3999, 300 / 2999), NPoint(3500 / 3999, 350 / 2999), NPoint(3400 / 3999, 2800 / 2999), NPoint(500 / 3999, 2700 / 2999));
+    final times = <String, int>{};
+    for (final f in [ScanFilter.document, ScanFilter.original, ScanFilter.bw]) {
+      await processScan(jpeg, ScanEdit(quad: q, filter: f), maxLongEdge: 2339); // warm-up
+      final sw = Stopwatch()..start();
+      await processScan(jpeg, ScanEdit(quad: q, filter: f), maxLongEdge: 2339);
+      times[f.name] = sw.elapsedMilliseconds;
+    }
+    // ignore: avoid_print
+    print('processScan 12 MP → 2339 px: ${times.entries.map((e) => '${e.key} ${e.value} ms').join(', ')}');
+    // Host JIT before this work: Document ≈ 3.1 s (scratchpad r4/illum_timing_before.log); the bound is loose
+    // because other test runs share the machine.
+    expect(times['document'], lessThan(8000));
+  }, timeout: const Timeout(Duration(minutes: 5)));
 
   test('B&W output is binary', () async {
     final r = await processScan(photo(), const ScanEdit(filter: ScanFilter.bw), maxLongEdge: 400, quality: 100);

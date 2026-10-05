@@ -131,3 +131,15 @@ Report after round 1: "still some background, image not flat enough". Causes fou
 Results: curled page (1.2 cm bulge) line bow 0.95 % → 0.32 % (the metric's pixel resolution); strongly curled +
 18° tilt + rotation on wood grain: corners within 0.1 %, flat, no desk (emulator, 3000×4000 import); light desk
 and wood grain corners within 0.6 %. 158 host tests pass.
+
+## Round 6 (2026-10-03): retest, three defects fixed
+
+| Symptom (found by) | Root cause | Fix |
+|---|---|---|
+| Strongly tilted pages came out 14.5 % too short, the coloured page 6.6 % too tall (new `asp%` column of the benchmark; the batch device test's page 4) | `pageAspect` estimated the focal length from both vanishing points even when one pair of sides was nearly parallel (`|k − 1|` 0.001–0.03): 0.07 % of corner noise moved it to 0.44 or 1.17 × the long edge | The vanishing-point focal length is used only when both `|k − 1| > 0.1`; otherwise the phone-lens default (0.75 × long edge). Benchmark gate: proportions within 3 % of A4 for the synthetic pages — all 10 at 0.0 % |
+| Save scan of a batch with one handwritten page: the whole PDF saved without a text layer (batch device test) | One page failing the text-layer verification failed the document | `searchableLayer`: verified page by page, the readable words of a failing page kept, the rest dropped; the result screen says which pages are not searchable |
+| Automatic OCR on a coloured Latin page read the stamp and photo as Arabic and replaced the Latin text (recall 30 %) | Tesseract's lines had no confidence, so any "Arabic" it saw won | hOCR `x_wconf` → line confidence; Automatic ignores Tesseract lines under 0.6 (guesses 0.29–0.56, printed Arabic 0.66–0.92 on the emulator) |
+
+Live analysis now runs in one long-lived isolate (`LiveAnalyzer`): the UI isolate only copies the camera's Y plane
+(4.4 ms → 0.5 ms of UI-isolate work per analysed frame, host JIT; detection time unchanged). Results: see
+docs/SCANNER_ARCHITECTURE.md → "Round 6".

@@ -1,127 +1,16 @@
+// The curled/wood-grain scenes take 10–15 s each on an idle machine; under parallel test load they can pass 30 s.
+@Timeout(Duration(minutes: 3))
+library;
+
 import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:paperly/core/scanner/edge_detect.dart';
-import 'package:paperly/core/scanner/scan_processing.dart';
+import 'package:pdf_nova/core/scanner/edge_detect.dart';
+import 'package:pdf_nova/core/scanner/scan_processing.dart';
 
-/// A phone photo of an A4 page on a table, rendered with a pinhole camera (independent of the app's homography
-/// code): the page is turned [rotZ]° in its plane, tilted [tiltX]° / [tiltY]° away from the camera and shifted.
-/// Page content in page coordinates (0..1): ruled lines, a black dot at the centre and a black square near the
-/// top-left. [rule] adds a thick printed double rule just under the top edge (a strong line inside the page).
-/// [bend] curls the page around its vertical axis (its middle [bend] metres nearer the camera: paper that isn't
-/// flat, edges bow); [grain] gives the table high-contrast wood-grain stripes.
-({Uint8List jpeg, Quad truth, NPoint Function(double u, double v) at}) photoOfPage({
-  double tiltX = 0,
-  double tiltY = 0,
-  double rotZ = 0,
-  double shiftX = 0,
-  double shiftY = 0,
-  double distance = .315,
-  int table = 45,
-  bool rule = false,
-  double bend = 0,
-  bool grain = false,
-  int w = 900,
-  int h = 1200,
-}) {
-  double rad(double d) => d * math.pi / 180;
-  // R = Rx(tiltX) · Ry(tiltY) · Rz(rotZ), as rows.
-  final cx = math.cos(rad(tiltX)), sx = math.sin(rad(tiltX)), cy = math.cos(rad(tiltY)), sy = math.sin(rad(tiltY));
-  final cz = math.cos(rad(rotZ)), sz = math.sin(rad(rotZ));
-  final ry = [
-    [cy, 0.0, sy],
-    [0.0, 1.0, 0.0],
-    [-sy, 0.0, cy],
-  ];
-  final rx = [
-    [1.0, 0.0, 0.0],
-    [0.0, cx, -sx],
-    [0.0, sx, cx],
-  ];
-  final rz = [
-    [cz, -sz, 0.0],
-    [sz, cz, 0.0],
-    [0.0, 0.0, 1.0],
-  ];
-  List<List<double>> mul(List<List<double>> a, List<List<double>> b) => [
-    for (var i = 0; i < 3; i++) [for (var j = 0; j < 3; j++) a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j]],
-  ];
-  final r = mul(mul(rx, ry), rz);
-  final t = [shiftX, shiftY, distance];
-  const pw = .21, ph = .297; // metres
-  final f = h * .75, ccx = (w - 1) / 2, ccy = (h - 1) / 2; // a phone main camera (≈26 mm equivalent)
-  ({double x, double y}) project(double u, double v) {
-    final lx = (u - .5) * pw, ly = (v - .5) * ph, lz = -bend * (1 - (2 * u - 1) * (2 * u - 1));
-    final X = r[0][0] * lx + r[0][1] * ly + r[0][2] * lz + t[0], Y = r[1][0] * lx + r[1][1] * ly + r[1][2] * lz + t[1];
-    final Z = r[2][0] * lx + r[2][1] * ly + r[2][2] * lz + t[2];
-    return (x: ccx + f * X / Z, y: ccy + f * Y / Z);
-  }
-
-  int page(double u, double v) {
-    if ((u - .5) * (u - .5) / (.02 * .02) + (v - .5) * (v - .5) / (.02 * .02 * pw * pw / (ph * ph)) <= 1) return 15; // round dot
-    if (u >= .12 && u <= .2 && v >= .08 && v <= .08 + .08 * pw / ph) return 15;
-    if (rule && u > .04 && u < .96 && ((v > .045 && v < .052) || (v > .058 && v < .065))) return 20;
-    if (u > .1 && u < .9 && v > .2 && v < .85 && ((v - .2) % .06) < .004) return 60;
-    return 236;
-  }
-
-  final n = [r[0][2], r[1][2], r[2][2]]; // page normal
-  final nt = n[0] * t[0] + n[1] * t[1] + n[2] * t[2];
-  final im = img.Image(width: w, height: h);
-  var seed = 7;
-  int tableAt(int px, int py) {
-    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-    final noise = (seed >> 16) % 17 - 8;
-    return (table + noise + (grain ? 70 * math.sin(px / 2.3 + 3 * math.sin(py / 40)) : 0)).round().clamp(0, 255);
-  }
-
-  if (bend != 0) {
-    // A curved page: fill the table, then splat the page surface (3 samples per pixel each way).
-    for (var py = 0; py < h; py++) {
-      for (var px = 0; px < w; px++) {
-        final l = tableAt(px, py);
-        im.setPixelRgb(px, py, l, (l * .9).round(), (l * .8).round());
-      }
-    }
-    final corners = [project(0, 0), project(1, 0), project(1, 1), project(0, 1)];
-    final span = corners.map((c) => math.max(c.x.abs(), c.y.abs())).reduce(math.max);
-    final nu = (3 * span).round(), nv = (3 * span * ph / pw).round();
-    for (var i = 0; i <= nu; i++) {
-      for (var j = 0; j <= nv; j++) {
-        final u = i / nu, v = j / nv;
-        final p = project(u, v);
-        final px = p.x.round(), py = p.y.round();
-        if (px < 0 || py < 0 || px >= w || py >= h) continue;
-        final l = page(u, v);
-        im.setPixelRgb(px, py, l, l, (l * .97).round());
-      }
-    }
-  }
-  for (var py = 0; py < h && bend == 0; py++) {
-    for (var px = 0; px < w; px++) {
-      final dx = (px - ccx) / f, dy = (py - ccy) / f;
-      final k = nt / (n[0] * dx + n[1] * dy + n[2]);
-      final ex = k * dx - t[0], ey = k * dy - t[1], ez = k - t[2];
-      final u = (r[0][0] * ex + r[1][0] * ey + r[2][0] * ez) / pw + .5; // R^T · (X − T)
-      final v = (r[0][1] * ex + r[1][1] * ey + r[2][1] * ez) / ph + .5;
-      if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
-        final l = page(u, v);
-        im.setPixelRgb(px, py, l, l, (l * .97).round());
-      } else {
-        final l = tableAt(px, py);
-        im.setPixelRgb(px, py, l, (l * .9).round(), (l * .8).round());
-      }
-    }
-  }
-  NPoint at(double u, double v) {
-    final p = project(u, v);
-    return NPoint(p.x / (w - 1), p.y / (h - 1));
-  }
-
-  return (jpeg: img.encodeJpg(im, quality: 92), truth: Quad(at(0, 0), at(1, 0), at(1, 1), at(0, 1)), at: at);
-}
+import 'scanner_scenes.dart';
 
 /// Centroid (normalised) of the black marks (darker than [below]; ruled lines are grey) inside the box [x0,x1]×[y0,y1] (normalised).
 NPoint darkCentroid(img.Image im, double x0, double y0, double x1, double y1, {int below = 40}) {

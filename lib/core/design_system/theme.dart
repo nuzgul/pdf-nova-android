@@ -4,8 +4,11 @@ import 'package:flutter/services.dart';
 
 import 'tokens.dart';
 
-ThemeData buildPaperlyTheme(Brightness brightness, {PaperlyAccent accent = PaperlyAccent.indigo}) {
-  final c = (brightness == Brightness.light ? PaperlyColors.light : PaperlyColors.dark).withAccent(accent);
+ThemeData buildPdfNovaTheme(Brightness brightness, {PdfNovaAccent accent = PdfNovaAccent.crimson, LightBackground background = LightBackground.standard}) {
+  final bg = brightness == Brightness.light ? background : LightBackground.standard;
+  var c = (brightness == Brightness.light ? PdfNovaColors.light : PdfNovaColors.dark).withAccent(accent);
+  if (bg != LightBackground.standard) c = c.withCanvas(bg.canvas);
+  final gradient = bg.gradient;
   final scheme = ColorScheme(
     brightness: brightness,
     primary: c.brandStrong,
@@ -56,7 +59,7 @@ ThemeData buildPaperlyTheme(Brightness brightness, {PaperlyAccent accent = Paper
     colorScheme: scheme,
     fontFamily: PType.family,
     textTheme: text,
-    scaffoldBackgroundColor: c.canvas,
+    scaffoldBackgroundColor: gradient == null ? c.canvas : Colors.transparent,
     extensions: [c],
     splashFactory: InkSparkle.splashFactory,
     materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -108,7 +111,7 @@ ThemeData buildPaperlyTheme(Brightness brightness, {PaperlyAccent accent = Paper
       filled: true,
       fillColor: c.container,
       hintStyle: PType.bodyMd.copyWith(color: c.textTertiary),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10), // Stitch inputs: h-11 (44 px)
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(PRadius.input), borderSide: BorderSide.none),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(PRadius.input), borderSide: BorderSide.none),
       focusedBorder: OutlineInputBorder(
@@ -163,11 +166,38 @@ ThemeData buildPaperlyTheme(Brightness brightness, {PaperlyAccent accent = Paper
       unselectedLabelTextStyle: PType.labelMd.copyWith(color: c.textTertiary),
     ),
     checkboxTheme: CheckboxThemeData(
-      shape: const CircleBorder(),
-      fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.brand : Colors.transparent),
-      side: BorderSide(color: c.textTertiary.withValues(alpha: .5), width: 2),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+      fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.brandStrong : Colors.transparent),
+      side: BorderSide(color: c.outlineVariant, width: 2),
     ),
     iconTheme: IconThemeData(color: c.textSecondary, size: 24),
-    pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: PredictiveBackPageTransitionsBuilder(), TargetPlatform.iOS: CupertinoPageTransitionsBuilder()}),
+    pageTransitionsTheme: gradient == null
+        ? const PageTransitionsTheme(builders: {TargetPlatform.android: PredictiveBackPageTransitionsBuilder(), TargetPlatform.iOS: CupertinoPageTransitionsBuilder()})
+        : PageTransitionsTheme(
+            builders: {
+              TargetPlatform.android: _GradientPages(const PredictiveBackPageTransitionsBuilder(), gradient),
+              TargetPlatform.iOS: _GradientPages(const CupertinoPageTransitionsBuilder(), gradient),
+            },
+          ),
+  );
+}
+
+/// Paints the gradient background behind each page, so every route is opaque (transitions never show the page
+/// underneath) while scaffolds stay transparent over it.
+class _GradientPages extends PageTransitionsBuilder {
+  const _GradientPages(this.inner, this.gradient);
+  final PageTransitionsBuilder inner;
+  final Gradient gradient;
+
+  @override
+  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) => inner.buildTransitions(
+    route,
+    context,
+    animation,
+    secondaryAnimation,
+    DecoratedBox(
+      decoration: BoxDecoration(gradient: gradient),
+      child: child,
+    ),
   );
 }

@@ -9,8 +9,9 @@ import 'profile_sheet.dart';
 
 /// Top bar of the four main tabs: brand, ✦ UPGRADE (free) or PRO badge (Premium), search, profile.
 class MainTopBar extends ConsumerWidget implements PreferredSizeWidget {
-  const MainTopBar({super.key, required this.section});
+  const MainTopBar({super.key, required this.section, this.breadcrumb = false});
   final String section;
+  final bool breadcrumb;
 
   @override
   Size get preferredSize => const Size.fromHeight(64);
@@ -19,11 +20,11 @@ class MainTopBar extends ConsumerWidget implements PreferredSizeWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final premium = ref.watch(isPremiumProvider);
-    return PaperlyTopBar(
+    return PdfNovaTopBar(
       section: section,
-      cta: premium
-          ? Semantics(label: l.settingsPremiumActive, excludeSemantics: true, child: const PaperlyPremiumBadge())
-          : PaperlyUpgradeCta(label: l.topUpgrade, semanticLabel: l.topUpgradeSemantics, onPressed: () => context.push('/premium')),
+      breadcrumb: breadcrumb,
+      proChip: premium,
+      cta: breadcrumb || premium ? null : PdfNovaUpgradeCta(label: l.topUpgrade, semanticLabel: l.topUpgradeSemantics, onPressed: () => context.push('/premium')),
       profileTooltip: l.profileTooltip,
       onSearch: () => context.push('/search'),
       onProfile: () => showProfileSheet(context, ref),

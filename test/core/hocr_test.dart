@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/ocr/ocr_service.dart';
+import 'package:pdf_nova/core/ocr/ocr_service.dart';
 
 const _hocr = '''
 <div class='ocr_page' id='page_1' title='image "x.png"; bbox 0 0 1000 1400'>
@@ -27,6 +27,8 @@ void main() {
     expect(lines[1].text, 'Total &<42>');
     expect(lines[1].rtl, isFalse);
     expect(lines[1].box.bottom, 250);
+    expect(lines[0].confidence, closeTo(.895, 1e-9), reason: 'mean x_wconf of the line, 0..1');
+    expect(lines[1].confidence, closeTo(.95, 1e-9));
   });
 
   test('page helpers', () {

@@ -7,16 +7,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/app/app_lock_gate.dart';
-import 'package:paperly/core/ads/ad_provider.dart';
-import 'package:paperly/core/ads/consent_service.dart';
-import 'package:paperly/core/database/database.dart';
-import 'package:paperly/core/design_system/design_system.dart';
-import 'package:paperly/core/files/document_repository.dart';
-import 'package:paperly/core/providers.dart';
-import 'package:paperly/core/security/app_lock.dart';
-import 'package:paperly/core/settings/app_settings.dart';
-import 'package:paperly/l10n/generated/app_localizations.dart';
+import 'package:pdf_nova/app/app_lock_gate.dart';
+import 'package:pdf_nova/core/ads/ad_provider.dart';
+import 'package:pdf_nova/core/ads/consent_service.dart';
+import 'package:pdf_nova/core/database/database.dart';
+import 'package:pdf_nova/core/design_system/design_system.dart';
+import 'package:pdf_nova/core/files/document_repository.dart';
+import 'package:pdf_nova/core/providers.dart';
+import 'package:pdf_nova/core/security/app_lock.dart';
+import 'package:pdf_nova/core/settings/app_settings.dart';
+import 'package:pdf_nova/l10n/generated/app_localizations.dart';
 
 class FakeConsent extends ConsentService {
   @override
@@ -42,9 +42,9 @@ class FakeLock implements AppLockAuth {
   }
 }
 
-/// Pumps [screen] like the app shows it: in-memory library, Paperly theme (with the settings' accent), a
+/// Pumps [screen] like the app shows it: in-memory library, PDF NOVA theme (with the settings' accent), a
 /// [size] phone, [textScale] and [locale]. Returns the database so a test can seed or read it.
-Future<PaperlyDatabase> pumpScreen(
+Future<PdfNovaDatabase> pumpScreen(
   WidgetTester t,
   Widget screen, {
   Size size = const Size(360, 800),
@@ -53,14 +53,20 @@ Future<PaperlyDatabase> pumpScreen(
   bool premium = false,
   AppSettings settings = const AppSettings(onboardingDone: true),
   AppLockAuth? lock,
-  PaperlyDatabase? db,
-  Future<void> Function(PaperlyDatabase db, DocumentRepository repo)? seed,
+  PdfNovaDatabase? db,
+  Future<void> Function(PdfNovaDatabase db, DocumentRepository repo)? seed,
   List overrides = const [],
 }) async {
-  final database = db ?? PaperlyDatabase(NativeDatabase.memory());
+  final database = db ?? PdfNovaDatabase(NativeDatabase.memory());
   if (db == null) addTearDown(database.close);
-  final dir = Directory.systemTemp.createTempSync('paperly_screen');
-  addTearDown(() => dir.deleteSync(recursive: true));
+  final dir = Directory.systemTemp.createTempSync('pdf_nova_screen');
+  addTearDown(() {
+    try {
+      dir.deleteSync(recursive: true);
+    } on FileSystemException {
+      // a PDF still open in PDFium (Windows locks it); the OS temp dir is cleaned anyway
+    }
+  });
   final repo = DocumentRepository(database, rootOverride: dir);
   if (seed != null) await t.runAsync(() => seed(database, repo));
   await t.binding.setSurfaceSize(size);
@@ -79,7 +85,7 @@ Future<PaperlyDatabase> pumpScreen(
       ],
       child: Consumer(
         builder: (context, ref, _) => MaterialApp(
-          theme: buildPaperlyTheme(Brightness.light, accent: ref.watch(settingsProvider).accent),
+          theme: buildPdfNovaTheme(Brightness.light, accent: ref.watch(settingsProvider).accent),
           locale: locale,
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
@@ -98,7 +104,7 @@ Future<PaperlyDatabase> pumpScreen(
   return database;
 }
 
-/// Loads Paperly's real fonts (Inter in its four weights, Noto Naskh for Arabic): widget tests otherwise draw
+/// Loads PDF NOVA's real fonts (Inter in its four weights, Noto Naskh for Arabic): widget tests otherwise draw
 /// every glyph as a square box about twice as wide as Inter's, which says nothing about how text fits.
 Future<void> loadRealFonts() async {
   final inter = FontLoader('Inter');

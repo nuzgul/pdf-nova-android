@@ -1,8 +1,8 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/pdf/pdfium_edit.dart';
-import 'package:paperly/features/pdf_editor/edit_items.dart';
+import 'package:pdf_nova/core/pdf/pdfium_edit.dart';
+import 'package:pdf_nova/features/pdf_editor/edit_items.dart';
 
 void main() {
   Matcher near(Offset o) => predicate<Offset>((p) => (p - o).distance < 1e-6, '≈ $o');

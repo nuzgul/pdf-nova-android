@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/ai/ai_models.dart';
-import 'package:paperly/core/ai/ai_service.dart';
-import 'package:paperly/core/ai/ai_transports.dart';
-import 'package:paperly/core/ai/doc_index.dart';
-import 'package:paperly/core/errors/paperly_failure.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:pdf_nova/core/ai/ai_models.dart';
+import 'package:pdf_nova/core/ai/ai_service.dart';
+import 'package:pdf_nova/core/ai/ai_transports.dart';
+import 'package:pdf_nova/core/ai/doc_index.dart';
+import 'package:pdf_nova/core/errors/pdf_nova_failure.dart';
 
 void main() {
   final contract = AiCorpus(
@@ -160,8 +162,8 @@ void main() {
 
   test('malformed model output is an error, not an answer', () async {
     final t = MockAiTransport((task, p) => {'unexpected': true});
-    expect(() => CloudAiProvider(t).askDocument(contract, 'x?', locale: 'en'), throwsA(isA<PaperlyFailure>()));
-    expect(() => decodeModelJson('Sure! Here you go'), throwsA(isA<PaperlyFailure>()));
+    expect(() => CloudAiProvider(t).askDocument(contract, 'x?', locale: 'en'), throwsA(isA<PdfNovaFailure>()));
+    expect(() => decodeModelJson('Sure! Here you go'), throwsA(isA<PdfNovaFailure>()));
     expect(decodeModelJson('```json\n{"a": 1}\n```'), {'a': 1});
   });
 
@@ -177,8 +179,38 @@ void main() {
     expect(a.generated, isFalse);
     expect(a.fact!.value, '1,785.00');
     expect(a.passages, isNotEmpty);
-    expect(() => local.translate('hi', targetLanguage: 'fr'), throwsA(isA<PaperlyFailure>().having((f) => f.kind, 'kind', FailureKind.cloudNotConfigured)));
-    expect(() => local.generateStudyMaterial(invoice, StudyKind.flashcards, locale: 'en'), throwsA(isA<PaperlyFailure>()));
+    expect(() => local.translate('hi', targetLanguage: 'fr'), throwsA(isA<PdfNovaFailure>().having((f) => f.kind, 'kind', FailureKind.cloudNotConfigured)));
+    expect(() => local.generateStudyMaterial(invoice, StudyKind.flashcards, locale: 'en'), throwsA(isA<PdfNovaFailure>()));
+  });
+
+  test('whole-document questions (Key Risks, contradictions) see every page, not only the word matches', () async {
+    final corpus = AiCorpus(
+      ['contract.pdf'],
+      [
+        ['Parties and scope of the services.', 'Late payments bear interest at 1.5% per month.', 'Liability is limited to 12 months of fees.'],
+      ],
+    );
+    final t = MockAiTransport((task, p) => {'answer': 'x', 'citations': []});
+    await CloudAiProvider(t).askDocument(corpus, 'What are the key risks of late payments?', locale: 'en');
+    await CloudAiProvider(t).askDocument(corpus, 'What are the key risks of late payments?', locale: 'en', wholeDocument: true);
+    List<Object?> pages(int i) => [for (final c in t.calls[i].$2['chunks'] as List) (c as Map)['page']];
+    expect(pages(1), [1, 2, 3], reason: 'every page goes to the model');
+    expect(pages(0).length, lessThan(3), reason: 'a plain question gets the passages that match it');
+  });
+
+  test('backend: one retry when the model fails a request (502), then an honest error', () async {
+    var hits = 0;
+    final flaky = MockClient((r) async => ++hits == 1 ? http.Response('{"error":"upstream failure"}', 502) : http.Response('{"answer":"ok","citations":[]}', 200));
+    expect(await BackendTransport('https://x', client: flaky, retryDelay: Duration.zero).send('ask', {}), {'answer': 'ok', 'citations': []});
+    expect(hits, 2);
+    hits = 0;
+    final down = MockClient((r) async => (++hits, http.Response('{"error":"upstream failure"}', 502)).$2);
+    await expectLater(BackendTransport('https://x', client: down, retryDelay: Duration.zero).send('ask', {}), throwsA(isA<PdfNovaFailure>().having((f) => f.kind, 'kind', FailureKind.aiUnavailable)));
+    expect(hits, 2, reason: 'one retry only');
+    hits = 0;
+    final limited = MockClient((r) async => (++hits, http.Response('{"error":"rate limited"}', 429)).$2);
+    await expectLater(BackendTransport('https://x', client: limited, retryDelay: Duration.zero).send('ask', {}), throwsA(isA<PdfNovaFailure>()));
+    expect(hits, 1, reason: 'a quota answer is not retried');
   });
 
   test('no credentials in tests/release: no cloud provider is created', () {

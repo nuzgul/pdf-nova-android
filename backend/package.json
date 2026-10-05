@@ -1,8 +1,8 @@
 {
-  "name": "paperly-backend",
+  "name": "pdf-nova-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "Paperly reference backend: AI tasks (Anthropic / OpenAI / Gemini) and Office → PDF (Gotenberg). Holds all provider keys; the app holds none.",
+  "description": "PDF NOVA reference backend: AI tasks (Anthropic / OpenAI / Gemini) and Office → PDF (Gotenberg). Holds all provider keys; the app holds none.",
   "type": "module",
   "engines": { "node": ">=23.6" },
   "scripts": {

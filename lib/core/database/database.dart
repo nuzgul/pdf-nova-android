@@ -6,7 +6,7 @@ part 'database.g.dart';
 /// Metadata only. Document *contents* (text, OCR output, AI prompts) are never stored here.
 class Documents extends Table {
   TextColumn get id => text()();
-  TextColumn get path => text()(); // file inside Paperly's private library
+  TextColumn get path => text()(); // file inside PDF NOVA's private library
   TextColumn get displayName => text()();
   TextColumn get mimeType => text().withDefault(const Constant('application/pdf'))();
   IntColumn get sizeBytes => integer().withDefault(const Constant(0))();
@@ -105,8 +105,8 @@ class AiHistory extends Table {
 }
 
 @DriftDatabase(tables: [Documents, Folders, Bookmarks, SavedSignatures, Settings, ToolHistory, CreditState, RewardGrants, PremiumState, AiHistory])
-class PaperlyDatabase extends _$PaperlyDatabase {
-  PaperlyDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'paperly'));
+class PdfNovaDatabase extends _$PdfNovaDatabase {
+  PdfNovaDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'pdfnova'));
 
   @override
   int get schemaVersion => 2;

@@ -13,14 +13,14 @@ class HelpScreen extends StatelessWidget {
     final c = context.pc;
     final faqs = [(l.helpFaqOpen, l.helpFaqOpenA), (l.helpFaqCredits, l.helpFaqCreditsA), (l.helpFaqPrivacy, l.helpFaqPrivacyA), (l.helpFaqRedact, l.helpFaqRedactA)];
     return Scaffold(
-      appBar: PaperlyFlowHeader(title: l.helpTitle),
+      appBar: PdfNovaFlowHeader(title: l.helpTitle),
       body: ListView(
         padding: const EdgeInsets.all(PSpace.margin),
         children: [
           for (final (q, a) in faqs)
             Padding(
               padding: const EdgeInsets.only(bottom: PSpace.gutterSm),
-              child: PaperlyCard(
+              child: PdfNovaCard(
                 padding: EdgeInsets.zero,
                 child: ExpansionTile(
                   shape: const Border(),
@@ -32,10 +32,10 @@ class HelpScreen extends StatelessWidget {
               ),
             ),
           const SizedBox(height: PSpace.lg),
-          PaperlySecondaryButton(
+          PdfNovaSecondaryButton(
             label: l.helpContact,
             icon: Icons.mail_outline_rounded,
-            onPressed: () => launchUrl(Uri(scheme: 'mailto', path: AppConfig.supportEmail, query: 'subject=Paperly%20support')),
+            onPressed: () => launchUrl(Uri(scheme: 'mailto', path: AppConfig.supportEmail, query: 'subject=PDF%20NOVA%20support')),
           ),
         ],
       ),
@@ -50,12 +50,12 @@ class AboutScreen extends StatelessWidget {
     final l = context.l10n;
     final c = context.pc;
     return Scaffold(
-      appBar: PaperlyFlowHeader(title: l.aboutTitle),
+      appBar: PdfNovaFlowHeader(title: l.aboutTitle),
       body: ListView(
         padding: const EdgeInsets.all(PSpace.margin),
         children: [
           const SizedBox(height: PSpace.lg),
-          const Center(child: PaperlyBrandMark(size: 96)),
+          const Center(child: PdfNovaBrandMark(size: 96)),
           const SizedBox(height: PSpace.md),
           Center(
             child: Text(l.appName, style: PType.headlineLg.copyWith(color: c.textPrimary)),
@@ -70,18 +70,18 @@ class AboutScreen extends StatelessWidget {
             style: PType.bodyMd.copyWith(color: c.textSecondary),
           ),
           const SizedBox(height: PSpace.xl),
-          PaperlySettingsGroup(
+          PdfNovaSettingsGroup(
             children: [
-              PaperlySettingsTile(
+              PdfNovaSettingsTile(
                 icon: Icons.description_outlined,
                 title: l.aboutLicenses,
                 onTap: () => showLicensePage(
                   context: context,
                   applicationName: l.appName,
-                  applicationIcon: const Padding(padding: EdgeInsets.all(8), child: PaperlyBrandMark(size: 48)),
+                  applicationIcon: const Padding(padding: EdgeInsets.all(8), child: PdfNovaBrandMark(size: 48)),
                 ),
               ),
-              PaperlySettingsTile(
+              PdfNovaSettingsTile(
                 icon: Icons.gavel_outlined,
                 title: l.settingsTerms,
                 onTap: () => launchUrl(Uri.parse(AppConfig.termsUrl), mode: LaunchMode.externalApplication),
@@ -103,11 +103,11 @@ class PrivacyScreen extends StatelessWidget {
     final c = context.pc;
     Widget point(IconData icon, String title, String body) => Padding(
       padding: const EdgeInsets.only(bottom: PSpace.md),
-      child: PaperlyCard(
+      child: PdfNovaCard(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PaperlyIconTile(icon: icon, color: c.success, size: 44),
+            PdfNovaIconTile(icon: icon, color: c.success, size: 44),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -124,7 +124,7 @@ class PrivacyScreen extends StatelessWidget {
       ),
     );
     return Scaffold(
-      appBar: PaperlyFlowHeader(title: l.settingsPrivacyPolicy),
+      appBar: PdfNovaFlowHeader(title: l.settingsPrivacyPolicy),
       body: ListView(
         padding: const EdgeInsets.all(PSpace.margin),
         children: [
@@ -133,7 +133,7 @@ class PrivacyScreen extends StatelessWidget {
           point(Icons.policy_outlined, l.settingsAiRetention, l.settingsAiRetentionValue),
           point(Icons.help_outline_rounded, l.helpFaqPrivacy, l.helpFaqPrivacyA),
           const SizedBox(height: PSpace.md),
-          PaperlySecondaryButton(
+          PdfNovaSecondaryButton(
             label: l.settingsPrivacyPolicy,
             icon: Icons.open_in_new_rounded,
             onPressed: () => launchUrl(Uri.parse(AppConfig.privacyPolicyUrl), mode: LaunchMode.externalApplication),

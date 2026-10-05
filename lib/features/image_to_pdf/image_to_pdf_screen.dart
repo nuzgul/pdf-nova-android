@@ -10,6 +10,7 @@ import '../../core/design_system/design_system.dart';
 import '../../core/files/document_repository.dart';
 import '../../core/pdf/image_pdf.dart';
 import '../../core/providers.dart';
+import '../../core/settings/app_settings.dart' show DefaultPageFormat;
 import '../../core/utilities/l10n_x.dart';
 import '../tools/tool_scaffold.dart';
 
@@ -46,7 +47,7 @@ class ImageToPdfScreen extends ConsumerStatefulWidget {
 class _ImageToPdfScreenState extends ConsumerState<ImageToPdfScreen> {
   late final _images = [for (final p in widget.initialPaths) _Img(p)];
   final _name = TextEditingController(text: 'Images');
-  PaperSize _paper = PaperSize.a4;
+  late PaperSize _paper = ref.read(settingsProvider).defaultPageFormat == DefaultPageFormat.letter ? PaperSize.letter : PaperSize.a4;
   PageOrientation _orientation = PageOrientation.auto;
   double _margin = 24;
   ImageFit _fit = ImageFit.contain;
@@ -72,7 +73,7 @@ class _ImageToPdfScreenState extends ConsumerState<ImageToPdfScreen> {
       final paths = await pickImagesToWork(context, ref);
       if (mounted) setState(() => _images.addAll(paths.map(_Img.new)));
     } catch (e) {
-      if (mounted) showPaperlySnack(context, failureMessage(context.l10n, e));
+      if (mounted) showPdfNovaSnack(context, failureMessage(context.l10n, e));
     } finally {
       if (mounted) setState(() => _picking = false);
     }
@@ -92,7 +93,7 @@ class _ImageToPdfScreenState extends ConsumerState<ImageToPdfScreen> {
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: [for (final (v, t) in options) PaperlyFilterChip(label: t, selected: v == value, onTap: () => onChanged(v))],
+            children: [for (final (v, t) in options) PdfNovaFilterChip(label: t, selected: v == value, onTap: () => onChanged(v))],
           ),
         ],
       ),
@@ -118,65 +119,67 @@ class _ImageToPdfScreenState extends ConsumerState<ImageToPdfScreen> {
         children: [
           if (_images.isEmpty)
             // No fixed height: the state view scrolls internally, so a small box silently clipped the button.
-            PaperlyEmptyState(
+            PdfNovaEmptyState(
               icon: Icons.add_photo_alternate_outlined,
               title: l.imgEmpty,
               message: l.imgEmptyBody,
-              actions: [PaperlyPrimaryButton(label: l.imgAdd, icon: Icons.add_rounded, expand: false, loading: _picking, onPressed: _add)],
+              actions: [PdfNovaPrimaryButton(label: l.imgAdd, icon: Icons.add_rounded, expand: false, loading: _picking, onPressed: _add)],
             )
           else ...[
             SizedBox(
               height: 176,
-              child: ReorderableListView.builder(
-                scrollDirection: Axis.horizontal,
-                buildDefaultDragHandles: false,
-                itemCount: _images.length,
-                onReorderItem: (a, b) => setState(() => _images.insert(b, _images.removeAt(a))),
-                footer: Padding(
-                  padding: const EdgeInsets.only(left: 4),
-                  child: SizedBox(
-                    width: 96,
-                    child: PaperlyCard(
-                      onTap: _add,
-                      semanticLabel: l.imgAdd,
-                      child: Center(child: Icon(Icons.add_rounded, color: c.brand, size: 32)),
-                    ),
-                  ),
-                ),
-                itemBuilder: (_, i) {
-                  final im = _images[i];
-                  return ReorderableDelayedDragStartListener(
-                    key: ValueKey(im),
-                    index: i,
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 10),
-                      child: SizedBox(
-                        width: 110,
-                        child: Column(
-                          children: [
-                            Expanded(
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(PRadius.sm),
-                                child: RotatedBox(
-                                  quarterTurns: im.turns,
-                                  child: Image.file(File(im.path), fit: BoxFit.cover, cacheWidth: 240, width: double.infinity),
-                                ),
-                              ),
-                            ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text('${i + 1}', style: PType.labelLg.copyWith(color: c.textSecondary)),
-                                PaperlyIconButton(icon: Icons.rotate_right_rounded, tooltip: l.organizeRotateRight, size: 32, onPressed: () => setState(() => im.turns = (im.turns + 1) % 4)),
-                                PaperlyIconButton(icon: Icons.close_rounded, tooltip: l.mergeRemove, size: 32, onPressed: () => setState(() => _images.removeAt(i))),
-                              ],
-                            ),
-                          ],
-                        ),
+              child: PdfNovaScrollCue(
+                child: ReorderableListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  buildDefaultDragHandles: false,
+                  itemCount: _images.length,
+                  onReorderItem: (a, b) => setState(() => _images.insert(b, _images.removeAt(a))),
+                  footer: Padding(
+                    padding: const EdgeInsets.only(left: 4),
+                    child: SizedBox(
+                      width: 96,
+                      child: PdfNovaCard(
+                        onTap: _add,
+                        semanticLabel: l.imgAdd,
+                        child: Center(child: Icon(Icons.add_rounded, color: c.brand, size: 32)),
                       ),
                     ),
-                  );
-                },
+                  ),
+                  itemBuilder: (_, i) {
+                    final im = _images[i];
+                    return ReorderableDelayedDragStartListener(
+                      key: ValueKey(im),
+                      index: i,
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: SizedBox(
+                          width: 110,
+                          child: Column(
+                            children: [
+                              Expanded(
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(PRadius.sm),
+                                  child: RotatedBox(
+                                    quarterTurns: im.turns,
+                                    child: Image.file(File(im.path), fit: BoxFit.cover, cacheWidth: 240, width: double.infinity),
+                                  ),
+                                ),
+                              ),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text('${i + 1}', style: PType.labelLg.copyWith(color: c.textSecondary)),
+                                  PdfNovaIconButton(icon: Icons.rotate_right_rounded, tooltip: l.organizeRotateRight, size: 32, onPressed: () => setState(() => im.turns = (im.turns + 1) % 4)),
+                                  PdfNovaIconButton(icon: Icons.close_rounded, tooltip: l.mergeRemove, size: 32, onPressed: () => setState(() => _images.removeAt(i))),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
             Text(l.imgReorderHint, style: PType.bodySm.copyWith(color: c.textTertiary)),

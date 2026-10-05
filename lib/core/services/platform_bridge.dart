@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// Android "Open with / Share to Paperly" and device storage stats (MainActivity.kt).
+/// Android "Open with / Share to PDF NOVA" and device storage stats (MainActivity.kt).
 class PlatformBridge {
   PlatformBridge._() {
     _ch.setMethodCallHandler((call) async {
@@ -13,15 +13,15 @@ class PlatformBridge {
   }
   static final instance = PlatformBridge._();
 
-  /// Tests: act as on Android, so calls reach a mocked 'paperly/intent' channel.
+  /// Tests: act as on Android, so calls reach a mocked 'pdfnova/intent' channel.
   @visibleForTesting
   static bool? debugAndroid;
   static bool get _android => debugAndroid ?? Platform.isAndroid;
 
-  static const _ch = MethodChannel('paperly/intent');
+  static const _ch = MethodChannel('pdfnova/intent');
   final _incoming = StreamController<String>.broadcast();
 
-  /// Paths of files handed to Paperly while running (already copied into app cache by the native side).
+  /// Paths of files handed to PDF NOVA while running (already copied into app cache by the native side).
   Stream<String> get incomingFiles => _incoming.stream;
 
   Future<String?> consumeInitialFile() async {
@@ -56,8 +56,20 @@ class PlatformBridge {
     }
   }
 
+  /// The installed build as Android reports it (versionName, versionCode); null off Android.
+  Future<({String name, int code})?> appVersion() async {
+    if (!_android) return null;
+    try {
+      final m = await _ch.invokeMapMethod<String, Object>('appVersion');
+      if (m == null) return null;
+      return (name: '${m['name'] ?? ''}', code: (m['code'] as num?)?.toInt() ?? 0);
+    } on PlatformException {
+      return null;
+    }
+  }
+
   /// Copies [path] into the user-visible storage: [dir] under Documents (Android 10+, MediaStore), or under the
-  /// picked folder [tree]. Returns where it went as shown in file managers, e.g. "Documents/Paperly/PDF/a.pdf".
+  /// picked folder [tree]. Returns where it went as shown in file managers, e.g. "Documents/PDF NOVA/PDF/a.pdf".
   Future<String?> publish(String path, String name, String mime, {required String dir, String? tree}) async {
     if (!_android) return null;
     try {
@@ -88,7 +100,7 @@ class PlatformBridge {
     }
   }
 
-  /// Opens the system file manager on a folder Paperly saved to: [shown] ("Documents/Paperly/PDF"), or [dir] inside
+  /// Opens the system file manager on a folder PDF NOVA saved to: [shown] ("Documents/PDF NOVA/PDF"), or [dir] inside
   /// the picked folder [tree]. False when no file manager on the phone can open a folder.
   Future<bool> revealFolder({required String shown, required String dir, String? tree}) async {
     if (!_android) return false;
@@ -99,7 +111,7 @@ class PlatformBridge {
     }
   }
 
-  /// Moves the files Paperly saved under Documents/[from] to Documents/[to]. Returns how many moved.
+  /// Moves the files PDF NOVA saved under Documents/[from] to Documents/[to]. Returns how many moved.
   Future<int> migrateFolder(String from, String to) async {
     if (!_android) return 0;
     try {

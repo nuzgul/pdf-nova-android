@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/ai/ai_models.dart';
-import 'package:paperly/core/ai/doc_index.dart';
-import 'package:paperly/core/ai/document_analyzer.dart';
-import 'package:paperly/core/ai/task_extractor.dart';
+import 'package:pdf_nova/core/ai/ai_models.dart';
+import 'package:pdf_nova/core/ai/doc_index.dart';
+import 'package:pdf_nova/core/ai/document_analyzer.dart';
+import 'package:pdf_nova/core/ai/task_extractor.dart';
 
 AiCorpus corpus(List<String> pages, {String name = 'doc.pdf'}) => AiCorpus([name], [pages]);
 String? field(DocumentSummary s, FieldKey k) => s.fields.firstWhere((f) => f.key == k).value;

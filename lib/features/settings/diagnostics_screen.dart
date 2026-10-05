@@ -23,31 +23,31 @@ class DiagnosticsScreen extends StatelessWidget {
         'Cloud AI (production)',
         backend.isEmpty ? _State.missing : _State.ok,
         backend.isEmpty ? 'Not configured' : backend,
-        '--dart-define=PAPERLY_API_BASE_URL=https://api.your-domain.com (Paperly backend holding the model key).',
+        '--dart-define=PDFNOVA_API_BASE_URL=https://api.your-domain.com (PDF NOVA backend holding the model key).',
       ),
       (
         'Cloud AI (developer key)',
         DevAiConfig.enabled ? _State.test : _State.missing,
         DevAiConfig.enabled ? '${DevAiConfig.vendor.name} · ${DevAiConfig.model} — INSECURE, debug only' : 'Not set',
-        '--dart-define=PAPERLY_DEV_AI_PROVIDER=anthropic|openai|gemini --dart-define=PAPERLY_DEV_AI_KEY=… [--dart-define=PAPERLY_DEV_AI_MODEL=…]. Never for release.',
+        '--dart-define=PDFNOVA_DEV_AI_PROVIDER=anthropic|openai|gemini --dart-define=PDFNOVA_DEV_AI_KEY=… [--dart-define=PDFNOVA_DEV_AI_MODEL=…]. Never for release.',
       ),
       (
         'Cloud conversion',
         FeatureFlags.enableCloudConversion ? _State.ok : _State.missing,
         FeatureFlags.enableCloudConversion ? '$backend/v1/convert' : 'Not configured (local DOCX/XLSX/PPTX → PDF still works)',
-        'Same PAPERLY_API_BASE_URL; backend runs a LibreOffice/Gotenberg converter (docs/CLOUD_SETUP.md).',
+        'Same PDFNOVA_API_BASE_URL; backend runs a LibreOffice/Gotenberg converter (docs/CLOUD_SETUP.md).',
       ),
       (
         'Rewarded ad unit',
         AppConfig.usingTestAds ? _State.test : _State.ok,
         AppConfig.usingTestAds ? 'Google test unit' : 'Production unit set',
-        '--dart-define=PAPERLY_ADMOB_REWARDED_ID=ca-app-pub-…/… (release only).',
+        '--dart-define=PDFNOVA_ADMOB_REWARDED_ID=ca-app-pub-…/… (release only).',
       ),
       (
         'Interstitial ad unit',
         AppConfig.interstitialUnitId == null ? _State.missing : (AppConfig.usingTestAds ? _State.test : _State.ok),
         AppConfig.usingTestAds ? 'Google test unit' : 'Production unit set',
-        '--dart-define=PAPERLY_ADMOB_INTERSTITIAL_ID=ca-app-pub-…/… (release only).',
+        '--dart-define=PDFNOVA_ADMOB_INTERSTITIAL_ID=ca-app-pub-…/… (release only).',
       ),
       ('AdMob app id', _State.test, 'Manifest placeholder admobAppId', 'Gradle property: -PadmobAppId=ca-app-pub-…~… (defaults to Google\'s test app id).'),
       ('Consent (UMP)', _State.ok, 'SDK integrated', 'Create the GDPR/US-states messages in AdMob → Privacy & messaging for the production app.'),
@@ -55,15 +55,15 @@ class DiagnosticsScreen extends StatelessWidget {
         'Billing (Premium)',
         FeatureFlags.enablePremium ? _State.ok : _State.missing,
         FeatureFlags.enablePremium ? 'Product ids set' : 'Not configured (no prices shown)',
-        '--dart-define=PAPERLY_PRO_MONTHLY_ID=… --dart-define=PAPERLY_PRO_YEARLY_ID=… (subscriptions created in Play Console).',
+        '--dart-define=PDFNOVA_PRO_MONTHLY_ID=… --dart-define=PDFNOVA_PRO_YEARLY_ID=… (subscriptions created in Play Console).',
       ),
       ('OCR (Latin)', _State.ok, 'ML Kit, on-device', 'Nothing to provide.'),
       ('OCR (Arabic)', _State.ok, 'Tesseract ara+eng (bundled tessdata)', 'Nothing to provide.'),
       ('Local AI', _State.ok, 'Document analyzer, tasks, search — on-device', 'Nothing to provide.'),
-      ('Privacy policy', _State.ok, AppConfig.privacyPolicyUrl, '--dart-define=PAPERLY_PRIVACY_URL=… before publishing.'),
+      ('Privacy policy', _State.ok, AppConfig.privacyPolicyUrl, '--dart-define=PDFNOVA_PRIVACY_URL=… before publishing.'),
     ];
     return Scaffold(
-      appBar: const PaperlyFlowHeader(title: 'Developer diagnostics'),
+      appBar: const PdfNovaFlowHeader(title: 'Developer diagnostics'),
       body: ListView.separated(
         padding: const EdgeInsets.all(PSpace.md),
         itemCount: rows.length,
@@ -75,7 +75,7 @@ class DiagnosticsScreen extends StatelessWidget {
             _State.test => (Icons.science_outlined, c.warning),
             _State.missing => (Icons.radio_button_unchecked_rounded, c.textTertiary),
           };
-          return PaperlyCard(
+          return PdfNovaCard(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

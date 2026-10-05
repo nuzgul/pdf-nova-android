@@ -8,7 +8,7 @@ import 'package:pdf/widgets.dart' as pw;
 Future<void> main() async {
   final out = Directory('test_assets')..createSync(recursive: true);
   for (final pages in [10, 100, 500]) {
-    final doc = pw.Document(title: 'Paperly sample $pages', author: 'Paperly QA', subject: 'Sample', keywords: 'qa,sample', creator: 'gen_samples');
+    final doc = pw.Document(title: 'PDF NOVA sample $pages', author: 'PDF NOVA QA', subject: 'Sample', keywords: 'qa,sample', creator: 'gen_samples');
     doc.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,

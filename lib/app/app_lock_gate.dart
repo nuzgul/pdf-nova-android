@@ -9,7 +9,7 @@ import '../core/utilities/l10n_x.dart';
 final appLockAuthProvider = Provider<AppLockAuth>((ref) => DeviceLockAuth());
 final lockSupportProvider = FutureProvider.autoDispose<LockSupport>((ref) => ref.watch(appLockAuthProvider).support());
 
-/// Settings → Biometric app lock. While on, Paperly asks for the device's fingerprint / face (or its screen lock)
+/// Settings → Biometric app lock. While on, PDF NOVA asks for the device's fingerprint / face (or its screen lock)
 /// when it opens and when the user comes back after [grace] away; in the meantime nothing of the app shows, not
 /// even in the recent-apps thumbnail. Short trips out (the file picker, the camera, sharing) don't lock again.
 class AppLockGate extends ConsumerStatefulWidget {
@@ -112,7 +112,7 @@ class _LockScreen extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const PaperlyBrandMark(size: 72),
+                const PdfNovaBrandMark(size: 72),
                 if (locked) ...[
                   const SizedBox(height: PSpace.lg),
                   Text(
@@ -127,7 +127,7 @@ class _LockScreen extends StatelessWidget {
                     style: PType.bodyMd.copyWith(color: c.textSecondary),
                   ),
                   const SizedBox(height: PSpace.lg),
-                  PaperlyPrimaryButton(label: l.appLockUnlock, icon: Icons.fingerprint_rounded, expand: false, onPressed: onUnlock),
+                  PdfNovaPrimaryButton(label: l.appLockUnlock, icon: Icons.fingerprint_rounded, expand: false, onPressed: onUnlock),
                 ],
               ],
             ),

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,16 +10,27 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/ai/ai_models.dart';
 import '../../core/ai/ai_service.dart';
 import '../../core/ai/doc_index.dart';
+import '../../core/ai/task_extractor.dart' show parseDeadlineDate;
 import '../../core/database/database.dart';
+import '../../core/errors/pdf_nova_failure.dart';
 import '../../core/design_system/design_system.dart';
+import '../../core/files/document_repository.dart';
+import '../../core/ocr/receipt_parser.dart' show csvEscape;
+import '../../core/pdf/sf_ops.dart' show Fonts;
 import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../conversion/simple_tools.dart' show textToPdf;
 import '../files/document_actions.dart';
+import '../files/save_location.dart';
+import '../premium/profile_sheet.dart';
 import 'cloud_gate.dart';
 
-/// The cloud model for this build (Paperly backend, or a developer key in debug builds), null when none.
-final cloudAiProvider = Provider<AiProvider?>((ref) => createCloudProvider());
+part 'ai_layouts.dart';
+
+/// The cloud model for this build (PDF NOVA backend, or a developer key in debug builds), null when none or when
+/// Settings → Offline mode keeps everything on the device.
+final cloudAiProvider = Provider<AiProvider?>((ref) => ref.watch(settingsProvider.select((s) => s.offlineMode)) ? null : createCloudProvider());
 
 /// One exchange in the conversation.
 class _Turn {
@@ -25,11 +38,14 @@ class _Turn {
   final String question;
   final String? label; // chip label shown instead of the raw prompt
   final int doc; // document the result is about (summaries, tasks)
+  final DateTime at = DateTime.now();
+  Duration? took; // how long the result took
   AiAnswer? answer;
   DocumentSummary? summary;
   List<DocumentTask>? tasks;
   List<InsightItem>? insights;
   Object? error;
+  Future<void> Function()? work; // what produced the result, for Try again
   bool get pending => answer == null && summary == null && tasks == null && insights == null && error == null;
 }
 
@@ -56,6 +72,15 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
   final _scroll = ScrollController();
   final _tts = FlutterTts();
   bool _speaking = false;
+  bool _exporting = false;
+  _TaskFilter _taskFilter = _TaskFilter.all;
+  final _pinned = <_Turn>{};
+  final _done = <DocumentTask>{}; // tasks ticked off (this session)
+  int _length = 1; // summary length: 0 concise, 1 balanced, 2 deep dive
+  bool _bullets = false; // summary mode: bullet points & actions
+  int _group = 0; // tasks: 0 by due date, 1 by owner, 2 by page
+
+  void _update(VoidCallback f) => setState(f); // for the layouts extension
 
   bool get _cloud => ref.read(cloudAiProvider) != null && ref.read(settingsProvider).aiConsent;
   AiProvider get _provider => _cloud ? ref.read(cloudAiProvider)! : const LocalAnalysisProvider();
@@ -83,24 +108,13 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
       Navigator.of(context).maybePop();
       return;
     }
-    setState(() {
-      _docs.addAll(docs.take(5)); // ponytail: 5-document cap keeps indexing fast; raise with a background indexer
-      _toLoad = _docs.fold(0, (n, d) => n + (d.pageCount ?? 0));
-    });
+    _docs.addAll(docs.take(_maxDocs)); // ponytail: 5-document cap keeps indexing fast; raise with a background indexer
     try {
-      final loaded = await loadCorpus(context, List.of(_docs), onPage: () => mounted ? setState(() => _loaded++) : null, onOcr: (n, t) => mounted ? setState(() => _ocr = (n, t)) : null);
-      if (!mounted) return;
-      if (loaded == null) {
-        Navigator.of(context).maybePop();
+      if (!await _index()) {
+        if (mounted) Navigator.of(context).maybePop();
         return;
       }
-      setState(() {
-        _docs
-          ..clear()
-          ..addAll(loaded.$2);
-        _corpus = loaded.$1;
-      });
-      if (_corpus!.isEmpty) return;
+      if (!mounted || _corpus!.isEmpty) return;
       switch (widget.task) {
         case AiTask.summary:
           _summarize();
@@ -113,15 +127,89 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
       final l = context.l10n;
       switch (widget.start) {
         case 'risks':
-          _ask(l.aiPromptRisks, label: l.aiKeyRisks);
+          _ask(l.aiPromptRisks, label: l.aiKeyRisks, wholeDocument: true);
+        case 'conflicts':
+          _ask(l.aiPromptConflicts, label: l.aiKeyConflicts, wholeDocument: true);
         case 'dates':
-          _find(_dateRe, l.aiFindDates);
+          _find(dateRe, l.aiFindDates);
         case 'amounts':
-          _find(_amountRe, l.aiFindAmounts);
+          _find(amountRe, l.aiFindAmounts);
       }
     } catch (e) {
       if (mounted) setState(() => _loadError = e);
     }
+  }
+
+  static const _maxDocs = 5;
+
+  /// Reads [_docs] into the corpus (again, after documents were added or removed). False when nothing could be
+  /// read (every password prompt cancelled).
+  Future<bool> _index() async {
+    setState(() {
+      _corpus = null;
+      _loaded = 0;
+      _ocr = null;
+      _loadError = null;
+      _toLoad = _docs.fold(0, (n, d) => n + (d.pageCount ?? 0));
+    });
+    final loaded = await loadCorpus(context, List.of(_docs), onPage: () => mounted ? setState(() => _loaded++) : null, onOcr: (n, t) => mounted ? setState(() => _ocr = (n, t)) : null);
+    if (!mounted || loaded == null) return false;
+    setState(() {
+      _docs
+        ..clear()
+        ..addAll(loaded.$2);
+      _corpus = loaded.$1;
+    });
+    return true;
+  }
+
+  /// Adds or removes documents: answers refer to documents by position, so the conversation starts over.
+  Future<void> _changeDocs({Document? remove}) async {
+    if (remove != null) {
+      if (_docs.length < 2) return;
+      _docs.remove(remove);
+    } else {
+      final picked = await pickDocuments(context, ref, multi: true);
+      if (!mounted) return;
+      final fresh = [
+        for (final d in picked)
+          if (!_docs.any((e) => e.id == d.id)) d,
+      ];
+      if (fresh.isEmpty) return;
+      _docs.addAll(fresh.take(_maxDocs - _docs.length));
+    }
+    _turns.clear();
+    try {
+      await _index();
+    } catch (e) {
+      if (mounted) setState(() => _loadError = e);
+    }
+  }
+
+  /// On-device search of every document for a word or phrase (no AI).
+  Future<void> _searchAll() async {
+    final l = context.l10n;
+    final ctrl = TextEditingController();
+    final term = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l.aiSearchAll),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          textInputAction: TextInputAction.search,
+          onSubmitted: (v) => Navigator.pop(ctx, v),
+          decoration: InputDecoration(hintText: l.aiSearchAllHint),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.commonCancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: Text(l.aiSearchAllAction)),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (term == null || term.trim().isEmpty || !mounted) return;
+    _find(RegExp('[^.\\n]{0,50}${RegExp.escape(term.trim())}[^.\\n]{0,50}', caseSensitive: false), '${l.aiSearchAll}: “${term.trim()}”');
   }
 
   void _scrollDown() => WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -134,16 +222,29 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
   Future<void> _run(_Turn turn, Future<void> Function() work) async {
     setState(() => _turns.add(turn));
     _scrollDown();
-    try {
-      await work();
-    } catch (e) {
-      turn.error = e;
-    }
-    if (mounted) setState(() {});
+    turn.work = work;
+    await _exec(turn);
     _scrollDown();
   }
 
-  Future<void> _ask(String question, {String? label}) async {
+  Future<void> _exec(_Turn turn) async {
+    final clock = Stopwatch()..start();
+    try {
+      await turn.work!();
+    } catch (e) {
+      turn.error = e;
+    }
+    turn.took = clock.elapsed;
+    if (mounted) setState(() {});
+  }
+
+  /// Try again on a turn that failed for a passing reason (network, the model): the same request once more.
+  Future<void> _retry(_Turn turn) async {
+    setState(() => turn.error = null);
+    await _exec(turn);
+  }
+
+  Future<void> _ask(String question, {String? label, bool wholeDocument = false}) async {
     final corpus = _corpus;
     if (corpus == null || question.trim().isEmpty) return;
     _input.clear();
@@ -151,8 +252,14 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
     final turn = _Turn(question, label: label);
     await _run(turn, () async {
       turn.answer = corpus.names.length > 1
-          ? await p.askAcrossDocuments(corpus, question, locale: _locale)
-          : await p.askDocument(corpus, question, locale: _locale, history: [for (final t in _turns.where((t) => t.answer?.generated ?? false)) (t.question, t.answer!.text)]);
+          ? await p.askAcrossDocuments(corpus, question, locale: _locale, wholeDocument: wholeDocument)
+          : await p.askDocument(
+              corpus,
+              question,
+              locale: _locale,
+              wholeDocument: wholeDocument,
+              history: [for (final t in _turns.where((t) => t.answer?.generated ?? false)) (t.question, t.answer!.text)],
+            );
     });
   }
 
@@ -181,16 +288,15 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
 
   void _find(RegExp re, String label) {
     final l = context.l10n;
-    final hits = <AiCitation>[];
-    for (final p in _corpus!.passages) {
-      for (final m in re.allMatches(p.text)) {
-        if (hits.length < 40) hits.add(AiCitation(doc: p.doc, page: p.page, quote: m.group(0)));
-      }
-    }
+    final hits = [for (final m in findInCorpus(_corpus!, re)) AiCitation(doc: m.doc, page: m.page, quote: m.text)];
     setState(
       () => _turns.add(
         _Turn(label, label: label)
-          ..answer = AiAnswer(text: hits.isEmpty ? l.aiFindNone : hits.map((h) => '• ${h.quote}  (${l.commonPageN(h.page + 1)})').join('\n'), citations: hits, generated: false),
+          ..answer = AiAnswer(
+            text: hits.isEmpty ? l.aiFindNone : hits.map((h) => '• ${h.quote?.trim()}  (${_docs.length > 1 ? '${h.doc + 1}. ' : ''}${l.commonPageN(h.page + 1)})').join('\n'),
+            citations: hits,
+            generated: false,
+          ),
       ),
     );
     _scrollDown();
@@ -198,7 +304,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
 
   Future<void> _enableCloud() async {
     final l = context.l10n;
-    final ok = await showPaperlyConfirm(context, title: l.aiConsentTitle, message: l.aiConsentBody, confirmLabel: l.aiConsentAllow, icon: Icons.cloud_outlined, cancelLabel: l.aiConsentNotNow);
+    final ok = await showPdfNovaConfirm(context, title: l.aiConsentTitle, message: l.aiConsentBody, confirmLabel: l.aiConsentAllow, icon: Icons.cloud_outlined, cancelLabel: l.aiConsentNotNow);
     if (ok) ref.read(settingsProvider.notifier).update((s) => s.copyWith(aiConsent: true));
   }
 
@@ -219,240 +325,13 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
-    final c = context.pc;
-    final settings = ref.watch(settingsProvider);
-    final backend = ref.watch(cloudAiProvider) != null;
-    final cloud = backend && settings.aiConsent;
-    final ready = _corpus != null;
-    final noText = ready && _corpus!.isEmpty;
-    return Scaffold(
-      appBar: PaperlyFlowHeader(
-        title: switch (widget.task) {
-          AiTask.summary => l.toolSummarize,
-          AiTask.tasks => l.toolTasks,
-          AiTask.multi => l.toolMultiAi,
-          _ => l.aiTitle,
-        },
-        titleBadge: PaperlyAiBadge(label: l.badgeAi),
-        subtitle: Text(l.aiSubtitle, style: PType.bodySm.copyWith(color: c.textSecondary)),
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              controller: _scroll,
-              padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.sm, PSpace.md, PSpace.md),
-              children: [
-                for (final d in _docs)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: PSpace.sm),
-                    child: PaperlyCard(
-                      color: c.container,
-                      padding: const EdgeInsets.symmetric(horizontal: PSpace.md, vertical: 12),
-                      child: Row(
-                        children: [
-                          PaperlyIconTile(icon: Icons.picture_as_pdf_outlined, size: 40, color: c.brand, background: c.card),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(d.displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.titleMd),
-                                Text(
-                                  [l.commonPages(d.pageCount ?? 0), if (ready) noText ? l.aiNoTextLayer : l.aiIndexed].join(' • '),
-                                  style: PType.labelMd.copyWith(color: noText ? c.warningOn : c.textSecondary),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                PaperlyCard(
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      PaperlyIconTile(icon: cloud ? Icons.cloud_done_outlined : Icons.shield_outlined, size: 36, color: cloud ? c.brand : c.success),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(cloud ? l.aiModeCloud : l.aiModeLocal, style: PType.labelLg.copyWith(fontWeight: FontWeight.w600)),
-                            const SizedBox(height: 2),
-                            Text(cloud ? l.aiModeCloudBody : (backend ? l.aiModeLocalBodyCanEnable : l.aiModeLocalBody), style: PType.labelMd.copyWith(color: c.textSecondary)),
-                            if (backend && !cloud) TextButton(onPressed: _enableCloud, child: Text(l.aiEnableCloud)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: PSpace.md),
-                if (_loadError != null)
-                  PaperlyErrorState(title: l.errTitle, message: failureMessage(l, _loadError!))
-                else if (!ready && _ocr != null)
-                  OcrProgress(_ocr!.$1, _ocr!.$2)
-                else if (!ready)
-                  Column(
-                    children: [
-                      Text(l.aiIndexing(_loaded, _toLoad), style: PType.labelMd.copyWith(color: c.textSecondary)),
-                      const SizedBox(height: 8),
-                      LinearProgressIndicator(value: _toLoad == 0 ? null : (_loaded / _toLoad).clamp(0, 1)),
-                    ],
-                  )
-                else if (noText)
-                  PaperlyEmptyState(
-                    icon: Icons.document_scanner_outlined,
-                    title: l.aiNoTextTitle,
-                    message: l.aiNoTextBody,
-                    actions: [if (_docs.length == 1) PaperlySecondaryButton(label: l.toolOcr, onPressed: () => context.push('/ocr?doc=${_docs.first.id}&searchable=1'))],
-                  )
-                else ...[
-                  Text(l.aiInsights, style: PType.labelLg.copyWith(color: c.textSecondary)),
-                  const SizedBox(height: 8),
-                  // Two rows that scroll sideways together, so a growing list of actions stays compact.
-                  PaperlyHScroll(
-                    rows: 2,
-                    children: [
-                      _chip(Icons.summarize_outlined, l.aiSummarize, _summarize),
-                      _chip(Icons.checklist_rounded, l.toolTasks, _extractTasks),
-                      _chip(Icons.event_outlined, l.aiFindDates, () => _find(_dateRe, l.aiFindDates)),
-                      _chip(Icons.payments_outlined, l.aiFindAmounts, () => _find(_amountRe, l.aiFindAmounts)),
-                      if (cloud) _chip(Icons.warning_amber_rounded, l.aiKeyRisks, () => _ask(l.aiPromptRisks, label: l.aiKeyRisks)),
-                      if (cloud) _chip(Icons.groups_outlined, l.aiPeopleOrgs, () => _insights(InsightKind.people, l.aiPeopleOrgs)),
-                      if (cloud) _chip(Icons.timeline_rounded, l.aiTimeline, () => _insights(InsightKind.timeline, l.aiTimeline)),
-                      if (cloud) _chip(Icons.gavel_rounded, l.aiKeyTerms, () => _insights(InsightKind.terms, l.aiKeyTerms)),
-                    ],
-                  ),
-                  for (final t in _turns) ...[const SizedBox(height: PSpace.lg), _question(context, t), const SizedBox(height: PSpace.md), _response(context, t)],
-                ],
-              ],
-            ),
-          ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(PSpace.md, 0, PSpace.md, PSpace.sm),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(PSpace.md, 4, 6, 4),
-                decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.card), boxShadow: PShadow.card(c)),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _input,
-                        enabled: ready && !noText,
-                        minLines: 1,
-                        maxLines: 4,
-                        textInputAction: TextInputAction.send,
-                        onSubmitted: _ask,
-                        decoration: InputDecoration(hintText: _docs.length > 1 ? l.aiInputHintMulti : (cloud ? l.aiInputHint : l.aiInputHintLocal), border: InputBorder.none, filled: false),
-                      ),
-                    ),
-                    PaperlyIconButton(icon: Icons.send_rounded, tooltip: l.aiSend, filled: true, onPressed: ready && !noText ? () => _ask(_input.text) : null),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  static final _dateRe = RegExp(
-    r'\b(\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc)[a-zé]*\.? \d{4}|(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2},? \d{4})\b',
-    caseSensitive: false,
-  );
-  static final _amountRe = RegExp(r'(?:[$€£]\s?\d[\d,. ]*\d|\d[\d,. ]*\d\s?(?:€|EUR|USD|TND|DT|MAD|GBP|\$))');
-
-  Widget _chip(IconData icon, String label, VoidCallback onTap) {
-    final c = context.pc;
-    return Pressable(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(PRadius.pill),
-      semanticLabel: label,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 40),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: c.card,
-          borderRadius: BorderRadius.circular(PRadius.pill),
-          border: Border.all(color: c.border),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 16, color: c.brand),
-            const SizedBox(width: 6),
-            Text(label, maxLines: 1, style: PType.labelLg.copyWith(fontWeight: FontWeight.w600)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _question(BuildContext context, _Turn t) {
-    final c = context.pc;
-    return Align(
-      alignment: AlignmentDirectional.centerEnd,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .8),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          decoration: BoxDecoration(color: c.brandStrong, borderRadius: BorderRadius.circular(PRadius.card)),
-          child: Text(t.label ?? t.question, style: PType.bodyLg.copyWith(color: Colors.white)),
-        ),
-      ),
-    );
-  }
-
-  Widget _response(BuildContext context, _Turn t) {
-    final l = context.l10n;
-    final c = context.pc;
-    final generated = t.summary?.generated ?? t.answer?.generated ?? ((t.tasks != null || t.insights != null) && _cloud);
-    final header = Row(
-      children: [
-        Container(
-          width: 28,
-          height: 28,
-          decoration: BoxDecoration(color: c.brand, shape: BoxShape.circle),
-          child: const Icon(Icons.auto_awesome, size: 16, color: Colors.white),
-        ),
-        const SizedBox(width: 10),
-        Text(l.aiName, style: PType.labelLg.copyWith(fontWeight: FontWeight.w600)),
-        const SizedBox(width: 8),
-        PaperlyTag(generated ? l.aiTagCloud : l.aiTagLocal),
-      ],
-    );
-    final Widget body;
-    if (t.pending) {
-      body = const Padding(padding: EdgeInsets.all(PSpace.md), child: LinearProgressIndicator());
-    } else if (t.error != null) {
-      body = Text(failureMessage(l, t.error!), style: PType.bodyMd.copyWith(color: c.error));
-    } else if (t.summary != null) {
-      body = _summaryView(context, t.summary!);
-    } else if (t.tasks != null) {
-      body = _tasksView(context, t.tasks!);
-    } else if (t.insights != null) {
-      body = _insightsView(context, t.insights!);
-    } else if (!t.answer!.generated && t.answer!.citations.isEmpty) {
-      body = _localAnswer(context, t);
-    } else {
-      body = _answerView(context, t.answer!);
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        header,
-        const SizedBox(height: PSpace.sm),
-        PaperlyCard(child: body),
-      ],
-    );
+    ref.watch(settingsProvider.select((s) => s.aiConsent));
+    ref.watch(cloudAiProvider);
+    return switch (widget.task) {
+      AiTask.summary => _summaryLayout(context),
+      AiTask.tasks => _tasksLayout(context),
+      _ => _chatLayout(context),
+    };
   }
 
   // ---------------------------------------------------------------------------------------------- result views
@@ -460,6 +339,10 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
   Widget _summaryView(BuildContext context, DocumentSummary s) {
     final l = context.l10n;
     final c = context.pc;
+    final sources = {
+      for (final r in [...s.fields.map((f) => f.source), ...s.keyPoints.map((k) => k.source)])
+        if (r != null) (r.doc, r.page),
+    }.toList()..sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : a.$2 - b.$2);
     Widget label(String text) => Text(
       text.toUpperCase(),
       style: PType.labelSm.copyWith(color: c.textTertiary, letterSpacing: 1, fontWeight: FontWeight.w600),
@@ -472,8 +355,8 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
           runSpacing: 6,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            PaperlyTag(aiDocTypeLabel(l, s.type), tone: TagTone.brand, icon: Icons.description_outlined),
-            if (s.pageCount > 0) PaperlyTag(l.commonPages(s.pageCount)),
+            PdfNovaTag(aiDocTypeLabel(l, s.type), tone: TagTone.brand, icon: Icons.description_outlined),
+            if (s.pageCount > 0) PdfNovaTag(l.commonPages(s.pageCount)),
           ],
         ),
         if (s.overview != null) ...[const SizedBox(height: PSpace.md), label(l.aiOverview), const SizedBox(height: 4), SelectableText(s.overview!, style: PType.bodyLg.copyWith(height: 1.5))],
@@ -522,10 +405,21 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
               ),
             ),
         ],
+        if (sources.isNotEmpty) ...[
+          const SizedBox(height: PSpace.md),
+          label(l.aiSourcePages),
+          const SizedBox(height: 6),
+          Wrap(spacing: 6, runSpacing: 6, children: [for (final (d, pg) in sources) _pageChip(context, d, pg)]),
+        ],
         const SizedBox(height: PSpace.md),
         Text(s.generated ? l.aiGeneratedNote : (ref.read(cloudAiProvider) == null ? l.aiSummaryLocalNoCloud : l.aiSummaryLocalNote), style: PType.labelSm.copyWith(color: c.textTertiary)),
         const SizedBox(height: PSpace.sm),
         _answerActions(context, summaryAsText(l, s)),
+        TextButton.icon(
+          onPressed: _exporting ? null : () => _saveExport(() async => textToPdf(summaryAsText(l, s), await Fonts.load()), l.aiSummaryFileName, 'pdf'),
+          icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+          label: Text(l.aiSaveAsPdf),
+        ),
       ],
     );
   }
@@ -560,11 +454,34 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
         ],
       ),
     );
+    final shown = [
+      for (final t in tasks)
+        if (_taskFilter.test(t)) t,
+    ];
+    final dated = [
+      for (final t in tasks)
+        if (parseDeadlineDate(t.deadline) != null) t,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(l.aiTasksCount(tasks.length), style: PType.labelMd.copyWith(color: c.textTertiary)),
-        for (final t in tasks)
+        const SizedBox(height: PSpace.sm),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final (f, label) in [
+              (_TaskFilter.all, l.filterAll),
+              (_TaskFilter.deadline, l.aiTasksWithDeadline),
+              (_TaskFilter.amount, l.aiTasksWithAmount),
+              (_TaskFilter.unassigned, l.aiTasksUnassigned),
+            ])
+              if (f == _TaskFilter.all || tasks.any(f.test))
+                PdfNovaFilterChip(label: '$label (${tasks.where(f.test).length})', selected: _taskFilter == f, onTap: () => setState(() => _taskFilter = f)),
+          ],
+        ),
+        for (final t in shown)
           Container(
             margin: const EdgeInsets.only(top: PSpace.sm),
             padding: const EdgeInsets.all(12),
@@ -594,9 +511,41 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
             ),
           ),
         const SizedBox(height: PSpace.sm),
-        _answerActions(context, tasksAsText(l, tasks)),
+        _answerActions(context, tasksAsText(l, shown)),
+        Wrap(
+          spacing: 8,
+          children: [
+            TextButton.icon(
+              onPressed: _exporting ? null : () => _saveExport(() async => tasksAsCsv(l, shown), l.aiTasksFileName, 'csv'),
+              icon: const Icon(Icons.table_view_outlined, size: 18),
+              label: Text(l.aiTasksExportCsv),
+            ),
+            TextButton.icon(
+              onPressed: _exporting || dated.isEmpty ? null : () => _saveExport(() async => utf8.encode(tasksAsIcs(l, dated, DateTime.now())), l.aiTasksFileName, 'ics'),
+              icon: const Icon(Icons.event_available_outlined, size: 18),
+              label: Text(l.aiTasksExportCalendar(dated.length)),
+            ),
+          ],
+        ),
       ],
     );
+  }
+
+  /// A CSV / calendar export saved like other outputs (library, plus the public folder when enabled).
+  Future<void> _saveExport(Future<List<int>> Function() build, String base, String ext) async {
+    final l = context.l10n;
+    setState(() => _exporting = true);
+    try {
+      final name = _docs.length == 1 ? '${_docs.first.displayName.replaceAll(RegExp(r'\.pdf$', caseSensitive: false), '')} $base' : base;
+      final saved = await ref.read(documentRepositoryProvider).saveBytes(await build(), '$name.$ext', sourceType: SourceType.converted);
+      if (!mounted) return;
+      final where = await publishSaved(context, ref, [saved]);
+      if (mounted) showPdfNovaSnack(context, where == null ? l.successSavedToLibrary : l.successSavedTo(where.shown));
+    } catch (e) {
+      if (mounted) showPdfNovaSnack(context, failureMessage(l, e));
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
   }
 
   /// People & organisations, timeline or key terms: compact rows, each with its type and its source page.
@@ -629,7 +578,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(it.title, style: PType.labelLg.copyWith(fontWeight: FontWeight.w600)),
-                          if (typeLabel(it.type) case final t?) PaperlyTag(t),
+                          if (typeLabel(it.type) case final t?) PdfNovaTag(t),
                         ],
                       ),
                       if (it.detail != null) SelectableText(it.detail!, style: PType.bodyMd.copyWith(color: c.textSecondary, height: 1.35)),
@@ -698,32 +647,13 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
     );
   }
 
-  Widget _answerView(BuildContext context, AiAnswer a) {
-    final l = context.l10n;
-    final c = context.pc;
-    final pages = {for (final ci in a.citations) (ci.doc, ci.page)}.toList();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SelectableText(a.text, style: PType.bodyLg.copyWith(height: 1.5)),
-        if (pages.isNotEmpty) ...[
-          const SizedBox(height: PSpace.sm),
-          Wrap(spacing: 6, runSpacing: 6, children: [for (final (d, p) in pages.take(12)) _pageChip(context, d, p)]),
-        ],
-        if (a.generated) ...[const SizedBox(height: PSpace.sm), Text(l.aiGeneratedNote, style: PType.labelSm.copyWith(color: c.textTertiary))],
-        const SizedBox(height: PSpace.sm),
-        _answerActions(context, a.text),
-      ],
-    );
-  }
-
   Widget _answerActions(BuildContext context, String text) {
     final l = context.l10n;
     return Wrap(
       spacing: 8,
       children: [
         TextButton.icon(
-          onPressed: () => Clipboard.setData(ClipboardData(text: text)).then((_) => mounted ? showPaperlySnack(this.context, l.commonCopied) : null),
+          onPressed: () => Clipboard.setData(ClipboardData(text: text)).then((_) => mounted ? showPdfNovaSnack(this.context, l.commonCopied) : null),
           icon: const Icon(Icons.copy_rounded, size: 18),
           label: Text(l.commonCopy),
         ),
@@ -822,3 +752,66 @@ String tasksAsText(AppLocalizations l, List<DocumentTask> tasks) => [
       if (t.source != null) '  ${l.aiTaskSource}: ${l.commonPageN(t.source!.page + 1)}',
     ].join('\n'),
 ].join('\n');
+
+enum _TaskFilter {
+  all,
+  urgent, // dated, due within a week or already past
+  upcoming, // dated, more than a week away
+  deadline,
+  amount,
+  unassigned;
+
+  bool test(DocumentTask t) {
+    int? days() {
+      final d = parseDeadlineDate(t.deadline);
+      return d == null ? null : DateUtils.dateOnly(d).difference(DateUtils.dateOnly(DateTime.now())).inDays;
+    }
+
+    return switch (this) {
+      all => true,
+      urgent => (days() ?? 99) <= 7,
+      upcoming => (days() ?? 0) > 7,
+      deadline => t.deadline != null,
+      amount => t.amount != null,
+      unassigned => t.responsible == null,
+    };
+  }
+}
+
+/// Tasks as a spreadsheet (UTF-8 with BOM so Excel reads accents; formula-looking cells neutralised).
+List<int> tasksAsCsv(AppLocalizations l, List<DocumentTask> tasks) => [
+  0xEF,
+  0xBB,
+  0xBF,
+  ...utf8.encode(
+    [
+      [l.aiTaskTask, l.aiTaskResponsible, l.aiTaskDeadline, l.aiTaskAmount, l.aiTaskSource].map(csvEscape).join(','),
+      for (final t in tasks) [t.task, t.responsible ?? '', t.deadline ?? '', t.amount ?? '', t.source == null ? '' : '${t.source!.page + 1}'].map(csvEscape).join(','),
+    ].join('\r\n'),
+  ),
+];
+
+/// Tasks whose deadline is a calendar date, as all-day events (.ics) any calendar app imports.
+String tasksAsIcs(AppLocalizations l, List<DocumentTask> tasks, DateTime now) {
+  String esc(String v) => v.replaceAll('\\', '\\\\').replaceAll(';', '\\;').replaceAll(',', '\\,').replaceAll('\n', '\\n');
+  String day(DateTime d) => '${d.year.toString().padLeft(4, '0')}${d.month.toString().padLeft(2, '0')}${d.day.toString().padLeft(2, '0')}';
+  final stamp = '${day(now.toUtc())}T${now.toUtc().hour.toString().padLeft(2, '0')}${now.toUtc().minute.toString().padLeft(2, '0')}00Z';
+  // ponytail: lines are not folded at 75 octets; calendar apps accept long lines.
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//PDF NOVA//Tasks//EN',
+    for (final (i, t) in tasks.indexed)
+      if (parseDeadlineDate(t.deadline) case final d?) ...[
+        'BEGIN:VEVENT',
+        'UID:pdfnova-${now.microsecondsSinceEpoch}-$i@pdfnova',
+        'DTSTAMP:$stamp',
+        'DTSTART;VALUE=DATE:${day(d)}',
+        'DTEND;VALUE=DATE:${day(d.add(const Duration(days: 1)))}',
+        'SUMMARY:${esc(t.task)}',
+        'DESCRIPTION:${esc([if (t.responsible != null) '${l.aiTaskResponsible}: ${t.responsible}', if (t.amount != null) '${l.aiTaskAmount}: ${t.amount}', if (t.source != null) l.commonPageN(t.source!.page + 1)].join('\n'))}',
+        'END:VEVENT',
+      ],
+    'END:VCALENDAR',
+  ].join('\r\n');
+}

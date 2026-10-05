@@ -2,10 +2,11 @@ import 'dart:io';
 import 'dart:ui' show Rect;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/ocr/ocr_service.dart';
-import 'package:paperly/core/ocr/searchable_pdf.dart';
-import 'package:paperly/core/pdf/pdf_ops.dart';
-import 'package:paperly/core/pdf/pdfium_edit.dart';
+import 'package:pdf_nova/core/errors/pdf_nova_failure.dart';
+import 'package:pdf_nova/core/ocr/ocr_service.dart';
+import 'package:pdf_nova/core/ocr/searchable_pdf.dart';
+import 'package:pdf_nova/core/pdf/pdf_ops.dart';
+import 'package:pdf_nova/core/pdf/pdfium_edit.dart';
 import 'package:pdf/pdf.dart' show PdfPageFormat;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdfrx/pdfrx.dart';
@@ -15,7 +16,7 @@ OcrLine line(String text, Rect box, {double? confidence}) => OcrLine(text, box, 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('all six Paperly languages plus Automatic; unknown settings fall back to Automatic', () {
+  test('all six PDF NOVA languages plus Automatic; unknown settings fall back to Automatic', () {
     expect(OcrLanguage.values.map((e) => e.name), ['auto', 'en', 'fr', 'ar', 'es', 'de', 'it']);
     expect(
       [
@@ -61,6 +62,13 @@ void main() {
     final merged = mergeAuto(latin, arabic);
     expect(merged.lines.map((l) => l.text), ['Facture numero 4821', 'فاتورة رقم', 'Montant total']);
     expect(merged.engine, 'mlkit+tesseract');
+    // Tesseract's low-confidence guesses (handwriting, a stamp, a photo read as Arabic) don't replace ML Kit's text.
+    final guesses = OcrPage(
+      [line('فاتورة رقم', const Rect.fromLTWH(290, 195, 320, 45), confidence: .38), line('ببب ححح', const Rect.fromLTWH(100, 300, 400, 40), confidence: .45)],
+      engine: 'tesseract',
+      language: 'ar',
+    );
+    expect(mergeAuto(latin, guesses), same(latin));
     // No Arabic found: the richer of the two readings wins.
     expect(mergeAuto(latin, OcrPage([line('x', const Rect.fromLTWH(0, 0, 9, 9))], engine: 'tesseract', language: 'ar')), same(latin));
   });
@@ -101,6 +109,98 @@ void main() {
       for (final w in words) {
         expect(text, contains(w), reason: w);
       }
+    }, skip: pdfium.existsSync() ? false : 'host PDFium not built');
+
+    test('words boxed edge to edge (as OCR engines box them) keep their spaces on copy, each word on its own box', () async {
+      final doc = pw.Document()..addPage(pw.Page(pageFormat: PdfPageFormat.a4, build: (_) => pw.SizedBox()));
+      final dir = await Directory.systemTemp.createTemp('ocrspaces');
+      final path = '${dir.path}/blank.pdf';
+      await File(path).writeAsBytes(await doc.save());
+      // Pixel boxes at 300 DPI that touch or overlap, like ML Kit's for the emulator's Italian page ("dellariunione").
+      OcrLine ltr(String text, double top, {double gap = -2}) {
+        final parts = text.split(' ');
+        var x = 300.0;
+        final words = <OcrWord>[];
+        for (final w in parts) {
+          final width = w.length * 24.0;
+          words.add(OcrWord(w, Rect.fromLTWH(x, top, width, 50)));
+          x += width + gap; // -2: the next box starts inside this one; > 0: a gap between the words
+        }
+        return OcrLine(text, Rect.fromLTRB(300, top, x, top + 50), words);
+      }
+
+      OcrLine rtl(String text, double top) {
+        final parts = text.split(' ');
+        var x = 2200.0;
+        final words = <OcrWord>[];
+        for (final w in parts) {
+          final width = w.length * 26.0;
+          words.add(OcrWord(w, Rect.fromLTWH(x - width, top, width, 50)));
+          x -= width; // reading order runs leftwards, boxes touching
+        }
+        return OcrLine(text, Rect.fromLTRB(x, top, 2200, top + 50), words, rtl: true);
+      }
+
+      const it = 'Verbale della riunione di condominio';
+      const fr = 'Le budget a été approuvé à l’unanimité';
+      const ar = 'يرجى الاتصال بقسم المحاسبة';
+      final ocr = OcrPage([ltr(it, 300), ltr(fr, 450, gap: 14), rtl(ar, 600)], engine: 'test', language: 'it');
+      final po = PageOcr(0, ocr, 72 / 300);
+      final out = await applyTextLayer(path, [po]);
+      await verifySearchable(out, [po]);
+      final d = await PdfDocument.openData(out);
+      final page = d.pages.first;
+      final t = (await page.loadText())!;
+      expect(t.fullText, contains(it), reason: 'copy keeps the spaces: ${t.fullText}');
+      expect(t.fullText, contains(fr));
+      for (final w in ar.split(' ')) {
+        expect(t.fullText.replaceAll('ی', 'ي'), contains(w));
+      }
+      expect(RegExp('[؀-ۿ]+ [؀-ۿ]+ [؀-ۿ]+ [؀-ۿ]+').hasMatch(t.fullText), isTrue, reason: 'Arabic words separated: ${t.fullText}');
+      // The letters of each Latin word stay on that word's box (the space sits in the gap after it).
+      var from = 0;
+      for (final w in [...ocr.lines[0].words, ...ocr.lines[1].words]) {
+        final at = t.fullText.indexOf(w.text, from);
+        from = at + w.text.length;
+        final box = [for (var i = at; i < at + w.text.length; i++) t.charRects[i].toRect(page: page)].reduce((a, b) => a.expandToInclude(b));
+        final want = Rect.fromLTRB(w.box.left * po.pxToPt, w.box.top * po.pxToPt, w.box.right * po.pxToPt, w.box.bottom * po.pxToPt);
+        // 1.2 pt: PDFium reports glyph boxes (a narrow "i" ends before its advance); words stretched into the gap after them were off by the whole gap (3.4 pt here).
+        expect((box.left - want.left).abs(), lessThan(want.width * .03 + 1.2), reason: '${w.text}: $box vs $want');
+        expect((box.right - want.right).abs(), lessThan(want.width * .03 + 1.2), reason: '${w.text}: $box vs $want');
+      }
+      await d.dispose();
+    }, skip: pdfium.existsSync() ? false : 'host PDFium not built');
+
+    test('a page whose layer cannot be verified loses only its own layer, not the other pages\' (Save scan, Searchable PDF)', () async {
+      final doc = pw.Document();
+      for (var i = 0; i < 3; i++) {
+        doc.addPage(pw.Page(pageFormat: PdfPageFormat.a4, build: (_) => pw.SizedBox()));
+      }
+      final dir = await Directory.systemTemp.createTemp('ocrpartial');
+      final path = '${dir.path}/three.pdf';
+      await File(path).writeAsBytes(await doc.save());
+      PageOcr page(int i, String text, Rect box) => PageOcr(i, OcrPage([line(text, box)], engine: 'test', language: 'en'), 72 / 300);
+      final pages = [
+        page(0, 'Planning committee minutes', const Rect.fromLTWH(100, 100, 900, 60)),
+        // What an engine made of a handwritten page: words it cannot place (zero-width boxes) are never in the layer.
+        page(1, 'scribble guess', const Rect.fromLTWH(100, 100, 0, 60)),
+        // A page with real text and a guess the layer can't carry (a stamp read as words): the real text stays.
+        PageOcr(
+          2,
+          OcrPage([line('Budget requests deadline', const Rect.fromLTWH(100, 100, 900, 60)), line('zzguess qqword', const Rect.fromLTWH(100, 300, 0, 60))], engine: 'test', language: 'en'),
+          72 / 300,
+        ),
+      ];
+      await expectLater(verifySearchable(await applyTextLayer(path, pages), pages), throwsA(isA<PdfNovaFailure>()), reason: 'the whole-document check fails');
+      final r = await searchableLayer(path, pages);
+      expect(r.pages.map((p) => p.pageIndex), [0, 2]);
+      final d = await PdfDocument.openData(r.pdf);
+      expect(await pageText(d.pages[0]), contains('committee'));
+      expect(await pageText(d.pages[2]), allOf(contains('deadline'), isNot(contains('zzguess'))));
+      expect(r.pages[1].ocr.text, 'Budget requests deadline', reason: 'the unverifiable words are dropped, the rest of the page kept');
+      expect((await pageText(d.pages[1])).trim(), isEmpty);
+      await d.dispose();
+      await expectLater(searchableLayer(path, [pages[1]]), throwsA(isA<PdfNovaFailure>().having((f) => f.kind, 'kind', FailureKind.ocrFailed)), reason: 'nothing searchable: an error, nothing saved');
     }, skip: pdfium.existsSync() ? false : 'host PDFium not built');
 
     test('verification fails when a script is missing from the layer (Arabic can no longer hide behind Latin)', () async {

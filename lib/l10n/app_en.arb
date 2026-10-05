@@ -1,6 +1,6 @@
 {
  "@@locale": "en",
- "appName": "Paperly",
+ "appName": "PDF NOVA",
  "tagline": "Everything you need to work with documents.",
  "navHome": "Home",
  "navFiles": "Files",
@@ -66,10 +66,10 @@
    }
   }
  },
- "profileTooltip": "Your Paperly",
- "profileTitle": "Your Paperly",
+ "profileTooltip": "Your PDF NOVA",
+ "profileTitle": "Your PDF NOVA",
  "profilePlanFree": "Free plan",
- "profilePlanPremium": "Paperly Pro",
+ "profilePlanPremium": "PDF NOVA Pro",
  "profileCredits": "{count, plural, =0{No free operations left} =1{1 free operation left} other{{count} free operations left}}",
  "@profileCredits": {
   "placeholders": {
@@ -92,7 +92,7 @@
  "homeRecent": "Recent Documents",
  "homePopularTools": "Popular Tools",
  "homeUtilitySuite": "Utility Suite",
- "homeStorageTitle": "Paperly Library",
+ "homeStorageTitle": "PDF NOVA Library",
  "homeStorageUsed": "{size} used on this device",
  "@homeStorageUsed": {
   "placeholders": {
@@ -178,7 +178,7 @@
  "docRenameTitle": "Rename document",
  "docRenameHint": "Document name",
  "docDeleteTitle": "Delete this document?",
- "docDeleteBody": "“{name}” will be permanently removed from Paperly. Copies you saved elsewhere are not affected.",
+ "docDeleteBody": "“{name}” will be permanently removed from PDF NOVA. Copies you saved elsewhere are not affected.",
  "@docDeleteBody": {
   "placeholders": {
    "name": {
@@ -201,7 +201,7 @@
  "docDetailsCategory": "Category",
  "docDetailsTags": "Tags",
  "docDetailsLocation": "Stored in",
- "docDetailsLocationValue": "Paperly private library (this device)",
+ "docDetailsLocationValue": "PDF NOVA private library (this device)",
  "docTagsTitle": "Category & tags",
  "docTagsHint": "Add tags, separated by commas",
  "docCategoryNone": "Uncategorized",
@@ -260,7 +260,7 @@
  },
  "toolsNoResults": "No tool matches your search",
  "toolsRecent": "Recently used",
- "toolDisabledNeedsBackend": "Needs the Paperly cloud service (not configured)",
+ "toolDisabledNeedsBackend": "Needs the PDF NOVA cloud service (not configured)",
  "toolDisabledNotReady": "Coming soon",
  "catRead": "Read",
  "catCreate": "Create & Capture",
@@ -282,8 +282,8 @@
  "chipSmart": "Smart",
  "toolReader": "PDF Reader",
  "toolReaderSub": "Open and read any PDF",
- "toolReadAloud": "Read Aloud",
- "toolReadAloudSub": "Listen to a PDF with device voices",
+ "toolReadAloud": "Read Aloud & Audio Reader",
+ "toolReadAloudSub": "Listen to a PDF or save it as an MP3",
  "toolReadingMode": "Reading Mode",
  "toolReadingModeSub": "Clean, full-screen reading with a night option",
  "toolScan": "Scan to PDF",
@@ -326,8 +326,8 @@
  "toolCompressSub": "Make a PDF smaller for email and upload",
  "toolFlatten": "Flatten PDF",
  "toolFlattenSub": "Merge annotations and forms into pages",
- "toolRepair": "Repair PDF",
- "toolRepairSub": "Rebuild a damaged file's structure",
+ "toolRepair": "Repair & Reconstruct PDF",
+ "toolRepairSub": "Repair a damaged PDF and rebuild its structure",
  "toolPdfToJpg": "PDF to JPG",
  "toolPdfToJpgSub": "Export pages as JPEG images",
  "toolPdfToPng": "PDF to PNG",
@@ -403,10 +403,10 @@
  "viewerHorizontal": "Horizontal pages",
  "viewerSingle": "Single page",
  "settingsSaveLocation": "Default save location",
- "settingsScanQuality": "Scan capture quality",
+ "settingsScanQuality": "Scan quality preset",
  "scanQualityStandard": "Standard (150 DPI)",
  "scanQualityHigh": "High (200 DPI)",
- "scanQualityMax": "Maximum (300 DPI)",
+ "scanQualityMax": "Super HD (300 DPI)",
  "settingsCompression": "PDF compression default",
  "compressionLight": "Light",
  "compressionBalanced": "Balanced",
@@ -419,13 +419,13 @@
  "langSpanish": "Spanish",
  "langGerman": "German",
  "langItalian": "Italian",
- "settingsPrivacy": "Privacy & security",
+ "settingsPrivacy": "Privacy & processing",
  "settingsLocalFirst": "Local-first",
  "settingsCloudProcessing": "Cloud processing",
  "settingsCloudProcessingSub": "Allow AI and cloud conversion after asking each time",
- "settingsCloudNote": "Documents are processed on this device. Content is only sent to the Paperly service when you start an AI or cloud conversion feature and confirm.",
+ "settingsCloudNote": "Documents are processed on this device. Content is only sent to the PDF NOVA service when you start an AI or cloud conversion feature and confirm.",
  "settingsAutoPurge": "Auto-purge temporary files",
- "settingsAutoPurgeSub": "Removes Paperly's temporary files older than 24 hours when the app starts or reopens",
+ "settingsAutoPurgeSub": "Removes PDF NOVA's temporary files older than 24 hours when the app starts or reopens",
  "settingsStorage": "Storage footprint",
  "settingsStorageSub": "{size} of temporary files",
  "@settingsStorageSub": {
@@ -450,7 +450,7 @@
  "settingsAdPrivacySub": "Review your advertising consent",
  "settingsAi": "AI copilot preferences",
  "settingsAiEngine": "AI engine",
- "settingsAiEngineCloud": "Paperly cloud (asks before sending)",
+ "settingsAiEngineCloud": "PDF NOVA cloud (asks before sending)",
  "settingsAiEngineOff": "Not configured — on-device passage finder only",
  "settingsAiRetention": "Data retention policy",
  "settingsAiRetentionValue": "No training on your files",
@@ -461,12 +461,12 @@
  "settingsHelp": "Help & support",
  "settingsPrivacyPolicy": "Privacy policy",
  "settingsTerms": "Terms of service",
- "settingsAbout": "About Paperly",
+ "settingsAbout": "About PDF NOVA",
  "settingsReading": "Reading",
  "settingsKeepAwake": "Keep screen awake while reading",
  "settingsNightReading": "Night reading filter",
  "settingsNightReadingSub": "Dims pages on screen; files are never altered",
- "settingsVersion": "Paperly for Android • v{version}",
+ "settingsVersion": "PDF NOVA for Android • v{version}",
  "@settingsVersion": {
   "placeholders": {
    "version": {
@@ -478,30 +478,30 @@
  "settingsPremiumState": "Ads & Premium",
  "settingsPremiumActive": "Pro active — no ads, unlimited operations",
  "settingsDebugPremium": "Developer: simulate Pro",
- "aboutTitle": "About Paperly",
- "aboutBody": "Paperly is a local-first document workspace for reading, scanning, editing, signing and converting PDFs.",
+ "aboutTitle": "About PDF NOVA",
+ "aboutBody": "PDF NOVA is a local-first document workspace for reading, scanning, editing, signing and converting PDFs.",
  "aboutLicenses": "Open-source licenses",
  "helpTitle": "Help & support",
  "helpFaqOpen": "How do I open a PDF from another app?",
- "helpFaqOpenA": "Choose “Open with” or “Share” in any app and pick Paperly. The file is copied into your private Paperly library.",
+ "helpFaqOpenA": "Choose “Open with” or “Share” in any app and pick PDF NOVA. The file is copied into your private PDF NOVA library.",
  "helpFaqCredits": "What are free operations?",
  "helpFaqCreditsA": "Reading, searching and bookmarking are always free. Creating a new document (scan, merge, compress…) uses one free operation. You get 3 to start; watch a short ad to unlock 2 more, or go Pro for unlimited.",
  "helpFaqPrivacy": "Are my documents uploaded?",
  "helpFaqPrivacyA": "No. Everything runs on your device. Only AI and cloud conversion send content, and only after you confirm.",
  "helpFaqRedact": "Is redaction permanent?",
- "helpFaqRedactA": "Yes. Redacted pages are rebuilt as images with the marked areas removed, then Paperly verifies the text can no longer be extracted.",
+ "helpFaqRedactA": "Yes. Redacted pages are rebuilt as images with the marked areas removed, then PDF NOVA verifies the text can no longer be extracted.",
  "helpContact": "Contact support",
  "splashLoading": "Preparing your workspace",
  "onbSkip": "Skip",
  "onbGetStarted": "Get started",
  "onbPrivacyTitle": "Your documents stay yours",
- "onbPrivacyBody": "Paperly works on your device. Nothing is uploaded unless you choose a cloud feature, and you'll be asked first.",
+ "onbPrivacyBody": "PDF NOVA works on your device. Nothing is uploaded unless you choose a cloud feature, and you'll be asked first.",
  "onbScanTitle": "Scan anything, instantly",
  "onbScanBody": "Auto-detect page edges, fix perspective, clean up and export crisp multi-page PDFs.",
  "onbAiTitle": "Ask your documents",
  "onbAiBody": "Find answers with page citations, summarize long files and study smarter.",
  "errFileNotFound": "The file could not be found. It may have been moved or deleted.",
- "errPermissionDenied": "Paperly doesn't have permission to do that.",
+ "errPermissionDenied": "PDF NOVA doesn't have permission to do that.",
  "errUnsupportedFile": "This file type isn't supported.",
  "errCorruptPdf": "This PDF appears to be damaged and couldn't be opened.",
  "errEncryptedPdf": "This PDF is password protected.",
@@ -512,7 +512,7 @@
  "errConversionFailed": "The conversion didn't complete. Your original file is unchanged.",
  "errOcrFailed": "Text recognition failed for this document.",
  "errCameraUnavailable": "The camera isn't available right now.",
- "errAiUnavailable": "AI is unavailable. The Paperly service isn't configured or reachable.",
+ "errAiUnavailable": "AI is unavailable. The PDF NOVA service isn't configured or reachable.",
  "errAdUnavailable": "Ad unavailable.",
  "errNetworkUnavailable": "No internet connection.",
  "errNotSmaller": "This PDF is already well optimized — compression wouldn't make it smaller. Your file was kept as is.",
@@ -522,7 +522,7 @@
  "errRedactionVerification": "Redaction could not be verified, so nothing was saved.",
  "errTitle": "Something went wrong",
  "permCameraTitle": "Camera access needed",
- "permCameraBody": "Paperly uses the camera only to scan documents. Photos stay on this device.",
+ "permCameraBody": "PDF NOVA uses the camera only to scan documents. Photos stay on this device.",
  "permOpenSettings": "Open settings",
  "permDeniedTitle": "Permission denied",
  "pickerTitle": "Choose a document",
@@ -550,7 +550,7 @@
  },
  "processingSaving": "Saving your document…",
  "successTitle": "Done!",
- "successSavedToLibrary": "Saved to your Paperly library",
+ "successSavedToLibrary": "Saved to your PDF NOVA library",
  "successFiles": "{count, plural, =1{1 file created} other{{count} files created}}",
  "@successFiles": {
   "placeholders": {
@@ -583,11 +583,11 @@
  "viewerAnnotate": "Annotate",
  "viewerAskAi": "Ask AI",
  "passwordTitle": "Password required",
- "passwordBody": "This PDF is protected. Enter its password to open it. Paperly never stores it.",
+ "passwordBody": "This PDF is protected. Enter its password to open it. PDF NOVA never stores it.",
  "passwordHint": "Password",
  "passwordShow": "Show password",
  "passwordHide": "Hide password",
- "premiumAccess": "PAPERLY PRO ACCESS",
+ "premiumAccess": "PDFNOVA PRO ACCESS",
  "premiumHeadline": "Do more with your documents.",
  "premiumSub": "Unlimited document operations, no ads, and AI copilot access.",
  "premiumBenefitNoAds": "No ads, ever",
@@ -631,8 +631,8 @@
  "premiumProcessing": "Processing…",
  "premiumContinueFree": "Continue with Free Version",
  "premiumRestore": "Restore Purchases",
- "premiumUnavailable": "Subscriptions aren't available yet on this build or device. Paperly stays fully usable for free.",
- "premiumWelcome": "Welcome to Paperly Pro",
+ "premiumUnavailable": "Subscriptions aren't available yet on this build or device. PDF NOVA stays fully usable for free.",
+ "premiumWelcome": "Welcome to PDF NOVA Pro",
  "premiumWelcomeBody": "Ads are gone and your operations are unlimited.",
  "premiumFailed": "The purchase didn't go through. You were not charged.",
  "premiumCancelled": "Purchase cancelled.",
@@ -655,7 +655,7 @@
   }
  },
  "rewardViewPremium": "View Premium",
- "rewardFootnote": "Ad-supported Paperly • your document stays open and unchanged",
+ "rewardFootnote": "Ad-supported PDF NOVA • your document stays open and unchanged",
  "rewardLoading": "Loading ad…",
  "rewardLoadingBody": "The ad is provided by Google. Its length and close button are controlled by the ad.",
  "rewardGranted": "+{count} operations unlocked",
@@ -666,7 +666,7 @@
    }
   }
  },
- "rewardGrantedBody": "Thanks for supporting Paperly. Your export will continue now.",
+ "rewardGrantedBody": "Thanks for supporting PDF NOVA. Your export will continue now.",
  "rewardDismissed": "Ad closed early",
  "rewardDismissedBody": "The ad was closed before it finished, so no operations were unlocked.",
  "rewardUnavailableBody": "No ad could be loaded right now. Your document and edits are kept — try again, or go Pro for unlimited operations.",
@@ -679,7 +679,7 @@
   }
  },
  "outputName": "Output file name",
- "originalsUntouched": "Your original files are never modified — Paperly writes a new document.",
+ "originalsUntouched": "Your original files are never modified — PDF NOVA writes a new document.",
  "reorderHandle": "Drag to reorder",
  "selectAll": "Select all",
  "selectNone": "Clear",
@@ -736,7 +736,7 @@
   }
  },
  "rangeReversed": "A range must go from low to high (e.g. 3-7)",
- "organizeHint": "Tap to select • long-press and drag to reorder",
+ "organizeHint": "Tap to select • long-press and drag to reorder. New pages go after the selection.",
  "organizeSave": "Save organized PDF",
  "organizeExtract": "{count, plural, =0{Select pages to extract} =1{Extract 1 page} other{Extract {count} pages}}",
  "@organizeExtract": {
@@ -765,13 +765,13 @@
  "imgAdd": "Add images",
  "imgReorderHint": "Long-press and drag to reorder",
  "imgPaper": "Paper size",
- "imgFitImage": "Fit to image",
+ "imgFitImage": "Fit image",
  "imgOrientation": "Orientation",
  "imgAuto": "Auto",
  "imgPortrait": "Portrait",
  "imgLandscape": "Landscape",
  "imgMargin": "Margin",
- "imgNone": "None",
+ "imgNone": "Add a picture from your gallery, camera or files, then drag it into place.",
  "imgSmall": "Small",
  "imgMedium": "Medium",
  "imgLarge": "Large",
@@ -855,8 +855,8 @@
  },
  "compressNewDoc": "New document",
  "compressReclaimed": "Storage reclaimed",
- "protectAction": "Protect PDF",
- "protectInfo": "Encrypts a new copy with AES-256. Anyone opening it will need the password.",
+ "protectAction": "Lock & Protect PDF",
+ "protectInfo": "A new encrypted copy is made on this device. Your password and document are never uploaded.",
  "protectPassword": "Password",
  "protectMinLength": "At least 6 characters",
  "protectConfirm": "Confirm password",
@@ -866,16 +866,16 @@
  "protectStrong": "Strong",
  "protectAllowPrint": "Allow printing",
  "protectAllowCopy": "Allow copying text",
- "protectNoRecovery": "Paperly never stores this password and can't recover it. Keep it somewhere safe.",
+ "protectNoRecovery": "PDF NOVA never stores this password and can't recover it. Keep it somewhere safe.",
  "unlockAction": "Remove password",
- "unlockInfo": "You entered the correct password. Paperly will save an unprotected copy; the protected original is kept.",
+ "unlockInfo": "You entered the correct password. PDF NOVA will save an unprotected copy; the protected original is kept.",
  "unlockNotProtected": "This PDF isn't password protected",
  "unlockNotProtectedBody": "There's nothing to unlock.",
  "metaAction": "Remove metadata",
  "metaBefore": "Current properties",
  "metaAfter": "Properties after cleaning",
  "metaNone": "No identifying properties found.",
- "metaInfo": "Removes title, author, subject, keywords, creator, producer and modification date from a new copy. Some viewers require a creation date, so it may remain.",
+ "metaInfo": "The clean copy is read again and the result screen lists every property still in it. The original is untouched. Hidden text, comments and form data are not metadata: use Redact or Flatten for those.",
  "metaTitle": "Title",
  "metaAuthor": "Author",
  "metaSubject": "Subject",
@@ -916,9 +916,9 @@
  "posBottomRight": "Bottom right",
  "flattenAction": "Flatten & save copy",
  "flattenInfo": "Merges form fields, annotations and signatures into the page so they look the same everywhere and can't be changed.",
- "flattenWarning": "Flattening reduces editability: fields can no longer be filled and annotations can't be edited. Paperly saves a new copy and keeps your original.",
+ "flattenWarning": "Flattening reduces editability: fields can no longer be filled and annotations can't be edited. PDF NOVA saves a new copy and keeps your original.",
  "repairAction": "Repair & save copy",
- "repairInfo": "Paperly re-reads the file with a tolerant PDF engine and writes a clean new structure. This fixes many damaged files (broken cross-reference tables, truncated saves). Files that can't be opened at all can't be repaired on-device.",
+ "repairInfo": "PDF NOVA re-reads the file with a tolerant PDF engine and writes a clean new structure. This fixes many damaged files (broken cross-reference tables, truncated saves). Files that can't be opened at all can't be repaired on-device.",
  "pdfToTextAction": "Export text",
  "pdfToTextInfo": "Exports the document's text to a .txt file, page by page. Scanned pages are read with OCR on your phone.",
  "textToPdfHint": "Type or paste your text…",
@@ -1020,7 +1020,7 @@
  "scanIdLayout": "Layout",
  "scanIdOnePage": "Both sides on one page",
  "scanIdTwoPages": "Two pages",
- "scanIdPrivacy": "ID scans stay on this device. Paperly never uploads or reads identity data from them.",
+ "scanIdPrivacy": "ID scans stay on this device. PDF NOVA never uploads or reads identity data from them.",
  "scanMakeSearchable": "Make searchable (OCR)",
  "scanMakeSearchableBody": "Adds hidden, selectable text so you can search and copy.",
  "scanOcrNotForIdCompose": "Not available for the combined ID layout.",
@@ -1033,7 +1033,7 @@
  "ocrModeText": "Extract text",
  "ocrModeSearchable": "Searchable PDF",
  "ocrTextInfo": "Recognizes text on each page and saves it as a .txt file you can copy, share or search.",
- "ocrSearchableInfo": "Keeps every page exactly as it looks and adds an invisible text layer, so the PDF becomes searchable and selectable. Paperly checks the result before saving.",
+ "ocrSearchableInfo": "Keeps every page exactly as it looks and adds an invisible text layer, so the PDF becomes searchable and selectable. PDF NOVA checks the result before saving.",
  "ocrOnDevice": "Runs on this device — nothing is uploaded. English, French, Spanish, German and Italian are read by Google ML Kit's Latin-script recognizer; Arabic by Tesseract.",
  "ocrVerified": "Search & selection verified",
  "ocrSummary": "{recognized, plural, =1{1 page recognized} other{{recognized} pages recognized}} • {skipped} already had text",
@@ -1051,7 +1051,7 @@
  "receiptExportCsv": "Export CSV",
  "receiptReading": "Reading the receipt…",
  "receiptReview": "Check the extracted fields and correct anything that's off. They're suggestions, not verified data.",
- "receiptNothingFound": "Paperly couldn't find receipt fields. You can type them in and export anyway.",
+ "receiptNothingFound": "PDF NOVA couldn't find receipt fields. You can type them in and export anyway.",
  "receiptVendor": "Vendor",
  "receiptDate": "Date",
  "receiptTotal": "Total",
@@ -1074,7 +1074,7 @@
  "annHintMarkup": "Drag across text to mark it. On scanned pages the dragged area is marked.",
  "annHintDraw": "Draw with your finger.",
  "annHintTap": "Tap the page where it should go.",
- "annHintWhiteout": "Drag to cover an area with white.",
+ "annHintWhiteout": "Drag to cover an area. Tap a cover to move, resize, recolor, duplicate or delete it.",
  "annHintShape": "Drag on the page to draw.",
  "editTabEditText": "Edit text",
  "editTabAddText": "Add text",
@@ -1087,7 +1087,7 @@
  "editNoteTitle": "Sticky note",
  "editNoteHint": "Write a comment",
  "editExistingTitle": "Edit text",
- "editExistingBody": "Changes replace this text in the PDF. Characters the original font doesn't include are drawn in Inter.",
+ "editExistingBody": "Your text replaces this one in the PDF, in the same font, size and colour.",
  "editDeleteText": "Delete this text",
  "editExistingHint": "Tap outlined text to change it, or drag it to move.",
  "editLoadingText": "Finding editable text…",
@@ -1203,7 +1203,7 @@
    }
   }
  },
- "compareOriginal": "Original",
+ "compareOriginal": "Baseline",
  "compareRevised": "Revised",
  "compareChoose": "Choose a PDF",
  "compareRun": "Compare",
@@ -1211,7 +1211,7 @@
  "compareWordsAdded": "Words added",
  "compareWordsRemoved": "Words removed",
  "compareIdentical": "No text differences",
- "compareIdenticalBody": "The text on every page matches. Images and layout are not compared.",
+ "compareIdenticalBody": "The text on every page matches. Images and colours are not compared.",
  "compareNoTextTitle": "Nothing to compare",
  "compareNoTextBody": "At least one PDF has no text layer (it may be a scan). Run OCR on it first.",
  "compareOnlyOriginal": "Only in original",
@@ -1273,7 +1273,7 @@
  "tablesNoTextBody": "This PDF has no text layer (it may be a scan). Run OCR first, then try again.",
  "aiTitle": "Ask your PDF",
  "aiSubtitle": "Search, cite and summarise",
- "aiName": "Paperly Intelligence",
+ "aiName": "PDF NOVA Intelligence",
  "aiIndexed": "Text indexed",
  "aiNoTextLayer": "No text layer",
  "aiIndexing": "Reading pages… {n} of {total}",
@@ -1289,12 +1289,12 @@
  },
  "aiModeLocal": "Private on-device search",
  "aiModeLocalBody": "Nothing leaves your phone. Answers are passages quoted from the document with their page numbers — not AI-generated text.",
- "aiModeLocalBodyCanEnable": "Nothing leaves your phone. Answers are quoted passages with page numbers. Turn on Paperly AI for written answers.",
- "aiModeCloud": "Paperly AI is on",
- "aiModeCloudBody": "Only the passages relevant to your question are sent to Paperly's server to write a cited answer. They are not stored or used for training. Turn off anytime in Settings.",
- "aiEnableCloud": "Turn on Paperly AI",
- "aiConsentTitle": "Send passages to Paperly AI?",
- "aiConsentBody": "To write answers, Paperly sends the parts of your document that match your question (not the whole file) to Paperly's server, which uses an AI model to reply. Nothing is kept after the answer is returned, and nothing is used for training or ads. You can turn this off in Settings.",
+ "aiModeLocalBodyCanEnable": "Nothing leaves your phone. Answers are quoted passages with page numbers. Turn on PDF NOVA AI for written answers.",
+ "aiModeCloud": "PDF NOVA AI is on",
+ "aiModeCloudBody": "Only the passages relevant to your question are sent to PDF NOVA's server to write a cited answer. They are not stored or used for training. Turn off anytime in Settings.",
+ "aiEnableCloud": "Turn on PDF NOVA AI",
+ "aiConsentTitle": "Send passages to PDF NOVA AI?",
+ "aiConsentBody": "To write answers, PDF NOVA sends the parts of your document that match your question (not the whole file) to PDF NOVA's server, which uses an AI model to reply. Nothing is kept after the answer is returned, and nothing is used for training or ads. You can turn this off in Settings.",
  "aiConsentAllow": "Allow",
  "aiConsentNotNow": "Not now",
  "aiInsights": "Document insights",
@@ -1314,7 +1314,7 @@
  "aiInputHintLocal": "Search this document (e.g. late payment)",
  "aiSend": "Send",
  "aiTagLocal": "On-device",
- "aiTagCloud": "Paperly AI",
+ "aiTagCloud": "PDF NOVA AI",
  "aiPassagesIntro": "Best matching passages:",
  "aiNoMatches": "No passage matches those words. Try other terms.",
  "aiNoTextTitle": "No text to search",
@@ -1332,14 +1332,14 @@
  "webConvert": "Save page as PDF",
  "webDownloading": "Downloading and rendering the page…",
  "webInvalidUrl": "Enter a web address, like example.com/page",
- "webPrivacy": "Your phone downloads the page directly. Paperly's servers are not involved.",
- "webLimits": "Pages that need a login or build their content with scripts may not render completely. Check the result before sharing.",
+ "webPrivacy": "Your phone downloads the page directly. PDF NOVA's servers are not involved.",
+ "webLimits": "The page prints as the site shows it to this phone. PDF NOVA never bypasses sign-ins, paywalls or site restrictions, so such pages may be incomplete. Pages built by scripts may not render fully: check the result before sharing.",
  "convertRun": "Convert",
  "convertUploading": "Uploading and converting…",
  "convertChooseOffice": "Choose a Word, Excel or PowerPoint file",
  "convertConsentTitle": "Upload this file for conversion?",
- "convertConsentBody": "Office conversion runs on Paperly's server. The file is sent over an encrypted connection, converted, returned to you and deleted from the server right away. It is never used for anything else.",
- "convertPrivacy": "Conversion happens on Paperly's server after you agree to upload. Everything else in Paperly stays on your phone.",
+ "convertConsentBody": "Office conversion runs on PDF NOVA's server. The file is sent over an encrypted connection, converted, returned to you and deleted from the server right away. It is never used for anything else.",
+ "convertPrivacy": "Conversion happens on PDF NOVA's server after you agree to upload. Everything else in PDF NOVA stays on your phone.",
  "toolCropPages": "Crop Pages",
  "toolCropPagesSub": "Trim margins on one or all pages",
  "cropApply": "Crop & save copy",
@@ -1354,9 +1354,8 @@
  "settingsLocalSearch": "Local document search",
  "settingsAvailable": "Available",
  "settingsAiExplain": "Local search finds passages, dates, amounts and tasks in your documents on this device. Cloud AI adds written summaries, answers, translation and study tools.",
- "settingsCloudAiInfo": "Cloud AI sends only the parts of a document needed for your request to the Paperly server, and only after you agree. This build has no Paperly server configured, so cloud features show as unavailable. Everything on this device keeps working.",
  "topUpgrade": "UPGRADE",
- "topUpgradeSemantics": "Upgrade to Paperly Premium",
+ "topUpgradeSemantics": "Upgrade to PDF NOVA Premium",
  "shapeRoundRect": "Rounded",
  "shapeTriangle": "Triangle",
  "shapeCheck": "Check",
@@ -1374,7 +1373,7 @@
  "scanCopyContact": "Copy contact",
  "scanContactCopied": "Contact copied. Paste it into your contacts app.",
  "scanNoContactFields": "No contact details were recognised on this card.",
- "errCloudNotConfigured": "This needs Cloud AI, which isn't configured in this version of Paperly yet.",
+ "errCloudNotConfigured": "This needs Cloud AI, which isn't configured in this version of PDF NOVA yet.",
  "toolTasks": "Tasks & Deadlines",
  "toolTasksSub": "List tasks, deadlines and who is responsible",
  "aiDocType": "{type, select, invoice{Invoice} receipt{Receipt} contract{Contract} cv{CV / Résumé} letter{Letter} report{Report} bankStatement{Bank statement} specification{Specification} meetingNotes{Meeting notes} academic{Academic paper} legal{Legal document} other{Document}}",
@@ -1398,7 +1397,7 @@
  "aiKeyFacts": "Key facts",
  "aiKeyPoints": "Key points",
  "aiFactFound": "Found in the document",
- "aiTasksNone": "No explicit tasks or deadlines were found in this document.",
+ "aiTasksNone": "No explicit tasks or deadlines were found.",
  "aiTasksCount": "{count, plural, =1{1 task found} other{{count} tasks found}}",
  "@aiTasksCount": {
   "placeholders": {
@@ -1411,7 +1410,7 @@
  "aiTaskDeadline": "Deadline",
  "aiTaskAmount": "Amount",
  "aiTaskSource": "Source",
- "aiSummaryLocalNote": "Read on your device: facts and sentences found in the document, with their pages. Turn on Paperly AI for a written summary.",
+ "aiSummaryLocalNote": "Read on your device: facts and sentences found in the document, with their pages. Turn on PDF NOVA AI for a written summary.",
  "aiSummaryLocalNoCloud": "Read on your device: facts and sentences found in the document, with their pages. A written summary needs Cloud AI, which isn't configured yet.",
  "aiInputHintMulti": "Ask across these documents",
  "settingsDevKey": "Developer key (insecure)",
@@ -1470,11 +1469,11 @@
   }
  },
  "convertOnDevice": "On device",
- "convertCloudHigh": "Paperly Cloud · high fidelity",
- "convertNeedsCloud": "This conversion requires Paperly Cloud.",
+ "convertCloudHigh": "PDF NOVA Cloud · high fidelity",
+ "convertNeedsCloud": "This conversion requires PDF NOVA Cloud.",
  "convertFidelityBasic": "Converted on your phone: text, headings, lists, tables and pictures are kept. Exact fonts and positions may differ (basic layout).",
- "convertFidelityTables": "Converted on your phone: the tables in the PDF become sheets, with amounts as numbers. Text outside tables isn't included.",
- "convertFidelityHigh": "High fidelity with Paperly Cloud (Adobe PDF Services): the file is uploaded, converted and then deleted.",
+ "convertFidelityTables": "Converted on your phone: each page's tables become a sheet with real cells. Numbers, percentages and unambiguous dates are stored as values; bold, colours, cell fills, borders and merged headings are kept. The text outside tables goes to a “Text” sheet. Pictures and charts aren't included.",
+ "convertFidelityHigh": "High fidelity with PDF NOVA Cloud (Adobe PDF Services): the file is uploaded, converted and then deleted.",
  "convertUnsupported": "This file type can't be converted.",
  "convertConverting": "Converting…",
  "scanDetectingPage": "Detecting page…",
@@ -1493,7 +1492,7 @@
  "@scanHoldCompare": {
   "description": "Hint on the scan preview: press and hold to compare with the unprocessed photo"
  },
- "proTitle": "Paperly Pro",
+ "proTitle": "PDF NOVA Pro",
  "proSubtitle": "Unlock the complete document workspace.",
  "proBenefitNoAds": "No ads",
  "proBenefitOperations": "Unlimited PDF operations",
@@ -1520,8 +1519,8 @@
    }
   }
  },
- "proGet": "Get Paperly Pro",
- "proStoreSoon": "Purchases open as soon as Paperly is on Google Play. Everything else works for free.",
+ "proGet": "Get PDF NOVA Pro",
+ "proStoreSoon": "Purchases open as soon as PDF NOVA is on Google Play. Everything else works for free.",
  "proUsdNote": "Prices in US dollars; Google Play shows the price in your currency before you pay.",
  "proRenewal": "Monthly and yearly plans renew automatically until you cancel in Google Play. Lifetime is a single payment.",
  "proCompareTitle": "Free vs Pro",
@@ -1554,7 +1553,7 @@
  "proActive": "You're Pro",
  "proManage": "Manage subscription",
  "aiQuotaTitle": "Today's free AI actions are used",
- "aiQuotaBody": "The free plan includes {count} AI actions a day (summaries, answers, translation, study). Paperly Pro removes the limit, or try again tomorrow.",
+ "aiQuotaBody": "The free plan includes {count} AI actions a day (summaries, answers, translation, study). PDF NOVA Pro removes the limit, or try again tomorrow.",
  "@aiQuotaBody": {
   "placeholders": {
    "count": {
@@ -1562,7 +1561,7 @@
    }
   }
  },
- "aiQuotaSeePro": "See Paperly Pro",
+ "aiQuotaSeePro": "See PDF NOVA Pro",
  "toolInsertPages": "Insert pages",
  "toolInsertPagesSub": "Add blank pages, another PDF or a scan",
  "toolRemoveBlank": "Remove blank pages",
@@ -1661,9 +1660,9 @@
  "marginNone": "None",
  "marginSmall": "Small (1 cm)",
  "marginLarge": "Large (2 cm)",
- "resizeInfo": "The content of each page is scaled to fit the new size and centred, without distortion.",
+ "resizeInfo": "Each page gets the new size and its content is moved and scaled. Comments, links and form fields keep their original position.",
  "extractImagesAction": "Extract images",
- "extractImagesInfo": "Saves every picture embedded in the PDF as its own image file, at its original quality. Duplicates are skipped.",
+ "extractImagesInfo": "Only pictures embedded in the PDF (photos, logos, scanned pages) are extracted, at their original quality; duplicates are skipped. Text and vector drawings are not images: to capture whole pages as they look, convert them to JPG or PNG.",
  "extractImagesNone": "This PDF has no embedded images.",
  "tocAction": "Save contents",
  "tocEmpty": "This PDF has no table of contents yet. Add entries below.",
@@ -1768,8 +1767,8 @@
  "toolTypicalUse": "Typical use",
  "toolOpen": "Open tool",
  "toolInfoFor": "About {tool}",
- "toolAbout": "{id, select, reader{Opens any PDF with smooth zoom, search, bookmarks and page thumbnails, and remembers where you stopped.} read_aloud{Reads the document aloud with your phone’s voices, highlighting each sentence. Choose the voice, speed and starting page.} reading_mode{Shows pages full screen without toolbars, with a night option that is easier on the eyes.} scan{Captures paper documents with the camera: Paperly finds the page edges, straightens the page, cleans the background and saves a PDF.} duplex_scan{Scan all the front sides of a stack, turn it over and scan the backs. Paperly puts every page in order and can drop blank backs.} high_speed_scan{Captures a page automatically each time a new one is held steady under the camera, so you can scan a stack without tapping.} id_scan{Scans the front and back of an ID card and places both at real size on one page.} receipt_scan{Scans long, narrow receipts and reads the store, date, total and tax for expense reports.} book_scan{Scans open books, flattens curved pages and can split a two-page spread into separate pages.} image_to_pdf{Turns photos and pictures (JPG, PNG, WEBP) into one PDF with the order, page size and margins you choose.} text_to_pdf{Creates a clean PDF from text you type or paste.} web_to_pdf{Saves a public web page as a PDF using your phone’s own browser engine.} edit_text{Change existing text, add new text and place images directly on the pages. Fonts are matched as closely as possible.} annotate{Highlight, underline, draw and add notes, shapes and stamps. Annotations stay editable in other PDF readers.} add_image{Places a picture, logo or photo on any page; move, resize and rotate it.} whiteout{Covers content with white boxes to hide it visually. The text underneath can still be found; use Redact to remove it for real.} find_replace{Finds a word or phrase in the PDF and replaces every match, keeping the look of the surrounding text.} add_links{Turns selected text or any area of a page into a link to a website, an email address, a phone number or another page. Links can be moved, resized, edited or removed before saving.} sign{Draw, type or import your signature, then place it on the page and adjust its size, position and angle. It is an image signature, not a certificate-based digital signature.} fill_forms{Fills in the text fields, checkboxes and choice lists of interactive PDF forms and saves the completed form.} create_form{Draws fillable text fields, checkboxes and signature fields onto any PDF so others can fill it in.} merge{Combines several PDFs into one file in the order you choose.} split{Splits a PDF into separate files by page ranges, every page or a fixed number of pages.} organize{Reorder, rotate, duplicate and delete pages using thumbnails.} extract_pages{Copies the pages you select into a new PDF and leaves the original unchanged.} crop_pages{Trims the margins of one page or all pages.} insert_pages{Adds blank pages, pages from another PDF or freshly scanned pages at any position.} remove_blank{Finds empty or nearly empty pages and lets you review them before they are deleted.} resize_pages{Scales every page to A4, Letter, Legal, A5 or A3 with the margin you choose.} toc{Creates and edits the bookmarks (table of contents) that PDF readers show in their side panel.} compress{Makes the PDF smaller by optimising images and structure, and shows the real size before and after.} flatten{Merges annotations and form fields into the page so they can no longer be changed.} repair{Rebuilds the internal structure of a PDF that won’t open or displays incorrectly.} grayscale{Creates a gray or pure black-and-white copy of the PDF and keeps the text selectable.} pdf_to_jpg{Saves each page as a JPG image at the resolution you choose.} pdf_to_png{Saves each page as a lossless PNG image.} pdf_to_text{Exports all the text of the PDF as a plain TXT file.} extract_images{Saves the pictures embedded in a PDF as separate image files, skipping duplicates.} pdfa{Makes a PDF/A copy for long-term archiving, with its appearance fixed so it looks the same in years to come.} office_to_pdf{Converts Word, Excel and PowerPoint files (DOCX, XLSX, PPTX) to PDF on your phone.} pdf_to_office{Converts a PDF into an editable Word document, Excel spreadsheet or PowerPoint presentation. You see what will be kept before converting.} protect{Encrypts the PDF with a password (AES-256) and can block printing or copying.} unlock{Removes the password from a PDF you are allowed to open, using the correct password.} redact{Mark areas or search for words, adjust the black boxes, then permanently remove the content underneath so it can’t be recovered.} metadata{Shows and removes hidden document properties such as author, title, creator app and dates.} watermark{Adds CONFIDENTIAL, DRAFT, COPY or your own text across pages, with the colour, angle and opacity you choose.} page_numbers{Adds page numbers in any corner or the centre, with the format, size and starting number you choose.} header_footer{Builds headers and footers with left, centre and right zones for text, logos, dates, file names and page numbers, with a live preview.} stamp{Places a framed stamp such as APPROVED, REJECTED, REVIEWED, DRAFT or your own text, optionally with today’s date.} letterhead{Places your letterhead PDF or an image behind every page, or only behind the first page.} ocr{Recognises the text in scanned pages and photos on your phone so you can copy and edit it.} searchable_pdf{Adds an invisible text layer to scanned pages so the PDF can be searched and its text copied.} ask_pdf{Ask questions in your own words and get answers based only on the document, with the pages they come from.} summarize{Summarises the document and lists key points, dates and amounts, each linked to its page.} tasks{Lists the tasks, obligations and deadlines in a document, with who is responsible and the page each comes from.} compare{Compares two versions of a PDF and shows the added, removed and changed text.} extract_tables{Detects tables on the pages and exports them to CSV for spreadsheets.} receipt_extract{Reads the vendor, date, total and tax from receipts and exports them as CSV.} translate{Translates the text of the document into another language and saves it as a new PDF.} study{Creates study material from a PDF: notes, flashcards, quizzes, practice and exam questions, glossaries, outlines and more, each linked to its page.} multi_ai{Ask one question across several documents and get an answer that names the document and page for each fact.} other{}}",
- "toolUseCase": "{id, select, reader{Open a contract from your email and search it for “termination”.} read_aloud{Listen to a report on your commute.} reading_mode{Read a long chapter in bed at night.} scan{Scan a signed contract and send it back as a PDF.} duplex_scan{Digitise a pile of double-sided letters in one go.} high_speed_scan{Scan a 20-page handout in a minute.} id_scan{Send a copy of your ID card to a landlord.} receipt_scan{Keep the receipts from a business trip for reimbursement.} book_scan{Scan a chapter of a library book.} image_to_pdf{Combine photos of your homework into one PDF.} text_to_pdf{Turn a quick note into a PDF you can share.} web_to_pdf{Keep an online article to read offline.} edit_text{Fix a typo in a PDF invoice.} annotate{Mark up a draft with comments for a colleague.} add_image{Add your company logo to a quotation.} whiteout{Hide a handwritten note before printing.} find_replace{Change “2025” to “2026” across a price list.} add_links{Make the website address in a brochure clickable.} sign{Sign a rental agreement and send it back.} fill_forms{Complete a job application form on your phone.} create_form{Make a registration form people can fill in on their phones.} merge{Join a cover letter, CV and certificates into one file.} split{Separate the chapters of a manual.} organize{Put scanned pages back in the right order.} extract_pages{Send only page 3 of a long report.} crop_pages{Remove wide white margins before printing.} insert_pages{Add a scanned, signed page into a contract.} remove_blank{Clean up a scan that included blank back sides.} resize_pages{Change a US Letter document to A4 before printing.} toc{Add chapter bookmarks to a long thesis.} compress{Shrink a scan to fit an email attachment limit.} flatten{Lock a completed form before sending it.} repair{Recover a PDF whose download was cut off.} grayscale{Save ink when printing colour slides.} pdf_to_jpg{Post one page of a flyer on social media.} pdf_to_png{Get a sharp image of a diagram.} pdf_to_text{Copy the text of a report into a notes app.} extract_images{Get the product photos out of a catalogue.} pdfa{Archive invoices for your accountant.} office_to_pdf{Turn a Word CV into a PDF before applying for a job.} pdf_to_office{Edit the text of a PDF letter in Word.} protect{Protect a payslip before emailing it.} unlock{Remove the password from a bank statement you open often.} redact{Remove personal data before sharing a document.} metadata{Remove your name from a file before publishing it.} watermark{Mark a proposal as DRAFT.} page_numbers{Number the pages of a printed booklet.} header_footer{Put your logo at the top and “Page 2 of 14” at the bottom.} stamp{Mark an invoice as APPROVED.} letterhead{Put a plain letter on company letterhead.} ocr{Copy a paragraph from a scanned book page.} searchable_pdf{Make a scanned archive searchable.} ask_pdf{Ask “What is the notice period?” about a contract.} summarize{Get the gist of a 40-page report.} tasks{See what you must do, and by when, in a lease.} compare{Check what changed in a revised contract.} extract_tables{Get a price table into Excel.} receipt_extract{Prepare an expense report.} translate{Read a German contract in English.} study{Revise a course chapter with flashcards and a practice quiz.} multi_ai{Compare the prices in three quotes.} other{}}",
+ "toolAbout": "{id, select, reader{Opens any PDF with smooth zoom, search, bookmarks and page thumbnails, and remembers where you stopped.} read_aloud{Reads the document aloud with your phone’s voices, highlighting each sentence, and can save the reading as an MP3. Choose the voice, speed and pages.} reading_mode{Shows pages full screen without toolbars, with a night option that is easier on the eyes.} scan{Captures paper documents with the camera: PDF NOVA finds the page edges, straightens the page, cleans the background and saves a PDF.} duplex_scan{Scan all the front sides of a stack, turn it over and scan the backs. PDF NOVA puts every page in order and can drop blank backs.} high_speed_scan{Captures a page automatically each time a new one is held steady under the camera, so you can scan a stack without tapping.} id_scan{Scans the front and back of an ID card and places both at real size on one page.} receipt_scan{Scans long, narrow receipts and reads the store, date, total and tax for expense reports.} book_scan{Scans open books, flattens curved pages and can split a two-page spread into separate pages.} image_to_pdf{Turns photos and pictures (JPG, PNG, WEBP) into one PDF with the order, page size and margins you choose.} text_to_pdf{Creates a clean PDF from text you type or paste.} create_pdf{Fills a ready-made template (CV, invoice, letter, planner, report and more) with your details and exports a print-ready PDF.} web_to_pdf{Saves a public web page as a PDF using your phone’s own browser engine.} edit_text{Change existing text, add new text and place images directly on the pages. Fonts are matched as closely as possible.} annotate{Highlight, underline, draw and add notes, shapes and stamps. Annotations stay editable in other PDF readers.} add_image{Places a picture, logo or photo on any page; move, resize and rotate it.} whiteout{Covers content with white boxes to hide it visually. The text underneath can still be found; use Redact to remove it for real.} find_replace{Finds a word or phrase in the PDF and replaces every match, keeping the look of the surrounding text.} add_links{Turns selected text or any area of a page into a link to a website, an email address, a phone number or another page. Links can be moved, resized, edited or removed before saving.} sign{Draw, type or import your signature, then place it on the page and adjust its size, position and angle. It is an image signature, not a certificate-based digital signature.} fill_forms{Fills in the text fields, checkboxes and choice lists of interactive PDF forms and saves the completed form.} create_form{Draws fillable text fields, checkboxes and signature fields onto any PDF so others can fill it in.} merge{Combines several PDFs into one file in the order you choose.} split{Splits a PDF into separate files by page ranges, every page or a fixed number of pages.} organize{Reorder, rotate, duplicate and delete pages using thumbnails.} extract_pages{Copies the pages you select into a new PDF and leaves the original unchanged.} crop_pages{Trims the margins of one page or all pages.} insert_pages{Adds blank pages, pages from another PDF or freshly scanned pages at any position.} remove_blank{Finds empty or nearly empty pages and lets you review them before they are deleted.} resize_pages{Scales every page to A4, Letter, Legal, A5 or A3 with the margin you choose.} toc{Creates and edits the bookmarks (table of contents) that PDF readers show in their side panel.} compress{Makes the PDF smaller by optimising images and structure, and shows the real size before and after.} flatten{Merges annotations and form fields into the page so they can no longer be changed.} repair{Repairs a PDF that won’t open or displays incorrectly and reconstructs its internal structure, keeping as much of the content as possible.} grayscale{Creates a gray or pure black-and-white copy of the PDF and keeps the text selectable.} pdf_to_jpg{Saves each page as a JPG image at the resolution you choose.} pdf_to_png{Saves each page as a lossless PNG image.} pdf_to_text{Exports all the text of the PDF as a plain TXT file.} extract_images{Saves the pictures embedded in a PDF as separate image files, skipping duplicates.} pdfa{Makes a PDF/A copy for long-term archiving, with its appearance fixed so it looks the same in years to come.} office_to_pdf{Converts Word, Excel and PowerPoint files (DOCX, XLSX, PPTX) to PDF on your phone.} pdf_to_office{Converts a PDF into an editable Word document, Excel spreadsheet or PowerPoint presentation. You see what will be kept before converting.} protect{Encrypts the PDF with a password (AES-256) and can block printing or copying.} unlock{Removes the password from a PDF you are allowed to open, using the correct password.} redact{Mark areas or search for words, adjust the black boxes, then permanently remove the content underneath so it can’t be recovered.} metadata{Shows and removes hidden document properties such as author, title, creator app and dates.} watermark{Adds CONFIDENTIAL, DRAFT, COPY or your own text across pages, with the colour, angle and opacity you choose.} page_numbers{Adds page numbers in any corner or the centre, with the format, size and starting number you choose.} header_footer{Builds headers and footers with left, centre and right zones for text, logos, dates, file names and page numbers, with a live preview.} stamp{Places a framed stamp such as APPROVED, REJECTED, REVIEWED, DRAFT or your own text, optionally with today’s date.} letterhead{Places your letterhead PDF or an image behind every page, or only behind the first page.} ocr{Recognises the text in scanned pages and photos on your phone so you can copy and edit it.} searchable_pdf{Adds an invisible text layer to scanned pages so the PDF can be searched and its text copied.} ask_pdf{Ask questions in your own words and get answers based only on the document, with the pages they come from.} summarize{Summarises the document and lists key points, dates and amounts, each linked to its page.} tasks{Lists the tasks, obligations and deadlines in a document, with who is responsible and the page each comes from.} compare{Compares two versions of a PDF and shows the added, removed and changed text.} extract_tables{Detects tables on the pages and exports them to CSV for spreadsheets.} receipt_extract{Reads the vendor, date, total and tax from receipts and exports them as CSV.} translate{Translates the text of the document into another language, on this phone with downloaded language models or with the cloud AI, and saves it as a new PDF.} study{Creates study material from a PDF: notes, flashcards, quizzes, practice and exam questions, glossaries, outlines and more, each linked to its page.} multi_ai{Ask one question across several documents and get an answer that names the document and page for each fact.} cert_sign{Signs a PDF digitally with your certificate (.p12 / .pfx). The signature proves who signed and shows if the file was changed afterwards.} other{}}",
+ "toolUseCase": "{id, select, reader{Open a contract from your email and search it for “termination”.} read_aloud{Turn a report into an MP3 for your commute.} reading_mode{Read a long chapter in bed at night.} scan{Scan a signed contract and send it back as a PDF.} duplex_scan{Digitise a pile of double-sided letters in one go.} high_speed_scan{Scan a 20-page handout in a minute.} id_scan{Send a copy of your ID card to a landlord.} receipt_scan{Keep the receipts from a business trip for reimbursement.} book_scan{Scan a chapter of a library book.} image_to_pdf{Combine photos of your homework into one PDF.} text_to_pdf{Turn a quick note into a PDF you can share.} create_pdf{Make a clean invoice for a client in two minutes.} web_to_pdf{Keep an online article to read offline.} edit_text{Fix a typo in a PDF invoice.} annotate{Mark up a draft with comments for a colleague.} add_image{Add your company logo to a quotation.} whiteout{Hide a handwritten note before printing.} find_replace{Change “2025” to “2026” across a price list.} add_links{Make the website address in a brochure clickable.} sign{Sign a rental agreement and send it back.} fill_forms{Complete a job application form on your phone.} create_form{Make a registration form people can fill in on their phones.} merge{Join a cover letter, CV and certificates into one file.} split{Separate the chapters of a manual.} organize{Put scanned pages back in the right order.} extract_pages{Send only page 3 of a long report.} crop_pages{Remove wide white margins before printing.} insert_pages{Add a scanned, signed page into a contract.} remove_blank{Clean up a scan that included blank back sides.} resize_pages{Change a US Letter document to A4 before printing.} toc{Add chapter bookmarks to a long thesis.} compress{Shrink a scan to fit an email attachment limit.} flatten{Lock a completed form before sending it.} repair{Recover a PDF whose download was cut off.} grayscale{Save ink when printing colour slides.} pdf_to_jpg{Post one page of a flyer on social media.} pdf_to_png{Get a sharp image of a diagram.} pdf_to_text{Copy the text of a report into a notes app.} extract_images{Get the product photos out of a catalogue.} pdfa{Archive invoices for your accountant.} office_to_pdf{Turn a Word CV into a PDF before applying for a job.} pdf_to_office{Edit the text of a PDF letter in Word.} protect{Protect a payslip before emailing it.} unlock{Remove the password from a bank statement you open often.} redact{Remove personal data before sharing a document.} metadata{Remove your name from a file before publishing it.} watermark{Mark a proposal as DRAFT.} page_numbers{Number the pages of a printed booklet.} header_footer{Put your logo at the top and “Page 2 of 14” at the bottom.} stamp{Mark an invoice as APPROVED.} letterhead{Put a plain letter on company letterhead.} ocr{Copy a paragraph from a scanned book page.} searchable_pdf{Make a scanned archive searchable.} ask_pdf{Ask “What is the notice period?” about a contract.} summarize{Get the gist of a 40-page report.} tasks{See what you must do, and by when, in a lease.} compare{Check what changed in a revised contract.} extract_tables{Get a price table into Excel.} receipt_extract{Prepare an expense report.} translate{Read a German contract in English.} study{Revise a course chapter with flashcards and a practice quiz.} multi_ai{Compare the prices in three quotes.} cert_sign{Sign a tender document with your company certificate.} other{}}",
  "@toolAbout": {
   "description": "Full description of a tool, by tool id (info sheet).",
   "placeholders": {
@@ -1794,8 +1793,8 @@
   }
  },
  "successSavedTo": "Saved to {path}",
- "saveFolderLost": "Paperly can no longer write to {folder}. Choose the folder again in Settings.",
- "saveFolderAskTitle": "Where should Paperly save your files?",
+ "saveFolderLost": "PDF NOVA can no longer write to {folder}. Choose the folder again in Settings.",
+ "saveFolderAskTitle": "Where should PDF NOVA save your files?",
  "saveFolderAskBody": "Choose a folder once. Your PDFs, scans and conversions will be saved there, visible in your file manager. Tip: create a folder named {folder} in Documents.",
  "saveFolderChoose": "Choose folder",
  "saveFolderNotNow": "Not now",
@@ -1803,7 +1802,7 @@
  "settingsSaveLocationPick": "Choose a folder…",
  "settingsSaveLocationChange": "Change folder ({folder})",
  "settingsSaveLocationPickBody": "Save into a folder you choose, on the phone or an SD card.",
- "settingsSaveLocationAppOnly": "Only inside Paperly",
+ "settingsSaveLocationAppOnly": "Only inside PDF NOVA",
  "settingsSaveLocationAppOnlyBody": "Files stay in the app’s private library. Use Share or Save to device to copy one out.",
  "settingsSaveLocationNow": "New files will be saved to {path}",
  "@settingsSaveLocationChange": {
@@ -1887,8 +1886,8 @@
    }
   }
  },
- "convertFidelityLayoutDocx": "Converted on your phone into an editable Word document: text keeps its fonts, sizes, weight, colours and place on the page; coloured areas, lines, table borders, pictures (with transparency) and the header/footer are kept, and tables stay real tables. Charts and drawn logos are not redrawn.",
- "convertFidelityLayoutPptx": "Converted on your phone: one slide per page. Pictures, shapes and colours stay as they are, and all the text becomes editable text boxes in place.",
+ "convertFidelityLayoutDocx": "Converted on your phone into an editable Word document: page size, text with its font family (Word substitutes a font that isn't installed), size, weight, italics, colour, alignment, line spacing and place on the page; lists, text columns, tables (cell fills, borders, merged headings), coloured areas, lines, pictures (with transparency) and the header/footer. Character spacing, charts, curves and drawn logos are not reproduced.",
+ "convertFidelityLayoutPptx": "Converted on your phone: one slide per page, at the page's size. Rectangles, lines and pictures become editable shapes over a picture of the page's other graphics (curves, charts); all text becomes editable text boxes in place, with its fonts, sizes, weight and colours. Scanned pages are read with OCR when it's on.",
  "studyConcepts": "Key concepts",
  "studySummary": "Section summary",
  "studyOutline": "Study outline",
@@ -2029,18 +2028,18 @@
  "searchFolders": "Folders",
  "searchDocuments": "Documents",
  "settingsAccent": "Accent tint",
- "accentIndigo": "Paperly Indigo",
+ "accentIndigo": "PDF NOVA Indigo",
  "accentViolet": "Violet",
  "accentEmerald": "Emerald",
  "accentBlue": "Blue",
  "accentRose": "Rose",
  "settingsAppLock": "Biometric app lock",
- "settingsAppLockSub": "Require fingerprint or face unlock when Paperly opens. Your screen lock works as a fallback.",
- "settingsAppLockCredential": "No fingerprint or face is set up: Paperly will ask for your screen lock (PIN, pattern or password).",
+ "settingsAppLockSub": "Fingerprint or face authentication when PDF NOVA opens or comes back after 30 seconds away. Your screen lock works as a fallback.",
+ "settingsAppLockCredential": "No fingerprint or face is set up: PDF NOVA will ask for your screen lock (PIN, pattern or password).",
  "settingsAppLockNotEnrolled": "Set up a fingerprint, face or screen lock in Android settings to use this.",
- "settingsAppLockUnavailable": "This device has no biometric sensor and no screen lock, so Paperly can't be locked.",
- "appLockReason": "Unlock Paperly",
- "appLockTitle": "Paperly is locked",
+ "settingsAppLockUnavailable": "This device has no biometric sensor and no screen lock, so PDF NOVA can't be locked.",
+ "appLockReason": "Unlock PDF NOVA",
+ "appLockTitle": "PDF NOVA is locked",
  "appLockBody": "Unlock with your fingerprint, face or screen lock.",
  "appLockUnlock": "Unlock",
  "hfShowPage": "Show the whole page",
@@ -2049,7 +2048,7 @@
  "signVault": "Vault",
  "signDrawTab": "Draw",
  "signImageTab": "Image",
- "signImageBody": "Choose a photo or image of your signature. Paperly trims the empty margins around it.",
+ "signImageBody": "Choose a photo or image of your signature. PDF NOVA trims the empty margins around it.",
  "signRemoveBackground": "Remove white background",
  "signRemoveBackgroundBody": "Paper becomes transparent; the ink keeps its colour",
  "signChooseImage": "Choose image",
@@ -2061,7 +2060,7 @@
  "signVaultPrivate": "On device",
  "signDefault": "Default",
  "signSetDefault": "Set as default",
- "adPanelNote": "Ads keep Paperly free",
+ "adPanelNote": "Ads keep PDF NOVA free",
  "@ocrPagesWithoutText": {
   "placeholders": {
    "count": {
@@ -2073,6 +2072,3789 @@
   "placeholders": {
    "count": {
     "type": "int"
+   }
+  }
+ },
+ "settingsCloudStorage": "Cloud & storage",
+ "settingsVaultSync": "PDF NOVA Vault Sync",
+ "settingsVaultSyncSub": "End-to-end encrypted sync between your devices",
+ "settingsStorageCleaner": "Storage cleaner",
+ "settingsStorageCleanerSub": "Cache, temporary and OCR working files. Your documents and exports are never removed.",
+ "settingsCleanSize": "Clean {size}",
+ "settingsNothingToClean": "Nothing to clean",
+ "settingsSecurityBiometrics": "Document security & biometrics",
+ "settingsCryptoSignatures": "Cryptographic signatures",
+ "settingsScanner": "Scanner",
+ "settingsAutoRectify": "Auto-rectify & perspective",
+ "settingsAutoRectifySub": "Find the page edges, straighten the perspective and crop each scan. Off: keep the whole photo (Detect edges stays available on the crop screen).",
+ "settingsScanQualitySub": "Higher presets give sharper, larger scans and use more memory while scanning.",
+ "scanQualityFast": "Fast (120 DPI)",
+ "settingsOfflineMode": "Offline mode",
+ "settingsOfflineModeSub": "Process supported tools locally on this device. Tools that need a cloud service (AI answers, translation, study tools, cloud Office conversion) are turned off.",
+ "offlineModeBlocked": "Offline mode is on. This tool needs a cloud service, so it can't run while processing stays on this device.",
+ "offlineModeOpenSettings": "Offline mode settings",
+ "settingsVersionBuild": "Version & build",
+ "settingsVersionValue": "PDF NOVA v{version} • Build {build}",
+ "settingsVersionUpdates": "Updates are delivered through Google Play.",
+ "@settingsVersionValue": {
+  "placeholders": {
+   "version": {
+    "type": "String"
+   },
+   "build": {
+    "type": "String"
+   }
+  }
+ },
+ "@settingsCleanSize": {
+  "placeholders": {
+   "size": {
+    "type": "String"
+   }
+  }
+ },
+ "protectLocalTitle": "Encrypted on this device",
+ "protectProtectedTag": "Password protected",
+ "protectUnprotectedTag": "Unprotected",
+ "protectEncryption": "Encryption standard",
+ "protectRecommended": "Recommended",
+ "protectAes256Sub": "Strongest protection, supported by current PDF readers.",
+ "protectAes128Sub": "For older PDF readers (Acrobat 7 and earlier).",
+ "protectOpenPassword": "Document open password",
+ "protectOpenPasswordSub": "Needed every time the document is opened.",
+ "protectStrengthDetail": "{count} characters • about {bits} bits",
+ "protectRestrict": "Restrict editing & copying",
+ "protectRestrictSub": "Choose what people who open the file may do.",
+ "protectPrintSub": "Print resolution allowed for readers",
+ "protectPrintHigh": "High resolution",
+ "protectPrintLow": "Low resolution",
+ "protectCopy": "Content copying & extraction",
+ "protectCopySub": "Copy text and images to other apps. Screen readers always keep access.",
+ "protectAnnotations": "Annotations & form filling",
+ "protectAnnotationsSub": "Comments, markup and filling form fields",
+ "protectAssembly": "Page reordering & assembly",
+ "protectAssemblySub": "Insert, rotate, delete or extract pages",
+ "protectOwnerPassword": "Permissions password (optional)",
+ "protectOwnerPasswordHelp": "Needed to change the permissions later. Without it, anyone who knows the open password can lift the restrictions.",
+ "protectOwnerSame": "Use a different password from the open password, or the restrictions can be lifted by anyone who opens the file.",
+ "@protectStrengthDetail": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   },
+   "bits": {
+    "type": "int"
+   }
+  }
+ },
+ "redactTabAreas": "Text / Area",
+ "redactTabFind": "Search PII",
+ "redactTabSanitize": "Sanitize",
+ "redactOnPage": "{count, plural, =0{Nothing marked on this page} =1{1 item marked on this page} other{{count} items marked on this page}}",
+ "redactWholePage": "Redact whole page",
+ "redactPiiTitle": "Personal data detection",
+ "redactPiiSub": "Finds emails, card numbers, IBANs, US SSNs and phone numbers by pattern, on this device. Scanned pages need OCR first.",
+ "redactPiiScan": "Scan document",
+ "redactPiiNone": "No personal data patterns found in the text of this document.",
+ "redactPiiMark": "{count, plural, =0{Select what to redact} =1{Mark 1 item} other{Mark {count} items}}",
+ "redactPiiMarked": "{count, plural, =1{1 area marked. Check it on the page before applying.} other{{count} areas marked. Check them on the pages before applying.}}",
+ "redactPiiEmail": "Email addresses",
+ "redactPiiCard": "Card numbers",
+ "redactPiiIban": "IBANs",
+ "redactPiiSsn": "US SSNs",
+ "redactPiiPhone": "Phone numbers",
+ "redactSanitizeSub": "Always done when you apply redactions:",
+ "redactSanitizeMeta": "Document metadata removed",
+ "redactSanitizeMetaSub": "Title, author, creator app and dates are not copied to the redacted file.",
+ "redactSanitizeOutline": "Bookmarks & attachments removed",
+ "redactSanitizeOutlineSub": "The outline, bookmarks and embedded files are not copied.",
+ "redactSanitizePages": "Hidden content under marks removed",
+ "redactSanitizePagesSub": "Pages with marks are rebuilt as images: their text, vector content, annotations and form fields are gone. Other pages are copied unchanged.",
+ "redactSanitizeVerify": "Result verified",
+ "redactSanitizeVerifySub": "The new file is reopened and checked: redacted pages carry no text and searched terms are gone. Nothing is saved if a check fails.",
+ "@redactOnPage": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@redactPiiMark": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@redactPiiMarked": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "organizeApply": "{count, plural, =1{Apply changes & export (1 page)} other{Apply changes & export ({count} pages)}}",
+ "organizeAddFiles": "Add files / merge",
+ "organizeInsertBlank": "Insert blank page",
+ "organizeRotateAll": "Rotate all",
+ "organizeSelectedOf": "{count} of {total} selected",
+ "organizeBlankPage": "Blank page",
+ "organizeExtractShort": "Extract",
+ "@organizeApply": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@organizeSelectedOf": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "tocOutline": "Document outline",
+ "tocPageBookmarks": "Page bookmarks",
+ "tocOpenPage": "Open this page",
+ "tocExpandAll": "Expand all",
+ "tocCollapseAll": "Collapse all",
+ "tocNoMatch": "No entry matches your search.",
+ "tocPageChip": "P. {page}",
+ "tocBookmarkPage": "Bookmark this page in PDF NOVA",
+ "tocNoBookmarks": "No page bookmarks yet. Bookmark pages while reading, or with the star next to an outline entry. Bookmarks stay in PDF NOVA; the outline is saved into the PDF.",
+ "tocAddToOutline": "Add to outline",
+ "tocEntries": "{count, plural, =0{No entries} =1{1 entry} other{{count} entries}}",
+ "tocAddShort": "Entry",
+ "tocSearchHint": "Search headings or bookmarks…",
+ "@tocPageChip": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   }
+  }
+ },
+ "@tocEntries": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "extractImagesEmbeddedTitle": "Embedded images, not whole pages",
+ "extractImagesWholePages": "Convert whole pages to images instead",
+ "extractImagesZoom": "Zoom",
+ "extractImagesPage": "Page {page}",
+ "extractImagesExport": "{count, plural, =0{Select images to export} =1{Export 1 image} other{Export {count} images}}",
+ "extractImagesSelected": "{count, plural, =1{1 image selected • {size}} other{{count} images selected • {size}}}",
+ "extractImagesScanning": "Looking for images…",
+ "extractImagesFound": "{count, plural, =0{No images} =1{1 image found} other{{count} images found}}",
+ "extractImagesNoneBody": "Its pages are made of text and vector drawings only. To get pictures of the pages, convert them to JPG or PNG.",
+ "extractImagesAvailable": "{count, plural, =1{1 image} other{{count} images}}",
+ "extractImagesSettings": "Export settings",
+ "extractImagesFormat": "Format",
+ "extractImagesOriginal": "Original",
+ "extractImagesSkipSmall": "Skip tiny images",
+ "extractImagesSkipSmallSub": "Spacers, bullets and icons under 100 px",
+ "extractImagesHidden": "{count, plural, =1{1 hidden} other{{count} hidden}}",
+ "@extractImagesPage": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   }
+  }
+ },
+ "@extractImagesExport": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@extractImagesSelected": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   },
+   "size": {
+    "type": "String"
+   }
+  }
+ },
+ "@extractImagesFound": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@extractImagesAvailable": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@extractImagesHidden": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "designScope": "Apply to",
+ "designSkipFirst": "All but the cover",
+ "designFirstOnly": "First page only",
+ "designCustomRange": "Custom range",
+ "designType": "Type",
+ "designTypeText": "Text",
+ "designTypeLogo": "Logo",
+ "designPickLogo": "Choose a logo image",
+ "designPickLogoSub": "PNG with transparency works best",
+ "designStampPresets": "Stamps",
+ "designNewStamp": "New stamp text",
+ "designLayout": "Layout",
+ "designSingle": "Single",
+ "designTiled": "Tiled",
+ "designOrientation": "Orientation",
+ "designDiagonal": "Diagonal",
+ "designHorizontal": "Horizontal",
+ "designTilt": "Tilt",
+ "letterheadSource": "Letterhead or background",
+ "letterheadPdfSub": "First page of a PDF, placed behind every page",
+ "letterheadImageSub": "A picture (PNG or JPEG), placed behind each page",
+ "compareActive": "Active comparison",
+ "compareSwap": "Swap",
+ "compareExport": "Export Diff Report (PDF / Summary)",
+ "comparePageCounts": "Page count differs: {a} vs {b}",
+ "compareListView": "List View",
+ "comparePageMap": "Page map",
+ "compareFilterAll": "All changes",
+ "compareFilterAdded": "Additions",
+ "compareFilterRemoved": "Deletions",
+ "compareBoth": "Both",
+ "compareOnePdfOnly": "In one PDF only",
+ "compareUnchanged": "unchanged",
+ "comparePagesAnalyzed": "{count, plural, =1{1 page analyzed} other{{count} pages analyzed}}",
+ "compareScopeTitle": "What is compared",
+ "compareScopeBody": "The text of each page word by word, pages that exist in only one file, page sizes and document properties. With \"Ignore whitespace & formatting\", words split across lines and typographic quotes or dashes do not count as changes. Images and colours are not compared.",
+ "@comparePageCounts": {
+  "placeholders": {
+   "a": {
+    "type": "int"
+   },
+   "b": {
+    "type": "int"
+   }
+  }
+ },
+ "@comparePagesAnalyzed": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "extractTabReceipts": "Receipts & invoices",
+ "extractTabTables": "Data tables",
+ "tablesEditCell": "Edit cell",
+ "tablesHintEdit": "Tables are detected from text alignment: check them. Tap a table title to include or skip it, tap any cell to correct it.",
+ "tablesAddRow": "Add row",
+ "tablesOutput": "Output format",
+ "tablesCsv": "Comma-separated (.csv)",
+ "tablesCsvSub": "One file per table, opens anywhere",
+ "tablesXlsx": "Microsoft Excel (.xlsx)",
+ "tablesXlsxSub": "One workbook, a sheet per table; amounts stored as numbers",
+ "tablesExportXlsx": "{count, plural, =0{Select tables to export} =1{Export 1 table to Excel} other{Export {count} tables to Excel}}",
+ "receiptExportXlsx": "Export to Excel (.xlsx)",
+ "receiptExtracted": "Extracted fields",
+ "receiptFieldsFound": "{count} of {total} fields found",
+ "@tablesExportXlsx": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@receiptFieldsFound": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "repairChecking": "Checking…",
+ "repairUnreadable": "Unreadable",
+ "repairHealthy": "No damage found",
+ "repairIssues": "Issues found",
+ "repairDiagnostics": "Structure check",
+ "repairDiagnosticsSub": "What PDF NOVA can read in this file, checked on this device",
+ "repairHeader": "PDF header",
+ "repairEof": "End-of-file marker",
+ "repairEngine": "Opens in the repair engine",
+ "repairStrict": "Strict parser",
+ "repairMissing": "Missing",
+ "repairFound": "Found",
+ "repairFailed": "Failed",
+ "repairOk": "Readable",
+ "repairCantTitle": "This file can't be repaired here",
+ "repairCantBody": "PDF NOVA's engine can't open it at all, so there is nothing to rebuild from. The file may be truncated, not a PDF, or damaged beyond on-device repair. Try getting a fresh copy from its source.",
+ "repairHealthyTitle": "This PDF looks healthy",
+ "repairHealthyBody": "No structural damage was found. Rebuilding it anyway rewrites its structure, which can help apps that still refuse to open it.",
+ "repairMode": "Reconstruction mode",
+ "repairRebuild": "Rebuild structure",
+ "repairRebuildSub": "Rewrites the cross-reference table and page tree into a new file. Keeps text, images and vector quality.",
+ "repairRaster": "Rebuild pages as images",
+ "repairRasterSub": "Redraws every page that still renders as a picture. For badly damaged drawing content; text is no longer selectable and pages that fail are skipped.",
+ "repairText": "Salvage text only",
+ "repairTextSub": "Recovers the readable text into a new plain PDF. Layout and images are lost.",
+ "repairVerifying": "Checking the repaired file…",
+ "repairLocal": "Repaired on this device; the file is never uploaded. The original stays untouched.",
+ "webAddress": "Web address",
+ "webLayout": "Page layout",
+ "webOrientation": "Orientation",
+ "webPortrait": "Portrait",
+ "webLandscape": "Landscape",
+ "webMargins": "Margins",
+ "webMarginsSub": "About 1.3 cm around the page; off for edge-to-edge",
+ "webStampSource": "Add source address & date",
+ "webStampSourceSub": "Small line at the bottom of every page",
+ "webPrivacyTitle": "Loaded by your phone",
+ "webLimitsTitle": "What gets captured",
+ "convertTabFromPdf": "PDF to other formats",
+ "convertTabToPdf": "Documents to PDF",
+ "convertAccepted": "Accepted: {formats}",
+ "convertOfficeFormats": "Office formats",
+ "convertWord": "Word (.docx)",
+ "convertWordSub": "Text and layout, editable in Word",
+ "convertExcel": "Excel (.xlsx)",
+ "convertExcelSub": "Tables and text as spreadsheet cells",
+ "convertPowerPoint": "PowerPoint (.pptx)",
+ "convertPowerPointSub": "Each page as a slide",
+ "convertOtherTools": "More conversions",
+ "convertImages": "Images (JPG / PNG)",
+ "convertImagesSub": "Each page as a picture",
+ "convertCsv": "Tables to CSV / Excel",
+ "convertCsvSub": "Detected tables, editable before export",
+ "convertPickFirst": "Choose a PDF first",
+ "@convertAccepted": {
+  "placeholders": {
+   "formats": {
+    "type": "String"
+   }
+  }
+ },
+ "readPlaying": "Playing",
+ "readPaused": "Paused",
+ "readMinutesLeft": "{count, plural, =0{Less than a minute left on this page} =1{About 1 min left on this page} other{About {count} min left on this page}}",
+ "readSleepAt": "Stops at {time}",
+ "readTapHint": "Tap a sentence on the page to read from there",
+ "readVoice": "Voice",
+ "readNoVoices": "No voices for this language were found. Install one in Android settings → Text-to-speech.",
+ "readVoiceSpeed": "Voice & speed",
+ "readPitch": "Pitch",
+ "readVoiceDefault": "Default voice",
+ "readSleepOff": "No sleep timer",
+ "readSleepMinutes": "{minutes} min",
+ "@readMinutesLeft": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@readSleepMinutes": {
+  "placeholders": {
+   "minutes": {
+    "type": "int"
+   }
+  }
+ },
+ "@readSleepAt": {
+  "placeholders": {
+   "time": {
+    "type": "String"
+   }
+  }
+ },
+ "formsTabFill": "Fill & complete",
+ "formsTabBuild": "Form builder",
+ "formsCompleted": "{done} of {total} fields completed",
+ "formsJumpEmpty": "Next empty",
+ "formsSignTitle": "Sign this document",
+ "formsSignSub": "Signature fields are signed in Sign PDF (drawn, typed or image signature)",
+ "formFieldDropdown": "Dropdown",
+ "formDropdownOptions": "Dropdown choices",
+ "formDropdownOptionsHint": "Yes, No, Maybe",
+ "formRename": "Rename",
+ "@formsCompleted": {
+  "placeholders": {
+   "done": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "studyReading": "Reading…",
+ "studyTextReady": "Text ready",
+ "studyHowMany": "How many",
+ "studyShuffle": "Shuffle",
+ "studyExportAnki": "Anki deck (CSV)",
+ "studyExportPdf": "Export PDF",
+ "studyCardsRated": "{done} of {total} cards rated",
+ "studyMastery": "Mastery {percent}%",
+ "studyHard": "Hard",
+ "studyGood": "Good",
+ "studyMastered": "Mastered",
+ "@studyCardsRated": {
+  "placeholders": {
+   "done": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "@studyMastery": {
+  "placeholders": {
+   "percent": {
+    "type": "int"
+   }
+  }
+ },
+ "translateSingle": "Single document",
+ "translateAcross": "Across documents",
+ "translateWhat": "What to translate",
+ "translateFromAuto": "Source: detected",
+ "translateOnly": "Translation",
+ "translateSideBySide": "Side by side",
+ "translateOriginal": "Original",
+ "translateSaveBilingual": "Save bilingual PDF",
+ "translateLayoutNote": "Saved PDFs contain the text only; the original layout is not kept.",
+ "findWholeWord": "Match whole word",
+ "replaceCaseAsTyped": "As typed",
+ "replaceCaseMatch": "Keep original case",
+ "replaceCaseUpper": "UPPERCASE",
+ "replaceCaseTitle": "Title Case",
+ "findOptions": "Search parameters",
+ "findPagePreview": "Page preview",
+ "findPrev": "Previous match",
+ "findNext": "Next match",
+ "findMatchOf": "Match {n} of {total}",
+ "findShowOriginal": "Highlighted original",
+ "findShowReplaced": "Replaced preview",
+ "replaceScope": "Scope of replacement",
+ "replaceScopeAll": "Replace all matches",
+ "replaceScopeCurrent": "Replace current match only",
+ "replaceScopePages": "Selected pages only",
+ "replaceScopePagesSub": "Custom range, e.g. 1-5, 12",
+ "findByPage": "Occurrences by page",
+ "findPageMatches": "{count, plural, =1{1 match} other{{count} matches}}",
+ "replaceConfirmTitle": "{count, plural, =1{Replace 1 occurrence?} other{Replace {count} occurrences?}}",
+ "replaceConfirmBody": "{pages, plural, =1{On 1 page of a new copy. The original stays unchanged.} other{On {pages} pages of a new copy. The original stays unchanged.}}",
+ "replaceConfirmAction": "Replace",
+ "replaceActionAll": "{count, plural, =0{Nothing to replace} =1{Replace 1 instance} other{Replace all ({count} instances)}}",
+ "replaceActionCurrent": "Replace this match",
+ "replaceActionPages": "{count, plural, =0{No match on these pages} =1{Replace 1 instance} other{Replace {count} instances}}",
+ "@findMatchOf": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "@findPageMatches": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@replaceConfirmTitle": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@replaceConfirmBody": {
+  "placeholders": {
+   "pages": {
+    "type": "int"
+   }
+  }
+ },
+ "@replaceActionAll": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@replaceActionPages": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "insertNew": "New",
+ "insertResult": "{count, plural, =1{1 page inserted • {total} pages in total} other{{count} pages inserted • {total} pages in total}}",
+ "insertResultScan": "The pages you scan are inserted here.",
+ "insertActionN": "{count, plural, =0{Insert pages} =1{Insert 1 page} other{Insert {count} pages}}",
+ "insertImages": "Photos",
+ "insertChooseImages": "Choose photos",
+ "insertImagesChosen": "{count, plural, =1{1 photo selected} other{{count} photos selected}}",
+ "insertImagesSub": "Each photo becomes an A4 page (JPG, PNG, WEBP; transparency kept on white).",
+ "insertPlain": "Plain",
+ "insertLined": "Lined",
+ "insertGrid": "Grid",
+ "insertBefore": "Before page…",
+ "insertAfter": "After page…",
+ "insertAtEnd": "At the end",
+ "insertOrder": "Resulting order",
+ "blankFoundShort": "{count, plural, =0{No blank pages} =1{1 suspected blank page} other{{count} suspected blank pages}}",
+ "blankMarkedRemove": "Remove",
+ "blankKeep": "Keep",
+ "blankInk": "Ink {percent}%",
+ "blankSensitivity": "Detection sensitivity",
+ "blankStrict": "Strict",
+ "blankStrictSub": "Only pages with no ink and no text at all.",
+ "blankSmart": "Smart",
+ "blankSmartSub": "Ignores scanner dust, staple holes and faint bleed-through.",
+ "blankAggressive": "Aggressive",
+ "blankAggressiveSub": "Also flags pages with only a header, footer line or page number.",
+ "blankCandidates": "Detected pages",
+ "blankKeepAll": "Keep all",
+ "blankRemoveAll": "Remove all",
+ "blankReviewHint": "Nothing is deleted until you apply. Tap a page to keep or remove it.",
+ "blankImpact": "Result",
+ "blankImpactBody": "{removed} of {total} pages removed • {left} pages left",
+ "blankSaveRemoved": "Also save the removed pages",
+ "blankSaveRemovedSub": "As a separate PDF, for your records.",
+ "recolorPreview": "Preview",
+ "recolorCompare": "Compare with the original",
+ "recolorMode": "Conversion mode",
+ "recolorGraySub": "Smooth shades of gray for photos, charts and illustrations.",
+ "recolorBwSub": "Crisp black ink on white paper. Adaptive, so faint text and signatures survive.",
+ "recolorAuto": "Auto document",
+ "recolorAutoSub": "Whitens the paper and darkens the ink, keeping gray tones. Best for scans and photos of pages.",
+ "recolorFineTune": "Fine-tuning",
+ "recolorReset": "Reset",
+ "recolorContrast": "Contrast",
+ "recolorBrightness": "Brightness",
+ "recolorThreshold": "Black & white threshold",
+ "recolorLighter": "Lighter",
+ "recolorDarker": "Darker (keeps faint marks)",
+ "recolorBalanced": "Balanced",
+ "recolorNoteTitle": "Searchable and print-ready",
+ "resizeOriginal": "Original size",
+ "resizeFrom": "From",
+ "resizeTo": "To",
+ "resizeCustom": "Custom",
+ "resizeWidth": "Width",
+ "resizeHeight": "Height",
+ "resizeCustomRange": "Between 20 and 2000 mm",
+ "resizeAsPage": "As each page",
+ "resizeScaling": "Content scaling",
+ "resizeFit": "Scale to fit",
+ "resizeFitSub": "Keeps proportions; white margins balance the rest.",
+ "resizeFill": "Stretch to fill",
+ "resizeFillSub": "Fills the sheet edge to edge; the content may look stretched.",
+ "resizeCenter": "Keep 100% and center",
+ "resizeCenterSub": "No scaling: extra space is added, or the edges are cut off.",
+ "@insertResult": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "@insertActionN": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@insertImagesChosen": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@blankInk": {
+  "placeholders": {
+   "percent": {
+    "type": "String"
+   }
+  }
+ },
+ "@blankImpactBody": {
+  "placeholders": {
+   "removed": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   },
+   "left": {
+    "type": "int"
+   }
+  }
+ },
+ "@blankFoundShort": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "splitMethod": "Split method",
+ "splitBookmarks": "At chapter bookmarks",
+ "splitNoChapters": "No chapters to split at",
+ "splitNoChaptersBody": "This PDF has fewer than two top-level bookmarks. Add them in Table of contents, or split by page ranges.",
+ "splitNamePrefix": "Output file name",
+ "splitPageMap": "Page map",
+ "splitPartShort": "Part {n}",
+ "cropApplyN": "{count, plural, =0{Choose pages to crop} =1{Crop 1 page} other{Crop {count} pages}}",
+ "cropConfirmTitle": "{count, plural, =1{Crop 1 page?} other{Crop {count} pages?}}",
+ "cropNoContent": "No content found on this page.",
+ "cropAspect": "Aspect",
+ "cropFreeform": "Freeform",
+ "cropSquare": "Square 1:1",
+ "cropSnap": "Snap to content",
+ "cropMargins": "Margins",
+ "cropLinked": "Linked",
+ "cropUnlinked": "Per side",
+ "cropTop": "Top",
+ "cropBottom": "Bottom",
+ "cropLeft": "Left",
+ "cropRight": "Right",
+ "cropScope": "Apply to",
+ "cropOdd": "Odd pages",
+ "cropEven": "Even pages",
+ "@splitPartShort": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "@cropApplyN": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@cropConfirmTitle": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "metaExifCount": "{count, plural, =0{No photo carries EXIF data} =1{1 photo still carries EXIF data} other{{count} photos still carry EXIF data}}",
+ "metaActionN": "{count, plural, =0{Nothing selected} =1{Remove 1 item} other{Remove {count} items}}",
+ "metaFound": "{count, plural, =0{Nothing found} =1{1 item found} other{{count} items found}}",
+ "metaPresets": "Presets",
+ "metaPresetAll": "Remove everything",
+ "metaPresetKeepTitle": "Keep title & author",
+ "metaCreatedNote": "A PDF's creation date can't be deleted; when selected it is reset to 1 January 1970.",
+ "metaExif": "Photo EXIF data",
+ "metaExifNone": "No embedded photo carries EXIF data.",
+ "metaExifStrip": "{count, plural, =1{Remove EXIF from 1 photo} other{Remove EXIF from {count} photos}}",
+ "metaExifStripSub": "Camera model, GPS position and capture time. The photos are re-embedded without it; the file may grow.",
+ "metaVerifyTitle": "Checked after cleaning",
+ "@metaExifCount": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@metaActionN": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@metaFound": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@metaExifStrip": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "editPageItems": "On this page ({count})",
+ "editPageItemsNone": "Nothing added on this page yet.",
+ "editPageItemsTip": "Items on this page",
+ "annFlattenOnSave": "Flatten annotations on save",
+ "annFlattenOnSaveSub": "Burns them into the page: they can't be edited or removed afterwards.",
+ "editUseRedact": "Use Redact",
+ "editCoverColor": "Cover color",
+ "editSwapImage": "Replace image",
+ "editImageAspectHint": "Corner handles keep the proportions.",
+ "coverWhite": "White",
+ "coverPaper": "Paper",
+ "coverGray": "Light gray",
+ "coverBlack": "Black",
+ "linkCantOpen": "This link can't be opened on this phone.",
+ "linkPageLinks": "{count, plural, =0{No links on this page} =1{1 link on this page} other{{count} links on this page}}",
+ "linkVisibleFrame": "Visible frame",
+ "linkNew": "New",
+ "linkEdited": "Edited",
+ "linkExisting": "Already in the PDF",
+ "linkTest": "Test link",
+ "@editPageItems": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@linkPageLinks": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "duplexOrderTitle": "How did you turn the stack over?",
+ "duplexOrderBody": "The backs are put after their fronts automatically. Pick how the stack was turned so they land on the right sheets.",
+ "duplexSameOrder": "Same order",
+ "duplexSameOrderSub": "Flipped like a book page: sheet 1 is on top, backs come 2, 4, 6…",
+ "duplexReverseOrder": "Reverse order",
+ "duplexReverseOrderSub": "Turned end over end: the last sheet is on top, backs come …6, 4, 2.",
+ "duplexReviewHint": "Fronts and backs are interleaved. Pages in the wrong order?",
+ "duplexFixOrder": "Reverse backs",
+ "duplexFixed": "The backs were put in the other order.",
+ "scanSpeedCareful": "Careful",
+ "scanSpeedBalanced": "Balanced",
+ "scanSpeedFast": "Fast",
+ "scanIdCard": "ID card • 2 sides",
+ "scanIdPassport": "Passport page",
+ "aiSearchAll": "Search all PDFs",
+ "aiSearchAllHint": "Word or phrase",
+ "aiSearchAllAction": "Search",
+ "aiCompareDocs": "Compare documents",
+ "aiConflicts": "Find conflicts",
+ "aiCommonPoints": "Common points",
+ "aiPromptCompare": "Compare these documents: list their main similarities and differences, citing the document and page for each point.",
+ "aiPromptConflicts": "Where do these documents contradict or differ from each other? Compare obligations, liability limits, amounts, dates and deadlines, and say which document says what.",
+ "aiPromptCommon": "What do these documents have in common? List the shared points with document and page references.",
+ "aiCorpusTitle": "Documents in this chat",
+ "aiCorpusMeta": "{docs, plural, =1{1 PDF • {pages} pages} other{{docs} PDFs • {pages} pages}}",
+ "aiAddPdf": "Add a PDF",
+ "@aiCorpusMeta": {
+  "placeholders": {
+   "docs": {
+    "type": "int"
+   },
+   "pages": {
+    "type": "int"
+   }
+  }
+ },
+ "hfMarginTight": "Tight",
+ "hfMarginStandard": "Standard",
+ "hfMarginSpacious": "Spacious",
+ "hfDividerHeader": "Line under the header",
+ "hfDividerFooter": "Line above the footer",
+ "hfDividerSub": "A thin rule in the text color, on every page that gets a header or footer",
+ "hfDateFormat": "Date format",
+ "pnTypeface": "Typeface",
+ "pnMargin": "Distance from edge",
+ "p2iJpgSub": "Smaller files, best for photos and sharing",
+ "p2iPngSub": "Lossless, sharp text and line art",
+ "p2iScreenSub": "Phones and screens, smallest files",
+ "p2iStandardSub": "Clear on any screen, balanced size",
+ "p2iPrintSub": "Print quality, large files",
+ "p2iGray": "Grayscale",
+ "p2iGraySub": "Black and white images, smaller files",
+ "p2iTapHint": "Or tap the pages below",
+ "p2iDestination": "Destination",
+ "p2iDestinationSub": "Also in the PDF NOVA library. Tap to change the folder",
+ "convertPageScope": "Pages to convert",
+ "convertEngine": "Conversion engine",
+ "convertEngineLocalSub": "On this phone, nothing is uploaded. Scanned pages go through on-device OCR",
+ "convertEngineLocalNone": "Not available on this device for this format",
+ "convertEngineCloudSub": "Better layout fidelity. The file is uploaded after your consent",
+ "convertEngineCloudNone": "PDF NOVA Cloud is not configured in this build",
+ "ocrSource": "Source",
+ "ocrPhotos": "Photos",
+ "ocrPhotosSub": "Pick JPG or PNG images to read instead",
+ "ocrPhotosPicked": "{count, plural, =1{1 photo selected. Tap to change} other{{count} photos selected. Tap to change}}",
+ "ocrPhotoN": "Photo {n}",
+ "ocrTextStats": "{words} words from {parts, plural, =1{1 page} other{{parts} pages}}",
+ "ocrSearchHint": "Search the recognized text",
+ "ocrMatches": "{count, plural, =0{No matches} =1{1 match} other{{count} matches}}",
+ "aiTasksWithDeadline": "With deadline",
+ "aiTasksWithAmount": "With amount",
+ "aiTasksUnassigned": "No owner",
+ "aiTasksExportCsv": "Export CSV",
+ "aiTasksExportCalendar": "{count, plural, =0{Calendar (.ics): no dates} =1{Add 1 date to calendar (.ics)} other{Add {count} dates to calendar (.ics)}}",
+ "aiTasksFileName": "Tasks",
+ "aiTaskTask": "Task",
+ "aiSourcePages": "Source pages",
+ "aiSaveAsPdf": "Save as PDF",
+ "aiSummaryFileName": "Summary",
+ "studyAllDocs": "{count} documents",
+ "studyAddPdf": "Add PDF",
+ "studyAskAcross": "Ask across these",
+ "studyAskDoc": "Ask this PDF",
+ "aiStudyThese": "Study & quiz",
+ "readingPrefs": "Reading Preferences",
+ "readingPaper": "Paper Palette",
+ "readingDay": "Day",
+ "readingSepia": "Sepia",
+ "readingDusk": "Dusk",
+ "readingOled": "OLED",
+ "readingReflow": "Clean reflow text",
+ "readingReflowSub": "Shows the page's text sized for your screen. The PDF itself is not changed",
+ "readingTextSize": "Text size",
+ "readingLineSpacing": "Line spacing",
+ "readingNoText": "No text on this page (it may be a scan). Turn off reflow to see the original page.",
+ "translateScopePages": "Pages",
+ "translateOutputText": "This is translated text, not a translated copy of the PDF.",
+ "@ocrPhotosPicked": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@ocrPhotoN": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "@ocrTextStats": {
+  "placeholders": {
+   "words": {
+    "type": "int"
+   },
+   "parts": {
+    "type": "int"
+   }
+  }
+ },
+ "@ocrMatches": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@aiTasksExportCalendar": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@studyAllDocs": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "editFont": "Font",
+ "editStyle": "Style",
+ "editChangeText": "Edit text",
+ "toolCreatePdf": "Create PDF",
+ "toolCreatePdfSub": "Professional PDFs from ready-made templates",
+ "settingsBackground": "Background",
+ "settingsBackgroundSub": "App screens only. Documents keep their own pages.",
+ "bgStandard": "Default",
+ "bgLavender": "Lavender",
+ "bgMist": "Mist blue",
+ "bgPearl": "Pearl",
+ "bgLinen": "Linen",
+ "bgBlush": "Blush",
+ "bgGradient": "Twilight",
+ "tplTitle": "Document templates",
+ "tplAllTemplates": "All templates",
+ "tplSubtitle": "Print-ready designs you fill in and export as PDF.",
+ "tplSearchHint": "Search CVs, invoices, letters…",
+ "tplFreeFilter": "Free",
+ "tplFree": "FREE",
+ "tplNoResults": "No templates found",
+ "tplNoResultsBody": "Try another word or browse all categories.",
+ "tplResetFilters": "Reset filters",
+ "tplBlank": "Blank document",
+ "tplBlankSub": "Start from empty text instead of a template",
+ "tplProTitle": "Pro template",
+ "tplProBody": "This design is part of PDF NOVA Pro. Free templates stay available in every category.",
+ "tplUpgrade": "Upgrade to Pro",
+ "tplFormatA4": "A4 · vector PDF",
+ "tplEditableFields": "{count} editable fields",
+ "tplSampleNote": "The preview shows sample content. You replace it field by field in the next step.",
+ "tplUse": "Use template",
+ "tplProIncluded": "Included with PDF NOVA Pro",
+ "tplExport": "Export PDF",
+ "tplHidePreview": "Hide preview",
+ "tplShowPreview": "Show preview",
+ "tplHintList": "One item per line",
+ "tplHintRows": "One line each: Description | Qty | Price",
+ "tplHintFigures": "One line each: Label | Value",
+ "tplHintEntries": "Blank line between entries; the first line of each is its heading",
+ "tplCatCv": "CV / Resume",
+ "tplCatBusiness": "Business",
+ "tplCatInvoice": "Invoice",
+ "tplCatLetter": "Letter",
+ "tplCatPlanner": "Planner",
+ "tplCatReport": "Report",
+ "tplCatForms": "Forms",
+ "tplCatEducation": "Education",
+ "tplCatPersonal": "Personal",
+ "tplCatChecklist": "Checklist",
+ "tplInvoiceWord": "INVOICE",
+ "tplDescription": "Description",
+ "tplQty": "Qty",
+ "tplPrice": "Price",
+ "tplAmount": "Amount",
+ "tplSubtotal": "Subtotal",
+ "tplTax": "Tax",
+ "tplTotal": "Total balance",
+ "tplPreparedFor": "Prepared for",
+ "filesCloudDrives": "Cloud drives",
+ "cloudManage": "Manage",
+ "cloudTitle": "Cloud storage",
+ "cloudSubGoogle": "Personal & Workspace files",
+ "cloudSubDropbox": "Folders & shared links",
+ "cloudSubOneDrive": "Personal & Microsoft 365",
+ "cloudSubSharePoint": "Team libraries",
+ "cloudProTitle": "Cloud drives are Pro",
+ "cloudProBody": "Open and save PDFs in Google Drive, Dropbox, OneDrive and SharePoint with PDF NOVA Pro. Your local library stays free.",
+ "cloudNotConfigured": "Configuration required",
+ "cloudNotConfiguredBody": "This build of PDF NOVA has no {drive} sign-in set up, so it can’t connect. Nothing was sent anywhere; your files stay on this device.",
+ "cloudConnected": "{drive} connected: {account}",
+ "cloudConnect": "Connect",
+ "cloudHeroTitle": "Open and save anywhere",
+ "cloudHeroBody": "Browse your drives, open PDFs and save results back, without downloading by hand.",
+ "cloudProviders": "Cloud providers",
+ "cloudLocalFirst": "Local first",
+ "cloudLocalFirstBody": "Your library stays on this device. A drive is only used for the files you pick.",
+ "tplFieldName": "Full name",
+ "tplFieldJobTitle": "Job title",
+ "tplFieldEmail": "Email",
+ "tplFieldPhone": "Phone",
+ "tplFieldLocation": "Location",
+ "tplFieldSummary": "Summary",
+ "tplFieldExperience": "Experience",
+ "tplFieldEducation": "Education",
+ "tplFieldSkills": "Skills",
+ "tplFieldLanguages": "Languages",
+ "tplFieldTitle": "Title",
+ "tplFieldCompany": "Company",
+ "tplFieldClient": "Client",
+ "tplFieldDate": "Date",
+ "tplFieldOverview": "Overview",
+ "tplFieldScope": "Scope of work",
+ "tplFieldPricing": "Pricing",
+ "tplFieldCurrency": "Currency symbol",
+ "tplFieldTerms": "Terms",
+ "tplFieldContact": "Contact",
+ "tplFieldFrom": "From",
+ "tplFieldBillTo": "Bill to",
+ "tplFieldInvoiceNo": "Invoice number",
+ "tplFieldDueDate": "Due date",
+ "tplFieldItems": "Items",
+ "tplFieldTaxRate": "Tax rate (%)",
+ "tplFieldNotes": "Notes",
+ "tplFieldTo": "To",
+ "tplFieldSubject": "Subject",
+ "tplFieldBody": "Letter",
+ "tplFieldClosing": "Closing",
+ "tplFieldSignature": "Signature",
+ "tplFieldPeriod": "Period",
+ "tplFieldGoals": "Goals",
+ "tplFieldTasks": "Tasks",
+ "tplFieldSubtitle": "Subtitle",
+ "tplFieldAuthor": "Author",
+ "tplFieldFigures": "Key figures",
+ "tplFieldConclusion": "Conclusion",
+ "tplFieldOrganization": "Organization",
+ "tplFieldIntro": "Instructions",
+ "tplFieldFormFields": "Form fields",
+ "tplFieldConsent": "Consent",
+ "tplFieldCourse": "Subject (course)",
+ "tplFieldGrade": "Class / grade",
+ "tplFieldTeacher": "Teacher",
+ "tplFieldObjectives": "Objectives",
+ "tplFieldQuestions": "Questions",
+ "tplFieldHighlights": "Highlights",
+ "tplFieldOwner": "Owner",
+ "tplFieldChecklist": "Checklist items",
+ "@tplEditableFields": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@cloudConnected": {
+  "placeholders": {
+   "drive": {
+    "type": "String"
+   },
+   "account": {
+    "type": "String"
+   }
+  }
+ },
+ "@cloudNotConfiguredBody": {
+  "placeholders": {
+   "drive": {
+    "type": "String"
+   }
+  }
+ },
+ "tplFieldProfile": "Profile",
+ "settingsSecCloud": "Cloud Storage & Sync",
+ "settingsCloudDrives": "Connected Cloud Drives",
+ "settingsDrivesConnected": "{count, plural, =0{None connected} =1{1 connected} other{{count} connected}}",
+ "settingsLibraryUsage": "Library {size} · {free} free on this device",
+ "settingsSaveLocationSub": "Where exported files are also saved",
+ "settingsSecSecurity": "Document Security & Biometrics",
+ "settingsLocalFirstBadge": "Local-First",
+ "settingsSecEngine": "Document & Engine Preferences",
+ "settingsOnDeviceOcr": "On-device OCR",
+ "settingsPageFormat": "Default Page Format",
+ "settingsPageFormatSub": "Page size for new PDFs from text and images",
+ "settingsPageA4": "ISO A4 (210×297 mm)",
+ "settingsPageLetter": "US Letter (8.5×11 in)",
+ "settingsOcrLanguageSub": "Language read by OCR and searchable PDFs",
+ "settingsCompressionSub": "Starting level of the Compress tool",
+ "settingsViewerModeSub": "How pages scroll in the reader",
+ "settingsKeepAwakeSub": "Screen stays on while you read",
+ "settingsSecApp": "App Preferences & Theme",
+ "settingsThemeSub": "Select the app colour atmosphere",
+ "settingsSecSupport": "Support & Trust",
+ "settingsHelpSub": "Guides and frequently asked questions",
+ "settingsPrivacyPolicySub": "How your documents and data are handled",
+ "settingsQaBuild": "QA build · Pro unlocked",
+ "settingsStatLocal": "Local",
+ "settingsStatCloudMode": "Cloud",
+ "settingsStatProcessing": "Processing",
+ "@settingsDrivesConnected": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@settingsLibraryUsage": {
+  "placeholders": {
+   "size": {
+    "type": "String"
+   },
+   "free": {
+    "type": "String"
+   }
+  }
+ },
+ "toolsAllTools": "All Tools",
+ "toolsNoResultsBody": "No tool matches your search. Try “compress”, “merge” or “scan”.",
+ "toolsViewAll": "View all tools",
+ "toolsSuggestTitle": "Can’t find a tool?",
+ "toolsSuggestBody": "Tell us which tool or workflow you need.",
+ "toolsSuggest": "Suggest",
+ "findRegexInvalid": "Invalid regular expression",
+ "findSearchParams": "Search parameters",
+ "findRegex": "Regex pattern",
+ "findIncludeComments": "Include comments",
+ "findCurrentOriginal": "Current: Original",
+ "findCurrentReplaced": "Current: Replaced",
+ "replaceBatch": "Batch process",
+ "replaceRecommended": "Recommended",
+ "findBackupTitle": "Save as a new copy",
+ "findCommentsCount": "{count, plural, =1{1 match in comments} other{{count} matches in comments}}",
+ "findReviewEach": "Review each",
+ "findIndexed": "Indexed",
+ "@findCommentsCount": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "woStudio": "Whiteout studio",
+ "woApply": "Apply whiteout & save",
+ "woLayerOnly": "Visual whiteout layer only",
+ "woLayerBody": "Masks cover content on screen and in print, but the text and data underneath are not removed.",
+ "woSwitchRedact": "Switch to secure redaction",
+ "woVector": "Vector",
+ "woScan": "Scan",
+ "woShowMasks": "Show masks",
+ "woHideMasks": "Hide masks to compare",
+ "woMaskingStyle": "Masking style",
+ "woDragToDraw": "Drag on the page to draw",
+ "woBox": "Box mask",
+ "woStrip": "Text strip",
+ "woFreeform": "Freeform erase",
+ "woSurface": "Mask surface match",
+ "woSampled": "Sampled",
+ "woEyedropper": "Sample the page colour",
+ "woGrain": "Match paper grain / scan texture",
+ "woGrainSub": "Adds fine noise so the mask blends into scans",
+ "woFeather": "Edge softness / feather",
+ "woActive": "Active masks on page ({count})",
+ "woNewMask": "New mask",
+ "woSelected": "Selected",
+ "woShowMask": "Show mask",
+ "woHideMask": "Hide mask (not applied)",
+ "woNoMasks": "No masks on this page yet. Drag on the page or add a new mask.",
+ "woZoomIn": "Zoom in",
+ "woZoomOut": "Zoom out",
+ "woZoomFit": "Fit page",
+ "@woActive": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "annAddNote": "Add a note to this highlight",
+ "annCallout": "Callout",
+ "annColAmber": "Amber",
+ "annColCoral": "Coral pink",
+ "annColGreen": "Green",
+ "annColIndigo": "Indigo",
+ "annColInk": "Ink black",
+ "annColLavender": "Lavender",
+ "annColMint": "Mint green",
+ "annColRed": "Red",
+ "annColSky": "Sky blue",
+ "annColYellow": "Fluorescent yellow",
+ "annCustomColor": "Custom colour",
+ "annErase": "Erase",
+ "annEraseHint": "Tap or drag over an annotation to remove it. Undo brings it back.",
+ "annFilterAll": "All",
+ "annFilterMarks": "Marks",
+ "annFilterNotes": "Notes",
+ "annFlattenSave": "Flatten & save annotations",
+ "annMultiply": "Multiply text mode",
+ "annMultiplySub": "Marker strokes let the text underneath show through cleanly",
+ "annPalm": "Palm rejection",
+ "annPalmSub": "Only a stylus draws; fingers scroll and zoom",
+ "annSave": "Save annotations",
+ "annShapes": "Shapes",
+ "annStraighten": "Auto-straighten shapes",
+ "annStraightenSub": "Snaps hand-drawn boxes, circles and lines to geometry",
+ "annStrokeWidth": "Stroke width",
+ "annWidthBold": "Bold line",
+ "annWidthFine": "Fine line",
+ "annWidthHair": "Hairline",
+ "annWidthStd": "Standard line",
+ "annColorOf": "{tool} colour",
+ "annOnPage": "{count, plural, =1{1 annotation on page {page}} other{{count} annotations on page {page}}}",
+ "@annColorOf": {
+  "placeholders": {
+   "tool": {
+    "type": "String"
+   }
+  }
+ },
+ "@annOnPage": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   },
+   "page": {
+    "type": "int"
+   }
+  }
+ },
+ "imgCrop": "Crop",
+ "imgZoom": "Zoom: {percent}%",
+ "imgResetView": "Reset view",
+ "imgStudio": "Add image studio",
+ "imgEmbed": "Flatten & embed image",
+ "imgDiscard": "Discard",
+ "imgDiscardTitle": "Discard the pictures?",
+ "imgDiscardBody": "The pictures you placed will be removed. The PDF is not changed.",
+ "imgActive": "{count, plural, =0{No image on this page} =1{1 image active} other{{count} images active}}",
+ "imgSnapOn": "Snapping on",
+ "imgSnapOff": "Snapping off",
+ "imgTapToEdit": "Tap a picture on the page to edit it.",
+ "imgSwap": "Swap",
+ "imgCorners": "Corner rounding",
+ "imgCircle": "Circle",
+ "imgSquare": "Square",
+ "imgRounded": "{points} pt rounded",
+ "imgBorder": "Border & stroke",
+ "imgBorderNone": "No border",
+ "imgBlend": "Blend mode",
+ "imgBlendNormal": "Normal",
+ "imgBlendMultiply": "Multiply",
+ "imgBlendDarken": "Darken",
+ "imgBlendScreen": "Screen",
+ "imgBlendOverlay": "Overlay",
+ "imgArrange": "Arrangement & align",
+ "imgToFront": "Bring to front",
+ "imgToBack": "Send to back",
+ "imgAlignTop": "Align top",
+ "imgAlignMiddle": "Align middle",
+ "imgAlignBottom": "Align bottom",
+ "imgCropReset": "Whole picture",
+ "@imgZoom": {
+  "placeholders": {
+   "percent": {
+    "type": "int"
+   }
+  }
+ },
+ "@imgActive": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@imgRounded": {
+  "placeholders": {
+   "points": {
+    "type": "int"
+   }
+  }
+ },
+ "linkActive": "Active",
+ "linkAppearance": "Visual appearance in export",
+ "linkCanvas": "Hotspot canvas & placement",
+ "linkConfig": "Link configuration",
+ "linkConfigSub": "Hotspot destination properties",
+ "linkDeselect": "Deselect",
+ "linkDestType": "Destination type",
+ "linkDiscardBody": "New links are removed and edited links go back to how they were.",
+ "linkDiscardTitle": "Discard link changes?",
+ "linkDrawNew": "Draw new hotspot area",
+ "linkExternal": "Open in external browser",
+ "linkExternalSub": "Test web links in your browser app",
+ "linkHttps": "HTTPS",
+ "linkInteractive": "Interactive mode",
+ "linkInternalPage": "Internal page",
+ "linkInvalid": "Check the address",
+ "linkLookBox": "Subtle box",
+ "linkLookInvisible": "Invisible hotspot",
+ "linkLookLine": "Subtle line",
+ "linkMoveDown": "Move down",
+ "linkMoveUp": "Move up",
+ "linkPageSub": "Page jump",
+ "linkPresentation": "Hotspot presentation",
+ "linkPulse": "Push on touch",
+ "linkPulseSub": "PDF readers show the link pressing in when tapped",
+ "linkReorder": "Re-order",
+ "linkSelectHint": "Select a link or draw an area on the page to choose where it leads.",
+ "linkTapToResize": "Tap a box to move or resize it",
+ "linkTargetEmail": "Email address",
+ "linkTargetPage": "Destination page",
+ "linkTargetPhone": "Phone number",
+ "linkTargetUrl": "Target destination URL",
+ "linkValid": "Valid address",
+ "linkWebSub": "External site",
+ "linkActiveCount": "{count, plural, =0{No hyperlinks} =1{1 hyperlink} other{{count} hyperlinks}}",
+ "linkJumpTo": "Jump to page {page}",
+ "linkPageList": "{count, plural, =0{Page {page} hyperlinks} other{Page {page} hyperlinks ({count})}}",
+ "linksSaveEmbed": "{count, plural, =0{Save & embed hyperlinks} =1{Save & embed 1 change} other{Save & embed {count} changes}}",
+ "@linkActiveCount": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@linkJumpTo": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   }
+  }
+ },
+ "@linkPageList": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   },
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@linksSaveEmbed": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "batchAssembly": "Storage & assembly mode",
+ "batchAssemblyCompact": "High compression archive",
+ "batchAssemblyCompactBadge": "Web / email",
+ "batchAssemblyCompactSub": "Smaller searchable PDF for sharing",
+ "batchAssemblyImages": "Save as image stack",
+ "batchAssemblyImagesSub": "One processed picture per page, no PDF",
+ "batchAssemblyPdf": "Instant PDF assembly",
+ "batchAssemblyPdfBadge": "Searchable",
+ "batchAssemblyPdfSub": "Your scan-quality setting, OCR text layer",
+ "batchBlank": "Blank sheet auto-discard",
+ "batchBlankSub": "Empty separator pages are left out of the result",
+ "batchBurstOff": "Auto burst off",
+ "batchBurstOn": "Auto burst",
+ "batchEmpty": "Captured pages appear here.",
+ "batchFeeder": "Live feeder strip",
+ "batchHandsFreeOff": "Hands-free off",
+ "batchHandsFreeOn": "Hands-free auto burst on",
+ "batchHaptic": "Page capture haptic pulse",
+ "batchHapticSub": "A short vibration when a page is taken",
+ "batchHeader": "Rapid auto-feeder & batch capture",
+ "batchPause": "Pause",
+ "batchResume": "Resume",
+ "batchSensitivity": "How long a page must hold still",
+ "batchSound": "Audio capture cue",
+ "batchSoundSub": "A click sound for every page",
+ "batchTelemetry": "Live telemetry",
+ "batchTrigger": "Motion burst trigger",
+ "duplexAutoCollate": "Auto-collate",
+ "duplexAutoShutter": "Auto-shutter on stabilization",
+ "duplexAutoShutterSub": "Takes the page once its edges settle",
+ "duplexBackToFronts": "Back to fronts",
+ "duplexBacksCaps": "Backs (evens)",
+ "duplexEngine": "Auto-processing",
+ "duplexFeedOrder": "Back stack feed order",
+ "duplexFeedOrderSub": "How the stack was turned over decides the order of the backs.",
+ "duplexFronts": "Fronts (odds)",
+ "duplexOrientationTip": "Keep the paper facing the same way and turn the whole stack over once.",
+ "duplexOutput": "Output",
+ "duplexPhase1": "Phase 1: Scanning fronts",
+ "duplexPhase1Done": "Phase 1: Fronts completed",
+ "duplexPhase2": "Phase 2: Scanning backs",
+ "duplexPipeline": "Live interleaving",
+ "duplexReorderInReview": "Reorder",
+ "duplexRotateBacks": "Auto-rotate upside-down backs",
+ "duplexRotateBacksSub": "Turns the backs 180° (stack flipped top to bottom)",
+ "duplexSkipBlank": "Blank page auto-skip",
+ "duplexSkipBlankSub": "Drops the empty backs of one-sided sheets",
+ "duplexStrip": "Collation strip",
+ "scanAuto": "AUTO",
+ "scanAutoEdge": "Auto-edge active",
+ "scanAutoOff": "Auto-capture off",
+ "scanAutoOn": "Auto-capture on",
+ "scanBookOnly": "Book only",
+ "scanDeskew": "De-skew & perspective",
+ "scanDeskewSub": "Straightens angled shots from their 4 corners",
+ "scanEdgeActive": "Edge detection active",
+ "scanLocalOnly": "Processed on this device",
+ "scanOnDevice": "On-device",
+ "scanOutputLayout": "Output page layout",
+ "scanOutputProcessing": "Output & auto-processing",
+ "scanPrintReady": "Print-ready",
+ "scanReady": "Ready",
+ "scanRetakeFront": "Retake front",
+ "scanScanned": "Scanned",
+ "scanScanning": "Scanning…",
+ "scanSeparatePages": "2 separate pages",
+ "scanSeparatePagesSub": "One side per page",
+ "scanSide1": "Side 1 • Front",
+ "scanSide2": "Side 2 • Back",
+ "scanSingleSheet": "Single sheet",
+ "scanSingleSheetSub": "Front & back at true card size",
+ "scanSpine": "Spine & page-curl flattening",
+ "scanSpineSub": "Straightens curved lines near the binding",
+ "scanStabilized": "Stabilized capture",
+ "scanStudio": "Scan studio",
+ "scanTabBook": "Book spread",
+ "scanTabIdCard": "ID card (2 sides)",
+ "scanTabPassport": "Passport",
+ "scanTipBook": "Press the book flat with your fingertips at the edges; both pages are split at the gutter.",
+ "scanTipId": "Hold the phone 20–30 cm away on a dark surface and tilt slightly to avoid reflections on the laminate.",
+ "scanTipReceipt": "Smooth long receipts flat and fill the frame; faded thermal paper reads best without flash.",
+ "scanTipTitle": "Need crisp text?",
+ "scanTwoPagesSub": "Each photo of an open book becomes two pages",
+ "scanWaiting": "Waiting",
+ "batchAcquired": "Page {page} acquired",
+ "batchCached": "{count, plural, =0{No pages yet} =1{1 page captured} other{{count} pages captured}}",
+ "batchFinish": "{count, plural, =0{Finish & process} =1{Finish & process 1 page} other{Finish & process {count} pages}}",
+ "batchItems": "{count, plural, =1{1 item} other{{count} items}}",
+ "batchRate": "{seconds} s / sheet • {ppm} PPM",
+ "duplexBacksSub": "Backs: pages {list}",
+ "duplexCollate": "{count, plural, =0{Collate PDF} =1{Collate 1-page PDF} other{Collate {count}-page PDF}}",
+ "duplexCollated": "{percent}% collated",
+ "duplexFrontsSub": "Fronts: pages {list}",
+ "duplexOf": "{done} of {total}",
+ "duplexRetakeN": "Retake {page}",
+ "duplexScannedCount": "{count} scanned",
+ "duplexSheets": "Sheets: {sheets} • Pages: {pages}",
+ "duplexStitched": "{count, plural, =1{1 page stitched} other{{count} pages stitched}}",
+ "scanConfidence": "Edges {percent}%",
+ "scanPagesDone": "{count, plural, =0{No pages yet} =1{1 page scanned} other{{count} pages scanned}}",
+ "scanReviewCombine": "Review & combine ({done}/2 done)",
+ "@batchAcquired": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   }
+  }
+ },
+ "@batchCached": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@batchFinish": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@batchItems": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@batchRate": {
+  "placeholders": {
+   "seconds": {
+    "type": "String"
+   },
+   "ppm": {
+    "type": "int"
+   }
+  }
+ },
+ "@duplexBacksSub": {
+  "placeholders": {
+   "list": {
+    "type": "String"
+   }
+  }
+ },
+ "@duplexCollate": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@duplexCollated": {
+  "placeholders": {
+   "percent": {
+    "type": "int"
+   }
+  }
+ },
+ "@duplexFrontsSub": {
+  "placeholders": {
+   "list": {
+    "type": "String"
+   }
+  }
+ },
+ "@duplexOf": {
+  "placeholders": {
+   "done": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "@duplexRetakeN": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   }
+  }
+ },
+ "@duplexScannedCount": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@duplexSheets": {
+  "placeholders": {
+   "sheets": {
+    "type": "int"
+   },
+   "pages": {
+    "type": "int"
+   }
+  }
+ },
+ "@duplexStitched": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@scanConfidence": {
+  "placeholders": {
+   "percent": {
+    "type": "int"
+   }
+  }
+ },
+ "@scanPagesDone": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@scanReviewCombine": {
+  "placeholders": {
+   "done": {
+    "type": "int"
+   }
+  }
+ },
+ "duplexStartBacks": "Fronts done: scan the backs",
+ "metaAudit": "Generate audit log (.json, SHA-256)",
+ "metaDiff": "Object dictionary diff",
+ "metaDiffHeader": "Document properties after cleaning",
+ "metaExifPhotos": "Photos with camera data",
+ "metaExposureHigh": "High exposure",
+ "metaExposureLow": "Low exposure",
+ "metaFieldControls": "Detected items & field controls",
+ "metaGroupDevice": "Software traces",
+ "metaGroupExif": "Photo geotags & EXIF",
+ "metaGroupIdentity": "Author & description",
+ "metaGroupTimes": "Timestamps",
+ "metaHideDiff": "Hide",
+ "metaLevel": "Sanitization level",
+ "metaLocal": "Cleaned on this device. Nothing is uploaded.",
+ "metaPreserve": "The original stays untouched (the clean PDF is saved as a new copy)",
+ "metaPresetComplete": "Complete removal",
+ "metaPresetCompleteSub": "Clears every property and photo EXIF; the creation date is reset to 1970-01-01.",
+ "metaPresetLegal": "Court filing",
+ "metaPresetLegalBadge": "Keeps title",
+ "metaPresetLegalSub": "Keeps title and subject; removes author, software, keywords, dates and EXIF.",
+ "metaPresetSelective": "Selective",
+ "metaPresetSelectiveSub": "Keeps title and author; removes software traces, keywords, dates and EXIF.",
+ "metaShowDiff": "Show",
+ "metaSpoof": "Spoof",
+ "metaSpoofBody": "Instead of emptying it, the property gets this neutral value.",
+ "metaSpoofClear": "Remove instead",
+ "metaSpoofHint": "e.g. Document",
+ "metaSpoofHintAuthor": "e.g. Anonymous",
+ "metaWipeAll": "Wipe all hidden metadata (1 tap)",
+ "metaApply": "{count, plural, =0{Apply changes} =1{Apply 1 change} other{Apply {count} changes}}",
+ "metaExposure": "{level} • {count, plural, =1{1 item found} other{{count} items found}}",
+ "metaPresetCount": "{count} presets",
+ "metaSelectedOf": "{selected} / {total} selected",
+ "metaSpoofTitle": "Replace {field}",
+ "@metaApply": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@metaExposure": {
+  "placeholders": {
+   "level": {
+    "type": "String"
+   },
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@metaPresetCount": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@metaSelectedOf": {
+  "placeholders": {
+   "selected": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "@metaSpoofTitle": {
+  "placeholders": {
+   "field": {
+    "type": "String"
+   }
+  }
+ },
+ "recolorApplyTo": "Apply to:",
+ "recolorBleed": "Show-through removal",
+ "recolorBleedSub": "Whitens faint ghosting from the back of the sheet (double-sided scans).",
+ "recolorChangeFile": "Choose another document",
+ "recolorColorBlind": "Colour-blind optimized",
+ "recolorColorBlindSub": "Other luminance weights so red and green chart markers don’t turn into the same gray.",
+ "recolorColour": "Colour",
+ "recolorDarkerEnd": "Darker (bold ink)",
+ "recolorDither": "Halftone dither",
+ "recolorDitherSub": "Keeps photo midtones as fine dots in pure black and white, for thermal printers and fax.",
+ "recolorEstSize": "Est. file size",
+ "recolorFit": "Fit",
+ "recolorFromColour": "from colour",
+ "recolorGrayShort": "Gray",
+ "recolorInk": "Ink coverage",
+ "recolorInkSub": "this page",
+ "recolorInvert": "Invert (white on black)",
+ "recolorInvertSub": "For night reading handouts",
+ "recolorLighterEnd": "Lighter (keep paper clean)",
+ "recolorOneBit": "1-bit",
+ "recolorOriginal": "Original",
+ "recolorProof": "Proof preview",
+ "recolorStamps": "Preserve stamp & seal darkness",
+ "recolorStampsSub": "Keeps red and blue ink from washing out",
+ "recolorAllPages": "{count, plural, =1{All pages (1)} other{All pages (1–{count})}}",
+ "recolorApply": "{count, plural, =1{Convert 1 page} other{Convert {count} pages}}",
+ "recolorBleedValue": "{percent}% clean",
+ "recolorCurrentPage": "This page ({page})",
+ "recolorLarger": "+{percent}% larger",
+ "recolorModesCount": "{count} modes",
+ "recolorOriginalInfo": "Original: colour • {size}",
+ "recolorSaved": "−{percent}% saved",
+ "@recolorAllPages": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@recolorApply": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@recolorBleedValue": {
+  "placeholders": {
+   "percent": {
+    "type": "int"
+   }
+  }
+ },
+ "@recolorCurrentPage": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   }
+  }
+ },
+ "@recolorLarger": {
+  "placeholders": {
+   "percent": {
+    "type": "int"
+   }
+  }
+ },
+ "@recolorModesCount": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@recolorOriginalInfo": {
+  "placeholders": {
+   "size": {
+    "type": "String"
+   }
+  }
+ },
+ "@recolorSaved": {
+  "placeholders": {
+   "percent": {
+    "type": "int"
+   }
+  }
+ },
+ "aiActions": "Action items",
+ "aiActiveCorpus": "Active corpus",
+ "aiAddToCalendar": "Add to calendar",
+ "aiAllTasks": "All tasks",
+ "aiAskCopilot": "Ask Copilot",
+ "aiCopyText": "Copy text",
+ "aiCrossDoc": "Cross-doc synthesis",
+ "aiDirectRefs": "Direct references:",
+ "aiDueToday": "Due today",
+ "aiEngineCloud": "PDF NOVA AI (cloud)",
+ "aiEngineCloudSub": "Relevant passages are sent",
+ "aiEngineLocal": "On-device engine",
+ "aiEngineLocalSub": "Nothing leaves this device",
+ "aiExportCsvSub": "Columns with owner, deadline, amount and page",
+ "aiExportIcal": "Calendar file (.ics)",
+ "aiExportIntegrations": "Export & integrations",
+ "aiExportNote": "Export note",
+ "aiExtractionDone": "Extraction complete",
+ "aiFigures": "Financial figures",
+ "aiFilterUpcoming": "Upcoming",
+ "aiFilterUrgent": "Urgent / overdue",
+ "aiFollowUps": "Suggested follow-ups",
+ "aiFooterCloud": "PDF NOVA AI is on • only relevant passages are sent",
+ "aiFooterLocal": "On-device search • nothing is uploaded",
+ "aiGroupDue": "Due date",
+ "aiGroupOwner": "Owner",
+ "aiGroupPage": "Page",
+ "aiGroupedView": "Sorted by",
+ "aiKeyDates": "Critical dates & deadlines",
+ "aiLenBalanced": "Balanced",
+ "aiLenConcise": "Concise",
+ "aiLenDeep": "Deep dive",
+ "aiModeBrief": "Executive brief",
+ "aiModeBullets": "Bullet points & actions",
+ "aiNoteFileName": "Note",
+ "aiOverdue": "Overdue",
+ "aiPin": "Pin",
+ "aiPinned": "Pinned",
+ "aiReadAloud": "Read aloud",
+ "aiReading": "Reading…",
+ "aiReady": "Ready",
+ "aiRegenerate": "Regenerate",
+ "aiRescan": "Re-scan",
+ "aiSaveBrief": "Save & export brief",
+ "aiShareList": "Share the task list",
+ "aiShareListSub": "As text to mail, chat or your task app",
+ "aiSummaryCaps": "AI summary",
+ "aiSummaryCapsLocal": "Extracted summary",
+ "aiSynthesisMode": "Synthesis mode",
+ "aiDueIn": "{days, plural, =1{In 1 day} other{In {days} days}}",
+ "aiExportTasks": "{count, plural, =0{Export tasks (CSV)} =1{Export 1 task (CSV)} other{Export {count} tasks (CSV)}}",
+ "aiFromDocs": "From {used} of {total} documents",
+ "aiTookMs": "{ms} ms",
+ "@aiDueIn": {
+  "placeholders": {
+   "days": {
+    "type": "int"
+   }
+  }
+ },
+ "@aiExportTasks": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@aiFromDocs": {
+  "placeholders": {
+   "used": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "@aiTookMs": {
+  "placeholders": {
+   "ms": {
+    "type": "int"
+   }
+  }
+ },
+ "cropAutoSnap": "Auto-Snap",
+ "cropWorkspace": "Workspace",
+ "cropPresets": "Crop aspect presets",
+ "cropCustomRatio": "Custom ratio",
+ "cropRatioWidth": "Width",
+ "cropRatioHeight": "Height",
+ "cropTrimHeaders": "Trim headers / footers",
+ "cropLess": "1 mm less",
+ "cropMore": "1 mm more",
+ "cropScopeEngine": "Scope & engine settings",
+ "cropCenter": "Auto-centre the frame on the page",
+ "cropCenterSub": "Keeps equal margins left / right and top / bottom",
+ "cropVector": "Vector content preserved",
+ "cropVectorBadge": "CropBox",
+ "resizeTagOriginal": "Each page keeps its size",
+ "resizeTagA4": "Global print standard",
+ "resizeTagPoster": "Posters & spreads",
+ "resizeTagPocket": "Pocket & booklets",
+ "resizeTagJournal": "Journals & manuals",
+ "resizeTagLetter": "US standard",
+ "resizeTagLegal": "Contracts & forms",
+ "resizeTagMemo": "Memos & letters",
+ "resizeTagPlans": "Drawings & plans",
+ "resizeSimulator": "Target canvas simulator",
+ "resizeAspectShift": "Aspect shift",
+ "resizeNoShift": "None",
+ "resizeTargetSize": "Target size",
+ "resizeScaleFactor": "Scale factor",
+ "resizeTargetFormat": "Target standard format",
+ "resizeFamilyIso": "ISO standard",
+ "resizeFamilyNa": "North America",
+ "resizeFamilyArch": "Architectural",
+ "resizeZoom": "Manual precision zoom",
+ "resizeZoomMin": "50% (shrink)",
+ "resizeZoomMax": "200% (expand)",
+ "resizeAnchor": "Page anchor & alignment",
+ "resizeAnchorCenter": "Centre-anchored",
+ "resizeAnchorCustom": "Custom anchor",
+ "resizeAnchorMiddle": "Middle",
+ "resizeAutoCenter": "Auto-centre",
+ "resizeAutoCenterSub": "Even space on every side",
+ "resizeMirror": "Mirror gutter",
+ "resizeMirrorSub": "Flips left / right on even pages",
+ "resizeVector": "Vector quality protection",
+ "resizeApply": "{count, plural, =1{Resize 1 page} other{Resize {count} pages}}",
+ "resizeCurrent": "Current: {size}",
+ "@resizeApply": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@resizeCurrent": {
+  "placeholders": {
+   "size": {
+    "type": "String"
+   }
+  }
+ },
+ "blankChars": "{count, plural, =0{no text} =1{1 character} other{{count} characters}}",
+ "blankMarked": "Marked for deletion",
+ "blankTag": "BLANK",
+ "blankInspect": "Inspect",
+ "blankSelectAll": "{count, plural, =1{Auto-select the blank page} other{Auto-select all {count} blank pages}}",
+ "blankTolerance": "Noise / bleed filter tolerance",
+ "blankTolMin": "0% (raw scan)",
+ "blankTolMid": "15% (optimal)",
+ "blankTolMax": "40% (heavy bleed)",
+ "blankShowing": "Showing {shown} of {total}",
+ "blankOnlyBlank": "Blank only",
+ "blankAllPages": "All pages",
+ "blankPagesCut": "Pages cut",
+ "blankCutOf": "{removed} of {total}",
+ "blankCleanTotal": "Clean total",
+ "blankThreshold": "Ink threshold",
+ "blankInkWord": "ink",
+ "blankSafety": "Data safety",
+ "blankSaveCopy": "Save as a new clean copy",
+ "@blankChars": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@blankSelectAll": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@blankShowing": {
+  "placeholders": {
+   "shown": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "@blankCutOf": {
+  "placeholders": {
+   "removed": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "splitAddRange": "Add new split range",
+ "splitEditRange": "Edit range {n}",
+ "splitSuite": "PDF operations",
+ "splitChoose": "Choose pages",
+ "splitReady": "Ready to split",
+ "splitHeadline": "Split & segment the file",
+ "splitSub": "Ranges, equal chunks, single pages or chapters; the pages are copied as they are, without recompression.",
+ "splitEveryNSub": "Burst into equal chunks",
+ "splitEveryPageSub": "{count, plural, =1{1 PDF file} other{{count} individual PDF files}}",
+ "splitBookmarksSub": "Split at chapter breaks",
+ "splitSelectedSub": "One PDF with the pages you tap",
+ "splitMapShowing": "(showing {shown} of {total})",
+ "splitExpand": "Expand {count}",
+ "splitCollapse": "Collapse",
+ "splitTapToCut": "Tap a page to start a new range there",
+ "splitOutputs": "Configured output files ({count})",
+ "splitAllAllocated": "{count, plural, =1{The page is allocated} other{All {count} pages allocated}}",
+ "splitAllocated": "{used} of {total} pages",
+ "splitNaming": "Dynamic file naming rule",
+ "splitTokenName": "Name",
+ "splitTokenRange": "Range",
+ "splitTokenDate": "Date",
+ "splitZip": "Create ZIP archive",
+ "splitZipSub": "Package all split PDFs into a single file",
+ "splitLossless": "Pages are copied as they are: no recompression, the original stays untouched.",
+ "@splitEditRange": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "@splitEveryPageSub": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@splitMapShowing": {
+  "placeholders": {
+   "shown": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "@splitExpand": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@splitOutputs": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@splitAllAllocated": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@splitAllocated": {
+  "placeholders": {
+   "used": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "insertAfterN": "After P. {page}",
+ "insertIndex": "At index {index}",
+ "insertSelectedOf": "{selected} of {total} pages selected for insertion",
+ "insertChoose": "Choose",
+ "insertChange": "Change",
+ "insertBlankPage": "Blank page",
+ "insertBlankSub": "Plain, lined, grid",
+ "insertFromPdfTitle": "From PDF",
+ "insertFromPdfSub": "Pages of another file",
+ "insertCameraScan": "Camera scan",
+ "insertCameraScanSub": "Scan new pages",
+ "insertGallery": "Photo gallery",
+ "insertTrack": "Placement visual track",
+ "insertRules": "Integration rules",
+ "insertConform": "Auto-conform to the document’s page size",
+ "insertConformSub": "Scales the incoming pages, proportions kept, onto the size of the page they follow",
+ "insertConformBlank": "Blank pages already take the size of the page they follow",
+ "@insertAfterN": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   }
+  }
+ },
+ "@insertIndex": {
+  "placeholders": {
+   "index": {
+    "type": "int"
+   }
+  }
+ },
+ "@insertSelectedOf": {
+  "placeholders": {
+   "selected": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "tplPreviewPdf": "Preview PDF",
+ "tplCurrencyHint": "Symbol or code, e.g. TND",
+ "tplPickDate": "Pick a date",
+ "tplRowDescription": "Description",
+ "tplRowLabel": "Label",
+ "tplRowQty": "Qty",
+ "tplRowRate": "Rate",
+ "tplRowValue": "Value",
+ "tplAddLine": "Add line item",
+ "tplAddRow": "Add row",
+ "tplUpdating": "Updating",
+ "tplUpToDate": "Up to date",
+ "tplMiniPreview": "Mini preview",
+ "tplValid": "Valid",
+ "tplEmpty": "Empty",
+ "tplSecInfo": "Document information",
+ "tplSecInfoSub": "Titles, numbers and dates",
+ "tplSecPeople": "Sender & recipient",
+ "tplSecPeopleSub": "People, companies and contacts",
+ "tplSecTotals": "Totals & instructions",
+ "tplSecTotalsSub": "Calculated from the line items",
+ "tplSecContent": "Content",
+ "tplSecContentSub": "Text and lists",
+ "tplTaxRate": "Tax",
+ "tplRowsCount": "{count, plural, =1{1 item} other{{count} items}}",
+ "@tplRowsCount": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "organizeStudio": "Organize & merge studio",
+ "organizeExtractSelected": "Extract selected",
+ "organizeInserted": "Inserted",
+ "organizeInsertPosition": "Insert position",
+ "tocDetectNone": "No headings found in the text of this PDF.",
+ "tocDetectNoNew": "Every heading found is already in the outline.",
+ "tocDetected": "{count, plural, =1{1 heading added} other{{count} headings added}}",
+ "tocReorder": "Drag to reorder",
+ "tocChapters": "{count, plural, =0{No chapters} =1{1 chapter} other{{count} chapters}}",
+ "tocOutlineShort": "Outline",
+ "tocDetect": "Auto-detect from headings",
+ "tocDetecting": "Reading headings…",
+ "@tocDetected": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@tocChapters": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "protectTitle": "Protect Document",
+ "protectStandard": "{name} Standard",
+ "protectChars": "{count} characters",
+ "protectEntropy": "Entropy: {bits} bits",
+ "protectPrintNone": "Not allowed",
+ "@protectStandard": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "@protectChars": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@protectEntropy": {
+  "placeholders": {
+   "bits": {
+    "type": "int"
+   }
+  }
+ },
+ "compareSide": "Side-by-Side",
+ "compareHeat": "Heatmap",
+ "compareAddedN": "{count} Added",
+ "compareDeletedN": "{count} Deleted",
+ "compareReplacedN": "{count} Replaced",
+ "compareNextChange": "Next Change ({index}/{total})",
+ "compareFilters": "Inspection Filters",
+ "compareEngine": "On-device word diff",
+ "compareFilterAllN": "All Changes ({count})",
+ "compareFilterText": "Text Only ({count})",
+ "compareFilterLayout": "Layout ({count})",
+ "compareFilterMeta": "Metadata ({count})",
+ "compareLayout": "Page sizes",
+ "compareMetadata": "Document properties",
+ "compareNoLayout": "Every page has the same size in both files.",
+ "compareNoMeta": "Title, author and the other properties match.",
+ "compareNoChangesPage": "No changes on this page.",
+ "compareIgnoreFmt": "Ignore whitespace & formatting",
+ "compareIgnoreFmtSub": "Suppresses false line-break modifications",
+ "compareDistribution": "Page Distribution Map",
+ "compareCurrent": "Current: Page {page}",
+ "compareRemovedFrom": "Removed from baseline",
+ "compareAddedIn": "Added in revised",
+ "compareModified": "Value modified",
+ "compareExportPdf": "PDF report",
+ "compareExportTxt": "Text summary",
+ "compareShare": "Share diff report",
+ "@compareAddedN": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@compareDeletedN": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@compareReplacedN": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@compareNextChange": {
+  "placeholders": {
+   "index": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "@compareFilterAllN": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@compareFilterText": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@compareFilterLayout": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@compareFilterMeta": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@compareCurrent": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   }
+  }
+ },
+ "receiptChangePage": "Choose the page to read",
+ "receiptKind": "Receipt & ledger",
+ "receiptFirstPages": "Pages 1–{count} of {total}",
+ "receiptParserReady": "On-device parser ready",
+ "receiptSourceText": "Text layer",
+ "receiptSourceOcr": "On-device OCR",
+ "receiptCategory": "Category",
+ "receiptCatTravel": "Travel & Lodging",
+ "receiptCatMeals": "Meals & Dining",
+ "receiptCatFuel": "Fuel & Transport",
+ "receiptCatOffice": "Office & Software",
+ "receiptCatUtilities": "Utilities & Telecom",
+ "receiptEditVendor": "Edit vendor",
+ "receiptCompleteness": "Extraction completeness",
+ "receiptLevelComplete": "Complete",
+ "receiptLevelPartial": "Partial — check it",
+ "receiptLevelLow": "Low — type the missing fields",
+ "receiptItems": "Itemized grid preview",
+ "receiptItemsHint": "{count, plural, =1{1 line item parsed. Tap any cell below to modify it.} other{{count} line items parsed. Tap any cell below to modify it.}}",
+ "receiptNoItems": "No item lines found. Add rows to itemise this receipt.",
+ "receiptColDesc": "Item Description",
+ "receiptColQty": "Qty",
+ "receiptColPrice": "Price",
+ "receiptColAmount": "Amount",
+ "receiptSubtotal": "Calculated subtotal",
+ "receiptOutput": "Output format & destination",
+ "receiptXlsxSub": "Fields and items as sheets; amounts as number cells",
+ "receiptCsvSub": "Plain text tables that open anywhere",
+ "receiptSheets": "Google Sheets sync",
+ "receiptSheetsSub": "Needs a linked Google account — not available in this version",
+ "receiptAttachImage": "Attach receipt image",
+ "receiptAttachImageSub": "Saves the page as a JPEG next to the table",
+ "receiptAutoFormat": "Auto-format currencies & dates",
+ "receiptAutoFormatSub": "Dates as YYYY-MM-DD, amounts as plain numbers",
+ "tablesFound": "{count, plural, =0{No tables found} =1{1 table found} other{{count} tables found}}",
+ "tablesDeleteRow": "Delete row",
+ "@receiptFirstPages": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "@receiptItemsHint": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@tablesFound": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "redactUnmarkPage": "Keep this page",
+ "redactTabPages": "Pages",
+ "redactPagesHint": "Tap a page number to blank the whole page; tap it again to keep it. Long-press to view it.",
+ "redactScanReady": "Scan ready",
+ "redactPiiFound": "{count, plural, =0{None found} =1{1 found} other{{count} found}}",
+ "redactPiiCount": "{kind} ({count})",
+ "redactMarked": "marked",
+ "redactFlatten": "Flatten annotations & form fields",
+ "redactFlattenSub": "Comments and fillable fields on the other pages become part of the page and can no longer be edited",
+ "redactMarksTotal": "{count, plural, =0{nothing marked} =1{1 area marked} other{{count} areas marked}}",
+ "redactPermanent": "Permanent removal",
+ "redactMode": "Mode:",
+ "redactBlackout": "Blackout",
+ "redactWhiteout": "Whiteout",
+ "@redactPiiFound": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@redactPiiCount": {
+  "placeholders": {
+   "kind": {
+    "type": "String"
+   },
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@redactMarksTotal": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "translateAcrossNeedTwo": "Add at least one more PDF to compare documents.",
+ "translatePreview": "Preview",
+ "translatePagesAction": "{count, plural, =1{Translate 1 page} other{Translate {count} pages}}",
+ "translateSourceDetectedName": "{language} (source detected)",
+ "translateEngineReady": "Cloud translation ready",
+ "translateEngineOff": "Cloud translation off",
+ "translateEncrypted": "Encrypted in transit",
+ "translateDirection": "Language direction",
+ "translateAutoDetecting": "Source detected automatically",
+ "translateAuto": "Auto",
+ "translateSourceDetected": "Source detected",
+ "translateSwap": "Translate back into the source language",
+ "translateTargetLanguage": "Target language",
+ "translateArchitecture": "Processing",
+ "translateOnDevice": "On-device model",
+ "translateOnDeviceSub": "Translated on this phone: nothing is sent. Uses the language models (about 30 MB each, downloaded once).",
+ "translateCloud": "Cloud AI",
+ "translateCloudSub": "The selected text is sent to PDF NOVA’s AI service, translated and returned; nothing is kept.",
+ "translateHighPrecision": "High precision",
+ "translateRegister": "Domain & register",
+ "translateRegisterGeneral": "General",
+ "translateRegisterLegal": "Legal & contract",
+ "translateRegisterBusiness": "Business formal",
+ "translateRegisterAcademic": "Academic",
+ "translateRegisterTechnical": "Technical spec",
+ "translateScope": "Scope & output",
+ "translatePagesSelected": "{count, plural, =1{1 page selected} other{{count} pages selected}}",
+ "translateAllPagesN": "All pages (1–{count})",
+ "translateCustomRange": "Custom range",
+ "translateKeepLayout": "Preserve exact layout",
+ "translateBilingual": "Bilingual dual-column output",
+ "translateBilingualSub": "The saved PDF puts each original paragraph next to its translation",
+ "translateLock": "Glossary & entity lock",
+ "translateLockSub": "Emails, links, amounts and the terms below are kept exactly as written",
+ "translateGlossaryHint": "Brand names, people… (comma-separated)",
+ "translateLivePreview": "Live preview",
+ "translateSourceParagraph": "Source",
+ "translateWords": "{count, plural, =1{1 word} other{{count} words}}",
+ "translateListenSource": "Listen to the original",
+ "translateListenTranslation": "Listen to the translation",
+ "translatePreviewHint": "Tap Preview to translate this page only.",
+ "translateAcrossSub": "Questions answered across several documents",
+ "translateAddPdf": "Add PDF",
+ "translateQueries": "One-tap questions",
+ "translateConflictsSub": "{count, plural, =1{Add another PDF, then compare obligations, amounts and deadlines} other{Compares obligations, amounts and deadlines across {count} documents}}",
+ "aiKeyConflicts": "Summarize the conflict points between these documents",
+ "@translatePagesAction": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@translateSourceDetectedName": {
+  "placeholders": {
+   "language": {
+    "type": "String"
+   }
+  }
+ },
+ "@translatePagesSelected": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@translateAllPagesN": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@translateWords": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@translateConflictsSub": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "extractImagesReady": "Ready",
+ "extractImagesStatFound": "Found",
+ "extractImagesStatVolume": "Total size",
+ "extractImagesStatQuality": "Quality",
+ "extractImagesAssets": "{count, plural, =1{1 image} other{{count} images}}",
+ "extractImagesHighRes": "High-res",
+ "extractImagesStandardRes": "Standard",
+ "extractImagesLowRes": "Low-res",
+ "extractImagesAll": "All formats ({count})",
+ "extractImagesPhotos": "Photos · JPG ({count})",
+ "extractImagesGraphics": "Graphics · PNG ({count})",
+ "extractImagesLarge": "Large ≥ 1 MP ({count})",
+ "extractImagesPreviewAll": "Preview all",
+ "extractImagesLossless": "Lossless quality",
+ "extractImagesReencoded": "Re-encoded as JPG",
+ "extractImagesAllPng": "All PNG",
+ "extractImagesAllJpg": "All JPG",
+ "extractImagesPackaging": "Packaging",
+ "extractImagesZip": "Single ZIP archive",
+ "extractImagesZipSub": "One file, easy to share or send to a cloud drive",
+ "extractImagesSeparate": "Separate image files",
+ "extractImagesSeparateSub": "Each image saved on its own in your library and save folder",
+ "@extractImagesAssets": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@extractImagesAll": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@extractImagesPhotos": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@extractImagesGraphics": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@extractImagesLarge": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "designApplyWatermark": "Apply watermark",
+ "designApplyNumbers": "Apply numbers",
+ "designBurnIn": "Burn in & save",
+ "designPreviewAll": "Preview all",
+ "designNotInScope": "Not in scope",
+ "designThisPage": "This page",
+ "designPagesThrough": "Pages 1 through {count}",
+ "designStartsAtTwo": "Starts at page 2",
+ "designFirstOnlySub": "The title page only",
+ "designRangeExample": "e.g. 1-4, 8, 12-18",
+ "designWatermarkType": "Watermark type",
+ "designTextStamp": "Text stamp",
+ "designLogoImage": "Logo / image",
+ "designScale": "Scale & coverage",
+ "designWatermarkContent": "Watermark content",
+ "designCustom": "Custom",
+ "designAppearance": "Appearance & geometry",
+ "designLiveSynced": "Live preview",
+ "designPalette": "Palette accent",
+ "designOpacityDensity": "Opacity density",
+ "designDiagonal45": "Diagonal (45°)",
+ "designHorizontal0": "Horizontal (0°)",
+ "designTiledMatrix": "Tiled matrix",
+ "designUnderlay": "Behind text (multiply)",
+ "designUnderlaySub": "Blends into the page so text under it stays fully dark and readable",
+ "designApplicationScope": "Page application scope",
+ "designVectorTitle": "Vector text, not pixels",
+ "designVectorBody": "The watermark is drawn into the PDF as text, so it stays sharp at any zoom and print size. The original content is not modified.",
+ "designLandscape": "Landscape",
+ "designPortrait": "Portrait",
+ "posMiddleLeft": "Middle left",
+ "posMiddleRight": "Middle right",
+ "commonDecrease": "Decrease",
+ "commonIncrease": "Increase",
+ "designActive": "Active",
+ "designReset": "Reset numbering settings",
+ "designNumberingScope": "Numbering scope",
+ "designPositionAlign": "Position & alignment",
+ "designPositionAlignSub": "Tap a spot to pin the page number",
+ "designMarginDistance": "Page margin distance",
+ "designMarginTight": "5 mm (tight)",
+ "designMarginStandard": "Standard (15 mm)",
+ "designMarginSpacious": "35 mm (spacious)",
+ "designFormatStyle": "Format & style",
+ "designFormatStyleSub": "Number pattern and typography",
+ "designNumberFormat": "Number format",
+ "designRoman": "I, II, III (Roman)",
+ "designCustomFormat": "Custom: REF-1…",
+ "designCustomFormatHelp": "{n} is the number, {total} the last number",
+ "designStartFrom": "Start numbering from",
+ "designStartFromSub": "Counts up across the chosen pages",
+ "designFontInter": "Inter (modern)",
+ "designFontTimes": "Times (formal)",
+ "designFontCourier": "Courier (technical mono)",
+ "designSizePt": "Size (pt)",
+ "designInk": "Ink color & tint",
+ "designLiveSample": "Live sheet sample",
+ "designNumbersSafeTitle": "Your text stays searchable",
+ "designNumbersSafe": "Numbers are added on top; the original vector text of the PDF is untouched.",
+ "designChoosePage": "Choose the page",
+ "designDragStamp": "Drag the stamp on the page to place it",
+ "designAuditStamps": "Audit stamps",
+ "designLetterheadFrame": "Letterhead & frame",
+ "designStampsAll": "All ({count})",
+ "designStampsStatus": "Status & approvals",
+ "designStampsLegal": "Legal & security",
+ "designStampsFinancial": "Financial",
+ "designStampsCustom": "Custom",
+ "designNewStampTile": "New stamp",
+ "designStampProperties": "Stamp properties",
+ "designVectorStamp": "Vector stamp",
+ "designDynamicDate": "Today's date",
+ "designDateIso": "ISO (2026-10-26)",
+ "designDateLocal": "Local format",
+ "designVerificationId": "Verification ID",
+ "designVerificationIdHelp": "Printed under the stamp text, e.g. a file or case number",
+ "designInkDensity": "Ink density",
+ "designHandTilt": "Hand tilt",
+ "designSnapTo": "Snap to",
+ "@designPagesThrough": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@designStampsAll": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@designCustomFormatHelp": {
+  "placeholders": {
+   "n": {
+    "type": "String"
+   },
+   "total": {
+    "type": "String"
+   }
+  }
+ },
+ "letterheadPreset": "Letterhead preset",
+ "letterheadAppliedAll": "All pages",
+ "letterheadAppliedFirst": "First page",
+ "letterheadHeader": "Corporate header",
+ "letterheadHeaderSub": "Colour band, your organisation name and a rule",
+ "letterheadOrgHint": "Organisation name",
+ "letterheadTaglineHint": "Address, registration no. or tagline (optional)",
+ "letterheadFrame": "Geometric frame",
+ "letterheadFrameSub": "Double-line border with corner marks",
+ "letterheadWatermark": "Diagonal security watermark",
+ "letterheadWatermarkSub": "Opens the watermark tool",
+ "studyExportDeck": "Export study deck (Anki / PDF)",
+ "studyAiReady": "AI ready",
+ "studyPracticeQuiz": "Practice quiz",
+ "studySmartNotes": "Smart notes",
+ "studyGenerating": "Making {kind}…",
+ "studyNewSet": "New set",
+ "studyStartHint": "Choose a mode, then tap Generate. Every card and question links to the page it came from.",
+ "studyKeyTopics": "Key topics in this PDF",
+ "studyTopicsCount": "{count, plural, =1{1 section} other{{count} sections}}",
+ "studyExamTitle": "Exam simulation & practice quiz",
+ "studyExamSub": "Questions sampled from {scope}",
+ "studyMcq": "Multiple choice (MCQ)",
+ "studyQuestionsN": "{count} questions",
+ "studyMockTest": "Generate {count}-question mock test",
+ "studyMoreModes": "All study modes & scope",
+ "studyProgress": "Progress:",
+ "studyCardOf": "Card {n} of {total}",
+ "studyDeckDone": "Deck complete",
+ "studyReviewAgainAll": "Go through the deck again",
+ "studyFromPage": "From page {page}",
+ "studyQuestion": "Question",
+ "studyAnswer": "Answer",
+ "studyHardSub": "Again in 3 cards",
+ "studyGoodSub": "Again at the end",
+ "studyMasteredSub": "Out of this session",
+ "@studyGenerating": {
+  "placeholders": {
+   "kind": {
+    "type": "String"
+   }
+  }
+ },
+ "@studyTopicsCount": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@studyExamSub": {
+  "placeholders": {
+   "scope": {
+    "type": "String"
+   }
+  }
+ },
+ "@studyQuestionsN": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@studyMockTest": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@studyCardOf": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "@studyFromPage": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   }
+  }
+ },
+ "convertPng": "PNG images",
+ "convertPngSub": "Lossless, one picture per page",
+ "convertJpeg": "JPEG gallery",
+ "convertJpegSub": "Compressed, photo-friendly pages",
+ "convertPlainText": "Plain text (.txt)",
+ "convertContinueTo": "Continue: {target}",
+ "convertTo": "Convert to {target}",
+ "convertPdfVersion": "PDF {version}",
+ "convertReadable": "Opens fine",
+ "convertChoose": "Choose",
+ "convertChange": "Change",
+ "convertOnDeviceEngine": "100% on-device",
+ "convertEditable": "Editable output",
+ "convertOcrBadge": "OCR for scans",
+ "convertImagesSection": "Images & graphics",
+ "convertRasterize": "Page rasterization",
+ "convertArchival": "Archival & plain text",
+ "convertComplianceData": "Compliance & data",
+ "convertPagesDetected": "{count, plural, =1{1 page} other{{count} pages}}",
+ "convertEngineConfig": "Engine configuration",
+ "convertOcr": "OCR for scanned pages",
+ "convertOcrSub": "Pages without a text layer are read on-device so their text stays editable; off, they become pictures",
+ "convertOnDeviceTitle": "Converted on this phone",
+ "@convertContinueTo": {
+  "placeholders": {
+   "target": {
+    "type": "String"
+   }
+  }
+ },
+ "@convertTo": {
+  "placeholders": {
+   "target": {
+    "type": "String"
+   }
+  }
+ },
+ "@convertPdfVersion": {
+  "placeholders": {
+   "version": {
+    "type": "String"
+   }
+  }
+ },
+ "@convertPagesDetected": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "repairCritical": "Critical",
+ "repairIssueHeader": "Damaged header",
+ "repairIssueEof": "Truncated end",
+ "repairIssueOpen": "Page tree unreadable",
+ "repairIssueXref": "Cross-reference table broken",
+ "repairChecksPassed": "{passed} of {total} checks OK",
+ "repairViability": "Reconstruction viability",
+ "repairViabilityPages": "{count, plural, =1{1 page recoverable} other{{count} pages recoverable}}",
+ "repairViabilityNone": "Nothing to rebuild from",
+ "repairFactVectors": "Keeps vectors & images",
+ "repairFactText": "Text stays selectable",
+ "repairFactImages": "Pages as pictures",
+ "repairFactTextOnly": "Plain text PDF",
+ "repairSalvage": "Advanced salvage rules",
+ "repairFallback": "Fallback page rasterization",
+ "repairFallbackSub": "If the structure rebuild fails, pages are redrawn as pictures instead",
+ "repairStripMeta": "Strip broken metadata",
+ "repairStripMetaSub": "Removes the document properties, which can crash some viewers",
+ "repairBookmarks": "Regenerate bookmarks",
+ "repairBookmarksSub": "Builds an outline from the headings found in the text",
+ "repairPreview": "Pages that render",
+ "repairPagesRender": "Rendered on device",
+ "repairPageRenders": "Page {page}",
+ "repairLocalShort": "On this device • nothing uploaded",
+ "@repairChecksPassed": {
+  "placeholders": {
+   "passed": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "@repairViabilityPages": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@repairPageRenders": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   }
+  }
+ },
+ "webConvertSave": "Convert & save as PDF",
+ "webEngine": "Print engine ready (on this phone)",
+ "webHttps": "HTTPS fetch",
+ "webLoading": "Loading…",
+ "webLoaded": "Loaded • {seconds} s",
+ "webHint": "Enter or paste a web address",
+ "webLivePreview": "Live Preview",
+ "webPreviewStale": "Options changed: tap Preview again",
+ "webGuides": "Show print margin guides",
+ "webGuidesSub": "Draws the page margins on the preview only",
+ "webCaptureMode": "Capture mode",
+ "webReader": "Clean reader",
+ "webReaderSub": "Article only, no menus or ads",
+ "webExact": "Exact web page",
+ "webExactSub": "As the site prints it",
+ "webCleansing": "Clean-up",
+ "webBanners": "Hide cookie & consent banners",
+ "webBannersSub": "Hidden in the PDF only; nothing is accepted for you",
+ "webLight": "Print in light colours",
+ "webLightSub": "White background even on dark-themed sites",
+ "webExpand": "Expand accordions & tabs",
+ "webExpandSub": "Opens collapsed sections so their text is printed",
+ "webIso": "ISO 216 / US",
+ "webMarginWidth": "Margin width",
+ "webMarginNarrow": "Narrow (6 mm)",
+ "webMarginNormal": "Normal (13 mm)",
+ "webMarginNone": "None (0 mm)",
+ "@webLoaded": {
+  "placeholders": {
+   "seconds": {
+    "type": "String"
+   }
+  }
+ },
+ "formsTabFillComplete": "Fill & complete",
+ "formsTabExport": "Export",
+ "formsFlattenSave": "Flatten & save completed form",
+ "formsReset": "Clear my entries",
+ "formsProgress": "Completion progress",
+ "formsProgressValue": "{done} / {total} fields ({percent}%)",
+ "formsValid": "Fillable",
+ "formsFilledPending": "{filled} filled • {pending} pending",
+ "formsExportTitle": "Export the form data",
+ "formsExportSub": "The values as they are now (including your unsaved entries)",
+ "formsExportCsv": "Spreadsheet (.csv)",
+ "formsExportCsvSub": "Field, page and value per row",
+ "formsExportJson": "Data file (.json)",
+ "formsExportJsonSub": "Field name → value, for other apps",
+ "formsRemain": "{count, plural, =1{1 field remains} other{{count} fields remain}}",
+ "formsNext": "Next: {field}",
+ "formsJump": "Jump",
+ "formsAutofill": "Autofill profile",
+ "formsOnDevice": "On this device",
+ "formsProfileEmpty": "No profile yet",
+ "formsProfileEmptySub": "Save your name, email, address… once to fill matching fields",
+ "formsProfileMatches": "{count, plural, =0{No empty field matches it} =1{Fills 1 empty field} other{Fills {count} empty fields}}",
+ "formsApply": "Apply",
+ "formsAutofilled": "{count, plural, =0{Nothing to fill} =1{1 field filled} other{{count} fields filled}}",
+ "formsProfileTitle": "Autofill profile",
+ "formsProfileLocal": "Stored only on this phone. Only empty fields whose name matches are filled.",
+ "formsProfileFullName": "Full name",
+ "formsProfileFirst": "First name",
+ "formsProfileLast": "Last name",
+ "formsProfileEmail": "Email",
+ "formsProfilePhone": "Phone",
+ "formsProfileCompany": "Company",
+ "formsProfileAddress": "Street address",
+ "formsProfileCity": "City",
+ "formsProfilePostcode": "Postcode",
+ "formsProfileCountry": "Country",
+ "formsEditable": "Editable field",
+ "formsSelected": "Selected",
+ "formsToolbox": "Form builder toolbox",
+ "formsToolboxSub": "Opens the builder",
+ "formsAddText": "+ Text field",
+ "formsAddCheckbox": "+ Checkbox",
+ "formsAddSignature": "+ Signature line",
+ "@formsProgressValue": {
+  "placeholders": {
+   "done": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   },
+   "percent": {
+    "type": "int"
+   }
+  }
+ },
+ "@formsFilledPending": {
+  "placeholders": {
+   "filled": {
+    "type": "int"
+   },
+   "pending": {
+    "type": "int"
+   }
+  }
+ },
+ "@formsRemain": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@formsNext": {
+  "placeholders": {
+   "field": {
+    "type": "String"
+   }
+  }
+ },
+ "@formsProfileMatches": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@formsAutofilled": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "readSleepTimer": "Sleep timer",
+ "readRemaining": "This page",
+ "readMinutesShort": "~{minutes} min",
+ "readSyncView": "Live text view",
+ "readPageView": "Page view",
+ "readTapToJump": "Tap to jump",
+ "readAutoScrollOn": "Auto-scroll: on",
+ "readAutoScrollOff": "Auto-scroll: off",
+ "readSentenceShort": "Sentence {n}",
+ "readDeviceVoice": "Phone's voice, offline",
+ "readSpeed": "Reading speed",
+ "readPauseBetween": "Pause between sentences",
+ "readEnhancements": "Listening options",
+ "readKeepAwake": "Keep the screen on",
+ "readKeepAwakeSub": "The phone doesn’t lock while it reads",
+ "readSkipMargins": "Skip headers & footers",
+ "readSkipMarginsSub": "Page numbers and short lines at the very top or bottom of the page are not read",
+ "readAutoScroll": "Follow the reading",
+ "readAutoScrollSub": "Keeps the sentence being read in view",
+ "@readMinutesShort": {
+  "placeholders": {
+   "minutes": {
+    "type": "int"
+   }
+  }
+ },
+ "@readSentenceShort": {
+  "placeholders": {
+   "n": {
+    "type": "int"
+   }
+  }
+ },
+ "hfApplyTo": "{count, plural, =0{Apply} =1{Apply to 1 page} other{Apply to {count} pages}}",
+ "hfReset": "Reset",
+ "hfPreviewing": "Previewing page {page} of {total}",
+ "hfPg": "Pg {page}",
+ "hfLiveRender": "Live render",
+ "hfMirrorsCaption": "Changes show at once on every selected page",
+ "hfHeaderSetup": "Header setup",
+ "hfFooterSetup": "Footer setup",
+ "hfTokensRules": "Tokens & rules",
+ "hfHeaderSlots": "3-zone header slots",
+ "hfFooterSlots": "3-zone footer slots",
+ "hfSlotsSub": "Text and live values, left to right",
+ "hfAutoAlign": "Auto-align",
+ "hfLeftSlot": "Left slot",
+ "hfCenterSlot": "Center slot",
+ "hfRightSlot": "Right slot",
+ "hfBlankSlot": "Nothing in this slot",
+ "hfValue": "Value: {value}",
+ "hfDynamic": "Dynamic",
+ "hfLocalized": "Localized",
+ "hfTypography": "Typography & styling",
+ "hfTypographySub": "Font, size, weight and rule",
+ "hfTypeSize": "Type size",
+ "hfWeight": "Weight",
+ "hfRegular": "Regular",
+ "hfInk": "Ink tone",
+ "hfTopMargin": "Top margin offset",
+ "hfBottomMargin": "Bottom margin offset",
+ "hfTokens": "Live values",
+ "hfTokensSub": "Tap one to add it to the selected text slot",
+ "hfTokensHint": "Values are worked out for every page when the PDF is saved.",
+ "hfDateFormatSub": "Used by the date slot and {date}",
+ "hfScopeTitle": "Page scope & exceptions",
+ "hfScopeSub": "Where headers and footers are added",
+ "hfAllPagesSub": "Off: choose a page range",
+ "hfEffectiveScope": "Effective scope:",
+ "hfScopePages": "Pages {pages} ({count} total)",
+ "hfScopeNone": "No pages",
+ "@hfApplyTo": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@hfPreviewing": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "@hfPg": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   }
+  }
+ },
+ "@hfValue": {
+  "placeholders": {
+   "value": {
+    "type": "String"
+   }
+  }
+ },
+ "@hfScopePages": {
+  "placeholders": {
+   "pages": {
+    "type": "String"
+   },
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@hfDateFormatSub": {
+  "placeholders": {
+   "date": {
+    "type": "String"
+   }
+  }
+ },
+ "ocrRun": "Run on-device OCR",
+ "ocrTestPage": "Test page {page}",
+ "ocrHasTextLayer": "Text layer found",
+ "ocrScanDetected": "Scanned page (no text)",
+ "ocrOnDeviceEngine": "100% on-device engine",
+ "ocrNoUpload": "Nothing is uploaded: recognition runs on this phone",
+ "ocrProfile": "Recognition profile",
+ "ocrAccuracy": "Maximum accuracy",
+ "ocrAccuracySub": "Pages read at 400 DPI: small print and dense tables; slower",
+ "ocrBalanced": "Balanced",
+ "ocrBalancedSub": "300 DPI: the best choice for most documents",
+ "ocrSpeed": "Fast draft",
+ "ocrSpeedSub": "200 DPI: plain text and large print; quickest",
+ "ocrEnhance": "Contrast clean-up",
+ "ocrEnhanceSub": "Greys and stretches faint or coloured scans before reading",
+ "ocrTextLayer": "Interactive text layer",
+ "ocrConfidence": "{percent}% confidence",
+ "ocrTestHint": "Tap “Test page” to see what the engine reads on this page before running the whole document.",
+ "ocrCopyAll": "Copy all",
+ "ocrRawScan": "Original page",
+ "ocrExtracted": "Extracted text",
+ "ocrNothingRead": "No text was recognised on this page.",
+ "ocrOutput": "Output",
+ "ocrEmbedLayer": "Embed invisible text layer",
+ "ocrExtractTxt": "Extract plain text (.txt)",
+ "ocrCopyToo": "Also copy the text to the clipboard",
+ "@ocrTestPage": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   }
+  }
+ },
+ "@ocrConfidence": {
+  "placeholders": {
+   "percent": {
+    "type": "int"
+   }
+  }
+ },
+ "p2iConvertTo": "{count, plural, =1{Convert to {format} (1 page)} other{Convert to {format} ({count} pages)}}",
+ "p2iOnDevice": "Processed on this device • nothing uploaded",
+ "p2iReady": "Ready to render",
+ "p2iReplace": "Replace file",
+ "p2iInspect": "Quick inspect",
+ "p2iPngTitle": "PNG (lossless)",
+ "p2iResolutionSub": "Clarity & file size",
+ "p2iArchival": "Archival",
+ "p2iArchivalSub": "Maximum detail; very large files",
+ "p2iFidelity": "JPG quality",
+ "p2iSmaller": "Smaller files",
+ "p2iSharper": "Sharper",
+ "p2iColor": "Colour profile",
+ "p2iGrayscale": "Grayscale",
+ "p2iZip": "Pack into one .zip",
+ "p2iZipSub": "One file instead of an image per page, easy to send",
+ "p2iAssetsOnly": "Extract embedded images only",
+ "p2iAssetsOnlySub": "The photos and logos inside the PDF, not whole pages",
+ "p2iSelectAll": "Select all ({count})",
+ "p2iSelectedN": "Selected pages ({count})",
+ "p2iShowAll": "Show all {count} pages",
+ "@p2iConvertTo": {
+  "placeholders": {
+   "format": {
+    "type": "String"
+   },
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@p2iSelectAll": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@p2iSelectedN": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@p2iShowAll": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "readingMinutesLeft": "~{minutes} min left",
+ "readingCleanReflow": "Clean Reflow",
+ "readingOriginalPage": "Original Page",
+ "readingMargins": "Margins",
+ "readingPg": "Pg {page} / {total}",
+ "@readingMinutesLeft": {
+  "placeholders": {
+   "minutes": {
+    "type": "int"
+   }
+  }
+ },
+ "@readingPg": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "studyCrossQa": "Cross-doc Q&A",
+ "studyComparative": "Comparative",
+ "studyExamQuiz": "Exam quiz",
+ "studyBundle": "Active study bundle",
+ "studyDocLabel": "Doc {label}",
+ "studyIndexed": "{percent}% text",
+ "studyBundleReady": "Read on this device: {count} passages, ready to cite",
+ "@studyDocLabel": {
+  "placeholders": {
+   "label": {
+    "type": "String"
+   }
+  }
+ },
+ "@studyIndexed": {
+  "placeholders": {
+   "percent": {
+    "type": "int"
+   }
+  }
+ },
+ "@studyBundleReady": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "zoomHint": "Pinch with two fingers to zoom",
+ "moreBelow": "More options below",
+ "savedOk": "Saved successfully",
+ "viewFile": "View file",
+ "unsavedTitle": "Unsaved changes",
+ "unsavedBody": "Save your changes before you leave? Discarding keeps the original document as it is.",
+ "unsavedSave": "Save & Continue",
+ "unsavedDiscard": "Discard Changes",
+ "searchRecent": "Recent searches",
+ "searchClearHistory": "Clear history",
+ "searchRemoveItem": "Remove {item} from history",
+ "@searchRemoveItem": {
+  "placeholders": {
+   "item": {
+    "type": "String"
+   }
+  }
+ },
+ "vaultTitle": "PDF NOVA Vault Sync",
+ "vaultOff": "Off",
+ "vaultUpToDate": "Up to date",
+ "vaultSyncing": "Syncing…",
+ "vaultOffline": "Offline",
+ "vaultFailed": "Sync failed",
+ "vaultRemoved": "Removed from vault",
+ "vaultLastSync": "Last sync {time}",
+ "vaultNever": "Not synced yet",
+ "vaultProgress": "{done} of {total}",
+ "vaultPending": "{count, plural, =1{1 change waiting to upload} other{{count} changes waiting to upload}}",
+ "vaultConflicts": "{count, plural, =1{1 document was changed on two devices: both versions were kept} other{{count} documents were changed on two devices: both versions were kept}}",
+ "vaultWhat1": "Keeps your documents, names, folders and tags the same on all your phones and tablets.",
+ "vaultWhat2": "Everything is encrypted on this device (AES-256-GCM) before it is uploaded. The server only stores encrypted data.",
+ "vaultWhat3": "Your vault code is the key: PDF NOVA can’t read your documents and can’t recover a lost code.",
+ "vaultDeviceName": "Name of this device",
+ "vaultDeviceNameDefault": "My phone",
+ "vaultCreate": "Create a vault on this device",
+ "vaultConnect": "Connect to an existing vault",
+ "vaultCodeLabel": "Vault code",
+ "vaultCodeHint": "Paste or type the code shown on your other device",
+ "vaultCodeInvalid": "This code is incomplete or has a typo.",
+ "vaultCodeWrong": "No vault matches this code.",
+ "vaultConnectAction": "Connect",
+ "vaultCodeTitle": "Your vault code",
+ "vaultCodeBody": "Enter this code on your other device to connect it. Keep it somewhere safe: anyone with this code can open your vault, and it can’t be recovered if you lose it.",
+ "vaultCodeSaved": "I saved my vault code",
+ "vaultCopyCode": "Copy code",
+ "vaultShowCode": "Show vault code",
+ "vaultSyncNow": "Sync now",
+ "vaultUsage": "{count, plural, =1{1 document} other{{count} documents}} · {size} of {max} used",
+ "vaultDevices": "Devices",
+ "vaultThisDevice": "This device",
+ "vaultLastSeen": "Last seen {time}",
+ "vaultRemoveDevice": "Remove device",
+ "vaultRemoveDeviceBody": "{name} stops syncing. Its documents stay on it.",
+ "vaultTurnOff": "Turn off on this device",
+ "vaultTurnOffBody": "This device leaves the vault. Your documents stay on this phone and in the vault.",
+ "vaultDelete": "Delete vault from server",
+ "vaultDeleteBody": "Everything stored in the vault is deleted and every device stops syncing. Documents on your devices are kept.",
+ "vaultConflictNote": "A document changed on two devices before they synced is kept twice: nothing is overwritten.",
+ "vaultNotAvailable": "Vault Sync needs the PDF NOVA server, which this build doesn’t have.",
+ "vaultRemovedBody": "This device was removed from the vault on another device. Set it up again to sync.",
+ "vaultSetUpAgain": "Set up again",
+ "vaultErrorFull": "The vault is full.",
+ "vaultSetupTitle": "Set up Vault Sync",
+ "infoWhat": "What it does",
+ "infoStatus": "Current status",
+ "infoRequired": "What is required",
+ "cloudAiWhat1": "Summaries, answers, translation and study help from the AI.",
+ "cloudAiWhat2": "Only the text needed for your request is sent, after you agree. Nothing is kept on the server.",
+ "cloudAiReady": "Ready: cloud processing is on.",
+ "cloudAiOfflineOn": "Paused: Offline mode is on, nothing is sent.",
+ "cloudAiMissing": "Not available in this build: no PDF NOVA server is configured.",
+ "cloudAiNeeds": "An internet connection, and Cloud processing on (Offline mode off).",
+ "toolCertSign": "Certificate Signature",
+ "toolCertSignSub": "Sign a PDF digitally with your .p12 / .pfx certificate",
+ "certCount": "{count, plural, =0{Not set up} =1{1 certificate} other{{count} certificates}}",
+ "certImport": "Import certificate (.p12 / .pfx)",
+ "certPassword": "Certificate password",
+ "certPasswordWrong": "Wrong password, or this file isn’t a certificate.",
+ "certIssuedTo": "Issued to {name}",
+ "certIssuedBy": "Issued by {name}",
+ "certValidRange": "Valid {from} – {to}",
+ "certExpired": "Expired",
+ "certDelete": "Delete certificate",
+ "certDeleteBody": "The certificate is removed from PDF NOVA. PDFs already signed keep their signature.",
+ "certSignAction": "Sign with certificate",
+ "certReason": "Reason (optional)",
+ "certLocation": "Location (optional)",
+ "certVisible": "Show a signature box on the last page",
+ "certChoose": "Certificate",
+ "certSignedBy": "Digitally signed by {name}",
+ "certWhat1": "Proves who signed the PDF and shows whether it was changed afterwards (PAdES/CAdES, SHA-256).",
+ "certWhat2": "Different from Sign PDF, which places a picture of your signature on the page.",
+ "certNeeds": "A certificate file (.p12 or .pfx) from your organisation or a certificate authority, and its password. The password is asked each time you sign and is never stored.",
+ "certStoredHere": "Imported certificates stay in PDF NOVA’s private storage on this device.",
+ "certNoneYet": "No certificate imported yet.",
+ "@vaultPending": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@vaultConflicts": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@certCount": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@vaultUsage": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   },
+   "size": {
+    "type": "String"
+   },
+   "max": {
+    "type": "String"
+   }
+  }
+ },
+ "@certIssuedBy": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "@certIssuedTo": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "@vaultLastSeen": {
+  "placeholders": {
+   "time": {
+    "type": "String"
+   }
+  }
+ },
+ "@vaultProgress": {
+  "placeholders": {
+   "done": {
+    "type": "String"
+   },
+   "total": {
+    "type": "String"
+   }
+  }
+ },
+ "@certSignedBy": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "@vaultLastSync": {
+  "placeholders": {
+   "time": {
+    "type": "String"
+   }
+  }
+ },
+ "@certValidRange": {
+  "placeholders": {
+   "from": {
+    "type": "String"
+   },
+   "to": {
+    "type": "String"
+   }
+  }
+ },
+ "@vaultRemoveDeviceBody": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "translateEngineDevice": "On-device translation ready",
+ "translateStaysHere": "Stays on this phone",
+ "translateModelReady": "{language}: model ready",
+ "translateModelMissing": "{language}: model not downloaded (about 30 MB)",
+ "translateDownloadModels": "Download models",
+ "translateDownloading": "Downloading the {language} model…",
+ "translateManageModels": "Manage language models",
+ "translateModelsBody": "Each model is about 30 MB. Downloaded models are reused and work without internet. English is built in.",
+ "translateModelDownloaded": "Downloaded",
+ "translateModelNotDownloaded": "Not downloaded",
+ "translateModelBuiltIn": "Built in",
+ "translateModelFailed": "The model couldn’t be downloaded. Check your connection and try again.",
+ "translateSourceAuto": "Detect automatically",
+ "translateSourceLanguage": "Source language",
+ "translateCloudOnly": "Cloud AI only",
+ "translateNeedSource": "Choose the source language: there is too little text to detect it.",
+ "translateDeviceProgress": "Translating on this phone… {done}/{total}",
+ "@translateDeviceProgress": {
+  "placeholders": {
+   "done": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "@translateModelMissing": {
+  "placeholders": {
+   "language": {
+    "type": "String"
+   }
+  }
+ },
+ "@translateDownloading": {
+  "placeholders": {
+   "language": {
+    "type": "String"
+   }
+  }
+ },
+ "@translateModelReady": {
+  "placeholders": {
+   "language": {
+    "type": "String"
+   }
+  }
+ },
+ "readExportMp3": "Export as MP3",
+ "readExportTitle": "Save as an audio file",
+ "readExportBody": "The pages are read with the voice and speed you chose and saved as an MP3 you can play anywhere. Everything happens on this phone.",
+ "readExportThisPage": "This page",
+ "readExportAll": "All pages",
+ "readExportRange": "Page range",
+ "readExportGenerate": "Create MP3",
+ "readExportReading": "Reading the text… {done}/{total}",
+ "readExportProgress": "Creating audio… part {done} of {total}",
+ "readExportReady": "MP3 ready · {duration} · {size}",
+ "readExportSave": "Save MP3",
+ "readExportNoText": "These pages have no readable text.",
+ "readExportFailed": "The audio couldn’t be created with this phone’s voice engine.",
+ "readPreviewPlay": "Play preview",
+ "readPreviewPause": "Pause preview",
+ "@readExportReading": {
+  "placeholders": {
+   "done": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "@readExportProgress": {
+  "placeholders": {
+   "done": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "@readExportReady": {
+  "placeholders": {
+   "duration": {
+    "type": "String"
+   },
+   "size": {
+    "type": "String"
+   }
+  }
+ },
+ "readingFontFamily": "Font Family",
+ "readingDyslexic": "Dyslexic",
+ "readingSize": "Size",
+ "readingLeading": "Leading",
+ "readingMinShort": "{minutes}m",
+ "readingNotes": "Notes",
+ "readingNoteFor": "Note for page {page}",
+ "readingNoteHint": "Write a note…",
+ "readingNoNotes": "No notes yet. Notes are kept with the page they belong to.",
+ "readingSaveNote": "Save note",
+ "readingToc": "Table of contents",
+ "readingNightToggle": "Night reading",
+ "@readingMinShort": {
+  "placeholders": {
+   "minutes": {
+    "type": "int"
+   }
+  }
+ },
+ "@readingNoteFor": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   }
+  }
+ },
+ "readingBackToReading": "Back to Reading Mode",
+ "readExportNote": "Audio generation may take about a minute for longer documents.",
+ "readExportSections": "Generating audio… {done} / {total} sections",
+ "readExportEtaSec": "Estimated time: ~{seconds} sec",
+ "readExportEtaMin": "Estimated time: ~{minutes} min",
+ "readVoiceAuto": "System (Auto)",
+ "readVoiceFemale": "Female",
+ "readVoiceMale": "Male",
+ "homeCtaTitle": "Explore {count}+ PDF tools",
+ "homeCtaBody": "Everything you need for your documents: edit, convert, sign and more.",
+ "homeCtaExplore": "Explore Tools",
+ "homeCtaUpgrade": "Upgrade to Pro",
+ "@readExportSections": {
+  "placeholders": {
+   "done": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "@readExportEtaSec": {
+  "placeholders": {
+   "seconds": {
+    "type": "int"
+   }
+  }
+ },
+ "@readExportEtaMin": {
+  "placeholders": {
+   "minutes": {
+    "type": "int"
+   }
+  }
+ },
+ "@homeCtaTitle": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "scanQualityTitle": "Retake this page?",
+ "scanQualityBlurry": "looks blurry",
+ "scanQualityDark": "too dark",
+ "scanQualityBright": "too bright",
+ "scanQualityCutOff": "a corner is cut off",
+ "scanQualityPerspective": "very steep angle",
+ "scanQualityLowConfidence": "corners uncertain",
+ "scanQualityBorder": "the outline may include the desk",
+ "scanAlignPage": "Align the page",
+ "editFontDetected": "Detected: {family} · {style} · {size} pt",
+ "editFontRegular": "Regular",
+ "editFontLight": "Light",
+ "editFontOriginal": "Original font",
+ "editFontMetric": "Metric-compatible: {family}",
+ "editFontSubstitute": "Substitute: {family} (closest match)",
+ "editFontFailed": "No available font can write this text, so the original stays.",
+ "editTextLonger": "Longer than the original:",
+ "editFitSize": "Fit size",
+ "editFitExpand": "Expand",
+ "editFitWrap": "Wrap",
+ "@editFontDetected": {
+  "placeholders": {
+   "family": {
+    "type": "String"
+   },
+   "style": {
+    "type": "String"
+   },
+   "size": {
+    "type": "String"
+   }
+  }
+ },
+ "@editFontMetric": {
+  "placeholders": {
+   "family": {
+    "type": "String"
+   }
+  }
+ },
+ "@editFontSubstitute": {
+  "placeholders": {
+   "family": {
+    "type": "String"
+   }
+  }
+ },
+ "editResetStyle": "Reset to original",
+ "accentCrimson": "Crimson",
+ "ocrEditNoTextTitle": "No editable text detected",
+ "ocrEditNoTextBody": "This page looks like a scan or an image. OCR can turn its words into editable lines; the original stays underneath.",
+ "ocrEditAction": "Make text editable with OCR",
+ "ocrEditSheetTitle": "Make text editable",
+ "ocrEditSheetBody": "Text is recognized on this device. The scan stays underneath, and nothing changes in your file until you save.",
+ "ocrEditLanguage": "Language",
+ "ocrEditPages": "Pages",
+ "ocrEditScopeCurrent": "Current page",
+ "ocrEditScopeSelected": "Selected pages",
+ "ocrEditScopeAll": "Whole document",
+ "ocrEditStart": "Recognize text",
+ "ocrEditProgress": "Recognizing text · Page {page} / {total}",
+ "ocrEditDone": "{count, plural, =1{1 line is now editable. Tap it to edit.} other{{count} lines are now editable. Tap one to edit.}}",
+ "ocrEditNone": "No text was found on these pages.",
+ "ocrEditCancelled": "Recognition cancelled. Nothing was changed.",
+ "ocrEditHint": "Recognized text: tap a line to edit it, or drag it to move.",
+ "ocrEditRecognized": "Recognized with OCR · style estimated from the scan",
+ "ocrEditBody": "The scan stays underneath: this line is covered with matching paper and your text is written over it.",
+ "@ocrEditProgress": {
+  "placeholders": {
+   "page": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "@ocrEditDone": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "cloudConnecting": "Connecting…",
+ "cloudConnectedAs": "Connected · {account}",
+ "cloudSyncing": "Syncing…",
+ "cloudAuthExpired": "Authentication expired",
+ "cloudReconnect": "Reconnect",
+ "cloudFailed": "Connection failed",
+ "cloudOffline": "Offline",
+ "cloudDisconnect": "Disconnect",
+ "cloudDisconnectTitle": "Disconnect {drive}?",
+ "cloudDisconnectBody": "PDF NOVA removes its access to this account on this device. Files already in your library stay.",
+ "cloudDisconnected": "{drive} disconnected",
+ "cloudBrowse": "Browse",
+ "cloudUploadFromLibrary": "Upload a file",
+ "cloudFromDrive": "From cloud drive",
+ "cloudSaveTo": "Save to cloud drive",
+ "cloudPickDrive": "Choose a drive",
+ "cloudNoDrives": "No cloud drive is connected yet.",
+ "cloudSearchHint": "Search in {drive}",
+ "cloudSupportedOnly": "PDF, Office & images only",
+ "cloudEmptyFolder": "Nothing here",
+ "cloudEmptyFolderBody": "This folder has no files PDF NOVA can open.",
+ "cloudDownloading": "Downloading {name}",
+ "cloudUploading": "Uploading {name}",
+ "cloudImported": "{name} added to your library",
+ "cloudSaveHere": "Save here",
+ "cloudPickLibrary": "Open a document library to save in it",
+ "cloudSavedTo": "Saved to {drive}",
+ "cloudConflictTitle": "“{name}” already exists",
+ "cloudConflictBody": "A file with this name is already in this folder.",
+ "cloudKeepBoth": "Keep both",
+ "cloudReplace": "Replace",
+ "cloudRootFiles": "My files",
+ "cloudRootSites": "Sites",
+ "cloudLoadMore": "Load more",
+ "cloudCancelled": "Cancelled. Nothing was changed.",
+ "cloudErrAuth": "Your sign-in expired. Reconnect to continue.",
+ "cloudErrOffline": "You’re offline, or Offline mode is on. Nothing was sent.",
+ "cloudErrRate": "The drive is busy. Try again in a moment.",
+ "cloudErrNotFound": "This item no longer exists on the drive.",
+ "cloudErrScope": "PDF NOVA doesn’t have permission for this. Reconnect and allow access.",
+ "cloudErrUnknown": "Something went wrong with the drive. Try again.",
+ "@cloudUploading": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "@cloudSavedTo": {
+  "placeholders": {
+   "drive": {
+    "type": "String"
+   }
+  }
+ },
+ "@cloudConflictTitle": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "@cloudSearchHint": {
+  "placeholders": {
+   "drive": {
+    "type": "String"
+   }
+  }
+ },
+ "@cloudDisconnectTitle": {
+  "placeholders": {
+   "drive": {
+    "type": "String"
+   }
+  }
+ },
+ "@cloudConnectedAs": {
+  "placeholders": {
+   "account": {
+    "type": "String"
+   }
+  }
+ },
+ "@cloudDownloading": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "@cloudDisconnected": {
+  "placeholders": {
+   "drive": {
+    "type": "String"
+   }
+  }
+ },
+ "@cloudImported": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "accountTitle": "PDF NOVA account",
+ "accountOptionalBody": "Optional. Every local tool works without an account. Sign in to keep Pro and your preferences across devices.",
+ "accountSignIn": "Sign in",
+ "accountCreate": "Create account",
+ "accountContinueWithout": "Continue without account",
+ "accountConfigRequired": "Configuration required",
+ "accountConfigRequiredBody": "Accounts aren’t set up in this build of PDF NOVA. Every local tool keeps working without one.",
+ "accountProfile": "Profile",
+ "accountEmailUnverified": "E-mail not verified",
+ "accountResendVerification": "Resend verification e-mail",
+ "accountVerificationSent": "Verification e-mail sent",
+ "accountSubscription": "Subscription",
+ "accountPlanPro": "PDF NOVA Pro",
+ "accountPlanFree": "Free plan",
+ "accountProFromAccount": "Pro restored from your account",
+ "accountManage": "Manage",
+ "accountCloudDrives": "Connected cloud drives",
+ "accountSync": "Sync",
+ "accountSyncBody": "End-to-end encrypted Vault Sync",
+ "accountSecurity": "Security",
+ "accountSignOut": "Sign out",
+ "accountSignedOut": "Signed out. Local tools keep working.",
+ "accountEmail": "E-mail",
+ "accountPassword": "Password",
+ "accountName": "Name (optional)",
+ "accountShowPassword": "Show password",
+ "accountForgotPassword": "Forgot password?",
+ "accountResetSent": "If an account exists for {email}, a reset link is on its way.",
+ "accountOr": "or",
+ "accountContinueGoogle": "Continue with Google",
+ "accountContinueMicrosoft": "Continue with Microsoft",
+ "accountNoAccount": "No account yet? Create one",
+ "accountHaveAccount": "Already have an account? Sign in",
+ "accountCreated": "Account created. Check your inbox to verify your e-mail.",
+ "accountPasswordRule": "At least 8 characters",
+ "accountEmailInvalidField": "Enter a valid e-mail address",
+ "accountErrWrongPassword": "Wrong e-mail or password.",
+ "accountErrEmailInUse": "An account already exists for this e-mail.",
+ "accountErrWeakPassword": "This password is too weak. Use at least 8 characters.",
+ "accountErrInvalidEmail": "This e-mail address isn’t valid.",
+ "accountErrNetwork": "No connection. Check your network and try again.",
+ "accountErrCancelled": "Sign-in cancelled.",
+ "accountErrExpired": "Authentication expired. Sign in again to continue.",
+ "accountErrNotEnabled": "Not enabled for this app.",
+ "accountErrDifferentProvider": "This e-mail already uses another sign-in method. Sign in with that one first.",
+ "accountErrTooMany": "Too many attempts. Try again later.",
+ "accountErrUnknown": "Something went wrong. Try again.",
+ "accountChangePassword": "Change password",
+ "accountChangePasswordBody": "Also signs you out on your other devices.",
+ "accountCurrentPassword": "Current password",
+ "accountNewPassword": "New password",
+ "accountPasswordChanged": "Password changed",
+ "accountSendReset": "Send password reset e-mail",
+ "accountDelete": "Delete account",
+ "accountDeleteBody": "Deletes your PDF NOVA account and the settings synced with it. Files on this device and your Play purchases are kept.",
+ "accountDeleteReauth": "You’ll be asked to sign in again to confirm.",
+ "accountDeleted": "Account deleted",
+ "accountSigningIn": "Signing in…",
+ "accountServerUnreachable": "Couldn’t reach the PDF NOVA server. Your account still works on this device.",
+ "accountSignInRequired": "Sign in to use this.",
+ "@accountResetSent": {
+  "placeholders": {
+   "email": {
+    "type": "String"
+   }
+  }
+ },
+ "vaultSignedOut": "Sign in required",
+ "vaultSignInTitle": "Sign in to use Vault Sync",
+ "vaultSignInBody": "Vault Sync runs on your PDF NOVA account. Documents are encrypted on this device before upload, and the files on this device stay where they are.",
+ "vaultWrongAccount": "This vault belongs to another PDF NOVA account. Sign in with that account, or turn Vault Sync off on this device.",
+ "vaultLimitReached": "This account already has 3 vaults. Delete one from a device that uses it, then try again.",
+ "vaultPausedOffline": "Offline mode is on: Vault Sync is paused and your changes wait on this device.",
+ "accountEditName": "Edit name",
+ "accountNameSaved": "Name updated",
+ "accountDeleteLocal": "On this device, Vault Sync is turned off and connected cloud drives are disconnected. Your documents stay on this device.",
+ "cloudErrTimeout": "The drive didn’t answer in time. Check your connection and try again.",
+ "editLongPressMore": "Long-press to select more",
+ "toolStalled": "This was taking too long, so it was stopped. Your original file is unchanged. Try again, or with fewer pages.",
+ "scanPartlySearchableTitle": "Some pages aren't searchable",
+ "scanOcrPartly": "The text read on page {pages} could not be checked (handwriting, for example), so it was left out. The other pages are searchable.",
+ "@scanOcrPartly": {
+  "description": "Scan saved: some pages got no text layer. pages = page numbers, e.g. \"3\" or \"2, 5\"",
+  "placeholders": {
+   "pages": {
+    "type": "String"
    }
   }
  }

@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:pdf/pdf.dart' show PdfPageFormat;
 import 'package:pdf/widgets.dart' as pw;
-import 'package:paperly/core/pdf/sf_ops.dart';
+import 'package:pdf_nova/core/pdf/sf_ops.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sf;
 
 Future<Uint8List> threePages() async {
@@ -52,7 +52,7 @@ void main() {
     final out = await editLinks(
       await threePages(),
       add: const [
-        NewLink(0, Rect.fromLTWH(50, 50, 120, 20), uri: 'https://paperly.app'),
+        NewLink(0, Rect.fromLTWH(50, 50, 120, 20), uri: 'https://pdfnova.app'),
         NewLink(0, Rect.fromLTWH(50, 90, 120, 20), toPage: 2),
       ],
     );
@@ -61,7 +61,7 @@ void main() {
     expect(annots.count, 2);
     final kinds = [for (var i = 0; i < annots.count; i++) annots[i]];
     // A saved web link reads back as a PdfTextWebLink.
-    expect(kinds.whereType<sf.PdfTextWebLink>().single.url, 'https://paperly.app');
+    expect(kinds.whereType<sf.PdfTextWebLink>().single.url, 'https://pdfnova.app');
     expect(doc.pages.indexOf(kinds.whereType<sf.PdfDocumentLinkAnnotation>().single.destination!.page), 2);
     doc.dispose();
   });

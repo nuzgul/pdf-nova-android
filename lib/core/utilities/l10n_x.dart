@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 import '../../l10n/generated/app_localizations.dart';
-import '../errors/paperly_failure.dart';
+import '../errors/pdf_nova_failure.dart';
 import '../files/document_repository.dart';
 
 extension L10nX on BuildContext {

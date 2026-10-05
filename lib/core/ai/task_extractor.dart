@@ -140,3 +140,36 @@ final _relativeDeadline = RegExp(
 );
 
 String? deadlineIn(String s) => DocumentAnalyzer.dateRe.firstMatch(s)?.group(0) ?? _relativeDeadline.firstMatch(s)?.group(0)?.trim();
+
+const _monthPrefixes = {
+  'juin': 6, 'juil': 7, // before the three-letter prefixes: "jui…" is both
+  'jan': 1, 'ene': 1, 'gen': 1, 'feb': 2, 'fév': 2, 'fev': 2, 'mar': 3, 'mär': 3, 'apr': 4, 'avr': 4, 'abr': 4,
+  'may': 5, 'mai': 5, 'mag': 5, 'jun': 6, 'giu': 6, 'jul': 7, 'lug': 7, 'aug': 8, 'aoû': 8, 'aou': 8, 'ago': 8,
+  'sep': 9, 'set': 9, 'oct': 10, 'okt': 10, 'ott': 10, 'nov': 11, 'dec': 12, 'déc': 12, 'dic': 12, 'dez': 12,
+};
+
+/// The calendar date in a deadline written as [DocumentAnalyzer.dateRe] finds it ("2026-10-28", "28/10/2026",
+/// "28 octobre 2026", "October 28, 2026"), or null (relative periods like "within 10 days" have no date).
+/// Numeric dates are read day first unless only month first is valid.
+DateTime? parseDeadlineDate(String? text) {
+  final m = text == null ? null : DocumentAnalyzer.dateRe.firstMatch(text);
+  if (m == null) return null;
+  final s = m.group(0)!.toLowerCase();
+  DateTime? valid(int y, int mo, int d) {
+    if (y < 100) y += 2000;
+    final dt = DateTime(y, mo, d);
+    return mo >= 1 && mo <= 12 && dt.month == mo && dt.day == d ? dt : null;
+  }
+
+  if (RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(s)) return DateTime.tryParse(s);
+  final num = RegExp(r'^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2,4})$').firstMatch(s);
+  if (num != null) {
+    final (a, b, y) = (int.parse(num.group(1)!), int.parse(num.group(2)!), int.parse(num.group(3)!));
+    return valid(y, b, a) ?? valid(y, a, b);
+  }
+  final month = _monthPrefixes.entries.where((e) => RegExp('(^|[^a-zéûä])${e.key}').hasMatch(s)).firstOrNull?.value;
+  final numbers = RegExp(r'\d+').allMatches(s).map((x) => int.parse(x.group(0)!)).toList();
+  if (month == null || numbers.length < 2) return null;
+  final (day, year) = numbers.first > 31 ? (numbers.last, numbers.first) : (numbers.first, numbers.last);
+  return valid(year, month, day);
+}

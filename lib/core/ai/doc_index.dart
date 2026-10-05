@@ -142,3 +142,64 @@ class AiCorpus {
   bool get isEmpty => index.isEmpty;
   int pageCount(int doc) => pageTexts[doc].length;
 }
+
+/// Page texts and corpora (passages + BM25 index) per document version, so a second AI tool on the same document
+/// (Summarize, then Ask, Study, Translate…) neither extracts, OCRs nor indexes it again. Keys are given by the caller
+/// and must change when the document does (path + size + modification time + OCR language).
+class CorpusCache {
+  // ponytail: session-only LRUs; a few MB of text at most.
+  final _texts = <String, List<String>>{}; // insertion-ordered: least recently used first
+  final _corpora = <String, AiCorpus>{};
+  int reads = 0, indexed = 0;
+
+  static V? _touch<V>(Map<String, V> m, String key) {
+    final v = m.remove(key);
+    if (v != null) m[key] = v;
+    return v;
+  }
+
+  static void _bound<V>(Map<String, V> m, int max) {
+    while (m.length > max) {
+      m.remove(m.keys.first);
+    }
+  }
+
+  /// The page texts of the document version [key], read with [read] only the first time.
+  Future<List<String>> texts(String key, Future<List<String>> Function() read) async {
+    final hit = _touch(_texts, key);
+    if (hit != null) return hit;
+    reads++;
+    final t = await read();
+    _texts[key] = t;
+    _bound(_texts, 12);
+    return t;
+  }
+
+  /// The corpus of these documents (one key per document, in order), indexed once.
+  AiCorpus corpus(List<String> keys, List<String> names, List<List<String>> pageTexts) {
+    final key = [...keys, '|', ...names].join('\u0000');
+    final hit = _touch(_corpora, key);
+    if (hit != null) return hit;
+    indexed++;
+    final c = AiCorpus(names, pageTexts);
+    _corpora[key] = c;
+    _bound(_corpora, 6);
+    return c;
+  }
+}
+
+/// Find dates (on-device, no AI): numeric, ISO and written dates in English and French.
+final dateRe = RegExp(
+  r'\b(\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc)[a-zé]*\.? \d{4}|(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2},? \d{4})\b',
+  caseSensitive: false,
+);
+
+/// Find amounts (on-device, no AI): a number with a currency sign or code before (€ 12, EUR 4,850.00) or after it
+/// (12 €, 4 850 EUR); a code followed by a number belongs to that number ("2027 EUR 4,850" is EUR 4,850).
+final amountRe = RegExp(r'(?:[$€£]\s?\d[\d,. ]*\d|\b(?:EUR|USD|GBP|CHF|CAD|TND|MAD|DZD|AED|SAR)\s?\d[\d,. ]*\d|\d[\d,. ]*\d\s?(?:€|EUR|USD|TND|DT|MAD|GBP|\$)(?!\s?\d))');
+
+/// Every match of [re] in [corpus] with its document and 0-based page (at most [max]).
+List<({int doc, int page, String text})> findInCorpus(AiCorpus corpus, RegExp re, {int max = 40}) => [
+  for (final p in corpus.passages)
+    for (final m in re.allMatches(p.text)) (doc: p.doc, page: p.page, text: m.group(0)!.trim()),
+].take(max).toList();

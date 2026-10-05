@@ -9,17 +9,17 @@ import 'tokens.dart';
 /// Top-bar "✦ UPGRADE" pill: stars twinkle around it all the time; every 2–3.5 s a burst of stars flies out,
 /// a light shimmer sweeps across the pill and the ✦ spins. The layout never moves. Nothing animates with reduced
 /// motion, and offstage shell tabs (muted tickers) skip their bursts.
-class PaperlyUpgradeCta extends StatefulWidget {
-  const PaperlyUpgradeCta({super.key, required this.label, required this.semanticLabel, required this.onPressed});
+class PdfNovaUpgradeCta extends StatefulWidget {
+  const PdfNovaUpgradeCta({super.key, required this.label, required this.semanticLabel, required this.onPressed});
   final String label;
   final String semanticLabel;
   final VoidCallback onPressed;
 
   @override
-  State<PaperlyUpgradeCta> createState() => _PaperlyUpgradeCtaState();
+  State<PdfNovaUpgradeCta> createState() => _PdfNovaUpgradeCtaState();
 }
 
-class _PaperlyUpgradeCtaState extends State<PaperlyUpgradeCta> with TickerProviderStateMixin {
+class _PdfNovaUpgradeCtaState extends State<PdfNovaUpgradeCta> with TickerProviderStateMixin {
   late final _twinkle = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
   late final _burst = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200));
   final _rng = Random();
@@ -66,7 +66,7 @@ class _PaperlyUpgradeCtaState extends State<PaperlyUpgradeCta> with TickerProvid
     final c = context.pc;
     final pill = DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [c.brandStrong, c.iris]),
+        gradient: LinearGradient(colors: [c.brandStrong, c.brandDeep]),
         borderRadius: BorderRadius.circular(999),
         boxShadow: [BoxShadow(color: c.brand.withValues(alpha: .3), blurRadius: 12, offset: const Offset(0, 3))],
       ),

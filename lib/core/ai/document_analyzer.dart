@@ -143,7 +143,7 @@ class DocumentAnalyzer {
   // ------------------------------------------------------------------------------------------------ fields
 
   static final dateRe = RegExp(
-    r'\b(\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|fév|fev|mar|apr|avr|may|mai|jun|juin|jul|juil|aug|aoû|sep|oct|nov|dec|déc|ene|abr|ago|dic|gen|giu|lug|ott|dez|mär|okt)[a-zéûä]*\.?,?\s+\d{4}|(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4})\b',
+    r'\b(\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|fév|fev|mar|apr|avr|may|mai|jun|juin|jul|juil|aug|aoû|sep|oct|nov|dec|déc|ene|abr|ago|dic|gen|mag|giu|lug|set|ott|dez|mär|okt)[a-zéûä]*\.?,?\s+\d{4}|(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4})\b',
     caseSensitive: false,
   );
   static final amountRe = RegExp(r'(?:[$€£]\s?\d[\d,. ]*\d(?:[.,]\d{1,2})?|\d[\d,. ]*\d\s?(?:€|EUR|USD|TND|DT|MAD|GBP|CHF|CAD|\$|د\.ت))');

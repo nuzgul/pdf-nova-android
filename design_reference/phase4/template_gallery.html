@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "tertiary": "#005338", "outline-variant": "#c7c4d8", "on-primary-fixed-variant": "#3323cc", "surface-dim": "#d2d9f4", "secondary-fixed-dim": "#c3c0ff", "tertiary-container": "#006e4c", "secondary": "#4e45d5", "surface-container-highest": "#dae2fd", "surface-container-high": "#e2e7ff", "secondary-fixed": "#e3dfff", "tertiary-fixed-dim": "#68dba9", "primary-fixed-dim": "#c3c0ff", "on-surface-variant": "#464555", "on-primary": "#ffffff", "surface-bright": "#faf8ff", "surface-container": "#eaedff", "inverse-surface": "#283044", "secondary-container": "#6860ef", "on-surface": "#131b2e", "on-background": "#131b2e", "on-primary-fixed": "#0f0069", "outline": "#777587", "error": "#ba1a1a", "on-secondary-container": "#fffbff", "surface": "#faf8ff", "on-tertiary-fixed-variant": "#005137", "on-secondary": "#ffffff", "primary-container": "#4f46e5", "on-tertiary": "#ffffff", "error-container": "#ffdad6", "surface-container-low": "#f2f3ff", "on-error": "#ffffff", "surface-tint": "#4d44e3", "primary-fixed": "#e2dfff", "surface-container-lowest": "#ffffff", "inverse-primary": "#c3c0ff", "surface-variant": "#dae2fd", "on-error-container": "#93000a", "inverse-on-surface": "#eef0ff", "on-tertiary-container": "#7df1bd", "on-secondary-fixed": "#100069", "background": "#faf8ff", "on-primary-container": "#dad7ff", "on-tertiary-fixed": "#002114", "primary": "#3525cd", "on-secondary-fixed-variant": "#372abf", "tertiary-fixed": "#85f8c4" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-lg": "1rem", "space-md": "0.75rem", "gutter-tablet": "1.5rem", "space-sm": "0.5rem", "space-2xl": "2rem", "margin": "1rem", "margin-desktop": "2rem", "gutter": "1rem", "margin-tablet": "1.5rem", "gutter-desktop": "1.5rem", "space-xl": "1.5rem", "space-2xs": "0.25rem", "space-xs": "0.375rem" }, fontFamily: { "headline-lg": ["Inter"], "body-sm": ["Inter"], "headline-sm": ["Inter"], "label-sm": ["Inter"], "title-md": ["Inter"], "body-lg": ["Inter"], "headline-xl": ["Inter"], "title-sm": ["Inter"], "headline-xl-mobile": ["Inter"], "body-md": ["Inter"], "section-header": ["Inter"], "label-md": ["Inter"], "headline-md": ["Inter"] }, fontSize: { "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0", "fontWeight": "400" }], "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400" }], "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "title-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0", "fontWeight": "600" }], "headline-xl-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "21px", "letterSpacing": "0", "fontWeight": "400" }], "section-header": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }], "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "500" }], "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "600" }] } } } };</script><style>@layer base { html, body { width: 100%; margin: 0; padding: 0; } body { -webkit-tap-highlight-color: transparent; } .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); } .pt-safe { padding-top: env(safe-area-inset-top, 0px); } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface font-body-md antialiased min-h-screen flex flex-col"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-14 px-gutter flex items-center justify-between"><div class="flex items-center gap-space-xs min-w-0"><button aria-label="Go back" class="w-11 h-11 -ml-space-2xs flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[22px]">arrow_back_ios_new</span></button><img alt="Brand logo. - Primary color: #4f46e5
+- Font: inter
+- Mode: light
+- Roundness: rounded-md
+" class="h-6 w-auto object-contain flex-shrink-0" src="https://lh3.googleusercontent.com/aida/AEtjO1VL3nH8ZOkR9Uhb4QFAIAwKynvxQXfoyAZL-lr3Y1jLjjrS07zTFBDA3PNc9nSdzuCh80dDGs2s_75XoC-eLj5gPZ6vLIpmOwG7-8vhFNuerh3zwgn5t3qLXu6U8f6td8JyLMDc3TKhvZIyCbA8pGqDlYO8qJG7UPXvNDKRMpB0opEIluPRwC4Zp0ZRvUqysk8Ah3gpACRDP6oAKIYDQdpC87xeyiTDLtEOt8RyjwU9KaD4iLI_cYC8dA"/><h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight truncate">Document Viewer</h1></div><div class="flex items-center gap-space-2xs flex-shrink-0"><button aria-label="More actions" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">more_vert</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0 shadow-sm"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-14 pb-safe bg-surface"><div class="flex flex-col w-full px-gutter pb-space-2xl space-y-space-lg">
+<!-- Intro & Live Search -->
+<div class="space-y-space-md pt-space-xs">
+<div class="bg-surface-container-low rounded-xl p-space-md shadow-sm">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-section-header text-section-header uppercase tracking-wider text-primary">Document Templates</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-2xs leading-relaxed">
+            Start with beautifully typeset, print-ready templates designed for pristine physical and digital export.
+          </p>
+</div>
+<div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center flex-shrink-0 text-primary">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">auto_stories</span>
+</div>
+</div>
+</div>
+<!-- Search & Filter Bar -->
+<div class="flex items-center gap-space-xs">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
+<input class="w-full h-11 pl-10 pr-4 bg-surface-container-lowest rounded-xl font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none shadow-sm" id="templateSearch" oninput="handleSearch(this.value)" placeholder="Search templates, formats, styles..." type="search"/>
+</div>
+<button aria-label="Filter documents" class="h-11 px-3 bg-surface-container-lowest rounded-xl flex items-center justify-center text-on-surface shadow-sm active:bg-surface-container transition-colors" id="toggleFilterBtn" type="button">
+<span class="material-symbols-outlined text-[20px] text-primary">tune</span>
+</button>
+</div>
+</div>
+<!-- Horizontal Scrolling Category Chips -->
+<div class="-mx-gutter px-gutter overflow-x-auto no-scrollbar flex items-center gap-space-xs py-space-2xs" role="tablist">
+<button class="cat-chip h-8 px-space-md rounded-full font-label-md text-label-md flex-shrink-0 transition-all bg-primary text-on-primary shadow-sm" data-category="all" onclick="filterCategory('all', this)">
+      All
+    </button>
+<button class="cat-chip h-8 px-space-md rounded-full font-label-md text-label-md flex-shrink-0 transition-all bg-surface-container-lowest text-on-surface-variant shadow-sm hover:text-on-surface" data-category="free" onclick="filterCategory('free', this)">
+      Free
+    </button>
+<button class="cat-chip h-8 px-space-md rounded-full font-label-md text-label-md flex-shrink-0 transition-all bg-surface-container-lowest text-on-surface-variant shadow-sm hover:text-on-surface" data-category="invoices" onclick="filterCategory('invoices', this)">
+      Invoices
+    </button>
+<button class="cat-chip h-8 px-space-md rounded-full font-label-md text-label-md flex-shrink-0 transition-all bg-surface-container-lowest text-on-surface-variant shadow-sm hover:text-on-surface" data-category="resume" onclick="filterCategory('resume', this)">
+      CV / Resume
+    </button>
+<button class="cat-chip h-8 px-space-md rounded-full font-label-md text-label-md flex-shrink-0 transition-all bg-surface-container-lowest text-on-surface-variant shadow-sm hover:text-on-surface" data-category="planners" onclick="filterCategory('planners', this)">
+      Planners
+    </button>
+<button class="cat-chip h-8 px-space-md rounded-full font-label-md text-label-md flex-shrink-0 transition-all bg-surface-container-lowest text-on-surface-variant shadow-sm hover:text-on-surface" data-category="reports" onclick="filterCategory('reports', this)">
+      Reports
+    </button>
+<button class="cat-chip h-8 px-space-md rounded-full font-label-md text-label-md flex-shrink-0 transition-all bg-surface-container-lowest text-on-surface-variant shadow-sm hover:text-on-surface" data-category="letters" onclick="filterCategory('letters', this)">
+      Letters
+    </button>
+<button class="cat-chip h-8 px-space-md rounded-full font-label-md text-label-md flex-shrink-0 transition-all bg-surface-container-lowest text-on-surface-variant shadow-sm hover:text-on-surface" data-category="meeting" onclick="filterCategory('meeting', this)">
+      Meeting Notes
+    </button>
+<button class="cat-chip h-8 px-space-md rounded-full font-label-md text-label-md flex-shrink-0 transition-all bg-surface-container-lowest text-on-surface-variant shadow-sm hover:text-on-surface" data-category="checklists" onclick="filterCategory('checklists', this)">
+      Checklists
+    </button>
+</div>
+<!-- Document Template Showcase (2-column A4 grid) -->
+<div class="grid grid-cols-2 gap-space-md" id="templateGrid">
+<!-- Card 1: Basic Invoice -->
+<div class="template-card flex flex-col bg-surface-container-lowest rounded-xl p-space-xs shadow-sm active:scale-[0.98] transition-all cursor-pointer group" data-category="invoices free" data-title="Basic Invoice" onclick="openPreviewModal('Basic Invoice', 'Invoices', 'Free', '1 Page', 'Ideal for standard itemized billings, service contractors, and small business invoicing.')">
+<!-- A4 Document Canvas Preview -->
+<div class="relative w-full aspect-[1/1.414] bg-surface-container-low rounded-lg p-2.5 overflow-hidden flex flex-col justify-between group-hover:bg-surface-container transition-colors">
+<!-- Mock Paper Sheet -->
+<div class="w-full h-full bg-surface-container-lowest rounded-sm shadow-sm p-2 flex flex-col justify-between">
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<span class="w-7 h-1.5 bg-primary/70 rounded-full"></span>
+<span class="w-5 h-1 bg-outline-variant rounded-full"></span>
+</div>
+<div class="w-12 h-1 bg-on-surface-variant/40 rounded-full"></div>
+<!-- Tabular mock rows -->
+<div class="space-y-1 pt-2">
+<div class="h-1 w-full bg-surface-container-high rounded"></div>
+<div class="flex justify-between items-center py-0.5">
+<span class="h-0.5 w-10 bg-outline-variant rounded"></span>
+<span class="h-0.5 w-3 bg-outline-variant rounded"></span>
+</div>
+<div class="flex justify-between items-center py-0.5">
+<span class="h-0.5 w-8 bg-outline-variant rounded"></span>
+<span class="h-0.5 w-3 bg-outline-variant rounded"></span>
+</div>
+<div class="flex justify-between items-center py-0.5">
+<span class="h-0.5 w-12 bg-outline-variant rounded"></span>
+<span class="h-0.5 w-4 bg-outline-variant rounded"></span>
+</div>
+</div>
+</div>
+<div class="pt-2 flex justify-between items-end border-t border-surface-container">
+<span class="w-6 h-1 bg-outline-variant rounded"></span>
+<span class="w-8 h-1.5 bg-primary rounded"></span>
+</div>
+</div>
+<!-- Overlays -->
+<div class="absolute top-3 right-3">
+<span class="bg-tertiary-fixed text-tertiary font-label-sm text-label-sm px-1.5 py-0.5 rounded shadow-sm font-semibold tracking-wide">FREE</span>
+</div>
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/5 flex items-center justify-center transition-colors">
+<span class="opacity-0 group-hover:opacity-100 bg-surface-container-lowest/90 backdrop-blur-sm text-primary font-label-sm text-label-sm px-2 py-1 rounded-full shadow-sm transition-opacity flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">visibility</span> Preview
+          </span>
+</div>
+</div>
+<!-- Card Details -->
+<div class="pt-2 px-1 pb-1">
+<h3 class="font-title-sm text-title-sm text-on-surface truncate">Basic Invoice</h3>
+<div class="flex items-center justify-between mt-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Invoices</span>
+<span class="font-label-sm text-label-sm text-outline flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px]">description</span> 1 Page
+          </span>
+</div>
+</div>
+</div>
+<!-- Card 2: Modern Pro Invoice -->
+<div class="template-card flex flex-col bg-surface-container-lowest rounded-xl p-space-xs shadow-sm active:scale-[0.98] transition-all cursor-pointer group" data-category="invoices" data-title="Modern Pro Invoice" onclick="openPreviewModal('Modern Pro Invoice', 'Invoices', 'Pro', '1 Page', 'High-end brand billing format with corporate ledger aesthetics and payment QR placeholder.')">
+<!-- A4 Document Canvas Preview -->
+<div class="relative w-full aspect-[1/1.414] bg-surface-container-low rounded-lg p-2.5 overflow-hidden flex flex-col justify-between group-hover:bg-surface-container transition-colors">
+<!-- Mock Paper Sheet with brand bar -->
+<div class="w-full h-full bg-surface-container-lowest rounded-sm shadow-sm p-2 flex flex-col justify-between overflow-hidden relative">
+<div class="absolute top-0 left-0 right-0 h-1.5 bg-primary"></div>
+<div class="space-y-1.5 pt-1">
+<div class="flex justify-between items-start">
+<div class="space-y-1">
+<span class="w-8 h-2 bg-on-surface/80 rounded-sm block"></span>
+<span class="w-12 h-1 bg-outline-variant rounded block"></span>
+</div>
+<div class="w-4 h-4 bg-surface-container-high rounded flex items-center justify-center">
+<span class="w-2 h-2 bg-primary rounded-xs"></span>
+</div>
+</div>
+<!-- Dual column ledger -->
+<div class="grid grid-cols-2 gap-1 pt-2">
+<div class="h-3 bg-surface-container rounded-xs"></div>
+<div class="h-3 bg-surface-container rounded-xs"></div>
+</div>
+<div class="space-y-1 pt-1">
+<div class="h-0.5 w-full bg-outline-variant"></div>
+<div class="h-0.5 w-full bg-outline-variant"></div>
+<div class="h-0.5 w-4/5 bg-outline-variant"></div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<div class="w-4 h-4 rounded bg-surface-container-high"></div>
+<div class="w-10 h-2 bg-primary rounded-xs"></div>
+</div>
+</div>
+<!-- Overlays -->
+<div class="absolute top-3 right-3">
+<span class="bg-primary text-on-primary font-label-sm text-label-sm px-1.5 py-0.5 rounded shadow-sm font-semibold tracking-wide flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[10px]" style="font-variation-settings: 'FILL' 1;">star</span> PRO
+          </span>
+</div>
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/5 flex items-center justify-center transition-colors">
+<span class="opacity-0 group-hover:opacity-100 bg-surface-container-lowest/90 backdrop-blur-sm text-primary font-label-sm text-label-sm px-2 py-1 rounded-full shadow-sm transition-opacity flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">visibility</span> Preview
+          </span>
+</div>
+</div>
+<!-- Card Details -->
+<div class="pt-2 px-1 pb-1">
+<h3 class="font-title-sm text-title-sm text-on-surface truncate">Modern Pro Invoice</h3>
+<div class="flex items-center justify-between mt-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Invoices</span>
+<span class="font-label-sm text-label-sm text-outline flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px]">description</span> 1 Page
+          </span>
+</div>
+</div>
+</div>
+<!-- Card 3: Simple Resume -->
+<div class="template-card flex flex-col bg-surface-container-lowest rounded-xl p-space-xs shadow-sm active:scale-[0.98] transition-all cursor-pointer group" data-category="resume free" data-title="Simple Resume" onclick="openPreviewModal('Simple Resume', 'CV / Resume', 'Free', '1 Page', 'Clean, ATS-friendly single-column resume with standard typographic hierarchy.')">
+<!-- A4 Document Canvas Preview -->
+<div class="relative w-full aspect-[1/1.414] bg-surface-container-low rounded-lg p-2.5 overflow-hidden flex flex-col justify-between group-hover:bg-surface-container transition-colors">
+<div class="w-full h-full bg-surface-container-lowest rounded-sm shadow-sm p-2 flex flex-col justify-between">
+<div class="space-y-1.5">
+<!-- Center Header -->
+<div class="flex flex-col items-center space-y-0.5">
+<span class="w-10 h-1.5 bg-on-surface rounded"></span>
+<span class="w-14 h-0.5 bg-outline-variant rounded"></span>
+</div>
+<!-- Timeline blocks -->
+<div class="space-y-1 pt-1.5">
+<span class="w-8 h-1 bg-primary/60 rounded block"></span>
+<div class="h-0.5 w-full bg-outline-variant"></div>
+<div class="h-0.5 w-5/6 bg-outline-variant"></div>
+</div>
+<div class="space-y-1 pt-1">
+<span class="w-8 h-1 bg-primary/60 rounded block"></span>
+<div class="h-0.5 w-full bg-outline-variant"></div>
+<div class="h-0.5 w-4/6 bg-outline-variant"></div>
+</div>
+</div>
+<div class="flex gap-1 pt-2">
+<span class="h-1 flex-1 bg-surface-container-highest rounded-full"></span>
+<span class="h-1 flex-1 bg-surface-container-highest rounded-full"></span>
+<span class="h-1 flex-1 bg-surface-container-highest rounded-full"></span>
+</div>
+</div>
+<!-- Overlays -->
+<div class="absolute top-3 right-3">
+<span class="bg-tertiary-fixed text-tertiary font-label-sm text-label-sm px-1.5 py-0.5 rounded shadow-sm font-semibold tracking-wide">FREE</span>
+</div>
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/5 flex items-center justify-center transition-colors">
+<span class="opacity-0 group-hover:opacity-100 bg-surface-container-lowest/90 backdrop-blur-sm text-primary font-label-sm text-label-sm px-2 py-1 rounded-full shadow-sm transition-opacity flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">visibility</span> Preview
+          </span>
+</div>
+</div>
+<!-- Card Details -->
+<div class="pt-2 px-1 pb-1">
+<h3 class="font-title-sm text-title-sm text-on-surface truncate">Simple Resume</h3>
+<div class="flex items-center justify-between mt-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant">CV / Resume</span>
+<span class="font-label-sm text-label-sm text-outline flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px]">description</span> 1 Page
+          </span>
+</div>
+</div>
+</div>
+<!-- Card 4: Executive Resume -->
+<div class="template-card flex flex-col bg-surface-container-lowest rounded-xl p-space-xs shadow-sm active:scale-[0.98] transition-all cursor-pointer group" data-category="resume" data-title="Executive Resume" onclick="openPreviewModal('Executive Resume', 'CV / Resume', 'Pro', '2 Pages', 'Sophisticated two-column format designed for senior leadership, tech leads, and directors.')">
+<!-- A4 Document Canvas Preview -->
+<div class="relative w-full aspect-[1/1.414] bg-surface-container-low rounded-lg p-2.5 overflow-hidden flex flex-col justify-between group-hover:bg-surface-container transition-colors">
+<div class="w-full h-full bg-surface-container-lowest rounded-sm shadow-sm flex overflow-hidden">
+<!-- Sidebar -->
+<div class="w-1/3 bg-surface-container p-1.5 space-y-1">
+<div class="w-4 h-4 rounded-full bg-primary/30 mx-auto"></div>
+<div class="w-full h-0.5 bg-outline-variant"></div>
+<div class="w-3/4 h-0.5 bg-outline-variant"></div>
+<div class="pt-2 space-y-0.5">
+<div class="w-full h-1 bg-primary/50 rounded"></div>
+<div class="w-full h-0.5 bg-outline-variant"></div>
+<div class="w-2/3 h-0.5 bg-outline-variant"></div>
+</div>
+</div>
+<!-- Body -->
+<div class="w-2/3 p-2 space-y-1.5">
+<div class="w-10 h-1.5 bg-on-surface rounded"></div>
+<div class="w-8 h-1 bg-outline-variant rounded"></div>
+<div class="space-y-0.5 pt-1">
+<div class="w-full h-0.5 bg-outline-variant"></div>
+<div class="w-full h-0.5 bg-outline-variant"></div>
+<div class="w-4/5 h-0.5 bg-outline-variant"></div>
+</div>
+<div class="space-y-0.5 pt-1">
+<div class="w-full h-0.5 bg-outline-variant"></div>
+<div class="w-3/4 h-0.5 bg-outline-variant"></div>
+</div>
+</div>
+</div>
+<!-- Overlays -->
+<div class="absolute top-3 right-3">
+<span class="bg-primary text-on-primary font-label-sm text-label-sm px-1.5 py-0.5 rounded shadow-sm font-semibold tracking-wide flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[10px]" style="font-variation-settings: 'FILL' 1;">star</span> PRO
+          </span>
+</div>
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/5 flex items-center justify-center transition-colors">
+<span class="opacity-0 group-hover:opacity-100 bg-surface-container-lowest/90 backdrop-blur-sm text-primary font-label-sm text-label-sm px-2 py-1 rounded-full shadow-sm transition-opacity flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">visibility</span> Preview
+          </span>
+</div>
+</div>
+<!-- Card Details -->
+<div class="pt-2 px-1 pb-1">
+<h3 class="font-title-sm text-title-sm text-on-surface truncate">Executive Resume</h3>
+<div class="flex items-center justify-between mt-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant">CV / Resume</span>
+<span class="font-label-sm text-label-sm text-outline flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px]">description</span> 2 Pages
+          </span>
+</div>
+</div>
+</div>
+<!-- Card 5: Weekly Habit Planner -->
+<div class="template-card flex flex-col bg-surface-container-lowest rounded-xl p-space-xs shadow-sm active:scale-[0.98] transition-all cursor-pointer group" data-category="planners free" data-title="Weekly Habit Planner" onclick="openPreviewModal('Weekly Habit Planner', 'Planners', 'Free', '1 Page', 'Minimalist matrix layout with daily tracker boxes, milestone circles, and note space.')">
+<!-- A4 Document Canvas Preview -->
+<div class="relative w-full aspect-[1/1.414] bg-surface-container-low rounded-lg p-2.5 overflow-hidden flex flex-col justify-between group-hover:bg-surface-container transition-colors">
+<div class="w-full h-full bg-surface-container-lowest rounded-sm shadow-sm p-2 flex flex-col justify-between">
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<span class="w-10 h-1.5 bg-primary/80 rounded"></span>
+<span class="w-4 h-1 bg-outline-variant rounded"></span>
+</div>
+<!-- Grid Matrix for habits -->
+<div class="grid grid-cols-7 gap-0.5 pt-1">
+<div class="h-2 bg-surface-container-high rounded-xs"></div>
+<div class="h-2 bg-surface-container-high rounded-xs"></div>
+<div class="h-2 bg-surface-container-high rounded-xs"></div>
+<div class="h-2 bg-surface-container-high rounded-xs"></div>
+<div class="h-2 bg-surface-container-high rounded-xs"></div>
+<div class="h-2 bg-surface-container-high rounded-xs"></div>
+<div class="h-2 bg-surface-container-high rounded-xs"></div>
+</div>
+<div class="space-y-1 pt-1">
+<div class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-xs bg-outline-variant"></span>
+<span class="h-0.5 flex-1 bg-outline-variant"></span>
+</div>
+<div class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-xs bg-primary/40"></span>
+<span class="h-0.5 flex-1 bg-outline-variant"></span>
+</div>
+<div class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-xs bg-outline-variant"></span>
+<span class="h-0.5 flex-1 bg-outline-variant"></span>
+</div>
+</div>
+</div>
+<div class="h-3 w-full bg-surface-container rounded-xs"></div>
+</div>
+<!-- Overlays -->
+<div class="absolute top-3 right-3">
+<span class="bg-tertiary-fixed text-tertiary font-label-sm text-label-sm px-1.5 py-0.5 rounded shadow-sm font-semibold tracking-wide">FREE</span>
+</div>
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/5 flex items-center justify-center transition-colors">
+<span class="opacity-0 group-hover:opacity-100 bg-surface-container-lowest/90 backdrop-blur-sm text-primary font-label-sm text-label-sm px-2 py-1 rounded-full shadow-sm transition-opacity flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">visibility</span> Preview
+          </span>
+</div>
+</div>
+<!-- Card Details -->
+<div class="pt-2 px-1 pb-1">
+<h3 class="font-title-sm text-title-sm text-on-surface truncate">Weekly Habit Planner</h3>
+<div class="flex items-center justify-between mt-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Planners</span>
+<span class="font-label-sm text-label-sm text-outline flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px]">description</span> 1 Page
+          </span>
+</div>
+</div>
+</div>
+<!-- Card 6: Project Sprint Report -->
+<div class="template-card flex flex-col bg-surface-container-lowest rounded-xl p-space-xs shadow-sm active:scale-[0.98] transition-all cursor-pointer group" data-category="reports" data-title="Project Sprint Report" onclick="openPreviewModal('Project Sprint Report', 'Reports', 'Pro', '2 Pages', 'Formal stakeholder sprint review document featuring metric highlights and risk assessments.')">
+<!-- A4 Document Canvas Preview -->
+<div class="relative w-full aspect-[1/1.414] bg-surface-container-low rounded-lg p-2.5 overflow-hidden flex flex-col justify-between group-hover:bg-surface-container transition-colors">
+<div class="w-full h-full bg-surface-container-lowest rounded-sm shadow-sm p-2 flex flex-col justify-between">
+<div class="space-y-1.5">
+<div class="flex justify-between items-center">
+<span class="w-12 h-2 bg-on-surface rounded-xs"></span>
+<span class="w-3 h-3 rounded-full bg-primary/20"></span>
+</div>
+<!-- Executive Summary Callout Box -->
+<div class="p-1 bg-surface-container-high rounded-xs space-y-0.5">
+<div class="w-1/2 h-0.5 bg-primary rounded"></div>
+<div class="w-full h-0.5 bg-outline-variant"></div>
+</div>
+<!-- Metric table -->
+<div class="space-y-0.5 pt-1">
+<div class="h-1.5 w-full bg-surface-container rounded-xs"></div>
+<div class="h-0.5 w-full bg-outline-variant"></div>
+<div class="h-0.5 w-full bg-outline-variant"></div>
+<div class="h-0.5 w-4/5 bg-outline-variant"></div>
+</div>
+</div>
+<div class="flex justify-between items-center pt-1 border-t border-surface-container">
+<span class="w-8 h-1 bg-outline-variant rounded"></span>
+<span class="w-4 h-1 bg-outline-variant rounded"></span>
+</div>
+</div>
+<!-- Overlays -->
+<div class="absolute top-3 right-3">
+<span class="bg-primary text-on-primary font-label-sm text-label-sm px-1.5 py-0.5 rounded shadow-sm font-semibold tracking-wide flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[10px]" style="font-variation-settings: 'FILL' 1;">star</span> PRO
+          </span>
+</div>
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/5 flex items-center justify-center transition-colors">
+<span class="opacity-0 group-hover:opacity-100 bg-surface-container-lowest/90 backdrop-blur-sm text-primary font-label-sm text-label-sm px-2 py-1 rounded-full shadow-sm transition-opacity flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">visibility</span> Preview
+          </span>
+</div>
+</div>
+<!-- Card Details -->
+<div class="pt-2 px-1 pb-1">
+<h3 class="font-title-sm text-title-sm text-on-surface truncate">Project Sprint Report</h3>
+<div class="flex items-center justify-between mt-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Reports</span>
+<span class="font-label-sm text-label-sm text-outline flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px]">description</span> 2 Pages
+          </span>
+</div>
+</div>
+</div>
+</div>
+<!-- Empty Search Results State (Hidden by default) -->
+<div class="hidden flex-col items-center justify-center py-space-2xl text-center space-y-space-sm" id="noResults">
+<div class="w-14 h-14 rounded-full bg-surface-container flex items-center justify-center text-outline">
+<span class="material-symbols-outlined text-[28px]">search_off</span>
+</div>
+<div>
+<h4 class="font-title-md text-title-md text-on-surface">No templates found</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Try another keyword or browse all categories.</p>
+</div>
+<button class="mt-space-xs px-space-md h-9 bg-surface-container text-primary font-label-md text-label-md rounded-xl" onclick="resetFilters()" type="button">
+      Reset Filters
+    </button>
+</div>
+<!-- Persistent Bottom Action: Blank Custom Document -->
+<div class="pt-space-xs">
+<button class="w-full h-12 bg-surface-container-lowest text-on-surface rounded-xl flex items-center justify-between px-space-md shadow-sm active:bg-surface-container transition-colors group" onclick="startBlankDocument()" type="button">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</div>
+<div class="text-left min-w-0">
+<span class="font-title-sm text-title-sm block truncate">Blank Custom Document</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant block truncate">Start with clean canvas and custom grid</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">arrow_forward</span>
+</button>
+</div>
+<!-- Preview Bottom Sheet Modal (Toggled via JS) -->
+<div class="fixed inset-0 z-50 hidden items-end justify-center bg-black/40 backdrop-blur-xs transition-opacity" id="previewModal">
+<div class="w-full max-w-md bg-surface-container-lowest rounded-t-3xl shadow-xl flex flex-col max-h-[751px] overflow-hidden animate-in slide-in-from-bottom duration-200">
+<!-- Sheet Drag Handle -->
+<div class="w-full flex justify-center pt-3 pb-1 cursor-pointer" onclick="closePreviewModal()">
+<span class="w-10 h-1 bg-outline-variant rounded-full"></span>
+</div>
+<!-- Modal Content Header -->
+<div class="px-space-lg pb-space-sm flex items-start justify-between">
+<div>
+<div class="flex items-center gap-space-xs">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider" id="modalCategory">Invoices</span>
+<span class="bg-tertiary-fixed text-tertiary font-label-sm text-label-sm px-1.5 py-0.5 rounded font-semibold" id="modalBadge">FREE</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mt-1" id="modalTitle">Basic Invoice</h2>
+</div>
+<button class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors" onclick="closePreviewModal()" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Scrollable Preview Body -->
+<div class="px-space-lg overflow-y-auto space-y-space-md py-space-xs">
+<div class="w-48 mx-auto aspect-[1/1.414] bg-surface-container-low rounded-xl shadow-md p-3 flex flex-col justify-between">
+<div class="w-full h-full bg-surface-container-lowest rounded-md p-3 shadow-xs space-y-2 flex flex-col justify-between">
+<div class="space-y-2">
+<div class="flex justify-between items-center">
+<div class="w-12 h-2 bg-primary/70 rounded"></div>
+<div class="w-6 h-1 bg-outline-variant rounded"></div>
+</div>
+<div class="h-0.5 w-full bg-surface-container-high"></div>
+<div class="space-y-1">
+<div class="h-1 w-full bg-outline-variant/60 rounded"></div>
+<div class="h-1 w-4/5 bg-outline-variant/60 rounded"></div>
+<div class="h-1 w-3/4 bg-outline-variant/60 rounded"></div>
+</div>
+</div>
+<div class="h-2 w-16 bg-primary rounded self-end"></div>
+</div>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant text-center" id="modalDesc">
+          Ideal for standard itemized billings, service contractors, and small business invoicing.
+        </p>
+<!-- Document specs -->
+<div class="grid grid-cols-3 gap-2 bg-surface-container-low p-space-sm rounded-xl text-center">
+<div>
+<span class="font-label-sm text-label-sm text-outline block">Format</span>
+<span class="font-title-sm text-title-sm text-on-surface">A4 / Letter</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-outline block">Pages</span>
+<span class="font-title-sm text-title-sm text-on-surface" id="modalPages">1 Page</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-outline block">Type</span>
+<span class="font-title-sm text-title-sm text-on-surface">Vector Print</span>
+</div>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="p-space-lg pt-space-md bg-surface-container-lowest border-t border-surface-container flex gap-space-sm">
+<button class="flex-1 h-11 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors" onclick="closePreviewModal()" type="button">
+          Cancel
+        </button>
+<button class="flex-[2] h-11 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-1 shadow-sm active:bg-secondary-container transition-colors" onclick="useTemplate()" type="button">
+<span class="material-symbols-outlined text-[18px]">edit_document</span>
+          Use Template
+        </button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  let currentCategory = 'all';
+
+  function filterCategory(category, el) {
+    currentCategory = category;
+    
+    // Update chip styling
+    document.querySelectorAll('.cat-chip').forEach(chip => {
+      chip.classList.remove('bg-primary', 'text-on-primary');
+      chip.classList.add('bg-surface-container-lowest', 'text-on-surface-variant');
+    });
+    if (el) {
+      el.classList.add('bg-primary', 'text-on-primary');
+      el.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant');
+    }
+
+    applyFiltering();
+  }
+
+  function handleSearch(query) {
+    applyFiltering(query.trim().toLowerCase());
+  }
+
+  function applyFiltering(searchTerm = '') {
+    const q = searchTerm || (document.getElementById('templateSearch')?.value.toLowerCase() || '');
+    const cards = document.querySelectorAll('.template-card');
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+      const catData = card.getAttribute('data-category') || '';
+      const title = card.getAttribute('data-title').toLowerCase();
+
+      const matchesCat = (currentCategory === 'all') || catData.includes(currentCategory);
+      const matchesSearch = !q || title.includes(q) || catData.includes(q);
+
+      if (matchesCat && matchesSearch) {
+        card.style.display = 'flex';
+        visibleCount++;
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    const noResults = document.getElementById('noResults');
+    const grid = document.getElementById('templateGrid');
+    if (visibleCount === 0) {
+      noResults.classList.remove('hidden');
+      noResults.classList.add('flex');
+    } else {
+      noResults.classList.add('hidden');
+      noResults.classList.remove('flex');
+    }
+  }
+
+  function resetFilters() {
+    const searchInput = document.getElementById('templateSearch');
+    if (searchInput) searchInput.value = '';
+    const allChip = document.querySelector('.cat-chip[data-category="all"]');
+    filterCategory('all', allChip);
+  }
+
+  function openPreviewModal(title, category, badge, pages, desc) {
+    document.getElementById('modalTitle').innerText = title;
+    document.getElementById('modalCategory').innerText = category;
+    document.getElementById('modalPages').innerText = pages;
+    document.getElementById('modalDesc').innerText = desc;
+    
+    const badgeEl = document.getElementById('modalBadge');
+    if (badge === 'FREE') {
+      badgeEl.innerText = 'FREE';
+      badgeEl.className = 'bg-tertiary-fixed text-tertiary font-label-sm text-label-sm px-1.5 py-0.5 rounded font-semibold';
+    } else {
+      badgeEl.innerText = 'PRO';
+      badgeEl.className = 'bg-primary text-on-primary font-label-sm text-label-sm px-1.5 py-0.5 rounded font-semibold flex items-center gap-0.5';
+    }
+
+    const modal = document.getElementById('previewModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closePreviewModal() {
+    const modal = document.getElementById('previewModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  function useTemplate() {
+    closePreviewModal();
+    // Feedback interaction
+    const toast = document.createElement('div');
+    toast.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 bg-inverse-surface text-inverse-on-surface px-4 py-2.5 rounded-xl shadow-lg font-label-md text-label-md flex items-center gap-2 z-50 animate-bounce';
+    toast.innerHTML = '<span class="material-symbols-outlined text-[18px] text-tertiary-fixed">check_circle</span> Initializing document editor...';
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2200);
+  }
+
+  function startBlankDocument() {
+    const toast = document.createElement('div');
+    toast.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 bg-inverse-surface text-inverse-on-surface px-4 py-2.5 rounded-xl shadow-lg font-label-md text-label-md flex items-center gap-2 z-50 animate-bounce';
+    toast.innerHTML = '<span class="material-symbols-outlined text-[18px] text-primary-fixed">add_circle</span> Creating empty document...';
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2200);
+  }
+</script></main></body></html>

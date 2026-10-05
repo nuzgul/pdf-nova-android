@@ -1,11 +1,12 @@
 {
-  "name": "paperly-api-worker",
+  "name": "pdf-nova-api-worker",
   "private": true,
   "type": "module",
-  "description": "Paperly API on Cloudflare Workers: Groq (free) + Workers AI fallback. See ../../docs/CLOUD_SETUP.md.",
+  "description": "PDF NOVA API on Cloudflare Workers: Groq (free) + Workers AI fallback. See ../../docs/CLOUD_SETUP.md.",
   "scripts": {
     "deploy": "wrangler deploy",
-    "dev": "wrangler dev"
+    "dev": "wrangler dev",
+    "test": "node --test test/*.test.ts"
   },
   "devDependencies": {
     "wrangler": "^4"

@@ -35,6 +35,10 @@ class ToolDef {
 
   static ToolAvailability _ready() => ToolAvailability.ready;
 
+  /// Marked PRO for free users: the AI Copilot tools (free accounts get a limited AI quota, Pro is unlimited).
+  /// Nothing is locked by this; the free operation limit works as before.
+  bool get pro => badge?.tone == ToolBadgeTone.ai;
+
   ToolDef withQuery(Map<String, String> q) =>
       ToolDef(id: id, category: category, icon: icon, color: color, route: route, input: input, badge: badge, availability: availability, query: {...query, ...q});
 }
@@ -68,6 +72,15 @@ final List<ToolDef> allTools = [
   const ToolDef(id: 'reading_mode', category: ToolCategory.read, icon: Icons.menu_book_outlined, color: _teal, route: '/viewer', query: {'reading': '1'}),
   // CREATE
   ToolDef(
+    id: 'create_pdf',
+    category: ToolCategory.create,
+    icon: Icons.note_add_outlined,
+    color: _violet,
+    route: '/create',
+    input: ToolInput.none,
+    badge: (label: (l) => l.badgeNew, tone: ToolBadgeTone.brand),
+  ),
+  ToolDef(
     id: 'scan',
     category: ToolCategory.create,
     icon: Icons.document_scanner_outlined,
@@ -93,6 +106,7 @@ final List<ToolDef> allTools = [
   const ToolDef(id: 'add_links', category: ToolCategory.edit, icon: Icons.link_rounded, color: _indigo, route: '/add-links'),
   // SIGN
   ToolDef(id: 'sign', category: ToolCategory.sign, icon: Icons.draw_outlined, color: _green, route: '/sign', badge: (label: (l) => l.badgeEsign, tone: ToolBadgeTone.success)),
+  const ToolDef(id: 'cert_sign', category: ToolCategory.sign, icon: Icons.verified_outlined, color: _blue, route: '/cert-sign'),
   const ToolDef(id: 'fill_forms', category: ToolCategory.sign, icon: Icons.edit_note_outlined, color: _teal, route: '/forms'),
   const ToolDef(id: 'create_form', category: ToolCategory.sign, icon: Icons.dynamic_form_outlined, color: _violet, route: '/create-form'),
   // ORGANIZE
@@ -136,7 +150,7 @@ final List<ToolDef> allTools = [
   ),
   // SECURITY
   ToolDef(id: 'protect', category: ToolCategory.security, icon: Icons.lock_outline_rounded, color: _slate, route: '/protect', badge: (label: (l) => l.badgeAes, tone: ToolBadgeTone.brand)),
-  const ToolDef(id: 'unlock', category: ToolCategory.security, icon: Icons.lock_open_outlined, color: _slate, route: '/unlock'),
+  // 'unlock' (password removal, /unlock) is not listed for now: kept inactive until it is reviewed.
   const ToolDef(id: 'redact', category: ToolCategory.security, icon: Icons.format_strikethrough_rounded, color: _red, route: '/redact'),
   const ToolDef(id: 'metadata', category: ToolCategory.security, icon: Icons.policy_outlined, color: _teal, route: '/metadata'),
   // DESIGN
@@ -163,13 +177,13 @@ final List<ToolDef> allTools = [
 const Set<String> implementedTools = {
   'reader', 'reading_mode', //
   'merge', 'split', 'extract_pages', 'organize',
-  'image_to_pdf', 'text_to_pdf', 'pdf_to_jpg', 'pdf_to_png', 'pdf_to_text',
+  'create_pdf', 'image_to_pdf', 'text_to_pdf', 'pdf_to_jpg', 'pdf_to_png', 'pdf_to_text',
   'compress', 'flatten', 'repair',
-  'protect', 'unlock', 'metadata',
+  'protect', 'metadata',
   'watermark', 'page_numbers', 'header_footer', 'stamp',
   'scan', 'high_speed_scan', 'id_scan', 'receipt_scan', 'book_scan',
   'ocr', 'searchable_pdf', 'receipt_extract',
-  'edit_text', 'annotate', 'add_image', 'whiteout', 'sign', 'fill_forms', 'redact',
+  'edit_text', 'annotate', 'add_image', 'whiteout', 'sign', 'cert_sign', 'fill_forms', 'redact',
   'read_aloud', 'compare', 'extract_tables', 'crop_pages', 'web_to_pdf', 'office_to_pdf', 'pdf_to_office',
   'ask_pdf', 'summarize', 'tasks', 'translate', 'study', 'multi_ai', // generative parts say so when Cloud AI isn't configured
   'insert_pages', 'remove_blank', 'grayscale', 'resize_pages', 'extract_images', 'toc', 'letterhead', 'pdfa', //
@@ -210,12 +224,14 @@ String toolTitle(AppLocalizations l, String id) => switch (id) {
   'book_scan' => l.toolBookScan,
   'image_to_pdf' => l.toolImageToPdf,
   'text_to_pdf' => l.toolTextToPdf,
+  'create_pdf' => l.toolCreatePdf,
   'web_to_pdf' => l.toolWebToPdf,
   'edit_text' => l.toolEditText,
   'annotate' => l.toolAnnotate,
   'add_image' => l.toolAddImage,
   'whiteout' => l.toolWhiteout,
   'sign' => l.toolSign,
+  'cert_sign' => l.toolCertSign,
   'fill_forms' => l.toolFillForms,
   'merge' => l.toolMerge,
   'split' => l.toolSplit,
@@ -275,12 +291,14 @@ String toolSubtitle(AppLocalizations l, String id) => switch (id) {
   'book_scan' => l.toolBookScanSub,
   'image_to_pdf' => l.toolImageToPdfSub,
   'text_to_pdf' => l.toolTextToPdfSub,
+  'create_pdf' => l.toolCreatePdfSub,
   'web_to_pdf' => l.toolWebToPdfSub,
   'edit_text' => l.toolEditTextSub,
   'annotate' => l.toolAnnotateSub,
   'add_image' => l.toolAddImageSub,
   'whiteout' => l.toolWhiteoutSub,
   'sign' => l.toolSignSub,
+  'cert_sign' => l.toolCertSignSub,
   'fill_forms' => l.toolFillFormsSub,
   'merge' => l.toolMergeSub,
   'split' => l.toolSplitSub,

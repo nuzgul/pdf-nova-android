@@ -6,7 +6,7 @@ import 'package:image/image.dart' as img;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
-import '../errors/paperly_failure.dart';
+import '../errors/pdf_nova_failure.dart';
 
 enum PaperSize { a4, letter, legal, a5, fitImage }
 
@@ -48,7 +48,7 @@ PdfPageFormat _format(PaperSize s) => switch (s) {
   int maxLongEdgePx = 3000,
 }) {
   var im = img.decodeImage(bytes);
-  if (im == null) throw const PaperlyFailure(FailureKind.unsupportedFile);
+  if (im == null) throw const PdfNovaFailure(FailureKind.unsupportedFile);
   im = img.bakeOrientation(im);
   if (crop != null) {
     final x = (crop.left * im.width).round();

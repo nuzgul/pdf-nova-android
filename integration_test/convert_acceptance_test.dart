@@ -1,14 +1,14 @@
 // Acceptance run for PDF → Office on a device: converts cache/acceptance/source.pdf (e.g. a PDF exported by Word)
 // to converted.docx / converted.pptx / converted.xlsx next to it, for opening in Word / PowerPoint / Excel.
-//   adb push source.pdf /data/local/tmp/ && adb shell run-as com.paperly.mobile sh -c 'mkdir -p cache/acceptance && cp /data/local/tmp/source.pdf cache/acceptance/'
+//   adb push source.pdf /data/local/tmp/ && adb shell run-as com.pdfnova.app sh -c 'mkdir -p cache/acceptance && cp /data/local/tmp/source.pdf cache/acceptance/'
 //   flutter test integration_test/convert_acceptance_test.dart -d <device> --no-uninstall
-//   adb exec-out run-as com.paperly.mobile cat cache/acceptance/converted.docx > converted.docx
+//   adb exec-out run-as com.pdfnova.app cat cache/acceptance/converted.docx > converted.docx
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:paperly/core/conversion/conversion_provider.dart';
-import 'package:paperly/core/conversion/ooxml.dart';
+import 'package:pdf_nova/core/conversion/conversion_provider.dart';
+import 'package:pdf_nova/core/conversion/ooxml.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdfrx/pdfrx.dart';
 

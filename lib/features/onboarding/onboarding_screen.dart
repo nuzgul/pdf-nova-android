@@ -45,7 +45,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               padding: const EdgeInsets.fromLTRB(PSpace.margin, PSpace.sm, PSpace.sm, 0),
               child: Row(
                 children: [
-                  const PaperlyBrandMark(size: 36),
+                  const PdfNovaBrandMark(size: 36),
                   const SizedBox(width: 10),
                   Text(
                     l.appName,
@@ -120,7 +120,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
             Padding(
               padding: const EdgeInsets.all(PSpace.margin),
-              child: PaperlyPrimaryButton(
+              child: PdfNovaPrimaryButton(
                 label: last ? l.onbGetStarted : l.commonNext,
                 trailing: const Icon(Icons.arrow_forward_rounded, color: Colors.white),
                 onPressed: last ? _finish : () => _pages.nextPage(duration: PMotion.slow, curve: PMotion.curve),

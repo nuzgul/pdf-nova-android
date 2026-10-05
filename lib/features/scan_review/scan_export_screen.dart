@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,7 +14,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/analytics/analytics.dart';
 import '../../core/design_system/design_system.dart';
-import '../../core/errors/paperly_failure.dart';
+import '../../core/errors/pdf_nova_failure.dart';
 import '../../core/files/document_repository.dart';
 import '../../core/ocr/ocr_service.dart';
 import '../../core/ocr/searchable_pdf.dart';
@@ -21,6 +22,7 @@ import '../../core/pdf/pdf_tools.dart' show InsertPdf, insertPages, isBlankJpeg;
 import '../../core/providers.dart';
 import '../../core/scanner/business_card.dart';
 import '../../core/scanner/scan_processing.dart';
+import '../../core/settings/app_settings.dart' show ScanQuality;
 import '../../core/utilities/l10n_x.dart';
 import '../ocr/ocr_language.dart';
 import '../scanner/scan_session.dart';
@@ -56,9 +58,10 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
   late final _name = TextEditingController(text: 'Scan ${DateFormat('yyyy-MM-dd HH.mm').format(DateTime.now())}');
   bool _ocr = true;
   late OcrLanguage _lang = ocrLanguageFromSetting(ref.read(settingsProvider).ocrLanguage);
-  bool _idOnePage = true;
+  // Chosen on the scanner (ID layout, blank pages); still adjustable here.
+  late bool _idOnePage = ref.read(scanSessionProvider).idOnePage;
   // Double-sided and batch scans often include the empty back of a one-sided sheet.
-  late bool _removeBlank = {ScanMode.duplex, ScanMode.batch}.contains(ref.read(scanSessionProvider).mode);
+  late bool _removeBlank = ref.read(scanSessionProvider).skipBlank;
 
   @override
   void dispose() {
@@ -69,7 +72,8 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
   Future<ToolOutput> _run(ToolProgress progress) async {
     final recognizing = context.l10n.ocrRecognizing;
     final session = ref.read(scanSessionProvider);
-    final quality = ref.read(settingsProvider).scanQuality;
+    // Batch → High compression archive: the smaller "fast" size whatever the scan-quality setting.
+    final quality = session.assembly == ScanAssembly.compact ? ScanQuality.fast : ref.read(settingsProvider).scanQuality;
     final longEdge = longEdgeFor(quality), dpi = dpiFor(quality);
     final pages = session.pages;
     final total = pages.length + (_ocr ? pages.length : 0) + 1;
@@ -83,7 +87,13 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
       if (_removeBlank && pages.length > 1 && await isBlankJpeg(r.jpeg)) continue;
       processed.add(r);
     }
-    if (processed.isEmpty) throw const PaperlyFailure(FailureKind.noTextFound, detail: 'all blank');
+    if (processed.isEmpty) throw const PdfNovaFailure(FailureKind.noTextFound, detail: 'all blank');
+
+    // Batch → Raw image stack: the processed page pictures themselves, no PDF.
+    if (session.assembly == ScanAssembly.images) {
+      final base = _name.text.trim().isEmpty ? 'Scan' : _name.text.trim();
+      return ToolOutput([for (final (i, pg) in processed.indexed) ToolResultFile(name: '$base ${(i + 1).toString().padLeft(2, '0')}.jpg', sourceType: SourceType.scan, bytes: pg.jpeg)]);
+    }
 
     // 2. Assemble the PDF (page size = image size at the chosen DPI; ID cards at true ID-1 size).
     final idCompose = session.mode == ScanMode.id && _idOnePage && processed.length >= 2;
@@ -95,6 +105,7 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
     var sourceType = SourceType.scan;
     final ocrText = StringBuffer();
     var ocr = _ocr && !idCompose ? _OcrOutcome.noText : _OcrOutcome.off;
+    var unsearchable = <int>[]; // 1-based pages whose text could not be added (partly searchable scan)
     if (_ocr && !idCompose) {
       final work = await ref.read(documentRepositoryProvider).workDir();
       final service = ref.read(ocrServiceProvider);
@@ -105,6 +116,10 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
         await f.writeAsBytes(pg.jpeg);
         try {
           final r = await service.recognize(f.path, _lang);
+          if (kDebugMode)
+            debugPrint(
+              '[scan] OCR page ${i + 1}: ${r.engine}/${r.language}, ${r.lines.length} lines, ${r.charCount} chars, confidence ${[for (final l in r.lines) '${l.rtl ? 'ar' : 'la'}${l.confidence?.toStringAsFixed(2)}'].join(' ')}',
+            );
           results.add(PageOcr(i, r, 72 / dpi));
           ocrText.writeln(r.text);
         } finally {
@@ -115,13 +130,19 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
         final tmp = File(p.join(work.path, 'scan_${const Uuid().v4()}.pdf'));
         await tmp.writeAsBytes(pdfBytes);
         try {
-          out = await applyTextLayer(tmp.path, results);
-          await verifySearchable(out, results);
+          // Page by page: one page read badly (handwriting) no longer costs the other pages their text layer.
+          final layer = await searchableLayer(tmp.path, results);
+          out = layer.pdf;
+          unsearchable = [
+            for (final r in results)
+              if (!r.ocr.isEmpty && !layer.pages.any((p) => p.pageIndex == r.pageIndex)) r.pageIndex + 1,
+          ];
           sourceType = SourceType.ocr;
-          ocr = _OcrOutcome.searchable;
+          ocr = unsearchable.isEmpty ? _OcrOutcome.searchable : _OcrOutcome.partial;
           Analytics.log(AnalyticsEvent.ocrCompleted);
         } catch (e) {
           if (asFailure(e).kind == FailureKind.cancelled) rethrow;
+          if (kDebugMode) debugPrint('[scan] text layer not added: $e');
           // The scan itself is fine: keep it, without a text layer, and say so on the result screen.
           out = pdfBytes;
           ocr = _OcrOutcome.failed;
@@ -133,12 +154,12 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
     // Insert pages → Scan: the new pages go into the chosen document at the chosen position.
     if (session.insertInto != null) {
       final target = await ref.read(documentRepositoryProvider).byId(session.insertInto!);
-      if (target == null) throw const PaperlyFailure(FailureKind.fileNotFound);
+      if (target == null) throw const PdfNovaFailure(FailureKind.fileNotFound);
       String? password;
       if (target.encrypted) {
-        if (!mounted) throw const PaperlyFailure(FailureKind.cancelled);
+        if (!mounted) throw const PdfNovaFailure(FailureKind.cancelled);
         password = await askPdfPassword(context, target.path);
-        if (password == null) throw const PaperlyFailure(FailureKind.cancelled);
+        if (password == null) throw const PdfNovaFailure(FailureKind.cancelled);
       }
       final work = await ref.read(documentRepositoryProvider).workDir();
       final tmp = File(p.join(work.path, 'scan_insert_${const Uuid().v4()}.pdf'));
@@ -170,6 +191,7 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
         mode: session.mode,
         hasText: ocrText.toString().trim().isNotEmpty,
         ocr: ocr,
+        unsearchable: unsearchable,
         contact: session.mode == ScanMode.businessCard && _ocr ? parseBusinessCard(ocrText.toString()) : null,
       ),
     );
@@ -205,7 +227,7 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
           if (isId) ...[
             Text(l.scanIdLayout, style: PType.labelLg.copyWith(color: c.textSecondary)),
             const SizedBox(height: 8),
-            PaperlySegmented<bool>(
+            PdfNovaSegmented<bool>(
               value: _idOnePage,
               onChanged: (v) => setState(() => _idOnePage = v),
               segments: [(value: true, label: l.scanIdOnePage, icon: Icons.article_outlined), (value: false, label: l.scanIdTwoPages, icon: Icons.library_books_outlined)],
@@ -224,10 +246,10 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
             const SizedBox(height: PSpace.lg),
           ],
           if (session.pages.length > 1) ...[
-            PaperlyCard(
+            PdfNovaCard(
               padding: EdgeInsets.zero,
               child: SwitchListTile(
-                secondary: PaperlyIconTile(icon: Icons.delete_sweep_outlined, color: c.brand, size: 40),
+                secondary: PdfNovaIconTile(icon: Icons.delete_sweep_outlined, color: c.brand, size: 40),
                 title: Text(l.scanRemoveBlank, style: PType.titleMd),
                 subtitle: Text(l.scanRemoveBlankBody),
                 value: _removeBlank,
@@ -236,12 +258,12 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
             ),
             const SizedBox(height: PSpace.md),
           ],
-          PaperlyCard(
+          PdfNovaCard(
             padding: EdgeInsets.zero,
             child: Column(
               children: [
                 SwitchListTile(
-                  secondary: PaperlyIconTile(icon: Icons.manage_search_rounded, color: c.brand, size: 40),
+                  secondary: PdfNovaIconTile(icon: Icons.manage_search_rounded, color: c.brand, size: 40),
                   title: Text(l.scanMakeSearchable, style: PType.titleMd),
                   subtitle: Text(isId && _idOnePage ? l.scanOcrNotForIdCompose : l.scanMakeSearchableBody),
                   value: _ocr && !(isId && _idOnePage),
@@ -321,14 +343,15 @@ Future<Uint8List> _buildPdf(List<({Uint8List jpeg, int width, int height})> page
 
 /// Optional next steps after a scan. Nothing here runs by itself: each action waits for a tap.
 /// What "Make searchable" achieved for a scan.
-enum _OcrOutcome { off, searchable, noText, failed }
+enum _OcrOutcome { off, searchable, partial, noText, failed }
 
 class _AfterScan extends StatelessWidget {
-  const _AfterScan({required this.docId, required this.mode, required this.hasText, required this.ocr, this.contact});
+  const _AfterScan({required this.docId, required this.mode, required this.hasText, required this.ocr, this.unsearchable = const [], this.contact});
   final String docId;
   final ScanMode mode;
   final bool hasText;
   final _OcrOutcome ocr;
+  final List<int> unsearchable;
   final ContactCard? contact;
 
   @override
@@ -337,11 +360,11 @@ class _AfterScan extends StatelessWidget {
     final c = context.pc;
     Widget action(IconData icon, String label, String route, Color color) => Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: PaperlyCard(
+      child: PdfNovaCard(
         onTap: () => context.push(route),
         child: Row(
           children: [
-            PaperlyIconTile(icon: icon, color: color),
+            PdfNovaIconTile(icon: icon, color: color),
             const SizedBox(width: 14),
             Expanded(child: Text(label, style: PType.titleMd)),
             Icon(Icons.chevron_right_rounded, color: c.disabled),
@@ -352,10 +375,10 @@ class _AfterScan extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (ocr == _OcrOutcome.noText || ocr == _OcrOutcome.failed)
+        if (ocr == _OcrOutcome.noText || ocr == _OcrOutcome.failed || ocr == _OcrOutcome.partial)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: PaperlyCard(
+            child: PdfNovaCard(
               color: c.warningTint,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -366,9 +389,13 @@ class _AfterScan extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(l.scanNotSearchableTitle, style: PType.titleMd.copyWith(color: c.warningOn)),
+                        Text(ocr == _OcrOutcome.partial ? l.scanPartlySearchableTitle : l.scanNotSearchableTitle, style: PType.titleMd.copyWith(color: c.warningOn)),
                         const SizedBox(height: 4),
-                        Text(ocr == _OcrOutcome.noText ? l.scanOcrNoText : l.scanOcrFailed, style: PType.bodySm.copyWith(color: c.warningOn)),
+                        Text(switch (ocr) {
+                          _OcrOutcome.noText => l.scanOcrNoText,
+                          _OcrOutcome.partial => l.scanOcrPartly(unsearchable.join(', ')),
+                          _ => l.scanOcrFailed,
+                        }, style: PType.bodySm.copyWith(color: c.warningOn)),
                         TextButton(onPressed: () => context.push('/ocr?doc=$docId&searchable=1'), child: Text(l.toolSearchable)),
                       ],
                     ),
@@ -415,7 +442,7 @@ class _ContactCardView extends StatelessWidget {
     ];
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: PaperlyCard(
+      child: PdfNovaCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -435,12 +462,12 @@ class _ContactCardView extends StatelessWidget {
               ),
             if (rows.isNotEmpty) ...[
               const SizedBox(height: 8),
-              PaperlySecondaryButton(
+              PdfNovaSecondaryButton(
                 label: l.scanCopyContact,
                 icon: Icons.contact_page_outlined,
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: k.toVCard()));
-                  if (context.mounted) showPaperlySnack(context, l.scanContactCopied);
+                  if (context.mounted) showPdfNovaSnack(context, l.scanContactCopied);
                 },
               ),
             ],

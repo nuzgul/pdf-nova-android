@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -7,34 +9,60 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/analytics/analytics.dart';
 import '../../core/database/database.dart';
 import '../../core/design_system/design_system.dart';
-import '../../core/errors/paperly_failure.dart';
+import '../../core/errors/pdf_nova_failure.dart';
 import '../../core/files/document_repository.dart';
 import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../files/document_actions.dart';
 import '../files/save_location.dart';
 import '../premium/reward_unlock_sheet.dart';
+import '../premium/profile_sheet.dart';
+import 'tool_info_sheet.dart';
+import 'tool_registry.dart';
+import 'workspace_ui.dart';
 
-/// Cooperative cancellation + real progress for tool tasks.
+/// Cooperative cancellation + real progress for tool tasks. The scaffold also stops waiting for a run as soon as it
+/// is cancelled (or stalls), so a long engine call that never checks can't keep the spinner up.
 class ToolProgress {
   ToolProgress(this._onUpdate);
   final void Function(int done, int total, String? label) _onUpdate;
-  bool _cancelled = false;
+  final _stopped = Completer<PdfNovaFailure>();
+  PdfNovaFailure? _reason;
+  DateTime _last = DateTime.now();
 
-  bool get cancelled => _cancelled;
-  void cancel() => _cancelled = true;
+  bool get cancelled => _reason != null;
+  void cancel() => _stop(const PdfNovaFailure(FailureKind.cancelled));
+
+  /// No progress for too long (see [ToolScaffold.stallLimit]).
+  void stall() => _stop(const PdfNovaFailure(FailureKind.processingFailed, detail: stalledDetail));
+  static const stalledDetail = 'stalled';
+
+  void _stop(PdfNovaFailure f) {
+    _reason ??= f;
+    if (!_stopped.isCompleted) _stopped.complete(f);
+  }
+
+  /// Completes with the reason when the run is cancelled or stalls.
+  Future<PdfNovaFailure> get stopped => _stopped.future;
+
+  /// When the run last reported anything (progress or a step label).
+  DateTime get lastUpdate => _last;
 
   /// Throws [FailureKind.cancelled] if the user cancelled; call between pages.
   void check() {
-    if (_cancelled) throw const PaperlyFailure(FailureKind.cancelled);
+    if (_reason case final r?) throw r;
   }
 
   void report(int done, int total, {String? label}) {
     check();
+    _last = DateTime.now();
     _onUpdate(done, total, label);
   }
 
-  void indeterminate(String? label) => _onUpdate(0, 0, label);
+  void indeterminate(String? label) {
+    _last = DateTime.now();
+    _onUpdate(0, 0, label);
+  }
 }
 
 class ToolResultFile {
@@ -78,12 +106,38 @@ class ToolScaffold extends ConsumerStatefulWidget {
     this.onDone,
     this.unsavedChanges = false,
     this.onAction,
+    this.confirm,
+    this.chrome = true,
+    this.secondaryAction,
+    this.overline,
+    this.bottomLeading,
+    this.bottomFooter,
   });
+
+  /// Under the primary button (Stitch Annotate: "Share marked PDF" + pages).
+  final Widget? bottomFooter;
+
+  /// A widget before the primary button in the bottom bar (e.g. the Whiteout undo / redo pair).
+  final Widget? bottomLeading;
+
+  /// Stitch bottom bars pair a secondary button (e.g. "Review Each", "Preview") with the primary one.
+  final ({String label, IconData icon, VoidCallback? onPressed})? secondaryAction;
+
+  /// Small caps above the title; defaults to the tool's category ("ORGANIZE PDF", "EDIT & SIGN"…).
+  final String? overline;
+
+  /// False while the user edits one object in focus (editor): the Save bar and credit hint slide away so the
+  /// page gets the room; the bottom system inset stays reserved.
+  final bool chrome;
+
+  /// Asked before anything runs (e.g. "Replace 14 occurrences?"); false leaves the inputs as they are.
+  final Future<bool> Function()? confirm;
 
   /// Replaces the run (no credit, no progress): for a configure step that hands over to another flow.
   final Future<void> Function()? onAction;
 
-  /// Back asks before discarding while the user has unexported edits (editor, sign, redact…).
+  /// Leaving (Back, the header's back arrow, another route) while the user has unsaved edits asks the shared
+  /// question: Save & Continue (runs the tool, then leaves) / Discard Changes / Cancel.
   final bool unsavedChanges;
 
   final String toolId;
@@ -103,11 +157,20 @@ class ToolScaffold extends ConsumerStatefulWidget {
   /// Replaces the default "pop" after Done (e.g. scanner clears its session and opens Files).
   final Future<void> Function()? onDone;
 
+  /// A run that reports nothing (no page done, no new step) for this long is stopped with a clear error instead of
+  /// spinning forever; the user can also cancel at any time.
+  @visibleForTesting
+  static Duration stallLimit = const Duration(minutes: 10);
+
   @override
-  ConsumerState<ToolScaffold> createState() => _ToolScaffoldState();
+  ConsumerState<ToolScaffold> createState() => ToolScaffoldState();
 }
 
-class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
+/// Public so a screen can start its run from another control (a `GlobalKey<ToolScaffoldState>`, e.g. a 1-tap preset).
+class ToolScaffoldState extends ConsumerState<ToolScaffold> {
+  Future<void> start() => _start();
+
+  late final ToolDef? _tool = allTools.where((t) => t.id == widget.toolId).firstOrNull;
   _Phase _phase = _Phase.configure;
   int _done = 0;
   int _total = 0;
@@ -115,10 +178,23 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
   Object? _error;
   ToolProgress? _progress;
   List<Document> _saved = const [];
-  SavedLocation? _savedTo; // user-visible folder, e.g. "Documents/Paperly/PDF" (null = app library only)
+  SavedLocation? _savedTo; // user-visible folder, e.g. "Documents/PDF NOVA/PDF" (null = app library only)
   ToolOutput? _output;
+  bool _discarded = false;
+  Timer? _watchdog; // stops a run that reports nothing for [ToolScaffold.stallLimit]
 
-  Future<void> _start() async {
+  @override
+  void dispose() {
+    _watchdog?.cancel();
+    _progress?.cancel(); // leaving the screen ends the run's work at its next check
+    super.dispose();
+  }
+
+  /// [leaveAfter]: "Save & Continue" from the unsaved-changes question — after a successful save the tool closes
+  /// (a snack offers the result) instead of showing its success screen.
+  Future<void> _start({bool leaveAfter = false}) async {
+    if (widget.confirm != null && !await widget.confirm!()) return;
+    if (!mounted) return;
     final premium = ref.read(isPremiumProvider);
     if (widget.consumesCredit && !premium) {
       final credits = await ref.read(creditRepositoryProvider).read();
@@ -145,7 +221,14 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
       _error = null;
     });
     try {
-      final out = await widget.run(progress);
+      _watchdog?.cancel();
+      _watchdog = Timer.periodic(Duration(milliseconds: math.max(50, ToolScaffold.stallLimit.inMilliseconds ~/ 10)), (_) {
+        if (DateTime.now().difference(progress.lastUpdate) > ToolScaffold.stallLimit) progress.stall();
+      });
+      final run = widget.run(progress);
+      // Cancel / stall end the wait at once; a run that finishes later is simply dropped (it saved nothing).
+      final out = await Future.any([run, progress.stopped.then<ToolOutput>((f) => throw f)]);
+      _watchdog?.cancel();
       progress.check();
       setState(() => _label = context.l10n.processingSaving);
       final repo = ref.read(documentRepositoryProvider);
@@ -167,10 +250,28 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
         final snap = await ref.read(creditRepositoryProvider).recordSuccessfulExport(premium: ref.read(isPremiumProvider));
         ref.read(monetizationCoordinatorProvider).onModificationCommitted(snap.lifetimeExports);
       }
-      // Settings → Default save location: a visible copy in Documents/Paperly/<PDF|Scans|Word…> (or the picked folder).
+      // Settings → Default save location: a visible copy in Documents/PDF NOVA/<PDF|Scans|Word…> (or the picked folder).
       final savedTo = mounted ? await publishSaved(context, ref, saved) : null;
       Analytics.log(widget.analyticsEvent, toolId: widget.toolId);
       if (!mounted) return;
+      if (leaveAfter) {
+        final messenger = ScaffoldMessenger.of(context);
+        final router = Navigator.of(context);
+        final l = context.l10n;
+        final first = saved.firstOrNull;
+        setState(() {
+          _phase = _Phase.configure; // leaving shows the tool, not a success page
+          _discarded = true; // no guard any more: the edits are saved
+        });
+        router.pop();
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(l.savedOk),
+            action: first == null ? null : SnackBarAction(label: l.viewFile, onPressed: () => openDocument(router.context, first)),
+          ),
+        );
+        return;
+      }
       setState(() {
         _saved = saved;
         _savedTo = savedTo;
@@ -178,6 +279,7 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
         _phase = _Phase.success;
       });
     } catch (e) {
+      _watchdog?.cancel();
       if (kDebugMode) debugPrint('[tool] ${widget.toolId} failed: $e');
       if (!mounted) return;
       final f = asFailure(e);
@@ -185,7 +287,7 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
         _error = f;
         _phase = f.kind == FailureKind.cancelled ? _Phase.configure : _Phase.error;
       });
-      if (f.kind == FailureKind.cancelled) showPaperlySnack(context, context.l10n.errCancelled);
+      if (f.kind == FailureKind.cancelled) showPdfNovaSnack(context, context.l10n.errCancelled);
     }
   }
 
@@ -207,13 +309,13 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
     final processing = _phase == _Phase.processing;
 
     Widget overlay() => switch (_phase) {
-      _Phase.processing => PaperlyProgressView(
+      _Phase.processing => PdfNovaProgressView(
         title: _label ?? l.processingTitle,
         detail: _total > 0 ? l.processingPage(_done.clamp(1, _total), _total) : null,
         fraction: _total > 0 ? _done / _total : null,
         onCancel: () => _progress?.cancel(),
       ),
-      _Phase.success => PaperlySuccessState(
+      _Phase.success => PdfNovaSuccessState(
         title: widget.successTitle ?? l.successTitle,
         message: _saved.isEmpty ? null : '${l.successFiles(_saved.length)} • ${_savedTo == null ? l.successSavedToLibrary : l.successSavedTo(_savedTo!.shown)}',
         details: Column(
@@ -224,44 +326,36 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: DocumentListRow(doc: d),
               ),
+            if (_saved.isNotEmpty)
+              // Already saved in the visible PDF NOVA folder: open that folder. Kept in the app only: save a copy.
+              _savedTo != null
+                  ? TextButton.icon(onPressed: () => revealSaved(context, _savedTo!), icon: const Icon(Icons.folder_open_rounded, size: 18), label: Text(l.commonShowInFolder))
+                  : TextButton.icon(
+                      onPressed: () => saveCopyToDevice(context, _saved.first.path, mimeType: _saved.first.mimeType),
+                      icon: const Icon(Icons.save_alt_rounded, size: 18),
+                      label: Text(l.commonSaveToDevice),
+                    ),
           ],
         ),
         actions: [
-          if (_saved.isNotEmpty)
-            Row(
-              children: [
-                Expanded(
-                  child: PaperlySecondaryButton(label: l.commonShare, icon: Icons.ios_share_rounded, onPressed: () => shareFiles(context, [for (final d in _saved) d.path])),
-                ),
-                const SizedBox(width: PSpace.sm),
-                Expanded(
-                  // Already saved in the visible Paperly folder: open that folder. Kept in the app only: save a copy.
-                  child: _savedTo != null
-                      ? PaperlySecondaryButton(label: l.commonShowInFolder, icon: Icons.folder_open_rounded, onPressed: () => revealSaved(context, _savedTo!))
-                      : PaperlySecondaryButton(
-                          label: l.commonSaveToDevice,
-                          icon: Icons.save_alt_rounded,
-                          onPressed: () => saveCopyToDevice(context, _saved.first.path, mimeType: _saved.first.mimeType),
-                        ),
-                ),
-              ],
-            ),
-          if (_saved.isNotEmpty && isPdf(_saved.first)) PaperlySecondaryButton(label: l.commonOpen, icon: Icons.open_in_new_rounded, onPressed: () => openDocument(context, _saved.first)),
-          PaperlyPrimaryButton(label: l.commonDone, onPressed: _finish),
+          if (_saved.isNotEmpty) SavedActionsPopup(onShare: () => shareFiles(context, [for (final d in _saved) d.path]), onView: () => openDocument(context, _saved.first)),
+          PdfNovaPrimaryButton(label: l.commonDone, onPressed: _finish),
         ],
       ),
-      _Phase.error => PaperlyErrorState(
+      _Phase.error => PdfNovaErrorState(
         title: l.errTitle,
-        message: failureMessage(l, _error ?? const PaperlyFailure(FailureKind.processingFailed)),
+        message: _error is PdfNovaFailure && (_error! as PdfNovaFailure).detail == ToolProgress.stalledDetail
+            ? l.toolStalled
+            : failureMessage(l, _error ?? const PdfNovaFailure(FailureKind.processingFailed)),
         actions: [
-          PaperlyPrimaryButton(label: l.commonRetry, onPressed: () => setState(() => _phase = _Phase.configure)),
-          PaperlySecondaryButton(label: l.commonClose, onPressed: () => Navigator.of(context).maybePop()),
+          PdfNovaPrimaryButton(label: l.commonRetry, onPressed: () => setState(() => _phase = _Phase.configure)),
+          PdfNovaSecondaryButton(label: l.commonClose, onPressed: () => Navigator.of(context).maybePop()),
         ],
       ),
       _Phase.configure => const SizedBox.shrink(),
     };
 
-    final guardEdits = widget.unsavedChanges && _phase == _Phase.configure;
+    final guardEdits = widget.unsavedChanges && _phase == _Phase.configure && !_discarded;
     return PopScope(
       canPop: !processing && !guardEdits,
       onPopInvokedWithResult: (didPop, _) async {
@@ -276,16 +370,45 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
         if (processing) {
           _progress?.cancel();
         } else if (guardEdits) {
-          final leave = await showPaperlyConfirm(context, title: l.editDiscardTitle, message: l.editDiscardBody, confirmLabel: l.scanDiscard, destructive: true);
-          if (leave && context.mounted) Navigator.of(context).pop();
+          if (!mounted) return;
+          final choice = await askUnsavedChanges(this.context);
+          if (!mounted) return;
+          switch (choice) {
+            case UnsavedChoice.save:
+              if (widget.canRun && widget.onAction == null) await _start(leaveAfter: true);
+            case UnsavedChoice.discard:
+              setState(() => _discarded = true);
+              Navigator.of(this.context).pop();
+            case UnsavedChoice.cancel:
+              break;
+          }
         }
       },
       child: Scaffold(
-        appBar: PaperlyFlowHeader(title: widget.title, subtitle: widget.subtitle, actions: _phase == _Phase.configure ? widget.actions : const []),
+        appBar: PdfNovaFlowHeader(
+          title: widget.title,
+          subtitle: widget.subtitle,
+          overline: widget.overline ?? (_tool == null ? null : categoryTitle(l, _tool.category)),
+          actions: _phase == _Phase.configure
+              ? [
+                  ...widget.actions,
+                  if (_tool != null) PdfNovaIconButton(icon: Icons.more_vert_rounded, tooltip: l.toolInfoFor(widget.title), color: c.textSecondary, onPressed: () => showToolInfo(context, ref, _tool)),
+                  // Editors with their own actions (undo, redo…) keep the title readable: no profile button there.
+                  if (widget.actions.length < 2) PdfNovaProfileButton(tooltip: l.profileTooltip, onTap: () => showProfileSheet(context, ref)),
+                ]
+              : const [],
+        ),
         body: IndexedStack(
           index: _phase == _Phase.configure ? 0 : 1,
           children: [
-            widget.body,
+            // Every tool shares the workflow background family behind its own layout.
+            PdfNovaBackdrop(
+              style: DecorStyle.workflow,
+              child: MoreBelowHint(
+                hintKey: widget.toolId,
+                child: ToolIdScope(toolId: widget.toolId, child: widget.body),
+              ),
+            ),
             ColoredBox(
               color: c.canvas,
               child: SafeArea(top: false, child: overlay()),
@@ -293,18 +416,47 @@ class _ToolScaffoldState extends ConsumerState<ToolScaffold> {
           ],
         ),
         bottomNavigationBar: _phase == _Phase.configure
-            ? SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(PSpace.margin, PSpace.sm, PSpace.margin, PSpace.md),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ?widget.bottomExtra,
-                      PaperlyPrimaryButton(label: widget.actionLabel, icon: widget.actionIcon, onPressed: widget.canRun ? (widget.onAction ?? _start) : null),
-                      _CreditHint(consumes: widget.consumesCredit),
-                    ],
-                  ),
-                ),
+            ? AnimatedSize(
+                duration: PMotion.base,
+                curve: PMotion.curve,
+                alignment: Alignment.topCenter,
+                child: widget.chrome
+                    // Stitch action bar: bg-surface/90, px-margin py-3, shadow 0 -4 24 rgba(0,0,0,.06); secondary + primary.
+                    ? DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: c.canvas.withValues(alpha: .96),
+                          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .06), blurRadius: 24, offset: const Offset(0, -4))],
+                        ),
+                        child: SafeArea(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(PSpace.margin, 12, PSpace.margin, 12),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                ?widget.bottomExtra,
+                                Row(
+                                  children: [
+                                    if (widget.bottomLeading case final w?) ...[w, const SizedBox(width: 8)],
+                                    if (widget.secondaryAction case final a?) ...[
+                                      Flexible(
+                                        child: PdfNovaSecondaryButton(label: a.label, icon: a.icon, expand: false, onPressed: a.onPressed),
+                                      ),
+                                      const SizedBox(width: 8),
+                                    ],
+                                    Expanded(
+                                      flex: 2,
+                                      child: PdfNovaPrimaryButton(label: widget.actionLabel, icon: widget.actionIcon, onPressed: widget.canRun ? (widget.onAction ?? _start) : null),
+                                    ),
+                                  ],
+                                ),
+                                if (widget.bottomFooter case final w?) ...[const SizedBox(height: 8), w],
+                                _CreditHint(consumes: widget.consumesCredit),
+                              ],
+                            ),
+                          ),
+                        ),
+                      )
+                    : SizedBox(width: double.infinity, height: MediaQuery.paddingOf(context).bottom),
               )
             : null,
       ),

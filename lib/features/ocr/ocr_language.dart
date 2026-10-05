@@ -15,7 +15,7 @@ String ocrLanguageLabel(AppLocalizations l, OcrLanguage lang) => switch (lang) {
   OcrLanguage.it => l.langItalian,
 };
 
-/// Automatic and the six Paperly languages, with a line saying which engine reads what.
+/// Automatic and the six PDF NOVA languages, with a line saying which engine reads what.
 class OcrLanguagePicker extends StatelessWidget {
   const OcrLanguagePicker({super.key, required this.value, required this.onChanged});
   final OcrLanguage value;
@@ -31,7 +31,7 @@ class OcrLanguagePicker extends StatelessWidget {
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: [for (final lg in OcrLanguage.values) PaperlyFilterChip(label: ocrLanguageLabel(l, lg), selected: value == lg, onTap: () => onChanged(lg))],
+          children: [for (final lg in OcrLanguage.values) PdfNovaFilterChip(label: ocrLanguageLabel(l, lg), selected: value == lg, onTap: () => onChanged(lg))],
         ),
         const SizedBox(height: 8),
         Text(value == OcrLanguage.auto ? l.ocrAutoNote : (value == OcrLanguage.ar ? l.ocrArabicNote : l.ocrLatinNote), style: PType.labelMd.copyWith(color: c.textTertiary)),

@@ -2,18 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperly/core/design_system/design_system.dart';
-import 'package:paperly/features/ai/ai_assistant_screen.dart';
-import 'package:paperly/features/ai/translate_screen.dart';
-import 'package:paperly/l10n/generated/app_localizations.dart';
+import 'package:pdf_nova/core/design_system/design_system.dart';
+import 'package:pdf_nova/features/ai/ai_assistant_screen.dart';
+import 'package:pdf_nova/features/ai/translate_screen.dart';
+import 'package:pdf_nova/l10n/generated/app_localizations.dart';
 
 void main() {
-  testWidgets('Translate without Cloud AI: honest message, nothing can be sent', (t) async {
+  testWidgets('Translate without Cloud AI: on-device engine selected, the cloud cannot be chosen, nothing is sent', (t) async {
+    await t.binding.setSurfaceSize(const Size(420, 3200)); // the whole screen is built: no scrolling needed
+    addTearDown(() => t.binding.setSurfaceSize(null));
     await t.pumpWidget(
       ProviderScope(
         overrides: [cloudAiProvider.overrideWithValue(null)],
         child: MaterialApp(
-          theme: buildPaperlyTheme(Brightness.light),
+          theme: buildPdfNovaTheme(Brightness.light),
           localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
           supportedLocales: AppLocalizations.supportedLocales,
           home: const TranslateScreen(),
@@ -21,14 +23,25 @@ void main() {
       ),
     );
     await t.pump();
-    expect(find.text("Cloud translation isn't configured yet."), findsOneWidget);
+    expect(t.widget<PdfNovaChoiceCard>(find.byKey(const Key('engineDevice'))).selected, isTrue, reason: 'translation stays on the phone');
+    expect(t.widget<PdfNovaChoiceCard>(find.byKey(const Key('engineCloud'))).enabled, isFalse);
+    expect(find.text('Cloud translation off'), findsOneWidget);
+    // Target language: a menu with the six languages (Stitch language-direction card).
+    await t.tap(find.byTooltip('Translate to'));
+    await t.pumpAndSettle();
     for (final lang in ['English', 'French', 'Arabic', 'Spanish', 'German', 'Italian']) {
-      expect(find.text(lang), findsOneWidget);
+      expect(find.text(lang), findsWidgets);
     }
-    await t.enterText(find.byType(TextField), 'Bonjour');
+    await t.tap(find.text('French').last);
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).first, 'Bonjour');
     await t.pump();
-    final button = t.widget<PaperlyPrimaryButton>(find.byType(PaperlyPrimaryButton));
-    expect(button.onPressed, isNull, reason: 'no provider → the action is disabled, nothing is uploaded');
-    expect(find.text('Configure'), findsOneWidget, reason: 'developer hint exists in debug builds only');
+    // On-device: the French model is needed first (no ML Kit in host tests: the download fails, honestly).
+    expect(find.byKey(const Key('modelStatus')), findsOneWidget);
+    expect(find.text('French: model not downloaded (about 30 MB)'), findsOneWidget);
+    await t.tap(find.byType(PdfNovaPrimaryButton));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 200));
+    expect(find.text('Choose the source language: there is too little text to detect it.'), findsOneWidget, reason: 'one word: no guessing');
   });
 }
