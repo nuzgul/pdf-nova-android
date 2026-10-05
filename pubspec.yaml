@@ -53,6 +53,7 @@ dependencies:
   google_sign_in: ^7.2.0
   flutter_appauth: ^12.1.0
   flutter_secure_storage: ^11.2.0
+  video_player: ^2.14.1
 
 
 # Vendored CameraX implementation (third_party/camera_android_camerax/PATCHES.md): ResolutionPreset.max no longer
@@ -79,6 +80,9 @@ flutter:
   uses-material-design: true
   assets:
     - assets/branding/logo.png
+    - assets/branding/logo_light.png
+    - assets/branding/logo_dark.png
+    - assets/intro/ # cold-start intro videos (3.5 s, no audio track; see video_intro.dart)
     - assets/tessdata/
     - assets/fonts/NotoNaskhArabic-Regular.ttf
     - assets/fonts/ArabicTextLayer.ttf # OCR text layer only (see searchable_pdf.dart)
@@ -146,14 +150,12 @@ flutter_launcher_icons:
   min_sdk_android: 24
 
 flutter_native_splash:
-  color: "#FAF8FF"
-  color_dark: "#0B0F19"
-  image: assets/branding/splash.png
+  # The intro videos' edge colours, so the native splash hands over to the video without a flash.
+  color: "#F0F0F0"
+  color_dark: "#151C1E"
   android_12:
-    color: "#FAF8FF"
-    color_dark: "#0B0F19"
-    image: assets/branding/splash_android12.png
-    icon_background_color: "#2316A5"
-    icon_background_color_dark: "#2316A5"
+    color: "#F0F0F0"
+    color_dark: "#151C1E"
+    image: assets/branding/splash_android12.png # transparent: a plain screen, the video brings the logo
   ios: false
   web: false

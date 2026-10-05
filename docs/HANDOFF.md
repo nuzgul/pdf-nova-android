@@ -44,6 +44,24 @@ never build while `flutter test` runs. Test ad unit ids only — never productio
 - Rename Paperly → PDF NOVA: done 2026-10-03 (see "Where things are").
 - Round 6 (completion + QA + performance, 27 items): IN PROGRESS — status per tool in `docs/TOOL_STATUS.md`.
 
+## New logo + video intro (2026-10-05) — DONE
+- Logos from the owner's light/dark wordmarks (`tool/branding/pdfnova_logo_{light,dark}.webp`) via
+  `PYTHONUTF8=1 python tool/branding/make_logo.py`, then `dart run flutter_launcher_icons && dart run flutter_native_splash:create`.
+  `PdfNovaBrandMark` = the red-sheets mark (`assets/branding/logo.png`, top bars/cards); `PdfNovaLogo` = full wordmark,
+  light/dark by theme (About, onboarding, app lock). Launcher icon = mark on white. Old tile logo, splash.png and the
+  animated logo+name intro (PdfNovaIntro/PdfNovaWordmark) are deleted.
+- Intro: `PdfNovaVideoIntro` (brand_mark.dart) plays `assets/intro/intro_{light,dark}.mp4` once per cold start over the first
+  screen. Assets are the owner's videos cut to 3.5 s, audio track removed, H.264 Main 720x1280 CRF 20 (SSIM 0.999,
+  ~275 KB each); volume 0 + mixWithOthers (never takes audio focus). Letterboxed on the videos' edge colour
+  (#F0F0F0 / #151C1E) = native splash colour; Android 12+ splash icon is transparent. Ends on video completion
+  (backstop 3.5 s + 0.5 s), 280 ms crossfade; if the player is not ready in 3 s or errors, it fades straight into the app.
+- Android 12+ splash follows the in-app theme via `UiModeManager.setApplicationNightMode` (MainActivity "splashNightMode",
+  set from app.dart whenever the theme setting changes). Below Android 12 the native splash follows the system theme.
+- Tested on emulator Paperly_API35 (x86_64): light, dark, system, app-Light over system-dark, cold + hot relaunch.
+  Failure fallback covered by test/widget/video_intro_test.dart only (not forced on a device). No physical phone yet.
+- Source originals: owner's Downloads `PDF_Nova_app_opening_animation_20261005002856.mp4` (light) and
+  `PDF_NOVA_animation_sequence_20261004234533.mp4` (dark).
+
 ## Standing rules (owner's)
 - Never hardcode OpenAI/Anthropic/Gemini or any private key in the app; no client secrets / cloud passwords in the APK.
 - Never test with production ad ids. Never auto-save contacts without permission. Keep the Free operation-limit system

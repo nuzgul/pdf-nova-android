@@ -54,6 +54,8 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _incoming = PlatformBridge.instance.incomingFiles.listen(_openIncoming);
+    // The next cold start's system splash (and so the intro video's first frame) matches the chosen theme.
+    ref.listenManual(settingsProvider.select((s) => s.themeMode), (_, m) => unawaited(PlatformBridge.instance.setSplashNightMode(m.index)), fireImmediately: true);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final initial = await PlatformBridge.instance.consumeInitialFile();
       if (initial != null) await _openIncoming(initial);
@@ -133,11 +135,11 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
       routerConfig: ref.watch(routerProvider),
-      // The opening animation plays once per cold start, over the first screen while it loads.
+      // The intro video plays once per cold start (this State lives as long as the engine), over the first screen.
       builder: (context, child) => Stack(
         children: [
           if (child != null) AppLockGate(child: child),
-          if (!_introDone) PdfNovaIntro(onDone: () => setState(() => _introDone = true)),
+          if (!_introDone) PdfNovaVideoIntro(onDone: () => setState(() => _introDone = true)),
         ],
       ),
     );

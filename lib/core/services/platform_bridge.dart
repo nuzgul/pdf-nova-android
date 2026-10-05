@@ -33,6 +33,16 @@ class PlatformBridge {
     }
   }
 
+  /// Android 12+ draws its splash before Flutter runs: give it the in-app theme (0 system, 1 light, 2 dark).
+  Future<void> setSplashNightMode(int mode) async {
+    if (!_android) return;
+    try {
+      await _ch.invokeMethod<void>('splashNightMode', mode);
+    } on Exception {
+      // no handler (tests, older host): the splash keeps following the system theme
+    }
+  }
+
   Future<({int free, int total})?> storageInfo() async {
     if (!_android) return null;
     try {

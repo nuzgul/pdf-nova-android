@@ -266,7 +266,7 @@ class _ProHeroState extends State<_ProHero> with SingleTickerProviderStateMixin 
             child: Center(
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(28),
+                  shape: BoxShape.circle, // a soft halo behind the (transparent) mark
                   boxShadow: [BoxShadow(color: c.brand.withValues(alpha: glow), blurRadius: 28, spreadRadius: 2)],
                 ),
                 child: child,

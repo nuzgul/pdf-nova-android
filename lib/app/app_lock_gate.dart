@@ -112,7 +112,7 @@ class _LockScreen extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const PdfNovaBrandMark(size: 72),
+                const PdfNovaLogo(height: 56),
                 if (locked) ...[
                   const SizedBox(height: PSpace.lg),
                   Text(

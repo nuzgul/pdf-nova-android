@@ -1,60 +1,65 @@
+import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
 
 import '../config/app_config.dart';
-import 'tokens.dart';
 
-/// The PDF NOVA mark: the approved artwork's rounded tile (assets/branding/logo.png, cut by
-/// tool/branding/make_logo.py, which also writes the launcher icons and splash from the same source).
-/// [progress] below 1 paints a frame of the opening animation: the tile pops in, then a light sheen crosses it.
+/// The PDF NOVA mark: the red sheets from the approved wordmark (assets/branding/logo.png, cut by
+/// tool/branding/make_logo.py, which also writes the wordmarks and launcher icons from the same artwork).
 class PdfNovaBrandMark extends StatelessWidget {
-  const PdfNovaBrandMark({super.key, this.size = 40, this.progress = 1});
+  const PdfNovaBrandMark({super.key, this.size = 40});
 
   final double size;
-  final double progress;
 
   static const _logo = AssetImage('assets/branding/logo.png');
-
-  double _stage(double a, double b, [Curve curve = Curves.easeOutCubic]) => curve.transform(((progress - a) / (b - a)).clamp(0.0, 1.0));
 
   @override
   Widget build(BuildContext context) {
     final px = (size * (MediaQuery.maybeDevicePixelRatioOf(context) ?? 2)).round().clamp(32, 512);
-    Widget mark = Image(
-      image: ResizeImage(_logo, width: px),
-      filterQuality: FilterQuality.medium,
-      gaplessPlayback: true,
-    );
-    if (progress < 1) {
-      final sheen = _stage(.55, .95, Curves.easeInOut);
-      if (sheen > 0 && sheen < 1) {
-        final at = -.2 + 1.4 * sheen;
-        mark = ShaderMask(
-          blendMode: BlendMode.srcATop, // only on the tile
-          shaderCallback: (r) => LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: .35), Colors.white.withValues(alpha: 0)],
-            stops: [(at - .12).clamp(0.0, 1.0), at.clamp(0.0, 1.0), (at + .12).clamp(0.0, 1.0)],
-          ).createShader(r),
-          child: mark,
-        );
-      }
-      mark = Opacity(
-        opacity: _stage(0, .25),
-        child: Transform.scale(scale: .6 + .4 * _stage(0, .5, Curves.easeOutBack), child: mark),
-      );
-    }
     return Semantics(
       label: AppConfig.appName,
       image: true,
-      child: SizedBox.square(dimension: size, child: mark),
+      child: SizedBox.square(
+        dimension: size,
+        child: Image(
+          image: ResizeImage(_logo, width: px),
+          filterQuality: FilterQuality.medium,
+          gaplessPlayback: true,
+        ),
+      ),
     );
   }
 }
 
-/// Four-point star centred on the origin (the ✦ used by the logo and the Upgrade button).
+/// The full "PDF NOVA" wordmark, light or dark artwork to match the current theme ("PDF" is dark or white).
+class PdfNovaLogo extends StatelessWidget {
+  const PdfNovaLogo({super.key, this.height = 48});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final px = (height * 3 * (MediaQuery.maybeDevicePixelRatioOf(context) ?? 2)).round().clamp(64, 1200);
+    return Semantics(
+      label: AppConfig.appName,
+      image: true,
+      child: SizedBox(
+        height: height,
+        child: Image(
+          image: ResizeImage(AssetImage('assets/branding/logo_${dark ? 'dark' : 'light'}.png'), width: px),
+          filterQuality: FilterQuality.medium,
+          fit: BoxFit.contain,
+        ),
+      ),
+    );
+  }
+}
+
+/// Four-point star centred on the origin (the ✦ used by the Upgrade button).
 Path sparklePath(double r) {
   final path = Path();
   for (var k = 0; k < 8; k++) {
@@ -66,125 +71,106 @@ Path sparklePath(double r) {
   return path..close();
 }
 
-/// Cold-start animation over the first screen: the mark assembles (tile, then the "P" turning over), the
-/// wordmark ([PdfNovaWordmark]) reveals itself, then everything fades to reveal the app (~1.9 s). The background matches the native splash
-/// so the hand-over is seamless. Tapping skips it; with reduced motion it's a short still frame.
-class PdfNovaIntro extends StatefulWidget {
-  const PdfNovaIntro({super.key, required this.onDone});
+/// Cold-start intro over the first screen: the light or dark intro video (the resolved app theme, read once), muted,
+/// no controls, letterboxed on its own edge colour (= the native splash colour, so no flash before or around it).
+/// The assets are already cut to 3.5 s with no audio track; at the end the last frame holds while a short crossfade
+/// reveals the app. If the video can't start, the plain background fades straight into the app. Tapping skips it.
+class PdfNovaVideoIntro extends StatefulWidget {
+  const PdfNovaVideoIntro({super.key, required this.onDone});
   final VoidCallback onDone;
 
+  static const length = Duration(milliseconds: 3500);
+
+  /// The videos' edge colours (also the native splash colours in pubspec.yaml).
+  static const lightBackground = Color(0xFFF0F0F0);
+  static const darkBackground = Color(0xFF151C1E);
+
   @override
-  State<PdfNovaIntro> createState() => _PdfNovaIntroState();
+  State<PdfNovaVideoIntro> createState() => _PdfNovaVideoIntroState();
 }
 
-class _PdfNovaIntroState extends State<PdfNovaIntro> with TickerProviderStateMixin {
-  late final _build = AnimationController(vsync: this, duration: const Duration(milliseconds: 1350));
-  late final _out = AnimationController(vsync: this, duration: const Duration(milliseconds: 320));
-  bool _started = false;
+class _PdfNovaVideoIntroState extends State<PdfNovaVideoIntro> with SingleTickerProviderStateMixin {
+  late final _out = AnimationController(vsync: this, duration: const Duration(milliseconds: 280));
+  VideoPlayerController? _video;
+  Timer? _guard;
+  bool _dark = false;
+  bool _showing = false; // the player is ready (before that the plain background shows: no empty texture)
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_started) return;
-    _started = true;
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _build.value = 1;
-      Future.delayed(const Duration(milliseconds: 350), _finish);
-    } else {
-      _build.forward().then((_) => Future.delayed(const Duration(milliseconds: 250), _finish));
-    }
+    if (_video != null || _out.value > 0) return;
+    _dark = Theme.of(context).brightness == Brightness.dark;
+    final video = _video = VideoPlayerController.asset(
+      'assets/intro/intro_${_dark ? 'dark' : 'light'}.mp4',
+      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true), // never takes audio focus from the user's music
+    );
+    // Not ready within 3 s (missing codec, a very slow first launch): don't keep the user waiting on a blank screen.
+    _guard = Timer(const Duration(seconds: 3), () => _fail('timeout'));
+    video
+        .initialize()
+        .then((_) async {
+          if (!mounted || _out.value > 0) return;
+          await video.setVolume(0);
+          video.addListener(_tick);
+          await video.play();
+          if (!mounted || _out.value > 0) return;
+          // initialize() completes once the player is ready, i.e. frame 0 is decoded: show it now (polling the
+          // position would only report it ~500 ms later and hide the start of the animation).
+          setState(() => _showing = true);
+          _guard?.cancel();
+          // Wall-clock backstop in case playback stalls: the intro never outlasts its 3.5 s by more than a beat.
+          _guard = Timer(PdfNovaVideoIntro.length + const Duration(milliseconds: 500), _finish);
+        })
+        .catchError((Object e) => _fail(e));
+  }
+
+  void _tick() {
+    final v = _video!.value;
+    if (v.hasError) return _fail(v.errorDescription);
+    if (v.isCompleted || v.position >= PdfNovaVideoIntro.length) _finish();
+  }
+
+  void _fail(Object? e) {
+    if (kDebugMode) debugPrint('PDF NOVA intro video failed: $e');
+    _finish();
   }
 
   void _finish() {
     if (!mounted || _out.isAnimating || _out.value == 1) return;
+    _guard?.cancel();
+    _video?.removeListener(_tick);
+    _video?.pause(); // holds the last frame under the crossfade
     _out.forward().then((_) => widget.onDone());
   }
 
   @override
   void dispose() {
-    _build.dispose();
+    _guard?.cancel();
+    _video?.dispose();
     _out.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final c = context.pc;
+    final video = _video;
     return GestureDetector(
       onTap: _finish,
       behavior: HitTestBehavior.opaque,
       child: FadeTransition(
         opacity: ReverseAnimation(_out),
-        // Material: this sits above the Navigator, where Text would otherwise get the debug "no Material" style.
-        child: Material(
-          color: c.canvas,
-          child: Center(
-            child: AnimatedBuilder(
-              animation: _build,
-              builder: (context, _) {
-                final mark = (_build.value / .82).clamp(0.0, 1.0);
-                // The name enters over the last ~780 ms, overlapping the end of the mark.
-                final word = ((_build.value - .42) / .58).clamp(0.0, 1.0);
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    PdfNovaBrandMark(size: 120, progress: mark),
-                    const SizedBox(height: 26),
-                    // Semibold, tight tracking, one colour: a quiet, confident wordmark under the logo.
-                    PdfNovaWordmark(
-                      progress: word,
-                      sheen: c.brand,
-                      style: PType.headlineLg.copyWith(
-                        color: c.textPrimary,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 36,
-                        height: 1.0,
-                        letterSpacing: -.4, // "PDF NOVA" is all caps: a little air between the letters
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
+        child: ColoredBox(
+          color: _dark ? PdfNovaVideoIntro.darkBackground : PdfNovaVideoIntro.lightBackground,
+          child: SizedBox.expand(
+            child: video == null || !_showing
+                ? null
+                : Center(
+                    child: AspectRatio(aspectRatio: video.value.aspectRatio, child: VideoPlayer(video)),
+                  ),
           ),
         ),
       ),
     );
-  }
-}
-
-/// The app name as a wordmark. [progress] below 1 paints a frame of its entrance: a soft left-to-right reveal while
-/// the letters close in from slightly open tracking and rise 6 px, then one faint [sheen]-tinted sweep. No bounce.
-class PdfNovaWordmark extends StatelessWidget {
-  const PdfNovaWordmark({super.key, this.progress = 1, required this.style, this.sheen});
-  final double progress;
-  final TextStyle style;
-  final Color? sheen;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = progress.clamp(0.0, 1.0);
-    final settle = Curves.easeOutCubic.transform((t / .7).clamp(0.0, 1.0));
-    Widget text = Text(AppConfig.appName, style: style.copyWith(letterSpacing: (style.letterSpacing ?? 0) + 1.6 * (1 - settle)));
-    if (t >= 1) return text;
-    final sweep = Curves.easeInOut.transform(((t - .58) / .42).clamp(0.0, 1.0));
-    if (sheen != null && sweep > 0 && sweep < 1) {
-      final at = -.25 + 1.5 * sweep;
-      text = ShaderMask(
-        blendMode: BlendMode.srcATop, // only on the letters
-        shaderCallback: (r) => LinearGradient(
-          colors: [sheen!.withValues(alpha: 0), sheen!.withValues(alpha: .6), sheen!.withValues(alpha: 0)],
-          stops: [(at - .16).clamp(0.0, 1.0), at.clamp(0.0, 1.0), (at + .16).clamp(0.0, 1.0)],
-        ).createShader(r),
-        child: text,
-      );
-    }
-    final edge = -.3 + 1.3 * Curves.easeOutCubic.transform((t / .62).clamp(0.0, 1.0));
-    text = ShaderMask(
-      blendMode: BlendMode.dstIn,
-      shaderCallback: (r) => LinearGradient(colors: const [Colors.white, Color(0x00FFFFFF)], stops: [edge.clamp(0.0, 1.0), (edge + .3).clamp(0.0, 1.0)]).createShader(r),
-      child: text,
-    );
-    return Transform.translate(offset: Offset(0, 6 * (1 - settle)), child: text);
   }
 }

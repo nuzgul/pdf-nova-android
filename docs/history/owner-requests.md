@@ -13899,3 +13899,12 @@ To re-run with edited post-processing: Workflow({scriptPath: 'C:\Users\NazGouL\A
 ### 2026-10-03 19:07
 
 Pause for  now and dont test anything just stright build the apk for me to test on my phone then when I say proceed the tasks contunie from when I said pause
+
+---
+### 2026-10-05 15:05
+
+New PDF NOVA logo (light + dark versions) everywhere, old logo and animated logo/name loading screen removed, replaced by
+the supplied light/dark intro videos: first 3.5 s only, muted, full-screen without stretching, no black/white flash,
+theme-matched (System / Light / Dark setting), crossfade into the app, fallback if the video fails, never replayed on
+in-app navigation. Optimise the videos for startup. Then dart format, analyze, test, build the QA APK, real-device test.
+Stop at 97 % weekly usage (save handoff, report, wait for "continue").

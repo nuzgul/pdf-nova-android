@@ -55,11 +55,8 @@ class AboutScreen extends StatelessWidget {
         padding: const EdgeInsets.all(PSpace.margin),
         children: [
           const SizedBox(height: PSpace.lg),
-          const Center(child: PdfNovaBrandMark(size: 96)),
+          const Center(child: PdfNovaLogo(height: 72)),
           const SizedBox(height: PSpace.md),
-          Center(
-            child: Text(l.appName, style: PType.headlineLg.copyWith(color: c.textPrimary)),
-          ),
           Center(
             child: Text(l.settingsVersion('1.0.0'), style: PType.bodySm.copyWith(color: c.textTertiary)),
           ),

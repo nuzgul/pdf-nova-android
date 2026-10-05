@@ -579,13 +579,7 @@ class _MembershipCard extends StatelessWidget {
                     Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
-                            boxShadow: [BoxShadow(color: c.shadow.withValues(alpha: .12), blurRadius: 6, offset: const Offset(0, 3))],
-                          ),
-                          child: const PdfNovaBrandMark(size: 56),
-                        ),
+                        const PdfNovaBrandMark(size: 56),
                         if (premium)
                           PositionedDirectional(
                             end: -4,

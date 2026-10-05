@@ -45,12 +45,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               padding: const EdgeInsets.fromLTRB(PSpace.margin, PSpace.sm, PSpace.sm, 0),
               child: Row(
                 children: [
-                  const PdfNovaBrandMark(size: 36),
-                  const SizedBox(width: 10),
-                  Text(
-                    l.appName,
-                    style: PType.headlineSm.copyWith(color: c.textPrimary, fontWeight: FontWeight.w700),
-                  ),
+                  const PdfNovaLogo(height: 34),
                   const Spacer(),
                   if (!last) TextButton(onPressed: _finish, child: Text(l.onbSkip)),
                 ],

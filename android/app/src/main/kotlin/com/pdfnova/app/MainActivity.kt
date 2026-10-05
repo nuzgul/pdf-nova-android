@@ -58,6 +58,20 @@ class MainActivity : FlutterFragmentActivity() {
                         result.success(mapOf("free" to s.availableBytes, "total" to s.totalBytes))
                     }
                     "sdkInt" -> result.success(android.os.Build.VERSION.SDK_INT)
+                    // The in-app theme for the system splash on the next launch (Android 12+; 0 auto, 1 light, 2 dark),
+                    // so it already has the intro video's colour when the user's choice differs from the system's.
+                    "splashNightMode" -> {
+                        if (android.os.Build.VERSION.SDK_INT >= 31) {
+                            val mode = when (call.arguments as? Int) {
+                                1 -> android.app.UiModeManager.MODE_NIGHT_NO
+                                2 -> android.app.UiModeManager.MODE_NIGHT_YES
+                                else -> android.app.UiModeManager.MODE_NIGHT_AUTO
+                            }
+                            val ui = getSystemService(android.app.UiModeManager::class.java)
+                            if (ui.nightMode != mode) ui.setApplicationNightMode(mode)
+                        }
+                        result.success(null)
+                    }
                     // Battery saver: the background animation stays still (lib/core/design_system/decor.dart).
                     "powerSave" -> result.success((getSystemService(POWER_SERVICE) as android.os.PowerManager).isPowerSaveMode)
                     "appVersion" -> {
