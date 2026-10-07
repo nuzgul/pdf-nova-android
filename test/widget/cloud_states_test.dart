@@ -65,7 +65,8 @@ void main() {
 
   testWidgets('no client IDs → every drive says Configuration required, nothing connects', (t) async {
     final c = await pump(t, const CloudStorageScreen(), drives());
-    expect(find.text('Configuration required'), findsNWidgets(4));
+    expect(find.text('Configuration required'), findsNWidgets(3));
+    expect(find.text('SharePoint'), findsNothing, reason: 'not offered on mobile');
     expect(find.textContaining('Not available'), findsNothing);
     expect(c.read(cloudDriveProvidersProvider), isEmpty);
     // A short status only: no dead-end dialog, no technical paragraph for the user.
@@ -75,7 +76,7 @@ void main() {
 
   testWidgets('Files cards show the same state', (t) async {
     await pump(t, const Scaffold(body: SingleChildScrollView(child: CloudDrivesSection())), drives(configured: {CloudDrive.dropbox}));
-    expect(find.text('Configuration required'), findsNWidgets(3));
+    expect(find.text('Configuration required'), findsNWidgets(2));
     expect(find.text('Connect'), findsOneWidget);
   });
 
@@ -149,7 +150,7 @@ void main() {
   testWidgets('cloud drives are free: a free user gets the real connection states, no Pro offer', (t) async {
     await pump(t, const CloudStorageScreen(), drives(configured: {CloudDrive.dropbox}), premium: false);
     expect(find.byKey(const Key('cloudConnect_dropbox')), findsOneWidget);
-    expect(find.text('Configuration required'), findsNWidgets(3));
+    expect(find.text('Configuration required'), findsNWidgets(2));
     expect(find.byIcon(Icons.workspace_premium_outlined), findsNothing);
   });
 

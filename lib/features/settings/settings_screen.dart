@@ -139,14 +139,13 @@ class SettingsScreen extends ConsumerWidget {
                   icon: Icons.cloud_done_outlined,
                   iconBackground: c.brandTint.withValues(alpha: .4),
                   title: l.settingsCloudDrives,
-                  badge: StitchBadge(premium ? l.settingsDrivesConnected(drives.length) : 'PRO', tone: premium ? StitchBadgeTone.neutral : StitchBadgeTone.brand),
-                  subtitle: CloudDrive.values.map((d) => d.label).join(', '),
+                  badge: StitchBadge(l.settingsDrivesConnected(drives.length), tone: StitchBadgeTone.neutral),
                   trailing: IconButton(
                     tooltip: l.cloudManage,
                     icon: Icon(Icons.tune_rounded, color: c.brandStrong, size: 20),
                     onPressed: () => context.push('/cloud'),
                   ),
-                  below: Wrap(spacing: 6, runSpacing: 6, children: [for (final d in CloudDrive.values) StitchStatusChip(d.label, active: drives.containsKey(d))]),
+                  below: Wrap(spacing: 6, runSpacing: 6, children: [for (final d in CloudDrive.mobile) StitchStatusChip(d.label, active: drives.containsKey(d))]),
                 ),
                 // The real state of this device's vault (set up, syncing, offline…); the screen sets it up and manages it.
                 ValueListenableBuilder<VaultStatus>(

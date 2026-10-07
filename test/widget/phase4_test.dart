@@ -140,9 +140,10 @@ void main() {
   testWidgets('Files: cloud drives are free — no PRO pill or upgrade offer; no client id = a short Configuration required', (t) async {
     for (final premium in [false, true]) {
       await pumpScreen(t, const FilesScreen(), size: const Size(412, 1800), premium: premium);
-      for (final d in ['Google Drive', 'Dropbox', 'OneDrive', 'SharePoint']) {
+      for (final d in ['Google Drive', 'Dropbox', 'OneDrive']) {
         expect(find.text(d), findsOneWidget);
       }
+      expect(find.text('SharePoint'), findsNothing);
       expect(find.byType(PdfNovaTierPill), findsNothing);
       await t.tap(find.text('OneDrive'));
       await t.pump(const Duration(milliseconds: 400));

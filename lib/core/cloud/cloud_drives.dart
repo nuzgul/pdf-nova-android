@@ -21,6 +21,9 @@ enum CloudDrive {
   sharePoint('SharePoint', Icons.groups_outlined, Color(0xFF03787C));
 
   const CloudDrive(this.label, this.icon, this.color);
+
+  /// The drives offered in the app: SharePoint stays in the engine (work accounts) but is not offered on mobile.
+  static const mobile = [googleDrive, dropbox, oneDrive];
   final String label; // product names, not translated
   final IconData icon;
   final Color color;

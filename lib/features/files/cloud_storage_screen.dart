@@ -36,7 +36,7 @@ Future<CloudDrive?> pickConnectedDrive(BuildContext context, WidgetRef ref) asyn
   final l = context.l10n;
   final links = ref.read(cloudLinksProvider);
   final connected = [
-    for (final d in CloudDrive.values)
+    for (final d in CloudDrive.mobile)
       if (links[d]!.isConnected) d,
   ];
   if (connected.isEmpty) {
@@ -165,7 +165,7 @@ class CloudDrivesSection extends ConsumerWidget {
           spacing: PSpace.gutterSm,
           runSpacing: PSpace.gutterSm,
           children: [
-            for (final d in CloudDrive.values)
+            for (final d in CloudDrive.mobile)
               SizedBox(
                 width: w,
                 child: _DriveCard(drive: d, status: cloudPhaseLabel(l, links[d]!), onTap: () => openCloudDrive(context, ref, d)),
@@ -265,7 +265,7 @@ class CloudStorageScreen extends ConsumerWidget {
             ),
           ),
           PdfNovaCapsLabel(l.cloudProviders),
-          for (final d in CloudDrive.values) ...[
+          for (final d in CloudDrive.mobile) ...[
             _DriveTile(drive: d, link: links[d]!),
             const SizedBox(height: PSpace.sm),
           ],
