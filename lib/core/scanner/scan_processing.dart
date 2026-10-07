@@ -49,6 +49,23 @@ class ScanEdit {
 
   String get cacheKey =>
       '${quad.toList().map((v) => v.toStringAsFixed(3)).join(',')}|${bend == null ? '-' : Object.hashAll(bend!)}|$turns|${filter.name}|${brightness.toStringAsFixed(2)}|${contrast.toStringAsFixed(2)}|$sharpen|$cleanup';
+
+  // Value equality: a provider keyed by an edit (the review preview) is reused while the edit is the same.
+  @override
+  bool operator ==(Object other) => other is ScanEdit && other.cacheKey == cacheKey;
+  @override
+  int get hashCode => cacheKey.hashCode;
+
+  /// The edit without brightness / contrast. The review preview is processed from it once; the tone is drawn on
+  /// top with [toneMatrix], so moving a slider never reprocesses the page (round 8 #28).
+  ScanEdit get untoned => brightness == 0 && contrast == 1 ? this : copyWith(brightness: 0, contrast: 1);
+
+  /// Brightness and contrast as the 4×5 colour matrix of the last step of [processScan] ([_toneAdjust]: per channel
+  /// v → v·(1 + brightness)·contrast + 127.5·(1 − contrast), clamped), for the live preview over the [untoned] page.
+  List<double> get toneMatrix {
+    final s = (1 + brightness) * contrast, o = 127.5 * (1 - contrast);
+    return [s, 0, 0, 0, o, 0, s, 0, 0, o, 0, 0, s, 0, o, 0, 0, 0, 1, 0];
+  }
 }
 
 /// Decodes a photo, applies EXIF orientation and returns an upright image.
@@ -262,11 +279,11 @@ Future<void> writeScanDebugImages(String dir, Uint8List original, Uint8List work
   final lit = img.Image.from(warped);
   _flatten(lit, local: edit.cleanup);
   File('$dir/06_illumination_corrected.png').writeAsBytesSync(img.encodePng(lit));
-  File('$dir/07_final.png').writeAsBytesSync(img.encodePng(_finish(img.Image.from(warped), edit)));
+  File('$dir/07_final.png').writeAsBytesSync(img.encodePng(finishPage(img.Image.from(warped), edit)));
 });
 
 ({Uint8List jpeg, int width, int height}) _process(Uint8List original, ScanEdit e, int maxLongEdge, int quality) {
-  final im = _finish(warpPage(original, e, maxLongEdge), e);
+  final im = finishPage(warpPage(original, e, maxLongEdge), e);
   return (jpeg: img.encodeJpg(im, quality: quality), width: im.width, height: im.height);
 }
 
@@ -281,8 +298,8 @@ img.Image warpPage(Uint8List original, ScanEdit e, int maxLongEdge) {
   return im;
 }
 
-/// Illumination → filter → adjustments → text sharpening on a warped page.
-img.Image _finish(img.Image im, ScanEdit e) {
+/// Illumination → filter → text sharpening → brightness / contrast on a warped page ([warpPage]), in place.
+img.Image finishPage(img.Image im, ScanEdit e) {
   final noise = e.filter == ScanFilter.original ? null : _flatten(im, local: e.cleanup);
   var amount = 0.0; // text sharpening
   switch (e.filter) {
@@ -306,9 +323,25 @@ img.Image _finish(img.Image im, ScanEdit e) {
       im = img.grayscale(im);
       _adaptiveThreshold(im);
   }
-  if (e.brightness != 0 || e.contrast != 1) img.adjustColor(im, brightness: 1 + e.brightness, contrast: e.contrast);
   if (e.sharpen && e.sharpenable) _sharpenText(im, noise, amount);
+  // Last, so the review preview can show it live as a colour matrix ([ScanEdit.toneMatrix]) over a page processed
+  // without it. (The sharpening is clamped to each pixel's neighbourhood, which a monotonic tone map keeps.)
+  _toneAdjust(im, e.brightness, e.contrast);
   return im;
+}
+
+/// Brightness then contrast about mid-grey, per channel (package:image's adjustColor formula, as one 256-entry
+/// lookup instead of a Color object per pixel): v → v·(1 + [brightness])·[contrast] + 127.5·(1 − [contrast]).
+void _toneAdjust(img.Image im, double brightness, double contrast) {
+  if (brightness == 0 && contrast == 1) return;
+  final ch = im.numChannels.clamp(1, 3);
+  final bytes = im.getBytes(order: ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb);
+  final s = (1 + brightness) * contrast, o = 127.5 * (1 - contrast);
+  final lut = Uint8List.fromList([for (var v = 0; v < 256; v++) (v * s + o).round().clamp(0, 255)]);
+  for (var i = 0; i < bytes.length; i++) {
+    bytes[i] = lut[bytes[i]];
+  }
+  _writeBack(im, bytes, ch);
 }
 
 /// Four-point perspective transform (homography), following curved sides when the page isn't flat ([coons]): the

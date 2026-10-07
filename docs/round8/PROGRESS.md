@@ -133,3 +133,9 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   after the last glyph (a spaced heading was shrunk 1.5 %); the canvas preview follows alignment / pitch / spacing. Tests:
   edit_style_e2e_test (fails on the old engine), edit_text_preview_test +1, editor_e2e grouping updated (heading glyph by
   glyph again); editor / sign / OCR suites 109/109. Limit: a lone line counts as centred / right-aligned by page position.
+- #28 scan sliders: brightness / contrast are now the LAST step of processScan (one 256-entry LUT instead of package:image's
+  per-pixel Color objects; same formula) and ScanEdit has value equality; the review preview is processed once from the
+  untoned edit and the tone is drawn live as a ColorFilter.matrix (ScanEdit.toneMatrix): no reprocessing per slider tick,
+  full resolution only on export. Debug stage images only when the corners move (each tick wrote seven 1600-px PNGs).
+  Tests: scan_adjust_test (slow drags: 1 preview run, matrix = edit; fails on the old per-tick key) + scan_processing
+  (export = untoned page through the matrix, ±1).

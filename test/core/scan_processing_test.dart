@@ -239,6 +239,25 @@ void main() {
     expect(times['document'], lessThan(8000));
   }, timeout: const Timeout(Duration(minutes: 5)));
 
+  test('brightness / contrast come last: the export = the untoned page through toneMatrix (what the live preview draws)', () async {
+    final bytes = photo();
+    const e = ScanEdit(filter: ScanFilter.document, brightness: .2, contrast: .7);
+    expect(e.untoned, const ScanEdit(filter: ScanFilter.document), reason: 'value equality: the preview provider key');
+    final warped = warpPage(bytes, e, 500);
+    final toned = finishPage(img.Image.from(warped), e), base = finishPage(img.Image.from(warped), e.untoned);
+    final m = e.toneMatrix;
+    var worst = 0;
+    for (var y = 0; y < base.height; y += 3) {
+      for (var x = 0; x < base.width; x += 3) {
+        final b = base.getPixel(x, y), o = toned.getPixel(x, y);
+        for (final (v, w) in [(b.r, o.r), (b.g, o.g), (b.b, o.b)]) {
+          worst = math.max(worst, ((v * m[0] + m[4]).clamp(0, 255) - w).abs().round());
+        }
+      }
+    }
+    expect(worst, lessThanOrEqualTo(1));
+  });
+
   test('B&W output is binary', () async {
     final r = await processScan(photo(), const ScanEdit(filter: ScanFilter.bw), maxLongEdge: 400, quality: 100);
     final im = img.decodeJpg(r.jpeg)!;

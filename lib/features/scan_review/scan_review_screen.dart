@@ -382,7 +382,10 @@ class _PagePreviewState extends ConsumerState<_PagePreview> {
     final l = context.l10n;
     final c = context.pc;
     final page = widget.page, quality = widget.quality;
-    final preview = ref.watch(scanPreviewProvider((page.viewPath, page.edit.cacheKey, page.edit)));
+    // Processed without brightness / contrast; those are drawn live as a colour matrix (round 8 #28).
+    final base = page.edit.untoned;
+    final preview = ref.watch(scanPreviewProvider((page.viewPath, base.cacheKey, base)));
+    final toned = !_original && (page.edit.brightness != 0 || page.edit.contrast != 1);
     return Container(
       decoration: BoxDecoration(color: c.brandTint.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.sheet)),
       padding: const EdgeInsets.all(PSpace.md),
@@ -411,7 +414,13 @@ class _PagePreviewState extends ConsumerState<_PagePreview> {
                           child: Center(
                             child: Container(
                               decoration: BoxDecoration(boxShadow: PShadow.modal(c)),
-                              child: Image.file(File(_original ? page.viewPath : path), gaplessPlayback: true),
+                              child: toned
+                                  ? ColorFiltered(
+                                      key: const Key('scan-tone-preview'),
+                                      colorFilter: ColorFilter.matrix(page.edit.toneMatrix),
+                                      child: Image.file(File(path), gaplessPlayback: true),
+                                    )
+                                  : Image.file(File(_original ? page.viewPath : path), gaplessPlayback: true),
                             ),
                           ),
                         ),

@@ -28,6 +28,60 @@ class _OnePage extends ScanSessionNotifier {
 }
 
 void main() {
+  testWidgets('Adjust sliders: the tone is drawn live over the preview, the page is never reprocessed per tick (round 8 #28)', (t) async {
+    final dir = Directory.systemTemp.createTempSync('scan_adjust_live');
+    addTearDown(() {
+      try {
+        dir.deleteSync(recursive: true);
+      } on FileSystemException {
+        // the preview image may still hold the photo open (Windows)
+      }
+    });
+    final photo = File('${dir.path}/photo.png')..writeAsBytesSync(img.encodePng(img.Image(width: 30, height: 40)..clear(img.ColorRgb8(200, 200, 200))));
+    final processed = <ScanEdit>[];
+    late WidgetRef ref;
+    await pumpScreen(
+      t,
+      Consumer(
+        builder: (context, r, _) {
+          ref = r;
+          return const ScanReviewScreen();
+        },
+      ),
+      overrides: [
+        scanSessionProvider.overrideWith(() => _OnePage(photo.path)),
+        // Every preview processing run is recorded (the real one runs processScan at 1200 px).
+        scanPreviewProvider.overrideWith((ref, a) async {
+          processed.add(a.$3);
+          return a.$1;
+        }),
+        scanQualityProvider.overrideWith((ref, a) async => ScanQuality.fine),
+      ],
+    );
+    expect(processed, hasLength(1));
+    await t.tap(find.text('Adjust'));
+    await t.pumpAndSettle();
+    // Slow drags: many slider ticks, each one updates the page's edit.
+    await t.timedDrag(find.byType(Slider).first, const Offset(120, 0), const Duration(milliseconds: 400));
+    await t.timedDrag(find.byType(Slider).last, const Offset(-150, 0), const Duration(milliseconds: 300));
+    await t.pumpAndSettle();
+    final e = ref.read(scanSessionProvider).pages.single.edit;
+    expect(e.brightness, greaterThan(0));
+    expect(e.contrast, lessThan(1));
+    expect(processed, hasLength(1), reason: 'no reprocessing while the sliders move');
+    expect(processed.single.brightness, 0);
+    expect(processed.single.contrast, 1);
+    final tone = t.widget<ColorFiltered>(find.byKey(const Key('scan-tone-preview')));
+    expect(tone.colorFilter, ColorFilter.matrix(e.toneMatrix), reason: 'the preview shows the current brightness / contrast');
+    await t.tap(find.text('Reset'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('scan-tone-preview')), findsNothing);
+    expect(processed, hasLength(1));
+    await t.tap(find.text('Done'));
+    await t.pumpAndSettle();
+    await closeScreen(t);
+  });
+
   testWidgets('Adjust: "Sharpen text" is on by default, really toggles, Reset turns it back on; off and disabled for Original', (t) async {
     final dir = Directory.systemTemp.createTempSync('scan_adjust');
     addTearDown(() {

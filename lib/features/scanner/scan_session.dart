@@ -262,9 +262,11 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
   }
 
   void updateEdit(String id, ScanEdit Function(ScanEdit) f) {
+    final before = state.pages.where((e) => e.id == id).firstOrNull?.edit;
     state = state.copyWith(pages: [for (final pg in state.pages) pg.id == id ? pg.copyWith(edit: f(pg.edit)) : pg]);
     final pg = state.pages.where((e) => e.id == id).firstOrNull;
-    if (kDebugMode && pg != null) {
+    // Debug stage images only when the corners moved (a slider tick used to write seven 1600-px images).
+    if (kDebugMode && pg != null && (before?.quad != pg.edit.quad || before?.bend != pg.edit.bend)) {
       debugPrint('[scan] page ${id.substring(0, 8)} corners now ${pg.edit.quad}');
       _debugImages(pg).ignore();
     }
