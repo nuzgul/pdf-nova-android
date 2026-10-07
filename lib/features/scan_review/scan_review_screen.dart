@@ -142,46 +142,31 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
           children: [
             // header
             Padding(
-              padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.sm, PSpace.md, PSpace.sm),
+              // Compact header (owner, round 8 #22): [‹ Retake] [1 / 1] [Done · 1], page count on one line.
+              padding: const EdgeInsets.fromLTRB(PSpace.sm, 4, PSpace.md, 4),
               child: Row(
                 children: [
-                  PdfNovaSecondaryButton(label: l.scanRetake, icon: Icons.chevron_left_rounded, expand: false, onPressed: () => _retake(page, session.mode)),
+                  TextButton.icon(
+                    key: const Key('scan-retake'),
+                    onPressed: () => _retake(page, session.mode),
+                    style: TextButton.styleFrom(minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 8)),
+                    icon: const Icon(Icons.chevron_left_rounded, size: 20),
+                    label: Text(l.scanRetake),
+                  ),
                   Expanded(
-                    child: Column(
-                      children: [
-                        Text(l.commonPageOf(i + 1, pages.length), style: PType.headlineSm.copyWith(color: c.textPrimary)),
-                        const SizedBox(height: 6),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            for (var d = 0; d < pages.length.clamp(0, 8); d++)
-                              AnimatedContainer(
-                                duration: PMotion.fast,
-                                margin: const EdgeInsets.symmetric(horizontal: 3),
-                                width: d == i ? 22 : 7,
-                                height: 7,
-                                decoration: BoxDecoration(color: d == i ? c.brand : c.containerHigh, borderRadius: BorderRadius.circular(PRadius.pill)),
-                              ),
-                          ],
-                        ),
-                      ],
+                    child: Text(
+                      '${i + 1} / ${pages.length}',
+                      key: const Key('scan-page-count'),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      semanticsLabel: l.commonPageOf(i + 1, pages.length),
+                      style: PType.titleSm.copyWith(color: c.textPrimary, fontFeatures: const [FontFeature.tabularFigures()]),
                     ),
                   ),
                   FilledButton(
                     onPressed: () => context.push('/scan-export'),
-                    style: FilledButton.styleFrom(shape: const StadiumBorder(), minimumSize: const Size(0, 48), padding: const EdgeInsets.symmetric(horizontal: 18)),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(l.commonDone, style: PType.titleMd.copyWith(color: Colors.white)),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(PRadius.pill)),
-                          child: Text('${pages.length}', style: PType.labelLg.copyWith(color: Colors.white)),
-                        ),
-                      ],
-                    ),
+                    style: FilledButton.styleFrom(shape: const StadiumBorder(), minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 14)),
+                    child: Text('${l.commonDone} · ${pages.length}', style: PType.labelLg.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
                   ),
                 ],
               ),
@@ -286,14 +271,14 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(l.scanSmartFilters, style: PType.headlineSm.copyWith(color: c.textPrimary)),
+                    child: Text(l.scanSmartFilters, style: PType.titleSm.copyWith(color: c.textPrimary)),
                   ),
                   TextButton.icon(onPressed: () => _adjust(page), icon: const Icon(Icons.tune_rounded, size: 18), label: Text(l.scanAdjust)),
                 ],
               ),
             ),
             SizedBox(
-              height: 104,
+              height: 80,
               child: PdfNovaScrollCue(
                 child: ListView(
                   scrollDirection: Axis.horizontal,
@@ -317,8 +302,8 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
             ),
             // tools
             Container(
-              margin: const EdgeInsets.fromLTRB(PSpace.md, PSpace.sm, PSpace.md, 0),
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              margin: const EdgeInsets.fromLTRB(PSpace.md, 4, PSpace.md, 0),
+              padding: const EdgeInsets.symmetric(vertical: 2),
               decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.sheet)),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -389,6 +374,7 @@ class _PagePreview extends ConsumerStatefulWidget {
 
 class _PagePreviewState extends ConsumerState<_PagePreview> {
   bool _original = false; // press and hold: the unprocessed photo, to compare
+  bool _hint = true; // floating gesture hint over the page; gone after the first touch (owner, round 8 #25)
 
   @override
   Widget build(BuildContext context) {
@@ -411,17 +397,59 @@ class _PagePreviewState extends ConsumerState<_PagePreview> {
           const SizedBox(height: PSpace.sm),
           Expanded(
             child: preview.when(
-              data: (path) => GestureDetector(
-                onLongPressStart: (_) => setState(() => _original = true),
-                onLongPressEnd: (_) => setState(() => _original = false),
-                child: InteractiveViewer(
-                  maxScale: 5,
-                  child: Center(
-                    child: Container(
-                      decoration: BoxDecoration(boxShadow: PShadow.modal(c)),
-                      child: Image.file(File(_original ? page.viewPath : path), gaplessPlayback: true),
+              data: (path) => Listener(
+                onPointerDown: (_) => _hint ? setState(() => _hint = false) : null,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: GestureDetector(
+                        onLongPressStart: (_) => setState(() => _original = true),
+                        onLongPressEnd: (_) => setState(() => _original = false),
+                        child: InteractiveViewer(
+                          maxScale: 5,
+                          child: Center(
+                            child: Container(
+                              decoration: BoxDecoration(boxShadow: PShadow.modal(c)),
+                              child: Image.file(File(_original ? page.viewPath : path), gaplessPlayback: true),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 8,
+                      child: IgnorePointer(
+                        child: AnimatedOpacity(
+                          opacity: _hint ? 1 : 0,
+                          duration: PMotion.base,
+                          child: Center(
+                            child: Container(
+                              key: const Key('scan-gesture-hint'),
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                              decoration: BoxDecoration(color: Colors.black.withValues(alpha: .55), borderRadius: BorderRadius.circular(PRadius.pill)),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.pinch_outlined, size: 14, color: Colors.white),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      '${l.scanPinchHint} • ${l.scanHoldCompare}',
+                                      maxLines: 2,
+                                      textAlign: TextAlign.center,
+                                      style: PType.labelSm.copyWith(color: Colors.white),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               loading: () => Stack(
@@ -441,21 +469,6 @@ class _PagePreviewState extends ConsumerState<_PagePreview> {
               // The original photo is kept; the user can move the corners and the preview is rebuilt.
               error: (e, _) => PdfNovaErrorState(title: l.errTitle, message: l.scanProcessFailed),
             ),
-          ),
-          const SizedBox(height: 6),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.pinch_outlined, size: 16, color: c.textTertiary),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  '${l.scanPinchHint} • ${l.scanHoldCompare}',
-                  textAlign: TextAlign.center,
-                  style: PType.labelMd.copyWith(color: c.textTertiary),
-                ),
-              ),
-            ],
           ),
         ],
       ),
@@ -485,26 +498,26 @@ class _FilterTile extends StatelessWidget {
         onLongPress: onLongPress,
         borderRadius: BorderRadius.circular(PRadius.card),
         child: SizedBox(
-          width: 86,
+          width: 68,
           child: Column(
             children: [
               AnimatedContainer(
                 duration: PMotion.fast,
-                width: 68,
-                height: 68,
+                width: 50,
+                height: 50,
                 decoration: BoxDecoration(
                   color: selected ? c.card : color.withValues(alpha: .12),
                   borderRadius: BorderRadius.circular(PRadius.card + 2),
-                  border: Border.all(color: selected ? c.brand : Colors.transparent, width: 3),
+                  border: Border.all(color: selected ? c.brand : Colors.transparent, width: 2),
                 ),
-                child: Icon(icon, color: color),
+                child: Icon(icon, color: color, size: 20),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: PType.labelMd.copyWith(color: selected ? c.brand : c.textSecondary, fontWeight: selected ? FontWeight.w700 : FontWeight.w500),
+                style: PType.labelSm.copyWith(color: selected ? c.brand : c.textSecondary, fontWeight: selected ? FontWeight.w700 : FontWeight.w500),
               ),
             ],
           ),
@@ -531,25 +544,20 @@ class _ToolButton extends StatelessWidget {
       selected: active,
       label: label,
       excludeSemantics: true,
-      child: InkResponse(
-        onTap: onTap,
-        radius: 36,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Column(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(color: destructive ? c.errorTint : (active ? c.brandTint : c.card), shape: BoxShape.circle),
-                child: Icon(icon, color: fg),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: PType.labelMd.copyWith(color: fg, fontWeight: FontWeight.w600),
-              ),
-            ],
+      // Icon only (owner, round 8 #23): the name is the tooltip / long press and the screen-reader label; 48 dp target.
+      child: Tooltip(
+        message: label,
+        child: InkResponse(
+          onTap: onTap,
+          radius: 26,
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(color: destructive ? c.errorTint : (active ? c.brandTint : c.card), shape: BoxShape.circle),
+              child: Icon(icon, color: fg, size: 20),
+            ),
           ),
         ),
       ),

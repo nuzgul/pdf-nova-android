@@ -11,7 +11,7 @@ Quick wins (done first because usage is nearly out):
 P0 shared UX: [ ] 1 canvas  [ ] 2 fullscreen  [ ] 3 floating navigator  [ ] 4 hints  [ ] 5 object controls  [ ] 6 conditional Save
 P0 critical: [ ] 7 style preservation  [ ] 8 grouping  [x] 9 duplicate text (Q5)  [x] 10 Read Aloud (Q4)  [x] 11 true redaction
              [ ] 12 scan quality/perf/background
-P1: [~] Sign  [ ] Scan review  [ ] HF/PageNumbers/Letterhead/Watermark  [ ] PDF↔Office + Excel→PDF  [ ] Files/Settings
+P1: [~] Sign  [~] Scan review  [ ] HF/PageNumbers/Letterhead/Watermark  [ ] PDF↔Office + Excel→PDF  [ ] Files/Settings
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [ ] notification
 Monetisation: [ ] banner slots [ ] 15 s + 3 docs [ ] 2-ad AI gate [ ] Pro
 P2: [ ] templates [ ] import [ ] object cleanup / AI scan
@@ -35,3 +35,7 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
   note = one small centred line, full text in a tap tooltip; Apply & save hidden until a signature is placed. Found+fixed: Draw/
   Type/Image rows overflowed 9 px at 412 dp (initials chip now scales down); reduced motion made the panel AnimatedSize jump
   inside layout (zero duration) -> 1 ms. Test sign_screen_test. Still to do for Sign: #44 bigger page, #45 floating navigator.
+- Scan review #22-25: header [‹ Retake] [1 / N] [Done · N] (40 dp, one line, no dots), Crop/Rotate/Clean/Delete icon-only
+  (tooltip + semantics, 40 dp circles, 48 dp target), Smart Filters smaller (title titleSm, 50 dp tiles, row 80), pinch/hold hint
+  floats over the page and fades after the first touch. UI only, no widget test yet (session + preview processing needed);
+  verify on device. Still to do: #26-31 (sharpen, colour, preview sample, object/finger, background) and #33 perf.
