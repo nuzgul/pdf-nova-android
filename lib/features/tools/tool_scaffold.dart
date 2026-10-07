@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/analytics/analytics.dart';
 import '../../core/database/database.dart';
@@ -163,7 +164,7 @@ class ToolScaffold extends ConsumerStatefulWidget {
   final Widget? bottomExtra;
   final AnalyticsEvent analyticsEvent;
 
-  /// Replaces the default "pop" after Done (e.g. scanner clears its session and opens Files).
+  /// Replaces the default after Done (the same tool again, fresh; e.g. scanner clears its session and opens Files).
   final Future<void> Function()? onDone;
 
   /// A run that reports nothing (no page done, no new step) for this long is stopped with a clear error instead of
@@ -307,9 +308,13 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
     if (!mounted) return;
     if (widget.onDone != null) {
       await widget.onDone!();
-    } else {
-      Navigator.of(context).maybePop();
+      return;
     }
+    // Done starts the same tool again, fresh, the way the Tools grid opens it (a document tool asks for a document
+    // first). The new session replaces this finished screen, so Back still leads where the tool was opened from.
+    final tool = _tool;
+    if (tool != null && GoRouter.maybeOf(context) != null && await launchTool(context, ref, tool, replace: true)) return;
+    if (mounted) Navigator.of(context).maybePop(); // no document picked, or a screen outside the app router
   }
 
   @override

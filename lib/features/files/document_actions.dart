@@ -482,7 +482,9 @@ class _DocumentPickerSheetState extends ConsumerState<_DocumentPickerSheet> {
 final _pdfLibraryProvider = StreamProvider.autoDispose<List<Document>>((ref) => ref.watch(documentRepositoryProvider).watch(filter: DocFilter.pdfs));
 
 /// Opens a tool: explains unavailability honestly, asks for a document when needed, records recents.
-Future<void> launchTool(BuildContext context, WidgetRef ref, ToolDef tool, {String? docId}) async {
+/// [replace]: the new session takes the current route's place (a finished tool starting again, round 8 #5).
+/// False when nothing was opened (unavailable, or no document picked).
+Future<bool> launchTool(BuildContext context, WidgetRef ref, ToolDef tool, {String? docId, bool replace = false}) async {
   final l = context.l10n;
   final availability = availabilityOf(tool);
   if (availability != ToolAvailability.ready) {
@@ -496,17 +498,19 @@ Future<void> launchTool(BuildContext context, WidgetRef ref, ToolDef tool, {Stri
         primary: PdfNovaSecondaryButton(label: l.commonClose, onPressed: () => Navigator.pop(ctx)),
       ),
     );
-    return;
+    return false;
   }
   var id = docId;
   if (tool.input == ToolInput.document && id == null) {
     final picked = await pickDocuments(context, ref);
-    if (picked.isEmpty || !context.mounted) return;
+    if (picked.isEmpty || !context.mounted) return false;
     id = picked.first.id;
   }
   final db = ref.read(databaseProvider);
   await db.into(db.toolHistory).insert(ToolHistoryCompanion.insert(toolId: tool.id, usedAt: DateTime.now()));
-  if (!context.mounted) return;
+  if (!context.mounted) return false;
   final q = {...tool.query, 'doc': ?id};
-  context.push(Uri(path: tool.route, queryParameters: q.isEmpty ? null : q).toString());
+  final location = Uri(path: tool.route, queryParameters: q.isEmpty ? null : q).toString();
+  replace ? context.pushReplacement(location) : context.push(location);
+  return true;
 }

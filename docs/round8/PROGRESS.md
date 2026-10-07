@@ -58,8 +58,9 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
   all (_cloud = provider != null && aiConsent). To build: replace the daily quota with the 2-rewarded-ad gate (adProviderProvider
   .showRewarded twice, "Ad 1 / 2", "Ad 2 / 2"; RewardEarned only) for free users, block AI Study + Ask PDF for free (Pro offer),
   and route ai_assistant_screen's cloud sends through the same gate; Pro = no ads, all AI. Update premium_screen row + tests.
-- NEXT after that (in order): #5 Done returns to the same tool fresh; #64 banner slots; Edit PDF #38-41 style/grouping;
+- NEXT after that (in order): [x] #5 Done returns to the same tool fresh; #64 banner slots; Edit PDF #38-41 style/grouping;
   scanner #26-31,#33; #21 notification (needs a plugin or Kotlin RemoteViews); #62-63 templates; #67 security; #68 perf; QA + APK.
 - #66/#19: daily AI quota removed; requireCloud = Pro offer (AI Study, Ask PDF questions) -> consent -> Free: "Ad 1 / 2", "Ad 2 / 2"
   (user-started, RewardEarned only; closed/unavailable = nothing sent, input kept); Pro no ads. Assistant cloud sends now gated (were
   unlimited). PRO pill only Ask PDF + AI Study; premium "2 ads each". ai_ad_gate_test 8/8. Limit: unlock not server-verified (needs SSV).
+- #5: ToolScaffold Done (no onDone) relaunches the same tool through launchTool(replace: true): the registry entry route + query, document tools pick a document first, the finished screen is replaced (pushReplacement) so Back goes where the tool was opened from; picker closed = leave the tool; safe-transition ad kept; scanner keeps its own onDone. tool_done_restart_test 3/3 (fail on old code); scaffold/monetization/routes tests 31/31.
