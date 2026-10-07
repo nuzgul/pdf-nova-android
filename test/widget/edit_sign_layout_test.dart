@@ -14,6 +14,7 @@ import 'package:pdf_nova/features/pdf_editor/edit_items.dart';
 import 'package:pdf_nova/features/pdf_editor/editor_workspace.dart';
 import 'package:pdf_nova/features/pdf_editor/page_edit_canvas.dart';
 import 'package:pdf_nova/features/sign/sign_screen.dart';
+import 'package:pdf_nova/l10n/generated/app_localizations.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import 'screen_harness.dart';
@@ -218,4 +219,35 @@ void main() {
       await close(t);
     });
   }
+
+  group('real fonts', () {
+    setUpAll(loadRealFonts); // Inter: the widths a phone draws (the test font's squares are about twice as wide)
+
+    for (final locale in const [Locale('en'), Locale('de')]) {
+      testWidgets('Sign Draw at 360 dp in ${locale.languageCode}: toggles and Place on page fit, the page keeps its room', (t) async {
+        late String id;
+        await pumpScreen(
+          t,
+          Builder(builder: (_) => SignScreen(docId: id)),
+          locale: locale,
+          seed: (db, repo) async => id = (await repo.saveBytes(pdf, 'contract.pdf', sourceType: SourceType.imported)).id,
+        );
+        final draw = find.text(lookupAppLocalizations(locale).signDrawTab);
+        await idle(t, rounds: 60, until: () => draw.evaluate().isNotEmpty);
+        await t.tap(draw);
+        await idle(t, rounds: 10);
+        final tops = {
+          for (final k in ['sign-save-vault', 'sign-add-date']) t.getRect(find.byKey(Key(k))).top,
+        };
+        if (locale.languageCode == 'en') {
+          expect(tops, hasLength(1), reason: 'Initials · Save to Vault · Add Date on one line');
+          expect(pageHeight(t), greaterThan(400), reason: '214 with the old panel (test font)');
+        } else {
+          expect(pageHeight(t), greaterThan(350), reason: 'longer labels wrap to a second toggles line');
+        }
+        expect(t.takeException(), isNull, reason: 'no overflow: Place on page shrinks to fit beside the inks');
+        await close(t);
+      });
+    }
+  });
 }

@@ -122,7 +122,8 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   grabber, pad 24 -> 18 % of the height, Undo / Clear inside the pad, Place on page beside the inks, Initials / Save to
   Vault / Add Date one text-only toggle line, page padding 16 -> 4 dp. Page height at 360 / 412 dp: Edit Text 492 -> 503 /
   566 -> 577 (+40 once the helper folds), Sign vault 452 -> 488 / 537 -> 571, Sign draw 214 -> 326 / 301 -> 460 (test font;
-  real fonts keep the toggles on one line). edit_sign_layout_test 7/7 (fail on the old code); editor + sign suites 63/63.
+  with Inter at 360 dp: en one toggles line, page 412; de two lines, page 366, no overflow). edit_sign_layout_test 9/9 (fail
+  on the old code); editor + sign suites 63/63.
 - #38/#39 style preservation, measured end to end (edit_style_e2e_test: a page drawn like real PDFs, read as the editor reads it,
   edited through TextObjectEdit -> applyEdits, reopened with PDFium). Already kept: subset-name normalisation (ABCDEF+Arial-BoldMT
   -> Arial bold), family / size / weight / slant / colour / baseline, rotation, Tz, native Tc / Tw. Gaps proven and fixed:
