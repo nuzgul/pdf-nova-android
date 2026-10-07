@@ -53,3 +53,10 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
 - #2: reusable full-screen document focus in ToolScaffold (focusable: full-screen button in the header; hides header + action bar; one exit button top corner; DocumentFocus.activeOf lets a tool hide its own chrome; zoom/page/edits kept because nothing is rebuilt). On in Edit PDF/Annotate (tool tabs + helpers hidden), Sign (signature panel hidden) and Redact. Test in redact_screen_test; editor/sign suites 19/19. Still: other page tools opt in.
 - #4/#6: Save as new PDF (Edit PDF / Annotate) hidden until the first change (hideActionUntilReady); also on in Redact and Sign. focused_edit_test updated (no Save before a change). Still: other tools where a change is required.
 - #65: first interstitial after 15 s of active use (was 30 s); a rewarded ad resets the free allowance to 3 successful saves/exports (top-up, never lowers; was +2); failures never count (existing). Tests: credit_repository, monetization_coordinator, tool_monetization updated + green. Still: #64 banner slots on Home/Tools/Files, #66 two-ad AI gate (AI Study + Ask PDF Pro-only).
+- #66 investigation (not built yet): cloud_gate.requireCloud (daily quota, AppConfig.freeAiActionsPerDay=10) is used only by
+  AI Study and Translate; ai_assistant_screen (Ask PDF, Summarize, Tasks, Insights…) calls the cloud with NO free limit at
+  all (_cloud = provider != null && aiConsent). To build: replace the daily quota with the 2-rewarded-ad gate (adProviderProvider
+  .showRewarded twice, "Ad 1 / 2", "Ad 2 / 2"; RewardEarned only) for free users, block AI Study + Ask PDF for free (Pro offer),
+  and route ai_assistant_screen's cloud sends through the same gate; Pro = no ads, all AI. Update premium_screen row + tests.
+- NEXT after that (in order): #5 Done returns to the same tool fresh; #64 banner slots; Edit PDF #38-41 style/grouping;
+  scanner #26-31,#33; #21 notification (needs a plugin or Kotlin RemoteViews); #62-63 templates; #67 security; #68 perf; QA + APK.
