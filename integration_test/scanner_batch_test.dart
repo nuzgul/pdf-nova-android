@@ -78,10 +78,12 @@ void main() {
     final photos = [for (final p in container.read(scanSessionProvider).pages) p.photoPath];
     expect(photos, hasLength(4));
 
-    // Save scan, as the user does it: Export as PDF (OCR on by default, Automatic language).
+    // Save scan, as the user does it: OCR is opt-in, so turn on Make searchable (Automatic language), then Export as PDF.
     final router = container.read(routerProvider);
     router.push('/scan-export');
     await settle(t, 1500);
+    await t.tap(find.text('Make searchable (OCR)'));
+    await settle(t, 500);
     final sw = Stopwatch()..start();
     await t.tap(find.text('Export as PDF'));
     for (var i = 0; i < 600 && find.text('Done').evaluate().isEmpty; i++) {

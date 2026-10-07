@@ -56,7 +56,7 @@ class ScanExportScreen extends ConsumerStatefulWidget {
 
 class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
   late final _name = TextEditingController(text: 'Scan ${DateFormat('yyyy-MM-dd HH.mm').format(DateTime.now())}');
-  bool _ocr = true;
+  bool _ocr = false; // OCR is opt-in after a scan (owner, round 8 #32)
   late OcrLanguage _lang = ocrLanguageFromSetting(ref.read(settingsProvider).ocrLanguage);
   // Chosen on the scanner (ID layout, blank pages); still adjustable here.
   late bool _idOnePage = ref.read(scanSessionProvider).idOnePage;
