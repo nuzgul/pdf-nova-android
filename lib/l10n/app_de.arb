@@ -3264,5 +3264,7 @@
   "accountCheckVerification": "Bestätigungsstatus aktualisieren",
   "accountStillUnverified": "Noch nicht bestätigt. Öffne den Link in der E-Mail und versuche es erneut.",
   "accountNowVerified": "E-Mail-Adresse bestätigt",
-  "accountResendWait": "Du kannst in {seconds} s eine weitere E-Mail senden"
+  "accountResendWait": "Du kannst in {seconds} s eine weitere E-Mail senden",
+  "accountContinueFacebook": "Weiter mit Facebook",
+  "accountContinueEmail": "Weiter mit E-Mail"
 }

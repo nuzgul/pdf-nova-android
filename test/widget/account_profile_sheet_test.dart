@@ -53,6 +53,21 @@ class FakeAuth extends AuthService {
   }
 }
 
+/// Google and Facebook enabled in this build (Microsoft not).
+class SocialAuth extends FakeAuth {
+  SocialAuth() : super(const AuthSignedOut());
+  int facebookTaps = 0;
+  @override
+  bool get googleAvailable => true;
+  @override
+  bool get facebookAvailable => true;
+  @override
+  Future<AuthErrorKind?> signInWithFacebook() async {
+    facebookTaps++;
+    return AuthErrorKind.cancelled; // the Custom Tab was closed: stays on this screen
+  }
+}
+
 class FakeSync extends AccountSync {
   FakeSync(this.remote, {this.fail = false});
   final AccountRemote? remote;
@@ -196,6 +211,28 @@ void main() {
     expect(find.byKey(const Key('account-resend-verification')), findsNothing);
     expect(auth.refreshes, 2);
     expect(auth.signOuts, 0);
+    await closeScreen(t);
+  });
+
+  testWidgets('sign-in screen: Google / Facebook rows first, OR, then Continue with Email opens the form', (t) async {
+    final auth = SocialAuth();
+    await pumpScreen(t, const AccountAuthScreen(create: true), overrides: [authServiceProvider.overrideWith(() => auth)]);
+    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('Continue with Facebook'), findsOneWidget);
+    expect(find.text('Continue with Microsoft'), findsNothing, reason: 'not enabled in this build: no button that cannot work');
+    expect(find.text('OR'), findsOneWidget);
+    expect(find.byKey(const Key('account-email')), findsNothing, reason: 'no e-mail form beside the provider buttons');
+    final google = t.getTopLeft(find.text('Continue with Google')).dy;
+    expect(google, lessThan(t.getTopLeft(find.text('OR')).dy));
+    expect(t.getTopLeft(find.text('OR')).dy, lessThan(t.getTopLeft(find.text('Continue with Email')).dy));
+    await t.tap(find.text('Continue with Email'));
+    await t.pump();
+    expect(find.byKey(const Key('account-email')), findsOneWidget);
+    expect(find.byKey(const Key('account-name')), findsOneWidget);
+    await t.tap(find.text('Continue with Facebook'));
+    await t.pump();
+    expect(auth.facebookTaps, 1);
+    expect(t.takeException(), isNull);
     await closeScreen(t);
   });
 }

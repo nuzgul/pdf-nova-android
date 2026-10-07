@@ -2393,5 +2393,7 @@
  "accountCheckVerification": "Actualizar el estado de verificación",
  "accountStillUnverified": "Aún no verificado. Abre el enlace del correo y vuelve a intentarlo.",
  "accountNowVerified": "Correo verificado",
- "accountResendWait": "Podrás enviar otro correo en {seconds} s"
+ "accountResendWait": "Podrás enviar otro correo en {seconds} s",
+ "accountContinueFacebook": "Continuar con Facebook",
+ "accountContinueEmail": "Continuar con correo electrónico"
 }

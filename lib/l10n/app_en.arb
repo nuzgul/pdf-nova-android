@@ -5868,5 +5868,7 @@
     "type": "int"
    }
   }
- }
+ },
+ "accountContinueFacebook": "Continue with Facebook",
+ "accountContinueEmail": "Continue with Email"
 }

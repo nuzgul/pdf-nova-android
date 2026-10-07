@@ -113,7 +113,8 @@ class AuthService extends Notifier<AuthState> {
 
   /// Social buttons are shown only for providers this build can actually use.
   bool get googleAvailable => FirebaseSetup.ready && GoogleIdentity.configured;
-  bool get microsoftAvailable => FirebaseSetup.ready;
+  bool get microsoftAvailable => FirebaseSetup.ready && FirebaseSetup.microsoftSignIn;
+  bool get facebookAvailable => FirebaseSetup.ready && FirebaseSetup.facebookSignIn;
 
   @override
   AuthState build() {
@@ -145,9 +146,15 @@ class AuthService extends Notifier<AuthState> {
     state = const AuthSigningIn();
     try {
       await op();
+      await _linkPending();
       _publishCurrent();
       return null;
     } catch (e) {
+      // Same e-mail already on an account with another method: keep the new credential and link it once the user has
+      // proved the account is theirs by signing in with that method (never merged on an e-mail string alone).
+      if (e is FirebaseAuthException && e.code == 'account-exists-with-different-credential' && e.credential != null && e.email != null) {
+        _pendingLink = (credential: e.credential!, email: e.email!.toLowerCase());
+      }
       final kind = authErrorKindOf(e);
       final u = _auth.currentUser;
       state = u != null ? AuthSignedIn(AccountUser.fromFirebase(u)) : AuthError(kind);
@@ -247,6 +254,26 @@ class AuthService extends Notifier<AuthState> {
   /// Microsoft through Firebase's hosted OAuth flow (Custom Tab); the Azure client
   /// secret lives only in the Firebase console.
   Future<AuthErrorKind?> signInWithMicrosoft() => _signIn(() => _auth.signInWithProvider(_microsoft()));
+
+  /// Facebook through Firebase's hosted handler (a Custom Tab): no Facebook SDK and no app secret in the APK.
+  Future<AuthErrorKind?> signInWithFacebook() => _signIn(() => _auth.signInWithProvider(FacebookAuthProvider()..addScope('email')));
+
+  ({AuthCredential credential, String email})? _pendingLink;
+
+  /// The sign-in that just succeeded proved ownership of the account the pending credential collided with: link it,
+  /// so the next time either method opens the same account. Only for the same, verified-by-provider e-mail.
+  Future<void> _linkPending() async {
+    final pending = _pendingLink, u = _auth.currentUser;
+    if (pending == null || u == null) return;
+    _pendingLink = null;
+    if ((u.email ?? '').toLowerCase() != pending.email) return;
+    try {
+      await u.linkWithCredential(pending.credential);
+      await u.reload();
+    } on FirebaseAuthException catch (_) {
+      // Already linked elsewhere or expired: the user stays signed in with the method that worked.
+    }
+  }
 
   MicrosoftAuthProvider _microsoft() => MicrosoftAuthProvider()..setCustomParameters({'prompt': 'select_account'});
 

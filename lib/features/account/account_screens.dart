@@ -6,6 +6,7 @@ import '../../core/auth/auth_service.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'brand_marks.dart';
 
 String authErrorText(AppLocalizations l, AuthErrorKind k) => switch (k) {
   AuthErrorKind.wrongPassword => l.accountErrWrongPassword,
@@ -34,6 +35,7 @@ class AccountAuthScreen extends ConsumerStatefulWidget {
 }
 
 class _AccountAuthScreenState extends ConsumerState<AccountAuthScreen> {
+  bool _emailOpen = false;
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
@@ -93,10 +95,14 @@ class _AccountAuthScreenState extends ConsumerState<AccountAuthScreen> {
     final c = context.pc;
     final social = [
       if (auth.googleAvailable)
-        _SocialButton(key: const Key('account-google'), label: l.accountContinueGoogle, icon: Icons.g_mobiledata, onTap: busy ? null : () async => _done(await auth.signInWithGoogle())),
+        _SocialButton(key: const Key('account-google'), label: l.accountContinueGoogle, mark: BrandMark.google, onTap: busy ? null : () async => _done(await auth.signInWithGoogle())),
+      if (auth.facebookAvailable)
+        _SocialButton(key: const Key('account-facebook'), label: l.accountContinueFacebook, mark: BrandMark.facebook, onTap: busy ? null : () async => _done(await auth.signInWithFacebook())),
       if (auth.microsoftAvailable)
-        _SocialButton(key: const Key('account-microsoft'), label: l.accountContinueMicrosoft, icon: Icons.window, onTap: busy ? null : () async => _done(await auth.signInWithMicrosoft())),
+        _SocialButton(key: const Key('account-microsoft'), label: l.accountContinueMicrosoft, mark: BrandMark.microsoft, onTap: busy ? null : () async => _done(await auth.signInWithMicrosoft())),
     ];
+    // Providers first, then OR, then e-mail behind its own "Continue with Email" (no provider mark beside the form).
+    final showForm = social.isEmpty || _emailOpen;
     return Scaffold(
       appBar: PdfNovaFlowHeader(title: widget.create ? l.accountCreate : l.accountSignIn),
       body: state is AuthConfigurationRequired
@@ -109,7 +115,29 @@ class _AccountAuthScreenState extends ConsumerState<AccountAuthScreen> {
                   children: [
                     Text(l.accountOptionalBody, style: PType.bodyMd.copyWith(color: c.textSecondary)),
                     const SizedBox(height: 20),
-                    if (widget.create) ...[
+                    if (social.isNotEmpty) ...[
+                      for (final b in social) Padding(padding: const EdgeInsets.only(bottom: 10), child: b),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          const Expanded(child: Divider()),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Text(l.accountOr.toUpperCase(), style: PType.bodySm.copyWith(color: c.textSecondary)),
+                          ),
+                          const Expanded(child: Divider()),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      if (!_emailOpen)
+                        PdfNovaSecondaryButton(
+                          key: const Key('account-continue-email'),
+                          label: l.accountContinueEmail,
+                          icon: Icons.mail_outline_rounded,
+                          onPressed: busy ? null : () => setState(() => _emailOpen = true),
+                        ),
+                    ],
+                    if (showForm && widget.create) ...[
                       TextFormField(
                         key: const Key('account-name'),
                         controller: _name,
@@ -119,6 +147,7 @@ class _AccountAuthScreenState extends ConsumerState<AccountAuthScreen> {
                       ),
                       const SizedBox(height: 12),
                     ],
+                    if (showForm) ...[
                     TextFormField(
                       key: const Key('account-email'),
                       controller: _email,
@@ -161,20 +190,10 @@ class _AccountAuthScreenState extends ConsumerState<AccountAuthScreen> {
                     ],
                     const SizedBox(height: 16),
                     PdfNovaPrimaryButton(key: const Key('account-submit'), label: widget.create ? l.accountCreate : l.accountSignIn, loading: busy, onPressed: _submit),
-                    if (social.isNotEmpty) ...[
-                      const SizedBox(height: 20),
-                      Row(
-                        children: [
-                          const Expanded(child: Divider()),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Text(l.accountOr, style: PType.bodySm.copyWith(color: c.textSecondary)),
-                          ),
-                          const Expanded(child: Divider()),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      for (final b in social) Padding(padding: const EdgeInsets.only(bottom: 10), child: b),
+                    ],
+                    if (!showForm && _error != null) ...[
+                      const SizedBox(height: 8),
+                      Text(authErrorText(l, _error!), key: const Key('account-error'), style: PType.bodyMd.copyWith(color: c.error)),
                     ],
                     const SizedBox(height: 8),
                     TextButton(
@@ -189,14 +208,38 @@ class _AccountAuthScreenState extends ConsumerState<AccountAuthScreen> {
   }
 }
 
+/// One provider per row with its official mark (Google / Facebook / Microsoft branding: mark + "Continue with …").
 class _SocialButton extends StatelessWidget {
-  const _SocialButton({super.key, required this.label, required this.icon, required this.onTap});
+  const _SocialButton({super.key, required this.label, required this.mark, required this.onTap});
   final String label;
-  final IconData icon;
+  final BrandMark mark;
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => PdfNovaSecondaryButton(label: label, icon: icon, onPressed: onTap);
+  Widget build(BuildContext context) {
+    final c = context.pc;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: OutlinedButton(
+        onPressed: onTap,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.fromHeight(48),
+          side: BorderSide(color: c.outline),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          foregroundColor: c.textPrimary,
+        ),
+        child: Row(
+          children: [
+            BrandMarkIcon(mark),
+            Expanded(child: Text(label, textAlign: TextAlign.center, style: PType.labelMd.copyWith(fontWeight: FontWeight.w600))),
+            const SizedBox(width: 20),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _ConfigRequired extends StatelessWidget {

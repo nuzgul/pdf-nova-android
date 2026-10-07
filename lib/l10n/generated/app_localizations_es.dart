@@ -10872,4 +10872,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String accountResendWait(int seconds) {
     return 'Podrás enviar otro correo en $seconds s';
   }
+
+  @override
+  String get accountContinueFacebook => 'Continuar con Facebook';
+
+  @override
+  String get accountContinueEmail => 'Continuar con correo electrónico';
 }

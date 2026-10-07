@@ -19685,6 +19685,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can send another e-mail in {seconds} s'**
   String accountResendWait(int seconds);
+
+  /// No description provided for @accountContinueFacebook.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Facebook'**
+  String get accountContinueFacebook;
+
+  /// No description provided for @accountContinueEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Email'**
+  String get accountContinueEmail;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -11102,4 +11102,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String accountResendWait(int seconds) {
     return 'يمكنك إرسال رسالة أخرى بعد $seconds ث';
   }
+
+  @override
+  String get accountContinueFacebook => 'المتابعة باستخدام Facebook';
+
+  @override
+  String get accountContinueEmail => 'المتابعة باستخدام البريد الإلكتروني';
 }
