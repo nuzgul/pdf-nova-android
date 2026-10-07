@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/design_system/design_system.dart';
+import '../tools/tool_scaffold.dart' show DocumentFocus;
 
 /// Sign PDF's layout: the page preview on top, the signing panel below it.
 /// - The panel is exactly as tall as what it shows: no space is kept for a signature pad that isn't open. Opening
@@ -41,6 +42,7 @@ class SignLayout extends StatelessWidget {
               ],
             ),
           ),
+          if (!DocumentFocus.activeOf(context))
           ConstrainedBox(
             constraints: BoxConstraints(maxHeight: maxPanelFor(box.maxHeight)),
             child: DecoratedBox(

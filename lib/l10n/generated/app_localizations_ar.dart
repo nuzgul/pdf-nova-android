@@ -11155,4 +11155,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get convertChooseExcel => 'اختيار جدول Excel';
+
+  @override
+  String get docFocusEnter => 'ملء الشاشة';
+
+  @override
+  String get docFocusExit => 'الخروج من ملء الشاشة';
 }

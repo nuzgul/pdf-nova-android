@@ -8,7 +8,7 @@ Quick wins (done first because usage is nearly out):
 - [x] Q4 #34 Read Aloud: OCR attaches text to the session (no save round trip)
 - [x] Q5 #42 Edit PDF duplicate text (investigate + fix + reopen test)
 
-P0 shared UX: [ ] 1 canvas  [ ] 2 fullscreen  [ ] 3 floating navigator  [~] 4 hints  [ ] 5 object controls  [ ] 6 conditional Save
+P0 shared UX: [ ] 1 canvas  [~] 2 fullscreen  [ ] 3 floating navigator  [~] 4 hints  [ ] 5 object controls  [ ] 6 conditional Save
 P0 critical: [ ] 7 style preservation  [ ] 8 grouping  [x] 9 duplicate text (Q5)  [x] 10 Read Aloud (Q4)  [x] 11 true redaction
              [ ] 12 scan quality/perf/background
 P1: [~] Sign  [~] Scan review  [~] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
@@ -50,3 +50,4 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
 - #54: new tool excel_to_pdf (Convert category, Tools grid, search keywords, description + use case in 6 languages): /convert?kind=excel = the Office → PDF screen and engine limited to XLSX/XLS/ODS ("Choose Excel spreadsheet"). Engine already e2e-tested for XLSX→PDF (create_convert_e2e); the new entry is not driven end to end through the UI yet.
 - #3/#45: Sign page navigator floats over the page (no reserved row); Edit PDF's already floated. Still to float: page_boxes_screens (crop/resize), pdf_tools_screens:1663, study page scope.
 - #8: pinch hint centred over the page first, glides to the page top-right after the first touch, small/faint, 6 gentle pulses, tap removes; placed with Positioned.fill in all 3 page canvases (follows page bounds, no layout space). round3 pinch tests 10/10. Scheduled 16:10 run DISABLED (this session keeps working; avoid two sessions on one repo).
+- #2: reusable full-screen document focus in ToolScaffold (focusable: full-screen button in the header; hides header + action bar; one exit button top corner; DocumentFocus.activeOf lets a tool hide its own chrome; zoom/page/edits kept because nothing is rebuilt). On in Edit PDF/Annotate (tool tabs + helpers hidden), Sign (signature panel hidden) and Redact. Test in redact_screen_test; editor/sign suites 19/19. Still: other page tools opt in.

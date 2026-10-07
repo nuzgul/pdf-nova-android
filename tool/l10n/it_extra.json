@@ -2409,5 +2409,7 @@
  "convertChooseWord": "Scegli documento Word",
  "toolExcelToPdf": "Excel in PDF",
  "toolExcelToPdfSub": "Fogli di calcolo in PDF su questo telefono",
- "convertChooseExcel": "Scegli foglio Excel"
+ "convertChooseExcel": "Scegli foglio Excel",
+ "docFocusEnter": "Schermo intero",
+ "docFocusExit": "Esci da schermo intero"
 }

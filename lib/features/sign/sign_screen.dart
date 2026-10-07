@@ -182,6 +182,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
           final pageSize = Size(pg.width, pg.height);
           final selectedItem = _history.items.where((i) => i.id == _selected).firstOrNull;
           return ToolScaffold(
+            focusable: true,
             toolId: 'sign',
             title: l.toolSign,
             subtitle: Text(

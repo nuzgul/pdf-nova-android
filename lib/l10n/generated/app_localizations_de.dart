@@ -10942,4 +10942,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get convertChooseExcel => 'Excel-Tabelle wählen';
+
+  @override
+  String get docFocusEnter => 'Vollbild';
+
+  @override
+  String get docFocusExit => 'Vollbild beenden';
 }

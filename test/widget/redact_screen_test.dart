@@ -56,4 +56,26 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 10));
   }, timeout: const Timeout(Duration(minutes: 2)));
+
+  testWidgets('full screen: the header and the action bar go away, one exit button brings them back', (t) async {
+    final pdf = await (pw.Document()..addPage(pw.Page(pageFormat: PdfPageFormat.a4, build: (_) => pw.Text('IBAN')))).save();
+    late String id;
+    await pumpScreen(
+      t,
+      Builder(builder: (_) => RedactScreen(docId: id)),
+      size: const Size(412, 1400),
+      seed: (db, repo) async => id = (await repo.saveBytes(pdf, 'a.pdf', sourceType: SourceType.imported)).id,
+    );
+    await _idle(t, rounds: 60, until: find.byKey(const Key('doc-focus')));
+    expect(find.text('Redact PDF'), findsWidgets);
+    await t.tap(find.byKey(const Key('doc-focus')));
+    await _idle(t, rounds: 6);
+    expect(find.byKey(const Key('doc-focus')), findsNothing, reason: 'header hidden');
+    expect(find.byKey(const Key('doc-focus-exit')), findsOneWidget);
+    await t.tap(find.byKey(const Key('doc-focus-exit')));
+    await _idle(t, rounds: 6);
+    expect(find.byKey(const Key('doc-focus')), findsOneWidget, reason: 'header back');
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 10));
+  }, timeout: const Timeout(Duration(minutes: 2)));
 }

@@ -109,6 +109,7 @@ class ToolScaffold extends ConsumerStatefulWidget {
     this.onAction,
     this.confirm,
     this.chrome = true,
+    this.focusable = false,
     this.secondaryAction,
     this.overline,
     this.bottomLeading,
@@ -130,6 +131,10 @@ class ToolScaffold extends ConsumerStatefulWidget {
   /// False while the user edits one object in focus (editor): the Save bar and credit hint slide away so the
   /// page gets the room; the bottom system inset stays reserved.
   final bool chrome;
+
+  /// Page tools: a full-screen button that hides the header, the action bar and the tool's own chrome
+  /// ([DocumentFocus]) so the document gets the whole screen; zoom, page and edits are kept (owner, round 8 #2).
+  final bool focusable;
 
   /// Asked before anything runs (e.g. "Replace 14 occurrences?"); false leaves the inputs as they are.
   final Future<bool> Function()? confirm;
@@ -172,6 +177,7 @@ class ToolScaffold extends ConsumerStatefulWidget {
 
 /// Public so a screen can start its run from another control (a `GlobalKey<ToolScaffoldState>`, e.g. a 1-tap preset).
 class ToolScaffoldState extends ConsumerState<ToolScaffold> {
+  bool _docFocus = false; // full-screen document focus (owner, round 8 #2)
   Future<void> start() => _start();
 
   late final ToolDef? _tool = allTools.where((t) => t.id == widget.toolId).firstOrNull;
@@ -389,20 +395,27 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
         }
       },
       child: Scaffold(
-        appBar: PdfNovaFlowHeader(
+        appBar: _docFocus ? null : PdfNovaFlowHeader(
           title: widget.title,
           subtitle: widget.subtitle,
           overline: widget.overline ?? (_tool == null ? null : categoryTitle(l, _tool.category)),
           actions: _phase == _Phase.configure
               ? [
                   ...widget.actions,
+                  if (widget.focusable)
+                    PdfNovaIconButton(key: const Key('doc-focus'), icon: Icons.fullscreen_rounded, tooltip: l.docFocusEnter, color: c.textSecondary, onPressed: () => setState(() => _docFocus = true)),
                   if (_tool != null) PdfNovaIconButton(icon: Icons.more_vert_rounded, tooltip: l.toolInfoFor(widget.title), color: c.textSecondary, onPressed: () => showToolInfo(context, ref, _tool)),
                   // Editors with their own actions (undo, redo…) keep the title readable: no profile button there.
                   if (widget.actions.length < 2) PdfNovaProfileButton(tooltip: l.profileTooltip, onTap: () => showProfileSheet(context, ref)),
                 ]
               : const [],
         ),
-        body: IndexedStack(
+        body: DocumentFocus(
+          active: _docFocus,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: IndexedStack(
           index: _phase == _Phase.configure ? 0 : 1,
           children: [
             // Every tool shares the workflow background family behind its own layout.
@@ -418,8 +431,24 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
               child: SafeArea(top: false, child: overlay()),
             ),
           ],
+                ),
+              ),
+              // Full-screen document focus: one obvious way out, top corner.
+              if (_docFocus)
+                PositionedDirectional(
+                  top: MediaQuery.paddingOf(context).top + 8,
+                  end: 8,
+                  child: PdfNovaIconButton(
+                    key: const Key('doc-focus-exit'),
+                    icon: Icons.fullscreen_exit_rounded,
+                    tooltip: l.docFocusExit,
+                    onPressed: () => setState(() => _docFocus = false),
+                  ),
+                ),
+            ],
+          ),
         ),
-        bottomNavigationBar: _phase == _Phase.configure
+        bottomNavigationBar: _phase == _Phase.configure && !_docFocus
             ? AnimatedSize(
                 duration: PMotion.base,
                 curve: PMotion.curve,
@@ -485,4 +514,16 @@ class _CreditHint extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Whether the enclosing [ToolScaffold] is in full-screen document focus: tools hide their own non-essential chrome
+/// (tabs, helper bars, settings panels) and keep the page, its navigator and the essential editing actions.
+class DocumentFocus extends InheritedWidget {
+  const DocumentFocus({super.key, required this.active, required super.child});
+  final bool active;
+
+  static bool activeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<DocumentFocus>()?.active ?? false;
+
+  @override
+  bool updateShouldNotify(DocumentFocus old) => old.active != active;
 }

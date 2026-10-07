@@ -2409,5 +2409,7 @@
  "convertChooseWord": "اختيار مستند Word",
  "toolExcelToPdf": "Excel إلى PDF",
  "toolExcelToPdfSub": "جداول البيانات إلى PDF على هذا الهاتف",
- "convertChooseExcel": "اختيار جدول Excel"
+ "convertChooseExcel": "اختيار جدول Excel",
+ "docFocusEnter": "ملء الشاشة",
+ "docFocusExit": "الخروج من ملء الشاشة"
 }

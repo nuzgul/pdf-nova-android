@@ -5891,5 +5891,7 @@
  "convertChooseWord": "Choose Word document",
  "toolExcelToPdf": "Excel to PDF",
  "toolExcelToPdfSub": "Spreadsheets to PDF on this phone",
- "convertChooseExcel": "Choose Excel spreadsheet"
+ "convertChooseExcel": "Choose Excel spreadsheet",
+ "docFocusEnter": "Full screen",
+ "docFocusExit": "Exit full screen"
 }

@@ -808,6 +808,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
           return ToolScaffold(
             unsavedChanges: _dirty,
             chrome: !focused,
+            focusable: true,
             toolId: widget.mode == EditorMode.editor ? 'edit_text' : 'annotate',
             title: widget.mode == EditorMode.editor ? l.toolEditText : l.toolAnnotate,
             subtitle: focused
@@ -847,7 +848,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
             body: Column(
               children: [
                 _collapse(
-                  !focused,
+                  !focused && !DocumentFocus.activeOf(context), // full-screen focus hides tool tabs and helpers
                   Column(
                     children: [
                       _ToolTabs(mode: widget.mode, tool: _tool, onTool: _setTool, onImage: _addImage),

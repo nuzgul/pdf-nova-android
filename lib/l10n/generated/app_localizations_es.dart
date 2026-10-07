@@ -10925,4 +10925,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get convertChooseExcel => 'Elegir hoja de Excel';
+
+  @override
+  String get docFocusEnter => 'Pantalla completa';
+
+  @override
+  String get docFocusExit => 'Salir de pantalla completa';
 }

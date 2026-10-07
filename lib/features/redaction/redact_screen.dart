@@ -466,6 +466,7 @@ class _RedactScreenState extends State<RedactScreen> {
           final onPage = _marks.where((k) => k.page == _page).length;
           return ToolScaffold(
             toolId: 'redact',
+            focusable: true,
             title: l.toolRedact,
             unsavedChanges: _marks.isNotEmpty,
             successTitle: l.redactDone,

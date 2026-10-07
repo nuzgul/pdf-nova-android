@@ -19781,6 +19781,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose Excel spreadsheet'**
   String get convertChooseExcel;
+
+  /// No description provided for @docFocusEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get docFocusEnter;
+
+  /// No description provided for @docFocusExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit full screen'**
+  String get docFocusExit;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

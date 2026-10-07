@@ -10953,4 +10953,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get convertChooseExcel => 'Choisir un classeur Excel';
+
+  @override
+  String get docFocusEnter => 'Plein écran';
+
+  @override
+  String get docFocusExit => 'Quitter le plein écran';
 }
