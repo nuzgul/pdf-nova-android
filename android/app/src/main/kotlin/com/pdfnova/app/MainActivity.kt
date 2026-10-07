@@ -31,6 +31,7 @@ class MainActivity : FlutterFragmentActivity() {
     private var channel: MethodChannel? = null
     private val ocrExecutor = Executors.newSingleThreadExecutor()
     private var pendingPath: String? = null
+    private var pendingTool: String? = null // quick-actions notification tap that started the app (QuickActions.kt)
     private var pendingPick: MethodChannel.Result? = null
 
     // System folder picker; the chosen folder stays writable across restarts (persisted permission).
@@ -53,6 +54,12 @@ class MainActivity : FlutterFragmentActivity() {
             setMethodCallHandler { call, result ->
                 when (call.method) {
                     "consumeInitialFile" -> { result.success(pendingPath); pendingPath = null }
+                    "consumeQuickAction" -> { result.success(pendingTool); pendingTool = null }
+                    // Quick-actions notification: the labels show it, null removes it (Settings switch).
+                    "quickActions" -> {
+                        QuickActions.set(this@MainActivity, (call.arguments as? Map<*, *>)?.entries?.associate { "${it.key}" to "${it.value}" })
+                        result.success(null)
+                    }
                     "storageInfo" -> {
                         val s = StatFs(filesDir.path)
                         result.success(mapOf("free" to s.availableBytes, "total" to s.totalBytes))
@@ -133,6 +140,7 @@ class MainActivity : FlutterFragmentActivity() {
             }
         }
         pendingPath = importFrom(intent)
+        pendingTool = QuickActions.toolOf(intent)
 
         // On-device Tesseract OCR (hOCR with word boxes). Runs off the main thread; data never leaves the app.
         // Web page -> PDF with Android's own print pipeline. The phone loads the page itself.
@@ -241,6 +249,10 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        QuickActions.toolOf(intent)?.let {
+            channel?.invokeMethod("toolOpened", it)
+            return
+        }
         val path = importFrom(intent) ?: return
         channel?.invokeMethod("fileOpened", path)
     }

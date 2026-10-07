@@ -3289,5 +3289,8 @@
   "aiProOnlyTitle": "Interroger le PDF et l’étude IA sont Pro",
   "aiProOnlyBody": "PDF NOVA Pro inclut Interroger le PDF et les outils d’étude IA, sans publicité. En offre gratuite, les autres outils IA (résumés, tâches, traduction) se débloquent après deux courtes publicités.",
   "proRowAiPro": "Interroger le PDF et étude IA",
-  "proCellAiAds": "2 pubs chacune"
+  "proCellAiAds": "2 pubs chacune",
+  "settingsQuickBar": "Notification d’actions rapides",
+  "settingsQuickBarSub": "Scanner, modifier, signer ou demander à l’IA depuis vos notifications",
+  "quickBarDenied": "Autorisez les notifications de PDF NOVA pour afficher les actions rapides."
 }

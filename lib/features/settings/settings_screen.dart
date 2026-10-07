@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:permission_handler/permission_handler.dart' show openAppSettings;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/app_lock_gate.dart';
@@ -182,6 +183,26 @@ class SettingsScreen extends ConsumerWidget {
                     ('', l.settingsLanguageSystem),
                     for (final code in AppLocalizations.supportedLocales.map((e) => e.languageCode)) (code, languageName(l, code)),
                   ], (s, v) => s.copyWith(localeCode: () => v.isEmpty ? null : v)),
+                ),
+                // Optional notification toolbar (round 8 #21). Android 13+ asks for the permission only when it is turned on.
+                StitchRow(
+                  icon: Icons.notifications_active_outlined,
+                  title: l.settingsQuickBar,
+                  subtitle: l.settingsQuickBarSub,
+                  trailing: StitchToggle(
+                    key: const Key('quickActionsToggle'),
+                    value: s.quickActions,
+                    semanticLabel: l.settingsQuickBar,
+                    onChanged: (v) async {
+                      final bridge = PlatformBridge.instance;
+                      if (v && !await bridge.requestNotifications()) {
+                        if (context.mounted) showPdfNovaSnack(context, l.quickBarDenied, actionLabel: l.permOpenSettings, onAction: openAppSettings);
+                        return;
+                      }
+                      ctl.update((s) => s.copyWith(quickActions: v));
+                      await bridge.setQuickActions(v ? l : null);
+                    },
+                  ),
                 ),
                 // Offline mode and Cloud processing are one choice (ProcessingMode): switching one on switches the other off.
                 StitchRow(

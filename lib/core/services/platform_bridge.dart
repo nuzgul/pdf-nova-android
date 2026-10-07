@@ -3,12 +3,17 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:permission_handler/permission_handler.dart';
 
-/// Android "Open with / Share to PDF NOVA" and device storage stats (MainActivity.kt).
+import '../../l10n/generated/app_localizations.dart';
+
+/// Android "Open with / Share to PDF NOVA", the quick-actions notification and device storage stats (MainActivity.kt,
+/// QuickActions.kt).
 class PlatformBridge {
   PlatformBridge._() {
     _ch.setMethodCallHandler((call) async {
       if (call.method == 'fileOpened' && call.arguments is String) _incoming.add(call.arguments as String);
+      if (call.method == 'toolOpened' && quickActionTools.contains(call.arguments)) _quickActions.add(call.arguments as String);
     });
   }
   static final instance = PlatformBridge._();
@@ -23,6 +28,49 @@ class PlatformBridge {
 
   /// Paths of files handed to PDF NOVA while running (already copied into app cache by the native side).
   Stream<String> get incomingFiles => _incoming.stream;
+
+  /// Tools the quick-actions notification opens: Scan, Edit PDF, Sign PDF, Ask AI (QuickActions.kt allows the same ids).
+  static const quickActionTools = ['scan', 'edit_text', 'sign', 'ask_pdf'];
+  final _quickActions = StreamController<String>.broadcast();
+
+  /// Quick-actions notification taps while PDF NOVA runs: the id of the tool to open.
+  Stream<String> get quickActionTaps => _quickActions.stream;
+
+  /// The quick action that started PDF NOVA (once), or null.
+  Future<String?> consumeQuickAction() async {
+    if (!_android) return null;
+    try {
+      final tool = await _ch.invokeMethod<String>('consumeQuickAction');
+      return quickActionTools.contains(tool) ? tool : null;
+    } on PlatformException {
+      return null;
+    }
+  }
+
+  /// Shows the quick-actions notification with [l]'s labels, or removes it (null). Android keeps the labels so the
+  /// notification comes back after a reboot while it is on.
+  Future<void> setQuickActions(AppLocalizations? l) async {
+    if (!_android) return;
+    final labels = l == null
+        ? null
+        : {'title': l.appName, 'channel': l.homeQuickActions, 'close': l.commonClose, 'scan': l.qaScan, 'edit_text': l.qaEdit, 'sign': l.qaSign, 'ask_pdf': l.viewerAskAi};
+    try {
+      await _ch.invokeMethod<void>('quickActions', labels);
+    } on Exception {
+      // no handler (tests, older host): nothing to show or remove
+    }
+  }
+
+  /// Android 13+ asks for the notification permission (only when the user turns the quick actions on); older
+  /// versions answer whether notifications are allowed. True when PDF NOVA may post them.
+  Future<bool> requestNotifications() async {
+    if (!_android) return false;
+    try {
+      return (await Permission.notification.request()).isGranted;
+    } on Exception {
+      return false;
+    }
+  }
 
   Future<String?> consumeInitialFile() async {
     if (!_android) return null;

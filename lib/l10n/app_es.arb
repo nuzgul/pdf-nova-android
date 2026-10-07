@@ -3289,5 +3289,8 @@
   "aiProOnlyTitle": "Preguntar al PDF y el estudio con IA son Pro",
   "aiProOnlyBody": "PDF NOVA Pro incluye Preguntar al PDF y las herramientas de estudio con IA, sin anuncios. En el plan gratuito, las demás herramientas de IA (resúmenes, tareas, traducción) se desbloquean tras dos anuncios cortos.",
   "proRowAiPro": "Preguntar al PDF y estudio con IA",
-  "proCellAiAds": "2 anuncios c/u"
+  "proCellAiAds": "2 anuncios c/u",
+  "settingsQuickBar": "Notificación de acciones rápidas",
+  "settingsQuickBarSub": "Escanea, edita, firma o pregunta a la IA desde tus notificaciones",
+  "quickBarDenied": "Permite las notificaciones de PDF NOVA para mostrar las acciones rápidas."
 }

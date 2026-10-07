@@ -12,11 +12,20 @@ import '../core/auth/auth_service.dart';
 import '../core/providers.dart';
 import '../core/services/platform_bridge.dart';
 import '../core/utilities/l10n_x.dart';
+import '../features/files/document_actions.dart' show launchTool;
 import '../features/files/save_location.dart';
+import '../features/tools/tool_registry.dart' show toolById;
 import '../l10n/generated/app_localizations.dart';
 import 'app_lock_gate.dart';
 import 'router.dart';
 import '../core/vault/vault_library.dart';
+
+/// Quick-actions notification tap: opens that tool from the root navigator as the Tools tab does (a document tool
+/// asks for a document first).
+Future<void> openQuickAction(WidgetRef ref, String id) async {
+  final ctx = rootNavigatorKey.currentContext;
+  if (ctx != null) await launchTool(ctx, ref, toolById(id));
+}
 
 class PdfNovaApp extends ConsumerStatefulWidget {
   const PdfNovaApp({super.key});
@@ -26,6 +35,7 @@ class PdfNovaApp extends ConsumerStatefulWidget {
 
 class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObserver {
   StreamSubscription<String>? _incoming;
+  StreamSubscription<String>? _quickActionTaps;
   DateTime _lastTempSweep = DateTime.now(); // bootstrap just swept
   DateTime _lastEntitlementCheck = DateTime.fromMillisecondsSinceEpoch(0);
 
@@ -60,11 +70,17 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _incoming = PlatformBridge.instance.incomingFiles.listen(_openIncoming);
+    _quickActionTaps = PlatformBridge.instance.quickActionTaps.listen((id) => unawaited(openQuickAction(ref, id)));
+    // The quick-actions notification speaks the app's language.
+    ref.listenManual(settingsProvider.select((s) => s.localeCode), (_, _) => WidgetsBinding.instance.addPostFrameCallback((_) => _syncQuickActions()));
     // The next cold start's system splash (and so the intro video's first frame) matches the chosen theme.
     ref.listenManual(settingsProvider.select((s) => s.themeMode), (_, m) => unawaited(PlatformBridge.instance.setSplashNightMode(m.index)), fireImmediately: true);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final initial = await PlatformBridge.instance.consumeInitialFile();
       if (initial != null) await _openIncoming(initial);
+      final quickAction = await PlatformBridge.instance.consumeQuickAction();
+      if (quickAction != null) unawaited(openQuickAction(ref, quickAction));
+      _syncQuickActions();
       // Consent + ads SDK after first frame so startup is never blocked; no ad is shown here.
       if (ref.read(settingsProvider).onboardingDone) _initAds();
       _refreshEntitlement();
@@ -118,10 +134,19 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
     }
   }
 
+  /// Posts the quick-actions notification again on every start while the setting is on (so it comes back after its
+  /// close button or a force stop, in the current language) and removes it when the setting is off.
+  void _syncQuickActions() {
+    final ctx = rootNavigatorKey.currentContext;
+    if (ctx == null) return;
+    unawaited(PlatformBridge.instance.setQuickActions(ref.read(settingsProvider).quickActions ? ctx.l10n : null));
+  }
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _incoming?.cancel();
+    _quickActionTaps?.cancel();
     super.dispose();
   }
 

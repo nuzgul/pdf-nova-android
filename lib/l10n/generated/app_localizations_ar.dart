@@ -11181,4 +11181,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get proCellAiAds => 'إعلانان لكل مرة';
+
+  @override
+  String get settingsQuickBar => 'إشعار الإجراءات السريعة';
+
+  @override
+  String get settingsQuickBarSub => 'امسح أو عدّل أو وقّع أو اسأل الذكاء الاصطناعي من إشعاراتك';
+
+  @override
+  String get quickBarDenied => 'اسمح بإشعارات PDF NOVA لعرض الإجراءات السريعة.';
 }

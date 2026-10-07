@@ -3289,5 +3289,8 @@
   "aiProOnlyTitle": "Chiedi al PDF e lo studio IA sono Pro",
   "aiProOnlyBody": "PDF NOVA Pro include Chiedi al PDF e gli strumenti di studio IA, senza annunci. Nel piano gratuito, gli altri strumenti IA (riassunti, attività, traduzione) si sbloccano dopo due brevi annunci.",
   "proRowAiPro": "Chiedi al PDF e studio IA",
-  "proCellAiAds": "2 annunci ciascuna"
+  "proCellAiAds": "2 annunci ciascuna",
+  "settingsQuickBar": "Notifica azioni rapide",
+  "settingsQuickBarSub": "Scansiona, modifica, firma o chiedi all’IA dalle notifiche",
+  "quickBarDenied": "Consenti le notifiche di PDF NOVA per mostrare le azioni rapide."
 }

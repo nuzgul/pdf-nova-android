@@ -50,6 +50,7 @@ class AppSettings {
     this.nightReading = false,
     this.readingPaper = 'sepia', // Stitch reading mode opens on sepia paper
     this.lockOrientation = false,
+    this.quickActions = false,
     this.saveTarget = SaveTarget.documents,
     this.saveFolderUri,
     this.saveFolderLabel,
@@ -85,6 +86,7 @@ class AppSettings {
   final bool nightReading;
   final String readingPaper; // reading mode: day | sepia | dusk | oled (display only)
   final bool lockOrientation;
+  final bool quickActions; // Android quick-actions notification (Scan, Edit PDF, Sign PDF, Ask AI); off by default
   final SaveTarget saveTarget;
   final String? saveFolderUri; // SaveTarget.folder: the picked folder (content:// tree URI, permission persisted)
   final String? saveFolderLabel; // what the user sees for it, e.g. "Documents/Work"
@@ -118,6 +120,7 @@ class AppSettings {
     'nightReading': '$nightReading',
     'readingPaper': readingPaper,
     'lockOrientation': '$lockOrientation',
+    'quickActions': '$quickActions',
     'saveTarget': saveTarget.name,
     'saveFolderUri': saveFolderUri ?? '',
     'saveFolderLabel': saveFolderLabel ?? '',
@@ -156,6 +159,7 @@ class AppSettings {
       nightReading: b('nightReading', false),
       readingPaper: m['readingPaper'] ?? 'sepia',
       lockOrientation: b('lockOrientation', false),
+      quickActions: b('quickActions', false),
       saveTarget: pick(SaveTarget.values, m['saveTarget'], SaveTarget.documents),
       saveFolderUri: (m['saveFolderUri'] ?? '').isEmpty ? null : m['saveFolderUri'],
       saveFolderLabel: (m['saveFolderLabel'] ?? '').isEmpty ? null : m['saveFolderLabel'],
@@ -191,6 +195,7 @@ class AppSettings {
     bool? nightReading,
     String? readingPaper,
     bool? lockOrientation,
+    bool? quickActions,
     SaveTarget? saveTarget,
     String? Function()? saveFolderUri,
     String? Function()? saveFolderLabel,
@@ -223,6 +228,7 @@ class AppSettings {
     nightReading: nightReading ?? this.nightReading,
     readingPaper: readingPaper ?? this.readingPaper,
     lockOrientation: lockOrientation ?? this.lockOrientation,
+    quickActions: quickActions ?? this.quickActions,
     saveTarget: saveTarget ?? this.saveTarget,
     saveFolderUri: saveFolderUri == null ? this.saveFolderUri : saveFolderUri(),
     saveFolderLabel: saveFolderLabel == null ? this.saveFolderLabel : saveFolderLabel(),

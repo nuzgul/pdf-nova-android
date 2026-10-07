@@ -10968,4 +10968,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get proCellAiAds => 'Je 2 Werbespots';
+
+  @override
+  String get settingsQuickBar => 'Schnellaktionen-Benachrichtigung';
+
+  @override
+  String get settingsQuickBarSub => 'Scannen, bearbeiten, signieren oder KI fragen aus den Benachrichtigungen';
+
+  @override
+  String get quickBarDenied => 'Erlaube Benachrichtigungen für PDF NOVA, um die Schnellaktionen anzuzeigen.';
 }

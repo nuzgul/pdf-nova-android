@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quick-actions notification body (QuickActions.kt, round 8 #21): Scan, Edit PDF, Sign PDF, Ask AI and close.
+     It is drawn by the system (RemoteViews), so it uses plain framework views and no theme attributes; the labels
+     come from the app's translations. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:id="@+id/qa_scan"
+        style="@style/QuickAction">
+        <ImageView
+            style="@style/QuickActionIcon"
+            android:src="@drawable/qa_scan" />
+        <TextView
+            android:id="@+id/qa_scan_label"
+            style="@style/QuickActionLabel" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/qa_edit"
+        style="@style/QuickAction">
+        <ImageView
+            style="@style/QuickActionIcon"
+            android:src="@drawable/qa_edit" />
+        <TextView
+            android:id="@+id/qa_edit_label"
+            style="@style/QuickActionLabel" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/qa_sign"
+        style="@style/QuickAction">
+        <ImageView
+            style="@style/QuickActionIcon"
+            android:src="@drawable/qa_sign" />
+        <TextView
+            android:id="@+id/qa_sign_label"
+            style="@style/QuickActionLabel" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/qa_ask"
+        style="@style/QuickAction">
+        <ImageView
+            style="@style/QuickActionIcon"
+            android:src="@drawable/qa_ask" />
+        <TextView
+            android:id="@+id/qa_ask_label"
+            style="@style/QuickActionLabel" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/qa_close"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/qa_ripple"
+        android:padding="10dp"
+        android:src="@drawable/qa_close" />
+</LinearLayout>

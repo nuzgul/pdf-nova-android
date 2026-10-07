@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material icon glyph (Apache 2.0), generated from Flutter's MaterialIcons font. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="512" android:viewportHeight="512">
+    <path android:fillColor="@color/qa_close" android:pathData="M390 122C382 113 369 113 360 122L256 226L152 122C143 113 130 113 122 122C113 130 113 143 122 152L226 256L122 360C113 369 113 382 122 390C130 399 143 399 152 390L256 286L360 390C369 399 382 399 390 390C399 382 399 369 390 360L286 256L390 152C399 144 399 130 390 122Z"/>
+</vector>

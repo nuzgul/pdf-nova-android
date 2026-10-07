@@ -5896,5 +5896,8 @@
  "aiProOnlyTitle": "Ask PDF and AI Study are Pro",
  "aiProOnlyBody": "PDF NOVA Pro includes Ask PDF and AI Study, with no ads. On the free plan, the other AI tools (summaries, tasks, translation) unlock after two short ads.",
  "proRowAiPro": "Ask PDF & AI Study",
- "proCellAiAds": "2 ads each"
+ "proCellAiAds": "2 ads each",
+ "settingsQuickBar": "Quick actions notification",
+ "settingsQuickBarSub": "Scan, edit, sign or ask AI from your notifications",
+ "quickBarDenied": "Allow notifications for PDF NOVA to show the quick actions."
 }

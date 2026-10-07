@@ -3289,5 +3289,8 @@
   "aiProOnlyTitle": "PDF fragen und KI-Lernen sind Pro",
   "aiProOnlyBody": "PDF NOVA Pro enthält PDF fragen und die KI-Lernwerkzeuge, ohne Werbung. In der Gratis-Version werden die anderen KI-Werkzeuge (Zusammenfassungen, Aufgaben, Übersetzung) nach zwei kurzen Werbespots freigeschaltet.",
   "proRowAiPro": "PDF fragen & KI-Lernen",
-  "proCellAiAds": "Je 2 Werbespots"
+  "proCellAiAds": "Je 2 Werbespots",
+  "settingsQuickBar": "Schnellaktionen-Benachrichtigung",
+  "settingsQuickBarSub": "Scannen, bearbeiten, signieren oder KI fragen aus den Benachrichtigungen",
+  "quickBarDenied": "Erlaube Benachrichtigungen für PDF NOVA, um die Schnellaktionen anzuzeigen."
 }

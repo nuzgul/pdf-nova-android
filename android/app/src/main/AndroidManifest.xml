@@ -6,6 +6,10 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <!-- Camera is requested contextually when the scanner opens. -->
     <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- Optional quick-actions notification (Settings, off by default): asked for only when the user turns it on
+         (Android 13+), and posted again after a reboot only while it is on (QuickActions.kt). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <!-- No MANAGE_EXTERNAL_STORAGE / READ_EXTERNAL_STORAGE: files come in through the
          Storage Access Framework picker and go out through SAF "save as" or share. -->
@@ -58,6 +62,14 @@
                 <data android:mimeType="application/pdf"/>
             </intent-filter>
         </activity>
+        <!-- Quick-actions notification: its close button, and the re-post after a reboot or an app update. Not
+             exported: system broadcasts and PDF NOVA's own PendingIntent reach it, other apps cannot. -->
+        <receiver android:name=".QuickActionsReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

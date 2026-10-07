@@ -12,7 +12,7 @@ P0 shared UX: [ ] 1 canvas  [~] 2 fullscreen  [ ] 3 floating navigator  [~] 4 hi
 P0 critical: [ ] 7 style preservation  [ ] 8 grouping  [x] 9 duplicate text (Q5)  [x] 10 Read Aloud (Q4)  [x] 11 true redaction
              [ ] 12 scan quality/perf/background
 P1: [~] Sign  [~] Scan review  [~] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
-P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [ ] notification
+P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [x] notification
 Monetisation: [x] banner slots [~] 15 s + 3 docs [x] 2-ad AI gate [~] Pro (all AI, no ads; purchase/server check open)
 P2: [ ] templates [ ] import [ ] object cleanup / AI scan
 QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
@@ -65,3 +65,10 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
   unlimited). PRO pill only Ask PDF + AI Study; premium "2 ads each". ai_ad_gate_test 8/8. Limit: unlock not server-verified (needs SSV).
 - #5: ToolScaffold Done (no onDone) relaunches the same tool through launchTool(replace: true): the registry entry route + query, document tools pick a document first, the finished screen is replaced (pushReplacement) so Back goes where the tool was opened from; picker closed = leave the tool; safe-transition ad kept; scanner keeps its own onDone. tool_done_restart_test 3/3 (fail on old code); scaffold/monetization/routes tests 31/31.
 - #64: Free = reserved native ad slot (AdSlot, built once by the shell) above the tab bar on Home/Files/Tools via new AdProvider.loadSlotAd (official AdMob native, same unit/consent as the panel); page ends above it (extendBody off), no fill = no slot/no space, Pro never; compact panel now Settings-only (never two ads); Files FAB not lifted 76 dp when an ad sits above the dock. ad_slot_test 3/3 (layout fails with the old extendBody); ads/files/shell tests 112/112. Device check of the real native ad in the 104 dp slot still to do.
+- #21: optional quick-actions notification (Settings > App preferences switch, off by default): Kotlin RemoteViews (QuickActions.kt)
+  Scan / Edit PDF / Sign / Ask AI + close, own "Quick actions" channel (low importance, no sound/vibration/badge), PDF NOVA mark;
+  POST_NOTIFICATIONS asked only when turned on (refused = stays off + snack with Settings link); buttons = explicit PendingIntents
+  to MainActivity (nothing new exported; ids whitelisted in Kotlin and Dart) -> launchTool from the root navigator; X hides it until
+  the next app start; a non-exported receiver re-posts it after reboot (first unlock) / app update only while on. Tests
+  quick_actions_notification_test 6/6, settings/screens suites 116/116. Device (Paperly_API35, debug QA): prompt only on toggle,
+  notification drawn, Scan (warm) -> scanner, Sign -> picker, Edit PDF (cold start) -> picker -> Edit PDF, X removes, reboot re-posts.

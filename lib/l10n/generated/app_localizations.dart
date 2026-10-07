@@ -19835,6 +19835,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'2 ads each'**
   String get proCellAiAds;
+
+  /// No description provided for @settingsQuickBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick actions notification'**
+  String get settingsQuickBar;
+
+  /// No description provided for @settingsQuickBarSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan, edit, sign or ask AI from your notifications'**
+  String get settingsQuickBarSub;
+
+  /// No description provided for @quickBarDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications for PDF NOVA to show the quick actions.'**
+  String get quickBarDenied;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
