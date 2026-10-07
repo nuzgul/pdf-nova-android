@@ -100,28 +100,17 @@ never build while `flutter test` runs. Test ad unit ids only — never productio
    DOCX→PDF Arabic widths (~10 %)?
 
 ## ▶ When the owner says "proceed" (in ANY chat, including a new one)
-Round 6 is PAUSED, not finished. "proceed" = continue round 6 from where it stopped:
-1. Read `docs/round6/SPEC.md` (the 27 items) and the progress logs `docs/round6/*_progress.md`
-   (copied from the old session's scratchpad, which is temporary — the repo copies are the source of truth now).
-2. `tools` and `accounts` are DONE. The plan checkboxes are out of date — the **Log** sections of the progress logs show
-   more done (checked 2026-10-07, all fixes are in `master`, tree clean):
-   - `scan_ocr_ai`: steps 1/3/4 done; 5 (AI live) done (22 live calls used); 6 (OCR emulator, 6 languages) done, ALL PASS
-     (run 3); 7 only whiteOnBlack poster + 4-page batch done (3 batch defects fixed); 8 scanner + AI-corpus part done.
-     LEFT: step 2 host batch test, the rest of 7 (other poster scenes), the OCR/AI part of 8, 9, 10.
-   - `perf`: FIX 1-10, thumbnail-cache hang fix, temp audit (item 22), item 6 widget tests, 150-page host tests, docs: done
-     (149/149 host tests green at 20:39). LEFT: all emulator work (steps 6-7: perf_test before/after; the device script
-     timed out 3× waiting for the emulator lock), step 8 size build (pre-audit numbers in the log), tool_status_perf.md
-     device numbers, step 10 format/analyze. Four drafted requests for other areas (detectHeadings batching, which has
-     already been checked, vault sync scheduling, 1.31 MB duplicate splash PNGs, font subsetting): `docs/round6/scratch/perf/requests.md`.
-   - Scripts saved from the old scratchpad: `docs/round6/scratch/` (perf device.sh/swap.sh, scan run_posters.sh/metrics.py,
-     ft.sh test-retry wrapper, AI live run logs). They still point at the old scratch paths: edit the paths before use.
-     Do NOT run swap.sh blindly: it swaps 9 lib files to the baseline (orig/) for the "before" run, and the baseline tarball was
-     not copied. Measure "before" from git instead (`git stash`/worktree at 9ed33f6^ for the perf files) if still wanted.
-3. `resumeFromRunId wf_8d94a8ef-68c` only works inside the ORIGINAL chat. In a new chat, do the remaining steps directly
-   (or start a fresh workflow from `docs/round6/r6-qa.js` limited to scan_ocr_ai + perf, with its scratch paths pointed
-   at the new session's scratchpad and progress logs at `docs/round6/`). Tick steps in the progress logs as you go.
-4. Then: merge `docs/round6/tool_status_*.md` into `docs/TOOL_STATUS.md`, ask the owner before `wrangler deploy`,
-   dart format touched files, flutter analyze, full flutter test, QA APK, 17-point report. Update this section when done.
+Round 6 is FINISHED as far as it can go without the owner (2026-10-07). Report: `docs/round6/REPORT.md` (17 points);
+tool table: `docs/TOOL_STATUS.md`; QA APK: `dist/PDF-NOVA-1.0.0-qa-arm64.apk` (built 2026-10-07 from 139f7c7+).
+What is left needs the owner — ask before doing any of it:
+1. `npx wrangler deploy` of the updated Worker (refused by the classifier in round 6: the owner must approve or run it).
+2. Credentials (full list in REPORT.md point 15): Firebase project (`PDFNOVA_FIREBASE_*`), Google server client id + SHA-1s,
+   Microsoft Entra app, Dropbox app key, Play service account for Pro, production AdMob ids (see the "ads" trigger).
+3. Physical-phone QA (spec item 26): every number this round comes from the host or the x86_64 emulator.
+4. Owner decisions: subset the Lato (hf) / Inter fonts (−1 MB; Inter loses Cyrillic/Greek/Vietnamese); full rewrite instead of
+   incremental update on page-design exports (150-page file grows 3.8 → 5.1 MB).
+Not done in round 6 (could be done without the owner): emulator runs of the other scanner poster scenes (host benchmark
+covers them, 12/12); a device "before" perf run; cold-start timing on a device build.
 
 ## Round 6 execution log
 - Workflow r6-qa (run wf_8d94a8ef-68c, script in the session scratchpad r6/r6-qa.js): pool of 2 workers —

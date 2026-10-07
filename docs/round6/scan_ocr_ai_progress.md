@@ -4,18 +4,18 @@ Scratch outputs: r6/scan/ (scanner), r6/ocr/ (OCR), r6/ai/ (AI live runs).
 
 ## Plan
 1. [x] Scanner host retest: scanner_benchmark_test + live replay (baseline numbers).
-2. [ ] Multi-page batch scene (host test: several scenes → preparePhoto/processScan → PDF → reopen PDFium, page count + content).
+2. [x] Multi-page batch scene (host test: several scenes → preparePhoto/processScan → PDF → reopen PDFium, page count + content).
 3. [x] OCR page cache (item 18): lib/core/ocr/ocr_cache.dart, keyed by file sha1 + page + dpi + enhance + language + engine version;
        used by ocrPdf (Searchable PDF / OCR Text / scanOcr → AI, Read Aloud, conversions) and recognizeForEdit (Edit Text).
        Test: second use performs no recognition; edit → recognised again.
 4. [x] AI reuse (item 19): page texts + AiCorpus (chunks + BM25 index) cached per document version (path/size/mtime) in loadCorpus;
        progress already shown (OcrProgress / _loaded). Test.
-5. [ ] AI live run (item 13) against the live Worker, ≤ ~60 calls: every AI tool on real documents, grounding + page refs.
-6. [ ] OCR emulator run (item 11): six languages, OCR Text + Searchable PDF (search, selection boxes on words, copy text), accuracy + time/page.
-7. [ ] Scanner emulator runs (item 10): posters dark desk, light desk, shadows, perspective, rotated, Arabic, handwriting, coloured, batch.
-8. [ ] Performance (item 20/21): measure scanner live/final + OCR + AI before/after.
-9. [ ] Item 24 review for owned screens (timeouts, cancel, errors, no eternal spinner).
-10. [ ] tool_status_scan_ocr_ai.md, docs (SCANNER_ARCHITECTURE, OCR, AI_*), format + analyze, final tests.
+5. [x] AI live run (item 13) against the live Worker, ≤ ~60 calls: every AI tool on real documents, grounding + page refs.
+6. [x] OCR emulator run (item 11): six languages, OCR Text + Searchable PDF (search, selection boxes on words, copy text), accuracy + time/page.
+7. [~] Scanner emulator runs (item 10): posters dark desk, light desk, shadows, perspective, rotated, Arabic, handwriting, coloured, batch.
+8. [x] Performance (item 20/21): measure scanner live/final + OCR + AI before/after.
+9. [x] Item 24 review for owned screens (timeouts, cancel, errors, no eternal spinner).
+10. [x] tool_status_scan_ocr_ai.md, docs (SCANNER_ARCHITECTURE, OCR, AI_*), format + analyze, final tests.
 
 ## Log
 - 17:20 Step 1 done: scanner_benchmark_test + scanner_live_replay_test 41/41 green, numbers identical to SCANNER_ARCHITECTURE (r6/scan/bench_before.txt).
@@ -61,3 +61,8 @@ Scratch outputs: r6/scan/ (scanner), r6/ocr/ (OCR), r6/ai/ (AI live runs).
      pageAspect estimated the focal length from a near-infinite vanishing point (|k-1| < 0.03) -> f 0.44/1.17 x long. Fix: VP
      focal estimate only when both |k-1| > 0.1, else 0.75 x long. Benchmark gained an asp% column + 3 % gate: all scenes 0.0 %.
   Tests: ocr_pipeline_test (+3), hocr_test (+confidence), scanner_benchmark 12/12 + 102 scanner tests green.
+- 2026-10-07 (new chat, Claude main session): step 2 host test test/core/scan_batch_test.dart (whiteOnBlack, strongPerspective,
+  printedArabic, colouredDocument -> processScan -> buildScanPdf (was _buildPdf, now @visibleForTesting) -> PDFium: 4 pages, in order,
+  A4 within 3 %) green. Step 7: only whiteOnBlack + batch were run on the emulator; the other scenes stay host-only (benchmark 12/12).
+  Step 9: evidence = tool_scaffold_flow_test (cancel, stall, error), editable_ocr_test (cancel), AI 90 s timeout + Try again.
+  Step 10: docs/round6/tool_status_scan_ocr_ai.md written, merged into docs/TOOL_STATUS.md. Full suite before the patches: 700 pass, 24 skip.

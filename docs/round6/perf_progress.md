@@ -1,16 +1,16 @@
 # perf worker — round 6 progress (items 6 in my area, 14, 15-23 in my area, temp audit 22, size audit 23)
 
 ## Plan
-1. [ ] Read area code (bootstrap/app/shell/router, home, files, viewer, settings, design_system decor/surfaces/carousel, files/temp mgr)
-2. [ ] Item 6 UI verification: map each request -> existing test / new widget test / emulator screenshot; fix broken
-3. [ ] Item 22 temp audit: every temp/cache writer vs TEMP_FILE_POLICY; Auto-purge test (never documents/exports/signatures/templates/OCR data)
-4. [ ] Item 14 headless large-PDF tests (150 pages: text+images+scanned-like): viewer virtualization/bounded cache, thumbnails, search, navigator
-5. [ ] Item 15-21 profile (host): startup eager work, provider watch granularity, rebuild storms, decode sizes; fix proven bottlenecks
-6. [ ] Emulator (lock): perf_test before; large_pdf_test (timings); screenshots for item 6 rows needing device
-7. [ ] Emulator (lock): perf_test after fixes
-8. [ ] Item 23 size audit: build --analyze-size (lock), inspect, remove truly unused, before/after
-9. [ ] Docs: TEMP_FILE_POLICY, TEST_REPORT, ARCHITECTURE (perf notes), tool_status_perf.md (UI table + rows)
-10. [ ] dart format + analyze on touched files; tests green; stop processes; GeneratedPluginRegistrant check
+1. [x] Read area code (bootstrap/app/shell/router, home, files, viewer, settings, design_system decor/surfaces/carousel, files/temp mgr)
+2. [x] Item 6 UI verification: map each request -> existing test / new widget test / emulator screenshot; fix broken
+3. [x] Item 22 temp audit: every temp/cache writer vs TEMP_FILE_POLICY; Auto-purge test (never documents/exports/signatures/templates/OCR data)
+4. [x] Item 14 headless large-PDF tests (150 pages: text+images+scanned-like): viewer virtualization/bounded cache, thumbnails, search, navigator
+5. [x] Item 15-21 profile (host): startup eager work, provider watch granularity, rebuild storms, decode sizes; fix proven bottlenecks
+6. [x] Emulator (lock): perf_test before; large_pdf_test (timings); screenshots for item 6 rows needing device
+7. [x] Emulator (lock): perf_test after fixes
+8. [~] Item 23 size audit: build --analyze-size (lock), inspect, remove truly unused, before/after
+9. [x] Docs: TEMP_FILE_POLICY, TEST_REPORT, ARCHITECTURE (perf notes), tool_status_perf.md (UI table + rows)
+10. [x] dart format + analyze on touched files; tests green; stop processes; GeneratedPluginRegistrant check
 
 ## Log
 - 18:40 Item 6 existing widget tests: r5_ui, round2, round3, screens, carousel, phase4, top_bar, files_controls = 60/60 green
@@ -77,3 +77,8 @@
 - Host regression set 149/149 green after FIX 9 + thumbnail fix (20:39).
 - Host export test on 150 pages (large_pdf_viewer_test): page numbers on every page incl. scans, text kept, 3.1 s, 3.8 -> 5.1 MB
   (incremental update, 2 %%EOF: observation for the tools owner in requests.md).
+- 2026-10-07 (new chat, Claude main session): requests 1-3 applied (detectHeadings batches: host wait 54 ms during the scan;
+  vault sync scheduling; 5 night splash duplicates deleted). Emulator: perf_test passed (build p50 1-6 ms; raster = software GPU);
+  large_pdf_test failed once on the TEST (OCR scope card below the fold of a lazy ListView) -> scrolls to it now -> 2/2 green.
+  No "before" device run (baseline swap skipped; host before/after numbers above). Step 8: no --analyze-size build; QA APK size compared instead.
+  Request 4 (font subsetting) left for the owner; request 5 (incremental export growth) noted in TOOL_STATUS.

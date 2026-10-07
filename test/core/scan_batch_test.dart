@@ -5,7 +5,6 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pdf_nova/core/scanner/edge_detect.dart';
 import 'package:pdf_nova/core/scanner/scan_processing.dart';
 import 'package:pdf_nova/features/scan_review/scan_export_screen.dart' show buildScanPdf;
 import 'package:pdfrx/pdfrx.dart';

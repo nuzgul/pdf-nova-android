@@ -242,7 +242,11 @@ void main() {
     final rssEdit = _rssMb();
     router.pop();
     await wait(800);
-    final ocrMs = await open('/ocr?doc=${doc.id}', () => find.textContaining('All pages (1–$largePdfPages)').evaluate().isNotEmpty, '07_ocr_scope');
+    // The page-scope card sits below the output options in a lazy ListView: open the tool, then scroll to it.
+    final ocrMs = await open('/ocr?doc=${doc.id}', () => find.byType(ListView).evaluate().isNotEmpty, '07_ocr_scope');
+    final scope = find.textContaining('All pages (1–$largePdfPages)');
+    await t.scrollUntilVisible(scope, 200, scrollable: find.descendant(of: find.byType(ListView).first, matching: find.byType(Scrollable)).first);
+    expect(scope, findsOneWidget);
     final hasRange = find.text('Custom range').evaluate().isNotEmpty;
     router.pop();
     await wait(800);
