@@ -141,3 +141,9 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   with a screen-reader tap. Hint layer spans the whole body (was sized by narrow content). more_below_hint_test 5/5 (fails on
   the old code: start-aligned, fixed 70 % jumps, no resting motion); round2/round3/r5 tests unchanged (round2 "Certificates"
   fails before and after: pre-existing, not this lane).
+- #2 forms (lane hints): Create form + Fill forms are focusable. Create form keeps the page (same PageBoxEditor state, same
+  page) and the field-type chips, hides the Fill / Build tabs and the how-to line (Visibility, so no slot is rebuilt); Fill
+  forms keeps the fields (typed values), jump and autofill, hides the document card, tabs and toolbox. ToolScaffold wraps
+  every body in one SafeArea that is on only in focus (header / action bar gone = nothing else keeps the body off the system
+  bars); PreviewFirstLayout drops its own inset maths. forms_focus_test 2/2 (with 24 / 20 dp system bars);
+  page_tools_layout / redact / edit_sign_layout / sign / hf_preview / tool_done_restart 28/28.

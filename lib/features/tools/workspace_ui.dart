@@ -642,14 +642,14 @@ class PreviewFirstLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final focus = DocumentFocus.activeOf(context);
     final nav = onPage != null && count > 1;
-    final inset = MediaQuery.paddingOf(context);
     return LayoutBuilder(
       builder: (context, box) => Column(
         children: [
           SizedBox(
             height: focus ? box.maxHeight : box.maxHeight * share,
             child: Padding(
-              padding: focus ? EdgeInsets.fromLTRB(8, inset.top + 8, 8, inset.bottom + 8) : const EdgeInsets.fromLTRB(PSpace.margin, 8, PSpace.margin, 4),
+              // Focus: ToolScaffold's SafeArea already keeps the body off the system bars.
+              padding: focus ? const EdgeInsets.all(8) : const EdgeInsets.fromLTRB(PSpace.margin, 8, PSpace.margin, 4),
               child: Stack(
                 key: const ValueKey('page-preview'),
                 children: [

@@ -226,6 +226,8 @@ class _FormsBodyState extends ConsumerState<_FormsBody> {
           actionLabel: _flatten ? l.formsFlattenSave : l.formsSave,
           actionIcon: _flatten ? Icons.lock_outline_rounded : Icons.check_circle_outline_rounded,
           canRun: _values.isNotEmpty,
+          // Full-screen focus (owner, round 8 #2): only the fields to fill (and the jump / autofill helpers) stay.
+          focusable: true,
           bottomLeading: _values.isEmpty
               ? null
               : Semantics(
@@ -304,7 +306,8 @@ class _FormsBodyState extends ConsumerState<_FormsBody> {
                 ),
               ],
             ),
-            ConnectionState.done => _list(context, fields!, done, fillable.length),
+            // Under the scaffold, so the list sees its full-screen focus.
+            ConnectionState.done => Builder(builder: (context) => _list(context, fields!, done, fillable.length)),
             _ => const Center(child: CircularProgressIndicator()),
           },
         );
@@ -332,9 +335,11 @@ class _FormsBodyState extends ConsumerState<_FormsBody> {
     final next = fields.where((f) => !f.readOnly && !_filled(f)).firstOrNull;
     final matches = fields.where((f) => f.kind == FormFieldKind.text && !f.readOnly && _text(f).trim().isEmpty && (autofillKeyFor(f.name) != null || isDateField(f.name))).length;
     var number = 0;
+    final focus = DocumentFocus.activeOf(context);
     return ListView(
       padding: const EdgeInsets.all(PSpace.margin),
       children: [
+        if (!focus) ...[
         _card([
           Row(
             children: [
@@ -397,6 +402,7 @@ class _FormsBodyState extends ConsumerState<_FormsBody> {
         const SizedBox(height: PSpace.md),
         _tabs(fields),
         const SizedBox(height: PSpace.md),
+        ],
         if (_export) ...[
           _card([
             Text(l.formsExportTitle, style: PType.titleSm.copyWith(color: c.textPrimary)),
@@ -544,6 +550,7 @@ class _FormsBodyState extends ConsumerState<_FormsBody> {
               const SizedBox(height: 10),
             ],
           ],
+          if (!focus) ...[
           const SizedBox(height: PSpace.md),
           Row(
             children: [
@@ -570,6 +577,7 @@ class _FormsBodyState extends ConsumerState<_FormsBody> {
               ),
             ),
           ),
+          ],
         ],
       ],
     );

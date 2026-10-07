@@ -149,9 +149,18 @@ class _CreateFormScreenState extends ConsumerState<CreateFormScreen> with _PageD
             final bytes = await addFormFields(await File(doc.path).readAsBytes(), fields, password: password);
             return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} form.pdf', sourceType: SourceType.edited, bytes: bytes)]);
           },
-          body: Column(
+          // Full-screen focus (owner, round 8 #2): the page and the field types stay, the Fill / Build tabs and the
+          // how-to line step aside (Visibility keeps every slot, so the page and its fields are not rebuilt).
+          focusable: true,
+          body: Builder(
+            builder: (context) {
+              final focus = DocumentFocus.activeOf(context);
+              return Column(
             children: [
-              Padding(padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.md, PSpace.md, 0), child: formTabs(context, doc.id, builder: true)),
+              Visibility(
+                visible: !focus,
+                child: Padding(padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.md, PSpace.md, 0), child: formTabs(context, doc.id, builder: true)),
+              ),
               PdfNovaHScroll(
                 padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.sm, PSpace.md, 0),
                 children: [for (final k in NewFieldKind.values) PdfNovaFilterChip(label: _kindLabel(k), icon: _kindIcon(k), selected: _kind == k, onTap: () => setState(() => _kind = k))],
@@ -215,15 +224,20 @@ class _CreateFormScreenState extends ConsumerState<CreateFormScreen> with _PageD
                   if (count > 1) Positioned(left: 0, right: 0, bottom: 4, child: EditorPageBar(page: page, count: count, onPage: (v) => setState(() { _page = v; _selected = null; }))),
                 ]),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: PSpace.md),
-                child: Text(
-                  _fields.isEmpty ? l.formDrawHint : '${l.formFieldsCount(_fields.length)} • ${l.formDrawHint}',
-                  textAlign: TextAlign.center,
-                  style: PType.labelMd.copyWith(color: c.textTertiary),
+              Visibility(
+                visible: !focus,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: PSpace.md),
+                  child: Text(
+                    _fields.isEmpty ? l.formDrawHint : '${l.formFieldsCount(_fields.length)} • ${l.formDrawHint}',
+                    textAlign: TextAlign.center,
+                    style: PType.labelMd.copyWith(color: c.textTertiary),
+                  ),
                 ),
               ),
             ],
+          );
+            },
           ),
         );
       },
