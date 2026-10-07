@@ -1,6 +1,6 @@
 # PDF NOVA — handoff (living document, newest state first)
 
-Updated: 2026-10-07 (round 6 finished; Firebase project created). Keep this file current before every long pause or context compaction.
+Updated: 2026-10-07 evening (round 8 batch 1 QA done: analyze clean, 763 tests green, QA APK rebuilt; round 6 finished; Firebase project created). Keep this file current before every long pause or context compaction.
 
 ## Where things are
 - Project: `F:\claude\paperly` (folder keeps its old name until the very end; moving it breaks running sessions).
@@ -112,8 +112,16 @@ Dropbox apps (docs/round7/OWNER_SETUP.md).
 Round 8 done so far (2026-10-07, see PROGRESS log): quick wins Q1-Q5 (scan OCR off, no SharePoint, recent 5+10, Read Aloud OCR
 in place, Edit PDF duplicate-text preview fix + twins), Redact compact flow, Sign toggles/note, scan review compact, design switch
 bar removed, HF Left/Center/Right tabs, PDF↔Office compact chooser, Excel→PDF tool, top-bar logo, Files single add, Settings order,
-compact editor helper + colour dots. NEXT: P0 shared UX (canvas max, fullscreen, floating navigator, pinch hint, object
-controls, conditional Save in more tools), Edit PDF style/grouping, scanner quality, notification, monetisation, templates.
+compact editor helper + colour dots, floating navigator, pinch hint, full-screen focus, conditional Save; batch 1 (evening):
+#66/#19 two-rewarded-ad AI gate (Ask PDF + AI Study Pro), #5 Done restarts the tool, #64 ad slot on Home/Files/Tools,
+#21 quick-actions notification, #26/#27 scan colour + sharpening, #41 Edit Text line grouping, #62 templates (+1 free +3 Pro),
+#48 preview-first page tools (11 tools), #67 security pass. Batch 1 QA: analyze clean, full suite 763 passed / 24 env-skipped /
+0 failed, QA APK dist/PDF-NOVA-1.0.0-qa-arm64.apk rebuilt, TOOL_STATUS has a round 8 section. Nothing checked on a phone.
+NEXT (spec order): #6/#7 one object-manipulation model + coordinate system; #10 "More options below" hint, #35 helper collapse;
+#38/#39 style preservation, #40 compact inspector, #43 Add Text controls; #44 bigger Sign page; Create form / Fill forms full
+screen; scanner #28-31, #33; #20 trim Settings descriptions; #63 template import; #68 performance; #69/#70; device E2E on
+the emulator (ad slot native ad, AI gate with test ads, scan review, Excel→PDF through the UI). Owner-blocked: cloud drives /
+account (#17/#18, round 7 apps), real purchase/restore + server Pro, AdMob SSV for the AI unlock, App Check / rate limits.
 
 **ROUND 7 — app side DONE 2026-10-07, waiting on the owner's provider apps (`docs/round7/OWNER_SETUP.md`).** Auth + cloud providers — spec `docs/round7/SPEC.md`, steps and log
 `docs/round7/PROGRESS.md`. "proceed" = continue from the first unchecked step there (owner: full speed, stop at 99 % weekly

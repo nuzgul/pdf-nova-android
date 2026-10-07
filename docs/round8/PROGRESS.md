@@ -15,7 +15,7 @@ P1: [~] Sign  [~] Scan review  [x] HF/PageNumbers/Letterhead/Watermark  [~] PDFâ
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [x] notification
 Monetisation: [x] banner slots [~] 15 s + 3 docs [x] 2-ad AI gate [~] Pro (all AI, no ads; purchase/server check open)
 P2: [x] templates (#62) [ ] import [ ] object cleanup / AI scan
-QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
+QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] tool audit (TOOL_STATUS round 8 section) [~] report (batch 1)
 
 ## Log
 - Q1 4e31242: scan export OCR off by default; batch device test opts in.
@@ -105,3 +105,4 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
   cleartext, WebView, secrets, temp files; OSV: 0 advisories in 210 locked Pub packages. Tests android_security 4/4,
   release_logs 1/1, app_lock 5/5; QA APK built. Open: recents check on a phone with the lock on (emulator keyguard PIN not typed),
   zip-bomb cap for OOXML, server rate limits / App Check (owner).
+- QA batch 1: flutter analyze clean; full flutter test 763 passed / 24 skipped (env-gated: live AI, Office visual QA, vault E2E) / 0 failed, no fix needed; QA APK (HANDOFF command + firebase_qa defines) -> dist/PDF-NOVA-1.0.0-qa-arm64.apk 91,133,513 B (com.pdfnova.app.qa 1.0.0-qa); TOOL_STATUS: round 8 section + stale rows (100 templates, SharePoint off mobile, security). No device E2E in this batch.
