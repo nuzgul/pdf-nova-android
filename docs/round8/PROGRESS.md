@@ -13,7 +13,7 @@ P0 critical: [ ] 7 style preservation  [ ] 8 grouping  [x] 9 duplicate text (Q5)
              [ ] 12 scan quality/perf/background
 P1: [~] Sign  [~] Scan review  [~] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [ ] notification
-Monetisation: [ ] banner slots [~] 15 s + 3 docs [ ] 2-ad AI gate [ ] Pro
+Monetisation: [ ] banner slots [~] 15 s + 3 docs [x] 2-ad AI gate [~] Pro (all AI, no ads; purchase/server check open)
 P2: [ ] templates [ ] import [ ] object cleanup / AI scan
 QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
 
@@ -60,3 +60,6 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
   and route ai_assistant_screen's cloud sends through the same gate; Pro = no ads, all AI. Update premium_screen row + tests.
 - NEXT after that (in order): #5 Done returns to the same tool fresh; #64 banner slots; Edit PDF #38-41 style/grouping;
   scanner #26-31,#33; #21 notification (needs a plugin or Kotlin RemoteViews); #62-63 templates; #67 security; #68 perf; QA + APK.
+- #66/#19: daily AI quota removed; requireCloud = Pro offer (AI Study, Ask PDF questions) -> consent -> Free: "Ad 1 / 2", "Ad 2 / 2"
+  (user-started, RewardEarned only; closed/unavailable = nothing sent, input kept); Pro no ads. Assistant cloud sends now gated (were
+  unlimited). PRO pill only Ask PDF + AI Study; premium "2 ads each". ai_ad_gate_test 8/8. Limit: unlock not server-verified (needs SSV).

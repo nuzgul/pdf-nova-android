@@ -3360,23 +3360,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proCellNever => 'Nunca';
 
   @override
-  String proCellPerDay(int count) {
-    return '$count al día';
-  }
-
-  @override
   String get proActive => 'Eres Pro';
 
   @override
   String get proManage => 'Gestionar suscripción';
-
-  @override
-  String get aiQuotaTitle => 'Has usado las acciones de IA gratuitas de hoy';
-
-  @override
-  String aiQuotaBody(int count) {
-    return 'El plan gratuito incluye $count acciones de IA al día (resúmenes, respuestas, traducción, estudio). PDF NOVA Pro elimina el límite; si no, vuelve mañana.';
-  }
 
   @override
   String get aiQuotaSeePro => 'Ver PDF NOVA Pro';
@@ -10931,4 +10918,37 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get docFocusExit => 'Salir de pantalla completa';
+
+  @override
+  String get aiAdsTitle => 'Desbloquear esta acción de IA';
+
+  @override
+  String get aiAdsBody => 'Plan gratuito: cada acción de IA se desbloquea tras dos anuncios cortos. PDF NOVA Pro: todas las herramientas de IA, sin anuncios.';
+
+  @override
+  String aiAdsStep(int current, int total) {
+    return 'Anuncio $current / $total';
+  }
+
+  @override
+  String get aiAdsWatch => 'Ver anuncio';
+
+  @override
+  String get aiAdsDismissedBody => 'El anuncio se cerró antes de terminar, así que no se envió nada a PDF NOVA AI. Lo que escribiste se conserva.';
+
+  @override
+  String get aiAdsUnavailableBody => 'No se pudo cargar ningún anuncio ahora, así que no se envió nada. Lo que escribiste se conserva. Inténtalo de nuevo o hazte Pro para usar la IA sin anuncios.';
+
+  @override
+  String get aiProOnlyTitle => 'Preguntar al PDF y el estudio con IA son Pro';
+
+  @override
+  String get aiProOnlyBody =>
+      'PDF NOVA Pro incluye Preguntar al PDF y las herramientas de estudio con IA, sin anuncios. En el plan gratuito, las demás herramientas de IA (resúmenes, tareas, traducción) se desbloquean tras dos anuncios cortos.';
+
+  @override
+  String get proRowAiPro => 'Preguntar al PDF y estudio con IA';
+
+  @override
+  String get proCellAiAds => '2 anuncios c/u';
 }

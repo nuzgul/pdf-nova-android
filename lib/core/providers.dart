@@ -4,7 +4,6 @@ import 'ads/ad_provider.dart';
 import 'ads/consent_service.dart';
 import 'ads/monetization_coordinator.dart';
 import 'auth/account_sync.dart';
-import 'billing/ai_quota.dart';
 import 'billing/entitlement_service.dart';
 import 'config/app_config.dart';
 import 'credits/credit_repository.dart';
@@ -57,12 +56,10 @@ final settingsProvider = NotifierProvider<SettingsController, AppSettings>(Setti
 final creditsProvider = StreamProvider<CreditSnapshot>((ref) => ref.watch(creditRepositoryProvider).watch());
 
 /// The central Premium entitlement: Pro (and which product grants it) or Free. Everything gated by Pro reads this
-/// (through [isPremiumProvider]): interstitials, rewarded unlocks, operation credits, the daily AI allowance.
+/// (through [isPremiumProvider]): interstitials, rewarded unlocks, operation credits, the two-ad AI unlock.
 final entitlementProvider = StreamProvider<Entitlement>((ref) => ref.watch(entitlementServiceProvider).watch());
 
 final premiumProvider = StreamProvider<bool>((ref) => ref.watch(entitlementServiceProvider).watchPremium());
-
-final aiQuotaProvider = Provider((ref) => AiQuota(ref.watch(databaseProvider)));
 
 /// Convenience: premium state resolved synchronously (false while loading). Local Play entitlement first; the optional
 /// account adds Pro only when the backend verified a purchase for it ([accountProProvider]).

@@ -234,7 +234,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
       showPdfNovaSnack(context, l.studyCompareHint);
       return;
     }
-    final provider = await requireCloud(context, ref);
+    final provider = await requireCloud(context, ref, proOnly: true);
     if (provider == null || !mounted) return;
     setState(() {
       _busy = true;
@@ -1406,7 +1406,7 @@ class _AskMeSessionState extends ConsumerState<AskMeSession> {
 
   Future<void> _check() async {
     final item = widget.items[_i];
-    final provider = await requireCloud(context, ref);
+    final provider = await requireCloud(context, ref, proOnly: true);
     if (provider == null || !mounted) return;
     setState(() {
       _checking = true;

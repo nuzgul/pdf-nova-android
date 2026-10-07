@@ -3365,23 +3365,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get proCellNever => 'Nie';
 
   @override
-  String proCellPerDay(int count) {
-    return '$count pro Tag';
-  }
-
-  @override
   String get proActive => 'Du hast Pro';
 
   @override
   String get proManage => 'Abo verwalten';
-
-  @override
-  String get aiQuotaTitle => 'Die kostenlosen KI-Aktionen für heute sind verbraucht';
-
-  @override
-  String aiQuotaBody(int count) {
-    return 'Die kostenlose Version enthält $count KI-Aktionen pro Tag (Zusammenfassungen, Antworten, Übersetzung, Lernen). PDF NOVA Pro hebt das Limit auf – oder versuche es morgen wieder.';
-  }
 
   @override
   String get aiQuotaSeePro => 'PDF NOVA Pro ansehen';
@@ -10948,4 +10935,37 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get docFocusExit => 'Vollbild beenden';
+
+  @override
+  String get aiAdsTitle => 'Diese KI-Aktion freischalten';
+
+  @override
+  String get aiAdsBody => 'Gratis-Version: Jede KI-Aktion wird nach zwei kurzen Werbespots freigeschaltet. PDF NOVA Pro: alle KI-Werkzeuge, keine Werbung.';
+
+  @override
+  String aiAdsStep(int current, int total) {
+    return 'Werbung $current / $total';
+  }
+
+  @override
+  String get aiAdsWatch => 'Werbung ansehen';
+
+  @override
+  String get aiAdsDismissedBody => 'Die Werbung wurde vor dem Ende geschlossen, daher wurde nichts an PDF NOVA AI gesendet. Ihr Text bleibt erhalten.';
+
+  @override
+  String get aiAdsUnavailableBody => 'Gerade konnte keine Werbung geladen werden, daher wurde nichts gesendet. Ihr Text bleibt erhalten. Erneut versuchen oder Pro nutzen – KI ohne Werbung.';
+
+  @override
+  String get aiProOnlyTitle => 'PDF fragen und KI-Lernen sind Pro';
+
+  @override
+  String get aiProOnlyBody =>
+      'PDF NOVA Pro enthält PDF fragen und die KI-Lernwerkzeuge, ohne Werbung. In der Gratis-Version werden die anderen KI-Werkzeuge (Zusammenfassungen, Aufgaben, Übersetzung) nach zwei kurzen Werbespots freigeschaltet.';
+
+  @override
+  String get proRowAiPro => 'PDF fragen & KI-Lernen';
+
+  @override
+  String get proCellAiAds => 'Je 2 Werbespots';
 }

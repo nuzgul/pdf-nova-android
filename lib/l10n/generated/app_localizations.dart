@@ -6330,12 +6330,6 @@ abstract class AppLocalizations {
   /// **'Never'**
   String get proCellNever;
 
-  /// No description provided for @proCellPerDay.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} a day'**
-  String proCellPerDay(int count);
-
   /// No description provided for @proActive.
   ///
   /// In en, this message translates to:
@@ -6347,18 +6341,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manage subscription'**
   String get proManage;
-
-  /// No description provided for @aiQuotaTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Today\'s free AI actions are used'**
-  String get aiQuotaTitle;
-
-  /// No description provided for @aiQuotaBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The free plan includes {count} AI actions a day (summaries, answers, translation, study). PDF NOVA Pro removes the limit, or try again tomorrow.'**
-  String aiQuotaBody(int count);
 
   /// No description provided for @aiQuotaSeePro.
   ///
@@ -19793,6 +19775,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exit full screen'**
   String get docFocusExit;
+
+  /// No description provided for @aiAdsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock this AI action'**
+  String get aiAdsTitle;
+
+  /// No description provided for @aiAdsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Free plan: each AI action unlocks after two short ads. PDF NOVA Pro: every AI tool, no ads.'**
+  String get aiAdsBody;
+
+  /// No description provided for @aiAdsStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad {current} / {total}'**
+  String aiAdsStep(int current, int total);
+
+  /// No description provided for @aiAdsWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch ad'**
+  String get aiAdsWatch;
+
+  /// No description provided for @aiAdsDismissedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The ad closed before it finished, so nothing was sent to PDF NOVA AI. What you typed is kept.'**
+  String get aiAdsDismissedBody;
+
+  /// No description provided for @aiAdsUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No ad could be loaded right now, so nothing was sent. What you typed is kept. Try again, or go Pro for AI without ads.'**
+  String get aiAdsUnavailableBody;
+
+  /// No description provided for @aiProOnlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask PDF and AI Study are Pro'**
+  String get aiProOnlyTitle;
+
+  /// No description provided for @aiProOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF NOVA Pro includes Ask PDF and AI Study, with no ads. On the free plan, the other AI tools (summaries, tasks, translation) unlock after two short ads.'**
+  String get aiProOnlyBody;
+
+  /// No description provided for @proRowAiPro.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask PDF & AI Study'**
+  String get proRowAiPro;
+
+  /// No description provided for @proCellAiAds.
+  ///
+  /// In en, this message translates to:
+  /// **'2 ads each'**
+  String get proCellAiAds;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

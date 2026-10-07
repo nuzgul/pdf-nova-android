@@ -815,10 +815,12 @@ extension _AiLayouts on _AiAssistantScreenState {
         secondaryIcon: Icons.autorenew_rounded,
         onSecondary: !_ready || _noText || busy
             ? null
-            : () {
+            : () async {
+                final p = await _unlock(); // one action: summary (and its action items) again
+                if (p == null || !mounted) return;
                 _update(() => _turns.clear());
-                _summarize();
-                if (_bullets) _extractTasks();
+                _summarize(p);
+                if (_bullets) _extractTasks(p);
               },
         primary: l.aiSaveBrief,
         primaryIcon: Icons.ios_share_rounded,

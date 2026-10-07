@@ -66,7 +66,8 @@ void main() {
     final buy = t.widget<PdfNovaPrimaryButton>(find.widgetWithText(PdfNovaPrimaryButton, 'Get PDF NOVA Pro'));
     expect(buy.onPressed, isNull, reason: 'no fake purchase without Google Play');
     expect(find.text('Free vs Pro'), findsOneWidget);
-    expect(find.text('10 a day'), findsOneWidget, reason: 'free AI allowance shown honestly');
+    expect(find.text('2 ads each'), findsOneWidget, reason: 'free AI: two rewarded ads per use, shown honestly');
+    expect(find.text('Ask PDF & AI Study'), findsOneWidget, reason: 'Pro-only AI tools listed');
     expect(find.text('Restore Purchases'), findsWidgets);
   });
 

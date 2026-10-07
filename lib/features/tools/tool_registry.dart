@@ -35,9 +35,9 @@ class ToolDef {
 
   static ToolAvailability _ready() => ToolAvailability.ready;
 
-  /// Marked PRO for free users: the AI Copilot tools (free accounts get a limited AI quota, Pro is unlimited).
-  /// Nothing is locked by this; the free operation limit works as before.
-  bool get pro => badge?.tone == ToolBadgeTone.ai;
+  /// Marked PRO for free users: Ask PDF and AI Study, whose AI is Pro only (requireCloud). The other AI tools work
+  /// on the free plan after two rewarded ads per use.
+  bool get pro => id == 'ask_pdf' || id == 'study';
 
   ToolDef withQuery(Map<String, String> q) =>
       ToolDef(id: id, category: category, icon: icon, color: color, route: route, input: input, badge: badge, availability: availability, query: {...query, ...q});

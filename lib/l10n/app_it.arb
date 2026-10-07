@@ -1039,11 +1039,8 @@
   "proCellUnlimited": "Illimitato",
   "proCellRequired": "Necessari",
   "proCellNever": "Mai",
-  "proCellPerDay": "{count} al giorno",
   "proActive": "Sei Pro",
   "proManage": "Gestisci abbonamento",
-  "aiQuotaTitle": "Hai usato le azioni IA gratuite di oggi",
-  "aiQuotaBody": "La versione gratuita include {count} azioni IA al giorno (riassunti, risposte, traduzioni, studio). PDF NOVA Pro rimuove il limite, oppure riprova domani.",
   "aiQuotaSeePro": "Scopri PDF NOVA Pro",
   "toolInsertPages": "Inserisci pagine",
   "toolInsertPagesSub": "Pagine vuote, un altro PDF o una scansione",
@@ -3282,5 +3279,15 @@
   "toolExcelToPdfSub": "Fogli di calcolo in PDF su questo telefono",
   "convertChooseExcel": "Scegli foglio Excel",
   "docFocusEnter": "Schermo intero",
-  "docFocusExit": "Esci da schermo intero"
+  "docFocusExit": "Esci da schermo intero",
+  "aiAdsTitle": "Sblocca questa azione IA",
+  "aiAdsBody": "Piano gratuito: ogni azione IA si sblocca dopo due brevi annunci. PDF NOVA Pro: tutti gli strumenti IA, senza annunci.",
+  "aiAdsStep": "Annuncio {current} / {total}",
+  "aiAdsWatch": "Guarda l’annuncio",
+  "aiAdsDismissedBody": "L’annuncio è stato chiuso prima della fine, quindi nulla è stato inviato a PDF NOVA AI. Il testo che hai scritto resta.",
+  "aiAdsUnavailableBody": "Al momento non è stato possibile caricare un annuncio, quindi nulla è stato inviato. Il testo che hai scritto resta. Riprova, o passa a Pro per l’IA senza annunci.",
+  "aiProOnlyTitle": "Chiedi al PDF e lo studio IA sono Pro",
+  "aiProOnlyBody": "PDF NOVA Pro include Chiedi al PDF e gli strumenti di studio IA, senza annunci. Nel piano gratuito, gli altri strumenti IA (riassunti, attività, traduzione) si sbloccano dopo due brevi annunci.",
+  "proRowAiPro": "Chiedi al PDF e studio IA",
+  "proCellAiAds": "2 annunci ciascuna"
 }

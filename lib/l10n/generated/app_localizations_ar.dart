@@ -3400,23 +3400,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get proCellNever => 'أبدًا';
 
   @override
-  String proCellPerDay(int count) {
-    return '$count يوميًا';
-  }
-
-  @override
   String get proActive => 'أنت مشترك في Pro';
 
   @override
   String get proManage => 'إدارة الاشتراك';
-
-  @override
-  String get aiQuotaTitle => 'استُهلكت إجراءات الذكاء الاصطناعي المجانية لليوم';
-
-  @override
-  String aiQuotaBody(int count) {
-    return 'تتضمّن النسخة المجانية $count إجراءات ذكاء اصطناعي يوميًا (ملخّصات، إجابات، ترجمة، مراجعة). يزيل PDF NOVA Pro الحد، أو حاول مجددًا غدًا.';
-  }
 
   @override
   String get aiQuotaSeePro => 'اكتشف PDF NOVA Pro';
@@ -11161,4 +11148,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get docFocusExit => 'الخروج من ملء الشاشة';
+
+  @override
+  String get aiAdsTitle => 'افتح هذا الإجراء بالذكاء الاصطناعي';
+
+  @override
+  String get aiAdsBody => 'الخطة المجانية: يُفتح كل إجراء بالذكاء الاصطناعي بعد إعلانين قصيرين. PDF NOVA Pro: كل أدوات الذكاء الاصطناعي بلا إعلانات.';
+
+  @override
+  String aiAdsStep(int current, int total) {
+    return 'إعلان $current / $total';
+  }
+
+  @override
+  String get aiAdsWatch => 'شاهد الإعلان';
+
+  @override
+  String get aiAdsDismissedBody => 'أُغلق الإعلان قبل نهايته، لذلك لم يُرسل أي شيء إلى PDF NOVA AI. يبقى ما كتبته محفوظًا.';
+
+  @override
+  String get aiAdsUnavailableBody => 'تعذّر تحميل إعلان الآن، لذلك لم يُرسل أي شيء. يبقى ما كتبته محفوظًا. أعد المحاولة، أو انتقل إلى Pro لاستخدام الذكاء الاصطناعي بلا إعلانات.';
+
+  @override
+  String get aiProOnlyTitle => 'اسأل PDF وأدوات الدراسة ضمن Pro';
+
+  @override
+  String get aiProOnlyBody =>
+      'يتضمن PDF NOVA Pro ميزتي اسأل PDF وأدوات الدراسة بالذكاء الاصطناعي، بلا إعلانات. في الخطة المجانية، تُفتح أدوات الذكاء الاصطناعي الأخرى (الملخصات والمهام والترجمة) بعد إعلانين قصيرين.';
+
+  @override
+  String get proRowAiPro => 'اسأل PDF وأدوات الدراسة';
+
+  @override
+  String get proCellAiAds => 'إعلانان لكل مرة';
 }

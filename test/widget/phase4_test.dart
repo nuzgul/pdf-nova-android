@@ -32,8 +32,8 @@ void main() {
     expect(find.byType(PdfNovaToolRow), findsNothing);
     expect((await _saved(t, db)).toolsGrid, isTrue);
 
-    // Scroll to the AI tools: they carry the PRO pill for a free user.
-    await t.scrollUntilVisible(find.text(toolTitle(lookupEn(), 'summarize')), 200, scrollable: find.byType(Scrollable).first);
+    // Scroll to the AI tools: Ask PDF and AI Study (Pro only) carry the PRO pill for a free user.
+    await t.scrollUntilVisible(find.text(toolTitle(lookupEn(), 'study')), 200, scrollable: find.byType(Scrollable).first);
     expect(find.widgetWithText(PdfNovaTierPill, 'PRO'), findsWidgets);
     await closeScreen(t);
   });

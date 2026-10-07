@@ -3364,23 +3364,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get proCellNever => 'Jamais';
 
   @override
-  String proCellPerDay(int count) {
-    return '$count par jour';
-  }
-
-  @override
   String get proActive => 'Vous êtes Pro';
 
   @override
   String get proManage => 'Gérer l’abonnement';
-
-  @override
-  String get aiQuotaTitle => 'Actions IA gratuites épuisées pour aujourd’hui';
-
-  @override
-  String aiQuotaBody(int count) {
-    return 'La version gratuite inclut $count actions IA par jour (résumés, réponses, traduction, révision). PDF NOVA Pro supprime la limite ; sinon, réessayez demain.';
-  }
 
   @override
   String get aiQuotaSeePro => 'Voir PDF NOVA Pro';
@@ -10959,4 +10946,37 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get docFocusExit => 'Quitter le plein écran';
+
+  @override
+  String get aiAdsTitle => 'Débloquer cette action IA';
+
+  @override
+  String get aiAdsBody => 'Offre gratuite : chaque action IA se débloque après deux courtes publicités. PDF NOVA Pro : tous les outils IA, sans publicité.';
+
+  @override
+  String aiAdsStep(int current, int total) {
+    return 'Pub $current / $total';
+  }
+
+  @override
+  String get aiAdsWatch => 'Regarder la pub';
+
+  @override
+  String get aiAdsDismissedBody => 'La publicité a été fermée avant la fin : rien n’a été envoyé à PDF NOVA AI. Votre texte est conservé.';
+
+  @override
+  String get aiAdsUnavailableBody => 'Aucune publicité disponible pour le moment : rien n’a été envoyé. Votre texte est conservé. Réessayez, ou passez à Pro pour l’IA sans publicité.';
+
+  @override
+  String get aiProOnlyTitle => 'Interroger le PDF et l’étude IA sont Pro';
+
+  @override
+  String get aiProOnlyBody =>
+      'PDF NOVA Pro inclut Interroger le PDF et les outils d’étude IA, sans publicité. En offre gratuite, les autres outils IA (résumés, tâches, traduction) se débloquent après deux courtes publicités.';
+
+  @override
+  String get proRowAiPro => 'Interroger le PDF et étude IA';
+
+  @override
+  String get proCellAiAds => '2 pubs chacune';
 }

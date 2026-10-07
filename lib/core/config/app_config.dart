@@ -43,9 +43,6 @@ abstract final class AppConfig {
   /// Play). Whenever Play answers, its prices replace these.
   static const listPricesUsd = {proMonthlyId: 2.99, proYearlyId: 19.99, proLifetimeId: 39.99};
 
-  /// Free plan: cloud AI actions per day (summaries, answers, translation, study). On-device features are unlimited.
-  static const freeAiActionsPerDay = 10;
-
   // Google's official test ad units. Release builds must supply real ids via dart-define;
   // if they don't, ads are disabled in release rather than serving test ads.
   static const _testRewarded = 'ca-app-pub-3940256099942544/5224354917';

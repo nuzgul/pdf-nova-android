@@ -6,9 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/ads/ad_provider.dart';
 import '../../core/ai/ai_service.dart';
 import '../../core/ai/doc_index.dart';
-import '../../core/config/app_config.dart';
 import '../../core/database/database.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/ocr/searchable_pdf.dart';
@@ -68,33 +68,128 @@ class OcrProgress extends StatelessWidget {
   );
 }
 
-/// The cloud provider, after making sure the user agreed to send passages and (Free plan) still has AI actions
-/// left today. Null when none is configured, the user declined, or the daily allowance is used up; callers show
-/// [CloudNotConfiguredCard] in the first case. Nothing is sent before this returns.
-Future<AiProvider?> requireCloud(BuildContext context, WidgetRef ref) async {
+/// The cloud provider for ONE AI action, or null when nothing may be sent: none configured (callers show
+/// [CloudNotConfiguredCard]); a Pro-only tool ([proOnly]: Ask PDF, AI Study) for a Free user (the Pro offer
+/// instead); the user declined to send passages; or, Free plan, the two rewarded ads of [showAiAdGate] were not
+/// both earned. Pro: every AI tool, no ads. Nothing is sent before this returns.
+// ponytail: the 2-ad unlock is checked on the phone only; server-side enforcement needs rewarded-ad SSV on the backend.
+Future<AiProvider?> requireCloud(BuildContext context, WidgetRef ref, {bool proOnly = false}) async {
   final provider = ref.read(cloudAiProvider);
   if (provider == null) return null;
+  final pro = ref.read(isPremiumProvider);
+  if (proOnly && !pro) {
+    await showAiProOffer(context);
+    return null;
+  }
   final l = context.l10n;
   if (!ref.read(settingsProvider).aiConsent) {
     final ok = await showPdfNovaConfirm(context, title: l.aiConsentTitle, message: l.aiConsentBody, confirmLabel: l.aiConsentAllow, icon: Icons.cloud_outlined, cancelLabel: l.aiConsentNotNow);
     if (!ok) return null;
     ref.read(settingsProvider.notifier).update((s) => s.copyWith(aiConsent: true));
   }
-  // Free plan: a daily allowance of cloud AI actions. Pro: unlimited.
-  if (!ref.read(isPremiumProvider) && !await ref.read(aiQuotaProvider).tryUse()) {
-    if (!context.mounted) return null;
-    final seePro = await showPdfNovaConfirm(
-      context,
-      title: l.aiQuotaTitle,
-      message: l.aiQuotaBody(AppConfig.freeAiActionsPerDay),
-      confirmLabel: l.aiQuotaSeePro,
-      cancelLabel: l.commonClose,
-      icon: Icons.auto_awesome,
-    );
-    if (seePro && context.mounted) unawaited(context.push('/premium'));
-    return null;
-  }
+  if (!pro && (!context.mounted || !await showAiAdGate(context))) return null;
   return provider;
+}
+
+/// Ask PDF and AI Study are part of Pro: what a Free user sees instead of using them.
+Future<void> showAiProOffer(BuildContext context) async {
+  final l = context.l10n;
+  final go = await showPdfNovaConfirm(context, title: l.aiProOnlyTitle, message: l.aiProOnlyBody, confirmLabel: l.aiQuotaSeePro, cancelLabel: l.commonClose, icon: Icons.workspace_premium_outlined);
+  if (go && context.mounted) unawaited(context.push('/premium'));
+}
+
+/// Free plan: one AI action unlocks after two rewarded ads, each started by the user ("Ad 1 / 2", then "Ad 2 / 2").
+/// Only the ad SDK's reward callback counts: an ad closed early or not available unlocks nothing, and the caller
+/// keeps what the user typed. True when both ads were earned.
+Future<bool> showAiAdGate(BuildContext context) async => await showPdfNovaSheet<bool>(context, builder: (_) => const _AiAdGateSheet()) ?? false;
+
+class _AiAdGateSheet extends ConsumerStatefulWidget {
+  const _AiAdGateSheet();
+  @override
+  ConsumerState<_AiAdGateSheet> createState() => _AiAdGateSheetState();
+}
+
+class _AiAdGateSheetState extends ConsumerState<_AiAdGateSheet> {
+  static const _ads = 2;
+  int _earned = 0;
+  bool _loading = false;
+  RewardOutcome? _failed; // why the last ad did not count (closed early / unavailable)
+
+  Future<void> _watch() async {
+    if (_loading) return; // one ad at a time
+    setState(() {
+      _loading = true;
+      _failed = null;
+    });
+    final consent = ref.read(consentServiceProvider);
+    if (!consent.canRequestAds) {
+      try {
+        await consent.gatherAndInitialize();
+      } catch (_) {}
+    }
+    final outcome = await ref.read(adProviderProvider).showRewarded();
+    // An interstitial must not follow a rewarded ad straight away (docs/ADS.md).
+    if (outcome is RewardEarned || outcome is RewardDismissed) ref.read(monetizationCoordinatorProvider).onRewardedShown();
+    if (!mounted) return;
+    if (outcome is RewardEarned && ++_earned == _ads) {
+      Navigator.pop(context, true);
+      return;
+    }
+    setState(() {
+      _loading = false;
+      if (outcome is! RewardEarned) _failed = outcome;
+    });
+  }
+
+  void _premium() {
+    Navigator.pop(context, false);
+    context.push('/premium');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.pc;
+    final step = l.aiAdsStep(_earned + 1, _ads);
+    if (_loading) {
+      return SingleChildScrollView(child: PdfNovaProgressView(title: step, detail: l.rewardLoadingBody)); // no fixed height: large text fits
+    }
+    final failed = _failed;
+    return PdfNovaSheetBody(
+      icon: failed == null ? Icons.auto_awesome : Icons.info_outline_rounded,
+      iconColor: failed == null ? null : c.warning,
+      title: switch (failed) {
+        null => l.aiAdsTitle,
+        RewardDismissed() => l.rewardDismissed,
+        _ => l.errAdUnavailable,
+      },
+      message: switch (failed) {
+        null => l.aiAdsBody,
+        RewardDismissed() => l.aiAdsDismissedBody,
+        _ => l.aiAdsUnavailableBody,
+      },
+      child: Align(
+        child: Container(
+          margin: const EdgeInsets.only(top: PSpace.md),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          decoration: BoxDecoration(color: c.aiTint, borderRadius: BorderRadius.circular(PRadius.pill)),
+          child: Text(step, style: PType.labelLg.copyWith(color: c.brand, fontWeight: FontWeight.w700)),
+        ),
+      ),
+      primary: PdfNovaPrimaryButton(label: failed == null ? l.aiAdsWatch : l.commonRetry, icon: Icons.play_circle_outline_rounded, onPressed: _watch),
+      secondary: Row(
+        children: [
+          Expanded(
+            child: PdfNovaSecondaryButton(label: l.rewardViewPremium, icon: Icons.workspace_premium_outlined, onPressed: _premium),
+          ),
+          const SizedBox(width: PSpace.sm),
+          Expanded(
+            child: PdfNovaSecondaryButton(label: l.commonCancel, onPressed: () => Navigator.pop(context, false)),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Honest "not configured" state. With Settings → Offline mode on, it says the tool needs the cloud instead and

@@ -3356,23 +3356,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proCellNever => 'Never';
 
   @override
-  String proCellPerDay(int count) {
-    return '$count a day';
-  }
-
-  @override
   String get proActive => 'You\'re Pro';
 
   @override
   String get proManage => 'Manage subscription';
-
-  @override
-  String get aiQuotaTitle => 'Today\'s free AI actions are used';
-
-  @override
-  String aiQuotaBody(int count) {
-    return 'The free plan includes $count AI actions a day (summaries, answers, translation, study). PDF NOVA Pro removes the limit, or try again tomorrow.';
-  }
 
   @override
   String get aiQuotaSeePro => 'See PDF NOVA Pro';
@@ -10900,4 +10887,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get docFocusExit => 'Exit full screen';
+
+  @override
+  String get aiAdsTitle => 'Unlock this AI action';
+
+  @override
+  String get aiAdsBody => 'Free plan: each AI action unlocks after two short ads. PDF NOVA Pro: every AI tool, no ads.';
+
+  @override
+  String aiAdsStep(int current, int total) {
+    return 'Ad $current / $total';
+  }
+
+  @override
+  String get aiAdsWatch => 'Watch ad';
+
+  @override
+  String get aiAdsDismissedBody => 'The ad closed before it finished, so nothing was sent to PDF NOVA AI. What you typed is kept.';
+
+  @override
+  String get aiAdsUnavailableBody => 'No ad could be loaded right now, so nothing was sent. What you typed is kept. Try again, or go Pro for AI without ads.';
+
+  @override
+  String get aiProOnlyTitle => 'Ask PDF and AI Study are Pro';
+
+  @override
+  String get aiProOnlyBody => 'PDF NOVA Pro includes Ask PDF and AI Study, with no ads. On the free plan, the other AI tools (summaries, tasks, translation) unlock after two short ads.';
+
+  @override
+  String get proRowAiPro => 'Ask PDF & AI Study';
+
+  @override
+  String get proCellAiAds => '2 ads each';
 }

@@ -83,7 +83,10 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
   void _update(VoidCallback f) => setState(f); // for the layouts extension
 
   bool get _cloud => ref.read(cloudAiProvider) != null && ref.read(settingsProvider).aiConsent;
-  AiProvider get _provider => _cloud ? ref.read(cloudAiProvider)! : const LocalAnalysisProvider();
+
+  /// The engine for one action. Cloud: through [requireCloud] (Free plan: two rewarded ads per action; questions
+  /// in Ask PDF are Pro). On-device: nothing to unlock. Null: nothing may be sent (the gate already said why).
+  Future<AiProvider?> _unlock({bool ask = false}) async => _cloud ? await requireCloud(context, ref, proOnly: ask && widget.task == AiTask.ask) : const LocalAnalysisProvider();
 
   @override
   void initState() {
@@ -247,8 +250,9 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
   Future<void> _ask(String question, {String? label, bool wholeDocument = false}) async {
     final corpus = _corpus;
     if (corpus == null || question.trim().isEmpty) return;
+    final p = await _unlock(ask: true);
+    if (p == null || !mounted) return; // nothing sent: the question stays in the box
     _input.clear();
-    final p = _provider;
     final turn = _Turn(question, label: label);
     await _run(turn, () async {
       turn.answer = corpus.names.length > 1
@@ -263,26 +267,33 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
     });
   }
 
-  Future<void> _summarize() async {
+  /// One action for every document ([unlocked]: an engine already unlocked for this action).
+  Future<void> _summarize([AiProvider? unlocked]) async {
+    final p = unlocked ?? await _unlock();
+    if (p == null || !mounted) return;
     final l = context.l10n;
     for (var d = 0; d < (_corpus?.names.length ?? 0); d++) {
       final turn = _Turn(l.aiSummarize, label: _docs.length > 1 ? '${l.aiSummarize} · ${_docs[d].displayName}' : l.aiSummarize, doc: d);
-      await _run(turn, () async => turn.summary = await _provider.summarize(_corpus!, doc: d, locale: _locale));
+      await _run(turn, () async => turn.summary = await p.summarize(_corpus!, doc: d, locale: _locale));
     }
   }
 
-  Future<void> _extractTasks() async {
+  Future<void> _extractTasks([AiProvider? unlocked]) async {
+    final p = unlocked ?? await _unlock();
+    if (p == null || !mounted) return;
     final l = context.l10n;
     for (var d = 0; d < (_corpus?.names.length ?? 0); d++) {
       final turn = _Turn(l.toolTasks, label: _docs.length > 1 ? '${l.toolTasks} · ${_docs[d].displayName}' : l.toolTasks, doc: d);
-      await _run(turn, () async => turn.tasks = await _provider.extractTasks(_corpus!, doc: d, locale: _locale));
+      await _run(turn, () async => turn.tasks = await p.extractTasks(_corpus!, doc: d, locale: _locale));
     }
   }
 
   Future<void> _insights(InsightKind kind, String label) async {
+    final p = await _unlock();
+    if (p == null || !mounted) return;
     for (var d = 0; d < (_corpus?.names.length ?? 0); d++) {
       final turn = _Turn(label, label: _docs.length > 1 ? '$label · ${_docs[d].displayName}' : label, doc: d);
-      await _run(turn, () async => turn.insights = await _provider.extractInsights(_corpus!, kind, doc: d, locale: _locale));
+      await _run(turn, () async => turn.insights = await p.extractInsights(_corpus!, kind, doc: d, locale: _locale));
     }
   }
 
@@ -303,6 +314,8 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
   }
 
   Future<void> _enableCloud() async {
+    // Ask PDF with PDF NOVA AI is part of Pro: a Free user sees the offer, not a request to send passages.
+    if (widget.task == AiTask.ask && !ref.read(isPremiumProvider)) return showAiProOffer(context);
     final l = context.l10n;
     final ok = await showPdfNovaConfirm(context, title: l.aiConsentTitle, message: l.aiConsentBody, confirmLabel: l.aiConsentAllow, icon: Icons.cloud_outlined, cancelLabel: l.aiConsentNotNow);
     if (ok) ref.read(settingsProvider.notifier).update((s) => s.copyWith(aiConsent: true));

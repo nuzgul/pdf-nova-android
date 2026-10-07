@@ -3362,23 +3362,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get proCellNever => 'Mai';
 
   @override
-  String proCellPerDay(int count) {
-    return '$count al giorno';
-  }
-
-  @override
   String get proActive => 'Sei Pro';
 
   @override
   String get proManage => 'Gestisci abbonamento';
-
-  @override
-  String get aiQuotaTitle => 'Hai usato le azioni IA gratuite di oggi';
-
-  @override
-  String aiQuotaBody(int count) {
-    return 'La versione gratuita include $count azioni IA al giorno (riassunti, risposte, traduzioni, studio). PDF NOVA Pro rimuove il limite, oppure riprova domani.';
-  }
 
   @override
   String get aiQuotaSeePro => 'Scopri PDF NOVA Pro';
@@ -10949,4 +10936,38 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get docFocusExit => 'Esci da schermo intero';
+
+  @override
+  String get aiAdsTitle => 'Sblocca questa azione IA';
+
+  @override
+  String get aiAdsBody => 'Piano gratuito: ogni azione IA si sblocca dopo due brevi annunci. PDF NOVA Pro: tutti gli strumenti IA, senza annunci.';
+
+  @override
+  String aiAdsStep(int current, int total) {
+    return 'Annuncio $current / $total';
+  }
+
+  @override
+  String get aiAdsWatch => 'Guarda l’annuncio';
+
+  @override
+  String get aiAdsDismissedBody => 'L’annuncio è stato chiuso prima della fine, quindi nulla è stato inviato a PDF NOVA AI. Il testo che hai scritto resta.';
+
+  @override
+  String get aiAdsUnavailableBody =>
+      'Al momento non è stato possibile caricare un annuncio, quindi nulla è stato inviato. Il testo che hai scritto resta. Riprova, o passa a Pro per l’IA senza annunci.';
+
+  @override
+  String get aiProOnlyTitle => 'Chiedi al PDF e lo studio IA sono Pro';
+
+  @override
+  String get aiProOnlyBody =>
+      'PDF NOVA Pro include Chiedi al PDF e gli strumenti di studio IA, senza annunci. Nel piano gratuito, gli altri strumenti IA (riassunti, attività, traduzione) si sbloccano dopo due brevi annunci.';
+
+  @override
+  String get proRowAiPro => 'Chiedi al PDF e studio IA';
+
+  @override
+  String get proCellAiAds => '2 annunci ciascuna';
 }

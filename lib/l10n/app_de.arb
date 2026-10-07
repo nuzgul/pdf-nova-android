@@ -1039,11 +1039,8 @@
   "proCellUnlimited": "Unbegrenzt",
   "proCellRequired": "Nötig",
   "proCellNever": "Nie",
-  "proCellPerDay": "{count} pro Tag",
   "proActive": "Du hast Pro",
   "proManage": "Abo verwalten",
-  "aiQuotaTitle": "Die kostenlosen KI-Aktionen für heute sind verbraucht",
-  "aiQuotaBody": "Die kostenlose Version enthält {count} KI-Aktionen pro Tag (Zusammenfassungen, Antworten, Übersetzung, Lernen). PDF NOVA Pro hebt das Limit auf – oder versuche es morgen wieder.",
   "aiQuotaSeePro": "PDF NOVA Pro ansehen",
   "toolInsertPages": "Seiten einfügen",
   "toolInsertPagesSub": "Leere Seiten, anderes PDF oder Scan",
@@ -3282,5 +3279,15 @@
   "toolExcelToPdfSub": "Tabellen zu PDF auf diesem Telefon",
   "convertChooseExcel": "Excel-Tabelle wählen",
   "docFocusEnter": "Vollbild",
-  "docFocusExit": "Vollbild beenden"
+  "docFocusExit": "Vollbild beenden",
+  "aiAdsTitle": "Diese KI-Aktion freischalten",
+  "aiAdsBody": "Gratis-Version: Jede KI-Aktion wird nach zwei kurzen Werbespots freigeschaltet. PDF NOVA Pro: alle KI-Werkzeuge, keine Werbung.",
+  "aiAdsStep": "Werbung {current} / {total}",
+  "aiAdsWatch": "Werbung ansehen",
+  "aiAdsDismissedBody": "Die Werbung wurde vor dem Ende geschlossen, daher wurde nichts an PDF NOVA AI gesendet. Ihr Text bleibt erhalten.",
+  "aiAdsUnavailableBody": "Gerade konnte keine Werbung geladen werden, daher wurde nichts gesendet. Ihr Text bleibt erhalten. Erneut versuchen oder Pro nutzen – KI ohne Werbung.",
+  "aiProOnlyTitle": "PDF fragen und KI-Lernen sind Pro",
+  "aiProOnlyBody": "PDF NOVA Pro enthält PDF fragen und die KI-Lernwerkzeuge, ohne Werbung. In der Gratis-Version werden die anderen KI-Werkzeuge (Zusammenfassungen, Aufgaben, Übersetzung) nach zwei kurzen Werbespots freigeschaltet.",
+  "proRowAiPro": "PDF fragen & KI-Lernen",
+  "proCellAiAds": "Je 2 Werbespots"
 }

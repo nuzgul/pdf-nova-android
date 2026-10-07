@@ -1542,25 +1542,8 @@
  "proCellUnlimited": "Unlimited",
  "proCellRequired": "Required",
  "proCellNever": "Never",
- "proCellPerDay": "{count} a day",
- "@proCellPerDay": {
-  "placeholders": {
-   "count": {
-    "type": "int"
-   }
-  }
- },
  "proActive": "You're Pro",
  "proManage": "Manage subscription",
- "aiQuotaTitle": "Today's free AI actions are used",
- "aiQuotaBody": "The free plan includes {count} AI actions a day (summaries, answers, translation, study). PDF NOVA Pro removes the limit, or try again tomorrow.",
- "@aiQuotaBody": {
-  "placeholders": {
-   "count": {
-    "type": "int"
-   }
-  }
- },
  "aiQuotaSeePro": "See PDF NOVA Pro",
  "toolInsertPages": "Insert pages",
  "toolInsertPagesSub": "Add blank pages, another PDF or a scan",
@@ -5893,5 +5876,25 @@
  "toolExcelToPdfSub": "Spreadsheets to PDF on this phone",
  "convertChooseExcel": "Choose Excel spreadsheet",
  "docFocusEnter": "Full screen",
- "docFocusExit": "Exit full screen"
+ "docFocusExit": "Exit full screen",
+ "aiAdsTitle": "Unlock this AI action",
+ "aiAdsBody": "Free plan: each AI action unlocks after two short ads. PDF NOVA Pro: every AI tool, no ads.",
+ "aiAdsStep": "Ad {current} / {total}",
+ "@aiAdsStep": {
+  "placeholders": {
+   "current": {
+    "type": "int"
+   },
+   "total": {
+    "type": "int"
+   }
+  }
+ },
+ "aiAdsWatch": "Watch ad",
+ "aiAdsDismissedBody": "The ad closed before it finished, so nothing was sent to PDF NOVA AI. What you typed is kept.",
+ "aiAdsUnavailableBody": "No ad could be loaded right now, so nothing was sent. What you typed is kept. Try again, or go Pro for AI without ads.",
+ "aiProOnlyTitle": "Ask PDF and AI Study are Pro",
+ "aiProOnlyBody": "PDF NOVA Pro includes Ask PDF and AI Study, with no ads. On the free plan, the other AI tools (summaries, tasks, translation) unlock after two short ads.",
+ "proRowAiPro": "Ask PDF & AI Study",
+ "proCellAiAds": "2 ads each"
 }

@@ -2,7 +2,6 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase_android/billing_client_wrappers.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
-import 'package:pdf_nova/core/billing/ai_quota.dart';
 import 'package:pdf_nova/core/billing/entitlement_service.dart';
 import 'package:pdf_nova/core/config/app_config.dart';
 import 'package:pdf_nova/core/database/database.dart';
@@ -53,20 +52,5 @@ void main() {
     expect((await svc.read()).plan, ProPlan.lifetime);
     await svc.applyOwnership({});
     expect(await svc.isPremium(), isFalse, reason: 'expired / refunded / cancelled: Free again');
-  });
-
-  test('free AI allowance: counted per action, resets the next day', () async {
-    final db = PdfNovaDatabase(NativeDatabase.memory());
-    addTearDown(db.close);
-    var now = DateTime(2026, 9, 25, 10);
-    final q = AiQuota(db, now: () => now);
-    for (var i = 0; i < 3; i++) {
-      expect(await q.tryUse(limit: 3), isTrue);
-    }
-    expect(await q.tryUse(limit: 3), isFalse);
-    expect(await q.usedToday(), 3);
-    now = DateTime(2026, 9, 26, 8);
-    expect(await q.usedToday(), 0);
-    expect(await q.tryUse(limit: 3), isTrue);
   });
 }

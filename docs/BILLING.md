@@ -24,12 +24,13 @@ buy button is then disabled. Nothing can be "bought" without Google Play, and th
 | Interstitial ads | yes (session + count rules, docs/ADS.md) | none |
 | Rewarded ads | to unlock more operations | never |
 | PDF operations (every tool through `ToolScaffold`: sign, OCR, scan export, convert, edit, merge…) | operation credits (3 on install, +2 per rewarded ad) | unlimited, credits untouched |
-| Cloud AI (summaries, answers, translation, study) | 10 actions a day (`AppConfig.freeAiActionsPerDay`) | unlimited |
+| Cloud AI (summaries, tasks, insights, translation, Ask Across PDFs) | each use unlocks after 2 rewarded ads ("Ad 1 / 2", "Ad 2 / 2"; only the SDK reward counts) | unlimited, no ads |
+| Ask PDF (cloud answers) and AI Study | Pro offer, nothing sent | included |
 | On-device features (open, read, search, bookmarks, local AI analysis) | unlimited | unlimited |
 
 All of it reads **one** entitlement: `entitlementProvider` → `Entitlement(isPremium, productId)`, with
 `isPremiumProvider` as its boolean. Consumers: `MonetizationCoordinator` (interstitials), `ToolScaffold` (credits +
-rewarded gate), `requireCloud` (AI allowance), `PdfNovaApp._initAds` (the ads SDK and consent form are never
+rewarded gate), `requireCloud` (Pro-only AI tools, 2-ad unlock), `PdfNovaApp._initAds` (the ads SDK and consent form are never
 started for Pro), the top bar (UPGRADE vs PRO badge), Settings and the profile sheet.
 
 **When Pro ends** (expired, cancelled, refunded, account hold): the next check with Play turns `isPremium` off. Ads

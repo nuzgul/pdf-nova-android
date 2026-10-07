@@ -477,7 +477,8 @@ class _Note extends StatelessWidget {
 }
 
 /// Free vs PDF NOVA Pro, row by row. The Free column describes what the app does today: every tool works, with
-/// the operation credits (rewarded ads add more) and the daily AI allowance.
+/// the operation credits (rewarded ads add more); AI tools unlock with two rewarded ads per use, except Ask PDF and
+/// AI Study (Pro only).
 class _Comparison extends StatelessWidget {
   const _Comparison({required this.l});
   final AppLocalizations l;
@@ -492,7 +493,8 @@ class _Comparison extends StatelessWidget {
       (l.proRowRewarded, l.proCellRequired, l.proCellNever, true),
       (l.proRowSigning, l.proCellLimited, l.proCellUnlimited, true),
       (l.proRowOcr, l.proCellLimited, l.proCellUnlimited, true),
-      (l.proRowAi, l.proCellPerDay(AppConfig.freeAiActionsPerDay), l.proCellUnlimited, true),
+      (l.proRowAi, l.proCellAiAds, l.proCellUnlimited, true),
+      (l.proRowAiPro, l.proCellNone, l.proCellIncluded, true),
       (l.proRowTools, l.proCellLimited, l.proCellUnlimited, true),
       (l.proRowScanner, l.proCellLimited, l.proCellUnlimited, true),
     ];
@@ -519,7 +521,7 @@ class _Comparison extends StatelessWidget {
           const SizedBox(height: PSpace.sm),
           LayoutBuilder(
             builder: (context, box) {
-              // Free and Pro columns are as wide as their longest value ("Unlimited", "10 a day") at the current text
+              // Free and Pro columns are as wide as their longest value ("Unlimited", "2 ads each") at the current text
               // size, up to 26 % / 36 % of the table (Pro is the column people read); the feature column gets the rest
               // and wraps between words.
               final scaler = MediaQuery.textScalerOf(context);
