@@ -191,6 +191,7 @@ class _DriveCard extends StatelessWidget {
       button: true,
       label: [drive.label, cloudDriveSubtitle(l, drive), ?status].join(', '),
       excludeSemantics: true,
+      onTap: onTap,
       child: Material(
         color: c.card,
         borderRadius: BorderRadius.circular(PRadius.card),

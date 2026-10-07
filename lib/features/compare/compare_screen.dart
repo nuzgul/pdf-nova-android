@@ -984,6 +984,7 @@ class _PageMap extends StatelessWidget {
                           selected: isCurrent,
                           label: '${l.commonPageN(x.page + 1)}, ${n > 0 ? l.compareChanges(n) : l.compareUnchanged}',
                           excludeSemantics: true,
+                          onTap: () => onPage(x.page),
                           child: InkWell(
                             borderRadius: BorderRadius.circular(6),
                             onTap: () => onPage(x.page),

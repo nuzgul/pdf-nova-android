@@ -898,6 +898,7 @@ class _GlassCircle extends StatelessWidget {
       selected: active,
       label: tooltip,
       excludeSemantics: true,
+      onTap: onTap,
       child: InkResponse(
         onTap: onTap,
         child: Container(
@@ -924,6 +925,7 @@ class _GlassPill extends StatelessWidget {
     selected: active,
     label: label,
     excludeSemantics: true,
+    onTap: onTap,
     child: InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(PRadius.pill),

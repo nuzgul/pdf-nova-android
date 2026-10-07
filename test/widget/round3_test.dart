@@ -106,7 +106,11 @@ void main() {
     expect(find.text('Page 1 of 2'), findsNothing);
     expect(shown('Previous page'), isFalse);
     expect(shown('Next page'), isTrue);
-    expect(t.getSize(find.byKey(const ValueKey('page-navigator'))).height, lessThanOrEqualTo(46));
+    expect(t.getSize(find.byKey(const ValueKey('page-navigator-chip'))).height, lessThanOrEqualTo(46), reason: 'the chip as drawn');
+    for (final tip in ['Previous page', 'Next page']) {
+      final s = t.getSize(find.ancestor(of: find.byTooltip(tip), matching: find.byType(IconButton)));
+      expect(s.width >= 48 && s.height >= 48, isTrue, reason: '$tip: 48 dp target (round 8 #69), was 40');
+    }
     await t.tap(find.byTooltip('Next page'));
     await t.pump();
     expect(find.text('2 / 2'), findsOneWidget);
@@ -129,7 +133,7 @@ void main() {
     expect(find.text('1 / 2'), findsOneWidget);
     final canvas = t.getRect(find.byType(PageEditCanvas));
     expect(canvas.width, greaterThanOrEqualTo(344), reason: '360 wide screen, 6 px each side');
-    expect(t.getRect(find.byKey(const ValueKey('page-navigator'))).top, greaterThanOrEqualTo(canvas.bottom - 1), reason: 'under the page, not over it');
+    expect(t.getRect(find.byKey(const ValueKey('page-navigator-chip'))).top, greaterThanOrEqualTo(canvas.bottom - 1), reason: 'under the page, not over it');
     await t.tap(find.byTooltip('Next page'));
     await _idle(t, rounds: 3);
     expect(find.text('2 / 2'), findsOneWidget);

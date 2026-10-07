@@ -745,6 +745,7 @@ class _AccentSwatches extends StatelessWidget {
             selected: a == value,
             label: accentName(l, a),
             excludeSemantics: true,
+            onTap: () => onChanged(a),
             child: InkResponse(
               onTap: () => onChanged(a),
               radius: 16,
@@ -806,6 +807,7 @@ class _BackgroundPicker extends StatelessWidget {
                 selected: b == value,
                 label: backgroundName(l, b),
                 excludeSemantics: true,
+                onTap: () => onChanged(b),
                 child: InkWell(
                   onTap: () => onChanged(b),
                   borderRadius: BorderRadius.circular(PRadius.sm),

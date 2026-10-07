@@ -447,6 +447,7 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
 
         Widget tile({required IconData icon, required String title, required String sub, required bool on, VoidCallback? onTap}) => Semantics(
           button: true,
+          enabled: onTap != null, // no link selected yet: announced as unavailable (round 8 #69)
           selected: on,
           child: Material(
             color: on ? c.brandTint.withValues(alpha: .6) : c.surfaceContainer.withValues(alpha: .6),
@@ -469,8 +470,9 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          PdfNovaFitText(
                             title,
+                            maxLines: 2,
                             style: PType.labelMd.copyWith(color: on ? c.brandStrong : (onTap == null ? c.textTertiary : c.textPrimary), fontWeight: FontWeight.w600),
                           ),
                           Text(
@@ -796,13 +798,10 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
                   style: PType.labelMd.copyWith(color: c.textPrimary, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 8,
-                  childAspectRatio: 3 / MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.6),
+                // The 3:1 tiles grow when a small phone or large text needs it (round 8 #70).
+                PdfNovaGridRows(
+                  columns: 2,
+                  aspect: 3,
                   children: [
                     for (final (k, icon, title, sub) in [
                       (_LinkKind.web, Icons.public_rounded, l.linkWebsite, l.linkWebSub),
@@ -922,8 +921,9 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
                                   children: [
                                     Icon(icon, size: 18, color: _look == look ? c.brandStrong : c.textPrimary),
                                     const SizedBox(height: 4),
-                                    Text(
+                                    PdfNovaFitText(
                                       label,
+                                      maxLines: 2,
                                       textAlign: TextAlign.center,
                                       style: PType.labelSm.copyWith(color: _look == look ? c.brandStrong : c.textPrimary, fontWeight: _look == look ? FontWeight.w600 : FontWeight.w500),
                                     ),

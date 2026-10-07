@@ -423,22 +423,25 @@ class _InsertPagesScreenState extends ConsumerState<InsertPagesScreen> {
                             for (var n = 1; n <= other.pages.length; n++)
                               () {
                                 final on = picked == null || picked.contains(n);
+                                void toggle() {
+                                  final sel = picked == null ? {for (var i = 1; i <= other.pages.length; i++) i} : {...picked};
+                                  on ? sel.remove(n) : sel.add(n);
+                                  if (sel.isEmpty) return; // at least one page
+                                  _range.text = sel.length == other.pages.length ? '' : formatPageList(sel.toList()..sort());
+                                  setState(() {});
+                                }
+
                                 return Padding(
                                   padding: const EdgeInsetsDirectional.only(end: 8),
                                   child: Semantics(
                                     button: true,
                                     selected: on,
                                     label: l.commonPageN(n),
+                                    onTap: toggle,
                                     excludeSemantics: true,
                                     child: InkWell(
                                       borderRadius: BorderRadius.circular(PRadius.sm),
-                                      onTap: () {
-                                        final sel = picked == null ? {for (var i = 1; i <= other.pages.length; i++) i} : {...picked};
-                                        on ? sel.remove(n) : sel.add(n);
-                                        if (sel.isEmpty) return; // at least one page
-                                        _range.text = sel.length == other.pages.length ? '' : formatPageList(sel.toList()..sort());
-                                        setState(() {});
-                                      },
+                                      onTap: toggle,
                                       child: SizedBox(
                                         width: 84,
                                         child: Column(
@@ -828,6 +831,7 @@ class _RemoveBlankPagesScreenState extends ConsumerState<RemoveBlankPagesScreen>
       selected: removing,
       label: '${l.commonPageOf(st.page + 1, count)}, ${removing ? l.blankMarkedRemove : l.blankKeep}',
       excludeSemantics: true,
+      onTap: () => setState(() => removing ? _remove.remove(st.page) : _remove.add(st.page)),
       child: Material(
         color: removing ? c.errorTint.withValues(alpha: .5) : c.card,
         borderRadius: BorderRadius.circular(PRadius.card),
@@ -1467,22 +1471,26 @@ class _RecolorScreenState extends ConsumerState<RecolorScreen> {
             ),
           );
 
+          // A third of a small phone: a long word shrinks a little instead of breaking (round 8 #70).
           Widget stat(String caps, String value, String sub, {Color? subColor}) => Expanded(
             child: Column(
               children: [
-                Text(
+                PdfNovaFitText(
                   caps.toUpperCase(),
+                  maxLines: 2,
                   textAlign: TextAlign.center,
                   style: PType.labelSm.copyWith(color: c.textSecondary, letterSpacing: .4),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                PdfNovaFitText(
                   value,
+                  maxLines: 2,
                   textAlign: TextAlign.center,
                   style: PType.titleMd.copyWith(color: c.brandStrong),
                 ),
-                Text(
+                PdfNovaFitText(
                   sub,
+                  maxLines: 3,
                   textAlign: TextAlign.center,
                   style: PType.labelSm.copyWith(color: subColor ?? c.textSecondary, fontWeight: FontWeight.w600),
                 ),
@@ -1587,12 +1595,21 @@ class _RecolorScreenState extends ConsumerState<RecolorScreen> {
               },
               preview: preview,
               settings: [
-                Row(
+                // The zoom controls (48 dp targets, #69) move under the title when both don't fit (#70).
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  runSpacing: 4,
                   children: [
-                    Icon(Icons.preview_outlined, size: 18, color: c.brandStrong),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(l.recolorProof, style: PType.titleSm.copyWith(color: c.textPrimary)),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.preview_outlined, size: 18, color: c.brandStrong),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(l.recolorProof, style: PType.titleSm.copyWith(color: c.textPrimary)),
+                        ),
+                      ],
                     ),
                     Container(
                       decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.sm)),
@@ -1601,14 +1618,12 @@ class _RecolorScreenState extends ConsumerState<RecolorScreen> {
                         children: [
                           IconButton(
                             tooltip: l.woZoomOut,
-                            visualDensity: VisualDensity.compact,
                             icon: const Icon(Icons.remove_rounded, size: 16),
                             onPressed: _zoom > 1 ? () => setState(() => _zoom = math.max(1, _zoom - .5)) : null,
                           ),
                           Text('${(_zoom * 100).round()}%', style: PType.labelSm.copyWith(color: c.textPrimary)),
                           IconButton(
                             tooltip: l.woZoomIn,
-                            visualDensity: VisualDensity.compact,
                             icon: const Icon(Icons.add_rounded, size: 16),
                             onPressed: _zoom < 3 ? () => setState(() => _zoom = math.min(3, _zoom + .5)) : null,
                           ),
@@ -2049,20 +2064,23 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
             ),
           );
 
+          // A third of a small phone: a long word shrinks a little instead of breaking (round 8 #70).
           Widget stat(String label, String value, {Color? color}) => Expanded(
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
               decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.sm)),
               child: Column(
                 children: [
-                  Text(
+                  PdfNovaFitText(
                     label,
+                    maxLines: 2,
                     textAlign: TextAlign.center,
                     style: PType.labelSm.copyWith(color: c.textSecondary),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  PdfNovaFitText(
                     value,
+                    maxLines: 2,
                     textAlign: TextAlign.center,
                     style: PType.titleSm.copyWith(color: color ?? c.textPrimary),
                   ),
@@ -2310,13 +2328,10 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
                       ],
                     )
                   else
-                    GridView.count(
-                      crossAxisCount: 2,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      mainAxisSpacing: 8,
-                      crossAxisSpacing: 8,
-                      childAspectRatio: 2.05 / MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.6),
+                    // The 2:1 tiles grow when a small phone or large text needs it (round 8 #70).
+                    PdfNovaGridRows(
+                      columns: 2,
+                      aspect: 2.05,
                       children: [
                         for (final f in formats)
                           Semantics(
@@ -2460,6 +2475,7 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
                                   selected: _anchor == (x, y),
                                   label: '${[l.cropTop, l.resizeAnchorMiddle, l.cropBottom][(y * 2).round()]} / ${[l.alignLeft, l.alignCenter, l.alignRight][(x * 2).round()]}',
                                   excludeSemantics: true,
+                                  onTap: () => setState(() => _anchor = (x, y)),
                                   child: Material(
                                     color: _anchor == (x, y) ? c.brandStrong : c.card,
                                     borderRadius: BorderRadius.circular(PRadius.sm),
@@ -4252,6 +4268,7 @@ class _FindReplaceScreenState extends ConsumerState<FindReplaceScreen> {
             toggled: on,
             label: label,
             excludeSemantics: true,
+            onTap: onTap,
             child: Material(
               color: on ? c.brandStrong : c.container,
               borderRadius: BorderRadius.circular(PRadius.input),

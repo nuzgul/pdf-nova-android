@@ -521,6 +521,7 @@ class _TablesBodyState extends State<_TablesBody> {
                     selected: _selected.contains(i),
                     label: l.tablesTableLabel(t.page + 1, t.rows.length, t.rows.first.length),
                     excludeSemantics: true,
+                    onTap: () => setState(() => _selected.contains(i) ? _selected.remove(i) : _selected.add(i)),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(PRadius.sm),
                       onTap: () => setState(() => _selected.contains(i) ? _selected.remove(i) : _selected.add(i)),

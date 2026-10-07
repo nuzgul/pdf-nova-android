@@ -436,6 +436,7 @@ class _SplitScreenState extends ConsumerState<SplitScreen> {
                               selected: part != null,
                               label: part == null ? l.commonPageN(n) : '${l.commonPageN(n)}, ${l.splitPartShort(part + 1)}',
                               excludeSemantics: true,
+                              onTap: !tappable ? null : () => _mode == SplitMode.selected ? setState(() => picked ? _selected.remove(n) : _selected.add(n)) : _toggleCut(n, count, groups),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(PRadius.sm),
                                 onTap: !tappable ? null : () => _mode == SplitMode.selected ? setState(() => picked ? _selected.remove(n) : _selected.add(n)) : _toggleCut(n, count, groups),

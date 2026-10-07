@@ -157,11 +157,13 @@ class _PinchZoomHintState extends State<PinchZoomHint> with SingleTickerProvider
             ? Semantics(
                 button: true,
                 label: l.zoomHint,
+                onTap: () => setState(() => _gone = true),
+                excludeSemantics: true,
                 child: GestureDetector(
                   key: const ValueKey('zoom-hint-dismiss'),
                   behavior: HitTestBehavior.opaque,
                   onTap: () => setState(() => _gone = true),
-                  child: Padding(padding: const EdgeInsets.all(6), child: pill),
+                  child: Padding(padding: const EdgeInsets.all(10), child: pill), // 28 dp hand in a 48 dp target (#69)
                 ),
               )
             : IgnorePointer(

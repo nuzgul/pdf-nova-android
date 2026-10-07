@@ -158,3 +158,24 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   Organize's selection bar (Rotate left / right, Duplicate, Extract, Delete) = one 48 dp icon row (was icon + 2-line
   label), labels on tooltip + semantics, enabled state exposed, Extract a real toggle. compact_toolbars_test 2/2 (fail on
   the old code); focused_edit / edit_sign_layout / ocr_edit now pick tools by tooltip; editor suites + e2e 53/53.
+- #12 rest (lane hints): Annotate's tool strip = 48 dp icons with tooltip + screen-reader label, only the tool in use
+  named (56 -> 48 dp); Add Image Reset view / Fit image = icon buttons (were text chips); Crop's Auto-Snap in the file
+  card and Organize's Select all = icons (same action as the "Snap to content" preset / a tooltip). compact_toolbars_test
+  4/4 (Annotate strip, Add Image added).
+- #69 (lane hints): every Semantics(button, excludeSemantics) wrapper now carries the tap (excludeSemantics dropped the
+  InkWell's, so TalkBack announced buttons that did nothing: design-system buttons / chips / segmented / choice cards /
+  view toggle / profile / action card / upgrade CTA, dock, tool tiles, page grids, swatches, scanner, scan review,
+  Organize's selection bar - Extract was dead after the #12 commit). Visuals kept, targets 48 dp: icon-button ring
+  answers taps, segmented 48 tall (pill 40), colour rows 28 dp dots in 48 dp (was 40), page-navigator arrows 48 (chip
+  still drawn 42), zoom buttons in Crop / Grayscale / Whiteout normal density, avatar 48, Organize pills / Select all /
+  Save 36 dp in 48 dp rows, pinch hint 48. Colour dots named ("Yellow", not "#FDE047"); the box editor's drawing surface
+  left out of semantics (unlabelled tap); Add Link kinds announced unavailable until a link is selected.
+  a11y_audit_test 23/23 (18 tools with a PDF open: Android tap-target + labelled-target guidelines, no dead button;
+  Home / Files / Tools / Settings: no dead button; icon ring / segment band / screen-reader tap) - fails on the old code.
+- #70 (lane hints): text_wrap_audit_test + the 20 round-8 tools (2-page PDF, 6 languages, 320 / 320 at 130 % /
+  360 at 160 % / 412 dp): 11 failed, now 20/20. Fixes: PdfNovaGridRows (rows at least the old ratio, a tile grows when
+  it needs to) for Stamps, Resize formats, Add Link kinds (fixed-ratio grids overflowed); PdfNovaEndOrBelow (a pill /
+  tag goes under the title on a narrow card) for HF / Watermark / Page Numbers / Stamps card heads and Redact PII;
+  Wraps for Grayscale proof + zoom, Crop presets + custom ratio, Sign vault title + tag, PDF -> Office section notes;
+  PdfNovaFitText for stat tiles (Grayscale, Resize), margin legends, HF zone name, Add Link titles / looks, Crop margin
+  labels; Crop margins one a row when narrow; Sign vault cards grow with the text. Standard phones keep their look.

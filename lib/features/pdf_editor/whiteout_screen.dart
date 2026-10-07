@@ -304,6 +304,7 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
             toggled: on,
             label: tip,
             excludeSemantics: true,
+            onTap: onTap,
             child: Tooltip(
               message: tip,
               child: Material(
@@ -318,9 +319,9 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
             ),
           );
 
+          // 36 dp circles in 48 dp targets (round 8 #69).
           Widget roundBtn(IconData icon, String tip, VoidCallback? onTap, {Color? color}) => IconButton(
             tooltip: tip,
-            visualDensity: VisualDensity.compact,
             onPressed: onTap,
             style: IconButton.styleFrom(backgroundColor: c.surfaceContainer, minimumSize: const Size(36, 36)),
             icon: Icon(icon, size: 18, color: color ?? c.textSecondary),
@@ -380,7 +381,6 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
                                     roundBtn(Icons.add_rounded, l.woZoomIn, s < 4.99 ? () => _zoom(1.25) : null),
                                     IconButton(
                                       tooltip: l.woZoomFit,
-                                      visualDensity: VisualDensity.compact,
                                       icon: Icon(Icons.fit_screen_outlined, size: 20, color: c.textSecondary),
                                       onPressed: () => _viewport.value = Matrix4.identity(),
                                     ),
@@ -420,19 +420,20 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
             final on = eyedropper ? custom : _cover == col;
             final fill = eyedropper ? (custom ? Color(_cover) : c.brandTint) : Color(col);
             final dark = fill.computeLuminance() < .4;
-            // Compact like every colour row (owner, round 8 #11): a 28 dp dot in a 40 dp tap area.
+            // Compact like every colour row (owner, round 8 #11): a 28 dp dot in a 48 dp tap area (#69).
             return Semantics(
               button: true,
               selected: on,
               label: eyedropper ? l.woEyedropper : _colorName(col),
               excludeSemantics: true,
+              onTap: eyedropper ? (_sampling ? null : () => _sample(pdf)) : () => _setCover(col),
               child: Tooltip(
                 message: eyedropper ? l.woEyedropper : _colorName(col),
                 child: InkResponse(
                   onTap: eyedropper ? (_sampling ? null : () => _sample(pdf)) : () => _setCover(col),
-                  radius: 22,
+                  radius: 24,
                   child: SizedBox.square(
-                    dimension: 40,
+                    dimension: 48,
                     child: Center(
                       child: AnimatedContainer(
                         duration: PMotion.fast,

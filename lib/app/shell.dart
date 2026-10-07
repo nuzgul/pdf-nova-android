@@ -106,6 +106,7 @@ class _GlassDock extends StatelessWidget {
                         button: true,
                         label: items[i].$3,
                         excludeSemantics: true,
+                        onTap: () => onTap(i),
                         child: InkResponse(
                           onTap: () => onTap(i),
                           radius: 40,

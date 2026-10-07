@@ -1042,6 +1042,7 @@ class _EditorInfoBarState extends State<EditorInfoBar> with SingleTickerProvider
         button: true,
         label: widget.text,
         excludeSemantics: true,
+        onTap: widget.onTap,
         child: GestureDetector(
           key: const Key('editor-hint-chip'),
           behavior: HitTestBehavior.opaque,
@@ -1145,6 +1146,7 @@ class _ToolTabs extends StatelessWidget {
                 button: true,
                 label: label,
                 excludeSemantics: true,
+                onTap: () => t == null ? onImage() : onTool(t),
                 child: Tooltip(
                   message: label,
                   child: InkWell(
@@ -1192,23 +1194,32 @@ class EditorPageBar extends StatelessWidget {
     // At either end the arrow stays as a faint, disabled placeholder so the chip keeps its balance.
     Widget arrow(bool can, IconData icon, String tip, int to) => IconButton(
       tooltip: tip,
-      visualDensity: VisualDensity.compact,
-      constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+      constraints: const BoxConstraints.tightFor(width: 48, height: 48),
       padding: EdgeInsets.zero,
       icon: Icon(icon, size: 22, color: can ? c.brandStrong : c.textTertiary.withValues(alpha: .35)),
       onPressed: can ? () => onPage(to) : null,
     );
+    // The chip is drawn 42 dp tall as before; its arrows are 48 dp targets that reach 3 dp past it (round 8 #69).
     return Center(
-      child: Container(
+      child: Stack(
         key: const ValueKey('page-navigator'),
-        padding: const EdgeInsets.symmetric(horizontal: 2),
-        decoration: BoxDecoration(
-          color: c.card,
-          borderRadius: BorderRadius.circular(PRadius.pill),
-          border: Border.all(color: c.border),
-          boxShadow: PShadow.raised(c),
-        ),
-        child: Row(
+        children: [
+          Positioned.fill(
+            left: 5,
+            right: 5,
+            top: 3,
+            bottom: 3,
+            child: DecoratedBox(
+              key: const ValueKey('page-navigator-chip'),
+              decoration: BoxDecoration(
+                color: c.card,
+                borderRadius: BorderRadius.circular(PRadius.pill),
+                border: Border.all(color: c.border),
+                boxShadow: PShadow.raised(c),
+              ),
+            ),
+          ),
+          Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             arrow(page > 0, Icons.chevron_left_rounded, l.editPrevPage, page - 1),
@@ -1225,16 +1236,17 @@ class EditorPageBar extends StatelessWidget {
             ),
             arrow(page < count - 1, Icons.chevron_right_rounded, l.editNextPage, page + 1),
           ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// Compact colour row (owner, round 8 #11): small dots, each inside a 40 dp tap area.
+/// Compact colour row (owner, round 8 #11): small dots, each inside a 48 dp tap area (#69), named for screen readers.
 Widget colorSwatches(BuildContext context, int selected, ValueChanged<int> onPick, {List<int> palette = editorPalette, double dot = 28}) {
   final c = context.pc;
-  final pad = dot < 40 ? (40 - dot) / 2 : 0.0;
+  final pad = dot < 48 ? (48 - dot) / 2 : 0.0;
   return SizedBox(
     height: dot + 2 * pad,
     child: PdfNovaScrollCue(
@@ -1245,7 +1257,7 @@ Widget colorSwatches(BuildContext context, int selected, ValueChanged<int> onPic
             Semantics(
               button: true,
               selected: col == selected,
-              label: '#${(col & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}',
+              label: annotateColorName(context.l10n, col),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () => onPick(col),
@@ -1276,9 +1288,9 @@ Widget coverSwatches(BuildContext context, int selected, ValueChanged<int> onPic
   final c = context.pc;
   final l = context.l10n;
   final names = [l.coverWhite, l.coverPaper, l.coverGray, l.coverBlack];
+  // 28 dp dots in 48 dp targets (round 8 #69), same 50 dp pitch as before.
   return Wrap(
-    spacing: 10,
-    runSpacing: 6,
+    spacing: 2,
     children: [
       for (final (i, col) in coverPalette.indexed)
         Semantics(
@@ -1292,7 +1304,7 @@ Widget coverSwatches(BuildContext context, int selected, ValueChanged<int> onPic
               duration: PMotion.fast,
               width: 28,
               height: 28,
-              margin: const EdgeInsets.all(6),
+              margin: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: Color(col),
                 shape: BoxShape.circle,

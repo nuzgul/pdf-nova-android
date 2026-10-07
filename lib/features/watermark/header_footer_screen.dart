@@ -367,6 +367,13 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
 
   Widget _cardHead(IconData icon, String title, String sub, {Widget? trailing}) {
     final c = context.pc;
+    final head = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: PType.titleSm.copyWith(color: c.textPrimary)),
+        Text(sub, style: PType.bodySm.copyWith(color: c.textSecondary)),
+      ],
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -378,16 +385,8 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
             child: Icon(icon, size: 18, color: c.brandStrong),
           ),
           const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: PType.titleSm.copyWith(color: c.textPrimary)),
-                Text(sub, style: PType.bodySm.copyWith(color: c.textSecondary)),
-              ],
-            ),
-          ),
-          ?trailing,
+          // A narrow card (small phone, large text) puts [trailing] under the subtitle (round 8 #70).
+          Expanded(child: trailing == null ? head : PdfNovaEndOrBelow(trailing: trailing, child: head)),
         ],
       ),
     );
@@ -449,7 +448,8 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
                       Icon(icon, size: 18, color: c.textSecondary),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(name, style: PType.titleSm.copyWith(color: c.textPrimary)),
+                        // The tabs above name the zone too: on a narrow card the name shrinks, never breaks (#70).
+                        child: PdfNovaFitText(name, style: PType.titleSm.copyWith(color: c.textPrimary)),
                       ),
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 170),

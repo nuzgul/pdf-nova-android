@@ -266,58 +266,65 @@ class _CropScreenState extends State<CropScreen> {
             ),
           );
 
-          Widget marginCell(String key, String label) => Expanded(
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
-              decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.sm)),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(label, style: PType.labelSm.copyWith(color: c.textSecondary)),
-                        TextField(
-                          controller: _margin[key],
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-                          style: PType.titleSm.copyWith(color: c.textPrimary),
-                          decoration: const InputDecoration(
-                            suffixText: 'mm',
-                            isDense: true,
-                            filled: false,
-                            contentPadding: EdgeInsets.symmetric(vertical: 2),
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                          ),
-                          onChanged: (v) => _setMargin(page, key, v),
+          Widget marginCell(String key, String label) => Container(
+            padding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
+            decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.sm)),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      PdfNovaFitText(label, style: PType.labelSm.copyWith(color: c.textSecondary)),
+                      TextField(
+                        controller: _margin[key],
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                        style: PType.titleSm.copyWith(color: c.textPrimary),
+                        decoration: const InputDecoration(
+                          suffixText: 'mm',
+                          isDense: true,
+                          filled: false,
+                          contentPadding: EdgeInsets.symmetric(vertical: 2),
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
                         ),
-                      ],
-                    ),
+                        onChanged: (v) => _setMargin(page, key, v),
+                      ),
+                    ],
                   ),
-                  for (final (sign, icon, tip) in [(-1, Icons.remove_rounded, l.cropLess), (1, Icons.add_rounded, l.cropMore)])
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 4),
-                      child: Semantics(
-                        button: true,
-                        label: '$label: $tip',
-                        excludeSemantics: true,
-                        child: Material(
-                          color: c.card,
+                ),
+                for (final (sign, icon, tip) in [(-1, Icons.remove_rounded, l.cropLess), (1, Icons.add_rounded, l.cropMore)])
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 4),
+                    child: Semantics(
+                      button: true,
+                      label: '$label: $tip',
+                      excludeSemantics: true,
+                      onTap: () => _setMargin(page, key, '${math.max(0, _mm(key, page).round() + sign)}', refill: true),
+                      child: Material(
+                        color: c.card,
+                        borderRadius: BorderRadius.circular(6),
+                        elevation: .5,
+                        child: InkWell(
                           borderRadius: BorderRadius.circular(6),
-                          elevation: .5,
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(6),
-                            onTap: () => _setMargin(page, key, '${math.max(0, _mm(key, page).round() + sign)}', refill: true),
-                            child: SizedBox.square(dimension: 32, child: Icon(icon, size: 16, color: c.textPrimary)),
-                          ),
+                          onTap: () => _setMargin(page, key, '${math.max(0, _mm(key, page).round() + sign)}', refill: true),
+                          child: SizedBox.square(dimension: 32, child: Icon(icon, size: 16, color: c.textPrimary)),
                         ),
                       ),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
+          );
+
+          // Two margins side by side, or one a row when half the card leaves the value less than 56 dp next to its
+          // two buttons (small phone, large text; round 8 #70).
+          Widget marginPair(Widget a, Widget b) => LayoutBuilder(
+            builder: (context, box) => (box.maxWidth - 8) / 2 - 88 >= MediaQuery.textScalerOf(context).scale(56)
+                ? Row(children: [Expanded(child: a), const SizedBox(width: 8), Expanded(child: b)])
+                : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [a, const SizedBox(height: 8), b]),
           );
 
           Widget scopeTile(_CropScope s, String label) => Semantics(
@@ -408,7 +415,6 @@ class _CropScreenState extends State<CropScreen> {
                           children: [
                             IconButton(
                               tooltip: l.woZoomOut,
-                              visualDensity: VisualDensity.compact,
                               icon: const Icon(Icons.remove_rounded, size: 16),
                               onPressed: z > .41 ? () => setState(() => _zoom = math.max(.4, z - .15)) : null,
                             ),
@@ -418,13 +424,11 @@ class _CropScreenState extends State<CropScreen> {
                             ),
                             IconButton(
                               tooltip: l.woZoomIn,
-                              visualDensity: VisualDensity.compact,
                               icon: const Icon(Icons.add_rounded, size: 16),
                               onPressed: z < 1 ? () => setState(() => _zoom = math.min(1, z + .15)) : null,
                             ),
                             IconButton(
                               tooltip: l.woZoomFit,
-                              visualDensity: VisualDensity.compact,
                               icon: Icon(Icons.fit_screen_outlined, size: 16, color: c.brandStrong),
                               onPressed: () => setState(() => _zoom = null),
                             ),
@@ -521,32 +525,21 @@ class _CropScreenState extends State<CropScreen> {
                           ],
                         ),
                       ),
-                      Material(
-                        color: c.surfaceContainer,
-                        borderRadius: BorderRadius.circular(PRadius.sm),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(PRadius.sm),
-                          onTap: _snapping ? null : () => _snap(doc.path, password, page),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _snapping ? const SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(Icons.auto_awesome, size: 16, color: c.brandStrong),
-                                const SizedBox(width: 4),
-                                Text(l.cropAutoSnap, style: PType.labelMd.copyWith(color: c.brandStrong)),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
+                      // Icon only (round 8 #12): the name is the tooltip and the screen-reader label, so the file name
+                      // and size keep the row (#70); "Snap to content" is also the first preset below.
+                      _snapping
+                          ? const SizedBox.square(dimension: 48, child: Center(child: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))))
+                          : PdfNovaIconButton(icon: Icons.auto_awesome, tooltip: l.cropAutoSnap, tinted: true, size: 40, color: c.brandStrong, onPressed: () => _snap(doc.path, password, page)),
                     ],
                   ),
                 ]),
                 const SizedBox(height: 16),
-                Row(
+                // The custom-ratio button moves under the heading when both don't fit (round 8 #70).
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Expanded(child: caps(l.cropPresets)),
+                    caps(l.cropPresets),
                     TextButton.icon(onPressed: () => _customRatio(page), icon: const Icon(Icons.tune_rounded, size: 14), label: Text(l.cropCustomRatio)),
                   ],
                 ),
@@ -616,9 +609,9 @@ class _CropScreenState extends State<CropScreen> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Row(children: [marginCell('t', l.cropTop), const SizedBox(width: 8), marginCell('b', l.cropBottom)]),
+                  marginPair(marginCell('t', l.cropTop), marginCell('b', l.cropBottom)),
                   const SizedBox(height: 8),
-                  Row(children: [marginCell('l', l.cropLeft), const SizedBox(width: 8), marginCell('r', l.cropRight)]),
+                  marginPair(marginCell('l', l.cropLeft), marginCell('r', l.cropRight)),
                 ]),
                 const SizedBox(height: 16),
                 caps(l.cropScopeEngine),

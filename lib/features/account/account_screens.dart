@@ -222,6 +222,7 @@ class _SocialButton extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
+      onTap: onTap,
       child: OutlinedButton(
         onPressed: onTap,
         style: OutlinedButton.styleFrom(

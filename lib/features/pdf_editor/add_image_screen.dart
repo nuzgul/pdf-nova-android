@@ -63,6 +63,16 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
 
   void _set(ImageItem next) => setState(() => _history.replace(next));
 
+  /// Any border colour, from the full palette.
+  Future<void> _customBorder(ImageItem sel) async {
+    final l = context.l10n;
+    final v = await showPdfNovaSheet<int>(
+      context,
+      builder: (ctx) => PdfNovaSheetBody(icon: Icons.colorize_outlined, title: l.imgBorder, child: colorSwatches(ctx, sel.borderColor, (v) => Navigator.pop(ctx, v))),
+    );
+    if (v != null && mounted) _set(sel.styled(borderColor: v));
+  }
+
   Future<({int bytes, int w, int h})> _infoOf(String path) async {
     if (_info[path] case final i?) return i;
     final bytes = await File(path).readAsBytes();
@@ -172,22 +182,6 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
             ),
           );
 
-          Widget smallBtn(String label, VoidCallback? onTap) => Material(
-            color: c.card,
-            borderRadius: BorderRadius.circular(PRadius.sm),
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(PRadius.sm),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                child: Text(
-                  label,
-                  style: PType.labelMd.copyWith(color: onTap == null ? c.textTertiary : c.textPrimary, fontWeight: FontWeight.w500),
-                ),
-              ),
-            ),
-          );
-
           final bar = sel == null
               ? null
               : Container(
@@ -265,15 +259,17 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
                         ),
                       ),
                     ),
-                    smallBtn(
-                      l.imgResetView,
-                      () => setState(() {
+                    // Icons with tooltips (round 8 #12 / #69): no long labels to overflow, 48 dp targets.
+                    PdfNovaIconButton(
+                      icon: Icons.fit_screen_outlined,
+                      tooltip: l.imgResetView,
+                      size: 36,
+                      onPressed: () => setState(() {
                         _focus = null;
                         _viewport.value = Matrix4.identity();
                       }),
                     ),
-                    const SizedBox(width: 6),
-                    smallBtn(l.imgFitImage, sel == null ? null : () => setState(() => _focus = sel.id)),
+                    PdfNovaIconButton(icon: Icons.center_focus_strong_outlined, tooltip: l.imgFitImage, size: 36, onPressed: sel == null ? null : () => setState(() => _focus = sel.id)),
                   ],
                 ),
               ],
@@ -334,7 +330,9 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
                         });
                       }
                     },
+                    // A 30 dp chip in a 48 dp target (round 8 #69).
                     child: Container(
+                      margin: const EdgeInsets.symmetric(vertical: 9),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.pill)),
                       child: Row(
@@ -355,7 +353,6 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Semantics(
@@ -365,6 +362,7 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
                       borderRadius: BorderRadius.circular(PRadius.pill),
                       onTap: () => setState(() => _snap = !_snap),
                       child: Container(
+                        margin: const EdgeInsets.symmetric(vertical: 9),
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(color: c.tertiary.withValues(alpha: .10), borderRadius: BorderRadius.circular(PRadius.pill)),
                         child: Row(
@@ -515,6 +513,7 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
                             selected: sel.borderColor == col,
                             label: col == 0 ? l.imgBorderNone : annotateColorName(l, col),
                             excludeSemantics: true,
+                            onTap: () => _set(sel.styled(borderColor: col)),
                             child: InkResponse(
                               radius: 22,
                               onTap: () => _set(sel.styled(borderColor: col)),
@@ -539,16 +538,11 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
                         Semantics(
                           button: true,
                           label: l.annCustomColor,
+                          onTap: () => _customBorder(sel),
                           excludeSemantics: true,
                           child: InkResponse(
                             radius: 22,
-                            onTap: () async {
-                              final v = await showPdfNovaSheet<int>(
-                                context,
-                                builder: (ctx) => PdfNovaSheetBody(icon: Icons.colorize_outlined, title: l.imgBorder, child: colorSwatches(ctx, sel.borderColor, (v) => Navigator.pop(ctx, v))),
-                              );
-                              if (v != null && mounted) _set(sel.styled(borderColor: v));
-                            },
+                            onTap: () => _customBorder(sel),
                             child: SizedBox.square(
                               dimension: 40,
                               child: Center(
