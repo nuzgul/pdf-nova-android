@@ -13922,3 +13922,7 @@ old icon assets. dart format, analyze, test, rebuild, test on the real launcher.
 whats fail or skipped; do the 4 point [font trimming]; explain 1 [wrangler deploy]; for 2 [credentials] firebase account
 already logged in chrome so use and create what u need". Terms: Firebase terms accepted for him; the Google API data
 policy (Drive consent screen) NOT accepted. He created the project himself with Google Analytics on ("keep it").
+
+## 2026-10-07 04:00 — deploy
+"Your OK to run wrangler deploy … cant u run urself ?" → taken as approval; Worker deployed (version 9a3e1a0c).
+"updated the handoff cuz im gonna start another session" → handoff checked and completed for a new chat.

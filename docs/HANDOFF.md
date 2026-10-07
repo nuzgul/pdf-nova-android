@@ -118,8 +118,14 @@ Waiting on the owner — ask before doing any of it:
    files before Play); Arabic OFL fonts download; full rewrite for page-design exports (150 pages: 3.8 → 5.1 MB).
 Could be done without the owner: emulator runs of the other scanner scenes, a device "before" perf run and cold start on
 a device build, profile the bottom dock blur, Android backup device_* excludes, TEST_REPORT device numbers.
+**If the owner just says "proceed" with no new request:** first ask whether the phone test of sign-in (item 4) worked and
+whether he wants Google Drive / Microsoft / Dropbox set up next (each needs his OK or accounts); while waiting, do the
+"could be done without the owner" list in that order (small, one commit each), then update this section.
+Useful facts for a new chat: Firebase console is Chrome profile account u/1 (mobilenweb.innova@gmail.com; u/0 is another
+person's account, never use it). Worker deploy: `cd backend/worker && npm test && npx wrangler deploy` (owner approves each deploy).
 
 ## Round 6 execution log
+(History only — round 6 is finished; the resume / scratchpad instructions below no longer apply.)
 - Workflow r6-qa (run wf_8d94a8ef-68c, script in the session scratchpad r6/r6-qa.js): pool of 2 workers —
   tools → accounts → scan_ocr_ai → perf. Progress logs: scratchpad r6/<key>_progress.md; status rows
   r6/tool_status_<key>.md (merged into docs/TOOL_STATUS.md at the end); emulator lock r6/emulator.lock.
