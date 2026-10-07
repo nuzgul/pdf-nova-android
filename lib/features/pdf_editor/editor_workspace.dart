@@ -1147,23 +1147,26 @@ class EditorPageBar extends StatelessWidget {
   }
 }
 
-Widget colorSwatches(BuildContext context, int selected, ValueChanged<int> onPick, {List<int> palette = editorPalette, double dot = 44}) {
+/// Compact colour row (owner, round 8 #11): small dots, each inside a 40 dp tap area.
+Widget colorSwatches(BuildContext context, int selected, ValueChanged<int> onPick, {List<int> palette = editorPalette, double dot = 28}) {
   final c = context.pc;
+  final pad = dot < 40 ? (40 - dot) / 2 : 0.0;
   return SizedBox(
-    height: dot + 4,
+    height: dot + 2 * pad,
     child: PdfNovaScrollCue(
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
           for (final col in palette)
-            Padding(
-              padding: EdgeInsets.only(right: dot < 44 ? 6 : 10),
-              child: Semantics(
-                button: true,
-                selected: col == selected,
-                label: '#${(col & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}',
-                child: GestureDetector(
-                  onTap: () => onPick(col),
+            Semantics(
+              button: true,
+              selected: col == selected,
+              label: '#${(col & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}',
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onPick(col),
+                child: Padding(
+                  padding: EdgeInsets.all(pad),
                   child: AnimatedContainer(
                     duration: PMotion.fast,
                     width: dot,
@@ -1171,9 +1174,9 @@ Widget colorSwatches(BuildContext context, int selected, ValueChanged<int> onPic
                     decoration: BoxDecoration(
                       color: Color(col),
                       shape: BoxShape.circle,
-                      border: Border.all(color: col == selected ? c.brand : c.divider, width: col == selected ? 3 : 1),
+                      border: Border.all(color: col == selected ? c.brand : c.divider, width: col == selected ? 2 : 1),
                     ),
-                    child: col == selected ? Icon(Icons.check_rounded, color: col == 0xFFFFFFFF || col == 0xFFFDE047 ? Colors.black : Colors.white) : null,
+                    child: col == selected ? Icon(Icons.check_rounded, size: dot * .6, color: col == 0xFFFFFFFF || col == 0xFFFDE047 ? Colors.black : Colors.white) : null,
                   ),
                 ),
               ),
@@ -1199,17 +1202,19 @@ Widget coverSwatches(BuildContext context, int selected, ValueChanged<int> onPic
           selected: col == selected,
           label: names[i],
           child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: () => onPick(col),
             child: AnimatedContainer(
               duration: PMotion.fast,
-              width: 44,
-              height: 44,
+              width: 28,
+              height: 28,
+              margin: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 color: Color(col),
                 shape: BoxShape.circle,
                 border: Border.all(color: col == selected ? c.brand : c.divider, width: col == selected ? 3 : 1),
               ),
-              child: col == selected ? Icon(Icons.check_rounded, color: col == 0xFF000000 ? Colors.white : Colors.black) : null,
+              child: col == selected ? Icon(Icons.check_rounded, size: 16, color: col == 0xFF000000 ? Colors.white : Colors.black) : null,
             ),
           ),
         ),
@@ -1252,10 +1257,12 @@ Widget fillSwatches(BuildContext context, int selected, ValueChanged<int> onPick
           selected: selected == 0,
           label: l.editNoFill,
           child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: () => onPick(0),
             child: Container(
-              width: 44,
-              height: 44,
+              width: 28,
+              height: 28,
+              margin: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 color: c.card,
                 shape: BoxShape.circle,

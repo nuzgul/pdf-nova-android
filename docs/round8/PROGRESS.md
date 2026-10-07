@@ -45,3 +45,4 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
 - #14: Files empty state no longer has its own import button (it sat half under the nav); the floating Add document (above the nav) is the single add action. Files tests 19/19.
 - #20: Settings sections reordered: App & Theme, Document & Engine, Cloud & Sync, AI & Processing, Security, Membership, Support (settings_order_test; Settings tests 86/86). Still: trim options/descriptions to title + state + ≤1 line.
 - #9/#35: EditorInfoBar (all editor helpers, 6 uses) compact + centred: labelSm, 13 dp icon, 3 dp vertical padding, eased in once. Editor widget tests 21/21. Still: collapse after interaction, separate hand animation.
+- #11: editor colour rows (colorSwatches, whiteout cover, no fill): 28 dp dots in 40 dp tap areas, 2 dp selected ring, smaller check. Editor tests green (inspector ring test updated 3 -> 2). Still: other tools' palettes (stamps, watermark, signature) + "More colors".

@@ -184,7 +184,7 @@ void main() {
     expect(t.widget<FilterChip>(find.byKey(const Key('boldToggle'))).selected, isTrue);
     expect(t.widget<FilterChip>(find.byKey(const Key('italicToggle'))).selected, isFalse);
     final detected = t.widget<AnimatedContainer>(swatch(0xFFF44336));
-    expect(((detected.decoration! as BoxDecoration).border! as Border).top.width, 3, reason: 'selected ring');
+    expect(((detected.decoration! as BoxDecoration).border! as Border).top.width, 2, reason: 'selected ring (compact palette, round 8 #11)');
     expect(t.getRect(swatch(0xFFF44336)).left, lessThan(t.getRect(swatch(0xFF4B5563)).left), reason: 'detected colour first');
     expect(find.byKey(const Key('resetStyle')), findsNothing, reason: 'no override yet');
     expect(find.byKey(const Key('fontNote')), findsNothing);
