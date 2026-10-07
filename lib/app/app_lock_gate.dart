@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/design_system/design_system.dart';
 import '../core/providers.dart';
 import '../core/security/app_lock.dart';
+import '../core/services/platform_bridge.dart';
 import '../core/utilities/l10n_x.dart';
 
 final appLockAuthProvider = Provider<AppLockAuth>((ref) => DeviceLockAuth());
@@ -31,6 +32,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate> with WidgetsBindingOb
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    ref.listenManual(settingsProvider.select((s) => s.appLock), (_, on) => PlatformBridge.instance.hideInRecents(on), fireImmediately: true);
     if (_locked) WidgetsBinding.instance.addPostFrameCallback((_) => _unlock());
   }
 

@@ -59,7 +59,7 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
   .showRewarded twice, "Ad 1 / 2", "Ad 2 / 2"; RewardEarned only) for free users, block AI Study + Ask PDF for free (Pro offer),
   and route ai_assistant_screen's cloud sends through the same gate; Pro = no ads, all AI. Update premium_screen row + tests.
 - NEXT after that (in order): [x] #5 Done returns to the same tool fresh; #64 banner slots; Edit PDF #38-41 style/grouping;
-  scanner #26-31,#33; #21 notification (needs a plugin or Kotlin RemoteViews); #62-63 templates; #67 security; #68 perf; QA + APK.
+  scanner #26-31,#33; #21 notification (needs a plugin or Kotlin RemoteViews); #62-63 templates; [x] #67 security; #68 perf; QA + APK.
 - #66/#19: daily AI quota removed; requireCloud = Pro offer (AI Study, Ask PDF questions) -> consent -> Free: "Ad 1 / 2", "Ad 2 / 2"
   (user-started, RewardEarned only; closed/unavailable = nothing sent, input kept); Pro no ads. Assistant cloud sends now gated (were
   unlimited). PRO pill only Ask PDF + AI Study; premium "2 ads each". ai_ad_gate_test 8/8. Limit: unlock not server-verified (needs SSV).
@@ -98,3 +98,10 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
   PreviewFirstLayout = live page first, navigator chip under the page, settings below, focusable; Letterhead real live preview; Apply
   waits for a change in Letterhead/Whiteout/Add Image/Add Link; compact palettes + icon toolbars. Fixed Add Image imagePath '' from
   Tools; stale sign_ux_test. page_tools_layout_test 12/12, widget suite + design/links e2e green. Create form/Fill forms not focusable yet.
+- #67 security pass (docs/SECURITY.md §8): backup rules + device_* domains; incoming content:// URIs of PDF NOVA's own providers
+  refused (confused deputy; device: own share_provider URI not copied, MediaStore URI still imported); app lock on = no
+  recent-apps snapshot on Android 13+ (setRecentsScreenshotEnabled via PlatformBridge.hideInRecents); release builds silence
+  debugPrint (ours/plugins/FlutterError), uncaught errors type only. Rechecked OK: exported components/deep links, FileProviders,
+  cleartext, WebView, secrets, temp files; OSV: 0 advisories in 210 locked Pub packages. Tests android_security 4/4,
+  release_logs 1/1, app_lock 5/5; QA APK built. Open: recents check on a phone with the lock on (emulator keyguard PIN not typed),
+  zip-bomb cap for OOXML, server rate limits / App Check (owner).

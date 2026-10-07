@@ -1,0 +1,63 @@
+// Round 8 #67: the Android surface stays minimal. Reads the source manifests and the backup rules (the merged
+// manifest adds only plugin components, checked in docs/SECURITY.md).
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:xml/xml.dart';
+
+const _a = 'http://schemas.android.com/apk/res/android';
+
+XmlDocument _read(String path) => XmlDocument.parse(File(path).readAsStringSync());
+String? _attr(XmlElement e, String name) => e.getAttribute(name, namespaceUri: _a);
+
+void main() {
+  final manifest = _read('android/app/src/main/AndroidManifest.xml');
+  final app = manifest.findAllElements('application').single;
+
+  test('no backup, no cleartext in the main manifest; only the debug overlay allows http', () {
+    expect(_attr(app, 'allowBackup'), 'false');
+    expect(_attr(app, 'fullBackupContent'), 'false');
+    expect(_attr(app, 'dataExtractionRules'), '@xml/data_extraction_rules');
+    expect(_attr(app, 'usesCleartextTraffic'), 'false');
+    expect(File('android/app/src/profile/AndroidManifest.xml').readAsStringSync(), isNot(contains('usesCleartextTraffic')));
+  });
+
+  test('cloud backup and device transfer exclude every app data domain, device-protected ones included', () {
+    final rules = _read('android/app/src/main/res/xml/data_extraction_rules.xml');
+    const domains = {'root', 'file', 'database', 'sharedpref', 'external', 'device_root', 'device_file', 'device_database', 'device_sharedpref'};
+    for (final section in ['cloud-backup', 'device-transfer']) {
+      final s = rules.findAllElements(section).single;
+      expect(s.findElements('include'), isEmpty, reason: section);
+      expect(s.findElements('exclude').map((e) => e.getAttribute('domain')).toSet(), domains, reason: section);
+      expect(s.findElements('exclude').where((e) => e.getAttribute('path') != null), isEmpty, reason: '$section: whole domains');
+    }
+  });
+
+  test('only the launcher activity is exported; it opens content:// PDFs only and has its own task', () {
+    final components = app.childElements.where((e) => const {'activity', 'activity-alias', 'service', 'receiver', 'provider'}.contains(e.localName));
+    for (final c in components) {
+      expect(_attr(c, 'exported'), isNotNull, reason: '${_attr(c, 'name')} must say whether it is exported');
+    }
+    expect(components.where((c) => _attr(c, 'exported') == 'true').map((c) => _attr(c, 'name')), ['.MainActivity']);
+    expect(app.findElements('provider'), isEmpty, reason: 'PDF NOVA declares no FileProvider of its own');
+
+    final main = components.singleWhere((c) => _attr(c, 'name') == '.MainActivity');
+    expect(_attr(main, 'taskAffinity'), '', reason: 'no task hijacking (StrandHogg)');
+    for (final filter in main.findElements('intent-filter')) {
+      final actions = filter.findElements('action').map((e) => _attr(e, 'name')).toList();
+      final data = filter.findElements('data').toList();
+      if (actions.contains('android.intent.action.MAIN')) continue;
+      expect(actions, anyOf(equals(['android.intent.action.VIEW']), equals(['android.intent.action.SEND'])));
+      expect(data.map((d) => _attr(d, 'mimeType')).whereType<String>(), ['application/pdf']);
+      expect(data.map((d) => _attr(d, 'host')).whereType<String>(), isEmpty, reason: 'no web deep links');
+      final schemes = data.map((d) => _attr(d, 'scheme')).whereType<String>().toList();
+      expect(schemes, actions.first == 'android.intent.action.VIEW' ? ['content'] : isEmpty, reason: 'no file:// or http(s)://');
+    }
+  });
+
+  test('incoming files: the native side copies content:// streams of other apps only', () {
+    final kt = File('android/app/src/main/kotlin/com/pdfnova/app/MainActivity.kt').readAsStringSync();
+    expect(kt, contains('uri.scheme != "content" || isOwnProvider(uri)'));
+    expect(kt, contains('resolveContentProvider(uri.authority ?: return true, 0)?.packageName == packageName'));
+  });
+}

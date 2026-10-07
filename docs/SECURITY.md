@@ -1,4 +1,4 @@
-# PDF NOVA security review (round 6, 2026-10-03)
+# PDF NOVA security review (round 6, 2026-10-03; round 8 pass 2026-10-07 in §8)
 
 Scope: the whole repository (Flutter app `lib/`, Android `android/`, Cloudflare Worker `backend/worker`, reference
 server `backend/src`, docs, tests). Method: pattern scans (ripgrep) for keys/tokens/private keys/`http://`/log calls,
@@ -72,9 +72,9 @@ outside this worker's files or an owner action — listed in "Residual risks").
 
 ## 7. Residual risks / open items
 
-1. `lib/core/ai/ai_transports.dart`: dev AI key is kept in **profile** builds (`kReleaseMode` test) → use `kDebugMode`.
-2. Un-gated scanner `debugPrint`s (paths/geometry, no content) print in release logcat → gate with `kDebugMode`.
-3. `android/app/src/main/res/xml/data_extraction_rules.xml`: add the `device_root/device_file/device_database/device_sharedpref` excludes (nothing stored there today).
+1. ~~Dev AI key kept in profile builds~~ — **closed**: `DevAiConfig` now reads it only under `kDebugMode`.
+2. ~~Un-gated scanner `debugPrint`s in release logcat~~ — **closed** in round 8 (§8): release builds silence `debugPrint`.
+3. ~~`device_*` domains missing from the backup rules~~ — **closed** in round 8 (§8).
 4. No per-IP / per-account rate limiting on `/v1/vault/*` and `/v1/account/*` beyond Cloudflare's defaults; add a
    Cloudflare rate-limiting rule (dashboard) before a public launch. Vault storage is D1 (5 GB per Cloudflare account,
    1 GiB per vault, 200 MiB per document); production volume needs R2 (owner's card).
@@ -84,3 +84,33 @@ outside this worker's files or an owner action — listed in "Residual risks").
 7. The Worker build with the account-bound vault is **not deployed** yet (deploy was refused by the session's
    permission policy); the live Worker still runs the previous vault code (device token only). The additive D1
    migration (`vaults.owner_uid`, account tables) is already applied.
+8. (round 8) A zip bomb in a DOCX/XLSX/PPTX the user picks can exhaust memory: OOXML parts are inflated in memory with
+   no size cap (`ooxml.dart`, `office_layout.dart`). Local crash only (no code execution, no data leak).
+9. (round 8) Android 12 and older: the recent-apps snapshot of a locked app relies on the lock gate's Flutter cover
+   (drawn when the app goes inactive); Android 13+ uses `setRecentsScreenshotEnabled(false)` (§8). `FLAG_SECURE` would
+   cover older versions too but also blocks the user's own screenshots, so it is not applied.
+10. (round 8) Web → PDF: cookies set by captured pages stay in the app's WebView cookie store (shared with the ads
+    SDK's WebViews). Privacy, not a leak to other apps.
+11. (round 8) Android library vulnerabilities (Play services, Firebase, ML Kit, CameraX, AppCompat, Tesseract4Android)
+    were not scanned here; Play Console's SDK Index warnings cover the Google ones at upload.
+
+## 8. Round 8 pass (#67, 2026-10-07)
+
+Re-checked against this baseline: the merged manifest of the 2026-10-07 `qaRelease` build, the Kotlin sources,
+`lib/` and `android/` pattern scans, the app lock, and the dependency tree. Tests: `test/core/android_security_test.dart`
+(source manifests + backup rules + incoming-file guard), `test/core/release_logs_test.dart`, `test/widget/app_lock_test.dart`.
+
+| Area | Result |
+|---|---|
+| Backup / device transfer | **Fixed.** `data_extraction_rules.xml` also excludes `device_root`, `device_file`, `device_database`, `device_sharedpref` in both sections (whole domains, no includes); `allowBackup` / `fullBackupContent` stay `false`. Tokens (Firebase prefs, secure-storage blobs), the vault state, the DB and caches never leave the device. |
+| Exported components, deep links | **OK + 1 fix.** Exported in the merged manifest: `MainActivity` (launcher; `VIEW` content:// PDFs; `SEND` PDFs), AppAuth `RedirectUriReceiverActivity` (`com.pdfnova.app[.qa].oauth`), Firebase `GenericIdpActivity` / `RecaptchaActivity`, and system-permission-protected WorkManager / ProfileInstaller / Google sign-in revocation components. No http(s) deep links or App Links. `QuickActionsReceiver` is not exported. **Fixed:** an incoming `content://` URI served by PDF NOVA's **own** providers (the share_plus / printing FileProviders, not exported) is refused (`MainActivity.isOwnProvider`): before, another app could make PDF NOVA copy and open its own cached files. Emulator (API 35, debug QA): `am start VIEW content://com.pdfnova.app.qa.flutter.share_provider/cache/probe.pdf` → nothing copied; a MediaStore `content://media/…` URI granted by the shell → still imported. `BROWSABLE` stays on the content:// `VIEW` filter: a web page cannot serve content://, and dropping it could hide PDF NOVA from a browser's "open downloaded PDF" chooser. The quick-actions extra (whitelisted tool ids) only opens a tool screen; accepted. |
+| FileProvider | **OK.** Only plugin providers, not exported, per-URI grants: printing → `cache/share/` (unused: `Printing.sharePdf` is never called), share_plus → `cache/share_plus/` (purged by the temp-file manager). PDF NOVA declares none. |
+| Network security config | **OK.** `usesCleartextTraffic="false"` in the main manifest; only the debug overlay allows http (local test backends). With `targetSdk 36` the defaults already trust system CAs only (no user-installed CAs). No `network_security_config.xml` is added: it would only restate these defaults and, once present, would silently override the debug overlay. The WebView follows the same cleartext policy. |
+| WebView | **OK.** Only Web → PDF (`MainActivity.webToPdf`): URL from `parseWebUrl` (https only), JavaScript on but no JS bridge, file and content access off, no `WebChromeClient` (no permission prompts, file chooser or pop-ups), no URL override (an `intent://` link in a page cannot start an app), Safe Browsing and "never allow mixed content" are the platform defaults; the WebView is destroyed after printing. The Mobile Ads SDK's WebViews are Google's. |
+| Logs | **Fixed.** Release builds call `quietReleaseLogs()` (`lib/app/bootstrap.dart`): `debugPrint` prints nothing — PDF NOVA's own logs (the scanner paths of item 2), the plugins' and FlutterError's error dumps; uncaught async errors print their type only. `developer.log` is a no-op in release (no VM service). The Kotlin code logs nothing; the printing plugin logs only "Unable to delete temporary file". |
+| Hard-coded secrets | **OK.** Rescan of `lib/`, `android/`, `config/`, `third_party/`: the only hit is the Firebase **Web** API key in the git-ignored `config/firebase_*.json` (a public client identifier, restricted by package + SHA-1). No client secret, AI key or password in the APK (§1). |
+| Temp files | **OK.** Unchanged (§5, docs/TEMP_FILE_POLICY.md). The printing plugin's Web → PDF temp file is deleted right after `onSuccess`, which reads it synchronously. |
+| Biometric lock | **OK + 1 fix.** Locked from the first frame (settings load before `runApp`), relock after 30 s away, covered on `inactive`, no touches or screen-reader focus reach the app underneath, "Open with" / share / quick actions open under the lock screen, `persistAcrossBackgrounding` keeps the prompt. **Fixed:** with the lock on, Android 13+ takes no recent-apps snapshot (`setRecentsScreenshotEnabled(false)` through `PlatformBridge.hideInRecents`, set at start and whenever the setting changes): the Flutter cover could be drawn after the system took the snapshot. Emulator: the app starts with the lock on and the call made, no error; the recent-apps card itself still needs a look on a phone (the emulator's keyguard PIN was not typed by the agent). |
+| Malicious PDF / Office | **OK, 1 residual (item 8).** PDFium chromium/7811 (May 2026) through pdfrx 2.6.5; the `xml` package resolves no external or DTD entities (no XXE, no billion laughs); PDF links open only after a confirm dialog that shows the full URL, in an external app. |
+| Dependencies | **OK.** `flutter pub outdated --show-all`: direct dependencies are at their latest versions except patch releases (drift 2.35.1, go_router 18.0.2, share_plus 13.3.1, url_launcher 6.3.3, wakelock_plus 1.8.1, xml 7.1.0) and syncfusion_flutter_pdf 35 (major, held). OSV.dev batch query of all 210 hosted packages at their locked versions (ecosystem Pub): **0 known advisories** (query checked against `http 0.13.0` → GHSA-4rgh-jx4f-qfcq). Bundled natives: SQLite 3.53.4 (sqlite3 3.5.2), PDFium chromium/7811. Android libraries: item 11. |
+| API auth, server rate limits | Unchanged: residual items 4, 5 and 7 (owner / Cloudflare / Firebase console work). |

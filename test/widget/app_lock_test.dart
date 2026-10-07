@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf_nova/app/app_lock_gate.dart';
 import 'package:pdf_nova/core/design_system/design_system.dart';
 import 'package:pdf_nova/core/providers.dart';
+import 'package:pdf_nova/core/services/platform_bridge.dart';
 import 'package:pdf_nova/core/settings/app_settings.dart';
 import 'package:pdf_nova/l10n/generated/app_localizations.dart';
 
@@ -97,5 +99,23 @@ void main() {
     await _pump(t, lock, enabled: false);
     expect(lock.prompts, 0);
     expect(find.text('My documents').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('lock on: Android keeps the app out of the recent-apps snapshots; off: snapshots again', (t) async {
+    PlatformBridge.debugAndroid = true;
+    final calls = <Object?>[];
+    const ch = MethodChannel('pdfnova/intent');
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(ch, (c) async {
+      if (c.method == 'hideInRecents') calls.add(c.arguments);
+      return null;
+    });
+    addTearDown(() {
+      PlatformBridge.debugAndroid = null;
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(ch, null);
+    });
+    await _pump(t, FakeLock());
+    expect(calls, [true]);
+    await _pump(t, FakeLock(), enabled: false); // the setting turned off
+    expect(calls, [true, false]);
   });
 }

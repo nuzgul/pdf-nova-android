@@ -65,6 +65,12 @@ class MainActivity : FlutterFragmentActivity() {
                         result.success(mapOf("free" to s.availableBytes, "total" to s.totalBytes))
                     }
                     "sdkInt" -> result.success(android.os.Build.VERSION.SDK_INT)
+                    // App lock on: no snapshot of PDF NOVA in the recent-apps screen (Android 13+; older versions rely
+                    // on the lock gate's cover, drawn when the app stops being in front).
+                    "hideInRecents" -> {
+                        if (android.os.Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(call.arguments != true)
+                        result.success(null)
+                    }
                     // The in-app theme for the system splash on the next launch (Android 12+; 0 auto, 1 light, 2 dark),
                     // so it already has the intro video's colour when the user's choice differs from the system's.
                     "splashNightMode" -> {
@@ -264,8 +270,9 @@ class MainActivity : FlutterFragmentActivity() {
             Intent.ACTION_SEND -> @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_STREAM)
             else -> null
         }
-        // Only content:// from other apps: a file:// path could name PDF NOVA's own private files.
-        if (uri == null || uri.scheme != "content") return null
+        // Only content:// from other apps: a file:// path could name PDF NOVA's own private files, and a content:// URI
+        // of PDF NOVA's own (non-exported) providers would make it read its own files on the sender's behalf.
+        if (uri == null || uri.scheme != "content" || isOwnProvider(uri)) return null
         return try {
             val dir = File(cacheDir, "incoming").apply { mkdirs() }
             val out = File(dir, safeName(displayName(uri)))
@@ -277,6 +284,10 @@ class MainActivity : FlutterFragmentActivity() {
             null // Surfaced in Flutter as "could not open file"; never log the URI/path.
         }
     }
+
+    @Suppress("DEPRECATION")
+    private fun isOwnProvider(uri: Uri): Boolean =
+        packageManager.resolveContentProvider(uri.authority ?: return true, 0)?.packageName == packageName
 
     private fun displayName(uri: Uri): String {
         if (uri.scheme == "content") {

@@ -61,6 +61,17 @@ class PlatformBridge {
     }
   }
 
+  /// App lock on: Android 13+ keeps PDF NOVA's snapshot out of the recent-apps screen (the lock gate's own cover may
+  /// be drawn after the system took it); off: the normal snapshot again.
+  Future<void> hideInRecents(bool on) async {
+    if (!_android) return;
+    try {
+      await _ch.invokeMethod<void>('hideInRecents', on);
+    } on Exception {
+      // no handler (tests, older host)
+    }
+  }
+
   /// Android 13+ asks for the notification permission (only when the user turns the quick actions on); older
   /// versions answer whether notifications are allowed. True when PDF NOVA may post them.
   Future<bool> requestNotifications() async {

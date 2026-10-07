@@ -49,14 +49,22 @@ Future<void> bootstrap() async {
   // Release builds: report errors without document content (FlutterError details never include file data).
   FlutterError.onError = (details) => FlutterError.presentError(details);
   if (kReleaseMode) {
-    // Uncaught async errors: note the type only (messages can contain file names or text) and keep running.
-    PlatformDispatcher.instance.onError = (error, _) {
-      debugPrint('[error] uncaught ${error.runtimeType}');
-      return true;
-    };
+    quietReleaseLogs();
     // A widget that fails to build shows a quiet placeholder instead of Flutter's grey error box.
     ErrorWidget.builder = (_) => const Center(child: Icon(Icons.error_outline_rounded, color: Color(0xFF9CA3AF)));
   }
 
   runApp(ProviderScope(overrides: [databaseProvider.overrideWithValue(db), initialSettingsProvider.overrideWithValue(settings)], child: const PdfNovaApp()));
+}
+
+/// Release builds: nothing reaches logcat through debugPrint (PDF NOVA's own logs, the plugins' and FlutterError's
+/// error dumps), so a file path, a page's text or a token in a message can never be logged. Uncaught async errors
+/// note their type only and the app keeps running.
+@visibleForTesting
+void quietReleaseLogs() {
+  debugPrint = (String? message, {int? wrapWidth}) {};
+  PlatformDispatcher.instance.onError = (error, _) {
+    print('[error] uncaught ${error.runtimeType}'); // ignore: avoid_print
+    return true;
+  };
 }
