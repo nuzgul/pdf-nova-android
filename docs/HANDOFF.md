@@ -109,6 +109,11 @@ never build while `flutter test` runs. Test ad unit ids only — never productio
 `docs/round8/SPEC.md`, steps + log `docs/round8/PROGRESS.md`. "proceed"/"continue" = first unchecked step there. Owner: do NOT
 stop at 99 %, work until usage runs out; commit after every step. Round 7 (providers) waits on the owner's Microsoft/Facebook/
 Dropbox apps (docs/round7/OWNER_SETUP.md).
+Round 8 done so far (2026-10-07, see PROGRESS log): quick wins Q1-Q5 (scan OCR off, no SharePoint, recent 5+10, Read Aloud OCR
+in place, Edit PDF duplicate-text preview fix + twins), Redact compact flow, Sign toggles/note, scan review compact, design switch
+bar removed, HF Left/Center/Right tabs, PDF↔Office compact chooser, Excel→PDF tool, top-bar logo, Files single add, Settings order,
+compact editor helper + colour dots. NEXT: P0 shared UX (canvas max, fullscreen, floating navigator, pinch hint, object
+controls, conditional Save in more tools), Edit PDF style/grouping, scanner quality, notification, monetisation, templates.
 
 **ROUND 7 — app side DONE 2026-10-07, waiting on the owner's provider apps (`docs/round7/OWNER_SETUP.md`).** Auth + cloud providers — spec `docs/round7/SPEC.md`, steps and log
 `docs/round7/PROGRESS.md`. "proceed" = continue from the first unchecked step there (owner: full speed, stop at 99 % weekly
