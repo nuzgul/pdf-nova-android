@@ -105,6 +105,10 @@ never build while `flutter test` runs. Test ad unit ids only — never productio
    DOCX→PDF Arabic widths (~10 %)?
 
 ## ▶ When the owner says "proceed" (in ANY chat, including a new one)
+**ROUND 7 IN PROGRESS (2026-10-07):** auth + cloud providers for real — spec `docs/round7/SPEC.md`, steps and log
+`docs/round7/PROGRESS.md`. "proceed" = continue from the first unchecked step there (owner: full speed, stop at 99 % weekly
+usage, continue after the reset). Round 6 notes below stay valid.
+
 Round 6 is FINISHED (2026-10-07): `docs/round6/REPORT.md` (17 points) and `docs/round6/STATUS_REPORT.md` (done / failed /
 skipped, checked by an independent reviewer). QA APK `dist/PDF-NOVA-1.0.0-qa-arm64.apk` now includes the Firebase defines.
 Waiting on the owner — ask before doing any of it:
