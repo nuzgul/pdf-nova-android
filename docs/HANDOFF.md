@@ -88,7 +88,7 @@ never build while `flutter test` runs. Test ad unit ids only — never productio
    + Google sign-in enabled (Google Analytics was enabled by the owner at creation). Build values (public identifiers) in
    git-ignored `config/firebase_qa.json` / `config/firebase_prod.json` (re-read them from Firebase console > Project settings
    and Google Cloud > Credentials "Web client" if lost). Worker var `FIREBASE_PROJECT_ID` is in `backend/worker/wrangler.jsonc`
-   but NOT deployed yet (needs the owner's OK for `npx wrangler deploy`). D1 account schema already applied remotely.
+   deployed 2026-10-07. D1 account schema already applied remotely.
    Still open: Microsoft provider (needs an Entra app); the owner's Google account needs 2-step verification by
    2026-10-08 or Firebase/Cloud console access stops.
 3. Google Drive: Drive API, OAuth consent screen + test users, Android OAuth clients for both package names/SHA-1s
@@ -108,8 +108,8 @@ never build while `flutter test` runs. Test ad unit ids only — never productio
 Round 6 is FINISHED (2026-10-07): `docs/round6/REPORT.md` (17 points) and `docs/round6/STATUS_REPORT.md` (done / failed /
 skipped, checked by an independent reviewer). QA APK `dist/PDF-NOVA-1.0.0-qa-arm64.apk` now includes the Firebase defines.
 Waiting on the owner — ask before doing any of it:
-1. OK for `cd backend/worker && npx wrangler deploy` (round-6 Worker + FIREBASE_PROJECT_ID). Until then sign-in works
-   (Firebase direct) but /v1/account (Pro status, server part of delete account) and account-bound Vault Sync do not.
+1. ~~wrangler deploy~~ DONE 2026-10-07 with the owner's OK (version 9a3e1a0c, 34/34 Worker tests first): round-6 Worker
+   live with FIREBASE_PROJECT_ID=pdf-nova-2e8ae; /v1/account/me and /v1/vault answer 401 without a token (configured).
 2. 2-step verification on mobilenweb.innova@gmail.com before 2026-10-08 (Firebase / Google Cloud requirement).
 3. Google Drive (Drive API + OAuth consent screen: the owner did not want the API data policy accepted for him yet),
    Microsoft Entra app (sign-in + OneDrive/SharePoint), Dropbox app key, Play service account, GROQ key, real AdMob ids.
