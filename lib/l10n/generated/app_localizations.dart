@@ -19883,6 +19883,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last confirmed by Google Play on {checked}. Without a connection, Pro stays on until {until}.'**
   String premiumOfflineGrace(String checked, String until);
+
+  /// No description provided for @myDesigns.
+  ///
+  /// In en, this message translates to:
+  /// **'My designs'**
+  String get myDesigns;
+
+  /// No description provided for @myDesignsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own letterhead or background (PDF, picture or Word), used like a template'**
+  String get myDesignsSub;
+
+  /// No description provided for @myDesignsImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import design'**
+  String get myDesignsImport;
+
+  /// No description provided for @myDesignsImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Design added to My designs'**
+  String get myDesignsImported;
+
+  /// No description provided for @myDesignsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No designs yet'**
+  String get myDesignsEmpty;
+
+  /// No description provided for @myDesignsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a PDF, a picture (PNG, JPEG) or a Word document. It stays on this phone and becomes the background of new documents, or a letterhead for your PDFs.'**
+  String get myDesignsEmptyBody;
+
+  /// No description provided for @myDesignsProTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My designs are Pro'**
+  String get myDesignsProTitle;
+
+  /// No description provided for @myDesignsProBody.
+  ///
+  /// In en, this message translates to:
+  /// **'With PDF NOVA Pro, import your own letterhead or background and use it like a built-in template. Built-in free templates stay available.'**
+  String get myDesignsProBody;
+
+  /// No description provided for @myDesignsUseAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a document on this design'**
+  String get myDesignsUseAs;
+
+  /// No description provided for @myDesignsRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename design'**
+  String get myDesignsRenameTitle;
+
+  /// No description provided for @myDesignsNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Design name'**
+  String get myDesignsNameHint;
+
+  /// No description provided for @myDesignsDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this design?'**
+  String get myDesignsDeleteTitle;
+
+  /// No description provided for @myDesignsDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” will be removed from My designs. Documents you already created with it are not affected.'**
+  String myDesignsDeleteBody(String name);
+
+  /// No description provided for @letterheadMyDesignSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A design saved in My designs, placed behind every page'**
+  String get letterheadMyDesignSub;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

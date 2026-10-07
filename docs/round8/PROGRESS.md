@@ -14,7 +14,7 @@ P0 critical: [x] 7 style preservation  [x] 8 grouping  [x] 9 duplicate text (Q5)
 P1: [x] Sign  [~] Scan review  [x] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [x] notification
 Monetisation: [x] banner slots [~] 15 s + 3 docs [x] 2-ad AI gate [x] Pro (#19)
-P2: [x] templates (#62) [ ] import [ ] object cleanup / AI scan
+P2: [x] templates (#62) [x] import (#63) [ ] object cleanup / AI scan
 QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] tool audit (TOOL_STATUS round 8 section) [~] report (batch 1)
 
 ## Log
@@ -143,3 +143,15 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   PLAY_PACKAGE_NAME (until then the server cannot ask Play). Tests: entitlement_state_test 11/11 (buy/pending/cancel/restore,
   refund -> Free, offline grace, forged rows / debug switch cannot make isPremiumProvider true), premium_screen_test 7/7,
   ai_provider_test 402, worker npm test 37/37 (+3: product mismatch, Play proof cached, account proof).
+- #63 My designs (Pro): import a PDF, a picture (PNG/JPEG/WebP) or a Word .docx (converted on the phone) as a design,
+  kept in app-private storage (my_designs/<id>.pdf + .json); its largest blank band is measured at import (header /
+  footer found, frames' sides ignored) so a template's text goes under the letterhead. Create PDF: "My designs" card
+  (PRO for Free -> offer) -> list (thumbnail, rename, delete, Import) -> pick a document type -> that category's Minimal
+  template editor with the design behind preview + export (renderTemplatePdf top/bottom margins + addLetterhead).
+  Letterhead tool: "My designs" source (PRO for Free). Gate = isPremiumProvider everywhere, deep links included.
+  Fixed on the way: rename sheet disposed its controller while closing; thumbnails read from memory (no file lock).
+  Tests: my_designs_e2e 4/4 (PDF / PNG / DOCX imported -> letter / invoice created -> reopened with PDFium: design
+  text / colour / picture behind, template text layer under the header; rename, delete; bad files refused),
+  my_designs_test 3/3 (Free: card PRO + offer, screen + editor locked; Pro: list, rename, delete, editor), Letterhead
+  Free offer (page_tools_layout_test); templates / phase4 / design_e2e green. Limits: first page only, A4 output,
+  a Word template's own text is background (not fields).

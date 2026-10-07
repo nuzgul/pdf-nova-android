@@ -2426,5 +2426,19 @@
  "premiumLapsedEnded": "Dein Pro-Plan ist beendet (abgelaufen, gekündigt oder in Google Play erstattet). Deine Dokumente bleiben unverändert; Werbung und Limits sind zurück.",
  "premiumLapsedUnconfirmed": "Pro ist pausiert: Google Play hat deinen Plan seit über 14 Tagen nicht bestätigt. Verbinde dich mit dem Internet und öffne PDF NOVA erneut oder stelle deinen Kauf wieder her.",
  "premiumAwaitingPayment": "Zahlung ausstehend: Pro startet, sobald Google Play sie bestätigt, auch wenn du die App schließt.",
- "premiumOfflineGrace": "Zuletzt von Google Play bestätigt am {checked}. Ohne Verbindung bleibt Pro bis {until} aktiv."
+ "premiumOfflineGrace": "Zuletzt von Google Play bestätigt am {checked}. Ohne Verbindung bleibt Pro bis {until} aktiv.",
+ "myDesigns": "Meine Designs",
+ "myDesignsSub": "Dein eigener Briefkopf oder Hintergrund (PDF, Bild oder Word), wie eine Vorlage verwendet",
+ "myDesignsImport": "Design importieren",
+ "myDesignsImported": "Design zu Meine Designs hinzugefügt",
+ "myDesignsEmpty": "Noch keine Designs",
+ "myDesignsEmptyBody": "Importiere ein PDF, ein Bild (PNG, JPEG) oder ein Word-Dokument. Es bleibt auf diesem Telefon und wird zum Hintergrund neuer Dokumente oder zum Briefkopf deiner PDFs.",
+ "myDesignsProTitle": "Meine Designs sind Pro",
+ "myDesignsProBody": "Mit PDF NOVA Pro importierst du deinen eigenen Briefkopf oder Hintergrund und nutzt ihn wie eine integrierte Vorlage. Die kostenlosen Vorlagen bleiben verfügbar.",
+ "myDesignsUseAs": "Dokument mit diesem Design erstellen",
+ "myDesignsRenameTitle": "Design umbenennen",
+ "myDesignsNameHint": "Name des Designs",
+ "myDesignsDeleteTitle": "Dieses Design löschen?",
+ "myDesignsDeleteBody": "„{name}“ wird aus Meine Designs entfernt. Bereits damit erstellte Dokumente bleiben unverändert.",
+ "letterheadMyDesignSub": "Ein in Meine Designs gespeichertes Design, hinter jede Seite gelegt"
 }

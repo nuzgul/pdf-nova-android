@@ -11006,4 +11006,48 @@ class AppLocalizationsFr extends AppLocalizations {
   String premiumOfflineGrace(String checked, String until) {
     return 'Dernière confirmation de Google Play le $checked. Sans connexion, Pro reste actif jusqu’au $until.';
   }
+
+  @override
+  String get myDesigns => 'Mes designs';
+
+  @override
+  String get myDesignsSub => 'Votre propre en-tête ou fond (PDF, image ou Word), utilisé comme un modèle';
+
+  @override
+  String get myDesignsImport => 'Importer un design';
+
+  @override
+  String get myDesignsImported => 'Design ajouté à Mes designs';
+
+  @override
+  String get myDesignsEmpty => 'Aucun design pour l’instant';
+
+  @override
+  String get myDesignsEmptyBody => 'Importez un PDF, une image (PNG, JPEG) ou un document Word. Il reste sur ce téléphone et devient le fond de nouveaux documents, ou un en-tête pour vos PDF.';
+
+  @override
+  String get myDesignsProTitle => 'Mes designs font partie de Pro';
+
+  @override
+  String get myDesignsProBody => 'Avec PDF NOVA Pro, importez votre propre en-tête ou fond et utilisez-le comme un modèle intégré. Les modèles gratuits restent disponibles.';
+
+  @override
+  String get myDesignsUseAs => 'Créer un document sur ce design';
+
+  @override
+  String get myDesignsRenameTitle => 'Renommer le design';
+
+  @override
+  String get myDesignsNameHint => 'Nom du design';
+
+  @override
+  String get myDesignsDeleteTitle => 'Supprimer ce design ?';
+
+  @override
+  String myDesignsDeleteBody(String name) {
+    return '« $name » sera retiré de Mes designs. Les documents déjà créés avec ce design ne sont pas modifiés.';
+  }
+
+  @override
+  String get letterheadMyDesignSub => 'Un design enregistré dans Mes designs, placé derrière chaque page';
 }

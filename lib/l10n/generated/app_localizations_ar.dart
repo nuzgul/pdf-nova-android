@@ -11207,4 +11207,48 @@ class AppLocalizationsAr extends AppLocalizations {
   String premiumOfflineGrace(String checked, String until) {
     return 'آخر تأكيد من Google Play في $checked. بدون اتصال، يبقى Pro مفعّلًا حتى $until.';
   }
+
+  @override
+  String get myDesigns => 'تصاميمي';
+
+  @override
+  String get myDesignsSub => 'ترويستك أو خلفيتك الخاصة (PDF أو صورة أو Word)، تُستخدم مثل القالب';
+
+  @override
+  String get myDesignsImport => 'استيراد تصميم';
+
+  @override
+  String get myDesignsImported => 'أُضيف التصميم إلى تصاميمي';
+
+  @override
+  String get myDesignsEmpty => 'لا توجد تصاميم بعد';
+
+  @override
+  String get myDesignsEmptyBody => 'استورد ملف PDF أو صورة (PNG، JPEG) أو مستند Word. يبقى على هذا الهاتف ويصبح خلفية لمستندات جديدة، أو ترويسة لملفات PDF.';
+
+  @override
+  String get myDesignsProTitle => 'تصاميمي ضمن Pro';
+
+  @override
+  String get myDesignsProBody => 'مع PDF NOVA Pro، استورد ترويستك أو خلفيتك الخاصة واستخدمها مثل قالب مدمج. تبقى القوالب المجانية متاحة.';
+
+  @override
+  String get myDesignsUseAs => 'إنشاء مستند على هذا التصميم';
+
+  @override
+  String get myDesignsRenameTitle => 'إعادة تسمية التصميم';
+
+  @override
+  String get myDesignsNameHint => 'اسم التصميم';
+
+  @override
+  String get myDesignsDeleteTitle => 'حذف هذا التصميم؟';
+
+  @override
+  String myDesignsDeleteBody(String name) {
+    return 'ستتم إزالة «$name» من تصاميمي. لن تتأثر المستندات التي أنشأتها به.';
+  }
+
+  @override
+  String get letterheadMyDesignSub => 'تصميم محفوظ في تصاميمي، يوضع خلف كل صفحة';
 }

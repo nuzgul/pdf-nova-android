@@ -10995,4 +10995,49 @@ class AppLocalizationsDe extends AppLocalizations {
   String premiumOfflineGrace(String checked, String until) {
     return 'Zuletzt von Google Play bestätigt am $checked. Ohne Verbindung bleibt Pro bis $until aktiv.';
   }
+
+  @override
+  String get myDesigns => 'Meine Designs';
+
+  @override
+  String get myDesignsSub => 'Dein eigener Briefkopf oder Hintergrund (PDF, Bild oder Word), wie eine Vorlage verwendet';
+
+  @override
+  String get myDesignsImport => 'Design importieren';
+
+  @override
+  String get myDesignsImported => 'Design zu Meine Designs hinzugefügt';
+
+  @override
+  String get myDesignsEmpty => 'Noch keine Designs';
+
+  @override
+  String get myDesignsEmptyBody =>
+      'Importiere ein PDF, ein Bild (PNG, JPEG) oder ein Word-Dokument. Es bleibt auf diesem Telefon und wird zum Hintergrund neuer Dokumente oder zum Briefkopf deiner PDFs.';
+
+  @override
+  String get myDesignsProTitle => 'Meine Designs sind Pro';
+
+  @override
+  String get myDesignsProBody => 'Mit PDF NOVA Pro importierst du deinen eigenen Briefkopf oder Hintergrund und nutzt ihn wie eine integrierte Vorlage. Die kostenlosen Vorlagen bleiben verfügbar.';
+
+  @override
+  String get myDesignsUseAs => 'Dokument mit diesem Design erstellen';
+
+  @override
+  String get myDesignsRenameTitle => 'Design umbenennen';
+
+  @override
+  String get myDesignsNameHint => 'Name des Designs';
+
+  @override
+  String get myDesignsDeleteTitle => 'Dieses Design löschen?';
+
+  @override
+  String myDesignsDeleteBody(String name) {
+    return '„$name“ wird aus Meine Designs entfernt. Bereits damit erstellte Dokumente bleiben unverändert.';
+  }
+
+  @override
+  String get letterheadMyDesignSub => 'Ein in Meine Designs gespeichertes Design, hinter jede Seite gelegt';
 }

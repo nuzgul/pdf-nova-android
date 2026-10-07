@@ -3297,5 +3297,19 @@
   "premiumLapsedEnded": "Il tuo piano Pro è terminato (scaduto, annullato o rimborsato in Google Play). I tuoi documenti restano intatti; tornano pubblicità e limiti.",
   "premiumLapsedUnconfirmed": "Pro è in pausa: Google Play non conferma il tuo piano da più di 14 giorni. Connettiti a internet e riapri PDF NOVA, oppure ripristina l’acquisto.",
   "premiumAwaitingPayment": "Pagamento in sospeso: Pro si attiva appena Google Play lo conferma, anche se chiudi l’app.",
-  "premiumOfflineGrace": "Ultima conferma di Google Play il {checked}. Senza connessione, Pro resta attivo fino al {until}."
+  "premiumOfflineGrace": "Ultima conferma di Google Play il {checked}. Senza connessione, Pro resta attivo fino al {until}.",
+  "myDesigns": "I miei design",
+  "myDesignsSub": "La tua carta intestata o il tuo sfondo (PDF, immagine o Word), usati come un modello",
+  "myDesignsImport": "Importa design",
+  "myDesignsImported": "Design aggiunto a I miei design",
+  "myDesignsEmpty": "Nessun design per ora",
+  "myDesignsEmptyBody": "Importa un PDF, un’immagine (PNG, JPEG) o un documento Word. Resta su questo telefono e diventa lo sfondo di nuovi documenti o la carta intestata dei tuoi PDF.",
+  "myDesignsProTitle": "I miei design sono Pro",
+  "myDesignsProBody": "Con PDF NOVA Pro importi la tua carta intestata o il tuo sfondo e li usi come un modello integrato. I modelli gratuiti restano disponibili.",
+  "myDesignsUseAs": "Crea un documento con questo design",
+  "myDesignsRenameTitle": "Rinomina design",
+  "myDesignsNameHint": "Nome del design",
+  "myDesignsDeleteTitle": "Eliminare questo design?",
+  "myDesignsDeleteBody": "«{name}» verrà rimosso da I miei design. I documenti già creati con esso non cambiano.",
+  "letterheadMyDesignSub": "Un design salvato in I miei design, posto dietro ogni pagina"
 }

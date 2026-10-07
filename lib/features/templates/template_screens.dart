@@ -14,6 +14,7 @@ import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../tools/tool_scaffold.dart';
+import 'my_designs.dart';
 import 'template_catalog.dart';
 import 'template_pdf.dart';
 
@@ -30,9 +31,10 @@ bool _rtl(BuildContext context) => Localizations.localeOf(context).languageCode 
 
 /// First page of a template as an image, rendered once per (template, language, content) and kept in a small cache.
 class TemplatePageImage extends StatefulWidget {
-  const TemplatePageImage({super.key, required this.template, this.values});
+  const TemplatePageImage({super.key, required this.template, this.values, this.design});
   final DocTemplate template;
   final Map<String, String>? values; // null = sample content
+  final MyDesign? design; // drawn behind the page, text in its blank band (My designs)
 
   static final _cache = <String, Future<ui.Image>>{}; // insertion-ordered: oldest first
 
@@ -45,7 +47,10 @@ class _TemplatePageImageState extends State<TemplatePageImage> {
   String? _key;
 
   Future<ui.Image> _render(Map<String, String> values, Map<String, String> labels, bool rtl, double width) async {
-    final Uint8List bytes = await renderTemplatePdf(widget.template, values, labels, rtl: rtl);
+    final design = widget.design;
+    final Uint8List bytes = design == null
+        ? await renderTemplatePdf(widget.template, values, labels, rtl: rtl)
+        : await onDesign(await renderTemplatePdf(widget.template, values, labels, rtl: rtl, top: design.top, bottom: design.bottom), design);
     final doc = await PdfDocument.openData(bytes);
     try {
       final page = doc.pages.first;
@@ -70,7 +75,7 @@ class _TemplatePageImageState extends State<TemplatePageImage> {
         final lang = Localizations.localeOf(context).languageCode;
         // ponytail: 3 width buckets keep the cache small; a bucket is re-rendered only when a card grows past it.
         final px = ((box.maxWidth * MediaQuery.devicePixelRatioOf(context)) / 240).ceil().clamp(1, 4) * 240.0;
-        final key = '${widget.template.id}|$lang|$px|${Object.hashAll(values.entries.map((e) => '${e.key}=${e.value}'))}';
+        final key = '${widget.template.id}|${widget.design?.id}|$lang|$px|${Object.hashAll(values.entries.map((e) => '${e.key}=${e.value}'))}';
         if (key != _key) {
           _key = key;
           final cache = TemplatePageImage._cache;
@@ -178,6 +183,18 @@ class _CreatePdfScreenState extends ConsumerState<CreatePdfScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(l.tplSubtitle, style: PType.bodyMd.copyWith(color: c.textSecondary)),
+                const SizedBox(height: PSpace.md),
+                // Pro (round 8 #63): the user's own letterheads / backgrounds, used like these templates.
+                PdfNovaChoiceCard(
+                  key: const Key('my-designs-card'),
+                  title: l.myDesigns,
+                  subtitle: l.myDesignsSub,
+                  icon: Icons.collections_bookmark_outlined,
+                  badge: ref.watch(isPremiumProvider) ? null : 'PRO',
+                  selected: false,
+                  trailingIcon: Icons.chevron_right_rounded,
+                  onTap: () => ref.read(isPremiumProvider) ? context.push('/create/designs') : showMyDesignsProOffer(context),
+                ),
                 const SizedBox(height: PSpace.md),
                 PdfNovaSearchField(hint: l.tplSearchHint, controller: _search, onChanged: (v) => setState(() => _query = v)),
                 const SizedBox(height: PSpace.md),
@@ -411,8 +428,11 @@ const _totalsKeys = {'taxRate', 'notes', 'terms'};
 /// items (one card per row: description, quantity, rate; add / delete), totals (calculated) & instructions,
 /// content — and Preview PDF / Export PDF. Layout, fonts and colours stay the template's.
 class TemplateEditorScreen extends ConsumerStatefulWidget {
-  const TemplateEditorScreen({super.key, required this.id});
+  const TemplateEditorScreen({super.key, required this.id, this.designId});
   final String id;
+
+  /// A design from My designs (Pro) drawn behind the template, the text placed in its blank band.
+  final String? designId;
   @override
   ConsumerState<TemplateEditorScreen> createState() => _TemplateEditorScreenState();
 }
@@ -511,7 +531,7 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
   }
 
   /// The whole page, zoomable, with what is typed now.
-  Future<void> _fullPreview(DocTemplate t) => showDialog<void>(
+  Future<void> _fullPreview(DocTemplate t, MyDesign? design) => showDialog<void>(
     context: context,
     builder: (ctx) => Dialog(
       insetPadding: const EdgeInsets.all(16),
@@ -533,7 +553,7 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
               child: InteractiveViewer(
                 maxScale: 4,
                 child: _Sheet(
-                  child: TemplatePageImage(template: t, values: _values),
+                  child: TemplatePageImage(template: t, values: _values, design: design),
                 ),
               ),
             ),
@@ -549,13 +569,22 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
     final c = context.pc;
     final t = _t;
     final premium = ref.watch(isPremiumProvider);
-    if (t == null || (t.pro && !premium)) {
+    final wantsDesign = widget.designId != null;
+    final designs = wantsDesign && premium ? ref.watch(myDesignsProvider) : null;
+    final design = designs?.value?.where((d) => d.id == widget.designId).firstOrNull;
+    if (designs != null && design == null) {
+      return Scaffold(
+        appBar: PdfNovaFlowHeader(title: l.myDesigns),
+        body: designs.isLoading ? const Center(child: CircularProgressIndicator()) : PdfNovaErrorState(title: l.errTitle, message: l.myDesignsEmpty),
+      );
+    }
+    if (t == null || ((t.pro || wantsDesign) && !premium)) {
       return Scaffold(
         appBar: PdfNovaFlowHeader(title: l.toolCreatePdf),
         body: PdfNovaEmptyState(
           icon: Icons.workspace_premium_outlined,
-          title: l.tplProTitle,
-          message: l.tplProBody,
+          title: wantsDesign ? l.myDesignsProTitle : l.tplProTitle,
+          message: wantsDesign ? l.myDesignsProBody : l.tplProBody,
           actions: [PdfNovaPrimaryButton(label: l.tplUpgrade, onPressed: () => context.push('/premium'))],
         ),
       );
@@ -858,14 +887,15 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
       toolId: 'create_pdf',
       unsavedChanges: _typed,
       title: name,
-      overline: templateCategoryName(l, t.category),
+      overline: design == null ? templateCategoryName(l, t.category) : '${l.myDesigns} · ${design.name}',
       actionLabel: l.tplExport,
       actionIcon: Icons.file_download_outlined,
       canRun: valid,
-      secondaryAction: (label: l.tplPreviewPdf, icon: Icons.preview_outlined, onPressed: () => _fullPreview(t)),
+      secondaryAction: (label: l.tplPreviewPdf, icon: Icons.preview_outlined, onPressed: () => _fullPreview(t, design)),
       run: (progress) async {
         progress.indeterminate(l.processingSaving);
-        final bytes = await renderTemplatePdf(t, _values, labels, rtl: rtl);
+        final plain = await renderTemplatePdf(t, _values, labels, rtl: rtl, top: design?.top ?? 40, bottom: design?.bottom ?? 44);
+        final bytes = design == null ? plain : await onDesign(plain, design);
         final base = (_values['title'] ?? _values['name'] ?? '').trim();
         return ToolOutput([ToolResultFile(name: '${base.isEmpty ? name : base}.pdf', sourceType: SourceType.converted, bytes: bytes)]);
       },
@@ -971,7 +1001,7 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
                               tooltip: l.tplPreviewPdf,
                               visualDensity: VisualDensity.compact,
                               icon: Icon(Icons.fullscreen_rounded, size: 20, color: c.textSecondary),
-                              onPressed: () => _fullPreview(t),
+                              onPressed: () => _fullPreview(t, design),
                             ),
                           ],
                         ),
@@ -983,7 +1013,7 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
                             child: ConstrainedBox(
                               constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .6),
                               child: _Sheet(
-                                child: TemplatePageImage(template: t, values: _previewValues),
+                                child: TemplatePageImage(template: t, values: _previewValues, design: design),
                               ),
                             ),
                           ),

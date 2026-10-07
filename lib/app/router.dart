@@ -55,6 +55,7 @@ import '../features/viewer/pdf_viewer_screen.dart';
 import '../features/cloud/cloud_browser_screen.dart';
 import '../core/cloud/cloud_drives.dart';
 import '../features/files/cloud_storage_screen.dart';
+import '../features/templates/my_designs.dart';
 import '../features/templates/template_screens.dart';
 import '../features/settings/vault_screen.dart';
 import '../features/sign/certificate_screens.dart';
@@ -153,7 +154,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       _flow('/text-to-pdf', (s) => const TextToPdfScreen()),
       _flow('/create', (s) => CreatePdfScreen(category: s.uri.queryParameters['category'])),
       _flow('/create/preview', (s) => TemplatePreviewScreen(id: _q(s, 'id'))),
-      _flow('/create/edit', (s) => TemplateEditorScreen(id: _q(s, 'id'))),
+      _flow('/create/edit', (s) => TemplateEditorScreen(id: _q(s, 'id'), designId: s.uri.queryParameters['design'])),
+      _flow('/create/designs', (s) => MyDesignsScreen(pick: s.uri.queryParameters['pick'] == '1')),
       _flow('/cloud', (s) => const CloudStorageScreen()),
       _flow(
         '/cloud/browse',

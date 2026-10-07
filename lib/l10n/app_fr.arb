@@ -3297,5 +3297,19 @@
   "premiumLapsedEnded": "Votre offre Pro a pris fin (expirée, annulée ou remboursée dans Google Play). Vos documents sont intacts ; les publicités et les limites reviennent.",
   "premiumLapsedUnconfirmed": "Pro est en pause : Google Play n’a pas confirmé votre offre depuis plus de 14 jours. Connectez-vous à Internet et rouvrez PDF NOVA, ou restaurez votre achat.",
   "premiumAwaitingPayment": "Paiement en attente : Pro démarre dès que Google Play le confirme, même si vous fermez l’application.",
-  "premiumOfflineGrace": "Dernière confirmation de Google Play le {checked}. Sans connexion, Pro reste actif jusqu’au {until}."
+  "premiumOfflineGrace": "Dernière confirmation de Google Play le {checked}. Sans connexion, Pro reste actif jusqu’au {until}.",
+  "myDesigns": "Mes designs",
+  "myDesignsSub": "Votre propre en-tête ou fond (PDF, image ou Word), utilisé comme un modèle",
+  "myDesignsImport": "Importer un design",
+  "myDesignsImported": "Design ajouté à Mes designs",
+  "myDesignsEmpty": "Aucun design pour l’instant",
+  "myDesignsEmptyBody": "Importez un PDF, une image (PNG, JPEG) ou un document Word. Il reste sur ce téléphone et devient le fond de nouveaux documents, ou un en-tête pour vos PDF.",
+  "myDesignsProTitle": "Mes designs font partie de Pro",
+  "myDesignsProBody": "Avec PDF NOVA Pro, importez votre propre en-tête ou fond et utilisez-le comme un modèle intégré. Les modèles gratuits restent disponibles.",
+  "myDesignsUseAs": "Créer un document sur ce design",
+  "myDesignsRenameTitle": "Renommer le design",
+  "myDesignsNameHint": "Nom du design",
+  "myDesignsDeleteTitle": "Supprimer ce design ?",
+  "myDesignsDeleteBody": "« {name} » sera retiré de Mes designs. Les documents déjà créés avec ce design ne sont pas modifiés.",
+  "letterheadMyDesignSub": "Un design enregistré dans Mes designs, placé derrière chaque page"
 }

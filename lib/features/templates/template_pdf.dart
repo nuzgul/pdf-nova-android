@@ -27,10 +27,11 @@ Future<TemplateFonts> loadTemplateFonts() => _fonts ??= () async {
 }();
 
 /// [t] filled with [values] as an A4 PDF; [labels] are the printed headings (templateLabels), [rtl] for Arabic.
-Future<Uint8List> renderTemplatePdf(DocTemplate t, Map<String, String> values, Map<String, String> labels, {bool rtl = false}) async {
+/// [top] / [bottom]: page margins (points); a design from My designs moves the text into its blank band.
+Future<Uint8List> renderTemplatePdf(DocTemplate t, Map<String, String> values, Map<String, String> labels, {bool rtl = false, double top = 40, double bottom = 44}) async {
   final fonts = await loadTemplateFonts();
   final (category, style, accent) = (t.category, t.style, t.accent);
-  return Isolate.run(() => _TemplateDoc(category, style, accent, values, labels, rtl, fonts).build());
+  return Isolate.run(() => _TemplateDoc(category, style, accent, values, labels, rtl, fonts, top: top, bottom: bottom).build());
 }
 
 class _Fonts {
@@ -53,7 +54,8 @@ class _Section extends pw.Column {
 }
 
 class _TemplateDoc {
-  _TemplateDoc(this.category, this.style, int accent, this.v, this.labels, this.rtl, TemplateFonts fonts) : accent = PdfColor.fromInt(accent), f = _Fonts(fonts);
+  _TemplateDoc(this.category, this.style, int accent, this.v, this.labels, this.rtl, TemplateFonts fonts, {this.top = 40, this.bottom = 44}) : accent = PdfColor.fromInt(accent), f = _Fonts(fonts);
+  final double top, bottom;
 
   final TemplateCategory category;
   final TemplateStyle style;
@@ -121,7 +123,7 @@ class _TemplateDoc {
     final doc = pw.Document(compress: true, title: val('title').isNotEmpty ? val('title') : val('name'), creator: 'PDF NOVA');
     final pageTheme = pw.PageTheme(
       pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.fromLTRB(44, 40, 44, 44),
+      margin: pw.EdgeInsets.fromLTRB(44, top, 44, bottom),
       textDirection: rtl ? pw.TextDirection.rtl : pw.TextDirection.ltr,
       theme: pw.ThemeData.withFont(base: bodyFont, bold: bodyBold, italic: style == TemplateStyle.atelier ? f.serifItalic : null, fontFallback: [f.arabic]),
       buildBackground: (ctx) => _background(ctx.pageNumber),

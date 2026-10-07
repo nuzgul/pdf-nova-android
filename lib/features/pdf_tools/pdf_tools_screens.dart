@@ -29,6 +29,7 @@ import '../files/document_actions.dart' show pickDocuments, shareFiles;
 import '../image_to_pdf/image_to_pdf_screen.dart' show pickImagesToWork;
 import '../page_organizer/page_grid.dart' show PdfDocLoader;
 import '../pdf_editor/editor_workspace.dart' show colorSwatches;
+import '../templates/my_designs.dart' show MyDesign, showMyDesignsProOffer;
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
 import '../tools/workspace_ui.dart' show PinchZoomArea, PreviewFirstLayout;
@@ -3577,7 +3578,7 @@ class _TocScreenState extends ConsumerState<TocScreen> {
 // ---------------------------------------------------------------------------------------------------------------
 // Letterhead
 
-enum _LhSource { header, frame, pdf, image }
+enum _LhSource { header, frame, pdf, image, design }
 
 /// Stitch "Letterhead & Frame" tab (design_reference/v2/stamps_letterhead.png): built-in letterheads (a header
 /// banner with the organisation's name, a geometric frame) or the user's own letterhead PDF / picture, placed behind
@@ -3594,6 +3595,7 @@ class _LetterheadScreenState extends ConsumerState<LetterheadScreen> {
   Document? _pdf;
   String? _image; // picked picture (private copy)
   String? _imageName;
+  MyDesign? _design; // from My designs (Pro, round 8 #63)
   bool _firstOnly = false;
   final _org = TextEditingController();
   final _tagline = TextEditingController();
@@ -3614,7 +3616,7 @@ class _LetterheadScreenState extends ConsumerState<LetterheadScreen> {
   }
 
   /// What the preview's letterhead layer is made from; a change rebuilds it (debounced while typing).
-  Object get _lhKey => (_source, _org.text.trim(), _tagline.text.trim(), _color, _pdf?.path);
+  Object get _lhKey => (_source, _org.text.trim(), _tagline.text.trim(), _color, _pdf?.path, _design?.id);
 
   Future<void> _loadLetterhead(Object key, PdfPage first) async {
     PdfDocument? next;
@@ -3634,6 +3636,8 @@ class _LetterheadScreenState extends ConsumerState<LetterheadScreen> {
         case _LhSource.pdf:
           // A protected letterhead asks for its password when applied; the preview shows the page alone.
           if (_pdf != null && !_pdf!.encrypted) next = await PdfDocument.openFile(_pdf!.path);
+        case _LhSource.design:
+          if (_design != null) next = await PdfDocument.openFile(_design!.path);
         case _LhSource.image:
           break;
       }
@@ -3708,6 +3712,7 @@ class _LetterheadScreenState extends ConsumerState<LetterheadScreen> {
     _LhSource.frame => true,
     _LhSource.pdf => _pdf != null,
     _LhSource.image => _image != null,
+    _LhSource.design => _design != null,
   };
 
   @override
@@ -3778,7 +3783,7 @@ class _LetterheadScreenState extends ConsumerState<LetterheadScreen> {
           }
           return ToolScaffold(
             toolId: 'letterhead',
-            unsavedChanges: _pdf != null || _image != null || _org.text.trim().isNotEmpty || _tagline.text.trim().isNotEmpty,
+            unsavedChanges: _pdf != null || _image != null || _design != null || _org.text.trim().isNotEmpty || _tagline.text.trim().isNotEmpty,
             title: l.toolLetterhead,
             actionLabel: l.letterheadAction,
             actionIcon: Icons.branding_watermark_outlined,
@@ -3810,6 +3815,8 @@ class _LetterheadScreenState extends ConsumerState<LetterheadScreen> {
                     subtitle: _tagline.text.trim(),
                     color: _color,
                   );
+                case _LhSource.design:
+                  letterhead = await File(_design!.path).readAsBytes();
                 case _LhSource.image:
                   break;
               }
@@ -3895,6 +3902,24 @@ class _LetterheadScreenState extends ConsumerState<LetterheadScreen> {
                         },
                       ),
                       option(_LhSource.image, Icons.image_outlined, _imageName ?? l.letterheadChooseImage, l.letterheadImageSub, onTap: _image == null ? _pickImage : null),
+                      // Pro: a letterhead saved in My designs (Free: the Pro offer).
+                      option(
+                        _LhSource.design,
+                        Icons.collections_bookmark_outlined,
+                        _design?.name ?? l.myDesigns,
+                        l.letterheadMyDesignSub,
+                        badge: ref.watch(isPremiumProvider) ? null : const PdfNovaTierPill(pro: true, label: 'PRO'),
+                        onTap: () async {
+                          if (!ref.read(isPremiumProvider)) return showMyDesignsProOffer(context);
+                          final d = await context.push<MyDesign>('/create/designs?pick=1');
+                          if (d != null && mounted) {
+                            setState(() {
+                              _design = d;
+                              _source = _LhSource.design;
+                            });
+                          }
+                        },
+                      ),
                       option(
                         null,
                         Icons.water_drop_outlined,

@@ -140,4 +140,20 @@ void main() {
     expect(find.byType(PdfNovaPrimaryButton), findsOneWidget, reason: 'Apply slides in once there is a letterhead');
     await _close(t);
   }, timeout: const Timeout(Duration(minutes: 2)));
+
+  testWidgets('Letterhead: a saved design (My designs) is Pro: Free sees PRO and the Pro offer, nothing applied', (t) async {
+    await _open(t, (id) => LetterheadScreen(docId: id));
+    await _idle(t, rounds: 80, until: find.byKey(const ValueKey('letterhead-preview')));
+    final option = find.text('My designs');
+    await t.ensureVisible(option);
+    await t.pump();
+    expect(find.text('A design saved in My designs, placed behind every page'), findsOneWidget);
+    expect(find.text('PRO'), findsOneWidget);
+    await t.tap(option);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.text('My designs are Pro'), findsOneWidget);
+    expect(find.byType(PdfNovaPrimaryButton), findsNWidgets(1), reason: "only the offer's button: Apply stays hidden");
+    await _close(t);
+  }, timeout: const Timeout(Duration(minutes: 2)));
 }

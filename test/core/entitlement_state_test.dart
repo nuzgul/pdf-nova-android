@@ -53,8 +53,7 @@ GooglePlayPurchaseDetails _owned(String id, {String token = 'tok', bool acknowle
   ),
 );
 
-PurchaseDetails _event(String id, PurchaseStatus status, {String token = 'tok'}) =>
-    PurchaseDetails(productID: id, verificationData: _token(token), transactionDate: '0', status: status);
+PurchaseDetails _event(String id, PurchaseStatus status, {String token = 'tok'}) => PurchaseDetails(productID: id, verificationData: _token(token), transactionDate: '0', status: status);
 
 const _monthly = 'pdf_nova_pro_monthly', _yearly = 'pdf_nova_pro_yearly', _lifetime = 'pdf_nova_pro_lifetime';
 
@@ -88,9 +87,8 @@ void main() {
     }
   }
 
-  Future<void> forgeRow({required bool premium, String? productId, DateTime? at}) => db
-      .into(db.premiumState)
-      .insertOnConflictUpdate(PremiumStateCompanion.insert(id: const Value(1), isPremium: premium, productId: Value(productId), updatedAt: at ?? now));
+  Future<void> forgeRow({required bool premium, String? productId, DateTime? at}) =>
+      db.into(db.premiumState).insertOnConflictUpdate(PremiumStateCompanion.insert(id: const Value(1), isPremium: premium, productId: Value(productId), updatedAt: at ?? now));
 
   test('buy: pending payment stays Free (awaitingPayment), Play confirms -> Pro + success + proof for the server', () async {
     await svc.onPurchases([_event(_yearly, PurchaseStatus.pending)]);
@@ -156,7 +154,10 @@ void main() {
     expect(await svc.isPremium(), isTrue);
 
     play.available = true; // ...and a Play error too
-    play.addition.answer = QueryPurchaseDetailsResponse(pastPurchases: const [], error: IAPError(source: 'google_play', code: 'service_unavailable', message: 'offline'));
+    play.addition.answer = QueryPurchaseDetailsResponse(
+      pastPurchases: const [],
+      error: IAPError(source: 'google_play', code: 'service_unavailable', message: 'offline'),
+    );
     now = confirmed.add(const Duration(days: 15));
     await refreshOnAndroid();
     final e = await svc.read();
