@@ -982,22 +982,34 @@ class EditorInfoBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.pc;
-    return Container(
-      margin: const EdgeInsets.fromLTRB(PSpace.sm, 4, PSpace.sm, 0),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(color: warning ? c.warningTint : c.aiTint, borderRadius: BorderRadius.circular(PRadius.pill)),
-      child: Row(
-        children: [
-          Icon(icon, size: 16, color: warning ? c.warningOn : c.brand),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              text,
-              style: PType.labelMd.copyWith(color: warning ? c.warningOn : c.brand, fontWeight: FontWeight.w600),
-            ),
+    // Compact, centred and non-blocking (owner, round 8 #9 / #35): about 40 % smaller than the old full-width bar,
+    // eased in once so it is noticed.
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: PMotion.base,
+      curve: PMotion.curve,
+      builder: (_, v, child) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, (1 - v) * -4), child: child)),
+      child: Center(
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(PSpace.sm, 2, PSpace.sm, 0),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          decoration: BoxDecoration(color: warning ? c.warningTint : c.aiTint, borderRadius: BorderRadius.circular(PRadius.pill)),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 13, color: warning ? c.warningOn : c.brand),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  text,
+                  textAlign: TextAlign.center,
+                  style: PType.labelSm.copyWith(color: warning ? c.warningOn : c.brand, fontWeight: FontWeight.w600),
+                ),
+              ),
+              ?action,
+            ],
           ),
-          ?action,
-        ],
+        ),
       ),
     );
   }
