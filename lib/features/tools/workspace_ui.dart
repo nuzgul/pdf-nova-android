@@ -46,10 +46,11 @@ void learnHint(BuildContext context, String key) {
 /// Call when the user zoomed a canvas with two fingers: this tool's pinch hint has done its job.
 void markPinchLearned(BuildContext context) => learnHint(context, 'zoom:${ToolIdScope.of(context) ?? 'canvas'}');
 
-/// Small, non-blocking cue in a corner of an editing canvas, taught once per tool: a pulsing pinch icon and
-/// "Pinch with two fingers to zoom". At the first touch on the page the text fades, the pulse stops and the
-/// icon shrinks to a faint dot (tap it to remove it); the tool then counts as learned and does not show it again.
-/// Without the app's settings (a bare widget) it stays hidden.
+/// Non-blocking cue over an editing canvas, taught once per tool (owner, round 8 #8): centred on the page at first —
+/// a pulsing hand and "Pinch with two fingers to zoom" — then, at the first touch, the text fades and the hand glides
+/// to the page's top-right corner, small and faint, still pulsing gently; a tap there removes it. The tool then counts
+/// as learned. Place it with [Positioned.fill] over the page so it follows the real page bounds; it reserves no
+/// layout space and never takes the page's touches. Without the app's settings (a bare widget) it stays hidden.
 class PinchZoomHint extends StatefulWidget {
   const PinchZoomHint({super.key, required this.dismissed, this.tool});
 
@@ -82,7 +83,8 @@ class _PinchZoomHintState extends State<PinchZoomHint> with SingleTickerProvider
   void didUpdateWidget(PinchZoomHint old) {
     super.didUpdateWidget(old);
     if (widget.dismissed && !old.dismissed && _show == true) {
-      _pulse.stop();
+      // A few gentler pulses in the corner, then still (no endless animation).
+      if (!MediaQuery.disableAnimationsOf(context)) _pulse.repeat(reverse: true, count: 6);
       learnHint(context, _key); // seen and understood: not taught again in this tool
     }
   }
@@ -112,7 +114,10 @@ class _PinchZoomHintState extends State<PinchZoomHint> with SingleTickerProvider
         children: [
           AnimatedBuilder(
             animation: _pulse,
-            builder: (_, child) => Transform.scale(scale: reduce || small ? 1 : .88 + .2 * Curves.easeInOut.transform(_pulse.value), child: child),
+            builder: (_, child) => Transform.scale(
+              scale: reduce ? 1 : (small ? .94 + .08 * Curves.easeInOut.transform(_pulse.value) : .88 + .2 * Curves.easeInOut.transform(_pulse.value)),
+              child: child,
+            ),
             child: Icon(Icons.pinch_outlined, size: small ? 16 : 20, color: Colors.white),
           ),
           Flexible(
@@ -134,7 +139,11 @@ class _PinchZoomHintState extends State<PinchZoomHint> with SingleTickerProvider
         ],
       ),
     );
-    return ConstrainedBox(
+    return AnimatedAlign(
+      alignment: small ? AlignmentDirectional.topEnd : Alignment.center,
+      duration: const Duration(milliseconds: 450),
+      curve: Curves.easeInOutCubic,
+      child: ConstrainedBox(
       key: const ValueKey('zoom-hint'),
       constraints: const BoxConstraints(maxWidth: 200),
       child: AnimatedOpacity(
@@ -155,6 +164,7 @@ class _PinchZoomHintState extends State<PinchZoomHint> with SingleTickerProvider
             : IgnorePointer(
                 child: Padding(padding: const EdgeInsets.all(6), child: pill),
               ),
+      ),
       ),
     );
   }
@@ -293,7 +303,7 @@ class _PinchZoomAreaState extends State<PinchZoomArea> {
                 child: widget.child,
               ),
             ),
-            if (widget.hint) PositionedDirectional(top: 2, end: 2, child: PinchZoomHint(dismissed: _touched)),
+            if (widget.hint) Positioned.fill(child: PinchZoomHint(dismissed: _touched)),
           ],
         ),
       );

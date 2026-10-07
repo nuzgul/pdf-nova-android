@@ -438,7 +438,7 @@ class _PageBoxEditorState extends State<PageBoxEditor> {
                 if (sel != null && _kind == null && widget.actionsFor != null) toolbar(onScreen(selRect!), widget.actionsFor!(sel)),
                 if (_hasText && _kind == null && widget.textActions != null && textAreas.isNotEmpty)
                   toolbar(onScreen(s(textAreas.reduce((a, b) => a.expandToInclude(b)))), widget.textActions!(textAreas, text, () => setState(_clearText))),
-                PositionedDirectional(top: 2, end: 2, child: PinchZoomHint(dismissed: _touched)),
+                Positioned.fill(child: PinchZoomHint(dismissed: _touched)),
               ],
             ),
           ),

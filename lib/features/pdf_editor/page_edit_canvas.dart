@@ -791,7 +791,7 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
                           ),
                         ),
                       ),
-                  PositionedDirectional(top: 2, end: 2, child: PinchZoomHint(dismissed: _touched)),
+                  Positioned.fill(child: PinchZoomHint(dismissed: _touched)),
                 ],
               ),
             ),
