@@ -438,11 +438,23 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
     final zones = _zones;
     return _card([
       _cardHead(Icons.view_column_outlined, _header ? l.hfHeaderSlots : l.hfFooterSlots, l.hfSlotsSub, trailing: StitchPill(l.hfAutoAlign)),
+      // Left / Center / Right side by side; only the chosen zone's settings below (owner, round 8 #50).
+      PdfNovaSegmented<int>(
+        key: const Key('hf-zone-tabs'),
+        value: _zone,
+        onChanged: (v) => _select(zone: v),
+        segments: [
+          (value: 0, label: l.hfLeftSlot, icon: Icons.align_horizontal_left_rounded),
+          (value: 1, label: l.hfCenterSlot, icon: Icons.align_horizontal_center_rounded),
+          (value: 2, label: l.hfRightSlot, icon: Icons.align_horizontal_right_rounded),
+        ],
+      ),
+      const SizedBox(height: 10),
       for (final (i, name, icon) in [
         (0, l.hfLeftSlot, Icons.align_horizontal_left_rounded),
         (1, l.hfCenterSlot, Icons.align_horizontal_center_rounded),
         (2, l.hfRightSlot, Icons.align_horizontal_right_rounded),
-      ])
+      ].where((z) => z.$1 == _zone))
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: GestureDetector(
