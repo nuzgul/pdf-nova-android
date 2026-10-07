@@ -130,6 +130,17 @@ final List<ToolDef> allTools = [
   const ToolDef(id: 'pdf_to_text', category: ToolCategory.convert, icon: Icons.text_snippet_outlined, color: _blue, route: '/pdf-to-text'),
   const ToolDef(id: 'extract_images', category: ToolCategory.convert, icon: Icons.collections_outlined, color: _pink, route: '/extract-images'),
   const ToolDef(id: 'pdfa', category: ToolCategory.convert, icon: Icons.inventory_2_outlined, color: _slate, route: '/pdfa'),
+  // Excel → PDF (owner, round 8 #54): the Office → PDF screen and engine, limited to spreadsheets.
+  ToolDef(
+    id: 'excel_to_pdf',
+    category: ToolCategory.convert,
+    icon: Icons.table_chart_outlined,
+    color: _green,
+    route: '/convert',
+    query: const {'kind': 'excel'},
+    input: ToolInput.none,
+    badge: (label: (l) => l.badgeOnDevice, tone: ToolBadgeTone.neutral),
+  ),
   ToolDef(
     id: 'office_to_pdf',
     category: ToolCategory.convert,
@@ -184,7 +195,7 @@ const Set<String> implementedTools = {
   'scan', 'high_speed_scan', 'id_scan', 'receipt_scan', 'book_scan',
   'ocr', 'searchable_pdf', 'receipt_extract',
   'edit_text', 'annotate', 'add_image', 'whiteout', 'sign', 'cert_sign', 'fill_forms', 'redact',
-  'read_aloud', 'compare', 'extract_tables', 'crop_pages', 'web_to_pdf', 'office_to_pdf', 'pdf_to_office',
+  'read_aloud', 'compare', 'extract_tables', 'crop_pages', 'web_to_pdf', 'office_to_pdf', 'excel_to_pdf', 'pdf_to_office',
   'ask_pdf', 'summarize', 'tasks', 'translate', 'study', 'multi_ai', // generative parts say so when Cloud AI isn't configured
   'insert_pages', 'remove_blank', 'grayscale', 'resize_pages', 'extract_images', 'toc', 'letterhead', 'pdfa', //
   'find_replace', 'create_form', 'add_links', 'duplex_scan',
@@ -245,6 +256,7 @@ String toolTitle(AppLocalizations l, String id) => switch (id) {
   'pdf_to_png' => l.toolPdfToPng,
   'pdf_to_text' => l.toolPdfToText,
   'office_to_pdf' => l.toolOfficeToPdf,
+  'excel_to_pdf' => l.toolExcelToPdf,
   'pdf_to_office' => l.toolPdfToOffice,
   'protect' => l.toolProtect,
   'unlock' => l.toolUnlock,
@@ -312,6 +324,7 @@ String toolSubtitle(AppLocalizations l, String id) => switch (id) {
   'pdf_to_png' => l.toolPdfToPngSub,
   'pdf_to_text' => l.toolPdfToTextSub,
   'office_to_pdf' => l.toolOfficeToPdfSub,
+  'excel_to_pdf' => l.toolExcelToPdfSub,
   'pdf_to_office' => l.toolPdfToOfficeSub,
   'protect' => l.toolProtectSub,
   'unlock' => l.toolUnlockSub,

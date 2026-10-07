@@ -118,6 +118,7 @@ const Map<String, List<String>> toolKeywords = {
   'pdf_to_jpg': ['image', 'jpeg', 'picture', 'export', 'convertir', 'صورة', 'imagen', 'bild'],
   'pdf_to_png': ['image', 'picture', 'export', 'convertir', 'صورة', 'imagen', 'bild'],
   'pdf_to_text': ['extract text', 'txt', 'copy text', 'extraire le texte', 'استخراج النص', 'extraer texto', 'text extrahieren'],
+  'excel_to_pdf': ['excel', 'xlsx', 'xls', 'ods', 'spreadsheet', 'tableur', 'hoja de cálculo', 'tabelle', 'foglio', 'جدول', 'convert'],
   'office_to_pdf': ['word', 'docx', 'doc', 'excel', 'xlsx', 'xls', 'powerpoint', 'pptx', 'ppt', 'convert', 'convertir', 'تحويل', 'konvertieren'],
   'pdf_to_office': ['word', 'docx', 'excel', 'xlsx', 'powerpoint', 'pptx', 'convert', 'convertir', 'تحويل', 'konvertieren'],
   'protect': ['password', 'encrypt', 'lock', 'secure', 'mot de passe', 'chiffrer', 'verrouiller', 'كلمة المرور', 'تشفير', 'contraseña', 'passwort', 'password'],

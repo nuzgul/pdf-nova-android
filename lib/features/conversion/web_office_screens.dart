@@ -540,14 +540,18 @@ final cloudConversionProvider = FutureProvider.autoDispose<CloudOfficeConversion
 /// Office ↔ PDF. On-device when possible (no upload; what the result keeps is stated before converting); PDF NOVA
 /// Cloud for legacy formats and high fidelity when the server offers it, only after explicit consent to upload.
 class OfficeConvertScreen extends ConsumerStatefulWidget {
-  const OfficeConvertScreen({super.key, this.fromPdf = false, this.docId});
+  const OfficeConvertScreen({super.key, this.fromPdf = false, this.excelOnly = false, this.docId});
   final bool fromPdf;
+
+  /// The Excel → PDF tool: same screen and engine, spreadsheets only.
+  final bool excelOnly;
   final String? docId;
   @override
   ConsumerState<OfficeConvertScreen> createState() => _OfficeConvertScreenState();
 }
 
 class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
+  List<String> get _accepted => widget.excelOnly ? const ['xlsx', 'xls', 'ods'] : officeInputExtensions;
   late final _local = LocalOfficeConversionProvider(scanOcr: ref.read(scanOcrProvider));
   File? _file;
   String? _name;
@@ -604,7 +608,7 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
       }
       return;
     }
-    final picked = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: officeInputExtensions);
+    final picked = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: _accepted);
     if (picked.isEmpty || !mounted) return;
     final f = picked.first;
     final dest = File(p.join((await ref.read(documentRepositoryProvider).workDir()).path, DocumentRepository.sanitizeFileName(f.name)));
@@ -863,7 +867,7 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
       ),
     );
     return ToolScaffold(
-      toolId: widget.fromPdf ? 'pdf_to_office' : 'office_to_pdf',
+      toolId: widget.fromPdf ? 'pdf_to_office' : (widget.excelOnly ? 'excel_to_pdf' : 'office_to_pdf'),
       title: widget.fromPdf ? l.toolPdfToOffice : l.toolOfficeToPdf,
       actionLabel: handover != null ? l.convertContinueTo(targetName) : (widget.fromPdf ? l.convertTo(targetName) : l.convertRun),
       actionIcon: handover != null ? Icons.arrow_forward_rounded : (cloud ? Icons.cloud_sync_outlined : Icons.bolt_rounded),
@@ -923,11 +927,11 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
                     onPressed: _pick,
                     style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 18)),
                     icon: const Icon(Icons.add_rounded),
-                    label: Text(widget.fromPdf ? l.convertUploadPdf : l.convertChooseWord),
+                    label: Text(widget.fromPdf ? l.convertUploadPdf : (widget.excelOnly ? l.convertChooseExcel : l.convertChooseWord)),
                   ),
                   if (!widget.fromPdf) ...[
                     const SizedBox(height: 6),
-                    Text(l.convertAccepted(officeInputExtensions.map((e) => e.toUpperCase()).join(', ')), textAlign: TextAlign.center, style: PType.bodySm.copyWith(color: c.textSecondary)),
+                    Text(l.convertAccepted(_accepted.map((e) => e.toUpperCase()).join(', ')), textAlign: TextAlign.center, style: PType.bodySm.copyWith(color: c.textSecondary)),
                   ],
                 ],
               ),
@@ -990,7 +994,7 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
                 ),
                 if (!widget.fromPdf && _file == null) ...[
                   const SizedBox(height: 6),
-                  Text(l.convertAccepted(officeInputExtensions.map((e) => e.toUpperCase()).join(', ')), style: PType.bodySm.copyWith(color: c.textSecondary)),
+                  Text(l.convertAccepted(_accepted.map((e) => e.toUpperCase()).join(', ')), style: PType.bodySm.copyWith(color: c.textSecondary)),
                 ],
                 if (from != null) ...[
                   const SizedBox(height: 10),

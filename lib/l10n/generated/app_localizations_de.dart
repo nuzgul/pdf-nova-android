@@ -3805,6 +3805,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'extract_images': 'Speichert die im PDF enthaltenen Bilder als einzelne Dateien, ohne Duplikate.',
       'pdfa': 'Erstellt eine PDF/A-Kopie für die Langzeitarchivierung, deren Aussehen auch in Jahren gleich bleibt.',
       'office_to_pdf': 'Wandelt Word-, Excel- und PowerPoint-Dateien (DOCX, XLSX, PPTX) auf dem Telefon in PDF um.',
+      'excel_to_pdf': 'Wandelt Excel-Tabellen (XLSX, XLS, ODS) auf deinem Telefon in PDF um: Zellen, Spalten und Blätter als Seiten.',
       'pdf_to_office': 'Wandelt ein PDF in ein bearbeitbares Word-Dokument, eine Excel-Tabelle oder eine PowerPoint-Präsentation um. Vorher siehst du, was erhalten bleibt.',
       'protect': 'Verschlüsselt das PDF mit einem Passwort (AES-256) und kann Drucken oder Kopieren sperren.',
       'unlock': 'Entfernt mit dem richtigen Passwort den Schutz eines PDFs, das du öffnen darfst.',
@@ -3876,6 +3877,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'extract_images': 'Die Produktfotos aus einem Katalog holen.',
       'pdfa': 'Rechnungen für die Buchhaltung archivieren.',
       'office_to_pdf': 'Einen Word-Lebenslauf vor der Bewerbung in PDF umwandeln.',
+      'excel_to_pdf': 'Eine Preisliste oder ein Budget als PDF verschicken, das jeder öffnen kann.',
       'pdf_to_office': 'Den Text eines PDF-Briefs in Word bearbeiten.',
       'protect': 'Eine Gehaltsabrechnung vor dem Mailen schützen.',
       'unlock': 'Das Passwort eines oft geöffneten Kontoauszugs entfernen.',
@@ -10931,4 +10933,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get convertChooseWord => 'Word-Dokument wählen';
+
+  @override
+  String get toolExcelToPdf => 'Excel zu PDF';
+
+  @override
+  String get toolExcelToPdfSub => 'Tabellen zu PDF auf diesem Telefon';
+
+  @override
+  String get convertChooseExcel => 'Excel-Tabelle wählen';
 }

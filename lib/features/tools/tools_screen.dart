@@ -20,7 +20,7 @@ enum _Chip { all, organize, edit, convert, create, security, smart, optimize }
 const _gridFirst = [
   'create_pdf', 'merge', 'split', 'compress', 'edit_text', 'sign', 'fill_forms', 'scan', 'id_scan', 'receipt_scan', //
   'ocr', 'ask_pdf', 'summarize', 'translate', 'protect', 'redact', 'watermark', 'page_numbers', 'pdf_to_office', //
-  'office_to_pdf', 'web_to_pdf', 'grayscale', 'extract_tables',
+  'office_to_pdf', 'excel_to_pdf', 'web_to_pdf', 'grayscale', 'extract_tables',
 ];
 
 List<ToolDef> get _gridTools => [for (final id in _gridFirst) ?allTools.where((t) => t.id == id).firstOrNull, ...allTools.where((t) => !_gridFirst.contains(t.id))];

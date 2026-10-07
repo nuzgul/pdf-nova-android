@@ -3856,6 +3856,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'extract_images': 'يحفظ الصور الموجودة داخل ملف PDF كملفات منفصلة مع تجاهل المكرر.',
       'pdfa': 'ينشئ نسخة PDF/A للأرشفة طويلة الأمد يبقى مظهرها كما هو في المستقبل.',
       'office_to_pdf': 'يحوّل ملفات Word وExcel وPowerPoint (DOCX وXLSX وPPTX) إلى PDF على هاتفك.',
+      'excel_to_pdf': 'يحوّل جداول Excel ‏(XLSX وXLS وODS) إلى PDF على هاتفك: الخلايا والأعمدة والأوراق في صفحات.',
       'pdf_to_office': 'يحوّل ملف PDF إلى مستند Word أو جدول Excel أو عرض PowerPoint قابل للتعديل، وترى قبل التحويل ما سيتم الاحتفاظ به.',
       'protect': 'يشفّر الملف بكلمة مرور (AES-256) ويمكنه منع الطباعة أو النسخ.',
       'unlock': 'يزيل كلمة المرور من ملف يحق لك فتحه، باستخدام كلمة المرور الصحيحة.',
@@ -3927,6 +3928,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'extract_images': 'استخرج صور المنتجات من كتالوج.',
       'pdfa': 'أرشف الفواتير لمحاسبك.',
       'office_to_pdf': 'حوّل سيرتك الذاتية من Word إلى PDF قبل التقديم.',
+      'excel_to_pdf': 'إرسال قائمة أسعار أو ميزانية بصيغة PDF يفتحها الجميع.',
       'pdf_to_office': 'عدّل نص رسالة PDF في Word.',
       'protect': 'احمِ كشف راتب قبل إرساله بالبريد.',
       'unlock': 'أزل كلمة المرور من كشف حساب تفتحه كثيرًا.',
@@ -11144,4 +11146,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get convertChooseWord => 'اختيار مستند Word';
+
+  @override
+  String get toolExcelToPdf => 'Excel إلى PDF';
+
+  @override
+  String get toolExcelToPdfSub => 'جداول البيانات إلى PDF على هذا الهاتف';
+
+  @override
+  String get convertChooseExcel => 'اختيار جدول Excel';
 }

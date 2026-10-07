@@ -202,7 +202,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (!kReleaseMode) _flow('/dev/diagnostics', (_) => const DiagnosticsScreen()),
       _flow('/ai/:task', (s) => AiAssistantScreen(docIds: [?_doc(s), ..._docs(s)], task: AiTask.values.asNameMap()[s.pathParameters['task']] ?? AiTask.ask, start: s.uri.queryParameters['start'])),
       _flow('/web-to-pdf', (s) => const WebToPdfScreen()),
-      _flow('/convert', (s) => OfficeConvertScreen(fromPdf: _q(s, 'dir') == 'from_pdf', docId: _doc(s))),
+      _flow('/convert', (s) => OfficeConvertScreen(fromPdf: _q(s, 'dir') == 'from_pdf', excelOnly: _q(s, 'kind') == 'excel', docId: _doc(s))),
       _flow('/compare', (s) => CompareScreen(initialDocId: _doc(s), otherDocId: _q(s, 'doc2'))),
       _flow('/tables', (s) => TablesScreen(docId: _doc(s) ?? '')),
       _flow(

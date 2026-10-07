@@ -3790,6 +3790,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'extract_images': 'Saves the pictures embedded in a PDF as separate image files, skipping duplicates.',
       'pdfa': 'Makes a PDF/A copy for long-term archiving, with its appearance fixed so it looks the same in years to come.',
       'office_to_pdf': 'Converts Word, Excel and PowerPoint files (DOCX, XLSX, PPTX) to PDF on your phone.',
+      'excel_to_pdf': 'Converts Excel spreadsheets (XLSX, XLS, ODS) to PDF on your phone: cells, columns and sheets laid out as pages.',
       'pdf_to_office': 'Converts a PDF into an editable Word document, Excel spreadsheet or PowerPoint presentation. You see what will be kept before converting.',
       'protect': 'Encrypts the PDF with a password (AES-256) and can block printing or copying.',
       'unlock': 'Removes the password from a PDF you are allowed to open, using the correct password.',
@@ -3861,6 +3862,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'extract_images': 'Get the product photos out of a catalogue.',
       'pdfa': 'Archive invoices for your accountant.',
       'office_to_pdf': 'Turn a Word CV into a PDF before applying for a job.',
+      'excel_to_pdf': 'Send a price list or a budget as a PDF anyone can open.',
       'pdf_to_office': 'Edit the text of a PDF letter in Word.',
       'protect': 'Protect a payslip before emailing it.',
       'unlock': 'Remove the password from a bank statement you open often.',
@@ -10883,4 +10885,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get convertChooseWord => 'Choose Word document';
+
+  @override
+  String get toolExcelToPdf => 'Excel to PDF';
+
+  @override
+  String get toolExcelToPdfSub => 'Spreadsheets to PDF on this phone';
+
+  @override
+  String get convertChooseExcel => 'Choose Excel spreadsheet';
 }
