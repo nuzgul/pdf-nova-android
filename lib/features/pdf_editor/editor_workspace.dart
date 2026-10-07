@@ -102,15 +102,9 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
     try {
       final list = await readTextObjects(path, page, password: password);
       if (!mounted) return;
-      // Invisible text (the OCR layer of a Searchable PDF) is not what the reader sees: such a page is still a scan.
+      // Only visible text (a Searchable PDF's OCR layer leaves the page a scan), twins once, words joined into lines.
       setState(
-        () => _existing[page] = [
-          for (final o in withoutTextTwins(
-            [for (final o in list) if (o.style.source?.renderMode != 3) o],
-            (o) => (index: o.index, text: o.text, bounds: o.viewRect),
-          ))
-            ExistingText(o.index, o.text, o.viewRect, o.style),
-        ],
+        () => _existing[page] = [for (final o in editableTextUnits(list)) ExistingText(o.index, o.text, o.viewRect, o.style, members: o.members)],
       );
     } catch (e) {
       _existing[page] = const []; // no retry loop; the info bar then offers "Add text"
@@ -142,7 +136,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
 
   TextObjectEdit _editOf(ExistingText t) =>
       _history.items.whereType<TextObjectEdit>().where((e) => e.page == _page && e.index == t.index).firstOrNull ??
-      TextObjectEdit(page: _page, index: t.index, original: t.viewRect, originalText: t.text, style: t.style, ocr: t.ocr);
+      TextObjectEdit(page: _page, index: t.index, original: t.viewRect, originalText: t.text, style: t.style, ocr: t.ocr, members: t.members);
 
   /// Edit Text → "Make text editable with OCR" (SPEC 14–18): language and pages, recognition with progress and Cancel,
   /// then the recognised lines are outlined on their pages like existing text. Nothing is written to the document
@@ -222,7 +216,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
               final n = ++seq;
               try {
                 final res = ocr == null
-                    ? await measureText(path, page, t.index, text, overrides: ov, password: password)
+                    ? await measureText(path, page, t.index, text, members: t.members, overrides: ov, password: password)
                     : await measureRecognized(path, page, ocr, text, overrides: ov, password: password);
                 final fam = await previewFamilyFor(res.resolution);
                 if (n == seq && ctx.mounted) {

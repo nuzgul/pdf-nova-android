@@ -8,7 +8,7 @@ import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pdf/pdf.dart' show PdfColor, PdfColors, PdfPageFormat;
+import 'package:pdf/pdf.dart' show PdfColor, PdfColors, PdfFont, PdfPage, PdfPageFormat;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf_nova/core/pdf/pdfium_edit.dart';
 import 'package:pdf_nova/core/pdf/sf_ops.dart' show flattenPdf;
@@ -61,6 +61,36 @@ Future<Uint8List> stylesPdf() async {
       build: (_) => pw.Text('Second page body text', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
     ),
   );
+  return doc.save();
+}
+
+/// One A4 page whose lines are drawn one text object per word (as the pdf package writes them) or per glyph (a spaced
+/// heading as PDF NOVA's own save splits it), beside a native multi-word run. Baselines (page space): 760 … 640.
+Future<Uint8List> wordsPdf() async {
+  final doc = pw.Document();
+  final helv = PdfFont.helvetica(doc.document), bold = PdfFont.helveticaBold(doc.document), times = PdfFont.times(doc.document);
+  final g = PdfPage(doc.document, pageFormat: PdfPageFormat.a4).getGraphics();
+  double draw(PdfFont f, double size, double x, double y, String line, int argb, {bool glyphs = false, double tracking = 0}) {
+    g.setFillColor(PdfColor.fromInt(argb));
+    final space = f.stringMetrics(' ').advanceWidth * size;
+    for (final w in line.split(' ')) {
+      for (final part in glyphs ? w.split('') : [w]) {
+        g.drawString(f, size, part, x, y);
+        x += f.stringMetrics(part).advanceWidth * size + tracking;
+      }
+      x += space;
+    }
+    return x;
+  }
+
+  final end = draw(helv, 12, 72, 760, 'Total amount due', 0xFF1D4ED8);
+  draw(helv, 12, end, 760, 'now', 0xFFDC2626); // same line, another colour: its own box
+  g.setFillColor(PdfColors.black);
+  g.drawString(helv, 12, 'Native run stays', 72, 730); // one object with spaces
+  draw(helv, 12, 72 + helv.stringMetrics('Native run stays ').advanceWidth * 12, 730, 'here', 0xFF000000);
+  draw(bold, 14, 72, 700, 'SUB TOTAL', 0xFF000000, glyphs: true, tracking: 2);
+  draw(times, 12, 72, 670, 'Second line words', 0xFF000000);
+  draw(helv, 12, 72, 640, 'Move these words', 0xFF0E9F6E);
   return doc.save();
 }
 
@@ -316,6 +346,60 @@ void main() {
     // The duplicate of the ellipse (offset 12, 12) is saved; the deleted original is not.
     expect(await inkShare(bytes, const Rect.fromLTWH(235, 735, 10, 10), color: 0xDC2626, tol: 40), greaterThan(.9));
     expect(await inkShare(bytes, const Rect.fromLTWH(205, 705, 6, 6), color: 0xDC2626, tol: 40), lessThan(.1));
+  });
+
+  test('Edit Text grouping (#41): a line drawn one object per word / glyph is one box; its edit replaces every object once, in its style', () async {
+    final path = save('words.pdf', await wordsPdf());
+    final objs = await readTextObjects(path, 0);
+    expect(objs.where((o) => o.text.trim() == 'amount'), hasLength(1), reason: 'the source really draws one object per word');
+    // What the editor lists (EditorWorkspace._loadExisting).
+    final units = editableTextUnits(objs);
+    TextUnit unit(String t) => units.firstWhere((u) => u.text.trim() == t, orElse: () => throw StateError('no "$t" in ${units.map((u) => u.text).toList()}'));
+    expect(unit('Total amount due').members, hasLength(2));
+    expect(unit('now').members, isEmpty, reason: 'same line, another colour: its own box');
+    expect(unit('Native run stays').members, isEmpty, reason: 'a native run stays as it is');
+    expect(unit('here').members, isEmpty);
+    expect(unit('SUB TOTAL').members, hasLength(7), reason: 'letter by letter; the word space found from the wider gap');
+    expect(unit('Second line words').members, hasLength(2));
+    expect(unit('Move these words').members, hasLength(2));
+    expect(units, hasLength(7), reason: 'no word listed again on its own');
+    final total = unit('Total amount due');
+    for (final w in ['Total', 'amount', 'due']) {
+      expect(total.viewRect.contains(find(objs, w).viewRect.center), isTrue, reason: '"$w" inside the line box');
+    }
+
+    TextObjectEdit edit(TextUnit u, {String? text, Offset delta = Offset.zero, bool deleted = false}) =>
+        TextObjectEdit(page: 0, index: u.index, members: u.members, original: u.viewRect, originalText: u.text, style: u.style, text: text, delta: delta, deleted: deleted);
+    final out = save(
+      'words_edited.pdf',
+      await applyEdits(path, [
+        edit(total, text: 'Total sum due'), // Fit size (the default): narrower than the line, wider than "Total"
+        edit(unit('SUB TOTAL'), text: 'NET TOTAL'),
+        edit(unit('Second line words'), deleted: true),
+        edit(unit('Move these words'), delta: const Offset(0, 30)),
+      ]),
+    );
+    final after = await readTextObjects(out, 0);
+    List<String> on(double y) => [
+      for (final o in after)
+        if ((o.style.source!.baselineY - y).abs() < .5) o.text.trim(),
+    ];
+    expect(on(760), unorderedEquals(['Total sum due', 'now']), reason: 'the new words once, the old ones gone');
+    final page = (await texts(File(out).readAsBytesSync()))[0];
+    expect(RegExp('Total sum due').allMatches(page), hasLength(1));
+    expect(page, isNot(contains('amount')));
+    final neu = after.firstWhere((o) => o.text.trim() == 'Total sum due'), lead = objs.firstWhere((o) => o.index == total.index);
+    expect([neu.style.fontName, neu.style.color], ['Helvetica', 0xFF1D4ED8]);
+    expect(neu.style.size, closeTo(12, .05), reason: 'fitted to the whole line, not to its first word');
+    expect(neu.style.source!.baselineY, closeTo(lead.style.source!.baselineY, .05), reason: 'same baseline');
+    expect(neu.viewRect.left, closeTo(lead.viewRect.left, .5), reason: 'starts where the line started');
+    expect(on(700), ['NET TOTAL'], reason: 'the letter-by-letter heading replaced, no letter left');
+    final net = after.firstWhere((o) => o.text.trim() == 'NET TOTAL');
+    expect([net.style.fontName, net.style.size, net.style.color], ['Helvetica-Bold', closeTo(14, .05), 0xFF000000]);
+    expect(on(730), unorderedEquals(['Native run stays', 'here']), reason: 'untouched');
+    expect(on(670), isEmpty, reason: 'every word of the deleted line removed');
+    expect(on(640), isEmpty);
+    expect(on(610), unorderedEquals(['Move', 'these', 'words']), reason: 'every word moved 30 pt down with its line');
   });
 
   test('Edit Text on a scanned page (OCR fallback path): the recognised line is rewritten over a paper patch, the scan stays', () async {

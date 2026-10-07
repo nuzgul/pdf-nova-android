@@ -77,11 +77,14 @@ class ToolStyle {
 
 /// A text object that already exists in the PDF, shown for "Edit existing text".
 class ExistingText {
-  const ExistingText(this.index, this.text, this.viewRect, this.style, {this.ocr});
+  const ExistingText(this.index, this.text, this.viewRect, this.style, {this.ocr, this.members = const []});
   final int index;
   final String text;
   final Rect viewRect;
   final SourceTextStyle style;
+
+  /// The other objects of a line drawn one object per word / glyph ([TextObjectEdit.members]).
+  final List<int> members;
 
   /// A line recognised by OCR on a scan (no PDF object behind it; [index] is negative).
   final RecognizedLine? ocr;
@@ -537,7 +540,7 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
     if (drag == null && widget.tool == CanvasTool.editText) {
       final e = _hitExisting(p);
       if (e != null) {
-        final edit = _objectEdits[e.index] ?? TextObjectEdit(page: widget.pageIndex, index: e.index, original: e.viewRect, originalText: e.text, style: e.style, ocr: e.ocr);
+        final edit = _objectEdits[e.index] ?? TextObjectEdit(page: widget.pageIndex, index: e.index, original: e.viewRect, originalText: e.text, style: e.style, ocr: e.ocr, members: e.members);
         drag = _Drag(_DragKind.existing, p, edit);
       }
     }

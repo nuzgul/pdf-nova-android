@@ -9,7 +9,7 @@ Quick wins (done first because usage is nearly out):
 - [x] Q5 #42 Edit PDF duplicate text (investigate + fix + reopen test)
 
 P0 shared UX: [ ] 1 canvas  [~] 2 fullscreen  [ ] 3 floating navigator  [~] 4 hints  [ ] 5 object controls  [~] 6 conditional Save
-P0 critical: [ ] 7 style preservation  [ ] 8 grouping  [x] 9 duplicate text (Q5)  [x] 10 Read Aloud (Q4)  [x] 11 true redaction
+P0 critical: [~] 7 style preservation  [x] 8 grouping  [x] 9 duplicate text (Q5)  [x] 10 Read Aloud (Q4)  [x] 11 true redaction
              [~] 12 scan quality/perf/background (#26/#27 done)
 P1: [~] Sign  [~] Scan review  [~] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [x] notification
@@ -79,3 +79,11 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
   ×1.16–1.34, rims ≤ 0.9 (old 2.0, fringes 23). ms 12 MP (median 5) before→after: auto 4195→3744, doc 3736→3676, color
   4599→3577, gray 3488→3700, bw 3808→3776. scan_colour_test 3/3 + scan_adjust_test (fail on old code), benchmark colour gate
   (colouredDocument ×1.15) 12/12, scanner suites 84/84.
+- #41 (+#38/#39 checks): Edit Text joins a line drawn one object per word / glyph (pdf package, PDF NOVA's own spaced
+  rewrites) into one box: same font/size/colour/weight/slant/render mode, same view baseline, <= 0.9 em apart (native
+  multi-word runs, RTL and non-horizontal text untouched; glyph runs get spaces where the gap beats the median).
+  TextObjectEdit.members: save moves / rewrites (lead's place and style, whole-line box for Fit / Wrap) and removes every
+  member and twin (twins now also go when the text was rewritten in place); inspector measures the whole line; preview
+  cover = line box. Limits: lines only (no paragraphs); a letter-spaced heading is rewritten without its tracking.
+  Tests: editor_e2e grouping (reopened: new line once, old words gone, font/size/colour/baseline kept, delete/move hit
+  every word), inspector line test + preview drag test (fail on old code); editor suites 90/90, analyze clean.

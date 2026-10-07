@@ -52,6 +52,9 @@ void main() {
               ),
               pw.SizedBox(height: 20),
               pw.Text('Draft', style: pw.TextStyle(font: pw.Font.timesItalic(), fontSize: 12)),
+              pw.SizedBox(height: 20),
+              // The pdf package draws one text object per word: Edit Text must show the line as one box (#41).
+              pw.Text('Due in thirty days', style: pw.TextStyle(font: pw.Font.helvetica(), fontSize: 12)),
             ],
           ),
         ),
@@ -253,6 +256,54 @@ void main() {
     expect([neu.style.bold, neu.style.italic, neu.style.color], [true, true, blue]);
     expect(neu.style.size, closeTo(14, .2));
     expect(neu.viewRect.left, closeTo(invoice.viewRect.left, .5));
+    await settle(t);
+  });
+
+  testWidgets('a line drawn word by word is one box: measured against the whole line, applied and saved as one line (#41)', (t) async {
+    late String id, path;
+    await pumpScreen(
+      t,
+      Builder(
+        builder: (_) => EditorWorkspace(docId: id, mode: EditorMode.editor),
+      ),
+      seed: (db, repo) async {
+        final d = await repo.saveBytes(bytes, 'invoice.pdf', sourceType: SourceType.imported);
+        id = d.id;
+        path = d.path;
+      },
+    );
+    PageEditCanvas canvas() => t.widget<PageEditCanvas>(find.byType(PageEditCanvas));
+    await waitFor(t, () => find.byType(PageEditCanvas).evaluate().isNotEmpty && canvas().existingText.isNotEmpty);
+    final line = canvas().existingText.firstWhere((o) => o.text == 'Due in thirty days');
+    expect(line.members, hasLength(3), reason: 'four word objects, one box');
+    expect(canvas().existingText.where((o) => o.text.trim() == 'thirty'), isEmpty, reason: 'no word box of its own');
+
+    final box = t.getRect(find.byType(PageEditCanvas));
+    final page = canvas().doc.pages[0];
+    final w = math.min(box.width, box.height * page.width / page.height), k = w / page.width;
+    await t.tapAt(box.topLeft + Offset((box.width - w) / 2, (box.height - w * page.height / page.width) / 2) + line.viewRect.center * k);
+    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isNotEmpty, tries: 10);
+    expect(t.widget<TextField>(find.byType(TextField)).controller!.text, 'Due in thirty days');
+    await t.enterText(find.byType(TextField), 'Due in sixty days');
+    await t.pump(const Duration(milliseconds: 300)); // debounce
+    await waitFor(t, () => find.byKey(const Key('fontNote')).evaluate().isNotEmpty, tries: 200);
+    expect(find.byKey(const Key('fitChoice')), findsNothing, reason: 'shorter than the line (it would not fit "Due" alone)');
+    await t.tap(find.text('Apply'));
+    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isEmpty, tries: 10);
+    final edit = canvas().history.items.whereType<TextObjectEdit>().single;
+    expect([edit.index, edit.members, edit.text], [line.index, line.members, 'Due in sixty days']);
+
+    final after = (await t.runAsync(() async {
+      final out = '${Directory.systemTemp.path}/inspector_line_${DateTime.now().microsecondsSinceEpoch}.pdf';
+      File(out).writeAsBytesSync(await applyEdits(path, canvas().history.items));
+      try {
+        return await readTextObjects(out, 0);
+      } finally {
+        File(out).deleteSync();
+      }
+    }))!;
+    expect(after.where((o) => o.text.trim() == 'Due in sixty days'), hasLength(1));
+    expect(after.where((o) => const {'Due', 'in', 'thirty', 'days'}.contains(o.text.trim())), isEmpty, reason: 'every old word removed');
     await settle(t);
   });
 

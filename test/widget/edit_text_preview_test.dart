@@ -26,7 +26,7 @@ void main() {
   const original = Rect.fromLTWH(100, 100, 40, 10);
   const ben = ExistingText(5, 'Ben', original, SourceTextStyle());
 
-  Future<void> pumpWith(WidgetTester t, TextObjectEdit? edit) async {
+  Future<EditHistory> pumpWith(WidgetTester t, TextObjectEdit? edit, {List<ExistingText> existing = const [ben]}) async {
     final history = EditHistory();
     if (edit != null) history.add(edit);
     await t.pumpWidget(
@@ -49,7 +49,7 @@ void main() {
                 style: const ToolStyle(),
                 selectedId: null,
                 onSelect: (_) {},
-                existingText: const [ben],
+                existingText: existing,
               ),
             ),
           ),
@@ -57,6 +57,7 @@ void main() {
       ),
     );
     await t.pump(const Duration(milliseconds: 100));
+    return history;
   }
 
   Iterable<ColoredBox> covers(WidgetTester t) => t.widgetList<ColoredBox>(find.byType(ColoredBox)).where((b) => b.color == const Color(0xFFFFFFFF));
@@ -84,6 +85,22 @@ void main() {
     await pumpWith(t, edit(deleted: true));
     expect(covers(t), hasLength(1));
     expect(find.text('Ben'), findsNothing);
+  });
+
+  testWidgets('a line drawn word by word (#41) is dragged as one: the edit carries every member, one cover hides the whole line', (t) async {
+    const line = ExistingText(5, 'Ben Client', Rect.fromLTWH(100, 100, 80, 10), SourceTextStyle(), members: [6]);
+    final history = await pumpWith(t, null, existing: const [line]);
+    final box = t.getRect(find.byType(PageEditCanvas));
+    final page = doc.pages[0];
+    final k = box.width / page.width; // 360 wide: the page is fitted to the width
+    final start = box.topLeft + Offset(0, (box.height - page.height * k) / 2) + line.viewRect.center * k;
+    await t.dragFrom(start, const Offset(0, 60));
+    await t.pump(const Duration(milliseconds: 100));
+    final e = history.items.whereType<TextObjectEdit>().single;
+    expect(e.members, [6]);
+    expect(e.delta.dy, greaterThan(40), reason: 'moved down with the finger');
+    expect(covers(t), hasLength(1));
+    expect(find.text('Ben Client'), findsOneWidget, reason: 'the line drawn once, at its new place');
   });
 
   test('twins: the same words drawn again in the same place are one editable box and edited together', () {

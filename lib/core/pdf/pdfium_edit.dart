@@ -80,14 +80,14 @@ class PdfTemplate {
 
 /// Geometry and font of a replacement for text object #[index] on [page] before it is applied (the editor's live
 /// preview / inspector): see [PdfiumPage.measureText]. Top-level so the worker closure captures only plain values.
-Future<TextMeasure> measureText(String path, int page, int index, String newText, {TextOverrides? overrides, String? password, PdfFontPack? fonts}) async {
+Future<TextMeasure> measureText(String path, int page, int index, String newText, {List<int> members = const [], TextOverrides? overrides, String? password, PdfFontPack? fonts}) async {
   fonts ??= await PdfFontPack.ready();
   final ov = overrides;
   return pdfiumRead(
     path,
     password: password,
     fonts: fonts,
-    (e) => e.withPage(page, (p) => p.measureText(index, newText, overrides: ov)),
+    (e) => e.withPage(page, (p) => p.measureText(index, newText, members: members, overrides: ov)),
   );
 }
 
@@ -931,12 +931,13 @@ class PdfiumPage {
   /// Spacing: FPDFPage_GenerateContent drops Tc / Tw from every text object of a regenerated page, so a replacement
   /// of letter-spaced text is written one object per glyph at the positions the spacing dictates (and [withPage]
   /// does the same for untouched spaced objects before regenerating). Trade-off: such headings become one object per
-  /// letter — the editor then lists them letter by letter and the stream grows — but they keep their look, which
-  /// readers would otherwise lose silently.
+  /// letter — the stream grows, and the editor joins them back into one line (groupTextLines) — but they keep their
+  /// look, which readers would otherwise lose silently.
   /// [fit] / [overrides] as documented on their types; [maxWidth] (page points) bounds wrapped lines, default the
-  /// original box; [linePitch] (page points) is the wrap pitch, default 1.2 × the effective size. Other objects never
-  /// move. Returns [TextEdit.failed] when no face could write the text.
-  TextEdit editText(int index, String newText, {TextFit fit = TextFit.expand, TextOverrides? overrides, double? maxWidth, double? linePitch}) {
+  /// original box; [linePitch] (page points) is the wrap pitch, default 1.2 × the effective size. [members]: the other
+  /// objects of a line drawn word by word (#41): the box is the whole line's, the new words go at [index]'s place and
+  /// the caller removes the members. Other objects never move. Returns [TextEdit.failed] when no face could write it.
+  TextEdit editText(int index, String newText, {TextFit fit = TextFit.expand, TextOverrides? overrides, double? maxWidth, double? linePitch, List<int> members = const []}) {
     final lib = _e._lib;
     final obj = lib.FPDFPage_GetObject(handle, index);
     if (obj == ffi.nullptr || lib.FPDFPageObj_GetType(obj) != pd.FPDF_PAGEOBJ_TEXT || newText.trim().isEmpty) return TextEdit.failed;
@@ -946,7 +947,7 @@ class PdfiumPage {
     final argb = ov.argb ?? st.fillArgb;
     final m0 = _e._matrix(obj);
     final k = ov.size == null || st.effectiveSize <= 0 ? 1.0 : ov.size! / st.effectiveSize;
-    final box = _e._bounds(obj);
+    final box = members.fold(_e._bounds(obj), (Rect b, i) => b.expandToInclude(objectBounds(i)));
     final sx = math.sqrt(m0.a * m0.a + m0.b * m0.b), sy = math.sqrt(m0.c * m0.c + m0.d * m0.d);
     final pitch = linePitch ?? st.effectiveSize * k * 1.2; // a size override changes the pitch with it
     dirty = true;
@@ -997,7 +998,7 @@ class PdfiumPage {
   /// inspector's font notice): the natural width of [newText] in the face [editText] would pick, the original box,
   /// free room to its right on the same line and below it, and the pitch of the nearest line. View points. The page
   /// is left as it was.
-  TextMeasure measureText(int index, String newText, {TextOverrides? overrides}) {
+  TextMeasure measureText(int index, String newText, {TextOverrides? overrides, List<int> members = const []}) {
     final lib = _e._lib;
     final obj = lib.FPDFPage_GetObject(handle, index);
     if (obj == ffi.nullptr || lib.FPDFPageObj_GetType(obj) != pd.FPDF_PAGEOBJ_TEXT) {
@@ -1023,10 +1024,10 @@ class PdfiumPage {
         }
       }
     }
-    final box = rectToView(_e._bounds(obj));
+    final box = rectToView(members.fold(_e._bounds(obj), (Rect b, i) => b.expandToInclude(objectBounds(i))));
     final others = [
       for (final o in textObjects())
-        if (o.index != index) rectToView(o.bounds),
+        if (o.index != index && !members.contains(o.index)) rectToView(o.bounds),
     ];
     final viewW = rotation.isOdd ? height : width, viewH = rotation.isOdd ? width : height;
     bool overlapsX(Rect r) => r.left < box.right && r.right > box.left;

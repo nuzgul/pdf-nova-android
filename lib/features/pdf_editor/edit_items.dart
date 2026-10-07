@@ -397,12 +397,16 @@ class WhiteoutItem extends EditItem {
 
 /// Style of a text object already in the PDF (read through PDFium), reused when its text is replaced.
 class SourceTextStyle {
-  const SourceTextStyle({this.size = 12, this.color = 0xFF000000, this.font = FontKind.sans, this.bold = false, this.italic = false, this.fontName = '', this.source});
+  const SourceTextStyle({this.size = 12, this.color = 0xFF000000, this.font = FontKind.sans, this.bold = false, this.italic = false, this.fontName = '', this.source, this.baseline});
   final double size; // effective size in points (font size × matrix scale)
   final int color;
   final FontKind font;
   final bool bold, italic;
   final String fontName; // e.g. "TimesNewRomanPS-BoldMT" (subset prefix removed)
+
+  /// View point where the first glyph sits on its baseline, when the text runs left to right across the displayed page
+  /// (null otherwise: such text is never joined into a line, see [groupTextLines]).
+  final Offset? baseline;
 
   /// Everything PDFium reported about the object (SPEC §24): normalised family, weight, slant, embedding, letter / word
   /// spacing, matrix, baseline … for the inspector; null for styles made by hand.
@@ -435,8 +439,13 @@ class TextObjectEdit extends EditItem {
     this.previewFamily,
     this.overrides = const TextOverrides(),
     this.ocr,
+    this.members = const [],
   });
   final int index; // PDFium object index on the page; negative for a recognised (OCR) line: -(order + 1)
+
+  /// The other objects of a line drawn one object per word or glyph ([groupTextLines]); [index] is its leftmost one.
+  /// Saving moves, rewrites (at [index]'s place, in its style) and removes them all together.
+  final List<int> members;
   final Rect original; // view rect before editing
   final String originalText;
   final SourceTextStyle style;
@@ -478,6 +487,7 @@ class TextObjectEdit extends EditItem {
     previewFamily: previewFamily == null ? this.previewFamily : previewFamily(),
     overrides: overrides ?? this.overrides,
     ocr: ocr,
+    members: members,
   );
 }
 
@@ -861,7 +871,9 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
   final latin = (await rootBundle.load('assets/fonts/Inter-Regular.ttf')).buffer.asUint8List();
   final latinBold = (await rootBundle.load('assets/fonts/Inter-Bold.ttf')).buffer.asUint8List();
   final arabic = (await rootBundle.load('assets/fonts/NotoNaskhArabic-Regular.ttf')).buffer.asUint8List();
-  final objectEdits = [for (final e in items.whereType<TextObjectEdit>()) (page: e.page, index: e.index, delta: e.delta, text: e.text, delete: e.deleted, fit: e.fit, ov: e.overrides, ocr: e.ocr)];
+  final objectEdits = [
+    for (final e in items.whereType<TextObjectEdit>()) (page: e.page, index: e.index, members: e.members, delta: e.delta, text: e.text, delete: e.deleted, fit: e.fit, ov: e.overrides, ocr: e.ocr),
+  ];
   final newItems = items.where((i) => i is! TextObjectEdit).toList();
   final pages = {...newItems.map((i) => i.page), ...objectEdits.map((e) => e.page)};
 
@@ -878,24 +890,32 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
         // Twins (the same words drawn again in the same place: fake bold, shadow, a duplicated layer) follow the edit,
         // or the untouched copy stays visible under the new text (owner, round 8 #42).
         final all = edits.isEmpty ? const <TextTwinKey>[] : [for (final t in p.textObjects()) (index: t.index, text: t.text, bounds: t.bounds)];
-        final edited = {for (final o in edits) o.index};
+        final edited = {
+          for (final o in edits) ...[o.index, ...o.members],
+        };
         List<int> twinsOf(int index) {
           final self = all.where((t) => t.index == index).firstOrNull;
           return self == null ? const [] : [for (final i in textTwinsOf(self, all)) if (!edited.contains(i)) i];
         }
 
+        // A grouped line (#41) is its lead object [o.index] plus its members, each with its own twins.
+        List<int> others(int lead, List<int> members) => [...members, for (final i in [lead, ...members]) ...twinsOf(i)];
         final remove = <int>{
-          for (final o in edits.where((o) => o.delete)) ...[o.index, ...twinsOf(o.index)],
+          for (final o in edits.where((o) => o.delete)) ...[o.index, ...others(o.index, o.members)],
         };
         for (final o in edits.where((o) => !o.delete)) {
-          final twins = twinsOf(o.index);
+          final rest = others(o.index, o.members);
           if (o.delta != Offset.zero) {
             final a = p.fromView(0, 0), b = p.fromView(o.delta.dx, o.delta.dy);
-            for (final i in [o.index, ...twins]) {
+            for (final i in [o.index, ...rest]) {
               p.moveObject(i, b.dx - a.dx, b.dy - a.dy);
             }
           }
-          if (o.text != null && p.replaceText(o.index, o.text!, fit: o.fit, overrides: o.ov)) remove.addAll([o.index, ...twins]);
+          if (o.text == null) continue;
+          // The new words are written at the lead's place in its style; every other object of the line (and every
+          // twin) goes, the lead too when the words were appended as new objects.
+          final r = p.editText(o.index, o.text!, fit: o.fit, overrides: o.ov, members: o.members);
+          if (r.ok) remove.addAll([...rest, if (r.appended) o.index]);
         }
         for (final i in remove.toList()..sort((a, b) => b.compareTo(a))) {
           p.removeObject(i);
@@ -1025,7 +1045,82 @@ List<T> withoutTextTwins<T>(List<T> objs, TextTwinKey Function(T) key) {
   ];
 }
 
-Future<List<({int index, String text, Rect viewRect, SourceTextStyle style})>> readTextObjects(String path, int page, {String? password}) async {
+typedef TextObj = ({int index, String text, Rect viewRect, SourceTextStyle style});
+
+/// One editable box of Edit Text: an object, or a line drawn one object per word / glyph ([members] besides [index]).
+typedef TextUnit = ({int index, List<int> members, String text, Rect viewRect, SourceTextStyle style});
+
+/// What Edit Text lists on a page: visible text only (the invisible OCR layer of a Searchable PDF is not what the reader
+/// sees), one box per set of twins ([withoutTextTwins]) and words / glyphs drawn separately joined into their line.
+List<TextUnit> editableTextUnits(List<TextObj> objs) => groupTextLines(
+  withoutTextTwins([for (final o in objs) if (o.style.source?.renderMode != 3) o], (o) => (index: o.index, text: o.text, bounds: o.viewRect)),
+);
+
+final _whitespace = RegExp(r'\s'), _rtlText = RegExp('[֐-ࣿיִ-﷿ﹰ-﻿]');
+
+/// Some PDFs (the pdf package, PDF NOVA's own letter-spaced rewrites …) draw a line one object per word or glyph, which
+/// made Edit Text one tiny box per word (#41). Objects that continue each other on one baseline in the same look (font,
+/// size, colour, weight, slant, render mode), at most 0.9 em apart, become one unit led by the leftmost; the others are
+/// its members. Native multi-word runs, right-to-left words and text not running left to right stay as they are.
+// ponytail: lines only, a paragraph stays one unit per line; join lines when a clear structure signal is worth it.
+List<TextUnit> groupTextLines(List<TextObj> objs) {
+  bool joinable(TextObj o) => o.style.baseline != null && !_whitespace.hasMatch(o.text.trim()) && !_rtlText.hasMatch(o.text);
+  bool continues(TextObj last, TextObj o) {
+    final a = last.style, b = o.style, gap = o.viewRect.left - last.viewRect.right;
+    return a.fontName == b.fontName &&
+        a.color == b.color &&
+        a.bold == b.bold &&
+        a.italic == b.italic &&
+        a.source?.renderMode == b.source?.renderMode &&
+        (a.size - b.size).abs() <= b.size * .02 &&
+        (a.baseline!.dy - b.baseline!.dy).abs() <= b.size * .05 &&
+        gap >= -b.size * .3 &&
+        gap <= b.size * .9;
+  }
+
+  final lines = <List<TextObj>>[];
+  for (final o in objs.where(joinable).toList()..sort((a, b) => a.style.baseline!.dx.compareTo(b.style.baseline!.dx))) {
+    final line = lines.where((l) => continues(l.last, o)).firstOrNull;
+    line == null ? lines.add([o]) : line.add(o);
+  }
+  final byLead = {for (final l in lines) l.first.index: l};
+  final members = {for (final l in lines) ...l.skip(1).map((o) => o.index)};
+  return [
+    for (final o in objs)
+      if (byLead[o.index] case final l? when l.length > 1)
+        _lineUnit(l)
+      else if (!members.contains(o.index))
+        (index: o.index, members: const <int>[], text: o.text, viewRect: o.viewRect, style: o.style),
+  ];
+}
+
+/// The text of a grouped line: a space where the gap is a word space. Letter-by-letter objects (a spaced heading) sit
+/// as far apart as their tracking, so there a space is a gap well beyond the usual (median) one.
+TextUnit _lineUnit(List<TextObj> l) {
+  final size = l.first.style.size;
+  final gaps = [for (var i = 1; i < l.length; i++) l[i].viewRect.left - l[i - 1].viewRect.right];
+  final base = l.length > 2 && l.every((o) => o.text.trim().runes.length == 1) ? ([...gaps]..sort())[gaps.length ~/ 2] : 0.0;
+  final text = StringBuffer(l.first.text.trim());
+  for (var i = 1; i < l.length; i++) {
+    if (gaps[i - 1] - base > size * .15) text.write(' ');
+    text.write(l[i].text.trim());
+  }
+  return (
+    index: l.first.index,
+    members: [for (final o in l.skip(1)) o.index],
+    text: text.toString(),
+    viewRect: l.map((o) => o.viewRect).reduce((a, b) => a.expandToInclude(b)),
+    style: l.first.style,
+  );
+}
+
+/// [readTextObjects]'s baseline origin: in view points when the text runs left to right across the displayed page.
+Offset? _viewBaseline(PdfiumPage p, PdfFontDescriptor s) {
+  final o = p.toView(s.baselineX, s.baselineY), d = p.toView(s.baselineX + s.a, s.baselineY + s.b) - o;
+  return d.dx > 0 && d.dy.abs() <= d.dx * .01 ? o : null;
+}
+
+Future<List<TextObj>> readTextObjects(String path, int page, {String? password}) async {
   final list = await pdfiumRead(
     path,
     password: password,
@@ -1045,6 +1140,7 @@ Future<List<({int index, String text, Rect viewRect, SourceTextStyle style})>> r
               italic: o.traits.italic,
               fontName: o.fontName,
               source: o.style,
+              baseline: _viewBaseline(p, o.style),
             ),
           ),
       ],
