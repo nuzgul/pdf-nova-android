@@ -94,6 +94,7 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
     for (final h in const [true, false])
       for (var z = 0; z < 3; z++) (h, z): GlobalKey(),
   };
+  final _slotsKey = GlobalKey(); // the zone settings, brought into view when a zone is tapped on the page
 
   @override
   void initState() {
@@ -153,6 +154,18 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
       _header = header ?? _header;
       _zone = zone ?? _zone;
       _focus = true;
+    });
+  }
+
+  /// A zone tapped on the preview: its band and slot are edited, and their settings come into view.
+  void _pickOnPage(bool header, int zone) {
+    _rules = false;
+    _select(header: header, zone: zone);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final slots = _slotsKey.currentContext;
+      if (slots == null || !mounted) return;
+      final still = MediaQuery.disableAnimationsOf(context);
+      Scrollable.ensureVisible(slots, duration: still ? Duration.zero : const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
     });
   }
 
@@ -241,26 +254,30 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
             },
             // Live preview first, navigator floating under the page, settings below (owner, round 8 #48 / #3).
             focusable: true,
+            // A big, interactive page (owner, round 8 #51): pinch to zoom (with the shared pinch hint), tap a zone to
+            // edit it, page navigator floating under it.
             body: PreviewFirstLayout(
               page: preview,
               count: count,
               onPage: (v) => setState(() => _previewPage = v),
+              share: .6,
               preview: Stack(
                 children: [
                   Positioned.fill(
                     child: PinchZoomArea(
-                      child: HeaderFooterPreview(pdf: pdf, pageIndex: preview, spec: spec, header: _header, zone: _zone, focused: _focus),
+                      child: HeaderFooterPreview(pdf: pdf, pageIndex: preview, spec: spec, header: _header, zone: _zone, focused: _focus, onZone: _pickOnPage),
                     ),
                   ),
+                  // The top-end corner belongs to the pinch hint's hand.
                   PositionedDirectional(
-                    end: 6,
+                    start: 6,
                     top: 6,
-                    child: StitchPill(l.hfLiveRender, icon: Icons.circle, color: c.successOn, background: c.card),
+                    child: IgnorePointer(child: StitchPill(l.hfLiveRender, icon: Icons.circle, color: c.successOn, background: c.card)),
                   ),
-                  // Away from the band being looked at: top corner for the footer, bottom corner otherwise.
+                  // Away from the band being looked at: top corner (under the hint's) for the footer, bottom otherwise.
                   PositionedDirectional(
                     end: 0,
-                    top: _focus && !_header ? 36 : null,
+                    top: _focus && !_header ? 40 : null,
                     bottom: _focus && !_header ? null : 0,
                     child: PdfNovaIconButton(
                       icon: _focus ? Icons.zoom_out_map_rounded : Icons.zoom_in_rounded,
@@ -394,7 +411,7 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
 
   Widget _slotsCard(AppLocalizations l, PdfNovaColors c, Document doc) {
     final zones = _zones;
-    return _card([
+    return KeyedSubtree(key: _slotsKey, child: _card([
       _cardHead(Icons.view_column_outlined, _header ? l.hfHeaderSlots : l.hfFooterSlots, l.hfSlotsSub, trailing: StitchPill(l.hfAutoAlign)),
       // Left / Center / Right side by side; only the chosen zone's settings below (owner, round 8 #50).
       PdfNovaSegmented<int>(
@@ -524,7 +541,7 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
           onChanged: (v) => setState(() => _spec = _spec.copyWith(imageHeight: v)),
         ),
       ],
-    ]);
+    ]));
   }
 
   Widget _typographyCard(AppLocalizations l, PdfNovaColors c) {
@@ -829,14 +846,18 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
 /// [focused]: the page is shown at full width and scrolled to the band being edited (its top for a header, its
 /// bottom for a footer), so the text is large enough to judge while the page width and margins stay visible.
 /// The change animates; without [focused] the whole page fits.
+///
+/// [onZone] makes the page interactive (owner, round 8 #51): a tap on one of the six zones (header / footer x left /
+/// centre / right, where its content is drawn on this page) picks it for editing; each target is at least 48 dp tall.
 class HeaderFooterPreview extends StatelessWidget {
-  const HeaderFooterPreview({super.key, required this.pdf, required this.pageIndex, required this.spec, required this.header, required this.zone, this.focused = false});
+  const HeaderFooterPreview({super.key, required this.pdf, required this.pageIndex, required this.spec, required this.header, required this.zone, this.focused = false, this.onZone});
   final PdfDocument pdf;
   final int pageIndex;
   final HeaderFooterSpec spec;
   final bool header;
   final int zone;
   final bool focused;
+  final void Function(bool header, int zone)? onZone;
 
   @override
   Widget build(BuildContext context) {
@@ -875,10 +896,16 @@ class HeaderFooterPreview extends StatelessWidget {
   Widget _page(BuildContext context, PdfNovaColors c, Size size, List<HfDraw> draws, String family, double k) {
     Rect s(Rect r) => Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
     Rect bandOf(bool h) => hfBand(size, header: h, margin: spec.margin, band: spec.bandHeight(h ? spec.header : spec.footer));
-    final band = bandOf(header);
-    final third = band.width / 3;
+    // Where a zone is drawn on this page: left and right swap on even pages of a mirrored (booklet) layout.
+    final mirror = spec.mirrorEven && (pageIndex + 1).isEven;
+    Rect zoneOf(bool h, int z) {
+      final band = bandOf(h);
+      final third = band.width / 3;
+      return Rect.fromLTWH(band.left + third * (mirror ? 2 - z : z), band.top, third, band.height);
+    }
+
     // A little larger than the zone, so text at its edge isn't under the outline.
-    final zoneRect = Rect.fromLTWH(band.left + third * zone, band.top, third, band.height).inflate(6);
+    final zoneRect = zoneOf(header, zone).inflate(6);
     return DecoratedBox(
       decoration: BoxDecoration(color: Colors.white, boxShadow: PShadow.card(c)),
       child: ClipRect(
@@ -929,6 +956,23 @@ class HeaderFooterPreview extends StatelessWidget {
                         ),
                 ),
               ),
+            if (onZone != null)
+              for (final h in const [true, false])
+                for (var z = 0; z < 3; z++)
+                  Positioned.fromRect(
+                    rect: () {
+                      final r = s(zoneOf(h, z));
+                      final tall = math.max(r.height, 48.0); // a finger-sized target around a thin band, inside the page
+                      return Rect.fromLTWH(r.left, (r.center.dy - tall / 2).clamp(0.0, math.max(0.0, size.height * k - tall)), r.width, tall);
+                    }(),
+                    child: Semantics(
+                      key: ValueKey('hf-zone-${h ? 'header' : 'footer'}-$z'),
+                      button: true,
+                      selected: h == header && z == zone,
+                      label: '${h ? context.l10n.designHeader : context.l10n.designFooter}, ${[context.l10n.hfLeftSlot, context.l10n.hfCenterSlot, context.l10n.hfRightSlot][z]}',
+                      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => onZone!(h, z)),
+                    ),
+                  ),
           ],
         ),
       ),

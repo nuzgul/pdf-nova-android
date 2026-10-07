@@ -147,3 +147,9 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   every body in one SafeArea that is on only in focus (header / action bar gone = nothing else keeps the body off the system
   bars); PreviewFirstLayout drops its own inset maths. forms_focus_test 2/2 (with 24 / 20 dp system bars);
   page_tools_layout / redact / edit_sign_layout / sign / hf_preview / tool_done_restart 28/28.
+- #51 Header & Footer (lane hints): the preview is interactive: a tap on one of the six zones on the page (header / footer
+  x left / centre / right, where its content is drawn: mirrored even pages swap left and right, the outline now too) picks
+  it, zooms to its band and brings its slot settings into view; targets >= 48 dp tall inside the page, labelled
+  "Header, Right slot". Page 60 % of the body (was 50 %), pinch zoom + shared hint and floating navigator were already
+  there; "Live render" pill moved to the top-start corner (top-end is the pinch hint's). hf_preview_test 3/3 (2 new, fail
+  on the old code), page_tools_layout_test 12/12.
