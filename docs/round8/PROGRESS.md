@@ -133,3 +133,11 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   after the last glyph (a spaced heading was shrunk 1.5 %); the canvas preview follows alignment / pitch / spacing. Tests:
   edit_style_e2e_test (fails on the old engine), edit_text_preview_test +1, editor_e2e grouping updated (heading glyph by
   glyph again); editor / sign / OCR suites 109/109. Limit: a lone line counts as centred / right-aligned by page position.
+
+- #10 More options below (lane hints): centred pill with the animated arrow first; a tap or a manual scroll folds it into the
+  arrow-only disc that glides to the end side (right; left in RTL) and keeps a subtle motion (the arrow drops through it once
+  every 3 s, a timer in between so nothing is drawn while it rests; none with reduced motion); each tap scrolls the next hidden
+  section (next child of the scroll content not fully in view) to the top, else most of a screen; 40 dp disc in a 48 dp target
+  with a screen-reader tap. Hint layer spans the whole body (was sized by narrow content). more_below_hint_test 5/5 (fails on
+  the old code: start-aligned, fixed 70 % jumps, no resting motion); round2/round3/r5 tests unchanged (round2 "Certificates"
+  fails before and after: pre-existing, not this lane).
