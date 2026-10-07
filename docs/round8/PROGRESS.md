@@ -1,0 +1,20 @@
+# Round 8 progress (spec: SPEC.md). Work in the spec's order; quick wins first while usage is short. One commit per step;
+# tick here + one log line each time (a hard usage cut must lose at most the step in progress).
+
+Quick wins (done first because usage is nearly out):
+- [ ] Q1 #32 scan: "Make searchable with OCR" OFF by default
+- [ ] Q2 #16 Files/Settings cloud: remove SharePoint (mobile), drop the description under Connected cloud drives
+- [ ] Q3 #15 Files recent: 5 first, "Show more" +10
+- [ ] Q4 #34 Read Aloud: OCR attaches text to the session (no save round trip)
+- [ ] Q5 #42 Edit PDF duplicate text (investigate + fix + reopen test)
+
+P0 shared UX: [ ] 1 canvas  [ ] 2 fullscreen  [ ] 3 floating navigator  [ ] 4 hints  [ ] 5 object controls  [ ] 6 conditional Save
+P0 critical: [ ] 7 style preservation  [ ] 8 grouping  [ ] 9 duplicate text (Q5)  [ ] 10 Read Aloud (Q4)  [ ] 11 true redaction
+             [ ] 12 scan quality/perf/background
+P1: [ ] Sign  [ ] Scan review  [ ] HF/PageNumbers/Letterhead/Watermark  [ ] PDF↔Office + Excel→PDF  [ ] Files/Settings
+P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [ ] notification
+Monetisation: [ ] banner slots [ ] 15 s + 3 docs [ ] 2-ad AI gate [ ] Pro
+P2: [ ] templates [ ] import [ ] object cleanup / AI scan
+QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
+
+## Log
