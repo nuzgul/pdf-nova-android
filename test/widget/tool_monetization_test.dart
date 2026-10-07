@@ -116,7 +116,7 @@ void main() {
     await _end(t, h);
   });
 
-  testWidgets('out of credits: reward callback grants +2, export continues, then one is consumed', (t) async {
+  testWidgets('out of credits: the reward resets the allowance to 3, export continues, then one is consumed', (t) async {
     final h = await _pump(t, credits: 0);
     await t.enterText(find.byKey(const Key('userInput')), 'my edits');
     await t.tap(find.text('Export'));
@@ -125,11 +125,11 @@ void main() {
     await t.tap(find.textContaining('Watch ad'));
     await _settle(t);
     expect(h.ads.rewardedShows, 1);
-    expect(find.text('+2 operations unlocked'), findsOneWidget);
+    expect(find.text('+3 operations unlocked'), findsOneWidget);
     await t.tap(find.text('Continue'));
     await _settle(t);
     expect(h.runs, 1);
-    expect(await _credits(t, h), 1, reason: '0 + 2 reward − 1 export');
+    expect(await _credits(t, h), 2, reason: 'reset to 3 by the reward − 1 export (owner, round 8 #65)');
     await _end(t, h);
   });
 

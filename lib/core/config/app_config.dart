@@ -67,7 +67,8 @@ abstract final class AppConfig {
   static const supportEmail = String.fromEnvironment('PDFNOVA_SUPPORT_EMAIL', defaultValue: 'support@pdfnova.app');
 
   static const freeCreditsOnInstall = 3;
-  static const creditsPerReward = 2;
+  /// A rewarded ad resets the free allowance to this many successful saves / exports (owner, round 8 #65).
+  static const creditsPerReward = 3;
 
   /// Guard against memory blow-ups: files above this are refused with a clear message.
   static const maxImportBytes = 512 * 1024 * 1024;
@@ -77,7 +78,7 @@ abstract final class AppConfig {
 class MonetizationConfig {
   const MonetizationConfig({
     this.interstitialEnabled = true,
-    this.sessionInterstitialAfter = const Duration(seconds: 30),
+    this.sessionInterstitialAfter = const Duration(seconds: 15), // first ad after ~15 s of active use (round 8 #65)
     this.firstCountInterstitialAt = 3,
     this.countInterstitialEvery = 2,
     this.minimumGapBetweenInterstitials = const Duration(seconds: 30),

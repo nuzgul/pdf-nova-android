@@ -13,7 +13,7 @@ P0 critical: [ ] 7 style preservation  [ ] 8 grouping  [x] 9 duplicate text (Q5)
              [ ] 12 scan quality/perf/background
 P1: [~] Sign  [~] Scan review  [~] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [ ] notification
-Monetisation: [ ] banner slots [ ] 15 s + 3 docs [ ] 2-ad AI gate [ ] Pro
+Monetisation: [ ] banner slots [~] 15 s + 3 docs [ ] 2-ad AI gate [ ] Pro
 P2: [ ] templates [ ] import [ ] object cleanup / AI scan
 QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
 
@@ -52,3 +52,4 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
 - #8: pinch hint centred over the page first, glides to the page top-right after the first touch, small/faint, 6 gentle pulses, tap removes; placed with Positioned.fill in all 3 page canvases (follows page bounds, no layout space). round3 pinch tests 10/10. Scheduled 16:10 run DISABLED (this session keeps working; avoid two sessions on one repo).
 - #2: reusable full-screen document focus in ToolScaffold (focusable: full-screen button in the header; hides header + action bar; one exit button top corner; DocumentFocus.activeOf lets a tool hide its own chrome; zoom/page/edits kept because nothing is rebuilt). On in Edit PDF/Annotate (tool tabs + helpers hidden), Sign (signature panel hidden) and Redact. Test in redact_screen_test; editor/sign suites 19/19. Still: other page tools opt in.
 - #4/#6: Save as new PDF (Edit PDF / Annotate) hidden until the first change (hideActionUntilReady); also on in Redact and Sign. focused_edit_test updated (no Save before a change). Still: other tools where a change is required.
+- #65: first interstitial after 15 s of active use (was 30 s); a rewarded ad resets the free allowance to 3 successful saves/exports (top-up, never lowers; was +2); failures never count (existing). Tests: credit_repository, monetization_coordinator, tool_monetization updated + green. Still: #64 banner slots on Home/Tools/Files, #66 two-ad AI gate (AI Study + Ask PDF Pro-only).

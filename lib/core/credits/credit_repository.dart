@@ -62,15 +62,17 @@ class CreditRepository {
     return read();
   }
 
-  /// Grants [amount] credits for a verified rewarded-ad completion. Returns false for a duplicate token.
+  /// A verified rewarded-ad completion resets the free allowance to [amount] (never lowers it; owner, round 8 #65).
+  /// Returns false for a duplicate token.
   Future<bool> grantReward(String token, {int amount = AppConfig.creditsPerReward}) async {
     await ensureInitialized();
     return _db.transaction(() async {
       final dup = await (_db.select(_db.rewardGrants)..where((t) => t.token.equals(token))).getSingleOrNull();
       if (dup != null) return false;
-      await _db.into(_db.rewardGrants).insert(RewardGrantsCompanion.insert(token: token, amount: amount, grantedAt: DateTime.now()));
       final r = await (_db.select(_db.creditState)..where((t) => t.id.equals(_row))).getSingle();
-      await (_db.update(_db.creditState)..where((t) => t.id.equals(_row))).write(CreditStateCompanion(credits: Value(r.credits + amount)));
+      final topUp = r.credits >= amount ? 0 : amount - r.credits;
+      await _db.into(_db.rewardGrants).insert(RewardGrantsCompanion.insert(token: token, amount: topUp, grantedAt: DateTime.now()));
+      await (_db.update(_db.creditState)..where((t) => t.id.equals(_row))).write(CreditStateCompanion(credits: Value(r.credits + topUp)));
       return true;
     });
   }

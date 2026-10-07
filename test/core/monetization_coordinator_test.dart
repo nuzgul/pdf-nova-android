@@ -30,10 +30,10 @@ void main() {
     );
   });
 
-  test('session rule: due after 30 s of foreground time, shown at the next safe transition, once per session', () async {
+  test('session rule: due after 15 s of foreground time, shown at the next safe transition, once per session', () async {
     final m = make();
-    wait(29);
-    expect(await m.atSafeTransition('tab'), isFalse, reason: 'not yet 30 s');
+    wait(14);
+    expect(await m.atSafeTransition('tab'), isFalse, reason: 'not yet 15 s');
     wait(1);
     expect(m.sessionAdDue, isTrue);
     expect(ads.interstitialShows, 0, reason: 'becoming due never shows an ad by itself');
@@ -43,14 +43,14 @@ void main() {
     expect(ads.interstitialShows, 1);
   });
 
-  test('background time does not count towards the 30 s', () async {
+  test('background time does not count towards the 15 s', () async {
     final m = make();
-    wait(20);
+    wait(5);
     m.onLifecycle(AppLifecycleState.paused);
     wait(300);
     m.onLifecycle(AppLifecycleState.resumed);
     wait(5);
-    expect(m.activeTime.inSeconds, 25);
+    expect(m.activeTime.inSeconds, 10);
     expect(await m.atSafeTransition('tab'), isFalse);
     wait(5);
     expect(await m.atSafeTransition('tab'), isTrue);
