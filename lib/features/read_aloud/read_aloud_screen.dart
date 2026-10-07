@@ -5,7 +5,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:go_router/go_router.dart';
 import 'package:pdfrx/pdfrx.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -65,6 +64,15 @@ class _ReaderState extends ConsumerState<_Reader> {
   final _tts = FlutterTts();
   late int _page = widget.initialPage;
   PdfPageText? _text;
+  // Scanned pages recognised here (page → text): read at once, no detour through the OCR tool (owner, round 8 #34).
+  final _ocrTexts = <int, String>{};
+  bool _ocrBusy = false;
+
+  /// What is read on this page: its text layer, else the text OCR found for it in this session.
+  String get _fullText {
+    final t = _text?.fullText ?? '';
+    return t.trim().isNotEmpty ? t : (_ocrTexts[_page] ?? '');
+  }
   List<(int, int)> _sentences = const [];
   int _sentence = 0;
   (int, int)? _word; // absolute offsets in page text
@@ -106,6 +114,28 @@ class _ReaderState extends ConsumerState<_Reader> {
     super.dispose();
   }
 
+  /// OCR this page here and read it at once: the text joins the session (Live Text View, playback, MP3 export) and
+  /// nothing has to be saved; the OCR cache makes it free the next time. A searchable PDF stays in the OCR tool.
+  Future<void> _ocrHere() async {
+    final page = _page;
+    setState(() => _ocrBusy = true);
+    try {
+      final got = await pageTextsWithOcr(widget.path, password: widget.password, ocr: ref.read(scanOcrProvider), only: {page});
+      if (!mounted || page != _page) return;
+      final text = got[page];
+      setState(() {
+        _ocrTexts[page] = text;
+        _sentence = 0;
+        _sentences = _fullText.trim().isEmpty ? const [] : splitSentences(_fullText);
+      });
+      if (text.trim().isEmpty) showPdfNovaSnack(context, context.l10n.readNoText);
+    } catch (e) {
+      if (mounted) showPdfNovaSnack(context, failureMessage(context.l10n, e));
+    } finally {
+      if (mounted) setState(() => _ocrBusy = false);
+    }
+  }
+
   Future<void> _loadPage(int page, {bool autoplay = false}) async {
     setState(() {
       _loading = true;
@@ -122,7 +152,7 @@ class _ReaderState extends ConsumerState<_Reader> {
     if (!mounted) return;
     setState(() {
       _text = text;
-      _sentences = text == null ? const [] : splitSentences(text.fullText);
+      _sentences = _fullText.trim().isEmpty ? const [] : splitSentences(_fullText);
       _loading = false;
     });
     if (autoplay && _sentences.isNotEmpty) _play();
@@ -150,7 +180,7 @@ class _ReaderState extends ConsumerState<_Reader> {
     String? lang;
     while (mounted && run == _run) {
       final (s, e) = _sentences[_sentence];
-      final sentence = _text!.fullText.substring(s, e);
+      final sentence = _fullText.substring(s, e);
       if (_skipMargins && _isMargin((s, e))) {
         if (_sentence < _sentences.length - 1) {
           setState(() => _sentence++);
@@ -258,9 +288,8 @@ class _ReaderState extends ConsumerState<_Reader> {
 
   /// Rough time left on this page at the current speed (about 160 words a minute at 1×).
   int _minutesLeft(double rate) {
-    final t = _text;
-    if (t == null || _sentences.isEmpty) return 0;
-    final words = RegExp(r'\S+').allMatches(t.fullText.substring(_sentences[_sentence].$1)).length;
+    if (_sentences.isEmpty) return 0;
+    final words = RegExp(r'\S+').allMatches(_fullText.substring(_sentences[_sentence].$1)).length;
     return (words / (160 * rate)).ceil();
   }
 
@@ -390,7 +419,7 @@ class _ReaderState extends ConsumerState<_Reader> {
   bool _isMargin((int, int) s) {
     final t = _text;
     if (t == null) return false;
-    final str = t.fullText.substring(s.$1, s.$2).trim();
+    final str = _fullText.substring(s.$1, s.$2).trim();
     if (RegExp(r'^(page|p\.|seite|página|pagina)?\s*\d+(\s*(/|of|de|sur|von|di)\s*\d+)?$', caseSensitive: false).hasMatch(str)) return true;
     if (str.length > 80) return false;
     final page = widget.pdf.pages[_page];
@@ -411,7 +440,7 @@ class _ReaderState extends ConsumerState<_Reader> {
   /// jump there.
   Widget _textView() {
     final c = context.pc;
-    final t = _text!;
+    final full = _fullText;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxHeight: 340),
       child: SingleChildScrollView(
@@ -422,7 +451,7 @@ class _ReaderState extends ConsumerState<_Reader> {
               if (!(_skipMargins && _isMargin(s)))
                 Builder(
                   builder: (context) {
-                    final str = t.fullText.substring(s.$1, s.$2).replaceAll(RegExp(r'\s+'), ' ').trim();
+                    final str = full.substring(s.$1, s.$2).replaceAll(RegExp(r'\s+'), ' ').trim();
                     final on = i == _sentence;
                     final w = _word;
                     final key = on ? _currentKey : null;
@@ -430,12 +459,12 @@ class _ReaderState extends ConsumerState<_Reader> {
                         ? Text.rich(
                             TextSpan(
                               children: [
-                                TextSpan(text: t.fullText.substring(s.$1, w.$1).replaceAll('\n', ' ')),
+                                TextSpan(text: full.substring(s.$1, w.$1).replaceAll('\n', ' ')),
                                 TextSpan(
-                                  text: t.fullText.substring(w.$1, w.$2),
+                                  text: full.substring(w.$1, w.$2),
                                   style: TextStyle(color: Colors.white, backgroundColor: c.brandStrong),
                                 ),
-                                TextSpan(text: t.fullText.substring(w.$2, s.$2).replaceAll('\n', ' ')),
+                                TextSpan(text: full.substring(w.$2, s.$2).replaceAll('\n', ' ')),
                               ],
                             ),
                             style: PType.bodyLg.copyWith(color: c.textPrimary, fontWeight: FontWeight.w600, height: 1.55),
@@ -700,7 +729,10 @@ class _ReaderState extends ConsumerState<_Reader> {
                         style: PType.bodyMd.copyWith(color: c.textSecondary),
                       ),
                       const SizedBox(height: PSpace.sm),
-                      PdfNovaSecondaryButton(label: l.toolOcr, icon: Icons.document_scanner_outlined, onPressed: () => context.push('/ocr?doc=${widget.docId}&searchable=1')),
+                      if (_ocrBusy)
+                        const Padding(padding: EdgeInsets.all(PSpace.sm), child: Center(child: CircularProgressIndicator()))
+                      else
+                        PdfNovaSecondaryButton(key: const Key('read-ocr-here'), label: l.toolOcr, icon: Icons.document_scanner_outlined, onPressed: _ocrHere),
                     ],
                   )
                 else
@@ -999,7 +1031,7 @@ class _ReaderState extends ConsumerState<_Reader> {
       try {
         // Page texts: the text layer, or OCR on this phone for scanned pages — only the chosen pages, and each
         // page once per session (a second export reuses them).
-        if (_text != null && _text!.fullText.trim().isNotEmpty) _exportTexts[_page + 1] = _text!.fullText;
+        if (_fullText.trim().isNotEmpty) _exportTexts[_page + 1] = _fullText;
         final missing = {
           for (final n in chosen)
             if (!_exportTexts.containsKey(n)) n - 1,
