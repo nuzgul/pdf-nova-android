@@ -239,6 +239,7 @@ class PdfNovaChoiceCard extends StatelessWidget {
       inMutuallyExclusiveGroup: !multi,
       label: [title, ?subtitle, ?badge].join('. '),
       excludeSemantics: true,
+      onTap: enabled ? onTap : null,
       child: Opacity(
         opacity: enabled ? 1 : .5,
         child: Pressable(
@@ -391,6 +392,66 @@ class PdfNovaNoteCard extends StatelessWidget {
   }
 }
 
+/// Tiles in rows of [columns], each at least [aspect] (width / height) tall: the look of a fixed-ratio grid, without
+/// the overflow when a small phone, a long word or large text needs more height (round 8 #70); such a tile grows
+/// alone (its neighbours keep the minimum). Not lazy: for a handful of option tiles.
+class PdfNovaGridRows extends StatelessWidget {
+  const PdfNovaGridRows({super.key, required this.columns, required this.aspect, required this.children, this.spacing = 8});
+  final int columns;
+  final double aspect;
+  final double spacing;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final minHeight = (box.maxWidth - spacing * (columns - 1)) / columns / aspect;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var r = 0; r * columns < children.length; r++)
+            Padding(
+              padding: EdgeInsets.only(top: r == 0 ? 0 : spacing),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = r * columns; i < r * columns + columns; i++) ...[
+                    if (i > r * columns) SizedBox(width: spacing),
+                    Expanded(
+                      child: i < children.length ? ConstrainedBox(constraints: BoxConstraints(minHeight: minHeight), child: children[i]) : const SizedBox(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
+/// [child] (a title block) with [trailing] (a pill, a tag, buttons) at its end, or under it when the space is
+/// narrower than [minWidth] dp of 100 % text (it grows with the text size): on a small phone or with large text the
+/// title keeps its room instead of breaking words (round 8 #70). Standard phones keep the one-row look.
+class PdfNovaEndOrBelow extends StatelessWidget {
+  const PdfNovaEndOrBelow({super.key, required this.child, required this.trailing, this.minWidth = 220, this.crossAxisAlignment = CrossAxisAlignment.center});
+  final Widget child;
+  final Widget trailing;
+  final double minWidth;
+  final CrossAxisAlignment crossAxisAlignment;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => box.maxWidth >= MediaQuery.textScalerOf(context).scale(minWidth)
+        ? Row(crossAxisAlignment: crossAxisAlignment, children: [Expanded(child: child), const SizedBox(width: 8), trailing])
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [child, const SizedBox(height: 6), trailing],
+          ),
+  );
+}
+
 /// List / grid switch (Files, Tools): two icons on a container track, the chosen one lifted on a card.
 class PdfNovaViewToggle extends StatelessWidget {
   const PdfNovaViewToggle({super.key, required this.grid, required this.onChanged, required this.listTooltip, required this.gridTooltip});
@@ -410,6 +471,7 @@ class PdfNovaViewToggle extends StatelessWidget {
           selected: selected,
           label: tip,
           excludeSemantics: true,
+          onTap: () => onChanged(isGrid),
           child: InkWell(
             onTap: () => onChanged(isGrid),
             borderRadius: BorderRadius.circular(PRadius.input),

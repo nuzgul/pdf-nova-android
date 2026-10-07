@@ -186,6 +186,7 @@ extension _StitchScanner on _ScannerScreenState {
                 toggled: _auto,
                 label: l.scanAutoScan,
                 excludeSemantics: true,
+                onTap: () => _update(() => _auto = !_auto),
                 child: Material(
                   color: c.card,
                   borderRadius: BorderRadius.circular(PRadius.card),

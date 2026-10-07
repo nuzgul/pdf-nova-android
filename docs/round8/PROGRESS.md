@@ -200,3 +200,48 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   my_designs_test 3/3 (Free: card PRO + offer, screen + editor locked; Pro: list, rename, delete, editor), Letterhead
   Free offer (page_tools_layout_test); templates / phase4 / design_e2e green. Limits: first page only, A4 output,
   a Word template's own text is background (not fields).
+- #10 More options below (lane hints): centred pill with the animated arrow first; a tap or a manual scroll folds it into the
+  arrow-only disc that glides to the end side (right; left in RTL) and keeps a subtle motion (the arrow drops through it once
+  every 3 s, a timer in between so nothing is drawn while it rests; none with reduced motion); each tap scrolls the next hidden
+  section (next child of the scroll content not fully in view) to the top, else most of a screen; 40 dp disc in a 48 dp target
+  with a screen-reader tap. Hint layer spans the whole body (was sized by narrow content). more_below_hint_test 5/5 (fails on
+  the old code: start-aligned, fixed 70 % jumps, no resting motion); round2/round3/r5 tests unchanged (round2 "Certificates"
+  fails before and after: pre-existing, not this lane).
+- #2 forms (lane hints): Create form + Fill forms are focusable. Create form keeps the page (same PageBoxEditor state, same
+  page) and the field-type chips, hides the Fill / Build tabs and the how-to line (Visibility, so no slot is rebuilt); Fill
+  forms keeps the fields (typed values), jump and autofill, hides the document card, tabs and toolbox. ToolScaffold wraps
+  every body in one SafeArea that is on only in focus (header / action bar gone = nothing else keeps the body off the system
+  bars); PreviewFirstLayout drops its own inset maths. forms_focus_test 2/2 (with 24 / 20 dp system bars);
+  page_tools_layout / redact / edit_sign_layout / sign / hf_preview / tool_done_restart 28/28.
+- #51 Header & Footer (lane hints): the preview is interactive: a tap on one of the six zones on the page (header / footer
+  x left / centre / right, where its content is drawn: mirrored even pages swap left and right, the outline now too) picks
+  it, zooms to its band and brings its slot settings into view; targets >= 48 dp tall inside the page, labelled
+  "Header, Right slot". Page 60 % of the body (was 50 %), pinch zoom + shared hint and floating navigator were already
+  there; "Live render" pill moved to the top-start corner (top-end is the pinch hint's). hf_preview_test 3/3 (2 new, fail
+  on the old code), page_tools_layout_test 12/12.
+- #12 remaining toolbars (lane hints): Edit PDF / Annotate tool tabs are 48 dp icons with a tooltip (long press) and a
+  screen-reader label; only the tool in use shows its name; strip 48 dp inside a 50 dp bar (was 52, 44 dp items).
+  Organize's selection bar (Rotate left / right, Duplicate, Extract, Delete) = one 48 dp icon row (was icon + 2-line
+  label), labels on tooltip + semantics, enabled state exposed, Extract a real toggle. compact_toolbars_test 2/2 (fail on
+  the old code); focused_edit / edit_sign_layout / ocr_edit now pick tools by tooltip; editor suites + e2e 53/53.
+- #12 rest (lane hints): Annotate's tool strip = 48 dp icons with tooltip + screen-reader label, only the tool in use
+  named (56 -> 48 dp); Add Image Reset view / Fit image = icon buttons (were text chips); Crop's Auto-Snap in the file
+  card and Organize's Select all = icons (same action as the "Snap to content" preset / a tooltip). compact_toolbars_test
+  4/4 (Annotate strip, Add Image added).
+- #69 (lane hints): every Semantics(button, excludeSemantics) wrapper now carries the tap (excludeSemantics dropped the
+  InkWell's, so TalkBack announced buttons that did nothing: design-system buttons / chips / segmented / choice cards /
+  view toggle / profile / action card / upgrade CTA, dock, tool tiles, page grids, swatches, scanner, scan review,
+  Organize's selection bar - Extract was dead after the #12 commit). Visuals kept, targets 48 dp: icon-button ring
+  answers taps, segmented 48 tall (pill 40), colour rows 28 dp dots in 48 dp (was 40), page-navigator arrows 48 (chip
+  still drawn 42), zoom buttons in Crop / Grayscale / Whiteout normal density, avatar 48, Organize pills / Select all /
+  Save 36 dp in 48 dp rows, pinch hint 48. Colour dots named ("Yellow", not "#FDE047"); the box editor's drawing surface
+  left out of semantics (unlabelled tap); Add Link kinds announced unavailable until a link is selected.
+  a11y_audit_test 23/23 (18 tools with a PDF open: Android tap-target + labelled-target guidelines, no dead button;
+  Home / Files / Tools / Settings: no dead button; icon ring / segment band / screen-reader tap) - fails on the old code.
+- #70 (lane hints): text_wrap_audit_test + the 20 round-8 tools (2-page PDF, 6 languages, 320 / 320 at 130 % /
+  360 at 160 % / 412 dp): 11 failed, now 20/20. Fixes: PdfNovaGridRows (rows at least the old ratio, a tile grows when
+  it needs to) for Stamps, Resize formats, Add Link kinds (fixed-ratio grids overflowed); PdfNovaEndOrBelow (a pill /
+  tag goes under the title on a narrow card) for HF / Watermark / Page Numbers / Stamps card heads and Redact PII;
+  Wraps for Grayscale proof + zoom, Crop presets + custom ratio, Sign vault title + tag, PDF -> Office section notes;
+  PdfNovaFitText for stat tiles (Grayscale, Resize), margin legends, HF zone name, Add Link titles / looks, Crop margin
+  labels; Crop margins one a row when narrow; Sign vault cards grow with the text. Standard phones keep their look.

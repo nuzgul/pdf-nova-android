@@ -84,10 +84,10 @@ void main() {
     expect(find.byKey(const Key('ocrEditCta')), findsOneWidget);
     expect(find.text('No editable text detected'), findsOneWidget);
     expect(find.text('Make text editable with OCR'), findsOneWidget);
-    await t.tap(find.text('Add text'));
+    await t.tap(find.byTooltip('Add text'));
     await t.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const Key('ocrEditCta')), findsNothing, reason: 'Add Text never offers OCR');
-    await t.tap(find.text('Edit text').first);
+    await t.tap(find.byTooltip('Edit text'));
     await waitFor(t, () => find.byKey(const Key('ocrEditCta')).evaluate().isNotEmpty, tries: 10);
     expect(find.byKey(const Key('ocrEditCta')), findsOneWidget);
     await settle(t);

@@ -1047,6 +1047,7 @@ class _ActionDock extends StatelessWidget {
         button: true,
         label: label,
         excludeSemantics: true,
+        onTap: f,
         child: InkResponse(
           onTap: f,
           radius: 32,
@@ -1087,6 +1088,7 @@ class _ActionDock extends StatelessWidget {
                   button: true,
                   label: l.viewerAnnotate,
                   excludeSemantics: true,
+                  onTap: onAnnotate,
                   child: Pressable(
                     onTap: onAnnotate,
                     borderRadius: BorderRadius.circular(PRadius.pill),
@@ -1131,6 +1133,7 @@ class _PageThumb extends StatelessWidget {
       selected: selected,
       label: context.l10n.commonPageOf(pageNumber, document.pages.length),
       excludeSemantics: true,
+      onTap: onTap,
       child: GestureDetector(
         onTap: onTap,
         child: Column(

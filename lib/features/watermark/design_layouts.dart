@@ -11,24 +11,20 @@ extension _DesignLayouts on _DesignScreenState {
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
   );
 
-  Widget _cardHead(String title, {String? subtitle, Widget? trailing}) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: Row(
+  Widget _cardHead(String title, {String? subtitle, Widget? trailing}) {
+    final head = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: PType.titleMd.copyWith(color: _c.textPrimary)),
-              if (subtitle != null) Text(subtitle, style: PType.bodySm.copyWith(color: _c.textSecondary)),
-            ],
-          ),
-        ),
-        if (trailing != null) ...[const SizedBox(width: 8), trailing],
+        Text(title, style: PType.titleMd.copyWith(color: _c.textPrimary)),
+        if (subtitle != null) Text(subtitle, style: PType.bodySm.copyWith(color: _c.textSecondary)),
       ],
-    ),
-  );
+    );
+    // A narrow card (small phone, large text) puts [trailing] under the title (round 8 #70).
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: trailing == null ? head : PdfNovaEndOrBelow(minWidth: 260, crossAxisAlignment: CrossAxisAlignment.start, trailing: trailing, child: head),
+    );
+  }
 
   Widget _fieldLabel(String t) => Padding(
     padding: const EdgeInsets.only(top: 12, bottom: 8),
@@ -301,6 +297,7 @@ extension _DesignLayouts on _DesignScreenState {
             selected: _position == p,
             label: posName(p),
             excludeSemantics: true,
+            onTap: () => _update(() => _position = p),
             child: Material(
               color: _position == p ? c.brandStrong : c.card,
               borderRadius: BorderRadius.circular(PRadius.sm),
@@ -451,12 +448,13 @@ extension _DesignLayouts on _DesignScreenState {
         Row(
           children: [
             Expanded(
-              child: Text(l.designMarginTight, style: PType.labelSm.copyWith(color: c.textSecondary)),
+              child: PdfNovaFitText(l.designMarginTight, maxLines: 2, style: PType.labelSm.copyWith(color: c.textSecondary)),
             ),
             Text(l.designMarginStandard, style: PType.labelSm.copyWith(color: c.textSecondary)),
             Expanded(
-              child: Text(
+              child: PdfNovaFitText(
                 l.designMarginSpacious,
+                maxLines: 2,
                 textAlign: TextAlign.end,
                 style: PType.labelSm.copyWith(color: c.textSecondary),
               ),
@@ -545,21 +543,23 @@ extension _DesignLayouts on _DesignScreenState {
     ];
     Widget tile(_StampPreset s) {
       final on = current == s.text;
+      void choose() => _edit(() {
+        _text = s.text;
+        _custom.clear();
+        _color = s.color;
+      });
       return Semantics(
         button: true,
         selected: on,
         label: s.text,
+        onTap: choose,
         excludeSemantics: true,
         child: Material(
           color: c.card,
           borderRadius: BorderRadius.circular(PRadius.card),
           child: InkWell(
             borderRadius: BorderRadius.circular(PRadius.card),
-            onTap: () => _edit(() {
-              _text = s.text;
-              _custom.clear();
-              _color = s.color;
-            }),
+            onTap: choose,
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
@@ -692,13 +692,10 @@ extension _DesignLayouts on _DesignScreenState {
           PdfNovaFilterChip(label: t, selected: _group == g, onTap: () => _update(() => _group = g)),
       ]),
       const SizedBox(height: 12),
-      GridView.count(
-        crossAxisCount: 3,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        childAspectRatio: .95,
+      // Tiles grow when a small phone or large text needs it (round 8 #70).
+      PdfNovaGridRows(
+        columns: 3,
+        aspect: .95,
         children: [
           for (final s in shown) tile(s),
           Material(

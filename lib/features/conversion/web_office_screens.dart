@@ -852,13 +852,15 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
         ),
       ),
     );
+    // The note moves under the heading when both don't fit (small phone, large text; round 8 #70).
     Widget section(String title, String trailing) => Padding(
       padding: const EdgeInsets.fromLTRB(2, PSpace.md, 2, PSpace.sm),
-      child: Row(
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
         children: [
-          Expanded(
-            child: Text(title.toUpperCase(), style: PType.sectionHeader.copyWith(color: c.textSecondary)),
-          ),
+          Text(title.toUpperCase(), style: PType.sectionHeader.copyWith(color: c.textSecondary)),
           Text(
             trailing,
             style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),

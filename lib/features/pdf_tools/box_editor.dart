@@ -335,6 +335,9 @@ class _PageBoxEditorState extends State<PageBoxEditor> {
                       onPointerDown: (e) => _down = e.localPosition,
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
+                        // A drawing surface: a screen-reader tap in its middle means nothing (round 8 #69); the boxes
+                        // keep their own labels.
+                        excludeFromSemantics: true,
                         dragStartBehavior: DragStartBehavior.down, // boxes start where the finger went down
                         onTapUp: (d) {
                           final hit = _boxAt(pt(d.localPosition));

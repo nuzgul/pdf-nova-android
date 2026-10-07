@@ -15,6 +15,27 @@ import '../tools/tool_scaffold.dart';
 import '../viewer/password_sheet.dart';
 import 'page_grid.dart';
 
+/// A 36 dp pill / button that still answers in a 48 dp row (round 8 #69): the band above and below it is tappable
+/// too, and the whole target is one screen-reader button. [iconOnly]: a 36 dp square, named by its tooltip, 48 dp wide
+/// too.
+Widget _target48({required String label, required VoidCallback? onTap, bool? toggled, bool iconOnly = false, required Widget child}) {
+  final target = Semantics(
+    button: true,
+    enabled: onTap != null,
+    toggled: toggled,
+    label: label,
+    onTap: onTap,
+    excludeSemantics: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      excludeFromSemantics: true,
+      child: Padding(padding: EdgeInsets.symmetric(vertical: 6, horizontal: iconOnly ? 6 : 0), child: child),
+    ),
+  );
+  return iconOnly ? Tooltip(message: label, child: target) : target;
+}
+
 class _Item {
   _Item(this.id, this.page, {this.turns = 0, this.source = 0, this.blank});
   final int id; // stable key for reordering/duplicates
@@ -162,10 +183,13 @@ class _OrganizeScreenState extends ConsumerState<OrganizeScreen> {
           final hasSel = _selected.isNotEmpty;
           final merged = _added.isNotEmpty;
           final insertAt = _insertAt;
+          void selectAll() => setState(() => _selected.length == items.length ? _selected.clear() : _selected.addAll(items.map((i) => i.id)));
+          final VoidCallback? save = changed || (_extractOnly && hasSel) ? () => _scaffold.currentState?.start() : null;
           Widget pill(String label, IconData icon, VoidCallback? onTap, {bool primary = false, bool danger = false, bool on = false}) => Padding(
             padding: const EdgeInsetsDirectional.only(end: 8),
-            child: Semantics(
-              button: true,
+            child: _target48(
+              label: label,
+              onTap: onTap,
               toggled: on ? true : null,
               child: Material(
                 color: primary || on ? c.brandStrong : (danger ? c.errorTint : c.card),
@@ -265,47 +289,47 @@ class _OrganizeScreenState extends ConsumerState<OrganizeScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Material(
-                        color: c.containerHigh,
-                        borderRadius: BorderRadius.circular(PRadius.sm),
-                        child: InkWell(
+                      const SizedBox(width: 2),
+                      _target48(
+                        label: _selected.length == items.length ? l.selectNone : l.selectAll,
+                        iconOnly: true, // round 8 #12 / #70: no label to push the title off a small phone
+                        onTap: selectAll,
+                        child: Material(
+                          color: c.containerHigh,
                           borderRadius: BorderRadius.circular(PRadius.sm),
-                          onTap: () => setState(() => _selected.length == items.length ? _selected.clear() : _selected.addAll(items.map((i) => i.id))),
-                          child: Container(
-                            constraints: const BoxConstraints(minHeight: 36),
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.select_all_rounded, size: 18, color: c.brandStrong),
-                                const SizedBox(width: 4),
-                                Text(_selected.length == items.length ? l.selectNone : l.selectAll, style: PType.labelMd.copyWith(color: c.textPrimary)),
-                              ],
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(PRadius.sm),
+                            onTap: selectAll,
+                            child: Container(
+                              constraints: const BoxConstraints(minHeight: 36, minWidth: 36),
+                              child: Icon(_selected.length == items.length ? Icons.deselect_rounded : Icons.select_all_rounded, size: 20, color: c.brandStrong),
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      Material(
-                        color: changed || (_extractOnly && hasSel) ? c.brandStrong : c.disabled,
-                        borderRadius: BorderRadius.circular(PRadius.sm),
-                        child: InkWell(
+                      _target48(
+                        label: l.commonSave,
+                        onTap: save,
+                        child: Material(
+                          color: save != null ? c.brandStrong : c.disabled,
                           borderRadius: BorderRadius.circular(PRadius.sm),
-                          onTap: changed || (_extractOnly && hasSel) ? () => _scaffold.currentState?.start() : null,
-                          child: Container(
-                            constraints: const BoxConstraints(minHeight: 36),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.save_outlined, size: 18, color: Colors.white),
-                                const SizedBox(width: 4),
-                                Text(
-                                  l.commonSave,
-                                  style: PType.labelMd.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
-                                ),
-                              ],
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(PRadius.sm),
+                            onTap: save,
+                            child: Container(
+                              constraints: const BoxConstraints(minHeight: 36),
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.save_outlined, size: 18, color: Colors.white),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    l.commonSave,
+                                    style: PType.labelMd.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -318,7 +342,7 @@ class _OrganizeScreenState extends ConsumerState<OrganizeScreen> {
                   child: PdfNovaScrollCue(
                     child: ListView(
                       scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.fromLTRB(PSpace.margin, 8, PSpace.margin, 8),
+                      padding: const EdgeInsets.fromLTRB(PSpace.margin, 2, PSpace.margin, 2), // 36 dp pills in 48 dp targets
                       children: [
                         pill(l.organizeAddFiles, Icons.add_rounded, _addFiles, primary: true),
                         pill(l.organizeInsertBlank, Icons.note_add_outlined, () => _insertBlank(pdf)),
@@ -415,6 +439,7 @@ class _ReorderGrid extends StatelessWidget {
       selected: on,
       label: blank ? l.organizeBlankPage : l.commonPageN(index + 1),
       excludeSemantics: true,
+      onTap: interactive ? () => onTap(it) : null,
       child: GestureDetector(
         onTap: interactive ? () => onTap(it) : null,
         child: Container(
@@ -629,34 +654,28 @@ class _SelectionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.pc;
-    Widget action(IconData icon, String label, VoidCallback? onTap, {Color? color, bool active = false}) {
+    // Compact icon toolbar (owner, round 8 #12): no permanent labels, the name is the tooltip (long press) and the
+    // screen-reader label; one 48 dp row.
+    Widget action(IconData icon, String label, VoidCallback? onTap, {Color? color, bool? toggled}) {
+      final active = toggled ?? false;
       final fg = onTap == null ? c.textTertiary.withValues(alpha: .6) : (active ? Colors.white : color ?? c.brand);
       return Expanded(
-        child: Semantics(
-          button: true,
-          toggled: active ? true : null,
-          child: Material(
-            color: active ? c.brandStrong : Colors.transparent,
-            borderRadius: BorderRadius.circular(PRadius.input),
-            child: InkWell(
+        child: Tooltip(
+          message: label,
+          child: Semantics(
+            button: true,
+            enabled: onTap != null,
+            toggled: toggled,
+            label: label,
+            excludeSemantics: true,
+            onTap: onTap, // excludeSemantics drops the InkWell's own tap action
+            child: Material(
+              color: active ? c.brandStrong : Colors.transparent,
               borderRadius: BorderRadius.circular(PRadius.input),
-              onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, color: fg, size: 22),
-                    const SizedBox(height: 3),
-                    PdfNovaFitText(
-                      label,
-                      maxLines: 2,
-                      minScale: .75,
-                      textAlign: TextAlign.center,
-                      style: PType.labelSm.copyWith(color: fg, fontWeight: FontWeight.w600),
-                    ),
-                  ],
-                ),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(PRadius.input),
+                onTap: onTap,
+                child: SizedBox(height: 48, child: Icon(icon, color: fg, size: 22)),
               ),
             ),
           ),
@@ -668,12 +687,11 @@ class _SelectionBar extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.card)),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           action(Icons.rotate_left_rounded, l.organizeRotateLeft, onRotateLeft),
           action(Icons.rotate_right_rounded, l.organizeRotateRight, onRotateRight),
           action(Icons.control_point_duplicate_rounded, l.organizeDuplicate, onDuplicate),
-          action(Icons.open_in_new_rounded, l.organizeExtractShort, onToggleExtract, active: extractOnly),
+          action(Icons.open_in_new_rounded, l.organizeExtractShort, onToggleExtract, toggled: extractOnly),
           action(Icons.delete_outline_rounded, l.commonDelete, onDelete, color: c.error),
         ],
       ),

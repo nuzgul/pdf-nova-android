@@ -229,6 +229,7 @@ class _ViewSwitch extends StatelessWidget {
           selected: on,
           label: tip,
           excludeSemantics: true,
+          onTap: () => onChanged(isGrid),
           child: InkResponse(
             onTap: () => onChanged(isGrid),
             radius: 22,
@@ -457,6 +458,7 @@ class _ToolTile extends ConsumerWidget {
         enabled: ready,
         label: showPro ? '$title, PRO' : title,
         excludeSemantics: true,
+        onTap: ready ? () => launchTool(context, ref, t) : null,
         child: Material(
           color: c.card,
           borderRadius: BorderRadius.circular(PRadius.card),

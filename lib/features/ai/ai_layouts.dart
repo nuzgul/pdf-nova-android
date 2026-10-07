@@ -147,6 +147,7 @@ extension _AiLayouts on _AiAssistantScreenState {
       button: true,
       label: l.aiOpenPage(_docs.length > 1 ? '${_docs[doc].displayName} · ${l.commonPageN(page + 1)}' : l.commonPageN(page + 1)),
       excludeSemantics: true,
+      onTap: () => _openPage(doc, page),
       child: Material(
         color: c.containerHigh,
         borderRadius: BorderRadius.circular(6),
@@ -198,6 +199,7 @@ extension _AiLayouts on _AiAssistantScreenState {
       button: true,
       label: label,
       excludeSemantics: true,
+      onTap: onTap,
       child: Material(
         color: c.surfaceContainer.withValues(alpha: .6),
         borderRadius: BorderRadius.circular(PRadius.pill),
@@ -467,6 +469,7 @@ extension _AiLayouts on _AiAssistantScreenState {
                             button: true,
                             label: l.aiSend,
                             excludeSemantics: true,
+                            onTap: _ready && !_noText ? () => _ask(_input.text) : null,
                             child: Material(
                               color: _ready && !_noText ? c.brandStrong : c.disabled,
                               borderRadius: BorderRadius.circular(PRadius.card),

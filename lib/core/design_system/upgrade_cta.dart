@@ -106,6 +106,7 @@ class _PdfNovaUpgradeCtaState extends State<PdfNovaUpgradeCta> with TickerProvid
       button: true,
       label: widget.semanticLabel,
       excludeSemantics: true,
+      onTap: widget.onPressed,
       child: GestureDetector(
         onTap: widget.onPressed,
         behavior: HitTestBehavior.opaque,

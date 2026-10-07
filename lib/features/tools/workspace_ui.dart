@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport, SliverMultiBoxAdaptorParentData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/design_system/design_system.dart';
@@ -156,11 +157,13 @@ class _PinchZoomHintState extends State<PinchZoomHint> with SingleTickerProvider
             ? Semantics(
                 button: true,
                 label: l.zoomHint,
+                onTap: () => setState(() => _gone = true),
+                excludeSemantics: true,
                 child: GestureDetector(
                   key: const ValueKey('zoom-hint-dismiss'),
                   behavior: HitTestBehavior.opaque,
                   onTap: () => setState(() => _gone = true),
-                  child: Padding(padding: const EdgeInsets.all(6), child: pill),
+                  child: Padding(padding: const EdgeInsets.all(10), child: pill), // 28 dp hand in a 48 dp target (#69)
                 ),
               )
             : IgnorePointer(
@@ -331,19 +334,23 @@ class _PinchZoomAreaState extends State<PinchZoomArea> {
 }
 
 /// "More options below" at the bottom edge while the main vertical scroll view of [child] has content below
-/// the screen: a small floating primary control (red, white arrow). Taught once per tool ([hintKey]): the first
-/// time it is a pill with the text; tapping it scrolls the hidden options into view, and a tap or a manual scroll
-/// smoothly folds the pill into the arrow-only disc for good. The disc stays while more is below — a tap scrolls
-/// to the next part — and fades out at the bottom.
-/// Motion (each time it appears, never looping): a soft radial glow opens once behind the arrow, and the arrow
-/// drops through its disc (fade + slide + scale), twice for the pill, once for the disc. No bounce, no pulse; none
-/// at all with reduced motion.
+/// the screen: a small floating primary control (red, white arrow). Taught once per tool ([hintKey]) (owner, round 8
+/// #10): the first time it is a pill with the text, centred; a tap or a manual scroll folds it into the arrow-only
+/// disc, which glides to the end side (right in LTR) for good. Every tap scrolls the next hidden section (the next
+/// child of the scroll view's content that is not fully in view) to the top; the disc stays while more is below
+/// and fades out at the bottom.
+/// Motion: as it appears a soft radial glow opens once behind the arrow and the arrow drops through its disc (fade +
+/// slide + scale), twice for the pill; the resting disc repeats the arrow drop alone every few seconds (a timer
+/// between cues, so no frame is drawn while it rests). No bounce; none at all with reduced motion.
 class MoreBelowHint extends StatefulWidget {
   const MoreBelowHint({super.key, required this.child, this.hintKey});
   final Widget child;
 
   /// Which tool learned it (e.g. the tool id); without one it is remembered for this screen only.
   final String? hintKey;
+
+  /// Pause between two cues of the resting arrow.
+  static const rest = Duration(seconds: 3);
 
   @override
   State<MoreBelowHint> createState() => _MoreBelowHintState();
@@ -353,6 +360,8 @@ class _MoreBelowHintState extends State<MoreBelowHint> with SingleTickerProvider
   late final _cue = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
   bool _more = false; // content continues below the viewport
   bool? _learned; // the text was already understood: only the arrow
+  bool _soft = false; // the resting disc's repeat: the arrow alone, no glow
+  Timer? _again; // the next resting cue
   ScrollPosition? _position;
 
   String? get _key => widget.hintKey == null ? null : 'more:${widget.hintKey}';
@@ -365,6 +374,7 @@ class _MoreBelowHintState extends State<MoreBelowHint> with SingleTickerProvider
 
   @override
   void dispose() {
+    _again?.cancel();
     _cue.dispose();
     super.dispose();
   }
@@ -378,8 +388,10 @@ class _MoreBelowHintState extends State<MoreBelowHint> with SingleTickerProvider
         if (!mounted || more == _more) return;
         setState(() => _more = more);
         if (more && !MediaQuery.disableAnimationsOf(context)) {
-          _cue.repeat(count: _learned == true ? 1 : 2); // a short cue as it appears, then it rests
+          _soft = false;
+          _cue.repeat(count: _learned == true ? 1 : 2).then((_) => _rest()); // a short cue as it appears
         } else if (!more) {
+          _again?.cancel();
           _cue.reset();
         }
       });
@@ -387,18 +399,61 @@ class _MoreBelowHintState extends State<MoreBelowHint> with SingleTickerProvider
     return false;
   }
 
+  /// The disc keeps a subtle motion while it waits: the arrow drops through it again after [rest].
+  void _rest() {
+    _again?.cancel();
+    if (!mounted || !_more || _learned != true || MediaQuery.disableAnimationsOf(context)) return;
+    _again = Timer(MoreBelowHint.rest, () {
+      if (!mounted || !_more) return;
+      setState(() => _soft = true);
+      _cue.forward(from: 0).then((_) => _rest());
+    });
+  }
+
   /// The text has done its job: from now on only the arrow.
   void _learn() {
     if (_learned == true) return;
     setState(() => _learned = true);
     if (_key != null) learnHint(context, _key!);
+    if (!_cue.isAnimating) _rest();
   }
 
   void _tap() {
     _learn();
     final p = _position;
     if (p == null || !p.hasContentDimensions) return;
-    p.animateTo(math.min(p.pixels + p.viewportDimension * .7, p.maxScrollExtent), duration: const Duration(milliseconds: 520), curve: Curves.easeInOutCubic);
+    final next = _nextSection(p);
+    final to = next != null && next > p.pixels + 24 ? next : p.pixels + p.viewportDimension * .7;
+    p.animateTo(math.min(to, p.maxScrollExtent), duration: const Duration(milliseconds: 520), curve: Curves.easeInOutCubic);
+  }
+
+  /// The scroll offset that brings the next section to the top of the view (8 dp of the one before stay visible):
+  /// the first child of the scroll view's content that starts below the top and is not fully in view. Null when
+  /// the content has no such child (one tall block: the caller scrolls by most of a screen instead).
+  static double? _nextSection(ScrollPosition p) {
+    RenderObject? viewport = p.context.notificationContext?.findRenderObject();
+    while (viewport != null && viewport is! RenderAbstractViewport) {
+      final kids = <RenderObject>[];
+      viewport.visitChildren(kids.add);
+      viewport = kids.firstOrNull;
+    }
+    if (viewport is! RenderAbstractViewport) return null;
+    // The content's sections: the first level below the viewport with more than one child.
+    var sections = <RenderObject>[viewport];
+    while (sections.length == 1) {
+      final kids = <RenderObject>[];
+      sections.single.visitChildren(kids.add);
+      sections = [
+        for (final k in kids)
+          if (!(k.parentData is SliverMultiBoxAdaptorParentData && (k.parentData! as SliverMultiBoxAdaptorParentData).keptAlive)) k,
+      ];
+    }
+    for (final s in sections) {
+      if (s is RenderBox && !s.hasSize) continue;
+      final top = viewport.getOffsetToReveal(s, 0).offset;
+      if (top > p.pixels + 1 && viewport.getOffsetToReveal(s, 1).offset > p.pixels + 1) return top - 8;
+    }
+    return null;
   }
 
   @override
@@ -434,7 +489,7 @@ class _MoreBelowHintState extends State<MoreBelowHint> with SingleTickerProvider
       animation: _cue,
       builder: (_, _) {
         final u = (_cue.value / .6).clamp(0.0, 1.0);
-        if (u == 0 || u == 1) return const SizedBox.shrink();
+        if (_soft || u == 0 || u == 1) return const SizedBox.shrink();
         final d = disc * (1.1 + 1.1 * Curves.easeOutCubic.transform(u));
         return SizedBox.square(
           dimension: d,
@@ -452,11 +507,7 @@ class _MoreBelowHintState extends State<MoreBelowHint> with SingleTickerProvider
         );
       },
     );
-    final control = Semantics(
-      button: true,
-      label: context.l10n.moreBelow,
-      excludeSemantics: true,
-      child: Material(
+    final control = Material(
         key: const ValueKey('more-below'),
         color: c.brandStrong,
         shape: const StadiumBorder(),
@@ -494,7 +545,6 @@ class _MoreBelowHintState extends State<MoreBelowHint> with SingleTickerProvider
             ),
           ),
         ),
-      ),
     );
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {
@@ -504,13 +554,22 @@ class _MoreBelowHintState extends State<MoreBelowHint> with SingleTickerProvider
       },
       child: NotificationListener<ScrollMetricsNotification>(
         onNotification: (n) => n.depth == 0 && _onMetrics(n.metrics, n.context),
-        child: Stack(
+        // The whole body's width even when the content is narrower, so the pill is centred on the screen.
+        child: SizedBox.expand(
+          child: Stack(
           children: [
             widget.child,
-            PositionedDirectional(
-              start: PSpace.margin,
-              bottom: 10,
-              child: IgnorePointer(
+            // Centred with its text; the arrow-only disc glides to the end side (only the control takes touches).
+            // The 40 dp control sits in a 48 dp touch target (round 8 #69).
+            Positioned(
+              left: PSpace.margin - 4,
+              right: PSpace.margin - 4,
+              bottom: 6,
+              child: AnimatedAlign(
+                alignment: small ? AlignmentDirectional.centerEnd : AlignmentDirectional.center,
+                duration: const Duration(milliseconds: 320),
+                curve: Curves.easeOutCubic,
+                child: IgnorePointer(
                 ignoring: !_more,
                 child: AnimatedOpacity(
                   opacity: _more ? 1 : 0,
@@ -519,6 +578,17 @@ class _MoreBelowHintState extends State<MoreBelowHint> with SingleTickerProvider
                     scale: _more ? 1 : .85,
                     duration: const Duration(milliseconds: 320),
                     curve: Curves.easeOutCubic,
+                    child: Semantics(
+                    container: true,
+                    button: true,
+                    label: context.l10n.moreBelow,
+                    excludeSemantics: true,
+                    onTap: _tap,
+                    child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _tap,
+                    child: Padding(
+                    padding: const EdgeInsets.all(4),
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(PRadius.pill),
@@ -539,11 +609,16 @@ class _MoreBelowHintState extends State<MoreBelowHint> with SingleTickerProvider
                         ],
                       ),
                     ),
+                    ),
+                    ),
+                    ),
                   ),
+                ),
                 ),
               ),
             ),
           ],
+          ),
         ),
       ),
     );
@@ -569,14 +644,14 @@ class PreviewFirstLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final focus = DocumentFocus.activeOf(context);
     final nav = onPage != null && count > 1;
-    final inset = MediaQuery.paddingOf(context);
     return LayoutBuilder(
       builder: (context, box) => Column(
         children: [
           SizedBox(
             height: focus ? box.maxHeight : box.maxHeight * share,
             child: Padding(
-              padding: focus ? EdgeInsets.fromLTRB(8, inset.top + 8, 8, inset.bottom + 8) : const EdgeInsets.fromLTRB(PSpace.margin, 8, PSpace.margin, 4),
+              // Focus: ToolScaffold's SafeArea already keeps the body off the system bars.
+              padding: focus ? const EdgeInsets.all(8) : const EdgeInsets.fromLTRB(PSpace.margin, 8, PSpace.margin, 4),
               child: Stack(
                 key: const ValueKey('page-preview'),
                 children: [

@@ -426,9 +426,17 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
             // Every tool shares the workflow background family behind its own layout.
             PdfNovaBackdrop(
               style: DecorStyle.workflow,
-              child: MoreBelowHint(
-                hintKey: widget.toolId,
-                child: ToolIdScope(toolId: widget.toolId, child: widget.body),
+              // Full-screen focus has no header / action bar to keep the body off the status and navigation bars:
+              // one SafeArea for every tool's body (the same tree either way, so nothing is rebuilt).
+              child: SafeArea(
+                left: _docFocus,
+                top: _docFocus,
+                right: _docFocus,
+                bottom: _docFocus,
+                child: MoreBelowHint(
+                  hintKey: widget.toolId,
+                  child: ToolIdScope(toolId: widget.toolId, child: widget.body),
+                ),
               ),
             ),
             ColoredBox(

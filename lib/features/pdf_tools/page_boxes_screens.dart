@@ -149,9 +149,18 @@ class _CreateFormScreenState extends ConsumerState<CreateFormScreen> with _PageD
             final bytes = await addFormFields(await File(doc.path).readAsBytes(), fields, password: password);
             return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} form.pdf', sourceType: SourceType.edited, bytes: bytes)]);
           },
-          body: Column(
+          // Full-screen focus (owner, round 8 #2): the page and the field types stay, the Fill / Build tabs and the
+          // how-to line step aside (Visibility keeps every slot, so the page and its fields are not rebuilt).
+          focusable: true,
+          body: Builder(
+            builder: (context) {
+              final focus = DocumentFocus.activeOf(context);
+              return Column(
             children: [
-              Padding(padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.md, PSpace.md, 0), child: formTabs(context, doc.id, builder: true)),
+              Visibility(
+                visible: !focus,
+                child: Padding(padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.md, PSpace.md, 0), child: formTabs(context, doc.id, builder: true)),
+              ),
               PdfNovaHScroll(
                 padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.sm, PSpace.md, 0),
                 children: [for (final k in NewFieldKind.values) PdfNovaFilterChip(label: _kindLabel(k), icon: _kindIcon(k), selected: _kind == k, onTap: () => setState(() => _kind = k))],
@@ -215,15 +224,20 @@ class _CreateFormScreenState extends ConsumerState<CreateFormScreen> with _PageD
                   if (count > 1) Positioned(left: 0, right: 0, bottom: 4, child: EditorPageBar(page: page, count: count, onPage: (v) => setState(() { _page = v; _selected = null; }))),
                 ]),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: PSpace.md),
-                child: Text(
-                  _fields.isEmpty ? l.formDrawHint : '${l.formFieldsCount(_fields.length)} • ${l.formDrawHint}',
-                  textAlign: TextAlign.center,
-                  style: PType.labelMd.copyWith(color: c.textTertiary),
+              Visibility(
+                visible: !focus,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: PSpace.md),
+                  child: Text(
+                    _fields.isEmpty ? l.formDrawHint : '${l.formFieldsCount(_fields.length)} • ${l.formDrawHint}',
+                    textAlign: TextAlign.center,
+                    style: PType.labelMd.copyWith(color: c.textTertiary),
+                  ),
                 ),
               ),
             ],
+          );
+            },
           ),
         );
       },
@@ -433,6 +447,7 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
 
         Widget tile({required IconData icon, required String title, required String sub, required bool on, VoidCallback? onTap}) => Semantics(
           button: true,
+          enabled: onTap != null, // no link selected yet: announced as unavailable (round 8 #69)
           selected: on,
           child: Material(
             color: on ? c.brandTint.withValues(alpha: .6) : c.surfaceContainer.withValues(alpha: .6),
@@ -455,8 +470,9 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          PdfNovaFitText(
                             title,
+                            maxLines: 2,
                             style: PType.labelMd.copyWith(color: on ? c.brandStrong : (onTap == null ? c.textTertiary : c.textPrimary), fontWeight: FontWeight.w600),
                           ),
                           Text(
@@ -782,13 +798,10 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
                   style: PType.labelMd.copyWith(color: c.textPrimary, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 8,
-                  childAspectRatio: 3 / MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.6),
+                // The 3:1 tiles grow when a small phone or large text needs it (round 8 #70).
+                PdfNovaGridRows(
+                  columns: 2,
+                  aspect: 3,
                   children: [
                     for (final (k, icon, title, sub) in [
                       (_LinkKind.web, Icons.public_rounded, l.linkWebsite, l.linkWebSub),
@@ -908,8 +921,9 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
                                   children: [
                                     Icon(icon, size: 18, color: _look == look ? c.brandStrong : c.textPrimary),
                                     const SizedBox(height: 4),
-                                    Text(
+                                    PdfNovaFitText(
                                       label,
+                                      maxLines: 2,
                                       textAlign: TextAlign.center,
                                       style: PType.labelSm.copyWith(color: _look == look ? c.brandStrong : c.textPrimary, fontWeight: _look == look ? FontWeight.w600 : FontWeight.w500),
                                     ),

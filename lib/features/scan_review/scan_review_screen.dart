@@ -541,6 +541,7 @@ class _FilterTile extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
+      onTap: onTap,
       child: Pressable(
         onTap: onTap,
         onLongPress: onLongPress,
@@ -592,6 +593,7 @@ class _ToolButton extends StatelessWidget {
       selected: active,
       label: label,
       excludeSemantics: true,
+      onTap: onTap,
       // Icon only (owner, round 8 #23): the name is the tooltip / long press and the screen-reader label; 48 dp target.
       child: Tooltip(
         message: label,

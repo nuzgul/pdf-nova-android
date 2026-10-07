@@ -519,15 +519,26 @@ class _SignScreenState extends ConsumerState<SignScreen> {
     final l = context.l10n;
     final c = context.pc;
     final ordered = [...saved.where((s) => s.id == defaultId), ...saved.where((s) => s.id != defaultId)];
+    // 108 dp cards at 100 % text, taller with larger text so "Add new" keeps its two lines (round 8 #70).
+    final cardHeight = 92 + MediaQuery.textScalerOf(context).scale(16);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
+        // The tag moves under the title when both don't fit (small phone, large text; round 8 #70).
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: 4,
           children: [
-            Icon(Icons.lock_outline_rounded, size: 16, color: c.brand),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(l.signVaultTitle, style: PType.titleMd.copyWith(color: c.textPrimary)),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.lock_outline_rounded, size: 16, color: c.brand),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(l.signVaultTitle, style: PType.titleMd.copyWith(color: c.textPrimary)),
+                ),
+              ],
             ),
             PdfNovaTag(l.signVaultPrivate, icon: Icons.phonelink_lock_outlined, tone: TagTone.success),
           ],
@@ -539,7 +550,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
             for (final s in ordered)
               SizedBox(
                 width: 132,
-                height: 108,
+                height: cardHeight,
                 child: PdfNovaCard(
                   padding: const EdgeInsets.fromLTRB(10, 6, 2, 8),
                   selected: s.id == defaultId,
@@ -599,7 +610,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
               ),
             SizedBox(
               width: 132,
-              height: 108,
+              height: cardHeight,
               child: PdfNovaCard(
                 onTap: () => setState(() => _tab = _SignTab.draw),
                 color: c.container,

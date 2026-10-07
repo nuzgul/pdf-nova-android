@@ -160,6 +160,7 @@ extension _AnnotateLayout on _EditorWorkspaceState {
               selected: col == current,
               label: annotateColorName(l, col),
               excludeSemantics: true,
+              onTap: () => pick(col),
               child: InkResponse(
                 onTap: () => pick(col),
                 radius: 24,
@@ -187,6 +188,7 @@ extension _AnnotateLayout on _EditorWorkspaceState {
             selected: !palette.contains(current),
             label: l.annCustomColor,
             excludeSemantics: true,
+            onTap: () => _customColor(current, pick),
             child: InkResponse(
               onTap: () => _customColor(current, pick),
               radius: 24,
@@ -229,6 +231,7 @@ extension _AnnotateLayout on _EditorWorkspaceState {
               selected: current == w,
               label: '${w.round()} pt',
               excludeSemantics: true,
+              onTap: () => pick(w),
               child: Material(
                 color: current == w ? c.brandTint : c.surfaceContainer.withValues(alpha: .6),
                 borderRadius: BorderRadius.circular(PRadius.sm),
@@ -416,6 +419,7 @@ extension _AnnotateLayout on _EditorWorkspaceState {
                       selected: quick == col,
                       label: annotateColorName(l, col),
                       excludeSemantics: true,
+                      onTap: () => _update(() => _history.replace(_recolored(sel, col))),
                       child: InkResponse(
                         onTap: () => _update(() => _history.replace(_recolored(sel, col))),
                         radius: 18,
@@ -646,12 +650,13 @@ extension _AnnotateLayout on _EditorWorkspaceState {
               ),
             ),
           const SizedBox(height: 12),
-          // Tool strip
+          // Tool strip: a compact icon toolbar (owner, round 8 #12): only the tool in use is named, the others are 48 dp
+          // icons named by their tooltip (long press) and screen-reader label; 48 dp tall (was 56 with labels).
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: PSpace.margin),
             child: card(
               SizedBox(
-                height: 56,
+                height: 48,
                 child: PdfNovaScrollCue(
                   child: ListView(
                     scrollDirection: Axis.horizontal,
@@ -664,46 +669,53 @@ extension _AnnotateLayout on _EditorWorkspaceState {
                             selected: t == _tool,
                             label: name,
                             excludeSemantics: true,
-                            child: Material(
-                              color: t == _tool ? c.brandStrong : Colors.transparent,
-                              borderRadius: BorderRadius.circular(PRadius.sm),
-                              child: InkWell(
+                            onTap: () => _setTool(t),
+                            child: Tooltip(
+                              message: name,
+                              child: Material(
+                                color: t == _tool ? c.brandStrong : Colors.transparent,
                                 borderRadius: BorderRadius.circular(PRadius.sm),
-                                onTap: () => _setTool(t),
-                                child: ConstrainedBox(
-                                  constraints: const BoxConstraints(minWidth: 58),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                                    child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Stack(
-                                          clipBehavior: Clip.none,
-                                          children: [
-                                            Icon(icon, size: 20, color: t == _tool ? Colors.white : c.textSecondary),
-                                            if (t == _tool && t != CanvasTool.erase && t != CanvasTool.whiteout)
-                                              Positioned(
-                                                top: -2,
-                                                right: -4,
-                                                child: Container(
-                                                  width: 7,
-                                                  height: 7,
-                                                  decoration: BoxDecoration(
-                                                    color: Color(_style.color),
-                                                    shape: BoxShape.circle,
-                                                    border: Border.all(color: Colors.white),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(PRadius.sm),
+                                  onTap: () => _setTool(t),
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(minWidth: 48),
+                                    child: Padding(
+                                      padding: EdgeInsets.symmetric(horizontal: t == _tool ? 12 : 6),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Stack(
+                                            clipBehavior: Clip.none,
+                                            children: [
+                                              Icon(icon, size: 20, color: t == _tool ? Colors.white : c.textSecondary),
+                                              if (t == _tool && t != CanvasTool.erase && t != CanvasTool.whiteout)
+                                                Positioned(
+                                                  top: -2,
+                                                  right: -4,
+                                                  child: Container(
+                                                    width: 7,
+                                                    height: 7,
+                                                    decoration: BoxDecoration(
+                                                      color: Color(_style.color),
+                                                      shape: BoxShape.circle,
+                                                      border: Border.all(color: Colors.white),
+                                                    ),
                                                   ),
                                                 ),
-                                              ),
+                                            ],
+                                          ),
+                                          if (t == _tool) ...[
+                                            const SizedBox(width: 8),
+                                            Text(
+                                              name,
+                                              maxLines: 1,
+                                              style: PType.labelMd.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+                                            ),
                                           ],
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          name,
-                                          maxLines: 1,
-                                          style: PType.labelSm.copyWith(color: t == _tool ? Colors.white : c.textSecondary, fontWeight: t == _tool ? FontWeight.w600 : FontWeight.w500),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),

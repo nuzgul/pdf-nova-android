@@ -308,13 +308,14 @@ class PdfNovaProfileButton extends StatelessWidget {
     button: true,
     label: tooltip,
     excludeSemantics: true,
+    onTap: onTap,
     child: Tooltip(
       message: tooltip,
       child: InkResponse(
         onTap: onTap,
-        radius: 22,
+        radius: 24,
         child: SizedBox.square(
-          dimension: 44,
+          dimension: 48, // the 32 dp avatar in a 48 dp target (round 8 #69)
           child: Center(
             child: Container(
               width: 32,
@@ -832,6 +833,7 @@ class PdfNovaActionCard extends StatelessWidget {
       button: true,
       label: '$title. $subtitle',
       excludeSemantics: true,
+      onTap: onTap,
       child: Pressable(
         onTap: onTap,
         borderRadius: BorderRadius.circular(PRadius.card + 2),

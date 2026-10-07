@@ -283,6 +283,7 @@ class _TemplateCard extends StatelessWidget {
       button: true,
       label: '$name, ${t.pro ? 'PRO' : l.tplFree}',
       excludeSemantics: true,
+      onTap: () => context.push('/create/preview?id=${t.id}'),
       child: Material(
         color: c.card,
         borderRadius: BorderRadius.circular(PRadius.card),

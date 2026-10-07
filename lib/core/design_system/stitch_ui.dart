@@ -350,6 +350,7 @@ class StitchSegmented<T> extends StatelessWidget {
                 selected: s.value == value,
                 label: s.label,
                 excludeSemantics: true,
+                onTap: () => onChanged(s.value),
                 child: GestureDetector(
                   onTap: () => onChanged(s.value),
                   child: AnimatedContainer(

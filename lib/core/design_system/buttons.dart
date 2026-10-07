@@ -87,6 +87,7 @@ class PdfNovaPrimaryButton extends StatelessWidget {
       enabled: enabled,
       label: label,
       excludeSemantics: true,
+      onTap: enabled ? onPressed : null,
       child: Pressable(
         onTap: enabled ? onPressed : null,
         borderRadius: BorderRadius.circular(PRadius.button),
@@ -129,6 +130,7 @@ class PdfNovaSecondaryButton extends StatelessWidget {
       enabled: onPressed != null,
       label: label,
       excludeSemantics: true,
+      onTap: onPressed,
       child: Pressable(
         onTap: onPressed,
         borderRadius: BorderRadius.circular(PRadius.button),
@@ -181,8 +183,15 @@ class PdfNovaIconButton extends StatelessWidget {
         button: true,
         enabled: onPressed != null,
         label: tooltip,
+        onTap: onPressed, // the action itself: excludeSemantics drops the InkWell's
         excludeSemantics: true,
-        child: SizedBox.square(
+        // A smaller circle still answers in the whole 48 dp box around it (round 8 #69): the ring outside the circle
+        // is tappable too (no ripple there; the circle's own InkWell wins inside it).
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onPressed,
+          excludeFromSemantics: true,
+          child: SizedBox.square(
           dimension: size < 48 ? 48 : size,
           child: Center(
             child: Material(
@@ -200,6 +209,7 @@ class PdfNovaIconButton extends StatelessWidget {
               ),
             ),
           ),
+        ),
         ),
       ),
     );
@@ -319,6 +329,7 @@ class PdfNovaFilterChip extends StatelessWidget {
       button: true,
       label: count == null ? label : '$label, $count',
       excludeSemantics: true,
+      onTap: onTap,
       child: Pressable(
         onTap: onTap,
         borderRadius: BorderRadius.circular(PRadius.pill),
@@ -366,8 +377,10 @@ class PdfNovaSegmented<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.pc;
+    // Each segment answers in the bar's full 48 dp height; the selected pill is drawn 40 dp tall inside it, as before
+    // (round 8 #69).
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .7), borderRadius: BorderRadius.circular(PRadius.input)),
       child: Row(
         children: [
@@ -378,11 +391,14 @@ class PdfNovaSegmented<T> extends StatelessWidget {
                 button: true,
                 label: s.label,
                 excludeSemantics: true,
+                onTap: () => onChanged(s.value),
                 child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
                   onTap: () => onChanged(s.value),
                   child: AnimatedContainer(
                     duration: PMotion.base,
                     height: 40,
+                    margin: const EdgeInsets.symmetric(vertical: 4),
                     decoration: BoxDecoration(
                       color: s.value == value ? c.card : Colors.transparent,
                       borderRadius: BorderRadius.circular(PRadius.sm),

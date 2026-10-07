@@ -246,6 +246,7 @@ class _RedactScreenState extends State<RedactScreen> {
                     selected: on,
                     label: l.commonPageN(i + 1),
                     excludeSemantics: true,
+                    onTap: () => _toggleWholePage(pdf, i),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(6),
                       onTap: () => _toggleWholePage(pdf, i),
@@ -295,17 +296,19 @@ class _RedactScreenState extends State<RedactScreen> {
         children: [
           _tile(Icons.auto_awesome_outlined, c.brandTint, c.brandStrong),
           const SizedBox(width: 12),
+          // The pill goes under the text on a narrow card (small phone, large text; round 8 #70).
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l.redactPiiTitle, style: PType.titleSm.copyWith(color: c.textPrimary)),
-                Text(l.redactPiiSub, style: PType.bodySm.copyWith(color: c.textSecondary)),
-              ],
+            child: PdfNovaEndOrBelow(
+              trailing: StitchPill(pii == null ? l.redactScanReady : l.redactPiiFound(pii.length)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.redactPiiTitle, style: PType.titleSm.copyWith(color: c.textPrimary)),
+                  Text(l.redactPiiSub, style: PType.bodySm.copyWith(color: c.textSecondary)),
+                ],
+              ),
             ),
           ),
-          const SizedBox(width: 8),
-          StitchPill(pii == null ? l.redactScanReady : l.redactPiiFound(pii.length)),
         ],
       ),
       const SizedBox(height: 12),
