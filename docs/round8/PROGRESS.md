@@ -42,3 +42,4 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
 - #49: Watermark | Page Numbers | Header & Footer switch bar removed inside Watermark/Page Numbers and Header & Footer (the user picked the tool). Design tests 16/16. Still: #48 preview first, #50 Left/Center/Right tabs, #51.
 - #52-53: PDF↔Office: no file yet = one centred "Choose / Upload PDF" / "Choose Word document" button (+ accepted formats line), the file card only once chosen. Tests round2/text_wrap/screens 27/27. Still: #54 separate Excel→PDF tool.
 - #13: top-bar wordmark 24 -> 30 dp (main tabs + Settings breadcrumb); main tabs drop the Home/Files/Tools subtitle (semantics label keeps it). top_bar_test updated, screens/phase4 green.
+- #14: Files empty state no longer has its own import button (it sat half under the nav); the floating Add document (above the nav) is the single add action. Files tests 19/19.

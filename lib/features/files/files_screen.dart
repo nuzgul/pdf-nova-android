@@ -436,7 +436,8 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
                               icon: Icons.folder_open_outlined,
                               title: l.filesEmptyTitle,
                               message: l.filesEmptyBody,
-                              actions: [PdfNovaPrimaryButton(label: l.commonImportFromDevice, icon: Icons.upload_file_rounded, expand: false, onPressed: () => importFromDevice(context, ref))],
+                              // No second add button here: the floating Add document is the one add action, above the
+                              // navigation (this one ended up half under it; owner, round 8 #14).
                             ),
                     ),
                   );
