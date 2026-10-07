@@ -10898,4 +10898,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get filesShowMore => 'Mehr anzeigen';
+
+  @override
+  String redactAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count Bereiche', one: '1 Bereich');
+    return '$_temp0';
+  }
+
+  @override
+  String get redactHowTo => 'Zum Markieren ziehen. Tippe auf ein Feld, um es zu verschieben, zu ändern oder zu löschen.';
+
+  @override
+  String get redactConfirmTitle => 'Markierte Inhalte endgültig entfernen?';
+
+  @override
+  String get redactConfirmBody => 'Das lässt sich nach dem Speichern der neuen PDF nicht rückgängig machen.';
+
+  @override
+  String get redactConfirmAction => 'Endgültig schwärzen';
 }

@@ -3267,5 +3267,10 @@
   "accountResendWait": "Potrai inviare un’altra e-mail tra {seconds} s",
   "accountContinueFacebook": "Continua con Facebook",
   "accountContinueEmail": "Continua con l’e-mail",
-  "filesShowMore": "Mostra altro"
+  "filesShowMore": "Mostra altro",
+  "redactAreas": "{count, plural, =1{1 area} other{{count} aree}}",
+  "redactHowTo": "Trascina per segnare il contenuto. Tocca un riquadro per spostarlo, ridimensionarlo o eliminarlo.",
+  "redactConfirmTitle": "Rimuovere definitivamente il contenuto segnato?",
+  "redactConfirmBody": "Non si può annullare dopo il salvataggio del nuovo PDF.",
+  "redactConfirmAction": "Oscura definitivamente"
 }

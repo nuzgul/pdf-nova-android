@@ -10850,4 +10850,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filesShowMore => 'Show more';
+
+  @override
+  String redactAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count areas', one: '1 area');
+    return '$_temp0';
+  }
+
+  @override
+  String get redactHowTo => 'Drag to mark content. Tap a box to move, resize or delete.';
+
+  @override
+  String get redactConfirmTitle => 'Permanently remove marked content?';
+
+  @override
+  String get redactConfirmBody => 'This cannot be undone after the new PDF is saved.';
+
+  @override
+  String get redactConfirmAction => 'Permanently redact';
 }

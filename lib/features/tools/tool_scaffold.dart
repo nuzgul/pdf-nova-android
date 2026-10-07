@@ -98,6 +98,7 @@ class ToolScaffold extends ConsumerStatefulWidget {
     this.subtitle,
     this.actionIcon,
     this.canRun = true,
+    this.hideActionUntilReady = false,
     this.consumesCredit = true,
     this.actions = const [],
     this.successTitle,
@@ -147,6 +148,9 @@ class ToolScaffold extends ConsumerStatefulWidget {
   final String actionLabel;
   final IconData? actionIcon;
   final bool canRun;
+
+  /// The action bar stays out of the way (no reserved space) until [canRun]: it slides in with the first real change.
+  final bool hideActionUntilReady;
   final bool consumesCredit;
   final Future<ToolOutput> Function(ToolProgress progress) run;
   final List<Widget> actions;
@@ -420,7 +424,7 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
                 duration: PMotion.base,
                 curve: PMotion.curve,
                 alignment: Alignment.topCenter,
-                child: widget.chrome
+                child: widget.chrome && (widget.canRun || !widget.hideActionUntilReady)
                     // Stitch action bar: bg-surface/90, px-margin py-3, shadow 0 -4 24 rgba(0,0,0,.06); secondary + primary.
                     ? DecoratedBox(
                         decoration: BoxDecoration(

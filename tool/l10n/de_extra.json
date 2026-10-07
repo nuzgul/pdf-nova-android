@@ -2396,5 +2396,10 @@
  "accountResendWait": "Du kannst in {seconds} s eine weitere E-Mail senden",
  "accountContinueFacebook": "Weiter mit Facebook",
  "accountContinueEmail": "Weiter mit E-Mail",
- "filesShowMore": "Mehr anzeigen"
+ "filesShowMore": "Mehr anzeigen",
+ "redactAreas": "{count, plural, =1{1 Bereich} other{{count} Bereiche}}",
+ "redactHowTo": "Zum Markieren ziehen. Tippe auf ein Feld, um es zu verschieben, zu ändern oder zu löschen.",
+ "redactConfirmTitle": "Markierte Inhalte endgültig entfernen?",
+ "redactConfirmBody": "Das lässt sich nach dem Speichern der neuen PDF nicht rückgängig machen.",
+ "redactConfirmAction": "Endgültig schwärzen"
 }

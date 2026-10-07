@@ -5871,5 +5871,17 @@
  },
  "accountContinueFacebook": "Continue with Facebook",
  "accountContinueEmail": "Continue with Email",
- "filesShowMore": "Show more"
+ "filesShowMore": "Show more",
+ "redactAreas": "{count, plural, =1{1 area} other{{count} areas}}",
+ "redactHowTo": "Drag to mark content. Tap a box to move, resize or delete.",
+ "redactConfirmTitle": "Permanently remove marked content?",
+ "redactConfirmBody": "This cannot be undone after the new PDF is saved.",
+ "redactConfirmAction": "Permanently redact",
+ "@redactAreas": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ }
 }

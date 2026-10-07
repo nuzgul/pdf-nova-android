@@ -11111,4 +11111,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get filesShowMore => 'عرض المزيد';
+
+  @override
+  String redactAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count مناطق', one: 'منطقة واحدة');
+    return '$_temp0';
+  }
+
+  @override
+  String get redactHowTo => 'اسحب لتحديد المحتوى. انقر على مربع لنقله أو تغيير حجمه أو حذفه.';
+
+  @override
+  String get redactConfirmTitle => 'إزالة المحتوى المحدد نهائيًا؟';
+
+  @override
+  String get redactConfirmBody => 'لا يمكن التراجع عن ذلك بعد حفظ ملف PDF الجديد.';
+
+  @override
+  String get redactConfirmAction => 'إخفاء نهائي';
 }

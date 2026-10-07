@@ -9,7 +9,7 @@ Quick wins (done first because usage is nearly out):
 - [x] Q5 #42 Edit PDF duplicate text (investigate + fix + reopen test)
 
 P0 shared UX: [ ] 1 canvas  [ ] 2 fullscreen  [ ] 3 floating navigator  [ ] 4 hints  [ ] 5 object controls  [ ] 6 conditional Save
-P0 critical: [ ] 7 style preservation  [ ] 8 grouping  [x] 9 duplicate text (Q5)  [x] 10 Read Aloud (Q4)  [ ] 11 true redaction
+P0 critical: [ ] 7 style preservation  [ ] 8 grouping  [x] 9 duplicate text (Q5)  [x] 10 Read Aloud (Q4)  [x] 11 true redaction
              [ ] 12 scan quality/perf/background
 P1: [ ] Sign  [ ] Scan review  [ ] HF/PageNumbers/Letterhead/Watermark  [ ] PDF↔Office + Excel→PDF  [ ] Files/Settings
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [ ] notification
@@ -27,3 +27,7 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
   Export already removed the original (checked on the owner's real invoice: 63 objects, line replaced once). Also: twins (same
   words drawn again in place: fake bold/shadow) are one editable box and edited together on save. Tests: edit_text_preview_test
   5/5 (3 fail on the old code) + editor suites 23/23. Device check of the editor still to do.
+- Redact #56-61: "N areas" count (page info left to the navigator), 1-line how-to, Redact whole page = icon in the mode bar,
+  Apply hidden until a mark (new ToolScaffold.hideActionUntilReady, slides in via AnimatedSize), confirmation dialog
+  (title/body/Permanently redact) instead of the standing warning; true redaction already proven by security_e2e.
+  Test redact_screen_test 1/1; security/editor e2e 16/16. ToolScaffold flag ready for the global #6 conditional Save.

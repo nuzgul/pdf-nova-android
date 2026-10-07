@@ -2396,5 +2396,10 @@
  "accountResendWait": "يمكنك إرسال رسالة أخرى بعد {seconds} ث",
  "accountContinueFacebook": "المتابعة باستخدام Facebook",
  "accountContinueEmail": "المتابعة باستخدام البريد الإلكتروني",
- "filesShowMore": "عرض المزيد"
+ "filesShowMore": "عرض المزيد",
+ "redactAreas": "{count, plural, =1{منطقة واحدة} other{{count} مناطق}}",
+ "redactHowTo": "اسحب لتحديد المحتوى. انقر على مربع لنقله أو تغيير حجمه أو حذفه.",
+ "redactConfirmTitle": "إزالة المحتوى المحدد نهائيًا؟",
+ "redactConfirmBody": "لا يمكن التراجع عن ذلك بعد حفظ ملف PDF الجديد.",
+ "redactConfirmAction": "إخفاء نهائي"
 }

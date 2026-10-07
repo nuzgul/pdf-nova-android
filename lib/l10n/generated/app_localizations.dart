@@ -19703,6 +19703,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show more'**
   String get filesShowMore;
+
+  /// No description provided for @redactAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 area} other{{count} areas}}'**
+  String redactAreas(int count);
+
+  /// No description provided for @redactHowTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to mark content. Tap a box to move, resize or delete.'**
+  String get redactHowTo;
+
+  /// No description provided for @redactConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently remove marked content?'**
+  String get redactConfirmTitle;
+
+  /// No description provided for @redactConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone after the new PDF is saved.'**
+  String get redactConfirmBody;
+
+  /// No description provided for @redactConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently redact'**
+  String get redactConfirmAction;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

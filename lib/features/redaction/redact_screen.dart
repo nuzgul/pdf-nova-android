@@ -188,14 +188,9 @@ class _RedactScreenState extends State<RedactScreen> {
             Icon(Icons.visibility_outlined, size: 16, color: c.brandStrong),
             const SizedBox(width: 8),
             Expanded(
-              child: Text('${l.redactPreviewBanner} ${l.redactHint}', style: PType.bodySm.copyWith(color: c.textSecondary)),
+              child: Text(l.redactHowTo, style: PType.bodySm.copyWith(color: c.textSecondary)),
             ),
           ],
-        ),
-        const SizedBox(height: 8),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: StitchSmallButton(label: _wholePage(pdf, _page) ? l.redactUnmarkPage : l.redactWholePage, icon: Icons.crop_portrait_rounded, onPressed: () => _toggleWholePage(pdf, _page)),
         ),
       ],
     );
@@ -493,23 +488,15 @@ class _RedactScreenState extends State<RedactScreen> {
             actionLabel: l.redactApply(_marks.length),
             actionIcon: Icons.security_update_good_outlined,
             canRun: _marks.isNotEmpty,
-            bottomExtra: Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.warning_amber_rounded, size: 16, color: c.error),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      l.redactInfo,
-                      textAlign: TextAlign.center,
-                      style: PType.bodySm.copyWith(color: c.textSecondary),
-                    ),
-                  ),
-                ],
-              ),
+            hideActionUntilReady: true, // Apply slides in with the first mark (owner, round 8 #59)
+            // Permanent: one clear confirmation instead of a standing warning (#60).
+            confirm: () => showPdfNovaConfirm(
+              context,
+              title: l.redactConfirmTitle,
+              message: l.redactConfirmBody,
+              confirmLabel: l.redactConfirmAction,
+              destructive: true,
+              icon: Icons.security_rounded,
             ),
             run: (progress) async {
               var bytes = await redactPdf(
@@ -547,7 +534,7 @@ class _RedactScreenState extends State<RedactScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: PType.titleSm.copyWith(color: c.textPrimary),
                             ),
-                            Text('${l.commonPageOf(_page + 1, pdf.pages.length)} • ${l.redactMarksTotal(_marks.length)}', style: PType.bodySm.copyWith(color: c.textSecondary)),
+                            Text(l.redactAreas(_marks.length), key: const Key('redact-count'), style: PType.bodySm.copyWith(color: c.textSecondary)),
                           ],
                         ),
                       ),
@@ -559,13 +546,27 @@ class _RedactScreenState extends State<RedactScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  PdfNovaSegmented<_Panel>(
-                    value: _panel,
-                    onChanged: (v) => setState(() => _panel = v),
-                    segments: [
-                      (value: _Panel.areas, label: l.redactTabAreas, icon: Icons.highlight_alt_rounded),
-                      (value: _Panel.find, label: l.redactTabFind, icon: Icons.saved_search_rounded),
-                      (value: _Panel.pages, label: l.redactTabPages, icon: Icons.auto_stories_outlined),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: PdfNovaSegmented<_Panel>(
+                          value: _panel,
+                          onChanged: (v) => setState(() => _panel = v),
+                          segments: [
+                            (value: _Panel.areas, label: l.redactTabAreas, icon: Icons.highlight_alt_rounded),
+                            (value: _Panel.find, label: l.redactTabFind, icon: Icons.saved_search_rounded),
+                            (value: _Panel.pages, label: l.redactTabPages, icon: Icons.auto_stories_outlined),
+                          ],
+                        ),
+                      ),
+                      // Redact whole page lives in the mode bar (#58).
+                      IconButton(
+                        key: const Key('redact-whole-page'),
+                        tooltip: _wholePage(pdf, _page) ? l.redactUnmarkPage : l.redactWholePage,
+                        isSelected: _wholePage(pdf, _page),
+                        icon: Icon(Icons.crop_portrait_rounded, color: _wholePage(pdf, _page) ? c.error : c.textSecondary),
+                        onPressed: () => _toggleWholePage(pdf, _page),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 12),

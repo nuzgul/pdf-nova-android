@@ -3267,5 +3267,10 @@
   "accountResendWait": "Vous pourrez renvoyer un e-mail dans {seconds} s",
   "accountContinueFacebook": "Continuer avec Facebook",
   "accountContinueEmail": "Continuer avec un e-mail",
-  "filesShowMore": "Afficher plus"
+  "filesShowMore": "Afficher plus",
+  "redactAreas": "{count, plural, =1{1 zone} other{{count} zones}}",
+  "redactHowTo": "Glissez pour marquer le contenu. Touchez une zone pour la déplacer, la redimensionner ou la supprimer.",
+  "redactConfirmTitle": "Supprimer définitivement le contenu marqué ?",
+  "redactConfirmBody": "Impossible d’annuler une fois le nouveau PDF enregistré.",
+  "redactConfirmAction": "Caviarder définitivement"
 }

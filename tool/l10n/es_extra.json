@@ -2396,5 +2396,10 @@
  "accountResendWait": "Podrás enviar otro correo en {seconds} s",
  "accountContinueFacebook": "Continuar con Facebook",
  "accountContinueEmail": "Continuar con correo electrónico",
- "filesShowMore": "Mostrar más"
+ "filesShowMore": "Mostrar más",
+ "redactAreas": "{count, plural, =1{1 zona} other{{count} zonas}}",
+ "redactHowTo": "Arrastra para marcar contenido. Toca un cuadro para moverlo, redimensionarlo o eliminarlo.",
+ "redactConfirmTitle": "¿Eliminar de forma permanente el contenido marcado?",
+ "redactConfirmBody": "No se puede deshacer una vez guardado el nuevo PDF.",
+ "redactConfirmAction": "Censurar definitivamente"
 }
