@@ -827,6 +827,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
             actionLabel: l.editSave,
             actionIcon: Icons.check_circle_outline_rounded,
             canRun: _dirty,
+            hideActionUntilReady: true, // Save as new PDF slides in with the first change (owner, round 8 #4)
             bottomExtra: widget.mode == EditorMode.annotate && _dirty
                 ? SwitchListTile(
                     dense: true,

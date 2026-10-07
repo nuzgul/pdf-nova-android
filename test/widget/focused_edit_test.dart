@@ -168,7 +168,7 @@ void main() {
     }
     expect(find.byType(PageEditCanvas), findsOneWidget);
     expect(find.text('Add text'), findsOneWidget);
-    expect(find.text('Save as new PDF'), findsOneWidget);
+    expect(find.text('Save as new PDF'), findsNothing, reason: 'no change yet: no Save bar (owner, round 8 #4)');
 
     await t.tap(find.text('Add text'));
     await settle(t);
@@ -197,7 +197,8 @@ void main() {
     expect(find.text('Add text'), findsOneWidget);
     expect(find.text('Save as new PDF'), findsOneWidget);
     expect(find.byKey(const Key('focusBar')), findsNothing);
-    expect(t.getSize(find.byType(PageEditCanvas)).height, closeTo(normal, 1));
+    // Back to the normal layout, now with the Save bar (there is a change): the page gives that bar its room.
+    expect(t.getSize(find.byType(PageEditCanvas)).height, lessThan(normal + 1));
 
     // The text kept its style; tapping it brings focused mode back.
     await t.tapAt(t.getCenter(find.byType(PageEditCanvas)) + const Offset(10, 2));
