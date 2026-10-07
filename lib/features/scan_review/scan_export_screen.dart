@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:isolate';
 
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -116,10 +116,11 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
         await f.writeAsBytes(pg.jpeg);
         try {
           final r = await service.recognize(f.path, _lang);
-          if (kDebugMode)
+          if (kDebugMode) {
             debugPrint(
               '[scan] OCR page ${i + 1}: ${r.engine}/${r.language}, ${r.lines.length} lines, ${r.charCount} chars, confidence ${[for (final l in r.lines) '${l.rtl ? 'ar' : 'la'}${l.confidence?.toStringAsFixed(2)}'].join(' ')}',
             );
+          }
           results.add(PageOcr(i, r, 72 / dpi));
           ocrText.writeln(r.text);
         } finally {
@@ -296,9 +297,10 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
 
 /// PDF assembly (runs in an isolate): one image per page at [dpi], or ID front+back on one A4 page at 85.6×54 mm.
 /// Top-level so the isolate closure captures only its arguments, never the screen's State (unsendable).
-Future<Uint8List> _buildPdfInIsolate(List<({Uint8List jpeg, int width, int height})> pages, int dpi, {required bool idCompose}) => Isolate.run(() => _buildPdf(pages, dpi, idCompose: idCompose));
+Future<Uint8List> _buildPdfInIsolate(List<({Uint8List jpeg, int width, int height})> pages, int dpi, {required bool idCompose}) => Isolate.run(() => buildScanPdf(pages, dpi, idCompose: idCompose));
 
-Future<Uint8List> _buildPdf(List<({Uint8List jpeg, int width, int height})> pages, int dpi, {required bool idCompose}) async {
+@visibleForTesting
+Future<Uint8List> buildScanPdf(List<({Uint8List jpeg, int width, int height})> pages, int dpi, {required bool idCompose}) async {
   final doc = pw.Document(compress: true);
   if (idCompose) {
     const card = PdfPoint(85.6 * PdfPageFormat.mm, 54 * PdfPageFormat.mm);

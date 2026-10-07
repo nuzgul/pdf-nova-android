@@ -193,7 +193,7 @@ void main() {
       expect((await pageText(doc.pages[143])).trim(), 'NOVA 144/$largePdfPages', reason: 'page 144 is a scan: its only text is the new number');
       expect(await pageText(doc.pages[needlePage - 1]), contains(needle), reason: 'the original text is kept');
       // ignore: avoid_print
-      print('large: export page numbers on $largePdfPages pages: ${exportMs} ms, ${(out.length / 1048576).toStringAsFixed(1)} MB (input ${(bytes.length / 1048576).toStringAsFixed(1)} MB)');
+      print('large: export page numbers on $largePdfPages pages: $exportMs ms, ${(out.length / 1048576).toStringAsFixed(1)} MB (input ${(bytes.length / 1048576).toStringAsFixed(1)} MB)');
     } finally {
       await doc.dispose();
     }

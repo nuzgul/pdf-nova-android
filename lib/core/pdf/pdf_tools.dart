@@ -77,20 +77,31 @@ Future<Uint8List> insertPages(String path, int after, List<InsertItem> items, {S
 /// bold runs that start like "1.", "2.3" or "Chapter" — of a sensible length. [level] 0 for the largest sizes.
 /// Returns at most 200 entries in reading order (page 0-based); empty for scans without a text layer.
 Future<List<({String title, int page, int level})>> detectHeadings(String path, {String? password}) async {
-  final runs = await pdfiumRead(path, password: password, (e) {
-    final out = <({int page, String text, double size, bool bold, double top})>[];
-    for (var i = 0; i < e.pageCount && out.length < 20000; i++) {
-      e.withPage(i, (p) {
-        for (final o in p.textObjects()) {
-          final t = o.text.trim();
-          if (t.isNotEmpty) out.add((page: i, text: t, size: o.effectiveSize, bold: o.traits.bold, top: p.rectToView(o.bounds).top));
-        }
-      });
-    }
-    return out;
-  });
+  // In batches of 16 pages: one pdfiumRead holds pdfrx's single PDFium worker, so a whole-document scan made every page
+  // render / text request of the viewer wait for it (150 pages: a page turn waited ~850 ms, now ~70 ms).
+  final count = await pdfiumRead(path, password: password, _pageCountOf);
+  final runs = <({int page, String text, double size, bool bold, double top})>[];
+  for (var start = 0; start < count && runs.length < 20000; start += 16) {
+    runs.addAll(await pdfiumRead(path, password: password, _headingRunsOf(start, math.min(count, start + 16), 20000 - runs.length)));
+  }
   return Isolate.run(() => headingsFromRuns(runs));
 }
+
+int _pageCountOf(PdfiumEditor e) => e.pageCount;
+
+/// Top level, so the closure sent to the PDFium worker captures only the page range.
+List<({int page, String text, double size, bool bold, double top})> Function(PdfiumEditor e) _headingRunsOf(int from, int to, int budget) => (e) {
+  final out = <({int page, String text, double size, bool bold, double top})>[];
+  for (var i = from; i < to && out.length < budget; i++) {
+    e.withPage(i, (p) {
+      for (final o in p.textObjects()) {
+        final t = o.text.trim();
+        if (t.isNotEmpty) out.add((page: i, text: t, size: o.effectiveSize, bold: o.traits.bold, top: p.rectToView(o.bounds).top));
+      }
+    });
+  }
+  return out;
+};
 
 /// Pure part of [detectHeadings] (unit tested).
 List<({String title, int page, int level})> headingsFromRuns(List<({int page, String text, double size, bool bold, double top})> runs) {

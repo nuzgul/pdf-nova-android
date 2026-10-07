@@ -147,7 +147,17 @@ final vaultSyncProvider = Provider<VaultSync>((ref) {
     changes?.cancel();
     if (!v.configured) return;
     // The first event is the current library: only later ones are changes.
-    changes = repo.watch().skip(1).listen((_) => v.schedule());
+    // Only what Vault Sync carries (content, name, folder, category, tags, favourite): opening a document doesn't sync.
+    changes = repo
+        .watch()
+        .map(
+          (docs) => [
+            for (final d in docs) [d.id, d.path, d.sizeBytes, d.modifiedAt.millisecondsSinceEpoch, d.displayName, d.folderId, d.category, d.tags, d.favorite].join('|'),
+          ].join('\n'),
+        )
+        .distinct()
+        .skip(1)
+        .listen((_) => v.schedule());
   }
 
   v.status.addListener(() {
