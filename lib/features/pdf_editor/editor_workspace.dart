@@ -64,6 +64,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   bool _palm = false; // annotate: palm rejection — only a stylus draws ink
   bool _canvasTouch = false; // a finger on the page: the Annotate list must not scroll
   final _viewport = TransformationController(); // pinch-zoom / pan of the page; zooms to the object in focus
+  final _foldedHints = <String>{}; // helper texts folded into their corner icon by a touch on the page (round 8 #35)
 
   @override
   void initState() {
@@ -119,8 +120,8 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
     final ctrl = TextEditingController(text: initial);
     return showPdfNovaSheet<String>(
       context,
+      // No icon tile over the field: the prompt stays a compact title + field + Done (#43).
       builder: (ctx) => PdfNovaSheetBody(
-        icon: note ? Icons.sticky_note_2_outlined : Icons.text_fields_rounded,
         title: title ?? (note ? l.editNoteTitle : l.editAddTextTitle),
         child: TextField(
           controller: ctrl,
@@ -244,29 +245,43 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
           }
 
           double step(int dir) => ((dir > 0 ? (size * 2 + 1e-6).floor() + 1 : (size * 2 - 1e-6).ceil() - 1) / 2).clamp(6, 96).toDouble();
-          return PdfNovaSheetBody(
-            icon: Icons.edit_note_rounded,
-            title: l.editExistingTitle,
-            message: ocr == null ? l.editExistingBody : l.ocrEditBody,
+          // A compact inspector (owner, round 8 #40): no icon tile, title or paragraph above it — what was detected and
+          // Delete on one line, the words, the style controls, Apply.
+          return SingleChildScrollView(
+            key: const Key('textInspector'),
+            padding: const EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, PSpace.md),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
-                  key: const Key('detectedFont'),
                   children: [
-                    Container(
-                      width: 12,
-                      height: 12,
-                      decoration: BoxDecoration(
-                        color: Color(t.style.color | 0xFF000000),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: c.border),
+                    Expanded(
+                      child: Row(
+                        key: const Key('detectedFont'),
+                        children: [
+                          Container(
+                            width: 12,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              color: Color(t.style.color | 0xFF000000),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: c.border),
+                            ),
+                          ),
+                          const SizedBox(width: PSpace.xs),
+                          Expanded(
+                            child: Text(l.editFontDetected(_familyLabel(t.style), _styleLabel(l, t.style), _pt(t.style.size)), style: PType.labelSm.copyWith(color: c.textSecondary)),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: PSpace.xs),
-                    Expanded(
-                      child: Text(l.editFontDetected(_familyLabel(t.style), _styleLabel(l, t.style), _pt(t.style.size)), style: PType.labelSm.copyWith(color: c.textSecondary)),
+                    PdfNovaIconButton(
+                      key: const Key('deleteText'),
+                      icon: Icons.delete_outline_rounded,
+                      tooltip: l.editDeleteText,
+                      color: c.error,
+                      onPressed: () => Navigator.pop(ctx, (_deleteMarker, fit, overrides())),
                     ),
                   ],
                 ),
@@ -276,6 +291,8 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                     key: const Key('ocrDetected'),
                     style: PType.labelSm.copyWith(color: c.textTertiary),
                   ),
+                const SizedBox(height: PSpace.xs),
+                TextField(controller: ctrl, autofocus: true, minLines: 1, maxLines: 4, onChanged: measure),
                 const SizedBox(height: PSpace.xs),
                 Wrap(
                   key: const Key('styleControls'),
@@ -304,7 +321,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                   children: [
                     Text(l.designColor, style: PType.labelSm.copyWith(color: c.textSecondary)),
                     const SizedBox(width: PSpace.sm),
-                    Expanded(child: colorSwatches(ctx, argb, (v) => restyle(() => argb = v), palette: palette, dot: 32)),
+                    Expanded(child: colorSwatches(ctx, argb, (v) => restyle(() => argb = v), palette: palette)),
                   ],
                 ),
                 if (!overrides().isEmpty)
@@ -322,8 +339,6 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                       child: Text(l.editResetStyle),
                     ),
                   ),
-                const SizedBox(height: PSpace.xs),
-                TextField(controller: ctrl, autofocus: true, maxLines: 4, onChanged: measure),
                 if (note != null) ...[
                   const SizedBox(height: PSpace.xs),
                   Text(
@@ -348,14 +363,9 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                     onSelectionChanged: (v) => setSheet(() => fit = v.first),
                   ),
                 ],
+                const SizedBox(height: PSpace.sm),
+                PdfNovaPrimaryButton(label: l.commonApply, onPressed: () => Navigator.pop(ctx, (ctrl.text, fit, overrides()))),
               ],
-            ),
-            primary: PdfNovaPrimaryButton(label: l.commonApply, onPressed: () => Navigator.pop(ctx, (ctrl.text, fit, overrides()))),
-            secondary: PdfNovaSecondaryButton(
-              label: l.editDeleteText,
-              icon: Icons.delete_outline_rounded,
-              foreground: context.pc.error,
-              onPressed: () => Navigator.pop(ctx, (_deleteMarker, fit, overrides())),
             ),
           );
         },
@@ -788,6 +798,14 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
           // Edit Text only, once the page is known to have no editable text (never while it is being read).
           final offerOcr = !focused && _tool == CanvasTool.editText && !_loadingExisting && existing != null && existing.isEmpty;
           if (widget.mode == EditorMode.annotate && !focused) return _annotateScaffold(context, doc, password, pdf);
+          // The tool's helper: a compact line over the page until the first touch on it, then its hand alone in the
+          // page's corner (owner, round 8 #35 / #43); the page takes the line's room.
+          final hint = switch (_tool) {
+            CanvasTool.editText when !offerOcr => _loadingExisting ? l.editLoadingText : ((existing?.any((e) => e.ocr != null) ?? false) ? l.ocrEditHint : l.editExistingHint),
+            CanvasTool.text => l.annHintTap,
+            _ => null,
+          };
+          final folded = hint != null && _foldedHints.contains(hint);
           return ToolScaffold(
             unsavedChanges: _dirty,
             chrome: !focused,
@@ -836,11 +854,8 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                   Column(
                     children: [
                       _ToolTabs(mode: widget.mode, tool: _tool, onTool: _setTool, onImage: _addImage),
-                      if (_tool == CanvasTool.editText && !offerOcr)
-                        EditorInfoBar(
-                          icon: Icons.touch_app_outlined,
-                          text: _loadingExisting ? l.editLoadingText : ((existing?.any((e) => e.ocr != null) ?? false) ? l.ocrEditHint : l.editExistingHint),
-                        ),
+                      // Keyed by its words: a new message eases in and taps its hand again.
+                      if (hint != null) _collapse(!folded, EditorInfoBar(key: ValueKey(hint), icon: Icons.touch_app_outlined, text: hint, hint: true)),
                       if (_tool == CanvasTool.whiteout)
                         EditorInfoBar(
                           icon: Icons.warning_amber_rounded,
@@ -858,33 +873,49 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                         child: AnimatedPadding(
                           duration: PMotion.base,
                           curve: PMotion.curve,
-                          padding: EdgeInsets.fromLTRB(focused ? PSpace.xs : 6, focused ? PSpace.xs : 6, focused ? PSpace.xs : 6, focused || pdf.pages.length < 2 ? PSpace.xs : 52),
-                          child: PageEditCanvas(
-                            doc: pdf,
-                            pageIndex: _page,
-                            history: _history,
-                            onChanged: () => setState(() {}),
-                            tool: _tool,
-                            style: _style,
-                            selectedId: _selected,
-                            onSelect: (id) => setState(() {
-                              _selected = id;
-                              _group.clear();
-                            }),
-                            group: _groupNow,
-                            onLongPressItem: _toggleGroup,
-                            onRequestText: ({String? initial, bool note = false}) => _askText(initial: initial, note: note),
-                            existingText: _existing[_page] ?? const [],
-                            onTapExisting: _editExisting,
-                            viewport: _viewport,
-                            focusId: focus?.id,
-                            panOffObject: focused,
-                            onTapSelected: (i) {
-                              if (i is TextItem) _editText(i);
-                            },
+                          // A hair of margin around the page; below it only the floating page navigator's room (#36).
+                          padding: EdgeInsets.fromLTRB(2, 2, 2, focused || pdf.pages.length < 2 ? 2 : 48),
+                          child: Listener(
+                            onPointerDown: hint == null || folded ? null : (_) => setState(() => _foldedHints.add(hint)),
+                            child: PageEditCanvas(
+                              doc: pdf,
+                              pageIndex: _page,
+                              history: _history,
+                              onChanged: () => setState(() {}),
+                              tool: _tool,
+                              style: _style,
+                              selectedId: _selected,
+                              onSelect: (id) => setState(() {
+                                _selected = id;
+                                _group.clear();
+                              }),
+                              group: _groupNow,
+                              onLongPressItem: _toggleGroup,
+                              onRequestText: ({String? initial, bool note = false}) => _askText(initial: initial, note: note),
+                              existingText: _existing[_page] ?? const [],
+                              onTapExisting: _editExisting,
+                              viewport: _viewport,
+                              focusId: focus?.id,
+                              panOffObject: focused,
+                              onTapSelected: (i) {
+                                if (i is TextItem) _editText(i);
+                              },
+                            ),
                           ),
                         ),
                       ),
+                      if (hint != null && folded && !focused && !DocumentFocus.activeOf(context))
+                        PositionedDirectional(
+                          top: 0,
+                          start: 0,
+                          child: EditorInfoBar(
+                            icon: Icons.touch_app_outlined,
+                            text: hint,
+                            hint: true,
+                            collapsed: true,
+                            onTap: () => setState(() => _foldedHints.remove(hint)),
+                          ),
+                        ),
                       if (offerOcr)
                         PositionedDirectional(
                           start: PSpace.md,
@@ -896,7 +927,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                         PositionedDirectional(
                           start: 0,
                           end: 0,
-                          bottom: 6,
+                          bottom: 4,
                           child: EditorPageBar(
                             page: _page,
                             count: pdf.pages.length,
@@ -953,17 +984,81 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   }
 }
 
-class EditorInfoBar extends StatelessWidget {
-  const EditorInfoBar({super.key, required this.icon, required this.text, this.warning = false, this.action});
+/// A line over the page (owner, round 8 #9 / #35): compact, centred and non-blocking, eased in once so it is noticed.
+/// A [hint] (not a notice) has an icon that moves on its own, a few gentle taps; after the first touch on the page the
+/// host shows it [collapsed]: the icon alone, small and faint, in a corner of the page; tapping it ([onTap]) opens the
+/// text again.
+class EditorInfoBar extends StatefulWidget {
+  const EditorInfoBar({super.key, required this.icon, required this.text, this.warning = false, this.action, this.hint = false, this.collapsed = false, this.onTap});
   final IconData icon;
   final String text;
   final bool warning;
   final Widget? action;
+  final bool hint, collapsed;
+  final VoidCallback? onTap;
+
+  @override
+  State<EditorInfoBar> createState() => _EditorInfoBarState();
+}
+
+class _EditorInfoBarState extends State<EditorInfoBar> with SingleTickerProviderStateMixin {
+  late final _tap = AnimationController(vsync: this, duration: const Duration(milliseconds: 650));
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started || !widget.hint) return;
+    _started = true;
+    if (!MediaQuery.disableAnimationsOf(context)) _tap.repeat(reverse: true, count: 6); // then still: no endless motion
+  }
+
+  @override
+  void dispose() {
+    _tap.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.pc;
-    // Compact, centred and non-blocking (owner, round 8 #9 / #35): about 40 % smaller than the old full-width bar,
-    // eased in once so it is noticed.
+    final warning = widget.warning;
+    final fg = warning ? c.warningOn : c.brand, bg = warning ? c.warningTint : c.aiTint;
+    // The hand taps by itself, apart from the bar's own ease-in.
+    final icon = AnimatedBuilder(
+      animation: _tap,
+      builder: (_, child) {
+        final v = Curves.easeInOut.transform(_tap.value);
+        return Transform.translate(
+          offset: Offset(0, 1.5 * v),
+          child: Transform.scale(scale: 1 - .14 * v, child: child),
+        );
+      },
+      child: Icon(widget.icon, size: widget.collapsed ? 16 : 13, color: fg),
+    );
+    if (widget.collapsed) {
+      return Semantics(
+        button: true,
+        label: widget.text,
+        excludeSemantics: true,
+        child: GestureDetector(
+          key: const Key('editor-hint-chip'),
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(10), // 48 dp target around the small chip
+            child: Opacity(
+              opacity: .7,
+              child: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+                child: icon,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: PMotion.base,
@@ -971,22 +1066,23 @@ class EditorInfoBar extends StatelessWidget {
       builder: (_, v, child) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, (1 - v) * -4), child: child)),
       child: Center(
         child: Container(
+          key: widget.hint ? const Key('editor-hint') : null,
           margin: const EdgeInsets.fromLTRB(PSpace.sm, 2, PSpace.sm, 0),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-          decoration: BoxDecoration(color: warning ? c.warningTint : c.aiTint, borderRadius: BorderRadius.circular(PRadius.pill)),
+          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(PRadius.pill)),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 13, color: warning ? c.warningOn : c.brand),
+              icon,
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  text,
+                  widget.text,
                   textAlign: TextAlign.center,
-                  style: PType.labelSm.copyWith(color: warning ? c.warningOn : c.brand, fontWeight: FontWeight.w600),
+                  style: PType.labelSm.copyWith(color: fg, fontWeight: FontWeight.w600),
                 ),
               ),
-              ?action,
+              ?widget.action,
             ],
           ),
         ),
@@ -1387,7 +1483,8 @@ class _StylePanel extends StatelessWidget {
                   ),
                 ),
               ),
-            Text(_hint(l, tool), style: PType.labelMd.copyWith(color: c.textTertiary)),
+            // Add Text's helper is the compact line over the page (#43).
+            if (tool != CanvasTool.text) Text(_hint(l, tool), style: PType.labelMd.copyWith(color: c.textTertiary)),
             const SizedBox(height: PSpace.sm),
           ],
         ),

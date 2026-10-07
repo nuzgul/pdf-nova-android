@@ -233,7 +233,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
             body: SignLayout(
               placing: _placing,
               preview: Padding(
-                padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.sm, PSpace.md, 0),
+                padding: const EdgeInsets.fromLTRB(PSpace.xs, PSpace.xs, PSpace.xs, 0), // the page as wide as it gets (#44)
                 child: Center(
                   child: PageEditCanvas(
                     doc: pdf,
@@ -266,12 +266,14 @@ class _SignScreenState extends ConsumerState<SignScreen> {
 
   /// Signing panel: the vault of saved signatures, a drawing pad, a typed signature or an imported image. Only the
   /// chosen tab's content takes room: the pad exists while Draw is open, and the panel grows to make space for it.
+  /// Kept short so the page stays large (owner, round 8 #44): no grabber, a shorter pad, and one bottom row with the
+  /// Initials / Save to Vault / Add Date toggles beside the tab's action.
   Widget _full(BuildContext context, Size pageSize) {
     final l = context.l10n;
     final c = context.pc;
     final saved = ref.watch(savedSignaturesProvider).value ?? const <SavedSignature>[];
     final defaultId = ref.watch(settingsProvider.select((s) => s.defaultSignatureId));
-    final padHeight = (MediaQuery.sizeOf(context).height * .24).clamp(120.0, 220.0);
+    final padHeight = (MediaQuery.sizeOf(context).height * .18).clamp(100.0, 170.0);
     Widget option(String title, String subtitle, bool value, ValueChanged<bool> onChanged) => InkWell(
       onTap: () => onChanged(!value),
       borderRadius: BorderRadius.circular(PRadius.input),
@@ -300,26 +302,34 @@ class _SignScreenState extends ConsumerState<SignScreen> {
         ),
       ),
     );
-    final initials = PdfNovaFilterChip(
-      label: l.signKindInitials,
-      icon: _initials ? Icons.check_rounded : Icons.short_text_rounded,
-      selected: _initials,
-      onTap: () => setState(() => _initials = !_initials),
+    // While a signature is being made: compact toggles instead of standing options (#47), text only so the three
+    // usually share one line (a long translation wraps); each tab's action sits at the end of its own first row.
+    final toggles = Padding(
+      padding: const EdgeInsets.only(top: PSpace.xs),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        children: [
+          PdfNovaFilterChip(label: l.signKindInitials, selected: _initials, onTap: () => setState(() => _initials = !_initials)),
+          PdfNovaFilterChip(
+            key: const Key('sign-save-vault'),
+            label: l.signSaveToVault,
+            selected: _keep,
+            onTap: () {
+              setState(() => _keep = !_keep);
+              ref.read(settingsProvider.notifier).update((s) => s.copyWith(signatureAutoSave: _keep));
+            },
+          ),
+          PdfNovaFilterChip(key: const Key('sign-add-date'), label: l.signAddDate, selected: _dateStamp, onTap: () => setState(() => _dateStamp = !_dateStamp)),
+        ],
+      ),
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.sm, PSpace.md, PSpace.md),
+      padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.sm, PSpace.md, PSpace.sm),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(color: c.divider, borderRadius: BorderRadius.circular(2)),
-            ),
-          ),
-          const SizedBox(height: PSpace.gutterSm),
           PdfNovaSegmented<_SignTab>(
             value: _tab,
             onChanged: (t) => setState(() => _tab = t),
@@ -330,7 +340,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
               (value: _SignTab.image, label: l.signImageTab, icon: Icons.image_outlined),
             ],
           ),
-          const SizedBox(height: PSpace.md),
+          const SizedBox(height: PSpace.sm),
           switch (_tab) {
             _SignTab.vault => _vault(context, saved, defaultId, pageSize),
             _SignTab.draw => Column(
@@ -352,10 +362,25 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                       Positioned.fill(
                         child: SignaturePad(controller: _pad, color: Color(_ink), width: 3, semanticLabel: l.signPadLabel),
                       ),
+                      // Undo / Clear in the pad's corner: no row of their own (#44).
+                      PositionedDirectional(
+                        top: 0,
+                        end: 0,
+                        child: ListenableBuilder(
+                          listenable: _pad,
+                          builder: (_, _) => Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              PdfNovaIconButton(icon: Icons.undo_rounded, tooltip: l.commonUndo, onPressed: _pad.isEmpty ? null : _pad.undo),
+                              PdfNovaIconButton(icon: Icons.delete_sweep_outlined, tooltip: l.signClear, onPressed: _pad.isEmpty ? null : _pad.clear),
+                            ],
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                const SizedBox(height: PSpace.gutterSm),
+                const SizedBox(height: PSpace.xs),
                 Row(
                   children: [
                     for (final ink in _inks)
@@ -382,31 +407,23 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                           ),
                         ),
                       ),
-                    const Spacer(),
-                    ListenableBuilder(
-                      listenable: _pad,
-                      builder: (_, _) => Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          PdfNovaIconButton(icon: Icons.undo_rounded, tooltip: l.commonUndo, onPressed: _pad.isEmpty ? null : _pad.undo),
-                          PdfNovaIconButton(icon: Icons.delete_sweep_outlined, tooltip: l.signClear, onPressed: _pad.isEmpty ? null : _pad.clear),
-                        ],
+                    const SizedBox(width: 8),
+                    // A long translation shrinks instead of pushing the button off a narrow phone.
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: ListenableBuilder(
+                            listenable: _pad,
+                            builder: (_, _) => FilledButton(onPressed: _pad.isEmpty ? null : () => _useDrawn(pageSize), child: Text(l.signUse)),
+                          ),
+                        ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: PSpace.sm),
-                Row(
-                  children: [
-                    // Long translations of the initials switch shrink instead of pushing the button off a narrow phone.
-                    Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: FittedBox(fit: BoxFit.scaleDown, child: initials))),
-                    const SizedBox(width: 8),
-                    ListenableBuilder(
-                      listenable: _pad,
-                      builder: (_, _) => FilledButton(onPressed: _pad.isEmpty ? null : () => _useDrawn(pageSize), child: Text(l.signUse)),
-                    ),
-                  ],
-                ),
+                toggles,
               ],
             ),
             _SignTab.type => Column(
@@ -418,74 +435,50 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                   decoration: InputDecoration(hintText: l.signTypeHint),
                   onChanged: (_) => setState(() {}),
                 ),
-                const SizedBox(height: PSpace.gutterSm),
-                PdfNovaHScroll(
-                  children: [
-                    for (final (i, st) in _typedStyles.indexed)
-                      PdfNovaCard(
-                        selected: i == _typedFont,
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                        onTap: () => setState(() => _typedFont = i),
-                        child: Text(_typed.text.isEmpty ? l.signKindSignature : _typed.text, maxLines: 1, style: st.copyWith(fontSize: 24, color: Color(_ink))),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: PSpace.gutterSm),
+                const SizedBox(height: PSpace.sm),
                 Row(
                   children: [
-                    // Long translations of the initials switch shrink instead of pushing the button off a narrow phone.
-                    Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: FittedBox(fit: BoxFit.scaleDown, child: initials))),
+                    Expanded(
+                      flex: 3,
+                      child: PdfNovaHScroll(
+                        children: [
+                          for (final (i, st) in _typedStyles.indexed)
+                            PdfNovaCard(
+                              selected: i == _typedFont,
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                              onTap: () => setState(() => _typedFont = i),
+                              child: Text(_typed.text.isEmpty ? l.signKindSignature : _typed.text, maxLines: 1, style: st.copyWith(fontSize: 24, color: Color(_ink))),
+                            ),
+                        ],
+                      ),
+                    ),
                     const SizedBox(width: 8),
-                    FilledButton(onPressed: _typed.text.trim().isEmpty ? null : () => _useTyped(pageSize), child: Text(l.signUse)),
+                    Flexible(
+                      flex: 2,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: FilledButton(onPressed: _typed.text.trim().isEmpty ? null : () => _useTyped(pageSize), child: Text(l.signUse)),
+                      ),
+                    ),
                   ],
                 ),
+                toggles,
               ],
             ),
             _SignTab.image => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(l.signImageBody, style: PType.bodySm.copyWith(color: c.textSecondary)),
-                const SizedBox(height: PSpace.sm),
                 option(l.signRemoveBackground, l.signRemoveBackgroundBody, _cleanBackground, (v) => setState(() => _cleanBackground = v)),
-                const SizedBox(height: PSpace.sm),
-                Row(
-                  children: [
-                    // Long translations of the initials switch shrink instead of pushing the button off a narrow phone.
-                    Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: FittedBox(fit: BoxFit.scaleDown, child: initials))),
-                    const SizedBox(width: 8),
-                    FilledButton.icon(onPressed: () => _import(pageSize), icon: const Icon(Icons.photo_library_outlined), label: Text(l.signChooseImage)),
-                  ],
+                toggles,
+                const SizedBox(height: PSpace.xs),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: FilledButton.icon(onPressed: () => _import(pageSize), icon: const Icon(Icons.photo_library_outlined), label: Text(l.signChooseImage)),
                 ),
               ],
             ),
           },
-          // While a signature is being made: compact Save to Vault / Add Date toggles instead of standing options (#47).
-          if (_tab != _SignTab.vault) ...[
-            const SizedBox(height: PSpace.sm),
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                PdfNovaFilterChip(
-                  key: const Key('sign-save-vault'),
-                  label: l.signSaveToVault,
-                  icon: Icons.lock_outline_rounded,
-                  selected: _keep,
-                  onTap: () {
-                    setState(() => _keep = !_keep);
-                    ref.read(settingsProvider.notifier).update((s) => s.copyWith(signatureAutoSave: _keep));
-                  },
-                ),
-                PdfNovaFilterChip(
-                  key: const Key('sign-add-date'),
-                  label: l.signAddDate,
-                  icon: Icons.today_outlined,
-                  selected: _dateStamp,
-                  onTap: () => setState(() => _dateStamp = !_dateStamp),
-                ),
-              ],
-            ),
-          ],
         ],
       ),
     );

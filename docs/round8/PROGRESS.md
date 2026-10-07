@@ -11,7 +11,7 @@ Quick wins (done first because usage is nearly out):
 P0 shared UX: [~] 1 canvas  [~] 2 fullscreen  [x] 3 floating navigator  [~] 4 hints  [x] 5 object controls  [~] 6 conditional Save
 P0 critical: [~] 7 style preservation  [x] 8 grouping  [x] 9 duplicate text (Q5)  [x] 10 Read Aloud (Q4)  [x] 11 true redaction
              [~] 12 scan quality/perf/background (#26/#27 done)
-P1: [~] Sign  [~] Scan review  [x] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
+P1: [x] Sign  [~] Scan review  [x] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [x] notification
 Monetisation: [x] banner slots [~] 15 s + 3 docs [x] 2-ad AI gate [~] Pro (all AI, no ads; purchase/server check open)
 P2: [x] templates (#62) [ ] import [ ] object cleanup / AI scan
@@ -114,3 +114,12 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   transform: one size at every zoom, 48 dp targets. object_controls_test 8/8 (handles per type at 1x/2.5x; same gestures at 1x, 2.5x
   and landscape-while-zoomed give the same page points; reopened: text baseline/angle/size, picture box, redaction black box; stamp
   corner/stem when zoomed); box_editor/round3/multiselect updated. Device check still to do.
+- #35/#36/#40/#43/#44 Edit PDF + Sign layout: the editor helper (Edit Text, now also Add Text instead of the panel line) is
+  one compact line whose hand taps by itself (6 taps, still under reduced motion), folds into a faint hand in the page's
+  corner at the first touch (tap = text again, a new message shows again); page margins 6 -> 2 dp, navigator room 52 -> 48;
+  edit-text inspector without icon tile / title / paragraph (Delete = icon on the Detected line, text field first, Apply);
+  Add text prompt without icon tile; placed text moves / resizes / turns / deletes with the shared ObjectControls. Sign: no
+  grabber, pad 24 -> 18 % of the height, Undo / Clear inside the pad, Place on page beside the inks, Initials / Save to
+  Vault / Add Date one text-only toggle line, page padding 16 -> 4 dp. Page height at 360 / 412 dp: Edit Text 492 -> 503 /
+  566 -> 577 (+40 once the helper folds), Sign vault 452 -> 488 / 537 -> 571, Sign draw 214 -> 326 / 301 -> 460 (test font;
+  real fonts keep the toggles on one line). edit_sign_layout_test 7/7 (fail on the old code); editor + sign suites 63/63.
