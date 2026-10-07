@@ -61,7 +61,7 @@ ScanQuality assessScan(img.Image page, Quad quad, {double? confidence}) {
   // Pixels at a fixed scale, so thresholds do not depend on the output resolution.
   final long = math.max(page.width, page.height);
   final im = long > 800
-      ? (page.width >= page.height ? img.copyResize(page, width: 800, interpolation: img.Interpolation.average) : img.copyResize(page, height: 800, interpolation: img.Interpolation.average))
+      ? (page.width >= page.height ? shrinkAverage(page, width: 800) : shrinkAverage(page, height: 800))
       : page;
   final w = im.width, h = im.height, ch = im.numChannels.clamp(1, 3);
   final b = im.getBytes(order: ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb);

@@ -18,7 +18,7 @@ import '../../core/errors/pdf_nova_failure.dart';
 import '../../core/files/document_repository.dart';
 import '../../core/ocr/ocr_service.dart';
 import '../../core/ocr/searchable_pdf.dart';
-import '../../core/pdf/pdf_tools.dart' show InsertPdf, insertPages, isBlankJpeg;
+import '../../core/pdf/pdf_tools.dart' show InsertPdf, insertPages, isBlankImage;
 import '../../core/providers.dart';
 import '../../core/scanner/business_card.dart';
 import '../../core/scanner/scan_processing.dart';
@@ -83,8 +83,10 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
     final processed = <({Uint8List jpeg, int width, int height})>[];
     for (final pg in pages) {
       progress.report(step++, total);
-      final r = await processScan(await File(pg.photoPath).readAsBytes(), pg.edit, maxLongEdge: longEdge);
-      if (_removeBlank && pages.length > 1 && await isBlankJpeg(r.jpeg)) continue;
+      final photo = await File(pg.photoPath).readAsBytes();
+      // Empty pages are judged on the processed page before it is encoded (no second decode, round 8 #33).
+      final r = _removeBlank && pages.length > 1 ? await processScanUnlessBlank(photo, pg.edit, isBlankImage, maxLongEdge: longEdge) : await processScan(photo, pg.edit, maxLongEdge: longEdge);
+      if (r == null) continue;
       processed.add(r);
     }
     if (processed.isEmpty) throw const PdfNovaFailure(FailureKind.noTextFound, detail: 'all blank');

@@ -186,22 +186,28 @@ Uint8List chromaFromRgb(Uint8List rgb, int w, int h) {
   return c;
 }
 
+/// 3 × 3 mean over the pixels inside the image (fewer at the border), as row sums then column sums: the same values
+/// as the 9-tap loop it replaced at a third of the reads (round 8 #33).
 Uint8List _boxBlur(Uint8List src, int w, int h) {
+  final row = Uint16List(w * h);
+  for (var y = 0; y < h; y++) {
+    final o = y * w;
+    for (var x = 0; x < w; x++) {
+      var s = src[o + x];
+      if (x > 0) s += src[o + x - 1];
+      if (x + 1 < w) s += src[o + x + 1];
+      row[o + x] = s;
+    }
+  }
   final out = Uint8List(w * h);
   for (var y = 0; y < h; y++) {
+    final ny = 1 + (y > 0 ? 1 : 0) + (y + 1 < h ? 1 : 0);
     for (var x = 0; x < w; x++) {
-      var s = 0, n = 0;
-      for (var dy = -1; dy <= 1; dy++) {
-        final yy = y + dy;
-        if (yy < 0 || yy >= h) continue;
-        for (var dx = -1; dx <= 1; dx++) {
-          final xx = x + dx;
-          if (xx < 0 || xx >= w) continue;
-          s += src[yy * w + xx];
-          n++;
-        }
-      }
-      out[y * w + x] = s ~/ n;
+      final i = y * w + x;
+      var s = row[i];
+      if (y > 0) s += row[i - w];
+      if (y + 1 < h) s += row[i + w];
+      out[i] = s ~/ (ny * (1 + (x > 0 ? 1 : 0) + (x + 1 < w ? 1 : 0)));
     }
   }
   return out;
@@ -1568,6 +1574,21 @@ class _EdgeProbe {
     return (g[i] * (1 - fx) + g[i + 1] * fx) * (1 - fy) + (g[i + w] * (1 - fx) + g[i + w + 1] * fx) * fy;
   }
 
+  /// The second-smallest (or [largest]) of [v]: sorted [v] at 1 (or length − 2), without sorting.
+  static double _second(List<double> v, {bool largest = false}) {
+    var a = double.infinity, b = double.infinity;
+    for (final x in v) {
+      final k = largest ? -x : x;
+      if (k < a) {
+        b = a;
+        a = k;
+      } else if (k < b) {
+        b = k;
+      }
+    }
+    return largest ? -b : b;
+  }
+
   /// Offset along the outward normal (nx, ny) from (sx, sy), within ±[reach] px, of the page edge, and the step
   /// there; null without clear evidence. A page edge separates two even regions: of 7 pixels just inside, the
   /// second-darkest is still brighter than the second-brightest of 7 just outside. One stray pixel (noise, wood
@@ -1584,11 +1605,8 @@ class _EdgeProbe {
         _rin[o - 2] = at(ex - nx * o, ey - ny * o, r);
         _rout[o - 2] = at(ex + nx * o, ey + ny * o, r);
       }
-      _in.sort();
-      _out.sort();
-      _rin.sort();
-      _rout.sort();
-      final step = math.max(_in[1] - _out[5], _rin[1] - _rout[5]);
+      // Second-darkest inside minus second-brightest outside (selected, no longer four sorts per position, #33).
+      final step = math.max(_second(_in) - _second(_out, largest: true), _second(_rin) - _second(_rout, largest: true));
       if (step > best + .5) {
         (best, from, to) = (step, d, d);
       } else if (step >= best - .5 && d == to + 1) {
@@ -1721,29 +1739,32 @@ PageOutline refineOutline(Uint8List gray, int w, int h, Quad q, {DetectOptions o
         curves[s] = null;
       }
     }
-    if (pass < 4) {
-      // Corners where the curves meet (first order: each corner takes the two offsets that end there). Ends within
-      // 0.6 % of the line are the cubic's extrapolation noise (the corner pass placed those corners): not moved.
-      final ends = [for (var s = 0; s < 4; s++) math.max(off(s, 0).abs(), off(s, 1).abs()) >= .006];
+    // Corners where the curves meet (first order: each corner takes the two offsets that end there). Ends within
+    // 0.6 % of the line are the cubic's extrapolation noise (the corner pass placed those corners): not moved.
+    final ends = [for (var s = 0; s < 4; s++) math.max(off(s, 0).abs(), off(s, 1).abs()) >= .006];
+    if (pass < 4 && ends.contains(true)) {
       double end(int side, double t) => ends[side] ? off(side, t) : 0;
       final moved = Quad(hm.map(end(3, 0), end(0, 0)), hm.map(1 + end(1, 0), end(0, 1)), hm.map(1 + end(1, 1), 1 + end(2, 1)), hm.map(end(3, 1), 1 + end(2, 0)));
       if (!moved.isConvex || moved.maxCornerDistance(quad) > .02) break;
       quad = moved;
-    } else {
-      // Offsets from the straight sides, 0 at the corners; negligible curvature counts as straight.
-      final b = List<double>.filled(4 * bendSamples, 0);
-      var any = false;
-      for (var s = 0; s < 4; s++) {
-        final o0 = off(s, 0), o1 = off(s, 1);
-        for (var k = 0; k < bendSamples; k++) {
-          final t = k / (bendSamples - 1);
-          final v = (off(s, t) - (o0 + (o1 - o0) * t)).clamp(-.06, .06);
-          b[s * bendSamples + k] = v;
-          if (v.abs() > .0015) any = true;
-        }
-      }
-      bend = any ? b : null;
+      continue;
     }
+    // Last pass, or no corner moves (the passes left would measure these same curves again: a flat page used to
+    // probe its sides five times, round 8 #33). Offsets from the straight sides, 0 at the corners; negligible
+    // curvature counts as straight.
+    final b = List<double>.filled(4 * bendSamples, 0);
+    var any = false;
+    for (var s = 0; s < 4; s++) {
+      final o0 = off(s, 0), o1 = off(s, 1);
+      for (var k = 0; k < bendSamples; k++) {
+        final t = k / (bendSamples - 1);
+        final v = (off(s, t) - (o0 + (o1 - o0) * t)).clamp(-.06, .06);
+        b[s * bendSamples + k] = v;
+        if (v.abs() > .0015) any = true;
+      }
+    }
+    bend = any ? b : null;
+    break;
   }
   return PageOutline(quad, bend);
 }

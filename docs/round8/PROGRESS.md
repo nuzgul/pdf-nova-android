@@ -10,7 +10,7 @@ Quick wins (done first because usage is nearly out):
 
 P0 shared UX: [~] 1 canvas  [~] 2 fullscreen  [x] 3 floating navigator  [~] 4 hints  [x] 5 object controls  [~] 6 conditional Save
 P0 critical: [x] 7 style preservation  [x] 8 grouping  [x] 9 duplicate text (Q5)  [x] 10 Read Aloud (Q4)  [x] 11 true redaction
-             [~] 12 scan quality/perf/background (#26/#27 done)
+             [~] 12 scan quality/perf/background (#26/#27/#28/#33 done)
 P1: [x] Sign  [~] Scan review  [x] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [x] notification
 Monetisation: [x] banner slots [~] 15 s + 3 docs [x] 2-ad AI gate [~] Pro (all AI, no ads; purchase/server check open)
@@ -139,3 +139,12 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   full resolution only on export. Debug stage images only when the corners move (each tick wrote seven 1600-px PNGs).
   Tests: scan_adjust_test (slow drags: 1 preview run, matrix = edit; fails on the old per-tick key) + scan_processing
   (export = untoned page through the matrix, ±1).
+- #33 scanner profile (scan_perf_test "capture → PDF stage profile": 12 MP photo, host JIT, median of 3) and proven waste removed,
+  every output unchanged (all 33 benchmark images byte-identical before/after; shrinkAverage = copyResize bit for bit, tested):
+  package:image's Color-object resize -> byte-level box average (shrinkAverage); edge refinement sorted 7 values 4x per probed
+  position (-> selection), blurred its 3 MP planes with a 9-tap loop (-> separable) and probed a flat page's sides 5x (-> stops
+  when no corner moves); illumination grid filters boxed every tap (num.clamp + a min/max tear-off) and inpainted radii that
+  had nothing left to fill; batch/duplex export encoded each page, then decoded the JPEG again for the blank check (-> judged
+  in memory, processScanUnlessBlank). Before -> after: capture 3017 -> 2130 ms (resize 294 -> 166, refine 1063 -> 456),
+  review preview 1264 -> 933, export 4452 -> 3446 (minify 492 -> 299, cleanup 1170 -> 702, blank check 389 -> 34);
+  benchmark suite 59 -> 42 s. Left: JPEG decode (≈ 0.95 s per 12 MP decode, package:image) at capture and again at export.

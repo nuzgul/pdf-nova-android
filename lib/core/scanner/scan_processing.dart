@@ -78,15 +78,61 @@ img.Image decodeUpright(Uint8List bytes) {
 /// EXIF orientation applied (bakeOrientation copies the whole image even when there is nothing to turn).
 img.Image _upright(img.Image im) => (im.exif.imageIfd.orientation ?? 1) == 1 ? im : img.bakeOrientation(im);
 
+/// img.copyResize(src, width, height, interpolation: average), bit for bit, read straight from the bytes of an
+/// 8-bit grey or RGB image: package:image fetches every source pixel through a Color object, ≈ 0.3–0.5 s for a
+/// 12 MP photo (round 8 #33). Anything else (palette, alpha, 16-bit, an EXIF turn still to apply) goes to
+/// copyResize itself.
+img.Image shrinkAverage(img.Image src, {int? width, int? height}) {
+  final ch = src.numChannels;
+  if (src.hasPalette || src.format != img.Format.uint8 || (ch != 1 && ch != 3) || src.numFrames > 1 || (src.exif.imageIfd.orientation ?? 1) != 1) {
+    return img.copyResize(src, width: width, height: height, interpolation: img.Interpolation.average);
+  }
+  final h = height == null || height <= 0 ? (width! * (src.height / src.width)).round() : height;
+  final w = width == null || width <= 0 ? (h * (src.width / src.height)).round() : width;
+  if (w == src.width && h == src.height) return src.clone();
+  final dst = img.Image.fromResized(src, width: w, height: h, noAnimation: true);
+  final s = src.toUint8List(), d = dst.toUint8List(), sw = src.width, dy = src.height / h, dx = sw / w;
+  // The same boxes as copyResize: [floor(x·dx), floor((x+1)·dx)), at least one pixel.
+  final x1s = Int32List(w), x2s = Int32List(w);
+  for (var x = 0; x < w; x++) {
+    x1s[x] = (x * dx).toInt();
+    x2s[x] = math.max(((x + 1) * dx).toInt(), x1s[x] + 1);
+  }
+  final cols = Int32List(sw * ch); // per source column, the sum over the box's rows
+  var o = 0;
+  for (var y = 0; y < h; y++) {
+    final y1 = (y * dy).toInt(), y2 = math.max(((y + 1) * dy).toInt(), y1 + 1);
+    cols.fillRange(0, cols.length, 0);
+    for (var sy = y1; sy < y2; sy++) {
+      final row = sy * sw * ch;
+      for (var i = 0; i < cols.length; i++) {
+        cols[i] += s[row + i];
+      }
+    }
+    for (var x = 0; x < w; x++) {
+      final inv = 1.0 / ((y2 - y1) * (x2s[x] - x1s[x]));
+      for (var c = 0; c < ch; c++) {
+        var sum = 0;
+        for (var sx = x1s[x]; sx < x2s[x]; sx++) {
+          sum += cols[sx * ch + c];
+        }
+        d[o++] = (sum * inv).toInt();
+      }
+    }
+  }
+  return dst;
+}
+
 /// What [preparePhoto] found for a captured or imported photo.
 class PreparedPhoto {
-  const PreparedPhoto(this.workJpeg, this.detection, {this.hint, this.raw, this.ranked = const [], this.log = ''});
+  const PreparedPhoto(this.workJpeg, this.detection, {this.hint, this.raw, this.ranked = const [], this.log = '', this.ms = const {}});
   final Uint8List workJpeg; // upright copy (long edge ≤ workEdge, no EXIF): the crop screen and previews use it
   final Detection? detection; // final page corners, normalised to the upright image (so valid for the original too); null = nothing found
   final Quad? hint; // live-camera outline mapped onto this photo
   final Quad? raw; // detector output before edge refinement
   final List<Detection> ranked; // the detector's top candidates with their per-term scores (debugging)
   final String log; // sizes, corners, candidates and timings, printed in debug builds
+  final Map<String, int> ms; // stage timings (decode, resize, detect, refine, encode), for the profile (scan_perf_test)
 }
 
 /// One pipeline for camera and gallery photos: decode, apply EXIF orientation, make an upright working copy,
@@ -121,26 +167,31 @@ Uint8List _luma(img.Image im) {
 
 PreparedPhoto _prepare(Uint8List bytes, DetectOptions options, Quad? hint, double? hintAspect, double hintConfidence, int workEdge, {required bool encode, String? debugDir}) {
   final sw = Stopwatch()..start();
+  final ms = <String, int>{};
+  final lap = _Laps(ms);
   final raw = img.decodeImage(bytes);
   if (raw == null) throw const FormatException('unsupported image');
+  lap('decode');
   final exif = raw.exif.imageIfd.orientation ?? 1;
   final upright = _upright(raw);
   final long = math.max(upright.width, upright.height);
   final work = long <= workEdge
       ? upright
       : upright.width >= upright.height
-      ? img.copyResize(upright, width: workEdge, interpolation: img.Interpolation.average)
-      : img.copyResize(upright, height: workEdge, interpolation: img.Interpolation.average);
+      ? shrinkAverage(upright, width: workEdge)
+      : shrinkAverage(upright, height: workEdge);
   work.exif = img.ExifData(); // orientation is baked in; location and camera metadata stay out of the copy
   final aspect = work.width / work.height;
   final mapped = hint == null ? null : mapBetweenStreams(Quad.ordered(hint.points), hintAspect ?? aspect, aspect);
+  lap('resize');
   final tDecode = sw.elapsedMilliseconds;
   // Detection on a small copy (the detector is tuned for a few hundred pixels), refinement at working size.
-  final small = work.width >= work.height ? img.copyResize(work, width: 560, interpolation: img.Interpolation.average) : img.copyResize(work, height: 560, interpolation: img.Interpolation.average);
+  final small = work.width >= work.height ? shrinkAverage(work, width: 560) : shrinkAverage(work, height: 560);
   final gray = _luma(small);
   final chroma = small.numChannels >= 3 && !small.hasPalette && small.format == img.Format.uint8 ? chromaFromRgb(small.getBytes(order: img.ChannelOrder.rgb), small.width, small.height) : null;
   final result = detectCandidates(gray, small.width, small.height, options: options, hint: mapped, hintConfidence: hintConfidence, chroma: chroma);
   final found = result.best;
+  lap('detect');
   final tDetect = sw.elapsedMilliseconds - tDecode;
   final workChroma = found != null && work.numChannels >= 3 && !work.hasPalette && work.format == img.Format.uint8
       ? chromaFromRgb(work.getBytes(order: img.ChannelOrder.rgb), work.width, work.height)
@@ -148,6 +199,7 @@ PreparedPhoto _prepare(Uint8List bytes, DetectOptions options, Quad? hint, doubl
   final outline = found == null ? null : refineOutline(_luma(work), work.width, work.height, Quad.ordered(found.quad.points), options: options, chroma: workChroma);
   final refined = outline == null ? null : found!.withOutline(outline.quad, outline.bend);
   final tRefine = sw.elapsedMilliseconds - tDecode - tDetect;
+  lap('refine');
   if (debugDir != null) _writeDetectionDebug(debugDir, small, gray, chroma, result, found, mapped);
   String px(Quad? q) => q == null ? '-' : q.points.map((p) => '(${(p.x * (upright.width - 1)).round()},${(p.y * (upright.height - 1)).round()})').join(' ');
   final log =
@@ -158,7 +210,9 @@ PreparedPhoto _prepare(Uint8List bytes, DetectOptions options, Quad? hint, doubl
       'detected ${found?.quad ?? '-'} score ${found?.confidence.toStringAsFixed(2) ?? '-'} (min ${options.minScore})\n'
       'refined ${refined?.quad ?? '-'} = full-res px ${px(refined?.quad)}, sides bend ${refined?.bend == null ? 'no' : 'max ${(refined!.bend!.map((v) => v.abs()).reduce(math.max) * 100).toStringAsFixed(1)} %'}\n'
       'ms: decode $tDecode, detect $tDetect, refine $tRefine';
-  return PreparedPhoto(encode ? img.encodeJpg(work, quality: 90) : Uint8List(0), refined, hint: mapped, raw: found?.quad, ranked: result.ranked, log: log);
+  final jpeg = encode ? img.encodeJpg(work, quality: 90) : Uint8List(0);
+  lap('encode');
+  return PreparedPhoto(jpeg, refined, hint: mapped, raw: found?.quad, ranked: result.ranked, log: log, ms: ms);
 }
 
 /// 03_segmentation.png (flattened luma | edges | paperness | Otsu, side by side) and 04_detected_quad.png (the
@@ -227,6 +281,16 @@ Future<double> findGutter(Uint8List photo, Quad quad, List<double>? bend) => Iso
 Future<({Uint8List jpeg, int width, int height})> processScan(Uint8List original, ScanEdit e, {int maxLongEdge = 2339, int quality = 85}) =>
     Isolate.run(() => _process(original, e, maxLongEdge, quality));
 
+/// [processScan] for an export that drops empty pages (batch and double-sided scans): null when [blank] says the
+/// processed page is empty, judged on the page in memory before it is encoded (the export used to encode it, then
+/// decode the JPEG again to judge it: ≈ 0.4 s a page at 200 DPI, round 8 #33). [blank] must be a top-level
+/// function (it runs in the processing isolate).
+Future<({Uint8List jpeg, int width, int height})?> processScanUnlessBlank(Uint8List original, ScanEdit e, bool Function(img.Image page) blank, {int maxLongEdge = 2339, int quality = 85}) =>
+    Isolate.run(() {
+      final im = finishPage(warpPage(original, e, maxLongEdge), e);
+      return blank(im) ? null : (jpeg: img.encodeJpg(im, quality: quality), width: im.width, height: im.height);
+    });
+
 /// Debug builds only: one page's stages in [dir] (01 original, 02 upright, 03 detected quad, 05 warped,
 /// 06 illumination corrected, 07 final), to see exactly where a scan goes wrong. Quads on 03: yellow = live
 /// outline, red = detector, green = corners used.
@@ -289,18 +353,36 @@ Future<void> writeScanDebugImages(String dir, Uint8List original, Uint8List work
 
 /// The page as photographed: decoded, upright, warped by [e]'s outline and turned, before any enhancement
 /// (8-bit RGB, or 1-channel for a grey photo). Long edge ≤ [maxLongEdge].
-img.Image warpPage(Uint8List original, ScanEdit e, int maxLongEdge) {
+/// [timings] (profiling, scan_perf_test) gets the ms of each stage.
+img.Image warpPage(Uint8List original, ScanEdit e, int maxLongEdge, {Map<String, int>? timings}) {
+  final lap = _Laps(timings);
   var im = decodeUpright(original);
   // 8-bit RGB from here on (gallery PNGs can be RGBA, 16-bit or palette).
   if (im.numChannels == 4 || im.hasPalette || im.format != img.Format.uint8) im = im.convert(format: img.Format.uint8, numChannels: 3);
-  im = _warp(im, e.quad, e.bend, maxLongEdge);
+  lap('decode');
+  im = _warp(im, e.quad, e.bend, maxLongEdge, lap);
   if (e.turns % 4 != 0) im = img.copyRotate(im, angle: 90 * (e.turns % 4));
+  lap('rotate');
   return im;
 }
 
+/// Stage timer for [warpPage] / [finishPage]: each call adds the ms since the previous one under its name.
+class _Laps {
+  _Laps(this.out);
+  final Map<String, int>? out;
+  final _sw = Stopwatch()..start();
+  void call(String stage) {
+    if (out == null) return;
+    out![stage] = (out![stage] ?? 0) + _sw.elapsedMilliseconds;
+    _sw.reset();
+  }
+}
+
 /// Illumination → filter → text sharpening → brightness / contrast on a warped page ([warpPage]), in place.
-img.Image finishPage(img.Image im, ScanEdit e) {
+img.Image finishPage(img.Image im, ScanEdit e, {Map<String, int>? timings}) {
+  final lap = _Laps(timings);
   final noise = e.filter == ScanFilter.original ? null : _flatten(im, local: e.cleanup);
+  lap('cleanup');
   var amount = 0.0; // text sharpening
   switch (e.filter) {
     case ScanFilter.original:
@@ -323,10 +405,13 @@ img.Image finishPage(img.Image im, ScanEdit e) {
       im = img.grayscale(im);
       _adaptiveThreshold(im);
   }
+  lap('filter');
   if (e.sharpen && e.sharpenable) _sharpenText(im, noise, amount);
+  lap('sharpen');
   // Last, so the review preview can show it live as a colour matrix ([ScanEdit.toneMatrix]) over a page processed
   // without it. (The sharpening is clamped to each pixel's neighbourhood, which a monotonic tone map keeps.)
   _toneAdjust(im, e.brightness, e.contrast);
+  lap('tone');
   return im;
 }
 
@@ -350,7 +435,7 @@ void _toneAdjust(img.Image im, double brightness, double contrast) {
 /// longest left/right side when no estimate), at the resolution of the longest side, capped at [maxLongEdge].
 /// A small inset (0.2 % of the short side, 2–6 px) drops the seam where paper meets background, [_trimEdges]
 /// removes any strip of background that is left, and [whitenEdgeGaps] paints thin leftovers at the border white.
-img.Image _warp(img.Image im, Quad q, List<double>? bend, int maxLongEdge) {
+img.Image _warp(img.Image im, Quad q, List<double>? bend, int maxLongEdge, [_Laps? lap]) {
   var out = im;
   if (q.maxCornerDistance(Quad.full) >= .002 || bend != null) {
     final ch = im.numChannels.clamp(1, 3);
@@ -374,8 +459,9 @@ img.Image _warp(img.Image im, Quad q, List<double>? bend, int maxLongEdge) {
     // the homography is the same on the smaller photo.
     final minify = math.max(sidesW / w, sidesH / h);
     final photo = minify > 1.5
-        ? img.copyResize(im, width: math.max(16, (im.width * 1.3 / minify).round()), height: math.max(16, (im.height * 1.3 / minify).round()), interpolation: img.Interpolation.average)
+        ? shrinkAverage(im, width: math.max(16, (im.width * 1.3 / minify).round()), height: math.max(16, (im.height * 1.3 / minify).round()))
         : im;
+    lap?.call('minify');
     final sw = photo.width, sh = photo.height;
     final hm = Homography.of(q);
     final order = ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb;
@@ -407,13 +493,16 @@ img.Image _warp(img.Image im, Quad q, List<double>? bend, int maxLongEdge) {
         }
       }
     }
-    return whitenEdgeGaps(_trimEdges(img.Image.fromBytes(width: w, height: h, bytes: dst.buffer, numChannels: ch, order: order)));
+    lap?.call('warp');
+    final out = whitenEdgeGaps(_trimEdges(img.Image.fromBytes(width: w, height: h, bytes: dst.buffer, numChannels: ch, order: order)));
+    lap?.call('edges');
+    return out;
   }
   final long = math.max(out.width, out.height);
   if (long > maxLongEdge) {
     out = out.width >= out.height
-        ? img.copyResize(out, width: maxLongEdge, interpolation: img.Interpolation.average)
-        : img.copyResize(out, height: maxLongEdge, interpolation: img.Interpolation.average);
+        ? shrinkAverage(out, width: maxLongEdge)
+        : shrinkAverage(out, height: maxLongEdge);
   }
   return out;
 }
@@ -903,6 +992,8 @@ Float32List _inpaint(Float32List v, Float32List wgt, int w, int h, double fallba
     l[p] = v[p] * wgt[p];
   }
   for (final r in const [1, 2, 4, 8, 16]) {
+    // Every cell known: the larger radii would change nothing (a text page is usually done after one or two).
+    if (!wt.any((v) => v < .5)) break;
     final lb = _box(l, w, h, r), wb = _box(wt, w, h, r);
     for (var p = 0; p < n; p++) {
       if (wt[p] < .5) {
@@ -920,21 +1011,23 @@ Float32List _inpaint(Float32List v, Float32List wgt, int w, int h, double fallba
 /// Separable (2r+1)² maximum (or [min]imum) on a [w]×[h] grid (edges replicated).
 Float32List _extreme(Float32List a, int w, int h, int r, {bool min = false}) {
   final t = Float32List(a.length), o = Float32List(a.length);
-  final pick = min ? math.min<double> : math.max<double>;
   for (var y = 0; y < h; y++) {
+    final row = y * w;
     for (var x = 0; x < w; x++) {
-      var v = a[y * w + x];
+      var v = a[row + x];
       for (var d = -r; d <= r; d++) {
-        v = pick(v, a[y * w + (x + d).clamp(0, w - 1)]);
+        final u = a[row + _at(x + d, w)];
+        if (min ? u < v : u > v) v = u;
       }
-      t[y * w + x] = v;
+      t[row + x] = v;
     }
   }
   for (var y = 0; y < h; y++) {
     for (var x = 0; x < w; x++) {
       var v = t[y * w + x];
       for (var d = -r; d <= r; d++) {
-        v = pick(v, t[(y + d).clamp(0, h - 1) * w + x]);
+        final u = t[_at(y + d, h) * w + x];
+        if (min ? u < v : u > v) v = u;
       }
       o[y * w + x] = v;
     }
@@ -947,25 +1040,30 @@ Float32List _box(Float32List a, int w, int h, int r) {
   final t = Float32List(a.length), o = Float32List(a.length);
   final k = 2 * r + 1;
   for (var y = 0; y < h; y++) {
+    final row = y * w;
     for (var x = 0; x < w; x++) {
       var acc = 0.0;
       for (var d = -r; d <= r; d++) {
-        acc += a[y * w + (x + d).clamp(0, w - 1)];
+        acc += a[row + _at(x + d, w)];
       }
-      t[y * w + x] = acc / k;
+      t[row + x] = acc / k;
     }
   }
   for (var y = 0; y < h; y++) {
     for (var x = 0; x < w; x++) {
       var acc = 0.0;
       for (var d = -r; d <= r; d++) {
-        acc += t[(y + d).clamp(0, h - 1) * w + x];
+        acc += t[_at(y + d, h) * w + x];
       }
       o[y * w + x] = acc / k;
     }
   }
   return o;
 }
+
+/// [i] clamped to 0..[n] − 1: the grid filters' edge replication. (They used num.clamp and a function-valued
+/// min / max per tap, boxed numbers in the hottest loops of the illumination stage: round 8 #33.)
+int _at(int i, int n) => i < 0 ? 0 : (i >= n ? n - 1 : i);
 
 double _p95(Float32List v) {
   if (v.isEmpty) return 0;

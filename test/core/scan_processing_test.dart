@@ -258,6 +258,22 @@ void main() {
     expect(worst, lessThanOrEqualTo(1));
   });
 
+  test('shrinkAverage = copyResize(average) bit for bit (RGB and grey, odd sizes, one or both sides given, upscaling)', () {
+    final rnd = math.Random(3);
+    for (final ch in [3, 1]) {
+      final src = img.Image(width: 997, height: 731, numChannels: ch);
+      final b = src.toUint8List();
+      for (var i = 0; i < b.length; i++) {
+        b[i] = rnd.nextInt(256);
+      }
+      for (final (w, h) in [(200, null), (null, 560), (412, 309), (997, 731), (1300, 900)]) {
+        final a = shrinkAverage(src, width: w, height: h), e = img.copyResize(src, width: w, height: h, interpolation: img.Interpolation.average);
+        expect((a.width, a.height), (e.width, e.height));
+        expect(a.toUint8List(), e.toUint8List(), reason: '$ch channels → $w × $h');
+      }
+    }
+  });
+
   test('B&W output is binary', () async {
     final r = await processScan(photo(), const ScanEdit(filter: ScanFilter.bw), maxLongEdge: 400, quality: 100);
     final im = img.decodeJpg(r.jpeg)!;
