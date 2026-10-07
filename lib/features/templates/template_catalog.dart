@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 
-/// Create PDF: ten document categories, each in six designed styles (60 templates). Classic and Minimal are free
-/// in every category; the other four styles are Pro. A template is data (fields + sample content) rendered by
-/// template_pdf.dart; the editor only changes field values, never the layout.
+/// Create PDF: ten document categories, each in ten designed styles (100 templates). Classic, Minimal and Slate are
+/// free in every category; the other seven are Pro. Atelier, Meridian and Folio are the premium layouts (hanging
+/// headings, corporate info strip, two-column rail; all with a running footer and page numbers). A template is data
+/// (fields + sample content) rendered by template_pdf.dart; the editor only changes field values, never the layout.
 enum TemplateCategory { cv, business, invoice, letter, planner, report, forms, education, personal, checklist }
 
-enum TemplateStyle { classic, minimal, modern, executive, elegant, bold }
+enum TemplateStyle { classic, minimal, modern, executive, elegant, bold, slate, atelier, meridian, folio }
 
-const freeTemplateStyles = {TemplateStyle.classic, TemplateStyle.minimal};
+const freeTemplateStyles = {TemplateStyle.classic, TemplateStyle.minimal, TemplateStyle.slate};
 
 /// One line · paragraphs · one entry per line · rows of "Description | Qty | Price" (or "Label | Value").
 enum FieldKind { line, text, list, rows }
@@ -29,7 +30,7 @@ class DocTemplate {
   bool get pro => !freeTemplateStyles.contains(style);
   List<TemplateField> get fields => templateFields[category]!;
 
-  /// Accent colour: each style has a small palette, varied by category so the 60 templates don't look alike.
+  /// Accent colour: each style has a small palette, varied by category so the 100 templates don't look alike.
   int get accent {
     final p = _accents[style]!;
     return p[category.index % p.length];
@@ -43,6 +44,10 @@ const _accents = {
   TemplateStyle.executive: [0xFF111827, 0xFF1E293B, 0xFF1C1917],
   TemplateStyle.elegant: [0xFF6D2E46, 0xFF5B3A6B, 0xFF7A4B2A],
   TemplateStyle.bold: [0xFF7C3AED, 0xFFDB2777, 0xFF0F766E, 0xFF2563EB],
+  TemplateStyle.slate: [0xFF1D4ED8, 0xFF0F766E, 0xFF475569],
+  TemplateStyle.atelier: [0xFF9C4221, 0xFF1E4D5C, 0xFF6B4E16],
+  TemplateStyle.meridian: [0xFF0B2545, 0xFF0B3B2E, 0xFF2B1D3A], // dark header panels (highlight colours in template_pdf)
+  TemplateStyle.folio: [0xFF3730A3, 0xFF9F1239, 0xFF065F46, 0xFFB45309],
 };
 
 final List<DocTemplate> allTemplates = [
@@ -271,6 +276,10 @@ String templateStyleName(TemplateStyle s) => switch (s) {
   TemplateStyle.executive => 'Summit',
   TemplateStyle.elegant => 'Grace',
   TemplateStyle.bold => 'Pulse',
+  TemplateStyle.slate => 'Slate',
+  TemplateStyle.atelier => 'Atelier',
+  TemplateStyle.meridian => 'Meridian',
+  TemplateStyle.folio => 'Folio',
 };
 
 String templateName(AppLocalizations l, DocTemplate t) => '${templateCategoryName(l, t.category)} · ${templateStyleName(t.style)}';

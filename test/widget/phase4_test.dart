@@ -76,6 +76,23 @@ void main() {
     await closeScreen(t);
   });
 
+  testWidgets('Round 8 templates: new Pro layout locked until the Pro entitlement, new free one open to everyone', (t) async {
+    await pumpScreen(t, const TemplateEditorScreen(id: 'invoice.meridian'));
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Upgrade to Pro'), findsOneWidget);
+    await closeScreen(t);
+
+    await pumpScreen(t, const TemplateEditorScreen(id: 'invoice.meridian'), premium: true, size: const Size(412, 2400));
+    expect(find.text('Upgrade to Pro'), findsNothing);
+    expect(find.text('INV-2026-0042'), findsOneWidget);
+    await closeScreen(t);
+
+    await pumpScreen(t, const TemplateEditorScreen(id: 'cv.slate'), size: const Size(412, 2400));
+    expect(find.text('Upgrade to Pro'), findsNothing);
+    expect(find.text('Alex Morgan'), findsOneWidget);
+    await closeScreen(t);
+  });
+
   testWidgets('Settings: background choices only for Light; the choice is saved', (t) async {
     var db = await pumpScreen(t, const SettingsScreen(), size: const Size(412, 6000));
     expect(find.text('Background'), findsNothing, reason: 'System theme: no background choices');

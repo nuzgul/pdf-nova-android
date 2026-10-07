@@ -28,17 +28,22 @@ void main() {
     await pdfrxInitialize();
   });
 
-  test('catalog: 10 categories × 6 styles, at least one free template per category, sample for every field', () {
-    expect(allTemplates, hasLength(60));
+  test('catalog: 10 categories × 10 styles (3 free, 7 Pro); round 8 added 1 free + 3 Pro per category; sample for every field', () {
+    expect(allTemplates, hasLength(100));
     for (final c in TemplateCategory.values) {
       final inCat = allTemplates.where((t) => t.category == c).toList();
-      expect(inCat.length, greaterThanOrEqualTo(6), reason: '$c');
-      expect(inCat.where((t) => !t.pro), isNotEmpty, reason: '$c has a free template');
+      expect(inCat, hasLength(10), reason: '$c');
+      expect(inCat.where((t) => !t.pro), hasLength(3), reason: '$c free');
+      expect(inCat.where((t) => t.pro), hasLength(7), reason: '$c Pro');
+      final added = inCat.where((t) => t.style.index >= TemplateStyle.slate.index).toList();
+      expect(added.where((t) => !t.pro).map((t) => t.style), [TemplateStyle.slate], reason: '$c: one new free template');
+      expect(added.where((t) => t.pro).map((t) => t.style), [TemplateStyle.atelier, TemplateStyle.meridian, TemplateStyle.folio], reason: '$c: three new Pro templates');
       for (final f in templateFields[c]!) {
         expect(templateSamples[c]![f.key], isNotNull, reason: '$c.${f.key} sample');
       }
     }
-    expect({for (final t in allTemplates) t.id}, hasLength(60), reason: 'ids are unique');
+    expect({for (final t in allTemplates) t.id}, hasLength(100), reason: 'ids are unique');
+    expect({for (final s in TemplateStyle.values) templateStyleName(s)}, hasLength(TemplateStyle.values.length), reason: 'style names are unique');
     for (final l in AppLocalizations.supportedLocales.map(lookupAppLocalizations)) {
       for (final f in templateFields.values.expand((f) => f)) {
         expect(templateFieldLabel(l, f.key), isNot(f.key), reason: '${l.localeName} ${f.key}');
@@ -65,6 +70,49 @@ void main() {
       };
       expect(text, contains(title), reason: '${t.id} title');
       expect(text, contains(body), reason: '${t.id} body');
+    }
+  });
+
+  test('premium layouts (Atelier, Meridian, Folio): page-numbered footer, header facts, invoice total up front, proposal sign-off', () async {
+    final en = lookupAppLocalizations(const Locale('en'));
+    final labels = templateLabels(en, const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+    Future<String> text(TemplateCategory c, TemplateStyle s) async => (await _text(await renderTemplatePdf(DocTemplate(c, s), templateSamples[c]!, labels))).replaceAll(RegExp(r'\s+'), ' ');
+    for (final s in TemplateStyle.values) {
+      final premium = const {TemplateStyle.atelier, TemplateStyle.meridian, TemplateStyle.folio}.contains(s);
+      final invoice = await text(TemplateCategory.invoice, s);
+      expect(invoice.contains('1 / 1'), premium, reason: '$s footer page number');
+      if (!premium) continue;
+      // The facts are labelled, and the grand total also sits with them: printed twice.
+      expect(invoice, contains('INVOICE NUMBER INV-2026-0042'), reason: '$s');
+      expect(r'$6,048.00'.allMatches(invoice), hasLength(2), reason: '$s total in the header facts and the total panel');
+      final proposal = await text(TemplateCategory.business, s);
+      expect(proposal, contains('Signature / Date'), reason: '$s acceptance block');
+      expect(proposal, contains('PREPARED FOR'), reason: '$s');
+      final letter = await text(TemplateCategory.letter, s);
+      expect('October 24, 2026'.allMatches(letter), hasLength(1), reason: '$s letter date printed once');
+    }
+  });
+
+  test('every template holds long content (page breaks inside sections and columns, premium footer counts pages); new ones render in Arabic', () async {
+    final en = lookupAppLocalizations(const Locale('en'));
+    final ar = lookupAppLocalizations(const Locale('ar'));
+    const added = {TemplateStyle.slate, TemplateStyle.atelier, TemplateStyle.meridian, TemplateStyle.folio};
+    for (final c in TemplateCategory.values) {
+      // Every multi-line field repeated 10 times (30 line items, 20 jobs, 70 checklist rows…).
+      final long = {
+        for (final e in templateSamples[c]!.entries) e.key: e.value.contains('\n') ? List.filled(10, e.value).join(e.value.contains('|') ? '\n' : '\n\n') : e.value,
+      };
+      for (final s in TemplateStyle.values) {
+        final doc = await PdfDocument.openData(await renderTemplatePdf(DocTemplate(c, s), long, templateLabels(en, const [])));
+        final pages = doc.pages.length;
+        final last = (await doc.pages.last.loadText())?.fullText ?? '';
+        await doc.dispose();
+        expect(pages, greaterThan(1), reason: '$c.$s');
+        if (!added.contains(s)) continue;
+        if (s != TemplateStyle.slate) expect(last, contains('$pages / $pages'), reason: '$c.$s footer');
+        final rtl = await renderTemplatePdf(DocTemplate(c, s), templateSamples[c]!, templateLabels(ar, const []), rtl: true);
+        expect(await _text(rtl), matches(RegExp('[؀-ۿﭐ-﷿ﹰ-﻿]')), reason: '$c.$s Arabic headings');
+      }
     }
   });
 

@@ -14,7 +14,7 @@ P0 critical: [~] 7 style preservation  [x] 8 grouping  [x] 9 duplicate text (Q5)
 P1: [~] Sign  [~] Scan review  [~] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [x] notification
 Monetisation: [x] banner slots [~] 15 s + 3 docs [x] 2-ad AI gate [~] Pro (all AI, no ads; purchase/server check open)
-P2: [ ] templates [ ] import [ ] object cleanup / AI scan
+P2: [x] templates (#62) [ ] import [ ] object cleanup / AI scan
 QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
 
 ## Log
@@ -87,3 +87,10 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
   cover = line box. Limits: lines only (no paragraphs); a letter-spaced heading is rewritten without its tracking.
   Tests: editor_e2e grouping (reopened: new line once, old words gone, font/size/colour/baseline kept, delete/move hit
   every word), inspector line test + preview drag test (fail on old code); editor suites 90/90, analyze clean.
+- #62 templates: +1 free (Slate) +3 Pro per category (100 templates, 3 free / 7 Pro each). Pro = new layouts, not recolours:
+  Atelier (hanging headings, serif display + small caps), Meridian (dark panel + full-width info strip, zebra rows),
+  Folio (two-column rail with facts / side fields, numbered sections); all three: labelled header facts, invoice total up
+  front + total panel, proposal sign-off block, running footer with page / pages. Gate = t.pro + isPremiumProvider (as
+  before). Also fixed: long pricing tables / modern+executive CVs threw 'more than 20 pages' (sections + table rows now
+  break across pages; the 60 old templates are pixel-identical on sample content). Tests: templates_test 6/6 (counts per
+  category, every template text layer, premium facts/footer, 10x content in all 100 + Arabic for new), phase4 +1 gating.
