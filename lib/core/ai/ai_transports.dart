@@ -76,11 +76,11 @@ enum DevAiVendor { anthropic, openai, gemini }
 /// ⚠ DEVELOPMENT ONLY — INSECURE FOR PRODUCTION. Calls a model vendor directly with a key passed at build time:
 ///   flutter run --dart-define=PDFNOVA_DEV_AI_PROVIDER=anthropic --dart-define=PDFNOVA_DEV_AI_KEY=…
 /// Anything compiled into an APK can be extracted, so release builds ignore these defines entirely
-/// ([DevAiConfig] is a compile-time constant that is empty when kReleaseMode is true).
+/// ([DevAiConfig] is a compile-time constant that is empty outside debug builds: profile builds are release-like and must not carry it).
 abstract final class DevAiConfig {
-  static const key = kReleaseMode ? '' : String.fromEnvironment('PDFNOVA_DEV_AI_KEY');
-  static const _vendor = kReleaseMode ? '' : String.fromEnvironment('PDFNOVA_DEV_AI_PROVIDER', defaultValue: 'anthropic');
-  static const _model = kReleaseMode ? '' : String.fromEnvironment('PDFNOVA_DEV_AI_MODEL');
+  static const key = !kDebugMode ? '' : String.fromEnvironment('PDFNOVA_DEV_AI_KEY');
+  static const _vendor = !kDebugMode ? '' : String.fromEnvironment('PDFNOVA_DEV_AI_PROVIDER', defaultValue: 'anthropic');
+  static const _model = !kDebugMode ? '' : String.fromEnvironment('PDFNOVA_DEV_AI_MODEL');
 
   static DevAiVendor get vendor => DevAiVendor.values.asNameMap()[_vendor] ?? DevAiVendor.anthropic;
   static String get model => _model.isNotEmpty
@@ -90,7 +90,7 @@ abstract final class DevAiConfig {
           DevAiVendor.openai => 'gpt-4.1-mini',
           DevAiVendor.gemini => 'gemini-2.5-flash',
         };
-  static bool get enabled => !kReleaseMode && key.isNotEmpty;
+  static bool get enabled => kDebugMode && key.isNotEmpty;
 }
 
 class DirectDevTransport implements AiTransport {

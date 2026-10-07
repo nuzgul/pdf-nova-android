@@ -76,3 +76,6 @@ android/build/
 
 # snapshot dev tool output
 test/tool/snap_*.png
+
+# Firebase project values for --dart-define-from-file (public identifiers; kept local, see docs/HANDOFF.md)
+config/firebase_*.json

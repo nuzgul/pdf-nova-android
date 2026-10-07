@@ -1,6 +1,6 @@
 # PDF NOVA — handoff (living document, newest state first)
 
-Updated: 2026-10-03 (round 6 start). Keep this file current before every long pause or context compaction.
+Updated: 2026-10-07 (round 6 finished; Firebase project created). Keep this file current before every long pause or context compaction.
 
 ## Where things are
 - Project: `F:\claude\paperly` (folder keeps its old name until the very end; moving it breaks running sessions).
@@ -23,7 +23,8 @@ flutter build apk --release --flavor qa --target-platform android-arm64 --split-
   --dart-define=PDFNOVA_API_BASE_URL=https://pdf-nova-api.paperly-api-worker.workers.dev --dart-define=PDFNOVA_AI_MAX_CHARS=9000 \
   --dart-define=PDFNOVA_ADMOB_REWARDED_ID=ca-app-pub-3940256099942544/5224354917 \
   --dart-define=PDFNOVA_ADMOB_INTERSTITIAL_ID=ca-app-pub-3940256099942544/1033173712 \
-  --dart-define=PDFNOVA_ADMOB_NATIVE_ID=ca-app-pub-3940256099942544/2247696110
+  --dart-define=PDFNOVA_ADMOB_NATIVE_ID=ca-app-pub-3940256099942544/2247696110 \
+  --dart-define-from-file=config/firebase_qa.json
 ```
 Copy `build/app/outputs/flutter-apk/app-qa-release.apk` → `dist/PDF-NOVA-1.0.0-qa-arm64.apk`. Delete
 `android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java` first if it mentions integration_test, and
@@ -42,7 +43,8 @@ never build while `flutter test` runs. Test ad unit ids only — never productio
     storage, tested with fakes/emulator only; every drive shows "Configuration required" until client ids exist.
   - Editable OCR (Edit Text only): device tests 3/3 on the emulator (en ~50 s/page, ar ~19 s/page).
 - Rename Paperly → PDF NOVA: done 2026-10-03 (see "Where things are").
-- Round 6 (completion + QA + performance, 27 items): IN PROGRESS — status per tool in `docs/TOOL_STATUS.md`.
+- Round 6 (completion + QA + performance, 27 items): FINISHED 2026-10-07 except owner-blocked items — `docs/round6/REPORT.md`,
+  `docs/round6/STATUS_REPORT.md` (done / failed / skipped), status per tool in `docs/TOOL_STATUS.md`.
 
 ## New logo + video intro (2026-10-05) — DONE
 - Logos from the owner's light/dark wordmarks (`tool/branding/pdfnova_logo_{light,dark}.webp`) via
@@ -81,11 +83,14 @@ never build while `flutter test` runs. Test ad unit ids only — never productio
 
 ## What the owner must provide (nothing below can be done from code)
 1. Physical Android phone over USB with USB debugging (the only QA so far is the x86_64 emulator).
-2. Firebase project: Android apps `com.pdfnova.app` + `com.pdfnova.app.qa` with both SHA-1s above; enable
-   Email/Password, Google, Microsoft (Azure client id + secret go ONLY into the Firebase console, redirect
-   `https://<project>.firebaseapp.com/__/auth/handler`). Build defines `PDFNOVA_FIREBASE_API_KEY / _APP_ID /
-   _PROJECT_ID / _SENDER_ID`, `PDFNOVA_GOOGLE_SERVER_CLIENT_ID`. Worker var `FIREBASE_PROJECT_ID` + D1
-   `account_schema.sql`.
+2. ~~Firebase project~~ DONE 2026-10-07: project **`pdf-nova-2e8ae`** (number 129242290074) in mobilenweb.innova@gmail.com,
+   Android apps `com.pdfnova.app` + `com.pdfnova.app.qa` with SHA-1 + SHA-256 of the upload AND debug keys, Email/Password
+   + Google sign-in enabled (Google Analytics was enabled by the owner at creation). Build values (public identifiers) in
+   git-ignored `config/firebase_qa.json` / `config/firebase_prod.json` (re-read them from Firebase console > Project settings
+   and Google Cloud > Credentials "Web client" if lost). Worker var `FIREBASE_PROJECT_ID` is in `backend/worker/wrangler.jsonc`
+   but NOT deployed yet (needs the owner's OK for `npx wrangler deploy`). D1 account schema already applied remotely.
+   Still open: Microsoft provider (needs an Entra app); the owner's Google account needs 2-step verification by
+   2026-10-08 or Firebase/Cloud console access stops.
 3. Google Drive: Drive API, OAuth consent screen + test users, Android OAuth clients for both package names/SHA-1s
    (`drive.readonly` is a restricted scope → Google verification/CASA for production; alternative
    `PDFNOVA_GOOGLE_DRIVE_SCOPE=file`).
@@ -100,17 +105,19 @@ never build while `flutter test` runs. Test ad unit ids only — never productio
    DOCX→PDF Arabic widths (~10 %)?
 
 ## ▶ When the owner says "proceed" (in ANY chat, including a new one)
-Round 6 is FINISHED as far as it can go without the owner (2026-10-07). Report: `docs/round6/REPORT.md` (17 points);
-tool table: `docs/TOOL_STATUS.md`; QA APK: `dist/PDF-NOVA-1.0.0-qa-arm64.apk` (built 2026-10-07 from 139f7c7+).
-What is left needs the owner — ask before doing any of it:
-1. `npx wrangler deploy` of the updated Worker (refused by the classifier in round 6: the owner must approve or run it).
-2. Credentials (full list in REPORT.md point 15): Firebase project (`PDFNOVA_FIREBASE_*`), Google server client id + SHA-1s,
-   Microsoft Entra app, Dropbox app key, Play service account for Pro, production AdMob ids (see the "ads" trigger).
-3. Physical-phone QA (spec item 26): every number this round comes from the host or the x86_64 emulator.
-4. Owner decisions: subset the Lato (hf) / Inter fonts (−1 MB; Inter loses Cyrillic/Greek/Vietnamese); full rewrite instead of
-   incremental update on page-design exports (150-page file grows 3.8 → 5.1 MB).
-Not done in round 6 (could be done without the owner): emulator runs of the other scanner poster scenes (host benchmark
-covers them, 12/12); a device "before" perf run; cold-start timing on a device build.
+Round 6 is FINISHED (2026-10-07): `docs/round6/REPORT.md` (17 points) and `docs/round6/STATUS_REPORT.md` (done / failed /
+skipped, checked by an independent reviewer). QA APK `dist/PDF-NOVA-1.0.0-qa-arm64.apk` now includes the Firebase defines.
+Waiting on the owner — ask before doing any of it:
+1. OK for `cd backend/worker && npx wrangler deploy` (round-6 Worker + FIREBASE_PROJECT_ID). Until then sign-in works
+   (Firebase direct) but /v1/account (Pro status, server part of delete account) and account-bound Vault Sync do not.
+2. 2-step verification on mobilenweb.innova@gmail.com before 2026-10-08 (Firebase / Google Cloud requirement).
+3. Google Drive (Drive API + OAuth consent screen: the owner did not want the API data policy accepted for him yet),
+   Microsoft Entra app (sign-in + OneDrive/SharePoint), Dropbox app key, Play service account, GROQ key, real AdMob ids.
+4. Physical-phone QA, including the first real sign-in (create an account, Google sign-in) on the new Firebase project.
+5. Decisions: Lato licence (the trimmed nova Lato italics still carry the reserved name "Lato": rename or ship unmodified
+   files before Play); Arabic OFL fonts download; full rewrite for page-design exports (150 pages: 3.8 → 5.1 MB).
+Could be done without the owner: emulator runs of the other scanner scenes, a device "before" perf run and cold start on
+a device build, profile the bottom dock blur, Android backup device_* excludes, TEST_REPORT device numbers.
 
 ## Round 6 execution log
 - Workflow r6-qa (run wf_8d94a8ef-68c, script in the session scratchpad r6/r6-qa.js): pool of 2 workers —
@@ -119,7 +126,7 @@ covers them, 12/12); a device "before" perf run; cold-start timing on a device b
   If cut off (usage limit): resume with resumeFromRunId; workers continue from their progress logs.
 - After it: merge TOOL_STATUS, apply requests_for_orchestrator, dart format, flutter analyze, full flutter test,
   QA APK (command above), 17-point report.
-- 2026-10-03 23:40 PAUSED by the owner. tools + accounts workers DONE; scan_ocr_ai (3/10 steps) and perf (0/10) were cut by the
+- (history) 2026-10-03 23:40 PAUSED by the owner, resumed and finished 2026-10-07 — tools + accounts workers DONE; scan_ocr_ai (3/10 steps) and perf (0/10) were cut by the
   usage limit — on "proceed": resume r6-qa with resumeFromRunId wf_8d94a8ef-68c (they continue from r6/<key>_progress.md).
   Also pending: deploy updated worker (wrangler deploy was refused by the classifier — ask the owner), merge TOOL_STATUS,
   full test, report. QA APK built untested at this state: dist/PDF-NOVA-1.0.0-qa-arm64.apk.

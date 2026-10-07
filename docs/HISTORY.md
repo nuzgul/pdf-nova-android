@@ -18,7 +18,7 @@ Engineering notes and every past gotcha: `docs/history/engineering-notes.md`.
 | 10-01 | Round 2: real Vault Sync (E2EE, Cloudflare D1), certificate signing, on-device translate, MP3 export. Round 3: one-time hints, editor selection bar. | docs/VAULT_SYNC.md, PROGRESS.md |
 | 10-02 → 10-03 | Round 4: scanner quality, PDF↔Office fidelity, keep original fonts when editing text. | HANDOFF.md "Rounds", docs/SCANNER_ARCHITECTURE.md, docs/CONVERSION_ARCHITECTURE.md |
 | 10-03 | Round 5 (24 items): crimson theme, surfaces + ambient motion, auto-scroll, real cloud drives (Google Drive/Dropbox/OneDrive), optional accounts (Firebase), Edit Text OCR fallback. Package/app id renamed to `pdf_nova` / `com.pdfnova.app`. | HANDOFF.md |
-| 10-03 | **Round 6** (completion + QA + performance, 27 items) — paused by the owner at 19:07 after a QA APK; resumed in a new chat 10-04. | `docs/round6/`, HANDOFF.md "When the owner says proceed" |
+| 10-03 | **Round 6** (completion + QA + performance, 27 items) — paused by the owner at 19:07 after a QA APK; finished 10-07 (report + status report; Firebase project pdf-nova-2e8ae created). | `docs/round6/`, HANDOFF.md "When the owner says proceed" |
 
 ## Owner preferences learned in chat (keep following them)
 - Don't rebuild the app or remove working features; Stitch screens are the design truth — don't add your own design ideas.

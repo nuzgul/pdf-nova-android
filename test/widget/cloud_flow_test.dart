@@ -61,8 +61,8 @@ Future<void> idle(WidgetTester t, [int rounds = 40, Finder? until]) async {
 void main() {
   testWidgets('Dropbox: browse → import → open; document menu → Save to cloud drive → Keep both → refresh → disconnect', (t) async {
     await loadRealFonts();
-    // Known layout defect outside this feature: the document menu's 44×52 thumbnail placeholder overflows by 5 px
-    // (PdfNovaThumbPlaceholder, lib/core/design_system/surfaces.dart; reported). Counted here, not fatal.
+    // The document menu's 44×52 thumbnail slot used to overflow the placeholder by 5 px (fixed 2026-10-07):
+    // overflows are counted here and must stay at 0.
     final reportError = FlutterError.onError;
     var thumbOverflows = 0;
     FlutterError.onError = (d) => d.exceptionAsString().contains('RenderFlex overflowed') ? thumbOverflows++ : reportError?.call(d);
@@ -106,7 +106,12 @@ void main() {
 
     // getTemporaryDirectory() for the download.
     final tmp = Directory.systemTemp.createTempSync('cloud_flow');
-    addTearDown(() => tmp.deleteSync(recursive: true));
+    // A thumbnail render still in flight at the end can hold a file open on Windows: cleanup is best effort.
+    addTearDown(() {
+      try {
+        tmp.deleteSync(recursive: true);
+      } on FileSystemException catch (_) {}
+    });
     t.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('plugins.flutter.io/path_provider'), (call) async => tmp.path);
     addTearDown(() => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('plugins.flutter.io/path_provider'), null));
 
@@ -215,6 +220,6 @@ void main() {
     expect(await t.runAsync(() => File(docs.single.path).exists()), isTrue);
     await closeScreen(t);
     FlutterError.onError = reportError;
-    debugPrint('[cloud_flow] thumbnail overflow reports: $thumbOverflows');
+    expect(thumbOverflows, 0, reason: 'the document menu thumbnail placeholder must not overflow');
   });
 }

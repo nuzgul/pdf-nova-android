@@ -454,19 +454,25 @@ class PdfNovaThumbPlaceholder extends StatelessWidget {
       height: height,
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
       decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.badge)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      // A Stack, not a Spacer in the Column: squeezed below its design size (the 44 × 52 slot of the document menu)
+      // the label overlaps the lines instead of overflowing; at the design size it sits exactly where it did.
+      child: Stack(
         children: [
-          Container(
-            height: 8,
-            decoration: BoxDecoration(color: a.withValues(alpha: .7), borderRadius: BorderRadius.circular(3)),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                height: 8,
+                decoration: BoxDecoration(color: a.withValues(alpha: .7), borderRadius: BorderRadius.circular(3)),
+              ),
+              line(.6),
+              line(.5),
+              line(.35),
+            ],
           ),
-          line(.6),
-          line(.5),
-          line(.35),
-          const Spacer(),
-          Align(
-            alignment: Alignment.centerRight,
+          Positioned(
+            right: 0,
+            bottom: 0,
             child: Text(label, style: PType.micro.copyWith(color: c.brand, fontSize: 9)),
           ),
         ],

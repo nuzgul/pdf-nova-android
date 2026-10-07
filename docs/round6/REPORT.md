@@ -1,6 +1,6 @@
 # Round 6 — final report (2026-10-07)
 
-Evidence for every line is in `docs/TOOL_STATUS.md` (125 rows) and the progress logs in `docs/round6/`. "Emulator" =
+Evidence for every line is in `docs/TOOL_STATUS.md` (120 data rows) and the progress logs in `docs/round6/`. "Emulator" =
 x86_64 Android emulator, API 35, software GPU. **No physical phone has been tested yet**, so nothing here is measured on a phone.
 
 1. **Previous unfinished tasks.** Round 5 and the PDF NOVA rename were finished and committed (9ed33f6). The four round-6 areas
@@ -94,3 +94,5 @@ x86_64 Android emulator, API 35, software GPU. **No physical phone has been test
     - Emulator: perf_test passed, large_pdf_test 2/2.
 17. **Final QA status.** The QA APK (`dist/PDF-NOVA-1.0.0-qa-arm64.apk`, QA Pro flavor, test ad ids) is built but has not been
     tested on a phone. Phone QA (spec item 26) is the next step and needs your phone over USB.
+
+**Corrections 2026-10-07:** an independent check found overstatements in this report (the viewer password sheet still looped on a wrong password; row count; APK units; "same testing" for Drive/OneDrive). They are corrected and the open items fixed or listed in `STATUS_REPORT.md`, which supersedes this file where they differ.

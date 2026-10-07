@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/design_system/design_system.dart';
+import '../../core/pdf/pdf_ops.dart' show passwordOnce;
 import '../../core/utilities/l10n_x.dart';
 
 /// Asks for a PDF password and verifies it with PDFium before returning it. The password lives only in
@@ -42,7 +43,8 @@ class _PasswordSheetState extends State<_PasswordSheet> {
     });
     PdfDocument? doc;
     try {
-      doc = await PdfDocument.openFile(widget.path, passwordProvider: () => pw, firstAttemptByEmptyPassword: false);
+      // passwordOnce: `() => pw` made pdfrx retry a wrong password forever (endless "checking" on Android).
+      doc = await PdfDocument.openFile(widget.path, passwordProvider: passwordOnce(pw), firstAttemptByEmptyPassword: false);
       if (mounted) Navigator.pop(context, pw);
     } on PdfPasswordException {
       if (mounted) setState(() => _error = context.l10n.errIncorrectPassword);

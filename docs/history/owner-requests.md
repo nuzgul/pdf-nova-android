@@ -13916,3 +13916,9 @@ Top-bar logo is wrong: use the exact supplied PNG wordmark (proportions kept, no
 (Home, Files, Tools, Settings, Edit PDF, OCR, Translate, Reading Mode, Sign, scanner, other tools). Launcher icon looks
 much smaller than Play Store's: remove excess padding, proper adaptive icon (circle/squircle/rounded, no clipping), remove
 old icon assets. dart format, analyze, test, rebuild, test on the real launcher.
+
+## 2026-10-07 03:15 — round 6 wrap-up
+"proceed" (continue round 6), "when hits 99% usage stop". Then: "give me rapport whats in phase 6 and what its done and
+whats fail or skipped; do the 4 point [font trimming]; explain 1 [wrangler deploy]; for 2 [credentials] firebase account
+already logged in chrome so use and create what u need". Terms: Firebase terms accepted for him; the Google API data
+policy (Drive consent screen) NOT accepted. He created the project himself with Google Analytics on ("keep it").

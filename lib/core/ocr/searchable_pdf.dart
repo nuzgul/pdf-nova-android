@@ -197,7 +197,7 @@ Future<void> verifySearchable(Uint8List pdf, List<PageOcr> pages, {String? passw
 
 /// The pages of [pages] (by index) whose recognised words the text layer of [pdf] does not give back, with why.
 Future<Map<int, String>> _unverified(Uint8List pdf, List<PageOcr> pages, {String? password}) async {
-  final doc = await PdfDocument.openData(pdf, passwordProvider: password == null ? null : () => password, firstAttemptByEmptyPassword: password == null);
+  final doc = await PdfDocument.openData(pdf, passwordProvider: passwordOnce(password), firstAttemptByEmptyPassword: password == null);
   final failed = <int, String>{};
   try {
     for (final po in pages.where((p) => !p.ocr.isEmpty)) {
@@ -227,7 +227,7 @@ Future<({Uint8List pdf, List<PageOcr> pages})> searchableLayer(String path, List
   if (bad.isEmpty) return (pdf: out, pages: recognised);
   // On a failing page, keep the words its layer does give back (the page's real text) and drop the rest (the
   // guesses: a stamp, a photo or handwriting read as words).
-  final doc = await PdfDocument.openData(out, passwordProvider: password == null ? null : () => password, firstAttemptByEmptyPassword: password == null);
+  final doc = await PdfDocument.openData(out, passwordProvider: passwordOnce(password), firstAttemptByEmptyPassword: password == null);
   final ok = <PageOcr>[];
   try {
     for (final po in recognised) {
