@@ -13,7 +13,7 @@ P0 critical: [ ] 7 style preservation  [ ] 8 grouping  [x] 9 duplicate text (Q5)
              [ ] 12 scan quality/perf/background
 P1: [~] Sign  [~] Scan review  [~] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [ ] notification
-Monetisation: [ ] banner slots [~] 15 s + 3 docs [x] 2-ad AI gate [~] Pro (all AI, no ads; purchase/server check open)
+Monetisation: [x] banner slots [~] 15 s + 3 docs [x] 2-ad AI gate [~] Pro (all AI, no ads; purchase/server check open)
 P2: [ ] templates [ ] import [ ] object cleanup / AI scan
 QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
 
@@ -64,3 +64,4 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
   (user-started, RewardEarned only; closed/unavailable = nothing sent, input kept); Pro no ads. Assistant cloud sends now gated (were
   unlimited). PRO pill only Ask PDF + AI Study; premium "2 ads each". ai_ad_gate_test 8/8. Limit: unlock not server-verified (needs SSV).
 - #5: ToolScaffold Done (no onDone) relaunches the same tool through launchTool(replace: true): the registry entry route + query, document tools pick a document first, the finished screen is replaced (pushReplacement) so Back goes where the tool was opened from; picker closed = leave the tool; safe-transition ad kept; scanner keeps its own onDone. tool_done_restart_test 3/3 (fail on old code); scaffold/monetization/routes tests 31/31.
+- #64: Free = reserved native ad slot (AdSlot, built once by the shell) above the tab bar on Home/Files/Tools via new AdProvider.loadSlotAd (official AdMob native, same unit/consent as the panel); page ends above it (extendBody off), no fill = no slot/no space, Pro never; compact panel now Settings-only (never two ads); Files FAB not lifted 76 dp when an ad sits above the dock. ad_slot_test 3/3 (layout fails with the old extendBody); ads/files/shell tests 112/112. Device check of the real native ad in the 104 dp slot still to do.

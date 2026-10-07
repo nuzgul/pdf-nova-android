@@ -248,7 +248,8 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
     return Scaffold(
       appBar: MainTopBar(section: l.navFiles),
       floatingActionButton: Padding(
-        padding: EdgeInsets.only(bottom: width >= 840 ? 0 : 76),
+        // Lifted over the glass dock only while the page runs under it (not while an ad slot sits above the dock).
+        padding: EdgeInsets.only(bottom: width >= 840 || MediaQuery.paddingOf(context).bottom == 0 ? 0 : 76),
         child: FloatingActionButton.extended(
           onPressed: _addDocument,
           backgroundColor: c.brandStrong,

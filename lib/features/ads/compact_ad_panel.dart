@@ -9,6 +9,7 @@ import '../../core/config/app_config.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
+import 'ad_slot.dart' show nativeAdStyle;
 
 /// True while the panel is on screen: the shell then stops drawing content under the dock, so the ad sits in its
 /// own space and never covers what the user is reading.
@@ -25,7 +26,10 @@ void noteUserActivity() => _lastTouch = DateTime.now();
 /// export in progress, a sheet or dialog, the file picker or a purchase (those all sit above the tabs or send
 /// the app to the background), and never while the user is touching the screen. Close removes it at once.
 class CompactAdPanel extends ConsumerStatefulWidget {
-  const CompactAdPanel({super.key});
+  const CompactAdPanel({super.key, this.enabled = true});
+
+  /// False on the tabs that have the reserved ad slot (Home, Files, Tools): never a second ad there.
+  final bool enabled;
   @override
   ConsumerState<CompactAdPanel> createState() => _CompactAdPanelState();
 }
@@ -50,9 +54,10 @@ class _CompactAdPanelState extends ConsumerState<CompactAdPanel> {
     super.dispose();
   }
 
-  /// On a main tab with nothing above it, the app in front, and no touch for 2 seconds.
+  /// On a main tab without the ad slot, with nothing above it, the app in front, and no touch for 2 seconds.
   bool get _calm =>
       mounted &&
+      widget.enabled &&
       (ModalRoute.of(context)?.isCurrent ?? false) &&
       TickerMode.valuesOf(context).enabled &&
       WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
@@ -70,15 +75,7 @@ class _CompactAdPanelState extends ConsumerState<CompactAdPanel> {
       adUnitId: id,
       request: const AdRequest(), // no keywords / content URLs: document content never reaches ad networks
       nativeAdOptions: NativeAdOptions(adChoicesPlacement: AdChoicesPlacement.topRightCorner),
-      nativeTemplateStyle: NativeTemplateStyle(
-        templateType: TemplateType.small,
-        mainBackgroundColor: c.card,
-        cornerRadius: 12,
-        callToActionTextStyle: NativeTemplateTextStyle(textColor: Colors.white, backgroundColor: c.brandStrong, style: NativeTemplateFontStyle.bold, size: 14),
-        primaryTextStyle: NativeTemplateTextStyle(textColor: c.textPrimary, style: NativeTemplateFontStyle.bold, size: 15),
-        secondaryTextStyle: NativeTemplateTextStyle(textColor: c.textSecondary, size: 13),
-        tertiaryTextStyle: NativeTemplateTextStyle(textColor: c.textSecondary, size: 12),
-      ),
+      nativeTemplateStyle: nativeAdStyle(c),
       listener: NativeAdListener(
         onAdLoaded: (ad) {
           _loading = false;
@@ -119,7 +116,7 @@ class _CompactAdPanelState extends ConsumerState<CompactAdPanel> {
     ref.listen(isPremiumProvider, (_, premium) {
       if (premium && _visible) _close();
     });
-    if (_visible && !(ModalRoute.of(context)?.isCurrent ?? true)) WidgetsBinding.instance.addPostFrameCallback((_) => mounted && _visible ? _close() : null);
+    if (_visible && (!widget.enabled || !(ModalRoute.of(context)?.isCurrent ?? true))) WidgetsBinding.instance.addPostFrameCallback((_) => mounted && _visible ? _close() : null);
     final l = context.l10n;
     final c = context.pc;
     final ad = _ad;

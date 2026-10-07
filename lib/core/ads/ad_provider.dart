@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:uuid/uuid.dart';
 
@@ -32,6 +33,13 @@ class RewardBusy extends RewardOutcome {
   const RewardBusy();
 }
 
+/// A loaded native ad for the reserved ad slot: Google's own ad view (its "Ad" label, AdChoices) and how to free it.
+class SlotAd {
+  const SlotAd(this.view, this.dispose);
+  final Widget view;
+  final void Function() dispose;
+}
+
 abstract class AdProvider {
   /// Loads (if needed) and shows a rewarded ad. Completes when the ad is dismissed or fails.
   Future<RewardOutcome> showRewarded();
@@ -42,6 +50,10 @@ abstract class AdProvider {
 
   /// Warm the rewarded and interstitial caches without showing; safe to ignore failures.
   Future<void> preload() async {}
+
+  /// Loads one native ad for the reserved ad slot (Home, Files, Tools); null = none to show (no fill, consent,
+  /// no unit id), and the slot then takes no space.
+  Future<SlotAd?> loadSlotAd(NativeTemplateStyle style);
 }
 
 /// Google Mobile Ads implementation. Test unit ids in debug (AppConfig), never production ids in dev.
@@ -142,6 +154,31 @@ class AdMobProvider implements AdProvider {
   }
 
   @override
+  Future<SlotAd?> loadSlotAd(NativeTemplateStyle style) {
+    final id = AppConfig.nativeUnitId;
+    if (id == null || !canRequestAds()) return Future.value(null);
+    final c = Completer<SlotAd?>();
+    NativeAd(
+      adUnitId: id,
+      request: const AdRequest(), // no keywords / content URLs: document content never reaches ad networks
+      nativeAdOptions: NativeAdOptions(adChoicesPlacement: AdChoicesPlacement.topRightCorner),
+      nativeTemplateStyle: style,
+      listener: NativeAdListener(
+        onAdLoaded: (ad) {
+          adsLog('slot ad loaded');
+          c.complete(SlotAd(AdWidget(ad: ad as NativeAd), ad.dispose));
+        },
+        onAdFailedToLoad: (ad, e) {
+          adsLog('slot ad failed to load (code ${e.code})');
+          ad.dispose();
+          c.complete(null);
+        },
+      ),
+    ).load();
+    return c.future;
+  }
+
+  @override
   Future<bool> showInterstitial() async {
     final ad = _cachedInterstitial;
     if (_busy || ad == null || !canRequestAds()) return false;
@@ -170,9 +207,11 @@ class AdMobProvider implements AdProvider {
 
 /// Deterministic fake for unit/widget tests and design previews only. Never wired in production builds.
 class TestAdProvider implements AdProvider {
-  TestAdProvider({this.next = const RewardEarned('test'), this.interstitialLoaded = true});
+  TestAdProvider({this.next = const RewardEarned('test'), this.interstitialLoaded = true, this.slotFill = false});
   RewardOutcome next;
   bool interstitialLoaded; // false = "no ad cached yet"
+  bool slotFill; // true = the ad slot gets a plain test view (no platform view in widget tests)
+  int slotLoads = 0;
   int rewardedShows = 0;
   int interstitialShows = 0;
   int preloads = 0;
@@ -194,4 +233,10 @@ class TestAdProvider implements AdProvider {
 
   @override
   Future<void> preload() async => preloads++;
+
+  @override
+  Future<SlotAd?> loadSlotAd(NativeTemplateStyle style) async {
+    slotLoads++;
+    return slotFill ? SlotAd(const SizedBox.expand(key: Key('test-slot-ad')), () {}) : null;
+  }
 }

@@ -56,6 +56,21 @@ loaded; if none is ready, nothing is shown, the ad stays due, and a new preload 
 - After a rewarded ad is shown, interstitials pause for 90 s.
 - Premium: no ads, no counter.
 
+## Reserved ad slot (Free plan, round 8 #64)
+
+An **AdMob native ad** (Google's small template, its own "Ad" label and AdChoices) in a reserved area at the
+bottom of **Home, Files and Tools**, docked just above the tab bar, never over it (`lib/features/ads/ad_slot.dart`,
+built by the shell). While it shows, the page ends above it: content never scrolls under the ad.
+
+- One ad, loaded through `AdProvider.loadSlotAd` (same native unit and consent rule as the panel below) and kept for
+  the session; it is folded away (not destroyed) on Settings. A theme change loads one in the new colours.
+- No ad (no fill, offline, consent, no unit id) = no slot and no space, never an empty box; it retries when the
+  user comes back to a slot tab, at most once a minute.
+- **Premium:** never built, never requested, no space reserved.
+- Phones only (the bottom-tab layout); the ≥840 dp rail layout has no slot, like the panel.
+- Test: `test/widget/ad_slot_test.dart` (slot above the tab bar on the three tabs, last row above the ad, Settings
+  and no-fill reserve nothing, Pro never requests).
+
 ## Compact panel ad (Free plan)
 
 A small, dismissible **AdMob native ad** (Google's small native template: its own "Ad" label, AdChoices icon and
@@ -63,8 +78,8 @@ call-to-action) in a card docked above the tab bar (`lib/features/ads/compact_ad
 interstitial and never covers the app: while it shows, the page ends above it instead of scrolling under it.
 
 - **Timing:** one becomes due after **3 minutes of foreground use** since the last one (background time doesn't
-  count), `MonetizationConfig.panelAdEvery`. It is shown only at a **calm moment**: on a main tab (Home, Files,
-  Tools, Settings) with nothing on top, the app in front, and no touch for 2 s. So never during the scanner,
+  count), `MonetizationConfig.panelAdEvery`. It is shown only at a **calm moment**: on Settings (Home, Files and
+  Tools have the reserved slot instead, never two ads) with nothing on top, the app in front, and no touch for 2 s. So never during the scanner,
   signing, the editor, a save/export, a sheet or dialog, the file picker (the app is in the background then) or a
   purchase (the Premium screen and Play's sheet are above the tabs). A panel that becomes due during any of those
   waits for the next calm moment. Also never within 60 s of an interstitial or rewarded ad.

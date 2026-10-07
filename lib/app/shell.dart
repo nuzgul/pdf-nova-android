@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../core/design_system/design_system.dart';
 import '../core/providers.dart';
 import '../core/utilities/l10n_x.dart';
+import '../features/ads/ad_slot.dart';
 import '../features/ads/compact_ad_panel.dart';
 
 /// Home / Files / Tools / Settings. Phones: frosted bottom dock (Stitch). ≥840dp: navigation rail
@@ -51,17 +52,22 @@ class PdfNovaShell extends ConsumerWidget {
         ),
       );
     }
-    // The compact ad panel (Free plan) sits above the dock; while it shows, the page ends above it instead of
-    // scrolling under it, so the ad never covers content.
+    // Free plan: the reserved ad slot of Home, Files and Tools (round 8 #64) and, on Settings only, the compact ad
+    // panel sit above the dock, never over it; while either shows, the page ends above it instead of scrolling under
+    // it, so the ad never covers content. Pro: neither, and the page runs under the glass dock as designed.
+    final premium = ref.watch(isPremiumProvider);
+    final slotTab = navigationShell.currentIndex < 3;
+    final slotShown = !premium && slotTab && ref.watch(adSlotFilledProvider);
     return ValueListenableBuilder<bool>(
       valueListenable: compactAdVisible,
       builder: (context, adShown, _) => Scaffold(
-        extendBody: !adShown,
+        extendBody: !adShown && !slotShown,
         body: Listener(onPointerDown: (_) => noteUserActivity(), onPointerMove: (_) => noteUserActivity(), child: navigationShell),
         bottomNavigationBar: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (!ref.watch(isPremiumProvider)) const CompactAdPanel(),
+            if (!premium) AdSlot(show: slotTab),
+            if (!premium) CompactAdPanel(enabled: !slotTab),
             _GlassDock(index: navigationShell.currentIndex, onTap: go, items: items),
           ],
         ),
