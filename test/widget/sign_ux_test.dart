@@ -101,7 +101,7 @@ void main() {
     await t.pumpWidget(_app(const _Stage()));
     double previewH() => t.getSize(find.byKey(const Key('preview'))).height;
     expect(find.byKey(const Key('pad')), findsNothing);
-    expect(previewH(), closeTo(600 - 48 - 40, .5), reason: 'the panel is only as tall as the tabs');
+    expect(previewH(), closeTo(600 - 40, .5), reason: 'the panel is only as tall as the tabs; the page bar floats over the page (round 8 #45)');
     final closed = previewH();
 
     final st = t.state<_StageState>(find.byType(_Stage));
@@ -111,7 +111,7 @@ void main() {
     final mid = previewH();
     expect(mid, lessThan(closed), reason: 'animating, not jumping');
     await t.pumpAndSettle();
-    expect(previewH(), closeTo(600 - 48 - 240, .5), reason: 'room made for the 200 px pad');
+    expect(previewH(), closeTo(600 - 240, .5), reason: 'room made for the 200 px pad');
     expect(mid, greaterThan(previewH()));
 
     st.draw(false);
@@ -130,7 +130,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('compact')), findsOneWidget);
     expect(find.byKey(const Key('pad')), findsNothing);
-    expect(previewH(), closeTo(600 - 48 - 70, .5));
+    expect(previewH(), closeTo(600 - 70, .5));
     st.place(false);
     await t.pumpAndSettle();
     expect(previewH(), closeTo(signing, .5));
@@ -152,7 +152,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(t.getSize(find.byKey(const Key('preview'))).height, greaterThanOrEqualTo(140 - 48 - .5));
+    expect(t.getSize(find.byKey(const Key('preview'))).height, greaterThanOrEqualTo(140 - .5));
     expect(t.takeException(), isNull);
   });
 }

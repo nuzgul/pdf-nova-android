@@ -8,10 +8,10 @@ Quick wins (done first because usage is nearly out):
 - [x] Q4 #34 Read Aloud: OCR attaches text to the session (no save round trip)
 - [x] Q5 #42 Edit PDF duplicate text (investigate + fix + reopen test)
 
-P0 shared UX: [ ] 1 canvas  [~] 2 fullscreen  [ ] 3 floating navigator  [~] 4 hints  [ ] 5 object controls  [~] 6 conditional Save
+P0 shared UX: [~] 1 canvas  [~] 2 fullscreen  [x] 3 floating navigator  [~] 4 hints  [ ] 5 object controls  [~] 6 conditional Save
 P0 critical: [~] 7 style preservation  [x] 8 grouping  [x] 9 duplicate text (Q5)  [x] 10 Read Aloud (Q4)  [x] 11 true redaction
              [~] 12 scan quality/perf/background (#26/#27 done)
-P1: [~] Sign  [~] Scan review  [~] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
+P1: [~] Sign  [~] Scan review  [x] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [x] notification
 Monetisation: [x] banner slots [~] 15 s + 3 docs [x] 2-ad AI gate [~] Pro (all AI, no ads; purchase/server check open)
 P2: [x] templates (#62) [ ] import [ ] object cleanup / AI scan
@@ -94,3 +94,7 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
   before). Also fixed: long pricing tables / modern+executive CVs threw 'more than 20 pages' (sections + table rows now
   break across pages; the 60 old templates are pixel-identical on sample content). Tests: templates_test 6/6 (counts per
   category, every template text layer, premium facts/footer, 10x content in all 100 + Arabic for new), phase4 +1 gating.
+- #48/#3/#2/#4/#11/#12 Watermark, Page Numbers, Stamps, HF, Letterhead, Grayscale, Resize, Crop, Whiteout, Add Image, Add Link: shared
+  PreviewFirstLayout = live page first, navigator chip under the page, settings below, focusable; Letterhead real live preview; Apply
+  waits for a change in Letterhead/Whiteout/Add Image/Add Link; compact palettes + icon toolbars. Fixed Add Image imagePath '' from
+  Tools; stale sign_ux_test. page_tools_layout_test 12/12, widget suite + design/links e2e green. Create form/Fill forms not focusable yet.
