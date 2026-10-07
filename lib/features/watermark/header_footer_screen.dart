@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:image/image.dart' as img;
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
@@ -358,15 +357,6 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
                   ),
                 ),
                 const SizedBox(height: PSpace.md),
-                // Same tabs as Watermark / Page numbers (design_screen.dart); this screen keeps its own zoomed preview.
-                PdfNovaSegmented<int>(
-                  value: 2,
-                  onChanged: (v) {
-                    if (v != 2) context.pushReplacement('/design?type=${v == 0 ? 'watermark' : 'page_numbers'}&doc=${widget.docId}');
-                  },
-                  segments: [(value: 0, label: l.toolWatermark, icon: null), (value: 1, label: l.toolPageNumbers, icon: null), (value: 2, label: l.toolHeaderFooter, icon: null)],
-                ),
-                const SizedBox(height: 8),
                 PdfNovaSegmented<int>(
                   segments: [(value: 0, label: l.hfHeaderSetup, icon: null), (value: 1, label: l.hfFooterSetup, icon: null), (value: 2, label: l.hfTokensRules, icon: null)],
                   value: _rules ? 2 : (_header ? 0 : 1),

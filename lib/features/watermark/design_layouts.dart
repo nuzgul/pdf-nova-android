@@ -115,22 +115,6 @@ extension _DesignLayouts on _DesignScreenState {
     ),
   );
 
-  Widget _modeTabs(Document doc) => PdfNovaSegmented<int>(
-    value: _kind == DesignKind.watermark ? 0 : 1,
-    onChanged: (v) {
-      if (v == 2) {
-        context.pushReplacement('/design?type=header_footer&doc=${doc.id}');
-      } else if (v != (_kind == DesignKind.watermark ? 0 : 1)) {
-        _update(() => _defaults(v == 0 ? DesignKind.watermark : DesignKind.pageNumbers));
-      }
-    },
-    segments: [
-      (value: 0, label: _l.toolWatermark, icon: Icons.branding_watermark_outlined),
-      (value: 1, label: _l.toolPageNumbers, icon: Icons.format_list_numbered_rounded),
-      (value: 2, label: _l.toolHeaderFooter, icon: Icons.call_to_action_outlined),
-    ],
-  );
-
   /// Radio rows: all pages / all but the cover / first page / a range (+ "this page" for stamps).
   List<Widget> _scopeRows(int count, String? rangeError, {bool current = false, bool first = true}) {
     final rows = [
@@ -243,7 +227,6 @@ extension _DesignLayouts on _DesignScreenState {
         ),
       ),
       const SizedBox(height: PSpace.md),
-      _modeTabs(doc),
       PdfNovaCapsLabel(l.designWatermarkType),
       PdfNovaSegmented<bool>(
         value: _logoMode,

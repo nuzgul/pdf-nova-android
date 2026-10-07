@@ -11,7 +11,7 @@ Quick wins (done first because usage is nearly out):
 P0 shared UX: [ ] 1 canvas  [ ] 2 fullscreen  [ ] 3 floating navigator  [ ] 4 hints  [ ] 5 object controls  [ ] 6 conditional Save
 P0 critical: [ ] 7 style preservation  [ ] 8 grouping  [x] 9 duplicate text (Q5)  [x] 10 Read Aloud (Q4)  [x] 11 true redaction
              [ ] 12 scan quality/perf/background
-P1: [~] Sign  [~] Scan review  [ ] HF/PageNumbers/Letterhead/Watermark  [ ] PDF↔Office + Excel→PDF  [ ] Files/Settings
+P1: [~] Sign  [~] Scan review  [~] HF/PageNumbers/Letterhead/Watermark  [ ] PDF↔Office + Excel→PDF  [ ] Files/Settings
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [ ] notification
 Monetisation: [ ] banner slots [ ] 15 s + 3 docs [ ] 2-ad AI gate [ ] Pro
 P2: [ ] templates [ ] import [ ] object cleanup / AI scan
@@ -39,3 +39,4 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
   (tooltip + semantics, 40 dp circles, 48 dp target), Smart Filters smaller (title titleSm, 50 dp tiles, row 80), pinch/hold hint
   floats over the page and fades after the first touch. UI only, no widget test yet (session + preview processing needed);
   verify on device. Still to do: #26-31 (sharpen, colour, preview sample, object/finger, background) and #33 perf.
+- #49: Watermark | Page Numbers | Header & Footer switch bar removed inside Watermark/Page Numbers and Header & Footer (the user picked the tool). Design tests 16/16. Still: #48 preview first, #50 Left/Center/Right tabs, #51.
