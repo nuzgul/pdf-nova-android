@@ -2395,5 +2395,6 @@
  "accountNowVerified": "تم التحقق من البريد الإلكتروني",
  "accountResendWait": "يمكنك إرسال رسالة أخرى بعد {seconds} ث",
  "accountContinueFacebook": "المتابعة باستخدام Facebook",
- "accountContinueEmail": "المتابعة باستخدام البريد الإلكتروني"
+ "accountContinueEmail": "المتابعة باستخدام البريد الإلكتروني",
+ "filesShowMore": "عرض المزيد"
 }

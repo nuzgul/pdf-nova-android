@@ -19697,6 +19697,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue with Email'**
   String get accountContinueEmail;
+
+  /// No description provided for @filesShowMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get filesShowMore;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

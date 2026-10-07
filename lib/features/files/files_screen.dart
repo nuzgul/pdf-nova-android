@@ -75,6 +75,7 @@ class FilesScreen extends ConsumerStatefulWidget {
 }
 
 class _FilesScreenState extends ConsumerState<FilesScreen> {
+  int _recentShown = 5; // Recent: 5 first, "Show more" adds 10 (owner, round 8 #15)
   final _search = TextEditingController();
   Timer? _debounce;
 
@@ -440,30 +441,56 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
                     ),
                   );
                 }
+                final shown = list.length < _recentShown ? list.length : _recentShown;
+                final showMore = list.length > shown
+                    ? SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: PSpace.sm),
+                          child: Center(
+                            child: TextButton.icon(
+                              key: const Key('files-show-more'),
+                              onPressed: () => setState(() => _recentShown += 10),
+                              icon: const Icon(Icons.expand_more_rounded),
+                              label: Text(l.filesShowMore),
+                            ),
+                          ),
+                        ),
+                      )
+                    : null;
                 if (q.grid) {
                   return SliverPadding(
                     padding: const EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, 160),
-                    sliver: SliverGrid.builder(
-                      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 200, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: .72),
-                      itemCount: list.length,
-                      itemBuilder: (_, i) => PdfNovaDocumentCard(
-                        title: list[i].displayName,
-                        meta: documentMeta(context, list[i]),
-                        thumbnail: DocumentThumbnail(doc: list[i]),
-                        favorite: list[i].favorite,
-                        onTap: () => openDocument(context, list[i]),
-                        onMore: () => showDocumentActions(context, ref, list[i]),
-                        moreTooltip: l.viewerMore,
-                      ),
+                    sliver: SliverMainAxisGroup(
+                      slivers: [
+                        SliverGrid.builder(
+                          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 200, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: .72),
+                          itemCount: shown,
+                          itemBuilder: (_, i) => PdfNovaDocumentCard(
+                            title: list[i].displayName,
+                            meta: documentMeta(context, list[i]),
+                            thumbnail: DocumentThumbnail(doc: list[i]),
+                            favorite: list[i].favorite,
+                            onTap: () => openDocument(context, list[i]),
+                            onMore: () => showDocumentActions(context, ref, list[i]),
+                            moreTooltip: l.viewerMore,
+                          ),
+                        ),
+                        ?showMore,
+                      ],
                     ),
                   );
                 }
                 return SliverPadding(
                   padding: const EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, 160),
-                  sliver: SliverList.separated(
-                    itemCount: list.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: PSpace.gutterSm),
-                    itemBuilder: (_, i) => DocumentListRow(doc: list[i]),
+                  sliver: SliverMainAxisGroup(
+                    slivers: [
+                      SliverList.separated(
+                        itemCount: shown,
+                        separatorBuilder: (_, _) => const SizedBox(height: PSpace.gutterSm),
+                        itemBuilder: (_, i) => DocumentListRow(doc: list[i]),
+                      ),
+                      ?showMore,
+                    ],
                   ),
                 );
               },

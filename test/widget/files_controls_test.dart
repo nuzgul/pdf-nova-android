@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf_nova/core/design_system/design_system.dart';
 import 'package:pdf_nova/core/files/document_repository.dart';
+import 'package:pdf_nova/features/files/document_actions.dart';
 import 'package:pdf_nova/features/files/files_screen.dart';
 
 import 'screen_harness.dart';
@@ -58,6 +59,29 @@ void main() {
     await _idle(t, 6);
     expect(find.text('Import from device'), findsOneWidget);
     expect(find.text('Scan to PDF'), findsWidgets);
+    await closeScreen(t);
+  });
+
+  testWidgets('Files recent: 5 documents first, Show more adds 10 at a time', (t) async {
+    await pumpScreen(
+      t,
+      const FilesScreen(),
+      size: const Size(412, 6000),
+      seed: (db, repo) async {
+        for (var i = 1; i <= 17; i++) {
+          await repo.saveBytes(const [104, 105], 'Doc $i.txt', sourceType: SourceType.converted);
+        }
+      },
+    );
+    await _idle(t);
+    expect(find.byType(DocumentListRow), findsNWidgets(5));
+    await t.tap(find.byKey(const Key('files-show-more')));
+    await _idle(t);
+    expect(find.byType(DocumentListRow), findsNWidgets(15));
+    await t.tap(find.byKey(const Key('files-show-more')));
+    await _idle(t);
+    expect(find.byType(DocumentListRow), findsNWidgets(17));
+    expect(find.byKey(const Key('files-show-more')), findsNothing, reason: 'everything is shown');
     await closeScreen(t);
   });
 }

@@ -4,7 +4,7 @@
 Quick wins (done first because usage is nearly out):
 - [x] Q1 #32 scan: "Make searchable with OCR" OFF by default
 - [x] Q2 #16 Files/Settings cloud: remove SharePoint (mobile), drop the description under Connected cloud drives
-- [ ] Q3 #15 Files recent: 5 first, "Show more" +10
+- [x] Q3 #15 Files recent: 5 first, "Show more" +10
 - [ ] Q4 #34 Read Aloud: OCR attaches text to the session (no save round trip)
 - [ ] Q5 #42 Edit PDF duplicate text (investigate + fix + reopen test)
 
@@ -20,3 +20,4 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
 ## Log
 - Q1 4e31242: scan export OCR off by default; batch device test opts in.
 - Q2: CloudDrive.mobile (Drive, Dropbox, OneDrive) in Files/Cloud/Settings, SharePoint not offered; Settings cloud row: no name list, no PRO badge (cloud is free); tests 28/28.
+- Q3: Files recent 5 first + "Show more" (+10), list and grid (SliverMainAxisGroup, still lazy); string filesShowMore ×6; files_controls_test +1 (5 → 15 → 17).

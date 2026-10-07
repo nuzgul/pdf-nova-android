@@ -3266,5 +3266,6 @@
   "accountNowVerified": "E-Mail-Adresse bestätigt",
   "accountResendWait": "Du kannst in {seconds} s eine weitere E-Mail senden",
   "accountContinueFacebook": "Weiter mit Facebook",
-  "accountContinueEmail": "Weiter mit E-Mail"
+  "accountContinueEmail": "Weiter mit E-Mail",
+  "filesShowMore": "Mehr anzeigen"
 }

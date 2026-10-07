@@ -10906,4 +10906,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountContinueEmail => 'Continuer avec un e-mail';
+
+  @override
+  String get filesShowMore => 'Afficher plus';
 }

@@ -11108,4 +11108,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountContinueEmail => 'المتابعة باستخدام البريد الإلكتروني';
+
+  @override
+  String get filesShowMore => 'عرض المزيد';
 }

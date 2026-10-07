@@ -10847,4 +10847,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountContinueEmail => 'Continue with Email';
+
+  @override
+  String get filesShowMore => 'Show more';
 }

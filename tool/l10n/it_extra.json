@@ -2395,5 +2395,6 @@
  "accountNowVerified": "E-mail verificata",
  "accountResendWait": "Potrai inviare un’altra e-mail tra {seconds} s",
  "accountContinueFacebook": "Continua con Facebook",
- "accountContinueEmail": "Continua con l’e-mail"
+ "accountContinueEmail": "Continua con l’e-mail",
+ "filesShowMore": "Mostra altro"
 }
