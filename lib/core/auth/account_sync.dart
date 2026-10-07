@@ -18,10 +18,11 @@ class AccountSync extends AsyncNotifier<AccountRemote?> {
     final uid = ref.watch(authServiceProvider.select((s) => s is AuthSignedIn ? s.user.uid : null));
     final api = ref.watch(accountApiProvider);
     if (uid == null || !api.configured) return null;
-    final localPro = ref.watch(entitlementProvider.select((e) => e.value));
-    if (localPro != null && localPro.isPremium && localPro.productId != 'debug') {
+    // Only a change of plan re-links (each Play check rewrites the cached row with a new time).
+    final (localPro, productId) = ref.watch(entitlementProvider.select((e) => (e.value?.isPremium ?? false, e.value?.productId)));
+    if (localPro && productId != 'debug') {
       try {
-        await _linkLocalPurchase(api, localPro.productId);
+        await _linkLocalPurchase(api, productId);
       } catch (e) {
         debugPrint('[account] purchase link failed: ${e is AccountApiException ? e.code : e.runtimeType}');
       }
@@ -46,3 +47,15 @@ final accountSyncProvider = AsyncNotifierProvider<AccountSync, AccountRemote?>(A
 /// Pro granted by the account (a Play purchase made on another device that the Worker verified with Google Play).
 /// An extra source for [isPremiumProvider], true only on a positive server answer: never a fallback, never cached.
 final accountProProvider = Provider<bool>((ref) => ref.watch(accountSyncProvider).value?.serverPro ?? false);
+
+/// What lets the backend check Pro itself for its Pro-only AI tasks (Ask PDF, AI Study): this device's Google Play
+/// purchase (verified there with the Play Developer API), else the signed-in account's ID token (its Play-verified
+/// entitlement). Empty for Free users and for the QA flavor without a purchase: the server never takes the app's word.
+Future<Map<String, String>> proProofHeaders(Ref ref) async {
+  if (!ref.read(isPremiumProvider)) return const {};
+  final play = ref.read(entitlementServiceProvider).proofHeaders;
+  if (play.isNotEmpty) return play;
+  if (!ref.read(accountProProvider)) return const {};
+  final token = await ref.read(authServiceProvider.notifier).idToken();
+  return token == null ? const {} : {'authorization': 'Bearer $token'};
+}

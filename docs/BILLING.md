@@ -43,13 +43,21 @@ signature or setting is touched.** Nothing in the code deletes content based on 
 - `refresh()`: at launch and on resume (at most every 10 minutes), `queryPastPurchases` asks Play what is owned
   **now**: active subscriptions (grace period included) and the lifetime product. The strongest wins (lifetime >
   yearly > monthly); nothing owned means Free. Unacknowledged purchases are acknowledged (Play refunds them after
-  3 days otherwise). Offline, without Play, or on error, the cached state is kept.
+  3 days otherwise). Offline, without Play, or on error, the cached state is kept **for 14 days** from Play's last
+  answer (`offlineGrace`); after that Pro pauses ("not confirmed") until Play answers again.
 - `loadProducts()`: base plans only. Play returns one entry per offer, so a free-trial offer's "Free" is never
   shown as the plan price.
 - `buy()`: `buyNonConsumable` for all three (Play Billing's way for subscriptions and non-consumables).
 - `restore()`: **Restore Purchases** (top bar and bottom of the Premium screen); "No previous purchase was
   found" when Play returns none.
-- The `PremiumState` table caches the entitlement for offline use.
+- The `PremiumState` table only caches Play's last answer. It is never trusted alone: a row naming a product that
+  is not a Pro product, a row Play has not confirmed within the grace, or the developer row outside debug builds
+  all read as Free (`test/core/entitlement_state_test.dart`).
+- Purchase states on the Premium screen: sheet open ("Processing…"), payment pending (Play accepted the order;
+  Pro starts when the payment settles, even after a restart), cancelled, failed, nothing to restore, welcome on
+  success / restore, "Pro has ended" (expired, cancelled, refunded) and "Pro is paused" (no Play answer for 14 days).
+- `isPremiumProvider` is the one gate every Pro feature reads (ads, rewarded unlocks, credits, AI, Pro templates,
+  My designs). Sources: this Play cache, the account's server-verified entitlement, or the QA flavor.
 - `debugSetPremium` (debug builds only): Settings → "Developer: simulate Pro"; `refresh()` leaves it alone.
 
 ## What you need to create in Google Play Console
@@ -69,10 +77,13 @@ signature or setting is touched.** Nothing in the code deletes content based on 
 5. **Monetize → Products → In-app products → Create product**: product id `pdf_nova_pro_lifetime`, name
    "PDF NOVA Pro Lifetime", price **$39.99** → **Activate**. Leave it out if you don't want Lifetime now.
 6. The ids must match **exactly** (they can never be reused or renamed once created).
-7. Recommended before scale: Real-time developer notifications (Pub/Sub) plus server-side verification of
-   purchase tokens with the Play Developer API (`purchases.subscriptionsv2.get`) on the PDF NOVA backend. The app
-   works without it (Play acknowledgment is done client-side), but a server is what stops tampered clients from
-   getting server resources such as unlimited cloud AI.
+7. **Server-side verification (built, needs the owner's key):** the Worker checks purchase tokens with the Play
+   Developer API (`backend/worker/src/play.ts`): account linking (`/v1/account/entitlement`) and AI Study
+   (`study`, `study_assess` answer 402 unless this device's Play purchase or the signed-in account is verified
+   Pro; `account.ts proOf`). It needs the Worker secret `PLAY_SERVICE_ACCOUNT_JSON` (a service account with
+   "View financial data" in Play Console) and the var `PLAY_PACKAGE_NAME=com.pdfnova.app`; without them the server
+   cannot ask Play and AI Study stays gated in the app only. Ask PDF shares the `ask` task with the free follow-up
+   questions, so it stays gated in the app. Still recommended at scale: Real-time developer notifications (Pub/Sub).
 
 ## How to test purchases (no real money)
 

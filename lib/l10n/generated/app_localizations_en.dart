@@ -10950,4 +10950,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanObjectClip => 'Clip';
+
+  @override
+  String get errProNotVerified => 'PDF NOVA couldn\'t confirm your Pro plan with Google Play. Check your connection or restore your purchase, then try again.';
+
+  @override
+  String get premiumLapsedEnded => 'Your Pro plan has ended (expired, cancelled or refunded in Google Play). Your documents are untouched; ads and limits are back.';
+
+  @override
+  String get premiumLapsedUnconfirmed => 'Pro is paused: Google Play hasn\'t confirmed your plan for more than 14 days. Connect to the internet and reopen PDF NOVA, or restore your purchase.';
+
+  @override
+  String get premiumAwaitingPayment => 'Payment pending: Pro starts as soon as Google Play confirms it, even if you close the app.';
+
+  @override
+  String premiumOfflineGrace(String checked, String until) {
+    return 'Last confirmed by Google Play on $checked. Without a connection, Pro stays on until $until.';
+  }
+
+  @override
+  String get myDesigns => 'My designs';
+
+  @override
+  String get myDesignsSub => 'Your own letterhead or background (PDF, picture or Word), used like a template';
+
+  @override
+  String get myDesignsImport => 'Import design';
+
+  @override
+  String get myDesignsImported => 'Design added to My designs';
+
+  @override
+  String get myDesignsEmpty => 'No designs yet';
+
+  @override
+  String get myDesignsEmptyBody => 'Import a PDF, a picture (PNG, JPEG) or a Word document. It stays on this phone and becomes the background of new documents, or a letterhead for your PDFs.';
+
+  @override
+  String get myDesignsProTitle => 'My designs are Pro';
+
+  @override
+  String get myDesignsProBody => 'With PDF NOVA Pro, import your own letterhead or background and use it like a built-in template. Built-in free templates stay available.';
+
+  @override
+  String get myDesignsUseAs => 'Create a document on this design';
+
+  @override
+  String get myDesignsRenameTitle => 'Rename design';
+
+  @override
+  String get myDesignsNameHint => 'Design name';
+
+  @override
+  String get myDesignsDeleteTitle => 'Delete this design?';
+
+  @override
+  String myDesignsDeleteBody(String name) {
+    return '“$name” will be removed from My designs. Documents you already created with it are not affected.';
+  }
+
+  @override
+  String get letterheadMyDesignSub => 'A design saved in My designs, placed behind every page';
 }

@@ -10999,4 +10999,67 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get scanObjectClip => 'Klammer';
+
+  @override
+  String get errProNotVerified => 'PDF NOVA konnte deinen Pro-Plan nicht bei Google Play bestätigen. Prüfe deine Verbindung oder stelle deinen Kauf wieder her und versuche es erneut.';
+
+  @override
+  String get premiumLapsedEnded => 'Dein Pro-Plan ist beendet (abgelaufen, gekündigt oder in Google Play erstattet). Deine Dokumente bleiben unverändert; Werbung und Limits sind zurück.';
+
+  @override
+  String get premiumLapsedUnconfirmed =>
+      'Pro ist pausiert: Google Play hat deinen Plan seit über 14 Tagen nicht bestätigt. Verbinde dich mit dem Internet und öffne PDF NOVA erneut oder stelle deinen Kauf wieder her.';
+
+  @override
+  String get premiumAwaitingPayment => 'Zahlung ausstehend: Pro startet, sobald Google Play sie bestätigt, auch wenn du die App schließt.';
+
+  @override
+  String premiumOfflineGrace(String checked, String until) {
+    return 'Zuletzt von Google Play bestätigt am $checked. Ohne Verbindung bleibt Pro bis $until aktiv.';
+  }
+
+  @override
+  String get myDesigns => 'Meine Designs';
+
+  @override
+  String get myDesignsSub => 'Dein eigener Briefkopf oder Hintergrund (PDF, Bild oder Word), wie eine Vorlage verwendet';
+
+  @override
+  String get myDesignsImport => 'Design importieren';
+
+  @override
+  String get myDesignsImported => 'Design zu Meine Designs hinzugefügt';
+
+  @override
+  String get myDesignsEmpty => 'Noch keine Designs';
+
+  @override
+  String get myDesignsEmptyBody =>
+      'Importiere ein PDF, ein Bild (PNG, JPEG) oder ein Word-Dokument. Es bleibt auf diesem Telefon und wird zum Hintergrund neuer Dokumente oder zum Briefkopf deiner PDFs.';
+
+  @override
+  String get myDesignsProTitle => 'Meine Designs sind Pro';
+
+  @override
+  String get myDesignsProBody => 'Mit PDF NOVA Pro importierst du deinen eigenen Briefkopf oder Hintergrund und nutzt ihn wie eine integrierte Vorlage. Die kostenlosen Vorlagen bleiben verfügbar.';
+
+  @override
+  String get myDesignsUseAs => 'Dokument mit diesem Design erstellen';
+
+  @override
+  String get myDesignsRenameTitle => 'Design umbenennen';
+
+  @override
+  String get myDesignsNameHint => 'Name des Designs';
+
+  @override
+  String get myDesignsDeleteTitle => 'Dieses Design löschen?';
+
+  @override
+  String myDesignsDeleteBody(String name) {
+    return '„$name“ wird aus Meine Designs entfernt. Bereits damit erstellte Dokumente bleiben unverändert.';
+  }
+
+  @override
+  String get letterheadMyDesignSub => 'Ein in Meine Designs gespeichertes Design, hinter jede Seite gelegt';
 }

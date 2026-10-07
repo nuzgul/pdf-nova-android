@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { handleAccount } from '../src/account.ts';
+import { handleAccount, proOf } from '../src/account.ts';
 import { resetJwksCache, SECURETOKEN_JWKS_URL } from '../src/firebase_auth.ts';
 
 const PROJECT = 'demo-pdfnova';
@@ -113,4 +113,18 @@ test('DELETE me needs a recent sign-in (re-authentication): an hour-old session 
 
 test('unknown account route -> 404', async () => {
   assert.equal((await call('GET', '/v1/account/nope', 'alice')).status, 404);
+});
+
+test('Pro-only AI: the signed-in account counts only with a Play-verified, unexpired entitlement', async () => {
+  const ai = async (uid: string) => proOf(new Request('https://w/v1/ai/study', { method: 'POST', headers: { authorization: `Bearer ${await idToken(uid)}` } }), env);
+  const put = (uid: string, status: string, expiresAt: number | null) =>
+    env.VAULT_DB.prepare('INSERT INTO account_entitlements (uid, product_id, purchase_token, status, expires_at, checked_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(uid, 'pdf_nova_pro_yearly', `t-${uid}`, status, expiresAt, Date.now()).run();
+  await put('pro-user', 'verified', Date.now() + 86400e3);
+  await put('lapsed-user', 'verified', Date.now() - 1000);
+  await put('claimed-user', 'unverified', null);
+  assert.equal(await ai('pro-user'), true);
+  assert.equal(await ai('lapsed-user'), false, 'expired / refunded');
+  assert.equal(await ai('claimed-user'), false, 'stored but never confirmed by Play');
+  assert.equal(await ai('nobody'), false);
+  assert.equal(await proOf(new Request('https://w/v1/ai/study', { method: 'POST', headers: { authorization: 'Bearer a.b.c' } }), env), false, 'forged token');
 });

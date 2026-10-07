@@ -53,7 +53,7 @@ String failureMessage(AppLocalizations l, Object error) {
     FailureKind.notSmaller => l.errNotSmaller,
     FailureKind.cancelled => l.errCancelled,
     FailureKind.insufficientCredits => l.errInsufficientCredits,
-    FailureKind.billingUnavailable => l.errBillingUnavailable,
+    FailureKind.billingUnavailable => f.detail == 'pro not verified' ? l.errProNotVerified : l.errBillingUnavailable,
     FailureKind.redactionVerificationFailed => l.errRedactionVerification,
     FailureKind.alreadySearchable => l.errAlreadySearchable,
     FailureKind.noTextFound => switch (f.detail) {

@@ -378,8 +378,8 @@ double _substance(Passage p) {
 
 /// The cloud provider for this build, or null when none is configured (the UI then says so).
 /// Production: PDFNOVA_API_BASE_URL (PDF NOVA backend). Debug builds only: a developer key (insecure).
-AiProvider? createCloudProvider() {
-  if (AppConfig.aiBaseUrl.isNotEmpty) return CloudAiProvider(BackendTransport(AppConfig.aiBaseUrl), maxChars: AppConfig.aiMaxChars);
+AiProvider? createCloudProvider({Future<Map<String, String>> Function()? proHeaders}) {
+  if (AppConfig.aiBaseUrl.isNotEmpty) return CloudAiProvider(BackendTransport(AppConfig.aiBaseUrl, proHeaders: proHeaders), maxChars: AppConfig.aiMaxChars);
   if (DevAiConfig.enabled) return CloudAiProvider(DirectDevTransport(DevAiConfig.vendor, DevAiConfig.key, DevAiConfig.model));
   return null;
 }

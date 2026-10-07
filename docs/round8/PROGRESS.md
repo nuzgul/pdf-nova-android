@@ -13,8 +13,8 @@ P0 critical: [x] 7 style preservation  [x] 8 grouping  [x] 9 duplicate text (Q5)
              [x] 12 scan quality/perf/background (#26–#31, #33; device check open)
 P1: [x] Sign  [~] Scan review  [x] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [x] notification
-Monetisation: [x] banner slots [~] 15 s + 3 docs [x] 2-ad AI gate [~] Pro (all AI, no ads; purchase/server check open)
-P2: [x] templates (#62) [ ] import [x] object cleanup / AI scan (#29 / #30)
+Monetisation: [x] banner slots [~] 15 s + 3 docs [x] 2-ad AI gate [x] Pro (#19)
+P2: [x] templates (#62) [x] import (#63) [x] object cleanup / AI scan (#29 / #30)
 QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] tool audit (TOOL_STATUS round 8 section) [~] report (batch 1)
 
 ## Log
@@ -178,3 +178,25 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   would replace this pipeline rather than help it, and a segmentation model adds MB to the APK with no host gate to prove it.
   On-device ML stays where it already helps: ML Kit text recognition (OCR). Revisit only with failing real photos added as
   benchmark fixtures first.
+- #19 Pro entitlement: isPremiumProvider is the one gate (ads, rewarded unlocks, credits, AI, Pro templates); its Play
+  cache is never trusted alone (non-Pro product id, developer row outside debug, or no Play answer for 14 days = Free;
+  every refresh restarts the grace); purchase states complete on the Premium screen (Processing, payment pending, cancelled,
+  failed, nothing to restore, welcome, "Pro has ended", "Pro is paused", offline-grace note); the app sends this device's
+  Play token (else the account ID token) with AI calls and the Worker answers AI Study (study / study_assess) 402 unless
+  Google Play (play.ts, now product-checked) or the account's verified entitlement says Pro (account.ts proOf, 10 min cache);
+  Ask PDF stays app-gated (shares "ask" with free follow-ups). Owner: Worker secret PLAY_SERVICE_ACCOUNT_JSON + var
+  PLAY_PACKAGE_NAME (until then the server cannot ask Play). Tests: entitlement_state_test 11/11 (buy/pending/cancel/restore,
+  refund -> Free, offline grace, forged rows / debug switch cannot make isPremiumProvider true), premium_screen_test 7/7,
+  ai_provider_test 402, worker npm test 37/37 (+3: product mismatch, Play proof cached, account proof).
+- #63 My designs (Pro): import a PDF, a picture (PNG/JPEG/WebP) or a Word .docx (converted on the phone) as a design,
+  kept in app-private storage (my_designs/<id>.pdf + .json); its largest blank band is measured at import (header /
+  footer found, frames' sides ignored) so a template's text goes under the letterhead. Create PDF: "My designs" card
+  (PRO for Free -> offer) -> list (thumbnail, rename, delete, Import) -> pick a document type -> that category's Minimal
+  template editor with the design behind preview + export (renderTemplatePdf top/bottom margins + addLetterhead).
+  Letterhead tool: "My designs" source (PRO for Free). Gate = isPremiumProvider everywhere, deep links included.
+  Fixed on the way: rename sheet disposed its controller while closing; thumbnails read from memory (no file lock).
+  Tests: my_designs_e2e 4/4 (PDF / PNG / DOCX imported -> letter / invoice created -> reopened with PDFium: design
+  text / colour / picture behind, template text layer under the header; rename, delete; bad files refused),
+  my_designs_test 3/3 (Free: card PRO + offer, screen + editor locked; Pro: list, rename, delete, editor), Letterhead
+  Free offer (page_tools_layout_test); templates / phase4 / design_e2e green. Limits: first page only, A4 output,
+  a Word template's own text is background (not fields).

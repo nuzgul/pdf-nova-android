@@ -213,6 +213,17 @@ void main() {
     expect(hits, 1, reason: 'a quota answer is not retried');
   });
 
+  test('backend: Pro proof headers go with the request; 402 (Pro not verified by Google Play) is its own error', () async {
+    final seen = <Map<String, String>>[];
+    final pro = MockClient((r) async {
+      seen.add(r.headers);
+      return http.Response('{"error":"pro required"}', 402);
+    });
+    final t = BackendTransport('https://x', client: pro, proHeaders: () async => {'x-pdfnova-pro-product': 'pdf_nova_pro_yearly', 'x-pdfnova-pro-token': 'tok'});
+    await expectLater(t.send('study', {}), throwsA(isA<PdfNovaFailure>().having((f) => (f.kind, f.detail), 'kind', (FailureKind.billingUnavailable, 'pro not verified'))));
+    expect(seen.single['x-pdfnova-pro-token'], 'tok');
+  });
+
   test('no credentials in tests/release: no cloud provider is created', () {
     expect(DevAiConfig.enabled, isFalse);
     expect(createCloudProvider(), isNull);

@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { verifyPlayPurchase } from '../src/play.ts';
+import { proOf } from '../src/account.ts';
 
 const kp = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
 const pkcs8 = Buffer.from(await crypto.subtle.exportKey('pkcs8', kp.privateKey)).toString('base64');
@@ -48,4 +49,23 @@ test('lifetime product purchased -> verified; unknown token -> rejected; Google 
   assert.equal((await verifyPlayPurchase(SA, 'com.pdfnova.app', 'pdf_nova_pro_lifetime', 'tok')).status, 'rejected');
   play = () => new Response('', { status: 503 });
   assert.equal((await verifyPlayPurchase(SA, 'com.pdfnova.app', 'pdf_nova_pro_lifetime', 'tok')).status, 'error');
+});
+
+test('a subscription token of another product proves nothing -> rejected', async () => {
+  play = () => new Response(JSON.stringify({ subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE', lineItems: [{ productId: 'other_sub', expiryTime: future }] }));
+  assert.equal((await verifyPlayPurchase(SA, 'com.pdfnova.app', 'pdf_nova_pro_yearly', 'tok')).status, 'rejected');
+});
+
+test('Pro-only AI: Play purchase headers are checked with Google (cached), never taken on the app word', async () => {
+  const env = { PLAY_SERVICE_ACCOUNT_JSON: SA, PLAY_PACKAGE_NAME: 'com.pdfnova.app' };
+  const req = (product: string, token: string) => new Request('https://w/v1/ai/study', { method: 'POST', headers: { 'x-pdfnova-pro-product': product, 'x-pdfnova-pro-token': token } });
+  let calls = 0;
+  play = (u) => (calls++, u.includes('subscriptionsv2') && u.endsWith('/good') ? new Response(JSON.stringify({ subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE', lineItems: [{ productId: 'pdf_nova_pro_monthly', expiryTime: future }] })) : new Response('', { status: 404 }));
+  assert.equal(await proOf(req('pdf_nova_pro_monthly', 'good'), env), true);
+  assert.equal(await proOf(req('pdf_nova_pro_monthly', 'good'), env), true);
+  assert.equal(calls, 1, 'second request answered from the cache');
+  assert.equal(await proOf(req('pdf_nova_pro_monthly', 'forged'), env), false, 'Play does not know the token');
+  assert.equal(await proOf(req('some_other_product', 'good'), env), false, 'not a Pro product');
+  assert.equal(await proOf(new Request('https://w/v1/ai/study', { method: 'POST' }), env), false, 'no proof');
+  assert.equal(await proOf(req('pdf_nova_pro_monthly', 'good2'), {}), false, 'no Play credentials: nothing verified');
 });

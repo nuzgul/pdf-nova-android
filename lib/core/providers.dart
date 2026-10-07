@@ -55,12 +55,12 @@ final settingsProvider = NotifierProvider<SettingsController, AppSettings>(Setti
 
 final creditsProvider = StreamProvider<CreditSnapshot>((ref) => ref.watch(creditRepositoryProvider).watch());
 
-/// The central Premium entitlement: Pro (and which product grants it) or Free. Everything gated by Pro reads this
-/// (through [isPremiumProvider]): interstitials, rewarded unlocks, operation credits, the two-ad AI unlock.
+/// This device's Google Play entitlement: Pro (and which product grants it) or Free, as [EntitlementService] reads
+/// its cache (Play-confirmed, within the offline grace; never a local flag).
 final entitlementProvider = StreamProvider<Entitlement>((ref) => ref.watch(entitlementServiceProvider).watch());
 
-final premiumProvider = StreamProvider<bool>((ref) => ref.watch(entitlementServiceProvider).watchPremium());
-
-/// Convenience: premium state resolved synchronously (false while loading). Local Play entitlement first; the optional
-/// account adds Pro only when the backend verified a purchase for it ([accountProProvider]).
-final isPremiumProvider = Provider<bool>((ref) => AppConfig.qaPro || (ref.watch(premiumProvider).value ?? false) || ref.watch(accountProProvider));
+/// THE Pro gate: every Pro feature reads this and nothing else (interstitials, ad slots, rewarded unlocks, operation
+/// credits, the two-ad AI unlock, Ask PDF / AI Study, Pro templates, My designs). false while loading. Sources, all
+/// verified outside the app's own storage: the QA flavor (a separate application id Gradle refuses to bundle), the
+/// Google Play purchase on this device, or the backend's Play check for the signed-in account ([accountProProvider]).
+final isPremiumProvider = Provider<bool>((ref) => AppConfig.qaPro || (ref.watch(entitlementProvider).value?.isPremium ?? false) || ref.watch(accountProProvider));

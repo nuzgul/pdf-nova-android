@@ -13,7 +13,7 @@
 // docs/ACCOUNTS.md) verify Firebase ID tokens and keep only the Play entitlement + small prefs per uid in the same D1.
 import contract from "../../prompts.json";
 import { vault, type VaultEnv } from "./vault";
-import { handleAccount, type AccountEnv } from "./account.ts";
+import { handleAccount, proOf, type AccountEnv } from "./account.ts";
 
 interface Env extends VaultEnv, AccountEnv {
   AI: { run(model: string, input: unknown): Promise<unknown> };
@@ -33,6 +33,7 @@ interface Env extends VaultEnv, AccountEnv {
 
 const prompts = (contract as { prompts: Record<string, string> }).prompts;
 const schemas = (contract as { schemas: Record<string, unknown> }).schemas;
+const PRO_TASKS = new Set(["study", "study_assess"]);
 const SCHEMA_FOR: Record<string, string> = { summarize: "summarize", tasks: "tasks", ask: "ask", ask_across: "ask", translate: "translate", study: "study", study_assess: "study_assess", insights: "insights" };
 
 class Refused extends Error {}
@@ -288,6 +289,9 @@ export default {
       if (!m) return (status = 404), json(404, { error: "not found" });
       const task = m[1];
       if (!prompts[task]) return (status = 404), json(404, { error: "unknown task" });
+      // AI Study is Pro: once Play credentials are set, the server checks Pro itself with Google Play (account.ts proOf).
+      // Ask PDF shares the "ask" task with the free follow-up questions, so the app's gate stays its only gate.
+      if (PRO_TASKS.has(task) && env.PLAY_SERVICE_ACCOUNT_JSON && env.PLAY_PACKAGE_NAME && !(await proOf(req, env))) return (status = 402), json(402, { error: "pro required" });
       const raw = await req.text();
       if (raw.length > Number(env.MAX_AI_BODY_BYTES || 1_000_000)) return (status = 413), json(413, { error: "payload too large" });
       let payload: Record<string, unknown>;

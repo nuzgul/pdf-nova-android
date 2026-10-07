@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/ai/ai_models.dart';
+import '../../core/auth/account_sync.dart' show proProofHeaders;
 import '../../core/ai/ai_service.dart';
 import '../../core/ai/doc_index.dart';
 import '../../core/ai/task_extractor.dart' show parseDeadlineDate;
@@ -30,7 +31,7 @@ part 'ai_layouts.dart';
 
 /// The cloud model for this build (PDF NOVA backend, or a developer key in debug builds), null when none or when
 /// Settings → Offline mode keeps everything on the device.
-final cloudAiProvider = Provider<AiProvider?>((ref) => ref.watch(settingsProvider.select((s) => s.offlineMode)) ? null : createCloudProvider());
+final cloudAiProvider = Provider<AiProvider?>((ref) => ref.watch(settingsProvider.select((s) => s.offlineMode)) ? null : createCloudProvider(proHeaders: () => proProofHeaders(ref)));
 
 /// One exchange in the conversation.
 class _Turn {

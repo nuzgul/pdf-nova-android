@@ -45,19 +45,27 @@ Object? decodeModelJson(String text) {
 
 /// Production path: App → HTTPS → PDF NOVA backend (holds the provider key) → model. See docs/CLOUD_SETUP.md.
 class BackendTransport implements AiTransport {
-  BackendTransport(this.baseUrl, {http.Client? client, this.appVersion = '', this.retryDelay = const Duration(seconds: 1)}) : _client = client ?? http.Client();
+  BackendTransport(this.baseUrl, {http.Client? client, this.appVersion = '', this.retryDelay = const Duration(seconds: 1), this.proHeaders}) : _client = client ?? http.Client();
   final String baseUrl;
   final String appVersion;
   final Duration retryDelay;
   final http.Client _client;
+
+  /// Pro users' proof for the backend's Pro-only tasks (Ask PDF, AI Study): see proProofHeaders.
+  final Future<Map<String, String>> Function()? proHeaders;
 
   @override
   String get label => 'PDF NOVA Cloud';
 
   @override
   Future<Object?> send(String task, Map<String, Object?> payload) async {
-    Future<http.Response> post() =>
-        _post(_client, Uri.parse('$baseUrl/v1/ai/$task'), {'x-pdfnova-client': 'android/$appVersion', if (AppConfig.appToken.isNotEmpty) 'x-pdfnova-app-token': AppConfig.appToken}, payload);
+    final pro = await proHeaders?.call() ?? const <String, String>{};
+    Future<http.Response> post() => _post(
+      _client,
+      Uri.parse('$baseUrl/v1/ai/$task'),
+      {'x-pdfnova-client': 'android/$appVersion', if (AppConfig.appToken.isNotEmpty) 'x-pdfnova-app-token': AppConfig.appToken, ...pro},
+      payload,
+    );
     var res = await post();
     // The model occasionally fails one request (the backend answers 502 when its reply was not usable): one retry.
     if (res.statusCode >= 502 && res.statusCode <= 504) {
@@ -65,6 +73,8 @@ class BackendTransport implements AiTransport {
       res = await post();
     }
     if (res.statusCode == 429) throw const PdfNovaFailure(FailureKind.aiUnavailable, detail: 'rate limited');
+    // The backend could not verify Pro with Google Play for a Pro-only task (never decided by the app alone).
+    if (res.statusCode == 402) throw const PdfNovaFailure(FailureKind.billingUnavailable, detail: 'pro not verified');
     if (res.statusCode == 413) throw const PdfNovaFailure(FailureKind.fileTooLarge, detail: 'payload too large');
     if (res.statusCode != 200) throw PdfNovaFailure(FailureKind.aiUnavailable, detail: 'HTTP ${res.statusCode}');
     return _decode(res.body);
