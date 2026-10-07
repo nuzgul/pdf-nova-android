@@ -167,10 +167,10 @@ void main() {
       await t.pump(const Duration(milliseconds: 50));
     }
     expect(find.byType(PageEditCanvas), findsOneWidget);
-    expect(find.text('Add text'), findsOneWidget);
+    expect(find.byTooltip('Add text'), findsOneWidget);
     expect(find.text('Save as new PDF'), findsNothing, reason: 'no change yet: no Save bar (owner, round 8 #4)');
 
-    await t.tap(find.text('Add text'));
+    await t.tap(find.byTooltip('Add text'));
     await settle(t);
     final normal = t.getSize(find.byType(PageEditCanvas)).height;
     await t.tapAt(t.getCenter(find.byType(PageEditCanvas)));
@@ -180,7 +180,7 @@ void main() {
     await settle(t);
 
     // Focused: tool tabs, page bar, Save and the credit hint are gone; the page took the room; Done is floating.
-    expect(find.text('Add text'), findsNothing);
+    expect(find.byTooltip('Add text'), findsNothing);
     expect(find.text('Save as new PDF'), findsNothing);
     expect(find.textContaining('Page 1 of 1'), findsNothing);
     expect(find.byKey(const Key('focusBar')), findsOneWidget);
@@ -194,7 +194,7 @@ void main() {
 
     await t.tap(find.byKey(const Key('focusDone')));
     await settle(t);
-    expect(find.text('Add text'), findsOneWidget);
+    expect(find.byTooltip('Add text'), findsOneWidget);
     expect(find.text('Save as new PDF'), findsOneWidget);
     expect(find.byKey(const Key('focusBar')), findsNothing);
     // Back to the normal layout, now with the Save bar (there is a change): the page gives that bar its room.
@@ -204,7 +204,7 @@ void main() {
     await t.tapAt(t.getCenter(find.byType(PageEditCanvas)) + const Offset(10, 2));
     await settle(t);
     expect(find.byKey(const Key('focusBar')), findsOneWidget);
-    expect(find.text('Add text'), findsNothing);
+    expect(find.byTooltip('Add text'), findsNothing);
 
     // Unmount so PDFium closes the file (the temp library is deleted after the test) and timers run out.
     await t.pumpWidget(const SizedBox());

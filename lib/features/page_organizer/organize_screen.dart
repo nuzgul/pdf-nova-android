@@ -629,34 +629,27 @@ class _SelectionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.pc;
-    Widget action(IconData icon, String label, VoidCallback? onTap, {Color? color, bool active = false}) {
+    // Compact icon toolbar (owner, round 8 #12): no permanent labels, the name is the tooltip (long press) and the
+    // screen-reader label; one 48 dp row.
+    Widget action(IconData icon, String label, VoidCallback? onTap, {Color? color, bool? toggled}) {
+      final active = toggled ?? false;
       final fg = onTap == null ? c.textTertiary.withValues(alpha: .6) : (active ? Colors.white : color ?? c.brand);
       return Expanded(
-        child: Semantics(
-          button: true,
-          toggled: active ? true : null,
-          child: Material(
-            color: active ? c.brandStrong : Colors.transparent,
-            borderRadius: BorderRadius.circular(PRadius.input),
-            child: InkWell(
+        child: Tooltip(
+          message: label,
+          child: Semantics(
+            button: true,
+            enabled: onTap != null,
+            toggled: toggled,
+            label: label,
+            excludeSemantics: true,
+            child: Material(
+              color: active ? c.brandStrong : Colors.transparent,
               borderRadius: BorderRadius.circular(PRadius.input),
-              onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, color: fg, size: 22),
-                    const SizedBox(height: 3),
-                    PdfNovaFitText(
-                      label,
-                      maxLines: 2,
-                      minScale: .75,
-                      textAlign: TextAlign.center,
-                      style: PType.labelSm.copyWith(color: fg, fontWeight: FontWeight.w600),
-                    ),
-                  ],
-                ),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(PRadius.input),
+                onTap: onTap,
+                child: SizedBox(height: 48, child: Icon(icon, color: fg, size: 22)),
               ),
             ),
           ),
@@ -668,12 +661,11 @@ class _SelectionBar extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.card)),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           action(Icons.rotate_left_rounded, l.organizeRotateLeft, onRotateLeft),
           action(Icons.rotate_right_rounded, l.organizeRotateRight, onRotateRight),
           action(Icons.control_point_duplicate_rounded, l.organizeDuplicate, onDuplicate),
-          action(Icons.open_in_new_rounded, l.organizeExtractShort, onToggleExtract, active: extractOnly),
+          action(Icons.open_in_new_rounded, l.organizeExtractShort, onToggleExtract, toggled: extractOnly),
           action(Icons.delete_outline_rounded, l.commonDelete, onDelete, color: c.error),
         ],
       ),

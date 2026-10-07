@@ -153,3 +153,8 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   "Header, Right slot". Page 60 % of the body (was 50 %), pinch zoom + shared hint and floating navigator were already
   there; "Live render" pill moved to the top-start corner (top-end is the pinch hint's). hf_preview_test 3/3 (2 new, fail
   on the old code), page_tools_layout_test 12/12.
+- #12 remaining toolbars (lane hints): Edit PDF / Annotate tool tabs are 48 dp icons with a tooltip (long press) and a
+  screen-reader label; only the tool in use shows its name; strip 48 dp inside a 50 dp bar (was 52, 44 dp items).
+  Organize's selection bar (Rotate left / right, Duplicate, Extract, Delete) = one 48 dp icon row (was icon + 2-line
+  label), labels on tooltip + semantics, enabled state exposed, Extract a real toggle. compact_toolbars_test 2/2 (fail on
+  the old code); focused_edit / edit_sign_layout / ocr_edit now pick tools by tooltip; editor suites + e2e 53/53.

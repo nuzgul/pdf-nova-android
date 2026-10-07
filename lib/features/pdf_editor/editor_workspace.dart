@@ -1123,8 +1123,10 @@ class _ToolTabs extends StatelessWidget {
         (CanvasTool.whiteout, Icons.format_color_reset_outlined, l.toolWhiteout),
       ],
     ];
+    // Compact icon toolbar (owner, round 8 #12): only the tool in use shows its name; the others are 48 dp icons
+    // named by their tooltip (long press) and screen-reader label. 48 dp targets in a 50 dp bar (was 52).
     return Container(
-      height: 52,
+      height: 50,
       margin: const EdgeInsets.fromLTRB(PSpace.sm, PSpace.xs, PSpace.sm, 0),
       decoration: BoxDecoration(
         color: c.container,
@@ -1135,31 +1137,36 @@ class _ToolTabs extends StatelessWidget {
       child: PdfNovaScrollCue(
         child: ListView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.all(4),
+          padding: const EdgeInsets.symmetric(horizontal: 2),
           children: [
             for (final (t, icon, label) in tabs)
-              Padding(
-                padding: const EdgeInsets.only(right: 4),
-                child: Semantics(
-                  selected: t == tool,
-                  button: true,
-                  label: label,
-                  excludeSemantics: true,
+              Semantics(
+                selected: t == tool,
+                button: true,
+                label: label,
+                excludeSemantics: true,
+                child: Tooltip(
+                  message: label,
                   child: InkWell(
+                    key: ValueKey('tool-tab-${t?.name ?? 'image'}'),
                     borderRadius: BorderRadius.circular(PRadius.input),
                     onTap: () => t == null ? onImage() : onTool(t),
                     child: AnimatedContainer(
                       duration: PMotion.fast,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      margin: const EdgeInsets.symmetric(vertical: 4),
+                      padding: EdgeInsets.symmetric(horizontal: t == tool ? 12 : 14), // an icon alone: 48 dp wide
                       decoration: BoxDecoration(color: t == tool ? c.card : Colors.transparent, borderRadius: BorderRadius.circular(PRadius.input), boxShadow: t == tool ? PShadow.card(c) : null),
                       child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(icon, size: 20, color: t == tool ? c.brand : c.textSecondary),
-                          const SizedBox(width: 6),
-                          Text(
-                            label,
-                            style: PType.labelLg.copyWith(color: t == tool ? c.brand : c.textSecondary, fontWeight: FontWeight.w600),
-                          ),
+                          if (t == tool) ...[
+                            const SizedBox(width: 6),
+                            Text(
+                              label,
+                              style: PType.labelLg.copyWith(color: c.brand, fontWeight: FontWeight.w600),
+                            ),
+                          ],
                         ],
                       ),
                     ),
