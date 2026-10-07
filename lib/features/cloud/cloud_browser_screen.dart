@@ -372,8 +372,6 @@ class _CloudBrowserScreenState extends ConsumerState<CloudBrowserScreen> {
 /// conflict asks Keep both / Replace.
 Future<void> saveToCloudDrive(BuildContext context, WidgetRef ref, Document doc, {CloudDrive? drive}) async {
   final l = context.l10n;
-  if (!await ensureCloudPro(context, ref)) return;
-  if (!context.mounted) return;
   final d = drive ?? await pickConnectedDrive(context, ref);
   if (d == null || !context.mounted) return;
   final pick = await context.push<CloudFolderPick>('/cloud/browse?drive=${d.name}&pick=1');
@@ -417,8 +415,6 @@ Future<void> saveToCloudDrive(BuildContext context, WidgetRef ref, Document doc,
 
 /// Add Document → From cloud drive.
 Future<void> importFromCloudDrive(BuildContext context, WidgetRef ref) async {
-  if (!await ensureCloudPro(context, ref)) return;
-  if (!context.mounted) return;
   final d = await pickConnectedDrive(context, ref);
   if (d != null && context.mounted) await context.push('/cloud/browse?drive=${d.name}');
 }

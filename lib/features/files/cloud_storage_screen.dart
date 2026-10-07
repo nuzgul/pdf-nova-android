@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -29,15 +30,6 @@ String cloudPhaseLabel(AppLocalizations l, CloudLink link) => switch (link.phase
   CloudPhase.failed => l.cloudFailed,
   CloudPhase.offline => l.cloudOffline,
 };
-
-/// Cloud drives are Pro: free users are offered the upgrade. True when the user may go on.
-Future<bool> ensureCloudPro(BuildContext context, WidgetRef ref) async {
-  if (ref.read(isPremiumProvider)) return true;
-  final l = context.l10n;
-  final go = await showPdfNovaConfirm(context, title: l.cloudProTitle, message: l.cloudProBody, confirmLabel: l.tplUpgrade, cancelLabel: l.aiConsentNotNow, icon: Icons.workspace_premium_outlined);
-  if (go && context.mounted) await context.push('/premium');
-  return false;
-}
 
 /// One connected drive (asks when several are). None → offers Cloud storage to connect one.
 Future<CloudDrive?> pickConnectedDrive(BuildContext context, WidgetRef ref) async {
@@ -74,14 +66,15 @@ Future<CloudDrive?> pickConnectedDrive(BuildContext context, WidgetRef ref) asyn
 }
 
 /// Tapping a drive does what its state offers: connect / reconnect / retry, browse when connected, or explain that
-/// this build has no client ID for it. Free users are offered Pro. No account is ever faked.
+/// this build has no client ID for it. Free for everyone: users connect their own storage. No account is ever faked.
 Future<void> openCloudDrive(BuildContext context, WidgetRef ref, CloudDrive d) async {
   final l = context.l10n;
-  if (!await ensureCloudPro(context, ref) || !context.mounted) return;
   final link = ref.read(cloudLinksProvider)[d]!;
   switch (link.phase) {
     case CloudPhase.configurationRequired:
-      await showPdfNovaConfirm(context, title: '${d.label} · ${l.cloudNotConfigured}', message: l.cloudNotConfiguredBody(d.label), confirmLabel: l.commonClose, icon: d.icon);
+      // A short status, not a dead-end dialog; the technical reason is for developers only.
+      if (kDebugMode) debugPrint('[cloud] ${d.name}: no client id in this build (see docs/round7/SPEC.md, item 12)');
+      showPdfNovaSnack(context, '${d.label} · ${l.cloudNotConfigured}');
     case CloudPhase.connecting:
       return;
     case CloudPhase.connected || CloudPhase.syncing:
@@ -160,7 +153,6 @@ class CloudDrivesSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final premium = ref.watch(isPremiumProvider);
     final links = ref.watch(cloudLinksProvider);
     return LayoutBuilder(
       builder: (context, box) {
@@ -173,7 +165,7 @@ class CloudDrivesSection extends ConsumerWidget {
             for (final d in CloudDrive.values)
               SizedBox(
                 width: w,
-                child: _DriveCard(drive: d, status: !premium ? null : cloudPhaseLabel(l, links[d]!), showPro: !premium, onTap: () => openCloudDrive(context, ref, d)),
+                child: _DriveCard(drive: d, status: cloudPhaseLabel(l, links[d]!), onTap: () => openCloudDrive(context, ref, d)),
               ),
           ],
         );
@@ -183,10 +175,9 @@ class CloudDrivesSection extends ConsumerWidget {
 }
 
 class _DriveCard extends StatelessWidget {
-  const _DriveCard({required this.drive, required this.status, required this.showPro, required this.onTap});
+  const _DriveCard({required this.drive, required this.status, required this.onTap});
   final CloudDrive drive;
   final String? status;
-  final bool showPro;
   final VoidCallback onTap;
 
   @override
@@ -195,7 +186,7 @@ class _DriveCard extends StatelessWidget {
     final c = context.pc;
     return Semantics(
       button: true,
-      label: [drive.label, cloudDriveSubtitle(l, drive), if (showPro) 'PRO', ?status].join(', '),
+      label: [drive.label, cloudDriveSubtitle(l, drive), ?status].join(', '),
       excludeSemantics: true,
       child: Material(
         color: c.card,
@@ -217,7 +208,6 @@ class _DriveCard extends StatelessWidget {
                       child: Icon(drive.icon, color: drive.color, size: 22),
                     ),
                     const Spacer(),
-                    if (showPro) const PdfNovaTierPill(pro: true, label: 'PRO'),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -250,7 +240,6 @@ class CloudStorageScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final c = context.pc;
-    final premium = ref.watch(isPremiumProvider);
     final links = ref.watch(cloudLinksProvider);
     return Scaffold(
       appBar: PdfNovaFlowHeader(title: l.cloudTitle),
@@ -266,8 +255,6 @@ class CloudStorageScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const PdfNovaTierPill(pro: true, label: 'PRO'),
-                const SizedBox(height: 10),
                 Text(l.cloudHeroTitle, style: PType.headlineSm.copyWith(color: Colors.white)),
                 const SizedBox(height: 4),
                 Text(l.cloudHeroBody, style: PType.bodyMd.copyWith(color: Colors.white.withValues(alpha: .9))),
@@ -276,22 +263,11 @@ class CloudStorageScreen extends ConsumerWidget {
           ),
           PdfNovaCapsLabel(l.cloudProviders),
           for (final d in CloudDrive.values) ...[
-            if (premium)
-              _DriveTile(drive: d, link: links[d]!)
-            else
-              PdfNovaChoiceCard(
-                title: d.label,
-                subtitle: cloudDriveSubtitle(l, d),
-                icon: d.icon,
-                selected: false,
-                trailingIcon: Icons.workspace_premium_outlined,
-                onTap: () => openCloudDrive(context, ref, d),
-              ),
+            _DriveTile(drive: d, link: links[d]!),
             const SizedBox(height: PSpace.sm),
           ],
           const SizedBox(height: PSpace.sm),
           PdfNovaNoteCard(icon: Icons.phonelink_lock_outlined, title: l.cloudLocalFirst, body: l.cloudLocalFirstBody, tone: TagTone.success),
-          if (!premium) ...[const SizedBox(height: PSpace.lg), PdfNovaPrimaryButton(label: l.tplUpgrade, icon: Icons.workspace_premium_outlined, onPressed: () => context.push('/premium'))],
         ],
       ),
     );
@@ -315,7 +291,7 @@ class _DriveTile extends ConsumerWidget {
         : OutlinedButton.icon(key: key, onPressed: onTap, icon: Icon(icon, size: 18), label: Text(label));
     final actions = <Widget>[
       ...switch (link.phase) {
-        CloudPhase.configurationRequired => [action(l.cloudLearnMore, Icons.info_outline_rounded, () => openCloudDrive(context, ref, drive))],
+        CloudPhase.configurationRequired => const <Widget>[],
         CloudPhase.disconnected => [action(l.cloudConnect, Icons.link_rounded, () => connectCloudDrive(context, ref, drive), key: Key('cloudConnect_${drive.name}'), primary: true)],
         CloudPhase.connecting => const <Widget>[],
         CloudPhase.authExpired => [action(l.cloudReconnect, Icons.refresh_rounded, () => connectCloudDrive(context, ref, drive), key: Key('cloudReconnect_${drive.name}'), primary: true)],

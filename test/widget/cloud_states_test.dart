@@ -68,9 +68,9 @@ void main() {
     expect(find.text('Configuration required'), findsNWidgets(4));
     expect(find.textContaining('Not available'), findsNothing);
     expect(c.read(cloudDriveProvidersProvider), isEmpty);
-    await t.tap(find.text('Learn more').first);
-    await t.pumpAndSettle();
-    expect(find.textContaining('has no Google Drive sign-in set up'), findsOneWidget);
+    // A short status only: no dead-end dialog, no technical paragraph for the user.
+    expect(find.text('Learn more'), findsNothing);
+    expect(find.textContaining('sign-in set up'), findsNothing);
   });
 
   testWidgets('Files cards show the same state', (t) async {
@@ -146,11 +146,11 @@ void main() {
     expect(find.byKey(const Key('cloudReconnect_dropbox')), findsOneWidget);
   });
 
-  testWidgets('free users see the Pro offer, not connection states', (t) async {
+  testWidgets('cloud drives are free: a free user gets the real connection states, no Pro offer', (t) async {
     await pump(t, const CloudStorageScreen(), drives(configured: {CloudDrive.dropbox}), premium: false);
-    expect(find.text('Connect'), findsNothing);
-    expect(find.text('Configuration required'), findsNothing);
-    expect(find.byIcon(Icons.workspace_premium_outlined), findsWidgets);
+    expect(find.byKey(const Key('cloudConnect_dropbox')), findsOneWidget);
+    expect(find.text('Configuration required'), findsNWidgets(3));
+    expect(find.byIcon(Icons.workspace_premium_outlined), findsNothing);
   });
 
   testWidgets('browser: folders and supported files, filter, breadcrumbs, Save here', (t) async {
