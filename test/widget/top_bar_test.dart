@@ -18,11 +18,12 @@ void main() {
     ),
   );
 
-  testWidgets('top bar shows the brand, the section (Stitch) and UPGRADE; CTA opens premium', (t) async {
+  testWidgets('top bar shows the brand (no section subtitle: the bottom navigation names it) and UPGRADE; CTA opens premium', (t) async {
     var taps = 0;
     await t.pumpWidget(app(reduceMotion: false, onUpgrade: () => taps++));
     expect(find.byType(PdfNovaLogo), findsOneWidget, reason: 'the supplied wordmark, not a mark + text');
-    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Home'), findsNothing, reason: 'no redundant section subtitle (owner, round 8 #13)');
+    expect(find.bySemanticsLabel(RegExp('Home')), findsWidgets, reason: 'screen readers still hear the section');
     expect(find.bySemanticsLabel('PDF NOVA, Home'), findsOneWidget, reason: 'section stays the screen-reader heading');
     expect(t.getSize(find.byType(PdfNovaUpgradeCta)).height, greaterThanOrEqualTo(48));
     await t.tap(find.text('UPGRADE'));

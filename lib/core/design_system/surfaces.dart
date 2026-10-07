@@ -235,7 +235,7 @@ class PdfNovaTopBar extends StatelessWidget implements PreferredSizeWidget {
                           child: breadcrumb
                               ? Row(
                                   children: [
-                                    const Flexible(child: PdfNovaLogo(height: 24)), // the supplied wordmark carries the name; scales down, never clips
+                                    const Flexible(child: PdfNovaLogo(height: 30)), // the supplied wordmark carries the name; scales down, never clips
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4),
                                       child: Icon(Icons.chevron_right_rounded, size: 16, color: c.outline),
@@ -250,14 +250,14 @@ class PdfNovaTopBar extends StatelessWidget implements PreferredSizeWidget {
                                     ),
                                   ],
                                 )
-                              // Stitch main tabs: the name (+ PRO) with the section under it.
+                              // Main tabs: the wordmark (+ PRO) only — the bottom navigation already names the section (#13).
                               : Column(
                                   mainAxisSize: MainAxisSize.min,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Row(
                                       children: [
-                                        const Flexible(child: PdfNovaLogo(height: 24)), // the supplied wordmark carries the name; scales down, never clips
+                                        const Flexible(child: PdfNovaLogo(height: 30)), // the supplied wordmark carries the name; scales down, never clips
                                         if (proChip) ...[
                                           const SizedBox(width: 6),
                                           Container(
@@ -270,12 +270,6 @@ class PdfNovaTopBar extends StatelessWidget implements PreferredSizeWidget {
                                           ),
                                         ],
                                       ],
-                                    ),
-                                    Text(
-                                      section,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: PType.labelSm.copyWith(color: c.textSecondary, height: 1.2),
                                     ),
                                   ],
                                 ),
