@@ -103,8 +103,20 @@ never build while `flutter test` runs. Test ad unit ids only — never productio
 Round 6 is PAUSED, not finished. "proceed" = continue round 6 from where it stopped:
 1. Read `docs/round6/SPEC.md` (the 27 items) and the progress logs `docs/round6/*_progress.md`
    (copied from the old session's scratchpad, which is temporary — the repo copies are the source of truth now).
-2. `tools` and `accounts` are DONE. Continue `scan_ocr_ai` from its first unchecked step (step 2; 1/3/4 done, 5 mostly done)
-   and `perf` from step 1 (nothing done).
+2. `tools` and `accounts` are DONE. The plan checkboxes are out of date — the **Log** sections of the progress logs show
+   more done (checked 2026-10-07, all fixes are in `master`, tree clean):
+   - `scan_ocr_ai`: steps 1/3/4 done; 5 (AI live) done (22 live calls used); 6 (OCR emulator, 6 languages) done, ALL PASS
+     (run 3); 7 only whiteOnBlack poster + 4-page batch done (3 batch defects fixed); 8 scanner + AI-corpus part done.
+     LEFT: step 2 host batch test, the rest of 7 (other poster scenes), the OCR/AI part of 8, 9, 10.
+   - `perf`: FIX 1-10, thumbnail-cache hang fix, temp audit (item 22), item 6 widget tests, 150-page host tests, docs: done
+     (149/149 host tests green at 20:39). LEFT: all emulator work (steps 6-7: perf_test before/after; the device script
+     timed out 3× waiting for the emulator lock), step 8 size build (pre-audit numbers in the log), tool_status_perf.md
+     device numbers, step 10 format/analyze. Four drafted requests for other areas (detectHeadings batching, which has
+     already been checked, vault sync scheduling, 1.31 MB duplicate splash PNGs, font subsetting): `docs/round6/scratch/perf/requests.md`.
+   - Scripts saved from the old scratchpad: `docs/round6/scratch/` (perf device.sh/swap.sh, scan run_posters.sh/metrics.py,
+     ft.sh test-retry wrapper, AI live run logs). They still point at the old scratch paths: edit the paths before use.
+     Do NOT run swap.sh blindly: it swaps 9 lib files to the baseline (orig/) for the "before" run, and the baseline tarball was
+     not copied. Measure "before" from git instead (`git stash`/worktree at 9ed33f6^ for the perf files) if still wanted.
 3. `resumeFromRunId wf_8d94a8ef-68c` only works inside the ORIGINAL chat. In a new chat, do the remaining steps directly
    (or start a fresh workflow from `docs/round6/r6-qa.js` limited to scan_ocr_ai + perf, with its scratch paths pointed
    at the new session's scratchpad and progress logs at `docs/round6/`). Tick steps in the progress logs as you go.
