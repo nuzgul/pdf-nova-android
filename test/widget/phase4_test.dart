@@ -137,23 +137,20 @@ void main() {
     expect(buildPdfNovaTheme(Brightness.dark, background: LightBackground.lavender).scaffoldBackgroundColor, PdfNovaColors.dark.canvas);
   });
 
-  testWidgets('Files: cloud drives are Pro — free users get the upgrade offer, Pro users an honest "not available"', (t) async {
-    await pumpScreen(t, const FilesScreen(), size: const Size(412, 1800));
-    for (final d in ['Google Drive', 'Dropbox', 'OneDrive', 'SharePoint']) {
-      expect(find.text(d), findsOneWidget);
+  testWidgets('Files: cloud drives are free — no PRO pill or upgrade offer; no client id = a short Configuration required', (t) async {
+    for (final premium in [false, true]) {
+      await pumpScreen(t, const FilesScreen(), size: const Size(412, 1800), premium: premium);
+      for (final d in ['Google Drive', 'Dropbox', 'OneDrive', 'SharePoint']) {
+        expect(find.text(d), findsOneWidget);
+      }
+      expect(find.byType(PdfNovaTierPill), findsNothing);
+      await t.tap(find.text('OneDrive'));
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.text('Cloud drives are Pro'), findsNothing);
+      // No client ID in this build: a one-line status, never a fake account and never a dead-end dialog.
+      expect(find.text('OneDrive · Configuration required'), findsOneWidget, reason: 'premium: $premium');
+      expect(find.textContaining('has no OneDrive sign-in set up'), findsNothing);
+      await closeScreen(t);
     }
-    expect(find.widgetWithText(PdfNovaTierPill, 'PRO'), findsNWidgets(4));
-    await t.tap(find.text('Dropbox'));
-    await t.pump(const Duration(milliseconds: 400));
-    expect(find.text('Cloud drives are Pro'), findsOneWidget);
-    await closeScreen(t);
-
-    await pumpScreen(t, const FilesScreen(), size: const Size(412, 1800), premium: true);
-    expect(find.byType(PdfNovaTierPill), findsNothing);
-    await t.tap(find.text('OneDrive'));
-    await t.pump(const Duration(milliseconds: 400));
-    // No client ID in this build: an honest "Configuration required", never a fake account (cloud_states_test covers the states).
-    expect(find.textContaining('has no OneDrive sign-in set up'), findsOneWidget, reason: 'no fake account');
-    await closeScreen(t);
   });
 }

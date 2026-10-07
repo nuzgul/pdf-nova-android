@@ -13,7 +13,7 @@
 7. [x] Dropbox audit (item 5): redirect scheme collision prod/QA (`com.pdfnova.app.oauth` in both), intent filter, PKCE + state,
        token refresh/revoke, secure storage; fake-server flow test exists (cloud_flow_test).
 8. [x] OneDrive audit (item 6): same for Graph (authority /common, scopes, refresh, revoke).
-9. [ ] analyze, full test, QA APK, 12-point report (only claim what was tested end to end; real providers need the owner's keys).
+9. [x] analyze, full test, QA APK, 12-point report (only claim what was tested end to end; real providers need the owner's keys).
 
 ## Log
 - 2026-10-07 04:20 step 1 done, account_profile_sheet_test 8/8.
@@ -33,3 +33,8 @@
   Failed/refused login now offers Try again. Cloud tests 44/44 (fake servers). Brand marks rendered and checked (build/brand_marks.png).
   "Dropbox/OneDrive broken" on the phone = the QA build has no PDFNOVA_DROPBOX_APP_KEY / PDFNOVA_MS_CLIENT_ID: owner must register the apps.
   NOT tested against real Dropbox/Microsoft servers (no app keys).
+- step 9: flutter analyze clean; full suite 704 passed / 24 skipped / 1 failed (phase4 test still expected the old Pro gate) ->
+  updated to the free rule, 9/9 green; QA APK rebuilt 04:38 (Firebase defines; no Microsoft/Facebook flags, so those buttons stay hidden).
+  Owner setup list: docs/round7/OWNER_SETUP.md. NEXT (needs the owner): Dropbox app key, Microsoft client id, Facebook app
+  + Firebase providers -> then real end-to-end tests on emulator + phone (connect/browse/import/export/disconnect/reconnect,
+  cancel, offline, expired token, revoked, restart, resume, dark/light) and the account-linking check with two real providers.

@@ -105,7 +105,7 @@ never build while `flutter test` runs. Test ad unit ids only — never productio
    DOCX→PDF Arabic widths (~10 %)?
 
 ## ▶ When the owner says "proceed" (in ANY chat, including a new one)
-**ROUND 7 IN PROGRESS (2026-10-07):** auth + cloud providers for real — spec `docs/round7/SPEC.md`, steps and log
+**ROUND 7 — app side DONE 2026-10-07, waiting on the owner's provider apps (`docs/round7/OWNER_SETUP.md`).** Auth + cloud providers — spec `docs/round7/SPEC.md`, steps and log
 `docs/round7/PROGRESS.md`. "proceed" = continue from the first unchecked step there (owner: full speed, stop at 99 % weekly
 usage, continue after the reset). Round 6 notes below stay valid.
 
