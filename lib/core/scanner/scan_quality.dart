@@ -5,7 +5,10 @@ import 'dart:typed_data';
 import 'package:image/image.dart' as img;
 
 import 'edge_detect.dart';
+import 'scan_objects.dart';
 import 'scan_processing.dart';
+
+export 'scan_objects.dart' show ForeignObject, ObjectKind;
 
 /// Why a scan might deserve a retake. Advisory only: the review screen shows a banner, the scan is never rejected.
 enum ScanIssue {
@@ -22,20 +25,30 @@ enum ScanIssue {
 typedef ScanReason = ({ScanIssue issue, double severity});
 
 class ScanQuality {
-  const ScanQuality(this.reasons);
+  const ScanQuality(this.reasons, {this.objects = const []});
   static const fine = ScanQuality([]);
   final List<ScanReason> reasons;
+
+  /// Foreign objects over the page found with high confidence (round 8 #29): offered for removal, never removed by
+  /// themselves, and not a reason to retake.
+  final List<ForeignObject> objects;
   bool get suggestRetake => reasons.isNotEmpty;
   List<ScanIssue> get issues => [for (final r in reasons) r.issue];
+
+  /// Every object's region in one mask: what "Remove" fills ([ScanEdit.withErase]); null without objects.
+  EraseMask? get objectMask => objects.isEmpty ? null : objects.map((o) => o.mask).reduce((a, b) => a | b);
 }
 
 /// Quality check of a page from its photo and outline, off the UI thread: the page warped at ≤ 800 px (before any
-/// enhancement) through [assessScan]. [confidence] is the detector's, when the outline came from detection.
-Future<ScanQuality> assessScanPhoto(Uint8List photo, ScanEdit edit, {double? confidence}) => Isolate.run(() => assessScan(warpPage(photo, edit, 800), edit.quad, confidence: confidence));
+/// enhancement, unturned, nothing removed: the objects' masks are in that page's coordinates, whatever the turns
+/// and an earlier removal) through [assessScan]. [confidence] is the detector's, when the outline came from detection.
+Future<ScanQuality> assessScanPhoto(Uint8List photo, ScanEdit edit, {double? confidence}) =>
+    Isolate.run(() => assessScan(warpPage(photo, ScanEdit(quad: edit.quad, bend: edit.bend), 800), edit.quad, confidence: confidence));
 
 /// Quality signals on the warped, unenhanced page [page] (long edge ~800 px; larger pages are judged at that scale)
-/// and its outline [quad] (normalised to the photo). Thresholds are meant to catch the clearly bad photo, never to
-/// reject a usable one: a 5-px optical blur at 1000 px, a lamp gradient, a 30° tilt all pass.
+/// and its outline [quad] (normalised to the photo), plus the foreign objects over it ([findForeignObjects]).
+/// Thresholds are meant to catch the clearly bad photo, never to reject a usable one: a 5-px optical blur at 1000 px,
+/// a lamp gradient, a 30° tilt all pass.
 ScanQuality assessScan(img.Image page, Quad quad, {double? confidence}) {
   final reasons = <ScanReason>[];
   void add(ScanIssue issue, double severity) => reasons.add((issue: issue, severity: severity));
@@ -61,7 +74,7 @@ ScanQuality assessScan(img.Image page, Quad quad, {double? confidence}) {
   // Pixels at a fixed scale, so thresholds do not depend on the output resolution.
   final long = math.max(page.width, page.height);
   final im = long > 800
-      ? (page.width >= page.height ? img.copyResize(page, width: 800, interpolation: img.Interpolation.average) : img.copyResize(page, height: 800, interpolation: img.Interpolation.average))
+      ? (page.width >= page.height ? shrinkAverage(page, width: 800) : shrinkAverage(page, height: 800))
       : page;
   final w = im.width, h = im.height, ch = im.numChannels.clamp(1, 3);
   final b = im.getBytes(order: ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb);
@@ -136,5 +149,5 @@ ScanQuality assessScan(img.Image page, Quad quad, {double? confidence}) {
     if (beyond - inner > (paper - inner) / 3) band = math.max(band, d / limit);
   }
   if (band > 0) add(ScanIssue.border, band > .5 ? 1 : .5);
-  return ScanQuality(reasons);
+  return ScanQuality(reasons, objects: findForeignObjects(page));
 }

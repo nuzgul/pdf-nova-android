@@ -19853,6 +19853,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allow notifications for PDF NOVA to show the quick actions.'**
   String get quickBarDenied;
+
+  /// No description provided for @scanObjectsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{objects} over the page'**
+  String scanObjectsFound(String objects);
+
+  /// No description provided for @scanObjectsRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{objects} removed'**
+  String scanObjectsRemoved(String objects);
+
+  /// No description provided for @scanObjectsRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get scanObjectsRemove;
+
+  /// No description provided for @scanObjectFinger.
+  ///
+  /// In en, this message translates to:
+  /// **'Finger'**
+  String get scanObjectFinger;
+
+  /// No description provided for @scanObjectPen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pen'**
+  String get scanObjectPen;
+
+  /// No description provided for @scanObjectClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clip'**
+  String get scanObjectClip;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

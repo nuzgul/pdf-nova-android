@@ -10,11 +10,11 @@ Quick wins (done first because usage is nearly out):
 
 P0 shared UX: [~] 1 canvas  [~] 2 fullscreen  [x] 3 floating navigator  [~] 4 hints  [x] 5 object controls  [~] 6 conditional Save
 P0 critical: [x] 7 style preservation  [x] 8 grouping  [x] 9 duplicate text (Q5)  [x] 10 Read Aloud (Q4)  [x] 11 true redaction
-             [~] 12 scan quality/perf/background (#26/#27 done)
+             [x] 12 scan quality/perf/background (#26–#31, #33; device check open)
 P1: [x] Sign  [~] Scan review  [x] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [x] notification
 Monetisation: [x] banner slots [~] 15 s + 3 docs [x] 2-ad AI gate [~] Pro (all AI, no ads; purchase/server check open)
-P2: [x] templates (#62) [ ] import [ ] object cleanup / AI scan
+P2: [x] templates (#62) [ ] import [x] object cleanup / AI scan (#29 / #30)
 QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] tool audit (TOOL_STATUS round 8 section) [~] report (batch 1)
 
 ## Log
@@ -133,3 +133,48 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   after the last glyph (a spaced heading was shrunk 1.5 %); the canvas preview follows alignment / pitch / spacing. Tests:
   edit_style_e2e_test (fails on the old engine), edit_text_preview_test +1, editor_e2e grouping updated (heading glyph by
   glyph again); editor / sign / OCR suites 109/109. Limit: a lone line counts as centred / right-aligned by page position.
+- #28 scan sliders: brightness / contrast are now the LAST step of processScan (one 256-entry LUT instead of package:image's
+  per-pixel Color objects; same formula) and ScanEdit has value equality; the review preview is processed once from the
+  untoned edit and the tone is drawn live as a ColorFilter.matrix (ScanEdit.toneMatrix): no reprocessing per slider tick,
+  full resolution only on export. Debug stage images only when the corners move (each tick wrote seven 1600-px PNGs).
+  Tests: scan_adjust_test (slow drags: 1 preview run, matrix = edit; fails on the old per-tick key) + scan_processing
+  (export = untoned page through the matrix, ±1).
+- #33 scanner profile (scan_perf_test "capture → PDF stage profile": 12 MP photo, host JIT, median of 3) and proven waste removed,
+  every output unchanged (all 33 benchmark images byte-identical before/after; shrinkAverage = copyResize bit for bit, tested):
+  package:image's Color-object resize -> byte-level box average (shrinkAverage); edge refinement sorted 7 values 4x per probed
+  position (-> selection), blurred its 3 MP planes with a 9-tap loop (-> separable) and probed a flat page's sides 5x (-> stops
+  when no corner moves); illumination grid filters boxed every tap (num.clamp + a min/max tear-off) and inpainted radii that
+  had nothing left to fill; batch/duplex export encoded each page, then decoded the JPEG again for the blank check (-> judged
+  in memory, processScanUnlessBlank). Before -> after: capture 3017 -> 2130 ms (resize 294 -> 166, refine 1063 -> 456),
+  review preview 1264 -> 933, export 4452 -> 3446 (minify 492 -> 299, cleanup 1170 -> 702, blank check 389 -> 34);
+  benchmark suite 59 -> 42 s. Left: JPEG decode (≈ 0.95 s per 12 MP decode, package:image) at capture and again at export.
+- #31 clean bounds: the benchmark now measures desk left along the output's edges (scanner_metrics edgeSeams: outer 2 px
+  visibly darker than the paper while the page 12 px in is paper; gate 0.5 % in Document, Auto and B&W). Before: 1-px grey or
+  black seams on 5 of 11 scenes (max of the three filters: whiteOnBlack 10.4 %, partlyShadowed 14.3, printedArabic 27.5,
+  manualCornerAdjust 7.0, real light desk 13.1; the optics blur a dark desk 1–2 px into the page, 0.75–0.9 x the paper,
+  which the photo-stage whitening (< 0.7 x) leaves and the filters then turn into a line). Now every filter but Original
+  ends with _cleanBounds: in a band of 0.5 % of the short side, pixels connected to the outer 2 px, > 12 darker than the
+  paper while the page just inside the band is paper, take that paper's colour; content up to the edge (dark inside too),
+  a wider desk strip (wrong outline: still reported by the quality check, not hidden) and a coloured strip along a whole
+  side stay. After: 0.00 % on all 10 synthetic scenes, 0.12 % on the real photo; bg% (geometry) unchanged, page = A4
+  within 0.0 %. Test scan_processing "clean bounds" (fails on the old code: edge luma 207 < 245). Limit: in Grayscale/B&W
+  a coloured strip thinner than the band along the very edge cannot be told from a seam and is painted over.
+- #29 objects over the paper (scan_objects.dart, run by the review's quality check on the 800-px warped page): only what is
+  THICK (≥ 3 mm from any paper, so text, rules, handwriting and signatures never can be) and shaded (photo luma σ ≥ 6: a printed
+  fill is flat), 80 mm² … 12 % of the page, ≤ 2 sides: finger = skin over 60 % entering from one side; pen = a 4–20 mm bar ≥ 4×
+  as long, ≥ 5° off the page axes; clip = compact, not skin, entering one side 8–60 mm wide. Anything else is left alone. Found =
+  a review banner "Finger over the page · Remove · ×" (never removed by itself, not a retake reason); Remove = ScanEdit.erase
+  (cells over the unturned page: the object, its shadow, +1.5 mm) filled before the filters from known paper around it
+  (growing box, text next to it excluded), preview and export alike; Undo puts it back; a new outline drops it. What the
+  object hid is not recovered (paper). Benchmark +2 scenes (fingerOnEdge, penOnPage): found exactly there, nothing on the 11
+  others + the real photo; fill ≤ 5.0 mm past object + shadow (gate 6), Document output under the object paper. Tests:
+  scan_quality "objects" (pen + clip found; signature, marker, printed band / stamp never), scan_processing "object removal"
+  (only the cells change, paper tint kept, turns, outline drops it), scan_adjust_test banner Remove / Undo / close;
+  scanner suites 98/98. Cost: review quality check 352 -> 529 ms (12 MP profile, background isolate). Limits: tuned on
+  synthetic scenes; mm scale assumes an A4-sized page (a finger on a receipt is left); no device photos yet.
+- #30 on-device ML: decided NOT to add a model. The classical pipeline passes every benchmark gate (13 scenes: corner error
+  ≤ 0.35 %, real light-desk photo 1.33 % < 2 %; objects found with 0 false reports), so a model could not measurably help on
+  what we can measure; ML Kit's document scanner is a Google UI flow (its own camera / crop / filters, Play services) that
+  would replace this pipeline rather than help it, and a segmentation model adds MB to the APK with no host gate to prove it.
+  On-device ML stays where it already helps: ML Kit text recognition (OCR). Revisit only with failing real photos added as
+  benchmark fixtures first.

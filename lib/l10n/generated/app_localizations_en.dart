@@ -10928,4 +10928,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickBarDenied => 'Allow notifications for PDF NOVA to show the quick actions.';
+
+  @override
+  String scanObjectsFound(String objects) {
+    return '$objects over the page';
+  }
+
+  @override
+  String scanObjectsRemoved(String objects) {
+    return '$objects removed';
+  }
+
+  @override
+  String get scanObjectsRemove => 'Remove';
+
+  @override
+  String get scanObjectFinger => 'Finger';
+
+  @override
+  String get scanObjectPen => 'Pen';
+
+  @override
+  String get scanObjectClip => 'Clip';
 }

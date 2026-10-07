@@ -33,6 +33,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
   final _pager = PageController();
   int _index = 0;
   final _qualityDismissed = <String>{}; // page ids whose "Retake?" banner was closed
+  final _objectsDismissed = <String>{}; // page ids whose "Finger over the page" banner was closed
 
   void _retake(ScanPage page, ScanMode mode) => context.push(Uri(path: '/scanner', queryParameters: {'replace': page.id, 'mode': mode.name}).toString());
 
@@ -128,6 +129,8 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
     }
     final i = _index.clamp(0, pages.length - 1);
     final page = pages[i];
+    final qualityKey = (page.id, '${page.edit.quad.toList().map((v) => v.toStringAsFixed(3)).join(',')}|${page.edit.turns}');
+    final quality = ref.watch(scanQualityProvider(qualityKey)).asData?.value;
     final filters = [
       (ScanFilter.original, l.filterOriginal, Icons.photo_camera_outlined, const Color(0xFFEA7A20)),
       (ScanFilter.enhanced, l.filterAuto, Icons.auto_fix_high_rounded, c.brand),
@@ -187,7 +190,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
             // Non-blocking quality check: reasons to retake, with the action; the scan is never rejected.
             if (!_qualityDismissed.contains(page.id))
               ref
-                  .watch(scanQualityProvider((page.id, '${page.edit.quad.toList().map((v) => v.toStringAsFixed(3)).join(',')}|${page.edit.turns}')))
+                  .watch(scanQualityProvider(qualityKey))
                   .maybeWhen(
                     data: (q) => q.suggestRetake
                         ? Padding(
@@ -211,6 +214,35 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
                         : const SizedBox.shrink(),
                     orElse: () => const SizedBox.shrink(),
                   ),
+            // A finger, pen or clip over the paper (round 8 #29), found with high confidence: removal is offered, never
+            // done by itself; once removed, Undo puts the photo back. Writing is never reported (scan_objects.dart).
+            if (!_objectsDismissed.contains(page.id))
+              if (quality?.objectMask case final mask?)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(PSpace.md, 0, PSpace.md, 4),
+                  child: Container(
+                    key: const Key('scan-objects'),
+                    padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+                    decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.card)),
+                    child: Row(
+                      children: [
+                        Icon(page.edit.erase == null ? Icons.back_hand_outlined : Icons.auto_fix_high_rounded, size: 18, color: c.brand),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            (page.edit.erase == null ? l.scanObjectsFound : l.scanObjectsRemoved)(quality!.objects.map((o) => _objectLabel(l, o.kind)).toSet().join(', ')),
+                            style: PType.labelMd.copyWith(color: c.textPrimary),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => ref.read(scanSessionProvider.notifier).updateEdit(page.id, (e) => e.withErase(e.erase == null ? mask : null)),
+                          child: Text(page.edit.erase == null ? l.scanObjectsRemove : l.commonUndo),
+                        ),
+                        IconButton(tooltip: l.commonClose, icon: const Icon(Icons.close_rounded, size: 18), onPressed: () => setState(() => _objectsDismissed.add(page.id))),
+                      ],
+                    ),
+                  ),
+                ),
             // Double-sided: the backs can be put in the other order if the stack was turned the other way.
             if (session.mode == ScanMode.duplex && pages.any((p) => p.side == 'back'))
               Padding(
@@ -354,6 +386,12 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
   }
 }
 
+String _objectLabel(AppLocalizations l, ObjectKind k) => switch (k) {
+  ObjectKind.finger => l.scanObjectFinger,
+  ObjectKind.pen => l.scanObjectPen,
+  ObjectKind.clip => l.scanObjectClip,
+};
+
 String _issueLabel(AppLocalizations l, ScanIssue i) => switch (i) {
   ScanIssue.blurry => l.scanQualityBlurry,
   ScanIssue.dark => l.scanQualityDark,
@@ -382,7 +420,10 @@ class _PagePreviewState extends ConsumerState<_PagePreview> {
     final l = context.l10n;
     final c = context.pc;
     final page = widget.page, quality = widget.quality;
-    final preview = ref.watch(scanPreviewProvider((page.viewPath, page.edit.cacheKey, page.edit)));
+    // Processed without brightness / contrast; those are drawn live as a colour matrix (round 8 #28).
+    final base = page.edit.untoned;
+    final preview = ref.watch(scanPreviewProvider((page.viewPath, base.cacheKey, base)));
+    final toned = !_original && (page.edit.brightness != 0 || page.edit.contrast != 1);
     return Container(
       decoration: BoxDecoration(color: c.brandTint.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.sheet)),
       padding: const EdgeInsets.all(PSpace.md),
@@ -411,7 +452,13 @@ class _PagePreviewState extends ConsumerState<_PagePreview> {
                           child: Center(
                             child: Container(
                               decoration: BoxDecoration(boxShadow: PShadow.modal(c)),
-                              child: Image.file(File(_original ? page.viewPath : path), gaplessPlayback: true),
+                              child: toned
+                                  ? ColorFiltered(
+                                      key: const Key('scan-tone-preview'),
+                                      colorFilter: ColorFilter.matrix(page.edit.toneMatrix),
+                                      child: Image.file(File(path), gaplessPlayback: true),
+                                    )
+                                  : Image.file(File(_original ? page.viewPath : path), gaplessPlayback: true),
                             ),
                           ),
                         ),

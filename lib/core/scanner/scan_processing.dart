@@ -20,7 +20,17 @@ enum ScanFilter { original, enhanced, document, color, grayscale, bw }
 
 /// Everything needed to (re)produce a processed page from its original photo. Plain data → isolate-safe.
 class ScanEdit {
-  const ScanEdit({this.quad = Quad.full, this.bend, this.turns = 0, this.filter = ScanFilter.enhanced, this.brightness = 0, this.contrast = 1, this.sharpen = true, this.cleanup = true});
+  const ScanEdit({
+    this.quad = Quad.full,
+    this.bend,
+    this.turns = 0,
+    this.filter = ScanFilter.enhanced,
+    this.brightness = 0,
+    this.contrast = 1,
+    this.sharpen = true,
+    this.cleanup = true,
+    this.erase,
+  });
   final Quad quad;
   final List<double>? bend; // curvature of the sides from edge detection ([coons]); null = straight
   final int turns; // clockwise quarter turns
@@ -29,6 +39,7 @@ class ScanEdit {
   final double contrast; // 0.5..2
   final bool sharpen; // text sharpening (default on); only where [sharpenable]
   final bool cleanup; // "Clean up": true = local shadow / uneven-light removal, false = global white balance only
+  final EraseMask? erase; // foreign objects the user removed (round 8 #29); only valid for this outline
 
   ScanEdit copyWith({Quad? quad, int? turns, ScanFilter? filter, double? brightness, double? contrast, bool? sharpen, bool? cleanup}) => ScanEdit(
     quad: quad ?? this.quad,
@@ -39,16 +50,52 @@ class ScanEdit {
     contrast: contrast ?? this.contrast,
     sharpen: sharpen ?? this.sharpen,
     cleanup: cleanup ?? this.cleanup,
+    erase: quad == null ? erase : null, // a removal belongs to the outline it was found on
   );
 
-  /// The page outline from detection or the crop screen: corners plus the sides' curvature.
+  /// The edit with [m] filled in (or nothing removed when null).
+  ScanEdit withErase(EraseMask? m) =>
+      ScanEdit(quad: quad, bend: bend, turns: turns, filter: filter, brightness: brightness, contrast: contrast, sharpen: sharpen, cleanup: cleanup, erase: m);
+
+  /// The page outline from detection or the crop screen: corners plus the sides' curvature. A removed object's
+  /// region was found on the old outline's page, so it is dropped (the new page is checked again).
   ScanEdit withOutline(Quad q, List<double>? b) => ScanEdit(quad: q, bend: b, turns: turns, filter: filter, brightness: brightness, contrast: contrast, sharpen: sharpen, cleanup: cleanup);
 
   /// Whether [filter] gets text sharpening at all (original: the photo as taken; bw: already binary).
   bool get sharpenable => filter != ScanFilter.original && filter != ScanFilter.bw;
 
   String get cacheKey =>
-      '${quad.toList().map((v) => v.toStringAsFixed(3)).join(',')}|${bend == null ? '-' : Object.hashAll(bend!)}|$turns|${filter.name}|${brightness.toStringAsFixed(2)}|${contrast.toStringAsFixed(2)}|$sharpen|$cleanup';
+      '${quad.toList().map((v) => v.toStringAsFixed(3)).join(',')}|${bend == null ? '-' : Object.hashAll(bend!)}|$turns|${filter.name}|${brightness.toStringAsFixed(2)}|${contrast.toStringAsFixed(2)}|$sharpen|$cleanup|${erase?.key ?? '-'}';
+
+  // Value equality: a provider keyed by an edit (the review preview) is reused while the edit is the same.
+  @override
+  bool operator ==(Object other) => other is ScanEdit && other.cacheKey == cacheKey;
+  @override
+  int get hashCode => cacheKey.hashCode;
+
+  /// The edit without brightness / contrast. The review preview is processed from it once; the tone is drawn on
+  /// top with [toneMatrix], so moving a slider never reprocesses the page (round 8 #28).
+  ScanEdit get untoned => brightness == 0 && contrast == 1 ? this : copyWith(brightness: 0, contrast: 1);
+
+  /// Brightness and contrast as the 4×5 colour matrix of the last step of [processScan] ([_toneAdjust]: per channel
+  /// v → v·(1 + brightness)·contrast + 127.5·(1 − contrast), clamped), for the live preview over the [untoned] page.
+  List<double> get toneMatrix {
+    final s = (1 + brightness) * contrast, o = 127.5 * (1 - contrast);
+    return [s, 0, 0, 0, o, 0, s, 0, 0, o, 0, 0, s, 0, o, 0, 0, 0, 1, 0];
+  }
+}
+
+/// Where foreign objects over the page were removed (round 8 #29): a grid of cells over the warped, unturned page
+/// (the cells of the ~800-px page the detector looked at), 1 = fill. Plain data with its hash computed once, so
+/// [ScanEdit.cacheKey] stays cheap.
+class EraseMask {
+  EraseMask(this.width, this.height, this.cells) : key = Object.hash(width, height, Object.hashAll(cells));
+  final int width, height;
+  final Uint8List cells;
+  final int key;
+
+  /// Both masks' cells (same grid: they come from one detection).
+  EraseMask operator |(EraseMask o) => EraseMask(width, height, Uint8List.fromList([for (var i = 0; i < cells.length; i++) cells[i] | o.cells[i]]));
 }
 
 /// Decodes a photo, applies EXIF orientation and returns an upright image.
@@ -61,15 +108,61 @@ img.Image decodeUpright(Uint8List bytes) {
 /// EXIF orientation applied (bakeOrientation copies the whole image even when there is nothing to turn).
 img.Image _upright(img.Image im) => (im.exif.imageIfd.orientation ?? 1) == 1 ? im : img.bakeOrientation(im);
 
+/// img.copyResize(src, width, height, interpolation: average), bit for bit, read straight from the bytes of an
+/// 8-bit grey or RGB image: package:image fetches every source pixel through a Color object, ≈ 0.3–0.5 s for a
+/// 12 MP photo (round 8 #33). Anything else (palette, alpha, 16-bit, an EXIF turn still to apply) goes to
+/// copyResize itself.
+img.Image shrinkAverage(img.Image src, {int? width, int? height}) {
+  final ch = src.numChannels;
+  if (src.hasPalette || src.format != img.Format.uint8 || (ch != 1 && ch != 3) || src.numFrames > 1 || (src.exif.imageIfd.orientation ?? 1) != 1) {
+    return img.copyResize(src, width: width, height: height, interpolation: img.Interpolation.average);
+  }
+  final h = height == null || height <= 0 ? (width! * (src.height / src.width)).round() : height;
+  final w = width == null || width <= 0 ? (h * (src.width / src.height)).round() : width;
+  if (w == src.width && h == src.height) return src.clone();
+  final dst = img.Image.fromResized(src, width: w, height: h, noAnimation: true);
+  final s = src.toUint8List(), d = dst.toUint8List(), sw = src.width, dy = src.height / h, dx = sw / w;
+  // The same boxes as copyResize: [floor(x·dx), floor((x+1)·dx)), at least one pixel.
+  final x1s = Int32List(w), x2s = Int32List(w);
+  for (var x = 0; x < w; x++) {
+    x1s[x] = (x * dx).toInt();
+    x2s[x] = math.max(((x + 1) * dx).toInt(), x1s[x] + 1);
+  }
+  final cols = Int32List(sw * ch); // per source column, the sum over the box's rows
+  var o = 0;
+  for (var y = 0; y < h; y++) {
+    final y1 = (y * dy).toInt(), y2 = math.max(((y + 1) * dy).toInt(), y1 + 1);
+    cols.fillRange(0, cols.length, 0);
+    for (var sy = y1; sy < y2; sy++) {
+      final row = sy * sw * ch;
+      for (var i = 0; i < cols.length; i++) {
+        cols[i] += s[row + i];
+      }
+    }
+    for (var x = 0; x < w; x++) {
+      final inv = 1.0 / ((y2 - y1) * (x2s[x] - x1s[x]));
+      for (var c = 0; c < ch; c++) {
+        var sum = 0;
+        for (var sx = x1s[x]; sx < x2s[x]; sx++) {
+          sum += cols[sx * ch + c];
+        }
+        d[o++] = (sum * inv).toInt();
+      }
+    }
+  }
+  return dst;
+}
+
 /// What [preparePhoto] found for a captured or imported photo.
 class PreparedPhoto {
-  const PreparedPhoto(this.workJpeg, this.detection, {this.hint, this.raw, this.ranked = const [], this.log = ''});
+  const PreparedPhoto(this.workJpeg, this.detection, {this.hint, this.raw, this.ranked = const [], this.log = '', this.ms = const {}});
   final Uint8List workJpeg; // upright copy (long edge ≤ workEdge, no EXIF): the crop screen and previews use it
   final Detection? detection; // final page corners, normalised to the upright image (so valid for the original too); null = nothing found
   final Quad? hint; // live-camera outline mapped onto this photo
   final Quad? raw; // detector output before edge refinement
   final List<Detection> ranked; // the detector's top candidates with their per-term scores (debugging)
   final String log; // sizes, corners, candidates and timings, printed in debug builds
+  final Map<String, int> ms; // stage timings (decode, resize, detect, refine, encode), for the profile (scan_perf_test)
 }
 
 /// One pipeline for camera and gallery photos: decode, apply EXIF orientation, make an upright working copy,
@@ -104,26 +197,31 @@ Uint8List _luma(img.Image im) {
 
 PreparedPhoto _prepare(Uint8List bytes, DetectOptions options, Quad? hint, double? hintAspect, double hintConfidence, int workEdge, {required bool encode, String? debugDir}) {
   final sw = Stopwatch()..start();
+  final ms = <String, int>{};
+  final lap = _Laps(ms);
   final raw = img.decodeImage(bytes);
   if (raw == null) throw const FormatException('unsupported image');
+  lap('decode');
   final exif = raw.exif.imageIfd.orientation ?? 1;
   final upright = _upright(raw);
   final long = math.max(upright.width, upright.height);
   final work = long <= workEdge
       ? upright
       : upright.width >= upright.height
-      ? img.copyResize(upright, width: workEdge, interpolation: img.Interpolation.average)
-      : img.copyResize(upright, height: workEdge, interpolation: img.Interpolation.average);
+      ? shrinkAverage(upright, width: workEdge)
+      : shrinkAverage(upright, height: workEdge);
   work.exif = img.ExifData(); // orientation is baked in; location and camera metadata stay out of the copy
   final aspect = work.width / work.height;
   final mapped = hint == null ? null : mapBetweenStreams(Quad.ordered(hint.points), hintAspect ?? aspect, aspect);
+  lap('resize');
   final tDecode = sw.elapsedMilliseconds;
   // Detection on a small copy (the detector is tuned for a few hundred pixels), refinement at working size.
-  final small = work.width >= work.height ? img.copyResize(work, width: 560, interpolation: img.Interpolation.average) : img.copyResize(work, height: 560, interpolation: img.Interpolation.average);
+  final small = work.width >= work.height ? shrinkAverage(work, width: 560) : shrinkAverage(work, height: 560);
   final gray = _luma(small);
   final chroma = small.numChannels >= 3 && !small.hasPalette && small.format == img.Format.uint8 ? chromaFromRgb(small.getBytes(order: img.ChannelOrder.rgb), small.width, small.height) : null;
   final result = detectCandidates(gray, small.width, small.height, options: options, hint: mapped, hintConfidence: hintConfidence, chroma: chroma);
   final found = result.best;
+  lap('detect');
   final tDetect = sw.elapsedMilliseconds - tDecode;
   final workChroma = found != null && work.numChannels >= 3 && !work.hasPalette && work.format == img.Format.uint8
       ? chromaFromRgb(work.getBytes(order: img.ChannelOrder.rgb), work.width, work.height)
@@ -131,6 +229,7 @@ PreparedPhoto _prepare(Uint8List bytes, DetectOptions options, Quad? hint, doubl
   final outline = found == null ? null : refineOutline(_luma(work), work.width, work.height, Quad.ordered(found.quad.points), options: options, chroma: workChroma);
   final refined = outline == null ? null : found!.withOutline(outline.quad, outline.bend);
   final tRefine = sw.elapsedMilliseconds - tDecode - tDetect;
+  lap('refine');
   if (debugDir != null) _writeDetectionDebug(debugDir, small, gray, chroma, result, found, mapped);
   String px(Quad? q) => q == null ? '-' : q.points.map((p) => '(${(p.x * (upright.width - 1)).round()},${(p.y * (upright.height - 1)).round()})').join(' ');
   final log =
@@ -141,7 +240,9 @@ PreparedPhoto _prepare(Uint8List bytes, DetectOptions options, Quad? hint, doubl
       'detected ${found?.quad ?? '-'} score ${found?.confidence.toStringAsFixed(2) ?? '-'} (min ${options.minScore})\n'
       'refined ${refined?.quad ?? '-'} = full-res px ${px(refined?.quad)}, sides bend ${refined?.bend == null ? 'no' : 'max ${(refined!.bend!.map((v) => v.abs()).reduce(math.max) * 100).toStringAsFixed(1)} %'}\n'
       'ms: decode $tDecode, detect $tDetect, refine $tRefine';
-  return PreparedPhoto(encode ? img.encodeJpg(work, quality: 90) : Uint8List(0), refined, hint: mapped, raw: found?.quad, ranked: result.ranked, log: log);
+  final jpeg = encode ? img.encodeJpg(work, quality: 90) : Uint8List(0);
+  lap('encode');
+  return PreparedPhoto(jpeg, refined, hint: mapped, raw: found?.quad, ranked: result.ranked, log: log, ms: ms);
 }
 
 /// 03_segmentation.png (flattened luma | edges | paperness | Otsu, side by side) and 04_detected_quad.png (the
@@ -210,6 +311,16 @@ Future<double> findGutter(Uint8List photo, Quad quad, List<double>? bend) => Iso
 Future<({Uint8List jpeg, int width, int height})> processScan(Uint8List original, ScanEdit e, {int maxLongEdge = 2339, int quality = 85}) =>
     Isolate.run(() => _process(original, e, maxLongEdge, quality));
 
+/// [processScan] for an export that drops empty pages (batch and double-sided scans): null when [blank] says the
+/// processed page is empty, judged on the page in memory before it is encoded (the export used to encode it, then
+/// decode the JPEG again to judge it: ≈ 0.4 s a page at 200 DPI, round 8 #33). [blank] must be a top-level
+/// function (it runs in the processing isolate).
+Future<({Uint8List jpeg, int width, int height})?> processScanUnlessBlank(Uint8List original, ScanEdit e, bool Function(img.Image page) blank, {int maxLongEdge = 2339, int quality = 85}) =>
+    Isolate.run(() {
+      final im = finishPage(warpPage(original, e, maxLongEdge), e);
+      return blank(im) ? null : (jpeg: img.encodeJpg(im, quality: quality), width: im.width, height: im.height);
+    });
+
 /// Debug builds only: one page's stages in [dir] (01 original, 02 upright, 03 detected quad, 05 warped,
 /// 06 illumination corrected, 07 final), to see exactly where a scan goes wrong. Quads on 03: yellow = live
 /// outline, red = detector, green = corners used.
@@ -262,28 +373,50 @@ Future<void> writeScanDebugImages(String dir, Uint8List original, Uint8List work
   final lit = img.Image.from(warped);
   _flatten(lit, local: edit.cleanup);
   File('$dir/06_illumination_corrected.png').writeAsBytesSync(img.encodePng(lit));
-  File('$dir/07_final.png').writeAsBytesSync(img.encodePng(_finish(img.Image.from(warped), edit)));
+  File('$dir/07_final.png').writeAsBytesSync(img.encodePng(finishPage(img.Image.from(warped), edit)));
 });
 
 ({Uint8List jpeg, int width, int height}) _process(Uint8List original, ScanEdit e, int maxLongEdge, int quality) {
-  final im = _finish(warpPage(original, e, maxLongEdge), e);
+  final im = finishPage(warpPage(original, e, maxLongEdge), e);
   return (jpeg: img.encodeJpg(im, quality: quality), width: im.width, height: im.height);
 }
 
-/// The page as photographed: decoded, upright, warped by [e]'s outline and turned, before any enhancement
-/// (8-bit RGB, or 1-channel for a grey photo). Long edge ≤ [maxLongEdge].
-img.Image warpPage(Uint8List original, ScanEdit e, int maxLongEdge) {
+/// The page as photographed: decoded, upright, warped by [e]'s outline, removed objects filled in ([ScanEdit.erase])
+/// and turned, before any enhancement (8-bit RGB, or 1-channel for a grey photo). Long edge ≤ [maxLongEdge].
+/// [timings] (profiling, scan_perf_test) gets the ms of each stage.
+img.Image warpPage(Uint8List original, ScanEdit e, int maxLongEdge, {Map<String, int>? timings}) {
+  final lap = _Laps(timings);
   var im = decodeUpright(original);
   // 8-bit RGB from here on (gallery PNGs can be RGBA, 16-bit or palette).
   if (im.numChannels == 4 || im.hasPalette || im.format != img.Format.uint8) im = im.convert(format: img.Format.uint8, numChannels: 3);
-  im = _warp(im, e.quad, e.bend, maxLongEdge);
+  lap('decode');
+  im = _warp(im, e.quad, e.bend, maxLongEdge, lap);
+  if (e.erase != null) {
+    _erase(im, e.erase!);
+    lap('erase');
+  }
   if (e.turns % 4 != 0) im = img.copyRotate(im, angle: 90 * (e.turns % 4));
+  lap('rotate');
   return im;
 }
 
-/// Illumination → filter → adjustments → text sharpening on a warped page.
-img.Image _finish(img.Image im, ScanEdit e) {
+/// Stage timer for [warpPage] / [finishPage]: each call adds the ms since the previous one under its name.
+class _Laps {
+  _Laps(this.out);
+  final Map<String, int>? out;
+  final _sw = Stopwatch()..start();
+  void call(String stage) {
+    if (out == null) return;
+    out![stage] = (out![stage] ?? 0) + _sw.elapsedMilliseconds;
+    _sw.reset();
+  }
+}
+
+/// Illumination → filter → text sharpening → brightness / contrast on a warped page ([warpPage]), in place.
+img.Image finishPage(img.Image im, ScanEdit e, {Map<String, int>? timings}) {
+  final lap = _Laps(timings);
   final noise = e.filter == ScanFilter.original ? null : _flatten(im, local: e.cleanup);
+  lap('cleanup');
   var amount = 0.0; // text sharpening
   switch (e.filter) {
     case ScanFilter.original:
@@ -306,9 +439,30 @@ img.Image _finish(img.Image im, ScanEdit e) {
       im = img.grayscale(im);
       _adaptiveThreshold(im);
   }
-  if (e.brightness != 0 || e.contrast != 1) img.adjustColor(im, brightness: 1 + e.brightness, contrast: e.contrast);
+  lap('filter');
   if (e.sharpen && e.sharpenable) _sharpenText(im, noise, amount);
+  lap('sharpen');
+  if (e.filter != ScanFilter.original) _cleanBounds(im);
+  lap('bounds');
+  // Last, so the review preview can show it live as a colour matrix ([ScanEdit.toneMatrix]) over a page processed
+  // without it. (The sharpening is clamped to each pixel's neighbourhood, which a monotonic tone map keeps.)
+  _toneAdjust(im, e.brightness, e.contrast);
+  lap('tone');
   return im;
+}
+
+/// Brightness then contrast about mid-grey, per channel (package:image's adjustColor formula, as one 256-entry
+/// lookup instead of a Color object per pixel): v → v·(1 + [brightness])·[contrast] + 127.5·(1 − [contrast]).
+void _toneAdjust(img.Image im, double brightness, double contrast) {
+  if (brightness == 0 && contrast == 1) return;
+  final ch = im.numChannels.clamp(1, 3);
+  final bytes = im.getBytes(order: ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb);
+  final s = (1 + brightness) * contrast, o = 127.5 * (1 - contrast);
+  final lut = Uint8List.fromList([for (var v = 0; v < 256; v++) (v * s + o).round().clamp(0, 255)]);
+  for (var i = 0; i < bytes.length; i++) {
+    bytes[i] = lut[bytes[i]];
+  }
+  _writeBack(im, bytes, ch);
 }
 
 /// Four-point perspective transform (homography), following curved sides when the page isn't flat ([coons]): the
@@ -317,7 +471,7 @@ img.Image _finish(img.Image im, ScanEdit e) {
 /// longest left/right side when no estimate), at the resolution of the longest side, capped at [maxLongEdge].
 /// A small inset (0.2 % of the short side, 2–6 px) drops the seam where paper meets background, [_trimEdges]
 /// removes any strip of background that is left, and [whitenEdgeGaps] paints thin leftovers at the border white.
-img.Image _warp(img.Image im, Quad q, List<double>? bend, int maxLongEdge) {
+img.Image _warp(img.Image im, Quad q, List<double>? bend, int maxLongEdge, [_Laps? lap]) {
   var out = im;
   if (q.maxCornerDistance(Quad.full) >= .002 || bend != null) {
     final ch = im.numChannels.clamp(1, 3);
@@ -341,8 +495,9 @@ img.Image _warp(img.Image im, Quad q, List<double>? bend, int maxLongEdge) {
     // the homography is the same on the smaller photo.
     final minify = math.max(sidesW / w, sidesH / h);
     final photo = minify > 1.5
-        ? img.copyResize(im, width: math.max(16, (im.width * 1.3 / minify).round()), height: math.max(16, (im.height * 1.3 / minify).round()), interpolation: img.Interpolation.average)
+        ? shrinkAverage(im, width: math.max(16, (im.width * 1.3 / minify).round()), height: math.max(16, (im.height * 1.3 / minify).round()))
         : im;
+    lap?.call('minify');
     final sw = photo.width, sh = photo.height;
     final hm = Homography.of(q);
     final order = ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb;
@@ -374,13 +529,16 @@ img.Image _warp(img.Image im, Quad q, List<double>? bend, int maxLongEdge) {
         }
       }
     }
-    return whitenEdgeGaps(_trimEdges(img.Image.fromBytes(width: w, height: h, bytes: dst.buffer, numChannels: ch, order: order)));
+    lap?.call('warp');
+    final out = whitenEdgeGaps(_trimEdges(img.Image.fromBytes(width: w, height: h, bytes: dst.buffer, numChannels: ch, order: order)));
+    lap?.call('edges');
+    return out;
   }
   final long = math.max(out.width, out.height);
   if (long > maxLongEdge) {
     out = out.width >= out.height
-        ? img.copyResize(out, width: maxLongEdge, interpolation: img.Interpolation.average)
-        : img.copyResize(out, height: maxLongEdge, interpolation: img.Interpolation.average);
+        ? shrinkAverage(out, width: maxLongEdge)
+        : shrinkAverage(out, height: maxLongEdge);
   }
   return out;
 }
@@ -501,6 +659,219 @@ img.Image whitenEdgeGaps(img.Image im) {
   }
   _writeBack(im, bytes, ch);
   return im;
+}
+
+/// The illumination stage alone ([_flatten], local), in place: paper ≈ 245 and neutral, shadows and lamp gradients
+/// gone, content keeps its colour. The object detector (scan_objects.dart) judges what is paper on this.
+void flattenIllumination(img.Image im) => _flatten(im, local: true);
+
+/// Fills the cells of [m] in the warped page [im] (round 8 #29: a finger, pen or clip the user chose to remove) with
+/// the paper around them: per channel, the mean of the known paper pixels in a box around each hole pixel, the box
+/// growing (1, 2, 4 … px) until 30 % of it is known paper, so the fill follows shading and paper tint. Known = not in
+/// the hole and no darker than the region's paper (90th percentile) − 40: text next to the object is not smeared in.
+/// Only the hole changes. What the object hid (text under a pen) is not recovered: it is paper afterwards.
+// ponytail: one paper threshold for the whole region; a hole half in deep shadow takes the lit paper's tone in
+// Original (the filters even it out). Use a local threshold if that shows on real photos.
+void _erase(img.Image im, EraseMask m) {
+  final w = im.width, h = im.height, ch = im.numChannels.clamp(1, 3);
+  final cx = Int32List(w);
+  for (var x = 0; x < w; x++) {
+    cx[x] = math.min(m.width - 1, (x + .5) * m.width ~/ w);
+  }
+  final hole = Uint8List(w * h);
+  var x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (var y = 0; y < h; y++) {
+    final row = math.min(m.height - 1, (y + .5) * m.height ~/ h) * m.width;
+    for (var x = 0; x < w; x++) {
+      if (m.cells[row + cx[x]] == 0) continue;
+      hole[y * w + x] = 1;
+      x0 = math.min(x0, x);
+      x1 = math.max(x1, x);
+      y0 = math.min(y0, y);
+      y1 = math.max(y1, y);
+    }
+  }
+  if (x1 < 0) return;
+  // The hole's box grown by half its size: the paper around it.
+  final pad = math.max(x1 - x0, y1 - y0) ~/ 2 + 8;
+  final rx = math.max(0, x0 - pad), ry = math.max(0, y0 - pad), rw = math.min(w, x1 + pad + 1) - rx, rh = math.min(h, y1 + pad + 1) - ry;
+  final bytes = im.getBytes(order: ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb);
+  final n = rw * rh;
+  final lum = Uint8List(n), inHole = Uint8List(n);
+  final hist = Int32List(256);
+  var outside = 0, left = 0;
+  for (var y = 0; y < rh; y++) {
+    for (var x = 0; x < rw; x++) {
+      final p = y * rw + x, i = (y + ry) * w + x + rx, o = i * ch;
+      lum[p] = ch == 1 ? bytes[o] : (bytes[o] * 299 + bytes[o + 1] * 587 + bytes[o + 2] * 114) ~/ 1000;
+      inHole[p] = hole[i];
+      if (hole[i] == 0) {
+        hist[lum[p]]++;
+        outside++;
+      } else {
+        left++;
+      }
+    }
+  }
+  var acc = 0, paper = 255;
+  for (var v = 0; v < 256; v++) {
+    acc += hist[v];
+    if (acc >= outside * .9) {
+      paper = v;
+      break;
+    }
+  }
+  // Known paper (weight 1) and its values, per channel.
+  final known = Float64List(n), vals = [for (var c = 0; c < ch; c++) Float64List(n)];
+  final mean = List<double>.filled(ch, 0);
+  var nk = 0;
+  for (var p = 0; p < n; p++) {
+    if (inHole[p] != 0 || lum[p] < paper - 40) continue;
+    known[p] = 1;
+    nk++;
+    final o = (((p ~/ rw) + ry) * w + (p % rw) + rx) * ch;
+    for (var c = 0; c < ch; c++) {
+      vals[c][p] = bytes[o + c].toDouble();
+      mean[c] += bytes[o + c];
+    }
+  }
+  final out = [for (var c = 0; c < ch; c++) Float64List(n)];
+  final done = Uint8List(n);
+  for (var r = 1; left > 0 && r < 2 * math.max(rw, rh); r *= 2) {
+    final kw = _boxSum(known, rw, rh, r), kv = [for (var c = 0; c < ch; c++) _boxSum(vals[c], rw, rh, r)];
+    for (var p = 0; p < n; p++) {
+      if (inHole[p] == 0 || done[p] != 0) continue;
+      final x = p % rw, y = p ~/ rw;
+      final area = (math.min(x + r, rw - 1) - math.max(x - r, 0) + 1) * (math.min(y + r, rh - 1) - math.max(y - r, 0) + 1);
+      if (kw[p] < .3 * area) continue;
+      for (var c = 0; c < ch; c++) {
+        out[c][p] = kv[c][p] / kw[p];
+      }
+      done[p] = 1;
+      left--;
+    }
+  }
+  for (var p = 0; p < n; p++) {
+    if (inHole[p] == 0) continue;
+    final o = (((p ~/ rw) + ry) * w + (p % rw) + rx) * ch;
+    for (var c = 0; c < ch; c++) {
+      // Nothing known within reach (the hole covers the whole region): the region's mean paper colour.
+      bytes[o + c] = (done[p] != 0 ? out[c][p] : (nk == 0 ? paper : mean[c] / nk)).round().clamp(0, 255);
+    }
+  }
+  _writeBack(im, bytes, ch);
+}
+
+/// Sums over the (2r+1)² box around each cell of a [w]×[h] grid, clipped at the edges (running sums: O(1) per cell
+/// whatever [r]).
+Float64List _boxSum(Float64List a, int w, int h, int r) {
+  final t = Float64List(a.length), o = Float64List(a.length);
+  for (var y = 0; y < h; y++) {
+    final row = y * w;
+    var s = 0.0;
+    for (var x = 0; x <= math.min(r, w - 1); x++) {
+      s += a[row + x];
+    }
+    for (var x = 0; x < w; x++) {
+      t[row + x] = s;
+      if (x + r + 1 < w) s += a[row + x + r + 1];
+      if (x - r >= 0) s -= a[row + x - r];
+    }
+  }
+  for (var x = 0; x < w; x++) {
+    var s = 0.0;
+    for (var y = 0; y <= math.min(r, h - 1); y++) {
+      s += t[y * w + x];
+    }
+    for (var y = 0; y < h; y++) {
+      o[y * w + x] = s;
+      if (y + r + 1 < h) s += t[(y + r + 1) * w + x];
+      if (y - r >= 0) s -= t[(y - r) * w + x];
+    }
+  }
+  return o;
+}
+
+/// Clean bounds for every filter but Original (round 8 #31). Once the paper is white, the seam where paper met the
+/// desk (the optics blur a dark desk 1–2 px into the page) or a sliver of desk the outline missed shows as a grey or
+/// black line along the edge; [whitenEdgeGaps] only takes what is far darker than the paper in the photo. Here,
+/// pixels connected to the outer 2 px within a band of 0.5 % of the short side (3–10 px), visibly darker than the
+/// paper (by more than 12) while the page just inside the band is paper, take the colour of that paper. Content
+/// printed up to the edge is dark inside the band too and stays, and so does a wider strip of desk (a wrong outline:
+/// the quality check reports it, this does not hide it). A side with a coloured strip all along it (a printed edge
+/// band thinner than the band) is left alone.
+void _cleanBounds(img.Image im) {
+  final w = im.width, h = im.height;
+  if (w < 32 || h < 32) return;
+  final ch = im.numChannels.clamp(1, 3);
+  final bytes = im.getBytes(order: ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb);
+  final l = _luma(im);
+  final centre = <int>[
+    for (var y = h ~/ 5; y < h * 4 ~/ 5; y += 4)
+      for (var x = w ~/ 5; x < w * 4 ~/ 5; x += 4) l[y * w + x],
+  ]..sort();
+  final paper = centre[(centre.length * .9).floor()];
+  if (paper < 160) return; // a dark page: no white paper to judge a seam against
+  final band = (math.min(w, h) * .005).round().clamp(3, 10), depth = band + 3;
+  // The paper pixel a border pixel is judged against (and painted with): [depth] px in from its nearest sides.
+  int ref(int x, int y) => (y < band ? depth : (y >= h - band ? h - 1 - depth : y)) * w + (x < band ? depth : (x >= w - band ? w - 1 - depth : x));
+  bool seam(int x, int y) => l[y * w + x] < paper - 12 && l[ref(x, y)] >= paper - 20;
+  // Top, bottom, left, right: a coloured strip printed along the edge (coloured dark pixels within the band at 90 %
+  // of the places along the side). Grey and B&W pages have no colour to tell such a strip from a seam.
+  final keep = List<bool>.filled(4, false);
+  if (ch == 3) {
+    for (final (side, vertical, k, dk) in [(0, false, 0, 1), (1, false, h - 1, -1), (2, true, 0, 1), (3, true, w - 1, -1)]) {
+      final n = vertical ? h : w;
+      var coloured = 0;
+      for (var i = 0; i < n; i++) {
+        for (var d = 0; d < band; d++) {
+          final x = vertical ? k + dk * d : i, y = vertical ? i : k + dk * d, o = (y * w + x) * 3;
+          final spread = math.max(bytes[o], math.max(bytes[o + 1], bytes[o + 2])) - math.min(bytes[o], math.min(bytes[o + 1], bytes[o + 2]));
+          if (spread >= 40 && seam(x, y)) {
+            coloured++;
+            break;
+          }
+        }
+      }
+      keep[side] = coloured >= n * .9;
+    }
+  }
+  bool kept(int x, int y) => (keep[0] && y < band) || (keep[1] && y >= h - band) || (keep[2] && x < band) || (keep[3] && x >= w - band);
+  final mark = Uint8List(w * h), queue = <int>[];
+  void visit(int x, int y) {
+    final i = y * w + x;
+    if (mark[i] == 0 && !kept(x, y) && seam(x, y)) {
+      mark[i] = 1;
+      queue.add(i);
+    }
+  }
+
+  // Seeds in the outer 2 px (a seam can sit one pixel in, behind a border row [whitenEdgeGaps] already painted).
+  for (var k = 0; k < 2; k++) {
+    for (var x = 0; x < w; x++) {
+      visit(x, k);
+      visit(x, h - 1 - k);
+    }
+    for (var y = 0; y < h; y++) {
+      visit(k, y);
+      visit(w - 1 - k, y);
+    }
+  }
+  for (var head = 0; head < queue.length; head++) {
+    final i = queue[head], x = i % w, y = i ~/ w;
+    for (final (nx, ny) in [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]) {
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h || math.min(math.min(nx, ny), math.min(w - 1 - nx, h - 1 - ny)) >= band) continue;
+      visit(nx, ny);
+    }
+  }
+  if (queue.isEmpty) return;
+  for (final i in queue) {
+    final r = ref(i % w, i ~/ w);
+    for (var c = 0; c < ch; c++) {
+      bytes[i * ch + c] = bytes[r * ch + c];
+    }
+  }
+  _writeBack(im, bytes, ch);
 }
 
 /// Width / height of the real page from its perspective outline in a [w]×[h] photo (Zhang & He 2007,
@@ -870,6 +1241,8 @@ Float32List _inpaint(Float32List v, Float32List wgt, int w, int h, double fallba
     l[p] = v[p] * wgt[p];
   }
   for (final r in const [1, 2, 4, 8, 16]) {
+    // Every cell known: the larger radii would change nothing (a text page is usually done after one or two).
+    if (!wt.any((v) => v < .5)) break;
     final lb = _box(l, w, h, r), wb = _box(wt, w, h, r);
     for (var p = 0; p < n; p++) {
       if (wt[p] < .5) {
@@ -887,21 +1260,23 @@ Float32List _inpaint(Float32List v, Float32List wgt, int w, int h, double fallba
 /// Separable (2r+1)² maximum (or [min]imum) on a [w]×[h] grid (edges replicated).
 Float32List _extreme(Float32List a, int w, int h, int r, {bool min = false}) {
   final t = Float32List(a.length), o = Float32List(a.length);
-  final pick = min ? math.min<double> : math.max<double>;
   for (var y = 0; y < h; y++) {
+    final row = y * w;
     for (var x = 0; x < w; x++) {
-      var v = a[y * w + x];
+      var v = a[row + x];
       for (var d = -r; d <= r; d++) {
-        v = pick(v, a[y * w + (x + d).clamp(0, w - 1)]);
+        final u = a[row + _at(x + d, w)];
+        if (min ? u < v : u > v) v = u;
       }
-      t[y * w + x] = v;
+      t[row + x] = v;
     }
   }
   for (var y = 0; y < h; y++) {
     for (var x = 0; x < w; x++) {
       var v = t[y * w + x];
       for (var d = -r; d <= r; d++) {
-        v = pick(v, t[(y + d).clamp(0, h - 1) * w + x]);
+        final u = t[_at(y + d, h) * w + x];
+        if (min ? u < v : u > v) v = u;
       }
       o[y * w + x] = v;
     }
@@ -914,25 +1289,30 @@ Float32List _box(Float32List a, int w, int h, int r) {
   final t = Float32List(a.length), o = Float32List(a.length);
   final k = 2 * r + 1;
   for (var y = 0; y < h; y++) {
+    final row = y * w;
     for (var x = 0; x < w; x++) {
       var acc = 0.0;
       for (var d = -r; d <= r; d++) {
-        acc += a[y * w + (x + d).clamp(0, w - 1)];
+        acc += a[row + _at(x + d, w)];
       }
-      t[y * w + x] = acc / k;
+      t[row + x] = acc / k;
     }
   }
   for (var y = 0; y < h; y++) {
     for (var x = 0; x < w; x++) {
       var acc = 0.0;
       for (var d = -r; d <= r; d++) {
-        acc += t[(y + d).clamp(0, h - 1) * w + x];
+        acc += t[_at(y + d, h) * w + x];
       }
       o[y * w + x] = acc / k;
     }
   }
   return o;
 }
+
+/// [i] clamped to 0..[n] − 1: the grid filters' edge replication. (They used num.clamp and a function-valued
+/// min / max per tap, boxed numbers in the hottest loops of the illumination stage: round 8 #33.)
+int _at(int i, int n) => i < 0 ? 0 : (i >= n ? n - 1 : i);
 
 double _p95(Float32List v) {
   if (v.isEmpty) return 0;

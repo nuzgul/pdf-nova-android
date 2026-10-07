@@ -11190,4 +11190,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quickBarDenied => 'اسمح بإشعارات PDF NOVA لعرض الإجراءات السريعة.';
+
+  @override
+  String scanObjectsFound(String objects) {
+    return '$objects فوق الصفحة';
+  }
+
+  @override
+  String scanObjectsRemoved(String objects) {
+    return 'تمت الإزالة: $objects';
+  }
+
+  @override
+  String get scanObjectsRemove => 'إزالة';
+
+  @override
+  String get scanObjectFinger => 'إصبع';
+
+  @override
+  String get scanObjectPen => 'قلم';
+
+  @override
+  String get scanObjectClip => 'مشبك';
 }

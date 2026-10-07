@@ -8,7 +8,10 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:pdf_nova/core/scanner/edge_detect.dart';
+import 'package:pdf_nova/core/pdf/pdf_tools.dart' show isBlankImage;
 import 'package:pdf_nova/core/scanner/scan_processing.dart';
+import 'package:pdf_nova/core/scanner/scan_quality.dart';
+import 'package:pdf_nova/features/scan_review/scan_export_screen.dart' show buildScanPdf;
 import 'package:pdf_nova/features/scanner/scanner_screen.dart' show LiveAnalyzer;
 
 import 'scanner_scenes.dart';
@@ -78,4 +81,49 @@ void main() {
     print('SCAN PERF\n${table.join('\n')}');
     expect(median(uiAfter), lessThan(median(uiBefore)), reason: 'less work on the UI isolate per frame');
   }, timeout: const Timeout(Duration(minutes: 5)));
+
+  // Round 8 #33: where the time goes from the shutter to the PDF, stage by stage, on a 12 MP camera photo (the
+  // whiteOnWhite scene at 3000 × 4000). Capture = preparePhoto (its isolate's own stage timings); review = the
+  // 1200-px preview + the 800-px quality check from the working copy; export = processScan's body at 2339 px
+  // (200 DPI) with per-stage laps, the blank-page check of batch / duplex scans and the PDF assembly.
+  test('capture → PDF stage profile, 12 MP photo', () async {
+    final scene = cachedScene(benchmarkScenes.firstWhere((s) => s.name == 'whiteOnWhite'));
+    final big = img.copyResize(img.decodeJpg(scene.jpeg)!, width: 3000, height: 4000, interpolation: img.Interpolation.linear);
+    final jpeg = img.encodeJpg(big, quality: 92);
+    final stages = <String, List<int>>{};
+    void add(Map<String, int> t, String prefix) => t.forEach((k, v) => stages.putIfAbsent('$prefix $k', () => []).add(v));
+    for (var run = 0; run < 4; run++) {
+      final sw = Stopwatch()..start();
+      final pr = await preparePhoto(jpeg);
+      final capture = {...pr.ms, 'total (isolate)': sw.elapsedMilliseconds};
+      final edit = ScanEdit(quad: pr.detection!.quad, bend: pr.detection!.bend, filter: ScanFilter.document);
+      sw.reset();
+      await processScan(pr.workJpeg, edit, maxLongEdge: 1200, quality: 80);
+      final review = {'preview 1200 px': sw.elapsedMilliseconds};
+      sw.reset();
+      await assessScanPhoto(pr.workJpeg, edit);
+      review['quality check'] = sw.elapsedMilliseconds;
+      final export = <String, int>{};
+      sw.reset();
+      final page = finishPage(warpPage(jpeg, edit, 2339, timings: export), edit, timings: export);
+      sw.reset();
+      expect(isBlankImage(page), isFalse); // batch / duplex exports: on the page in memory (was a JPEG decode)
+      export['blank check'] = sw.elapsedMilliseconds;
+      sw.reset();
+      final out = img.encodeJpg(page, quality: 85);
+      export['encode'] = sw.elapsedMilliseconds;
+      sw.reset();
+      final pdf = await buildScanPdf([(jpeg: out, width: page.width, height: page.height)], 200, idCompose: false);
+      export['pdf'] = sw.elapsedMilliseconds;
+      expect(pdf.length, greaterThan(out.length));
+      if (run == 0) continue; // warm-up (JIT)
+      add(capture, 'capture');
+      add(review, 'review');
+      add(export, 'export');
+    }
+    final lines = [for (final e in stages.entries) '${e.key.padRight(28)} ${median(e.value).toString().padLeft(6)} ms'];
+    final export = stages.entries.where((e) => e.key.startsWith('export')).map((e) => median(e.value)).reduce((a, b) => a + b);
+    // ignore: avoid_print
+    print('SCAN PROFILE (median of 3, host JIT)\n${lines.join('\n')}\nexport sum ${export.toString().padLeft(21)} ms');
+  }, timeout: const Timeout(Duration(minutes: 10)));
 }

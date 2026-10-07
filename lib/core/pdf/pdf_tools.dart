@@ -13,6 +13,7 @@ import 'package:uuid/uuid.dart';
 import '../errors/pdf_nova_failure.dart';
 import '../ocr/ocr_service.dart';
 import '../ocr/searchable_pdf.dart';
+import '../scanner/scan_processing.dart' show shrinkAverage;
 import 'pdf_ops.dart';
 import 'pdfium_edit.dart';
 import 'sf_ops.dart';
@@ -200,13 +201,12 @@ Future<double> _inkInIsolate(Uint8List bgra, int w, int h) => Isolate.run(() => 
 
 Future<Uint8List> _recolorInIsolate(Uint8List bgra, int w, int h, RecolorSpec spec) => Isolate.run(() => recolorBgra(bgra, w, h, spec));
 
-/// A processed scan page (JPEG) that is blank ([isBlankBgra] on a small copy): the back of a one-sided sheet.
-Future<bool> isBlankJpeg(Uint8List jpeg) => Isolate.run(() {
-  final im = img.decodeJpg(jpeg);
-  if (im == null) return false;
-  final small = img.copyResize(im, width: 200, interpolation: img.Interpolation.average).convert(numChannels: 4);
+/// A processed scan page that is blank ([isBlankBgra] on a 200-px copy): the back of a one-sided sheet. Judged on
+/// the page in memory by the scan export (processScanUnlessBlank; the JPEG used to be decoded again for it).
+bool isBlankImage(img.Image page) {
+  final small = shrinkAverage(page, width: 200).convert(numChannels: 4);
   return isBlankBgra(Uint8List.fromList(small.getBytes(order: img.ChannelOrder.bgra)), small.width, small.height);
-});
+}
 
 /// Blank-page test on a small rendering (pure; unit tested): the paper (90th percentile) must be light and fewer
 /// than 0.15 % of pixels may be ink (60 levels darker than the paper).

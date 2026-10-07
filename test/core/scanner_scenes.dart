@@ -182,6 +182,8 @@ class SceneSpec {
     this.deskEdge = false,
     this.cable = false,
     this.hintOffsets,
+    this.finger = false,
+    this.pen = false,
   });
 
   final String name;
@@ -204,12 +206,14 @@ class SceneSpec {
   final bool deskEdge; // the desk's front edge below the page: a dark line, dark floor beyond
   final bool cable; // a bright cable snaking across the desk below the page
   final List<NPoint>? hintOffsets; // added to the truth corners = a deliberately wrong live outline
+  final bool finger; // a finger holding the page's left edge ([fingerCapsule], round 8 #29)
+  final bool pen; // a pen lying across the page ([penCapsule])
 
   /// Every knob, so a cached render can tell when its spec changed.
   String get knobs =>
       '$name c=$content tilt=$tiltX/$tiltY rot=$rotZ shift=$shiftX/$shiftY d=$distance desk=$desk/$deskTexture/$noise paper=$paper '
       'lamp=$lampX/$lampY grad=$gradient warm=$warm contact=$contactWidth/$contactDepth cast=$castDepth/$castFrom blur=$blur q=$jpegQuality '
-      'kb=$keyboard edge=$deskEdge cable=$cable hint=${hintOffsets?.map((p) => p.toString()).join()}';
+      'kb=$keyboard edge=$deskEdge cable=$cable hint=${hintOffsets?.map((p) => p.toString()).join()}${finger ? ' finger' : ''}${pen ? ' pen' : ''}';
 }
 
 /// A rendered scene: the photo (JPEG), its true page quad (normalised, TL TR BR BL; corners may lie outside
@@ -299,6 +303,32 @@ Uint8List _gaussianRgb(Uint8List src, int w, int h, int radius) {
   return out;
 }
 
+/// The foreign objects of the round 8 #29 scenes, as capsules in page millimetres (x right, y down from the page's
+/// top-left corner; they may reach past the page): the axis from (ax, ay) to (bx, by) and the radius.
+typedef Capsule = ({double ax, double ay, double bx, double by, double r});
+
+/// A thumb holding the left edge: from the desk 30 mm out to 23 mm into the page (18 mm wide).
+const Capsule fingerCapsule = (ax: -30, ay: 178, bx: 14, by: 170, r: 9);
+
+/// A 9-mm pen lying across the text, 22° off the page's axes.
+const Capsule penCapsule = (ax: 48, ay: 92, bx: 165, by: 140, r: 4.5);
+
+/// Distance (mm) of page point ([x], [y] mm) from [c]'s axis, and its signed offset across the axis.
+({double d, double across}) capsuleAt(Capsule c, double x, double y) {
+  final dx = c.bx - c.ax, dy = c.by - c.ay, l2 = dx * dx + dy * dy;
+  final t = (((x - c.ax) * dx + (y - c.ay) * dy) / l2).clamp(0.0, 1.0);
+  final px = c.ax + dx * t - x, py = c.ay + dy * t - y;
+  return (d: math.sqrt(px * px + py * py), across: ((x - c.ax) * dy - (y - c.ay) * dx) / math.sqrt(l2));
+}
+
+/// How far (mm) page point ([x], [y] mm) lies past [c] and its shadow (cast [pen] ? (1.5, 2) : (2.5, 3.5) mm away
+/// from the lamp, 1 mm wider than the object); ≤ 0 = under either.
+double pastObject(Capsule c, double x, double y, {required bool pen}) =>
+    math.min(capsuleAt(c, x, y).d - c.r, capsuleAt(c, x - (pen ? 1.5 : 2.5), y - (pen ? 2 : 3.5)).d - c.r - 1);
+
+/// Whether page point (u, v ∈ 0..1) lies under [c].
+bool underCapsule(Capsule c, double u, double v) => capsuleAt(c, u * PageCamera.pw * 1000, v * PageCamera.ph * 1000).d <= c.r;
+
 /// Renders [spec] as a [w] × [h] photo: pinhole projection of the content texture, desk with texture, lamp
 /// illumination + contact/cast shadows, clutter, optical blur, sensor noise, JPEG.
 Scene renderScene(SceneSpec s, {int w = 1080, int h = 1440, bool keepImage = false}) {
@@ -362,6 +392,32 @@ Scene renderScene(SceneSpec s, {int w = 1080, int h = 1440, bool keepImage = fal
           b *= k;
         }
       }
+      if (s.finger || s.pen) {
+        // Objects over the page (round 8 #29), on the page plane: a soft shadow 2.5 / 3.5 mm away from the lamp (top
+        // left), then the object shaded like a cylinder; the pen has a specular stripe.
+        final mx = u * PageCamera.pw * 1000, my = v * PageCamera.ph * 1000;
+        for (final (c, isPen) in [if (s.finger) (fingerCapsule, false), if (s.pen) (penCapsule, true)]) {
+          final shade = capsuleAt(c, mx - (isPen ? 1.5 : 2.5), my - (isPen ? 2 : 3.5));
+          final k = 1 - .3 * ((c.r + 1 - shade.d) / 2).clamp(0.0, 1.0);
+          r *= k;
+          g *= k;
+          b *= k;
+          final at = capsuleAt(c, mx, my);
+          if (at.d > c.r) continue;
+          final cyl = math.sqrt(1 - (at.d / c.r) * (at.d / c.r));
+          if (isPen) {
+            final spec = at.across > -.5 * c.r && at.across < -.15 * c.r ? 80.0 : 0.0;
+            r = 30 * (.55 + .45 * cyl) + spec;
+            g = 52 * (.55 + .45 * cyl) + spec;
+            b = 140 * (.55 + .45 * cyl) + spec;
+          } else {
+            // Light skin under the page's light: about 0.6 × the paper's luma.
+            r = 208 * (.7 + .3 * cyl);
+            g = 150 * (.7 + .3 * cyl);
+            b = 120 * (.7 + .3 * cyl);
+          }
+        }
+      }
       if (s.castDepth > 0) {
         // Soft-edged cast shadow over the part of the scene away from the lamp (page and desk alike).
         final t = (u - .5) * ax + (v - .5) * ay, e = ((t - s.castFrom) / .06).clamp(-1.0, 1.0);
@@ -423,7 +479,7 @@ Scene cachedScene(SceneSpec s) {
   return scene;
 }
 
-/// The ten SPEC §17 acceptance cases. whiteOnWhite is the user's light-desk photo in synthetic form: desk within
+/// The ten SPEC §17 acceptance cases, then the round 8 #29 object scenes. whiteOnWhite is the user's light-desk photo in synthetic form: desk within
 /// 10 luma of the paper, lamp straight above so three sides are bare (no shadow), soft optics, keyboard above and
 /// clutter below; its wrongHint is the page+desk blob the live detector produced on the real photo.
 final benchmarkScenes = <SceneSpec>[
@@ -454,6 +510,9 @@ final benchmarkScenes = <SceneSpec>[
   const SceneSpec('handwriting', content: 'handwriting', desk: 180, tiltX: 10, rotZ: 6, castDepth: .2, castFrom: .2, blur: 3),
   const SceneSpec('colouredDocument', content: 'coloured', desk: 200, tiltX: 18, rotZ: -5, blur: 3, keyboard: true),
   const SceneSpec('manualCornerAdjust', content: 'form', desk: 140, tiltX: 20, rotZ: 5, blur: 3, hintOffsets: [NPoint(-.03, -.03), NPoint(.03, -.03), NPoint(.03, .03), NPoint(-.03, .03)]),
+  // Round 8 #29: a finger holding the page and a pen over the text, found and offered for removal.
+  const SceneSpec('fingerOnEdge', desk: 150, tiltX: 10, rotZ: 3, blur: 3, finger: true),
+  const SceneSpec('penOnPage', content: 'form', desk: 170, tiltX: 12, rotZ: -2, blur: 3, pen: true),
 ];
 
 /// A real photo fixture: `<name>.png` (a screenshot or photo) with a `<name>.json` sidecar

@@ -216,6 +216,41 @@ void main() {
     expect(quality.issues, contains(ScanIssue.border));
   });
 
+  test('clean bounds (#31): a 2-px desk seam is painted paper in Document and B&W, a red strip printed along the edge stays', () async {
+    // Light desk (205): 0.87 × the paper, so the photo-stage edge whitening leaves it; the outline is 2 px too wide.
+    final im = img.Image(width: 1000, height: 1000)..clear(img.ColorRgb8(205, 203, 200));
+    img.fillRect(im, x1: 100, y1: 100, x2: 899, y2: 899, color: img.ColorRgb8(236, 236, 236));
+    img.fillRect(im, x1: 100, y1: 100, x2: 899, y2: 105, color: img.ColorRgb8(200, 0, 0)); // 6-px red strip along the top
+    for (var y = 160; y < 840; y += 40) {
+      img.fillRect(im, x1: 160, y1: y, x2: 840, y2: y + 4, color: img.ColorRgb8(30, 30, 30));
+    }
+    const wide = Quad(NPoint(97 / 999, 97 / 999), NPoint(902 / 999, 97 / 999), NPoint(902 / 999, 902 / 999), NPoint(97 / 999, 902 / 999));
+    final png = img.encodePng(im);
+    double edgeLuma(img.Image o, String side) {
+      final v = [
+        for (var i = 20; i < (side == 'left' ? o.height : o.width) - 20; i++)
+          switch (side) {
+            'left' => o.getPixel(0, i),
+            'bottom' => o.getPixel(i, o.height - 1),
+            _ => o.getPixel(i, 0),
+          }.luminance,
+      ];
+      return v.reduce((a, b) => a + b) / v.length;
+    }
+
+    for (final f in [ScanFilter.document, ScanFilter.bw, ScanFilter.enhanced]) {
+      final out = img.decodeJpg((await processScan(png, ScanEdit(quad: wide, filter: f), maxLongEdge: 1000, quality: 100)).jpeg)!;
+      expect(edgeLuma(out, 'left'), greaterThan(245), reason: '${f.name}: the left edge is paper, no desk seam');
+      expect(edgeLuma(out, 'bottom'), greaterThan(245), reason: '${f.name}: the bottom edge is paper');
+      if (f != ScanFilter.bw) {
+        final top = out.getPixel(400, 3);
+        expect(top.r - top.g, greaterThan(80), reason: '${f.name}: the printed red strip along the top stays (${top.r}/${top.g}/${top.b})');
+      }
+    }
+    final original = img.decodeJpg((await processScan(png, const ScanEdit(quad: wide, filter: ScanFilter.original), maxLongEdge: 1000, quality: 100)).jpeg)!;
+    expect(edgeLuma(original, 'left'), lessThan(225), reason: 'Original is the photo as taken: the seam is not painted over');
+  });
+
   test('timing: 12 MP photo, Document and Original at 2339 px', () async {
     final im = img.Image(width: 4000, height: 3000);
     img.fill(im, color: img.ColorRgb8(70, 60, 50));
@@ -238,6 +273,77 @@ void main() {
     // because other test runs share the machine.
     expect(times['document'], lessThan(8000));
   }, timeout: const Timeout(Duration(minutes: 5)));
+
+  test('brightness / contrast come last: the export = the untoned page through toneMatrix (what the live preview draws)', () async {
+    final bytes = photo();
+    const e = ScanEdit(filter: ScanFilter.document, brightness: .2, contrast: .7);
+    expect(e.untoned, const ScanEdit(filter: ScanFilter.document), reason: 'value equality: the preview provider key');
+    final warped = warpPage(bytes, e, 500);
+    final toned = finishPage(img.Image.from(warped), e), base = finishPage(img.Image.from(warped), e.untoned);
+    final m = e.toneMatrix;
+    var worst = 0;
+    for (var y = 0; y < base.height; y += 3) {
+      for (var x = 0; x < base.width; x += 3) {
+        final b = base.getPixel(x, y), o = toned.getPixel(x, y);
+        for (final (v, w) in [(b.r, o.r), (b.g, o.g), (b.b, o.b)]) {
+          worst = math.max(worst, ((v * m[0] + m[4]).clamp(0, 255) - w).abs().round());
+        }
+      }
+    }
+    expect(worst, lessThanOrEqualTo(1));
+  });
+
+  test('object removal (#29) fills only its cells, with the paper around them; rotation and the other filters follow', () {
+    // A paper page with text and a dark-blue blob (the object) at the cells of a 40 × 50 mask.
+    final im = img.Image(width: 400, height: 500)..clear(img.ColorRgb8(226, 222, 214));
+    for (var y = 20; y < 480; y += 20) {
+      img.fillRect(im, x1: 20, y1: y, x2: 380, y2: y + 5, color: img.ColorRgb8(30, 30, 30));
+    }
+    img.fillRect(im, x1: 150, y1: 200, x2: 249, y2: 299, color: img.ColorRgb8(30, 50, 140));
+    final cells = Uint8List(40 * 50);
+    for (var cy = 19; cy < 31; cy++) {
+      cells.fillRange(cy * 40 + 14, cy * 40 + 26, 1); // x 140..259, y 190..309: the blob and a 10-px margin
+    }
+    final mask = EraseMask(40, 50, cells), bytes = img.encodePng(im);
+    final plain = warpPage(bytes, const ScanEdit(), 500), erased = warpPage(bytes, const ScanEdit().withErase(mask), 500);
+    for (var y = 0; y < 500; y++) {
+      for (var x = 0; x < 400; x++) {
+        final a = plain.getPixel(x, y), b = erased.getPixel(x, y);
+        if (x >= 140 && x < 260 && y >= 190 && y < 310) {
+          // Paper where the blob and the text lines under it were: the fill takes known paper only.
+          expect(b.r, inInclusiveRange(220, 232), reason: 'filled ($x, $y)');
+          expect(b.b, inInclusiveRange(208, 220), reason: 'paper tint kept ($x, $y)');
+        } else {
+          expect([b.r, b.g, b.b], [a.r, a.g, a.b], reason: 'outside the mask nothing changes ($x, $y)');
+        }
+      }
+    }
+    // Turned pages: the region is in the unturned page, so the fill lands on the blob whatever the turns.
+    final turned = warpPage(bytes, const ScanEdit(turns: 1).withErase(mask), 500);
+    expect(turned.getPixel(500 - 1 - 250, 200).r, greaterThan(200));
+    // A new outline drops the removal (it was found on the old page); the cache key follows it.
+    const e = ScanEdit(filter: ScanFilter.document);
+    expect(e.withErase(mask).cacheKey, isNot(e.cacheKey));
+    expect(e.withErase(mask).withOutline(Quad.full, null).erase, isNull);
+    expect(e.withErase(mask).copyWith(filter: ScanFilter.bw).erase, same(mask));
+    expect(e.withErase(mask).copyWith(quad: Quad.full).erase, isNull);
+  });
+
+  test('shrinkAverage = copyResize(average) bit for bit (RGB and grey, odd sizes, one or both sides given, upscaling)', () {
+    final rnd = math.Random(3);
+    for (final ch in [3, 1]) {
+      final src = img.Image(width: 997, height: 731, numChannels: ch);
+      final b = src.toUint8List();
+      for (var i = 0; i < b.length; i++) {
+        b[i] = rnd.nextInt(256);
+      }
+      for (final (w, h) in [(200, null), (null, 560), (412, 309), (997, 731), (1300, 900)]) {
+        final a = shrinkAverage(src, width: w, height: h), e = img.copyResize(src, width: w, height: h, interpolation: img.Interpolation.average);
+        expect((a.width, a.height), (e.width, e.height));
+        expect(a.toUint8List(), e.toUint8List(), reason: '$ch channels → $w × $h');
+      }
+    }
+  });
 
   test('B&W output is binary', () async {
     final r = await processScan(photo(), const ScanEdit(filter: ScanFilter.bw), maxLongEdge: 400, quality: 100);

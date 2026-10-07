@@ -3292,5 +3292,11 @@
   "proCellAiAds": "2 annunci ciascuna",
   "settingsQuickBar": "Notifica azioni rapide",
   "settingsQuickBarSub": "Scansiona, modifica, firma o chiedi all’IA dalle notifiche",
-  "quickBarDenied": "Consenti le notifiche di PDF NOVA per mostrare le azioni rapide."
+  "quickBarDenied": "Consenti le notifiche di PDF NOVA per mostrare le azioni rapide.",
+  "scanObjectsFound": "Sulla pagina: {objects}",
+  "scanObjectsRemoved": "Rimosso dalla pagina: {objects}",
+  "scanObjectsRemove": "Rimuovi",
+  "scanObjectFinger": "Dito",
+  "scanObjectPen": "Penna",
+  "scanObjectClip": "Graffetta"
 }
