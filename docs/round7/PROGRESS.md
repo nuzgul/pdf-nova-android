@@ -3,16 +3,16 @@
 1. [x] Email verification without logout (507330f): refreshVerification on resume + manual refresh, resend cooldown 60 s, test.
 2. [x] Cloud drives free for every user (item 9): remove the Pro gate on connect/browse/import/export; tests (cloud_states_test
        "free users see the Pro offer" must change).
-3. [~] Configuration required (items 7-8): concise state, one action, technical text only in developer diagnostics; with config
+3. [x] Configuration required (items 7-8): concise state, one action, technical text only in developer diagnostics; with config
        present → Connect; OAuth failure → error + Retry.
 4. [x] Sign-in provider buttons (item 2): Google / Facebook / Microsoft rows, "OR" divider, "Continue with Email"; official marks.
 5. [~] Facebook sign-in (item 3): Firebase `signInWithProvider(FacebookAuthProvider())` (hosted handler, no SDK, no secret in the
        APK) behind a `PDFNOVA_FACEBOOK_ENABLED`-style flag like Microsoft; Firebase console needs the Facebook App ID + secret.
 6. [~] Account linking (item 4): on `account-exists-with-different-credential` ask the user to sign in with the existing method,
        then `linkWithCredential` the pending one; never link on an unverified e-mail match; tests.
-7. [ ] Dropbox audit (item 5): redirect scheme collision prod/QA (`com.pdfnova.app.oauth` in both), intent filter, PKCE + state,
+7. [x] Dropbox audit (item 5): redirect scheme collision prod/QA (`com.pdfnova.app.oauth` in both), intent filter, PKCE + state,
        token refresh/revoke, secure storage; fake-server flow test exists (cloud_flow_test).
-8. [ ] OneDrive audit (item 6): same for Graph (authority /common, scopes, refresh, revoke).
+8. [x] OneDrive audit (item 6): same for Graph (authority /common, scopes, refresh, revoke).
 9. [ ] analyze, full test, QA APK, 12-point report (only claim what was tested end to end; real providers need the owner's keys).
 
 ## Log
@@ -27,3 +27,9 @@
   keeps the pending credential, linked only after the user signs in with the existing method AND the account e-mail matches.
   Tests: layout + Facebook tap (account_profile_sheet_test 10/10), svg path parser. NOT tested: real Facebook OAuth and real
   linking (need the Meta app + provider enabled in Firebase; FirebaseAuth is not injectable for a unit test).
+- steps 7-8 (code audit): flutter_appauth does PKCE S256 + state check; tokens in Keystore-backed FlutterSecureStorage; refresh on 401,
+  Microsoft rotates refresh tokens, revoke on disconnect; no client secret anywhere. FIXED: prod and QA shared one redirect scheme
+  (login could land in the other app) -> com.pdfnova.app.oauth (prod) / com.pdfnova.app.qa.oauth (QA), docs/CLOUD_STORAGE.md updated.
+  Failed/refused login now offers Try again. Cloud tests 44/44 (fake servers). Brand marks rendered and checked (build/brand_marks.png).
+  "Dropbox/OneDrive broken" on the phone = the QA build has no PDFNOVA_DROPBOX_APP_KEY / PDFNOVA_MS_CLIENT_ID: owner must register the apps.
+  NOT tested against real Dropbox/Microsoft servers (no app keys).

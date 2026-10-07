@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show appFlavor;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
@@ -36,8 +37,9 @@ abstract final class CloudConfig {
   /// the browser only sees files PDF NOVA created).
   static const googleDriveScope = String.fromEnvironment('PDFNOVA_GOOGLE_DRIVE_SCOPE', defaultValue: 'readonly');
 
-  /// Registered in android/app/build.gradle.kts (appAuthRedirectScheme) and with each provider.
-  static const redirectUri = 'com.pdfnova.app.oauth:/callback';
+  /// Registered in android/app/build.gradle.kts (appAuthRedirectScheme, one per flavor) and with each provider:
+  /// prod `com.pdfnova.app.oauth:/callback`, QA `com.pdfnova.app.qa.oauth:/callback`.
+  static const redirectUri = appFlavor == 'qa' ? 'com.pdfnova.app.qa.oauth:/callback' : 'com.pdfnova.app.oauth:/callback';
 }
 
 class CloudEntry {

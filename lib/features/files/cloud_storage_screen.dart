@@ -92,7 +92,10 @@ Future<void> connectCloudDrive(BuildContext context, WidgetRef ref, CloudDrive d
     final account = await ref.read(cloudLinksProvider.notifier).connect(d);
     if (context.mounted) showPdfNovaSnack(context, l.cloudConnected(d.label, account));
   } catch (e) {
-    if (context.mounted && !(e is CloudException && e.kind == CloudErrorKind.cancelled)) showPdfNovaSnack(context, cloudErrorMessage(l, e));
+    // A failed or refused login says why and offers Try again; a login the user closed says nothing.
+    if (context.mounted && !(e is CloudException && e.kind == CloudErrorKind.cancelled)) {
+      showPdfNovaSnack(context, cloudErrorMessage(l, e), actionLabel: l.commonRetry, onAction: () => connectCloudDrive(context, ref, d));
+    }
   }
 }
 

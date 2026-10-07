@@ -68,7 +68,7 @@ Typed errors: `authExpired, offline, rateLimited, notFound, insufficientScope, c
 | Google **Android** OAuth clients (package + SHA-1) | only registered in Google Cloud; nothing in the app |
 | Dropbox **App key** | `--dart-define=PDFNOVA_DROPBOX_APP_KEY=<app key>` (the App **secret** is never used) |
 | Microsoft **Application (client) ID** | `--dart-define=PDFNOVA_MS_CLIENT_ID=<guid>` |
-| Redirect URI (Dropbox + Microsoft) | `com.pdfnova.app.oauth:/callback` — scheme already in `android/app/build.gradle.kts` (`appAuthRedirectScheme`) |
+| Redirect URI (Dropbox + Microsoft) | `com.pdfnova.app.oauth:/callback` (prod) and `com.pdfnova.app.qa.oauth:/callback` (QA) — scheme already in `android/app/build.gradle.kts` (`appAuthRedirectScheme`) |
 | Optional | `--dart-define=PDFNOVA_GOOGLE_DRIVE_SCOPE=file` to use `drive.file` only (see Google below) |
 
 Missing value → that drive shows **Configuration required** and never pretends to connect.
@@ -106,7 +106,7 @@ Missing value → that drive shows **Configuration required** and never pretends
    *App folder* (only `/Apps/PDF NOVA`) → name.
 2. **Permissions** tab: tick `account_info.read`, `files.metadata.read`, `files.content.read`, `files.content.write`
    → **Submit**. (Changing permissions later requires users to reconnect.)
-3. **Settings** tab → OAuth 2 → **Redirect URIs**: add `com.pdfnova.app.oauth:/callback`. Allow public clients
+3. **Settings** tab → OAuth 2 → **Redirect URIs**: add `com.pdfnova.app.oauth:/callback` (prod) and `com.pdfnova.app.qa.oauth:/callback` (QA). Allow public clients
    (PKCE) is on by default for PKCE; do **not** copy the App secret anywhere.
 4. **App key** → `PDFNOVA_DROPBOX_APP_KEY`.
 5. A new app is in *Development* status: up to 500 users can connect. Past that, **Apply for production** (Settings
@@ -118,7 +118,7 @@ Missing value → that drive shows **Configuration required** and never pretends
 1. https://entra.microsoft.com → **App registrations → New registration**: name PDF NOVA; **Supported account
    types: "Accounts in any organizational directory and personal Microsoft accounts"** (multitenant + personal).
 2. **Authentication → Add a platform → Mobile and desktop applications → Custom redirect URI**:
-   `com.pdfnova.app.oauth:/callback`. **Allow public client flows: Yes.** No client secret / certificate.
+   `com.pdfnova.app.oauth:/callback` (prod) and `com.pdfnova.app.qa.oauth:/callback` (QA). **Allow public client flows: Yes.** No client secret / certificate.
    (Not checked against the portal's validator in this build: if it refuses the single-slash form, register
    `com.pdfnova.app.oauth://callback` and change `CloudConfig.redirectUri` in `lib/core/cloud/cloud_drives.dart` —
    the Android scheme stays the same.)

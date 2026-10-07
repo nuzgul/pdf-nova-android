@@ -47,9 +47,6 @@ android {
         ndk { abiFilters += targetAbis }
         manifestPlaceholders["admobAppId"] =
             (project.findProperty("admobAppId") as String?) ?: testAdmobAppId
-        // flutter_appauth (Dropbox / Microsoft OAuth with PKCE): the custom scheme of the redirect URI
-        // "com.pdfnova.app.oauth:/callback" (lib/core/cloud). Same scheme for every flavor; the OAuth apps register it.
-        manifestPlaceholders["appAuthRedirectScheme"] = "com.pdfnova.app.oauth"
     }
 
     // Prebuilt AARs (ML Kit, Tesseract…) still carry armeabi-v7a libs, but Flutter and plugin CMake libs are 64-bit
@@ -72,15 +69,20 @@ android {
 
     flavorDimensions += "channel"
     productFlavors {
+        // flutter_appauth (Dropbox / Microsoft OAuth with PKCE): the custom scheme of the redirect URI, one per flavor so
+        // a login started in the QA app never lands in the prod app (lib/core/cloud/cloud_drives.dart CloudConfig.redirectUri;
+        // both URIs are registered with Dropbox and Microsoft).
         create("prod") {
             dimension = "channel"
             resValue("string", "app_name", "PDF NOVA")
+            manifestPlaceholders["appAuthRedirectScheme"] = "com.pdfnova.app.oauth"
         }
         create("qa") {
             dimension = "channel"
             applicationIdSuffix = ".qa"
             versionNameSuffix = "-qa"
             resValue("string", "app_name", "PDF NOVA QA")
+            manifestPlaceholders["appAuthRedirectScheme"] = "com.pdfnova.app.qa.oauth"
         }
     }
 
