@@ -105,8 +105,11 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
       // Invisible text (the OCR layer of a Searchable PDF) is not what the reader sees: such a page is still a scan.
       setState(
         () => _existing[page] = [
-          for (final o in list)
-            if (o.style.source?.renderMode != 3) ExistingText(o.index, o.text, o.viewRect, o.style),
+          for (final o in withoutTextTwins(
+            [for (final o in list) if (o.style.source?.renderMode != 3) o],
+            (o) => (index: o.index, text: o.text, bounds: o.viewRect),
+          ))
+            ExistingText(o.index, o.text, o.viewRect, o.style),
         ],
       );
     } catch (e) {

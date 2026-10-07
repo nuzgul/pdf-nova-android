@@ -875,13 +875,27 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
         // 1. Existing objects: move, then replace (new objects are appended so indices stay valid),
         //    removals last in descending order.
         final edits = objectEdits.where((o) => o.page == pageIndex && o.ocr == null).toList();
-        final remove = <int>{for (final o in edits.where((o) => o.delete)) o.index};
+        // Twins (the same words drawn again in the same place: fake bold, shadow, a duplicated layer) follow the edit,
+        // or the untouched copy stays visible under the new text (owner, round 8 #42).
+        final all = edits.isEmpty ? const <TextTwinKey>[] : [for (final t in p.textObjects()) (index: t.index, text: t.text, bounds: t.bounds)];
+        final edited = {for (final o in edits) o.index};
+        List<int> twinsOf(int index) {
+          final self = all.where((t) => t.index == index).firstOrNull;
+          return self == null ? const [] : [for (final i in textTwinsOf(self, all)) if (!edited.contains(i)) i];
+        }
+
+        final remove = <int>{
+          for (final o in edits.where((o) => o.delete)) ...[o.index, ...twinsOf(o.index)],
+        };
         for (final o in edits.where((o) => !o.delete)) {
+          final twins = twinsOf(o.index);
           if (o.delta != Offset.zero) {
             final a = p.fromView(0, 0), b = p.fromView(o.delta.dx, o.delta.dy);
-            p.moveObject(o.index, b.dx - a.dx, b.dy - a.dy);
+            for (final i in [o.index, ...twins]) {
+              p.moveObject(i, b.dx - a.dx, b.dy - a.dy);
+            }
           }
-          if (o.text != null && p.replaceText(o.index, o.text!, fit: o.fit, overrides: o.ov)) remove.add(o.index);
+          if (o.text != null && p.replaceText(o.index, o.text!, fit: o.fit, overrides: o.ov)) remove.addAll([o.index, ...twins]);
         }
         for (final i in remove.toList()..sort((a, b) => b.compareTo(a))) {
           p.removeObject(i);
@@ -976,6 +990,41 @@ void _writeText(PdfiumPage p, TextItem item) {
 
 /// Existing text objects on [page] with view-space rects and style. Top-level on purpose: the closure sent to
 /// the PDFium worker must capture only sendable values (a closure built inside a State method drags `this`).
+typedef TextTwinKey = ({int index, String text, Rect bounds});
+
+/// Other text objects drawing the same words in (almost) the same place as [self]: same trimmed text, and the overlap
+/// covers at least 70 % of the smaller box. Some generators write text twice (fake bold, shadow, duplicated layer);
+/// an edit must apply to every copy.
+List<int> textTwinsOf(TextTwinKey self, Iterable<TextTwinKey> all) {
+  final text = self.text.trim();
+  if (text.isEmpty) return const [];
+  return [
+    for (final o in all)
+      if (o.index != self.index && o.text.trim() == text && _overlapShare(o.bounds, self.bounds) >= .7) o.index,
+  ];
+}
+
+double _overlapShare(Rect a, Rect b) {
+  final i = a.intersect(b);
+  if (i.width <= 0 || i.height <= 0) return 0;
+  final smaller = math.min(a.width * a.height, b.width * b.height);
+  return smaller <= 0 ? 0 : i.width * i.height / smaller;
+}
+
+/// One editable box per visible text: of each set of twins only the copy drawn last (on top) is listed; saving
+/// edits the others with it ([textTwinsOf]).
+List<T> withoutTextTwins<T>(List<T> objs, TextTwinKey Function(T) key) {
+  final byText = <String, List<TextTwinKey>>{};
+  for (final o in objs) {
+    final k = key(o);
+    if (k.text.trim().isNotEmpty) (byText[k.text.trim()] ??= []).add(k);
+  }
+  return [
+    for (final o in objs)
+      if (!textTwinsOf(key(o), byText[key(o).text.trim()] ?? const []).any((i) => i > key(o).index)) o,
+  ];
+}
+
 Future<List<({int index, String text, Rect viewRect, SourceTextStyle style})>> readTextObjects(String path, int page, {String? password}) async {
   final list = await pdfiumRead(
     path,

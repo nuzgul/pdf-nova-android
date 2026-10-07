@@ -683,14 +683,15 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
       // existing text objects (Edit Text)
       if (widget.tool == CanvasTool.editText)
         for (final e in widget.existingText) ...[
-          // A changed recognised line: the paper patch the save draws over the scan's words.
-          if (e.ocr != null && _changedOcr(edits[e.index]))
+          // A changed text hides the original where it was, as the save does (paper patch over a scan's words; the
+          // native object is removed): the preview never shows the old words under or beside the new ones (#42).
+          if (_changed(edits[e.index]))
             Positioned(
-              left: (e.ocr!.box.left - 1) * k,
-              top: (e.ocr!.box.top - 1) * k,
-              width: (e.ocr!.box.width + 2) * k,
-              height: (e.ocr!.box.height + 2) * k,
-              child: IgnorePointer(child: ColoredBox(color: Color(e.ocr!.paper | 0xFF000000))),
+              left: ((e.ocr?.box ?? e.viewRect).left - 1) * k,
+              top: ((e.ocr?.box ?? e.viewRect).top - 1) * k,
+              width: ((e.ocr?.box ?? e.viewRect).width + 2) * k,
+              height: ((e.ocr?.box ?? e.viewRect).height + 2) * k,
+              child: IgnorePointer(child: ColoredBox(color: Color(e.ocr != null ? e.ocr!.paper | 0xFF000000 : 0xFFFFFFFF))),
             ),
           if (!(edits[e.index]?.deleted ?? false)) _existingOverlay(e, edits[e.index], k, c),
         ],
@@ -802,13 +803,13 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
   }
 
   /// A recognised line that saving will rewrite (moved, restyled, retyped or deleted).
-  static bool _changedOcr(TextObjectEdit? ed) => ed != null && (ed.text != null || ed.delta != Offset.zero || ed.deleted || !ed.overrides.isEmpty);
+  static bool _changed(TextObjectEdit? ed) => ed != null && (ed.text != null || ed.delta != Offset.zero || ed.deleted || !ed.overrides.isEmpty);
 
   Widget _existingOverlay(ExistingText e, TextObjectEdit? ed, double k, PdfNovaColors c) {
     final r = e.viewRect.shift(ed?.delta ?? Offset.zero);
     final st = e.style;
-    // A recognised line is drawn over its paper patch, so a move or restyle previews its own words too.
-    final shown = ed?.text ?? (e.ocr != null && _changedOcr(ed) ? e.text : null);
+    // The original is hidden once changed, so a move or restyle previews its own words at the new place too.
+    final shown = ed?.text ?? (_changed(ed) ? e.text : null);
     return Positioned(
       left: r.left * k - 2,
       top: r.top * k - 2,

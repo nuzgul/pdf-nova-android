@@ -1,0 +1,100 @@
+// Edit Text preview: once an existing text is changed, moved or deleted, its original words are hidden where they
+// were (as the save removes them), so the preview never shows old and new text together (owner, round 8 #42).
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pdf/pdf.dart' show PdfPageFormat;
+import 'package:pdf/widgets.dart' as pw;
+import 'package:pdf_nova/core/design_system/design_system.dart';
+import 'package:pdf_nova/features/pdf_editor/edit_items.dart';
+import 'package:pdf_nova/features/pdf_editor/page_edit_canvas.dart';
+import 'package:pdf_nova/l10n/generated/app_localizations.dart';
+import 'package:pdfrx/pdfrx.dart';
+
+void main() {
+  late PdfDocument doc;
+  setUpAll(() async {
+    Pdfrx.pdfiumModulePath = File('build/native_assets/windows/pdfium.dll').absolute.path;
+    await pdfrxInitialize();
+    final pdf = pw.Document()..addPage(pw.Page(pageFormat: PdfPageFormat.a4, build: (_) => pw.Text('Ben Client')));
+    doc = await PdfDocument.openData(Uint8List.fromList(await pdf.save()));
+  });
+  tearDownAll(() => doc.dispose());
+
+  const original = Rect.fromLTWH(100, 100, 40, 10);
+  const ben = ExistingText(5, 'Ben', original, SourceTextStyle());
+
+  Future<void> pumpWith(WidgetTester t, TextObjectEdit? edit) async {
+    final history = EditHistory();
+    if (edit != null) history.add(edit);
+    await t.pumpWidget(
+      MaterialApp(
+        theme: buildPdfNovaTheme(Brightness.light),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 360,
+              height: 600,
+              child: PageEditCanvas(
+                doc: doc,
+                pageIndex: 0,
+                history: history,
+                onChanged: () {},
+                tool: CanvasTool.editText,
+                style: const ToolStyle(),
+                selectedId: null,
+                onSelect: (_) {},
+                existingText: const [ben],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pump(const Duration(milliseconds: 100));
+  }
+
+  Iterable<ColoredBox> covers(WidgetTester t) => t.widgetList<ColoredBox>(find.byType(ColoredBox)).where((b) => b.color == const Color(0xFFFFFFFF));
+  TextObjectEdit edit({String? text, Offset delta = Offset.zero, bool deleted = false}) =>
+      TextObjectEdit(page: 0, index: ben.index, original: original, originalText: 'Ben', style: const SourceTextStyle(), text: text, delta: delta, deleted: deleted);
+
+  testWidgets('untouched text: nothing hidden', (t) async {
+    await pumpWith(t, null);
+    expect(covers(t), isEmpty);
+  });
+
+  testWidgets('edited and moved: the original place is covered, the new words are drawn at the new place', (t) async {
+    await pumpWith(t, edit(text: 'Benzarti', delta: const Offset(60, 40)));
+    expect(covers(t), hasLength(1), reason: 'the old "Ben" is hidden where it was');
+    expect(find.text('Benzarti'), findsOneWidget);
+  });
+
+  testWidgets('moved only: hidden where it was, its own words shown at the new place', (t) async {
+    await pumpWith(t, edit(delta: const Offset(0, 80)));
+    expect(covers(t), hasLength(1));
+    expect(find.text('Ben'), findsOneWidget);
+  });
+
+  testWidgets('deleted: hidden, nothing drawn', (t) async {
+    await pumpWith(t, edit(deleted: true));
+    expect(covers(t), hasLength(1));
+    expect(find.text('Ben'), findsNothing);
+  });
+
+  test('twins: the same words drawn again in the same place are one editable box and edited together', () {
+    const keys = [
+      (index: 1, text: 'Total', bounds: Rect.fromLTWH(10, 10, 40, 10)),
+      (index: 2, text: 'Total ', bounds: Rect.fromLTWH(10.3, 10, 40, 10)), // fake bold: drawn again 0.3 pt right
+      (index: 3, text: 'Total', bounds: Rect.fromLTWH(10, 200, 40, 10)), // the same word elsewhere: not a twin
+      (index: 4, text: 'Tota', bounds: Rect.fromLTWH(10, 10, 40, 10)), // other words in the same place: not a twin
+    ];
+    expect(textTwinsOf(keys[0], keys), [2]);
+    expect(textTwinsOf(keys[2], keys), isEmpty);
+    expect(withoutTextTwins(keys, (k) => k).map((k) => k.index), [2, 3, 4], reason: 'the copy drawn last stays listed');
+  });
+}
