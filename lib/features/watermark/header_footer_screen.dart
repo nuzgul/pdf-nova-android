@@ -20,6 +20,7 @@ import '../../core/utilities/l10n_x.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../image_to_pdf/image_to_pdf_screen.dart' show pickImagesToWork;
 import '../page_organizer/page_grid.dart';
+import '../pdf_editor/editor_workspace.dart' show colorSwatches;
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
 import '../tools/workspace_ui.dart';
@@ -238,9 +239,46 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
               final bytes = await applyHeaderFooter(await File(doc.path).readAsBytes(), await Fonts.load(), spec, password: password, font: files.font, fallback: files.fallback);
               return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} header footer.pdf', sourceType: SourceType.edited, bytes: bytes)]);
             },
-            body: ListView(
-              padding: const EdgeInsets.all(PSpace.margin),
-              children: [
+            // Live preview first, navigator floating under the page, settings below (owner, round 8 #48 / #3).
+            focusable: true,
+            body: PreviewFirstLayout(
+              page: preview,
+              count: count,
+              onPage: (v) => setState(() => _previewPage = v),
+              preview: Stack(
+                children: [
+                  Positioned.fill(
+                    child: PinchZoomArea(
+                      child: HeaderFooterPreview(pdf: pdf, pageIndex: preview, spec: spec, header: _header, zone: _zone, focused: _focus),
+                    ),
+                  ),
+                  PositionedDirectional(
+                    end: 6,
+                    top: 6,
+                    child: StitchPill(l.hfLiveRender, icon: Icons.circle, color: c.successOn, background: c.card),
+                  ),
+                  // Away from the band being looked at: top corner for the footer, bottom corner otherwise.
+                  PositionedDirectional(
+                    end: 0,
+                    top: _focus && !_header ? 36 : null,
+                    bottom: _focus && !_header ? null : 0,
+                    child: PdfNovaIconButton(
+                      icon: _focus ? Icons.zoom_out_map_rounded : Icons.zoom_in_rounded,
+                      tooltip: _focus ? l.hfShowPage : (_header ? l.hfZoomHeader : l.hfZoomFooter),
+                      tinted: true,
+                      size: 40,
+                      onPressed: () => setState(() => _focus = !_focus),
+                    ),
+                  ),
+                ],
+              ),
+              settings: [
+                Text(
+                  l.hfMirrorsCaption,
+                  textAlign: TextAlign.center,
+                  style: PType.bodySm.copyWith(color: c.textSecondary),
+                ),
+                const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.card)),
@@ -273,86 +311,6 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
                         ),
                       ),
                       StitchPill(l.extractImagesReady, color: c.successOn, background: c.successTint.withValues(alpha: .6)),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Icon(Icons.visibility_outlined, size: 18, color: c.brandStrong),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(l.hfPreviewing(preview + 1, count), style: PType.titleSm.copyWith(color: c.textPrimary)),
-                    ),
-                    if (count > 1)
-                      Container(
-                        decoration: BoxDecoration(color: c.brandTint.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.sm)),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              tooltip: l.editPrevPage,
-                              visualDensity: VisualDensity.compact,
-                              onPressed: preview > 0 ? () => setState(() => _previewPage = preview - 1) : null,
-                              icon: const Icon(Icons.chevron_left_rounded, size: 18),
-                            ),
-                            Text(
-                              l.hfPg(preview + 1),
-                              style: PType.labelMd.copyWith(color: c.textPrimary, fontWeight: FontWeight.w600),
-                            ),
-                            IconButton(
-                              tooltip: l.editNextPage,
-                              visualDensity: VisualDensity.compact,
-                              onPressed: preview < count - 1 ? () => setState(() => _previewPage = preview + 1) : null,
-                              icon: const Icon(Icons.chevron_right_rounded, size: 18),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: c.brandTint.withValues(alpha: .35), borderRadius: BorderRadius.circular(24)),
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        height: (MediaQuery.sizeOf(context).height * .42).clamp(240.0, 420.0),
-                        child: Stack(
-                          children: [
-                            Positioned.fill(
-                              child: PinchZoomArea(
-                                child: HeaderFooterPreview(pdf: pdf, pageIndex: preview, spec: spec, header: _header, zone: _zone, focused: _focus),
-                              ),
-                            ),
-                            PositionedDirectional(
-                              end: 6,
-                              top: 6,
-                              child: StitchPill(l.hfLiveRender, icon: Icons.circle, color: c.successOn, background: c.card),
-                            ),
-                            // Away from the band being looked at: top corner for the footer, bottom corner otherwise.
-                            PositionedDirectional(
-                              end: 0,
-                              top: _focus && !_header ? 36 : null,
-                              bottom: _focus && !_header ? null : 0,
-                              child: PdfNovaIconButton(
-                                icon: _focus ? Icons.zoom_out_map_rounded : Icons.zoom_in_rounded,
-                                tooltip: _focus ? l.hfShowPage : (_header ? l.hfZoomHeader : l.hfZoomFooter),
-                                tinted: true,
-                                size: 40,
-                                onPressed: () => setState(() => _focus = !_focus),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        l.hfMirrorsCaption,
-                        textAlign: TextAlign.center,
-                        style: PType.bodySm.copyWith(color: c.textSecondary),
-                      ),
                     ],
                   ),
                 ),
@@ -665,34 +623,8 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
       const SizedBox(height: 12),
       Text(l.hfInk, style: PType.labelMd.copyWith(color: c.textSecondary)),
       const SizedBox(height: 6),
-      Wrap(
-        spacing: 12,
-        children: [
-          for (final col in _palette)
-            Semantics(
-              button: true,
-              selected: col == _spec.color,
-              label: '#${(col & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}',
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: () => setState(() => _spec = _spec.copyWith(color: col)),
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: col == _spec.color ? c.brandStrong : Colors.transparent, width: 2),
-                  ),
-                  child: Container(
-                    decoration: BoxDecoration(color: Color(col), shape: BoxShape.circle),
-                    child: col == _spec.color ? const Icon(Icons.check_rounded, size: 18, color: Colors.white) : null,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
+      // The app's compact colour row: 28 dp dots in 40 dp tap areas (owner, round 8 #11).
+      colorSwatches(context, _spec.color, (v) => setState(() => _spec = _spec.copyWith(color: v)), palette: _palette),
       const SizedBox(height: 12),
       Row(
         children: [

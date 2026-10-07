@@ -19,6 +19,7 @@ import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../page_organizer/page_grid.dart';
+import '../pdf_editor/editor_workspace.dart' show colorSwatches;
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
 import '../tools/workspace_ui.dart';
@@ -95,7 +96,6 @@ class _DesignScreenState extends ConsumerState<DesignScreen> {
   _StampGroup _group = _StampGroup.all;
   final _customStamps = <String>[];
   final _undo = <_Snap>[], _redo = <_Snap>[];
-  bool _canvasTouch = false; // a finger on the stamp preview: the list must not scroll
 
   @override
   void initState() {
@@ -384,18 +384,24 @@ class _DesignScreenState extends ConsumerState<DesignScreen> {
               final bytes = await applyDesign(await File(doc.path).readAsBytes(), fonts, spec, password: password);
               return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} ${title.toLowerCase()}.pdf', sourceType: SourceType.edited, bytes: bytes)]);
             },
-            body: Listener(
-              onPointerUp: (_) => _canvasTouch ? setState(() => _canvasTouch = false) : null,
-              onPointerCancel: (_) => _canvasTouch ? setState(() => _canvasTouch = false) : null,
-              child: ListView(
-                physics: _canvasTouch ? const NeverScrollableScrollPhysics() : null,
-                padding: const EdgeInsets.all(PSpace.margin),
-                children: switch (_kind) {
-                  DesignKind.watermark => _watermarkLayout(doc, pdf, spec, selected, rangeError),
-                  DesignKind.pageNumbers => _numbersLayout(doc, pdf, spec, selected, rangeError),
-                  DesignKind.stamp => _stampLayout(doc, pdf, spec, selected, rangeError),
-                },
+            // Live preview first, navigator floating under the page, settings below (owner, round 8 #48 / #3).
+            focusable: true,
+            body: PreviewFirstLayout(
+              page: _page,
+              count: count,
+              onPage: (v) => _update(() => _page = v),
+              preview: _Preview(
+                pdf: pdf,
+                spec: spec,
+                page: _page + 1,
+                maxHeight: double.infinity,
+                onDrag: _kind == DesignKind.stamp ? (at) => _update(() => _at = at) : null,
               ),
+              settings: switch (_kind) {
+                DesignKind.watermark => _watermarkLayout(doc, pdf, spec, selected, rangeError),
+                DesignKind.pageNumbers => _numbersLayout(doc, pdf, spec, selected, rangeError),
+                DesignKind.stamp => _stampLayout(doc, pdf, spec, selected, rangeError),
+              },
             ),
           );
         },

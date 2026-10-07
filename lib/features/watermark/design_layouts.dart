@@ -35,35 +35,8 @@ extension _DesignLayouts on _DesignScreenState {
     child: Text(t, style: PType.labelMd.copyWith(color: _c.textSecondary)),
   );
 
-  Widget _palette(List<int> colors) => Wrap(
-    spacing: 12,
-    runSpacing: 8,
-    children: [
-      for (final col in colors)
-        Semantics(
-          button: true,
-          selected: col == _color,
-          label: '#${(col & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}',
-          child: GestureDetector(
-            onTap: () => _edit(() => _color = col),
-            child: AnimatedContainer(
-              duration: PMotion.fast,
-              width: 40,
-              height: 40,
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: col == _color ? _c.brandStrong : Colors.transparent, width: 2),
-              ),
-              child: Container(
-                decoration: BoxDecoration(color: Color(col), shape: BoxShape.circle),
-                child: col == _color ? const Icon(Icons.check_rounded, size: 18, color: Colors.white) : null,
-              ),
-            ),
-          ),
-        ),
-    ],
-  );
+  // The app's compact colour row: 28 dp dots in 40 dp tap areas (owner, round 8 #11).
+  Widget _palette(List<int> colors) => colorSwatches(context, _color, (v) => _edit(() => _color = v), palette: colors);
 
   Widget _slider(String name, String value, double v, double min, double max, ValueChanged<double> on, {int? divisions}) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -92,26 +65,6 @@ extension _DesignLayouts on _DesignScreenState {
       child: Row(
         children: [for (final w in children) Padding(padding: const EdgeInsetsDirectional.only(end: 8), child: w)],
       ),
-    ),
-  );
-
-  Widget _pageNav(int count) => Container(
-    decoration: BoxDecoration(color: _c.card, borderRadius: BorderRadius.circular(PRadius.pill), boxShadow: PShadow.md(_c)),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton(tooltip: _l.editPrevPage, visualDensity: VisualDensity.compact, onPressed: _page > 0 ? () => _update(() => _page--) : null, icon: const Icon(Icons.chevron_left_rounded, size: 18)),
-        Text(
-          '${_page + 1} / $count',
-          style: PType.labelMd.copyWith(color: _c.textPrimary, fontWeight: FontWeight.w600),
-        ),
-        IconButton(
-          tooltip: _l.editNextPage,
-          visualDensity: VisualDensity.compact,
-          onPressed: _page < count - 1 ? () => _update(() => _page++) : null,
-          icon: const Icon(Icons.chevron_right_rounded, size: 18),
-        ),
-      ],
     ),
   );
 
@@ -172,30 +125,10 @@ extension _DesignLayouts on _DesignScreenState {
     final c = _c;
     final count = pdf.pages.length;
     const presets = ['CONFIDENTIAL', 'DRAFT', 'TOP SECRET', 'SAMPLE', 'COPY'];
-    Widget orientation(IconData icon, String label, bool on, VoidCallback tap) => Expanded(
-      child: Material(
-        color: on ? c.brandTint : c.surfaceContainer.withValues(alpha: .7),
-        borderRadius: BorderRadius.circular(PRadius.card),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(PRadius.card),
-          onTap: tap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-            child: Column(
-              children: [
-                Icon(icon, size: 20, color: on ? c.brandStrong : c.textSecondary),
-                const SizedBox(height: 4),
-                PdfNovaFitText(
-                  label,
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  style: PType.labelMd.copyWith(color: on ? c.brandStrong : c.textSecondary, fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    // Compact icon toolbar: the name is the tooltip / long press and the screen-reader label (owner, round 8 #12).
+    Widget orientation(IconData icon, String label, bool on, VoidCallback tap) => Semantics(
+      selected: on,
+      child: PdfNovaIconButton(icon: icon, tooltip: label, size: 40, filled: on, tinted: !on, onPressed: tap),
     );
     return [
       Row(
@@ -215,18 +148,6 @@ extension _DesignLayouts on _DesignScreenState {
         ],
       ),
       const SizedBox(height: 8),
-      Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: c.brandTint.withValues(alpha: .45), borderRadius: BorderRadius.circular(24)),
-        child: Column(
-          children: [
-            _Preview(pdf: pdf, spec: spec, page: _page + 1, maxHeight: 340),
-            const SizedBox(height: 10),
-            _pageNav(count),
-          ],
-        ),
-      ),
-      const SizedBox(height: PSpace.md),
       PdfNovaCapsLabel(l.designWatermarkType),
       PdfNovaSegmented<bool>(
         value: _logoMode,
@@ -298,7 +219,6 @@ extension _DesignLayouts on _DesignScreenState {
                 _angle = 45;
               }),
             ),
-            const SizedBox(width: 8),
             orientation(
               Icons.east_rounded,
               l.designHorizontal0,
@@ -308,7 +228,6 @@ extension _DesignLayouts on _DesignScreenState {
                 _angle = 0;
               }),
             ),
-            const SizedBox(width: 8),
             orientation(Icons.grid_view_rounded, l.designTiledMatrix, _tiled, () => _update(() => _tiled = true)),
           ],
         ),
@@ -607,16 +526,7 @@ extension _DesignLayouts on _DesignScreenState {
         Slider(value: _opacity.clamp(.2, 1), min: .2, max: 1, onChanged: (v) => _update(() => _opacity = v)),
       ]),
       const SizedBox(height: PSpace.md),
-      _card([
-        _cardHead(l.designLiveSample, trailing: _pageNav(count)),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.card)),
-          child: _Preview(pdf: pdf, spec: spec, page: _page + 1, maxHeight: 420),
-        ),
-        const SizedBox(height: 12),
-        PdfNovaNoteCard(title: l.designNumbersSafeTitle, body: l.designNumbersSafe, icon: Icons.info_outline_rounded),
-      ]),
+      PdfNovaNoteCard(title: l.designNumbersSafeTitle, body: l.designNumbersSafe, icon: Icons.info_outline_rounded),
     ];
   }
 
@@ -712,6 +622,18 @@ extension _DesignLayouts on _DesignScreenState {
     }
 
     return [
+      // How to use the page above, one short centred line.
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.pan_tool_alt_outlined, size: 14, color: c.brandStrong),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(l.designDragStamp, style: PType.labelSm.copyWith(color: c.brandStrong)),
+          ),
+        ],
+      ),
+      const SizedBox(height: 8),
       Container(
         padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
         decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.card)),
@@ -751,30 +673,6 @@ extension _DesignLayouts on _DesignScreenState {
         ),
       ),
       const SizedBox(height: 12),
-      Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: c.brandTint.withValues(alpha: .4), borderRadius: BorderRadius.circular(24)),
-        child: Column(
-          children: [
-            Listener(
-              onPointerDown: (_) => _update(() => _canvasTouch = true),
-              child: _Preview(pdf: pdf, spec: spec, page: _page + 1, maxHeight: 420, onDrag: (at) => _update(() => _at = at)),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.pan_tool_alt_outlined, size: 14, color: c.brandStrong),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(l.designDragStamp, style: PType.labelSm.copyWith(color: c.brandStrong)),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-      const SizedBox(height: PSpace.md),
       PdfNovaSegmented<int>(
         value: 0,
         onChanged: (v) {

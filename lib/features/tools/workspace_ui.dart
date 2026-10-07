@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
+import '../pdf_editor/editor_workspace.dart' show EditorPageBar;
+import 'tool_scaffold.dart' show DocumentFocus;
 
 // Shared pieces of every page-editing workspace: two-finger zoom (+ the first-use hint), the "more options
 // below" cue, the unsaved-changes question and the post-save actions.
@@ -526,6 +528,52 @@ class _MoreBelowHintState extends State<MoreBelowHint> with SingleTickerProvider
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Page tools' layout (owner, round 8 #48 / #3 / #2): the live page preview first and as high as the screen allows,
+/// the compact page navigator floating under the page (a chip, never a full row, never over the page), the settings
+/// scrolling below. In full-screen document focus ([DocumentFocus]) the settings step aside and the preview takes the
+/// whole screen; the preview keeps its place in the tree, so zoom and edits survive the switch.
+class PreviewFirstLayout extends StatelessWidget {
+  const PreviewFirstLayout({super.key, required this.preview, required this.settings, this.page = 0, this.count = 1, this.onPage, this.share = .5});
+  final Widget preview;
+  final List<Widget> settings;
+  final int page;
+  final int count;
+  final ValueChanged<int>? onPage;
+
+  /// The preview's part of the body height; the settings get the rest.
+  final double share;
+
+  @override
+  Widget build(BuildContext context) {
+    final focus = DocumentFocus.activeOf(context);
+    final nav = onPage != null && count > 1;
+    final inset = MediaQuery.paddingOf(context);
+    return LayoutBuilder(
+      builder: (context, box) => Column(
+        children: [
+          SizedBox(
+            height: focus ? box.maxHeight : box.maxHeight * share,
+            child: Padding(
+              padding: focus ? EdgeInsets.fromLTRB(8, inset.top + 8, 8, inset.bottom + 8) : const EdgeInsets.fromLTRB(PSpace.margin, 8, PSpace.margin, 4),
+              child: Stack(
+                key: const ValueKey('page-preview'),
+                children: [
+                  Positioned.fill(bottom: nav ? 44 : 0, child: preview),
+                  if (nav) Positioned(left: 0, right: 0, bottom: 0, child: EditorPageBar(page: page, count: count, onPage: onPage!)),
+                ],
+              ),
+            ),
+          ),
+          if (!focus)
+            Expanded(
+              child: ListView(padding: const EdgeInsets.fromLTRB(PSpace.margin, 8, PSpace.margin, 24), children: settings),
+            ),
+        ],
       ),
     );
   }
