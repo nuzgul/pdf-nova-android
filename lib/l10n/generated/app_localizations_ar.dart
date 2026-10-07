@@ -11088,4 +11088,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String scanOcrPartly(String pages) {
     return 'تعذّر التحقق من النص المقروء في الصفحة $pages (خط يدوي مثلاً)، لذلك لم يُضَف. الصفحات الأخرى قابلة للبحث.';
   }
+
+  @override
+  String get accountCheckVerification => 'تحديث حالة التحقق';
+
+  @override
+  String get accountStillUnverified => 'لم يتم التحقق بعد. افتح الرابط في البريد الإلكتروني ثم حاول مرة أخرى.';
+
+  @override
+  String get accountNowVerified => 'تم التحقق من البريد الإلكتروني';
+
+  @override
+  String accountResendWait(int seconds) {
+    return 'يمكنك إرسال رسالة أخرى بعد $seconds ث';
+  }
 }

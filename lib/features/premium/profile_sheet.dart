@@ -191,12 +191,30 @@ class _SignedIn extends ConsumerWidget {
                     if (user.hasPassword && !user.emailVerified)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
-                        child: InkWell(
-                          onTap: () async {
-                            final err = await ref.read(authServiceProvider.notifier).resendVerification();
-                            if (context.mounted) showPdfNovaSnack(context, err == null ? l.accountVerificationSent : authErrorText(l, err));
-                          },
-                          child: Text('${l.accountEmailUnverified} · ${l.accountResendVerification}', style: PType.bodySm.copyWith(color: c.warning)),
+                        child: Wrap(
+                          spacing: 12,
+                          runSpacing: 4,
+                          children: [
+                            InkWell(
+                              key: const Key('account-resend-verification'),
+                              onTap: () async {
+                                final auth = ref.read(authServiceProvider.notifier);
+                                final wait = auth.resendVerificationWait;
+                                if (wait > 0) return showPdfNovaSnack(context, l.accountResendWait(wait));
+                                final err = await auth.resendVerification();
+                                if (context.mounted) showPdfNovaSnack(context, err == null ? l.accountVerificationSent : authErrorText(l, err));
+                              },
+                              child: Text('${l.accountEmailUnverified} · ${l.accountResendVerification}', style: PType.bodySm.copyWith(color: c.warning)),
+                            ),
+                            InkWell(
+                              key: const Key('account-refresh-verification'),
+                              onTap: () async {
+                                final ok = await ref.read(authServiceProvider.notifier).refreshVerification();
+                                if (context.mounted) showPdfNovaSnack(context, ok ? l.accountNowVerified : l.accountStillUnverified);
+                              },
+                              child: Text(l.accountCheckVerification, style: PType.bodySm.copyWith(color: c.brand)),
+                            ),
+                          ],
                         ),
                       ),
                   ],

@@ -19661,6 +19661,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The text read on page {pages} could not be checked (handwriting, for example), so it was left out. The other pages are searchable.'**
   String scanOcrPartly(String pages);
+
+  /// No description provided for @accountCheckVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh verification status'**
+  String get accountCheckVerification;
+
+  /// No description provided for @accountStillUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified yet. Open the link in the e-mail, then try again.'**
+  String get accountStillUnverified;
+
+  /// No description provided for @accountNowVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail verified'**
+  String get accountNowVerified;
+
+  /// No description provided for @accountResendWait.
+  ///
+  /// In en, this message translates to:
+  /// **'You can send another e-mail in {seconds} s'**
+  String accountResendWait(int seconds);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

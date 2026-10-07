@@ -2389,5 +2389,9 @@
  "editLongPressMore": "Appui long pour en sélectionner d'autres",
  "toolStalled": "L'opération prenait trop de temps et a été arrêtée. Votre fichier d'origine n'a pas été modifié. Réessayez, ou avec moins de pages.",
  "scanPartlySearchableTitle": "Certaines pages ne sont pas consultables",
- "scanOcrPartly": "Le texte lu sur la page {pages} n'a pas pu être vérifié (une écriture manuscrite, par exemple) : il n'a pas été ajouté. Les autres pages sont consultables."
+ "scanOcrPartly": "Le texte lu sur la page {pages} n'a pas pu être vérifié (une écriture manuscrite, par exemple) : il n'a pas été ajouté. Les autres pages sont consultables.",
+ "accountCheckVerification": "Actualiser l’état de vérification",
+ "accountStillUnverified": "Pas encore vérifiée. Ouvrez le lien de l’e-mail, puis réessayez.",
+ "accountNowVerified": "Adresse e-mail vérifiée",
+ "accountResendWait": "Vous pourrez renvoyer un e-mail dans {seconds} s"
 }

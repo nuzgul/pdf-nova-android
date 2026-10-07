@@ -10827,4 +10827,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String scanOcrPartly(String pages) {
     return 'The text read on page $pages could not be checked (handwriting, for example), so it was left out. The other pages are searchable.';
   }
+
+  @override
+  String get accountCheckVerification => 'Refresh verification status';
+
+  @override
+  String get accountStillUnverified => 'Not verified yet. Open the link in the e-mail, then try again.';
+
+  @override
+  String get accountNowVerified => 'E-mail verified';
+
+  @override
+  String accountResendWait(int seconds) {
+    return 'You can send another e-mail in $seconds s';
+  }
 }

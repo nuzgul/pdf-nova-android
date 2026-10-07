@@ -10876,4 +10876,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String scanOcrPartly(String pages) {
     return 'Non è stato possibile verificare il testo letto a pagina $pages (ad esempio una scrittura a mano), quindi non è stato aggiunto. Le altre pagine sono ricercabili.';
   }
+
+  @override
+  String get accountCheckVerification => 'Aggiorna lo stato di verifica';
+
+  @override
+  String get accountStillUnverified => 'Non ancora verificata. Apri il link nell’e-mail e riprova.';
+
+  @override
+  String get accountNowVerified => 'E-mail verificata';
+
+  @override
+  String accountResendWait(int seconds) {
+    return 'Potrai inviare un’altra e-mail tra $seconds s';
+  }
 }

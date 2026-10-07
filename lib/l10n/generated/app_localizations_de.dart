@@ -10875,4 +10875,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String scanOcrPartly(String pages) {
     return 'Der auf Seite $pages gelesene Text ließ sich nicht prüfen (zum Beispiel Handschrift) und wurde daher weggelassen. Die übrigen Seiten sind durchsuchbar.';
   }
+
+  @override
+  String get accountCheckVerification => 'Bestätigungsstatus aktualisieren';
+
+  @override
+  String get accountStillUnverified => 'Noch nicht bestätigt. Öffne den Link in der E-Mail und versuche es erneut.';
+
+  @override
+  String get accountNowVerified => 'E-Mail-Adresse bestätigt';
+
+  @override
+  String accountResendWait(int seconds) {
+    return 'Du kannst in $seconds s eine weitere E-Mail senden';
+  }
 }

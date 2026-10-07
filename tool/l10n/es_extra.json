@@ -2389,5 +2389,9 @@
  "editLongPressMore": "Mantén pulsado para seleccionar más",
  "toolStalled": "Tardaba demasiado y se detuvo. Tu archivo original no ha cambiado. Inténtalo de nuevo o con menos páginas.",
  "scanPartlySearchableTitle": "Algunas páginas no permiten búsquedas",
- "scanOcrPartly": "No se pudo comprobar el texto leído en la página {pages} (por ejemplo, escritura a mano), así que no se añadió. Las demás páginas permiten búsquedas."
+ "scanOcrPartly": "No se pudo comprobar el texto leído en la página {pages} (por ejemplo, escritura a mano), así que no se añadió. Las demás páginas permiten búsquedas.",
+ "accountCheckVerification": "Actualizar el estado de verificación",
+ "accountStillUnverified": "Aún no verificado. Abre el enlace del correo y vuelve a intentarlo.",
+ "accountNowVerified": "Correo verificado",
+ "accountResendWait": "Podrás enviar otro correo en {seconds} s"
 }

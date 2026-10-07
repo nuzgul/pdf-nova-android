@@ -5857,5 +5857,16 @@
     "type": "String"
    }
   }
+ },
+ "accountCheckVerification": "Refresh verification status",
+ "accountStillUnverified": "Not verified yet. Open the link in the e-mail, then try again.",
+ "accountNowVerified": "E-mail verified",
+ "accountResendWait": "You can send another e-mail in {seconds} s",
+ "@accountResendWait": {
+  "placeholders": {
+   "seconds": {
+    "type": "int"
+   }
+  }
  }
 }

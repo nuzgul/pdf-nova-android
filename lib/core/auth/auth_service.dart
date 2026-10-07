@@ -190,6 +190,7 @@ class AuthService extends Notifier<AuthState> {
     final u = cred.user!;
     if (displayName != null && displayName.trim().isNotEmpty) await u.updateDisplayName(displayName.trim());
     await u.sendEmailVerification();
+    _lastVerificationMail = DateTime.now();
     await u.reload();
   });
 
@@ -197,7 +198,37 @@ class AuthService extends Notifier<AuthState> {
 
   Future<AuthErrorKind?> sendPasswordReset(String email) => _act(() => _auth.sendPasswordResetEmail(email: email.trim()));
 
-  Future<AuthErrorKind?> resendVerification() => _act(() async => _auth.currentUser?.sendEmailVerification());
+  DateTime? _lastVerificationMail;
+
+  /// Seconds before another verification e-mail may be sent (0 = now): one e-mail per minute.
+  int get resendVerificationWait {
+    final last = _lastVerificationMail;
+    if (last == null) return 0;
+    final left = 60 - DateTime.now().difference(last).inSeconds;
+    return left > 0 ? left : 0;
+  }
+
+  Future<AuthErrorKind?> resendVerification() => _act(() async {
+    await _auth.currentUser?.sendEmailVerification();
+    _lastVerificationMail = DateTime.now();
+  });
+
+  /// The verification link is opened in a browser, outside the app: re-read the user from Firebase and, once the
+  /// address is verified, force a new ID token so the server sees email_verified too. No sign-out needed. Returns
+  /// the new state; offline keeps the current one (the next resume tries again).
+  Future<bool> refreshVerification() async {
+    final u = _auth.currentUser;
+    if (u == null) return false;
+    try {
+      await u.reload();
+      final fresh = _auth.currentUser;
+      if (fresh != null && fresh.emailVerified) await fresh.getIdToken(true);
+    } catch (_) {
+      return false;
+    }
+    _publishCurrent();
+    return _auth.currentUser?.emailVerified ?? false;
+  }
 
   /// Profile: the name shown on the account (and on the avatar initials).
   Future<AuthErrorKind?> updateDisplayName(String name) => _act(() async {

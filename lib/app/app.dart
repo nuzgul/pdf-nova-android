@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/ads/monetization_coordinator.dart' show adsLog;
 import '../core/design_system/design_system.dart';
 import '../core/files/temporary_file_manager.dart';
+import '../core/auth/auth_service.dart';
 import '../core/providers.dart';
 import '../core/services/platform_bridge.dart';
 import '../core/utilities/l10n_x.dart';
@@ -40,6 +41,11 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
     ref.read(monetizationCoordinatorProvider).onLifecycle(state); // the 30 s session clock only runs in the foreground
     if (state != AppLifecycleState.resumed) return;
     ref.read(vaultSyncProvider).schedule(const Duration(seconds: 1)); // Vault Sync: other devices' changes
+    // The verification link was opened in the browser while away: show Verified without a sign-out.
+    final auth = ref.read(authServiceProvider);
+    if (auth is AuthSignedIn && auth.user.hasPassword && !auth.user.emailVerified) {
+      unawaited(ref.read(authServiceProvider.notifier).refreshVerification());
+    }
     // Pro may have been bought, renewed, cancelled or refunded while away (throttled).
     if (DateTime.now().difference(_lastEntitlementCheck) > const Duration(minutes: 10)) _refreshEntitlement();
     // Throttled background sweep of PDF NOVA-generated temp files older than 24 h (docs/TEMP_FILE_POLICY.md).

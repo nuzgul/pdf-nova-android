@@ -15,6 +15,18 @@ class FakeAuth extends AuthService {
   final AuthState initial;
   final AuthErrorKind? signInResult;
   int signOuts = 0;
+  bool verifyOnRefresh = false;
+  int refreshes = 0;
+
+  @override
+  Future<bool> refreshVerification() async {
+    refreshes++;
+    final s = state;
+    if (s is AuthSignedIn && verifyOnRefresh) {
+      state = AuthSignedIn(AccountUser(uid: s.user.uid, email: s.user.email, displayName: s.user.displayName, emailVerified: true, providers: s.user.providers));
+    }
+    return verifyOnRefresh;
+  }
 
   @override
   AuthState build() => initial;
@@ -50,6 +62,7 @@ class FakeSync extends AccountSync {
 }
 
 const _user = AccountUser(uid: 'u1', email: 'ada@example.com', displayName: 'Ada Lovelace', emailVerified: true, providers: ['password']);
+const _unverified = AccountUser(uid: 'u1', email: 'ada@example.com', displayName: 'Ada Lovelace', providers: ['password']);
 
 Future<FakeAuth> _open(WidgetTester t, AuthState state, {bool premium = false, AccountRemote? remote, bool syncFails = false}) async {
   final auth = FakeAuth(state);
@@ -160,6 +173,29 @@ void main() {
     await t.pump();
     await t.pump(const Duration(milliseconds: 100));
     expect(find.text('Wrong e-mail or password.'), findsOneWidget);
+    await closeScreen(t);
+  });
+
+  testWidgets('unverified e-mail: Refresh verification status shows Verified without signing out', (t) async {
+    final auth = await _open(t, const AuthSignedIn(_unverified), remote: const AccountRemote(uid: 'u1', serverPro: false));
+    expect(find.byKey(const Key('account-refresh-verification')), findsOneWidget);
+    // Not opened yet: still unverified, said so.
+    await t.tap(find.byKey(const Key('account-refresh-verification')));
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Not verified yet. Open the link in the e-mail, then try again.'), findsOneWidget);
+    expect(find.byKey(const Key('account-refresh-verification')), findsOneWidget);
+    // The link was opened in the browser: the same tap now turns it Verified.
+    auth.verifyOnRefresh = true;
+    await t.tap(find.byKey(const Key('account-refresh-verification')));
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byKey(const Key('account-refresh-verification')), findsNothing);
+    expect(find.byKey(const Key('account-resend-verification')), findsNothing);
+    expect(auth.refreshes, 2);
+    expect(auth.signOuts, 0);
     await closeScreen(t);
   });
 }

@@ -3260,5 +3260,9 @@
   "editLongPressMore": "Lange drücken, um mehr auszuwählen",
   "toolStalled": "Das hat zu lange gedauert und wurde abgebrochen. Deine Originaldatei ist unverändert. Versuche es erneut oder mit weniger Seiten.",
   "scanPartlySearchableTitle": "Einige Seiten sind nicht durchsuchbar",
-  "scanOcrPartly": "Der auf Seite {pages} gelesene Text ließ sich nicht prüfen (zum Beispiel Handschrift) und wurde daher weggelassen. Die übrigen Seiten sind durchsuchbar."
+  "scanOcrPartly": "Der auf Seite {pages} gelesene Text ließ sich nicht prüfen (zum Beispiel Handschrift) und wurde daher weggelassen. Die übrigen Seiten sind durchsuchbar.",
+  "accountCheckVerification": "Bestätigungsstatus aktualisieren",
+  "accountStillUnverified": "Noch nicht bestätigt. Öffne den Link in der E-Mail und versuche es erneut.",
+  "accountNowVerified": "E-Mail-Adresse bestätigt",
+  "accountResendWait": "Du kannst in {seconds} s eine weitere E-Mail senden"
 }

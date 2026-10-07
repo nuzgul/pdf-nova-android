@@ -2389,5 +2389,9 @@
  "editLongPressMore": "Tieni premuto per selezionarne altri",
  "toolStalled": "Stava impiegando troppo tempo ed è stato interrotto. Il file originale non è stato modificato. Riprova, oppure con meno pagine.",
  "scanPartlySearchableTitle": "Alcune pagine non sono ricercabili",
- "scanOcrPartly": "Non è stato possibile verificare il testo letto a pagina {pages} (ad esempio una scrittura a mano), quindi non è stato aggiunto. Le altre pagine sono ricercabili."
+ "scanOcrPartly": "Non è stato possibile verificare il testo letto a pagina {pages} (ad esempio una scrittura a mano), quindi non è stato aggiunto. Le altre pagine sono ricercabili.",
+ "accountCheckVerification": "Aggiorna lo stato di verifica",
+ "accountStillUnverified": "Non ancora verificata. Apri il link nell’e-mail e riprova.",
+ "accountNowVerified": "E-mail verificata",
+ "accountResendWait": "Potrai inviare un’altra e-mail tra {seconds} s"
 }
