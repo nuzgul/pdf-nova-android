@@ -19751,6 +19751,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add Date'**
   String get signAddDate;
+
+  /// No description provided for @convertUploadPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose / Upload PDF'**
+  String get convertUploadPdf;
+
+  /// No description provided for @convertChooseWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Word document'**
+  String get convertChooseWord;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

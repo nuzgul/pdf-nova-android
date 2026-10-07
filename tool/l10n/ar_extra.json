@@ -2404,5 +2404,7 @@
  "redactConfirmAction": "إخفاء نهائي",
  "signNotDigitalShort": "توقيع صورة · بدون شهادة",
  "signSaveToVault": "حفظ في الخزنة",
- "signAddDate": "إضافة التاريخ"
+ "signAddDate": "إضافة التاريخ",
+ "convertUploadPdf": "اختيار / رفع ملف PDF",
+ "convertChooseWord": "اختيار مستند Word"
 }

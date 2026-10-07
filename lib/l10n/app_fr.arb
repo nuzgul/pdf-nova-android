@@ -3275,5 +3275,7 @@
   "redactConfirmAction": "Caviarder définitivement",
   "signNotDigitalShort": "Signature image · sans certificat",
   "signSaveToVault": "Enregistrer au coffre",
-  "signAddDate": "Ajouter la date"
+  "signAddDate": "Ajouter la date",
+  "convertUploadPdf": "Choisir / importer un PDF",
+  "convertChooseWord": "Choisir un document Word"
 }

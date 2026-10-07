@@ -11138,4 +11138,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get signAddDate => 'إضافة التاريخ';
+
+  @override
+  String get convertUploadPdf => 'اختيار / رفع ملف PDF';
+
+  @override
+  String get convertChooseWord => 'اختيار مستند Word';
 }

@@ -10877,4 +10877,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signAddDate => 'Add Date';
+
+  @override
+  String get convertUploadPdf => 'Choose / Upload PDF';
+
+  @override
+  String get convertChooseWord => 'Choose Word document';
 }

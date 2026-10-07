@@ -10925,4 +10925,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get signAddDate => 'Datum hinzufügen';
+
+  @override
+  String get convertUploadPdf => 'PDF wählen / hochladen';
+
+  @override
+  String get convertChooseWord => 'Word-Dokument wählen';
 }

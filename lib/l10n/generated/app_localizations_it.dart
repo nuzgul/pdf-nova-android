@@ -10926,4 +10926,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get signAddDate => 'Aggiungi data';
+
+  @override
+  String get convertUploadPdf => 'Scegli / carica PDF';
+
+  @override
+  String get convertChooseWord => 'Scegli documento Word';
 }

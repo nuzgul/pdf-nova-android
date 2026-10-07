@@ -912,6 +912,27 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
       body: ListView(
         padding: const EdgeInsets.all(PSpace.margin),
         children: [
+          // No file yet: one compact, centred upload button instead of a big panel (owner, round 8 #52–53).
+          if (_file == null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: PSpace.sm),
+              child: Column(
+                children: [
+                  FilledButton.tonalIcon(
+                    key: const Key('convert-choose'),
+                    onPressed: _pick,
+                    style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 18)),
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(widget.fromPdf ? l.convertUploadPdf : l.convertChooseWord),
+                  ),
+                  if (!widget.fromPdf) ...[
+                    const SizedBox(height: 6),
+                    Text(l.convertAccepted(officeInputExtensions.map((e) => e.toUpperCase()).join(', ')), textAlign: TextAlign.center, style: PType.bodySm.copyWith(color: c.textSecondary)),
+                  ],
+                ],
+              ),
+            )
+          else
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.sheet), boxShadow: PShadow.card(c)),

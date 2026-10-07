@@ -3275,5 +3275,7 @@
   "redactConfirmAction": "Endgültig schwärzen",
   "signNotDigitalShort": "Bildsignatur · ohne Zertifikat",
   "signSaveToVault": "Im Tresor speichern",
-  "signAddDate": "Datum hinzufügen"
+  "signAddDate": "Datum hinzufügen",
+  "convertUploadPdf": "PDF wählen / hochladen",
+  "convertChooseWord": "Word-Dokument wählen"
 }

@@ -3275,5 +3275,7 @@
   "redactConfirmAction": "Oscura definitivamente",
   "signNotDigitalShort": "Firma immagine · senza certificato",
   "signSaveToVault": "Salva nel vault",
-  "signAddDate": "Aggiungi data"
+  "signAddDate": "Aggiungi data",
+  "convertUploadPdf": "Scegli / carica PDF",
+  "convertChooseWord": "Scegli documento Word"
 }

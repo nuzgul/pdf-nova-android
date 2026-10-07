@@ -5886,5 +5886,7 @@
  },
  "signNotDigitalShort": "Image signature · not certificate-based",
  "signSaveToVault": "Save to Vault",
- "signAddDate": "Add Date"
+ "signAddDate": "Add Date",
+ "convertUploadPdf": "Choose / Upload PDF",
+ "convertChooseWord": "Choose Word document"
 }
