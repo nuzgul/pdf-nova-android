@@ -408,6 +408,8 @@ img.Image finishPage(img.Image im, ScanEdit e, {Map<String, int>? timings}) {
   lap('filter');
   if (e.sharpen && e.sharpenable) _sharpenText(im, noise, amount);
   lap('sharpen');
+  if (e.filter != ScanFilter.original) _cleanBounds(im);
+  lap('bounds');
   // Last, so the review preview can show it live as a colour matrix ([ScanEdit.toneMatrix]) over a page processed
   // without it. (The sharpening is clamped to each pixel's neighbourhood, which a monotonic tone map keeps.)
   _toneAdjust(im, e.brightness, e.contrast);
@@ -623,6 +625,88 @@ img.Image whitenEdgeGaps(img.Image im) {
   }
   _writeBack(im, bytes, ch);
   return im;
+}
+
+/// Clean bounds for every filter but Original (round 8 #31). Once the paper is white, the seam where paper met the
+/// desk (the optics blur a dark desk 1–2 px into the page) or a sliver of desk the outline missed shows as a grey or
+/// black line along the edge; [whitenEdgeGaps] only takes what is far darker than the paper in the photo. Here,
+/// pixels connected to the outer 2 px within a band of 0.5 % of the short side (3–10 px), visibly darker than the
+/// paper (by more than 12) while the page just inside the band is paper, take the colour of that paper. Content
+/// printed up to the edge is dark inside the band too and stays, and so does a wider strip of desk (a wrong outline:
+/// the quality check reports it, this does not hide it). A side with a coloured strip all along it (a printed edge
+/// band thinner than the band) is left alone.
+void _cleanBounds(img.Image im) {
+  final w = im.width, h = im.height;
+  if (w < 32 || h < 32) return;
+  final ch = im.numChannels.clamp(1, 3);
+  final bytes = im.getBytes(order: ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb);
+  final l = _luma(im);
+  final centre = <int>[
+    for (var y = h ~/ 5; y < h * 4 ~/ 5; y += 4)
+      for (var x = w ~/ 5; x < w * 4 ~/ 5; x += 4) l[y * w + x],
+  ]..sort();
+  final paper = centre[(centre.length * .9).floor()];
+  if (paper < 160) return; // a dark page: no white paper to judge a seam against
+  final band = (math.min(w, h) * .005).round().clamp(3, 10), depth = band + 3;
+  // The paper pixel a border pixel is judged against (and painted with): [depth] px in from its nearest sides.
+  int ref(int x, int y) => (y < band ? depth : (y >= h - band ? h - 1 - depth : y)) * w + (x < band ? depth : (x >= w - band ? w - 1 - depth : x));
+  bool seam(int x, int y) => l[y * w + x] < paper - 12 && l[ref(x, y)] >= paper - 20;
+  // Top, bottom, left, right: a coloured strip printed along the edge (coloured dark pixels within the band at 90 %
+  // of the places along the side). Grey and B&W pages have no colour to tell such a strip from a seam.
+  final keep = List<bool>.filled(4, false);
+  if (ch == 3) {
+    for (final (side, vertical, k, dk) in [(0, false, 0, 1), (1, false, h - 1, -1), (2, true, 0, 1), (3, true, w - 1, -1)]) {
+      final n = vertical ? h : w;
+      var coloured = 0;
+      for (var i = 0; i < n; i++) {
+        for (var d = 0; d < band; d++) {
+          final x = vertical ? k + dk * d : i, y = vertical ? i : k + dk * d, o = (y * w + x) * 3;
+          final spread = math.max(bytes[o], math.max(bytes[o + 1], bytes[o + 2])) - math.min(bytes[o], math.min(bytes[o + 1], bytes[o + 2]));
+          if (spread >= 40 && seam(x, y)) {
+            coloured++;
+            break;
+          }
+        }
+      }
+      keep[side] = coloured >= n * .9;
+    }
+  }
+  bool kept(int x, int y) => (keep[0] && y < band) || (keep[1] && y >= h - band) || (keep[2] && x < band) || (keep[3] && x >= w - band);
+  final mark = Uint8List(w * h), queue = <int>[];
+  void visit(int x, int y) {
+    final i = y * w + x;
+    if (mark[i] == 0 && !kept(x, y) && seam(x, y)) {
+      mark[i] = 1;
+      queue.add(i);
+    }
+  }
+
+  // Seeds in the outer 2 px (a seam can sit one pixel in, behind a border row [whitenEdgeGaps] already painted).
+  for (var k = 0; k < 2; k++) {
+    for (var x = 0; x < w; x++) {
+      visit(x, k);
+      visit(x, h - 1 - k);
+    }
+    for (var y = 0; y < h; y++) {
+      visit(k, y);
+      visit(w - 1 - k, y);
+    }
+  }
+  for (var head = 0; head < queue.length; head++) {
+    final i = queue[head], x = i % w, y = i ~/ w;
+    for (final (nx, ny) in [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]) {
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h || math.min(math.min(nx, ny), math.min(w - 1 - nx, h - 1 - ny)) >= band) continue;
+      visit(nx, ny);
+    }
+  }
+  if (queue.isEmpty) return;
+  for (final i in queue) {
+    final r = ref(i % w, i ~/ w);
+    for (var c = 0; c < ch; c++) {
+      bytes[i * ch + c] = bytes[r * ch + c];
+    }
+  }
+  _writeBack(im, bytes, ch);
 }
 
 /// Width / height of the real page from its perspective outline in a [w]×[h] photo (Zhang & He 2007,

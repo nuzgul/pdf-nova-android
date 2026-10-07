@@ -15,7 +15,7 @@ import 'package:pdf_nova/core/scanner/scan_processing.dart';
 import 'scanner_metrics.dart';
 import 'scanner_scenes.dart';
 
-const _header = 'scene                 | det | conf | err%  | noHint% | bg%   | p5  | ink | col  | tri | asp% | ms';
+const _header = 'scene                 | det | conf | err%  | noHint% | bg%   | seam% | p5  | ink | col  | tri | asp% | ms';
 
 String _pad(Object v, int n, {bool right = false}) => right ? v.toString().padLeft(n) : v.toString().padRight(n);
 String _f(double? v, [int d = 1]) => v == null ? '-' : v.toStringAsFixed(d);
@@ -59,7 +59,7 @@ void main() {
         if (hintMoved < 1) failures.add('hinted detection returned the wrong hint itself (moved ${_f(hintMoved)} %)');
       }
     }
-    double? err, bg, asp, col;
+    double? err, bg, asp, col, seam;
     int? p5, ink;
     var tri = <String>[];
     if (det == null) {
@@ -82,6 +82,10 @@ void main() {
           bg = backgroundFraction(m);
           if (bg > .5) failures.add('background in the output: ${_f(bg, 2)} % > 0.5 %');
         }
+        // Clean bounds (round 8 #31): no seam or sliver of desk along the edges once the paper is white.
+        final sm = edgeSeams(out);
+        seam = math.max(seam ?? 0, sm);
+        if (sm > .5) failures.add('${filter.name}: desk seam along ${_f(sm, 2)} % of the edges > 0.5 %');
         if (filter != ScanFilter.bw) {
           final u = paperUniformity(m, mask: mask);
           p5 = p5 == null ? u.p5 : math.min(p5, u.p5);
@@ -107,7 +111,7 @@ void main() {
     final ms = sw.elapsedMilliseconds;
     final row =
         '${_pad(name, 21)} | ${_pad(det == null ? 'no' : 'yes', 3)} | ${_pad(det == null ? '-' : det.confidence.toStringAsFixed(2), 4)} | ${_pad(_f(err, 2), 5)} | '
-        '${_pad(s.wrongHint == null ? '=' : _f(plainErr, 2), 7)} | ${_pad(_f(bg, 2), 5)} | ${_pad(p5 ?? '-', 3)} | ${_pad(ink ?? '-', 3)} | ${_pad(_f(col, 2), 4)} | ${_pad(tri.isEmpty ? '-' : tri.join(), 3)} | ${_pad(_f(asp), 4)} | $ms'
+        '${_pad(s.wrongHint == null ? '=' : _f(plainErr, 2), 7)} | ${_pad(_f(bg, 2), 5)} | ${_pad(_f(seam, 2), 5)} | ${_pad(p5 ?? '-', 3)} | ${_pad(ink ?? '-', 3)} | ${_pad(_f(col, 2), 4)} | ${_pad(tri.isEmpty ? '-' : tri.join(), 3)} | ${_pad(_f(asp), 4)} | $ms'
         '${failures.isEmpty ? '' : '   FAIL'}';
     rows.add(row);
     // ignore: avoid_print

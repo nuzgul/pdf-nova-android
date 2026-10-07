@@ -267,3 +267,27 @@ List<String> darkCornerTriangles(img.Image out, {OutputMap? map, ContentMask? ma
   }
   return bad;
 }
+
+/// Desk left along the output's edges (round 8 #31: no background in document mode, clean bounds): the share (%) of
+/// the outermost 2-px ring that is visibly darker than the paper (by more than 25 levels) while the page 12 px
+/// further in is paper: a seam or a sliver of desk the outline missed. Content printed up to the edge (dark further
+/// in too) does not count. Pure pixels, no ground truth: the real photos are judged too.
+double edgeSeams(img.Image out) {
+  final w = out.width, h = out.height, l = OutputMap._lumaOf(out);
+  final centre = <int>[
+    for (var y = h ~/ 5; y < h * 4 ~/ 5; y += 3)
+      for (var x = w ~/ 5; x < w * 4 ~/ 5; x += 3) l[y * w + x],
+  ]..sort();
+  final paper = centre[(centre.length * .9).floor()];
+  const depth = 12;
+  var ring = 0, seams = 0;
+  for (var y = 0; y < h; y++) {
+    for (var x = 0; x < w; x++) {
+      if (x >= 2 && y >= 2 && x < w - 2 && y < h - 2) continue;
+      ring++;
+      final ix = x < 2 ? depth : (x >= w - 2 ? w - 1 - depth : x), iy = y < 2 ? depth : (y >= h - 2 ? h - 1 - depth : y);
+      if (l[y * w + x] < paper - 25 && l[iy * w + ix] >= paper - 15) seams++;
+    }
+  }
+  return 100 * seams / ring;
+}

@@ -10,7 +10,7 @@ Quick wins (done first because usage is nearly out):
 
 P0 shared UX: [~] 1 canvas  [~] 2 fullscreen  [x] 3 floating navigator  [~] 4 hints  [x] 5 object controls  [~] 6 conditional Save
 P0 critical: [x] 7 style preservation  [x] 8 grouping  [x] 9 duplicate text (Q5)  [x] 10 Read Aloud (Q4)  [x] 11 true redaction
-             [~] 12 scan quality/perf/background (#26/#27/#28/#33 done)
+             [~] 12 scan quality/perf/background (#26/#27/#28/#31/#33 done)
 P1: [x] Sign  [~] Scan review  [x] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [x] notification
 Monetisation: [x] banner slots [~] 15 s + 3 docs [x] 2-ad AI gate [~] Pro (all AI, no ads; purchase/server check open)
@@ -148,3 +148,14 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   in memory, processScanUnlessBlank). Before -> after: capture 3017 -> 2130 ms (resize 294 -> 166, refine 1063 -> 456),
   review preview 1264 -> 933, export 4452 -> 3446 (minify 492 -> 299, cleanup 1170 -> 702, blank check 389 -> 34);
   benchmark suite 59 -> 42 s. Left: JPEG decode (≈ 0.95 s per 12 MP decode, package:image) at capture and again at export.
+- #31 clean bounds: the benchmark now measures desk left along the output's edges (scanner_metrics edgeSeams: outer 2 px
+  visibly darker than the paper while the page 12 px in is paper; gate 0.5 % in Document, Auto and B&W). Before: 1-px grey or
+  black seams on 5 of 11 scenes (max of the three filters: whiteOnBlack 10.4 %, partlyShadowed 14.3, printedArabic 27.5,
+  manualCornerAdjust 7.0, real light desk 13.1; the optics blur a dark desk 1–2 px into the page, 0.75–0.9 x the paper,
+  which the photo-stage whitening (< 0.7 x) leaves and the filters then turn into a line). Now every filter but Original
+  ends with _cleanBounds: in a band of 0.5 % of the short side, pixels connected to the outer 2 px, > 12 darker than the
+  paper while the page just inside the band is paper, take that paper's colour; content up to the edge (dark inside too),
+  a wider desk strip (wrong outline: still reported by the quality check, not hidden) and a coloured strip along a whole
+  side stay. After: 0.00 % on all 10 synthetic scenes, 0.12 % on the real photo; bg% (geometry) unchanged, page = A4
+  within 0.0 %. Test scan_processing "clean bounds" (fails on the old code: edge luma 207 < 245). Limit: in Grayscale/B&W
+  a coloured strip thinner than the band along the very edge cannot be told from a seam and is painted over.

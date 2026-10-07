@@ -216,6 +216,41 @@ void main() {
     expect(quality.issues, contains(ScanIssue.border));
   });
 
+  test('clean bounds (#31): a 2-px desk seam is painted paper in Document and B&W, a red strip printed along the edge stays', () async {
+    // Light desk (205): 0.87 × the paper, so the photo-stage edge whitening leaves it; the outline is 2 px too wide.
+    final im = img.Image(width: 1000, height: 1000)..clear(img.ColorRgb8(205, 203, 200));
+    img.fillRect(im, x1: 100, y1: 100, x2: 899, y2: 899, color: img.ColorRgb8(236, 236, 236));
+    img.fillRect(im, x1: 100, y1: 100, x2: 899, y2: 105, color: img.ColorRgb8(200, 0, 0)); // 6-px red strip along the top
+    for (var y = 160; y < 840; y += 40) {
+      img.fillRect(im, x1: 160, y1: y, x2: 840, y2: y + 4, color: img.ColorRgb8(30, 30, 30));
+    }
+    const wide = Quad(NPoint(97 / 999, 97 / 999), NPoint(902 / 999, 97 / 999), NPoint(902 / 999, 902 / 999), NPoint(97 / 999, 902 / 999));
+    final png = img.encodePng(im);
+    double edgeLuma(img.Image o, String side) {
+      final v = [
+        for (var i = 20; i < (side == 'left' ? o.height : o.width) - 20; i++)
+          switch (side) {
+            'left' => o.getPixel(0, i),
+            'bottom' => o.getPixel(i, o.height - 1),
+            _ => o.getPixel(i, 0),
+          }.luminance,
+      ];
+      return v.reduce((a, b) => a + b) / v.length;
+    }
+
+    for (final f in [ScanFilter.document, ScanFilter.bw, ScanFilter.enhanced]) {
+      final out = img.decodeJpg((await processScan(png, ScanEdit(quad: wide, filter: f), maxLongEdge: 1000, quality: 100)).jpeg)!;
+      expect(edgeLuma(out, 'left'), greaterThan(245), reason: '${f.name}: the left edge is paper, no desk seam');
+      expect(edgeLuma(out, 'bottom'), greaterThan(245), reason: '${f.name}: the bottom edge is paper');
+      if (f != ScanFilter.bw) {
+        final top = out.getPixel(400, 3);
+        expect(top.r - top.g, greaterThan(80), reason: '${f.name}: the printed red strip along the top stays (${top.r}/${top.g}/${top.b})');
+      }
+    }
+    final original = img.decodeJpg((await processScan(png, const ScanEdit(quad: wide, filter: ScanFilter.original), maxLongEdge: 1000, quality: 100)).jpeg)!;
+    expect(edgeLuma(original, 'left'), lessThan(225), reason: 'Original is the photo as taken: the seam is not painted over');
+  });
+
   test('timing: 12 MP photo, Document and Original at 2339 px', () async {
     final im = img.Image(width: 4000, height: 3000);
     img.fill(im, color: img.ColorRgb8(70, 60, 50));
