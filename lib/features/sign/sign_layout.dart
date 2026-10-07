@@ -32,8 +32,15 @@ class SignLayout extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) => Column(
         children: [
-          Expanded(child: preview),
-          pageBar,
+          // The page navigator floats over the bottom of the page instead of taking a row (owner, round 8 #45).
+          Expanded(
+            child: Stack(
+              children: [
+                Positioned.fill(child: preview),
+                Positioned(left: 0, right: 0, bottom: 4, child: pageBar),
+              ],
+            ),
+          ),
           ConstrainedBox(
             constraints: BoxConstraints(maxHeight: maxPanelFor(box.maxHeight)),
             child: DecoratedBox(
