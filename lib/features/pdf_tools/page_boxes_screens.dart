@@ -156,7 +156,7 @@ class _CreateFormScreenState extends ConsumerState<CreateFormScreen> with _PageD
                 children: [for (final k in NewFieldKind.values) PdfNovaFilterChip(label: _kindLabel(k), icon: _kindIcon(k), selected: _kind == k, onTap: () => setState(() => _kind = k))],
               ),
               Expanded(
-                child: Padding(
+                child: Stack(children: [Positioned.fill(child: Padding(
                   padding: const EdgeInsets.all(PSpace.md),
                   child: pdf == null
                       ? const Center(child: CircularProgressIndicator())
@@ -214,7 +214,10 @@ class _CreateFormScreenState extends ConsumerState<CreateFormScreen> with _PageD
                             ),
                           ],
                         ),
-                ),
+                )),
+                  // The page navigator floats over the page (owner, round 8 #3).
+                  if (count > 1) Positioned(left: 0, right: 0, bottom: 4, child: EditorPageBar(page: page, count: count, onPage: (v) => setState(() { _page = v; _selected = null; }))),
+                ]),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: PSpace.md),
@@ -224,15 +227,6 @@ class _CreateFormScreenState extends ConsumerState<CreateFormScreen> with _PageD
                   style: PType.labelMd.copyWith(color: c.textTertiary),
                 ),
               ),
-              if (count > 1)
-                EditorPageBar(
-                  page: page,
-                  count: count,
-                  onPage: (v) => setState(() {
-                    _page = v;
-                    _selected = null;
-                  }),
-                ),
             ],
           ),
         );
