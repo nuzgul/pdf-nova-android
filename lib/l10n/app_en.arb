@@ -5899,5 +5899,25 @@
  "proCellAiAds": "2 ads each",
  "settingsQuickBar": "Quick actions notification",
  "settingsQuickBarSub": "Scan, edit, sign or ask AI from your notifications",
- "quickBarDenied": "Allow notifications for PDF NOVA to show the quick actions."
+ "quickBarDenied": "Allow notifications for PDF NOVA to show the quick actions.",
+ "scanObjectsFound": "{objects} over the page",
+ "@scanObjectsFound": {
+  "placeholders": {
+   "objects": {
+    "type": "String"
+   }
+  }
+ },
+ "scanObjectsRemoved": "{objects} removed",
+ "@scanObjectsRemoved": {
+  "placeholders": {
+   "objects": {
+    "type": "String"
+   }
+  }
+ },
+ "scanObjectsRemove": "Remove",
+ "scanObjectFinger": "Finger",
+ "scanObjectPen": "Pen",
+ "scanObjectClip": "Clip"
 }

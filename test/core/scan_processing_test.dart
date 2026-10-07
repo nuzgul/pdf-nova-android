@@ -293,6 +293,42 @@ void main() {
     expect(worst, lessThanOrEqualTo(1));
   });
 
+  test('object removal (#29) fills only its cells, with the paper around them; rotation and the other filters follow', () {
+    // A paper page with text and a dark-blue blob (the object) at the cells of a 40 × 50 mask.
+    final im = img.Image(width: 400, height: 500)..clear(img.ColorRgb8(226, 222, 214));
+    for (var y = 20; y < 480; y += 20) {
+      img.fillRect(im, x1: 20, y1: y, x2: 380, y2: y + 5, color: img.ColorRgb8(30, 30, 30));
+    }
+    img.fillRect(im, x1: 150, y1: 200, x2: 249, y2: 299, color: img.ColorRgb8(30, 50, 140));
+    final cells = Uint8List(40 * 50);
+    for (var cy = 19; cy < 31; cy++) {
+      cells.fillRange(cy * 40 + 14, cy * 40 + 26, 1); // x 140..259, y 190..309: the blob and a 10-px margin
+    }
+    final mask = EraseMask(40, 50, cells), bytes = img.encodePng(im);
+    final plain = warpPage(bytes, const ScanEdit(), 500), erased = warpPage(bytes, const ScanEdit().withErase(mask), 500);
+    for (var y = 0; y < 500; y++) {
+      for (var x = 0; x < 400; x++) {
+        final a = plain.getPixel(x, y), b = erased.getPixel(x, y);
+        if (x >= 140 && x < 260 && y >= 190 && y < 310) {
+          // Paper where the blob and the text lines under it were: the fill takes known paper only.
+          expect(b.r, inInclusiveRange(220, 232), reason: 'filled ($x, $y)');
+          expect(b.b, inInclusiveRange(208, 220), reason: 'paper tint kept ($x, $y)');
+        } else {
+          expect([b.r, b.g, b.b], [a.r, a.g, a.b], reason: 'outside the mask nothing changes ($x, $y)');
+        }
+      }
+    }
+    // Turned pages: the region is in the unturned page, so the fill lands on the blob whatever the turns.
+    final turned = warpPage(bytes, const ScanEdit(turns: 1).withErase(mask), 500);
+    expect(turned.getPixel(500 - 1 - 250, 200).r, greaterThan(200));
+    // A new outline drops the removal (it was found on the old page); the cache key follows it.
+    const e = ScanEdit(filter: ScanFilter.document);
+    expect(e.withErase(mask).cacheKey, isNot(e.cacheKey));
+    expect(e.withErase(mask).withOutline(Quad.full, null).erase, isNull);
+    expect(e.withErase(mask).copyWith(filter: ScanFilter.bw).erase, same(mask));
+    expect(e.withErase(mask).copyWith(quad: Quad.full).erase, isNull);
+  });
+
   test('shrinkAverage = copyResize(average) bit for bit (RGB and grey, odd sizes, one or both sides given, upscaling)', () {
     final rnd = math.Random(3);
     for (final ch in [3, 1]) {

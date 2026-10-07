@@ -3292,5 +3292,11 @@
   "proCellAiAds": "إعلانان لكل مرة",
   "settingsQuickBar": "إشعار الإجراءات السريعة",
   "settingsQuickBarSub": "امسح أو عدّل أو وقّع أو اسأل الذكاء الاصطناعي من إشعاراتك",
-  "quickBarDenied": "اسمح بإشعارات PDF NOVA لعرض الإجراءات السريعة."
+  "quickBarDenied": "اسمح بإشعارات PDF NOVA لعرض الإجراءات السريعة.",
+  "scanObjectsFound": "{objects} فوق الصفحة",
+  "scanObjectsRemoved": "تمت الإزالة: {objects}",
+  "scanObjectsRemove": "إزالة",
+  "scanObjectFinger": "إصبع",
+  "scanObjectPen": "قلم",
+  "scanObjectClip": "مشبك"
 }

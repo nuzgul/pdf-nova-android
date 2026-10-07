@@ -20,7 +20,17 @@ enum ScanFilter { original, enhanced, document, color, grayscale, bw }
 
 /// Everything needed to (re)produce a processed page from its original photo. Plain data → isolate-safe.
 class ScanEdit {
-  const ScanEdit({this.quad = Quad.full, this.bend, this.turns = 0, this.filter = ScanFilter.enhanced, this.brightness = 0, this.contrast = 1, this.sharpen = true, this.cleanup = true});
+  const ScanEdit({
+    this.quad = Quad.full,
+    this.bend,
+    this.turns = 0,
+    this.filter = ScanFilter.enhanced,
+    this.brightness = 0,
+    this.contrast = 1,
+    this.sharpen = true,
+    this.cleanup = true,
+    this.erase,
+  });
   final Quad quad;
   final List<double>? bend; // curvature of the sides from edge detection ([coons]); null = straight
   final int turns; // clockwise quarter turns
@@ -29,6 +39,7 @@ class ScanEdit {
   final double contrast; // 0.5..2
   final bool sharpen; // text sharpening (default on); only where [sharpenable]
   final bool cleanup; // "Clean up": true = local shadow / uneven-light removal, false = global white balance only
+  final EraseMask? erase; // foreign objects the user removed (round 8 #29); only valid for this outline
 
   ScanEdit copyWith({Quad? quad, int? turns, ScanFilter? filter, double? brightness, double? contrast, bool? sharpen, bool? cleanup}) => ScanEdit(
     quad: quad ?? this.quad,
@@ -39,16 +50,22 @@ class ScanEdit {
     contrast: contrast ?? this.contrast,
     sharpen: sharpen ?? this.sharpen,
     cleanup: cleanup ?? this.cleanup,
+    erase: quad == null ? erase : null, // a removal belongs to the outline it was found on
   );
 
-  /// The page outline from detection or the crop screen: corners plus the sides' curvature.
+  /// The edit with [m] filled in (or nothing removed when null).
+  ScanEdit withErase(EraseMask? m) =>
+      ScanEdit(quad: quad, bend: bend, turns: turns, filter: filter, brightness: brightness, contrast: contrast, sharpen: sharpen, cleanup: cleanup, erase: m);
+
+  /// The page outline from detection or the crop screen: corners plus the sides' curvature. A removed object's
+  /// region was found on the old outline's page, so it is dropped (the new page is checked again).
   ScanEdit withOutline(Quad q, List<double>? b) => ScanEdit(quad: q, bend: b, turns: turns, filter: filter, brightness: brightness, contrast: contrast, sharpen: sharpen, cleanup: cleanup);
 
   /// Whether [filter] gets text sharpening at all (original: the photo as taken; bw: already binary).
   bool get sharpenable => filter != ScanFilter.original && filter != ScanFilter.bw;
 
   String get cacheKey =>
-      '${quad.toList().map((v) => v.toStringAsFixed(3)).join(',')}|${bend == null ? '-' : Object.hashAll(bend!)}|$turns|${filter.name}|${brightness.toStringAsFixed(2)}|${contrast.toStringAsFixed(2)}|$sharpen|$cleanup';
+      '${quad.toList().map((v) => v.toStringAsFixed(3)).join(',')}|${bend == null ? '-' : Object.hashAll(bend!)}|$turns|${filter.name}|${brightness.toStringAsFixed(2)}|${contrast.toStringAsFixed(2)}|$sharpen|$cleanup|${erase?.key ?? '-'}';
 
   // Value equality: a provider keyed by an edit (the review preview) is reused while the edit is the same.
   @override
@@ -66,6 +83,19 @@ class ScanEdit {
     final s = (1 + brightness) * contrast, o = 127.5 * (1 - contrast);
     return [s, 0, 0, 0, o, 0, s, 0, 0, o, 0, 0, s, 0, o, 0, 0, 0, 1, 0];
   }
+}
+
+/// Where foreign objects over the page were removed (round 8 #29): a grid of cells over the warped, unturned page
+/// (the cells of the ~800-px page the detector looked at), 1 = fill. Plain data with its hash computed once, so
+/// [ScanEdit.cacheKey] stays cheap.
+class EraseMask {
+  EraseMask(this.width, this.height, this.cells) : key = Object.hash(width, height, Object.hashAll(cells));
+  final int width, height;
+  final Uint8List cells;
+  final int key;
+
+  /// Both masks' cells (same grid: they come from one detection).
+  EraseMask operator |(EraseMask o) => EraseMask(width, height, Uint8List.fromList([for (var i = 0; i < cells.length; i++) cells[i] | o.cells[i]]));
 }
 
 /// Decodes a photo, applies EXIF orientation and returns an upright image.
@@ -351,8 +381,8 @@ Future<void> writeScanDebugImages(String dir, Uint8List original, Uint8List work
   return (jpeg: img.encodeJpg(im, quality: quality), width: im.width, height: im.height);
 }
 
-/// The page as photographed: decoded, upright, warped by [e]'s outline and turned, before any enhancement
-/// (8-bit RGB, or 1-channel for a grey photo). Long edge ≤ [maxLongEdge].
+/// The page as photographed: decoded, upright, warped by [e]'s outline, removed objects filled in ([ScanEdit.erase])
+/// and turned, before any enhancement (8-bit RGB, or 1-channel for a grey photo). Long edge ≤ [maxLongEdge].
 /// [timings] (profiling, scan_perf_test) gets the ms of each stage.
 img.Image warpPage(Uint8List original, ScanEdit e, int maxLongEdge, {Map<String, int>? timings}) {
   final lap = _Laps(timings);
@@ -361,6 +391,10 @@ img.Image warpPage(Uint8List original, ScanEdit e, int maxLongEdge, {Map<String,
   if (im.numChannels == 4 || im.hasPalette || im.format != img.Format.uint8) im = im.convert(format: img.Format.uint8, numChannels: 3);
   lap('decode');
   im = _warp(im, e.quad, e.bend, maxLongEdge, lap);
+  if (e.erase != null) {
+    _erase(im, e.erase!);
+    lap('erase');
+  }
   if (e.turns % 4 != 0) im = img.copyRotate(im, angle: 90 * (e.turns % 4));
   lap('rotate');
   return im;
@@ -625,6 +659,137 @@ img.Image whitenEdgeGaps(img.Image im) {
   }
   _writeBack(im, bytes, ch);
   return im;
+}
+
+/// The illumination stage alone ([_flatten], local), in place: paper ≈ 245 and neutral, shadows and lamp gradients
+/// gone, content keeps its colour. The object detector (scan_objects.dart) judges what is paper on this.
+void flattenIllumination(img.Image im) => _flatten(im, local: true);
+
+/// Fills the cells of [m] in the warped page [im] (round 8 #29: a finger, pen or clip the user chose to remove) with
+/// the paper around them: per channel, the mean of the known paper pixels in a box around each hole pixel, the box
+/// growing (1, 2, 4 … px) until 30 % of it is known paper, so the fill follows shading and paper tint. Known = not in
+/// the hole and no darker than the region's paper (90th percentile) − 40: text next to the object is not smeared in.
+/// Only the hole changes. What the object hid (text under a pen) is not recovered: it is paper afterwards.
+// ponytail: one paper threshold for the whole region; a hole half in deep shadow takes the lit paper's tone in
+// Original (the filters even it out). Use a local threshold if that shows on real photos.
+void _erase(img.Image im, EraseMask m) {
+  final w = im.width, h = im.height, ch = im.numChannels.clamp(1, 3);
+  final cx = Int32List(w);
+  for (var x = 0; x < w; x++) {
+    cx[x] = math.min(m.width - 1, (x + .5) * m.width ~/ w);
+  }
+  final hole = Uint8List(w * h);
+  var x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (var y = 0; y < h; y++) {
+    final row = math.min(m.height - 1, (y + .5) * m.height ~/ h) * m.width;
+    for (var x = 0; x < w; x++) {
+      if (m.cells[row + cx[x]] == 0) continue;
+      hole[y * w + x] = 1;
+      x0 = math.min(x0, x);
+      x1 = math.max(x1, x);
+      y0 = math.min(y0, y);
+      y1 = math.max(y1, y);
+    }
+  }
+  if (x1 < 0) return;
+  // The hole's box grown by half its size: the paper around it.
+  final pad = math.max(x1 - x0, y1 - y0) ~/ 2 + 8;
+  final rx = math.max(0, x0 - pad), ry = math.max(0, y0 - pad), rw = math.min(w, x1 + pad + 1) - rx, rh = math.min(h, y1 + pad + 1) - ry;
+  final bytes = im.getBytes(order: ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb);
+  final n = rw * rh;
+  final lum = Uint8List(n), inHole = Uint8List(n);
+  final hist = Int32List(256);
+  var outside = 0, left = 0;
+  for (var y = 0; y < rh; y++) {
+    for (var x = 0; x < rw; x++) {
+      final p = y * rw + x, i = (y + ry) * w + x + rx, o = i * ch;
+      lum[p] = ch == 1 ? bytes[o] : (bytes[o] * 299 + bytes[o + 1] * 587 + bytes[o + 2] * 114) ~/ 1000;
+      inHole[p] = hole[i];
+      if (hole[i] == 0) {
+        hist[lum[p]]++;
+        outside++;
+      } else {
+        left++;
+      }
+    }
+  }
+  var acc = 0, paper = 255;
+  for (var v = 0; v < 256; v++) {
+    acc += hist[v];
+    if (acc >= outside * .9) {
+      paper = v;
+      break;
+    }
+  }
+  // Known paper (weight 1) and its values, per channel.
+  final known = Float64List(n), vals = [for (var c = 0; c < ch; c++) Float64List(n)];
+  final mean = List<double>.filled(ch, 0);
+  var nk = 0;
+  for (var p = 0; p < n; p++) {
+    if (inHole[p] != 0 || lum[p] < paper - 40) continue;
+    known[p] = 1;
+    nk++;
+    final o = (((p ~/ rw) + ry) * w + (p % rw) + rx) * ch;
+    for (var c = 0; c < ch; c++) {
+      vals[c][p] = bytes[o + c].toDouble();
+      mean[c] += bytes[o + c];
+    }
+  }
+  final out = [for (var c = 0; c < ch; c++) Float64List(n)];
+  final done = Uint8List(n);
+  for (var r = 1; left > 0 && r < 2 * math.max(rw, rh); r *= 2) {
+    final kw = _boxSum(known, rw, rh, r), kv = [for (var c = 0; c < ch; c++) _boxSum(vals[c], rw, rh, r)];
+    for (var p = 0; p < n; p++) {
+      if (inHole[p] == 0 || done[p] != 0) continue;
+      final x = p % rw, y = p ~/ rw;
+      final area = (math.min(x + r, rw - 1) - math.max(x - r, 0) + 1) * (math.min(y + r, rh - 1) - math.max(y - r, 0) + 1);
+      if (kw[p] < .3 * area) continue;
+      for (var c = 0; c < ch; c++) {
+        out[c][p] = kv[c][p] / kw[p];
+      }
+      done[p] = 1;
+      left--;
+    }
+  }
+  for (var p = 0; p < n; p++) {
+    if (inHole[p] == 0) continue;
+    final o = (((p ~/ rw) + ry) * w + (p % rw) + rx) * ch;
+    for (var c = 0; c < ch; c++) {
+      // Nothing known within reach (the hole covers the whole region): the region's mean paper colour.
+      bytes[o + c] = (done[p] != 0 ? out[c][p] : (nk == 0 ? paper : mean[c] / nk)).round().clamp(0, 255);
+    }
+  }
+  _writeBack(im, bytes, ch);
+}
+
+/// Sums over the (2r+1)² box around each cell of a [w]×[h] grid, clipped at the edges (running sums: O(1) per cell
+/// whatever [r]).
+Float64List _boxSum(Float64List a, int w, int h, int r) {
+  final t = Float64List(a.length), o = Float64List(a.length);
+  for (var y = 0; y < h; y++) {
+    final row = y * w;
+    var s = 0.0;
+    for (var x = 0; x <= math.min(r, w - 1); x++) {
+      s += a[row + x];
+    }
+    for (var x = 0; x < w; x++) {
+      t[row + x] = s;
+      if (x + r + 1 < w) s += a[row + x + r + 1];
+      if (x - r >= 0) s -= a[row + x - r];
+    }
+  }
+  for (var x = 0; x < w; x++) {
+    var s = 0.0;
+    for (var y = 0; y <= math.min(r, h - 1); y++) {
+      s += t[y * w + x];
+    }
+    for (var y = 0; y < h; y++) {
+      o[y * w + x] = s;
+      if (y + r + 1 < h) s += t[(y + r + 1) * w + x];
+      if (y - r >= 0) s -= t[(y - r) * w + x];
+    }
+  }
+  return o;
 }
 
 /// Clean bounds for every filter but Original (round 8 #31). Once the paper is white, the seam where paper met the

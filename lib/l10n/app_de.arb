@@ -3292,5 +3292,11 @@
   "proCellAiAds": "Je 2 Werbespots",
   "settingsQuickBar": "Schnellaktionen-Benachrichtigung",
   "settingsQuickBarSub": "Scannen, bearbeiten, signieren oder KI fragen aus den Benachrichtigungen",
-  "quickBarDenied": "Erlaube Benachrichtigungen für PDF NOVA, um die Schnellaktionen anzuzeigen."
+  "quickBarDenied": "Erlaube Benachrichtigungen für PDF NOVA, um die Schnellaktionen anzuzeigen.",
+  "scanObjectsFound": "Auf der Seite: {objects}",
+  "scanObjectsRemoved": "Entfernt: {objects}",
+  "scanObjectsRemove": "Entfernen",
+  "scanObjectFinger": "Finger",
+  "scanObjectPen": "Stift",
+  "scanObjectClip": "Klammer"
 }

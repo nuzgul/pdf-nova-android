@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -132,6 +133,56 @@ void main() {
     await t.pumpAndSettle();
     expect(sharpen().value, isFalse);
     expect(sharpen().onChanged, isNull);
+    await closeScreen(t);
+  });
+
+  testWidgets('A finger over the page is offered for removal, never removed by itself; Remove / Undo (round 8 #29)', (t) async {
+    final dir = Directory.systemTemp.createTempSync('scan_objects');
+    addTearDown(() {
+      try {
+        dir.deleteSync(recursive: true);
+      } on FileSystemException {
+        // the preview image may still hold the photo open (Windows)
+      }
+    });
+    final photo = File('${dir.path}/photo.png')..writeAsBytesSync(img.encodePng(img.Image(width: 30, height: 40)..clear(img.ColorRgb8(230, 230, 230))));
+    final mask = EraseMask(4, 5, Uint8List(20)..[8] = 1);
+    final processed = <ScanEdit>[];
+    late WidgetRef ref;
+    await pumpScreen(
+      t,
+      Consumer(
+        builder: (context, r, _) {
+          ref = r;
+          return const ScanReviewScreen();
+        },
+      ),
+      overrides: [
+        scanSessionProvider.overrideWith(() => _OnePage(photo.path)),
+        scanPreviewProvider.overrideWith((ref, a) async {
+          processed.add(a.$3);
+          return a.$1;
+        }),
+        scanQualityProvider.overrideWith((ref, a) async => ScanQuality(const [], objects: [ForeignObject(ObjectKind.finger, mask)])),
+      ],
+    );
+    ScanEdit edit() => ref.read(scanSessionProvider).pages.single.edit;
+    expect(find.text('Finger over the page'), findsOneWidget);
+    expect(find.text('Retake this page?'), findsNothing, reason: 'an object is not a reason to retake');
+    expect(edit().erase, isNull, reason: 'nothing is removed without a tap');
+    await t.tap(find.text('Remove'));
+    await t.pumpAndSettle();
+    expect(edit().erase, same(mask));
+    expect(processed.last.erase, same(mask), reason: 'the preview (and the export, same edit) fill the finger');
+    expect(find.text('Finger removed'), findsOneWidget);
+    await t.tap(find.text('Undo'));
+    await t.pumpAndSettle();
+    expect(edit().erase, isNull);
+    expect(find.text('Finger over the page'), findsOneWidget);
+    await t.tap(find.descendant(of: find.byKey(const Key('scan-objects')), matching: find.byTooltip('Close')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('scan-objects')), findsNothing);
+    expect(edit().erase, isNull);
     await closeScreen(t);
   });
 }

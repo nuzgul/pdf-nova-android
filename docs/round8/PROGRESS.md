@@ -10,11 +10,11 @@ Quick wins (done first because usage is nearly out):
 
 P0 shared UX: [~] 1 canvas  [~] 2 fullscreen  [x] 3 floating navigator  [~] 4 hints  [x] 5 object controls  [~] 6 conditional Save
 P0 critical: [x] 7 style preservation  [x] 8 grouping  [x] 9 duplicate text (Q5)  [x] 10 Read Aloud (Q4)  [x] 11 true redaction
-             [~] 12 scan quality/perf/background (#26/#27/#28/#31/#33 done)
+             [x] 12 scan quality/perf/background (#26–#31, #33; device check open)
 P1: [x] Sign  [~] Scan review  [x] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [x] notification
 Monetisation: [x] banner slots [~] 15 s + 3 docs [x] 2-ad AI gate [~] Pro (all AI, no ads; purchase/server check open)
-P2: [x] templates (#62) [ ] import [ ] object cleanup / AI scan
+P2: [x] templates (#62) [ ] import [x] object cleanup / AI scan (#29 / #30)
 QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] tool audit (TOOL_STATUS round 8 section) [~] report (batch 1)
 
 ## Log
@@ -159,3 +159,22 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   side stay. After: 0.00 % on all 10 synthetic scenes, 0.12 % on the real photo; bg% (geometry) unchanged, page = A4
   within 0.0 %. Test scan_processing "clean bounds" (fails on the old code: edge luma 207 < 245). Limit: in Grayscale/B&W
   a coloured strip thinner than the band along the very edge cannot be told from a seam and is painted over.
+- #29 objects over the paper (scan_objects.dart, run by the review's quality check on the 800-px warped page): only what is
+  THICK (≥ 3 mm from any paper, so text, rules, handwriting and signatures never can be) and shaded (photo luma σ ≥ 6: a printed
+  fill is flat), 80 mm² … 12 % of the page, ≤ 2 sides: finger = skin over 60 % entering from one side; pen = a 4–20 mm bar ≥ 4×
+  as long, ≥ 5° off the page axes; clip = compact, not skin, entering one side 8–60 mm wide. Anything else is left alone. Found =
+  a review banner "Finger over the page · Remove · ×" (never removed by itself, not a retake reason); Remove = ScanEdit.erase
+  (cells over the unturned page: the object, its shadow, +1.5 mm) filled before the filters from known paper around it
+  (growing box, text next to it excluded), preview and export alike; Undo puts it back; a new outline drops it. What the
+  object hid is not recovered (paper). Benchmark +2 scenes (fingerOnEdge, penOnPage): found exactly there, nothing on the 11
+  others + the real photo; fill ≤ 5.0 mm past object + shadow (gate 6), Document output under the object paper. Tests:
+  scan_quality "objects" (pen + clip found; signature, marker, printed band / stamp never), scan_processing "object removal"
+  (only the cells change, paper tint kept, turns, outline drops it), scan_adjust_test banner Remove / Undo / close;
+  scanner suites 98/98. Cost: review quality check 352 -> 529 ms (12 MP profile, background isolate). Limits: tuned on
+  synthetic scenes; mm scale assumes an A4-sized page (a finger on a receipt is left); no device photos yet.
+- #30 on-device ML: decided NOT to add a model. The classical pipeline passes every benchmark gate (13 scenes: corner error
+  ≤ 0.35 %, real light-desk photo 1.33 % < 2 %; objects found with 0 false reports), so a model could not measurably help on
+  what we can measure; ML Kit's document scanner is a Google UI flow (its own camera / crop / filters, Play services) that
+  would replace this pipeline rather than help it, and a segmentation model adds MB to the APK with no host gate to prove it.
+  On-device ML stays where it already helps: ML Kit text recognition (OCR). Revisit only with failing real photos added as
+  benchmark fixtures first.
