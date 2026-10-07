@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:archive/archive.dart';
@@ -27,9 +28,10 @@ import '../../l10n/generated/app_localizations.dart';
 import '../files/document_actions.dart' show pickDocuments, shareFiles;
 import '../image_to_pdf/image_to_pdf_screen.dart' show pickImagesToWork;
 import '../page_organizer/page_grid.dart' show PdfDocLoader;
-import '../pdf_editor/editor_workspace.dart' show EditorPageBar;
+import '../pdf_editor/editor_workspace.dart' show colorSwatches;
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
+import '../tools/workspace_ui.dart' show PinchZoomArea, PreviewFirstLayout;
 import '../viewer/password_sheet.dart';
 
 String _base(Document d) => p.basenameWithoutExtension(d.displayName);
@@ -1488,72 +1490,69 @@ class _RecolorScreenState extends ConsumerState<RecolorScreen> {
             ),
           );
 
-          final preview = ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 360),
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: page.width / page.height,
-                child: LayoutBuilder(
-                  builder: (context, box) {
-                    final w = box.maxWidth;
-                    final original = Transform.scale(
-                      scale: _zoom,
-                      child: DecoratedBox(
-                        decoration: const BoxDecoration(color: Colors.white),
-                        child: PdfPageView(document: pdf, pageNumber: _page + 1, maximumDpi: 72),
-                      ),
-                    );
-                    return ClipRRect(
-                      borderRadius: BorderRadius.circular(PRadius.sm),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          original,
-                          if (_preview != null)
-                            ClipRect(
-                              clipper: _RightOf(_split),
-                              child: Transform.scale(
-                                scale: _zoom,
-                                child: Image.memory(_preview!.jpeg, fit: BoxFit.fill, gaplessPlayback: true),
-                              ),
+          final preview = Center(
+            child: AspectRatio(
+              aspectRatio: page.width / page.height,
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final w = box.maxWidth;
+                  final original = Transform.scale(
+                    scale: _zoom,
+                    child: DecoratedBox(
+                      decoration: const BoxDecoration(color: Colors.white),
+                      child: PdfPageView(document: pdf, pageNumber: _page + 1, maximumDpi: 72),
+                    ),
+                  );
+                  return ClipRRect(
+                    borderRadius: BorderRadius.circular(PRadius.sm),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        original,
+                        if (_preview != null)
+                          ClipRect(
+                            clipper: _RightOf(_split),
+                            child: Transform.scale(
+                              scale: _zoom,
+                              child: Image.memory(_preview!.jpeg, fit: BoxFit.fill, gaplessPlayback: true),
                             ),
-                          Positioned(left: 6, top: 6, child: _tag(l.recolorOriginal)),
-                          Positioned(right: 6, top: 6, child: _tag(_modeName(l, s.mode))),
-                          Positioned(
-                            left: w * _split - 1,
-                            top: 0,
-                            bottom: 0,
-                            width: 2,
-                            child: ColoredBox(color: c.brandStrong),
                           ),
-                          Positioned(
-                            left: w * _split - 16,
-                            top: 0,
-                            bottom: 0,
-                            width: 32,
-                            child: Semantics(
-                              slider: true,
-                              label: l.recolorCompare,
-                              value: '${(_split * 100).round()}%',
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onHorizontalDragUpdate: (d) => setState(() => _split = (_split + d.delta.dx / w).clamp(0.0, 1.0)),
-                                child: Center(
-                                  child: Container(
-                                    width: 22,
-                                    height: 34,
-                                    decoration: BoxDecoration(color: c.brandStrong, borderRadius: BorderRadius.circular(PRadius.pill)),
-                                    child: const Icon(Icons.code_rounded, size: 16, color: Colors.white),
-                                  ),
+                        Positioned(left: 6, top: 6, child: _tag(l.recolorOriginal)),
+                        Positioned(right: 6, top: 6, child: _tag(_modeName(l, s.mode))),
+                        Positioned(
+                          left: w * _split - 1,
+                          top: 0,
+                          bottom: 0,
+                          width: 2,
+                          child: ColoredBox(color: c.brandStrong),
+                        ),
+                        Positioned(
+                          left: w * _split - 16,
+                          top: 0,
+                          bottom: 0,
+                          width: 32,
+                          child: Semantics(
+                            slider: true,
+                            label: l.recolorCompare,
+                            value: '${(_split * 100).round()}%',
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onHorizontalDragUpdate: (d) => setState(() => _split = (_split + d.delta.dx / w).clamp(0.0, 1.0)),
+                              child: Center(
+                                child: Container(
+                                  width: 22,
+                                  height: 34,
+                                  decoration: BoxDecoration(color: c.brandStrong, borderRadius: BorderRadius.circular(PRadius.pill)),
+                                  child: const Icon(Icons.code_rounded, size: 16, color: Colors.white),
                                 ),
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ),
           );
@@ -1577,9 +1576,49 @@ class _RecolorScreenState extends ConsumerState<RecolorScreen> {
               };
               return ToolOutput([ToolResultFile(name: '${_base(doc)} $tag.pdf', sourceType: SourceType.edited, bytes: bytes)]);
             },
-            body: ListView(
-              padding: const EdgeInsets.fromLTRB(PSpace.margin, 12, PSpace.margin, 24),
-              children: [
+            // Live proof first, navigator floating under the page, settings below (owner, round 8 #48 / #3).
+            focusable: true,
+            body: PreviewFirstLayout(
+              page: _page,
+              count: count,
+              onPage: (v) {
+                setState(() => _page = v);
+                _refresh(doc, password);
+              },
+              preview: preview,
+              settings: [
+                Row(
+                  children: [
+                    Icon(Icons.preview_outlined, size: 18, color: c.brandStrong),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(l.recolorProof, style: PType.titleSm.copyWith(color: c.textPrimary)),
+                    ),
+                    Container(
+                      decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.sm)),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: l.woZoomOut,
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(Icons.remove_rounded, size: 16),
+                            onPressed: _zoom > 1 ? () => setState(() => _zoom = math.max(1, _zoom - .5)) : null,
+                          ),
+                          Text('${(_zoom * 100).round()}%', style: PType.labelSm.copyWith(color: c.textPrimary)),
+                          IconButton(
+                            tooltip: l.woZoomIn,
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(Icons.add_rounded, size: 16),
+                            onPressed: _zoom < 3 ? () => setState(() => _zoom = math.min(3, _zoom + .5)) : null,
+                          ),
+                          TextButton(onPressed: () => setState(() => _zoom = 1), child: Text(l.recolorFit)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
                 card([
                   Row(
                     children: [
@@ -1623,51 +1662,6 @@ class _RecolorScreenState extends ConsumerState<RecolorScreen> {
                       ),
                     ],
                   ),
-                ]),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Icon(Icons.preview_outlined, size: 18, color: c.brandStrong),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(l.recolorProof, style: PType.titleSm.copyWith(color: c.textPrimary)),
-                    ),
-                    Container(
-                      decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.sm)),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            tooltip: l.woZoomOut,
-                            visualDensity: VisualDensity.compact,
-                            icon: const Icon(Icons.remove_rounded, size: 16),
-                            onPressed: _zoom > 1 ? () => setState(() => _zoom = math.max(1, _zoom - .5)) : null,
-                          ),
-                          Text('${(_zoom * 100).round()}%', style: PType.labelSm.copyWith(color: c.textPrimary)),
-                          IconButton(
-                            tooltip: l.woZoomIn,
-                            visualDensity: VisualDensity.compact,
-                            icon: const Icon(Icons.add_rounded, size: 16),
-                            onPressed: _zoom < 3 ? () => setState(() => _zoom = math.min(3, _zoom + .5)) : null,
-                          ),
-                          TextButton(onPressed: () => setState(() => _zoom = 1), child: Text(l.recolorFit)),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                card([
-                  preview,
-                  if (count > 1)
-                    EditorPageBar(
-                      page: _page,
-                      count: count,
-                      onPage: (v) {
-                        setState(() => _page = v);
-                        _refresh(doc, password);
-                      },
-                    ),
                 ]),
                 const SizedBox(height: 12),
                 Container(
@@ -1965,47 +1959,44 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
     final page = pdf.pages[_page.clamp(0, pdf.pages.length - 1)];
     final ((tw, th), (cw, ch)) = _layout(page.width, page.height);
     final ax = _mirror && _page.isOdd ? 1 - _anchor.$1 : _anchor.$1;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 300),
-      child: Center(
-        child: AspectRatio(
-          aspectRatio: tw / th,
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final k = box.maxWidth / tw;
-              return DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  boxShadow: PShadow.md(c),
-                  border: Border.all(color: c.brandStrong.withValues(alpha: .5)),
-                ),
-                child: ClipRect(
-                  child: Padding(
-                    padding: EdgeInsets.all(_margin * k),
-                    child: OverflowBox(
-                      alignment: Alignment(ax * 2 - 1, _anchor.$2 * 2 - 1),
-                      minWidth: 0,
-                      minHeight: 0,
-                      maxWidth: double.infinity,
-                      maxHeight: double.infinity,
-                      child: SizedBox(
-                        width: cw * k,
-                        height: ch * k,
-                        child: FittedBox(
-                          fit: BoxFit.fill,
-                          child: SizedBox(
-                            width: page.width,
-                            height: page.height,
-                            child: PdfPageView(document: pdf, pageNumber: page.pageNumber, maximumDpi: 60),
-                          ),
+    return Center(
+      child: AspectRatio(
+        aspectRatio: tw / th,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final k = box.maxWidth / tw;
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: PShadow.md(c),
+                border: Border.all(color: c.brandStrong.withValues(alpha: .5)),
+              ),
+              child: ClipRect(
+                child: Padding(
+                  padding: EdgeInsets.all(_margin * k),
+                  child: OverflowBox(
+                    alignment: Alignment(ax * 2 - 1, _anchor.$2 * 2 - 1),
+                    minWidth: 0,
+                    minHeight: 0,
+                    maxWidth: double.infinity,
+                    maxHeight: double.infinity,
+                    child: SizedBox(
+                      width: cw * k,
+                      height: ch * k,
+                      child: FittedBox(
+                        fit: BoxFit.fill,
+                        child: SizedBox(
+                          width: page.width,
+                          height: page.height,
+                          child: PdfPageView(document: pdf, pageNumber: page.pageNumber, maximumDpi: 120),
                         ),
                       ),
                     ),
                   ),
                 ),
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
       ),
     );
@@ -2201,9 +2192,14 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
               );
               return ToolOutput([ToolResultFile(name: '${_base(doc)} $name.pdf', sourceType: SourceType.edited, bytes: bytes)]);
             },
-            body: ListView(
-              padding: const EdgeInsets.fromLTRB(PSpace.margin, 12, PSpace.margin, 24),
-              children: [
+            // The target page first, navigator floating under it, settings below (owner, round 8 #48 / #3).
+            focusable: true,
+            body: PreviewFirstLayout(
+              page: _page,
+              count: count,
+              onPage: (v) => setState(() => _page = v),
+              preview: _preview(pdf),
+              settings: [
                 card([
                   Row(
                     children: [
@@ -2233,42 +2229,12 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
                           ],
                         ),
                       ),
-                      Container(
-                        decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.sm)),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              tooltip: l.editPrevPage,
-                              visualDensity: VisualDensity.compact,
-                              icon: const Icon(Icons.chevron_left_rounded, size: 18),
-                              onPressed: _page > 0 ? () => setState(() => _page--) : null,
-                            ),
-                            Text(
-                              '${_page + 1}/$count',
-                              style: PType.labelMd.copyWith(color: c.textPrimary, fontWeight: FontWeight.w600),
-                            ),
-                            IconButton(
-                              tooltip: l.editNextPage,
-                              visualDensity: VisualDensity.compact,
-                              icon: const Icon(Icons.chevron_right_rounded, size: 18),
-                              onPressed: _page < count - 1 ? () => setState(() => _page++) : null,
-                            ),
-                          ],
-                        ),
-                      ),
                     ],
                   ),
                 ]),
                 const SizedBox(height: 12),
                 card([
                   head(Icons.aspect_ratio_rounded, l.resizeSimulator),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.sm)),
-                    child: _preview(pdf),
-                  ),
-                  const SizedBox(height: 10),
                   Row(
                     children: [
                       stat(l.resizeAspectShift, shift.abs() < .5 ? l.resizeNoShift : '${shift > 0 ? '+' : ''}${shift.toStringAsFixed(1)}%', color: c.brandStrong),
@@ -3632,12 +3598,91 @@ class _LetterheadScreenState extends ConsumerState<LetterheadScreen> {
   final _org = TextEditingController();
   final _tagline = TextEditingController();
   int _color = 0xFF3525CD;
+  int _page = 0; // previewed page
+  // Live preview (owner, round 8 #48): the real letterhead page (generated, or the chosen PDF) drawn behind the page.
+  PdfDocument? _lhDoc;
+  Object? _lhWanted;
+  Timer? _lhTimer;
 
   @override
   void dispose() {
     _org.dispose();
     _tagline.dispose();
+    _lhTimer?.cancel();
+    _lhDoc?.dispose();
     super.dispose();
+  }
+
+  /// What the preview's letterhead layer is made from; a change rebuilds it (debounced while typing).
+  Object get _lhKey => (_source, _org.text.trim(), _tagline.text.trim(), _color, _pdf?.path);
+
+  Future<void> _loadLetterhead(Object key, PdfPage first) async {
+    PdfDocument? next;
+    try {
+      switch (_source) {
+        case _LhSource.header || _LhSource.frame:
+          final bytes = await generateLetterhead(
+            _source == _LhSource.header ? LetterheadStyle.header : LetterheadStyle.frame,
+            await Fonts.load(),
+            width: first.width,
+            height: first.height,
+            title: _org.text.trim(),
+            subtitle: _tagline.text.trim(),
+            color: _color,
+          );
+          next = await PdfDocument.openData(bytes);
+        case _LhSource.pdf:
+          // A protected letterhead asks for its password when applied; the preview shows the page alone.
+          if (_pdf != null && !_pdf!.encrypted) next = await PdfDocument.openFile(_pdf!.path);
+        case _LhSource.image:
+          break;
+      }
+    } on Object {
+      next = null; // an unreadable letterhead: the page alone (applying reports the real error)
+    }
+    if (!mounted || key != _lhWanted) {
+      await next?.dispose();
+      return;
+    }
+    final old = _lhDoc;
+    setState(() => _lhDoc = next);
+    await old?.dispose();
+  }
+
+  /// The page as it will look: letterhead behind (scaled to the page width, from the top, like the export), the
+  /// page's own content drawn over it on a transparent background.
+  Widget _letterheadPreview(PdfDocument pdf) {
+    final page = pdf.pages[_page];
+    final lh = _lhDoc;
+    final behind = _firstOnly && _page > 0
+        ? null
+        : switch (_source) {
+            _LhSource.image => _image == null ? null : Image.file(File(_image!), width: double.infinity, fit: BoxFit.fitWidth, alignment: Alignment.topCenter),
+            _ when lh != null && lh.pages.isNotEmpty => AspectRatio(
+              aspectRatio: lh.pages.first.width / lh.pages.first.height,
+              child: PdfPageView(document: lh, pageNumber: 1, maximumDpi: 150, decoration: const BoxDecoration()),
+            ),
+            _ => null,
+          };
+    return PinchZoomArea(
+      child: Center(
+        child: AspectRatio(
+          aspectRatio: page.width / page.height,
+          child: DecoratedBox(
+            key: const ValueKey('letterhead-preview'),
+            decoration: BoxDecoration(color: Colors.white, boxShadow: PShadow.md(context.pc)),
+            child: ClipRect(
+              child: Stack(
+                children: [
+                  if (behind != null) Positioned.fill(child: Align(alignment: Alignment.topCenter, child: behind)),
+                  Positioned.fill(child: _ClearPage(page: page)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _pickImage() async {
@@ -3720,163 +3765,214 @@ class _LetterheadScreenState extends ConsumerState<LetterheadScreen> {
 
     return ToolDocument(
       docId: widget.docId,
-      builder: (context, doc, password) => ToolScaffold(
-        toolId: 'letterhead',
-        unsavedChanges: _pdf != null || _image != null || _org.text.trim().isNotEmpty || _tagline.text.trim().isNotEmpty,
-        title: l.toolLetterhead,
-        actionLabel: l.letterheadAction,
-        actionIcon: Icons.branding_watermark_outlined,
-        canRun: _ready,
-        run: (progress) async {
-          progress.indeterminate(null);
-          String? lp;
-          Uint8List? letterhead;
-          switch (_source) {
-            case _LhSource.pdf:
-              if (_pdf!.encrypted) {
-                if (!context.mounted) throw const PdfNovaFailure(FailureKind.cancelled);
-                lp = await askPdfPassword(context, _pdf!.path);
-                if (lp == null) throw const PdfNovaFailure(FailureKind.cancelled);
-              }
-              letterhead = await File(_pdf!.path).readAsBytes();
-            case _LhSource.header || _LhSource.frame:
-              final src = await openForProcessing(doc.path, password: password);
-              final (w, h) = (src.pages.first.width, src.pages.first.height);
-              await src.dispose();
-              letterhead = await generateLetterhead(
-                _source == _LhSource.header ? LetterheadStyle.header : LetterheadStyle.frame,
-                await Fonts.load(),
-                width: w,
-                height: h,
-                title: _org.text.trim(),
-                subtitle: _tagline.text.trim(),
-                color: _color,
-              );
-            case _LhSource.image:
-              break;
+      builder: (context, doc, password) => PdfDocLoader(
+        path: doc.path,
+        password: password,
+        builder: (context, pdf) {
+          _page = _page.clamp(0, pdf.pages.length - 1);
+          final key = _lhKey;
+          if (key != _lhWanted) {
+            _lhWanted = key;
+            _lhTimer?.cancel();
+            _lhTimer = Timer(const Duration(milliseconds: 250), () => _loadLetterhead(key, pdf.pages.first));
           }
-          final bytes = await addLetterhead(
-            doc.path,
-            letterheadPdf: letterhead,
-            letterheadPassword: lp,
-            imageBytes: _source == _LhSource.image ? await File(_image!).readAsBytes() : null,
-            firstPageOnly: _firstOnly,
-            password: password,
-          );
-          return ToolOutput([ToolResultFile(name: '${_base(doc)} letterhead.pdf', sourceType: SourceType.edited, bytes: bytes)]);
-        },
-        body: ListView(
-          padding: const EdgeInsets.all(PSpace.margin),
-          children: [
-            ToolDocHeader(doc: doc),
-            const SizedBox(height: PSpace.md),
-            PdfNovaSegmented<int>(
-              value: 1,
-              onChanged: (v) {
-                if (v == 0) context.pushReplacement('/design?type=stamp&doc=${doc.id}');
-              },
-              segments: [(value: 0, label: l.designAuditStamps, icon: Icons.approval_outlined), (value: 1, label: l.designLetterheadFrame, icon: Icons.branding_watermark_outlined)],
-            ),
-            const SizedBox(height: PSpace.md),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.sheet), boxShadow: PShadow.card(c)),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
+          return ToolScaffold(
+            toolId: 'letterhead',
+            unsavedChanges: _pdf != null || _image != null || _org.text.trim().isNotEmpty || _tagline.text.trim().isNotEmpty,
+            title: l.toolLetterhead,
+            actionLabel: l.letterheadAction,
+            actionIcon: Icons.branding_watermark_outlined,
+            canRun: _ready,
+            hideActionUntilReady: true, // nothing to apply until a letterhead is chosen or named (owner, round 8 #4)
+            focusable: true,
+            run: (progress) async {
+              progress.indeterminate(null);
+              String? lp;
+              Uint8List? letterhead;
+              switch (_source) {
+                case _LhSource.pdf:
+                  if (_pdf!.encrypted) {
+                    if (!context.mounted) throw const PdfNovaFailure(FailureKind.cancelled);
+                    lp = await askPdfPassword(context, _pdf!.path);
+                    if (lp == null) throw const PdfNovaFailure(FailureKind.cancelled);
+                  }
+                  letterhead = await File(_pdf!.path).readAsBytes();
+                case _LhSource.header || _LhSource.frame:
+                  final src = await openForProcessing(doc.path, password: password);
+                  final (w, h) = (src.pages.first.width, src.pages.first.height);
+                  await src.dispose();
+                  letterhead = await generateLetterhead(
+                    _source == _LhSource.header ? LetterheadStyle.header : LetterheadStyle.frame,
+                    await Fonts.load(),
+                    width: w,
+                    height: h,
+                    title: _org.text.trim(),
+                    subtitle: _tagline.text.trim(),
+                    color: _color,
+                  );
+                case _LhSource.image:
+                  break;
+              }
+              final bytes = await addLetterhead(
+                doc.path,
+                letterheadPdf: letterhead,
+                letterheadPassword: lp,
+                imageBytes: _source == _LhSource.image ? await File(_image!).readAsBytes() : null,
+                firstPageOnly: _firstOnly,
+                password: password,
+              );
+              return ToolOutput([ToolResultFile(name: '${_base(doc)} letterhead.pdf', sourceType: SourceType.edited, bytes: bytes)]);
+            },
+            // Live preview first, navigator floating under the page, settings below (owner, round 8 #48 / #3).
+            body: PreviewFirstLayout(
+              page: _page,
+              count: pdf.pages.length,
+              onPage: (v) => setState(() => _page = v),
+              preview: _letterheadPreview(pdf),
+              settings: [
+                ToolDocHeader(doc: doc),
+                const SizedBox(height: PSpace.md),
+                PdfNovaSegmented<int>(
+                  value: 1,
+                  onChanged: (v) {
+                    if (v == 0) context.pushReplacement('/design?type=stamp&doc=${doc.id}');
+                  },
+                  segments: [(value: 0, label: l.designAuditStamps, icon: Icons.approval_outlined), (value: 1, label: l.designLetterheadFrame, icon: Icons.branding_watermark_outlined)],
+                ),
+                const SizedBox(height: PSpace.md),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.sheet), boxShadow: PShadow.card(c)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Icon(Icons.palette_outlined, size: 18, color: c.brandStrong),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(l.letterheadPreset, style: PType.titleSm.copyWith(color: c.textPrimary)),
+                      Row(
+                        children: [
+                          Icon(Icons.palette_outlined, size: 18, color: c.brandStrong),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(l.letterheadPreset, style: PType.titleSm.copyWith(color: c.textPrimary)),
+                          ),
+                          if (_ready)
+                            StitchPill(_firstOnly ? l.letterheadAppliedFirst : l.letterheadAppliedAll, icon: Icons.check_rounded, color: c.successOn, background: c.successTint.withValues(alpha: .5)),
+                        ],
                       ),
-                      if (_ready)
-                        StitchPill(_firstOnly ? l.letterheadAppliedFirst : l.letterheadAppliedAll, icon: Icons.check_rounded, color: c.successOn, background: c.successTint.withValues(alpha: .5)),
+                      const SizedBox(height: 12),
+                      option(_LhSource.header, Icons.view_day_outlined, l.letterheadHeader, l.letterheadHeaderSub),
+                      if (_source == _LhSource.header) ...[
+                        TextField(
+                          controller: _org,
+                          onChanged: (_) => setState(() {}),
+                          decoration: InputDecoration(hintText: l.letterheadOrgHint, prefixIcon: const Icon(Icons.apartment_rounded, size: 18)),
+                        ),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: _tagline,
+                          onChanged: (_) => setState(() {}),
+                          decoration: InputDecoration(hintText: l.letterheadTaglineHint, prefixIcon: const Icon(Icons.short_text_rounded, size: 18)),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                      option(_LhSource.frame, Icons.crop_free_rounded, l.letterheadFrame, l.letterheadFrameSub),
+                      if (_source == _LhSource.header || _source == _LhSource.frame) ...[
+                        // The app's compact colour row: 28 dp dots in 40 dp tap areas (owner, round 8 #11).
+                        colorSwatches(context, _color, (v) => setState(() => _color = v), palette: const [0xFF3525CD, 0xFF171B26, 0xFF059669, 0xFFDC2626, 0xFF6B7280]),
+                        const SizedBox(height: 10),
+                      ],
+                      option(
+                        _LhSource.pdf,
+                        Icons.picture_as_pdf_outlined,
+                        _pdf?.displayName ?? l.letterheadChoosePdf,
+                        l.letterheadPdfSub,
+                        onTap: () async {
+                          final picked = await pickDocuments(context, ref);
+                          if (picked.isNotEmpty) {
+                            setState(() {
+                              _pdf = picked.first;
+                              _source = _LhSource.pdf;
+                            });
+                          }
+                        },
+                      ),
+                      option(_LhSource.image, Icons.image_outlined, _imageName ?? l.letterheadChooseImage, l.letterheadImageSub, onTap: _image == null ? _pickImage : null),
+                      option(
+                        null,
+                        Icons.water_drop_outlined,
+                        l.letterheadWatermark,
+                        l.letterheadWatermarkSub,
+                        badge: Text(l.toolWatermark.toUpperCase(), style: PType.micro.copyWith(color: c.brandStrong)),
+                        onTap: () => context.pushReplacement('/design?type=watermark&doc=${doc.id}'),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  option(_LhSource.header, Icons.view_day_outlined, l.letterheadHeader, l.letterheadHeaderSub),
-                  if (_source == _LhSource.header) ...[
-                    TextField(
-                      controller: _org,
-                      onChanged: (_) => setState(() {}),
-                      decoration: InputDecoration(hintText: l.letterheadOrgHint, prefixIcon: const Icon(Icons.apartment_rounded, size: 18)),
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _tagline,
-                      decoration: InputDecoration(hintText: l.letterheadTaglineHint, prefixIcon: const Icon(Icons.short_text_rounded, size: 18)),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                  option(_LhSource.frame, Icons.crop_free_rounded, l.letterheadFrame, l.letterheadFrameSub),
-                  if (_source == _LhSource.header || _source == _LhSource.frame) ...[
-                    Wrap(
-                      spacing: 10,
-                      children: [
-                        for (final col in const [0xFF3525CD, 0xFF171B26, 0xFF059669, 0xFFDC2626, 0xFF6B7280])
-                          Semantics(
-                            button: true,
-                            selected: _color == col,
-                            label: '#${(col & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}',
-                            child: GestureDetector(
-                              onTap: () => setState(() => _color = col),
-                              child: Container(
-                                width: 36,
-                                height: 36,
-                                padding: const EdgeInsets.all(3),
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: _color == col ? c.brandStrong : Colors.transparent, width: 2),
-                                ),
-                                child: Container(
-                                  decoration: BoxDecoration(color: Color(col), shape: BoxShape.circle),
-                                  child: _color == col ? const Icon(Icons.check_rounded, size: 16, color: Colors.white) : null,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-                  option(
-                    _LhSource.pdf,
-                    Icons.picture_as_pdf_outlined,
-                    _pdf?.displayName ?? l.letterheadChoosePdf,
-                    l.letterheadPdfSub,
-                    onTap: () async {
-                      final picked = await pickDocuments(context, ref);
-                      if (picked.isNotEmpty) {
-                        setState(() {
-                          _pdf = picked.first;
-                          _source = _LhSource.pdf;
-                        });
-                      }
-                    },
-                  ),
-                  option(_LhSource.image, Icons.image_outlined, _imageName ?? l.letterheadChooseImage, l.letterheadImageSub, onTap: _image == null ? _pickImage : null),
-                  option(
-                    null,
-                    Icons.water_drop_outlined,
-                    l.letterheadWatermark,
-                    l.letterheadWatermarkSub,
-                    badge: Text(l.toolWatermark.toUpperCase(), style: PType.micro.copyWith(color: c.brandStrong)),
-                    onTap: () => context.pushReplacement('/design?type=watermark&doc=${doc.id}'),
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(height: PSpace.md),
+                PdfNovaSwitchRow(title: l.letterheadFirstOnly, value: _firstOnly, onChanged: (v) => setState(() => _firstOnly = v)),
+                const SizedBox(height: PSpace.sm),
+                PdfNovaNoteCard(title: l.toolLetterhead, body: l.letterheadInfo, icon: Icons.info_outline_rounded),
+              ],
             ),
-            const SizedBox(height: PSpace.md),
-            PdfNovaSwitchRow(title: l.letterheadFirstOnly, value: _firstOnly, onChanged: (v) => setState(() => _firstOnly = v)),
-            const SizedBox(height: PSpace.sm),
-            PdfNovaNoteCard(title: l.toolLetterhead, body: l.letterheadInfo, icon: Icons.info_outline_rounded),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
+}
+
+/// A page drawn on a transparent background (its content only), so what lies behind it shows through where the
+/// page itself paints nothing, as a letterhead placed behind the content does in the saved PDF.
+class _ClearPage extends StatefulWidget {
+  const _ClearPage({required this.page});
+  final PdfPage page;
+  @override
+  State<_ClearPage> createState() => _ClearPageState();
+}
+
+class _ClearPageState extends State<_ClearPage> {
+  ui.Image? _image;
+  Size? _size;
+
+  @override
+  void didUpdateWidget(_ClearPage old) {
+    super.didUpdateWidget(old);
+    if (old.page != widget.page) _size = null;
+  }
+
+  @override
+  void dispose() {
+    _image?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _render(Size size) async {
+    if (size.isEmpty || size == _size) return;
+    _size = size;
+    final page = widget.page;
+    final shot = await page.render(fullWidth: size.width, fullHeight: size.height, backgroundColor: 0x00000000);
+    if (shot == null) return;
+    try {
+      final image = await shot.createImage();
+      if (!mounted || size != _size || page != widget.page) {
+        image.dispose();
+        return;
+      }
+      final old = _image;
+      setState(() => _image = image);
+      old?.dispose();
+    } finally {
+      shot.dispose();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      // Up to 200 dpi, like the other page previews.
+      final k = math.min(MediaQuery.devicePixelRatioOf(context), 200 / 72 * widget.page.width / math.max(1, box.maxWidth));
+      _render(Size((box.maxWidth * k).roundToDouble(), (box.maxHeight * k).roundToDouble()));
+      return RawImage(image: _image, fit: BoxFit.fill);
+    },
+  );
 }
 
 // ---------------------------------------------------------------------------------------------------------------
