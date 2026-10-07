@@ -177,8 +177,12 @@ class _PinchZoomHintState extends State<PinchZoomHint> with SingleTickerProvider
 /// stay aligned with the page at every zoom. Inside a scrolling list the area claims a gesture as soon as a
 /// second finger lands (and, when it has a drag, as soon as the first one does), so a pinch never scrolls the list.
 class PinchZoomArea extends StatefulWidget {
-  const PinchZoomArea({super.key, required this.child, this.onTapUp, this.onDragStart, this.onDragUpdate, this.onDragEnd, this.maxScale = 5, this.hint = true});
+  const PinchZoomArea({super.key, required this.child, this.onTapUp, this.onDragStart, this.onDragUpdate, this.onDragEnd, this.maxScale = 5, this.hint = true, this.overlay});
   final Widget child;
+
+  /// Controls drawn over the content in screen space (one size at every zoom), given the current view; they get
+  /// their touches before the area's own gestures (the Stamps tool's ObjectControls).
+  final Widget Function(Matrix4 view)? overlay;
   final ValueChanged<Offset>? onTapUp;
   final ValueChanged<Offset>? onDragStart;
   final ValueChanged<Offset>? onDragUpdate;
@@ -284,7 +288,7 @@ class _PinchZoomAreaState extends State<PinchZoomArea> {
     builder: (context, box) {
       _box = box.biggest.isFinite ? box.biggest : Size.zero;
       final eager = widget.onDragStart != null;
-      return RawGestureDetector(
+      final area = RawGestureDetector(
         behavior: HitTestBehavior.opaque,
         gestures: {
           _PinchRecognizer: GestureRecognizerFactoryWithHandlers<_PinchRecognizer>(
@@ -308,6 +312,19 @@ class _PinchZoomAreaState extends State<PinchZoomArea> {
             if (widget.hint) Positioned.fill(child: PinchZoomHint(dismissed: _touched)),
           ],
         ),
+      );
+      final overlay = widget.overlay;
+      if (overlay == null) return area;
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          area,
+          Positioned.fill(
+            child: ClipRect(
+              child: AnimatedBuilder(animation: _view, builder: (context, _) => overlay(_view.value)),
+            ),
+          ),
+        ],
       );
     },
   );

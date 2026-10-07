@@ -19,7 +19,9 @@ import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../page_organizer/page_grid.dart';
+import '../pdf_editor/edit_items.dart' show rotationFor;
 import '../pdf_editor/editor_workspace.dart' show colorSwatches;
+import '../pdf_editor/object_controls.dart';
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
 import '../tools/workspace_ui.dart';
@@ -396,6 +398,8 @@ class _DesignScreenState extends ConsumerState<DesignScreen> {
                 page: _page + 1,
                 maxHeight: double.infinity,
                 onDrag: _kind == DesignKind.stamp ? (at) => _update(() => _at = at) : null,
+                onFontSize: (v) => _update(() => _fontSize = v.clamp(12, 60)),
+                onTilt: (v) => _update(() => _angle = v.clamp(-30, 30)),
               ),
               settings: switch (_kind) {
                 DesignKind.watermark => _watermarkLayout(doc, pdf, spec, selected, rangeError),
@@ -411,14 +415,53 @@ class _DesignScreenState extends ConsumerState<DesignScreen> {
 }
 
 /// Approximate on-screen preview of one page (same positioning rules as the exporter, scaled to the page).
-/// [onDrag]: the stamp follows the finger (centre as page fractions).
+/// [onDrag]: the stamp follows the finger (centre as page fractions). With it, the stamp also has the shared
+/// [ObjectControls] (owner, round 8 #6): the bottom-right corner scales it about its centre ([onFontSize]), the stem
+/// tilts it ([onTilt]). It has no delete corner: the stamp is what the tool applies.
 class _Preview extends StatelessWidget {
-  const _Preview({required this.pdf, required this.spec, required this.page, this.maxHeight = 360, this.onDrag});
+  const _Preview({required this.pdf, required this.spec, required this.page, this.maxHeight = 360, this.onDrag, this.onFontSize, this.onTilt});
   final PdfDocument pdf;
   final DesignSpec spec;
   final int page; // 1-based
   final double maxHeight;
   final ValueChanged<(double, double)>? onDrag;
+  final ValueChanged<double>? onFontSize, onTilt;
+
+  static Alignment _align(MarkPosition p) => switch (p) {
+    MarkPosition.topLeft => Alignment.topLeft,
+    MarkPosition.topCenter => Alignment.topCenter,
+    MarkPosition.topRight => Alignment.topRight,
+    MarkPosition.center => Alignment.center,
+    MarkPosition.middleLeft => Alignment.centerLeft,
+    MarkPosition.middleRight => Alignment.centerRight,
+    MarkPosition.bottomLeft => Alignment.bottomLeft,
+    MarkPosition.bottomCenter => Alignment.bottomCenter,
+    MarkPosition.bottomRight => Alignment.bottomRight,
+  };
+
+  /// The stamp's unrotated frame in page points, as the preview lays it out at [k] px per point (its text in the
+  /// inherited style, padding, frame line).
+  static Rect _stampFrame(BuildContext context, TextDraw m, Size page, double k) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: m.text,
+        style: DefaultTextStyle.of(context).style.merge(
+          TextStyle(fontFamily: 'Inter', fontSize: m.fontSize * k, height: 1.15, fontWeight: m.bold ? FontWeight.w700 : FontWeight.w400),
+        ),
+      ),
+      textAlign: TextAlign.center,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final pad = m.fontSize * .5 + 2.4;
+    final size = Size(tp.width / k + pad * 2, tp.height / k + pad * 2);
+    tp.dispose();
+    final centre = switch (m.at) {
+      (final x, final y) => Offset(x * page.width, y * page.height),
+      _ => _align(m.position).inscribe(size + Offset(m.margin * 2, m.margin * 2), Offset.zero & page).center,
+    };
+    return Rect.fromCenter(center: centre, width: size.width, height: size.height);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -486,17 +529,7 @@ class _Preview extends StatelessWidget {
                         )
                       else
                         Align(
-                          alignment: switch (m.position) {
-                            MarkPosition.topLeft => Alignment.topLeft,
-                            MarkPosition.topCenter => Alignment.topCenter,
-                            MarkPosition.topRight => Alignment.topRight,
-                            MarkPosition.center => Alignment.center,
-                            MarkPosition.middleLeft => Alignment.centerLeft,
-                            MarkPosition.middleRight => Alignment.centerRight,
-                            MarkPosition.bottomLeft => Alignment.bottomLeft,
-                            MarkPosition.bottomCenter => Alignment.bottomCenter,
-                            MarkPosition.bottomRight => Alignment.bottomRight,
-                          },
+                          alignment: _align(m.position),
                           child: Padding(padding: EdgeInsets.all(m.margin * k), child: mark(m)),
                         ),
                     if (marks.isEmpty) Positioned(left: 8, top: 8, child: StitchPill(context.l10n.designNotInScope, icon: Icons.info_outline_rounded)),
@@ -505,7 +538,36 @@ class _Preview extends StatelessWidget {
               );
               if (onDrag == null) return PinchZoomArea(child: content);
               void drag(Offset o) => onDrag!(((o.dx / box.maxWidth).clamp(.08, .92), (o.dy / box.maxHeight).clamp(.05, .95)));
-              return PinchZoomArea(onDragStart: drag, onDragUpdate: drag, onTapUp: drag, child: content);
+              final pageSize = Size(pg.width, pg.height);
+              final stamp = spec.kind == DesignKind.stamp && spec.image == null ? marks.firstOrNull : null;
+              Widget controls(Matrix4 view) {
+                final m = stamp!, frame = _stampFrame(context, m, pageSize, k);
+                return ObjectControls(
+                  frame: frame,
+                  rotation: -m.angle, // the exporter's angle turns counter-clockwise
+                  toScreen: (v) => MatrixUtils.transformPoint(view, v * k),
+                  toDoc: (l) => MatrixUtils.transformPoint(Matrix4.inverted(view), l) / k,
+                  resize: onFontSize != null,
+                  rotate: onTilt != null,
+                  // A stamp snapped to a corner is pinned where it is first, so it scales and turns about its centre.
+                  onStart: (_) {
+                    if (m.at == null) onDrag!((frame.center.dx / pageSize.width, frame.center.dy / pageSize.height));
+                  },
+                  onDrag: (h, p) {
+                    final c = frame.center;
+                    if (h == ObjectHandle.rotate) {
+                      final deg = rotationFor(c, p);
+                      return onTilt!(-(deg > 180 ? deg - 360 : deg));
+                    }
+                    // The corner follows the finger along the diagonal: scale about the centre.
+                    final d = frame.bottomRight - c, q = p - c;
+                    final along = (q.dx * d.dx + q.dy * d.dy) / d.distanceSquared;
+                    if (along > 0) onFontSize!(m.fontSize * along);
+                  },
+                );
+              }
+
+              return PinchZoomArea(onDragStart: drag, onDragUpdate: drag, onTapUp: drag, overlay: stamp == null ? null : controls, child: content);
             },
           ),
         ),

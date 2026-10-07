@@ -4,7 +4,7 @@
 // stretch handle on pictures, the two ends of a line. The handles keep one screen size at every zoom (48 dp targets)
 // and the same gestures land on the same page coordinates at zoom 1x, 2.5x and after the canvas turns to landscape
 // while zoomed; the saved files are reopened with PDFium: the text, the picture and the redaction box are where they
-// were put. Host PDFium.
+// were put. The Stamps tool's hand-placed stamp has the same resize corner and tilt stem. Host PDFium.
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -15,15 +15,19 @@ import 'package:image/image.dart' as img;
 import 'package:pdf/pdf.dart' show PdfPageFormat;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf_nova/core/design_system/design_system.dart';
+import 'package:pdf_nova/core/files/document_repository.dart';
 import 'package:pdf_nova/core/pdf/pdfium_edit.dart' show PdfiumEditor, pdfiumRead;
 import 'package:pdf_nova/core/pdf/redaction.dart';
+import 'package:pdf_nova/core/pdf/sf_ops.dart' show DesignKind;
 import 'package:pdf_nova/features/pdf_editor/edit_items.dart';
 import 'package:pdf_nova/features/pdf_editor/page_edit_canvas.dart';
 import 'package:pdf_nova/features/pdf_tools/box_editor.dart';
+import 'package:pdf_nova/features/watermark/design_screen.dart';
 import 'package:pdf_nova/l10n/generated/app_localizations.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../e2e/e2e_helpers.dart' show render;
+import 'screen_harness.dart';
 
 final _a4 = Size(PdfPageFormat.a4.width, PdfPageFormat.a4.height);
 
@@ -389,5 +393,65 @@ void main() {
         expect(Rect.fromLTRB(l.toDouble(), top.toDouble(), r.toDouble(), b.toDouble()), _near(rect, 1.5));
       });
     }
+  });
+
+  testWidgets('Stamps tool: the hand-placed stamp has the resize corner and the tilt stem, one size when zoomed, no delete', (t) async {
+    await loadRealFonts(); // real text widths: the controls' frame is measured like the preview lays the stamp out
+    late String id;
+    await pumpScreen(
+      t,
+      Builder(
+        builder: (_) => DesignScreen(docId: id, kind: DesignKind.stamp),
+      ),
+      size: const Size(412, 915),
+      seed: (db, repo) async => id = (await repo.saveBytes(File(src).readAsBytesSync(), 'page.pdf', sourceType: SourceType.imported)).id,
+    );
+    final resize = find.byKey(const Key('object-resize'));
+    for (var i = 0; i < 80 && resize.evaluate().isEmpty; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await t.pump(const Duration(milliseconds: 60));
+    }
+    expect(resize, findsOneWidget);
+    expect(find.byKey(const Key('object-rotate')), findsOneWidget);
+    expect(find.byKey(const Key('object-delete')), findsNothing, reason: 'the stamp is what the tool applies');
+    final label = find.descendant(of: find.byKey(const ValueKey('page-preview')), matching: find.textContaining('APPROVED'));
+    final stamp = find.ancestor(of: label, matching: find.byType(Container)).first;
+    double size() => t.widget<Text>(label).style!.fontSize!;
+
+    /// The resize target sits 12 dp out from the drawn stamp's bottom-right corner along the stamp's own axes (tilted).
+    void onCorner(String why) {
+      final m = t.widget<Transform>(find.ancestor(of: stamp, matching: find.byType(Transform)).first).transform.storage; // the tilt
+      final ux = Offset(m[0], m[1]), uy = Offset(-m[1], m[0]);
+      final want = t.getBottomRight(stamp) + (ux + uy) * 12;
+      expect((t.getCenter(resize) - want).distance, lessThan(2), reason: why);
+      expect(t.getSize(resize), const Size(48, 48), reason: why);
+    }
+
+    onCorner('at 1x');
+    final before = size();
+    await t.dragFrom(t.getCenter(resize), const Offset(40, 30));
+    await t.pump();
+    expect(size(), greaterThan(before * 1.2), reason: 'the corner scales the stamp');
+
+    await t.dragFrom(t.getCenter(find.byKey(const Key('object-rotate'))), const Offset(160, 90));
+    await t.pump();
+    final tilt = t.widget<Transform>(find.ancestor(of: stamp, matching: find.byType(Transform)).first).transform.storage[1];
+    expect(tilt, closeTo(math.sin(30 * math.pi / 180), .01), reason: 'the stem tilts it, clamped to the 30 degree hand-tilt range');
+
+    // Two fingers zoom the preview (the first one also places the stamp, as before): the controls keep their size.
+    final c = t.getCenter(stamp);
+    final f1 = await t.startGesture(c, pointer: 7), f2 = await t.startGesture(c + const Offset(40, 0), pointer: 8);
+    await t.pump();
+    for (var i = 1; i <= 8; i++) {
+      await f1.moveTo(c - Offset(i * 8.0, 0));
+      await f2.moveTo(c + Offset(40 + i * 8.0, 0));
+      await t.pump();
+    }
+    await f1.up();
+    await f2.up();
+    await t.pump();
+    expect(t.getSize(stamp).width, greaterThan(0));
+    onCorner('zoomed');
+    await closeScreen(t);
   });
 }

@@ -107,9 +107,10 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   zip-bomb cap for OOXML, server rate limits / App Check (owner).
 - QA batch 1: flutter analyze clean; full flutter test 763 passed / 24 skipped (env-gated: live AI, Office visual QA, vault E2E) / 0 failed, no fix needed; QA APK (HANDOFF command + firebase_qa defines) -> dist/PDF-NOVA-1.0.0-qa-arm64.apk 91,133,513 B (com.pdfnova.app.qa 1.0.0-qa); TOOL_STATUS: round 8 section + stale rows (100 templates, SharePoint off mobile, security). No device E2E in this batch.
 - #6/#7 object controls: one shared ObjectControls (pdf_editor/object_controls.dart) on every selected object of Edit PDF, Annotate,
-  Add Image, Whiteout, Sign (PageEditCanvas: text, stamp, picture, signature, shapes, line/arrow ends, ink, whiteout, note, markup)
-  and Redact, Links, Form builder (PageBoxEditor): X delete top-right (the only delete; toolbar trash buttons removed), resize
-  bottom-right (text font follows, pictures keep proportions), rotate stem where it turns, stretch on pictures; the body moves
-  (a small object from its middle too). Placed in screen space through the page transform: one size at every zoom, 48 dp
-  targets. object_controls_test 7/7 (handles per type at 1x/2.5x; same gestures at 1x, 2.5x and landscape-while-zoomed give the
-  same page points; reopened: text baseline/angle/size, picture box, redaction black box); box_editor/round3/multiselect updated.
+  Add Image, Whiteout, Sign (PageEditCanvas: text, stamp, picture, signature, shapes, line/arrow ends, ink, whiteout, note, markup),
+  Redact, Links, Form builder (PageBoxEditor) and the Stamps tool's hand-placed stamp (resize + tilt, no delete): X delete top-right
+  (the only delete; toolbar trash buttons removed), resize bottom-right (text font follows, pictures keep proportions), rotate stem
+  where it turns, stretch on pictures; the body moves (a small object from its middle too). Placed in screen space through the page
+  transform: one size at every zoom, 48 dp targets. object_controls_test 8/8 (handles per type at 1x/2.5x; same gestures at 1x, 2.5x
+  and landscape-while-zoomed give the same page points; reopened: text baseline/angle/size, picture box, redaction black box; stamp
+  corner/stem when zoomed); box_editor/round3/multiselect updated. Device check still to do.

@@ -29,7 +29,7 @@ Host widget / e2e tests only unless "emulator" is written; no physical phone yet
 | Files: Recent 5 + Show more, single add action, no SharePoint (#14–16) | ✅ Production ready | files_controls_test, Files tests | — |
 | Settings section order (#20), top-bar logo (#13) | 🟡 Works with limitations | settings_order_test, top_bar_test | Options / descriptions not trimmed yet (#20 second half) |
 | PDF ↔ Office compact chooser (#52/#53) | ✅ Production ready | round2 / text_wrap / screens tests | — |
-| Object controls: one manipulation model (#6/#7) | ✅ Production ready | object_controls_test 7/7 (every object type's handles at 1x / 2.5x, move / resize / rotate / delete at 1x, 2.5x and after a landscape turn while zoomed land on the same page points; text, picture and redaction box reopened with PDFium), box_editor_test, round3 whiteout, editor_multiselect | Edit PDF, Annotate, Add Image, Whiteout, Sign, Redact, Links, Form builder; no device check yet |
+| Object controls: one manipulation model (#6/#7) | ✅ Production ready | object_controls_test 8/8 (every object type's handles at 1x / 2.5x, move / resize / rotate / delete at 1x, 2.5x and after a landscape turn while zoomed land on the same page points; text, picture and redaction box reopened with PDFium), box_editor_test, round3 whiteout, editor_multiselect | Edit PDF, Annotate, Add Image, Whiteout, Sign, Redact, Links, Form builder, Stamps tool (resize + tilt; its stamp has no delete); no device check yet |
 | Security pass (#67) | 🟡 Works with limitations | android_security_test 4/4, release_logs_test, app_lock_test 5/5; emulator: own-provider VIEW intent refused, MediaStore still imported | See Security review row below |
 
 ## Tools (worker "tools", round 6)
