@@ -354,10 +354,11 @@ class _CropScreenState extends State<CropScreen> {
             return '${v.round()} mm (${(pct * 100).round()}%)';
           }
 
-          // Canvas width: "fit" keeps the whole page within 52 % of the screen height.
+          // Canvas width: "fit" keeps the whole page in the preview area (under the 40 dp size / zoom row); zoomed in,
+          // the page scrolls inside that area.
           final canvas = LayoutBuilder(
             builder: (context, box) {
-              final fit = math.min(1.0, MediaQuery.sizeOf(context).height * .52 * page.width / page.height / box.maxWidth);
+              final fit = math.min(1.0, math.max(0, box.maxHeight - 50) * page.width / page.height / box.maxWidth);
               final z = (_zoom ?? fit).clamp(.4, 1.0);
               return Column(
                 children: [
@@ -433,19 +434,26 @@ class _CropScreenState extends State<CropScreen> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Listener(
-                    onPointerDown: (_) => setState(() => _canvasTouch = true),
-                    onPointerUp: (_) => setState(() => _canvasTouch = false),
-                    onPointerCancel: (_) => setState(() => _canvasTouch = false),
-                    child: SizedBox(
-                      width: box.maxWidth * z,
-                      child: _CropCanvas(
-                        doc: pdf,
-                        pageIndex: _page,
-                        frac: _frac,
-                        aspect: _aspect,
-                        onChanged: (f) => _setFrac(f, page),
-                        tags: (top: '${l.cropTop}: ${tag('t')}', bottom: '${l.cropBottom}: ${tag('b')}', left: '${_mm('l', page).round()} mm', right: '${_mm('r', page).round()} mm'),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      physics: _canvasTouch ? const NeverScrollableScrollPhysics() : null,
+                      child: Center(
+                        child: Listener(
+                          onPointerDown: (_) => setState(() => _canvasTouch = true),
+                          onPointerUp: (_) => setState(() => _canvasTouch = false),
+                          onPointerCancel: (_) => setState(() => _canvasTouch = false),
+                          child: SizedBox(
+                            width: box.maxWidth * z,
+                            child: _CropCanvas(
+                              doc: pdf,
+                              pageIndex: _page,
+                              frac: _frac,
+                              aspect: _aspect,
+                              onChanged: (f) => _setFrac(f, page),
+                              tags: (top: '${l.cropTop}: ${tag('t')}', bottom: '${l.cropBottom}: ${tag('b')}', left: '${_mm('l', page).round()} mm', right: '${_mm('r', page).round()} mm'),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -477,10 +485,18 @@ class _CropScreenState extends State<CropScreen> {
               final bytes = await cropPdf(doc.path, _frac, pages: pages, password: password);
               return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} cropped.pdf', sourceType: SourceType.edited, bytes: bytes)]);
             },
-            body: ListView(
-              physics: _canvasTouch ? const NeverScrollableScrollPhysics() : null,
-              padding: const EdgeInsets.fromLTRB(PSpace.margin, 12, PSpace.margin, 24),
-              children: [
+            // The crop frame on the page first, navigator floating under it, settings below (owner, round 8 #48 / #3).
+            focusable: true,
+            body: PreviewFirstLayout(
+              page: _page,
+              count: count,
+              onPage: (v) {
+                setState(() => _page = v);
+                _fill(pdf.pages[v]);
+              },
+              share: .6,
+              preview: canvas,
+              settings: [
                 card([
                   Row(
                     children: [
@@ -527,55 +543,6 @@ class _CropScreenState extends State<CropScreen> {
                     ],
                   ),
                 ]),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    caps(l.cropWorkspace),
-                    const SizedBox(width: 6),
-                    StitchBadge(l.commonPageOf(_page + 1, count), tone: StitchBadgeTone.brand, pill: true),
-                    const Spacer(),
-                    Container(
-                      decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.sm), boxShadow: PShadow.card(c)),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            tooltip: l.editPrevPage,
-                            visualDensity: VisualDensity.compact,
-                            icon: const Icon(Icons.chevron_left_rounded, size: 18),
-                            onPressed: _page > 0
-                                ? () {
-                                    setState(() => _page--);
-                                    _fill(pdf.pages[_page]);
-                                  }
-                                : null,
-                          ),
-                          Text(
-                            'P. ${_page + 1}',
-                            style: PType.labelMd.copyWith(color: c.textPrimary, fontWeight: FontWeight.w600),
-                          ),
-                          IconButton(
-                            tooltip: l.editNextPage,
-                            visualDensity: VisualDensity.compact,
-                            icon: const Icon(Icons.chevron_right_rounded, size: 18),
-                            onPressed: _page < count - 1
-                                ? () {
-                                    setState(() => _page++);
-                                    _fill(pdf.pages[_page]);
-                                  }
-                                : null,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: c.containerHigh.withValues(alpha: .7), borderRadius: BorderRadius.circular(16)),
-                  child: canvas,
-                ),
                 const SizedBox(height: 16),
                 Row(
                   children: [

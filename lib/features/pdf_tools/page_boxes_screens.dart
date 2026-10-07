@@ -21,6 +21,7 @@ import '../page_organizer/page_grid.dart' show pickPageSheet;
 import '../pdf_editor/editor_workspace.dart' show EditorPageBar;
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
+import '../tools/workspace_ui.dart' show PreviewFirstLayout;
 import 'box_editor.dart';
 
 /// Opens [doc] once for the page views of a box-placing tool.
@@ -321,7 +322,6 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
   bool _external = false; // Test opens web links in the browser app instead of in-app
   bool _reorder = false;
   final _reordered = <int>{}; // pages whose link order changed: their links are rewritten in the new order
-  bool _canvasTouch = false;
 
   static const _existingColor = Color(0xFF0891B2);
   static const _highlightColor = Color(0xFFE0A800);
@@ -517,99 +517,93 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
 
         final canvas = pdf == null || data == null
             ? const SizedBox(height: 240, child: Center(child: CircularProgressIndicator()))
-            : Listener(
-                onPointerDown: (_) => setState(() => _canvasTouch = true),
-                onPointerUp: (_) => setState(() => _canvasTouch = false),
-                onPointerCancel: (_) => setState(() => _canvasTouch = false),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .62),
-                  child: AspectRatio(
-                    aspectRatio: pdf!.pages[page].width / pdf!.pages[page].height,
-                    child: PageBoxEditor(
-                      pageSize: Size(pdf!.pages[page].width, pdf!.pages[page].height),
-                      pageKey: page,
-                      page: PdfPageView(document: pdf!, pageNumber: page + 1, maximumDpi: 220),
-                      words: data.words,
-                      images: data.images,
-                      boxes: [
-                        for (final h in _highlights)
-                          if (h.page == page) EditableBox(h.id, h.rect, color: _highlightColor),
-                        for (final k in onPage) EditableBox(k.id, k.rect, label: _label(k.target), color: k.original != null && !k.changed ? _existingColor : null),
-                      ],
-                      selectedId: _selected,
-                      onSelect: _select,
-                      onCreate: (r) async {
-                        final t = await _askTarget(count);
-                        if (t == null || !mounted) return;
-                        final k = _Link(page, r, t);
-                        _links.add(k);
-                        _select(k.id);
-                      },
-                      onUpdate: (id, r) => setState(() {
-                        final link = _links.where((k) => k.id == id).firstOrNull;
-                        if (link != null) {
-                          link.rect = r;
-                        } else {
-                          _highlights.firstWhere((h) => h.id == id).rect = r;
-                        }
-                      }),
-                      actionsFor: (b) {
-                        final link = _links.where((k) => k.id == b.id).firstOrNull;
-                        return [
-                          if (link != null)
-                            (
-                              icon: Icons.edit_outlined,
-                              label: l.commonEdit,
-                              destructive: false,
-                              onTap: () async {
-                                final t = await _askTarget(count, initial: link.target);
-                                if (t != null && mounted) {
-                                  link.target = t;
-                                  _select(link.id);
-                                }
-                              },
-                            ),
-                          (icon: Icons.delete_outline_rounded, label: l.commonDelete, destructive: true, onTap: () => _delete(b.id)),
-                        ];
-                      },
-                      textActions: (areas, text, clear) => [
-                        if (text.isNotEmpty)
+            : Center(
+                child: AspectRatio(
+                  aspectRatio: pdf!.pages[page].width / pdf!.pages[page].height,
+                  child: PageBoxEditor(
+                    pageSize: Size(pdf!.pages[page].width, pdf!.pages[page].height),
+                    pageKey: page,
+                    page: PdfPageView(document: pdf!, pageNumber: page + 1, maximumDpi: 220),
+                    words: data.words,
+                    images: data.images,
+                    boxes: [
+                      for (final h in _highlights)
+                        if (h.page == page) EditableBox(h.id, h.rect, color: _highlightColor),
+                      for (final k in onPage) EditableBox(k.id, k.rect, label: _label(k.target), color: k.original != null && !k.changed ? _existingColor : null),
+                    ],
+                    selectedId: _selected,
+                    onSelect: _select,
+                    onCreate: (r) async {
+                      final t = await _askTarget(count);
+                      if (t == null || !mounted) return;
+                      final k = _Link(page, r, t);
+                      _links.add(k);
+                      _select(k.id);
+                    },
+                    onUpdate: (id, r) => setState(() {
+                      final link = _links.where((k) => k.id == id).firstOrNull;
+                      if (link != null) {
+                        link.rect = r;
+                      } else {
+                        _highlights.firstWhere((h) => h.id == id).rect = r;
+                      }
+                    }),
+                    actionsFor: (b) {
+                      final link = _links.where((k) => k.id == b.id).firstOrNull;
+                      return [
+                        if (link != null)
                           (
-                            icon: Icons.copy_rounded,
-                            label: l.commonCopy,
+                            icon: Icons.edit_outlined,
+                            label: l.commonEdit,
                             destructive: false,
-                            onTap: () {
-                              Clipboard.setData(ClipboardData(text: text));
-                              showPdfNovaSnack(context, l.commonCopied);
-                              clear();
+                            onTap: () async {
+                              final t = await _askTarget(count, initial: link.target);
+                              if (t != null && mounted) {
+                                link.target = t;
+                                _select(link.id);
+                              }
                             },
                           ),
-                        if (text.isNotEmpty)
-                          (
-                            icon: Icons.border_color_outlined,
-                            label: l.linkHighlight,
-                            destructive: false,
-                            onTap: () {
-                              setState(() => _highlights.addAll([for (final r in areas) _Highlight(page, r)]));
-                              clear();
-                            },
-                          ),
+                        (icon: Icons.delete_outline_rounded, label: l.commonDelete, destructive: true, onTap: () => _delete(b.id)),
+                      ];
+                    },
+                    textActions: (areas, text, clear) => [
+                      if (text.isNotEmpty)
                         (
-                          icon: Icons.add_link_rounded,
-                          label: l.linkAddLink,
+                          icon: Icons.copy_rounded,
+                          label: l.commonCopy,
                           destructive: false,
-                          onTap: () async {
-                            final t = await _askTarget(count, initial: guessTarget(text));
-                            if (t == null || !mounted) return;
-                            // One link area per line of the selection.
-                            final added = [for (final r in areas) _Link(page, r.inflate(1), t)];
-                            _links.addAll(added);
-                            _select(added.last.id);
+                          onTap: () {
+                            Clipboard.setData(ClipboardData(text: text));
+                            showPdfNovaSnack(context, l.commonCopied);
                             clear();
                           },
                         ),
-                      ],
-                    ),
+                      if (text.isNotEmpty)
+                        (
+                          icon: Icons.border_color_outlined,
+                          label: l.linkHighlight,
+                          destructive: false,
+                          onTap: () {
+                            setState(() => _highlights.addAll([for (final r in areas) _Highlight(page, r)]));
+                            clear();
+                          },
+                        ),
+                      (
+                        icon: Icons.add_link_rounded,
+                        label: l.linkAddLink,
+                        destructive: false,
+                        onTap: () async {
+                          final t = await _askTarget(count, initial: guessTarget(text));
+                          if (t == null || !mounted) return;
+                          // One link area per line of the selection.
+                          final added = [for (final r in areas) _Link(page, r.inflate(1), t)];
+                          _links.addAll(added);
+                          _select(added.last.id);
+                          clear();
+                        },
+                      ),
+                    ],
                   ),
                 ),
               );
@@ -621,6 +615,9 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
           actionIcon: Icons.save_outlined,
           canRun: _changes > 0 && _links.where((k) => !k.deleted && k.changed).every((k) => _validTarget(k.target)),
           unsavedChanges: _changes > 0,
+          // Save / Discard slide in with the first change (owner, round 8 #4).
+          hideActionUntilReady: _changes == 0,
+          focusable: true,
           secondaryAction: (
             label: l.imgDiscard,
             icon: Icons.close_rounded,
@@ -663,10 +660,21 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
             );
             return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} links.pdf', sourceType: SourceType.edited, bytes: bytes)]);
           },
-          body: ListView(
-            physics: _canvasTouch ? const NeverScrollableScrollPhysics() : null,
-            padding: const EdgeInsets.fromLTRB(PSpace.margin, 12, PSpace.margin, 24),
-            children: [
+          // The page first, navigator floating under it, settings below (owner, round 8 #48 / #3).
+          body: PreviewFirstLayout(
+            page: page,
+            count: count,
+            onPage: (v) => setState(() {
+              _page = v;
+              _selected = null;
+            }),
+            share: .6,
+            preview: canvas,
+            settings: [
+              // How to use the page above: two short lines.
+              Text(l.linkTapToResize, textAlign: TextAlign.center, style: PType.labelSm.copyWith(color: c.textSecondary)),
+              Text(l.linkDrawHint, textAlign: TextAlign.center, style: PType.labelSm.copyWith(color: c.textSecondary)),
+              const SizedBox(height: 12),
               // Document bar
               Container(
                 padding: const EdgeInsets.all(8),
@@ -741,65 +749,6 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
                           ),
                         ),
                       ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              head(Icons.touch_app_outlined, l.linkCanvas, StitchBadge(l.linkInteractive, tone: StitchBadgeTone.brand, pill: true)),
-              const SizedBox(height: 8),
-              Container(
-                decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.card), boxShadow: PShadow.card(c)),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Container(
-                      color: c.surfaceContainer.withValues(alpha: .5),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      child: Row(
-                        children: [
-                          Icon(Icons.verified_outlined, size: 14, color: c.tertiary),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              l.linkTapToResize,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: PType.labelSm.copyWith(color: c.textSecondary),
-                            ),
-                          ),
-                          if (count > 1) ...[
-                            IconButton(
-                              tooltip: l.editPrevPage,
-                              visualDensity: VisualDensity.compact,
-                              icon: const Icon(Icons.chevron_left_rounded, size: 20),
-                              onPressed: page > 0
-                                  ? () => setState(() {
-                                      _page = page - 1;
-                                      _selected = null;
-                                    })
-                                  : null,
-                            ),
-                            IconButton(
-                              tooltip: l.editNextPage,
-                              visualDensity: VisualDensity.compact,
-                              icon: const Icon(Icons.chevron_right_rounded, size: 20),
-                              onPressed: page < count - 1
-                                  ? () => setState(() {
-                                      _page = page + 1;
-                                      _selected = null;
-                                    })
-                                  : null,
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    Padding(padding: const EdgeInsets.all(12), child: canvas),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                      child: Text(l.linkDrawHint, style: PType.labelSm.copyWith(color: c.textSecondary)),
-                    ),
                   ],
                 ),
               ),

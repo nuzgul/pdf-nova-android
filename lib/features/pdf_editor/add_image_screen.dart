@@ -14,6 +14,7 @@ import '../image_to_pdf/image_to_pdf_screen.dart' show pickImagesToWork;
 import '../page_organizer/page_grid.dart';
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
+import '../tools/workspace_ui.dart' show PreviewFirstLayout;
 import 'edit_items.dart';
 import 'editor_workspace.dart' show annotateColorName, colorSwatches;
 import 'page_edit_canvas.dart';
@@ -38,7 +39,6 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
   String? _selected;
   String? _focus; // "Fit image": the view zooms to it
   bool _snap = true;
-  bool _canvasTouch = false;
 
   static const _borderColors = [0xFFFFFFFF, 0xFF3525CD, 0xFFDC2626];
 
@@ -228,39 +228,32 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
             decoration: BoxDecoration(color: c.containerHigh.withValues(alpha: .7), borderRadius: BorderRadius.circular(16), boxShadow: PShadow.card(c)),
             child: Column(
               children: [
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: math.min(560, MediaQuery.sizeOf(context).height * .6)),
-                  child: AspectRatio(
-                    aspectRatio: page.width / page.height,
-                    child: Builder(
-                      builder: (context) {
-                        return Listener(
-                          onPointerDown: (_) => setState(() => _canvasTouch = true),
-                          onPointerUp: (_) => setState(() => _canvasTouch = false),
-                          onPointerCancel: (_) => setState(() => _canvasTouch = false),
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(PRadius.card), boxShadow: PShadow.md(c)),
-                            child: PageEditCanvas(
-                              doc: pdf,
-                              pageIndex: _page,
-                              history: _history,
-                              onChanged: () => setState(() {}),
-                              tool: CanvasTool.select,
-                              style: const ToolStyle(),
-                              selectedId: _selected,
-                              onSelect: (id) => setState(() {
-                                _selected = id;
-                                _focus = null;
-                              }),
-                              viewport: _viewport,
-                              focusId: _focus,
-                              snap: _snap,
-                              sizeLabel: true,
-                              selectionBar: bar,
-                            ),
-                          ),
-                        );
-                      },
+                // The page fills the preview area (owner, round 8 #48).
+                Expanded(
+                  child: Center(
+                    child: AspectRatio(
+                      aspectRatio: page.width / page.height,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(PRadius.card), boxShadow: PShadow.md(c)),
+                        child: PageEditCanvas(
+                          doc: pdf,
+                          pageIndex: _page,
+                          history: _history,
+                          onChanged: () => setState(() {}),
+                          tool: CanvasTool.select,
+                          style: const ToolStyle(),
+                          selectedId: _selected,
+                          onSelect: (id) => setState(() {
+                            _selected = id;
+                            _focus = null;
+                          }),
+                          viewport: _viewport,
+                          focusId: _focus,
+                          snap: _snap,
+                          sizeLabel: true,
+                          selectionBar: bar,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -306,6 +299,7 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
             actionLabel: l.imgEmbed,
             actionIcon: Icons.lock_outline_rounded,
             canRun: _history.items.isNotEmpty,
+            hideActionUntilReady: true, // Embed / Discard slide in with the first picture (owner, round 8 #4)
             secondaryAction: (
               label: l.imgDiscard,
               icon: Icons.close_rounded,
@@ -323,10 +317,18 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
               final bytes = await applyEdits(doc.path, _history.items, password: password);
               return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} with image.pdf', sourceType: SourceType.edited, bytes: bytes)]);
             },
-            body: ListView(
-              physics: _canvasTouch ? const NeverScrollableScrollPhysics() : null,
-              padding: const EdgeInsets.fromLTRB(PSpace.margin, 12, PSpace.margin, 24),
-              children: [
+            // The page first, navigator floating under it, settings below (owner, round 8 #48 / #3).
+            focusable: true,
+            body: PreviewFirstLayout(
+              page: _page,
+              count: pdf.pages.length,
+              onPage: (v) => setState(() {
+                _page = v;
+                _selected = null;
+              }),
+              share: .6,
+              preview: canvas,
+              settings: [
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: InkWell(
@@ -394,8 +396,6 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
-                canvas,
                 const SizedBox(height: 12),
                 if (sel == null)
                   card([
@@ -530,13 +530,13 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
                                 dimension: 40,
                                 child: Center(
                                   child: Container(
-                                    width: 30,
-                                    height: 30,
+                                    width: 28,
+                                    height: 28,
                                     decoration: BoxDecoration(
                                       color: col == 0 ? c.card : Color(col),
                                       shape: BoxShape.circle,
                                       boxShadow: PShadow.card(c),
-                                      border: Border.all(color: sel.borderColor == col ? c.brandStrong : c.border, width: sel.borderColor == col ? 2.5 : 1),
+                                      border: Border.all(color: sel.borderColor == col ? c.brandStrong : c.border, width: sel.borderColor == col ? 2 : 1),
                                     ),
                                     child: col == 0 ? Icon(Icons.block_rounded, size: 16, color: c.textTertiary) : null,
                                   ),
@@ -561,8 +561,8 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
                               dimension: 40,
                               child: Center(
                                 child: Container(
-                                  width: 30,
-                                  height: 30,
+                                  width: 28,
+                                  height: 28,
                                   decoration: BoxDecoration(color: c.surfaceContainer, shape: BoxShape.circle),
                                   child: Icon(Icons.colorize_outlined, size: 16, color: c.textPrimary),
                                 ),

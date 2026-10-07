@@ -12,6 +12,7 @@ import '../../core/utilities/l10n_x.dart';
 import '../page_organizer/page_grid.dart';
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
+import '../tools/workspace_ui.dart' show PreviewFirstLayout;
 import 'edit_items.dart';
 import 'editor_workspace.dart' show coverPalette;
 import 'page_edit_canvas.dart';
@@ -39,7 +40,6 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
   int _page = 0;
   String? _selected;
   bool _peek = false; // all masks hidden to compare with the original
-  bool _canvasTouch = false; // a finger on the page: the list must not scroll
   bool _sampling = false;
   Size _canvasSize = Size.zero;
 
@@ -339,74 +339,68 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
           final canvas = Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .5), borderRadius: BorderRadius.circular(16), boxShadow: PShadow.card(c)),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: math.min(560, MediaQuery.sizeOf(context).height * .62)),
+            child: Center(
               child: AspectRatio(
                 aspectRatio: page.width / page.height,
                 child: LayoutBuilder(
                   builder: (context, box) {
                     _canvasSize = box.biggest;
-                    return Listener(
-                      onPointerDown: (_) => setState(() => _canvasTouch = true),
-                      onPointerUp: (_) => setState(() => _canvasTouch = false),
-                      onPointerCancel: (_) => setState(() => _canvasTouch = false),
-                      child: Stack(
-                        children: [
-                          Positioned.fill(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(PRadius.card),
-                              child: PageEditCanvas(
-                                doc: pdf,
-                                pageIndex: _page,
-                                history: _history,
-                                onChanged: () => setState(() {}),
-                                tool: tool,
-                                style: style,
-                                selectedId: _selected,
-                                onSelect: (id) => setState(() => _selected = id),
-                                viewport: _viewport,
-                                hidden: hidden,
-                                selectionBar: sel == null || hidden.contains(sel.id) ? null : _selectionBar(sel, pdf),
-                              ),
+                    return Stack(
+                      children: [
+                        Positioned.fill(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(PRadius.card),
+                            child: PageEditCanvas(
+                              doc: pdf,
+                              pageIndex: _page,
+                              history: _history,
+                              onChanged: () => setState(() {}),
+                              tool: tool,
+                              style: style,
+                              selectedId: _selected,
+                              onSelect: (id) => setState(() => _selected = id),
+                              viewport: _viewport,
+                              hidden: hidden,
+                              selectionBar: sel == null || hidden.contains(sel.id) ? null : _selectionBar(sel, pdf),
                             ),
                           ),
-                          PositionedDirectional(
-                            end: 8,
-                            bottom: 8,
-                            child: ListenableBuilder(
-                              listenable: _viewport,
-                              builder: (context, _) {
-                                final s = _viewport.value.getMaxScaleOnAxis();
-                                return Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                                  decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.pill), boxShadow: PShadow.modal(c)),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      roundBtn(Icons.remove_rounded, l.woZoomOut, s > 1.01 ? () => _zoom(1 / 1.25) : null),
-                                      SizedBox(
-                                        width: 44,
-                                        child: Text(
-                                          '${(s * 100).round()}%',
-                                          textAlign: TextAlign.center,
-                                          style: PType.labelSm.copyWith(color: c.textPrimary, fontWeight: FontWeight.w600),
-                                        ),
+                        ),
+                        PositionedDirectional(
+                          end: 8,
+                          bottom: 8,
+                          child: ListenableBuilder(
+                            listenable: _viewport,
+                            builder: (context, _) {
+                              final s = _viewport.value.getMaxScaleOnAxis();
+                              return Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.pill), boxShadow: PShadow.modal(c)),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    roundBtn(Icons.remove_rounded, l.woZoomOut, s > 1.01 ? () => _zoom(1 / 1.25) : null),
+                                    SizedBox(
+                                      width: 44,
+                                      child: Text(
+                                        '${(s * 100).round()}%',
+                                        textAlign: TextAlign.center,
+                                        style: PType.labelSm.copyWith(color: c.textPrimary, fontWeight: FontWeight.w600),
                                       ),
-                                      roundBtn(Icons.add_rounded, l.woZoomIn, s < 4.99 ? () => _zoom(1.25) : null),
-                                      IconButton(
-                                        tooltip: l.woZoomFit,
-                                        visualDensity: VisualDensity.compact,
-                                        icon: Icon(Icons.fit_screen_outlined, size: 20, color: c.textSecondary),
-                                        onPressed: () => _viewport.value = Matrix4.identity(),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            ),
+                                    ),
+                                    roundBtn(Icons.add_rounded, l.woZoomIn, s < 4.99 ? () => _zoom(1.25) : null),
+                                    IconButton(
+                                      tooltip: l.woZoomFit,
+                                      visualDensity: VisualDensity.compact,
+                                      icon: Icon(Icons.fit_screen_outlined, size: 20, color: c.textSecondary),
+                                      onPressed: () => _viewport.value = Matrix4.identity(),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     );
                   },
                 ),
@@ -414,41 +408,21 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
             ),
           );
 
-          Widget styleTile(_MaskStyle m, IconData icon, String label) {
-            final on = _mask == m;
-            return Expanded(
-              child: Semantics(
-                button: true,
-                selected: on,
-                child: Material(
-                  color: on ? c.brandStrong : c.surfaceContainer.withValues(alpha: .6),
-                  borderRadius: BorderRadius.circular(PRadius.card),
-                  child: InkWell(
-                    onTap: () => setState(() {
-                      _mask = m;
-                      _selected = null;
-                    }),
-                    borderRadius: BorderRadius.circular(PRadius.card),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
-                      child: Column(
-                        children: [
-                          Icon(icon, size: 24, color: on ? Colors.white : c.brandStrong),
-                          const SizedBox(height: 4),
-                          Text(
-                            label,
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            style: PType.labelSm.copyWith(color: on ? Colors.white : c.textPrimary, fontWeight: FontWeight.w600),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }
+          // Compact icon toolbar (owner, round 8 #12): the name is the tooltip / long press and the screen-reader label.
+          Widget styleTile(_MaskStyle m, IconData icon, String label) => Semantics(
+            selected: _mask == m,
+            child: PdfNovaIconButton(
+              icon: icon,
+              tooltip: label,
+              size: 40,
+              filled: _mask == m,
+              tinted: _mask != m,
+              onPressed: () => setState(() {
+                _mask = m;
+                _selected = null;
+              }),
+            ),
+          );
 
           Widget swatch(int? col) {
             final eyedropper = col == null;
@@ -456,34 +430,38 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
             final on = eyedropper ? custom : _cover == col;
             final fill = eyedropper ? (custom ? Color(_cover) : c.brandTint) : Color(col);
             final dark = fill.computeLuminance() < .4;
-            return Expanded(
-              child: Semantics(
-                button: true,
-                selected: on,
-                label: eyedropper ? l.woEyedropper : _colorName(col),
-                excludeSemantics: true,
-                child: Tooltip(
-                  message: eyedropper ? l.woEyedropper : _colorName(col),
-                  child: InkWell(
-                    onTap: eyedropper ? (_sampling ? null : () => _sample(pdf)) : () => _setCover(col),
-                    borderRadius: BorderRadius.circular(PRadius.card),
-                    child: AnimatedContainer(
-                      duration: PMotion.fast,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: fill,
-                        borderRadius: BorderRadius.circular(PRadius.card),
-                        border: Border.all(color: on ? c.brandStrong : c.border, width: on ? 2 : 1),
-                        boxShadow: PShadow.card(c),
-                      ),
-                      child: Center(
-                        child: _sampling && eyedropper
-                            ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                            : eyedropper
-                            ? Icon(on ? Icons.check_rounded : Icons.colorize_outlined, size: 22, color: custom ? (dark ? Colors.white : Colors.black) : c.brandStrong)
-                            : on
-                            ? Icon(Icons.check_rounded, size: 22, color: dark ? Colors.white : c.brandStrong)
-                            : null,
+            // Compact like every colour row (owner, round 8 #11): a 28 dp dot in a 40 dp tap area.
+            return Semantics(
+              button: true,
+              selected: on,
+              label: eyedropper ? l.woEyedropper : _colorName(col),
+              excludeSemantics: true,
+              child: Tooltip(
+                message: eyedropper ? l.woEyedropper : _colorName(col),
+                child: InkResponse(
+                  onTap: eyedropper ? (_sampling ? null : () => _sample(pdf)) : () => _setCover(col),
+                  radius: 22,
+                  child: SizedBox.square(
+                    dimension: 40,
+                    child: Center(
+                      child: AnimatedContainer(
+                        duration: PMotion.fast,
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: fill,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: on ? c.brand : c.divider, width: on ? 2 : 1),
+                        ),
+                        child: Center(
+                          child: _sampling && eyedropper
+                              ? const SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                              : eyedropper
+                              ? Icon(on ? Icons.check_rounded : Icons.colorize_outlined, size: 16, color: custom ? (dark ? Colors.white : Colors.black) : c.brandStrong)
+                              : on
+                              ? Icon(Icons.check_rounded, size: 16, color: dark ? Colors.white : c.brandStrong)
+                              : null,
+                        ),
                       ),
                     ),
                   ),
@@ -528,10 +506,20 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
               ], password: password);
               return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} whiteout.pdf', sourceType: SourceType.edited, bytes: bytes)]);
             },
-            body: ListView(
-              physics: _canvasTouch ? const NeverScrollableScrollPhysics() : null,
-              padding: const EdgeInsets.fromLTRB(PSpace.margin, 12, PSpace.margin, 24),
-              children: [
+            // The page first, navigator floating under it, settings below (owner, round 8 #48 / #3).
+            focusable: true,
+            // Apply slides in with the first mask (owner, round 8 #4); once there is history the bar stays for undo / redo.
+            hideActionUntilReady: !_history.canUndo && !_history.canRedo,
+            body: PreviewFirstLayout(
+              page: _page,
+              count: pdf.pages.length,
+              onPage: (v) => setState(() {
+                _page = v;
+                _selected = null;
+              }),
+              share: .6,
+              preview: canvas,
+              settings: [
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(color: c.containerHigh, borderRadius: BorderRadius.circular(PRadius.card), boxShadow: PShadow.card(c)),
@@ -622,8 +610,6 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
                     squareBtn(Icons.auto_stories_outlined, l.viewerPages, () => _pickPage(pdf)),
                   ],
                 ),
-                const SizedBox(height: 8),
-                canvas,
                 const SizedBox(height: 16),
                 Row(
                   children: [
@@ -643,9 +629,7 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
                 Row(
                   children: [
                     styleTile(_MaskStyle.box, Icons.crop_square_rounded, l.woBox),
-                    const SizedBox(width: 8),
                     styleTile(_MaskStyle.strip, Icons.border_color_outlined, l.woStrip),
-                    const SizedBox(width: 8),
                     styleTile(_MaskStyle.freeform, Icons.brush_outlined, l.woFreeform),
                   ],
                 ),
@@ -667,11 +651,7 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
                       ),
                       const SizedBox(height: 12),
                       Row(
-                        children: [
-                          for (final (i, col) in coverPalette.indexed) ...[if (i > 0) const SizedBox(width: 8), swatch(col)],
-                          const SizedBox(width: 8),
-                          swatch(null),
-                        ],
+                        children: [for (final col in coverPalette) swatch(col), swatch(null)],
                       ),
                       const SizedBox(height: 16),
                       Row(

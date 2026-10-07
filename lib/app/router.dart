@@ -189,7 +189,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _flow(
         '/editor',
         (s) => _q(s, 'tab') == 'image'
-            ? AddImageScreen(docId: _doc(s) ?? '', pickOnOpen: _q(s, 'pick') != '0', imagePath: _q(s, 'image'))
+            ? AddImageScreen(docId: _doc(s) ?? '', pickOnOpen: _q(s, 'pick') != '0', imagePath: _q(s, 'image').isEmpty ? null : _q(s, 'image'))
             : EditorWorkspace(docId: _doc(s) ?? '', mode: EditorMode.editor),
       ),
       _flow('/annotate', (s) => _q(s, 'tool') == 'whiteout' ? WhiteoutScreen(docId: _doc(s) ?? '') : EditorWorkspace(docId: _doc(s) ?? '', mode: EditorMode.annotate)),

@@ -251,11 +251,15 @@ void main() {
     expect(find.text('Copy'), findsOneWidget);
     expect(find.text('Delete'), findsOneWidget);
     final first = t.getRect(bar);
-    expect(first.top, greaterThan(start.dy + 40 - 2), reason: 'under the mask');
-    expect(first.top, lessThan(start.dy + 40 + 40), reason: 'right under it');
+    // Apply slides in with the first mask and the page area shrinks a little: measure the mask where it is now.
+    final now = t.getRect(find.byType(PageEditCanvas));
+    final k = now.height / page.height;
+    final maskBottom = now.top + (page.height * .3 + 40) * k;
+    expect(first.top, greaterThan(maskBottom - 2), reason: 'under the mask');
+    expect(first.top, lessThan(maskBottom + 40), reason: 'right under it');
 
     // Moving the mask moves its controls (a real finger: frames run between the moves).
-    final g = await t.startGesture(start + Offset(page.width * .2, 20));
+    final g = await t.startGesture(now.topLeft + Offset(page.width * .45 * k, (page.height * .3 + 20) * k));
     await t.pump();
     for (var i = 0; i < 6; i++) {
       await g.moveBy(const Offset(0, 20));
@@ -268,10 +272,10 @@ void main() {
     // Copy and Delete act on the selected mask.
     await t.tap(find.text('Copy'));
     await _idle(t, rounds: 3);
-    expect(find.textContaining('Active masks on page (2)'), findsOneWidget);
+    expect(find.textContaining('Active masks on page (2)', skipOffstage: false), findsOneWidget); // in the settings under the page
     await t.tap(find.text('Delete'));
     await _idle(t, rounds: 3);
-    expect(find.textContaining('Active masks on page (1)'), findsOneWidget);
+    expect(find.textContaining('Active masks on page (1)', skipOffstage: false), findsOneWidget); // in the settings under the page
     expect(bar, findsNothing, reason: 'nothing selected: no contextual controls');
     await t.pumpWidget(const SizedBox());
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
