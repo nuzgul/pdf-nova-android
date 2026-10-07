@@ -92,6 +92,43 @@ class PdfFontDescriptor {
   /// font program may not be used to set new text. Fonts without an OS/2 table are treated as installable.
   bool get restrictedLicense => fsType > 0 && (fsType & 0x0002) != 0 && (fsType & 0x000C) == 0;
 
+  /// This style with letter / word spacing [charSpacing] / [wordSpacing] (page points) known.
+  PdfFontDescriptor withSpacing(double charSpacing, double wordSpacing) => PdfFontDescriptor(
+    baseFont: baseFont,
+    subset: subset,
+    family: family,
+    genericClass: genericClass,
+    bold: bold,
+    italic: italic,
+    weight: weight,
+    italicAngle: italicAngle,
+    flags: flags,
+    embedded: embedded,
+    fontHandle: fontHandle,
+    fontDataLength: fontDataLength,
+    fsType: fsType,
+    size: size,
+    effectiveSize: effectiveSize,
+    ascent: ascent,
+    descent: descent,
+    renderMode: renderMode,
+    fillArgb: fillArgb,
+    strokeArgb: strokeArgb,
+    strokeWidth: strokeWidth,
+    a: a,
+    b: b,
+    c: c,
+    d: d,
+    e: e,
+    f: f,
+    baselineX: baselineX,
+    baselineY: baselineY,
+    charSpacing: charSpacing,
+    wordSpacing: wordSpacing,
+    horizontalScaling: horizontalScaling,
+    spacingKnown: true,
+  );
+
   bool get rotated => b.abs() > 1e-3 || a < 0;
   bool get stroked => renderMode == 1 || renderMode == 2 || renderMode == 5 || renderMode == 6;
 }

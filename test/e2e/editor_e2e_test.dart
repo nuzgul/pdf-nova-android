@@ -393,8 +393,10 @@ void main() {
     expect(neu.style.size, closeTo(12, .05), reason: 'fitted to the whole line, not to its first word');
     expect(neu.style.source!.baselineY, closeTo(lead.style.source!.baselineY, .05), reason: 'same baseline');
     expect(neu.viewRect.left, closeTo(lead.viewRect.left, .5), reason: 'starts where the line started');
-    expect(on(700), ['NET TOTAL'], reason: 'the letter-by-letter heading replaced, no letter left');
-    final net = after.firstWhere((o) => o.text.trim() == 'NET TOTAL');
+    // The letter-by-letter heading keeps its 2 pt tracking, so it is written glyph by glyph again (#38): one line for
+    // the editor, no old letter left.
+    expect(on(700).join(), 'NETTOTAL', reason: 'the letter-by-letter heading replaced, no letter left');
+    final net = editableTextUnits(after).firstWhere((u) => u.text.trim() == 'NET TOTAL');
     expect([net.style.fontName, net.style.size, net.style.color], ['Helvetica-Bold', closeTo(14, .05), 0xFF000000]);
     expect(on(730), unorderedEquals(['Native run stays', 'here']), reason: 'untouched');
     expect(on(670), isEmpty, reason: 'every word of the deleted line removed');

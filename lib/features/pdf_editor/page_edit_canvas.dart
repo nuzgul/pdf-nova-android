@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/design_system/design_system.dart';
-import '../../core/pdf/pdfium_edit.dart' show PathVerb, PathOp, RecognizedLine, TextFit;
+import '../../core/pdf/pdfium_edit.dart' show LineAlign, PathVerb, PathOp, RecognizedLine, TextFit;
 import '../../core/utilities/l10n_x.dart';
 import '../tools/workspace_ui.dart';
 import 'edit_items.dart';
@@ -829,11 +829,25 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
     final st = e.style;
     // The original is hidden once changed, so a move or restyle previews its own words at the new place too.
     final shown = ed?.text ?? (_changed(ed) ? e.text : null);
+    // A right-aligned or centred line keeps its right edge / centre, as the PDF edit writes it (#38): a longer
+    // replacement grows to the left / both ways, a shorter one sits at that edge.
+    final align = e.ocr?.align ?? st.align;
+    var left = r.left * k - 2;
+    if (shown != null && align != LineAlign.left && ed!.fit != TextFit.wrap) {
+      final extra = math.max(0.0, _previewWidth(ed, st, r.width * k, k, shown) - r.width * k);
+      left -= align == LineAlign.right ? extra : extra / 2;
+    }
     return Positioned(
-      left: r.left * k - 2,
+      left: left,
       top: r.top * k - 2,
       child: IgnorePointer(
         child: Container(
+          alignment: switch (align) {
+            _ when shown == null => null,
+            LineAlign.left => null,
+            LineAlign.center => Alignment.center,
+            LineAlign.right => Alignment.centerRight,
+          },
           constraints: BoxConstraints(minWidth: r.width * k + 4, minHeight: r.height * k + 4),
           decoration: BoxDecoration(
             color: shown != null ? (e.ocr != null ? Colors.transparent : Colors.white) : c.brand.withValues(alpha: .06),
@@ -855,28 +869,53 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
   static Widget _replacementPreview(TextObjectEdit ed, SourceTextStyle st, double boxWidth, double k, {required String text, bool rtl = false}) =>
       Directionality(textDirection: rtl ? TextDirection.rtl : TextDirection.ltr, child: _preview(ed, st, boxWidth, k, text));
 
-  static Widget _preview(TextObjectEdit ed, SourceTextStyle st, double boxWidth, double k, String text) {
+  static TextStyle _previewStyle(TextObjectEdit ed, SourceTextStyle st, double k) {
     final ov = ed.overrides; // inspector overrides win over the detected style
-    final style = TextStyle(
+    return TextStyle(
       fontFamily: ed.previewFamily ?? fontFamilyFor(st.font),
       fontSize: (ov.size ?? st.size) * k,
-      height: ed.fit == TextFit.wrap ? 1.2 : 1.0,
+      // Wrapped lines one paragraph line apart, like the PDF edit (#38); 1.2 em when the line stands alone.
+      height: ed.fit == TextFit.wrap ? (st.linePitch == null || st.size <= 0 ? 1.2 : st.linePitch! / st.size) : 1.0,
       color: Color((ov.argb ?? st.color) | 0xFF000000),
       fontWeight: ov.bold ?? st.bold ? FontWeight.w700 : FontWeight.w400,
       fontStyle: ov.italic ?? st.italic ? FontStyle.italic : FontStyle.normal,
+      // The source's own letter / word spacing (never the surrounding UI text's), so the preview is as wide as the edit.
+      letterSpacing: st.charSpacing * k,
+      wordSpacing: st.wordSpacing * k,
     );
+  }
+
+  /// One-line width of [text] in the preview style (px).
+  static double _naturalWidth(TextStyle style, String text) => (TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: TextDirection.ltr,
+    maxLines: 1,
+  )..layout()).width;
+
+  /// How wide the preview draws [text] on one line: Fit scales it down to the box (not below 85 %), Expand as is.
+  static double _previewWidth(TextObjectEdit ed, SourceTextStyle st, double boxWidth, double k, String text) {
+    final w = _naturalWidth(_previewStyle(ed, st, k), text);
+    return ed.fit == TextFit.fit && w > boxWidth + .5 ? w * math.max(.85, boxWidth / w) : w;
+  }
+
+  static Widget _preview(TextObjectEdit ed, SourceTextStyle st, double boxWidth, double k, String text) {
+    final style = _previewStyle(ed, st, k);
     if (ed.fit == TextFit.wrap) {
       return SizedBox(
         width: boxWidth,
-        child: Text(text, style: style),
+        child: Text(
+          text,
+          style: style,
+          textAlign: switch (st.align) {
+            LineAlign.left => TextAlign.start,
+            LineAlign.center => TextAlign.center,
+            LineAlign.right => TextAlign.right,
+          },
+        ),
       );
     }
     if (ed.fit == TextFit.fit) {
-      final w = (TextPainter(
-        text: TextSpan(text: text, style: style),
-        textDirection: TextDirection.ltr,
-        maxLines: 1,
-      )..layout()).width;
+      final w = _naturalWidth(style, text);
       if (w > boxWidth + .5 && w > 0) {
         final s = math.max(.85, boxWidth / w); // the engine's floor (PdfiumPage.editText)
         return Text(text, softWrap: false, style: style.copyWith(fontSize: style.fontSize! * s));

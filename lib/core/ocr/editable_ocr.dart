@@ -198,36 +198,10 @@ List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
   final paras = <List<RecognizedLine>>[];
   for (final l in lines) {
     final prev = paras.isEmpty ? null : paras.last.last;
-    final same =
-        prev != null &&
-        prev.rtl == l.rtl &&
-        (l.size - prev.size).abs() <= .25 * math.max(l.size, prev.size) &&
-        l.box.top - prev.box.bottom <= prev.size * 1.0 &&
-        l.box.top >= prev.box.top + prev.box.height * .5 &&
-        math.min(l.box.right, prev.box.right) - math.max(l.box.left, prev.box.left) > .3 * math.min(l.box.width, prev.box.width);
+    final same = prev != null && prev.rtl == l.rtl && continuesParagraph(prev.box, prev.size, l.box, l.size);
     same ? paras.last.add(l) : paras.add([l]);
   }
-  LineAlign alignOf(List<RecognizedLine> para) {
-    final rtl = para.first.rtl;
-    if (para.length == 1) {
-      final b = para.first.box;
-      if ((b.center.dx - pageW / 2).abs() <= pageW * .03 && b.width < pageW * .75) return LineAlign.center;
-      if (!rtl && b.left > pageW * .5 && pageW - b.right < pageW * .15) return LineAlign.right;
-      return rtl ? LineAlign.right : LineAlign.left;
-    }
-    final tol = math.max(2.0, para.first.size * .6);
-    double spread(double Function(Rect) f) {
-      final v = para.map((l) => f(l.box));
-      return v.reduce(math.max) - v.reduce(math.min);
-    }
-
-    final left = spread((b) => b.left) <= tol, right = spread((b) => b.right) <= tol;
-    if (left && right) return rtl ? LineAlign.right : LineAlign.left; // justified: the start edge anchors
-    if (left) return LineAlign.left;
-    if (right) return LineAlign.right;
-    if (spread((b) => b.center.dx) <= tol) return LineAlign.center;
-    return rtl ? LineAlign.right : LineAlign.left;
-  }
+  LineAlign alignOf(List<RecognizedLine> para) => paragraphAlign([for (final l in para) l.box], para.first.size, pageW, rtl: para.first.rtl);
 
   return [
     for (final para in paras)

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/pdf.dart' show PdfPageFormat;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf_nova/core/design_system/design_system.dart';
+import 'package:pdf_nova/core/pdf/pdfium_edit.dart' show LineAlign, TextFit;
 import 'package:pdf_nova/features/pdf_editor/edit_items.dart';
 import 'package:pdf_nova/features/pdf_editor/page_edit_canvas.dart';
 import 'package:pdf_nova/l10n/generated/app_localizations.dart';
@@ -101,6 +102,36 @@ void main() {
     expect(e.delta.dy, greaterThan(40), reason: 'moved down with the finger');
     expect(covers(t), hasLength(1));
     expect(find.text('Ben Client'), findsOneWidget, reason: 'the line drawn once, at its new place');
+  });
+
+  testWidgets('a right-aligned / centred line keeps its edge in the preview; wrapped lines one paragraph pitch apart (#38)', (t) async {
+    const box = Rect.fromLTWH(300, 100, 40, 10);
+    for (final align in [LineAlign.right, LineAlign.center]) {
+      final st = const SourceTextStyle().withParagraph(align, null);
+      await pumpWith(
+        t,
+        TextObjectEdit(page: 0, index: 5, original: box, originalText: '100.00', style: st, text: '12,345.00 total', fit: TextFit.expand),
+        existing: [ExistingText(5, '100.00', box, st)],
+      );
+      final canvas = t.getRect(find.byType(PageEditCanvas));
+      final page = doc.pages[0];
+      final k = canvas.width / page.width;
+      final x0 = canvas.left;
+      final shown = t.getRect(find.text('12,345.00 total'));
+      expect(shown.width, greaterThan(box.width * k + 10), reason: 'longer than the original');
+      if (align == LineAlign.right) {
+        expect(shown.right, closeTo(x0 + box.right * k, 3), reason: 'grows to the left from the right edge');
+      } else {
+        expect(shown.center.dx, closeTo(x0 + box.center.dx * k, 3), reason: 'grows both ways from the centre');
+      }
+    }
+    final para = const SourceTextStyle(size: 12).withParagraph(LineAlign.left, 18);
+    await pumpWith(
+      t,
+      TextObjectEdit(page: 0, index: 5, original: box, originalText: 'Ben', style: para, text: 'Ben and a longer text', fit: TextFit.wrap),
+      existing: [ExistingText(5, 'Ben', box, para)],
+    );
+    expect(t.widget<Text>(find.text('Ben and a longer text')).style!.height, closeTo(18 / 12, 1e-9), reason: 'the paragraph pitch');
   });
 
   test('twins: the same words drawn again in the same place are one editable box and edited together', () {

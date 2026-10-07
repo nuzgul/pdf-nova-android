@@ -148,6 +148,38 @@ Future<TextMeasure> measureRecognized(String path, int page, RecognizedLine line
 
 enum LineAlign { left, center, right }
 
+/// Whether the line in [box] (view points, [size] points) continues the paragraph whose last line is [prev]: about
+/// the same size, at most a line below it and overlapping it horizontally. Recognised lines and existing text share it.
+bool continuesParagraph(Rect prev, double prevSize, Rect box, double size) =>
+    (size - prevSize).abs() <= .25 * math.max(size, prevSize) &&
+    box.top - prev.bottom <= prevSize * 1.0 &&
+    box.top >= prev.top + prev.height * .5 &&
+    math.min(box.right, prev.right) - math.max(box.left, prev.left) > .3 * math.min(box.width, prev.width);
+
+/// Alignment of a paragraph from its lines' [boxes] (view points, reading order) on a page [pageW] wide: the edge the
+/// lines share (justified text: the start edge), or for a lone line, centred on the page / pushed to the right margin.
+LineAlign paragraphAlign(List<Rect> boxes, double size, double pageW, {bool rtl = false}) {
+  final start = rtl ? LineAlign.right : LineAlign.left;
+  if (boxes.length == 1) {
+    final b = boxes.first;
+    if ((b.center.dx - pageW / 2).abs() <= pageW * .03 && b.width < pageW * .75) return LineAlign.center;
+    if (!rtl && b.left > pageW * .5 && pageW - b.right < pageW * .15) return LineAlign.right;
+    return start;
+  }
+  final tol = math.max(2.0, size * .6);
+  double spread(double Function(Rect) f) {
+    final v = boxes.map(f);
+    return v.reduce(math.max) - v.reduce(math.min);
+  }
+
+  final left = spread((b) => b.left) <= tol, right = spread((b) => b.right) <= tol;
+  if (left && right) return start;
+  if (left) return LineAlign.left;
+  if (right) return LineAlign.right;
+  if (spread((b) => b.center.dx) <= tol) return LineAlign.center;
+  return start;
+}
+
 /// One text line read by OCR from a page image, made editable (SPEC 15/16): where it is ([box], [baseline]; view
 /// points of the displayed page), how it looks as estimated from the scan ([size] in points, [bold], [serif], ink
 /// [argb]), the [paper] colour around it (the patch that covers it when edited), its [align]ment within its paragraph
@@ -936,12 +968,25 @@ class PdfiumPage {
   /// [fit] / [overrides] as documented on their types; [maxWidth] (page points) bounds wrapped lines, default the
   /// original box; [linePitch] (page points) is the wrap pitch, default 1.2 × the effective size. [members]: the other
   /// objects of a line drawn word by word (#41): the box is the whole line's, the new words go at [index]'s place and
-  /// the caller removes the members. Other objects never move. Returns [TextEdit.failed] when no face could write it.
-  TextEdit editText(int index, String newText, {TextFit fit = TextFit.expand, TextOverrides? overrides, double? maxWidth, double? linePitch, List<int> members = const []}) {
+  /// the caller removes the members; a line drawn glyph by glyph keeps its tracking ([_glyphRunSpacing]). [align]: the
+  /// original's alignment in its paragraph (detected by the editor, round 8 #38) — a right-aligned or centred line keeps
+  /// its right edge / centre instead of its start. Other objects never move. Returns [TextEdit.failed] when no face could
+  /// write it.
+  TextEdit editText(
+    int index,
+    String newText, {
+    TextFit fit = TextFit.expand,
+    TextOverrides? overrides,
+    double? maxWidth,
+    double? linePitch,
+    List<int> members = const [],
+    LineAlign align = LineAlign.left,
+  }) {
     final lib = _e._lib;
     final obj = lib.FPDFPage_GetObject(handle, index);
     if (obj == ffi.nullptr || lib.FPDFPageObj_GetType(obj) != pd.FPDF_PAGEOBJ_TEXT || newText.trim().isEmpty) return TextEdit.failed;
-    final (st, oldText, coverage) = _inspect(obj);
+    final (own, oldText, coverage) = _inspect(obj);
+    final st = members.isEmpty || own.hasSpacing ? own : (_glyphRunSpacing(own, [index, ...members]) ?? own);
     final ov = overrides ?? const TextOverrides();
     final bold = ov.bold ?? st.bold, italic = ov.italic ?? st.italic;
     final argb = ov.argb ?? st.fillArgb;
@@ -962,6 +1007,9 @@ class PdfiumPage {
             if (w > box.width + .5) _e._setMatrix(obj, m = _scaled(m, math.max(.85, box.width / w)));
           }
           if (argb != st.fillArgb) _e._fill(obj, argb);
+          _align([
+            [obj],
+          ], box, align);
           return TextEdit(false, face.resolution, _e._bounds(obj));
         }
         lib.FPDFText_SetText(obj, _e._wide(oldText)); // best effort: a broken object goes with the original once a fallback is appended
@@ -973,19 +1021,17 @@ class PdfiumPage {
         final w = _advance(face, st, newText) * sx * k;
         if (w > box.width + .5) m = _scaled(m, math.max(.85, box.width / w));
       }
-      final made = <pd.FPDF_PAGEOBJECT>[];
+      final perLine = <List<pd.FPDF_PAGEOBJECT>>[];
       for (final (n, line) in lines.indexed) {
         // Line n sits n pitches down the matrix's vertical direction.
         final lm = n == 0 || sy <= 0 ? m : Affine(m.a, m.b, m.c, m.d, m.e - n * pitch * m0.c / sy, m.f - n * pitch * m0.d / sy);
-        if (st.hasSpacing && !face.shape) {
-          made.addAll(_glyphObjects(face, st, line, lm, argb, obj));
-        } else {
-          made.add(_textObj(face, st, line, lm, argb, obj));
-        }
+        perLine.add(st.hasSpacing && !face.shape ? _glyphObjects(face, st, line, lm, argb, obj) : [_textObj(face, st, line, lm, argb, obj)]);
       }
+      final made = [for (final l in perLine) ...l];
       for (final o in made) {
         lib.FPDFPage_InsertObject(handle, o);
       }
+      _align(perLine, box, align);
       if (made.isNotEmpty && _verify(made, lines.join(), hide: obj, hideIndex: index)) {
         return TextEdit(true, face.resolution, made.map(_e._bounds).reduce((a, b) => a.expandToInclude(b)), lines: lines.length);
       }
@@ -1004,7 +1050,8 @@ class PdfiumPage {
     if (obj == ffi.nullptr || lib.FPDFPageObj_GetType(obj) != pd.FPDF_PAGEOBJ_TEXT) {
       return const TextMeasure(width: 0, height: 0, box: Rect.zero, resolution: FontResolution.failed, spaceRight: 0, spaceBelow: 0);
     }
-    final (st, _, coverage) = _inspect(obj);
+    final (own, _, coverage) = _inspect(obj);
+    final st = members.isEmpty || own.hasSpacing ? own : (_glyphRunSpacing(own, [index, ...members]) ?? own); // as [editText] writes it
     final ov = overrides ?? const TextOverrides();
     final bold = ov.bold ?? st.bold, italic = ov.italic ?? st.italic;
     final k = ov.size == null || st.effectiveSize <= 0 ? 1.0 : ov.size! / st.effectiveSize;
@@ -1176,6 +1223,45 @@ class PdfiumPage {
     }
   }
 
+  /// Shifts each line of a replacement so it keeps the original's [align]ment within [box] (page space): right edges
+  /// or centres meet along the displayed page's horizontal axis. Left alignment needs nothing (lines start at the origin).
+  void _align(List<List<pd.FPDF_PAGEOBJECT>> lines, Rect box, LineAlign align) {
+    if (align == LineAlign.left) return;
+    final want = rectToView(box);
+    for (final objs in lines.where((l) => l.isNotEmpty)) {
+      final got = rectToView(objs.map(_e._bounds).reduce((a, b) => a.expandToInclude(b)));
+      final dx = align == LineAlign.right ? want.right - got.right : want.center.dx - got.center.dx;
+      final a = fromView(0, 0), b = fromView(dx, 0);
+      for (final o in objs) {
+        _e._lib.FPDFPageObj_Transform(o, 1, 0, 0, 1, b.dx - a.dx, b.dy - a.dy);
+      }
+    }
+  }
+
+  /// The tracking of a line drawn one object per glyph ([indices], left to right: PDF NOVA's own letter-spaced
+  /// rewrites, some generators), which no single object can tell: [st] with the Tc its glyph origins show beyond the
+  /// advances (median gap) and the Tw that makes a word gap come out as drawn, page points. Null when the objects are
+  /// not single glyphs or the spacing is too small to matter ([PdfFontDescriptor.hasSpacing]).
+  PdfFontDescriptor? _glyphRunSpacing(PdfFontDescriptor st, List<int> indices) {
+    final sx = math.sqrt(st.a * st.a + st.b * st.b);
+    if (sx <= 0 || st.fontHandle == 0 || indices.length < 3) return null;
+    final byIndex = {for (final o in textObjects()) o.index: o};
+    final glyphs = [for (final i in indices) byIndex[i]].nonNulls.toList();
+    if (glyphs.length != indices.length || glyphs.any((o) => o.text.trim().runes.length != 1)) return null;
+    final ux = st.a / sx, uy = st.b / sx;
+    double along(PdfTextObject o) => o.style.baselineX * ux + o.style.baselineY * uy;
+    glyphs.sort((p, q) => along(p).compareTo(along(q)));
+    final font = pd.FPDF_FONT.fromAddress(st.fontHandle);
+    double advance(int rune) => _e._glyphWidth(font, rune, st.size) * sx;
+    final gaps = [for (var i = 1; i < glyphs.length; i++) along(glyphs[i]) - along(glyphs[i - 1]) - advance(glyphs[i - 1].text.trim().runes.first)];
+    double median(List<double> v) => (v..sort())[v.length ~/ 2];
+    final tc = median([...gaps]);
+    final words = [for (final g in gaps) if (g > tc + st.effectiveSize * .15) g];
+    final tw = words.isEmpty ? 0.0 : median(words) - 2 * tc - advance(32);
+    final spaced = st.withSpacing(tc, tw);
+    return spaced.hasSpacing ? spaced : null;
+  }
+
   static Affine _scaled(Affine m, double k) => k == 1 ? m : Affine(m.a * k, m.b * k, m.c * k, m.d * k, m.e, m.f);
 
   /// A new text object in [face] at [st]'s size, paint and render mode (copied from [like], else filled) with matrix [m].
@@ -1209,7 +1295,7 @@ class PdfiumPage {
   }
 
   /// Advance of [text] in [face] at [st]'s size, text-space units (× the matrix's horizontal scale = page points),
-  /// including the original's letter / word spacing when known.
+  /// including the original's letter / word spacing when known (between glyphs, not after the last one).
   double _advance(_Face face, PdfFontDescriptor st, String text) {
     final sx = math.sqrt(st.a * st.a + st.b * st.b);
     final tc = st.hasSpacing && sx > 0 ? st.charSpacing / sx : 0.0, tw = st.hasSpacing && sx > 0 ? st.wordSpacing / sx : 0.0;
@@ -1217,7 +1303,7 @@ class PdfiumPage {
     for (final r in (face.shape ? shapeArabic(text) : text).runes) {
       x += _e._glyphWidth(face.font, r, st.size) + tc + (r == 32 ? tw : 0);
     }
-    return x;
+    return x == 0 ? 0 : x - tc; // no letter spacing after the last glyph: Fit compares what is drawn with the box
   }
 
   /// Greedy word wrap of [text] to [maxAdvance] text-space units; explicit line breaks are kept.

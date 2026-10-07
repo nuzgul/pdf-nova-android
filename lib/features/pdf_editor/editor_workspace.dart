@@ -94,7 +94,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
     });
   }
 
-  Future<void> _loadExisting(String path, String? password) async {
+  Future<void> _loadExisting(String path, String? password, double pageWidth) async {
     _docPath = path;
     _password = password;
     if (_existing.containsKey(_page) || _loadingExisting) return;
@@ -103,9 +103,10 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
     try {
       final list = await readTextObjects(path, page, password: password);
       if (!mounted) return;
-      // Only visible text (a Searchable PDF's OCR layer leaves the page a scan), twins once, words joined into lines.
+      // Only visible text (a Searchable PDF's OCR layer leaves the page a scan), twins once, words joined into lines,
+      // each line's paragraph alignment and line distance.
       setState(
-        () => _existing[page] = [for (final o in editableTextUnits(list)) ExistingText(o.index, o.text, o.viewRect, o.style, members: o.members)],
+        () => _existing[page] = [for (final o in editableTextUnits(list, pageWidth: pageWidth)) ExistingText(o.index, o.text, o.viewRect, o.style, members: o.members)],
       );
     } catch (e) {
       _existing[page] = const []; // no retry loop; the info bar then offers "Add text"
@@ -791,7 +792,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
         path: doc.path,
         password: password,
         builder: (context, pdf) {
-          if (_tool == CanvasTool.editText) WidgetsBinding.instance.addPostFrameCallback((_) => _loadExisting(doc.path, password));
+          if (_tool == CanvasTool.editText) WidgetsBinding.instance.addPostFrameCallback((_) => _loadExisting(doc.path, password, pdf.pages[_page].width));
           final focus = _focusItem;
           final focused = focus != null;
           final existing = _existing[_page];

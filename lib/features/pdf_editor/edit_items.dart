@@ -397,7 +397,18 @@ class WhiteoutItem extends EditItem {
 
 /// Style of a text object already in the PDF (read through PDFium), reused when its text is replaced.
 class SourceTextStyle {
-  const SourceTextStyle({this.size = 12, this.color = 0xFF000000, this.font = FontKind.sans, this.bold = false, this.italic = false, this.fontName = '', this.source, this.baseline});
+  const SourceTextStyle({
+    this.size = 12,
+    this.color = 0xFF000000,
+    this.font = FontKind.sans,
+    this.bold = false,
+    this.italic = false,
+    this.fontName = '',
+    this.source,
+    this.baseline,
+    this.align = LineAlign.left,
+    this.linePitch,
+  });
   final double size; // effective size in points (font size × matrix scale)
   final int color;
   final FontKind font;
@@ -411,6 +422,14 @@ class SourceTextStyle {
   /// Everything PDFium reported about the object (SPEC §24): normalised family, weight, slant, embedding, letter / word
   /// spacing, matrix, baseline … for the inspector; null for styles made by hand.
   final PdfFontDescriptor? source;
+
+  /// The line's alignment in its paragraph and the paragraph's baseline distance (view points; null for a lone line),
+  /// found by [withParagraphStyle]: a replacement keeps them (round 8 #38).
+  final LineAlign align;
+  final double? linePitch;
+
+  SourceTextStyle withParagraph(LineAlign align, double? linePitch) =>
+      SourceTextStyle(size: size, color: color, font: font, bold: bold, italic: italic, fontName: fontName, source: source, baseline: baseline, align: align, linePitch: linePitch);
 
   /// Normalised family ("Arial", "Times New Roman", "Calibri" …), the raw name when nothing better is known.
   String get family => source?.family ?? fontName;
@@ -872,7 +891,21 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
   final latinBold = (await rootBundle.load('assets/fonts/Inter-Bold.ttf')).buffer.asUint8List();
   final arabic = (await rootBundle.load('assets/fonts/NotoNaskhArabic-Regular.ttf')).buffer.asUint8List();
   final objectEdits = [
-    for (final e in items.whereType<TextObjectEdit>()) (page: e.page, index: e.index, members: e.members, delta: e.delta, text: e.text, delete: e.deleted, fit: e.fit, ov: e.overrides, ocr: e.ocr),
+    for (final e in items.whereType<TextObjectEdit>())
+      (
+        page: e.page,
+        index: e.index,
+        members: e.members,
+        delta: e.delta,
+        text: e.text,
+        delete: e.deleted,
+        fit: e.fit,
+        ov: e.overrides,
+        ocr: e.ocr,
+        align: e.style.align,
+        // The paragraph's line distance, grown or shrunk with a size override.
+        pitch: e.style.linePitch == null || e.style.size <= 0 ? null : e.style.linePitch! * (e.overrides.size ?? e.style.size) / e.style.size,
+      ),
   ];
   final newItems = items.where((i) => i is! TextObjectEdit).toList();
   final pages = {...newItems.map((i) => i.page), ...objectEdits.map((e) => e.page)};
@@ -914,7 +947,7 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
           if (o.text == null) continue;
           // The new words are written at the lead's place in its style; every other object of the line (and every
           // twin) goes, the lead too when the words were appended as new objects.
-          final r = p.editText(o.index, o.text!, fit: o.fit, overrides: o.ov, members: o.members);
+          final r = p.editText(o.index, o.text!, fit: o.fit, overrides: o.ov, members: o.members, align: o.align, linePitch: o.pitch);
           if (r.ok) remove.addAll([...rest, if (r.appended) o.index]);
         }
         for (final i in remove.toList()..sort((a, b) => b.compareTo(a))) {
@@ -1051,10 +1084,40 @@ typedef TextObj = ({int index, String text, Rect viewRect, SourceTextStyle style
 typedef TextUnit = ({int index, List<int> members, String text, Rect viewRect, SourceTextStyle style});
 
 /// What Edit Text lists on a page: visible text only (the invisible OCR layer of a Searchable PDF is not what the reader
-/// sees), one box per set of twins ([withoutTextTwins]) and words / glyphs drawn separately joined into their line.
-List<TextUnit> editableTextUnits(List<TextObj> objs) => groupTextLines(
-  withoutTextTwins([for (final o in objs) if (o.style.source?.renderMode != 3) o], (o) => (index: o.index, text: o.text, bounds: o.viewRect)),
+/// sees), one box per set of twins ([withoutTextTwins]), words / glyphs drawn separately joined into their line, and
+/// each line's paragraph alignment and line distance ([withParagraphStyle]; [pageWidth]: the displayed page's, view points).
+List<TextUnit> editableTextUnits(List<TextObj> objs, {double? pageWidth}) => withParagraphStyle(
+  groupTextLines(
+    withoutTextTwins([for (final o in objs) if (o.style.source?.renderMode != 3) o], (o) => (index: o.index, text: o.text, bounds: o.viewRect)),
+  ),
+  pageWidth: pageWidth,
 );
+
+/// Each line's paragraph style (round 8 #38 / #39): lines running left to right that follow each other at most a line
+/// apart in about the same size, overlapping horizontally ([continuesParagraph]), are one paragraph; its alignment is the
+/// edge its lines share ([paragraphAlign], as for recognised lines; a lone line only with [pageWidth]: centred on the
+/// page or at the right margin) and its line pitch the median baseline distance. Other text stays left / unknown.
+List<TextUnit> withParagraphStyle(List<TextUnit> units, {double? pageWidth}) {
+  final lines = [for (final u in units) if (u.style.baseline != null) u]..sort((a, b) => a.viewRect.top.compareTo(b.viewRect.top));
+  final paras = <List<TextUnit>>[];
+  for (final u in lines) {
+    final para = paras.lastWhere((p) => continuesParagraph(p.last.viewRect, p.last.style.size, u.viewRect, u.style.size), orElse: () => <TextUnit>[]);
+    para.isEmpty ? paras.add([u]) : para.add(u);
+  }
+  final styles = <int, SourceTextStyle>{};
+  for (final p in paras) {
+    final align = p.length == 1 && pageWidth == null ? LineAlign.left : paragraphAlign([for (final u in p) u.viewRect], p.first.style.size, pageWidth ?? 0);
+    final steps = [for (var i = 1; i < p.length; i++) p[i].style.baseline!.dy - p[i - 1].style.baseline!.dy]..sort();
+    final pitch = steps.isEmpty ? null : steps[steps.length ~/ 2];
+    for (final u in p) {
+      styles[u.index] = u.style.withParagraph(align, pitch);
+    }
+  }
+  return [
+    for (final u in units)
+      if (styles[u.index] case final st?) (index: u.index, members: u.members, text: u.text, viewRect: u.viewRect, style: st) else u,
+  ];
+}
 
 final _whitespace = RegExp(r'\s'), _rtlText = RegExp('[֐-ࣿיִ-﷿ﹰ-﻿]');
 

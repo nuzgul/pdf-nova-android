@@ -9,7 +9,7 @@ Quick wins (done first because usage is nearly out):
 - [x] Q5 #42 Edit PDF duplicate text (investigate + fix + reopen test)
 
 P0 shared UX: [~] 1 canvas  [~] 2 fullscreen  [x] 3 floating navigator  [~] 4 hints  [x] 5 object controls  [~] 6 conditional Save
-P0 critical: [~] 7 style preservation  [x] 8 grouping  [x] 9 duplicate text (Q5)  [x] 10 Read Aloud (Q4)  [x] 11 true redaction
+P0 critical: [x] 7 style preservation  [x] 8 grouping  [x] 9 duplicate text (Q5)  [x] 10 Read Aloud (Q4)  [x] 11 true redaction
              [~] 12 scan quality/perf/background (#26/#27 done)
 P1: [x] Sign  [~] Scan review  [x] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [x] notification
@@ -123,3 +123,12 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   Vault / Add Date one text-only toggle line, page padding 16 -> 4 dp. Page height at 360 / 412 dp: Edit Text 492 -> 503 /
   566 -> 577 (+40 once the helper folds), Sign vault 452 -> 488 / 537 -> 571, Sign draw 214 -> 326 / 301 -> 460 (test font;
   real fonts keep the toggles on one line). edit_sign_layout_test 7/7 (fail on the old code); editor + sign suites 63/63.
+- #38/#39 style preservation, measured end to end (edit_style_e2e_test: a page drawn like real PDFs, read as the editor reads it,
+  edited through TextObjectEdit -> applyEdits, reopened with PDFium). Already kept: subset-name normalisation (ABCDEF+Arial-BoldMT
+  -> Arial bold), family / size / weight / slant / colour / baseline, rotation, Tz, native Tc / Tw. Gaps proven and fixed:
+  right-aligned / centred lines now keep their right edge / centre (alignment from the paragraph's shared edge, OCR's rule now
+  shared: continuesParagraph / paragraphAlign), Wrap uses the paragraph's own line pitch (was 1.2 em), a glyph-by-glyph line
+  keeps its tracking + word gap (inferred from the glyph origins; inspector measures it too), Fit no longer counts the spacing
+  after the last glyph (a spaced heading was shrunk 1.5 %); the canvas preview follows alignment / pitch / spacing. Tests:
+  edit_style_e2e_test (fails on the old engine), edit_text_preview_test +1, editor_e2e grouping updated (heading glyph by
+  glyph again); editor / sign / OCR suites 109/109. Limit: a lone line counts as centred / right-aligned by page position.
