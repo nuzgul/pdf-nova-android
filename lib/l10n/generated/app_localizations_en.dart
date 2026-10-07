@@ -10928,4 +10928,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickBarDenied => 'Allow notifications for PDF NOVA to show the quick actions.';
+
+  @override
+  String get errProNotVerified => 'PDF NOVA couldn\'t confirm your Pro plan with Google Play. Check your connection or restore your purchase, then try again.';
+
+  @override
+  String get premiumLapsedEnded => 'Your Pro plan has ended (expired, cancelled or refunded in Google Play). Your documents are untouched; ads and limits are back.';
+
+  @override
+  String get premiumLapsedUnconfirmed => 'Pro is paused: Google Play hasn\'t confirmed your plan for more than 14 days. Connect to the internet and reopen PDF NOVA, or restore your purchase.';
+
+  @override
+  String get premiumAwaitingPayment => 'Payment pending: Pro starts as soon as Google Play confirms it, even if you close the app.';
+
+  @override
+  String premiumOfflineGrace(String checked, String until) {
+    return 'Last confirmed by Google Play on $checked. Without a connection, Pro stays on until $until.';
+  }
 }

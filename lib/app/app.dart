@@ -9,6 +9,7 @@ import '../core/ads/monetization_coordinator.dart' show adsLog;
 import '../core/design_system/design_system.dart';
 import '../core/files/temporary_file_manager.dart';
 import '../core/auth/auth_service.dart';
+import '../core/billing/entitlement_service.dart' show Entitlement;
 import '../core/providers.dart';
 import '../core/services/platform_bridge.dart';
 import '../core/utilities/l10n_x.dart';
@@ -109,8 +110,10 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
   Future<void> _initAds() async {
     if (_adsStarted) return;
     _adsStarted = true;
-    // Wait for the cached entitlement (it loads asynchronously): a Pro user never sees the consent form or ads.
-    if (await ref.read(premiumProvider.future).catchError((_) => false)) {
+    // Wait for the cached entitlement (it loads asynchronously), then ask the one Pro gate (Play, account, QA flavor):
+    // a Pro user never sees the consent form or ads.
+    await ref.read(entitlementProvider.future).catchError((_) => Entitlement.free);
+    if (ref.read(isPremiumProvider)) {
       _adsStarted = false;
       return;
     }

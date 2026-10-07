@@ -19853,6 +19853,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allow notifications for PDF NOVA to show the quick actions.'**
   String get quickBarDenied;
+
+  /// No description provided for @errProNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF NOVA couldn\'t confirm your Pro plan with Google Play. Check your connection or restore your purchase, then try again.'**
+  String get errProNotVerified;
+
+  /// No description provided for @premiumLapsedEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Pro plan has ended (expired, cancelled or refunded in Google Play). Your documents are untouched; ads and limits are back.'**
+  String get premiumLapsedEnded;
+
+  /// No description provided for @premiumLapsedUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro is paused: Google Play hasn\'t confirmed your plan for more than 14 days. Connect to the internet and reopen PDF NOVA, or restore your purchase.'**
+  String get premiumLapsedUnconfirmed;
+
+  /// No description provided for @premiumAwaitingPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment pending: Pro starts as soon as Google Play confirms it, even if you close the app.'**
+  String get premiumAwaitingPayment;
+
+  /// No description provided for @premiumOfflineGrace.
+  ///
+  /// In en, this message translates to:
+  /// **'Last confirmed by Google Play on {checked}. Without a connection, Pro stays on until {until}.'**
+  String premiumOfflineGrace(String checked, String until);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

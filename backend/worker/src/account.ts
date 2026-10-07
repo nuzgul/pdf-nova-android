@@ -55,6 +55,38 @@ function entitlementOf(row: EntRow | null, nowMs: number) {
   return { pro: live, status: live ? 'verified' : row.status === 'verified' ? 'expired' : row.status, productId: row.product_id, expiresAt: row.expires_at, checkedAt: row.checked_at };
 }
 
+/** The app's Pro products (lib/core/config/app_config.dart). */
+const PRO_PRODUCTS = new Set(['pdf_nova_pro_monthly', 'pdf_nova_pro_yearly', 'pdf_nova_pro_lifetime']);
+// ponytail: per-isolate cache of Play's answer (10 min), so a study session asks Google once, not per request.
+const playAnswers = new Map<string, { pro: boolean; until: number }>();
+
+/** Pro for the backend's Pro-only AI tasks, decided here and never on the app's word: this device's Play purchase
+ *  (x-pdfnova-pro-product + x-pdfnova-pro-token, checked with the Play Developer API), else the signed-in account's
+ *  Play-verified entitlement (Authorization: Bearer <Firebase ID token>). */
+export async function proOf(req: Request, env: AccountEnv): Promise<boolean> {
+  const now = Date.now();
+  const productId = req.headers.get('x-pdfnova-pro-product') ?? '';
+  const token = req.headers.get('x-pdfnova-pro-token') ?? '';
+  if (PRO_PRODUCTS.has(productId) && token && token.length <= 4096 && env.PLAY_SERVICE_ACCOUNT_JSON && env.PLAY_PACKAGE_NAME) {
+    const key = `${productId} ${token}`;
+    let hit = playAnswers.get(key);
+    if (!hit || hit.until < now) {
+      const check = await verifyPlayPurchase(env.PLAY_SERVICE_ACCOUNT_JSON, env.PLAY_PACKAGE_NAME, productId, token);
+      hit = { pro: check.status === 'verified', until: Math.min(now + 600_000, check.expiresAt ?? Infinity) };
+      if (check.status !== 'error') {
+        if (playAnswers.size > 1000) playAnswers.clear();
+        playAnswers.set(key, hit);
+      }
+    }
+    if (hit.pro) return true;
+  }
+  if (!req.headers.has('authorization') || !env.VAULT_DB) return false;
+  const c = await claimsOf(req, env);
+  if (c instanceof Response) return false;
+  const row = await env.VAULT_DB.prepare('SELECT product_id, status, expires_at, checked_at FROM account_entitlements WHERE uid = ?').bind(c.uid).first<EntRow>();
+  return entitlementOf(row, now).pro;
+}
+
 export async function handleAccount(req: Request, env: AccountEnv, path: string): Promise<Response | null> {
   if (!path.startsWith('/v1/account/')) return null;
   const c = await claimsOf(req, env);

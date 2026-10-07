@@ -153,7 +153,7 @@ class _SignedIn extends ConsumerWidget {
     final l = context.l10n;
     final c = context.pc;
     final remote = ref.watch(accountSyncProvider);
-    final localPro = ref.watch(premiumProvider).value ?? false;
+    final localPro = ref.watch(entitlementProvider).value?.isPremium ?? false;
     final fromAccount = premium && !localPro && !AppConfig.qaPro && (remote.value?.serverPro ?? false);
     final name = user.displayName?.trim().isNotEmpty ?? false ? user.displayName!.trim() : (user.email ?? '');
     return Column(

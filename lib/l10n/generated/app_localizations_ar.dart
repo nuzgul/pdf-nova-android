@@ -11190,4 +11190,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quickBarDenied => 'اسمح بإشعارات PDF NOVA لعرض الإجراءات السريعة.';
+
+  @override
+  String get errProNotVerified => 'تعذّر على PDF NOVA تأكيد اشتراك Pro لدى Google Play. تحقّق من اتصالك أو استعِد عملية الشراء، ثم حاول مجددًا.';
+
+  @override
+  String get premiumLapsedEnded => 'انتهى اشتراك Pro (منتهي الصلاحية أو مُلغى أو مُسترد في Google Play). مستنداتك لم تُمس؛ وعادت الإعلانات والحدود.';
+
+  @override
+  String get premiumLapsedUnconfirmed => 'Pro متوقف مؤقتًا: لم يؤكد Google Play اشتراكك منذ أكثر من 14 يومًا. اتصل بالإنترنت وأعد فتح PDF NOVA، أو استعِد عملية الشراء.';
+
+  @override
+  String get premiumAwaitingPayment => 'الدفع قيد الانتظار: يبدأ Pro فور تأكيد Google Play له، حتى لو أغلقت التطبيق.';
+
+  @override
+  String premiumOfflineGrace(String checked, String until) {
+    return 'آخر تأكيد من Google Play في $checked. بدون اتصال، يبقى Pro مفعّلًا حتى $until.';
+  }
 }

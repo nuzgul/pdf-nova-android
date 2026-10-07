@@ -147,6 +147,15 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                   if (entitlement.isPremium)
                     _ProActiveCard(entitlement: entitlement)
                   else ...[
+                    // Pro turned off by Google Play's answer (or its silence beyond the offline grace).
+                    if (entitlement.lapse case final lapse?) ...[
+                      _Note(
+                        key: const Key('premium-lapsed'),
+                        icon: Icons.history_rounded,
+                        text: lapse == ProLapse.ended ? l.premiumLapsedEnded : l.premiumLapsedUnconfirmed,
+                      ),
+                      const SizedBox(height: PSpace.sm),
+                    ],
                     if (products.isLoading)
                       const Padding(
                         padding: EdgeInsets.all(PSpace.lg),
@@ -169,8 +178,11 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                       label: _flow == PurchaseFlowState.pending ? l.premiumProcessing : l.proGet,
                       loading: _flow == PurchaseFlowState.pending,
                       trailing: const Icon(Icons.arrow_forward_rounded, color: Colors.white),
-                      onPressed: chosen?.product == null || _flow == PurchaseFlowState.pending ? null : () => ref.read(entitlementServiceProvider).buy(chosen!.product!),
+                      onPressed: chosen?.product == null || _flow == PurchaseFlowState.pending || _flow == PurchaseFlowState.awaitingPayment
+                          ? null
+                          : () => ref.read(entitlementServiceProvider).buy(chosen!.product!),
                     ),
+                    if (_flow == PurchaseFlowState.awaitingPayment) _Note(key: const Key('premium-awaiting-payment'), icon: Icons.hourglass_top_rounded, text: l.premiumAwaitingPayment),
                     if (_flow == PurchaseFlowState.failed || _flow == PurchaseFlowState.cancelled || _flow == PurchaseFlowState.nothingToRestore)
                       Padding(
                         padding: const EdgeInsets.only(top: PSpace.sm),
@@ -437,6 +449,16 @@ class _ProActiveCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(l.settingsPremiumActive, style: PType.bodyMd.copyWith(color: c.textSecondary)),
+          // Offline grace: say how long Pro lasts without a new answer from Google Play.
+          if (entitlement.verifiedAt case final at? when DateTime.now().difference(at) > const Duration(days: 1))
+            _Note(
+              key: const Key('premium-offline-grace'),
+              icon: Icons.cloud_off_rounded,
+              text: l.premiumOfflineGrace(
+                DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(at),
+                DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(at.add(EntitlementService.offlineGrace)),
+              ),
+            ),
           // Subscriptions are managed (cancelled, switched) in Google Play.
           if (plan == ProPlan.monthly || plan == ProPlan.yearly)
             Padding(
@@ -454,7 +476,7 @@ class _ProActiveCard extends StatelessWidget {
 }
 
 class _Note extends StatelessWidget {
-  const _Note({required this.icon, required this.text});
+  const _Note({super.key, required this.icon, required this.text});
   final IconData icon;
   final String text;
   @override

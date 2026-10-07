@@ -54,8 +54,11 @@ export async function verifyPlayPurchase(saJson: string, pkg: string, productId:
     const sub = await fetch(`${API}/${encodeURIComponent(pkg)}/purchases/subscriptionsv2/tokens/${encodeURIComponent(purchaseToken)}`, { headers: auth });
     if (sub.ok) {
       const s = (await sub.json()) as { subscriptionState?: string; lineItems?: { productId?: string; expiryTime?: string }[] };
-      const item = s.lineItems?.find((l) => l.productId === productId) ?? s.lineItems?.[0];
-      const expiresAt = item?.expiryTime ? Date.parse(item.expiryTime) : null;
+      // The token must be for the claimed product: a token of another subscription in the same app proves nothing.
+      const item = s.lineItems?.find((l) => l.productId === productId);
+      if (!item) return { status: 'rejected', expiresAt: null };
+      const expiresAt = item.expiryTime ? Date.parse(item.expiryTime) : null;
+      // CANCELED = auto-renew off but paid until expiry; refunds / revocations end as EXPIRED.
       const active = ['SUBSCRIPTION_STATE_ACTIVE', 'SUBSCRIPTION_STATE_IN_GRACE_PERIOD', 'SUBSCRIPTION_STATE_CANCELED'].includes(s.subscriptionState ?? '');
       return { status: active && (expiresAt == null || expiresAt > Date.now()) ? 'verified' : 'rejected', expiresAt };
     }

@@ -8,15 +8,27 @@ import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import '../config/app_config.dart';
 import '../database/database.dart';
 
-enum PurchaseFlowState { idle, pending, success, failed, cancelled, restored, nothingToRestore }
+/// [pending]: the Play purchase sheet is open (or a restore is running). [awaitingPayment]: Play accepted the order
+/// but the payment is not settled yet (slow card, cash): Pro starts when Play confirms it, even after a restart.
+enum PurchaseFlowState { idle, pending, awaitingPayment, success, failed, cancelled, restored, nothingToRestore }
 
 enum ProPlan { monthly, yearly, lifetime }
 
-/// The one Premium entitlement the whole app reads (ads, rewarded unlocks, operation limits, AI quota).
+/// Why a device that had Pro is Free now: Play no longer reports the plan (expired, cancelled, refunded, on hold), or
+/// Play could not be asked for longer than [EntitlementService.offlineGrace].
+enum ProLapse { ended, unconfirmed }
+
+/// The one Premium entitlement the whole app reads (ads, rewarded unlocks, operation limits, AI, Pro templates).
 class Entitlement {
-  const Entitlement(this.isPremium, [this.productId]);
+  const Entitlement(this.isPremium, [this.productId, this.verifiedAt, this.lapse]);
   final bool isPremium;
-  final String? productId; // which product grants it ('debug' = developer simulation in debug builds)
+
+  /// Pro: the product granting it ('debug' = developer simulation in debug builds). Free: the plan that lapsed, if any.
+  final String? productId;
+
+  /// When Google Play last confirmed the purchase (Pro from Play only).
+  final DateTime? verifiedAt;
+  final ProLapse? lapse;
 
   ProPlan? get plan => planOf(productId);
   static const free = Entitlement(false);
@@ -48,41 +60,66 @@ List<ProductDetails> basePlans(List<ProductDetails> all) {
   return out.values.toList();
 }
 
-/// Free vs Pro. Source of truth is Google Play; the PremiumState row is a cache so the app knows the state
-/// offline, re-checked with Play at every launch and resume ([refresh]) so an expired or refunded subscription
-/// turns Pro off again. Losing Pro only brings back ads and limits: documents are never touched.
+/// Free vs Pro. Source of truth is Google Play; the PremiumState row only caches Play's last answer so the app knows
+/// the state offline. It is re-checked with Play at every launch and resume ([refresh]): an expired, cancelled or
+/// refunded plan turns Pro off. The cache is never trusted on its own: a row Play did not confirm within
+/// [offlineGrace], a product id that is not a Pro product, or the developer simulation outside debug builds all
+/// read as Free (a locally edited database grants nothing). Losing Pro only brings back ads and limits.
 ///
-/// NOTE for production: purchase tokens should also be verified server-side (Play Developer API) before granting
-/// server resources. See docs/BILLING.md.
+/// Server resources (Ask PDF, AI Study) are additionally checked by the backend with the Play Developer API
+/// ([proofHeaders], backend/worker/src/play.ts). See docs/BILLING.md.
 class EntitlementService {
-  EntitlementService(this._db, {InAppPurchase? iap}) : _iapOverride = iap;
+  EntitlementService(this._db, {InAppPurchase? iap, DateTime Function()? now, bool allowDebug = kDebugMode})
+    : _iapOverride = iap,
+      _now = now ?? DateTime.now,
+      _allowDebug = allowDebug;
   final PdfNovaDatabase _db;
   final InAppPurchase? _iapOverride;
+  final DateTime Function() _now;
+  final bool _allowDebug;
   InAppPurchase get _iap => _iapOverride ?? InAppPurchase.instance;
+
+  /// How long Pro lasts on the cached answer while Google Play cannot be asked (offline, Play unavailable or failing).
+  static const offlineGrace = Duration(days: 14);
 
   StreamSubscription<List<PurchaseDetails>>? _sub;
   final _flow = StreamController<PurchaseFlowState>.broadcast();
   Stream<PurchaseFlowState> get flow => _flow.stream;
   bool _restoring = false;
   bool _restoredSomething = false;
+  ({String productId, String token})? _proof;
 
   Set<String> get productIds => [AppConfig.proMonthlyId, AppConfig.proYearlyId, AppConfig.proLifetimeId].where((e) => e.isNotEmpty).toSet();
   bool get configured => productIds.isNotEmpty;
 
-  Stream<Entitlement> watch() =>
-      (_db.select(_db.premiumState)..where((t) => t.id.equals(1))).watchSingleOrNull().map((r) => r == null || !r.isPremium ? Entitlement.free : Entitlement(true, r.productId));
+  /// The Play purchase behind Pro, for the backend to verify with Google (Pro-only AI). Empty without one.
+  Map<String, String> get proofHeaders => switch (_proof) {
+    (:final productId, :final token) => {'x-pdfnova-pro-product': productId, 'x-pdfnova-pro-token': token},
+    null => const {},
+  };
 
-  Stream<bool> watchPremium() => watch().map((e) => e.isPremium);
+  SimpleSelectStatement<$PremiumStateTable, PremiumStateData> get _query => _db.select(_db.premiumState)..where((t) => t.id.equals(1));
 
-  Future<Entitlement> read() async {
-    final r = await (_db.select(_db.premiumState)..where((t) => t.id.equals(1))).getSingleOrNull();
-    return r == null || !r.isPremium ? Entitlement.free : Entitlement(true, r.productId);
+  /// What a cached row is worth: see the class comment.
+  Entitlement _of(PremiumStateData? r) {
+    if (r == null) return Entitlement.free;
+    if (r.productId == 'debug') return r.isPremium && _allowDebug ? const Entitlement(true, 'debug') : Entitlement.free;
+    if (planOf(r.productId) == null) return Entitlement.free;
+    if (!r.isPremium) return Entitlement(false, r.productId, null, ProLapse.ended);
+    if (_now().difference(r.updatedAt) > offlineGrace) return Entitlement(false, r.productId, r.updatedAt, ProLapse.unconfirmed);
+    return Entitlement(true, r.productId, r.updatedAt);
   }
+
+  Stream<Entitlement> watch() => _query.watchSingleOrNull().map(_of);
+
+  Future<Entitlement> read() async => _of(await _query.getSingleOrNull());
 
   Future<bool> isPremium() async => (await read()).isPremium;
 
+  /// [value] true = Google Play confirmed [productId] now (restarts the offline grace); false = Free, [productId] =
+  /// the plan that ended.
   Future<void> _setPremium(bool value, {String? productId}) =>
-      _db.into(_db.premiumState).insertOnConflictUpdate(PremiumStateCompanion.insert(id: const Value(1), isPremium: value, productId: Value(productId), updatedAt: DateTime.now()));
+      _db.into(_db.premiumState).insertOnConflictUpdate(PremiumStateCompanion.insert(id: const Value(1), isPremium: value, productId: Value(productId), updatedAt: _now()));
 
   /// Listens to Play's purchase stream for the whole session (purchases can complete later, e.g. pending payments).
   Future<void> start() async {
@@ -93,30 +130,33 @@ class EntitlementService {
 
   /// Re-checks ownership with Google Play: active subscriptions (grace period included) and the lifetime product
   /// keep Pro; nothing owned turns it off. Unacknowledged purchases are acknowledged (Play refunds them after
-  /// 3 days otherwise). Offline, without Play, or on error the cached state is kept.
+  /// 3 days otherwise). Offline, without Play, or on error the cached state is kept, for [offlineGrace] at most.
   Future<void> refresh() async {
     if (defaultTargetPlatform != TargetPlatform.android || !configured || !await _iap.isAvailable()) return;
     final r = await _iap.getPlatformAddition<InAppPurchaseAndroidPlatformAddition>().queryPastPurchases();
     if (r.error != null) return;
-    final owned = <String>{};
+    final owned = <String, String>{};
     for (final p in r.pastPurchases) {
       if (!productIds.contains(p.productID) || (p.status != PurchaseStatus.purchased && p.status != PurchaseStatus.restored)) continue;
-      owned.add(p.productID);
+      owned[p.productID] = p.verificationData.serverVerificationData;
       if (p.pendingCompletePurchase) await _iap.completePurchase(p);
     }
-    await applyOwnership(owned);
+    await applyOwnership(owned.keys.toSet());
+    final best = bestProduct(owned.keys);
+    _proof = best == null ? null : (productId: best, token: owned[best]!);
   }
 
-  /// Sets Pro from the products Google Play says are owned right now (the strongest wins; none = Free).
+  /// Sets Pro from the products Google Play says are owned right now (the strongest wins; none = Free). Every
+  /// confirmation is recorded, so the offline grace counts from Play's last answer.
   @visibleForTesting
   Future<void> applyOwnership(Set<String> owned) async {
-    final current = await (_db.select(_db.premiumState)..where((t) => t.id.equals(1))).getSingleOrNull();
-    if (current?.productId == 'debug') return; // developer simulation (debug builds) is left alone
+    final current = await _query.getSingleOrNull();
+    if (current?.productId == 'debug' && _allowDebug) return; // developer simulation (debug builds) is left alone
     final best = bestProduct(owned);
     if (best != null) {
-      if (current?.isPremium != true || current?.productId != best) await _setPremium(true, productId: best);
+      await _setPremium(true, productId: best);
     } else if (current?.isPremium == true) {
-      await _setPremium(false);
+      await _setPremium(false, productId: planOf(current!.productId) == null ? null : current.productId);
     }
   }
 
@@ -155,19 +195,22 @@ class EntitlementService {
     });
   }
 
+  @visibleForTesting
+  Future<void> onPurchases(List<PurchaseDetails> list) => _onPurchases(list);
+
   Future<void> _onPurchases(List<PurchaseDetails> list) async {
     for (final p in list) {
       if (!productIds.contains(p.productID)) continue;
       switch (p.status) {
         case PurchaseStatus.pending:
-          _flow.add(PurchaseFlowState.pending); // e.g. cash payment: Pro starts when Play confirms it
-        case PurchaseStatus.purchased:
-          await _setPremium(true, productId: bestProduct([p.productID, (await read()).productId]));
-          _flow.add(PurchaseFlowState.success);
-        case PurchaseStatus.restored:
-          _restoredSomething = true;
-          await _setPremium(true, productId: bestProduct([p.productID, (await read()).productId]));
-          _flow.add(PurchaseFlowState.restored);
+          _flow.add(PurchaseFlowState.awaitingPayment); // e.g. cash payment: Pro starts when Play confirms it
+        case PurchaseStatus.purchased || PurchaseStatus.restored:
+          final current = await read();
+          final best = bestProduct([p.productID, if (current.isPremium) current.productId])!;
+          await _setPremium(true, productId: best);
+          if (best == p.productID) _proof = (productId: p.productID, token: p.verificationData.serverVerificationData);
+          if (p.status == PurchaseStatus.restored) _restoredSomething = true;
+          _flow.add(p.status == PurchaseStatus.restored ? PurchaseFlowState.restored : PurchaseFlowState.success);
         case PurchaseStatus.error:
           _flow.add(PurchaseFlowState.failed);
           unawaited(refresh().catchError((_) {})); // "already owned" and similar: Play knows best
@@ -178,9 +221,10 @@ class EntitlementService {
     }
   }
 
-  /// Debug builds only: lets QA exercise premium UI without a Play account. Compiled out of release logic.
+  /// Debug builds only: lets QA exercise premium UI without a Play account. A no-op (and such a row reads as Free)
+  /// in profile / release builds.
   Future<void> debugSetPremium(bool v) async {
-    if (!kDebugMode) return;
+    if (!_allowDebug) return;
     await _setPremium(v, productId: v ? 'debug' : null);
   }
 

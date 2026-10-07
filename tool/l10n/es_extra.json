@@ -2421,5 +2421,10 @@
  "proCellAiAds": "2 anuncios c/u",
  "settingsQuickBar": "Notificación de acciones rápidas",
  "settingsQuickBarSub": "Escanea, edita, firma o pregunta a la IA desde tus notificaciones",
- "quickBarDenied": "Permite las notificaciones de PDF NOVA para mostrar las acciones rápidas."
+ "quickBarDenied": "Permite las notificaciones de PDF NOVA para mostrar las acciones rápidas.",
+ "errProNotVerified": "PDF NOVA no pudo confirmar tu plan Pro con Google Play. Comprueba tu conexión o restaura tu compra y vuelve a intentarlo.",
+ "premiumLapsedEnded": "Tu plan Pro ha terminado (caducado, cancelado o reembolsado en Google Play). Tus documentos no se tocan; vuelven los anuncios y los límites.",
+ "premiumLapsedUnconfirmed": "Pro está en pausa: Google Play no ha confirmado tu plan desde hace más de 14 días. Conéctate a internet y vuelve a abrir PDF NOVA, o restaura tu compra.",
+ "premiumAwaitingPayment": "Pago pendiente: Pro empieza en cuanto Google Play lo confirme, aunque cierres la app.",
+ "premiumOfflineGrace": "Última confirmación de Google Play el {checked}. Sin conexión, Pro sigue activo hasta el {until}."
 }

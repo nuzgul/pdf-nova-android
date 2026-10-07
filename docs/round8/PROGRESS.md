@@ -13,7 +13,7 @@ P0 critical: [x] 7 style preservation  [x] 8 grouping  [x] 9 duplicate text (Q5)
              [~] 12 scan quality/perf/background (#26/#27 done)
 P1: [x] Sign  [~] Scan review  [x] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [x] notification
-Monetisation: [x] banner slots [~] 15 s + 3 docs [x] 2-ad AI gate [~] Pro (all AI, no ads; purchase/server check open)
+Monetisation: [x] banner slots [~] 15 s + 3 docs [x] 2-ad AI gate [x] Pro (#19)
 P2: [x] templates (#62) [ ] import [ ] object cleanup / AI scan
 QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] tool audit (TOOL_STATUS round 8 section) [~] report (batch 1)
 
@@ -133,3 +133,13 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   after the last glyph (a spaced heading was shrunk 1.5 %); the canvas preview follows alignment / pitch / spacing. Tests:
   edit_style_e2e_test (fails on the old engine), edit_text_preview_test +1, editor_e2e grouping updated (heading glyph by
   glyph again); editor / sign / OCR suites 109/109. Limit: a lone line counts as centred / right-aligned by page position.
+- #19 Pro entitlement: isPremiumProvider is the one gate (ads, rewarded unlocks, credits, AI, Pro templates); its Play
+  cache is never trusted alone (non-Pro product id, developer row outside debug, or no Play answer for 14 days = Free;
+  every refresh restarts the grace); purchase states complete on the Premium screen (Processing, payment pending, cancelled,
+  failed, nothing to restore, welcome, "Pro has ended", "Pro is paused", offline-grace note); the app sends this device's
+  Play token (else the account ID token) with AI calls and the Worker answers AI Study (study / study_assess) 402 unless
+  Google Play (play.ts, now product-checked) or the account's verified entitlement says Pro (account.ts proOf, 10 min cache);
+  Ask PDF stays app-gated (shares "ask" with free follow-ups). Owner: Worker secret PLAY_SERVICE_ACCOUNT_JSON + var
+  PLAY_PACKAGE_NAME (until then the server cannot ask Play). Tests: entitlement_state_test 11/11 (buy/pending/cancel/restore,
+  refund -> Free, offline grace, forged rows / debug switch cannot make isPremiumProvider true), premium_screen_test 7/7,
+  ai_provider_test 402, worker npm test 37/37 (+3: product mismatch, Play proof cached, account proof).
