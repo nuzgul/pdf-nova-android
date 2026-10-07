@@ -10,7 +10,7 @@ Quick wins (done first because usage is nearly out):
 
 P0 shared UX: [ ] 1 canvas  [~] 2 fullscreen  [ ] 3 floating navigator  [~] 4 hints  [ ] 5 object controls  [~] 6 conditional Save
 P0 critical: [ ] 7 style preservation  [ ] 8 grouping  [x] 9 duplicate text (Q5)  [x] 10 Read Aloud (Q4)  [x] 11 true redaction
-             [ ] 12 scan quality/perf/background
+             [~] 12 scan quality/perf/background (#26/#27 done)
 P1: [~] Sign  [~] Scan review  [~] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [x] notification
 Monetisation: [x] banner slots [~] 15 s + 3 docs [x] 2-ad AI gate [~] Pro (all AI, no ads; purchase/server check open)
@@ -72,3 +72,10 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
   the next app start; a non-exported receiver re-posts it after reboot (first unlock) / app update only while on. Tests
   quick_actions_notification_test 6/6, settings/screens suites 116/116. Device (Paperly_API35, debug QA): prompt only on toggle,
   notification drawn, Scan (warm) -> scanner, Sign -> picker, Edit PDF (cold start) -> picker -> Edit PDF, X removes, reboot re-posts.
+- #26/#27: pastel fills no longer bleached (_flatten: a crisp 6–30-level edge stops the paper growth); Auto/Document/Color = one
+  hue-keeping levels LUT from a measured black point (flare) instead of per-channel stretch/gamma (Color had red text, Document
+  crushed colours); text sharpening = luma-only clamped unsharp (no halo/fringe), on by default except Original/B&W, Adjust switch
+  real (disabled there, Reset = on). Lab page: Auto chroma ×1.00 Δluma −1.5, Document ×1.16/−13.5, Color ×1.30/−15.7, edges
+  ×1.16–1.34, rims ≤ 0.9 (old 2.0, fringes 23). ms 12 MP (median 5) before→after: auto 4195→3744, doc 3736→3676, color
+  4599→3577, gray 3488→3700, bw 3808→3776. scan_colour_test 3/3 + scan_adjust_test (fail on old code), benchmark colour gate
+  (colouredDocument ×1.15) 12/12, scanner suites 84/84.

@@ -97,13 +97,14 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
                   divisions: 30,
                   onChanged: (v) => up((e) => e.copyWith(contrast: v)),
                 ),
+                // On by default (round 8 #26); off and disabled where the filter is never sharpened (Original, B&W).
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(l.scanSharpen),
-                  value: e.sharpen,
-                  onChanged: (v) => up((e) => e.copyWith(sharpen: v)),
+                  value: e.sharpen && e.sharpenable,
+                  onChanged: e.sharpenable ? (v) => up((e) => e.copyWith(sharpen: v)) : null,
                 ),
-                TextButton(onPressed: () => up((e) => e.copyWith(brightness: 0, contrast: 1, sharpen: false)), child: Text(l.scanReset)),
+                TextButton(onPressed: () => up((e) => e.copyWith(brightness: 0, contrast: 1, sharpen: true)), child: Text(l.scanReset)),
               ],
             ),
             primary: PdfNovaPrimaryButton(label: l.commonDone, onPressed: () => Navigator.pop(ctx)),

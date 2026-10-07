@@ -8,22 +8,26 @@ import 'package:image/image.dart' as img;
 
 import 'edge_detect.dart';
 
-/// original: untouched · enhanced ("Auto"): illumination fixed, mild contrast, colours kept · document ("magic
-/// colour"): white paper, darker ink, colours kept · color: background gone, vivid colours · grayscale · bw:
-/// adaptive threshold. Every mode but original runs the illumination stage ([_flatten]); [ScanEdit.cleanup] sets
-/// its strength.
+/// Six distinct targets (round 8 #27; scan_colour_test measures each against the printed page):
+/// original: the photo as taken, warped only · enhanced ("Auto"): faithful: light evened out, paper white, black
+/// ink black again, colours at the page's own saturation and depth · document ("magic colour"): text first: paper
+/// pure white, neutral ink darker (gamma), colours kept with a light boost, pastel fills kept · color: colour
+/// first: paper white, vivid colours (1.3× saturation, more contrast), text stays neutral · grayscale: luminance
+/// only, levels stretched · bw: adaptive threshold. Every mode but original runs the illumination stage
+/// ([_flatten]); [ScanEdit.cleanup] sets its strength. Text sharpening ([_sharpenText]) is on by default for every
+/// mode but original and bw.
 enum ScanFilter { original, enhanced, document, color, grayscale, bw }
 
 /// Everything needed to (re)produce a processed page from its original photo. Plain data → isolate-safe.
 class ScanEdit {
-  const ScanEdit({this.quad = Quad.full, this.bend, this.turns = 0, this.filter = ScanFilter.enhanced, this.brightness = 0, this.contrast = 1, this.sharpen = false, this.cleanup = true});
+  const ScanEdit({this.quad = Quad.full, this.bend, this.turns = 0, this.filter = ScanFilter.enhanced, this.brightness = 0, this.contrast = 1, this.sharpen = true, this.cleanup = true});
   final Quad quad;
   final List<double>? bend; // curvature of the sides from edge detection ([coons]); null = straight
   final int turns; // clockwise quarter turns
   final ScanFilter filter;
   final double brightness; // -0.5..0.5
   final double contrast; // 0.5..2
-  final bool sharpen;
+  final bool sharpen; // text sharpening (default on); only where [sharpenable]
   final bool cleanup; // "Clean up": true = local shadow / uneven-light removal, false = global white balance only
 
   ScanEdit copyWith({Quad? quad, int? turns, ScanFilter? filter, double? brightness, double? contrast, bool? sharpen, bool? cleanup}) => ScanEdit(
@@ -39,6 +43,9 @@ class ScanEdit {
 
   /// The page outline from detection or the crop screen: corners plus the sides' curvature.
   ScanEdit withOutline(Quad q, List<double>? b) => ScanEdit(quad: q, bend: b, turns: turns, filter: filter, brightness: brightness, contrast: contrast, sharpen: sharpen, cleanup: cleanup);
+
+  /// Whether [filter] gets text sharpening at all (original: the photo as taken; bw: already binary).
+  bool get sharpenable => filter != ScanFilter.original && filter != ScanFilter.bw;
 
   String get cacheKey =>
       '${quad.toList().map((v) => v.toStringAsFixed(3)).join(',')}|${bend == null ? '-' : Object.hashAll(bend!)}|$turns|${filter.name}|${brightness.toStringAsFixed(2)}|${contrast.toStringAsFixed(2)}|$sharpen|$cleanup';
@@ -274,28 +281,33 @@ img.Image warpPage(Uint8List original, ScanEdit e, int maxLongEdge) {
   return im;
 }
 
-/// Illumination → filter → adjustments → sharpening on a warped page.
+/// Illumination → filter → adjustments → text sharpening on a warped page.
 img.Image _finish(img.Image im, ScanEdit e) {
   final noise = e.filter == ScanFilter.original ? null : _flatten(im, local: e.cleanup);
+  var amount = 0.0; // text sharpening
   switch (e.filter) {
     case ScanFilter.original:
       break;
     case ScanFilter.enhanced:
-      img.adjustColor(im, contrast: 1.1);
+      // Faithful: half the measured black lift is removed (the rest may be the ink's own grey).
+      _tone(im, black: _blackPoint(im) ~/ 2);
+      amount = .6;
     case ScanFilter.document:
-      _inkCurve(im, saturation: 1.3);
+      _tone(im, black: _blackPoint(im), saturation: 1.1, ink: true);
+      amount = 1;
     case ScanFilter.color:
-      _autoLevels(im);
-      img.adjustColor(im, saturation: 1.35, contrast: 1.08);
+      _tone(im, black: _blackPoint(im), saturation: 1.3, contrast: 1.12);
+      amount = .6;
     case ScanFilter.grayscale:
       im = img.grayscale(im);
       _autoLevels(im);
+      amount = 1;
     case ScanFilter.bw:
       im = img.grayscale(im);
       _adaptiveThreshold(im);
   }
   if (e.brightness != 0 || e.contrast != 1) img.adjustColor(im, brightness: 1 + e.brightness, contrast: e.contrast);
-  if (e.sharpen || e.filter == ScanFilter.enhanced || e.filter == ScanFilter.document) _unsharp(im, noise);
+  if (e.sharpen && e.sharpenable) _sharpenText(im, noise, amount);
   return im;
 }
 
@@ -712,10 +724,14 @@ _Noise _flatten(img.Image im, {required bool local}) {
     final m = queue[head], mx = m % cw, my = m ~/ cw;
     for (final nb in [if (mx > 0) m - 1, if (mx + 1 < cw) m + 1, if (my > 0) m - cw, if (my + 1 < chh) m + cw]) {
       if (reach[nb] != 0) continue;
-      // Smooth shading, or a drop spread over more than 7 px (a crisp edge measures 4 px with the 4-px span, a
-      // printed edge blurred by the optics ≈ max(4, blur) + 2, a penumbra ≥ 8).
+      // A drop spread over more than 7 px (a crisp edge measures 4 px with the 4-px span, a printed edge blurred by
+      // the optics ≈ max(4, blur) + 2, a penumbra ≥ 8), or smooth shading: a step ≤ 12 levels, unless it belongs to
+      // a crisp drop of 6–30 levels: the edge of a light printed fill. (Those used to pass in two partial cell
+      // steps: a pale green or pink box was taken for paper, its tint for a colour cast, and bleached white. The
+      // shoulders of a deep penumbra see a crisp slope next door too, but a drop of more than 30.)
       final step = braw[m] - braw[nb], drop = math.max(hi[m] - lo[m], hi[nb] - lo[nb]);
-      if (step <= 12 || math.max(edge[m], edge[nb]) * 7 < drop) {
+      final crisp = math.max(edge[m], edge[nb]) * 7 >= drop;
+      if (!crisp || (step <= 12 && (drop < 6 || drop > 30))) {
         reach[nb] = 1;
         queue[qn++] = nb;
       }
@@ -924,56 +940,117 @@ double _p95(Float32List v) {
   return s[((s.length - 1) * .95).floor()];
 }
 
-/// "Magic colour" tone curve, after background normalisation (paper ≈ 245): paper (≥ 236) → pure white; below that
-/// a gamma of 1.6 makes ink darker and never lighter, so faint pencil and light-grey text survive. Then colours
-/// are pushed away from grey by [saturation] (highlighter, stamps and logos stay vivid).
-void _inkCurve(img.Image im, {double saturation = 1}) {
-  final lut = Uint8List(256);
-  for (var v = 0; v < 256; v++) {
-    lut[v] = (math.pow((v / 236).clamp(0.0, 1.0), 1.6) * 255).round().clamp(0, 255);
-  }
+/// The flattened page's black (paper ≈ 245): veiling flare and the camera's tone curve lift black ink to 15–45,
+/// the washed-out look of a phone photo. The 5th percentile of the dark neutral pixels (luma < 128, channel spread
+/// < 24), at most 48; 0 when fewer than 0.1 % of the page are dark and neutral (no black ink to judge by: a page of
+/// colour only keeps its darkest colour).
+int _blackPoint(img.Image im) {
   final ch = im.numChannels.clamp(1, 3);
   final bytes = im.getBytes(order: ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb);
-  for (var i = 0; i < bytes.length; i++) {
-    bytes[i] = lut[bytes[i]];
-  }
-  if (ch == 3 && saturation != 1) {
-    for (var i = 0; i < bytes.length; i += 3) {
+  final hist = Int32List(128);
+  var n = 0;
+  for (var i = 0; i < bytes.length; i += ch) {
+    int l;
+    if (ch == 1) {
+      l = bytes[i];
+    } else {
       final r = bytes[i], g = bytes[i + 1], b = bytes[i + 2];
+      if (math.max(r, math.max(g, b)) - math.min(r, math.min(g, b)) >= 24) continue;
+      l = (r * 299 + g * 587 + b * 114) ~/ 1000;
+    }
+    if (l < 128) {
+      hist[l]++;
+      n++;
+    }
+  }
+  if (n < im.width * im.height * .001) return 0;
+  var acc = 0;
+  for (var v = 0; v < 128; v++) {
+    acc += hist[v];
+    if (acc >= n * .05) return math.min(v, 48);
+  }
+  return 0;
+}
+
+/// Tone and colour of the flattened page (paper ≈ 245) with every hue kept: levels [black, 245] → [0, 255] applied
+/// to all channels alike (a per-channel stretch turned black text red and blue violet), then per pixel the luma
+/// gets [contrast] about mid-grey and, with [ink], the "magic colour" ink curve for neutral pixels (paper ≥ 236
+/// flattened → pure white, gamma 1.6 below: ink darker, never lighter; faded out over a channel spread of 0–48, so pastel
+/// fills and colours keep their tone), and the chroma is scaled by [saturation] about that luma.
+void _tone(img.Image im, {required int black, double saturation = 1, double contrast = 1, bool ink = false}) {
+  final ch = im.numChannels.clamp(1, 3);
+  final bytes = im.getBytes(order: ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb);
+  final levels = Uint8List(256), inkLut = Float32List(256);
+  for (var v = 0; v < 256; v++) {
+    levels[v] = ((v - black) * 255 / (245 - black)).round().clamp(0, 255);
+    // 236 on the flattened scale (before the levels): ink is never lighter than with the curve alone.
+    inkLut[v] = math.pow((v * 245 / 255 / 236).clamp(0.0, 1.0), 1.6) * 255 - v.toDouble();
+  }
+  if (ch == 1) {
+    for (var i = 0; i < bytes.length; i++) {
+      final l = levels[bytes[i]];
+      bytes[i] = ((128 + (l - 128) * contrast) + (ink ? inkLut[l] : 0)).round().clamp(0, 255);
+    }
+  } else {
+    for (var i = 0; i < bytes.length; i += 3) {
+      final r = levels[bytes[i]], g = levels[bytes[i + 1]], b = levels[bytes[i + 2]];
       final l = (r * 299 + g * 587 + b * 114) / 1000;
-      bytes[i] = (l + (r - l) * saturation).round().clamp(0, 255);
-      bytes[i + 1] = (l + (g - l) * saturation).round().clamp(0, 255);
-      bytes[i + 2] = (l + (b - l) * saturation).round().clamp(0, 255);
+      var t = 128 + (l - 128) * contrast;
+      if (ink) {
+        final spread = math.max(r, math.max(g, b)) - math.min(r, math.min(g, b));
+        if (spread < 48) t += inkLut[l.round()] * (1 - spread / 48);
+      }
+      bytes[i] = (t + (r - l) * saturation).round().clamp(0, 255);
+      bytes[i + 1] = (t + (g - l) * saturation).round().clamp(0, 255);
+      bytes[i + 2] = (t + (b - l) * saturation).round().clamp(0, 255);
     }
   }
   _writeBack(im, bytes, ch);
 }
 
-/// Thresholded unsharp mask (3×3 box ≈ radius 1 px): a pixel moves by 0.6 × its difference from the local mean, only
-/// where that difference exceeds 8 levels, so paper noise and JPEG grain are not amplified. Where [_flatten] lifted
-/// the noise the amount drops (0.4 at gain > 1.5×, nothing at > 2.5×).
+/// Text sharpening without halos, grain or colour fringes, on the luma only (the same shift for every channel):
+/// each pixel moves away from its 5×5 mean by [amount] × the difference beyond a 4-level noise floor (soft coring:
+/// paper grain and JPEG noise stay as they are), then is held within its 3×3 neighbourhood's range. An edge gets
+/// steeper, but nothing overshoots the darkest or lightest pixel next to it: no light rim around text on a coloured
+/// or grey background, no dark rim around white text. Where [_flatten] lifted the noise the amount drops (0.6× at
+/// gain > 1.5×, nothing at > 2.5×).
 // ponytail: the amount follows the known gain, not a measured local σ; measure σ if real photos still show grain.
-void _unsharp(img.Image im, _Noise? noise) {
+void _sharpenText(img.Image im, _Noise? noise, double amount) {
   final w = im.width, h = im.height, ch = im.numChannels.clamp(1, 3);
-  if (w < 3 || h < 3) return;
+  if (w < 5 || h < 5) return;
   final bytes = im.getBytes(order: ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb);
-  final src = Uint8List.fromList(bytes), row = w * ch;
-  final hs = Uint16List(src.length); // horizontal 3-sums
-  for (var y = 0; y < h; y++) {
-    final r0 = y * row;
-    for (var i = r0 + ch; i < r0 + row - ch; i++) {
-      hs[i] = src[i - ch] + src[i] + src[i + ch];
+  final l = ch == 1 ? Uint8List.fromList(bytes) : Uint8List(w * h);
+  if (ch == 3) {
+    for (var p = 0; p < l.length; p++) {
+      l[p] = (bytes[p * 3] * 299 + bytes[p * 3 + 1] * 587 + bytes[p * 3 + 2] * 114) ~/ 1000;
     }
   }
-  const amount = [.6, .4, 0.0];
-  for (var y = 1; y < h - 1; y++) {
-    for (var x = 1; x < w - 1; x++) {
-      final a = noise == null ? .6 : amount[noise.at(x, y)];
+  // Horizontal 5-sums and 3-wide min / max.
+  final hs = Uint16List(w * h), lo = Uint8List(w * h), hi = Uint8List(w * h);
+  for (var y = 0; y < h; y++) {
+    final r = y * w;
+    for (var x = 2; x < w - 2; x++) {
+      final i = r + x, a = l[i - 1], b = l[i], c = l[i + 1];
+      hs[i] = l[i - 2] + a + b + c + l[i + 2];
+      lo[i] = math.min(a, math.min(b, c));
+      hi[i] = math.max(a, math.max(b, c));
+    }
+  }
+  final scale = [amount, amount * .6, 0.0];
+  for (var y = 2; y < h - 2; y++) {
+    for (var x = 2; x < w - 2; x++) {
+      final a = noise == null ? amount : scale[noise.at(x, y)];
       if (a == 0) continue;
-      for (var c = 0; c < ch; c++) {
-        final i = (y * w + x) * ch + c;
-        final d = src[i] - (hs[i - row] + hs[i] + hs[i + row]) / 9;
-        if (d.abs() > 8) bytes[i] = (src[i] + a * d).round().clamp(0, 255);
+      final i = y * w + x, v = l[i];
+      final d = v - (hs[i - 2 * w] + hs[i - w] + hs[i] + hs[i + w] + hs[i + 2 * w]) / 25;
+      final cored = d.abs() - 4;
+      if (cored <= 0) continue;
+      final lim = d > 0 ? math.max(hi[i - w], math.max(hi[i], hi[i + w])) : math.min(lo[i - w], math.min(lo[i], lo[i + w]));
+      final t = d > 0 ? math.min(v + a * cored, lim.toDouble()) : math.max(v - a * cored, lim.toDouble());
+      final delta = (t - v).round();
+      if (delta == 0) continue;
+      for (var c = i * ch; c < i * ch + ch; c++) {
+        bytes[c] = (bytes[c] + delta).clamp(0, 255);
       }
     }
   }

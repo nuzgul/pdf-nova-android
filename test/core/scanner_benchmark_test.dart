@@ -15,7 +15,7 @@ import 'package:pdf_nova/core/scanner/scan_processing.dart';
 import 'scanner_metrics.dart';
 import 'scanner_scenes.dart';
 
-const _header = 'scene                 | det | conf | err%  | noHint% | bg%   | p5  | ink | tri | asp% | ms';
+const _header = 'scene                 | det | conf | err%  | noHint% | bg%   | p5  | ink | col  | tri | asp% | ms';
 
 String _pad(Object v, int n, {bool right = false}) => right ? v.toString().padLeft(n) : v.toString().padRight(n);
 String _f(double? v, [int d = 1]) => v == null ? '-' : v.toStringAsFixed(d);
@@ -59,7 +59,7 @@ void main() {
         if (hintMoved < 1) failures.add('hinted detection returned the wrong hint itself (moved ${_f(hintMoved)} %)');
       }
     }
-    double? err, bg, asp;
+    double? err, bg, asp, col;
     int? p5, ink;
     var tri = <String>[];
     if (det == null) {
@@ -90,6 +90,13 @@ void main() {
         final c = inkContrast(m, mask: mask);
         ink = ink == null ? c.contrast : math.min(ink, c.contrast);
         if (c.contrast < 60) failures.add('${filter.name}: ink contrast ${c.contrast} < 60 (paper ${c.paper}, ink ${c.ink})');
+        // Colour pages: the colours keep their saturation and depth (round 8 #27: no washed-out or crushed colours).
+        final cf = filter == ScanFilter.bw || mask == null ? null : colourFidelity(m, out, mask);
+        if (cf != null) {
+          if (filter == ScanFilter.document) col = cf.chroma;
+          if (cf.chroma < .85 || cf.chroma > 1.35) failures.add('${filter.name}: colour saturation ×${_f(cf.chroma, 2)} of the page (0.85–1.35)');
+          if (cf.dLuma < -20 || cf.dLuma > 10) failures.add('${filter.name}: colours ${_f(cf.dLuma)} levels off the page\'s luma (−20..+10)');
+        }
         final t = darkCornerTriangles(out, map: m, mask: mask);
         if (t.isNotEmpty) {
           tri = {...tri, ...t}.toList();
@@ -100,7 +107,7 @@ void main() {
     final ms = sw.elapsedMilliseconds;
     final row =
         '${_pad(name, 21)} | ${_pad(det == null ? 'no' : 'yes', 3)} | ${_pad(det == null ? '-' : det.confidence.toStringAsFixed(2), 4)} | ${_pad(_f(err, 2), 5)} | '
-        '${_pad(s.wrongHint == null ? '=' : _f(plainErr, 2), 7)} | ${_pad(_f(bg, 2), 5)} | ${_pad(p5 ?? '-', 3)} | ${_pad(ink ?? '-', 3)} | ${_pad(tri.isEmpty ? '-' : tri.join(), 3)} | ${_pad(_f(asp), 4)} | $ms'
+        '${_pad(s.wrongHint == null ? '=' : _f(plainErr, 2), 7)} | ${_pad(_f(bg, 2), 5)} | ${_pad(p5 ?? '-', 3)} | ${_pad(ink ?? '-', 3)} | ${_pad(_f(col, 2), 4)} | ${_pad(tri.isEmpty ? '-' : tri.join(), 3)} | ${_pad(_f(asp), 4)} | $ms'
         '${failures.isEmpty ? '' : '   FAIL'}';
     rows.add(row);
     // ignore: avoid_print

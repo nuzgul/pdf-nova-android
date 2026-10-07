@@ -37,7 +37,7 @@ enum Inkness { paper, ink, other }
 /// stroke's neighbourhood for paper.
 class ContentMask {
   ContentMask(img.Image content) : width = content.width, height = content.height, _cls = Uint8List(content.width * content.height) {
-    final b = content.getBytes(order: img.ChannelOrder.rgb);
+    final b = _rgb = content.getBytes(order: img.ChannelOrder.rgb);
     for (var p = 0; p < _cls.length; p++) {
       final r = b[p * 3], g = b[p * 3 + 1], bl = b[p * 3 + 2];
       final luma = (r * 299 + g * 587 + bl * 114) ~/ 1000;
@@ -75,6 +75,25 @@ class ContentMask {
   final int width, height;
   final Uint8List _cls;
   late final Uint8List _clean;
+  late final Uint8List _rgb;
+
+  /// Coloured interior: channel spread ≥ 50 here and at every 3rd px within ±6 content px (off blurred edges).
+  late final Uint8List _colour = () {
+    int spread(int p) => math.max(_rgb[p * 3], math.max(_rgb[p * 3 + 1], _rgb[p * 3 + 2])) - math.min(_rgb[p * 3], math.min(_rgb[p * 3 + 1], _rgb[p * 3 + 2]));
+    final out = Uint8List(width * height);
+    for (var y = 0; y < height; y++) {
+      for (var x = 0; x < width; x++) {
+        var ok = true;
+        for (var dy = -6; dy <= 6 && ok; dy += 3) {
+          for (var dx = -6; dx <= 6 && ok; dx += 3) {
+            ok = spread((y + dy).clamp(0, height - 1) * width + (x + dx).clamp(0, width - 1)) >= 50;
+          }
+        }
+        out[y * width + x] = ok ? 1 : 0;
+      }
+    }
+    return out;
+  }();
 
   int _idx(double u, double v) => (v * (height - 1)).round().clamp(0, height - 1) * width + (u * (width - 1)).round().clamp(0, width - 1);
   Inkness at(double u, double v) => Inkness.values[_cls[_idx(u, v)]];
@@ -192,6 +211,31 @@ int _median(List<int> v) {
   if (paper.isEmpty || ink.isEmpty) return (paper: 0, ink: 0, contrast: 0);
   final pm = _median(paper), im = _median(ink);
   return (paper: pm, ink: im, contrast: pm - im);
+}
+
+/// Colour fidelity over the content's coloured areas ([ContentMask] coloured interior): mean output chroma (channel
+/// spread) ÷ mean printed chroma, and mean output luma − printed luma (> 0 = washed out, < 0 = darker). Null when the
+/// page has no colour.
+({double chroma, double dLuma})? colourFidelity(OutputMap m, img.Image out, ContentMask mask, {int step = 2}) {
+  final ob = out.getBytes(order: img.ChannelOrder.rgb);
+  double luma(Uint8List b, int o) => b[o] * .299 + b[o + 1] * .587 + b[o + 2] * .114;
+  double chroma(Uint8List b, int o) => (math.max(b[o], math.max(b[o + 1], b[o + 2])) - math.min(b[o], math.min(b[o + 1], b[o + 2]))).toDouble();
+  var n = 0;
+  var cIn = 0.0, cOut = 0.0, dl = 0.0;
+  for (var y = 0; y < m.h; y += step) {
+    for (var x = 0; x < m.w; x += step) {
+      final p = m.page(x, y);
+      if (!OutputMap.inside(p)) continue;
+      final i = mask._idx(p.x, p.y);
+      if (mask._colour[i] == 0) continue;
+      final o = (y * m.w + x) * 3;
+      n++;
+      cIn += chroma(mask._rgb, i * 3);
+      cOut += chroma(ob, o);
+      dl += luma(ob, o) - luma(mask._rgb, i * 3);
+    }
+  }
+  return n < 100 ? null : (chroma: cOut / cIn, dLuma: dl / n);
 }
 
 /// Corners of the output whose 3 % × 3 % block is darker than 0.6 × the paper level (median of the central 60 %):
