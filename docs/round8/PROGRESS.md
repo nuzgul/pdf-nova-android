@@ -11,7 +11,7 @@ Quick wins (done first because usage is nearly out):
 P0 shared UX: [ ] 1 canvas  [ ] 2 fullscreen  [ ] 3 floating navigator  [ ] 4 hints  [ ] 5 object controls  [ ] 6 conditional Save
 P0 critical: [ ] 7 style preservation  [ ] 8 grouping  [x] 9 duplicate text (Q5)  [x] 10 Read Aloud (Q4)  [x] 11 true redaction
              [ ] 12 scan quality/perf/background
-P1: [~] Sign  [~] Scan review  [~] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [ ] Files/Settings
+P1: [~] Sign  [~] Scan review  [~] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [ ] notification
 Monetisation: [ ] banner slots [ ] 15 s + 3 docs [ ] 2-ad AI gate [ ] Pro
 P2: [ ] templates [ ] import [ ] object cleanup / AI scan
@@ -43,3 +43,4 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
 - #52-53: PDF↔Office: no file yet = one centred "Choose / Upload PDF" / "Choose Word document" button (+ accepted formats line), the file card only once chosen. Tests round2/text_wrap/screens 27/27. Still: #54 separate Excel→PDF tool.
 - #13: top-bar wordmark 24 -> 30 dp (main tabs + Settings breadcrumb); main tabs drop the Home/Files/Tools subtitle (semantics label keeps it). top_bar_test updated, screens/phase4 green.
 - #14: Files empty state no longer has its own import button (it sat half under the nav); the floating Add document (above the nav) is the single add action. Files tests 19/19.
+- #20: Settings sections reordered: App & Theme, Document & Engine, Cloud & Sync, AI & Processing, Security, Membership, Support (settings_order_test; Settings tests 86/86). Still: trim options/descriptions to title + state + ≤1 line.

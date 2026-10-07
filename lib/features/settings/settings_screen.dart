@@ -128,203 +128,7 @@ class SettingsScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(PSpace.margin, 12, PSpace.margin, 140),
           children: [
-            // 1 · Membership card
-            _MembershipCard(premium: premium, credits: credits?.credits ?? AppConfig.freeCreditsOnInstall, docCount: docCount, exports: credits?.lifetimeExports ?? 0, offline: s.offlineMode),
-            gap,
-            // 2 · Cloud Storage & Sync
-            StitchSectionLabel(l.settingsSecCloud, trailing: l.settingsLocalFirst, trailingColor: c.tertiary, dot: true),
-            StitchCard(
-              children: [
-                StitchRow(
-                  icon: Icons.cloud_done_outlined,
-                  iconBackground: c.brandTint.withValues(alpha: .4),
-                  title: l.settingsCloudDrives,
-                  badge: StitchBadge(l.settingsDrivesConnected(drives.length), tone: StitchBadgeTone.neutral),
-                  trailing: IconButton(
-                    tooltip: l.cloudManage,
-                    icon: Icon(Icons.tune_rounded, color: c.brandStrong, size: 20),
-                    onPressed: () => context.push('/cloud'),
-                  ),
-                  below: Wrap(spacing: 6, runSpacing: 6, children: [for (final d in CloudDrive.mobile) StitchStatusChip(d.label, active: drives.containsKey(d))]),
-                ),
-                // The real state of this device's vault (set up, syncing, offline…); the screen sets it up and manages it.
-                ValueListenableBuilder<VaultStatus>(
-                  valueListenable: ref.read(vaultSyncProvider).status,
-                  builder: (context, vs, _) => StitchRow(
-                    key: const Key('vaultRow'),
-                    icon: Icons.cloud_sync_outlined,
-                    title: l.settingsVaultSync,
-                    badge: StitchBadge('E2EE', icon: Icons.lock_outline_rounded, tone: vs.enabled ? StitchBadgeTone.tertiary : StitchBadgeTone.neutral),
-                    subtitle: l.settingsVaultSyncSub,
-                    trailing: StitchValue(vaultPhaseLabel(l, vs.phase), color: vs.phase == VaultPhase.error || vs.phase == VaultPhase.removed ? c.error : null),
-                    onTap: () => context.push('/vault'),
-                    below: _UsageBar(
-                      label: library == null ? l.commonOnDevice : l.settingsLibraryUsage(formatBytes(library), storage == null ? '—' : formatBytes(storage.free)),
-                      percent: libraryShare,
-                    ),
-                  ),
-                ),
-                StitchRow(
-                  icon: Icons.folder_special_outlined,
-                  title: l.settingsSaveLocation,
-                  subtitle: l.settingsSaveLocationSub,
-                  trailing: StitchValue(saveLocationLabel(s) ?? l.settingsSaveLocationAppOnly, icon: Icons.unfold_more_rounded),
-                  onTap: () => showSaveLocationSheet(context, ref),
-                ),
-                const _StorageCleanerRow(),
-                StitchRow(
-                  icon: Icons.auto_delete_outlined,
-                  title: l.settingsAutoPurge,
-                  subtitle: l.settingsAutoPurgeSub,
-                  trailing: StitchToggle(
-                    value: s.autoPurgeTemp,
-                    semanticLabel: l.settingsAutoPurge,
-                    onChanged: (v) => ctl.update((s) => s.copyWith(autoPurgeTemp: v)),
-                  ),
-                ),
-              ],
-            ),
-            gap,
-            // 3 · Document Security & Biometrics
-            StitchSectionLabel(l.settingsSecSecurity, trailing: l.commonOnDevice, trailingIcon: Icons.shield_outlined, trailingColor: c.textSecondary),
-            StitchCard(
-              children: [
-                StitchRow(
-                  icon: Icons.fingerprint_rounded,
-                  title: l.settingsAppLock,
-                  subtitle: switch (lock) {
-                    LockSupport.deviceCredential => l.settingsAppLockCredential,
-                    LockSupport.notEnrolled => l.settingsAppLockNotEnrolled,
-                    LockSupport.unavailable => l.settingsAppLockUnavailable,
-                    _ => l.settingsAppLockSub,
-                  },
-                  trailing: StitchToggle(
-                    value: s.appLock && canLock,
-                    semanticLabel: l.settingsAppLock,
-                    onChanged: canLock
-                        ? (v) async {
-                            // Turning it on proves the unlock works first, so nobody locks themselves out.
-                            if (v && !await ref.read(appLockAuthProvider).authenticate(l.appLockReason)) return;
-                            ctl.update((s) => s.copyWith(appLock: v));
-                          }
-                        : null,
-                  ),
-                ),
-                StitchRow(
-                  icon: Icons.category_outlined,
-                  title: l.settingsSmartCategories,
-                  badge: StitchBadge(l.settingsLocalFirstBadge),
-                  subtitle: l.settingsSmartCategoriesSub,
-                  trailing: StitchToggle(
-                    value: s.smartCategories,
-                    semanticLabel: l.settingsSmartCategories,
-                    onChanged: (v) => ctl.update((s) => s.copyWith(smartCategories: v)),
-                  ),
-                ),
-                // Counts only certificates really imported on this device.
-                Consumer(
-                  builder: (context, ref, _) {
-                    final n = ref.watch(certificatesProvider).value?.length ?? 0;
-                    return StitchRow(
-                      key: const Key('certRow'),
-                      icon: Icons.verified_user_outlined,
-                      title: l.settingsCryptoSignatures,
-                      badge: StitchBadge('PAdES', tone: n > 0 ? StitchBadgeTone.tertiary : StitchBadgeTone.neutral),
-                      subtitle: l.toolCertSignSub,
-                      trailing: StitchValue(l.certCount(n)),
-                      onTap: () => context.push('/certificates'),
-                    );
-                  },
-                ),
-                if (adPrivacy && !premium)
-                  StitchRow(
-                    icon: Icons.privacy_tip_outlined,
-                    title: l.settingsAdPrivacy,
-                    subtitle: l.settingsAdPrivacySub,
-                    trailing: const StitchValue(''),
-                    onTap: () => ref.read(consentServiceProvider).showPrivacyOptions(),
-                  ),
-              ],
-            ),
-            gap,
-            // 4 · Document & Engine Preferences
-            StitchSectionLabel(l.settingsSecEngine, trailing: l.settingsOnDeviceOcr, trailingIcon: Icons.psychology_outlined, trailingColor: c.brandStrong),
-            StitchCard(
-              children: [
-                StitchRow(
-                  icon: Icons.description_outlined,
-                  title: l.settingsPageFormat,
-                  subtitle: l.settingsPageFormatSub,
-                  trailing: StitchValue(pageLabel(s.defaultPageFormat), icon: Icons.unfold_more_rounded),
-                  onTap: () => pick(l.settingsPageFormat, Icons.description_outlined, s.defaultPageFormat, [
-                    for (final f in DefaultPageFormat.values) (f, pageLabel(f)),
-                  ], (s, v) => s.copyWith(defaultPageFormat: v)),
-                ),
-                StitchRow(
-                  icon: Icons.high_quality_outlined,
-                  title: l.settingsScanQuality,
-                  subtitle: l.settingsScanQualitySub,
-                  trailing: StitchValue(scanLabel(s.scanQuality), icon: Icons.unfold_more_rounded),
-                  onTap: () => pick(l.settingsScanQuality, Icons.high_quality_outlined, s.scanQuality, [for (final q in ScanQuality.values) (q, scanLabel(q))], (s, v) => s.copyWith(scanQuality: v)),
-                ),
-                StitchRow(
-                  icon: Icons.crop_free_rounded,
-                  title: l.settingsAutoRectify,
-                  subtitle: l.settingsAutoRectifySub,
-                  trailing: StitchToggle(
-                    value: s.autoRectify,
-                    semanticLabel: l.settingsAutoRectify,
-                    onChanged: (v) => ctl.update((s) => s.copyWith(autoRectify: v)),
-                  ),
-                ),
-                StitchRow(
-                  icon: Icons.translate_rounded,
-                  title: l.settingsOcrLanguage,
-                  subtitle: l.settingsOcrLanguageSub,
-                  trailing: StitchValue(ocrLabel(s.ocrLanguage), icon: Icons.unfold_more_rounded),
-                  onTap: () => pick(l.settingsOcrLanguage, Icons.translate_rounded, s.ocrLanguage, [
-                    for (final lang in OcrLanguage.values) (lang.name, ocrLabel(lang.name)),
-                  ], (s, v) => s.copyWith(ocrLanguage: v)),
-                ),
-                StitchRow(
-                  icon: Icons.compress_rounded,
-                  title: l.settingsCompression,
-                  subtitle: l.settingsCompressionSub,
-                  trailing: StitchValue(compLabel(s.compression), icon: Icons.unfold_more_rounded),
-                  onTap: () => pick(l.settingsCompression, Icons.compress_rounded, s.compression, [for (final q in CompressionLevel.values) (q, compLabel(q))], (s, v) => s.copyWith(compression: v)),
-                ),
-                StitchRow(
-                  icon: Icons.chrome_reader_mode_outlined,
-                  title: l.settingsViewerMode,
-                  subtitle: l.settingsViewerModeSub,
-                  trailing: StitchValue(viewerLabel(s.viewerMode), icon: Icons.unfold_more_rounded),
-                  onTap: () =>
-                      pick(l.settingsViewerMode, Icons.chrome_reader_mode_outlined, s.viewerMode, [for (final m in ViewerMode.values) (m, viewerLabel(m))], (s, v) => s.copyWith(viewerMode: v)),
-                ),
-                StitchRow(
-                  icon: Icons.light_mode_outlined,
-                  title: l.settingsKeepAwake,
-                  subtitle: l.settingsKeepAwakeSub,
-                  trailing: StitchToggle(
-                    value: s.keepScreenAwake,
-                    semanticLabel: l.settingsKeepAwake,
-                    onChanged: (v) => ctl.update((s) => s.copyWith(keepScreenAwake: v)),
-                  ),
-                ),
-                StitchRow(
-                  icon: Icons.nightlight_outlined,
-                  title: l.settingsNightReading,
-                  subtitle: l.settingsNightReadingSub,
-                  trailing: StitchToggle(
-                    value: s.nightReading,
-                    semanticLabel: l.settingsNightReading,
-                    onChanged: (v) => ctl.update((s) => s.copyWith(nightReading: v)),
-                  ),
-                ),
-              ],
-            ),
-            gap,
-            // 5 · App Preferences & Theme
+            // 1 · App Preferences & Theme
             StitchSectionLabel(l.settingsSecApp, trailing: version?.name, trailingColor: c.textSecondary),
             StitchCard(
               children: [
@@ -408,7 +212,138 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
             gap,
-            // 6 · AI & Processing (existing AI settings, in the Stitch group style)
+            // 2 · Document & Engine Preferences
+            StitchSectionLabel(l.settingsSecEngine, trailing: l.settingsOnDeviceOcr, trailingIcon: Icons.psychology_outlined, trailingColor: c.brandStrong),
+            StitchCard(
+              children: [
+                StitchRow(
+                  icon: Icons.description_outlined,
+                  title: l.settingsPageFormat,
+                  subtitle: l.settingsPageFormatSub,
+                  trailing: StitchValue(pageLabel(s.defaultPageFormat), icon: Icons.unfold_more_rounded),
+                  onTap: () => pick(l.settingsPageFormat, Icons.description_outlined, s.defaultPageFormat, [
+                    for (final f in DefaultPageFormat.values) (f, pageLabel(f)),
+                  ], (s, v) => s.copyWith(defaultPageFormat: v)),
+                ),
+                StitchRow(
+                  icon: Icons.high_quality_outlined,
+                  title: l.settingsScanQuality,
+                  subtitle: l.settingsScanQualitySub,
+                  trailing: StitchValue(scanLabel(s.scanQuality), icon: Icons.unfold_more_rounded),
+                  onTap: () => pick(l.settingsScanQuality, Icons.high_quality_outlined, s.scanQuality, [for (final q in ScanQuality.values) (q, scanLabel(q))], (s, v) => s.copyWith(scanQuality: v)),
+                ),
+                StitchRow(
+                  icon: Icons.crop_free_rounded,
+                  title: l.settingsAutoRectify,
+                  subtitle: l.settingsAutoRectifySub,
+                  trailing: StitchToggle(
+                    value: s.autoRectify,
+                    semanticLabel: l.settingsAutoRectify,
+                    onChanged: (v) => ctl.update((s) => s.copyWith(autoRectify: v)),
+                  ),
+                ),
+                StitchRow(
+                  icon: Icons.translate_rounded,
+                  title: l.settingsOcrLanguage,
+                  subtitle: l.settingsOcrLanguageSub,
+                  trailing: StitchValue(ocrLabel(s.ocrLanguage), icon: Icons.unfold_more_rounded),
+                  onTap: () => pick(l.settingsOcrLanguage, Icons.translate_rounded, s.ocrLanguage, [
+                    for (final lang in OcrLanguage.values) (lang.name, ocrLabel(lang.name)),
+                  ], (s, v) => s.copyWith(ocrLanguage: v)),
+                ),
+                StitchRow(
+                  icon: Icons.compress_rounded,
+                  title: l.settingsCompression,
+                  subtitle: l.settingsCompressionSub,
+                  trailing: StitchValue(compLabel(s.compression), icon: Icons.unfold_more_rounded),
+                  onTap: () => pick(l.settingsCompression, Icons.compress_rounded, s.compression, [for (final q in CompressionLevel.values) (q, compLabel(q))], (s, v) => s.copyWith(compression: v)),
+                ),
+                StitchRow(
+                  icon: Icons.chrome_reader_mode_outlined,
+                  title: l.settingsViewerMode,
+                  subtitle: l.settingsViewerModeSub,
+                  trailing: StitchValue(viewerLabel(s.viewerMode), icon: Icons.unfold_more_rounded),
+                  onTap: () =>
+                      pick(l.settingsViewerMode, Icons.chrome_reader_mode_outlined, s.viewerMode, [for (final m in ViewerMode.values) (m, viewerLabel(m))], (s, v) => s.copyWith(viewerMode: v)),
+                ),
+                StitchRow(
+                  icon: Icons.light_mode_outlined,
+                  title: l.settingsKeepAwake,
+                  subtitle: l.settingsKeepAwakeSub,
+                  trailing: StitchToggle(
+                    value: s.keepScreenAwake,
+                    semanticLabel: l.settingsKeepAwake,
+                    onChanged: (v) => ctl.update((s) => s.copyWith(keepScreenAwake: v)),
+                  ),
+                ),
+                StitchRow(
+                  icon: Icons.nightlight_outlined,
+                  title: l.settingsNightReading,
+                  subtitle: l.settingsNightReadingSub,
+                  trailing: StitchToggle(
+                    value: s.nightReading,
+                    semanticLabel: l.settingsNightReading,
+                    onChanged: (v) => ctl.update((s) => s.copyWith(nightReading: v)),
+                  ),
+                ),
+              ],
+            ),
+            gap,
+            // 3 · Cloud Storage & Sync
+            StitchSectionLabel(l.settingsSecCloud, trailing: l.settingsLocalFirst, trailingColor: c.tertiary, dot: true),
+            StitchCard(
+              children: [
+                StitchRow(
+                  icon: Icons.cloud_done_outlined,
+                  iconBackground: c.brandTint.withValues(alpha: .4),
+                  title: l.settingsCloudDrives,
+                  badge: StitchBadge(l.settingsDrivesConnected(drives.length), tone: StitchBadgeTone.neutral),
+                  trailing: IconButton(
+                    tooltip: l.cloudManage,
+                    icon: Icon(Icons.tune_rounded, color: c.brandStrong, size: 20),
+                    onPressed: () => context.push('/cloud'),
+                  ),
+                  below: Wrap(spacing: 6, runSpacing: 6, children: [for (final d in CloudDrive.mobile) StitchStatusChip(d.label, active: drives.containsKey(d))]),
+                ),
+                // The real state of this device's vault (set up, syncing, offline…); the screen sets it up and manages it.
+                ValueListenableBuilder<VaultStatus>(
+                  valueListenable: ref.read(vaultSyncProvider).status,
+                  builder: (context, vs, _) => StitchRow(
+                    key: const Key('vaultRow'),
+                    icon: Icons.cloud_sync_outlined,
+                    title: l.settingsVaultSync,
+                    badge: StitchBadge('E2EE', icon: Icons.lock_outline_rounded, tone: vs.enabled ? StitchBadgeTone.tertiary : StitchBadgeTone.neutral),
+                    subtitle: l.settingsVaultSyncSub,
+                    trailing: StitchValue(vaultPhaseLabel(l, vs.phase), color: vs.phase == VaultPhase.error || vs.phase == VaultPhase.removed ? c.error : null),
+                    onTap: () => context.push('/vault'),
+                    below: _UsageBar(
+                      label: library == null ? l.commonOnDevice : l.settingsLibraryUsage(formatBytes(library), storage == null ? '—' : formatBytes(storage.free)),
+                      percent: libraryShare,
+                    ),
+                  ),
+                ),
+                StitchRow(
+                  icon: Icons.folder_special_outlined,
+                  title: l.settingsSaveLocation,
+                  subtitle: l.settingsSaveLocationSub,
+                  trailing: StitchValue(saveLocationLabel(s) ?? l.settingsSaveLocationAppOnly, icon: Icons.unfold_more_rounded),
+                  onTap: () => showSaveLocationSheet(context, ref),
+                ),
+                const _StorageCleanerRow(),
+                StitchRow(
+                  icon: Icons.auto_delete_outlined,
+                  title: l.settingsAutoPurge,
+                  subtitle: l.settingsAutoPurgeSub,
+                  trailing: StitchToggle(
+                    value: s.autoPurgeTemp,
+                    semanticLabel: l.settingsAutoPurge,
+                    onChanged: (v) => ctl.update((s) => s.copyWith(autoPurgeTemp: v)),
+                  ),
+                ),
+              ],
+            ),
+            gap,
+            // 4 · AI & Processing (existing AI settings, in the Stitch group style)
             StitchSectionLabel(l.settingsAiFeatures, trailing: aiStatusLabel(l), trailingIcon: Icons.auto_awesome, trailingColor: c.brandStrong),
             StitchCard(
               children: [
@@ -441,6 +376,71 @@ class SettingsScreen extends ConsumerWidget {
                 if (s.aiConsent) StitchRow(icon: Icons.restart_alt_rounded, title: l.settingsAiConsentReset, onTap: () => ctl.update((s) => s.copyWith(aiConsent: false))),
               ],
             ),
+            gap,
+            // 5 · Document Security & Biometrics
+            StitchSectionLabel(l.settingsSecSecurity, trailing: l.commonOnDevice, trailingIcon: Icons.shield_outlined, trailingColor: c.textSecondary),
+            StitchCard(
+              children: [
+                StitchRow(
+                  icon: Icons.fingerprint_rounded,
+                  title: l.settingsAppLock,
+                  subtitle: switch (lock) {
+                    LockSupport.deviceCredential => l.settingsAppLockCredential,
+                    LockSupport.notEnrolled => l.settingsAppLockNotEnrolled,
+                    LockSupport.unavailable => l.settingsAppLockUnavailable,
+                    _ => l.settingsAppLockSub,
+                  },
+                  trailing: StitchToggle(
+                    value: s.appLock && canLock,
+                    semanticLabel: l.settingsAppLock,
+                    onChanged: canLock
+                        ? (v) async {
+                            // Turning it on proves the unlock works first, so nobody locks themselves out.
+                            if (v && !await ref.read(appLockAuthProvider).authenticate(l.appLockReason)) return;
+                            ctl.update((s) => s.copyWith(appLock: v));
+                          }
+                        : null,
+                  ),
+                ),
+                StitchRow(
+                  icon: Icons.category_outlined,
+                  title: l.settingsSmartCategories,
+                  badge: StitchBadge(l.settingsLocalFirstBadge),
+                  subtitle: l.settingsSmartCategoriesSub,
+                  trailing: StitchToggle(
+                    value: s.smartCategories,
+                    semanticLabel: l.settingsSmartCategories,
+                    onChanged: (v) => ctl.update((s) => s.copyWith(smartCategories: v)),
+                  ),
+                ),
+                // Counts only certificates really imported on this device.
+                Consumer(
+                  builder: (context, ref, _) {
+                    final n = ref.watch(certificatesProvider).value?.length ?? 0;
+                    return StitchRow(
+                      key: const Key('certRow'),
+                      icon: Icons.verified_user_outlined,
+                      title: l.settingsCryptoSignatures,
+                      badge: StitchBadge('PAdES', tone: n > 0 ? StitchBadgeTone.tertiary : StitchBadgeTone.neutral),
+                      subtitle: l.toolCertSignSub,
+                      trailing: StitchValue(l.certCount(n)),
+                      onTap: () => context.push('/certificates'),
+                    );
+                  },
+                ),
+                if (adPrivacy && !premium)
+                  StitchRow(
+                    icon: Icons.privacy_tip_outlined,
+                    title: l.settingsAdPrivacy,
+                    subtitle: l.settingsAdPrivacySub,
+                    trailing: const StitchValue(''),
+                    onTap: () => ref.read(consentServiceProvider).showPrivacyOptions(),
+                  ),
+              ],
+            ),
+            gap,
+            // 6 · Membership card
+            _MembershipCard(premium: premium, credits: credits?.credits ?? AppConfig.freeCreditsOnInstall, docCount: docCount, exports: credits?.lifetimeExports ?? 0, offline: s.offlineMode),
             gap,
             // 7 · Support & Trust
             StitchSectionLabel(l.settingsSecSupport),
