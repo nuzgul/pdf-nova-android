@@ -11,6 +11,7 @@ import '../../core/pdf/pdfium_edit.dart' show PathVerb, PathOp, RecognizedLine, 
 import '../../core/utilities/l10n_x.dart';
 import '../tools/workspace_ui.dart';
 import 'edit_items.dart';
+import 'object_controls.dart';
 
 enum CanvasTool { select, text, pen, highlighterPen, highlight, underline, strikeout, note, shape, whiteout, stamp, editText, erase }
 
@@ -240,8 +241,6 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
 
   double get _zoom => _vp.value.getMaxScaleOnAxis();
   double get _kv => _k * _zoom; // screen px per view point, zoom included
-  double get _touch => 22 / _kv; // handle hit radius in view points
-  double get _rotateGap => 30 / _kv;
 
   @override
   void initState() {
@@ -469,32 +468,27 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
     }
   }
 
-  /// Handle under [p] for the selected item, if any.
-  _Drag? _grabSelected(EditItem sel, Offset p) {
-    if (sel is ShapeItem && sel.isSegment) {
-      if ((p - sel.a).distance <= _touch) return _Drag(_DragKind.endA, p, sel);
-      if ((p - sel.b).distance <= _touch) return _Drag(_DragKind.endB, p, sel);
-    } else {
-      if (sel.canRotate && (p - rotateHandlePoint(sel.bounds, sel.rotation, _rotateGap)).distance <= _touch) return _Drag(_DragKind.rotate, p, sel);
-      final b = sel.bounds;
-      // The middle of the item always moves it: on a phone a small item's handle areas overlap its whole body.
-      final inMiddle = b.deflate(math.min(b.width, b.height) * .25).contains(rotateAround(p, b.center, -sel.rotation));
-      if (sel.canResize && !inMiddle) {
-        // The nearest handle wins (corners slightly preferred), never simply the first one in reach.
-        Handle? best;
-        var bestD = _touch;
-        for (final h in Handle.values) {
-          final d = (p - handlePoint(b, sel.rotation, h)).distance * (h.isCorner ? 1 : 1.15);
-          if (d <= bestD) {
-            best = h;
-            bestD = d;
-          }
-        }
-        if (best != null) return _Drag(_DragKind.resize, p, sel, handle: best);
-      }
-    }
-    if (sel is! MarkupItem && itemContains(sel, p, tolerance: 6 / _kv + 2)) return _Drag(_DragKind.move, p, sel);
-    return null;
+  /// Dragging the selected item's body moves it (its handles are [ObjectControls]'s).
+  _Drag? _grabSelected(EditItem sel, Offset p) => sel is! MarkupItem && itemContains(sel, p, tolerance: 6 / _kv + 2) ? _Drag(_DragKind.move, p, sel) : null;
+
+  /// A handle of [ObjectControls] starts a drag: absolute positions from then on ([_panUpdate]).
+  void _handleStart(EditItem sel, ObjectHandle h) {
+    _drag = switch (h) {
+      ObjectHandle.resize => _Drag(_DragKind.resize, Offset.zero, sel, handle: Handle.bottomRight),
+      ObjectHandle.stretch => _Drag(_DragKind.resize, Offset.zero, sel, handle: Handle.right),
+      ObjectHandle.rotate => _Drag(_DragKind.rotate, Offset.zero, sel),
+      ObjectHandle.endA => _Drag(_DragKind.endA, Offset.zero, sel),
+      ObjectHandle.endB => _Drag(_DragKind.endB, Offset.zero, sel),
+      ObjectHandle.delete => null,
+    };
+    if (_drag != null) _h.beginGesture();
+  }
+
+  /// The delete corner: the selected item (and the rest of a multi-selection) go in one undo step.
+  void _delete(EditItem sel) {
+    _h.removeAll({sel.id, ...widget.group});
+    widget.onSelect(null);
+    widget.onChanged();
   }
 
   /// Starts a drag at [p]: the selected object's handles/body, then the tool. False when the drag does nothing
@@ -783,13 +777,35 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
                       ),
                     ),
                   ),
+                  // The selected object's frame and handles, in screen space through the page transform (one size at
+                  // every zoom, same page coordinates).
+                  if (_selected case final sel?)
+                    Positioned.fill(
+                      child: AnimatedBuilder(
+                        animation: viewport,
+                        builder: (context, _) => ObjectControls(
+                          frame: sel.bounds,
+                          rotation: sel.rotation,
+                          segment: sel is ShapeItem && sel.isSegment ? (sel.a, sel.b) : null,
+                          toScreen: (v) => MatrixUtils.transformPoint(viewport.value, pageRect.topLeft + v * k),
+                          toDoc: _toPt,
+                          resize: sel.canResize,
+                          stretch: sel.canResize && sel.keepAspect,
+                          rotate: sel.canRotate,
+                          onDelete: () => _delete(sel),
+                          onStart: (h) => _handleStart(sel, h),
+                          onDrag: (_, p) => _panUpdate(p),
+                          onEnd: _panEnd,
+                        ),
+                      ),
+                    ),
                   if (widget.selectionBar case final bar? when _drag == null)
                     if (_selected case final sel? when sel is! ShapeItem || !sel.isSegment)
                       Positioned.fill(
                         child: AnimatedBuilder(
                           animation: viewport,
                           builder: (context, _) => CustomSingleChildLayout(
-                            delegate: _BelowObject(_onScreen(sel, k, pageRect.topLeft, viewport.value), above: sel.canRotate ? 40 : 10),
+                            delegate: _BelowObject(_onScreen(sel, k, pageRect.topLeft, viewport.value), above: sel.canRotate ? 56 : 40),
                             child: bar,
                           ),
                         ),
@@ -947,59 +963,14 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
     );
   }
 
+  /// Snap guides and the size label of the selected item, on the page (its frame and handles: [ObjectControls]).
   Widget _selectionChrome(EditItem i, double k, PdfNovaColors c) {
-    final z = _zoom; // handles keep their on-screen size when the page is zoomed
-    Widget dot(Offset view, {double size = 14, IconData? icon}) => Positioned(
-      left: view.dx * k - size / z / 2,
-      top: view.dy * k - size / z / 2,
-      width: size / z,
-      height: size / z,
-      child: IgnorePointer(
-        child: Container(
-          decoration: BoxDecoration(
-            color: icon == null ? Colors.white : c.brand,
-            shape: BoxShape.circle,
-            border: Border.all(color: c.brand, width: 2 / z),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .15), blurRadius: 3)],
-          ),
-          child: icon == null ? null : Icon(icon, size: size * .6 / z, color: Colors.white),
-        ),
-      ),
-    );
-
-    if (i is ShapeItem && i.isSegment) {
-      return Positioned.fill(
-        child: Stack(clipBehavior: Clip.none, children: [dot(i.a, size: 18), dot(i.b, size: 18)]),
-      );
-    }
+    final z = _zoom; // guides and labels keep their on-screen size when the page is zoomed
     final b = i.bounds;
-    final frame = Rect.fromLTRB(b.left * k - 3 / z, b.top * k - 3 / z, b.right * k + 3 / z, b.bottom * k + 3 / z);
     return Positioned.fill(
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Positioned.fromRect(
-            rect: frame,
-            child: IgnorePointer(
-              child: Transform.rotate(
-                angle: i.rotation * math.pi / 180,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border.all(color: c.brand, width: 1.5 / z),
-                    borderRadius: BorderRadius.circular(3 / z),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          if (i.canRotate) ...[
-            Positioned.fill(
-              child: IgnorePointer(child: CustomPaint(painter: _StemPainter(handlePoint(b, i.rotation, Handle.top) * k, rotateHandlePoint(b, i.rotation, _rotateGap) * k, c.brand, 1.5 / z))),
-            ),
-            dot(rotateHandlePoint(b, i.rotation, _rotateGap), size: 24, icon: Icons.rotate_right_rounded),
-          ],
-          if (i.canResize)
-            for (final h in Handle.values) dot(handlePoint(b, i.rotation, h), size: h.isCorner ? 16 : 12),
           if (_drag != null && _snapX) ...[
             Positioned(
               left: _page.width / 2 * k - .75 / z,
@@ -1161,23 +1132,6 @@ class _PicturePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_PicturePainter o) => o.image != image || !identical(o.item, item);
-}
-
-class _StemPainter extends CustomPainter {
-  _StemPainter(this.a, this.b, this.color, this.width);
-  final Offset a, b;
-  final Color color;
-  final double width;
-  @override
-  void paint(Canvas canvas, Size size) => canvas.drawLine(
-    a,
-    b,
-    Paint()
-      ..color = color
-      ..strokeWidth = width,
-  );
-  @override
-  bool shouldRepaint(_StemPainter o) => o.a != a || o.b != b || o.width != width;
 }
 
 Path pathFromOps(List<PathOp> ops, double k) {
@@ -1363,7 +1317,7 @@ class _BelowObject extends SingleChildLayoutDelegate {
   Offset getPositionForChild(Size size, Size child) {
     const m = 6.0;
     final x = (object.center.dx - child.width / 2).clamp(m, math.max(m, size.width - child.width - m)).toDouble();
-    double y = object.bottom + 12;
+    double y = object.bottom + 24; // clear of the resize corner's touch target
     if (y + child.height > size.height - m) y = object.top - above - child.height;
     return Offset(x, y.clamp(m, math.max(m, size.height - child.height - m)).toDouble());
   }

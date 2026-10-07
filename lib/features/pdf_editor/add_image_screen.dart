@@ -20,7 +20,7 @@ import 'editor_workspace.dart' show annotateColorName, colorSwatches;
 import 'page_edit_canvas.dart';
 
 /// Stitch "Add Image Studio" (design_reference/v2/add_image.png): the page with the picture (handles, size, centre
-/// snapping, rotate · crop · duplicate · delete under it, zoom), the picture card with Replace, opacity, corner
+/// snapping, rotate · crop · duplicate under it, delete on its X corner, zoom), the picture card with Replace, opacity, corner
 /// rounding, border, blend mode, arrangement and page alignment; "Discard" / "Flatten & embed image".
 class AddImageScreen extends ConsumerStatefulWidget {
   const AddImageScreen({super.key, required this.docId, this.pickOnOpen = true, this.imagePath});
@@ -210,14 +210,6 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
                         tooltip: l.organizeDuplicate,
                         icon: Icon(Icons.copy_rounded, color: c.textPrimary),
                         onPressed: () => setState(() => _selected = _history.duplicate(sel.id).id),
-                      ),
-                      IconButton(
-                        tooltip: l.commonDelete,
-                        icon: Icon(Icons.delete_outline_rounded, color: c.error),
-                        onPressed: () => setState(() {
-                          _history.remove(sel.id);
-                          _selected = null;
-                        }),
                       ),
                     ],
                   ),

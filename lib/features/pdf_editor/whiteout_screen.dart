@@ -184,7 +184,7 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
     return '$hex (${i < 0 ? l.woSampled : [l.coverWhite, l.coverPaper, l.coverGray, l.coverBlack][i]})';
   }
 
-  /// The selected mask's own controls, right under it on the page: Color · Copy · Delete.
+  /// The selected mask's own controls, right under it on the page: Color · Copy (delete: its X corner).
   Widget _selectionBar(EditItem sel, PdfDocument pdf) {
     final l = context.l10n;
     final c = context.pc;
@@ -263,16 +263,6 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
               ),
               gap(),
               item(Icon(Icons.copy_rounded, size: 18, color: c.textSecondary), l.commonCopy, onTap: () => setState(() => _selected = _history.duplicate(sel.id).id)),
-              gap(),
-              item(
-                Icon(Icons.delete_outline_rounded, size: 18, color: c.error),
-                l.commonDelete,
-                color: c.error,
-                onTap: () => setState(() {
-                  _history.remove(sel.id);
-                  _selected = null;
-                }),
-              ),
             ],
           ),
         ),

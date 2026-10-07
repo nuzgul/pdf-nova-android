@@ -180,7 +180,6 @@ class _SignScreenState extends ConsumerState<SignScreen> {
         builder: (context, pdf) {
           final pg = pdf.pages[_page];
           final pageSize = Size(pg.width, pg.height);
-          final selectedItem = _history.items.where((i) => i.id == _selected).firstOrNull;
           return ToolScaffold(
             focusable: true,
             toolId: 'sign',
@@ -240,7 +239,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                     doc: pdf,
                     pageIndex: _page,
                     history: _history,
-                    onChanged: () => setState(() {}),
+                    onChanged: () => setState(_afterRemove), // the X corner may remove the last signature
                     tool: CanvasTool.select,
                     style: const ToolStyle(),
                     selectedId: _selected,
@@ -248,30 +247,13 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                   ),
                 ),
               ),
-              pageBar: Row(
-                children: [
-                  Expanded(
-                    child: EditorPageBar(
-                      page: _page,
-                      count: pdf.pages.length,
-                      onPage: (v) => setState(() {
-                        _page = v;
-                        _selected = null;
-                      }),
-                    ),
-                  ),
-                  if (selectedItem != null)
-                    PdfNovaIconButton(
-                      icon: Icons.delete_outline_rounded,
-                      tooltip: l.commonDelete,
-                      color: c.error,
-                      onPressed: () => setState(() {
-                        _history.remove(selectedItem.id);
-                        _selected = null;
-                        _afterRemove();
-                      }),
-                    ),
-                ],
+              pageBar: EditorPageBar(
+                page: _page,
+                count: pdf.pages.length,
+                onPage: (v) => setState(() {
+                  _page = v;
+                  _selected = null;
+                }),
               ),
               full: _full(context, pageSize),
               compact: _compact(context, pageSize),

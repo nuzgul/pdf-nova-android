@@ -5,6 +5,7 @@ import 'package:pdf_nova/core/design_system/design_system.dart';
 import 'package:pdf_nova/features/pdf_editor/edit_items.dart' show Handle;
 import 'package:pdf_nova/features/pdf_tools/box_editor.dart';
 import 'package:pdf_nova/features/pdf_tools/page_boxes_screens.dart' show guessTarget;
+import 'package:pdf_nova/l10n/generated/app_localizations.dart';
 
 /// A 200 × 300 pt page shown at 2 px/pt, with editable boxes kept in the harness state.
 class _Harness extends StatefulWidget {
@@ -34,7 +35,7 @@ class _HarnessState extends State<_Harness> {
         onSelect: (id) => setState(() => selected = id),
         onCreate: (r) => setState(() => boxes['new${n++}'] = r),
         onUpdate: (id, r) => setState(() => boxes[id] = r),
-        actionsFor: (b) => [(icon: Icons.delete_outline, label: 'Delete', destructive: true, onTap: () => setState(() => boxes.remove(b.id)))],
+        onDelete: (id) => setState(() => boxes.remove(id)),
         words: widget.words,
         textActions: (areas, text, clear) => [
           (
@@ -54,6 +55,8 @@ class _HarnessState extends State<_Harness> {
 
 Widget _app(Widget child) => MaterialApp(
   theme: buildPdfNovaTheme(Brightness.light),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
   home: Scaffold(body: child),
 );
 
@@ -117,9 +120,10 @@ void main() {
     expect(st.boxes['a']!.height, closeTo(35, 1.5));
     expect(st.boxes['a']!.topLeft, r.topLeft, reason: 'the opposite corner stays put');
 
-    // Delete from the box's toolbar.
-    expect(find.text('Delete'), findsOneWidget);
-    await t.tap(find.text('Delete'));
+    // Delete from the box's X corner (no toolbar: nothing else to offer here).
+    expect(find.byKey(const Key('object-delete')), findsOneWidget);
+    expect(find.text('Delete'), findsNothing, reason: 'one delete control, not a second one in a toolbar');
+    await t.tapAt(at(st.boxes['a']!.right, st.boxes['a']!.top)); // the X sits on the top-right corner of the box
     await t.pump();
     expect(st.boxes.containsKey('a'), isFalse);
   });

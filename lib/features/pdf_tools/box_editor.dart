@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/pdf/table_extract.dart' show PositionedWord;
 import '../pdf_editor/edit_items.dart' show Handle, resizeFrame;
+import '../pdf_editor/object_controls.dart';
 import '../tools/workspace_ui.dart';
 
 /// A rectangle on a page: [rect] in page points as displayed (top-left origin).
@@ -64,8 +65,8 @@ int wordAt(List<PositionedWord> words, Offset p, {double slop = 10}) {
 
 enum _DragKind { draw, move, resize }
 
-/// One page with editable boxes. Drag on the page to draw a box; tap a box to select it; drag it to move it;
-/// drag its handles to resize it; the buttons next to it delete or edit it.
+/// One page with editable boxes. Drag on the page to draw a box; tap a box to select it; drag it to move it; the
+/// shared [ObjectControls] resize it (bottom-right corner) and delete it (X, [onDelete]); [actionsFor] adds buttons.
 /// With [words], long-press selects text (keep holding and slide to select more) and double-tap selects a word;
 /// a long-press on a picture ([images]) selects it. [textActions] then offers what to do with the selection.
 /// The page fits the available space (no outer scrolling), so a gesture always belongs to the page. Two fingers
@@ -82,6 +83,7 @@ class PageBoxEditor extends StatefulWidget {
     required this.onCreate,
     required this.onUpdate,
     this.actionsFor,
+    this.onDelete,
     this.words,
     this.images = const [],
     this.textActions,
@@ -99,6 +101,7 @@ class PageBoxEditor extends StatefulWidget {
   final ValueChanged<Rect> onCreate;
   final void Function(String id, Rect rect) onUpdate;
   final List<BoxAction> Function(EditableBox box)? actionsFor;
+  final ValueChanged<String>? onDelete; // the selected box's delete corner
   final List<PositionedWord>? words;
   final List<Rect> images;
   final List<BoxAction> Function(List<Rect> areas, String text, VoidCallback clear)? textActions;
@@ -193,37 +196,22 @@ class _PageBoxEditorState extends State<PageBoxEditor> {
 
   EditableBox? _boxAt(Offset p) => widget.boxes.reversed.where((b) => b.rect.inflate(math.max(3, 8 / _kz)).contains(p)).firstOrNull;
 
-  /// The handle under [p]: the nearest one within 24 dp. The middle of the box always means "move", so a box that
-  /// is small on screen (handle areas overlapping) can still be dragged.
-  Handle? _handleAt(Offset p) {
-    final s = _selected;
-    if (s == null) return null;
-    final r = s.rect;
-    if (r.deflate(math.min(r.width, r.height) * .25).contains(p)) return null;
-    Handle? best;
-    var bestD = 24 / _kz;
-    for (final h in Handle.values) {
-      final d = (r.center + Offset(h.x * r.width / 2, h.y * r.height / 2) - p).distance;
-      if (d <= bestD) {
-        best = h;
-        bestD = d;
-      }
-    }
-    return best;
-  }
+  /// The selected box's resize corner ([ObjectControls]) started a drag.
+  void _resizeStart(EditableBox box) => setState(() {
+    _clearText();
+    _kind = _DragKind.resize;
+    _handle = Handle.bottomRight;
+    _dragId = box.id;
+    _start = Offset.zero; // resize updates are absolute
+    _startRect = _live = box.rect;
+  });
 
   void _panStart(Offset p) {
-    final h = _handleAt(p);
-    final box = h == null ? _boxAt(p) : _selected;
+    final box = _boxAt(p);
     setState(() {
       _clearText();
       _start = p;
-      if (h != null) {
-        _kind = _DragKind.resize;
-        _handle = h;
-        _dragId = box!.id;
-        _startRect = _live = box.rect;
-      } else if (box != null) {
+      if (box != null) {
         _kind = _DragKind.move;
         _dragId = box.id;
         _startRect = _live = box.rect;
@@ -299,12 +287,14 @@ class _PageBoxEditorState extends State<PageBoxEditor> {
         Offset pt(Offset local) => MatrixUtils.transformPoint(Matrix4.inverted(_view.value), local) / k;
         Rect onScreen(Rect r) => MatrixUtils.transformRect(_view.value, r);
         final sel = _selected;
+        final actions = sel == null ? const <BoxAction>[] : widget.actionsFor?.call(sel) ?? const <BoxAction>[];
         final selRect = sel == null ? null : s(_rectOf(sel));
         final textAreas = _imageSel != null ? [_imageSel!] : lineRects(_selectedWords);
         final text = _selectedWords.map((w) => w.text).join(' ');
 
         Widget toolbar(Rect anchor, List<BoxAction> actions) {
-          final top = anchor.top - 56 >= 0 ? anchor.top - 56 : math.min(anchor.bottom + 8, size.height - 48);
+          // Clear of the delete / resize corners' touch targets (36 dp beyond the box).
+          final top = anchor.top - 84 >= 0 ? anchor.top - 84 : math.min(anchor.bottom + 36, size.height - 48);
           return Positioned(
             left: 0,
             right: 0,
@@ -422,20 +412,29 @@ class _PageBoxEditorState extends State<PageBoxEditor> {
                     ),
                   ),
                 ),
-                // Handles keep their size at every zoom.
-                if (selRect != null)
-                  // Zoomed in, handles of a box partly off the page area stay inside it.
-                  _view.value.getMaxScaleOnAxis() > 1.01
-                      ? Positioned.fill(
-                          child: ClipRect(
-                            child: Stack(clipBehavior: Clip.none, children: _handles(c, onScreen(selRect))),
-                          ),
-                        )
-                      : Positioned.fill(
-                          child: Stack(clipBehavior: Clip.none, children: _handles(c, onScreen(selRect))),
+                // The shared object controls, in screen space: one size at every zoom; zoomed in, those of a box
+                // partly off the page area stay inside it.
+                if (sel != null)
+                  Positioned.fill(
+                    child: AnimatedBuilder(
+                      animation: _view,
+                      builder: (context, _) => ClipRect(
+                        clipBehavior: _view.value.getMaxScaleOnAxis() > 1.01 ? Clip.hardEdge : Clip.none,
+                        child: ObjectControls(
+                          frame: _rectOf(sel),
+                          toScreen: (v) => MatrixUtils.transformPoint(_view.value, v * k),
+                          toDoc: pt,
+                          resize: true,
+                          onDelete: widget.onDelete == null ? null : () => widget.onDelete!(sel.id),
+                          onStart: (_) => _resizeStart(sel),
+                          onDrag: (_, p) => _panUpdate(p),
+                          onEnd: _panEnd,
                         ),
+                      ),
+                    ),
+                  ),
                 // Outside the page's gesture detector: taps on these never wait for a double-tap.
-                if (sel != null && _kind == null && widget.actionsFor != null) toolbar(onScreen(selRect!), widget.actionsFor!(sel)),
+                if (sel != null && _kind == null && actions.isNotEmpty) toolbar(onScreen(selRect!), actions),
                 if (_hasText && _kind == null && widget.textActions != null && textAreas.isNotEmpty)
                   toolbar(onScreen(s(textAreas.reduce((a, b) => a.expandToInclude(b)))), widget.textActions!(textAreas, text, () => setState(_clearText))),
                 Positioned.fill(child: PinchZoomHint(dismissed: _touched)),
@@ -478,23 +477,4 @@ class _PageBoxEditorState extends State<PageBoxEditor> {
       ),
     );
   }
-
-  List<Widget> _handles(PdfNovaColors c, Rect r) => [
-    for (final h in Handle.values)
-      Positioned(
-        left: r.center.dx + h.x * r.width / 2 - (h.isCorner ? 7 : 5),
-        top: r.center.dy + h.y * r.height / 2 - (h.isCorner ? 7 : 5),
-        child: IgnorePointer(
-          child: Container(
-            width: h.isCorner ? 14 : 10,
-            height: h.isCorner ? 14 : 10,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(color: c.brand, width: 2),
-            ),
-          ),
-        ),
-      ),
-  ];
 }

@@ -204,16 +204,11 @@ class _CreateFormScreenState extends ConsumerState<CreateFormScreen> with _PageD
                                 if (v != null && v.trim().isNotEmpty && mounted) setState(() => f.name = v.trim());
                               },
                             ),
-                            (
-                              icon: Icons.delete_outline_rounded,
-                              label: l.commonDelete,
-                              destructive: true,
-                              onTap: () => setState(() {
-                                _fields.removeWhere((f) => f.id == b.id);
-                                _selected = null;
-                              }),
-                            ),
                           ],
+                          onDelete: (id) => setState(() {
+                            _fields.removeWhere((f) => f.id == id);
+                            _selected = null;
+                          }),
                         ),
                 )),
                   // The page navigator floats over the page (owner, round 8 #3).
@@ -564,9 +559,9 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
                               }
                             },
                           ),
-                        (icon: Icons.delete_outline_rounded, label: l.commonDelete, destructive: true, onTap: () => _delete(b.id)),
                       ];
                     },
+                    onDelete: _delete,
                     textActions: (areas, text, clear) => [
                       if (text.isNotEmpty)
                         (

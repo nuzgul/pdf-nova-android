@@ -8,7 +8,7 @@ Quick wins (done first because usage is nearly out):
 - [x] Q4 #34 Read Aloud: OCR attaches text to the session (no save round trip)
 - [x] Q5 #42 Edit PDF duplicate text (investigate + fix + reopen test)
 
-P0 shared UX: [~] 1 canvas  [~] 2 fullscreen  [x] 3 floating navigator  [~] 4 hints  [ ] 5 object controls  [~] 6 conditional Save
+P0 shared UX: [~] 1 canvas  [~] 2 fullscreen  [x] 3 floating navigator  [~] 4 hints  [x] 5 object controls  [~] 6 conditional Save
 P0 critical: [~] 7 style preservation  [x] 8 grouping  [x] 9 duplicate text (Q5)  [x] 10 Read Aloud (Q4)  [x] 11 true redaction
              [~] 12 scan quality/perf/background (#26/#27 done)
 P1: [~] Sign  [~] Scan review  [x] HF/PageNumbers/Letterhead/Watermark  [~] PDF↔Office + Excel→PDF  [~] Files/Settings
@@ -106,3 +106,10 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   release_logs 1/1, app_lock 5/5; QA APK built. Open: recents check on a phone with the lock on (emulator keyguard PIN not typed),
   zip-bomb cap for OOXML, server rate limits / App Check (owner).
 - QA batch 1: flutter analyze clean; full flutter test 763 passed / 24 skipped (env-gated: live AI, Office visual QA, vault E2E) / 0 failed, no fix needed; QA APK (HANDOFF command + firebase_qa defines) -> dist/PDF-NOVA-1.0.0-qa-arm64.apk 91,133,513 B (com.pdfnova.app.qa 1.0.0-qa); TOOL_STATUS: round 8 section + stale rows (100 templates, SharePoint off mobile, security). No device E2E in this batch.
+- #6/#7 object controls: one shared ObjectControls (pdf_editor/object_controls.dart) on every selected object of Edit PDF, Annotate,
+  Add Image, Whiteout, Sign (PageEditCanvas: text, stamp, picture, signature, shapes, line/arrow ends, ink, whiteout, note, markup)
+  and Redact, Links, Form builder (PageBoxEditor): X delete top-right (the only delete; toolbar trash buttons removed), resize
+  bottom-right (text font follows, pictures keep proportions), rotate stem where it turns, stretch on pictures; the body moves
+  (a small object from its middle too). Placed in screen space through the page transform: one size at every zoom, 48 dp
+  targets. object_controls_test 7/7 (handles per type at 1x/2.5x; same gestures at 1x, 2.5x and landscape-while-zoomed give the
+  same page points; reopened: text baseline/angle/size, picture box, redaction black box); box_editor/round3/multiselect updated.

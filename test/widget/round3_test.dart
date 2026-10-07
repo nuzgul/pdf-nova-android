@@ -230,7 +230,7 @@ void main() {
     await closeScreen(t);
   });
 
-  testWidgets('Whiteout: Color · Copy · Delete sit right under the selected mask and follow it', (t) async {
+  testWidgets('Whiteout: Color · Copy sit right under the selected mask and follow it; its X corner deletes it', (t) async {
     late String id;
     await pumpScreen(
       t,
@@ -249,7 +249,7 @@ void main() {
     expect(bar, findsOneWidget, reason: 'the new mask is selected and shows its controls');
     expect(find.text('Color'), findsOneWidget);
     expect(find.text('Copy'), findsOneWidget);
-    expect(find.text('Delete'), findsOneWidget);
+    expect(find.byTooltip('Delete'), findsOneWidget, reason: 'delete is the mask\'s X corner');
     final first = t.getRect(bar);
     // Apply slides in with the first mask and the page area shrinks a little: measure the mask where it is now.
     final now = t.getRect(find.byType(PageEditCanvas));
@@ -269,11 +269,11 @@ void main() {
     await _idle(t, rounds: 4);
     expect(t.getRect(bar).top, closeTo(first.top + 120, 6));
 
-    // Copy and Delete act on the selected mask.
+    // Copy and the X act on the selected mask.
     await t.tap(find.text('Copy'));
     await _idle(t, rounds: 3);
     expect(find.textContaining('Active masks on page (2)', skipOffstage: false), findsOneWidget); // in the settings under the page
-    await t.tap(find.text('Delete'));
+    await t.tap(find.byTooltip('Delete'));
     await _idle(t, rounds: 3);
     expect(find.textContaining('Active masks on page (1)', skipOffstage: false), findsOneWidget); // in the settings under the page
     expect(bar, findsNothing, reason: 'nothing selected: no contextual controls');

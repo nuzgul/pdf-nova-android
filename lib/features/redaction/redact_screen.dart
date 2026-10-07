@@ -637,17 +637,10 @@ class _RedactScreenState extends State<RedactScreen> {
                                       _selected = m.id;
                                     }),
                                     onUpdate: (id, r) => setState(() => _marks.firstWhere((k) => k.id == id).rect = r),
-                                    actionsFor: (b) => [
-                                      (
-                                        icon: Icons.delete_outline_rounded,
-                                        label: l.commonDelete,
-                                        destructive: true,
-                                        onTap: () => setState(() {
-                                          _marks.removeWhere((k) => k.id == b.id);
-                                          _selected = null;
-                                        }),
-                                      ),
-                                    ],
+                                    onDelete: (id) => setState(() {
+                                      _marks.removeWhere((k) => k.id == id);
+                                      _selected = null;
+                                    }),
                                   ),
                                 ),
                               ),

@@ -399,7 +399,7 @@ extension _AnnotateLayout on _EditorWorkspaceState {
       );
     }
 
-    // Floating bar over the page for the selected mark: quick colours · note · delete (Stitch inverse pill).
+    // Floating bar over the page for the selected mark: quick colours · note (delete: the mark's X corner).
     final quick = sel == null ? null : _colorOf(sel);
     final floating = sel == null
         ? null
@@ -442,15 +442,6 @@ extension _AnnotateLayout on _EditorWorkspaceState {
                     icon: const Icon(Icons.add_comment_outlined, size: 18, color: Color(0xFFEEF0FF)),
                     onPressed: () => _noteOn(sel),
                   ),
-                IconButton(
-                  tooltip: l.commonDelete,
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFFCA5A5)),
-                  onPressed: () => _update(() {
-                    _history.remove(sel.id);
-                    _selected = null;
-                  }),
-                ),
               ],
             ),
           );
@@ -651,10 +642,6 @@ extension _AnnotateLayout on _EditorWorkspaceState {
                   onDuplicate: sel is MarkupItem ? null : () => _update(() => _selected = _history.duplicate(sel.id).id),
                   onForward: () => _update(() => _history.reorder(sel.id, 1)),
                   onBackward: () => _update(() => _history.reorder(sel.id, -1)),
-                  onDelete: () => _update(() {
-                    _history.remove(sel.id);
-                    _selected = null;
-                  }),
                 ),
               ),
             ),

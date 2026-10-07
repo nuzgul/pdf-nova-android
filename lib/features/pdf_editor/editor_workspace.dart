@@ -647,7 +647,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
     ),
   );
 
-  /// The compact toolbar under the page while an object is in focus; Delete stays in reach at the end.
+  /// The compact toolbar under the page while an object is in focus (delete: the object's X corner).
   Widget _focusBar(EditItem it) {
     final l = context.l10n;
     final c = context.pc;
@@ -759,17 +759,6 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
               ),
             ),
           ),
-          VerticalDivider(width: 1, indent: 14, endIndent: 14, color: c.divider),
-          btn(
-            Icons.delete_outline_rounded,
-            l.commonDelete,
-            () => setState(() {
-              _history.remove(it.id); // undo brings it back
-              _selected = null;
-            }),
-            color: c.error,
-          ),
-          const SizedBox(width: PSpace.xs),
         ],
       ),
     );
@@ -948,15 +937,10 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                     SelectionActions(
                       key: const Key('selectionActions'),
                       label: group.isEmpty ? l.editLongPressMore : l.commonFilesSelected(group.length + 1),
-                      // Several objects: they move together and are deleted together (one undo step).
+                      // Several objects: they move together and are deleted together by the X (one undo step).
                       onDuplicate: sel is MarkupItem || group.isNotEmpty ? null : () => setState(() => _selected = _history.duplicate(sel.id).id),
                       onForward: group.isNotEmpty ? null : () => setState(() => _history.reorder(sel.id, 1)),
                       onBackward: group.isNotEmpty ? null : () => setState(() => _history.reorder(sel.id, -1)),
-                      onDelete: () => setState(() {
-                        _history.removeAll({sel.id, ...group});
-                        _selected = null;
-                        _group.clear();
-                      }),
                     ),
                 ] else if (_tool != CanvasTool.editText && _tool != CanvasTool.select)
                   _StylePanel(tool: _tool, style: _style, onChange: (s) => setState(() => _style = s)),
@@ -1501,10 +1485,9 @@ class _ItemStylePanel extends StatelessWidget {
   }
 }
 
-/// Contextual actions for the selected object (editor, annotate, sign).
+/// Contextual actions for the selected object (editor, annotate). Delete is the object's own corner (ObjectControls).
 class SelectionActions extends StatelessWidget {
-  const SelectionActions({super.key, required this.onDelete, this.onDuplicate, this.onForward, this.onBackward, this.onRotate, this.label});
-  final VoidCallback onDelete;
+  const SelectionActions({super.key, this.onDuplicate, this.onForward, this.onBackward, this.onRotate, this.label});
   final VoidCallback? onDuplicate, onForward, onBackward, onRotate;
 
   /// Short text at the start of the bar (Edit PDF: how many objects are selected, or how to select more).
@@ -1535,7 +1518,6 @@ class SelectionActions extends StatelessWidget {
           if (onDuplicate != null) PdfNovaIconButton(icon: Icons.copy_rounded, tooltip: l.organizeDuplicate, onPressed: onDuplicate),
           if (onForward != null) PdfNovaIconButton(icon: Icons.flip_to_front_rounded, tooltip: l.editBringForward, onPressed: onForward),
           if (onBackward != null) PdfNovaIconButton(icon: Icons.flip_to_back_rounded, tooltip: l.editSendBackward, onPressed: onBackward),
-          PdfNovaIconButton(icon: Icons.delete_outline_rounded, tooltip: l.commonDelete, color: c.error, onPressed: onDelete),
         ],
       ),
     );

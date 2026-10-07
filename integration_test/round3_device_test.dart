@@ -191,7 +191,7 @@ void main() {
     await shot(t, 'whiteout_color_menu');
     await t.tap(find.textContaining('Black').last);
     await settle(t, 800);
-    await t.tap(find.text('Delete'));
+    await t.tap(find.byTooltip('Delete')); // the mask's X corner (round 8 #6)
     await settle(t, 600);
     expect(bar, findsNothing);
     router.pop();
