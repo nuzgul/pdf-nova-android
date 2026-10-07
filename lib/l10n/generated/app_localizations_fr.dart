@@ -10927,4 +10927,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get redactConfirmAction => 'Caviarder définitivement';
+
+  @override
+  String get signNotDigitalShort => 'Signature image · sans certificat';
+
+  @override
+  String get signSaveToVault => 'Enregistrer au coffre';
+
+  @override
+  String get signAddDate => 'Ajouter la date';
 }

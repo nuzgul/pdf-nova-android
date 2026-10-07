@@ -2401,5 +2401,8 @@
  "redactHowTo": "اسحب لتحديد المحتوى. انقر على مربع لنقله أو تغيير حجمه أو حذفه.",
  "redactConfirmTitle": "إزالة المحتوى المحدد نهائيًا؟",
  "redactConfirmBody": "لا يمكن التراجع عن ذلك بعد حفظ ملف PDF الجديد.",
- "redactConfirmAction": "إخفاء نهائي"
+ "redactConfirmAction": "إخفاء نهائي",
+ "signNotDigitalShort": "توقيع صورة · بدون شهادة",
+ "signSaveToVault": "حفظ في الخزنة",
+ "signAddDate": "إضافة التاريخ"
 }

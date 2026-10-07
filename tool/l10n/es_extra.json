@@ -2401,5 +2401,8 @@
  "redactHowTo": "Arrastra para marcar contenido. Toca un cuadro para moverlo, redimensionarlo o eliminarlo.",
  "redactConfirmTitle": "¿Eliminar de forma permanente el contenido marcado?",
  "redactConfirmBody": "No se puede deshacer una vez guardado el nuevo PDF.",
- "redactConfirmAction": "Censurar definitivamente"
+ "redactConfirmAction": "Censurar definitivamente",
+ "signNotDigitalShort": "Firma de imagen · sin certificado",
+ "signSaveToVault": "Guardar en la bóveda",
+ "signAddDate": "Añadir fecha"
 }

@@ -10868,4 +10868,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get redactConfirmAction => 'Permanently redact';
+
+  @override
+  String get signNotDigitalShort => 'Image signature · not certificate-based';
+
+  @override
+  String get signSaveToVault => 'Save to Vault';
+
+  @override
+  String get signAddDate => 'Add Date';
 }

@@ -11,7 +11,7 @@ Quick wins (done first because usage is nearly out):
 P0 shared UX: [ ] 1 canvas  [ ] 2 fullscreen  [ ] 3 floating navigator  [ ] 4 hints  [ ] 5 object controls  [ ] 6 conditional Save
 P0 critical: [ ] 7 style preservation  [ ] 8 grouping  [x] 9 duplicate text (Q5)  [x] 10 Read Aloud (Q4)  [x] 11 true redaction
              [ ] 12 scan quality/perf/background
-P1: [ ] Sign  [ ] Scan review  [ ] HF/PageNumbers/Letterhead/Watermark  [ ] PDF↔Office + Excel→PDF  [ ] Files/Settings
+P1: [~] Sign  [ ] Scan review  [ ] HF/PageNumbers/Letterhead/Watermark  [ ] PDF↔Office + Excel→PDF  [ ] Files/Settings
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [ ] notification
 Monetisation: [ ] banner slots [ ] 15 s + 3 docs [ ] 2-ad AI gate [ ] Pro
 P2: [ ] templates [ ] import [ ] object cleanup / AI scan
@@ -31,3 +31,7 @@ QA: [ ] format/analyze/test [ ] device E2E [ ] tool audit [ ] report
   Apply hidden until a mark (new ToolScaffold.hideActionUntilReady, slides in via AnimatedSize), confirmation dialog
   (title/body/Permanently redact) instead of the standing warning; true redaction already proven by security_e2e.
   Test redact_screen_test 1/1; security/editor e2e 16/16. ToolScaffold flag ready for the global #6 conditional Save.
+- Sign #46-47 (+#4): standing Auto-save/Date options -> Save to Vault / Add Date toggle chips only while making a signature;
+  note = one small centred line, full text in a tap tooltip; Apply & save hidden until a signature is placed. Found+fixed: Draw/
+  Type/Image rows overflowed 9 px at 412 dp (initials chip now scales down); reduced motion made the panel AnimatedSize jump
+  inside layout (zero duration) -> 1 ms. Test sign_screen_test. Still to do for Sign: #44 bigger page, #45 floating navigator.

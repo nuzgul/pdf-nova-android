@@ -5883,5 +5883,8 @@
     "type": "int"
    }
   }
- }
+ },
+ "signNotDigitalShort": "Image signature · not certificate-based",
+ "signSaveToVault": "Save to Vault",
+ "signAddDate": "Add Date"
 }

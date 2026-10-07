@@ -206,17 +206,23 @@ class _SignScreenState extends ConsumerState<SignScreen> {
             actionLabel: l.signApply,
             actionIcon: Icons.check_circle_outline_rounded,
             canRun: _hasSignature,
+            hideActionUntilReady: true, // Apply & save appears once a signature is on the page (owner, round 8 #4)
+            // One small centred line; the full explanation is in the tooltip (#46).
             bottomExtra: Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.info_outline_rounded, size: 14, color: c.textTertiary),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(l.signNotDigital, style: PType.labelMd.copyWith(color: c.textTertiary)),
-                  ),
-                ],
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Tooltip(
+                message: l.signNotDigital,
+                triggerMode: TooltipTriggerMode.tap,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Text(l.signNotDigitalShort, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.labelSm.copyWith(color: c.textTertiary)),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(Icons.info_outline_rounded, size: 13, color: c.textTertiary),
+                  ],
+                ),
               ),
             ),
             run: (progress) async {
@@ -409,8 +415,9 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                 const SizedBox(height: PSpace.sm),
                 Row(
                   children: [
-                    initials,
-                    const Spacer(),
+                    // Long translations of the initials switch shrink instead of pushing the button off a narrow phone.
+                    Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: FittedBox(fit: BoxFit.scaleDown, child: initials))),
+                    const SizedBox(width: 8),
                     ListenableBuilder(
                       listenable: _pad,
                       builder: (_, _) => FilledButton(onPressed: _pad.isEmpty ? null : () => _useDrawn(pageSize), child: Text(l.signUse)),
@@ -443,8 +450,9 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                 const SizedBox(height: PSpace.gutterSm),
                 Row(
                   children: [
-                    initials,
-                    const Spacer(),
+                    // Long translations of the initials switch shrink instead of pushing the button off a narrow phone.
+                    Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: FittedBox(fit: BoxFit.scaleDown, child: initials))),
+                    const SizedBox(width: 8),
                     FilledButton(onPressed: _typed.text.trim().isEmpty ? null : () => _useTyped(pageSize), child: Text(l.signUse)),
                   ],
                 ),
@@ -459,22 +467,42 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                 const SizedBox(height: PSpace.sm),
                 Row(
                   children: [
-                    initials,
-                    const Spacer(),
+                    // Long translations of the initials switch shrink instead of pushing the button off a narrow phone.
+                    Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: FittedBox(fit: BoxFit.scaleDown, child: initials))),
+                    const SizedBox(width: 8),
                     FilledButton.icon(onPressed: () => _import(pageSize), icon: const Icon(Icons.photo_library_outlined), label: Text(l.signChooseImage)),
                   ],
                 ),
               ],
             ),
           },
-          const SizedBox(height: PSpace.md),
-          const Divider(height: 1),
-          const SizedBox(height: PSpace.sm),
-          option(l.signAutoSave, l.signAutoSaveBody, _keep, (v) {
-            setState(() => _keep = v);
-            ref.read(settingsProvider.notifier).update((s) => s.copyWith(signatureAutoSave: v));
-          }),
-          option(l.signDateStamp, l.signDateStampBody, _dateStamp, (v) => setState(() => _dateStamp = v)),
+          // While a signature is being made: compact Save to Vault / Add Date toggles instead of standing options (#47).
+          if (_tab != _SignTab.vault) ...[
+            const SizedBox(height: PSpace.sm),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                PdfNovaFilterChip(
+                  key: const Key('sign-save-vault'),
+                  label: l.signSaveToVault,
+                  icon: Icons.lock_outline_rounded,
+                  selected: _keep,
+                  onTap: () {
+                    setState(() => _keep = !_keep);
+                    ref.read(settingsProvider.notifier).update((s) => s.copyWith(signatureAutoSave: _keep));
+                  },
+                ),
+                PdfNovaFilterChip(
+                  key: const Key('sign-add-date'),
+                  label: l.signAddDate,
+                  icon: Icons.today_outlined,
+                  selected: _dateStamp,
+                  onTap: () => setState(() => _dateStamp = !_dateStamp),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

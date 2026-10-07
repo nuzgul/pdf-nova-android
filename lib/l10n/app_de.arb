@@ -3272,5 +3272,8 @@
   "redactHowTo": "Zum Markieren ziehen. Tippe auf ein Feld, um es zu verschieben, zu ändern oder zu löschen.",
   "redactConfirmTitle": "Markierte Inhalte endgültig entfernen?",
   "redactConfirmBody": "Das lässt sich nach dem Speichern der neuen PDF nicht rückgängig machen.",
-  "redactConfirmAction": "Endgültig schwärzen"
+  "redactConfirmAction": "Endgültig schwärzen",
+  "signNotDigitalShort": "Bildsignatur · ohne Zertifikat",
+  "signSaveToVault": "Im Tresor speichern",
+  "signAddDate": "Datum hinzufügen"
 }

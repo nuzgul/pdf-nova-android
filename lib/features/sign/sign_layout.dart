@@ -26,7 +26,9 @@ class SignLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.pc;
-    final t = MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
+    // Reduced motion: a 1 ms resize is instant to the eye; a zero duration makes AnimatedSize jump inside its own layout
+    // (a framework assertion) when the panel changes size.
+    final t = MediaQuery.disableAnimationsOf(context) ? const Duration(milliseconds: 1) : duration;
     return LayoutBuilder(
       builder: (context, box) => Column(
         children: [

@@ -11129,4 +11129,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get redactConfirmAction => 'إخفاء نهائي';
+
+  @override
+  String get signNotDigitalShort => 'توقيع صورة · بدون شهادة';
+
+  @override
+  String get signSaveToVault => 'حفظ في الخزنة';
+
+  @override
+  String get signAddDate => 'إضافة التاريخ';
 }

@@ -10916,4 +10916,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get redactConfirmAction => 'Endgültig schwärzen';
+
+  @override
+  String get signNotDigitalShort => 'Bildsignatur · ohne Zertifikat';
+
+  @override
+  String get signSaveToVault => 'Im Tresor speichern';
+
+  @override
+  String get signAddDate => 'Datum hinzufügen';
 }

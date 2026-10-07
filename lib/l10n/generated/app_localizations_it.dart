@@ -10917,4 +10917,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get redactConfirmAction => 'Oscura definitivamente';
+
+  @override
+  String get signNotDigitalShort => 'Firma immagine · senza certificato';
+
+  @override
+  String get signSaveToVault => 'Salva nel vault';
+
+  @override
+  String get signAddDate => 'Aggiungi data';
 }

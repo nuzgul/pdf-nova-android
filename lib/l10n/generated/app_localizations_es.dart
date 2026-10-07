@@ -10899,4 +10899,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get redactConfirmAction => 'Censurar definitivamente';
+
+  @override
+  String get signNotDigitalShort => 'Firma de imagen · sin certificado';
+
+  @override
+  String get signSaveToVault => 'Guardar en la bóveda';
+
+  @override
+  String get signAddDate => 'Añadir fecha';
 }

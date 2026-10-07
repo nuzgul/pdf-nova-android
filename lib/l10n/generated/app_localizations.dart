@@ -19733,6 +19733,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Permanently redact'**
   String get redactConfirmAction;
+
+  /// No description provided for @signNotDigitalShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Image signature · not certificate-based'**
+  String get signNotDigitalShort;
+
+  /// No description provided for @signSaveToVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to Vault'**
+  String get signSaveToVault;
+
+  /// No description provided for @signAddDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Date'**
+  String get signAddDate;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

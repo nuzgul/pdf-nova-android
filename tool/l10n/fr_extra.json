@@ -2401,5 +2401,8 @@
  "redactHowTo": "Glissez pour marquer le contenu. Touchez une zone pour la déplacer, la redimensionner ou la supprimer.",
  "redactConfirmTitle": "Supprimer définitivement le contenu marqué ?",
  "redactConfirmBody": "Impossible d’annuler une fois le nouveau PDF enregistré.",
- "redactConfirmAction": "Caviarder définitivement"
+ "redactConfirmAction": "Caviarder définitivement",
+ "signNotDigitalShort": "Signature image · sans certificat",
+ "signSaveToVault": "Enregistrer au coffre",
+ "signAddDate": "Ajouter la date"
 }
