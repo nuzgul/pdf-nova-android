@@ -97,7 +97,7 @@ object QuickActions {
         }
         val notification = builder
             .setSmallIcon(R.drawable.ic_stat_pdfnova)
-            .setColor(0xFFC62839.toInt()) // PDF NOVA crimson
+            .setColor(context.getColor(R.color.notification_accent)) // brand crimson; the small icon is a white vector silhouette (res/drawable/ic_stat_pdfnova.xml, tool/branding/make_notification_icon.py)
             .setContentTitle(labels["title"])
             .setCustomContentView(views)
             .setStyle(Notification.DecoratedCustomViewStyle())

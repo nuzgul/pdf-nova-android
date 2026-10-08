@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#4F46E5</color>
+    <!-- Notification accent (small-icon tint in the shade, app-name text): the app's brand crimson, lib/core/design_system/tokens.dart. -->
+    <color name="notification_accent">#C62839</color>
 </resources>
