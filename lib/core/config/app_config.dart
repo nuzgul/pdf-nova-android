@@ -80,8 +80,10 @@ class AdIds {
 /// Every AdMob id in one place: widgets and providers never hold an id.
 abstract final class AdConfig {
   // ADMOB_REAL_IDS ─ AdMob console, account pub-3889070640803851 (format ca-app-pub-XXXXXXXXXXXXXXXX/NNNNNNNNNN). An empty id turns that
-  // ad type off in qa / production (never a sample id instead). The app id itself lives in android/app/build.gradle.kts
-  // (realAdmobAppId, same marker). A --dart-define still overrides each one.
+  // ad type off in qa / production (never a sample id instead). A --dart-define still overrides each unit.
+  /// The AdMob app id. The manifest takes it from android/app/build.gradle.kts `realAdmobAppId` (same marker); a test
+  /// keeps the two equal.
+  static const appId = 'ca-app-pub-3889070640803851~9939072292'; // ADMOB_REAL_IDS app id
   static const _realSlot = String.fromEnvironment('PDFNOVA_ADMOB_NATIVE_ID', defaultValue: 'ca-app-pub-3889070640803851/2735458983'); // ADMOB_REAL_IDS native slot (PDFNOVA_ANDROID_NATIVE_MAIN)
   static const _realDocumentRewarded = String.fromEnvironment('PDFNOVA_ADMOB_REWARDED_ID', defaultValue: 'ca-app-pub-3889070640803851/5750661254'); // ADMOB_REAL_IDS rewarded: documents (item "documents" x3)
   static const _realAiRewarded = String.fromEnvironment('PDFNOVA_ADMOB_REWARDED_AI_ID', defaultValue: 'ca-app-pub-3889070640803851/6189644950'); // ADMOB_REAL_IDS rewarded: AI (item "ai_step" x1)
@@ -89,7 +91,6 @@ abstract final class AdConfig {
   // ─ end ADMOB_REAL_IDS
 
   /// Google's official sample units (dev, and qa on an unregistered phone).
-  static const sampleAppId = 'ca-app-pub-3940256099942544~3347511713';
   static const sample = AdIds(
     slotId: 'ca-app-pub-3940256099942544/2247696110',
     documentRewardedId: 'ca-app-pub-3940256099942544/5224354917',

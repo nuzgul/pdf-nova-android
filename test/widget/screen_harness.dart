@@ -55,6 +55,7 @@ Future<PdfNovaDatabase> pumpScreen(
   AppLockAuth? lock,
   PdfNovaDatabase? db,
   AdProvider? ads,
+  ConsentService? consent,
   Future<void> Function(PdfNovaDatabase db, DocumentRepository repo)? seed,
   List overrides = const [],
 }) async {
@@ -79,7 +80,7 @@ Future<PdfNovaDatabase> pumpScreen(
         documentRepositoryProvider.overrideWithValue(repo),
         initialSettingsProvider.overrideWithValue(settings),
         adProviderProvider.overrideWithValue(ads ?? TestAdProvider()),
-        consentServiceProvider.overrideWithValue(FakeConsent()),
+        consentServiceProvider.overrideWithValue(consent ?? FakeConsent()),
         isPremiumProvider.overrideWithValue(premium),
         appLockAuthProvider.overrideWithValue(lock ?? FakeLock()),
         ...overrides,

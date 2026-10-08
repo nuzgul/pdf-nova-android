@@ -109,6 +109,12 @@ void main() {
       expect(AdConfig.idsFor(AdEnvironment.qa, testDevice: true).all, AdConfig.real.all);
       expect(AdConfig.clientGrantAllowed, isTrue, reason: 'tests run as a debug (dev) build');
     });
+
+    test('the manifest app id (Gradle) is the AdConfig app id, never the sample one', () {
+      final gradle = File('android/app/build.gradle.kts').readAsStringSync();
+      expect(gradle, contains('val realAdmobAppId = "${AdConfig.appId}"'));
+      expect(AdConfig.isSampleId(AdConfig.appId), isFalse);
+    });
   });
 
   group('RewardsApi', () {
