@@ -35,3 +35,19 @@ Expected: a value less than <0.06>
   Actual: <0.6095563856043987>
    Which: is not a value less than <0.06>
 the page proportions, not the photo frame
+
+## extra (time left): penOnPage, light, same commit, OBJECT_penOnPage=pen
+=== penOnPage (content form) 14:35:27
+test exit 0
+  [scan-dev] live quad Quad((0.192, 0.197) (0.785, 0.182) (0.759, 0.746) (0.270, 0.759)) raw Quad((0.192, 0.197) (0.785, 0.182) (0.759, 0.746) (0.270, 0.759)) confidence 0.996 stable true
+  [scan-dev] AUTO-CAPTURE fired ≈ 8.2 s after the first analysed frame
+  [scan-dev] crop quad Quad((0.191, 0.202) (0.781, 0.185) (0.755, 0.745) (0.269, 0.757)) autoDetected true
+  [scan-dev] QUALITY on the view copy: issues [] objects [pen] (outline [0.19065346774190609, 0.20162759992995138, 0.78117117977792, 0.18494810554629584, 0.7546620910791221, 0.7454385041155454, 0.2694999462351997, 0.7567680000044636], bend false)
+  [scan-dev] QUALITY on the photo copy: issues [] objects [pen] (outline [0.19065346774190609, 0.20162759992995138, 0.78117117977792, 0.18494810554629584, 0.7546620910791221, 0.7454385041155454, 0.2694999462351997, 0.7567680000044636], bend false)
+  [scan-dev] OBJECTS Pen over the page | Remove
+  [scan-dev] OBJECTS removed: Pen removed | Undo
+  [scan-dev] processed page 567×801 in 752 ms with Quad((0.191, 0.202) (0.781, 0.185) (0.755, 0.745) (0.269, 0.757)) filter ScanFilter.document → /data/user/0/com.pdfnova.app/code_cache/qa/scan_out.jpg
+  [scan-dev] READABILITY form: 13.3 % of 45 words read back (mlkit-latin, 2326 ms); the unprocessed photo: 8.9 %
+  [scan-dev] Save scan: OCR switch off by default
+  [scan-dev] SAVED Scan 2026-10-08 12.40.pdf 41587 B in 3842 ms: 1 page 204×288 pt, aspect 1.413 (A4 1.414), text layer 0 chars, source scan
+  00:57 +1: All tests passed!

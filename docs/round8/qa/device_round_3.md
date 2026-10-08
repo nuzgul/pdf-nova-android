@@ -61,7 +61,7 @@ under test is 79c697e's. The tree was clean again after the runs.
 | Edit PDF: an OCR line on a scan replaced once | **PASS** (ink of the next line 7.4 % -> 7.4 %) | **PASS** | D16, D17 |
 | My designs (QA flavor) | **PASS** | **PASS** | D18 |
 | scanner posters | NOT RUN (time) | **4 of 4 run pass** (penOnPage on its second run) | D19 |
-| scanner posters fingerOnEdge / light_desk_preview, after the fix merge (60bd9d1) | fingerOnEdge **PASS**, light_desk_preview **FAIL** (aspect 0.805) | NOT RUN (deadline) | D20 |
+| scanner posters fingerOnEdge / light_desk_preview, after the fix merge (60bd9d1) | fingerOnEdge **PASS**, penOnPage **PASS**, light_desk_preview **FAIL** (aspect 0.805) | NOT RUN (deadline) | D20 |
 
 Light: `07:31 +16: All tests passed!`. Dark: `06:34 +16: All tests passed!`. My designs: `All tests passed!` in both.
 No flow stopped early, so no step had to be run on its own.
@@ -160,11 +160,12 @@ softly shaded is still offered for removal: `lib/core/scanner/scan_objects.dart`
 | poster | light | detail |
 |---|---|---|
 | fingerOnEdge | **PASS** (fixed by db4b529) | auto-capture 9.7 s; QUALITY objects [finger] on the view and photo copies; "Finger over the page / Remove", removed, "Finger removed / Undo"; readability 66.4 % (photo 66.4 %); A4 1.415, no text layer. Looked at: `screens/round3/poster_fingerOnEdge_review_removed_light.jpg` (the fingertip on the left edge before, gone after) |
+| penOnPage (run with the time left) | **PASS** | auto-capture 8.2 s; QUALITY objects [pen] only (no new finger / clip from the looser shading rule); "Pen over the page / Remove", removed, Undo; readability 13.3 % (photo 8.9 %); A4 1.413 |
 | light_desk_preview | **FAIL** (not fixed, as the fix agent reported) | crop quad (0.109, 0.267) (0.888, 0.195) (0.906, 0.680) (0.105, 0.741): the outline takes in the desk, saved page 278x224 pt, aspect 0.805 vs A4 1.414 (`Expected: a value less than <0.06>, Actual: <0.6096>`). The review flags [border] (outline may include the desk) and offers no Clip (9a62b0c holds). Fix agent's analysis: the winner's sides are the emulator's ZOOM 0.8 poster border and the poster carries the old app's green overlay; the repo fixture without those artefacts passes on the host (scanner_benchmark_test `real: light_desk_preview`, E16). Suggested next step: re-shoot this poster without the inset border / overlay. |
 
-- **Not run, and why**: both posters in dark, and whiteOnBlack / colouredDocument / penOnPage / whiteOnWhite in light
+- **Not run, and why**: the three posters in dark, and whiteOnBlack / colouredDocument / whiteOnWhite in light
   (the fix touched `scan_objects.dart`, which every poster's review uses): the 25-minute deadline (each poster
-  restarts the emulator and rebuilds, about 5 minutes; the two light posters ended at 14:34). Their host guards pass at
+  restarts the emulator and rebuilds, about 5 minutes; penOnPage light ended at 14:40). Their host guards pass at
   60bd9d1 (scanner_benchmark_test and scan_quality_test, E16). Ads: not
   run (orchestrator).
 
