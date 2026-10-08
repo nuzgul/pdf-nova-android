@@ -143,7 +143,7 @@ void main() {
       size: const Size(412, 6000),
       lock: FakeLock(supports: LockSupport.unavailable),
     );
-    expect(find.textContaining('no biometric sensor and no screen lock'), findsOneWidget);
+    expect(find.text('Not available on this device'), findsOneWidget, reason: 'the reason, in one line (round 8 #20)');
     final sw = t.widget<StitchToggle>(
       find.descendant(
         of: find.ancestor(of: find.textContaining(RegExp(r'Biometric app\slock')), matching: find.byType(StitchRow)),
