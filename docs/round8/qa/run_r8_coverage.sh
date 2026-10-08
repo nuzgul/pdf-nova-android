@@ -12,7 +12,7 @@
 # Default NAME: the coverage flows except My designs, which needs the QA flavor (Pro by itself):
 #   OUT=... FLAVOR=qa NAME='My designs' docs/round8/qa/run_r8_coverage.sh
 set -u
-export PATH="/f/dev/flutter/bin:/f/dev/android-sdk/platform-tools:$PATH"
+export PATH="/c/dev/flutter/bin:/c/dev/android-sdk/platform-tools:$PATH"
 export MSYS_NO_PATHCONV=1 # Git Bash would turn /data/local/tmp into C:/Program Files/Git/data/...
 FLAVOR=${FLAVOR:-prod}
 APP=com.pdfnova.app
@@ -24,7 +24,7 @@ DARK=${DARK:-false}
 # runner as an unclosed group (exit 64). "." stands for the literal parenthesis of "ads (Free".
 NAME=${NAME:-^(camera scan|ads .Free|open with|150-page PDF|Read Aloud: OCR Text|Edit PDF: an OCR line)}
 mkdir -p "$OUT"
-cd /f/claude/paperly
+cd /c/claude/paperly
 
 # The app is installed by the test run itself; fixtures go to files/qa_in once it exists (a first run on a fresh
 # install pushes them after the build: the open-with flow then finds them on the next run).

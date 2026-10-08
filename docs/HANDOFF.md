@@ -3,10 +3,10 @@
 Updated: 2026-10-08 (Compare "Replaced" pill white label at WCAG AA in dark theme, bb2ab12).
 
 ## Where things are
-- Project: `F:\claude\paperly` (folder keeps its old name until the very end; moving it breaks running sessions).
+- Project: `C:\claude\paperly` (folder keeps its old name until the very end; moving it breaks running sessions).
   Dart package `pdf_nova`; Android app id `com.pdfnova.app` (QA flavor `com.pdfnova.app.qa`, Pro unlocked only there).
-- Toolchain: Flutter `F:\dev\flutter\bin`, Android SDK `F:\dev\android-sdk`. In Git Bash:
-  `export PATH="/f/dev/flutter/bin:/f/dev/android-sdk/platform-tools:$PATH"`. `dart format` page width 200.
+- Toolchain: Flutter `C:\dev\flutter\bin`, Android SDK `C:\dev\android-sdk`. In Git Bash:
+  `export PATH="/c/dev/flutter/bin:/c/dev/android-sdk/platform-tools:$PATH"`. `dart format` page width 200.
 - Backend: Cloudflare Worker `pdf-nova-api` (`backend/worker`, D1 `pdfnova-vault`):
   `https://pdf-nova-api.paperly-api-worker.workers.dev` (`paperly-api-worker` is the account's workers.dev subdomain).
   Old worker `paperly-api` still deployed ONLY because it holds `GROQ_API_KEY` (secrets can't be read back). Until the

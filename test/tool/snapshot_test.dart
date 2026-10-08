@@ -109,7 +109,7 @@ void main() {
   testWidgets('snapshot', skip: which == null, (t) async {
     await loadRealFonts();
     final icons = FontLoader('MaterialIcons')
-      ..addFont(Future.value(File('F:/dev/flutter/bin/cache/artifacts/material_fonts/materialicons-regular.otf').readAsBytesSync()).then((b) => ByteData.view(b.buffer)));
+      ..addFont(Future.value(File('C:/dev/flutter/bin/cache/artifacts/material_fonts/materialicons-regular.otf').readAsBytesSync()).then((b) => ByteData.view(b.buffer)));
     await icons.load();
     final size = Size(double.parse(_env['SNAP_W'] ?? '390'), double.parse(_env['SNAP_H'] ?? '2600'));
     final db = PdfNovaDatabase(NativeDatabase.memory());

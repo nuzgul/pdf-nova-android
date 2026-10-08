@@ -8,8 +8,8 @@ LOCK="$SP/l10n.lock"
 for i in $(seq 1 240); do
   if mkdir "$LOCK" 2>/dev/null; then
     trap 'rmdir "$LOCK"' EXIT
-    export PATH="/f/dev/flutter/bin:$PATH"
-    cd /f/claude/paperly
+    export PATH="/c/dev/flutter/bin:$PATH"
+    cd /c/claude/paperly
     PYTHONUTF8=1 python "$SP/add_strings.py" "$1"
     flutter gen-l10n
     exit 0

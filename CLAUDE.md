@@ -6,7 +6,7 @@ Then `docs/HISTORY.md`: timeline of all past work + owner preferences. Every ori
 Other docs (`docs/TOOL_STATUS.md`, `design_reference/v2/PROGRESS.md`, `docs/*_ARCHITECTURE.md`): open only when the task touches them; grep, don't read whole.
 
 ## Commands (Git Bash)
-- `export PATH="/f/dev/flutter/bin:/f/dev/android-sdk/platform-tools:$PATH"`
+- `export PATH="/c/dev/flutter/bin:/c/dev/android-sdk/platform-tools:$PATH"`
 - Check: `flutter analyze` · `flutter test <path>` for the area you changed; full suite only before a release APK.
 - Keep output short: pipe build/test output through `tail -40` or filter for errors/failures.
 - QA APK: command in `docs/HANDOFF.md`; deliver with SendUserFile. Never build while `flutter test` runs.
@@ -17,5 +17,6 @@ Other docs (`docs/TOOL_STATUS.md`, `design_reference/v2/PROGRESS.md`, `docs/*_AR
 - Write patch scripts to a file (Python `newline=''`); no Bash heredocs (drop backslashes), no PowerShell Get-Content|Set-Content (mojibake).
 - PDFium calls via `PdfrxEntryFunctions.instance.compute`; closures passed to pdfium helpers built in top-level functions.
 - If `GeneratedPluginRegistrant.java` mentions integration_test, delete it before `flutter build apk`.
-- Emulator Paperly_API35 PIN 1234. F: drive has disconnected 3 times — commit often.
+- Emulator Paperly_API35 PIN 1234. Project + Flutter/Android SDKs live on C: (SSD) since 2026-10-08: work in C:\claude\paperly;
+  the F: copy is the old HDD backup (F: has bad sectors), never edit it.
 - Multi-agent workflows only for big rounds; normal fixes in the main session.

@@ -3,7 +3,7 @@
 #  A. baseline lib (swap.sh before): startup trace x4 + cold start x5, perf_test (profile) + tab screenshots
 #  B. my lib (swap.sh after): same, then large_pdf_test (profile)
 #  C. size: flutter build apk --release --flavor qa --target-platform android-arm64 --analyze-size (+ HANDOFF defines)
-export PATH="/f/dev/flutter/bin:/f/dev/android-sdk/platform-tools:$PATH"
+export PATH="/c/dev/flutter/bin:/c/dev/android-sdk/platform-tools:$PATH"
 SP="C:/Users/NazGouL/AppData/Local/Temp/claude/F--claude/abd076c3-a40e-4874-8cde-340314780a22/scratchpad/r6"
 P="$SP/perf"
 OUT="$P/dev"
@@ -22,12 +22,12 @@ SWAPPED=0
 cleanup() {
   [ $SWAPPED = 1 ] && bash "$P/swap.sh" after
   [ $STARTED = 1 ] && adb -s emulator-5554 emu kill
-  cd /f/claude/paperly && grep -q integration_test android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java 2>/dev/null && rm -f android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+  cd /c/claude/paperly && grep -q integration_test android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java 2>/dev/null && rm -f android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
   rm -f "$LOCK/owner"; rmdir "$LOCK"; echo "LOCK RELEASED $(date +%T)"
 }
 trap cleanup EXIT
 if ! adb devices | grep -qE "emulator-5554[[:space:]]+device"; then
-  (/f/dev/android-sdk/emulator/emulator.exe -avd Paperly_API35 -no-snapshot-save -no-boot-anim > "$OUT/avd.txt" 2>&1 &)
+  (/c/dev/android-sdk/emulator/emulator.exe -avd Paperly_API35 -no-snapshot-save -no-boot-anim > "$OUT/avd.txt" 2>&1 &)
   STARTED=1
   adb wait-for-device
   until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done
@@ -35,7 +35,7 @@ if ! adb devices | grep -qE "emulator-5554[[:space:]]+device"; then
   adb shell input keyevent 82; sleep 1; adb shell input text 1234; adb shell input keyevent 66; sleep 3
 fi
 adb shell settings put global window_animation_scale 1 >/dev/null 2>&1
-cd /f/claude/paperly
+cd /c/claude/paperly
 PKG=com.pdfnova.app
 
 startup() { # $1 = tag

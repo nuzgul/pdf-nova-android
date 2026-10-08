@@ -33,7 +33,7 @@
 # Then: flutter test integration_test/scanner_device_test.dart -d emulator-5554 --flavor prod --no-uninstall
 # and pull the results: adb exec-out run-as com.pdfnova.app cat code_cache/qa/scan_live.png > scan_live.png
 set -euo pipefail
-SDK=${ANDROID_SDK_ROOT:-/f/dev/android-sdk}
+SDK=${ANDROID_SDK_ROOT:-/c/dev/android-sdk}
 AVD=${AVD:-Paperly_API35}
 PIN=${PIN:-1234}
 APP=${APP:-com.pdfnova.app}

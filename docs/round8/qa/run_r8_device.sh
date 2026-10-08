@@ -7,13 +7,13 @@
 # earlier integration test run installs it.
 #   OUT=<evidence dir> [DARK=true] [NAME=<test name filter>] docs/round8/qa/run_r8_device.sh
 set -u
-export PATH="/f/dev/flutter/bin:/f/dev/android-sdk/platform-tools:$PATH"
+export PATH="/c/dev/flutter/bin:/c/dev/android-sdk/platform-tools:$PATH"
 export MSYS_NO_PATHCONV=1 # Git Bash would turn /data/local/tmp into C:/Program Files/Git/data/...
 APP=com.pdfnova.app
 OUT=${OUT:?set OUT}
 DARK=${DARK:-false}
 mkdir -p "$OUT"
-cd /f/claude/paperly
+cd /c/claude/paperly
 
 for f in docx_text_styles.ref.pdf docx_columns.ref.pdf docx_text_styles.docx xlsx_invoice.xlsx xlsx_invoice.ref.pdf; do
   adb push "test_assets/conversion/$f" "/data/local/tmp/$f" >/dev/null

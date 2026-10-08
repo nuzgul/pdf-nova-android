@@ -66,7 +66,7 @@ void main() {
       testWidgets('snap $name ${dark ? 'dark' : 'light'}', skip: out == null || (only != null && !only.contains(name)), (t) async {
         await loadRealFonts();
         final icons = FontLoader('MaterialIcons')
-          ..addFont(Future.value(File('F:/dev/flutter/bin/cache/artifacts/material_fonts/materialicons-regular.otf').readAsBytesSync()).then((b) => ByteData.view(b.buffer)));
+          ..addFont(Future.value(File('C:/dev/flutter/bin/cache/artifacts/material_fonts/materialicons-regular.otf').readAsBytesSync()).then((b) => ByteData.view(b.buffer)));
         await icons.load();
         final h = double.parse(_env['R5SNAP_H'] ?? '1700');
         final db = PdfNovaDatabase(NativeDatabase.memory());

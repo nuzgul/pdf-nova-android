@@ -8,8 +8,8 @@ const SP = 'C:/Users/NazGouL/AppData/Local/Temp/claude/F--claude/abd076c3-a40e-4
 
 const COMMON = [
   'You are one of four senior engineers finishing round 6 (COMPLETION + QA + PERFORMANCE) of the Flutter Android app PDF NOVA.',
-  'Project: F:/claude/paperly (Dart package pdf_nova, Android app id com.pdfnova.app, QA flavor com.pdfnova.app.qa). Do NOT run git.',
-  'Tooling (Git Bash): export PATH="/f/dev/flutter/bin:/f/dev/android-sdk/platform-tools:$PATH". dart format page width is 200 (analysis_options).',
+  'Project: C:/claude/paperly (Dart package pdf_nova, Android app id com.pdfnova.app, QA flavor com.pdfnova.app.qa). Do NOT run git.',
+  'Tooling (Git Bash): export PATH="/c/dev/flutter/bin:/c/dev/android-sdk/platform-tools:$PATH". dart format page width is 200 (analysis_options).',
   'Read FIRST: docs/HANDOFF.md (state, standing rules, credentials), ' + SP + '/r6/SPEC.md (the owner brief for this round; item numbers below refer to it), then the docs of your area.',
   'Earlier specs for context: ' + SP + '/r5/SPEC.md and ' + SP + '/r4/SPEC.md.',
   '',

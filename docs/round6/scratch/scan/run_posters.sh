@@ -6,11 +6,11 @@
 # Env (round 8): P = poster folder, OUT = evidence folder, DEFINES = extra flutter test args (e.g.
 # "--dart-define=QA_DARK=true"), OBJECT_<poster>=finger|pen passes SCAN_OBJECT for that poster.
 set -u
-export PATH="/f/dev/flutter/bin:/f/dev/android-sdk/platform-tools:$PATH"
+export PATH="/c/dev/flutter/bin:/c/dev/android-sdk/platform-tools:$PATH"
 SP=/c/Users/NazGouL/AppData/Local/Temp/claude/F--claude/abd076c3-a40e-4874-8cde-340314780a22/scratchpad
 P=${P:-$SP/r4/posters}
 OUT=${OUT:-$SP/r6/scan/dev}
-cd /f/claude/paperly
+cd /c/claude/paperly
 for name in "$@"; do
   D=$OUT/$name; mkdir -p "$D"
   content=$(python -c "import json,sys; print(json.load(open(sys.argv[1])).get('content') or '')" "$P/$name.json")
