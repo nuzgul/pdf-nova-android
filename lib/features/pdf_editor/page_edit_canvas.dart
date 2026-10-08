@@ -234,6 +234,8 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
   Matrix4? _viewStart;
   Offset? _focalStart;
   Matrix4? _animFrom;
+  Matrix4? _focusSet; // the focus view this canvas set last (see _refocus)
+  bool _refocusQueued = false;
   bool _touched = false; // the pinch hint fades at the first touch
   Offset? _down; // where the finger went down: an edit starts there, not where the gesture won its slop
   final _ownView = TransformationController();
@@ -311,7 +313,21 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
     final (s1, t1) = _focusView(); // re-read every frame: the canvas grows while the editor chrome slides away
     final a = Curves.easeOutCubic.transform(_anim.value);
     final s0 = from.getMaxScaleOnAxis();
-    v.value = _view(s0 + (s1 - s0) * a, Offset.lerp(Offset(from.storage[12], from.storage[13]), t1, a)!);
+    v.value = _focusSet = _view(s0 + (s1 - s0) * a, Offset.lerp(Offset(from.storage[12], from.storage[13]), t1, a)!);
+  }
+
+  /// The canvas changed size after the focus animation ended (the Add Text sheet's keyboard closing, the editor
+  /// chrome leaving): a view still holding that zoom is computed again for the new canvas, else the object stays at
+  /// the small canvas's zoom, off centre, even off screen. A view moved since (pinch, pan, a host's reset) is kept.
+  void _refocus() {
+    if (_refocusQueued || _anim.isAnimating || _focusSet == null || _vp.value != _focusSet) return;
+    _refocusQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _refocusQueued = false;
+      if (!mounted || _anim.isAnimating || _vp.value != _focusSet) return;
+      final (s, t) = _focusView();
+      _vp.value = _focusSet = _view(s, t);
+    });
   }
 
   /// Canvas point → view point (page coordinates), through the zoom.
@@ -738,7 +754,9 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
       label: label,
       child: LayoutBuilder(
         builder: (context, box) {
-          final size = _box = box.biggest;
+          final size = box.biggest;
+          if (size != _box) _refocus();
+          _box = size;
           final aspect = page.width / page.height;
           final w = math.min(size.width, size.height * aspect);
           final pageRect = Rect.fromLTWH((size.width - w) / 2, (size.height - w / aspect) / 2, w, w / aspect);

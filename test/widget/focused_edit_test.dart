@@ -44,6 +44,7 @@ void main() {
     String? selected;
     String? focus;
     EditItem? tappedAgain;
+    var height = 600.0;
 
     Widget canvas() => MaterialApp(
       theme: buildPdfNovaTheme(Brightness.light),
@@ -54,7 +55,7 @@ void main() {
           alignment: Alignment.topLeft,
           child: SizedBox(
             width: 360,
-            height: 600,
+            height: height,
             child: StatefulBuilder(
               builder: (context, setState) => PageEditCanvas(
                 doc: doc,
@@ -84,6 +85,7 @@ void main() {
       selected = text.id;
       focus = null;
       tappedAgain = null;
+      height = 600;
     });
 
     TextItem current() => history.items.whereType<TextItem>().single;
@@ -132,6 +134,32 @@ void main() {
       await t.pump(const Duration(milliseconds: 500));
       expect(view.value.getMaxScaleOnAxis(), closeTo(1, 1e-6));
       expect(view.value.getTranslation().x, closeTo(0, 1e-6));
+    });
+
+    testWidgets('the focus zoom follows the canvas when it grows after the zoom ended (keyboard closing, device QA round 8)', (t) async {
+      // Add Text: the sheet's keyboard still takes the bottom of the screen when the new text gets focus.
+      height = 330;
+      await t.pumpWidget(canvas());
+      focus = text.id;
+      await t.pumpWidget(canvas());
+      await settle(t);
+      expect(view.value.getMaxScaleOnAxis(), closeTo(2.5, 1e-6), reason: 'on the short canvas 16 pt needs the cap');
+      // The keyboard goes after the 280 ms focus animation: the canvas grows.
+      height = 600;
+      await t.pumpWidget(canvas());
+      await settle(t);
+      final k = 360 / PdfPageFormat.a4.width;
+      expect(view.value.getMaxScaleOnAxis(), closeTo(22 / (16 * k), .01), reason: 'the zoom of the grown canvas, not the cap of the short one');
+      final centre = MatrixUtils.transformPoint(view.value, text.box.center * k + Offset(0, (600 - PdfPageFormat.a4.height * k) / 2));
+      expect((centre - const Offset(180, 300)).distance, lessThan(1), reason: 'still centred on the text');
+      // A view the person moved is theirs: a resize leaves it.
+      await t.dragFrom(const Offset(40, 560), const Offset(0, -120));
+      await t.pump();
+      final mine = view.value.clone();
+      height = 560;
+      await t.pumpWidget(canvas());
+      await settle(t);
+      expect(view.value, mine);
     });
 
     testWidgets('two fingers pinch-zoom the page and never draw or move', (t) async {
