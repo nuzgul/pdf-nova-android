@@ -348,6 +348,31 @@ Future<List<int>> scanPdf(List<String> lines) async {
   return imagesToPdf([ImageInput(file.path)], const ImagePdfOptions(marginPt: 0, paper: PaperSize.fitImage, jpegQuality: 90));
 }
 
+/// Page 1 of [path] through PDFium's characters (text inside form XObjects too), in view points: the box of
+/// [header] and the top of every other visible character; null when absent.
+Future<(Rect?, double?)> underHeader(String path, String header) async {
+  final d = await PdfDocument.openFile(path);
+  try {
+    final p = d.pages.first;
+    final text = await p.loadStructuredText();
+    final at = text.fullText.indexOf(header);
+    Rect? band;
+    double? top;
+    for (var i = 0; i < text.fullText.length && i < text.charRects.length; i++) {
+      if (text.fullText[i].trim().isEmpty || text.charRects[i].isEmpty) continue;
+      final r = text.charRects[i].toRect(page: p, scaledPageSize: Size(p.width, p.height));
+      if (at >= 0 && i >= at && i < at + header.length) {
+        band = band?.expandToInclude(r) ?? r;
+      } else {
+        top = math.min(top ?? r.top, r.top);
+      }
+    }
+    return (band, top);
+  } finally {
+    await d.dispose();
+  }
+}
+
 /// A one-page letterhead: a coloured band with the company name at the top, the rest of the page blank.
 Future<List<int>> letterheadPdf() {
   final doc = pw.Document();
@@ -920,12 +945,16 @@ void main() {
       router.push('/ai/summary?doc=${doc.id}');
       await until(t, find.text('Ad 1 / 2'), seconds: 30);
       expect(find.text('Ad 1 / 2'), findsOneWidget, reason: 'opening Summarize asks for the first ad');
+      // The sheet slides in: tap "Watch ad" once it is where a finger can reach it (it was tapped off screen).
+      final watch = find.text('Watch ad').hitTestable();
+      await until(t, watch, seconds: 10);
       await shot(t, 'ads_ai_gate');
-      await t.tap(find.text('Watch ad'));
+      await t.tap(watch);
       await until(t, find.text('Ad 2 / 2'), seconds: 150);
       expect(find.text('Ad 2 / 2'), findsOneWidget, reason: 'the first ad was earned (${ads.rewarded})');
       expect(ai.calls, isEmpty, reason: 'nothing sent after one ad');
-      await t.tap(find.text('Watch ad'));
+      await until(t, watch, seconds: 10);
+      await t.tap(watch);
       await until(t, find.text('R8 recorded summary.'), seconds: 150);
       s.check(find.text('R8 recorded summary.').evaluate().isNotEmpty, 'the summary after the second ad (${ads.rewarded})');
       s.check(ai.calls.length == 1 && ai.calls.single == 'summarize', 'exactly one AI request (${ai.calls})');
@@ -1177,9 +1206,10 @@ void main() {
       log('my designs: letter text "${text.replaceAll('\n', ' | ').substring(0, math.min(200, text.length))}"');
       s.check(text.contains('R8 ACME Studio'), 'the design is on the page');
       s.check(text.contains('Alex Morgan'), 'the letter fields are text');
-      final objs = (await t.runAsync(() => readTextObjects(letter.path, 0)))!;
-      final brand = objs.where((o) => o.text.contains('ACME')).firstOrNull, sender = objs.where((o) => o.text.contains('Alex')).firstOrNull;
-      s.check(brand != null && sender != null && sender.viewRect.top > brand.viewRect.bottom + 10, 'the letter starts under the letterhead (${brand?.viewRect} / ${sender?.viewRect})');
+      // PDFium's characters, form XObjects included (the design is drawn as one): the letterhead's own text, and
+      // the top of everything else on the page (the letter), which must start under it.
+      final (brand, letterTop) = (await t.runAsync(() => underHeader(letter.path, 'R8 ACME Studio')))!;
+      s.check(brand != null && letterTop != null && letterTop > brand.bottom + 10, 'the letter starts under the letterhead ($brand / letter top $letterTop)');
     }, needs: made);
     if (design != null) await t.runAsync(() => store.delete(design!)); // leave no QA design behind
     await s.finish(t);

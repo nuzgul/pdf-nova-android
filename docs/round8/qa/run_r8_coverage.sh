@@ -20,7 +20,9 @@ APP=com.pdfnova.app
 ACTIVITY="$APP/com.pdfnova.app.MainActivity"
 OUT=${OUT:?set OUT}
 DARK=${DARK:-false}
-NAME=${NAME:-^(camera scan|ads \(Free|open with|150-page PDF|Read Aloud: OCR Text|Edit PDF: an OCR line)}
+# No backslash in NAME: bash drops it here and flutter.bat drops it from a NAME you pass, so "\(" reaches the test
+# runner as an unclosed group (exit 64). "." stands for the literal parenthesis of "ads (Free".
+NAME=${NAME:-^(camera scan|ads .Free|open with|150-page PDF|Read Aloud: OCR Text|Edit PDF: an OCR line)}
 mkdir -p "$OUT"
 cd /f/claude/paperly
 
