@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -129,5 +130,22 @@ void main() {
     // A dark metal clip holding the top edge (22 mm wide, reaching 22 mm in): a clip; the same block printed flat: nothing.
     expect(kinds(_page((im) => _bar(im, 300, -20, 300, 30, 30, [60, 60, 66], round: true))), [ObjectKind.clip]);
     expect(kinds(_page((im) => _bar(im, 300, -20, 300, 30, 30, [60, 60, 66], round: false))), isEmpty);
+  });
+
+  test('an outline that takes in the desk offers no object removal: what lies on the desk is not over the page (device QA, round 8)', () async {
+    // The emulator's camera capture of the real light-desk photo (keyboard, mouse cable) with the outline the detector
+    // gave it on the device: the quality check rightly says "the outline may include the desk", and the cable at
+    // the top edge was offered as "Clip over the page".
+    final photo = File('test/fixtures/scanner/emulator_light_desk_capture.jpg').readAsBytesSync();
+    const wide = Quad(
+      NPoint(0.108544567382365, 0.26706950421785375),
+      NPoint(0.8879706854664764, 0.1952933839689439),
+      NPoint(0.9061025228206383, 0.6800567818019894),
+      NPoint(0.1046003606112125, 0.7412688190560953),
+    );
+    final q = await assessScanPhoto(photo, const ScanEdit(quad: wide));
+    expect(q.issues, contains(ScanIssue.border));
+    expect(q.objects, isEmpty, reason: 'nothing offered for removal until the outline is the page');
+    expect(q.objectMask, isNull);
   });
 }

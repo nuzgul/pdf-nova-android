@@ -13,8 +13,12 @@
 // --dart-define=SCAN_CONTENT=<latin|arabic|coloured|form|handwriting>: the poster's printed text (scanner_content.dart);
 // the processed page (export size, 200 DPI) is read with on-device OCR and the share of its words found is logged
 // as READABILITY.
+// Round 8: checks the compact review header, waits for the finger / pen / clip offer (--dart-define=SCAN_OBJECT=<finger|pen>
+// expects it and taps Remove; without it none may be reported), then saves the scan through Save scan (OCR must be off by
+// default) and reopens the PDF. --dart-define=QA_DARK=true runs the screens in the dark theme.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:camera/camera.dart' show CameraPreview;
@@ -28,14 +32,17 @@ import 'package:pdf_nova/app/app.dart';
 import 'package:pdf_nova/app/router.dart';
 import 'package:pdf_nova/core/database/database.dart';
 import 'package:pdf_nova/core/ocr/ocr_service.dart';
+import 'package:pdf_nova/core/pdf/pdf_ops.dart' show pageText;
 import 'package:pdf_nova/core/providers.dart';
 import 'package:pdf_nova/core/scanner/scan_processing.dart';
+import 'package:pdf_nova/core/scanner/scan_quality.dart' show assessScanPhoto;
 import 'package:pdf_nova/core/settings/app_settings.dart';
 import 'package:pdf_nova/features/scan_review/crop_editor.dart';
 import 'package:pdf_nova/features/scan_review/scan_review_screen.dart';
 import 'package:pdf_nova/features/scanner/scan_session.dart';
 import 'package:pdf_nova/features/scanner/scanner_screen.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:pdfrx/pdfrx.dart';
 
 import 'scanner_content.dart';
 
@@ -73,6 +80,8 @@ void log(String s) => print('[scan-dev] $s');
 const recordScene = String.fromEnvironment('SCAN_RECORD');
 const autoCapture = bool.fromEnvironment('SCAN_AUTO');
 const content = String.fromEnvironment('SCAN_CONTENT');
+const object = String.fromEnvironment('SCAN_OBJECT');
+const dark = bool.fromEnvironment('QA_DARK');
 
 /// Analysed frames dropped from the start of a recording: a debug build's detector is still being JIT-compiled
 /// there (2–3 s per frame instead of ~0.5 s on the emulator, well under that on a phone's release build).
@@ -114,7 +123,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         databaseProvider.overrideWithValue(PdfNovaDatabase(NativeDatabase.memory())),
-        initialSettingsProvider.overrideWithValue(const AppSettings(onboardingDone: true, themeMode: ThemeMode.light)),
+        initialSettingsProvider.overrideWithValue(const AppSettings(onboardingDone: true, themeMode: dark ? ThemeMode.dark : ThemeMode.light)),
         isPremiumProvider.overrideWithValue(false),
       ],
     );
@@ -178,6 +187,9 @@ void main() {
     var page = container.read(scanSessionProvider).pages.last;
     log('captured ${page.photoPath} (work ${page.workPath}); captures ${ScannerScreen.debugState.value?.captures}');
     log('crop quad ${page.edit.quad} autoDetected ${page.autoDetected}');
+    // The capture is kept at once: a later failed check still leaves the photo to replay on the host.
+    final photoCopy = '${(await qaDir()).path}/scan_photo.jpg';
+    await t.runAsync(() => File(page.photoPath).copy(photoCopy));
     await shot(t, 'scan_crop');
 
     await t.tap(find.text('Apply'));
@@ -185,6 +197,35 @@ void main() {
     expect(find.byType(ScanReviewScreen), findsOneWidget);
     await settle(t, 5000); // the processed preview is rendered in the background
     await shot(t, 'scan_review');
+
+    // Round 8 #22: [‹ Retake] [1 / 1] [Done · 1]. #29: a finger / pen / clip over the paper is offered for removal.
+    expect(t.widget<Text>(find.byKey(const Key('scan-page-count'))).data, '1 / 1');
+    expect(find.text('Done · 1'), findsOneWidget);
+    // What the review's quality check sees (logged with the outline, the work copy kept for a host replay).
+    final pg = container.read(scanSessionProvider).pages.last;
+    await t.runAsync(() async {
+      await File(pg.viewPath).copy('${(await qaDir()).path}/scan_view.jpg');
+      for (final (n, path) in [('view', pg.viewPath), ('photo', pg.photoPath)]) {
+        final q = await assessScanPhoto(await File(path).readAsBytes(), pg.edit);
+        log('QUALITY on the $n copy: issues ${q.issues.map((i) => i.name).toList()} objects ${q.objects.map((o) => o.kind.name).toList()} (outline ${pg.edit.quad.toList()}, bend ${pg.edit.bend != null})');
+      }
+    });
+    final banner = find.byKey(const Key('scan-objects'));
+    await until(t, banner, seconds: object.isEmpty ? 15 : 45);
+    String bannerText() => find.descendant(of: banner, matching: find.byType(Text)).evaluate().map((e) => (e.widget as Text).data).join(' | ');
+    log('OBJECTS ${banner.evaluate().isEmpty ? 'none reported' : bannerText()}');
+    if (object.isEmpty) {
+      expect(banner, findsNothing, reason: 'nothing over this page');
+    } else {
+      expect(banner, findsOneWidget, reason: 'the $object is offered for removal');
+      expect(bannerText().toLowerCase(), contains(object));
+      expect(container.read(scanSessionProvider).pages.last.edit.erase, isNull, reason: 'never removed by itself');
+      await t.tap(find.descendant(of: banner, matching: find.text('Remove')));
+      await settle(t, 5000);
+      expect(container.read(scanSessionProvider).pages.last.edit.erase, isNotNull, reason: 'Remove fills it from the paper');
+      log('OBJECTS removed: ${bannerText()}');
+      await shot(t, 'scan_review_removed');
+    }
 
     page = container.read(scanSessionProvider).pages.last;
     final qa = await qaDir();
@@ -210,6 +251,38 @@ void main() {
           'READABILITY $content: ${(wordRecall(truth, ocr.text) * 100).toStringAsFixed(1)} % of ${words(truth).length} words read back '
           '(${ocr.engine}, $ms ms); the unprocessed photo: ${(wordRecall(truth, photo.text) * 100).toStringAsFixed(1)} %',
         );
+      }
+    });
+
+    // Save scan as the user does it: OCR is off by default (round 8 #32); the saved PDF is reopened.
+    await t.tap(find.text('Done · 1'));
+    await until(t, find.text('Export as PDF'), seconds: 10);
+    await settle(t, 1000);
+    final ocrSwitch = t.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, 'Make searchable (OCR)'));
+    log('Save scan: OCR switch ${ocrSwitch.value ? 'ON' : 'off'} by default');
+    expect(ocrSwitch.value, isFalse, reason: 'OCR is opt-in after a scan');
+    await shot(t, 'scan_export');
+    final sw = Stopwatch()..start();
+    await t.tap(find.text('Export as PDF'));
+    for (var i = 0; i < 240 && find.text('Done').evaluate().isEmpty; i++) {
+      await settle(t, 500);
+    }
+    expect(find.text('Done'), findsWidgets, reason: 'the export finished');
+    await shot(t, 'scan_saved');
+    final saved = (await t.runAsync(() => container.read(documentRepositoryProvider).watch().first))!.first;
+    await t.runAsync(() async {
+      final pdf = await PdfDocument.openFile(saved.path);
+      try {
+        final p = pdf.pages.single;
+        final text = await pageText(p);
+        log(
+          'SAVED ${saved.displayName} ${saved.sizeBytes} B in ${sw.elapsedMilliseconds} ms: 1 page ${p.width.round()}×${p.height.round()} pt, '
+          'aspect ${(p.height / p.width).toStringAsFixed(3)} (A4 1.414), text layer ${text.trim().length} chars, source ${saved.sourceType}',
+        );
+        expect((p.height / p.width - math.sqrt2).abs(), lessThan(.06), reason: 'the page proportions, not the photo frame');
+        expect(text.trim(), isEmpty, reason: 'no OCR text layer unless asked for');
+      } finally {
+        await pdf.dispose();
       }
     });
     router.pop();

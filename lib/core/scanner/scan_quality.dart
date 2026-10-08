@@ -30,7 +30,7 @@ class ScanQuality {
   final List<ScanReason> reasons;
 
   /// Foreign objects over the page found with high confidence (round 8 #29): offered for removal, never removed by
-  /// themselves, and not a reason to retake.
+  /// themselves, and not a reason to retake. None while the outline takes in the desk ([ScanIssue.border]).
   final List<ForeignObject> objects;
   bool get suggestRetake => reasons.isNotEmpty;
   List<ScanIssue> get issues => [for (final r in reasons) r.issue];
@@ -149,5 +149,7 @@ ScanQuality assessScan(img.Image page, Quad quad, {double? confidence}) {
     if (beyond - inner > (paper - inner) / 3) band = math.max(band, d / limit);
   }
   if (band > 0) add(ScanIssue.border, band > .5 ? 1 : .5);
-  return ScanQuality(reasons, objects: findForeignObjects(page));
+  // With the desk inside the outline, what lies on it (a cable, a mouse) is not over the page and the paper around it
+  // is not known: no removal is offered until the outline is the page (a corner edit checks again).
+  return ScanQuality(reasons, objects: band > 0 ? const [] : findForeignObjects(page));
 }
