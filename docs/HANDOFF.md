@@ -30,6 +30,14 @@ Copy `build/app/outputs/flutter-apk/app-qa-release.apk` → `dist/PDF-NOVA-1.0.0
 `android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java` first if it mentions integration_test, and
 never build while `flutter test` runs. Test ad unit ids only — never production ad ids in test builds.
 
+Ads with server-side verification (2026-10-08, docs/ADS.md "Ad ids, environments, consent"): every ad id now lives
+in `AdConfig` (app_config.dart, `ADMOB_REAL_IDS`; app id in build.gradle.kts `realAdmobAppId`). The command above
+still passes Google's sample ids (they override the real ones) and the qa flavor is Pro, so it shows no ads. To QA
+ads + rewards: drop the three `PDFNOVA_ADMOB_*_ID` defines and add `--dart-define=PDFNOVA_QA_FREE=true` plus, for a
+phone, `--dart-define=PDFNOVA_ADMOB_TEST_DEVICES=<MD5 id from the SDK log>` (an emulator needs none; an unregistered
+phone falls back to the sample units, which can't be verified by the server). Rewards need the Worker's
+`/v1/rewards/*` + `/v1/admob/ssv` (docs/ads/SSV_PROTOCOL.md) deployed.
+
 ## Rounds
 - Round 4 (scanner quality, PDF↔Office fidelity, existing-text fonts): closed. Scanner benchmark 10/10 synthetic
   scenes; light-desk screenshot 1.33 % corner error; Office→PDF NCC docx 0.77–0.91, pptx 0.96–0.97; editor shows the

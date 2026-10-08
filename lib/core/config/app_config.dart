@@ -57,7 +57,7 @@ abstract final class AppConfig {
 }
 
 /// Which ad units a build uses (docs/ADS.md):
-/// - [dev]: debug builds → Google's sample units; the only place a reward may be granted on the client callback.
+/// - [dev]: debug and profile builds → Google's sample units; the only place a reward may be granted on the client callback.
 /// - [qa]: the qa flavor's release build → the real units (server-side verification works). AdMob serves test ads on
 ///   an emulator by itself; a phone gets the real units only when its test id is in PDFNOVA_ADMOB_TEST_DEVICES,
 ///   otherwise the sample units (a real ad on an unregistered test phone is invalid traffic).
@@ -106,7 +106,7 @@ abstract final class AdConfig {
   /// AdMob test device ids (the MD5 the SDK logs), comma separated: `--dart-define=PDFNOVA_ADMOB_TEST_DEVICES=ABC…,DEF…`.
   static final testDeviceIds = const String.fromEnvironment('PDFNOVA_ADMOB_TEST_DEVICES').split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
 
-  static AdEnvironment get environment => kDebugMode ? AdEnvironment.dev : (appFlavor == 'qa' ? AdEnvironment.qa : AdEnvironment.production);
+  static AdEnvironment get environment => !kReleaseMode ? AdEnvironment.dev : (appFlavor == 'qa' ? AdEnvironment.qa : AdEnvironment.production);
 
   /// qa only: this device may receive the real units (an emulator, or a phone listed in [testDeviceIds]). Set by
   /// [resolveDevice] before the first ad request; until then the sample units.

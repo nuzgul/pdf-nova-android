@@ -204,10 +204,7 @@ class RewardedFlow {
 
   Future<RewardResult> _run(RewardKind kind) async {
     final pending = _pending[kind];
-    if (pending != null) {
-      final r = await _poll(kind, pending);
-      if (r.status != RewardStatus.rejected && r.status != RewardStatus.duplicate) return r;
-    }
+    if (pending != null) return _poll(kind, pending); // "Check again": the same ad, never a new one
     if (retryIn(kind) > Duration.zero) return const RewardResult(RewardStatus.unavailable); // no request spam
     if (clientGrant) {
       final outcome = await _show(kind, null);

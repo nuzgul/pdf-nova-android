@@ -59,7 +59,7 @@ already loaded; if none is ready, nothing is shown, the ad stays due, and a new 
     which Retry is disabled and no request is made;
   - offline / server unreachable → "Internet connection is required to unlock this operation.", nothing granted;
   - rejected or already claimed → nothing granted; still pending after 30 s → "Check again" re-polls the same ad.
-  - Dev builds (`kDebugMode`, Google sample units, no SSV possible) grant on the SDK callback instead.
+  - Dev builds (debug / profile, Google sample units, no SSV possible) grant on the SDK callback instead.
 - **AI (Free):** every AI action except Ask PDF and AI Study (Pro-only) needs two rewarded ads of the AI unit
   ("Ad 1 of 2", "Ad 2 of 2"), each verified the same way; the server says when the unlock exists ("AI access
   unlocked"). Independent of document operations.
@@ -105,7 +105,7 @@ interstitial and never covers the app: while it shows, the page ends above it in
   `realAdmobAppId` in `android/app/build.gradle.kts`, same marker, `-PadmobAppId=…` still overrides it). Account
   pub-3889070640803851: native slot `…/2735458983`, rewarded documents `…/5750661254` (item `documents` ×3),
   rewarded AI `…/6189644950` (item `ai_step` ×1), interstitial `…/3124497916`. A `--dart-define` overrides each one.
-- Environments: **dev** = debug build → Google's sample units (the only place a reward may be granted on the client
+- Environments: **dev** = debug / profile build → Google's sample units (the only place a reward may be granted on the client
   callback). **qa** = qa flavor release → the real units on an emulator (AdMob serves test ads there itself) or on a
   phone whose test id (the MD5 the SDK logs) is in `--dart-define=PDFNOVA_ADMOB_TEST_DEVICES=ID1,ID2` (also set as
   `RequestConfiguration.testDeviceIds`); any other phone gets the sample units. **production** = prod flavor
