@@ -11,11 +11,12 @@
 // AI and conversion store nothing; request bodies and document text are never logged. Vault Sync (src/vault.ts)
 // stores only ciphertext encrypted on the user's devices, in D1 (binding VAULT_DB). Account routes (src/account.ts,
 // docs/ACCOUNTS.md) verify Firebase ID tokens and keep only the Play entitlement + small prefs per uid in the same D1.
-import contract from "../../prompts.json";
-import { vault, type VaultEnv } from "./vault";
+import contract from "../../prompts.json" with { type: "json" };
+import { vault, type VaultEnv } from "./vault.ts";
 import { handleAccount, proOf, type AccountEnv } from "./account.ts";
+import { handleRewards, aiUnlockRequired, consumeAiUnlock, refundAiUnlock, type RewardsEnv } from "./rewards.ts";
 
-interface Env extends VaultEnv, AccountEnv {
+interface Env extends VaultEnv, AccountEnv, RewardsEnv {
   AI: { run(model: string, input: unknown): Promise<unknown> };
   GROQ_API_KEY?: string;
   GROQ_MODEL?: string; // default openai/gpt-oss-120b
@@ -38,8 +39,12 @@ const SCHEMA_FOR: Record<string, string> = { summarize: "summarize", tasks: "tas
 
 class Refused extends Error {}
 class Upstream extends Error {
-  constructor(readonly status: number, readonly retryAfter = 0) {
+  readonly status: number;
+  readonly retryAfter: number;
+  constructor(status: number, retryAfter = 0) {
     super(`upstream ${status}`);
+    this.status = status;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -277,6 +282,9 @@ export default {
       // Optional PDF NOVA account (Firebase ID token verified here): src/account.ts
       const ar = await handleAccount(req, env, url.pathname);
       if (ar) return (status = ar.status), ar;
+      // Rewarded ads with AdMob server-side verification (docs/ads/SSV_PROTOCOL.md): src/rewards.ts
+      const rr = await handleRewards(req, env, url);
+      if (rr) return (status = rr.status), rr;
       if (req.method !== "POST") return (status = 405), json(405, { error: "method not allowed" });
       if (env.PDFNOVA_APP_TOKEN && req.headers.get("x-pdfnova-app-token") !== env.PDFNOVA_APP_TOKEN) return (status = 401), json(401, { error: "unauthorized" });
       if (!allow(req.headers.get("cf-connecting-ip") ?? "?")) return (status = 429), json(429, { error: "rate limited" });
@@ -301,7 +309,20 @@ export default {
         return (status = 400), json(400, { error: "invalid json" });
       }
       if (task !== "translate" && !Array.isArray(payload?.chunks)) return (status = 400), json(400, { error: "chunks required" });
-      const { result, via } = await runTask(env, task, raw);
+      // Free users spend one AI unlock (2 verified rewarded ads) per request, once Pro is provable server-side.
+      let unlock: string | null = null;
+      if (aiUnlockRequired(env) && !(await proOf(req, env))) {
+        unlock = await consumeAiUnlock(req, env);
+        if (!unlock) return (status = 402), json(402, { error: "ai_unlock_required" });
+      }
+      let ran: { result: unknown; via: string };
+      try {
+        ran = await runTask(env, task, raw);
+      } catch (e) {
+        if (unlock) await refundAiUnlock(env, unlock); // the user keeps the unlock when the AI failed
+        throw e;
+      }
+      const { result, via } = ran;
       status = 200;
       const res = json(200, result);
       res.headers.set("x-pdfnova-ai", via);
