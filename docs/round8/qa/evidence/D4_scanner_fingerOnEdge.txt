@@ -1,0 +1,22 @@
+[scan-dev] cache dir /data/user/0/com.pdfnova.app/cache, qa dir /data/user/0/com.pdfnova.app/code_cache/qa
+[scan-dev] t=1s null
+[scan-dev] t=2s null
+[scan-dev] t=3s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) raw Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) conf 0.74 stable false captures 0
+[scan-dev] t=4s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) raw Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) conf 0.74 stable true captures 0
+[scan-dev] t=5s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) raw Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) conf 0.74 stable true captures 0
+[scan-dev] t=6s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) raw Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) conf 0.74 stable true captures 0
+[scan-dev] t=7s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) raw Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) conf 0.74 stable true captures 0
+[scan-dev] frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90°
+[scan-dev] live quad Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) raw Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) confidence 0.737 stable true
+[scan-dev] AUTO-CAPTURE fired ≈ 8.8 s after the first analysed frame
+[scan-dev] captured /data/user/0/com.pdfnova.app/cache/work/scans/638bdf1a-a035-494e-b0cb-a2f48b5718e3.jpg (work /data/user/0/com.pdfnova.app/cache/work/scans/638bdf1a-a035-494e-b0cb-a2f48b5718e3_work.jpg); captures 1
+[scan-dev] crop quad Quad((0.230, 0.185) (0.810, 0.209) (0.727, 0.766) (0.234, 0.748)) autoDetected true
+[scan-dev] DBG view 94576 B edit [0.2303405536479485, 0.18450881405521705, 0.8100942606682262, 0.20907017684477822, 0.7269420350171883, 0.7655903275821123, 0.2344194819460108, 0.7480250303303276]
+[scan-dev] QUALITY on the view copy: issues [] objects [] (quad Quad((0.230, 0.185) (0.810, 0.209) (0.727, 0.766) (0.234, 0.748)), bend false)
+[scan-dev] DBG photo 115923 B edit [0.2303405536479485, 0.18450881405521705, 0.8100942606682262, 0.20907017684477822, 0.7269420350171883, 0.7655903275821123, 0.2344194819460108, 0.7480250303303276]
+[scan-dev] QUALITY on the photo copy: issues [] objects [] (quad Quad((0.230, 0.185) (0.810, 0.209) (0.727, 0.766) (0.234, 0.748)), bend false)
+[scan-dev] OBJECTS none reported
+Expected: exactly one matching candidate
+  Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'scan-objects'>]: []>
+   Which: means none were found but one was expected
+01:26 +0 -1: Some tests failed.

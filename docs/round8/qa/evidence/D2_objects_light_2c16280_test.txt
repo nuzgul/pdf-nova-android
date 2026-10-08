@@ -1,0 +1,31 @@
+00:00 +0: loading F:/claude/paperly/integration_test/round8_device_test.dart
+Running Gradle task 'assembleProdDebug'...                      
+WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): firebase_auth, firebase_core, flutter_tts
+Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
+
+Please check the changelogs of these plugins and upgrade to a version that supports Built-in Kotlin.
+If no such version exists, report the issue to the plugin. If necessary, here is a guide on filing
+an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
+
+If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
+Running Gradle task 'assembleProdDebug'...                         99,2s
+√ Built build\app\outputs\flutter-apk\app-prod-debug.apk
+Installing build\app\outputs\flutter-apk\app-prod-debug.apk...         4,2s
+00:00 +0: (setUpAll)
+00:01 +0: Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened
+PDF NOVA intro video failed: timeout
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+PdfDocument initial load: PdfDocumentRefKey(/data/user/0/com.pdfnova.app/app_flutter/library/Objects (9).pdf) (71 ms)
+[r8] objects focus: viewport scale 2.01 (before the pinch 2.01), resize handle at Offset(257.5, 524.8) in Rect.fromLTRB(2.0, 109.8, 409.4, 828.3)
+[r8] objects focus: resized Rect.fromLTRB(120.0, 300.0, 177.9, 324.0) -> Rect.fromLTRB(120.0, 300.0, 237.9, 336.0), font 24.0 pt
+[r8] objects focus: moved Rect.fromLTRB(120.0, 300.0, 237.9, 336.0) -> Rect.fromLTRB(160.0, 330.0, 277.9, 366.0)
+[r8] objects pinched: viewport scale 3.57 (before the pinch 2.01), resize handle at Offset(291.4, 521.8) in Rect.fromLTRB(2.0, 109.8, 409.4, 828.3)
+[r8] objects pinched: resized Rect.fromLTRB(120.0, 520.0, 177.9, 544.0) -> Rect.fromLTRB(120.0, 520.0, 237.9, 556.0), font 24.0 pt
+[r8] objects pinched: moved Rect.fromLTRB(120.0, 520.0, 237.9, 556.0) -> Rect.fromLTRB(160.0, 550.0, 277.9, 586.0)
+[r8] objects pinched: pinch over the selected text: scale 3.57 -> 2.45, text Rect.fromLTRB(160.0, 550.0, 277.9, 586.0) -> Rect.fromLTRB(160.0, 550.0, 277.9, 586.0)
+[r8] objects: sizes after the same resize: focus zoom Size(117.9, 36.0) vs pinched Size(117.9, 36.0)
+[r8] objects before save: "Zoom A" Rect.fromLTRB(160.0, 330.0, 277.9, 366.0) 24.0 pt left rotation 0.0; "Zoom B" Rect.fromLTRB(160.0, 550.0, 277.9, 586.0) 24.0 pt left rotation 0.0
+[analytics] exportCompleted tool=edit_text
+[r8] objects reopened: "Zoom A" 24.0 pt at Rect.fromLTRB(161.4, 333.9, 247.5, 351.9); "Zoom B" 24.0 pt at Rect.fromLTRB(161.4, 553.9, 245.9, 571.9); others [Object , controls , page, Zoom A, Zoom B]
+00:41 +1: (tearDownAll)
+00:41 +1: All tests passed!

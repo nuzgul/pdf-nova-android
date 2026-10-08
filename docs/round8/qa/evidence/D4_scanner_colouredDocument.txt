@@ -1,0 +1,23 @@
+[scan-dev] cache dir /data/user/0/com.pdfnova.app/cache, qa dir /data/user/0/com.pdfnova.app/code_cache/qa
+[scan-dev] t=1s null
+[scan-dev] t=2s null
+[scan-dev] t=3s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) raw Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) conf 0.24 stable false captures 0
+[scan-dev] t=4s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) raw Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) conf 0.24 stable false captures 0
+[scan-dev] t=5s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) raw Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) conf 0.24 stable false captures 0
+[scan-dev] t=6s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) raw Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) conf 0.24 stable false captures 0
+[scan-dev] t=7s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) raw Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) conf 0.24 stable false captures 0
+[scan-dev] t=8s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) raw Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) conf 0.24 stable false captures 0
+[scan-dev] t=9s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) raw Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) conf 0.24 stable false captures 0
+[scan-dev] t=10s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) raw Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) conf 0.24 stable false captures 0
+[scan-dev] t=11s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) raw Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) conf 0.24 stable false captures 0
+[scan-dev] frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90°
+[scan-dev] live quad Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) raw Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) confidence 0.242 stable false
+[scan-dev] NO AUTO-CAPTURE within 15 s of frames
+[scan-dev] captured /data/user/0/com.pdfnova.app/cache/work/scans/381229c4-3f02-4541-893d-a018c959b2b1.jpg (work /data/user/0/com.pdfnova.app/cache/work/scans/381229c4-3f02-4541-893d-a018c959b2b1_work.jpg); captures 1
+[scan-dev] crop quad Quad((0.154, 0.209) (0.775, 0.160) (0.762, 0.720) (0.298, 0.746)) autoDetected true
+[scan-dev] OBJECTS none reported
+[scan-dev] processed page 598×846 in 739 ms with Quad((0.154, 0.209) (0.775, 0.160) (0.762, 0.720) (0.298, 0.746)) filter ScanFilter.document → /data/user/0/com.pdfnova.app/code_cache/qa/scan_out.jpg
+[scan-dev] READABILITY coloured: 27.9 % of 129 words read back (mlkit-latin, 3178 ms); the unprocessed photo: 25.6 %
+[scan-dev] Save scan: OCR switch off by default
+[scan-dev] SAVED Scan 2026-10-08 00.32.pdf 65242 B in 3239 ms: 1 page 215×305 pt, aspect 1.415 (A4 1.414), text layer 0 chars, source scan
+01:17 +1: All tests passed!

@@ -8,35 +8,56 @@
 // Run: flutter test integration_test/round8_device_test.dart -d emulator-5554 --flavor prod --no-uninstall
 // Quick actions: grant POST_NOTIFICATIONS first; the "quick actions" test waits up to 120 s for a tap on the
 // notification's Sign button (the runner taps it with uiautomator).
+//
+// Coverage flows (the end of main(), docs/round8/qa/COVERAGE.md): every check is a soft check (Soft): a failure is
+// recorded and the flow goes on while the next step can still run; each flow ends with its failed checks and the
+// steps it did not reach. Runner: docs/round8/qa/run_r8_coverage.sh (camera permission, closes Google's full-screen
+// test ads, sends the open-with intents); My designs needs the QA flavor (FLAVOR=qa). Which flows to run at all:
+// python tool/affected_tests.py --flows (never rerun a confirmed, unaffected flow).
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:camera/camera.dart' show CameraPreview;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show OffsetLayer;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart' show AdWidget, NativeTemplateStyle;
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:pdf/pdf.dart' as pdfc show PdfColor, PdfColors;
 import 'package:pdf/pdf.dart' show PdfPageFormat;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf_nova/app/app.dart';
 import 'package:pdf_nova/app/router.dart';
+import 'package:pdf_nova/core/ads/ad_provider.dart';
+import 'package:pdf_nova/core/ai/ai_models.dart';
+import 'package:pdf_nova/core/ai/ai_service.dart' show AiProvider;
+import 'package:pdf_nova/core/ai/doc_index.dart' show AiCorpus;
 import 'package:pdf_nova/core/conversion/ooxml.dart' show ParaBlock, TableBlock, readDocx;
 import 'package:pdf_nova/core/database/database.dart';
 import 'package:pdf_nova/core/files/document_repository.dart';
+import 'package:pdf_nova/core/pdf/image_pdf.dart';
 import 'package:pdf_nova/core/pdf/pdf_ops.dart' show pageText, renderPageBgra;
 import 'package:pdf_nova/core/pdf/pdfium_edit.dart' show pdfiumRead;
 import 'package:pdf_nova/core/providers.dart';
 import 'package:pdf_nova/core/settings/app_settings.dart';
+import 'package:pdf_nova/features/ai/ai_assistant_screen.dart' show cloudAiProvider;
 import 'package:pdf_nova/features/pdf_editor/edit_items.dart';
 import 'package:pdf_nova/features/pdf_editor/page_edit_canvas.dart';
 import 'package:pdf_nova/features/pdf_tools/box_editor.dart';
+import 'package:pdf_nova/features/read_aloud/read_aloud_screen.dart';
+import 'package:pdf_nova/features/scan_review/crop_editor.dart';
+import 'package:pdf_nova/features/scan_review/scan_review_screen.dart';
 import 'package:pdf_nova/features/sign/sign_screen.dart';
+import 'package:pdf_nova/features/templates/my_designs.dart';
 import 'package:pdfrx/pdfrx.dart';
+
+import 'large_pdf_fixture.dart' show buildLargePdf, largePdfPages;
 
 const _dark = bool.fromEnvironment('QA_DARK');
 
@@ -239,6 +260,170 @@ Future<(Document, ExistingText)> editLine(WidgetTester t, ProviderContainer c, D
   final saved = await runAndSave(t, c, find.text('Save as new PDF'));
   await shot(t, '${shotName}_saved');
   return (saved, target);
+}
+
+// ---- Coverage flows (round 8 QA, docs/round8/qa/COVERAGE.md): soft checks, each flow from a fresh app ----------
+
+/// Soft checks (round 8 QA rule): a failed check is recorded and the flow goes on wherever the next step can still
+/// run; a step that throws (a missing button, a timeout) is recorded and the steps that need it are "not reached".
+/// The flow fails once at its end, listing every failed check and every step not reached.
+class Soft {
+  Soft(this.flow);
+  final String flow;
+  final failed = <String>[];
+  final notReached = <String>[];
+
+  /// Records [what] when [ok] is false; returns [ok].
+  bool check(bool ok, String what) {
+    if (!ok) {
+      failed.add(what);
+      log('CHECK FAILED [$flow] $what');
+    }
+    return ok;
+  }
+
+  /// Runs one step; false when it threw (recorded) or when a step it [needs] did not work (then: not reached).
+  Future<bool> step(String name, Future<void> Function() body, {bool needs = true}) async {
+    if (!needs) {
+      notReached.add(name);
+      log('NOT REACHED [$flow] $name');
+      return false;
+    }
+    try {
+      await body();
+      return true;
+    } catch (e) {
+      failed.add('$name: ${'$e'.split('\n').where((l) => l.trim().isNotEmpty).take(4).join(' ')}');
+      log('STEP FAILED [$flow] $name: $e');
+      return false;
+    }
+  }
+
+  /// Ends the flow: unmounts the app, then fails with the list when anything went wrong.
+  Future<void> finish(WidgetTester t) async {
+    log('RESULT [$flow] ${failed.length} failed check(s), ${notReached.length} step(s) not reached');
+    await close(t);
+    if (failed.isNotEmpty || notReached.isNotEmpty) {
+      fail(['$flow:', for (final f in failed) '  FAILED $f', for (final n in notReached) '  NOT REACHED $n'].join('\n'));
+    }
+  }
+}
+
+/// The real app with another plan than [app]'s Pro: [pro] null = the build's own gate (the QA flavor is Pro by
+/// itself), false = Free; [overrides] replace providers (a counted ad provider, a recording AI backend).
+Future<({ProviderContainer container, DocumentRepository repo})> appAs(WidgetTester t, {bool? pro, AppSettings? settings, List overrides = const []}) async {
+  final db = PdfNovaDatabase(NativeDatabase.memory());
+  final container = ProviderContainer(
+    overrides: [
+      databaseProvider.overrideWithValue(db),
+      initialSettingsProvider.overrideWithValue(settings ?? AppSettings(onboardingDone: true, themeMode: _dark ? ThemeMode.dark : ThemeMode.light)),
+      if (pro != null) isPremiumProvider.overrideWithValue(pro),
+      ...overrides,
+    ],
+  );
+  await t.pumpWidget(UncontrolledProviderScope(container: container, child: const PdfNovaApp()));
+  await settle(t, 1500);
+  return (container: container, repo: container.read(documentRepositoryProvider));
+}
+
+/// An image-only page (a "scan"): [lines] drawn at 200 DPI on white, no text layer. Call inside runAsync.
+Future<List<int>> scanPdf(List<String> lines) async {
+  const w = 1654, h = 2339;
+  final rec = ui.PictureRecorder();
+  final canvas = Canvas(rec)..drawRect(const Rect.fromLTWH(0, 0, 1654, 2339), Paint()..color = Colors.white);
+  var y = 180.0;
+  for (final line in lines) {
+    final tp = TextPainter(
+      text: TextSpan(text: line, style: const TextStyle(fontFamily: 'Inter', fontSize: 60, color: Color(0xFF111111), height: 1.3)),
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: w - 280.0);
+    tp.paint(canvas, Offset(140, y));
+    y += tp.height + 40;
+  }
+  final image = await rec.endRecording().toImage(w, h);
+  final png = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+  image.dispose();
+  final dir = await Directory('${Directory.systemTemp.path}/qa_scan').create(recursive: true);
+  final file = await File('${dir.path}/scan_${lines.first.length}_${lines.length}.png').writeAsBytes(png);
+  return imagesToPdf([ImageInput(file.path)], const ImagePdfOptions(marginPt: 0, paper: PaperSize.fitImage, jpegQuality: 90));
+}
+
+/// A one-page letterhead: a coloured band with the company name at the top, the rest of the page blank.
+Future<List<int>> letterheadPdf() {
+  final doc = pw.Document();
+  doc.addPage(
+    pw.Page(
+      pageFormat: PdfPageFormat.a4,
+      margin: pw.EdgeInsets.zero,
+      build: (_) => pw.Column(
+        children: [
+          pw.Container(
+            height: 90,
+            color: const pdfc.PdfColor.fromInt(0xFF3525CD),
+            padding: const pw.EdgeInsets.all(28),
+            alignment: pw.Alignment.centerLeft,
+            child: pw.Text('R8 ACME Studio', style: const pw.TextStyle(fontSize: 24, color: pdfc.PdfColors.white)),
+          ),
+        ],
+      ),
+    ),
+  );
+  return doc.save();
+}
+
+/// The app's real ad provider (Google's official test ad units in a debug build), counted for the checks. Every
+/// full-screen ad is logged ("FULL-SCREEN AD"): the runner closes it on the device.
+class CountingAds implements AdProvider {
+  CountingAds(this.real);
+  final AdProvider real;
+  final rewarded = <String>[];
+  var interstitials = 0, slotLoads = 0;
+
+  @override
+  Future<RewardOutcome> showRewarded() async {
+    log('FULL-SCREEN AD: rewarded requested');
+    final o = await real.showRewarded();
+    rewarded.add(o is RewardUnavailable ? 'unavailable (${o.reason})' : '${o.runtimeType}');
+    log('rewarded ad -> ${rewarded.last}');
+    return o;
+  }
+
+  @override
+  Future<bool> showInterstitial() async {
+    final shown = await real.showInterstitial();
+    if (shown) interstitials++;
+    log('interstitial at a safe transition: ${shown ? 'shown' : 'none ready'}');
+    return shown;
+  }
+
+  @override
+  Future<void> preload() => real.preload();
+
+  @override
+  Future<SlotAd?> loadSlotAd(NativeTemplateStyle style) {
+    slotLoads++;
+    return real.loadSlotAd(style);
+  }
+}
+
+/// The cloud AI as the ads flow sees it: no network; records what the free AI gate lets through.
+class RecordingAi implements AiProvider {
+  final calls = <String>[];
+  @override
+  String get label => 'QA recorder';
+  @override
+  bool get isCloud => true;
+  @override
+  Future<DocumentSummary> summarize(AiCorpus corpus, {int doc = 0, required String locale}) async {
+    calls.add('summarize');
+    return const DocumentSummary(type: DocType.generic, fields: [], overview: 'R8 recorded summary.', generated: true, pageCount: 1);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation i) {
+    calls.add('${i.memberName}');
+    throw UnimplementedError('${i.memberName}');
+  }
 }
 
 void main() {
@@ -602,5 +787,401 @@ void main() {
     await shot(t, 'quick_actions_sign');
     await settle(t, 15000); // the runner taps the notification's X meanwhile (the app must still run)
     await close(t);
+  }, timeout: const Timeout(Duration(minutes: 4)));
+
+  // ---- Coverage flows: soft checks (Soft), each from a fresh app; see docs/round8/qa/COVERAGE.md ----------------
+
+  testWidgets('camera scan: capture, compact review, OCR off by default, saved PDF reopened', (t) async {
+    final s = Soft('camera scan');
+    final a = await app(t);
+    final router = a.container.read(routerProvider);
+    final opened = await s.step('open the camera (the runner grants CAMERA)', () async {
+      router.push('/scanner');
+      await until(t, find.byType(CameraPreview), seconds: 20);
+      expect(find.byType(CameraPreview), findsOneWidget, reason: 'camera preview');
+      await settle(t, 4000);
+      await shot(t, 'scan_camera');
+    });
+    final captured = await s.step('capture by hand, accept the crop', () async {
+      await t.tap(find.bySemanticsLabel('Capture page'));
+      await until(t, find.byType(CropEditor), seconds: 40);
+      expect(find.byType(CropEditor), findsOneWidget, reason: 'the photo was taken');
+      await settle(t, 1500);
+      await shot(t, 'scan_crop');
+      await t.tap(find.text('Apply'));
+      await until(t, find.byType(ScanReviewScreen), seconds: 20);
+      expect(find.byType(ScanReviewScreen), findsOneWidget);
+      await settle(t, 6000); // the processed preview is made in the background
+      await shot(t, 'scan_review');
+    }, needs: opened);
+    await s.step('review: one-line header, icon tools, small filter row, hint gone at the first touch (#22-#25)', () async {
+      s.check(t.widget<Text>(find.byKey(const Key('scan-page-count'))).data == '1 / 1', 'page count "1 / 1"');
+      s.check(find.text('Done · 1').evaluate().length == 1, '"Done · 1" in the header');
+      final retake = t.getRect(find.byKey(const Key('scan-retake'))), count = t.getRect(find.byKey(const Key('scan-page-count')));
+      s.check((retake.center.dy - count.center.dy).abs() < 4 && retake.height <= 48, 'Retake · 1 / 1 · Done on one compact line');
+      for (final name in ['Crop', 'Rotate', 'Clean Up', 'Delete']) {
+        s.check(find.byTooltip(name).evaluate().length == 1, '$name: an icon with a tooltip');
+        s.check(find.descendant(of: find.byTooltip(name), matching: find.text(name)).evaluate().isEmpty, '$name: no permanent text label');
+      }
+      final filters = find.ancestor(of: find.text('Original'), matching: find.byWidgetPredicate((w) => w is ListView && w.scrollDirection == Axis.horizontal));
+      s.check(filters.evaluate().length == 1 && t.getSize(filters).height <= 80, 'Smart Filters: one low horizontal row');
+      final hint = find.byKey(const Key('scan-gesture-hint'));
+      s.check(hint.evaluate().length == 1, 'the pinch / hold hint floats over the page');
+      await t.tapAt(t.getCenter(find.byType(InteractiveViewer).first));
+      await settle(t, 800);
+      final fade = find.ancestor(of: hint, matching: find.byType(AnimatedOpacity));
+      s.check(fade.evaluate().isNotEmpty && t.widget<AnimatedOpacity>(fade.first).opacity == 0, 'the hint fades after the first touch');
+      await shot(t, 'scan_review_touched');
+    }, needs: captured);
+    late Document saved;
+    final exported = await s.step('Save scan: OCR off by default (#32), Export as PDF', () async {
+      await t.tap(find.text('Done · 1'));
+      await until(t, find.widgetWithText(SwitchListTile, 'Make searchable (OCR)'), seconds: 10);
+      await settle(t, 1000);
+      s.check(!t.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, 'Make searchable (OCR)')).value, 'OCR is off by default after a scan');
+      await shot(t, 'scan_export');
+      saved = await runAndSave(t, a.container, find.text('Export as PDF').last);
+      await shot(t, 'scan_saved');
+    }, needs: captured);
+    await s.step('the saved PDF reopens: one page, no text layer', () async {
+      final pages = (await t.runAsync(() => pagesText(saved.path)))!;
+      log('camera scan: ${saved.displayName} ${saved.sizeBytes} B, ${pages.length} page(s), text "${pages.join().trim()}"');
+      s.check(saved.displayName.toLowerCase().endsWith('.pdf'), 'a PDF');
+      s.check(pages.length == 1, 'one page (${pages.length})');
+      s.check(pages.join().trim().isEmpty, 'no OCR text layer unless asked for');
+    }, needs: exported);
+    await s.finish(t);
+  }, timeout: const Timeout(Duration(minutes: 5)));
+
+  testWidgets('ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset', (t) async {
+    final s = Soft('ads');
+    late CountingAds ads;
+    final ai = RecordingAi();
+    final a = await appAs(
+      t,
+      pro: false,
+      settings: AppSettings(onboardingDone: true, aiConsent: true, themeMode: _dark ? ThemeMode.dark : ThemeMode.light),
+      overrides: [
+        adProviderProvider.overrideWith((ref) {
+          final consent = ref.watch(consentServiceProvider);
+          return ads = CountingAds(AdMobProvider(canRequestAds: () => consent.canRequestAds));
+        }),
+        cloudAiProvider.overrideWithValue(ai),
+      ],
+    );
+    final started = DateTime.now();
+    final router = a.container.read(routerProvider);
+    final credits = a.container.read(creditRepositoryProvider);
+    final doc = await seed(t, a.repo, (await t.runAsync(() => textPdf(['Invoice total 120 EUR, due on 12 March 2026.'])))!, 'Ads.pdf');
+    final slot = find.byKey(const Key('ad-slot'));
+    final slotShown = await s.step('Free: a native test ad in the reserved slot on Home (#64)', () async {
+      router.go('/home');
+      await until(t, slot, seconds: 60);
+      log('ads: consent allows requests ${a.container.read(consentServiceProvider).canRequestAds}, slot loads ${ads.slotLoads}');
+      expect(slot, findsOneWidget, reason: 'a Google test native ad fills the slot');
+      s.check((t.getSize(slot).height - 104).abs() < .5, 'the slot is 104 dp tall (${t.getSize(slot).height})');
+      s.check(find.descendant(of: slot, matching: find.byType(AdWidget)).evaluate().isNotEmpty, "Google's own ad view, no placeholder");
+      await shot(t, 'ads_home');
+    });
+    await s.step('the same ad on Files and Tools, above the tab bar; none on Settings', () async {
+      for (final (route, name) in [('/files', 'files'), ('/tools', 'tools')]) {
+        router.go(route);
+        await settle(t, 2500);
+        if (s.check(slot.evaluate().length == 1, 'slot on $name')) {
+          s.check(t.getRect(slot).bottom <= t.getRect(find.byType(BackdropFilter).last).top + .5, 'the slot sits above the tab bar on $name');
+        }
+        await shot(t, 'ads_$name');
+      }
+      router.go('/settings');
+      await settle(t, 1500);
+      s.check(slot.evaluate().isEmpty, 'no slot on Settings');
+      s.check(ads.slotLoads == 1, 'one slot ad for the session (${ads.slotLoads} loads)');
+      router.go('/home');
+      await settle(t, 1000);
+    }, needs: slotShown);
+    await s.step('after 15 s of use a saved export uses one free document and Done shows an interstitial (#65)', () async {
+      final wait = 16 - DateTime.now().difference(started).inSeconds;
+      if (wait > 0) await settle(t, wait * 1000);
+      final before = (await t.runAsync(credits.read))!.credits;
+      router.push('/design?type=watermark&doc=${doc.id}');
+      await until(t, find.text('Apply watermark'));
+      await settle(t, 1500);
+      await runAndSave(t, a.container, find.text('Apply watermark'));
+      final after = (await t.runAsync(credits.read))!.credits;
+      s.check(after == before - 1, 'one free document used ($before -> $after)');
+      log('FULL-SCREEN AD: an interstitial may follow Done');
+      await t.tap(find.text('Done').last);
+      await settle(t, 20000); // the runner closes the full-screen ad meanwhile
+      s.check(ads.interstitials >= 1, 'an interstitial at the first safe transition after 15 s (${ads.interstitials})');
+      router.go('/home');
+      await settle(t, 1500);
+    });
+    await s.step('free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request (#66)', () async {
+      router.push('/ai/summary?doc=${doc.id}');
+      await until(t, find.text('Ad 1 / 2'), seconds: 30);
+      expect(find.text('Ad 1 / 2'), findsOneWidget, reason: 'opening Summarize asks for the first ad');
+      await shot(t, 'ads_ai_gate');
+      await t.tap(find.text('Watch ad'));
+      await until(t, find.text('Ad 2 / 2'), seconds: 150);
+      expect(find.text('Ad 2 / 2'), findsOneWidget, reason: 'the first ad was earned (${ads.rewarded})');
+      expect(ai.calls, isEmpty, reason: 'nothing sent after one ad');
+      await t.tap(find.text('Watch ad'));
+      await until(t, find.text('R8 recorded summary.'), seconds: 150);
+      s.check(find.text('R8 recorded summary.').evaluate().isNotEmpty, 'the summary after the second ad (${ads.rewarded})');
+      s.check(ai.calls.length == 1 && ai.calls.single == 'summarize', 'exactly one AI request (${ai.calls})');
+      await shot(t, 'ads_ai_done');
+      router.go('/home');
+      await settle(t, 1500);
+    });
+    await s.step('no free document left: a rewarded ad resets the allowance to 3 and the export goes on (#65)', () async {
+      while ((await t.runAsync(credits.read))!.credits > 0) {
+        await t.runAsync(() => credits.recordSuccessfulExport(premium: false));
+      }
+      router.push('/design?type=watermark&doc=${doc.id}');
+      await until(t, find.text('Apply watermark'));
+      await settle(t, 1500);
+      await t.tap(find.text('Apply watermark'));
+      await until(t, find.text('Watch ad • unlock 3'), seconds: 15);
+      expect(find.text('Watch ad • unlock 3'), findsOneWidget, reason: 'the reward offer');
+      await shot(t, 'ads_reward_offer');
+      await t.tap(find.text('Watch ad • unlock 3'));
+      await until(t, find.text('Continue'), seconds: 150);
+      expect(find.text('Continue'), findsOneWidget, reason: 'reward granted (${ads.rewarded})');
+      await t.tap(find.text('Continue'));
+      await until(t, find.text('Done'), seconds: 90);
+      expect(find.text('Done'), findsWidgets, reason: 'the export went on and saved');
+      final left = (await t.runAsync(credits.read))!.credits;
+      s.check(left == 2, 'reset to 3, then one used: $left left');
+    });
+    await s.finish(t);
+  }, timeout: const Timeout(Duration(minutes: 14)));
+
+  testWidgets('open with: a PDF from another app is imported and opened; a URI of PDF NOVA’s own provider is refused', (t) async {
+    final s = Soft('open with');
+    final a = await app(t);
+    final cache = (await t.runAsync(getTemporaryDirectory))!;
+    final support = (await t.runAsync(getApplicationSupportDirectory))!;
+    await t.runAsync(() async {
+      // What another app could point PDF NOVA at: a file inside its own (non-exported) share provider (#67).
+      final dir = await Directory('${cache.path}/share_plus').create(recursive: true);
+      await File('${dir.path}/r8_probe.pdf').writeAsBytes(await textPdf(['OWN PROVIDER PROBE']));
+    });
+    final truth = (await t.runAsync(() => pagesText('${support.path}/qa_in/docx_columns.ref.pdf')))!.join('\n');
+    log('OPEN WITH READY: waiting for the runner’s two VIEW intents');
+    Document? got;
+    final arrived = await s.step('the shared PDF (MediaStore URI) is imported and opens in the viewer', () async {
+      for (var i = 0; i < 600 && got == null; i++) {
+        await settle(t, 250);
+        got = (await t.runAsync(() => a.repo.watch().first))!.where((d) => d.displayName.toLowerCase().contains('r8_openwith')).firstOrNull;
+      }
+      expect(got, isNotNull, reason: 'imported into the library');
+      await settle(t, 3000);
+      s.check(find.byType(PdfViewer).evaluate().isNotEmpty, 'opened in the viewer');
+      await shot(t, 'open_with_viewer');
+    });
+    await s.step('the library copy is the shared file', () async {
+      final text = (await t.runAsync(() => pagesText(got!.path)))!.join('\n');
+      s.check(recall(truth, text) > .95, 'same words as the shared PDF (${(recall(truth, text) * 100).round()} %)');
+    }, needs: arrived);
+    await s.step('PDF NOVA’s own provider URI was refused: nothing copied, nothing opened (#67)', () async {
+      await settle(t, 2000);
+      final docs = (await t.runAsync(() => a.repo.watch().first))!;
+      s.check(!docs.any((d) => d.displayName.toLowerCase().contains('r8_probe')), 'no r8_probe in the library (${docs.map((d) => d.displayName).toList()})');
+      final incoming = Directory('${cache.path}/incoming');
+      s.check(!(incoming.existsSync() && incoming.listSync().any((f) => f.path.contains('r8_probe'))), 'not copied into cache/incoming');
+    });
+    await s.finish(t);
+  }, timeout: const Timeout(Duration(minutes: 4)));
+
+  testWidgets('150-page PDF: viewer, page jump, Page Numbers on every page, reopened', (t) async {
+    final s = Soft('150 pages');
+    final a = await app(t);
+    final sw = Stopwatch()..start();
+    final bytes = (await t.runAsync(buildLargePdf))!;
+    final doc = await seed(t, a.repo, bytes, 'Large handbook.pdf');
+    log('150 pages: fixture ${bytes.length} B built and saved in ${sw.elapsedMilliseconds} ms, ${doc.pageCount} pages');
+    s.check(doc.pageCount == largePdfPages, 'page count ${doc.pageCount}');
+    final router = a.container.read(routerProvider);
+    String chip(int n) => '$n / $largePdfPages';
+    final opened = await s.step('the viewer opens it (#68)', () async {
+      sw.reset();
+      router.push('/viewer?doc=${doc.id}');
+      await until(t, find.text(chip(1)), seconds: 30);
+      expect(find.text(chip(1)), findsOneWidget, reason: 'the page chip says 1 / 150');
+      log('150 pages: viewer ready in ${sw.elapsedMilliseconds} ms');
+      s.check(sw.elapsedMilliseconds < 5000, 'ready in under 5 s (${sw.elapsedMilliseconds} ms)');
+      await settle(t, 1500);
+      await shot(t, 'large_viewer');
+    });
+    await s.step('the page navigator jumps to page 150', () async {
+      await t.tap(find.text(chip(1)));
+      await settle(t, 600);
+      final field = t.widget<TextField>(find.byType(TextField).last);
+      field.controller!.text = '$largePdfPages';
+      field.onSubmitted!('$largePdfPages');
+      await until(t, find.text(chip(largePdfPages)), seconds: 20);
+      expect(find.text(chip(largePdfPages)), findsOneWidget);
+      await settle(t, 1500);
+      await shot(t, 'large_page_150');
+    }, needs: opened);
+    late Document numbered;
+    final applied = await s.step('Page Numbers on all 150 pages, the navigator floating in the preview', () async {
+      router.go('/home');
+      await settle(t, 1000);
+      router.push('/design?type=page_numbers&doc=${doc.id}');
+      await until(t, find.text('Apply numbers'), seconds: 30);
+      await settle(t, 2000);
+      s.check(find.descendant(of: find.byKey(const ValueKey('page-preview')), matching: find.byKey(const ValueKey('page-navigator'))).evaluate().length == 1, 'navigator floating in the preview');
+      await shot(t, 'large_page_numbers');
+      sw.reset();
+      numbered = await runAndSave(t, a.container, find.text('Apply numbers'), seconds: 600);
+      log('150 pages: numbered and saved in ${sw.elapsedMilliseconds} ms');
+    });
+    await s.step('reopened: 150 pages, each with its number', () async {
+      final before = (await t.runAsync(() => pagesText(doc.path)))!;
+      final after = (await t.runAsync(() => pagesText(numbered.path)))!;
+      s.check(after.length == largePdfPages, '${after.length} pages');
+      for (final n in [1, 2, 75, 149, 150]) {
+        if (n <= after.length) s.check(count(after[n - 1], '$n') > count(before[n - 1], '$n'), 'page $n carries its number');
+      }
+    }, needs: applied);
+    await s.finish(t);
+  }, timeout: const Timeout(Duration(minutes: 15)));
+
+  testWidgets('Read Aloud: OCR Text on a scanned page joins the session, nothing saved', (t) async {
+    final s = Soft('read aloud ocr');
+    final a = await app(t);
+    const lines = ['Quarterly maintenance report', 'The north building passed every safety inspection.', 'Replace the lobby lights before winter.'];
+    final doc = await seed(t, a.repo, (await t.runAsync(() => scanPdf(lines)))!, 'Scanned report.pdf');
+    final before = (await t.runAsync(() => a.repo.watch().first))!.length;
+    final offered = await s.step('no text layer: Read Aloud offers OCR Text right there (#34)', () async {
+      a.container.read(routerProvider).push('/read-aloud?doc=${doc.id}');
+      await until(t, find.byKey(const Key('read-ocr-here')), seconds: 30);
+      expect(find.byKey(const Key('read-ocr-here')), findsOneWidget);
+      await shot(t, 'read_ocr_offer');
+    });
+    final read = await s.step('OCR Text recognises the page on the phone', () async {
+      await t.tap(find.byKey(const Key('read-ocr-here')));
+      await until(t, find.byKey(const Key('read-view')), seconds: 120);
+      expect(find.byKey(const Key('read-view')), findsOneWidget, reason: 'the text joined the session');
+    }, needs: offered);
+    await s.step('Live text view shows the recognised words; still in Read Aloud; nothing saved', () async {
+      await t.tap(find.text('Live text view'));
+      await settle(t, 1500);
+      final shown = find.descendant(of: find.byKey(const Key('read-view')), matching: find.byType(RichText)).evaluate().map((e) => (e.widget as RichText).text.toPlainText()).join(' ');
+      final rc = recall(lines.join(' '), shown);
+      log('read aloud ocr: live text "${shown.substring(0, math.min(200, shown.length))}", words found ${(rc * 100).round()} %');
+      s.check(rc >= .6, 'the OCR text is in the session (${(rc * 100).round()} % of the words)');
+      s.check(find.byType(ReadAloudScreen).evaluate().isNotEmpty, 'stayed in Read Aloud');
+      final after = (await t.runAsync(() => a.repo.watch().first))!.length;
+      s.check(after == before, 'nothing saved ($before -> $after documents)');
+      await shot(t, 'read_ocr_live');
+    }, needs: read);
+    await s.finish(t);
+  }, timeout: const Timeout(Duration(minutes: 5)));
+
+  testWidgets('Edit PDF: an OCR line on a scan replaced once, the rest of the scan untouched, reopened', (t) async {
+    final s = Soft('edit ocr');
+    final a = await app(t);
+    const lines = ['Invoice number 4821', 'The payment is due within thirty days of delivery.'];
+    final doc = await seed(t, a.repo, (await t.runAsync(() => scanPdf(lines)))!, 'Scanned invoice.pdf');
+    PageEditCanvas canvas() => t.widget<PageEditCanvas>(find.byType(PageEditCanvas));
+    final offered = await s.step('Edit Text on a scan offers OCR', () async {
+      a.container.read(routerProvider).push('/editor?doc=${doc.id}');
+      await until(t, find.byKey(const Key('ocrEditCta')), seconds: 30);
+      expect(find.byKey(const Key('ocrEditCta')), findsOneWidget);
+      await shot(t, 'edit_ocr_offer');
+    });
+    late ExistingText target;
+    final recognised = await s.step('make the text editable with OCR (English)', () async {
+      await t.tap(find.byKey(const Key('ocrEditStart')));
+      await settle(t, 1000);
+      if (find.text('English').evaluate().isNotEmpty) await t.tap(find.text('English').last);
+      await settle(t, 300);
+      await t.ensureVisible(find.byKey(const Key('ocrEditRun')));
+      await t.tap(find.byKey(const Key('ocrEditRun')));
+      for (var i = 0; i < 480 && !canvas().existingText.any((e) => e.ocr != null); i++) {
+        await settle(t, 250);
+      }
+      final found = canvas().existingText;
+      log('edit ocr: ${found.length} line(s): ${found.map((e) => '"${e.text}"').join(', ')}');
+      target = found.firstWhere((e) => e.text.contains('4821'));
+      await shot(t, 'edit_ocr_lines');
+    }, needs: offered);
+    late Document saved;
+    final edited = await s.step('edit the line in the inspector, Save as new PDF (#42)', () async {
+      await t.tapAt(onCanvas(t, target.viewRect.center));
+      await until(t, find.byKey(const Key('textInspector')), seconds: 10);
+      expect(find.byKey(const Key('textInspector')), findsOneWidget);
+      s.check(find.byKey(const Key('ocrDetected')).evaluate().isNotEmpty, 'the inspector says the line was recognised');
+      await t.enterText(find.descendant(of: find.byKey(const Key('textInspector')), matching: find.byType(TextField)).first, target.text.replaceAll('4821', '9930'));
+      await settle(t, 800);
+      final apply = find.descendant(of: find.byKey(const Key('textInspector')), matching: find.text('Apply'));
+      await t.ensureVisible(apply);
+      await t.pump();
+      await t.tap(apply);
+      await settle(t, 1200);
+      await shot(t, 'edit_ocr_preview');
+      await leaveFocus(t);
+      saved = await runAndSave(t, a.container, find.text('Save as new PDF'));
+    }, needs: recognised);
+    await s.step('reopened: the new number once, the old one gone, the scan kept under it', () async {
+      final text = (await t.runAsync(() => pagesText(saved.path)))!.join('\n');
+      final objs = (await t.runAsync(() => readTextObjects(saved.path, 0)))!;
+      final images = (await t.runAsync(() => pdfiumRead(saved.path, (e) => e.withPage(0, (p) => p.placedImages().length))))!;
+      log('edit ocr: reopened text "${text.replaceAll('\n', ' | ')}", text objects ${objs.map((o) => '"${o.text}" ${o.viewRect}').toList()}, images $images');
+      s.check(count(text, '9930') == 1, 'the new number once');
+      s.check(!text.contains('4821'), 'the old number is not in the text layer');
+      s.check(objs.length == 1, 'only the edited line became text (${objs.length} objects)');
+      s.check(images >= 1, 'the scan image stays underneath');
+      // Only the edited line is patched: the second line's ink is the same before and after.
+      final box = target.viewRect;
+      final below = Rect.fromLTWH(box.left, box.bottom + box.height * .8, box.width * 2, box.height * 1.4);
+      final inkBefore = (await t.runAsync(() => darkShare(doc.path, 0, below)))!, inkAfter = (await t.runAsync(() => darkShare(saved.path, 0, below)))!;
+      log('edit ocr: ink of the next line ${(inkBefore * 100).toStringAsFixed(1)} % -> ${(inkAfter * 100).toStringAsFixed(1)} %');
+      s.check(inkBefore > .01 && (inkAfter - inkBefore).abs() < .01, 'the rest of the scan is untouched');
+    }, needs: edited);
+    await s.finish(t);
+  }, timeout: const Timeout(Duration(minutes: 6)));
+
+  testWidgets('My designs (Pro on the QA flavor): import a PDF letterhead, make a letter on it, reopened', (t) async {
+    final s = Soft('my designs');
+    final a = await appAs(t); // the build's own Pro gate: only the QA flavor is Pro by itself (runner: FLAVOR=qa)
+    final pro = s.check(a.container.read(isPremiumProvider), 'Pro is on: run this flow on the QA flavor (FLAVOR=qa)');
+    final store = a.container.read(myDesignStoreProvider);
+    MyDesign? design;
+    final imported = await s.step('import a PDF letterhead into My designs (#63)', () async {
+      final file = (await t.runAsync(() async => File('${Directory.systemTemp.path}/r8_letterhead.pdf').writeAsBytes(await letterheadPdf())))!;
+      design = (await t.runAsync(() => store.import(file, 'R8 letterhead')))!;
+      log('my designs: imported "${design!.name}", text area top ${design!.top} bottom ${design!.bottom}');
+      s.check(design!.top > 60, 'the header band is measured: text starts under it (${design!.top})');
+    }, needs: pro);
+    late Document letter;
+    final made = await s.step('My designs → the design → Letter → Export PDF', () async {
+      a.container.invalidate(myDesignsProvider);
+      a.container.read(routerProvider).push('/create/designs');
+      await until(t, find.text('R8 letterhead'), seconds: 20);
+      await settle(t, 1500);
+      await shot(t, 'my_designs_list');
+      await t.tap(find.text('R8 letterhead').first);
+      await until(t, find.text('Create a document on this design'), seconds: 10);
+      await settle(t, 800);
+      await t.tap(find.text('Letter').last);
+      await until(t, find.text('Export PDF'), seconds: 20);
+      await settle(t, 2000);
+      await shot(t, 'my_designs_editor');
+      letter = await runAndSave(t, a.container, find.text('Export PDF'));
+    }, needs: imported);
+    await s.step('reopened: the design behind, the letter text under its header', () async {
+      final text = (await t.runAsync(() => pagesText(letter.path)))!.join('\n');
+      log('my designs: letter text "${text.replaceAll('\n', ' | ').substring(0, math.min(200, text.length))}"');
+      s.check(text.contains('R8 ACME Studio'), 'the design is on the page');
+      s.check(text.contains('Alex Morgan'), 'the letter fields are text');
+      final objs = (await t.runAsync(() => readTextObjects(letter.path, 0)))!;
+      final brand = objs.where((o) => o.text.contains('ACME')).firstOrNull, sender = objs.where((o) => o.text.contains('Alex')).firstOrNull;
+      s.check(brand != null && sender != null && sender.viewRect.top > brand.viewRect.bottom + 10, 'the letter starts under the letterhead (${brand?.viewRect} / ${sender?.viewRect})');
+    }, needs: made);
+    if (design != null) await t.runAsync(() => store.delete(design!)); // leave no QA design behind
+    await s.finish(t);
   }, timeout: const Timeout(Duration(minutes: 4)));
 }

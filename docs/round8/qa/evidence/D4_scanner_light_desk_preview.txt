@@ -1,0 +1,26 @@
+[scan-dev] cache dir /data/user/0/com.pdfnova.app/cache, qa dir /data/user/0/com.pdfnova.app/code_cache/qa
+[scan-dev] t=1s null
+[scan-dev] t=2s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) raw Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) conf 0.15 stable false captures 0
+[scan-dev] t=3s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) raw Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) conf 0.15 stable false captures 0
+[scan-dev] t=4s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) raw Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) conf 0.15 stable false captures 0
+[scan-dev] t=5s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) raw Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) conf 0.15 stable false captures 0
+[scan-dev] t=6s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) raw Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) conf 0.15 stable false captures 0
+[scan-dev] t=7s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) raw Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) conf 0.15 stable false captures 0
+[scan-dev] t=8s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) raw Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) conf 0.15 stable false captures 0
+[scan-dev] t=9s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) raw Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) conf 0.15 stable false captures 0
+[scan-dev] t=10s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) raw Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) conf 0.15 stable false captures 0
+[scan-dev] t=11s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) raw Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) conf 0.15 stable false captures 0
+[scan-dev] frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90°
+[scan-dev] live quad Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) raw Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) confidence 0.152 stable false
+[scan-dev] NO AUTO-CAPTURE within 15 s of frames
+[scan-dev] captured /data/user/0/com.pdfnova.app/cache/work/scans/aeed77f1-d53d-49b3-9207-4c00aa5c8655.jpg (work /data/user/0/com.pdfnova.app/cache/work/scans/aeed77f1-d53d-49b3-9207-4c00aa5c8655_work.jpg); captures 1
+[scan-dev] crop quad Quad((0.109, 0.267) (0.888, 0.195) (0.906, 0.680) (0.105, 0.741)) autoDetected true
+[scan-dev] DBG view 164511 B edit [0.108544567382365, 0.26706950421785375, 0.8879706854664764, 0.1952933839689439, 0.9061025228206383, 0.6800567818019894, 0.1046003606112125, 0.7412688190560953]
+[scan-dev] QUALITY on the view copy: issues [border] objects [clip] (quad Quad((0.109, 0.267) (0.888, 0.195) (0.906, 0.680) (0.105, 0.741)), bend false)
+[scan-dev] DBG photo 204373 B edit [0.108544567382365, 0.26706950421785375, 0.8879706854664764, 0.1952933839689439, 0.9061025228206383, 0.6800567818019894, 0.1046003606112125, 0.7412688190560953]
+[scan-dev] QUALITY on the photo copy: issues [border] objects [clip, clip] (quad Quad((0.109, 0.267) (0.888, 0.195) (0.906, 0.680) (0.105, 0.741)), bend false)
+[scan-dev] OBJECTS Clip over the page | Remove
+Expected: no matching candidates
+  Actual: _KeyWidgetFinder:<Found 1 widget with key [<'scan-objects'>]: [
+   Which: means one was found but none were expected
+00:52 +0 -1: Some tests failed.

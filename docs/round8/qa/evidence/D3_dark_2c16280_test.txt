@@ -1,0 +1,286 @@
+00:00 +0: loading F:/claude/paperly/integration_test/round8_device_test.dart
+Running Gradle task 'assembleProdDebug'...                      
+WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): firebase_auth, firebase_core, flutter_tts
+Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
+
+Please check the changelogs of these plugins and upgrade to a version that supports Built-in Kotlin.
+If no such version exists, report the issue to the plugin. If necessary, here is a guide on filing
+an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
+
+If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
+Running Gradle task 'assembleProdDebug'...                         97,3s
+√ Built build\app\outputs\flutter-apk\app-prod-debug.apk
+Installing build\app\outputs\flutter-apk\app-prod-debug.apk...      2 607ms
+00:00 +0: (setUpAll)
+00:01 +0: main tabs + Settings (round 8 screens)
+PDF NOVA intro video failed: timeout
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+00:36 +1: Edit PDF: native text in a Word-made PDF replaced once, style kept, reopened
+WARNING (drift): It looks like you've created the database class PdfNovaDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$PdfNovaDatabase (package:pdf_nova/core/database/database.g.dart:2443:40)
+#4      new PdfNovaDatabase (package:pdf_nova/core/database/database.dart:109:48)
+#5      app (file:///F:/claude/paperly/integration_test/round8_device_test.dart:75:14)
+#6      main.<anonymous closure> (file:///F:/claude/paperly/integration_test/round8_device_test.dart:276:21)
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#9      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:41 +1: main tabs + Settings (round 8 screens)
+PdfDocument initial load: PdfDocumentRefKey(/data/user/0/com.pdfnova.app/app_flutter/library/Report (4).pdf) (164 ms)
+00:44 +1: Edit PDF: native text in a Word-made PDF replaced once, style kept, reopened
+[r8] edit: 42 editable boxes on page 1: "PDF NOVA conversion fixture", "Page 1", "Quarterly report", "Arial 11 pt regular, ", "bold, ", "italic, ", "bold italic red.", "Times New Roman 12 pt regular, ", "bold, ", "italic, ", "bold italic red.", "Calibri 10 pt regular, "
+[r8] edit: target "Quarterly report" Rect.fromLTRB(195.6, 76.0, 400.3, 99.3) font Georgia-Bold 24.0 pt bold true italic false colour #1f3a68
+[r8] edit preview: 1 opaque cover(s), new line drawn 1 time(s)
+[analytics] exportCompleted tool=edit_text
+[r8] edit native: page 1 before "PDF NOVA conversion fixture | Page 1 | Quarterly report | Arial 11 pt regular, bold, italic, bold italic red. | Times New Roman 12 pt regular, bold, italic,"
+[r8] edit native: page 1 after  "PDF NOVA conversion fixture | Page 1 | Arial 11 pt regular, bold, italic, bold italic red. | Times New Roman 12 pt regular, bold, italic, bold italic red. |"
+[r8] edit native: written "Annual summary 2026" font NvGelasioBol 20.4 pt bold true colour #1f3a68 at Rect.fromLTRB(178.5, 78.5, 417.4, 98.5) (was Rect.fromLTRB(195.6, 76.0, 400.3, 99.3))
+00:54 +2: Edit PDF: Arabic native text replaced, reopened
+WARNING (drift): It looks like you've created the database class PdfNovaDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$PdfNovaDatabase (package:pdf_nova/core/database/database.g.dart:2443:40)
+#4      new PdfNovaDatabase (package:pdf_nova/core/database/database.dart:109:48)
+#5      app (file:///F:/claude/paperly/integration_test/round8_device_test.dart:75:14)
+#6      main.<anonymous closure> (file:///F:/claude/paperly/integration_test/round8_device_test.dart:302:21)
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#9      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:59 +2: main tabs + Settings (round 8 screens)
+PdfDocument initial load: PdfDocumentRefKey(/data/user/0/com.pdfnova.app/app_flutter/library/Arabic (5).pdf) (91 ms)
+01:02 +2: Edit PDF: Arabic native text replaced, reopened
+[r8] edit: 7 editable boxes on page 1: "فاتورة ", "رقم ", "4821", "المبلغ ", "الإجمالي ", "350 ", "دينار"
+[r8] edit: target "4821" Rect.fromLTRB(92.1, 53.3, 126.3, 65.2) font NotoNaskhArabic-Regular 16.0 pt bold false italic false colour #0
+[r8] edit preview: 1 opaque cover(s), new line drawn 1 time(s)
+[analytics] exportCompleted tool=edit_text
+[r8] edit arabic: text "فاتورة رقم | المبلغ الإجمالي 350 دينار | 7777"; objects "فاتورة " NotoNaskhArabic-Regular, "رقم" NotoNaskhArabic-Regular, "المبلغ " NotoNaskhArabic-Regular, "الإجمالي " NotoNaskhArabic-Regular, "350 " NotoNaskhArabic-Regular, "دينار" NotoNaskhArabic-Regular, "7777" NvNotoNaskhArabicRegula
+01:09 +3: Sign: draw, place, Apply & save, reopened with the signature on the page
+WARNING (drift): It looks like you've created the database class PdfNovaDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$PdfNovaDatabase (package:pdf_nova/core/database/database.g.dart:2443:40)
+#4      new PdfNovaDatabase (package:pdf_nova/core/database/database.dart:109:48)
+#5      app (file:///F:/claude/paperly/integration_test/round8_device_test.dart:75:14)
+#6      main.<anonymous closure> (file:///F:/claude/paperly/integration_test/round8_device_test.dart:320:21)
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#9      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+01:13 +3: main tabs + Settings (round 8 screens)
+PdfDocument initial load: PdfDocumentRefKey(/data/user/0/com.pdfnova.app/app_flutter/library/Contract (5).pdf) (54 ms)
+01:21 +3: Sign: draw, place, Apply & save, reopened with the signature on the page
+[r8] sign: placed signature at Rect.fromLTRB(217.6, 566.4, 377.6, 612.2) (view points)
+[analytics] exportCompleted tool=sign
+[r8] sign: reopened: ink in the signature box 3.1 % (before 0.0 %), placed images 1; text "Service contract | Signed by the client:"
+01:24 +4: Redact: mark a line, confirm, the saved PDF has no trace of it
+WARNING (drift): It looks like you've created the database class PdfNovaDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$PdfNovaDatabase (package:pdf_nova/core/database/database.g.dart:2443:40)
+#4      new PdfNovaDatabase (package:pdf_nova/core/database/database.dart:109:48)
+#5      app (file:///F:/claude/paperly/integration_test/round8_device_test.dart:75:14)
+#6      main.<anonymous closure> (file:///F:/claude/paperly/integration_test/round8_device_test.dart:353:21)
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#9      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+01:28 +4: main tabs + Settings (round 8 screens)
+PdfDocument initial load: PdfDocumentRefKey(/data/user/0/com.pdfnova.app/app_flutter/library/Bank (5).pdf) (86 ms)
+01:37 +4: Redact: mark a line, confirm, the saved PDF has no trace of it
+[analytics] exportCompleted tool=redact
+[r8] redact: page 1 text "", objects []; black over the line 100 %, ink of the next line 11.0 %; page 2 text "IBAN TN59 0809 1234 5678 9012 | Keep this line visible | Customer reference 77-ALPHA"
+01:39 +5: PDF → Word: Word-made PDF converted, .docx reopened
+WARNING (drift): It looks like you've created the database class PdfNovaDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$PdfNovaDatabase (package:pdf_nova/core/database/database.g.dart:2443:40)
+#4      new PdfNovaDatabase (package:pdf_nova/core/database/database.dart:109:48)
+#5      app (file:///F:/claude/paperly/integration_test/round8_device_test.dart:75:14)
+#6      main.<anonymous closure> (file:///F:/claude/paperly/integration_test/round8_device_test.dart:394:21)
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#9      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+01:44 +5: main tabs + Settings (round 8 screens)
+PdfDocument initial load: PdfDocumentRefKey(/data/user/0/com.pdfnova.app/app_flutter/library/Newsletter (4).pdf) (154 ms)
+PdfDocument initial load: PdfDocumentRefKey(/data/user/0/com.pdfnova.app/app_flutter/library/Newsletter (4).pdf) (320 ms)
+01:47 +5: PDF → Word: Word-made PDF converted, .docx reopened
+[analytics] exportCompleted tool=pdf_to_office
+[r8] pdf->word: Newsletter (4).docx 3300 B in 1947 ms, 17 blocks, words kept 100.0 %
+01:49 +6: Word → PDF: docx_text_styles converted on the phone, PDF reopened
+WARNING (drift): It looks like you've created the database class PdfNovaDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$PdfNovaDatabase (package:pdf_nova/core/database/database.g.dart:2443:40)
+#4      new PdfNovaDatabase (package:pdf_nova/core/database/database.dart:109:48)
+#5      app (file:///F:/claude/paperly/integration_test/round8_device_test.dart:75:14)
+#6      main.<anonymous closure> (file:///F:/claude/paperly/integration_test/round8_device_test.dart:416:23)
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#9      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+[analytics] exportCompleted tool=office_to_pdf
+[r8] word->pdf: docx_text_styles (4).pdf 58958 B in 2788 ms, 2 page(s), words of the Word app’s own PDF found 97.0 %, missing [الختبار, االتجاه]
+02:00 +7: Excel → PDF: xlsx_invoice converted on the phone, PDF reopened
+WARNING (drift): It looks like you've created the database class PdfNovaDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$PdfNovaDatabase (package:pdf_nova/core/database/database.g.dart:2443:40)
+#4      new PdfNovaDatabase (package:pdf_nova/core/database/database.dart:109:48)
+#5      app (file:///F:/claude/paperly/integration_test/round8_device_test.dart:75:14)
+#6      main.<anonymous closure> (file:///F:/claude/paperly/integration_test/round8_device_test.dart:416:23)
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#9      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+[analytics] exportCompleted tool=excel_to_pdf
+[r8] excel->pdf: xlsx_invoice (4).pdf 17205 B in 1337 ms, 2 page(s), words of the Excel app’s own PDF found 96.4 %, missing [695]
+02:08 +8: Header & Footer: header text + default footer on every page, reopened
+WARNING (drift): It looks like you've created the database class PdfNovaDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$PdfNovaDatabase (package:pdf_nova/core/database/database.g.dart:2443:40)
+#4      new PdfNovaDatabase (package:pdf_nova/core/database/database.dart:109:48)
+#5      app (file:///F:/claude/paperly/integration_test/round8_device_test.dart:75:14)
+#6      main.<anonymous closure> (file:///F:/claude/paperly/integration_test/round8_device_test.dart:439:21)
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#9      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+02:13 +8: main tabs + Settings (round 8 screens)
+PdfDocument initial load: PdfDocumentRefKey(/data/user/0/com.pdfnova.app/app_flutter/library/Handbook (5).pdf) (194 ms)
+02:25 +8: Header & Footer: header text + default footer on every page, reopened
+[analytics] exportCompleted tool=header_footer
+[r8] hf: page 1 "Chapter 1 | Body text of page 1. | QA HEADER R8 | Handbook (5).pdf Page 1 of 3 Oct 8, 2026"
+[r8] hf: page 2 "Chapter 2 | Body text of page 2. | QA HEADER R8 | Handbook (5).pdf Page 2 of 3 Oct 8, 2026"
+[r8] hf: page 3 "Chapter 3 | Body text of page 3. | QA HEADER R8 | Handbook (5).pdf Page 3 of 3 Oct 8, 2026"
+02:27 +9: Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened
+WARNING (drift): It looks like you've created the database class PdfNovaDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$PdfNovaDatabase (package:pdf_nova/core/database/database.g.dart:2443:40)
+#4      new PdfNovaDatabase (package:pdf_nova/core/database/database.dart:109:48)
+#5      app (file:///F:/claude/paperly/integration_test/round8_device_test.dart:75:14)
+#6      main.<anonymous closure> (file:///F:/claude/paperly/integration_test/round8_device_test.dart:474:21)
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#9      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+02:32 +9: main tabs + Settings (round 8 screens)
+PdfDocument initial load: PdfDocumentRefKey(/data/user/0/com.pdfnova.app/app_flutter/library/Objects (10).pdf) (61 ms)
+02:39 +9: Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened
+[r8] objects focus: viewport scale 2.01 (before the pinch 2.01), resize handle at Offset(257.5, 524.8) in Rect.fromLTRB(2.0, 109.8, 409.4, 828.3)
+[r8] objects focus: resized Rect.fromLTRB(120.0, 300.0, 177.9, 324.0) -> Rect.fromLTRB(120.0, 300.0, 237.9, 336.0), font 24.0 pt
+[r8] objects focus: moved Rect.fromLTRB(120.0, 300.0, 237.9, 336.0) -> Rect.fromLTRB(160.0, 330.0, 277.9, 366.0)
+[r8] objects pinched: viewport scale 3.57 (before the pinch 2.01), resize handle at Offset(291.4, 521.8) in Rect.fromLTRB(2.0, 109.8, 409.4, 828.3)
+[r8] objects pinched: resized Rect.fromLTRB(120.0, 520.0, 177.9, 544.0) -> Rect.fromLTRB(120.0, 520.0, 237.9, 556.0), font 24.0 pt
+[r8] objects pinched: moved Rect.fromLTRB(120.0, 520.0, 237.9, 556.0) -> Rect.fromLTRB(160.0, 550.0, 277.9, 586.0)
+[r8] objects pinched: pinch over the selected text: scale 3.57 -> 2.45, text Rect.fromLTRB(160.0, 550.0, 277.9, 586.0) -> Rect.fromLTRB(160.0, 550.0, 277.9, 586.0)
+[r8] objects: sizes after the same resize: focus zoom Size(117.9, 36.0) vs pinched Size(117.9, 36.0)
+[r8] objects before save: "Zoom A" Rect.fromLTRB(160.0, 330.0, 277.9, 366.0) 24.0 pt left rotation 0.0; "Zoom B" Rect.fromLTRB(160.0, 550.0, 277.9, 586.0) 24.0 pt left rotation 0.0
+[analytics] exportCompleted tool=edit_text
+[r8] objects reopened: "Zoom A" 24.0 pt at Rect.fromLTRB(161.4, 333.9, 247.5, 351.9); "Zoom B" 24.0 pt at Rect.fromLTRB(161.4, 553.9, 245.9, 571.9); others [Object , controls , page, Zoom A, Zoom B]
+03:04 +10: quick actions: Settings switch posts the notification, its Sign button opens Sign
+WARNING (drift): It looks like you've created the database class PdfNovaDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$PdfNovaDatabase (package:pdf_nova/core/database/database.g.dart:2443:40)
+#4      new PdfNovaDatabase (package:pdf_nova/core/database/database.dart:109:48)
+#5      app (file:///F:/claude/paperly/integration_test/round8_device_test.dart:75:14)
+#6      main.<anonymous closure> (file:///F:/claude/paperly/integration_test/round8_device_test.dart:576:21)
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#9      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+[r8] QUICK ACTIONS ON: waiting for a tap on the notification
+03:37 +10: main tabs + Settings (round 8 screens)
+PdfDocument initial load: PdfDocumentRefKey(/data/user/0/com.pdfnova.app/app_flutter/library/Quick (5).pdf) (43 ms)
+03:38 +10: quick actions: Settings switch posts the notification, its Sign button opens Sign
+[r8] QUICK ACTIONS: Sign opened from the notification
+03:57 +11: (tearDownAll)
+03:58 +11: All tests passed!

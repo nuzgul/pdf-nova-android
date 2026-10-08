@@ -1,0 +1,4 @@
+notif: posted (channel quick_actions)
+notif: tapped com.pdfnova.app:id/qa_sign at 624 902
+notif: tapped com.pdfnova.app:id/qa_close at 943 901
+notif: X removed it

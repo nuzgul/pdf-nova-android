@@ -1,0 +1,244 @@
+{
+  "_doc": "Device flows -> the paths they exercise (round 8 QA selection rule; read by tool/affected_tests.py --flows). A flow is rerun when one of its deps or a global path changed since its last confirmed pass (docs/round8/qa/LEDGER.md), or when its own code in its test file changed. 'key' = a unique piece of its testWidgets line in integration_test/round8_device_test.dart; 'file' = another test target. Paths are prefixes. The runner of a flow (run_r8_device.sh: the flows confirmed before the coverage pass; run_r8_coverage.sh: the coverage flows) is one of its deps.",
+  "global": [
+    "android/",
+    "pubspec.yaml",
+    "pubspec.lock",
+    "third_party/",
+    "assets/",
+    "lib/main.dart",
+    "lib/app/",
+    "lib/l10n/",
+    "lib/core/design_system/",
+    "lib/core/providers.dart",
+    "lib/core/database/",
+    "lib/core/settings/",
+    "lib/core/files/",
+    "lib/core/config/",
+    "lib/core/services/",
+    "lib/core/utilities/",
+    "lib/core/errors/",
+    "lib/core/analytics/",
+    "lib/core/ads/",
+    "lib/core/billing/",
+    "lib/core/credits/",
+    "lib/features/tools/"
+  ],
+  "flows": {
+    "main tabs + Settings (round 8 screens)": {
+      "key": "'main tabs + Settings",
+      "deps": [
+        "lib/features/home/",
+        "lib/features/files/",
+        "lib/features/settings/",
+        "lib/features/premium/",
+        "lib/features/ads/",
+        "lib/features/cloud/",
+        "lib/features/account/",
+        "lib/core/cloud/",
+        "lib/core/auth/",
+        "lib/core/security/",
+        "lib/core/vault/",
+        "lib/core/search/",
+        "docs/round8/qa/run_r8_device.sh"
+      ]
+    },
+    "Edit PDF: native text in a Word-made PDF replaced once, style kept, reopened": {
+      "key": "'Edit PDF: native text in a Word-made PDF",
+      "deps": [
+        "lib/features/pdf_editor/",
+        "lib/core/pdf/",
+        "lib/core/fonts/",
+        "lib/core/ocr/",
+        "test_assets/conversion/docx_text_styles.ref.pdf",
+        "docs/round8/qa/run_r8_device.sh"
+      ]
+    },
+    "Edit PDF: Arabic native text replaced, reopened": {
+      "key": "'Edit PDF: Arabic native text replaced",
+      "deps": [
+        "lib/features/pdf_editor/",
+        "lib/core/pdf/",
+        "lib/core/fonts/",
+        "lib/core/ocr/",
+        "docs/round8/qa/run_r8_device.sh"
+      ]
+    },
+    "Sign: draw, place, Apply & save, reopened with the signature on the page": {
+      "key": "'Sign: draw, place, Apply & save",
+      "deps": [
+        "lib/features/sign/",
+        "lib/features/pdf_editor/",
+        "lib/core/pdf/",
+        "lib/core/security/",
+        "docs/round8/qa/run_r8_device.sh"
+      ]
+    },
+    "Redact: mark a line, confirm, the saved PDF has no trace of it": {
+      "key": "'Redact: mark a line, confirm",
+      "deps": [
+        "lib/features/redaction/",
+        "lib/features/pdf_tools/box_editor.dart",
+        "lib/features/pdf_editor/object_controls.dart",
+        "lib/core/pdf/",
+        "docs/round8/qa/run_r8_device.sh"
+      ]
+    },
+    "PDF → Word: Word-made PDF converted, .docx reopened": {
+      "key": "'PDF → Word: Word-made PDF converted",
+      "deps": [
+        "lib/features/conversion/",
+        "lib/core/conversion/",
+        "lib/core/pdf/",
+        "lib/core/fonts/",
+        "test_assets/conversion/docx_columns.ref.pdf",
+        "docs/round8/qa/run_r8_device.sh"
+      ]
+    },
+    "Word → PDF: docx_text_styles converted on the phone, PDF reopened": {
+      "key": "'$label → PDF:",
+      "deps": [
+        "lib/features/conversion/",
+        "lib/core/conversion/",
+        "lib/core/pdf/",
+        "lib/core/fonts/",
+        "test_assets/conversion/docx_text_styles.docx",
+        "test_assets/conversion/docx_text_styles.ref.pdf",
+        "docs/round8/qa/run_r8_device.sh"
+      ]
+    },
+    "Excel → PDF: xlsx_invoice converted on the phone, PDF reopened": {
+      "key": "'$label → PDF:",
+      "deps": [
+        "lib/features/conversion/",
+        "lib/core/conversion/",
+        "lib/core/pdf/",
+        "lib/core/fonts/",
+        "test_assets/conversion/xlsx_invoice.xlsx",
+        "test_assets/conversion/xlsx_invoice.ref.pdf",
+        "docs/round8/qa/run_r8_device.sh"
+      ]
+    },
+    "Header & Footer: header text + default footer on every page, reopened": {
+      "key": "'Header & Footer: header text + default footer",
+      "deps": [
+        "lib/features/watermark/",
+        "lib/core/pdf/",
+        "docs/round8/qa/run_r8_device.sh"
+      ]
+    },
+    "Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened": {
+      "key": "'Object controls: move / resize / delete",
+      "deps": [
+        "lib/features/pdf_editor/",
+        "lib/core/pdf/",
+        "lib/core/fonts/",
+        "docs/round8/qa/run_r8_device.sh"
+      ]
+    },
+    "quick actions: Settings switch posts the notification, its Sign button opens Sign": {
+      "key": "'quick actions: Settings switch",
+      "deps": [
+        "lib/features/settings/",
+        "lib/features/sign/",
+        "lib/features/pdf_editor/",
+        "lib/core/pdf/",
+        "docs/round8/qa/run_r8_device.sh"
+      ]
+    },
+    "camera scan: capture, compact review, OCR off by default, saved PDF reopened": {
+      "key": "'camera scan: capture, compact review",
+      "deps": [
+        "lib/features/scanner/",
+        "lib/features/scan_review/",
+        "lib/features/ocr/",
+        "lib/core/scanner/",
+        "lib/core/ocr/",
+        "lib/core/pdf/",
+        "docs/round8/qa/run_r8_coverage.sh"
+      ]
+    },
+    "ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset": {
+      "key": "'ads (Free, Google test ad units)",
+      "deps": [
+        "lib/features/ads/",
+        "lib/features/ai/",
+        "lib/features/premium/",
+        "lib/features/home/",
+        "lib/features/files/",
+        "lib/features/settings/",
+        "lib/features/watermark/",
+        "lib/core/ai/",
+        "lib/core/pdf/",
+        "docs/round8/qa/run_r8_coverage.sh"
+      ]
+    },
+    "open with: a PDF from another app is imported and opened; a URI of PDF NOVA’s own provider is refused": {
+      "key": "'open with: a PDF from another app",
+      "deps": [
+        "lib/features/viewer/",
+        "lib/core/pdf/",
+        "test_assets/conversion/docx_columns.ref.pdf",
+        "docs/round8/qa/run_r8_coverage.sh"
+      ]
+    },
+    "150-page PDF: viewer, page jump, Page Numbers on every page, reopened": {
+      "key": "'150-page PDF: viewer, page jump",
+      "deps": [
+        "lib/features/viewer/",
+        "lib/features/watermark/",
+        "lib/core/pdf/",
+        "lib/core/search/",
+        "integration_test/large_pdf_fixture.dart",
+        "docs/round8/qa/run_r8_coverage.sh"
+      ]
+    },
+    "Read Aloud: OCR Text on a scanned page joins the session, nothing saved": {
+      "key": "'Read Aloud: OCR Text on a scanned page",
+      "deps": [
+        "lib/features/read_aloud/",
+        "lib/features/ocr/",
+        "lib/core/ocr/",
+        "lib/core/tts/",
+        "lib/core/pdf/",
+        "docs/round8/qa/run_r8_coverage.sh"
+      ]
+    },
+    "Edit PDF: an OCR line on a scan replaced once, the rest of the scan untouched, reopened": {
+      "key": "'Edit PDF: an OCR line on a scan",
+      "deps": [
+        "lib/features/pdf_editor/",
+        "lib/features/ocr/",
+        "lib/core/ocr/",
+        "lib/core/pdf/",
+        "lib/core/fonts/",
+        "docs/round8/qa/run_r8_coverage.sh"
+      ]
+    },
+    "My designs (Pro on the QA flavor): import a PDF letterhead, make a letter on it, reopened": {
+      "key": "'My designs (Pro on the QA flavor)",
+      "deps": [
+        "lib/features/templates/",
+        "lib/features/premium/",
+        "lib/core/pdf/",
+        "lib/core/conversion/",
+        "lib/core/fonts/",
+        "docs/round8/qa/run_r8_coverage.sh"
+      ]
+    },
+    "scanner_device_test: live scan, posters whiteOnBlack / colouredDocument / penOnPage / fingerOnEdge / light_desk_preview / whiteOnWhite": {
+      "file": "integration_test/scanner_device_test.dart",
+      "deps": [
+        "lib/features/scanner/",
+        "lib/features/scan_review/",
+        "lib/features/ocr/",
+        "lib/core/scanner/",
+        "lib/core/ocr/",
+        "lib/core/pdf/",
+        "integration_test/scanner_content.dart",
+        "docs/round6/scratch/scan/run_posters.sh",
+        "tool/emu_scan.sh"
+      ]
+    }
+  }
+}

@@ -1,0 +1,30 @@
+[scan-dev] cache dir /data/user/0/com.pdfnova.app/cache, qa dir /data/user/0/com.pdfnova.app/code_cache/qa
+[scan-dev] t=1s null
+[scan-dev] t=2s null
+[scan-dev] t=3s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) raw Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) conf 0.66 stable false captures 0
+[scan-dev] t=4s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) raw Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) conf 0.66 stable false captures 0
+[scan-dev] t=5s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) raw Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) conf 0.66 stable false captures 0
+[scan-dev] t=6s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) raw Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) conf 0.66 stable false captures 0
+[scan-dev] t=7s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) raw Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) conf 0.66 stable false captures 0
+[scan-dev] t=8s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) raw Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) conf 0.66 stable false captures 0
+[scan-dev] t=9s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) raw Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) conf 0.66 stable false captures 0
+[scan-dev] t=10s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) raw Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) conf 0.66 stable false captures 0
+[scan-dev] t=11s frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90° quad Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) raw Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) conf 0.66 stable false captures 0
+[scan-dev] frame 1280×960 preview Size(1280.0, 960.0) viewport Size(411.4, 734.3) visible NRect(0.00 0.13 1.00 0.87) sensor 90°
+[scan-dev] live quad Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) raw Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) confidence 0.658 stable false
+[scan-dev] NO AUTO-CAPTURE within 15 s of frames
+[scan-dev] captured /data/user/0/com.pdfnova.app/cache/work/scans/fc29af3c-e3b8-455a-b6f3-0cd1dff5e3f3.jpg (work /data/user/0/com.pdfnova.app/cache/work/scans/fc29af3c-e3b8-455a-b6f3-0cd1dff5e3f3_work.jpg); captures 1
+[scan-dev] crop quad Quad((0.197, 0.137) (0.861, 0.177) (0.699, 0.705) (0.254, 0.687)) autoDetected true
+[scan-dev] DBG view 82740 B edit [0.19664524362333888, 0.13697168790336636, 0.860660980701689, 0.1769061276661634, 0.6991119900937925, 0.7051881563942786, 0.2535249443973225, 0.6872018890812657]
+[scan-dev] QUALITY on the view copy: issues [] objects [] (quad Quad((0.197, 0.137) (0.861, 0.177) (0.699, 0.705) (0.254, 0.687)), bend false)
+[scan-dev] DBG photo 97034 B edit [0.19664524362333888, 0.13697168790336636, 0.860660980701689, 0.1769061276661634, 0.6991119900937925, 0.7051881563942786, 0.2535249443973225, 0.6872018890812657]
+[scan-dev] QUALITY on the photo copy: issues [] objects [] (quad Quad((0.197, 0.137) (0.861, 0.177) (0.699, 0.705) (0.254, 0.687)), bend false)
+[scan-dev] OBJECTS none reported
+[scan-dev] processed page 639×943 in 616 ms with Quad((0.197, 0.137) (0.861, 0.177) (0.699, 0.705) (0.254, 0.687)) filter ScanFilter.document → /data/user/0/com.pdfnova.app/code_cache/qa/scan_out.jpg
+[scan-dev] READABILITY latin: 3.4 % of 119 words read back (mlkit-latin, 2355 ms); the unprocessed photo: 2.5 %
+[scan-dev] Save scan: OCR switch off by default
+[scan-dev] SAVED Scan 2026-10-08 01.09.pdf 51687 B in 2997 ms: 1 page 230×339 pt, aspect 1.476 (A4 1.414), text layer 0 chars, source scan
+Expected: a value less than <0.06>
+  Actual: <0.061529877438561975>
+   Which: is not a value less than <0.06>
+01:17 +0 -1: Some tests failed.
