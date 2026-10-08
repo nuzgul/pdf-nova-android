@@ -276,3 +276,13 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   PDF already parses / renders in isolates; device frame timings not run this step (emulator software GPU).
   Tests: perf_round8_test 5/5 + conversion_ui_stall_test 2/2 (all fail on the old code); editor / sign / Read Aloud /
   viewer / page tools / a11y widget suites 123/123; e2e + conversion / editor core suites 160/160; flutter analyze clean.
+- QA ledger + selector + coverage (254bd6e, no retest): docs/round8/qa/LEDGER.md = last confirmed pass per host test file
+  (full suite at 9886e99: 872 / 24 env-skipped / 0, later scoped runs bb7a5e5, 9a62b0c, b8f6fe7, 3732119) and per device flow
+  (11 round8_device_test flows light + dark at 2c16280; scanner posters never at a commit), evidence logs in qa/evidence.
+  tool/affected_tests.py (--ledger / --flows / <commit>, --self-test) + qa/flow_deps.json pick only what is new, failed or
+  affected; today: 62 host files to run (lib changed after their pass), 83 confirmed, 3 env-gated; 7 new device flows.
+  COVERAGE.md maps all 70 items. New host tests: scan_review_ui_test 2/2 (#22-25, #32); round8_gaps_test 10/13 with 3
+  real GAPS: #20 Settings descriptions over one line (8 rows), #11 no More colors in the shared palette, #11 Annotate
+  dots 36 dp. New Soft-checked device flows (not run: no device build in this step): camera scan, ads with Google test
+  units, open-with intents (own provider refused), 150-page PDF, Read Aloud OCR, Edit PDF OCR, My designs (FLAVOR=qa);
+  runner qa/run_r8_coverage.sh. Device GAP seen earlier: posters fingerOnEdge (no finger offered on the emulator photo).

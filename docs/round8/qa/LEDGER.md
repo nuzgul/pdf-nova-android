@@ -1,0 +1,215 @@
+# Round 8 QA ledger: last CONFIRMED pass of every host test file and device flow
+
+Owner's orders (round 8 QA): never skip a test, and never rerun what is tested and confirmed working. A host test file
+or device flow is run only if it never passed, failed last time, is new or changed, was not reached, or something it
+depends on changed since the commit of its last confirmed pass. Everything else is reported "confirmed at <commit>".
+
+- Host tests to run: `python tool/affected_tests.py --ledger` (`--paths` = the paths only, for `flutter test`).
+- Device flows to run: `python tool/affected_tests.py --flows` (deps in `docs/round8/qa/flow_deps.json`).
+- After every run, update the rows below (commit = the commit holding exactly the tree that passed) and add the
+  evidence. Only real evidence counts; no evidence = "never confirmed". A row stays "never confirmed" while any test
+  of the file fails. "env-gated" rows need something this PC does not have; the selector lists them apart.
+
+## Evidence
+
+| id | what | where |
+|---|---|---|
+| E1 | Full host suite at **9886e99** (all lanes merged): 872 passed, 24 env-gated skipped, 0 failed; `flutter analyze` clean; tree clean (`git status` empty). Supersedes the batch-1 suite at 2588a74 (763 / 24 / 0, PROGRESS "QA batch 1"). | merge agent 2026-10-07 22:56-23:06 UTC; `evidence/E1_full_suite_9886e99_tail.txt` |
+| E2 | #68 performance pass, committed as **bb7a5e5**: `test/e2e/` + 10 core conversion / editor files, 160 passed. | perf agent 2026-10-08 00:01 UTC; PROGRESS #68 "e2e + conversion / editor core suites 160/160" |
+| E3 | Same pass, **bb7a5e5**: 23 widget files (editor, sign, page tools, Read Aloud, viewer, a11y, my designs, HF, forms), 123 passed. | perf agent 00:02 UTC; PROGRESS #68 "123/123" |
+| E4 | **9a62b0c**: scan_quality_test + scanner_benchmark_test, 23 passed (after the Clip-offer fix). | device agent 01:09 UTC |
+| E5 | **9a62b0c**: scan_processing_test + scan_adjust_test, 16 passed. | device agent 01:10 UTC |
+| E6 | **b8f6fe7**: edit_style_e2e_test 2/2 (Noto Naskh digits). | device agent 01:28 UTC |
+| E7 | **b8f6fe7**: editable_ocr, pdf_font_edit, editor_e2e, edit_existing_inspector, ocr_edit, object_controls: 41 passed. | device agent 01:28 UTC |
+| E8 | **3732119**: focused_edit_test 4/4, editor_multiselect_test 1/1 (two-finger pinch fix). | device agent 02:04 UTC |
+| E9 | **3732119**: object_controls, perf_round8, edit_sign_layout, sign_screen, sign_ux, compact_toolbars, edit_text_preview, ocr_edit, edit_existing_inspector: 48 passed. | device agent 02:05 UTC |
+| E10 | **3732119**: round3_test, box_editor_test, editor_e2e_test: 25 passed. | device agent 02:06 UTC |
+| E11 | Coverage step, **254bd6e**: scan_review_ui_test 2/2; round8_gaps_test 10 passed / 3 failed (real gaps, see its row). | this step, host |
+| D1 | Device, light theme, 11/11 round8_device_test flows "All tests passed" (Paperly_API35, prod debug), quick-actions notification posted, Sign tapped, X removed it. Ran on 3732119 + the then-uncommitted test file and runner; the only differences to **2c16280** are a comment in page_edit_canvas.dart and the Object controls flow (rerun alone on the 2c16280 content: D2), so all 11 light passes are recorded at 2c16280. | `evidence/D1_light_3732119_test.txt`, `D1_light_notification.txt` |
+| D2 | Device, light, Object controls flow alone on the **2c16280** content: 1/1. | `evidence/D2_objects_light_2c16280_test.txt` |
+| D3 | Device, dark theme (QA_DARK=true), **2c16280**: 11/11 "All tests passed"; notification posted, Sign tapped, X removed it. The previous agent's session was stopped while this run went on (its tool call shows as interrupted), but the run completed: its own log ends "All tests passed!". | `evidence/D3_dark_2c16280_test.txt`, `D3_dark_notification.txt` |
+| D4 | Device, scanner_device_test with emulator posters (run_posters.sh), light only: colouredDocument, penOnPage (pen offered + removed), whiteOnBlack passed, but on bb7a5e5 + uncommitted edits of the test and of scan_quality.dart (committed later in 9a62b0c), so not at any commit. Failed: fingerOnEdge x3 (no finger offered: on the emulator photo the finger candidate is flat, shade sigma 3.2 < 6), light_desk_preview x2 (a Clip offered while the outline takes in the desk: fixed in 9a62b0c, not rerun), whiteOnWhite (page aspect 1.476 vs A4 1.414, tolerance 0.06). | `evidence/D4_scanner_*.txt` |
+
+## Host test files (test/)
+
+| test file | last confirmed pass | evidence |
+|---|---|---|
+| `test/core/account_sync_test.dart` | 9886e99 | E1 |
+| `test/core/ai_live_test.dart` | 9886e99 | E1; the "live backend" group is env-gated (PDFNOVA_AI_LIVE=<backend URL>): skipped |
+| `test/core/ai_prompts_sync_test.dart` | 9886e99 | E1 |
+| `test/core/ai_provider_test.dart` | 9886e99 | E1 |
+| `test/core/ai_response_test.dart` | 9886e99 | E1 |
+| `test/core/android_security_test.dart` | 9886e99 | E1 |
+| `test/core/audio_export_test.dart` | 9886e99 | E1 |
+| `test/core/autofill_profile_test.dart` | 9886e99 | E1 |
+| `test/core/billing_test.dart` | 9886e99 | E1 |
+| `test/core/bundled_fonts_test.dart` | 9886e99 | E1 |
+| `test/core/business_card_test.dart` | 9886e99 | E1 |
+| `test/core/certificates_test.dart` | 9886e99 | E1 |
+| `test/core/cloud_clients_test.dart` | 9886e99 | E1 |
+| `test/core/cloud_network_test.dart` | 9886e99 | E1 |
+| `test/core/compare_tables_test.dart` | 9886e99 | E1 |
+| `test/core/conversion_ui_stall_test.dart` | bb7a5e5 | E2 |
+| `test/core/conversion_visual_test.dart` | env-gated: its one test needs OFFICE_QA_DIR (Windows + Microsoft Office + python, Office visual QA); skipped in every suite run | - |
+| `test/core/credit_repository_test.dart` | 9886e99 | E1 |
+| `test/core/design_marks_test.dart` | 9886e99 | E1 |
+| `test/core/diff_segments_test.dart` | 9886e99 | E1 |
+| `test/core/doc_index_test.dart` | 9886e99 | E1 |
+| `test/core/document_analyzer_test.dart` | 9886e99 | E1 |
+| `test/core/document_repository_test.dart` | 9886e99 | E1 |
+| `test/core/duplex_order_test.dart` | 9886e99 | E1 |
+| `test/core/edge_detect_robust_test.dart` | 9886e99 | E1 |
+| `test/core/edge_detect_test.dart` | 9886e99 | E1 |
+| `test/core/editable_ocr_test.dart` | b8f6fe7 | E7 |
+| `test/core/editor_model_test.dart` | bb7a5e5 | E2 |
+| `test/core/entitlement_state_test.dart` | 9886e99 | E1 |
+| `test/core/header_footer_test.dart` | 9886e99 | E1 |
+| `test/core/headings_test.dart` | 9886e99 | E1 |
+| `test/core/hocr_test.dart` | 9886e99 | E1 |
+| `test/core/insights_test.dart` | 9886e99 | E1 |
+| `test/core/letterhead_gen_test.dart` | 9886e99 | E1 |
+| `test/core/monetization_coordinator_test.dart` | 9886e99 | E1 |
+| `test/core/ocr_cache_test.dart` | 9886e99 | E1 |
+| `test/core/ocr_pipeline_test.dart` | 9886e99 | E1 |
+| `test/core/office_to_pdf_test.dart` | bb7a5e5 | E2 |
+| `test/core/ooxml_test.dart` | bb7a5e5 | E2 |
+| `test/core/output_folders_test.dart` | 9886e99 | E1 |
+| `test/core/page_ranges_test.dart` | 9886e99 | E1 |
+| `test/core/pdf_font_edit_test.dart` | b8f6fe7 | E7 |
+| `test/core/pdf_layout_test.dart` | bb7a5e5 | E2 |
+| `test/core/pdf_to_office_fidelity_test.dart` | bb7a5e5 | E2 |
+| `test/core/pdf_tools_sf_test.dart` | 9886e99 | E1 |
+| `test/core/performance_test.dart` | 9886e99 | E1 |
+| `test/core/phase2_tools_test.dart` | 9886e99 | E1 |
+| `test/core/phase3_tools_test.dart` | 9886e99 | E1 |
+| `test/core/pii_test.dart` | 9886e99 | E1 |
+| `test/core/receipt_parser_test.dart` | 9886e99 | E1 |
+| `test/core/release_logs_test.dart` | 9886e99 | E1 |
+| `test/core/round2_units_test.dart` | 9886e99 | E1 |
+| `test/core/scan_batch_test.dart` | 9886e99 | E1 |
+| `test/core/scan_colour_test.dart` | 9886e99 | E1 |
+| `test/core/scan_edges_test.dart` | 9886e99 | E1 |
+| `test/core/scan_perf_test.dart` | 9886e99 | E1 |
+| `test/core/scan_processing_test.dart` | 9a62b0c | E5 |
+| `test/core/scan_quality_test.dart` | 9a62b0c | E4 |
+| `test/core/scanner_benchmark_test.dart` | 9a62b0c | E4 |
+| `test/core/scanner_geometry_test.dart` | 9886e99 | E1 |
+| `test/core/scanner_live_replay_test.dart` | 9886e99 | E1 |
+| `test/core/scanner_scenes_export_test.dart` | 9886e99 | E1; the scene export is env-gated (PDFNOVA_SCENES_OUT); it ran on its own at bb7a5e5 + edits (device agent, posters) |
+| `test/core/search_test.dart` | 9886e99 | E1 |
+| `test/core/sentences_test.dart` | 9886e99 | E1 |
+| `test/core/signature_image_test.dart` | bb7a5e5 | E2 |
+| `test/core/smart_category_test.dart` | 9886e99 | E1 |
+| `test/core/straighten_stroke_test.dart` | 9886e99 | E1 |
+| `test/core/study_test.dart` | 9886e99 | E1 |
+| `test/core/temp_purge_audit_test.dart` | 9886e99 | E1 |
+| `test/core/templates_test.dart` | 9886e99 | E1 |
+| `test/core/temporary_file_manager_test.dart` | 9886e99 | E1 |
+| `test/core/translation_tools_test.dart` | 9886e99 | E1 |
+| `test/core/vault_account_test.dart` | 9886e99 | E1 |
+| `test/core/vault_sync_test.dart` | 9886e99 | E1; the Vault Sync E2E test is env-gated (PDFNOVA_VAULT_E2E + PDFNOVA_AUTH_EMULATOR): skipped |
+| `test/core/web_capture_test.dart` | 9886e99 | E1 |
+| `test/core/whiteout_bitmap_test.dart` | bb7a5e5 | E2 |
+| `test/e2e/create_convert_e2e_test.dart` | bb7a5e5 | E2 |
+| `test/e2e/design_e2e_test.dart` | bb7a5e5 | E2 |
+| `test/e2e/edit_style_e2e_test.dart` | b8f6fe7 | E6 |
+| `test/e2e/editor_e2e_test.dart` | 3732119 | E10 |
+| `test/e2e/forms_links_e2e_test.dart` | bb7a5e5 | E2 |
+| `test/e2e/my_designs_e2e_test.dart` | bb7a5e5 | E2 |
+| `test/e2e/optimize_e2e_test.dart` | bb7a5e5 | E2 |
+| `test/e2e/organize_e2e_test.dart` | bb7a5e5 | E2 |
+| `test/e2e/security_e2e_test.dart` | bb7a5e5 | E2 |
+| `test/e2e/tool_scaffold_flow_test.dart` | bb7a5e5 | E2 |
+| `test/tool/snapshot_test.dart` | env-gated: a screenshot generator (SNAP=<screen>), skipped without it; proves nothing by itself | - |
+| `test/widget/a11y_audit_test.dart` | bb7a5e5 | E3 |
+| `test/widget/account_profile_sheet_test.dart` | 9886e99 | E1 |
+| `test/widget/ad_slot_test.dart` | 9886e99 | E1 |
+| `test/widget/ai_ad_gate_test.dart` | 9886e99 | E1 |
+| `test/widget/ai_not_configured_test.dart` | 9886e99 | E1 |
+| `test/widget/app_lock_test.dart` | 9886e99 | E1 |
+| `test/widget/box_editor_test.dart` | 3732119 | E10 |
+| `test/widget/brand_marks_test.dart` | 9886e99 | E1 |
+| `test/widget/carousel_test.dart` | 9886e99 | E1 |
+| `test/widget/cloud_flow_test.dart` | 9886e99 | E1 |
+| `test/widget/cloud_processing_mode_test.dart` | 9886e99 | E1 |
+| `test/widget/cloud_states_test.dart` | 9886e99 | E1 |
+| `test/widget/compact_toolbars_test.dart` | 3732119 | E9 |
+| `test/widget/crop_editor_test.dart` | 9886e99 | E1 |
+| `test/widget/edit_existing_inspector_test.dart` | 3732119 | E9 |
+| `test/widget/edit_sign_layout_test.dart` | 3732119 | E9 |
+| `test/widget/edit_text_preview_test.dart` | 3732119 | E9 |
+| `test/widget/editor_multiselect_test.dart` | 3732119 | E8 |
+| `test/widget/empty_state_test.dart` | 9886e99 | E1 |
+| `test/widget/files_controls_test.dart` | 9886e99 | E1 |
+| `test/widget/focused_edit_test.dart` | 3732119 | E8 |
+| `test/widget/forms_focus_test.dart` | bb7a5e5 | E3 |
+| `test/widget/hf_preview_test.dart` | bb7a5e5 | E3 |
+| `test/widget/large_pdf_viewer_test.dart` | bb7a5e5 | E3 |
+| `test/widget/more_below_hint_test.dart` | 9886e99 | E1 |
+| `test/widget/my_designs_test.dart` | bb7a5e5 | E3 |
+| `test/widget/object_controls_test.dart` | 3732119 | E9 |
+| `test/widget/ocr_edit_test.dart` | 3732119 | E9 |
+| `test/widget/page_tools_layout_test.dart` | bb7a5e5 | E3 |
+| `test/widget/password_sheet_test.dart` | 9886e99 | E1 |
+| `test/widget/perf_budget_test.dart` | bb7a5e5 | E3 |
+| `test/widget/perf_round8_test.dart` | 3732119 | E9 |
+| `test/widget/phase4_layout_test.dart` | 9886e99 | E1 |
+| `test/widget/phase4_test.dart` | 9886e99 | E1 |
+| `test/widget/premium_screen_test.dart` | 9886e99 | E1 |
+| `test/widget/quick_actions_notification_test.dart` | 9886e99 | E1 |
+| `test/widget/r5_snap_test.dart` | env-gated: a screenshot generator (R5SNAP=<dir>), skipped without it; proves nothing by itself | - |
+| `test/widget/r5_ui_test.dart` | 9886e99 | E1 |
+| `test/widget/r6_ui_verify_test.dart` | 9886e99 | E1 |
+| `test/widget/read_aloud_ocr_test.dart` | bb7a5e5 | E3 |
+| `test/widget/redact_screen_test.dart` | bb7a5e5 | E3 |
+| `test/widget/round2_test.dart` | 9886e99 | E1 |
+| `test/widget/round3_test.dart` | 3732119 | E10 |
+| `test/widget/round8_gaps_test.dart` | never confirmed: 3 of 13 fail at 254bd6e | E11: 10 pass; FAIL #20 Settings descriptions over one line (8 rows), #11 no "More colors" entry in the editor palette, #11 Annotate dots 36 dp (spec: small dots) |
+| `test/widget/scan_adjust_test.dart` | 9a62b0c | E5 |
+| `test/widget/scan_review_ui_test.dart` | 254bd6e | E11 (2/2) |
+| `test/widget/screens_test.dart` | 9886e99 | E1 |
+| `test/widget/settings_order_test.dart` | 9886e99 | E1 |
+| `test/widget/show_in_folder_test.dart` | 9886e99 | E1 |
+| `test/widget/sign_screen_test.dart` | 3732119 | E9 |
+| `test/widget/sign_ux_test.dart` | 3732119 | E9 |
+| `test/widget/stitch_grid_test.dart` | 9886e99 | E1 |
+| `test/widget/text_wrap_audit_test.dart` | 9886e99 | E1 |
+| `test/widget/thumbnail_cache_test.dart` | bb7a5e5 | E3 |
+| `test/widget/tool_done_restart_test.dart` | 9886e99 | E1 |
+| `test/widget/tool_info_test.dart` | 9886e99 | E1 |
+| `test/widget/tool_monetization_test.dart` | 9886e99 | E1 |
+| `test/widget/tool_routes_test.dart` | 9886e99 | E1 |
+| `test/widget/top_bar_test.dart` | 9886e99 | E1 |
+| `test/widget/vault_account_screen_test.dart` | 9886e99 | E1 |
+| `test/widget/video_intro_test.dart` | 9886e99 | E1 |
+
+## Device flows
+
+`integration_test/round8_device_test.dart` unless the name says otherwise; light = default theme, dark = `DARK=true`.
+
+| flow | light | dark | evidence |
+|---|---|---|---|
+| main tabs + Settings (round 8 screens) | 2c16280 | 2c16280 | D1 + D3 |
+| Edit PDF: native text in a Word-made PDF replaced once, style kept, reopened | 2c16280 | 2c16280 | D1 + D3 |
+| Edit PDF: Arabic native text replaced, reopened | 2c16280 | 2c16280 | D1 + D3 |
+| Sign: draw, place, Apply & save, reopened with the signature on the page | 2c16280 | 2c16280 | D1 + D3 |
+| Redact: mark a line, confirm, the saved PDF has no trace of it | 2c16280 | 2c16280 | D1 + D3 |
+| PDF → Word: Word-made PDF converted, .docx reopened | 2c16280 | 2c16280 | D1 + D3 |
+| Word → PDF: docx_text_styles converted on the phone, PDF reopened | 2c16280 | 2c16280 | D1 + D3 |
+| Excel → PDF: xlsx_invoice converted on the phone, PDF reopened | 2c16280 | 2c16280 | D1 + D3 |
+| Header & Footer: header text + default footer on every page, reopened | 2c16280 | 2c16280 | D1 + D3 |
+| Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened | 2c16280 | 2c16280 | D2 + D3 |
+| quick actions: Settings switch posts the notification, its Sign button opens Sign | 2c16280 | 2c16280 | D1 + D3 |
+| camera scan: capture, compact review, OCR off by default, saved PDF reopened | never confirmed | never confirmed | written at 254bd6e (Soft checks), not run yet: no device build in the coverage step |
+| ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset | never confirmed | never confirmed | written at 254bd6e (Soft checks), not run yet: no device build in the coverage step |
+| open with: a PDF from another app is imported and opened; a URI of PDF NOVA’s own provider is refused | never confirmed | never confirmed | written at 254bd6e (Soft checks), not run yet: no device build in the coverage step |
+| 150-page PDF: viewer, page jump, Page Numbers on every page, reopened | never confirmed | never confirmed | written at 254bd6e (Soft checks), not run yet: no device build in the coverage step |
+| Read Aloud: OCR Text on a scanned page joins the session, nothing saved | never confirmed | never confirmed | written at 254bd6e (Soft checks), not run yet: no device build in the coverage step |
+| Edit PDF: an OCR line on a scan replaced once, the rest of the scan untouched, reopened | never confirmed | never confirmed | written at 254bd6e (Soft checks), not run yet: no device build in the coverage step |
+| My designs (Pro on the QA flavor): import a PDF letterhead, make a letter on it, reopened | never confirmed | never confirmed | written at 254bd6e (Soft checks), not run yet: no device build in the coverage step |
+| scanner_device_test: live scan, posters whiteOnBlack / colouredDocument / penOnPage / fingerOnEdge / light_desk_preview / whiteOnWhite | never confirmed | never confirmed | D4: passes only on an uncommitted tree; fails open (see D4) |
+
+Earlier-round device targets (`account_device_test`, `cloud_device_test`, `convert_acceptance_test`, `engine_test`,
+`large_pdf_test`, `mp3_bench_test`, `ocr_accuracy_test`, `ocr_edit_device_test`, `ocr_languages_test`, `perf_test`,
+`round2_device_test`, `round3_device_test`, `scanner_batch_test`, `ui_screens_test`, `web_test`): no round-8 run, so
+never confirmed in round 8. The round-8 items they touch have round-8 flows above (COVERAGE.md).
