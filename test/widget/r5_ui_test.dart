@@ -182,7 +182,7 @@ void main() {
 
     testWidgets('reduced motion: static, no timer', (t) async {
       AmbientMotion.debugForce = true;
-      await t.pumpWidget(_app(const PdfNovaDecor(style: DecorStyle.workflow), reduceMotion: true));
+      await t.pumpWidget(_app(const PdfNovaDecor(style: DecorStyle.home), reduceMotion: true));
       await t.pump(const Duration(seconds: 2));
       expect(AmbientMotion.activeCount, 0);
       expect(t.binding.hasScheduledFrame, isFalse);

@@ -45,9 +45,15 @@ Selected = `brand` 2 px border (cards) or a `brandStrong` fill (pills).
 
 ## Background family (`decor.dart`)
 
-`PdfNovaDecor(style:)` / `PdfNovaBackdrop(style:, child:)`: soft radial glow, cropped discs, an "orbit"
-(two arcs of one circle in red + iris with a bead), a long thin curve, a small dot grid cut by the edge, a warm
-arc — low opacity (×1.5 on dark), at the edges / empty zones, never behind text blocks. No page / file icons.
+`PdfNovaDecor(style:)` / `PdfNovaBackdrop(style:, child:)` (round 9 #30, richer but still quiet): soft radial glow,
+cropped discs and overlapping "lens" discs, concentric rings and split (gapped) rings, an "orbit" (two arcs of one
+circle in red + iris with a bead and a dial of fine ticks), bundles of 2–3 long curves, a fan of parallel hairlines,
+small dot grids cut by the edge, a warm arc, and an occasional accent-red arc + bead (2 per main tab) — line work in
+the neutral grey (`textTertiary`), fills in red / iris. Low opacity (fills ≤ .11, lines .06–.2, ×1.5 on dark), partly
+off-screen, at the edges / empty zones. No sparkles / stars, no page / file icons. Text contrast over the busiest 0.5 %
+of pixels is unchanged (old vs new renders: ≤ 0.2:1 apart; `test/widget/r9_look_test.dart` keeps AA there).
+Previews: `docs/round9/look/{old,new}_<style>_<light|dark>[_ui].png`, made by
+`R9LOOK=docs/round9/look R9LOOK_PREFIX=new flutter test test/widget/r9_look_snap_test.dart`.
 
 | Style | Where |
 |---|---|
@@ -55,15 +61,17 @@ arc — low opacity (×1.5 on dark), at the edges / empty zones, never behind te
 | `tools` | Tools |
 | `files` | Files |
 | `settings` | Settings (wiring requested, see the ui requests) |
-| `workflow` | behind every `ToolScaffold` body (all tools), Read Aloud, Translate, Study — quietest member |
+| `workflow` | behind every `ToolScaffold` body (all tools), Read Aloud, Translate, Study — quietest member, corners only, never animated |
 | `banner` | white shapes on the Explore banner (static) |
 
 The PDF canvas itself is never decorated: tool canvases paint their own opaque page backdrop above it.
 
 ## Motion rules
 
-- Ambient (background): only 2–3 shapes move — orbit turn 60 s, disc breath 26 s (±6 % scale), small ring
-  drift 34 s. Each moving shape is its own cached layer (`RepaintBoundary`) under a `Transform`, and the static
+- Ambient (background, round 9 #31): only a very small subset moves, on the main tabs only — home / tools: the orbit ring
+  turns (60 s) and a pair of long hairlines drifts (34 s, ±12 / 8 px); files / settings: the orbit only; `workflow`
+  (every tool, editor, scanner), `banner`: nothing moves — no timer, no scheduled frame
+  (`test/widget/r9_look_test.dart`). Each moving shape is its own cached layer (`RepaintBoundary`) under a `Transform`, and the static
   shapes are one more cached layer (round 6: before, every tick re-recorded the static picture, 20 times a second;
   `test/widget/perf_budget_test.dart` checks it stays 0); a 50 ms timer (≈20 updates/s, not a 60 Hz ticker) drives
   the transforms. Static when: reduced motion
