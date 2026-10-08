@@ -309,3 +309,24 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   photo: the page's sides on the light desk are not generated; known miss; the original fixture passes on host),
   poster fingerOnEdge (emulator photo: flat finger), the test native ad's "Incorrect native ad response" (Google's
   answer on the emulator), emulator exits (host). Host at ca89dd7 + 683875f: every file at ca89dd7 904 passed / 24 env-gated / 2 failed (E13: the inspector's blue under the arrow -> 7b19fa9 "More colours never takes room from the dots"; screens_test's old #20 text -> 683875f), the 54 affected files at 683875f 378 / 13 env-gated / 0 (E14); flutter analyze clean.
+- Batch-fix round 2 (the failures of device round 2, docs/round8/qa/device_round_2.md; emulator not touched):
+  87144ee Object controls (REGRESSION, not caused by a commit: a race): Add Text's sheet keyboard was still closing when
+  the 280 ms focus zoom ended, so the view kept the short canvas's 2.5x cap and translation (the X off screen). A view
+  still holding the focus zoom is computed again whenever the canvas changes size; a view the person moved is kept
+  (focused_edit_test, fails on the old code: 2.5x kept after the canvas grows).
+  cb8b607 Sign dark: the pad, the typed previews and the saved signatures are drawn on paper (light theme surfaces) in
+  dark theme, the near-black swatch has an outline; light pixel-identical (sign_screen_test, contrast >= 3:1).
+  fb6e58f Redact dark: new errorStrong token for destructive fills with white text (dark #D32F2F 5.0:1; light = the
+  old #BA1A1A); PdfNovaPrimaryButton(destructive) and Compare's deleted count (r5_ui_test, every accent, both themes).
+  d9280d2 open with: the continuous viewer draws every page as wide as the widest one, so the zoom that fits the
+  screen fits a landscape page too (it was cut on both sides, unreachable by zooming out); same-width documents keep
+  their layout (large_pdf_viewer_test, two mixed documents).
+  79c697e ads flow: the interstitial is counted once the runner has closed it (it waited 20 s, the closer needs 36 s;
+  the AI step's rewarded ad then got RewardBusy); qa_runner_test keeps the wait longer than the closer.
+  Not fixed here (reasons in the batch report): the native test ad on Home / Files / Tools (Google answers every
+  native request "Incorrect native ad response. Click actions were not properly specified" on this google_apis
+  emulator image without Play Store, engineering-notes: the emulator rejects AdMob native test ads), poster
+  light_desk_preview (the poster is a screenshot carrying the old green outline overlay; under the emulator's
+  perspective the page's sides are not generated as candidates: known miss), poster fingerOnEdge (the poster's
+  finger is a flat capsule, shade sigma 3.2 < 6; the guard keeps printed solid fills from being erased), emulator
+  exits during ads SDK runs (host / emulator). Host at 79c697e: the 85 files the selector picks (the design-system fix selects most) 538 passed / 0 skipped / 0 failed (E15); flutter analyze clean. Device: every flow is selected for the next round (lib/core/design_system changed).

@@ -43,12 +43,13 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | D13 | Device round 2, ads, **90d65a1**: flow light + dark fail (slot: Google's `Incorrect native ad response` to every native request; interstitial check 20 s too early; AI step RewardBusy from that interstitial); on their own: interstitial and AI two ads PASS light + dark, slot never filled (Files / Tools step not reached). Emulator exited twice (ads SDK). | `evidence/D13_ads_90d65a1.txt` |
 | D14 | Device round 2, My designs on the QA flavor, **90d65a1**, light + dark: PASS. | `evidence/D14_my_designs_qa_90d65a1.txt` |
 | D15 | Device round 2, scanner posters light + dark, **90d65a1** (run_posters.sh): whiteOnBlack, colouredDocument, penOnPage, whiteOnWhite pass (whiteOnWhite aspect 1.413, fixed by ca89dd7); fingerOnEdge fails (no finger offered; its later steps pass on their own), light_desk_preview fails (aspect 0.805), both as in round 1. | `evidence/D15_scanner_posters_90d65a1.txt`, `screens/round2/poster_*` |
+| E15 | Batch-fix round 2, host, the 85 files the selector picks (`--ledger --paths`; the design-system fix fb6e58f selects most) at **79c697e** (clean tree): 538 passed, 0 skipped, 0 failed; `flutter analyze` clean. New tests (each fails on the old code): focused_edit_test (focus zoom after the canvas grows), sign_screen_test (dark ink contrast), r5_ui_test (destructive fill), large_pdf_viewer_test (mixed page widths), qa_runner_test (ads wait vs closer). | `evidence/E15_host_selected_79c697e.txt` |
 
 ## Host test files (test/)
 
 | test file | last confirmed pass | evidence |
 |---|---|---|
-| `test/core/account_sync_test.dart` | ca89dd7 | E13 |
+| `test/core/account_sync_test.dart` | 79c697e | E15 |
 | `test/core/ai_live_test.dart` | ca89dd7 | E13; the "live backend" group is env-gated (PDFNOVA_AI_LIVE=<backend URL>): skipped |
 | `test/core/ai_prompts_sync_test.dart` | ca89dd7 | E13 |
 | `test/core/ai_provider_test.dart` | ca89dd7 | E13 |
@@ -60,8 +61,8 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | `test/core/bundled_fonts_test.dart` | ca89dd7 | E13 |
 | `test/core/business_card_test.dart` | ca89dd7 | E13 |
 | `test/core/certificates_test.dart` | ca89dd7 | E13 |
-| `test/core/cloud_clients_test.dart` | ca89dd7 | E13 |
-| `test/core/cloud_network_test.dart` | ca89dd7 | E13 |
+| `test/core/cloud_clients_test.dart` | 79c697e | E15 |
+| `test/core/cloud_network_test.dart` | 79c697e | E15 |
 | `test/core/compare_tables_test.dart` | ca89dd7 | E13 |
 | `test/core/conversion_ui_stall_test.dart` | ca89dd7 | E13 |
 | `test/core/conversion_visual_test.dart` | env-gated: its one test needs OFFICE_QA_DIR (Windows + Microsoft Office + python, Office visual QA); skipped in every suite run | - |
@@ -71,12 +72,12 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | `test/core/doc_index_test.dart` | ca89dd7 | E13 |
 | `test/core/document_analyzer_test.dart` | ca89dd7 | E13 |
 | `test/core/document_repository_test.dart` | ca89dd7 | E13 |
-| `test/core/duplex_order_test.dart` | ca89dd7 | E13 |
+| `test/core/duplex_order_test.dart` | 79c697e | E15 |
 | `test/core/edge_detect_robust_test.dart` | ca89dd7 | E13 |
 | `test/core/edge_detect_test.dart` | ca89dd7 | E13 |
 | `test/core/editable_ocr_test.dart` | ca89dd7 | E13 |
 | `test/core/editor_model_test.dart` | ca89dd7 | E13 |
-| `test/core/entitlement_state_test.dart` | ca89dd7 | E13 |
+| `test/core/entitlement_state_test.dart` | 79c697e | E15 |
 | `test/core/header_footer_test.dart` | ca89dd7 | E13 |
 | `test/core/headings_test.dart` | ca89dd7 | E13 |
 | `test/core/hocr_test.dart` | ca89dd7 | E13 |
@@ -87,35 +88,35 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | `test/core/ocr_pipeline_test.dart` | ca89dd7 | E13 |
 | `test/core/office_to_pdf_test.dart` | ca89dd7 | E13 |
 | `test/core/ooxml_test.dart` | ca89dd7 | E13 |
-| `test/core/output_folders_test.dart` | ca89dd7 | E13 |
+| `test/core/output_folders_test.dart` | 79c697e | E15 |
 | `test/core/page_ranges_test.dart` | ca89dd7 | E13 |
 | `test/core/pdf_font_edit_test.dart` | ca89dd7 | E13 |
 | `test/core/pdf_layout_test.dart` | ca89dd7 | E13 |
 | `test/core/pdf_to_office_fidelity_test.dart` | ca89dd7 | E13 |
 | `test/core/pdf_tools_sf_test.dart` | ca89dd7 | E13 |
-| `test/core/performance_test.dart` | ca89dd7 | E13 |
+| `test/core/performance_test.dart` | 79c697e | E15 |
 | `test/core/phase2_tools_test.dart` | ca89dd7 | E13 |
-| `test/core/phase3_tools_test.dart` | 683875f | E14 |
+| `test/core/phase3_tools_test.dart` | 79c697e | E15 |
 | `test/core/pii_test.dart` | ca89dd7 | E13 |
 | `test/core/receipt_parser_test.dart` | ca89dd7 | E13 |
-| `test/core/release_logs_test.dart` | 683875f | E14 |
-| `test/core/round2_units_test.dart` | ca89dd7 | E13 |
-| `test/core/scan_batch_test.dart` | 683875f | E14 |
+| `test/core/release_logs_test.dart` | 79c697e | E15 |
+| `test/core/round2_units_test.dart` | 79c697e | E15 |
+| `test/core/scan_batch_test.dart` | 79c697e | E15 |
 | `test/core/scan_colour_test.dart` | ca89dd7 | E13 |
 | `test/core/scan_edges_test.dart` | ca89dd7 | E13 |
-| `test/core/scan_perf_test.dart` | 683875f | E14 |
+| `test/core/scan_perf_test.dart` | 79c697e | E15 |
 | `test/core/scan_processing_test.dart` | ca89dd7 | E13 |
 | `test/core/scan_quality_test.dart` | ca89dd7 | E13 |
 | `test/core/scanner_benchmark_test.dart` | ca89dd7 | E13 |
 | `test/core/scanner_geometry_test.dart` | ca89dd7 | E13 |
 | `test/core/scanner_live_replay_test.dart` | ca89dd7 | E13 |
-| `test/core/scanner_scenes_export_test.dart` | ca89dd7 | E13 |
-| `test/core/search_test.dart` | ca89dd7 | E13 |
+| `test/core/scanner_scenes_export_test.dart` | 79c697e | E15 |
+| `test/core/search_test.dart` | 79c697e | E15 |
 | `test/core/sentences_test.dart` | ca89dd7 | E13 |
-| `test/core/signature_image_test.dart` | ca89dd7 | E13 |
+| `test/core/signature_image_test.dart` | 79c697e | E15 |
 | `test/core/smart_category_test.dart` | ca89dd7 | E13 |
 | `test/core/straighten_stroke_test.dart` | ca89dd7 | E13 |
-| `test/core/study_test.dart` | 683875f | E14 |
+| `test/core/study_test.dart` | 79c697e | E15 |
 | `test/core/temp_purge_audit_test.dart` | ca89dd7 | E13 |
 | `test/core/templates_test.dart` | ca89dd7 | E13 |
 | `test/core/temporary_file_manager_test.dart` | ca89dd7 | E13 |
@@ -124,80 +125,80 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | `test/core/vault_sync_test.dart` | ca89dd7 | E13; the Vault Sync E2E test is env-gated (PDFNOVA_VAULT_E2E + PDFNOVA_AUTH_EMULATOR): skipped |
 | `test/core/web_capture_test.dart` | ca89dd7 | E13 |
 | `test/core/whiteout_bitmap_test.dart` | ca89dd7 | E13 |
-| `test/e2e/create_convert_e2e_test.dart` | 683875f | E14 |
-| `test/e2e/design_e2e_test.dart` | 683875f | E14 |
+| `test/e2e/create_convert_e2e_test.dart` | 79c697e | E15 |
+| `test/e2e/design_e2e_test.dart` | 79c697e | E15 |
 | `test/e2e/edit_style_e2e_test.dart` | ca89dd7 | E13 |
 | `test/e2e/editor_e2e_test.dart` | ca89dd7 | E13 |
-| `test/e2e/forms_links_e2e_test.dart` | 683875f | E14 |
-| `test/e2e/my_designs_e2e_test.dart` | ca89dd7 | E13 |
-| `test/e2e/optimize_e2e_test.dart` | 683875f | E14 |
-| `test/e2e/organize_e2e_test.dart` | 683875f | E14 |
-| `test/e2e/security_e2e_test.dart` | ca89dd7 | E13 |
-| `test/e2e/tool_scaffold_flow_test.dart` | 683875f | E14 |
-| `test/tool/qa_runner_test.dart` | ca89dd7 | E13 (new, batch-fix round 1) |
+| `test/e2e/forms_links_e2e_test.dart` | 79c697e | E15 |
+| `test/e2e/my_designs_e2e_test.dart` | 79c697e | E15 |
+| `test/e2e/optimize_e2e_test.dart` | 79c697e | E15 |
+| `test/e2e/organize_e2e_test.dart` | 79c697e | E15 |
+| `test/e2e/security_e2e_test.dart` | 79c697e | E15 |
+| `test/e2e/tool_scaffold_flow_test.dart` | 79c697e | E15 |
+| `test/tool/qa_runner_test.dart` | 79c697e | E15 |
 | `test/tool/snapshot_test.dart` | env-gated: a screenshot generator (SNAP=<screen>), skipped without it; proves nothing by itself | - |
-| `test/widget/a11y_audit_test.dart` | 683875f | E14 |
-| `test/widget/account_profile_sheet_test.dart` | ca89dd7 | E13 |
-| `test/widget/ad_slot_test.dart` | ca89dd7 | E13 |
-| `test/widget/ai_ad_gate_test.dart` | 683875f | E14 |
-| `test/widget/ai_not_configured_test.dart` | 683875f | E14 |
-| `test/widget/app_lock_test.dart` | ca89dd7 | E13 |
-| `test/widget/app_start_ads_test.dart` | 683875f | E14 (new, batch-fix round 1) |
-| `test/widget/box_editor_test.dart` | 683875f | E14 |
+| `test/widget/a11y_audit_test.dart` | 79c697e | E15 |
+| `test/widget/account_profile_sheet_test.dart` | 79c697e | E15 |
+| `test/widget/ad_slot_test.dart` | 79c697e | E15 |
+| `test/widget/ai_ad_gate_test.dart` | 79c697e | E15 |
+| `test/widget/ai_not_configured_test.dart` | 79c697e | E15 |
+| `test/widget/app_lock_test.dart` | 79c697e | E15 |
+| `test/widget/app_start_ads_test.dart` | 79c697e | E15 |
+| `test/widget/box_editor_test.dart` | 79c697e | E15 |
 | `test/widget/brand_marks_test.dart` | ca89dd7 | E13 |
-| `test/widget/carousel_test.dart` | ca89dd7 | E13 |
-| `test/widget/cloud_flow_test.dart` | ca89dd7 | E13 |
-| `test/widget/cloud_processing_mode_test.dart` | 683875f | E14 |
-| `test/widget/cloud_states_test.dart` | ca89dd7 | E13 |
-| `test/widget/compact_toolbars_test.dart` | 683875f | E14 |
-| `test/widget/crop_editor_test.dart` | ca89dd7 | E13 |
-| `test/widget/edit_existing_inspector_test.dart` | 683875f | E14; failed in E13 (fixed 7b19fa9) |
-| `test/widget/edit_sign_layout_test.dart` | 683875f | E14 |
-| `test/widget/edit_text_preview_test.dart` | 683875f | E14 |
-| `test/widget/editor_multiselect_test.dart` | 683875f | E14 |
-| `test/widget/empty_state_test.dart` | ca89dd7 | E13 |
-| `test/widget/files_controls_test.dart` | ca89dd7 | E13 |
-| `test/widget/focused_edit_test.dart` | 683875f | E14 |
-| `test/widget/forms_focus_test.dart` | 683875f | E14 |
-| `test/widget/hf_preview_test.dart` | 683875f | E14 |
-| `test/widget/large_pdf_viewer_test.dart` | ca89dd7 | E13 |
-| `test/widget/more_below_hint_test.dart` | 683875f | E14 |
-| `test/widget/my_designs_test.dart` | 683875f | E14 |
-| `test/widget/object_controls_test.dart` | 683875f | E14 |
-| `test/widget/ocr_edit_test.dart` | 683875f | E14 |
-| `test/widget/page_tools_layout_test.dart` | 683875f | E14 |
-| `test/widget/password_sheet_test.dart` | ca89dd7 | E13 |
-| `test/widget/perf_budget_test.dart` | 683875f | E14 |
-| `test/widget/perf_round8_test.dart` | 683875f | E14 |
-| `test/widget/phase4_layout_test.dart` | 683875f | E14 |
-| `test/widget/phase4_test.dart` | 683875f | E14 |
-| `test/widget/premium_screen_test.dart` | ca89dd7 | E13 |
-| `test/widget/quick_actions_notification_test.dart` | 683875f | E14 |
+| `test/widget/carousel_test.dart` | 79c697e | E15 |
+| `test/widget/cloud_flow_test.dart` | 79c697e | E15 |
+| `test/widget/cloud_processing_mode_test.dart` | 79c697e | E15 |
+| `test/widget/cloud_states_test.dart` | 79c697e | E15 |
+| `test/widget/compact_toolbars_test.dart` | 79c697e | E15 |
+| `test/widget/crop_editor_test.dart` | 79c697e | E15 |
+| `test/widget/edit_existing_inspector_test.dart` | 79c697e | E15 |
+| `test/widget/edit_sign_layout_test.dart` | 79c697e | E15 |
+| `test/widget/edit_text_preview_test.dart` | 79c697e | E15 |
+| `test/widget/editor_multiselect_test.dart` | 79c697e | E15 |
+| `test/widget/empty_state_test.dart` | 79c697e | E15 |
+| `test/widget/files_controls_test.dart` | 79c697e | E15 |
+| `test/widget/focused_edit_test.dart` | 79c697e | E15 |
+| `test/widget/forms_focus_test.dart` | 79c697e | E15 |
+| `test/widget/hf_preview_test.dart` | 79c697e | E15 |
+| `test/widget/large_pdf_viewer_test.dart` | 79c697e | E15 |
+| `test/widget/more_below_hint_test.dart` | 79c697e | E15 |
+| `test/widget/my_designs_test.dart` | 79c697e | E15 |
+| `test/widget/object_controls_test.dart` | 79c697e | E15 |
+| `test/widget/ocr_edit_test.dart` | 79c697e | E15 |
+| `test/widget/page_tools_layout_test.dart` | 79c697e | E15 |
+| `test/widget/password_sheet_test.dart` | 79c697e | E15 |
+| `test/widget/perf_budget_test.dart` | 79c697e | E15 |
+| `test/widget/perf_round8_test.dart` | 79c697e | E15 |
+| `test/widget/phase4_layout_test.dart` | 79c697e | E15 |
+| `test/widget/phase4_test.dart` | 79c697e | E15 |
+| `test/widget/premium_screen_test.dart` | 79c697e | E15 |
+| `test/widget/quick_actions_notification_test.dart` | 79c697e | E15 |
 | `test/widget/r5_snap_test.dart` | env-gated: a screenshot generator (R5SNAP=<dir>), skipped without it; proves nothing by itself | - |
-| `test/widget/r5_ui_test.dart` | 683875f | E14 |
-| `test/widget/r6_ui_verify_test.dart` | ca89dd7 | E13 |
-| `test/widget/read_aloud_ocr_test.dart` | 683875f | E14 |
-| `test/widget/redact_screen_test.dart` | 683875f | E14 |
-| `test/widget/round2_test.dart` | 683875f | E14 |
-| `test/widget/round3_test.dart` | 683875f | E14 |
-| `test/widget/round8_gaps_test.dart` | 683875f | E14: 14 / 14 (the 3 gaps fixed: #20 d251fdd, #11 d251fdd + 7b19fa9; new #70 Page Numbers 54f0f61) |
-| `test/widget/scan_adjust_test.dart` | ca89dd7 | E13 |
-| `test/widget/scan_review_ui_test.dart` | 683875f | E14 |
-| `test/widget/screens_test.dart` | 683875f | E14; failed in E13 (#20 text, test updated) |
-| `test/widget/settings_order_test.dart` | 683875f | E14 |
-| `test/widget/show_in_folder_test.dart` | 683875f | E14 |
-| `test/widget/sign_screen_test.dart` | 683875f | E14 |
-| `test/widget/sign_ux_test.dart` | 683875f | E14 |
-| `test/widget/stitch_grid_test.dart` | 683875f | E14 |
-| `test/widget/text_wrap_audit_test.dart` | 683875f | E14 |
-| `test/widget/thumbnail_cache_test.dart` | ca89dd7 | E13 |
-| `test/widget/tool_done_restart_test.dart` | 683875f | E14 |
-| `test/widget/tool_info_test.dart` | ca89dd7 | E13 |
-| `test/widget/tool_monetization_test.dart` | 683875f | E14 |
-| `test/widget/tool_routes_test.dart` | 683875f | E14 |
-| `test/widget/top_bar_test.dart` | ca89dd7 | E13 |
-| `test/widget/vault_account_screen_test.dart` | ca89dd7 | E13 |
-| `test/widget/video_intro_test.dart` | ca89dd7 | E13 |
+| `test/widget/r5_ui_test.dart` | 79c697e | E15 |
+| `test/widget/r6_ui_verify_test.dart` | 79c697e | E15 |
+| `test/widget/read_aloud_ocr_test.dart` | 79c697e | E15 |
+| `test/widget/redact_screen_test.dart` | 79c697e | E15 |
+| `test/widget/round2_test.dart` | 79c697e | E15 |
+| `test/widget/round3_test.dart` | 79c697e | E15 |
+| `test/widget/round8_gaps_test.dart` | 79c697e | E15 |
+| `test/widget/scan_adjust_test.dart` | 79c697e | E15 |
+| `test/widget/scan_review_ui_test.dart` | 79c697e | E15 |
+| `test/widget/screens_test.dart` | 79c697e | E15 |
+| `test/widget/settings_order_test.dart` | 79c697e | E15 |
+| `test/widget/show_in_folder_test.dart` | 79c697e | E15 |
+| `test/widget/sign_screen_test.dart` | 79c697e | E15 |
+| `test/widget/sign_ux_test.dart` | 79c697e | E15 |
+| `test/widget/stitch_grid_test.dart` | 79c697e | E15 |
+| `test/widget/text_wrap_audit_test.dart` | 79c697e | E15 |
+| `test/widget/thumbnail_cache_test.dart` | 79c697e | E15 |
+| `test/widget/tool_done_restart_test.dart` | 79c697e | E15 |
+| `test/widget/tool_info_test.dart` | 79c697e | E15 |
+| `test/widget/tool_monetization_test.dart` | 79c697e | E15 |
+| `test/widget/tool_routes_test.dart` | 79c697e | E15 |
+| `test/widget/top_bar_test.dart` | 79c697e | E15 |
+| `test/widget/vault_account_screen_test.dart` | 79c697e | E15 |
+| `test/widget/video_intro_test.dart` | 79c697e | E15 |
 
 ## Device flows
 
@@ -214,10 +215,10 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | Word → PDF: docx_text_styles converted on the phone, PDF reopened | 90d65a1 | 90d65a1 | D10 + D11 |
 | Excel → PDF: xlsx_invoice converted on the phone, PDF reopened | 90d65a1 | 90d65a1 | D10 + D11 |
 | Header & Footer: header text + default footer on every page, reopened | 90d65a1 | 90d65a1 | D10 + D11 |
-| Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened | failed at 90d65a1 (REGRESSION; last pass 2c16280, D2) | failed at 90d65a1 (REGRESSION; last pass 2c16280, D3) | D10 + D11 + D12: the zoomed third object's X out of reach (focus zoom 2.5x off-centre); the 2c16280 tree fails the same way today, so no commit caused it; its later steps pass on their own |
+| Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened | failed at 90d65a1 (REGRESSION; last pass 2c16280, D2) | failed at 90d65a1 (REGRESSION; last pass 2c16280, D3) | D10 + D11 + D12: the zoomed third object's X out of reach (focus zoom 2.5x off-centre); the 2c16280 tree fails the same way today, so no commit caused it; its later steps pass on their own. Cause: the focus zoom ended while Add Text's keyboard was still closing (a race); fixed 87144ee, host-tested (E15), device rerun pending |
 | quick actions: Settings switch posts the notification, its Sign button opens Sign | 90d65a1 | 90d65a1 | D10 + D11 (notification posted, Sign tapped, X removed it) |
 | camera scan: capture, compact review, OCR off by default, saved PDF reopened | 90d65a1 | 90d65a1 | D10 + D11 |
-| ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset | never confirmed: fails at 90d65a1 (D13) | never confirmed: fails at 90d65a1 (D13) | D13: slot never filled (Google answers every native request "Incorrect native ad response"), so Files / Tools not reached; interstitial (check 20 s too early, the ad is counted when closed at 36 s) and AI (RewardBusy behind that interstitial) pass on their own light + dark; rewarded document reset passes |
+| ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset | never confirmed: fails at 90d65a1 (D13) | never confirmed: fails at 90d65a1 (D13) | D13: slot never filled (Google answers every native request "Incorrect native ad response"), so Files / Tools not reached; interstitial (check 20 s too early, the ad is counted when closed at 36 s) and AI (RewardBusy behind that interstitial) pass on their own light + dark; rewarded document reset passes. The flow now waits for the ad to close (79c697e); the slot stays unverifiable on this google_apis emulator (no Play Store) |
 | open with: a PDF from another app is imported and opened; a URI of PDF NOVA’s own provider is refused | 90d65a1 | 90d65a1 | D10 + D11 |
 | 150-page PDF: viewer, page jump, Page Numbers on every page, reopened | 90d65a1 | 90d65a1 | D10 + D11 |
 | Read Aloud: OCR Text on a scanned page joins the session, nothing saved | 90d65a1 | 90d65a1 | D10 + D11 |
