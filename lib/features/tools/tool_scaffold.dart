@@ -480,20 +480,24 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 ?widget.bottomExtra,
-                                Row(
-                                  children: [
-                                    if (widget.bottomLeading case final w?) ...[w, const SizedBox(width: 8)],
-                                    if (widget.secondaryAction case final a?) ...[
-                                      Flexible(
-                                        child: PdfNovaSecondaryButton(label: a.label, icon: a.icon, expand: false, onPressed: a.onPressed),
+                                // The secondary button takes the width its label needs, up to half the bar ("Preview all"
+                                // was cut at 412 dp when it had a third); the primary action takes the rest.
+                                LayoutBuilder(
+                                  builder: (context, bar) => Row(
+                                    children: [
+                                      if (widget.bottomLeading case final w?) ...[w, const SizedBox(width: 8)],
+                                      if (widget.secondaryAction case final a?) ...[
+                                        ConstrainedBox(
+                                          constraints: BoxConstraints(maxWidth: bar.maxWidth / 2),
+                                          child: PdfNovaSecondaryButton(label: a.label, icon: a.icon, expand: false, onPressed: a.onPressed),
+                                        ),
+                                        const SizedBox(width: 8),
+                                      ],
+                                      Expanded(
+                                        child: PdfNovaPrimaryButton(label: widget.actionLabel, icon: widget.actionIcon, onPressed: widget.canRun ? (widget.onAction ?? _start) : null),
                                       ),
-                                      const SizedBox(width: 8),
                                     ],
-                                    Expanded(
-                                      flex: 2,
-                                      child: PdfNovaPrimaryButton(label: widget.actionLabel, icon: widget.actionIcon, onPressed: widget.canRun ? (widget.onAction ?? _start) : null),
-                                    ),
-                                  ],
+                                  ),
                                 ),
                                 if (widget.bottomFooter case final w?) ...[const SizedBox(height: 8), w],
                                 _CreditHint(consumes: widget.consumesCredit),

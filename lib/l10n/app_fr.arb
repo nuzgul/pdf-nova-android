@@ -2613,7 +2613,7 @@
   "designApplyWatermark": "Appliquer le filigrane",
   "designApplyNumbers": "Appliquer la numérotation",
   "designBurnIn": "Incruster et enregistrer",
-  "designPreviewAll": "Tout prévisualiser",
+  "designPreviewAll": "Tout voir",
   "designNotInScope": "Hors sélection",
   "designThisPage": "Cette page",
   "designPagesThrough": "Pages 1 à {count}",

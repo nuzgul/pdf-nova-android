@@ -8743,7 +8743,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get designBurnIn => 'Incruster et enregistrer';
 
   @override
-  String get designPreviewAll => 'Tout prévisualiser';
+  String get designPreviewAll => 'Tout voir';
 
   @override
   String get designNotInScope => 'Hors sélection';

@@ -63,13 +63,14 @@ void main() {
     pdf = await doc.save();
   });
 
-  Future<void> open(WidgetTester t, Widget Function(String id) screen, {Size size = _phone}) async {
+  Future<void> open(WidgetTester t, Widget Function(String id) screen, {Size size = _phone, Locale locale = const Locale('en')}) async {
     late String id;
     await loadRealFonts();
     await pumpScreen(
       t,
       Builder(builder: (_) => screen(id)),
       size: size,
+      locale: locale,
       seed: (db, repo) async => id = (await repo.saveBytes(pdf, 'report.pdf', sourceType: SourceType.imported)).id,
     );
   }
@@ -191,6 +192,23 @@ void main() {
     expect(excel.query, {'kind': 'excel'});
     expect(implementedTools, contains('excel_to_pdf'));
   });
+
+  testWidgets('#70 Page Numbers at 412 dp: "Preview all" and the primary action are never cut, in every language', (t) async {
+    final cut = <String>[];
+    for (final loc in const ['en', 'fr', 'ar', 'es', 'de', 'it']) {
+      await open(t, (id) => DesignScreen(docId: id, kind: DesignKind.pageNumbers), locale: Locale(loc));
+      final secondary = find.byType(PdfNovaSecondaryButton);
+      await _idle(t, rounds: 80, until: secondary);
+      expect(secondary, findsOneWidget, reason: '$loc: the Preview all button');
+      for (final b in [secondary, find.byType(PdfNovaPrimaryButton)]) {
+        for (final p in t.renderObjectList<RenderParagraph>(find.descendant(of: b, matching: find.byType(RichText)))) {
+          if (p.didExceedMaxLines) cut.add('$loc: "${p.text.toPlainText()}" (${p.size.width.toStringAsFixed(0)} dp)');
+        }
+      }
+      await _close(t);
+    }
+    expect(cut, isEmpty, reason: 'cut labels:\n${cut.join('\n')}');
+  }, skip: !File('build/native_assets/windows/pdfium.dll').existsSync());
 
   testWidgets('#11 Edit PDF colour row: 28 dp dots in 48 dp targets, and a More colors entry', (t) async {
     final semantics = t.ensureSemantics();
