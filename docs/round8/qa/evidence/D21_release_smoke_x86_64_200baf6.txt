@@ -1,0 +1,35 @@
+D21 release smoke, QA flavor RELEASE x86_64 APK (same command as dist arm64, built separately: --split-per-abi conflicts with the app's ndk abiFilters), code 60bd9d1 (HEAD 200baf6), emulator Paperly_API35, light theme, 2026-10-08 15:02-15:12 local
+install: debug QA uninstalled first (different signing key); adb install -r Success; primaryCpuAbi=x86_64; pkgFlags without DEBUGGABLE
+launch: onboarding -> Skip -> Home rendered (Scan, Import PDF, Edit PDF, Tools Suite 63, Ask your PDF, tab bar); no PIN needed (keyguard not showing)
+open with: VIEW content://media/external/file/1000000209 (docx_text_styles.ref.pdf as smoke_r8.pdf) -> viewer, 2 pages, text layer read
+Edit PDF: picker -> smoke_r8.pdf -> tap 'Quarterly report' -> inspector 'Detected: Georgia · Bold · 24 pt', colour row ends with Custom colour -> text 'Smoke report' -> Apply -> 'Save as new PDF' appeared only now -> Done!, smoke_r8 edited.pdf 2 pages 540 KB -> View file: text layer has 'Smoke report' 1x, 'Quarterly report' 0x
+Sign: Tools -> search Sign -> Sign PDF -> smoke_r8.pdf -> Draw, two strokes, Place on page (X / resize / rotate handles shown) -> Apply & save -> Done!, smoke_r8 signed.pdf 2 pages 511 KB; Done restarts Sign with the picker
+Scan: Home Scan -> camera (emulator poster scene) -> Capture page -> crop Apply -> review: Retake / 1 / 1 / Done · 1, 'Pen over the page' offered (the poster has a pen) -> Remove -> 'Pen removed / Undo' -> Done · 1 -> Save scan: Make searchable (OCR) checked=false -> Export as PDF -> Done!, Scan 2026-10-08 13.12.pdf 1 page 40.6 KB
+logcat: FATAL 0; app pid 6322 unchanged from launch to the end (no crash or restart); app exception lines are CameraX CameraValidator warnings 'No available camera can be found' (emulator has one camera) and BufferQueue abandoned at camera close; the rest are system services
+NOT run in this smoke (owner deadline: only Edit PDF, Sign, Scan in light): Redact, Convert, dark theme
+--- grep -i -E 'FATAL|Exception' (adb logcat -d), counts:
+     20 I ChimeraSrvcProxy: NullBinder for android.net.action.RECOMMEND_NETWORKS triggering remote TransactionTooLargeException due to Se
+     11 W CameraValidator: java.lang.IllegalArgumentException: No available camera can be found. Cams:1 Id:10  Lens:1 PhyId:null  Filters
+     10 W CameraX : Caused by: java.lang.IllegalArgumentException: No available camera can be found. Cams:1 Id:10  Lens:1 PhyId:null  Fil
+      8 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+      3 E WifiStaIfaceAidlImpl: setDtimMultiplier failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+      2 E WifiStaIfaceAidlImpl: stopRssiMonitoring failed with service-specific exception: android.os.ServiceSpecificException:  (code 5)
+      2 E ContentProviderHelper: java.lang.IllegalStateException: Unable to check Uri permission because caller is holding WM lock; assum
+      1 W MessageQueue: java.lang.IllegalStateException: Handler (android.os.Handler) {888549f} sending message to a Handler on a dead th
+      1 W GLSUser : java.util.concurrent.ExecutionException: bpcw: Parse Proto Exception with response code 400
+      1 W GLSUser : [AppCertManager] Exception while requesting key: 
+      1 W GLSUser : Caused by: bpcw: Parse Proto Exception with response code 400
+      1 W Binder  : java.util.concurrent.RejectedExecutionException: Handler (android.os.Handler) {888549f} is shutting down
+      1 W Binder  : Caught a RuntimeException from the binder stub implementation.
+      1 W AlarmManager: java.lang.IllegalArgumentException: alarm "NetworkLocationLocator" has short window length
+      1 I netd    : networkAddRouteParcel(102, RouteInfoParcel{destination: fe80::/64, ifName: wlan0, nextHop: , mtu: 0}) -> ServiceSpeci
+      1 I netd    : networkAddRouteParcel(102, RouteInfoParcel{destination: 10.0.2.0/24, ifName: wlan0, nextHop: , mtu: 0}) -> ServiceSpe
+      1 I netd    : networkAddRouteParcel(102, RouteInfoParcel{destination: 0.0.0.0/0, ifName: wlan0, nextHop: 10.0.2.2, mtu: 0}) -> Serv
+      1 E WifiStaIfaceAidlImpl: setRoamingState failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+      1 E WifiStaIfaceAidlImpl: setRoamingMode failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+      1 E InputConnectionWrapper: java.util.concurrent.TimeoutException: Waited 100 milliseconds (plus 53 milliseconds, 952773 nanosecond
+      1 E ConnectivityService: Exception in addRoute for non-gateway: android.os.ServiceSpecificException: Machine is not on the network 
+      1 E ConnectivityService: Exception in addRoute for gateway: android.os.ServiceSpecificException: Machine is not on the network (cod
+      1 D OneSearchSuggestProvider: java.util.concurrent.CompletionException: java.util.NoSuchElementException: No value present
+      1 D OneSearchSuggestProvider: Caused by: java.util.NoSuchElementException: No value present
+      1 D OneSearchSuggestProvider: 	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2138)

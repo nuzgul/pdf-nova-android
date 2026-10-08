@@ -1,6 +1,6 @@
 # PDF NOVA — handoff (living document, newest state first)
 
-Updated: 2026-10-07 evening (round 8 batch 1 QA done: analyze clean, 763 tests green, QA APK rebuilt; round 6 finished; Firebase project created). Keep this file current before every long pause or context compaction.
+Updated: 2026-10-08 15:15 (round 8 final QA + audit: analyze clean, ledger 147 host files confirmed, QA APK rebuilt, release smoke on the emulator).
 
 ## Where things are
 - Project: `F:\claude\paperly` (folder keeps its old name until the very end; moving it breaks running sessions).
@@ -105,23 +105,23 @@ never build while `flutter test` runs. Test ad unit ids only — never productio
    DOCX→PDF Arabic widths (~10 %)?
 
 ## ▶ When the owner says "proceed" (in ANY chat, including a new one)
-**ROUND 8 IN PROGRESS (2026-10-07):** big UX / document-engine / scanner / monetisation / security pass — spec
-`docs/round8/SPEC.md`, steps + log `docs/round8/PROGRESS.md`. "proceed"/"continue" = first unchecked step there. Owner: do NOT
-stop at 99 %, work until usage runs out; commit after every step. Round 7 (providers) waits on the owner's Microsoft/Facebook/
-Dropbox apps (docs/round7/OWNER_SETUP.md).
-Round 8 done so far (2026-10-07, see PROGRESS log): quick wins Q1-Q5 (scan OCR off, no SharePoint, recent 5+10, Read Aloud OCR
-in place, Edit PDF duplicate-text preview fix + twins), Redact compact flow, Sign toggles/note, scan review compact, design switch
-bar removed, HF Left/Center/Right tabs, PDF↔Office compact chooser, Excel→PDF tool, top-bar logo, Files single add, Settings order,
-compact editor helper + colour dots, floating navigator, pinch hint, full-screen focus, conditional Save; batch 1 (evening):
-#66/#19 two-rewarded-ad AI gate (Ask PDF + AI Study Pro), #5 Done restarts the tool, #64 ad slot on Home/Files/Tools,
-#21 quick-actions notification, #26/#27 scan colour + sharpening, #41 Edit Text line grouping, #62 templates (+1 free +3 Pro),
-#48 preview-first page tools (11 tools), #67 security pass. Batch 1 QA: analyze clean, full suite 763 passed / 24 env-skipped /
-0 failed, QA APK dist/PDF-NOVA-1.0.0-qa-arm64.apk rebuilt, TOOL_STATUS has a round 8 section. Nothing checked on a phone.
-NEXT (spec order): #6/#7 one object-manipulation model + coordinate system; #10 "More options below" hint, #35 helper collapse;
-#38/#39 style preservation, #40 compact inspector, #43 Add Text controls; #44 bigger Sign page; Create form / Fill forms full
-screen; scanner #28-31, #33; #20 trim Settings descriptions; #63 template import; #68 performance (DONE 2026-10-08, PROGRESS log); #69/#70; device E2E on
-the emulator (ad slot native ad, AI gate with test ads, scan review, Excel→PDF through the UI). Owner-blocked: cloud drives /
-account (#17/#18, round 7 apps), real purchase/restore + server Pro, AdMob SSV for the AI unlock, App Check / rate limits.
+**ROUND 8 — final QA done 2026-10-08 (HEAD 200baf6, code 60bd9d1).** Spec `docs/round8/SPEC.md`, log `docs/round8/PROGRESS.md`,
+QA ledger `docs/round8/qa/LEDGER.md` (selection rule: run only what never passed / changed: `python tool/affected_tests.py --ledger` and `--flows`),
+per-item tests `docs/round8/qa/COVERAGE.md`, tool audit `docs/TOOL_STATUS.md` (top table). State: flutter analyze clean; all 147 host test files
+confirmed (3 env-gated); every device flow except ads confirmed light + dark at 0582b9c; QA APK `dist/PDF-NOVA-1.0.0-qa-arm64.apk` (91.3 MB)
+built at 200baf6; the x86_64 release build smoke-tested on the emulator (Edit PDF, Sign, Scan, light). Build note: `--split-per-abi` fails
+against the app's ndk abiFilters, build each `--target-platform` separately.
+NEXT, in order (no owner input needed for 1-3):
+1. Device rerun at 60bd9d1 (selected by `--flows`): camera-scan flow light + dark (run_r8_coverage.sh NAME='^camera scan'), scanner posters
+   dark (all six) and light whiteOnBlack / colouredDocument / whiteOnWhite (docs/round6/scratch/scan/run_posters.sh); release smoke of Redact,
+   Convert and dark theme (not run: owner deadline).
+2. light_desk_preview poster: re-shoot it without the emulator inset border and the old green overlay (the detector cannot be tuned to that
+   artefact honestly; the repo fixture passes on host). Then rerun the posters.
+3. Compare's "replaced" pill is about 2.5:1 in dark theme (flagged, not fixed).
+4. Owner-blocked: physical phone QA (ads #64-66 incl. the native slot, which the google_apis emulator rejects; phone frame timings #68; finger
+   photo); Microsoft / Facebook / Dropbox developer apps and Google Drive OAuth (#17/#18, docs/round7/OWNER_SETUP.md); Google 2-step verification
+   on the Firebase account; AdMob server-side verification for the AI unlock; Play Console products + PLAY_SERVICE_ACCOUNT_JSON +
+   PLAY_PACKAGE_NAME (#19); production AdMob ids (release only); GROQ_API_KEY; Kaspersky exclusions for the build folders.
 
 **ROUND 7 — app side DONE 2026-10-07, waiting on the owner's provider apps (`docs/round7/OWNER_SETUP.md`).** Auth + cloud providers — spec `docs/round7/SPEC.md`, steps and log
 `docs/round7/PROGRESS.md`. "proceed" = continue from the first unchecked step there (owner: full speed, stop at 99 % weekly

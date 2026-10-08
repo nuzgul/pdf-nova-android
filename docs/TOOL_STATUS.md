@@ -1,9 +1,68 @@
-# PDF NOVA — tool status (round 6, 2026-10-03 → 2026-10-07; round 8 updates 2026-10-07)
+# PDF NOVA — tool status (round 6, 2026-10-03 → 2026-10-07; round 8 updates 2026-10-07; round 8 final audit 2026-10-08)
 
 Legend: ✅ Production ready (only with a real end-to-end test: real input → action → options → save/export → reopen →
 verify) · 🟡 Works with limitations · 🔴 Broken · ☁ Needs backend/service. "Emulator" = emulator-5554 (x86_64, API 35);
 no physical phone has been tested yet (spec item 26). Sources: the four round-6 workers' status files in
 `docs/round6/tool_status_*.md`, merged here unchanged; a row marked *(other worker)* is superseded by that worker's section.
+
+## Round 8 final audit (2026-10-08, code at 60bd9d1, docs on top) — every tool in the registry
+
+This table supersedes the status column of the older rows below where they differ. Evidence ids (E*, D*) are in
+`docs/round8/qa/LEDGER.md`. "Device" = emulator Paperly_API35 (x86_64, API 35), prod debug build, light + dark, unless
+another build is named; no physical phone has been tested. Host = `flutter test`; the ledger confirms all 147 host test
+files at a commit with no relevant change since (3 env-gated files cannot run here). Release smoke = the QA release APK
+of this audit (see "Release smoke test" in the round 8 PROGRESS log).
+
+| Tool (registry id) | Status | Round 8 evidence | Limits / reason |
+|---|---|---|---|
+| Reader (`reader`) | ✅ Production ready | device: open with (D16/D17, landscape page whole after d9280d2), 150-page viewer + page jump (D16/D17); large_pdf_viewer_test | No phone frame timings |
+| Read Aloud (`read_aloud`) | ✅ Production ready | read_aloud_ocr_test; device: Read Aloud OCR Text joins the session, nothing saved, 100 % of the words (D16/D17) | Voices depend on the phone's TTS engine |
+| Reading mode (`reading_mode`) | 🟡 Works with limitations | round3_test (Reading Mode → Original Page → back) | Host only, no device run in round 8 |
+| Create PDF + templates (`create_pdf`) | ✅ Production ready | templates_test, phase4_test (+1 free +3 Pro per category); my_designs_e2e_test; device: My designs on the QA flavor (D18) | My designs: first page of a design only, A4 output |
+| Scan (`scan`) | 🟡 Works with limitations | device: camera scan (D16/D17 at 0582b9c), posters whiteOnBlack / colouredDocument / penOnPage / whiteOnWhite (D15 light + dark, D19 dark), fingerOnEdge + penOnPage light at 60bd9d1 (D20); scanner_benchmark_test, scan_quality_test (E16) | The light_desk_preview poster fails on the emulator (outline takes in the desk, aspect 0.805; app warns "Retake this page?"); scan_objects.dart changed after D16/D17, so the camera-scan flow and the dark posters are owed a rerun at 60bd9d1; no phone camera |
+| Duplex / High-speed / ID / Receipt / Book scan (`duplex_scan`, `high_speed_scan`, `id_scan`, `receipt_scan`, `book_scan`) | 🟡 Works with limitations | same scanner engine and review as Scan; scanner_batch_test (round 6 emulator, batch) | Modes not driven on a device in round 8; camera flows need a phone |
+| Image → PDF (`image_to_pdf`) | ✅ Production ready | round 6 e2e (unchanged in round 8, host files confirmed) | — |
+| Text → PDF (`text_to_pdf`) | ✅ Production ready | round 6 e2e | — |
+| Web → PDF (`web_to_pdf`) | 🟡 Works with limitations | round 6 e2e | Basic HTML layout (round 6 row) |
+| Edit PDF — Edit Text (`edit_text`) | ✅ Production ready | edit_style_e2e_test, edit_text_preview_test, editor_e2e_test; device: native text replaced once with style kept, Arabic, OCR line on a scan, Object controls at 1x and pinched (D16/D17) | Lines grouped, not paragraphs |
+| Annotate (`annotate`) | ✅ Production ready | editor_e2e_test, compact_toolbars_test, round8_gaps_test (#11 28 dp dots + More colours) | No device run of Annotate itself in round 8 |
+| Add Image (`add_image`) | ✅ Production ready | editor_e2e_test, page_tools_layout_test, object_controls_test | Host only in round 8 |
+| Whiteout (`whiteout`) | 🟡 Works with limitations | editor_e2e_test, round3_test (X) | Visual cover only: the text stays in the file (labelled; Redact removes it) |
+| Find & Replace (`find_replace`) | 🟡 Works with limitations | round 6 e2e | Round 6 limits unchanged |
+| Add Links (`add_links`) | ✅ Production ready | forms_links_e2e, page_tools_layout_test | — |
+| Sign (`sign`) | ✅ Production ready | sign_screen_test, sign_ux_test, edit_sign_layout_test; device: draw, place, Apply & save, reopened (D16/D17; dark pad fixed cb8b607) | Image signature, not a certificate (stated in the app) |
+| Certificate sign (`cert_sign`) | ✅ Production ready | round 6 e2e (OpenSSL verify) | Host only |
+| Fill forms (`fill_forms`) | ✅ Production ready | forms_focus_test, round 6 e2e | Host only in round 8 |
+| Create form (`create_form`) | ✅ Production ready | forms_focus_test, round 6 e2e | Host only in round 8 |
+| Merge / Split / Organize / Extract / Crop / Insert / Remove blank / TOC (`merge`, `split`, `organize`, `extract_pages`, `crop_pages`, `insert_pages`, `remove_blank`, `toc`) | ✅ Production ready | organize_e2e (round 6, host files confirmed); round 6 emulator engine_test | Round 6 limits (bookmarks / AcroForm not carried by merge) |
+| Resize pages (`resize_pages`) | 🟡 Works with limitations | organize_e2e, page_tools_layout_test | Links / form fields keep their old positions |
+| Compress (`compress`) | 🟡 Works with limitations | round 6 e2e | Round 6 limits |
+| Flatten (`flatten`) | 🟡 Works with limitations | round 6 e2e | Round 6 limits |
+| Repair (`repair`) | ✅ Production ready | round 6 e2e | — |
+| Grayscale (`grayscale`) | ✅ Production ready | round 6 e2e, page_tools_layout_test | — |
+| PDF → JPG / PNG / Text, Extract images (`pdf_to_jpg`, `pdf_to_png`, `pdf_to_text`, `extract_images`) | ✅ Production ready | round 6 e2e | — |
+| PDF/A (`pdfa`) | 🟡 Works with limitations | round 6 e2e | Round 6 limits (not a certified validator) |
+| Excel → PDF (`excel_to_pdf`, new #54) | 🟡 Works with limitations | create_convert_e2e_test, round8_gaps_test #54; device: xlsx_invoice converted through the UI, 96.4 % of Excel's own PDF words, reopened (D16/D17) | Basic layout engine (no charts / conditional formats); Office visual QA env-gated (needs Microsoft Office) |
+| Word / PowerPoint → PDF (`office_to_pdf`) | 🟡 Works with limitations | office_to_pdf_test, ooxml_test; device: docx_text_styles, 97.0 % of Word's own PDF words (D16/D17) | Same engine limits; Arabic widths ~10 % off without the OFL fonts (owner decision pending) |
+| PDF → Word / Excel / PowerPoint (`pdf_to_office`) | 🟡 Works with limitations | pdf_to_office_fidelity_test, conversion_ui_stall_test; device: 17 blocks, 100 % of the words (D16/D17) | Layout rebuilt, not pixel-identical |
+| Protect (`protect`) | ✅ Production ready | security_e2e | — |
+| Redact (`redact`) | ✅ Production ready | redact_screen_test, security_e2e_test; device: no text, no trace in the bytes, black box (D16/D17; dark button 4.98:1 after fb6e58f) | — |
+| Metadata (`metadata`) | ✅ Production ready | round 6 e2e | — |
+| Watermark / Stamps (`watermark`, `stamp`) | ✅ Production ready | page_tools_layout_test, round8_gaps_test #49, design_e2e | Stamps tool's stamp has resize + tilt, no delete X |
+| Page Numbers (`page_numbers`) | ✅ Production ready | page_tools_layout_test; device: 150 pages numbered and reopened (D16/D17) | — |
+| Header & Footer (`header_footer`) | ✅ Production ready | hf_preview_test; device: header + footer on every page, reopened (D16/D17) | — |
+| Letterhead (`letterhead`) | ✅ Production ready | page_tools_layout_test, my_designs_e2e_test; device: My designs letter (D18, QA flavor) | My designs is Pro |
+| OCR / Searchable PDF (`ocr`, `searchable_pdf`) | ✅ Production ready | round 6 emulator ocr_accuracy_test (6 languages); ocr_cache_test; device: OCR in Read Aloud and Edit Text (D16/D17) | Arabic recall 94.4 % |
+| Receipt extract (`receipt_extract`) | 🟡 Works with limitations | round 6 | Round 6 limits |
+| Extract tables (`extract_tables`) | 🟡 Works with limitations | round 6 e2e | Round 6 limits |
+| Compare (`compare`) | ✅ Production ready | round 6 e2e, r5_ui_test (deleted pill contrast) | "Replaced" pill ~2.5:1 in dark (flagged, not fixed) |
+| Ask PDF / Summarize / Tasks / Translate / AI Study / Ask across PDFs (`ask_pdf`, `summarize`, `tasks`, `translate`, `study`, `multi_ai`) | ☁ Needs backend/service | ai_ad_gate_test (Free: two rewarded ads per use; Ask PDF + AI Study Pro; Pro no ads), ai_provider_test; device AI gate with Google test ads passed on its own in round 2 (D13 isolated C) | Answers come from the Worker (Workers AI until the owner sets GROQ_API_KEY); live AI env-gated; the two-ad unlock is checked in the app only (no AdMob SSV); ads not tested on the emulator in the final rounds by owner decision |
+| Free plan ads: Home / Files / Tools slot, interstitial, rewarded reset (#64 / #65) | 🟡 Works with limitations | ad_slot_test, monetization_coordinator_test, credit_repository_test, tool_monetization_test | Untested on the emulator by owner decision (needs a real phone): the emulator image has no Play Store and Google answers every native test request "Incorrect native ad response" (D13) |
+| Cloud drives: Google Drive / Dropbox / OneDrive (#17) | ☁ Needs backend/service | cloud_clients_test, cloud_flow_test, cloud_states_test (fakes) | Each shows "Configuration required" until the owner's OAuth client ids exist |
+| Account (#18) | ☁ Needs backend/service | account_profile_sheet_test, vault_account_test, account_sync_test | Firebase project exists; no real sign-in tested (QA types no passwords); Microsoft / Facebook apps missing |
+| Pro purchase / restore (#19) | ☁ Needs backend/service | entitlement_state_test, premium_screen_test, backend npm test | No real Play purchase (needs Play Console products + PLAY_SERVICE_ACCOUNT_JSON + PLAY_PACKAGE_NAME) |
+| Quick-actions notification (#21) | ✅ Production ready | quick_actions_notification_test; device: posted, Sign button opens Sign, X removes it (D16/D17) | — |
+| Unlock PDF | not active | kept out of the registry (owner rule) | — |
 
 ## Round 8 changes (2026-10-07) — rows below this section predate them unless updated in place
 
@@ -23,9 +82,9 @@ Host widget / e2e tests only unless "emulator" is written; no physical phone yet
 | Sign: Save to Vault / Add Date toggles, one-line note, Apply after placing, floating navigator, slimmer panel (#44–47) | ✅ Production ready | sign_screen_test, sign_ux_test, edit_sign_layout_test (page 214 → 326 dp on Draw, 452 → 488 dp on the vault at 360 dp) | No device check |
 | Scan colour fidelity + text sharpening (#26/#27) | 🟡 Works with limitations | scan_colour_test 3/3, scan_adjust_test, scanner_benchmark_test 12/12 with a colour gate | Tuned on synthetic pages only, not on a real colour photo / device; #28–31, #33 open |
 | Scanner: live slider tone (#28), clean bounds (#31), finger / pen / clip removal offer (#29), stage profile (#33), no new ML (#30) | 🟡 Works with limitations | scanner_benchmark_test 13/13 (edge-seam gate 0.5 %, objects found exactly on fingerOnEdge / penOnPage, fill ≤ 6 mm past object + shadow, nothing left under it), scan_quality / scan_processing / scan_adjust_test, scan_perf_test profile (capture 3017 → 2130 ms, export 4452 → 3446 ms, outputs byte-identical) | Synthetic scenes + one real photo, no device; text hidden under a removed object is not recovered; object mm scale assumes A4 |
-| Scan export OCR off by default (#32), compact review (#22–25) | 🟡 Works with limitations | One-line default change (integration_test/scanner_batch_test now opts in); review UI has no widget test | Neither checked on a device this round |
+| Scan export OCR off by default (#32), compact review (#22–25) | ✅ Production ready | scan_review_ui_test; device camera scan: review "1 / 1" + "Done · 1", icon tools, OCR off, saved PDF has no text layer (D16/D17; dark B&W icon fixed 2569101) | — |
 | Read Aloud: OCR Text in place (#34) | ✅ Production ready | read_aloud_ocr_test (fake OCR, real PDFium), round3 | Real OCR speed: device |
-| Excel → PDF (`excel_to_pdf`, #54) | 🟡 Works with limitations | Engine: create_convert_e2e XLSX → PDF; tool_routes_test (every implemented registry tool resolves) | Not driven end to end through the UI; same "basic layout" limits as Office → PDF |
+| Excel → PDF (`excel_to_pdf`, #54) | 🟡 Works with limitations | Engine: create_convert_e2e XLSX → PDF; tool_routes_test; device: xlsx_invoice through the UI, 96.4 % of the words, reopened (D16/D17) | Same "basic layout" limits as Office → PDF |
 | Create PDF templates +1 free +3 Pro per category (#62) | ✅ Production ready | templates_test 6/6, phase4_test gating | — |
 | My designs: own PDF / picture / Word letterhead or background, used as a template and in Letterhead (#63, Pro) | ✅ Production ready | my_designs_e2e_test 4/4 (imported PDF / PNG / DOCX -> letter / invoice created on it -> reopened with PDFium: design behind, template text layer in the blank band under the header; rename, delete; unsupported / broken files refused), my_designs_test 3/3 (Free: PRO card + offer, screen and deep-linked editor locked; Pro: list, rename, delete, editor), page_tools_layout_test (Letterhead: Free sees the offer) | First page of a design only; output A4; a Word template's own text stays background (no placeholders filled); text area measured automatically (no manual margins); no device check |
 | Done returns to the same tool, fresh session (#5) | ✅ Production ready | tool_done_restart_test 3/3 | Each restart adds a history entry; no device check |
@@ -35,7 +94,7 @@ Host widget / e2e tests only unless "emulator" is written; no physical phone yet
 | Pro entitlement: one verified gate, purchase / restore states, server check (#19) | 🟡 Works with limitations | entitlement_state_test 11/11 (fake Play: buy, payment pending, cancel, restore, refund / expiry -> Free, 14-day offline grace; forged cache rows and the debug switch never make isPremiumProvider true), premium_screen_test 7/7 (every purchase state), ai_provider_test (402 = Pro not verified), backend/worker npm test 37/37 (Play token product-checked, AI Study refused without Play / account proof) | No real Play purchase yet (app not on Play); the server check needs the owner's PLAY_SERVICE_ACCOUNT_JSON + PLAY_PACKAGE_NAME; Ask PDF gated in the app only; within the 14-day grace an edited cache row is believed until Play answers |
 | Android quick-actions notification (#21) | ✅ Production ready | quick_actions_notification_test 6/6; emulator (debug QA): permission on toggle, Scan / Sign / Edit PDF (cold start) open the right tool, X removes, re-posted after reboot | Off switch / refused permission tested by unit tests only |
 | Files: Recent 5 + Show more, single add action, no SharePoint (#14–16) | ✅ Production ready | files_controls_test, Files tests | — |
-| Settings section order (#20), top-bar logo (#13) | 🟡 Works with limitations | settings_order_test, top_bar_test | Options / descriptions not trimmed yet (#20 second half) |
+| Settings section order (#20), top-bar logo (#13) | ✅ Production ready | settings_order_test, top_bar_test, round8_gaps_test #20 (every description one line at 412 dp in all six languages, d251fdd); device main tabs + Settings (D16/D17) | — |
 | PDF ↔ Office compact chooser (#52/#53) | ✅ Production ready | round2 / text_wrap / screens tests | — |
 | Object controls: one manipulation model (#6/#7) | ✅ Production ready | object_controls_test 8/8 (every object type's handles at 1x / 2.5x, move / resize / rotate / delete at 1x, 2.5x and after a landscape turn while zoomed land on the same page points; text, picture and redaction box reopened with PDFium), box_editor_test, round3 whiteout, editor_multiselect | Edit PDF, Annotate, Add Image, Whiteout, Sign, Redact, Links, Form builder, Stamps tool (resize + tilt; its stamp has no delete); no device check yet |
 | Performance pass (#68) | ✅ Production ready | perf_round8_test 5/5 (per event, only the page canvas / pad / read view rebuilds and repaints: Edit PDF drag 601 → 40 rebuilds, 0 outside the canvas; Annotate pen 88 → 0 paints outside; Sign pad 78 → 0 rebuilds, 498 → 1 paint; Read Aloud word 707 → 2 rebuilds), conversion_ui_stall_test 2/2 (150 pages: PDF → Word longest UI freeze 273 → ~20 ms, wall 4.0 → ~1.6 s; Excel 195 → ~10 ms, 3.6 → ~1.2 s; reopened: every page's text, one sheet per page), large_pdf_viewer_test (headings scan 1.7 → 1.0 s, page turn during it ~50 ms) | Host only (debug-mode counters, JIT timings); no device frame timings this round; Read Aloud live text still lays out the sentence column per word (80 render objects repaint) |

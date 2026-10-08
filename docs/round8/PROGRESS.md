@@ -15,7 +15,7 @@ P1: [x] Sign  [~] Scan review  [x] HF/PageNumbers/Letterhead/Watermark  [~] PDFâ
 P1 platform: [ ] Drive [ ] Dropbox [ ] OneDrive (owner apps pending, round 7) [ ] account [x] notification
 Monetisation: [x] banner slots [~] 15 s + 3 docs [x] 2-ad AI gate [x] Pro (#19)
 P2: [x] templates (#62) [x] import (#63) [x] object cleanup / AI scan (#29 / #30)
-QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] tool audit (TOOL_STATUS round 8 section) [~] report (batch 1)
+QA: [x] analyze/test (final: analyze clean, ledger 147 confirmed / 3 env-gated) [~] device E2E (ads owner-deferred to a phone; posters + camera scan rerun owed) [x] tool audit (TOOL_STATUS final audit 2026-10-08) [x] report (final QA 2026-10-08)
 
 ## Log
 - Q1 4e31242: scan export OCR off by default; batch device test opts in.
@@ -330,3 +330,4 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   perspective the page's sides are not generated as candidates: known miss), poster fingerOnEdge (the poster's
   finger is a flat capsule, shade sigma 3.2 < 6; the guard keeps printed solid fills from being erased), emulator
   exits during ads SDK runs (host / emulator). Host at 79c697e: the 85 files the selector picks (the design-system fix selects most) 538 passed / 0 skipped / 0 failed (E15); flutter analyze clean. Device: every flow is selected for the next round (lib/core/design_system changed).
+- Final QA + audit (2026-10-08, HEAD 200baf6, code 60bd9d1): flutter analyze clean; host selector 0 to run (147 confirmed, 3 env-gated: conversion_visual_test needs Microsoft Office, snapshot_test / r5_snap_test are screenshot generators) (LEDGER E17). QA APKs: `--split-per-abi` with both ABIs fails against the app's ndk abiFilters (known gotcha), so arm64 (520 s) and x86_64 (424 s) were built separately with the HANDOFF command; dist/PDF-NOVA-1.0.0-qa-arm64.apk 91,330,657 bytes. Release smoke x86_64 on the emulator, light only by owner order: Edit PDF (replace + save + reopened), Sign (draw + place + save), Scan (capture, pen removal, OCR off, export), FATAL 0 (LEDGER D21). Still owed on the device (selected, not run within the deadline): camera-scan flow light + dark at 60bd9d1 (scan_objects.dart changed), posters dark at 60bd9d1, posters whiteOnBlack / colouredDocument / whiteOnWhite light; light_desk_preview poster fails (emulator artefact, see device_round_3). Ads: untested on the emulator by owner decision (needs a real phone). TOOL_STATUS: final audit table of every registry tool.
