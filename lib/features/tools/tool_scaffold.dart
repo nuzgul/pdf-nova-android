@@ -116,7 +116,14 @@ class ToolScaffold extends ConsumerStatefulWidget {
     this.overline,
     this.bottomLeading,
     this.bottomFooter,
+    this.dirty,
   });
+
+  /// The one dirty-state rule of the modifying tools (owner, round 9 #6 / #34): while false the primary
+  /// Save / Apply / Export action is hidden and reserves no space; the first real change (true) slides it in.
+  /// Opening a tool, switching tabs or selecting must leave it false. Null: the older [canRun] /
+  /// [hideActionUntilReady] pair decides (tools that always have something to run, e.g. Merge).
+  final bool? dirty;
 
   /// Under the primary button (Stitch Annotate: "Share marked PDF" + pages).
   final Widget? bottomFooter;
@@ -134,8 +141,9 @@ class ToolScaffold extends ConsumerStatefulWidget {
   /// page gets the room; the bottom system inset stays reserved.
   final bool chrome;
 
-  /// Page tools: a full-screen button that hides the header, the action bar and the tool's own chrome
-  /// ([DocumentFocus]) so the document gets the whole screen; zoom, page and edits are kept (owner, round 8 #2).
+  /// Page tools: full-screen document focus — the [DocumentFullscreenControl] in the page's top-right corner hides the
+  /// header, the action bar and the tool's own chrome ([DocumentFocus]) so the document gets the whole screen; zoom,
+  /// page and edits are kept (owner, round 8 #2, round 9 #1 / #24).
   final bool focusable;
 
   /// Asked before anything runs (e.g. "Replace 14 occurrences?"); false leaves the inputs as they are.
@@ -329,6 +337,8 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
     final l = context.l10n;
     final c = context.pc;
     final processing = _phase == _Phase.processing;
+    final canRun = widget.canRun && (widget.dirty ?? true);
+    final hideUntilReady = widget.hideActionUntilReady || widget.dirty != null;
 
     Widget overlay() => switch (_phase) {
       _Phase.processing => PdfNovaProgressView(
@@ -397,7 +407,7 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
           if (!mounted) return;
           switch (choice) {
             case UnsavedChoice.save:
-              if (widget.canRun && widget.onAction == null) await _start(leaveAfter: true);
+              if (widget.canRun && (widget.dirty ?? true) && widget.onAction == null) await _start(leaveAfter: true);
             case UnsavedChoice.discard:
               setState(() => _discarded = true);
               Navigator.of(this.context).pop();
@@ -414,8 +424,6 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
           actions: _phase == _Phase.configure
               ? [
                   ...widget.actions,
-                  if (widget.focusable)
-                    PdfNovaIconButton(key: const Key('doc-focus'), icon: Icons.fullscreen_rounded, tooltip: l.docFocusEnter, color: c.textSecondary, onPressed: () => setState(() => _docFocus = true)),
                   if (_tool != null) PdfNovaIconButton(icon: Icons.more_vert_rounded, tooltip: l.toolInfoFor(widget.title), color: c.textSecondary, onPressed: () => showToolInfo(context, ref, _tool)),
                   // Editors with their own actions (undo, redo…) keep the title readable: no profile button there.
                   if (widget.actions.length < 2) PdfNovaProfileButton(tooltip: l.profileTooltip, onTap: () => showProfileSheet(context, ref)),
@@ -424,6 +432,7 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
         ),
         body: DocumentFocus(
           active: _docFocus,
+          onToggle: widget.focusable ? () => setState(() => _docFocus = !_docFocus) : null,
           child: Stack(
             children: [
               Positioned.fill(
@@ -453,29 +462,27 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
           ],
                 ),
               ),
-              // Full-screen document focus: one obvious way out, top corner.
-              if (_docFocus)
-                PositionedDirectional(
-                  top: MediaQuery.paddingOf(context).top + 8,
-                  end: 8,
-                  child: PdfNovaIconButton(
-                    key: const Key('doc-focus-exit'),
-                    icon: Icons.fullscreen_exit_rounded,
-                    tooltip: l.docFocusExit,
-                    onPressed: () => setState(() => _docFocus = false),
-                  ),
-                ),
             ],
           ),
         ),
         bottomNavigationBar: _phase == _Phase.configure && !_docFocus
-            ? AnimatedSize(
+            // Hidden until the first real change: the bar slides up and fades in (owner, round 9 #6).
+            ? AnimatedSwitcher(
                 duration: PMotion.base,
-                curve: PMotion.curve,
-                alignment: Alignment.topCenter,
-                child: widget.chrome && (widget.canRun || !widget.hideActionUntilReady)
+                switchInCurve: PMotion.curve,
+                switchOutCurve: PMotion.curve,
+                transitionBuilder: (child, a) => SizeTransition(
+                  sizeFactor: a,
+                  alignment: Alignment.topCenter,
+                  child: FadeTransition(
+                    opacity: a,
+                    child: SlideTransition(position: Tween(begin: const Offset(0, .35), end: Offset.zero).animate(a), child: child),
+                  ),
+                ),
+                child: widget.chrome && (canRun || !hideUntilReady)
                     // Stitch action bar: bg-surface/90, px-margin py-3, shadow 0 -4 24 rgba(0,0,0,.06); secondary + primary.
                     ? DecoratedBox(
+                        key: const ValueKey('tool-action-bar'),
                         decoration: BoxDecoration(
                           color: c.canvas.withValues(alpha: .96),
                           boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .06), blurRadius: 24, offset: const Offset(0, -4))],
@@ -501,7 +508,7 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
                                         const SizedBox(width: 8),
                                       ],
                                       Expanded(
-                                        child: PdfNovaPrimaryButton(label: widget.actionLabel, icon: widget.actionIcon, onPressed: widget.canRun ? (widget.onAction ?? _start) : null),
+                                        child: PdfNovaPrimaryButton(label: widget.actionLabel, icon: widget.actionIcon, onPressed: canRun ? (widget.onAction ?? _start) : null),
                                       ),
                                     ],
                                   ),
@@ -513,7 +520,7 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
                           ),
                         ),
                       )
-                    : SizedBox(width: double.infinity, height: MediaQuery.paddingOf(context).bottom),
+                    : SizedBox(key: const ValueKey('tool-action-none'), width: double.infinity, height: MediaQuery.paddingOf(context).bottom),
               )
             : null,
       ),
@@ -543,11 +550,15 @@ class _CreditHint extends ConsumerWidget {
 /// Whether the enclosing [ToolScaffold] is in full-screen document focus: tools hide their own non-essential chrome
 /// (tabs, helper bars, settings panels) and keep the page, its navigator and the essential editing actions.
 class DocumentFocus extends InheritedWidget {
-  const DocumentFocus({super.key, required this.active, required super.child});
+  const DocumentFocus({super.key, required this.active, this.onToggle, required super.child});
   final bool active;
 
-  static bool activeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<DocumentFocus>()?.active ?? false;
+  /// Enters / leaves focus; null when the tool has no full-screen mode.
+  final VoidCallback? onToggle;
+
+  static DocumentFocus? of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<DocumentFocus>();
+  static bool activeOf(BuildContext context) => of(context)?.active ?? false;
 
   @override
-  bool updateShouldNotify(DocumentFocus old) => old.active != active;
+  bool updateShouldNotify(DocumentFocus old) => old.active != active || (old.onToggle == null) != (onToggle == null);
 }

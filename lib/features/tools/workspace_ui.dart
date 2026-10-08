@@ -9,7 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
-import '../pdf_editor/editor_workspace.dart' show EditorPageBar;
+import 'document_canvas.dart';
 import 'tool_scaffold.dart' show DocumentFocus;
 
 // Shared pieces of every page-editing workspace: two-finger zoom (+ the first-use hint), the "more options
@@ -49,10 +49,11 @@ void learnHint(BuildContext context, String key) {
 /// Call when the user zoomed a canvas with two fingers: this tool's pinch hint has done its job.
 void markPinchLearned(BuildContext context) => learnHint(context, 'zoom:${ToolIdScope.of(context) ?? 'canvas'}');
 
-/// Non-blocking cue over an editing canvas, taught once per tool (owner, round 8 #8): centred on the page at first —
-/// a pulsing hand and "Pinch with two fingers to zoom" — then, at the first touch, the text fades and the hand glides
-/// to the page's top-right corner, small and faint, still pulsing gently; a tap there removes it. The tool then counts
-/// as learned. Place it with [Positioned.fill] over the page so it follows the real page bounds; it reserves no
+/// Non-blocking cue over an editing canvas, taught once per tool (owner, round 8 #8, round 9 #11 / #12): centred on
+/// the page at first — a pulsing hand and "Pinch with two fingers to zoom", the text wrapped to the canvas width (never
+/// wider than the page, never shrunk below its normal size) — then, at the first touch, the text goes and the hand
+/// glides to the page's top-right corner, under the page counter / full-screen control, small and faint, still
+/// pulsing slowly; a tap there removes it. The tool then counts as learned. Place it with [Positioned.fill] over the page so it follows the real page bounds; it reserves no
 /// layout space and never takes the page's touches. Without the app's settings (a bare widget) it stays hidden.
 class PinchZoomHint extends StatefulWidget {
   const PinchZoomHint({super.key, required this.dismissed, this.tool});
@@ -82,18 +83,37 @@ class _PinchZoomHintState extends State<PinchZoomHint> with SingleTickerProvider
     if (_show == true && !MediaQuery.disableAnimationsOf(context)) _pulse.repeat(reverse: true, count: 8);
   }
 
+  Timer? _again; // the corner hand's next slow pulse (a timer between pulses: no frames while it rests)
+
+  void _cornerPulse() {
+    if (!mounted || _gone) return;
+    _pulse.repeat(reverse: true, count: 2).then((_) {
+      if (mounted && !_gone) _again = Timer(const Duration(seconds: 4), _cornerPulse);
+    });
+  }
+
+  void _dismiss() {
+    _again?.cancel();
+    _pulse.stop();
+    setState(() => _gone = true);
+  }
+
   @override
   void didUpdateWidget(PinchZoomHint old) {
     super.didUpdateWidget(old);
     if (widget.dismissed && !old.dismissed && _show == true) {
-      // A few gentler pulses in the corner, then still (no endless animation).
-      if (!MediaQuery.disableAnimationsOf(context)) _pulse.repeat(reverse: true, count: 6);
+      // A slower, gentler pulse in the corner (one tiny repaint boundary) every few seconds until it is tapped away.
+      if (!MediaQuery.disableAnimationsOf(context)) {
+        _pulse.duration = const Duration(milliseconds: 1800);
+        _cornerPulse();
+      }
       learnHint(context, _key); // seen and understood: not taught again in this tool
     }
   }
 
   @override
   void dispose() {
+    _again?.cancel();
     _pulse.dispose();
     super.dispose();
   }
@@ -106,7 +126,7 @@ class _PinchZoomHintState extends State<PinchZoomHint> with SingleTickerProvider
     final small = widget.dismissed;
     final pill = AnimatedContainer(
       duration: const Duration(milliseconds: 350),
-      padding: small ? const EdgeInsets.all(6) : const EdgeInsets.fromLTRB(8, 6, 12, 6),
+      padding: small ? const EdgeInsets.all(5) : const EdgeInsets.fromLTRB(10, 8, 14, 8),
       decoration: BoxDecoration(
         // A dark scrim in both themes (textPrimary is near-white in dark mode: white text on it was unreadable).
         color: const Color(0xFF1B1E26).withValues(alpha: small ? .55 : .82),
@@ -121,7 +141,7 @@ class _PinchZoomHintState extends State<PinchZoomHint> with SingleTickerProvider
               scale: reduce ? 1 : (small ? .94 + .08 * Curves.easeInOut.transform(_pulse.value) : .88 + .2 * Curves.easeInOut.transform(_pulse.value)),
               child: child,
             ),
-            child: Icon(Icons.pinch_outlined, size: small ? 16 : 20, color: Colors.white),
+            child: Icon(Icons.pinch_outlined, size: small ? 14 : 22, color: Colors.white),
           ),
           Flexible(
             child: AnimatedSize(
@@ -132,8 +152,9 @@ class _PinchZoomHintState extends State<PinchZoomHint> with SingleTickerProvider
                       padding: const EdgeInsetsDirectional.only(start: 6),
                       child: Text(
                         l.zoomHint,
-                        maxLines: 2,
+                        maxLines: 3,
                         overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
                         style: PType.labelMd.copyWith(color: Colors.white),
                       ),
                     ),
@@ -142,34 +163,41 @@ class _PinchZoomHintState extends State<PinchZoomHint> with SingleTickerProvider
         ],
       ),
     );
-    return AnimatedAlign(
+    // Below the canvas's top-right controls (page counter + full screen, 44 dp) so the hand never covers them.
+    return LayoutBuilder(
+      builder: (context, box) => Padding(
+        padding: EdgeInsets.only(top: small ? 44 : 0),
+        child: AnimatedAlign(
       alignment: small ? AlignmentDirectional.topEnd : Alignment.center,
       duration: const Duration(milliseconds: 450),
       curve: Curves.easeInOutCubic,
       child: ConstrainedBox(
       key: const ValueKey('zoom-hint'),
-      constraints: const BoxConstraints(maxWidth: 200),
+      // As wide as the page allows (minus a margin), at most 240 dp: narrow pages wrap the text instead of overflowing.
+      constraints: BoxConstraints(maxWidth: box.maxWidth.isFinite ? math.max(0.0, math.min(240.0, box.maxWidth - 24)) : 240),
       child: AnimatedOpacity(
-        opacity: small ? .45 : 1,
+        opacity: small ? .4 : 1,
         duration: const Duration(milliseconds: 450),
         child: small
             // The faint icon stays in its corner until tapped away.
             ? Semantics(
                 button: true,
                 label: l.zoomHint,
-                onTap: () => setState(() => _gone = true),
+                onTap: _dismiss,
                 excludeSemantics: true,
                 child: GestureDetector(
                   key: const ValueKey('zoom-hint-dismiss'),
                   behavior: HitTestBehavior.opaque,
-                  onTap: () => setState(() => _gone = true),
-                  child: Padding(padding: const EdgeInsets.all(10), child: pill), // 28 dp hand in a 48 dp target (#69)
+                  onTap: _dismiss,
+                  child: Padding(padding: const EdgeInsets.all(12), child: RepaintBoundary(child: pill)), // 24 dp hand in a 48 dp target (#69)
                 ),
               )
             : IgnorePointer(
-                child: Padding(padding: const EdgeInsets.all(6), child: pill),
+                child: Padding(padding: const EdgeInsets.all(6), child: RepaintBoundary(child: pill)),
               ),
       ),
+      ),
+        ),
       ),
     );
   }
@@ -625,12 +653,12 @@ class _MoreBelowHintState extends State<MoreBelowHint> with SingleTickerProvider
   }
 }
 
-/// Page tools' layout (owner, round 8 #48 / #3 / #2): the live page preview first and as high as the screen allows,
-/// the compact page navigator floating under the page (a chip, never a full row, never over the page), the settings
-/// scrolling below. In full-screen document focus ([DocumentFocus]) the settings step aside and the preview takes the
+/// Page tools' layout (owner, round 8 #48 / #2, round 9 #2–5): the live page preview first and as large as the screen
+/// allows, in a [DocumentCanvas] (side page navigation, counter and full-screen control float over it; no row under
+/// the page), the settings scrolling right below it. In full-screen document focus ([DocumentFocus]) the settings step aside and the preview takes the
 /// whole screen; the preview keeps its place in the tree, so zoom and edits survive the switch.
 class PreviewFirstLayout extends StatelessWidget {
-  const PreviewFirstLayout({super.key, required this.preview, required this.settings, this.page = 0, this.count = 1, this.onPage, this.share = .5});
+  const PreviewFirstLayout({super.key, required this.preview, required this.settings, this.page = 0, this.count = 1, this.onPage, this.share = .6});
   final Widget preview;
   final List<Widget> settings;
   final int page;
@@ -643,7 +671,6 @@ class PreviewFirstLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final focus = DocumentFocus.activeOf(context);
-    final nav = onPage != null && count > 1;
     return LayoutBuilder(
       builder: (context, box) => Column(
         children: [
@@ -651,19 +678,13 @@ class PreviewFirstLayout extends StatelessWidget {
             height: focus ? box.maxHeight : box.maxHeight * share,
             child: Padding(
               // Focus: ToolScaffold's SafeArea already keeps the body off the system bars.
-              padding: focus ? const EdgeInsets.all(8) : const EdgeInsets.fromLTRB(PSpace.margin, 8, PSpace.margin, 4),
-              child: Stack(
-                key: const ValueKey('page-preview'),
-                children: [
-                  Positioned.fill(bottom: nav ? 44 : 0, child: preview),
-                  if (nav) Positioned(left: 0, right: 0, bottom: 0, child: EditorPageBar(page: page, count: count, onPage: onPage!)),
-                ],
-              ),
+              padding: focus ? const EdgeInsets.all(4) : const EdgeInsets.fromLTRB(8, 4, 8, 2),
+              child: DocumentCanvas(key: const ValueKey('page-preview'), page: page, count: count, onPage: onPage, child: preview),
             ),
           ),
           if (!focus)
             Expanded(
-              child: ListView(padding: const EdgeInsets.fromLTRB(PSpace.margin, 8, PSpace.margin, 24), children: settings),
+              child: ListView(padding: const EdgeInsets.fromLTRB(PSpace.margin, 4, PSpace.margin, 24), children: settings),
             ),
         ],
       ),

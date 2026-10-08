@@ -1,6 +1,7 @@
-// Round 8 #48 / #3 / #2 / #4 on the remaining page tools: the live preview comes first, the page navigator floats
-// in the preview (no row of its own), full-screen focus gives the page the whole screen and keeps the page, and the
-// primary action waits for a change only where the defaults are not already something to apply.
+// Round 8 #48 / #2, round 9 #1–6 on the page tools: the live preview comes first and big, the side page navigation
+// (‹ 1 … 2 ›) and the "n / N" counter float on the page canvas (no row of their own), the full-screen control sits in
+// the canvas's top-right corner, full screen gives the page the whole screen and keeps the page, and the primary
+// action stays hidden until a real change.
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -65,45 +66,54 @@ void main() {
     await pdfrxInitialize();
   });
 
-  // hidden: the primary action waits for a first change (nothing to apply with the defaults).
-  final cases = <({String name, Widget Function(String id) screen, bool hidden})>[
-    (name: 'Watermark', screen: (id) => DesignScreen(docId: id, kind: DesignKind.watermark), hidden: false),
-    (name: 'Page Numbers', screen: (id) => DesignScreen(docId: id, kind: DesignKind.pageNumbers), hidden: false),
-    (name: 'Stamps', screen: (id) => DesignScreen(docId: id, kind: DesignKind.stamp), hidden: false),
-    (name: 'Header & Footer', screen: (id) => HeaderFooterScreen(docId: id), hidden: false),
-    (name: 'Letterhead', screen: (id) => LetterheadScreen(docId: id), hidden: true),
-    (name: 'Grayscale proof', screen: (id) => RecolorScreen(docId: id), hidden: false),
-    (name: 'Resize pages', screen: (id) => ResizePagesScreen(docId: id), hidden: false),
-    (name: 'Crop', screen: (id) => CropScreen(docId: id), hidden: false),
-    (name: 'Whiteout', screen: (id) => WhiteoutScreen(docId: id), hidden: true),
-    (name: 'Add Image', screen: (id) => AddImageScreen(docId: id, pickOnOpen: false), hidden: true),
-    (name: 'Add Link', screen: (id) => AddLinksScreen(docId: id), hidden: true),
+  // Every page tool: nothing to apply until the user changes something (round 9 #6 / #34).
+  final cases = <({String name, Widget Function(String id) screen})>[
+    (name: 'Watermark', screen: (id) => DesignScreen(docId: id, kind: DesignKind.watermark)),
+    (name: 'Page Numbers', screen: (id) => DesignScreen(docId: id, kind: DesignKind.pageNumbers)),
+    (name: 'Stamps', screen: (id) => DesignScreen(docId: id, kind: DesignKind.stamp)),
+    (name: 'Header & Footer', screen: (id) => HeaderFooterScreen(docId: id)),
+    (name: 'Letterhead', screen: (id) => LetterheadScreen(docId: id)),
+    (name: 'Grayscale proof', screen: (id) => RecolorScreen(docId: id)),
+    (name: 'Resize pages', screen: (id) => ResizePagesScreen(docId: id)),
+    (name: 'Crop', screen: (id) => CropScreen(docId: id)),
+    (name: 'Whiteout', screen: (id) => WhiteoutScreen(docId: id)),
+    (name: 'Add Image', screen: (id) => AddImageScreen(docId: id, pickOnOpen: false)),
+    (name: 'Add Link', screen: (id) => AddLinksScreen(docId: id)),
   ];
 
   for (final c in cases) {
-    testWidgets('${c.name}: preview first, navigator floating under the page, full screen keeps the page', (t) async {
+    testWidgets('${c.name}: big page first, side navigation + counter + full-screen control on the canvas, no action before a change', (t) async {
       await _open(t, c.screen);
-      final nav = find.byKey(const ValueKey('page-navigator'));
-      await _idle(t, rounds: 80, until: nav);
       final pane = find.byKey(const ValueKey('page-preview'));
-      expect(
-        find.descendant(of: pane, matching: nav),
-        findsOneWidget,
-        reason: 'the navigator floats in the preview, no row of its own',
-      );
+      final next = find.descendant(of: pane, matching: find.byKey(const ValueKey('page-nav-next')));
+      final prev = find.descendant(of: pane, matching: find.byKey(const ValueKey('page-nav-prev')));
+      await _idle(t, rounds: 80, until: next);
+      expect(next, findsOneWidget, reason: 'the side navigation floats on the page canvas');
+      expect(prev, findsOneWidget);
+      expect(find.byKey(const ValueKey('page-navigator')), findsNothing, reason: 'no navigation row any more');
       final p = t.getRect(pane);
-      expect(p.top, lessThan(140), reason: 'the preview comes first, right under the header');
-      expect(p.height, greaterThan(_size.height * .35), reason: 'a big page');
-      expect(t.getRect(nav).bottom, lessThanOrEqualTo(p.bottom + .5));
-      expect(find.byType(PdfNovaPrimaryButton), c.hidden ? findsNothing : findsOneWidget, reason: c.hidden ? 'nothing to apply before a change' : 'the defaults are already a valid action');
+      expect(p.top, lessThan(130), reason: 'the preview comes first, right under the header');
+      expect(p.height, greaterThan(_size.height * .45), reason: 'a big page');
+      // Vertically centred on the page's sides.
+      expect((t.getCenter(next).dy - p.center.dy).abs(), lessThan(4));
+      expect(t.getCenter(prev).dx, lessThan(p.center.dx));
+      expect(t.getCenter(next).dx, greaterThan(p.center.dx));
+      // Top-right corner of the canvas: counter + full-screen control.
+      final focus = find.descendant(of: pane, matching: find.byKey(const Key('doc-focus')));
+      expect(focus, findsOneWidget, reason: 'the full-screen control belongs to the page canvas');
+      expect(t.getRect(focus).top, lessThan(p.top + 60));
+      expect(t.getRect(focus).right, greaterThan(p.right - 60));
+      expect(find.descendant(of: pane, matching: find.text('1 / 2')), findsOneWidget);
+      expect(find.byType(PdfNovaPrimaryButton), findsNothing, reason: 'nothing to apply before a change');
 
-      await t.tap(find.descendant(of: nav, matching: find.byTooltip('Next page')));
+      await t.tap(next);
       await _idle(t, rounds: 8);
-      expect(find.descendant(of: nav, matching: find.text('2 / 2')), findsOneWidget);
+      expect(find.descendant(of: pane, matching: find.text('2 / 2')), findsOneWidget);
+      expect(find.byType(PdfNovaPrimaryButton), findsNothing, reason: 'turning a page is not a change');
 
-      await t.tap(find.byKey(const Key('doc-focus')));
+      await t.tap(focus);
       await _idle(t, rounds: 8);
-      expect(find.byKey(const Key('doc-focus')), findsNothing, reason: 'header hidden');
+      expect(find.byType(PdfNovaFlowHeader), findsNothing, reason: 'header hidden');
       expect(find.byKey(const Key('doc-focus-exit')), findsOneWidget);
       expect(find.byType(PdfNovaPrimaryButton), findsNothing, reason: 'action bar hidden');
       expect(t.getRect(pane).height, greaterThan(_size.height * .85), reason: 'the page gets the whole screen');
@@ -111,7 +121,7 @@ void main() {
 
       await t.tap(find.byKey(const Key('doc-focus-exit')));
       await _idle(t, rounds: 8);
-      expect(find.byKey(const Key('doc-focus')), findsOneWidget, reason: 'header back');
+      expect(find.byType(PdfNovaFlowHeader), findsOneWidget, reason: 'header back');
       expect(find.text('2 / 2'), findsOneWidget);
       await _close(t);
     }, timeout: const Timeout(Duration(minutes: 2)));

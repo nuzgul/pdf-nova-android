@@ -235,7 +235,7 @@ class PdfNovaTopBar extends StatelessWidget implements PreferredSizeWidget {
                           child: breadcrumb
                               ? Row(
                                   children: [
-                                    const Flexible(child: PdfNovaLogo(height: 30)), // the supplied wordmark carries the name; scales down, never clips
+                                    const Flexible(child: PdfNovaLogo(height: 39)), // the supplied wordmark carries the name; scales down, never clips
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4),
                                       child: Icon(Icons.chevron_right_rounded, size: 16, color: c.outline),
@@ -257,7 +257,7 @@ class PdfNovaTopBar extends StatelessWidget implements PreferredSizeWidget {
                                   children: [
                                     Row(
                                       children: [
-                                        const Flexible(child: PdfNovaLogo(height: 30)), // the supplied wordmark carries the name; scales down, never clips
+                                        const Flexible(child: PdfNovaLogo(height: 39)), // the supplied wordmark carries the name; scales down, never clips
                                         if (proChip) ...[
                                           const SizedBox(width: 6),
                                           Container(
@@ -354,7 +354,7 @@ class PdfNovaFlowHeader extends StatelessWidget implements PreferredSizeWidget {
   bool get _tall => subtitle != null && overline != null;
 
   @override
-  Size get preferredSize => Size.fromHeight(_tall ? 72 : 56);
+  Size get preferredSize => Size.fromHeight(_tall ? 64 : 52);
 
   @override
   Widget build(BuildContext context) {
@@ -370,14 +370,14 @@ class PdfNovaFlowHeader extends StatelessWidget implements PreferredSizeWidget {
         child: SafeArea(
           bottom: false,
           child: SizedBox(
-            height: _tall ? 72 : 56,
+            height: _tall ? 64 : 52, // compact (owner, round 9 #32): 48 dp targets, less padding
             child: Padding(
-              padding: const EdgeInsetsDirectional.only(start: 8, end: 12),
+              padding: const EdgeInsetsDirectional.only(start: 4, end: 8),
               child: Row(
                 children: [
                   PdfNovaIconButton(icon: backIcon, tooltip: MaterialLocalizations.of(context).backButtonTooltip, color: c.textSecondary, onPressed: onBack ?? () => Navigator.of(context).maybePop()),
                   // The wordmark is ~3x wider than the old square mark: with three or more actions it gives its room to the title.
-                  if (showLogo && actions.length < 3) ...[const PdfNovaLogo(height: 20), const SizedBox(width: 10)] else const SizedBox(width: 4),
+                  if (showLogo && actions.length < 3) ...[const PdfNovaLogo(height: 26), const SizedBox(width: 8)] else const SizedBox(width: 4),
                   Expanded(
                     // Title lines stop growing at 130 % text (the body keeps the user's full size) so the bar never overflows.
                     child: MediaQuery.withClampedTextScaling(

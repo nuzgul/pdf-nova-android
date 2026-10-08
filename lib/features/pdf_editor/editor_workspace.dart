@@ -1282,14 +1282,15 @@ Future<int?> pickMoreColor(BuildContext context, int current, List<int> palette)
   );
 }
 
-/// Compact colour row (owner, round 8 #11): small dots, each inside a 48 dp tap area (#69), named for screen readers,
+/// Compact colour row (owner, round 8 #11, round 9 #13): small 20 dp dots, 36 dp apart, each inside a 36 × 44 dp tap
+/// area that fills the gap (no dead space between targets), named for screen readers,
 /// ending with "More colours" ([pickMoreColor]), which shows the colour in use when it is not one of the row's. When
 /// the whole row fits, it is all in view; when not, the dots keep the room they had (as many in view as without the
 /// entry) and "More colours" is the last item of the scrolling row.
-Widget colorSwatches(BuildContext context, int selected, ValueChanged<int> onPick, {List<int> palette = editorPalette, double dot = 28}) {
+Widget colorSwatches(BuildContext context, int selected, ValueChanged<int> onPick, {List<int> palette = editorPalette, double dot = 20}) {
   final c = context.pc;
-  final pad = dot < 48 ? (48 - dot) / 2 : 0.0;
-  final cell = dot + 2 * pad;
+  final pad = EdgeInsets.symmetric(horizontal: dot < 36 ? (36 - dot) / 2 : 0, vertical: dot < 44 ? (44 - dot) / 2 : 0);
+  final cell = dot + pad.horizontal, height = dot + pad.vertical;
   final other = !palette.contains(selected);
   final dots = [
     for (final col in palette)
@@ -1301,7 +1302,7 @@ Widget colorSwatches(BuildContext context, int selected, ValueChanged<int> onPic
           behavior: HitTestBehavior.opaque,
           onTap: () => onPick(col),
           child: Padding(
-            padding: EdgeInsets.all(pad),
+            padding: pad,
             child: AnimatedContainer(
               duration: PMotion.fast,
               width: dot,
@@ -1327,7 +1328,7 @@ Widget colorSwatches(BuildContext context, int selected, ValueChanged<int> onPic
         if (v != null) onPick(v);
       }),
       child: Padding(
-        padding: EdgeInsets.all(pad),
+        padding: pad,
         child: Container(
           width: dot,
           height: dot,
@@ -1342,7 +1343,7 @@ Widget colorSwatches(BuildContext context, int selected, ValueChanged<int> onPic
     ),
   );
   return SizedBox(
-    height: cell,
+    height: height,
     child: LayoutBuilder(
       builder: (context, box) => (palette.length + 1) * cell <= box.maxWidth
           ? Row(children: [...dots, more])
