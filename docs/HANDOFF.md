@@ -113,6 +113,18 @@ phone falls back to the sample units, which can't be verified by the server). Re
    DOCX→PDF Arabic widths (~10 %)?
 
 ## ▶ When the owner says "proceed" (in ANY chat, including a new one)
+**ADMOB PRODUCTION — 2026-10-08 (17:46–19:10).** AdMob app + 4 units created in the owner's account (`docs/ads/ADMOB.md`),
+real ids in `AdConfig` (lib/core/config/app_config.dart) + gradle `realAdmobAppId`; SSV backend live on the Worker
+(version 89ce33fc, D1 tables from backend/worker/rewards_schema.sql, contract docs/ads/SSV_PROTOCOL.md), SSV URL saved and
+validated by Google on both rewarded units; Google's signed test callback verified and stored once. Prod APK
+`dist/PDF-NOVA-1.0.0-arm64.apk` built 18:55 (real app id in the manifest); AAB not built (owner stopped builds, more fixes
+coming). Open: (1) end-to-end rewarded ad on the emulator answered no fill (code 3) at 18:51 / 19:05 — retry with the QA
+build (`--flavor qa` + `PDFNOVA_QA_FREE=true`, no sample-id defines) once the units serve, then check D1
+`ad_reward_transactions` has a `verified` row and the claim granted; (2) owner: Play listing → link in AdMob (app is
+"review required"), GDPR message in AdMob Privacy & messaging (page blank in automation), approve
+`docs/ads/upload_app_ads.sh` (app-ads.txt on mwt-services.fr), terms URL (mwt-services.fr/pdf-nova/terms is 404);
+(3) set REQUIRE_AI_UNLOCK="true" only after PLAY_SERVICE_ACCOUNT_JSON / PLAY_PACKAGE_NAME exist.
+
 **ROUND 8 — final QA done 2026-10-08 (HEAD 200baf6, code 60bd9d1).** Spec `docs/round8/SPEC.md`, log `docs/round8/PROGRESS.md`,
 QA ledger `docs/round8/qa/LEDGER.md` (selection rule: run only what never passed / changed: `python tool/affected_tests.py --ledger` and `--flows`),
 per-item tests `docs/round8/qa/COVERAGE.md`, tool audit `docs/TOOL_STATUS.md` (top table). State: flutter analyze clean; all 147 host test files

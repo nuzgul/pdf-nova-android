@@ -13938,3 +13938,6 @@ Fix Compare's "N Replaced" pill (white on c.brand, dark #FF7A8A about 2.5:1) at 
 light stays pixel-identical (light brandStrong #B3243A differs from brand #C62839): a dark-only choice or ask the owner;
 no look changes beyond the fix. Host test that fails on the old code (real widget, both themes), affected_tests.py +
 the selected files, flutter analyze, LEDGER.md, commit.
+
+## 2026-10-08 17:46 — production AdMob (3 h limit)
+Pasted 36-point AdMob completion task: use the logged-in AdMob account, create/reuse the app and ad units, real ids in an AdConfig, SSV backend with Google signature verification + replay protection, Free 3-document and AI 2-ad rules, Pro no ads, UMP consent, app-ads.txt, QA vs production, tests, APK + AAB, concise 19-point report. Then: "dont build the apk after u finish, i got more point to fix". Result: docs/ads/ADMOB.md, HANDOFF ADMOB section.
