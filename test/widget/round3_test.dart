@@ -249,17 +249,26 @@ void main() {
     await _idle(t, rounds: 3);
     final bar = find.byKey(const ValueKey('wo-selection-bar'));
     expect(bar, findsNothing);
-    final page = t.getRect(find.byType(PageEditCanvas));
+    // Round 9 #2: the canvas fills the preview and the A4 page is fitted, centred, inside it.
+    Rect fitted() {
+      final box = t.getRect(find.byType(PageEditCanvas));
+      final w = box.width / box.height > PdfPageFormat.a4.width / PdfPageFormat.a4.height ? box.height * PdfPageFormat.a4.width / PdfPageFormat.a4.height : box.width;
+      return Rect.fromCenter(center: box.center, width: w, height: w * PdfPageFormat.a4.height / PdfPageFormat.a4.width);
+    }
+
+    final page = fitted();
     final start = page.topLeft + Offset(page.width * .25, page.height * .3);
     await t.dragFrom(start, Offset(page.width * .4, 40));
     await _idle(t, rounds: 4);
     expect(bar, findsOneWidget, reason: 'the new mask is selected and shows its controls');
     expect(find.text('Color'), findsOneWidget);
     expect(find.text('Copy'), findsOneWidget);
-    expect(find.byTooltip('Delete'), findsOneWidget, reason: 'delete is the mask\'s X corner');
+    // The X corner on the page (the masks list under the page has its own delete buttons).
+    final x = find.descendant(of: find.byType(PageEditCanvas), matching: find.byTooltip('Delete'));
+    expect(x, findsOneWidget, reason: 'delete is the mask\'s X corner');
     final first = t.getRect(bar);
     // Apply slides in with the first mask and the page area shrinks a little: measure the mask where it is now.
-    final now = t.getRect(find.byType(PageEditCanvas));
+    final now = fitted();
     final k = now.height / page.height;
     final maskBottom = now.top + (page.height * .3 + 40) * k;
     expect(first.top, greaterThan(maskBottom - 2), reason: 'under the mask');
@@ -280,7 +289,7 @@ void main() {
     await t.tap(find.text('Copy'));
     await _idle(t, rounds: 3);
     expect(find.textContaining('Active masks on page (2)', skipOffstage: false), findsOneWidget); // in the settings under the page
-    await t.tap(find.byTooltip('Delete'));
+    await t.tap(x);
     await _idle(t, rounds: 3);
     expect(find.textContaining('Active masks on page (1)', skipOffstage: false), findsOneWidget); // in the settings under the page
     expect(bar, findsNothing, reason: 'nothing selected: no contextual controls');

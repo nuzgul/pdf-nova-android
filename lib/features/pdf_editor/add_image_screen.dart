@@ -311,8 +311,8 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
                       borderRadius: BorderRadius.circular(PRadius.pill),
                       onTap: () => setState(() => _snap = !_snap),
                       child: Container(
-                        margin: const EdgeInsets.symmetric(vertical: 6),
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        margin: const EdgeInsets.symmetric(vertical: 9), // a 30 dp chip in a 48 dp target
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(color: c.tertiary.withValues(alpha: .10), borderRadius: BorderRadius.circular(PRadius.pill)),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,

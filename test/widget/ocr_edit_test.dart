@@ -191,7 +191,7 @@ void main() {
     expect(canvas().pageIndex, 1, reason: 'shows the first recognised page');
 
     // Back to page 1: still a scan, still offered.
-    await t.tap(find.byTooltip('Previous page'));
+    await t.tap(find.byKey(const ValueKey('page-nav-prev'))); // the side navigation on the page (round 9 #4)
     await waitFor(t, () => find.byKey(const Key('ocrEditCta')).evaluate().isNotEmpty, tries: 20);
     expect(find.byKey(const Key('ocrEditCta')), findsOneWidget);
 

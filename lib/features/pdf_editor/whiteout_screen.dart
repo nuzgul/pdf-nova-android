@@ -41,7 +41,7 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
   String? _selected;
   bool _peek = false; // all masks hidden to compare with the original
   bool _sampling = false;
-  Size _canvasSize = Size.zero;
+  final _canvasKey = GlobalKey(); // the page canvas, for the zoom buttons' centre
 
   static const _freeformWidth = 14.0; // ponytail: fixed brush; a size slider if people ask
 
@@ -160,7 +160,7 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
     final m = _viewport.value;
     final s0 = m.getMaxScaleOnAxis();
     final s = (s0 * factor).clamp(1.0, 5.0);
-    final box = _canvasSize;
+    final box = _canvasKey.currentContext?.size ?? Size.zero;
     final c = box.center(Offset.zero);
     final under = (c - Offset(m.storage[12], m.storage[13])) / s0; // stays in the middle
     final t = c - under * s;
@@ -332,12 +332,14 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
             icon: Icon(icon, size: 18, color: color ?? c.textSecondary),
           );
 
-          final canvas = LayoutBuilder(
-            builder: (context, box) {
-              _canvasSize = box.biggest;
+          // A Builder, not a LayoutBuilder: a drag rebuilding the canvas would otherwise lay out and repaint the whole
+          // preview (perf, owner #36).
+          final canvas = Builder(
+            builder: (context) {
               return Stack(
                 children: [
                   Positioned.fill(
+                    key: _canvasKey,
                     child: PageEditCanvas(
                       doc: pdf,
                       pageIndex: _page,
@@ -488,7 +490,7 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
               settings: [
                 Container(
                   key: const ValueKey('wo-warning'),
-                  padding: const EdgeInsets.fromLTRB(4, 2, 8, 2),
+                  padding: const EdgeInsets.fromLTRB(4, 4, 8, 4), // 48 dp tall: the info icon's whole target
                   decoration: BoxDecoration(color: c.containerHigh, borderRadius: BorderRadius.circular(PRadius.card)),
                   child: Row(
                     children: [
@@ -556,14 +558,20 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
                     styleTile(_MaskStyle.box, Icons.crop_square_rounded, l.woBox),
                     styleTile(_MaskStyle.strip, Icons.border_color_outlined, l.woStrip),
                     styleTile(_MaskStyle.freeform, Icons.brush_outlined, l.woFreeform),
-                    const Spacer(),
-                    if (hasText != null)
-                      Container(
-                        margin: const EdgeInsetsDirectional.only(end: 4),
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                        decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(4)),
-                        child: Text(hasText ? l.woVector : l.woScan, style: PType.labelSm.copyWith(color: c.textSecondary)),
-                      ),
+                    // The Vector / Scan tag takes what is left (ellipsis on a small phone with large text).
+                    Expanded(
+                      child: hasText == null
+                          ? const SizedBox.shrink()
+                          : Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: Container(
+                                margin: const EdgeInsetsDirectional.only(start: 4, end: 4),
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                                decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(4)),
+                                child: Text(hasText ? l.woVector : l.woScan, maxLines: 1, overflow: TextOverflow.ellipsis, style: PType.labelSm.copyWith(color: c.textSecondary)),
+                              ),
+                            ),
+                    ),
                     squareBtn(_peek ? Icons.layers_clear_outlined : Icons.layers_outlined, _peek ? l.woShowMasks : l.woHideMasks, () => setState(() => _peek = !_peek), on: _peek),
                     const SizedBox(width: 4),
                     squareBtn(Icons.auto_stories_outlined, l.viewerPages, () => _pickPage(pdf)),

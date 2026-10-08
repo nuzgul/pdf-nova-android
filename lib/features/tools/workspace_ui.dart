@@ -671,23 +671,25 @@ class PreviewFirstLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final focus = DocumentFocus.activeOf(context);
-    return LayoutBuilder(
-      builder: (context, box) => Column(
-        children: [
-          SizedBox(
-            height: focus ? box.maxHeight : box.maxHeight * share,
-            child: Padding(
-              // Focus: ToolScaffold's SafeArea already keeps the body off the system bars.
-              padding: focus ? const EdgeInsets.all(4) : const EdgeInsets.fromLTRB(8, 4, 8, 2),
-              child: DocumentCanvas(key: const ValueKey('page-preview'), page: page, count: count, onPage: onPage, child: preview),
-            ),
+    final flex = (share * 100).round();
+    // Flex shares, not a LayoutBuilder: a LayoutBuilder above the page would lay out and repaint the whole body on
+    // every rebuild of the page canvas (a drag, a stroke: perf, owner #36).
+    return Column(
+      children: [
+        Expanded(
+          flex: flex,
+          child: Padding(
+            // Focus: ToolScaffold's SafeArea already keeps the body off the system bars.
+            padding: focus ? const EdgeInsets.all(4) : const EdgeInsets.fromLTRB(8, 4, 8, 2),
+            child: DocumentCanvas(key: const ValueKey('page-preview'), page: page, count: count, onPage: onPage, child: preview),
           ),
-          if (!focus)
-            Expanded(
-              child: ListView(padding: const EdgeInsets.fromLTRB(PSpace.margin, 4, PSpace.margin, 24), children: settings),
-            ),
-        ],
-      ),
+        ),
+        if (!focus)
+          Expanded(
+            flex: 100 - flex,
+            child: ListView(padding: const EdgeInsets.fromLTRB(PSpace.margin, 4, PSpace.margin, 24), children: settings),
+          ),
+      ],
     );
   }
 }

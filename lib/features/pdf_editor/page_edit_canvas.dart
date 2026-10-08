@@ -852,7 +852,9 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
                           ),
                         ),
                       ),
-                  Positioned.fill(child: PinchZoomHint(dismissed: _touched)),
+                  // Keyed: the handles / selection bar appearing above it must not replace it (its corner hand stays
+                  // until tapped away, owner round 9 #12).
+                  Positioned.fill(key: const ValueKey('pinch-hint-layer'), child: PinchZoomHint(dismissed: _touched)),
                 ],
               ),
             ),

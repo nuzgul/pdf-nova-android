@@ -430,143 +430,143 @@ extension _AnnotateLayout on _EditorWorkspaceState {
       body: Builder(
         builder: (context) {
           final full = DocumentFocus.activeOf(context); // below ToolScaffold: full-screen focus (owner, round 9 #24)
-          return LayoutBuilder(
-            builder: (context, box) => Column(
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: full ? const EdgeInsets.all(4) : const EdgeInsets.fromLTRB(PSpace.sm, 4, PSpace.sm, 0),
-                    child: DocumentCanvas(
-                      key: const ValueKey('page-preview'),
-                      page: _page,
-                      count: pdf.pages.length,
-                      onPage: (v) => _update(() {
-                        _page = v;
-                        _selected = null;
-                      }),
-                      child: Stack(
-                        children: [
-                          Positioned.fill(
-                            child: Listener(
-                              // Palm rejection turns on with the first stylus touch (owner, round 9 #17).
-                              onPointerDown: (e) {
-                                if (!_stylusSeen && (e.kind == PointerDeviceKind.stylus || e.kind == PointerDeviceKind.invertedStylus)) _update(() => _stylusSeen = true);
-                              },
-                              child: PageEditCanvas(
-                                doc: pdf,
-                                pageIndex: _page,
-                                history: _history,
-                                onChanged: () => _update(() {}),
-                                tool: _tool,
-                                style: _style,
-                                selectedId: _selected,
-                                onSelect: (id) => _update(() => _selected = id),
-                                onRequestText: ({String? initial, bool note = false}) => _askText(initial: initial, note: note),
-                                viewport: _viewport,
-                                stylusOnly: _palmActive,
-                                onTapSelected: (i) {
-                                  if (i is TextItem) _editText(i);
-                                },
-                              ),
-                            ),
-                          ),
-                          PositionedDirectional(top: 0, start: 0, child: _palmChip(context)),
-                          if (floating != null) PositionedDirectional(bottom: 8, start: 56, end: 56, child: Center(child: floating)),
-                          if (full) PositionedDirectional(start: 6, bottom: 6, child: _undoPill()),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                if (!full) ...[
-                  strip,
-                  // The settings scroll in their own share of the body; the page keeps the rest.
-                  SizedBox(
-                    height: box.maxHeight * .3,
-                    child: ListView(
-                      padding: const EdgeInsets.fromLTRB(PSpace.sm, 8, PSpace.sm, 16),
+          // No LayoutBuilder above the page: a stroke rebuilding the canvas would lay out (and repaint) the whole body.
+          return Column(
+            children: [
+              Expanded(
+                flex: 7,
+                child: Padding(
+                  padding: full ? const EdgeInsets.all(4) : const EdgeInsets.fromLTRB(PSpace.sm, 4, PSpace.sm, 0),
+                  child: DocumentCanvas(
+                    key: const ValueKey('page-preview'),
+                    page: _page,
+                    count: pdf.pages.length,
+                    onPage: (v) => _update(() {
+                      _page = v;
+                      _selected = null;
+                    }),
+                    child: Stack(
                       children: [
-                        if (sel != null) ...[
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(PRadius.card),
-                            child: SelectionActions(
-                              onDuplicate: sel is MarkupItem ? null : () => _update(() => _selected = _history.duplicate(sel.id).id),
-                              onForward: () => _update(() => _history.reorder(sel.id, 1)),
-                              onBackward: () => _update(() => _history.reorder(sel.id, -1)),
+                        Positioned.fill(
+                          child: Listener(
+                            // Palm rejection turns on with the first stylus touch (owner, round 9 #17).
+                            onPointerDown: (e) {
+                              if (!_stylusSeen && (e.kind == PointerDeviceKind.stylus || e.kind == PointerDeviceKind.invertedStylus)) _update(() => _stylusSeen = true);
+                            },
+                            child: PageEditCanvas(
+                              doc: pdf,
+                              pageIndex: _page,
+                              history: _history,
+                              onChanged: () => _update(() {}),
+                              tool: _tool,
+                              style: _style,
+                              selectedId: _selected,
+                              onSelect: (id) => _update(() => _selected = id),
+                              onRequestText: ({String? initial, bool note = false}) => _askText(initial: initial, note: note),
+                              viewport: _viewport,
+                              stylusOnly: _palmActive,
+                              onTapSelected: (i) {
+                                if (i is TextItem) _editText(i);
+                              },
                             ),
                           ),
-                          const SizedBox(height: 8),
-                        ],
-                        styleCard,
-                        const SizedBox(height: 8),
-                        card(
-                          Column(
-                            children: [
-                              toggle(l.annMultiply, l.annMultiplySub, _multiply, (v) => _update(() => _multiply = v)),
-                              const SizedBox(height: 12),
-                              toggle(l.annStraighten, l.annStraightenSub, _style.straighten, (v) => setStyle(_style.copyWith(straighten: v))),
-                              const SizedBox(height: 12),
-                              toggle(l.annFlattenOnSave, l.annFlattenOnSaveSub, _flatten, (v) => _update(() => _flatten = v), key: const Key('flattenToggle')),
-                            ],
-                          ),
                         ),
-                        const SizedBox(height: 8),
-                        // Annotation count + filters
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.card)),
-                          child: Wrap(
-                            alignment: WrapAlignment.spaceBetween,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            runSpacing: 8,
-                            children: [
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 8,
-                                    height: 8,
-                                    decoration: BoxDecoration(color: c.brandStrong, shape: BoxShape.circle),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(l.annOnPage(onPage.length, _page + 1), style: PType.titleSm.copyWith(color: c.textPrimary)),
-                                ],
-                              ),
-                              Container(
-                                padding: const EdgeInsets.all(3),
-                                decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(PRadius.sm)),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    for (final (i, (name, n, where)) in [
-                                      (l.annFilterAll, onPage.length, null),
-                                      (l.annFilterNotes, notes, (EditItem e) => e is NoteItem),
-                                      (l.annFilterMarks, onPage.length - notes, (EditItem e) => e is! NoteItem),
-                                    ].indexed)
-                                      InkWell(
-                                        borderRadius: BorderRadius.circular(6),
-                                        onTap: n == 0 ? null : () => _showItems(where: where),
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                          decoration: i == 0 ? BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(6), boxShadow: PShadow.card(c)) : null,
-                                          child: Text(
-                                            '$name ($n)',
-                                            style: PType.labelSm.copyWith(color: i == 0 ? c.brandStrong : c.textSecondary, fontWeight: i == 0 ? FontWeight.w600 : FontWeight.w500),
-                                          ),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                        PositionedDirectional(top: 0, start: 0, child: _palmChip(context)),
+                        if (floating != null) PositionedDirectional(bottom: 8, start: 56, end: 56, child: Center(child: floating)),
+                        if (full) PositionedDirectional(start: 6, bottom: 6, child: _undoPill()),
                       ],
                     ),
                   ),
-                ],
+                ),
+              ),
+              if (!full) ...[
+                strip,
+                // The settings scroll in their own share of the body (30 %); the page keeps the rest.
+                Expanded(
+                  flex: 3,
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(PSpace.sm, 8, PSpace.sm, 16),
+                    children: [
+                      if (sel != null) ...[
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(PRadius.card),
+                          child: SelectionActions(
+                            onDuplicate: sel is MarkupItem ? null : () => _update(() => _selected = _history.duplicate(sel.id).id),
+                            onForward: () => _update(() => _history.reorder(sel.id, 1)),
+                            onBackward: () => _update(() => _history.reorder(sel.id, -1)),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                      styleCard,
+                      const SizedBox(height: 8),
+                      card(
+                        Column(
+                          children: [
+                            toggle(l.annMultiply, l.annMultiplySub, _multiply, (v) => _update(() => _multiply = v)),
+                            const SizedBox(height: 12),
+                            toggle(l.annStraighten, l.annStraightenSub, _style.straighten, (v) => setStyle(_style.copyWith(straighten: v))),
+                            const SizedBox(height: 12),
+                            toggle(l.annFlattenOnSave, l.annFlattenOnSaveSub, _flatten, (v) => _update(() => _flatten = v), key: const Key('flattenToggle')),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      // Annotation count + filters
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.card)),
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          runSpacing: 8,
+                          children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(color: c.brandStrong, shape: BoxShape.circle),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(l.annOnPage(onPage.length, _page + 1), style: PType.titleSm.copyWith(color: c.textPrimary)),
+                              ],
+                            ),
+                            Container(
+                              padding: const EdgeInsets.all(3),
+                              decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(PRadius.sm)),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  for (final (i, (name, n, where)) in [
+                                    (l.annFilterAll, onPage.length, null),
+                                    (l.annFilterNotes, notes, (EditItem e) => e is NoteItem),
+                                    (l.annFilterMarks, onPage.length - notes, (EditItem e) => e is! NoteItem),
+                                  ].indexed)
+                                    InkWell(
+                                      borderRadius: BorderRadius.circular(6),
+                                      onTap: n == 0 ? null : () => _showItems(where: where),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                        decoration: i == 0 ? BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(6), boxShadow: PShadow.card(c)) : null,
+                                        child: Text(
+                                          '$name ($n)',
+                                          style: PType.labelSm.copyWith(color: i == 0 ? c.brandStrong : c.textSecondary, fontWeight: i == 0 ? FontWeight.w600 : FontWeight.w500),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
-            ),
+            ],
           );
         },
       ),
@@ -593,9 +593,9 @@ extension _AnnotateLayout on _EditorWorkspaceState {
           key: const Key('palmToggle'),
           behavior: HitTestBehavior.opaque,
           onTap: () => _update(() => _palm = !_palm),
-          // A 32 dp chip in a 44 dp target.
+          // A 32 dp chip in a 48 dp target.
           child: Padding(
-            padding: const EdgeInsets.all(6),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
             child: Container(
               constraints: const BoxConstraints(minHeight: 32),
               padding: const EdgeInsets.symmetric(horizontal: 10),
