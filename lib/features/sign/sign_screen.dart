@@ -22,6 +22,22 @@ import 'signature_capture.dart';
 
 enum _SignTab { vault, draw, type, image }
 
+/// Signatures are shown on paper. The ink colours are the signature's own colours on the page (near-black first), so
+/// in dark theme what holds ink (the pad, the typed previews, the saved signatures) is drawn in the light theme: the
+/// drawn ink had vanished on the dark pad (device QA round 8). Light theme: nothing changes.
+class _OnPaper extends ConsumerWidget {
+  const _OnPaper({required this.builder});
+  final WidgetBuilder builder;
+  static final _themes = <PdfNovaAccent, ThemeData>{};
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (Theme.of(context).brightness == Brightness.light) return builder(context);
+    final accent = ref.watch(settingsProvider.select((s) => s.accent));
+    return Theme(data: _themes.putIfAbsent(accent, () => buildPdfNovaTheme(Brightness.light, accent: accent)), child: Builder(builder: builder));
+  }
+}
+
 /// Stitch "Sign PDF". Image-based e-signature (drawn, typed or imported) placed on the page;
 /// NOT a certificate-based digital signature, and the UI says so.
 class SignScreen extends ConsumerStatefulWidget {
@@ -271,6 +287,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
   Widget _full(BuildContext context, Size pageSize) {
     final l = context.l10n;
     final c = context.pc;
+    final dark = Theme.of(context).brightness == Brightness.dark; // ink swatches: the near-black one needs an outline
     final saved = ref.watch(savedSignaturesProvider).value ?? const <SavedSignature>[];
     final defaultId = ref.watch(settingsProvider.select((s) => s.defaultSignatureId));
     final padHeight = (MediaQuery.sizeOf(context).height * .18).clamp(100.0, 170.0);
@@ -346,39 +363,44 @@ class _SignScreenState extends ConsumerState<SignScreen> {
             _SignTab.draw => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Container(
-                  key: const Key('sign-pad'),
-                  height: padHeight,
-                  decoration: BoxDecoration(
-                    color: c.container,
-                    borderRadius: BorderRadius.circular(PRadius.card),
-                    border: Border.all(color: c.border),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Stack(
-                    children: [
-                      Positioned(left: 20, right: 20, bottom: 36, child: Divider(color: c.textTertiary.withValues(alpha: .5))),
-                      Positioned(left: 22, bottom: 40, child: Icon(Icons.close_rounded, size: 16, color: c.textTertiary)),
-                      Positioned.fill(
-                        child: SignaturePad(controller: _pad, color: Color(_ink), width: 3, semanticLabel: l.signPadLabel),
+                _OnPaper(
+                  builder: (context) {
+                    final c = context.pc;
+                    return Container(
+                      key: const Key('sign-pad'),
+                      height: padHeight,
+                      decoration: BoxDecoration(
+                        color: c.container,
+                        borderRadius: BorderRadius.circular(PRadius.card),
+                        border: Border.all(color: c.border),
                       ),
-                      // Undo / Clear in the pad's corner: no row of their own (#44).
-                      PositionedDirectional(
-                        top: 0,
-                        end: 0,
-                        child: ListenableBuilder(
-                          listenable: _pad.empty,
-                          builder: (_, _) => Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              PdfNovaIconButton(icon: Icons.undo_rounded, tooltip: l.commonUndo, onPressed: _pad.isEmpty ? null : _pad.undo),
-                              PdfNovaIconButton(icon: Icons.delete_sweep_outlined, tooltip: l.signClear, onPressed: _pad.isEmpty ? null : _pad.clear),
-                            ],
+                      clipBehavior: Clip.antiAlias,
+                      child: Stack(
+                        children: [
+                          Positioned(left: 20, right: 20, bottom: 36, child: Divider(color: c.textTertiary.withValues(alpha: .5))),
+                          Positioned(left: 22, bottom: 40, child: Icon(Icons.close_rounded, size: 16, color: c.textTertiary)),
+                          Positioned.fill(
+                            child: SignaturePad(controller: _pad, color: Color(_ink), width: 3, semanticLabel: l.signPadLabel),
                           ),
-                        ),
+                          // Undo / Clear in the pad's corner: no row of their own (#44).
+                          PositionedDirectional(
+                            top: 0,
+                            end: 0,
+                            child: ListenableBuilder(
+                              listenable: _pad.empty,
+                              builder: (_, _) => Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  PdfNovaIconButton(icon: Icons.undo_rounded, tooltip: l.commonUndo, onPressed: _pad.isEmpty ? null : _pad.undo),
+                                  PdfNovaIconButton(icon: Icons.delete_sweep_outlined, tooltip: l.signClear, onPressed: _pad.isEmpty ? null : _pad.clear),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
                 const SizedBox(height: PSpace.xs),
                 Row(
@@ -400,7 +422,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                                 decoration: BoxDecoration(
                                   color: Color(ink),
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: ink == _ink ? c.brand : Colors.transparent, width: 3),
+                                  border: Border.all(color: ink == _ink ? c.brand : (dark ? c.textTertiary : Colors.transparent), width: ink == _ink || !dark ? 3 : 1.5),
                                 ),
                               ),
                             ),
@@ -443,11 +465,13 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                       child: PdfNovaHScroll(
                         children: [
                           for (final (i, st) in _typedStyles.indexed)
-                            PdfNovaCard(
-                              selected: i == _typedFont,
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                              onTap: () => setState(() => _typedFont = i),
-                              child: Text(_typed.text.isEmpty ? l.signKindSignature : _typed.text, maxLines: 1, style: st.copyWith(fontSize: 24, color: Color(_ink))),
+                            _OnPaper(
+                              builder: (_) => PdfNovaCard(
+                                selected: i == _typedFont,
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                                onTap: () => setState(() => _typedFont = i),
+                                child: Text(_typed.text.isEmpty ? l.signKindSignature : _typed.text, maxLines: 1, style: st.copyWith(fontSize: 24, color: Color(_ink))),
+                              ),
                             ),
                         ],
                       ),
@@ -595,11 +619,16 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                       Expanded(
                         child: Padding(
                           padding: const EdgeInsets.only(right: 8),
-                          child: Center(
-                            child: Image.file(
-                              File(s.path),
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, _, _) => Icon(Icons.broken_image_outlined, color: c.textTertiary),
+                          child: _OnPaper(
+                            builder: (context) => DecoratedBox(
+                              decoration: BoxDecoration(color: context.pc.card, borderRadius: BorderRadius.circular(PRadius.sm)),
+                              child: Center(
+                                child: Image.file(
+                                  File(s.path),
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, _, _) => Icon(Icons.broken_image_outlined, color: c.textTertiary),
+                                ),
+                              ),
                             ),
                           ),
                         ),
