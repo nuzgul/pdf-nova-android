@@ -34,6 +34,12 @@
 - Shared layer (minimal): `DocumentCanvas(expand:)`; side-nav Aligns wrapped in `Positioned.fill` (same layout when
   expanded). Layout test (all 11 tools) ✔ after the change.
 
+- Audits: `a11y_audit_test` for Redact, Letterhead, Grayscale, Resize, Crop, Add Link, Create form, Fill forms ✔ after
+  the shared `DocumentFullscreenControl` target went 44 → 48 dp (it failed every page tool) and the Redact colour dot
+  48 dp; `text_wrap_audit_test` "Create form" ✔ after dropping its file-name header subtitle (3 px overflow at 130–160 %
+  text with the 52 dp header). Same full run: r5_ui (Compare) ✔, object_controls (redaction / link / form boxes) ✔.
+  Still failing there, not mine: text_wrap "Whiteout" (editor agent's area).
+
 ## Not changed (why)
 - Receipt extraction: a data-extraction screen with a page picker in its header, no page preview / navigation row.
 - Find & Replace hit preview, Remove blank pages, Insert pages, TOC, Extract images: page lists / labels, not navigation.
