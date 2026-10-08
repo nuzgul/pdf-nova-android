@@ -14,7 +14,6 @@ import 'docx_read.dart';
 import 'office_fonts.dart';
 import 'office_layout.dart';
 import 'office_render.dart';
-import 'ooxml.dart';
 import 'pdf_to_office.dart';
 import 'pptx_read.dart';
 import 'xlsx_read.dart';
@@ -107,7 +106,7 @@ class LocalOfficeConversionProvider implements OfficeConversionProvider {
       default: // PDF → XLSX: the tables the Word conversion finds (same columns, cells and decoration), one sheet
         // per page, plus a sheet with the text outside the tables.
         final layout = await readPdfLayout(file, password: password, ocr: scanOcr, withImages: false, onProgress: onProgress);
-        return writeLayoutXlsx(layout.pages);
+        return writeLayoutXlsxOffUi(layout.pages);
     }
   }
 }

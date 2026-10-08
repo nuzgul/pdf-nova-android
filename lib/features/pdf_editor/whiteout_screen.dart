@@ -711,7 +711,6 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
                     builder: (context) {
                       final on = m.id == _selected;
                       final off = _hidden.contains(m.id);
-                      final b = m.bounds;
                       return Material(
                         color: c.card,
                         borderRadius: BorderRadius.circular(PRadius.card),
@@ -756,11 +755,18 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
                                           if (on) StitchBadge(l.woSelected, tone: StitchBadgeTone.brand),
                                         ],
                                       ),
-                                      Text(
-                                        'X: ${b.left.round()}, Y: ${b.top.round()} • ${b.width.round()}×${b.height.round()} pt',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: PType.bodySm.copyWith(color: c.textSecondary, fontFamily: 'monospace'),
+                                      // Follows a drag on the page live without rebuilding the screen per move.
+                                      ListenableBuilder(
+                                        listenable: _history,
+                                        builder: (context, _) {
+                                          final b = (_history.items.where((i) => i.id == m.id).firstOrNull ?? m).bounds;
+                                          return Text(
+                                            'X: ${b.left.round()}, Y: ${b.top.round()} • ${b.width.round()}×${b.height.round()} pt',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: PType.bodySm.copyWith(color: c.textSecondary, fontFamily: 'monospace'),
+                                          );
+                                        },
                                       ),
                                     ],
                                   ),

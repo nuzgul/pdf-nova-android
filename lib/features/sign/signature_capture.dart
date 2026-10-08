@@ -149,9 +149,19 @@ Uint8List prepareSignatureBytes(Uint8List bytes, {required bool removeBackground
 class SignaturePadController extends ChangeNotifier {
   final strokes = <List<Offset>>[];
   bool get isEmpty => strokes.isEmpty;
+
+  /// [isEmpty] as a listenable that changes only when it flips (first touch, clear, undo of the last stroke), not
+  /// at every point: the pad's buttons listen to this, so drawing rebuilds nothing but the ink (round 8 #68).
+  final empty = ValueNotifier(true);
+
+  void _changed() {
+    empty.value = strokes.isEmpty;
+    notifyListeners();
+  }
+
   void start(Offset p) {
     strokes.add([p]);
-    notifyListeners();
+    _changed();
   }
 
   void extend(Offset p) {
@@ -161,12 +171,18 @@ class SignaturePadController extends ChangeNotifier {
 
   void clear() {
     strokes.clear();
-    notifyListeners();
+    _changed();
   }
 
   void undo() {
     if (strokes.isNotEmpty) strokes.removeLast();
-    notifyListeners();
+    _changed();
+  }
+
+  @override
+  void dispose() {
+    empty.dispose();
+    super.dispose();
   }
 }
 
@@ -210,9 +226,10 @@ class _SignaturePadState extends State<SignaturePad> {
           onPointerCancel: (e) {
             if (e.pointer == _pointer) _pointer = null;
           },
-          child: ListenableBuilder(
-            listenable: widget.controller,
-            builder: (context, _) => CustomPaint(painter: _PadPainter(widget.controller.strokes, widget.color, widget.width), size: Size.infinite),
+          // Each new point repaints the ink only (the painter listens to the controller): no widget rebuilds, so no
+          // relayout or repaint of the screen around the pad (round 8 #68).
+          child: RepaintBoundary(
+            child: CustomPaint(painter: _PadPainter(widget.controller, widget.color, widget.width), size: Size.infinite),
           ),
         ),
       ),
@@ -221,8 +238,8 @@ class _SignaturePadState extends State<SignaturePad> {
 }
 
 class _PadPainter extends CustomPainter {
-  _PadPainter(this.strokes, this.color, this.width);
-  final List<List<Offset>> strokes;
+  _PadPainter(this.pad, this.color, this.width) : super(repaint: pad);
+  final SignaturePadController pad;
   final Color color;
   final double width;
   @override
@@ -233,7 +250,7 @@ class _PadPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    for (final s in strokes) {
+    for (final s in pad.strokes) {
       if (s.length == 1) {
         canvas.drawCircle(s.first, width / 2, Paint()..color = color);
         continue;
@@ -243,5 +260,5 @@ class _PadPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PadPainter old) => true;
+  bool shouldRepaint(_PadPainter old) => old.pad != pad || old.color != color || old.width != width;
 }

@@ -42,11 +42,17 @@ Future<({Uint8List pdf, T result})> pdfiumEditResult<T>(String path, T Function(
 Future<T> pdfiumRead<T>(String path, T Function(PdfiumEditor e) read, {String? password, PdfFontPack? fonts}) async {
   final doc = await openForProcessing(path, password: password);
   try {
-    final handle = await doc.useNativeDocumentHandle((h) => h);
-    return await PdfrxEntryFunctions.instance.compute(_readOnWorker<T>, (handle: handle, module: Pdfrx.pdfiumModulePath, read: read, fonts: fonts ?? PdfFontPack.cached));
+    return await pdfiumReadOpen(doc, read, fonts: fonts);
   } finally {
     await doc.dispose();
   }
+}
+
+/// [pdfiumRead] on a document the caller already has open: a read in batches opens the file once, not once per
+/// batch (opening a 150-page PDF costs ~70 ms on the host, more than reading 8 of its pages; round 8 #68).
+Future<T> pdfiumReadOpen<T>(PdfDocument doc, T Function(PdfiumEditor e) read, {PdfFontPack? fonts}) async {
+  final handle = await doc.useNativeDocumentHandle((h) => h);
+  return PdfrxEntryFunctions.instance.compute(_readOnWorker<T>, (handle: handle, module: Pdfrx.pdfiumModulePath, read: read, fonts: fonts ?? PdfFontPack.cached));
 }
 
 T _runOnWorker<T>(({int handle, String? module, T Function(PdfiumEditor) edits, PdfFontPack? fonts}) m) {

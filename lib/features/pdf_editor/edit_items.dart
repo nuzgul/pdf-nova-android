@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show ChangeNotifier;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:image/image.dart' as img;
 import 'package:pdfium_dart/pdfium_dart.dart' as pd;
@@ -532,7 +533,9 @@ double normalizeDegrees(double d) => ((d % 360) + 360) % 360;
 
 /// Undo/redo over immutable item lists. A drag, resize, rotate or slider scrub is one step:
 /// [beginGesture] snapshots once, [live] updates without recording, [endGesture] commits if anything changed.
-class EditHistory {
+/// Notifies on every live gesture step (a drag moving / resizing / turning an object), so only what shows the
+/// live geometry rebuilds; everything else changes through the host's setState at the gesture's end (round 8 #68).
+class EditHistory with ChangeNotifier {
   final _undo = <List<EditItem>>[];
   final _redo = <List<EditItem>>[];
   List<EditItem> items = const [];
@@ -553,7 +556,11 @@ class EditHistory {
   }
 
   void beginGesture() => _gestureBase ??= items;
-  void live(List<EditItem> next) => _gestureBase == null ? set(next) : items = next;
+  void live(List<EditItem> next) {
+    _gestureBase == null ? set(next) : items = next;
+    notifyListeners();
+  }
+
   void liveReplace(EditItem i) => live(_replaced(i));
   void endGesture() {
     final base = _gestureBase;

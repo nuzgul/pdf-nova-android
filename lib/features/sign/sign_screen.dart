@@ -367,7 +367,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                         top: 0,
                         end: 0,
                         child: ListenableBuilder(
-                          listenable: _pad,
+                          listenable: _pad.empty,
                           builder: (_, _) => Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -415,7 +415,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: ListenableBuilder(
-                            listenable: _pad,
+                            listenable: _pad.empty,
                             builder: (_, _) => FilledButton(onPressed: _pad.isEmpty ? null : () => _useDrawn(pageSize), child: Text(l.signUse)),
                           ),
                         ),

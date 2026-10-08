@@ -59,7 +59,7 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   .showRewarded twice, "Ad 1 / 2", "Ad 2 / 2"; RewardEarned only) for free users, block AI Study + Ask PDF for free (Pro offer),
   and route ai_assistant_screen's cloud sends through the same gate; Pro = no ads, all AI. Update premium_screen row + tests.
 - NEXT after that (in order): [x] #5 Done returns to the same tool fresh; #64 banner slots; Edit PDF #38-41 style/grouping;
-  scanner #26-31,#33; #21 notification (needs a plugin or Kotlin RemoteViews); #62-63 templates; [x] #67 security; #68 perf; QA + APK.
+  scanner #26-31,#33; #21 notification (needs a plugin or Kotlin RemoteViews); #62-63 templates; [x] #67 security; [x] #68 perf; QA + APK.
 - #66/#19: daily AI quota removed; requireCloud = Pro offer (AI Study, Ask PDF questions) -> consent -> Free: "Ad 1 / 2", "Ad 2 / 2"
   (user-started, RewardEarned only; closed/unavailable = nothing sent, input kept); Pro no ads. Assistant cloud sends now gated (were
   unlimited). PRO pill only Ask PDF + AI Study; premium "2 ads each". ai_ad_gate_test 8/8. Limit: unlock not server-verified (needs SSV).
@@ -245,3 +245,34 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   Wraps for Grayscale proof + zoom, Crop presets + custom ratio, Sign vault title + tag, PDF -> Office section notes;
   PdfNovaFitText for stat tiles (Grayscale, Resize), margin legends, HF zone name, Add Link titles / looks, Crop margin
   labels; Crop margins one a row when narrow; Sign vault cards grow with the text. Standard phones keep their look.
+- #68 performance pass (host profile of every area in the spec; a fix only where a measurement showed waste; outputs
+  unchanged). Profiled and already within budget: startup (bootstrap work in parallel, database on its own isolate,
+  tabs built on first visit), idle Home / Files / Tools (2 s: 0 rebuilds, 0 repaints), Home / Files (10 page-position
+  saves -> 0 rebuilds; opening a document 1,201), settings (night reading / learned hint 2 rebuilds), Tools search
+  (10 searches 27 ms), viewer (150 pages: ready 337 ms, 9 of 150 thumbnails built, PdfViewer / dock rebuilt 0 times
+  on page changes), scanner (#33 stage profile), OCR (one reading per page + language, cached, off the UI isolate).
+  Found and fixed (before -> after, 412 x 900 phone, host):
+  1. Edit PDF / Annotate / Add Image / Whiteout / Sign placement (shared PageEditCanvas): each move of a dragged object
+     called the host's setState -> the whole editor rebuilt and the screen repainted per move: 601 rebuilds (561 outside
+     the page canvas), 264 paints (194 outside) -> 40 / 70, 0 outside. The canvas redraws itself and has its own layer;
+     the host hears about the drag once, at its end. Annotate pen: 89 paints per point (88 outside) -> 27 (0 outside).
+     Whiteout's X / Y / size line still follows the drag live (EditHistory notifies live steps; only that line listens).
+  2. Sign pad: each point rebuilt Undo / Clear / Place on page (78 elements) and, inside SignLayout's LayoutBuilder,
+     re-laid out and repainted the whole screen (498 paints) -> 0 rebuilds, 1 paint (the painter repaints from the
+     controller; the buttons listen to "empty" only).
+  3. Read Aloud: each spoken word was a setState of the whole screen: page view 707 rebuilds / 385 paints, live text
+     763 / 403 -> 2 / 23 (0 outside the view), 2 / 121 (80 outside: the sentence's column is laid out again). The
+     auto-scroll to the sentence no longer restarts at every word.
+  4. PDF -> Word / Excel / PowerPoint: the OOXML package was built on the UI isolate (150-page handbook: one 648 ms
+     freeze) and the layout of all pages ran in one go (150-page text report: 273 ms Word, 195 ms Excel) -> package
+     in an isolate, layout pauses for the UI between pages: longest freeze 18-24 ms (Word), 7-12 ms (Excel), handbook
+     587-658 -> 30-44 ms. Each
+     8-page PDFium read reopened the file (~70 ms each, 19 opens for 150 pages) -> one open: Word 4.0 -> 1.5-1.8 s,
+     Excel 3.6 -> 1.2-1.3 s. Reading Mode's headings scan had the same reopen (11 opens) -> one open, 8-page
+     batches: 1.7 -> 1.0 s, a page turn during the scan still waits ~50 ms.
+  5. Test harness: pumpScreen rebuilt its MaterialApp on every settings change (the app watches the accent only), so
+     a learned hint animated the whole theme in tests (950 rebuilds a frame for 300 ms); now selects the accent.
+  Measured, left: placed photos decode at full size (needed for 5x zoom; the crop step shares that decode); Office ->
+  PDF already parses / renders in isolates; device frame timings not run this step (emulator software GPU).
+  Tests: perf_round8_test 5/5 + conversion_ui_stall_test 2/2 (all fail on the old code); editor / sign / Read Aloud /
+  viewer / page tools / a11y widget suites 123/123; e2e + conversion / editor core suites 160/160; flutter analyze clean.

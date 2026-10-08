@@ -565,7 +565,7 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
     if (_groupStart case final g? when d != null && d.kind == _DragKind.move) {
       final delta = p - d.start;
       _h.live([for (final x in _h.items) g[x.id]?.moved(delta) ?? x]);
-      widget.onChanged();
+      setState(() {}); // the host hears about it once, at the end of the drag (_panEnd): no host rebuild per move
       return;
     }
     if (d != null) {
@@ -585,7 +585,7 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
         if (_snapX || _snapY) next = next.moved(Offset(_snapX ? dx : 0, _snapY ? dy : 0));
       }
       _h.liveReplace(next);
-      widget.onChanged();
+      setState(() {});
       return;
     }
     if (_stroke != null) {
@@ -818,7 +818,9 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
         },
       ),
     );
-    return widget.viewport == null ? AspectRatio(aspectRatio: page.width / page.height, child: canvas) : canvas;
+    // Own layer: a drag or a stroke repaints the page canvas only, not the tool's chrome around it (#68).
+    final layer = RepaintBoundary(child: canvas);
+    return widget.viewport == null ? AspectRatio(aspectRatio: page.width / page.height, child: layer) : layer;
   }
 
   /// A recognised line that saving will rewrite (moved, restyled, retyped or deleted).

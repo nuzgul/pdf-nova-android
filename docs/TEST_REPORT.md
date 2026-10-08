@@ -167,3 +167,47 @@ Auto-purge (24 h) and Settings → Clear on a folder where the library and every
 temp folders: only temporary files go; documents (files + rows), exports, signatures, study sets, the autofill profile,
 certificates, the vault, offline OCR data, thumbnails and other plugins' caches stay. Leaks fixed: share_plus copies of
 the last shared files, failed web → PDF temp files, one thumbnail per document version.
+
+# Round 8 #68 — performance pass (2026-10-08)
+
+Host only (`flutter test`, Windows, real PDFium; debug-mode rebuild / paint counters, JIT timings), 412 × 900 phone.
+Before = the same test on the code before this step. Every area of the spec was profiled; only what a measurement
+showed was changed, and every output is the same (exports reopened by the tests below).
+
+## Per-event budgets (`test/widget/perf_round8_test.dart`, new; fails on the old code)
+
+| Event | Before (rebuilds / paints, outside the page or view) | After |
+|---|---|---|
+| Edit PDF: one move of a dragged text box | 601 (561) / 264 (194) — the whole editor per move | 40 (0) / 70 (0) |
+| Annotate: one pen point | 23 (0) / 89 (88) | 23 (0) / 27 (0) |
+| Sign: one point on the pad | 78 (77) / 498 (493) — relayout of the screen | 0 / 1 |
+| Read Aloud: one spoken word, page view | 707 (698) / 385 (363) | 2 (0) / 23 (0) |
+| Read Aloud: one spoken word, live text | 763 (697) / 403 (372) | 2 (0) / 121 (80: the sentence column is laid out again) |
+
+The shared page canvas (Edit PDF, Annotate, Add Image, Whiteout, Sign placement) redraws itself on its own layer and
+tells the tool once, when the drag ends; the pad's painter repaints from its controller; Read Aloud's word is a
+listenable only the highlight follows.
+
+## UI-isolate freezes and wall time (`test/core/conversion_ui_stall_test.dart`, new; a 4 ms timer on the converting isolate)
+
+| 150 pages | Longest freeze before → after | Wall before → after |
+|---|---|---|
+| PDF → Word (text report) | 273 ms → 18–24 ms | 4.0 s → 1.5–1.8 s |
+| PDF → Excel (text report) | 195 ms → 7–12 ms | 3.6 s → 1.2–1.3 s |
+| PDF → Word (handbook fixture: photos, scanned pages) | 587–658 ms (building the .docx) → 30–44 ms | 12.0–12.5 s → 9.8–10.3 s |
+| Reading Mode headings scan (`large_pdf_viewer_test`) | page turn meanwhile 46–50 ms → 50–59 ms | 1.7 s → 1.0 s |
+
+Causes: the OOXML package was built on the UI isolate, the layout of all pages ran in one go, and every 8-page PDFium
+read (16 for headings) reopened the file (~70 ms for 150 pages, more than the read itself). Now: package in an
+isolate, a pause for the UI between pages, one open per document.
+
+## Profiled, already within budget
+
+Startup (PDFium, settings, credits and Firebase in parallel; database on its own isolate; tabs built on first visit),
+idle Home / Files / Tools (2 s: 0 rebuilds, 0 repaints), `perf_budget_test` (page-position saves 0 rebuilds, opening
+a document 1,201, night reading / learned hint 2), Tools search (10 searches 27 ms), the 150-page viewer (ready 337 ms,
+9 of 150 thumbnails built, PdfViewer / dock rebuilt 0 times on page changes), scanner (#33 stage profile), OCR (one
+reading per page + language in a session cache, rendering / encoding in isolates).
+Test harness fix: `pumpScreen` rebuilt its MaterialApp on every settings change, so a learned hint animated the theme
+of the whole tree in tests; it now watches the accent only, like the app.
+Not measured: device frame timings (the emulator renders in software; no phone).

@@ -119,7 +119,7 @@ compact editor helper + colour dots, floating navigator, pinch hint, full-screen
 0 failed, QA APK dist/PDF-NOVA-1.0.0-qa-arm64.apk rebuilt, TOOL_STATUS has a round 8 section. Nothing checked on a phone.
 NEXT (spec order): #6/#7 one object-manipulation model + coordinate system; #10 "More options below" hint, #35 helper collapse;
 #38/#39 style preservation, #40 compact inspector, #43 Add Text controls; #44 bigger Sign page; Create form / Fill forms full
-screen; scanner #28-31, #33; #20 trim Settings descriptions; #63 template import; #68 performance; #69/#70; device E2E on
+screen; scanner #28-31, #33; #20 trim Settings descriptions; #63 template import; #68 performance (DONE 2026-10-08, PROGRESS log); #69/#70; device E2E on
 the emulator (ad slot native ad, AI gate with test ads, scan review, Excel→PDF through the UI). Owner-blocked: cloud drives /
 account (#17/#18, round 7 apps), real purchase/restore + server Pro, AdMob SSV for the AI unlock, App Check / rate limits.
 

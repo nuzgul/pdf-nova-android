@@ -75,7 +75,9 @@ class _ReaderState extends ConsumerState<_Reader> {
   }
   List<(int, int)> _sentences = const [];
   int _sentence = 0;
-  (int, int)? _word; // absolute offsets in page text
+  // The word being spoken (absolute offsets in page text). It changes several times a second while reading: only the
+  // highlight listens, the screen rebuilds per sentence (round 8 #68).
+  final _word = ValueNotifier<(int, int)?>(null);
   bool _playing = false;
   bool _loading = true;
   int _run = 0; // generation: bumps on stop/seek so stale completions are ignored
@@ -100,7 +102,7 @@ class _ReaderState extends ConsumerState<_Reader> {
     _tts.setProgressHandler((text, start, end, word) {
       if (!mounted || _sentences.isEmpty) return;
       final base = _sentences[_sentence].$1;
-      setState(() => _word = (base + start, base + end));
+      _word.value = (base + start, base + end);
     });
     _loadPage(_page).then((_) => _applyVoiceType());
   }
@@ -111,6 +113,7 @@ class _ReaderState extends ConsumerState<_Reader> {
     _sleep?.cancel();
     _tts.stop();
     WakelockPlus.disable().catchError((_) {});
+    _word.dispose();
     super.dispose();
   }
 
@@ -141,7 +144,7 @@ class _ReaderState extends ConsumerState<_Reader> {
       _loading = true;
       _page = page;
       _sentence = 0;
-      _word = null;
+      _word.value = null;
     });
     PdfPageText? text;
     try {
@@ -205,7 +208,7 @@ class _ReaderState extends ConsumerState<_Reader> {
       if (_sentence < _sentences.length - 1) {
         setState(() {
           _sentence++;
-          _word = null;
+          _word.value = null;
         });
       } else if (_page < widget.pdf.pages.length - 1) {
         await _loadPage(_page + 1);
@@ -233,7 +236,7 @@ class _ReaderState extends ConsumerState<_Reader> {
     await _pause();
     setState(() {
       _sentence = sentence.clamp(0, _sentences.length - 1);
-      _word = null;
+      _word.value = null;
     });
     if (wasPlaying) _play();
   }
@@ -453,9 +456,8 @@ class _ReaderState extends ConsumerState<_Reader> {
                   builder: (context) {
                     final str = full.substring(s.$1, s.$2).replaceAll(RegExp(r'\s+'), ' ').trim();
                     final on = i == _sentence;
-                    final w = _word;
                     final key = on ? _currentKey : null;
-                    final child = on && w != null && w.$1 >= s.$1 && w.$2 <= s.$2
+                    Widget sentence((int, int)? w) => on && w != null && w.$1 >= s.$1 && w.$2 <= s.$2
                         ? Text.rich(
                             TextSpan(
                               children: [
@@ -477,6 +479,7 @@ class _ReaderState extends ConsumerState<_Reader> {
                               height: 1.55,
                             ),
                           );
+                    final child = on ? ValueListenableBuilder(valueListenable: _word, builder: (_, w, _) => sentence(w)) : sentence(null);
                     return Padding(
                       key: key,
                       padding: const EdgeInsets.only(bottom: 8),
@@ -539,12 +542,20 @@ class _ReaderState extends ConsumerState<_Reader> {
                       rect: r.inflate(1),
                       child: IgnorePointer(child: ColoredBox(color: c.brand.withValues(alpha: .16))),
                     ),
-                if (_word != null)
-                  for (final r in _rectsFor(_word!.$1, _word!.$2, size))
-                    Positioned.fromRect(
-                      rect: r.inflate(1.5),
-                      child: IgnorePointer(child: ColoredBox(color: const Color(0xFFFDE047).withValues(alpha: .55))),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: ValueListenableBuilder(
+                      valueListenable: _word,
+                      builder: (_, w, _) => Stack(
+                        children: [
+                          if (w != null)
+                            for (final r in _rectsFor(w.$1, w.$2, size))
+                              Positioned.fromRect(rect: r.inflate(1.5), child: ColoredBox(color: const Color(0xFFFDE047).withValues(alpha: .55))),
+                        ],
+                      ),
                     ),
+                  ),
+                ),
               ],
             );
           },
@@ -736,7 +747,7 @@ class _ReaderState extends ConsumerState<_Reader> {
                     ],
                   )
                 else
-                  Semantics(liveRegion: true, child: _pageMode ? Center(child: _pageView()) : _textView()),
+                  Semantics(liveRegion: true, child: RepaintBoundary(key: const Key('read-view'), child: _pageMode ? Center(child: _pageView()) : _textView())),
                 const SizedBox(height: 8),
                 Row(
                   children: [

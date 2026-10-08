@@ -86,7 +86,7 @@ Future<PdfNovaDatabase> pumpScreen(
       ],
       child: Consumer(
         builder: (context, ref, _) => MaterialApp(
-          theme: buildPdfNovaTheme(Brightness.light, accent: ref.watch(settingsProvider).accent),
+          theme: buildPdfNovaTheme(Brightness.light, accent: ref.watch(settingsProvider.select((s) => s.accent))),
           locale: locale,
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],

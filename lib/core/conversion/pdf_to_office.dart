@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' show Rect;
@@ -15,10 +16,10 @@ import 'pdf_layout.dart';
 typedef _RawText = (String text, Rect box, double size, bool bold, bool italic, String font, int argb, double charSpacing);
 typedef _RawPage = ({List<_RawText> texts, List<({Rect box, Uint8List bgra, int w, int h})> images, List<LayoutShape> shapes});
 
-/// Text objects (and pictures) of pages [from]..[to). Top-level so the PDFium closure captures only plain values.
-Future<List<_RawPage>> _readPages(String path, String? password, int from, int to, bool images) => pdfiumRead(
-  path,
-  password: password,
+/// Text objects (and pictures) of pages [from]..[to) of the open [pdf] (not reopened per batch). Top-level so the
+/// PDFium closure captures only plain values.
+Future<List<_RawPage>> _readPages(PdfDocument pdf, int from, int to, bool images) => pdfiumReadOpen(
+  pdf,
   (e) => [
     for (var i = from; i < to; i++)
       e.withPage(
@@ -68,7 +69,7 @@ Future<PdfLayout> readPdfLayout(File file, {String? password, ScanOcr? ocr, bool
     final n = pdf.pages.length;
     final raw = <_RawPage>[];
     for (var i = 0; i < n; i += 8) {
-      raw.addAll(await _readPages(file.path, password, i, math.min(n, i + 8), withImages));
+      raw.addAll(await _readPages(pdf, i, math.min(n, i + 8), withImages));
       onProgress?.call(math.min(n, i + 8), n);
     }
     final pieces = <List<TextPiece>>[
@@ -85,9 +86,17 @@ Future<PdfLayout> readPdfLayout(File file, {String? password, ScanOcr? ocr, bool
       }
     }
     final sizes = [for (final page in pdf.pages) (width: page.width, height: page.height)];
-    final running = runningKeys([for (var i = 0; i < n; i++) (height: sizes[i].height, lines: groupLines(pieces[i]))]);
+    // The layout runs page by page with a pause for the UI between pages: in one go, a 150-page text document
+    // froze the UI isolate 283 ms on the host (round 8 #68).
+    final grouped = <({double height, List<LayoutLine> lines})>[];
+    for (var i = 0; i < n; i++) {
+      grouped.add((height: sizes[i].height, lines: groupLines(pieces[i])));
+      if (i % 8 == 7) await _letUiRun();
+    }
+    final running = runningKeys(grouped);
     final pages = <LayoutPage>[];
     for (var i = 0; i < n; i++) {
+      await _letUiRun();
       final (:width, :height) = sizes[i];
       final hasText = pieces[i].isNotEmpty;
       final images = <LayoutImage>[];
@@ -129,19 +138,34 @@ Future<PdfLayout> readPdfLayout(File file, {String? password, ScanOcr? ocr, bool
   }
 }
 
+/// Lets the event loop draw a frame (and handle Cancel) between chunks of layout work.
+Future<void> _letUiRun() => Future<void>.delayed(Duration.zero);
+
 /// PDF → editable DOCX with the recovered layout.
 Future<Uint8List> pdfToDocx(File file, {String? password, ScanOcr? ocr, void Function(int, int)? onProgress, String title = ''}) async {
   final layout = await readPdfLayout(file, password: password, ocr: ocr, onProgress: onProgress);
   if (layout.pages.every((p) => p.blocks.isEmpty)) throw const PdfNovaFailure(FailureKind.noTextFound);
-  return writeLayoutDocx(
+  return _docxOffUi(layout, title);
+}
+
+// The OOXML packages are built in an isolate: on the UI isolate a 150-page Word file blocked it 648 ms in one go on
+// the host (the progress froze at the end), several seconds on a phone (round 8 #68). Top-level so the closures
+// capture only the layout, not the caller's OCR / progress callbacks.
+Future<Uint8List> _docxOffUi(PdfLayout layout, String title) => Isolate.run(
+  () => writeLayoutDocx(
     layout.pages,
     header: layout.header,
     footer: layout.footer,
     headerDistance: layout.headerDistance.clamp(9.0, 72.0),
     footerDistance: layout.footerDistance.clamp(9.0, 72.0),
     title: title,
-  );
-}
+  ),
+);
+
+/// [writeLayoutXlsx] off the UI isolate.
+Future<Uint8List> writeLayoutXlsxOffUi(List<LayoutPage> pages) => Isolate.run(() => writeLayoutXlsx(pages));
+
+Future<Uint8List> _pptxOffUi(List<PptxSlide> slides) => Isolate.run(() => writeLayoutPptx(slides));
 
 /// PDF → PPTX: each page's graphics as the slide background (text removed from it), its rectangles, rules and
 /// pictures as editable shapes over it, its text as editable boxes. Scanned pages are read with [ocr] (their text
@@ -157,7 +181,7 @@ Future<Uint8List> pdfToPptx(File file, {String? password, ScanOcr? ocr, void Fun
       slides.add(PptxSlide(page, await encodeBgra(r.bgra, r.width, r.height, quality: 85), scanned: layout.scanned.contains(i)));
       onProgress?.call(i + 1, layout.pages.length);
     }
-    return writeLayoutPptx(slides);
+    return await _pptxOffUi(slides);
   } finally {
     await pdf.dispose();
   }
