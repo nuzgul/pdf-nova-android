@@ -779,8 +779,7 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
                         if (!_touched) setState(() => _touched = true);
                       },
                       // Long press = one finger only: two fingers resting on an object before they spread are a
-                      // pinch (the stock recognizer took both pointers after 500 ms: no zoom, a group toggled, and on
-                      // the emulator the object then followed one finger).
+                      // pinch (the stock recognizer took both pointers after 500 ms: no zoom, and a group toggled).
                       child: RawGestureDetector(
                         gestures: {
                           if (widget.onLongPressItem != null)
