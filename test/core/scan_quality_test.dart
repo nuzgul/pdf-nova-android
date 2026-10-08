@@ -148,4 +148,23 @@ void main() {
     expect(q.objects, isEmpty, reason: 'nothing offered for removal until the outline is the page');
     expect(q.objectMask, isNull);
   });
+
+  test('a finger the camera shows softly shaded is still a finger; a flat printed block of skin colour never is (device QA, round 8)', () async {
+    // The emulator's camera capture of the fingerOnEdge poster with the outline the device found: its finger is
+    // rounded (the middle ≈ 11 levels brighter than the rim) but the camera flattened it to a luma σ of 3.3, under
+    // the σ ≥ 6 that alone used to decide "shaded", so no finger was offered.
+    final photo = File('test/fixtures/scanner/emulator_finger_capture.jpg').readAsBytesSync();
+    const outline = Quad(
+      NPoint(0.2303405536479485, 0.18450881405521705),
+      NPoint(0.8100942606682262, 0.20907017684477822),
+      NPoint(0.7269420350171883, 0.7655903275821123),
+      NPoint(0.2344194819460108, 0.7480250303303276),
+    );
+    final q = await assessScanPhoto(photo, const ScanEdit(quad: outline));
+    expect(q.objects.map((o) => o.kind), [ObjectKind.finger]);
+    // The same size and colour printed flat, entering from the edge, blurred harder than any camera: its rim only
+    // gets lighter (paper bleeds in), so it is not taken for a round object.
+    final printed = img.gaussianBlur(_page((im) => _bar(im, -40, 470, 60, 460, 24, [208, 150, 120], round: false)), radius: 4);
+    expect([for (final o in findForeignObjects(printed)) o.kind], isEmpty);
+  });
 }

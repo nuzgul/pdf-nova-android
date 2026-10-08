@@ -29,9 +29,10 @@ class ForeignObject {
 ///    finger = skin-coloured (YCbCr) over 60 % of it, entering from one side (contact ≤ 35 % of that side, reaching in
 ///    at least 0.4 × its contact width); pen = a bar 4–20 mm wide, ≥ 4 × as long, lying ≥ 5° off the page axes
 ///    (printed bars, bands and table rows follow the axes); clip = a compact object entering from one side, not
-///    skin, 8–60 mm wide, reaching ≥ 6 mm in. All three must be shaded (the photo's luma σ ≥ 6 over the core): a
-///    printed solid fill is flat. Anything else is left alone: a printed photo or logo (no side, not
-///    a tilted bar), a header band (three sides), a desk strip along a side (contact too long for its depth).
+///    skin, 8–60 mm wide, reaching ≥ 6 mm in. All three must be shaded (the photo's luma σ ≥ 6 over the core, or
+///    its middle ≥ 4 levels brighter than its rim: [_rise]): a printed solid fill is flat. Anything else is left
+///    alone: a printed photo or logo (no side, not a tilted bar), a header band (three sides), a desk strip along a
+///    side (contact too long for its depth).
 // ponytail: the mm scale assumes an A4-sized page; on a receipt or a card a finger looks bigger than 12 % of the page
 // and is left (never wrongly removed). Pass the scan mode's paper size if small documents need it.
 List<ForeignObject> findForeignObjects(img.Image page, {double pageMm = 297}) {
@@ -94,7 +95,7 @@ List<ForeignObject> findForeignObjects(img.Image page, {double pageMm = 297}) {
       }
       frontier = next;
     }
-    final kind = _classify(region, coreCount, rgb, shade, w, h, mm);
+    final kind = _classify(region, coreCount, rgb, shade, dist, w, h, mm);
     if (kind == null) continue;
     // Its shadow goes with it: the light grey touching it (175–237: not paper, not ink), up to 3 mm out, but never
     // within 2 px of anything darker (a letter's edge is grey too). Without this a crisp shadow edge stayed as a
@@ -131,7 +132,7 @@ List<ForeignObject> findForeignObjects(img.Image page, {double pageMm = 297}) {
 
 /// Which object [region] is (its first [coreCount] pixels are the thick core; [rgb] the flattened page, [shade] the
 /// photo's luma), or null when not sure: see [findForeignObjects].
-ObjectKind? _classify(List<int> region, int coreCount, Uint8List rgb, Uint8List shade, int w, int h, double mm) {
+ObjectKind? _classify(List<int> region, int coreCount, Uint8List rgb, Uint8List shade, Int32List dist, int w, int h, double mm) {
   final area = region.length;
   if (area < 80 * mm * mm || area > .12 * w * h) return null;
   var sx = 0.0, sy = 0.0, sxx = 0.0, syy = 0.0, sxy = 0.0;
@@ -159,14 +160,16 @@ ObjectKind? _classify(List<int> region, int coreCount, Uint8List rgb, Uint8List 
       if (edge[k] >= 6) k,
   ];
   if (touched.length > 2) return null;
-  // Shading: a printed solid fill is flat; a finger, a pen, a clip are round (or shiny).
+  // Shading: a printed solid fill is flat; a finger, a pen, a clip are round (or shiny). A camera that flattens
+  // contrast (σ 3.3 on the emulator's finger) still shows the round body's middle brighter than its rim ([_rise]).
   var m = 0.0, m2 = 0.0;
   for (var i = 0; i < coreCount; i++) {
     m += shade[region[i]];
     m2 += shade[region[i]] * shade[region[i]];
   }
   m /= coreCount;
-  if (math.sqrt(math.max(0, m2 / coreCount - m * m)) < 6) return null;
+  final sigma = math.sqrt(math.max(0, m2 / coreCount - m * m)), rise = _rise(region, coreCount, shade, dist);
+  if (sigma < 6 && rise < 4) return null;
   // Shape: principal axes (a uniform bar of length L has variance L² / 12 along it).
   final mx = sx / area, my = sy / area, a = sxx / area - mx * mx, c = syy / area - my * my, b = sxy / area - mx * my;
   final half = math.sqrt((a - c) * (a - c) / 4 + b * b);
@@ -189,6 +192,26 @@ ObjectKind? _classify(List<int> region, int coreCount, Uint8List rgb, Uint8List 
   }
   if (len >= 4 * wid && wid >= 4 && wid <= 20 && tilt >= 5) return ObjectKind.pen;
   return null;
+}
+
+/// How much brighter the core's middle is than its rim (luma levels): the least-squares slope of the photo's luma
+/// on the distance from the paper, times the core's depth. A round body under a lamp (a finger, a pen, a clip) is
+/// lit most where it faces up, so it rises; a printed solid fill is flat, and the camera's blur only lightens its
+/// rim (paper bleeds in), so it never rises.
+double _rise(List<int> region, int coreCount, Uint8List shade, Int32List dist) {
+  var sd = 0.0, sdd = 0.0, sl = 0.0, sdl = 0.0, lo = 1 << 30, hi = 0;
+  for (var i = 0; i < coreCount; i++) {
+    final d = dist[region[i]], l = shade[region[i]];
+    sd += d;
+    sdd += d * d;
+    sl += l;
+    sdl += d * l;
+    lo = math.min(lo, d);
+    hi = math.max(hi, d);
+  }
+  final varD = sdd / coreCount - (sd / coreCount) * (sd / coreCount);
+  if (varD <= 0) return 0;
+  return (sdl / coreCount - sd / coreCount * sl / coreCount) / varD * (hi - lo);
 }
 
 /// Whether a pixel within 2 px of [q] is darker than 175 and not part of the object (labelled): text, a rule.
