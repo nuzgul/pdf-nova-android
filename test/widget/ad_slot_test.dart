@@ -1,13 +1,16 @@
 // Round 8 #64: Free = a reserved ad area at the bottom of Home, Files and Tools, docked above the tab bar (never
 // over it), with the page ending above it (nothing scrolls under it). No ad = no slot and no space. Settings and
-// Pro: no slot, no reserved space.
+// Pro: no slot, no reserved space. A cold start's slot asks again when consent arrives.
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pdf_nova/app/shell.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart' show NativeTemplateStyle;
 import 'package:pdf_nova/core/ads/ad_provider.dart';
+import 'package:pdf_nova/core/ads/consent_service.dart';
 import 'package:pdf_nova/core/design_system/design_system.dart';
 import 'package:pdf_nova/core/providers.dart';
 import 'package:pdf_nova/l10n/generated/app_localizations.dart';
@@ -17,10 +20,31 @@ import 'screen_harness.dart' show FakeConsent;
 const _h = 760.0;
 const _tabs = ['home', 'files', 'tools', 'settings'];
 
-Future<TestAdProvider> _pump(WidgetTester t, {bool premium = false, bool fill = true}) async {
+/// Consent as a cold start sees it: not gathered yet, then ready a few seconds later ([ready]).
+class _LateConsent extends FakeConsent {
+  final ready = ValueNotifier(false);
+  @override
+  bool get canRequestAds => ready.value;
+  @override
+  ValueListenable<bool> get adsReady => ready;
+}
+
+/// The real provider's rule: no ad request (no ad) while consent does not allow one.
+class _ConsentAds extends TestAdProvider {
+  _ConsentAds(this.consent) : super(slotFill: true);
+  final ConsentService consent;
+  @override
+  Future<SlotAd?> loadSlotAd(NativeTemplateStyle style) async {
+    if (consent.canRequestAds) return super.loadSlotAd(style);
+    slotLoads++;
+    return null;
+  }
+}
+
+Future<TestAdProvider> _pump(WidgetTester t, {bool premium = false, bool fill = true, ConsentService? consent, TestAdProvider? provider}) async {
   await t.binding.setSurfaceSize(const Size(360, _h));
   addTearDown(() => t.binding.setSurfaceSize(null));
-  final ads = TestAdProvider(slotFill: fill);
+  final ads = provider ?? TestAdProvider(slotFill: fill);
   Widget page(String name) => Scaffold(
     body: ListView(
       key: Key('page-$name'),
@@ -44,7 +68,7 @@ Future<TestAdProvider> _pump(WidgetTester t, {bool premium = false, bool fill = 
   addTearDown(router.dispose);
   await t.pumpWidget(
     ProviderScope(
-      overrides: [adProviderProvider.overrideWithValue(ads), consentServiceProvider.overrideWithValue(FakeConsent()), isPremiumProvider.overrideWithValue(premium)],
+      overrides: [adProviderProvider.overrideWithValue(ads), consentServiceProvider.overrideWithValue(consent ?? FakeConsent()), isPremiumProvider.overrideWithValue(premium)],
       child: MaterialApp.router(
         routerConfig: router,
         theme: buildPdfNovaTheme(Brightness.light),
@@ -92,6 +116,19 @@ void main() {
     await _open(t, 'Tools');
     expect(_slot, findsOneWidget);
     expect(ads.slotLoads, 1);
+  });
+
+  testWidgets('Free cold start: the slot is built before consent, and asks again as soon as ads may be requested', (t) async {
+    final consent = _LateConsent();
+    final ads = await _pump(t, consent: consent, provider: _ConsentAds(consent));
+    expect(_slot, findsNothing, reason: 'no consent yet: no ad, no empty box');
+    expect(ads.slotLoads, 1);
+    consent.ready.value = true; // consent gathered, SDK initialized
+    await t.pump();
+    await t.pump();
+    expect(ads.slotLoads, 2, reason: 'asked again at once, not only after a return from Settings a minute later');
+    expect(_slot, findsOneWidget);
+    expect(find.byKey(const Key('test-slot-ad')), findsOneWidget);
   });
 
   testWidgets('Free with no ad to show: no slot, no empty box, no reserved space', (t) async {

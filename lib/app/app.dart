@@ -70,6 +70,9 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // The ad session clock (first interstitial after ~15 s of use, #65) starts with the app, not at the first ad
+    // decision (a tool's Done right after the first export saw "active 0s").
+    ref.read(monetizationCoordinatorProvider);
     _incoming = PlatformBridge.instance.incomingFiles.listen(_openIncoming);
     _quickActionTaps = PlatformBridge.instance.quickActionTaps.listen((id) => unawaited(openQuickAction(ref, id)));
     // The quick-actions notification speaks the app's language.
@@ -111,8 +114,14 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
     if (_adsStarted) return;
     _adsStarted = true;
     // Wait for the cached entitlement (it loads asynchronously), then ask the one Pro gate (Play, account, QA flavor):
-    // a Pro user never sees the consent form or ads.
-    await ref.read(entitlementProvider.future).catchError((_) => Entitlement.free);
+    // a Pro user never sees the consent form or ads. Listened to meanwhile: a read alone leaves a provider nobody
+    // listens to paused (Riverpod 3), and its future never completes (QA flows that override the Pro gate itself).
+    final entitlement = ref.listenManual(entitlementProvider, (_, _) {});
+    try {
+      await ref.read(entitlementProvider.future).catchError((_) => Entitlement.free);
+    } finally {
+      entitlement.close();
+    }
     if (ref.read(isPremiumProvider)) {
       _adsStarted = false;
       return;

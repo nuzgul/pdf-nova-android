@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 /// Isolated Google UMP consent flow. Ads SDK is initialized only after consent info is gathered,
@@ -8,6 +9,11 @@ class ConsentService {
   bool _canRequestAds = false;
   bool _initialized = false;
   bool get canRequestAds => _canRequestAds;
+
+  /// True once ads may be requested and the SDK is ready. An ad view built before that (the reserved slot on a cold
+  /// start, where consent takes a few seconds) listens to it and asks again then.
+  ValueListenable<bool> get adsReady => _adsReady;
+  final _adsReady = ValueNotifier(false);
 
   Future<void> gatherAndInitialize() async {
     final done = Completer<void>();
@@ -27,6 +33,7 @@ class ConsentService {
       await MobileAds.instance.initialize();
       _initialized = true;
     }
+    _adsReady.value = _canRequestAds && _initialized;
   }
 
   Future<bool> privacyOptionsRequired() async => await ConsentInformation.instance.getPrivacyOptionsRequirementStatus() == PrivacyOptionsRequirementStatus.required;
@@ -36,5 +43,6 @@ class ConsentService {
     ConsentForm.showPrivacyOptionsForm((_) => c.complete());
     await c.future;
     _canRequestAds = await ConsentInformation.instance.canRequestAds();
+    _adsReady.value = _canRequestAds && _initialized;
   }
 }

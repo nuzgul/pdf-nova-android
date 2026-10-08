@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -43,6 +44,19 @@ class _AdSlotState extends ConsumerState<AdSlot> {
   Color? _styledFor; // the theme's card colour the ad was styled with: a theme change loads a matching ad
   DateTime _triedAt = DateTime(0);
   bool _loading = false;
+  late final ValueListenable<bool> _adsReady = ref.read(consentServiceProvider).adsReady;
+
+  @override
+  void initState() {
+    super.initState();
+    // A cold start builds the slot before consent is gathered (its first request gets no ad): ask again as soon as
+    // ads may be requested, instead of waiting for a return from Settings a minute later.
+    _adsReady.addListener(_onAdsReady);
+  }
+
+  void _onAdsReady() {
+    if (_adsReady.value && _ad == null && mounted) _load();
+  }
 
   @override
   void didChangeDependencies() {
@@ -63,6 +77,7 @@ class _AdSlotState extends ConsumerState<AdSlot> {
     final c = context.pc;
     _styledFor = c.card;
     _triedAt = DateTime.now();
+    final readyBefore = _adsReady.value;
     final ad = await ref.read(adProviderProvider).loadSlotAd(nativeAdStyle(c));
     _loading = false;
     if (!mounted) {
@@ -71,6 +86,7 @@ class _AdSlotState extends ConsumerState<AdSlot> {
     }
     final old = _ad;
     if (ad == null && old != null) return; // a re-style found no fill: keep the ad already shown
+    if (ad == null && !readyBefore && _adsReady.value) return _load(); // consent arrived while this one was asked
     setState(() => _ad = ad);
     ref.read(adSlotFilledProvider.notifier).set(ad != null);
     if (old != null) WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose()); // once its view is gone
@@ -79,6 +95,7 @@ class _AdSlotState extends ConsumerState<AdSlot> {
 
   @override
   void dispose() {
+    _adsReady.removeListener(_onAdsReady);
     _ad?.dispose();
     super.dispose();
   }
