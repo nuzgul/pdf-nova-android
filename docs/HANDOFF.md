@@ -1,6 +1,6 @@
 # PDF NOVA — handoff (living document, newest state first)
 
-Updated: 2026-10-08 15:15 (round 8 final QA + audit: analyze clean, ledger 147 host files confirmed, QA APK rebuilt, release smoke on the emulator).
+Updated: 2026-10-08 (Compare "Replaced" pill white label at WCAG AA in dark theme, bb2ab12).
 
 ## Where things are
 - Project: `F:\claude\paperly` (folder keeps its old name until the very end; moving it breaks running sessions).
@@ -117,8 +117,8 @@ NEXT, in order (no owner input needed for 1-3):
    Convert and dark theme (not run: owner deadline).
 2. light_desk_preview poster: re-shoot it without the emulator inset border and the old green overlay (the detector cannot be tuned to that
    artefact honestly; the repo fixture passes on host). Then rerun the posters.
-3. Compare's "replaced" pill is about 2.5:1 in dark theme (flagged, not fixed). Known limit (not a bug): an xlsx formula saved
-   without a cached value prints empty (test invoice total, script-made; real Excel saves values). Owner report: docs/round8/FINAL_REPORT.md.
+3. Compare's "replaced" pill: FIXED at bb2ab12 (dark / light emerald use brandStrong; light unchanged; not in the QA APK yet). Known limit
+   (not a bug): an xlsx formula saved without a cached value prints empty (test invoice total, script-made; real Excel saves values). Owner report: docs/round8/FINAL_REPORT.md.
 4. Owner-blocked: physical phone QA (ads #64-66 incl. the native slot, which the google_apis emulator rejects; phone frame timings #68; finger
    photo); Microsoft / Facebook / Dropbox developer apps and Google Drive OAuth (#17/#18, docs/round7/OWNER_SETUP.md); Google 2-step verification
    on the Firebase account; AdMob server-side verification for the AI unlock; Play Console products + PLAY_SERVICE_ACCOUNT_JSON +

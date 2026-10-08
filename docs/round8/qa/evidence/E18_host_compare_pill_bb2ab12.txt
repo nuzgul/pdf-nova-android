@@ -1,0 +1,14 @@
+E18 - host, clean git worktree at bb2ab12 (Compare "Replaced" pill contrast), 2026-10-08
+Selector: python tool/affected_tests.py 3f624f9 -> 9 files
+
+$ flutter analyze
+No issues found! (ran in 33.3s)
+
+$ flutter test test/core/release_logs_test.dart test/tool/snapshot_test.dart test/widget/app_start_ads_test.dart test/widget/perf_budget_test.dart test/widget/quick_actions_notification_test.dart test/widget/r5_snap_test.dart test/widget/r5_ui_test.dart test/widget/text_wrap_audit_test.dart test/widget/tool_routes_test.dart
+(tail)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+06:30 +58 ~13: F:/claude/paperly_wt_e18/test/widget/text_wrap_audit_test.dart: (tearDownAll)
+06:30 +58 ~13: All tests passed!
+
+New test on the old code (3f624f9 compare_screen.dart): fails, "crimson dark: white on #FF7A8A", Actual 2.499164246495925.

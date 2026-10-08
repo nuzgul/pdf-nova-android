@@ -52,6 +52,7 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | D20 | Scanner-fix check, device, light, **60bd9d1** (run_posters.sh, OBJECT_fingerOnEdge=finger): fingerOnEdge **passes** ("Finger over the page / Remove", removed, Undo offered; auto-capture 9.7 s; readability 66.4 %; A4 1.415; no text layer). light_desk_preview **fails** as before: aspect 0.805 (tolerance 0.06 of A4), the outline takes in the desk; the review now flags [border] and offers no Clip. penOnPage light **passes** too (objects [pen] only, offered and removed). Dark and whiteOnBlack / colouredDocument / whiteOnWhite not run (deadline). | `evidence/D20_scanner_posters_60bd9d1.txt`, `screens/round3/poster_fingerOnEdge_review_removed_light.jpg` |
 | E17 | Final QA, **200baf6** (code = 60bd9d1): `flutter analyze` whole project "No issues found"; `python tool/affected_tests.py --ledger` = 0 to run, 147 confirmed and unaffected, 3 env-gated, so no host file was rerun. | final QA agent 2026-10-08 14:42 |
 | D21 | Release smoke, QA flavor **release** x86_64 APK at **200baf6** (code 60bd9d1), light only (owner: Edit PDF, Sign, Scan): Home renders; Edit PDF replaced "Quarterly report" -> "Smoke report", saved, reopened text has it once and no old text; Sign drawn, placed, Apply & save; Scan captured, pen offered + removed, OCR off by default, exported; FATAL 0, one app pid throughout. Redact, Convert and dark not run (owner deadline). | `evidence/D21_release_smoke_x86_64_200baf6.txt` |
+| E18 | Compare "Replaced" pill contrast fix, host, **bb2ab12** (run in a clean `git worktree` of that commit: the shared checkout held another session's uncommitted ads edits): the 9 files `python tool/affected_tests.py 3f624f9` picks, 58 passed, 13 skipped (the env-gated r5_snap_test 12 + snapshot_test 1), 0 failed; `flutter analyze` "No issues found". New r5_ui_test "Compare's \"Replaced\" count keeps its white label at WCAG AA in both themes" (real Compare screen, two PDFs, every accent x theme) fails on the old code (crimson dark: white on #FF7A8A 2.50:1). | `evidence/E18_host_compare_pill_bb2ab12.txt` |
 
 ## Host test files (test/)
 
@@ -107,7 +108,7 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | `test/core/phase3_tools_test.dart` | 79c697e | E15 |
 | `test/core/pii_test.dart` | ca89dd7 | E13 |
 | `test/core/receipt_parser_test.dart` | ca89dd7 | E13 |
-| `test/core/release_logs_test.dart` | 60bd9d1 | E16 |
+| `test/core/release_logs_test.dart` | bb2ab12 | E18 |
 | `test/core/round2_units_test.dart` | 79c697e | E15 |
 | `test/core/scan_batch_test.dart` | 60bd9d1 | E16 |
 | `test/core/scan_colour_test.dart` | ca89dd7 | E13 |
@@ -151,7 +152,7 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | `test/widget/ai_ad_gate_test.dart` | 79c697e | E15 |
 | `test/widget/ai_not_configured_test.dart` | 79c697e | E15 |
 | `test/widget/app_lock_test.dart` | 79c697e | E15 |
-| `test/widget/app_start_ads_test.dart` | 60bd9d1 | E16 |
+| `test/widget/app_start_ads_test.dart` | bb2ab12 | E18 |
 | `test/widget/box_editor_test.dart` | 79c697e | E15 |
 | `test/widget/brand_marks_test.dart` | ca89dd7 | E13 |
 | `test/widget/carousel_test.dart` | 79c697e | E15 |
@@ -176,14 +177,14 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | `test/widget/ocr_edit_test.dart` | 79c697e | E15 |
 | `test/widget/page_tools_layout_test.dart` | 79c697e | E15 |
 | `test/widget/password_sheet_test.dart` | 79c697e | E15 |
-| `test/widget/perf_budget_test.dart` | 60bd9d1 | E16 |
+| `test/widget/perf_budget_test.dart` | bb2ab12 | E18 |
 | `test/widget/perf_round8_test.dart` | 79c697e | E15 |
 | `test/widget/phase4_layout_test.dart` | 79c697e | E15 |
 | `test/widget/phase4_test.dart` | 79c697e | E15 |
 | `test/widget/premium_screen_test.dart` | 79c697e | E15 |
-| `test/widget/quick_actions_notification_test.dart` | 60bd9d1 | E16 |
+| `test/widget/quick_actions_notification_test.dart` | bb2ab12 | E18 |
 | `test/widget/r5_snap_test.dart` | env-gated: a screenshot generator (R5SNAP=<dir>), skipped without it; proves nothing by itself | - |
-| `test/widget/r5_ui_test.dart` | 79c697e | E15 |
+| `test/widget/r5_ui_test.dart` | bb2ab12 | E18 |
 | `test/widget/r6_ui_verify_test.dart` | 79c697e | E15 |
 | `test/widget/read_aloud_ocr_test.dart` | 79c697e | E15 |
 | `test/widget/redact_screen_test.dart` | 79c697e | E15 |
@@ -198,12 +199,12 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | `test/widget/sign_screen_test.dart` | 79c697e | E15 |
 | `test/widget/sign_ux_test.dart` | 79c697e | E15 |
 | `test/widget/stitch_grid_test.dart` | 79c697e | E15 |
-| `test/widget/text_wrap_audit_test.dart` | 79c697e | E15 |
+| `test/widget/text_wrap_audit_test.dart` | bb2ab12 | E18 |
 | `test/widget/thumbnail_cache_test.dart` | 79c697e | E15 |
 | `test/widget/tool_done_restart_test.dart` | 79c697e | E15 |
 | `test/widget/tool_info_test.dart` | 79c697e | E15 |
 | `test/widget/tool_monetization_test.dart` | 79c697e | E15 |
-| `test/widget/tool_routes_test.dart` | 60bd9d1 | E16 |
+| `test/widget/tool_routes_test.dart` | bb2ab12 | E18 |
 | `test/widget/top_bar_test.dart` | 79c697e | E15 |
 | `test/widget/vault_account_screen_test.dart` | 79c697e | E15 |
 | `test/widget/video_intro_test.dart` | 79c697e | E15 |

@@ -13932,3 +13932,9 @@ Owner chose batching ("rebuild all, then rerun on emulator one after another"), 
 evry thing is working perfectly", "watch out" for a crash hiding later bugs and fixes interacting, "dont retest what u
 already tested and confirmed work", "forget the Ads on the emulator. dont work on it", and "finish in 3 hours max".
 Result: docs/round8/FINAL_REPORT.md.
+
+## 2026-10-08 — Compare "replaced" pill contrast
+Fix Compare's "N Replaced" pill (white on c.brand, dark #FF7A8A about 2.5:1) at the root with brandStrong, but only if
+light stays pixel-identical (light brandStrong #B3243A differs from brand #C62839): a dark-only choice or ask the owner;
+no look changes beyond the fix. Host test that fails on the old code (real widget, both themes), affected_tests.py +
+the selected files, flutter analyze, LEDGER.md, commit.
