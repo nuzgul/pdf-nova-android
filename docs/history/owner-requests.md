@@ -14170,3 +14170,6 @@ FINAL REPORT
 Keep final response concise. Report:
 1. Fullscreen icon global coverage 2. PDF canvas expansion result 3. Global side-page-navigation implementation 4. Dirty-state Save/Apply rule coverage 5. Page Numbers existing-number editing status 6. Header/Footer auto-dirty bug status 7. Redact toolbar/color changes 8. Global object controls implemented 9. Palm Rejection status 10. Logo +30% status 11. Intro duration 12. Google/Facebook/Microsoft auth status 13. Dropbox exact remaining configuration 14. OneDrive exact remaining configuration 15. Quick-action notification + icon quality status 16. Settings reorder 17. 2-line description/info behavior 18. Background redesign/performance 19. flutter analyze/test result 20. Any remaining blocker
 Do NOT say "fixed" unless actually tested.
+
+## 2026-10-09 — Facebook sign-in
+"Facebook sign-in : OK" — the owner approves adding the Facebook SDK (flutter_facebook_auth) for a real Continue with Facebook (Firebase alone cannot do it on Android).
