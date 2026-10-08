@@ -44,8 +44,8 @@ abstract final class AppConfig {
   /// Play). Whenever Play answers, its prices replace these.
   static const listPricesUsd = {proMonthlyId: 2.99, proYearlyId: 19.99, proLifetimeId: 39.99};
 
-  static const privacyPolicyUrl = String.fromEnvironment('PDFNOVA_PRIVACY_URL', defaultValue: 'https://pdfnova.app/privacy');
-  static const termsUrl = String.fromEnvironment('PDFNOVA_TERMS_URL', defaultValue: 'https://pdfnova.app/terms');
+  static const privacyPolicyUrl = String.fromEnvironment('PDFNOVA_PRIVACY_URL', defaultValue: 'https://pdf-nova.com/privacy');
+  static const termsUrl = String.fromEnvironment('PDFNOVA_TERMS_URL', defaultValue: 'https://pdf-nova.com/terms');
   static const supportEmail = String.fromEnvironment('PDFNOVA_SUPPORT_EMAIL', defaultValue: 'support@pdfnova.app');
 
   static const freeCreditsOnInstall = 3;

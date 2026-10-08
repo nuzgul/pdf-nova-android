@@ -15,13 +15,13 @@ SSV callback (both rewarded units): `https://pdf-nova-api.paperly-api-worker.wor
 
 ## app-ads.txt
 Line for the developer website's root: `google.com, pub-3889070640803851, DIRECT, f08c47fec0942fa0`
-It must sit at the root of the domain the owner enters as "Website" in the Play listing (owner's choice, not decided;
-`pdfnova.app` does not resolve today). Only useful once the Play listing names that website.
+It goes at `https://pdf-nova.com/app-ads.txt`: the owner will create the site pdf-nova.com (not live on 2026-10-08) and
+enter it as "Website" in the Play listing. AdMob then crawls it.
 
 ## Owner steps (Google requires the account owner / a store listing)
 1. Publish the app on Google Play (internal testing is enough to start), then AdMob → Apps → PDF NOVA → App settings →
    "Add" store info → link the Play listing. Until then serving stays limited ("review required").
-2. AdMob → Privacy & messaging → GDPR (European regulations) → Create message → app PDF NOVA, the owner's privacy policy URL → Publish. Without it the UMP consent form has nothing to show in the EEA/UK
+2. AdMob → Privacy & messaging → GDPR (European regulations) → Create message → app PDF NOVA, privacy policy `https://pdf-nova.com/privacy` (once the site is live) → Publish. Without it the UMP consent form has nothing to show in the EEA/UK
    (this page loaded blank in the automation browser).
-3. Owner decides the developer website / privacy policy location (the app shows its legal texts in the app); Google Play
-   and the AdMob GDPR message still ask for a public privacy policy URL.
+3. Create pdf-nova.com with /privacy, /terms and /app-ads.txt (the app already links /privacy and /terms); Google Play
+   and the AdMob GDPR message need that public privacy policy URL.
