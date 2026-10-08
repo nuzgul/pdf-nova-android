@@ -75,12 +75,12 @@ void main() {
     );
   }
 
-  testWidgets('#13 main tabs: the wordmark is 30 dp tall (was 24) and no section subtitle', (t) async {
+  testWidgets('#13 main tabs: the wordmark is 39 dp tall (round 9 #18: +30 % over 30) and no section subtitle', (t) async {
     await loadRealFonts();
     await pumpScreen(t, const HomeScreen(), size: _phone);
     final logo = find.byType(PdfNovaLogo).first;
-    expect(t.widget<PdfNovaLogo>(logo).height, 30);
-    expect(t.getSize(logo).height, greaterThanOrEqualTo(29), reason: 'drawn at its size on a 412 dp phone');
+    expect(t.widget<PdfNovaLogo>(logo).height, 39);
+    expect(t.getSize(logo).height, greaterThanOrEqualTo(38), reason: 'drawn at its size on a 412 dp phone');
     await closeScreen(t);
   });
 
@@ -216,7 +216,8 @@ void main() {
     expect(cut, isEmpty, reason: 'cut labels:\n${cut.join('\n')}');
   }, skip: !File('build/native_assets/windows/pdfium.dll').existsSync());
 
-  testWidgets('#11 Edit PDF colour row: 28 dp dots in 48 dp targets, and a More colors entry', (t) async {
+  // Round 9 #13: smaller dots (20 dp) in 36 × 44 dp targets that fill the gaps between them.
+  testWidgets('#11 Edit PDF colour row: 20 dp dots in 36 × 44 dp targets, and a More colors entry', (t) async {
     final semantics = t.ensureSemantics();
     int? picked;
     await pumpScreen(t, Scaffold(body: Builder(builder: (context) => Center(child: colorSwatches(context, editorPalette.first, (v) => picked = v)))), size: _phone);
@@ -224,16 +225,16 @@ void main() {
     expect(dots, findsNWidgets(editorPalette.length));
     for (final d in dots.evaluate()) {
       final size = (d.renderObject! as RenderBox).size;
-      expect(size.width, lessThanOrEqualTo(28), reason: 'small dot');
+      expect(size.width, lessThanOrEqualTo(20), reason: 'small dot');
     }
     for (final name in ['Ink black', 'Red', 'Fluorescent yellow']) {
       final s = t.getSize(find.bySemanticsLabel(name));
-      expect(s.width >= 48 && s.height >= 48, isTrue, reason: '$name: 48 dp target ($s)');
+      expect(s.width >= 36 && s.height >= 44, isTrue, reason: '$name: 36 × 44 dp target ($s)');
     }
     final more = find.bySemanticsLabel(RegExp(r'^(More colou?rs|Custom colou?r)$'));
     expect(more, findsOneWidget, reason: 'the compact palette ends with a "More colors" entry (spec #11)');
     final m = t.getSize(more);
-    expect(m.width >= 48 && m.height >= 48, isTrue, reason: 'More colors: 48 dp target ($m)');
+    expect(m.width >= 36 && m.height >= 44, isTrue, reason: 'More colors: 36 × 44 dp target ($m)');
     // Eight dots and the entry don't fit 412 dp: the dots keep the row and the entry is its last item, reached by
     // scrolling. It works: a colour that is not in the row is picked from it.
     await t.ensureVisible(more);
@@ -257,7 +258,7 @@ void main() {
     await closeScreen(t);
   });
 
-  testWidgets('#11 Annotate colour row: the same small dots in 48 dp targets', (t) async {
+  testWidgets('#11 Annotate colour row: the same shared small dots in 36 × 44 dp targets', (t) async {
     final semantics = t.ensureSemantics();
     await open(t, (id) => EditorWorkspace(docId: id, mode: EditorMode.annotate));
     final yellow = find.bySemanticsLabel('Fluorescent yellow');
@@ -265,8 +266,8 @@ void main() {
     expect(yellow, findsWidgets);
     final target = t.getSize(yellow.first);
     final dot = t.getSize(find.descendant(of: find.ancestor(of: find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Fluorescent yellow'), matching: find.byType(Row)).first, matching: find.byType(AnimatedContainer)).first);
-    expect(dot.width, lessThanOrEqualTo(28), reason: 'small dot like the other palettes (was 36)');
-    expect(target.width >= 48 && target.height >= 48, isTrue, reason: '48 dp target ($target)');
+    expect(dot.width, lessThanOrEqualTo(20), reason: 'small dot like the other palettes (round 9 #13)');
+    expect(target.width >= 36 && target.height >= 44, isTrue, reason: '36 × 44 dp target ($target)');
     semantics.dispose();
     await _close(t);
   }, skip: !pdfium.existsSync());
