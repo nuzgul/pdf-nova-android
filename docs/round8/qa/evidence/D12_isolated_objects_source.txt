@@ -1,0 +1,112 @@
+// integration_test/r8_isolated_objects_test.dart as run (temporary QA file, deleted after the round)
+// Round 8 QA, device round 2: the Object controls steps that were NOT reached in round8_device_test.dart (the X of
+// the zoomed third object was off-screen, so the flow stopped there), each run on its own from a fresh app.
+// Temporary QA file (not committed); its source is kept in docs/round8/qa/evidence.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:pdf_nova/app/router.dart';
+import 'package:pdf_nova/features/pdf_editor/edit_items.dart';
+import 'package:pdf_nova/features/pdf_editor/page_edit_canvas.dart';
+
+import 'round8_device_test.dart' as r8;
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  Future<({PageEditCanvas Function() canvas, Future<TextItem> Function(String, Offset) addText, dynamic a})> editor(WidgetTester t) async {
+    final a = await r8.app(t);
+    final doc = await r8.seed(t, a.repo, (await t.runAsync(() => r8.textPdf(['Object controls page'])))!, 'Objects.pdf');
+    a.container.read(routerProvider).push('/editor?doc=${doc.id}');
+    await r8.until(t, find.byType(PageEditCanvas));
+    await r8.settle(t, 2000);
+    PageEditCanvas canvas() => t.widget<PageEditCanvas>(find.byType(PageEditCanvas));
+    Future<TextItem> addText(String text, Offset at) async {
+      await r8.leaveFocus(t);
+      await t.tap(find.byTooltip('Add text'));
+      await r8.settle(t, 800);
+      await t.tapAt(r8.onCanvas(t, at));
+      await r8.settle(t, 800);
+      if (find.byType(TextField).evaluate().isEmpty) {
+        await t.tapAt(r8.onCanvas(t, at));
+        await r8.settle(t, 800);
+      }
+      await t.enterText(find.byType(TextField).last, text);
+      await t.tap(find.text('Done').last);
+      await r8.settle(t, 1000);
+      final it = canvas().history.items.whereType<TextItem>().firstWhere((i) => i.text == text);
+      if (canvas().selectedId != it.id) {
+        await t.tapAt(r8.onCanvas(t, it.box.center));
+        await r8.settle(t, 600);
+      }
+      return it;
+    }
+
+    return (canvas: canvas, addText: addText, a: a);
+  }
+
+  double scale(PageEditCanvas c) => c.viewport!.value.getMaxScaleOnAxis();
+
+  // Not reached #1: Done, Save as new PDF, reopened: the same resize at the focus zoom and pinched gives the same font
+  // size. Set up only what that needs: Zoom A resized at the focus zoom, Zoom B resized after a 2x pinch.
+  testWidgets('isolated objects: saved and reopened, the same font size from the same resize at both zoom levels', (t) async {
+    final e = await editor(t);
+    for (final (zoomed, text, at) in [(false, 'Zoom A', const Offset(120, 300)), (true, 'Zoom B', const Offset(120, 520))]) {
+      var it = await e.addText(text, at);
+      if (zoomed) await r8.pinch(t, r8.onCanvas(t, it.box.center), 40, 80, end: t.getRect(find.byType(PageEditCanvas)).center);
+      r8.log('iso objects ${zoomed ? 'pinched' : 'focus'}: scale ${scale(e.canvas()).toStringAsFixed(2)}');
+      final start = it.box;
+      final handle = t.getCenter(find.byKey(const Key('object-resize')));
+      await t.dragFrom(handle, r8.onCanvas(t, start.bottomRight + const Offset(60, 12)) - r8.onCanvas(t, start.bottomRight));
+      await r8.settle(t, 600);
+      it = e.canvas().history.items.whereType<TextItem>().firstWhere((i) => i.id == it.id);
+      r8.log('iso objects: $text resized $start -> ${it.box}, ${it.size.toStringAsFixed(1)} pt');
+    }
+    await r8.leaveFocus(t);
+    final saved = await r8.runAndSave(t, e.a.container, find.text('Save as new PDF'));
+    final objs = (await t.runAsync(() => readTextObjects(saved.path, 0)))!;
+    final za = objs.firstWhere((o) => o.text.contains('Zoom A')), zb = objs.firstWhere((o) => o.text.contains('Zoom B'));
+    r8.log('iso objects reopened: "${za.text}" ${za.style.size.toStringAsFixed(1)} pt at ${za.viewRect}; "${zb.text}" ${zb.style.size.toStringAsFixed(1)} pt at ${zb.viewRect}; all ${objs.map((o) => o.text).toList()}');
+    expect((za.style.size - zb.style.size).abs(), lessThan(.5), reason: 'same font size from the same resize');
+    await r8.close(t);
+  });
+
+  // Not reached #2: the X of a zoomed object deletes it and the saved PDF has no trace of it. Same object and pinch as
+  // the flow; when the X is off-screen (the failure), the page is dragged with one finger off the object (what a
+  // user does) until the X is on screen, then tapped.
+  testWidgets('isolated objects: the X deletes a zoomed object, the saved PDF has no trace of it', (t) async {
+    final e = await editor(t);
+    await e.addText('Keep me', const Offset(120, 300)); // an edit that stays, so the Save bar has something to save
+    final gone = await e.addText('Delete me', const Offset(300, 700));
+    r8.log('iso delete: focus scale ${scale(e.canvas()).toStringAsFixed(2)}, X at ${t.getCenter(find.byKey(const Key('object-delete')))}');
+    await r8.pinch(t, r8.onCanvas(t, gone.box.center), 40, 80, end: t.getRect(find.byType(PageEditCanvas)).center);
+    final screen = Offset.zero & t.binding.renderViews.first.size;
+    var x = t.getCenter(find.byKey(const Key('object-delete')));
+    r8.log('iso delete: pinched scale ${scale(e.canvas()).toStringAsFixed(2)}, X at $x, on screen ${screen.contains(x)}, canvas ${t.getRect(find.byType(PageEditCanvas))}');
+    await r8.shot(t, 'iso_objects_delete_pinched');
+    final canvasBox = t.getRect(find.byType(PageEditCanvas));
+    for (var i = 0; i < 4 && !canvasBox.deflate(24).contains(x); i++) {
+      // one finger on empty page near the top-left of the canvas, dragged towards the top-left: the view follows
+      final from = canvasBox.topLeft + const Offset(60, 60);
+      final by = Offset((canvasBox.center.dx - x.dx).clamp(-200.0, 200.0), (canvasBox.center.dy - x.dy).clamp(-200.0, 200.0));
+      await t.dragFrom(from, by);
+      await r8.settle(t, 600);
+      x = t.getCenter(find.byKey(const Key('object-delete')));
+      r8.log('iso delete: dragged the page by $by: X at $x, selected ${e.canvas().selectedId == gone.id}');
+    }
+    await r8.shot(t, 'iso_objects_delete_ready');
+    await t.tap(find.byKey(const Key('object-delete')));
+    await r8.settle(t, 800);
+    final left = e.canvas().history.items.whereType<TextItem>().where((i) => i.text == 'Delete me');
+    r8.log('iso delete: after the X, "Delete me" items ${left.length}');
+    expect(left, isEmpty, reason: 'the X deleted it');
+    await r8.leaveFocus(t);
+    final saved = await r8.runAndSave(t, e.a.container, find.text('Save as new PDF'));
+    final objs = (await t.runAsync(() => readTextObjects(saved.path, 0)))!;
+    r8.log('iso delete: reopened text objects ${objs.map((o) => o.text).toList()}');
+    expect(objs.any((o) => o.text.contains('Delete me')), isFalse);
+    expect(objs.any((o) => o.text.contains('Keep me')), isTrue);
+    await r8.close(t);
+  });
+}
+

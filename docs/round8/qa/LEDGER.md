@@ -37,6 +37,12 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | D7 | Device round 1, the ads steps from fresh apps (temporary `integration_test/r8_isolated_ads_test.dart` on 4463c2c, Free from the prod gate): light: interstitial after Done PASS, AI two rewarded ads + one request PASS; the slot never fills (AdSlot loads once, before consent; the app's own retries all get Google's `Incorrect native ad response` code 0), so the Files / Tools / Settings slot step stays not reached; dark: not reached (emulator exits in 3 attempts). | `evidence/D7_isolated_ads_test.txt`, `evidence/D7_isolated_ads_source.txt` |
 | D8 | Device round 1, My designs on the QA flavor, light + dark, **4463c2c**: import + letter export work, the flow's own check fails (looks for ACME outside the form XObject); the pulled PDF has the letter at 129 pt under the 90 pt band. | `evidence/D8_my_designs_qa_4463c2c.txt` |
 | D9 | Device round 1, scanner posters light + dark, **4463c2c**: whiteOnBlack, colouredDocument, penOnPage pass; fingerOnEdge fails (no finger offered; its later steps pass on their own), light_desk_preview fails (outline takes the desk: aspect 0.805), whiteOnWhite fails (aspect 1.476, tolerance 0.06). | `evidence/D9_scanner_posters_4463c2c.txt` |
+| D10 | Device round 2, light, prod debug, **90d65a1** (one build: run_r8_coverage.sh + run_r8_device.sh's notification driver verbatim): 16 flows, 15 pass; Object controls fails (the zoomed object's X out of reach). Open with passes (8665711). | `evidence/D10_light_90d65a1_test.txt`, `screens/round2/` |
+| D11 | Device round 2, dark (QA_DARK=true), **90d65a1**: the same 16 flows, the same result (15 pass, Object controls fails). | `evidence/D11_dark_90d65a1_test.txt`, `screens/round2/` |
+| D12 | Device round 2, Object controls: 7 failing runs (light reruns, a fresh emulator, bisect builds with the editor files / the ads+app files / the whole lib+android+device test of 2c16280: all fail the same way), so no commit since 2c16280 caused it; the steps it did not reach pass on their own, light + dark (temporary isolated test). | `evidence/D12_object_controls_90d65a1.txt`, `evidence/D12_isolated_objects_source.txt` |
+| D13 | Device round 2, ads, **90d65a1**: flow light + dark fail (slot: Google's `Incorrect native ad response` to every native request; interstitial check 20 s too early; AI step RewardBusy from that interstitial); on their own: interstitial and AI two ads PASS light + dark, slot never filled (Files / Tools step not reached). Emulator exited twice (ads SDK). | `evidence/D13_ads_90d65a1.txt` |
+| D14 | Device round 2, My designs on the QA flavor, **90d65a1**, light + dark: PASS. | `evidence/D14_my_designs_qa_90d65a1.txt` |
+| D15 | Device round 2, scanner posters light + dark, **90d65a1** (run_posters.sh): whiteOnBlack, colouredDocument, penOnPage, whiteOnWhite pass (whiteOnWhite aspect 1.413, fixed by ca89dd7); fingerOnEdge fails (no finger offered; its later steps pass on their own), light_desk_preview fails (aspect 0.805), both as in round 1. | `evidence/D15_scanner_posters_90d65a1.txt`, `screens/round2/poster_*` |
 
 ## Host test files (test/)
 
@@ -199,25 +205,25 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 
 | flow | light | dark | evidence |
 |---|---|---|---|
-| main tabs + Settings (round 8 screens) | 2c16280 | 2c16280 | D1 + D3 |
-| Edit PDF: native text in a Word-made PDF replaced once, style kept, reopened | 2c16280 | 2c16280 | D1 + D3 |
-| Edit PDF: Arabic native text replaced, reopened | 2c16280 | 2c16280 | D1 + D3 |
-| Sign: draw, place, Apply & save, reopened with the signature on the page | 2c16280 | 2c16280 | D1 + D3 |
-| Redact: mark a line, confirm, the saved PDF has no trace of it | 2c16280 | 2c16280 | D1 + D3 |
-| PDF → Word: Word-made PDF converted, .docx reopened | 2c16280 | 2c16280 | D1 + D3 |
-| Word → PDF: docx_text_styles converted on the phone, PDF reopened | 2c16280 | 2c16280 | D1 + D3 |
-| Excel → PDF: xlsx_invoice converted on the phone, PDF reopened | 2c16280 | 2c16280 | D1 + D3 |
-| Header & Footer: header text + default footer on every page, reopened | 2c16280 | 2c16280 | D1 + D3 |
-| Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened | 2c16280 | 2c16280 | D2 + D3 |
-| quick actions: Settings switch posts the notification, its Sign button opens Sign | 2c16280 | 2c16280 | D1 + D3 |
-| camera scan: capture, compact review, OCR off by default, saved PDF reopened | 4463c2c | 4463c2c | D5 + D6 |
-| ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset | never confirmed: fails at 4463c2c (D5) | never confirmed: fails at 4463c2c (D6) | D5 + D6 + D7: the slot never fills (app: AdSlot loads before consent; flow: its isPremium override stops consent), interstitial and AI ads pass only isolated (D7), rewarded document reset passes Batch-fix round 1: slot asks again when consent arrives, consent gathered under the flow's Pro-gate override, session clock from app start (cb12fae); AI tap waits for the sheet (4e15588): rerun. |
-| open with: a PDF from another app is imported and opened; a URI of PDF NOVA’s own provider is refused | never confirmed: fails at 4463c2c (D5) | never confirmed: fails at 4463c2c (D6) | D5 + D6: imported and own-provider URI refused, but the router's error page covers the viewer Batch-fix round 1: Flutter deep linking off (8665711): rerun. |
-| 150-page PDF: viewer, page jump, Page Numbers on every page, reopened | 4463c2c | 4463c2c | D5 + D6 |
-| Read Aloud: OCR Text on a scanned page joins the session, nothing saved | 4463c2c | 4463c2c | D5 + D6 |
-| Edit PDF: an OCR line on a scan replaced once, the rest of the scan untouched, reopened | 4463c2c | 4463c2c | D5 + D6 |
-| My designs (Pro on the QA flavor): import a PDF letterhead, make a letter on it, reopened | never confirmed: its own check fails at 4463c2c (D8) | never confirmed: its own check fails at 4463c2c (D8) | D8: the check misses text inside the form XObject; the exported PDF itself is right Batch-fix round 1: the check reads PDFium characters incl. the form XObject (4e15588): rerun. |
-| scanner_device_test: live scan, posters whiteOnBlack / colouredDocument / penOnPage / fingerOnEdge / light_desk_preview / whiteOnWhite | never confirmed: 3 of 6 posters fail at 4463c2c (D9) | never confirmed: 3 of 6 posters fail at 4463c2c (D9) | D9 (D4 before): fingerOnEdge, light_desk_preview, whiteOnWhite fail Batch-fix round 1: whiteOnWhite proportions (ca89dd7): rerun; light_desk_preview and fingerOnEdge not fixed (see device_round_1 / PROGRESS). |
+| main tabs + Settings (round 8 screens) | 90d65a1 | 90d65a1 | D10 + D11 |
+| Edit PDF: native text in a Word-made PDF replaced once, style kept, reopened | 90d65a1 | 90d65a1 | D10 + D11 |
+| Edit PDF: Arabic native text replaced, reopened | 90d65a1 | 90d65a1 | D10 + D11 |
+| Sign: draw, place, Apply & save, reopened with the signature on the page | 90d65a1 | 90d65a1 | D10 + D11 |
+| Redact: mark a line, confirm, the saved PDF has no trace of it | 90d65a1 | 90d65a1 | D10 + D11 |
+| PDF → Word: Word-made PDF converted, .docx reopened | 90d65a1 | 90d65a1 | D10 + D11 |
+| Word → PDF: docx_text_styles converted on the phone, PDF reopened | 90d65a1 | 90d65a1 | D10 + D11 |
+| Excel → PDF: xlsx_invoice converted on the phone, PDF reopened | 90d65a1 | 90d65a1 | D10 + D11 |
+| Header & Footer: header text + default footer on every page, reopened | 90d65a1 | 90d65a1 | D10 + D11 |
+| Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened | failed at 90d65a1 (REGRESSION; last pass 2c16280, D2) | failed at 90d65a1 (REGRESSION; last pass 2c16280, D3) | D10 + D11 + D12: the zoomed third object's X out of reach (focus zoom 2.5x off-centre); the 2c16280 tree fails the same way today, so no commit caused it; its later steps pass on their own |
+| quick actions: Settings switch posts the notification, its Sign button opens Sign | 90d65a1 | 90d65a1 | D10 + D11 (notification posted, Sign tapped, X removed it) |
+| camera scan: capture, compact review, OCR off by default, saved PDF reopened | 90d65a1 | 90d65a1 | D10 + D11 |
+| ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset | never confirmed: fails at 90d65a1 (D13) | never confirmed: fails at 90d65a1 (D13) | D13: slot never filled (Google answers every native request "Incorrect native ad response"), so Files / Tools not reached; interstitial (check 20 s too early, the ad is counted when closed at 36 s) and AI (RewardBusy behind that interstitial) pass on their own light + dark; rewarded document reset passes |
+| open with: a PDF from another app is imported and opened; a URI of PDF NOVA’s own provider is refused | 90d65a1 | 90d65a1 | D10 + D11 |
+| 150-page PDF: viewer, page jump, Page Numbers on every page, reopened | 90d65a1 | 90d65a1 | D10 + D11 |
+| Read Aloud: OCR Text on a scanned page joins the session, nothing saved | 90d65a1 | 90d65a1 | D10 + D11 |
+| Edit PDF: an OCR line on a scan replaced once, the rest of the scan untouched, reopened | 90d65a1 | 90d65a1 | D10 + D11 |
+| My designs (Pro on the QA flavor): import a PDF letterhead, make a letter on it, reopened | 90d65a1 | 90d65a1 | D14 |
+| scanner_device_test: live scan, posters whiteOnBlack / colouredDocument / penOnPage / fingerOnEdge / light_desk_preview / whiteOnWhite | never confirmed: fails at 90d65a1 (D15) | never confirmed: fails at 90d65a1 (D15) | D15: whiteOnBlack, colouredDocument, penOnPage, whiteOnWhite (fixed by ca89dd7: aspect 1.413) pass light + dark; fingerOnEdge (no finger offered on the emulator photo; its later steps pass on their own) and light_desk_preview (outline takes the desk: aspect 0.805) fail |
 
 Earlier-round device targets (`account_device_test`, `cloud_device_test`, `convert_acceptance_test`, `engine_test`,
 `large_pdf_test`, `mp3_bench_test`, `ocr_accuracy_test`, `ocr_edit_device_test`, `ocr_languages_test`, `perf_test`,

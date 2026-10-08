@@ -1,0 +1,278 @@
+# D13: device round 2, ads (Free, Google's test ad units), 90d65a1, prod debug. The flow alone (run_r8_coverage.sh NAME='^ads .Free' via r8_run.sh, with logcat), then its failed / not-reached steps on their own from fresh apps (temporary integration_test/r8_isolated_ads_test.dart = round 1's D7 source unchanged, run with round 1's run_iso.sh + logcat: Free from the prod flavor's own gate).
+
+## flow, light, attempt 1: the emulator process exited 28 s into the flow (adb: device offline)
+00:00 +0: loading F:/claude/paperly/integration_test/round8_device_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset
+[ads] initializing consent + Mobile Ads SDK
+[ads] slot ad failed to load (code 0)
+[ads] interstitial loaded
+00:28 +0: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset - did not complete [E]
+00:28 +0: (tearDownAll) - did not complete [E]
+00:28 +0: Some tests failed.
+  F:/claude/paperly/integration_test/round8_device_test.dart: (tearDownAll) (did not complete)
+  F:/claude/paperly/integration_test/round8_device_test.dart: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset (did not complete)
+-- logcat (native ad answers, full-screen ad starts)
+10-08 08:11:59.426 I/Ads     (15117): Received log message: <Google:HTML> Incorrect native ad response. Click actions were not properly specified
+10-08 08:11:59.455 I/Ads     (15117): Ad failed to load : 0
+
+## flow, light, attempt 2 (emulator restarted 10:12)
+00:00 +0: loading F:/claude/paperly/integration_test/round8_device_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset
+[ads] initializing consent + Mobile Ads SDK
+[ads] slot ad failed to load (code 0)
+[ads] interstitial loaded
+[ads] rewarded loaded
+[r8] ads: consent allows requests true, slot loads 2
+[r8] STEP FAILED [ads] Free: a native test ad in the reserved slot on Home (#64): Expected: exactly one matching candidate
+  Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'ad-slot'>]: []>
+[r8] NOT REACHED [ads] the same ad on Files and Tools, above the tab bar; none on Settings
+[ads] modification #1 → no interstitial for this one
+[r8] FULL-SCREEN AD: an interstitial may follow Done
+[r8] CHECK FAILED [ads] an interstitial at the first safe transition after 15 s (0)
+[ads] tool_back: no interstitial (another ad is showing)
+[r8] FULL-SCREEN AD: rewarded requested
+[r8] rewarded ad -> RewardBusy
+[r8] interstitial at a safe transition: shown
+[ads] tool_done: interstitial shown (session rule)
+[ads] interstitial loaded
+[r8] STEP FAILED [ads] free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request (#66): Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "Ad 2 / 2": []>
+[r8] FULL-SCREEN AD: rewarded requested
+[r8] rewarded ad -> RewardEarned
+[ads] rewarded shown → interstitials paused for 90s
+[ads] modification #4 → no interstitial for this one
+[r8] RESULT [ads] 3 failed check(s), 1 step(s) not reached
+  FAILED Free: a native test ad in the reserved slot on Home (#64): Expected: exactly one matching
+  FAILED an interstitial at the first safe transition after 15 s (0)
+  FAILED free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request (#66):
+Expected: exactly one matching candidate   Actual: _TextWidgetFinder:<Found 0 widgets with text "Ad
+  NOT REACHED the same ad on Files and Tools, above the tab bar; none on Settings
+05:53 +0 -1: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset [E]
+05:53 +0 -1: (tearDownAll)
+05:53 +0 -1: Some tests failed.
+-- ads.log
+ad: full-screen ad on screen
+ad: BACK after 36 s
+ad: gone after 36 s
+ad: full-screen ad on screen
+ad: BACK after 36 s
+ad: BACK after 39 s
+ad: BACK after 42 s
+ad: gone after 42 s
+-- logcat (native ad answers, full-screen ad starts)
+10-08 08:17:01.040 I/Ads     ( 4006): Received log message: <Google:HTML> Incorrect native ad response. Click actions were not properly specified
+10-08 08:17:01.141 I/Ads     ( 4006): Ad failed to load : 0
+10-08 08:18:09.052 I/ActivityTaskManager(  637): START u0 {cmp=com.pdfnova.app/com.google.android.gms.ads.AdActivity (has extras)} with LAUNCH_MULTIPLE from uid 10209 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+10-08 08:21:20.800 I/ActivityTaskManager(  637): START u0 {cmp=com.pdfnova.app/com.google.android.gms.ads.AdActivity (has extras)} with LAUNCH_MULTIPLE from uid 10209 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+
+## flow, dark
+00:00 +0: loading F:/claude/paperly/integration_test/round8_device_test.dart
+00:00 +0: (setUpAll)
+00:01 +0: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset
+[ads] initializing consent + Mobile Ads SDK
+[ads] slot ad failed to load (code 0)
+[ads] interstitial loaded
+[ads] rewarded loaded
+[r8] ads: consent allows requests true, slot loads 2
+[r8] STEP FAILED [ads] Free: a native test ad in the reserved slot on Home (#64): Expected: exactly one matching candidate
+  Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'ad-slot'>]: []>
+[r8] NOT REACHED [ads] the same ad on Files and Tools, above the tab bar; none on Settings
+[ads] modification #1 → no interstitial for this one
+[r8] FULL-SCREEN AD: an interstitial may follow Done
+[r8] CHECK FAILED [ads] an interstitial at the first safe transition after 15 s (0)
+[ads] tool_back: no interstitial (another ad is showing)
+[r8] FULL-SCREEN AD: rewarded requested
+[r8] rewarded ad -> RewardBusy
+[r8] interstitial at a safe transition: shown
+[ads] tool_done: interstitial shown (session rule)
+[ads] interstitial loaded
+[r8] STEP FAILED [ads] free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request (#66): Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "Ad 2 / 2": []>
+[r8] FULL-SCREEN AD: rewarded requested
+[r8] rewarded ad -> RewardEarned
+[ads] rewarded shown → interstitials paused for 90s
+[ads] modification #4 → no interstitial for this one
+[r8] RESULT [ads] 3 failed check(s), 1 step(s) not reached
+  FAILED Free: a native test ad in the reserved slot on Home (#64): Expected: exactly one matching
+  FAILED an interstitial at the first safe transition after 15 s (0)
+  FAILED free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request (#66):
+Expected: exactly one matching candidate   Actual: _TextWidgetFinder:<Found 0 widgets with text "Ad
+  NOT REACHED the same ad on Files and Tools, above the tab bar; none on Settings
+05:51 +0 -1: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset [E]
+05:51 +0 -1: (tearDownAll)
+05:52 +0 -1: Some tests failed.
+-- ads.log
+ad: full-screen ad on screen
+ad: BACK after 36 s
+ad: gone after 36 s
+ad: full-screen ad on screen
+ad: BACK after 36 s
+ad: BACK after 39 s
+ad: BACK after 42 s
+ad: gone after 42 s
+-- logcat (native ad answers, full-screen ad starts)
+10-08 08:47:03.310 I/Ads     (11373): Received log message: <Google:HTML> Incorrect native ad response. Click actions were not properly specified
+10-08 08:47:03.371 I/Ads     (11373): Ad failed to load : 0
+10-08 08:48:09.804 I/ActivityTaskManager(  637): START u0 {cmp=com.pdfnova.app/com.google.android.gms.ads.AdActivity (has extras)} with LAUNCH_MULTIPLE from uid 10209 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+10-08 08:51:21.592 I/ActivityTaskManager(  637): START u0 {cmp=com.pdfnova.app/com.google.android.gms.ads.AdActivity (has extras)} with LAUNCH_MULTIPLE from uid 10209 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+
+## isolated A (slot) / B (interstitial) / C (AI two ads), light
+00:00 +0: loading F:/claude/paperly/integration_test/r8_isolated_ads_test.dart
+00:00 +0: (setUpAll)
+00:01 +0: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings
+[ads] initializing consent + Mobile Ads SDK
+[r8] iso: Free by the build gate: isPremium false (override false)
+[ads] slot ad failed to load (code 0)
+[ads] interstitial loaded
+[ads] rewarded loaded
+[r8] iso slot: consent allows requests true, slot loads 2
+[r8] STEP FAILED [iso slot] Home: a Google test native ad in the 104 dp slot: Expected: exactly one matching candidate
+  Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'ad-slot'>]: []>
+[r8] NOT REACHED [iso slot] the same ad on Files and Tools, above the tab bar; none on Settings
+[r8] RESULT [iso slot] 1 failed check(s), 1 step(s) not reached
+  FAILED Home: a Google test native ad in the 104 dp slot: Expected: exactly one matching candidate
+  NOT REACHED the same ad on Files and Tools, above the tab bar; none on Settings
+01:52 +0 -1: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings [E]
+01:52 +0 -1: iso B: after 15 s a saved export uses one free document and Done shows an interstitial
+[ads] initializing consent + Mobile Ads SDK
+[r8] iso: Free by the build gate: isPremium false (override false)
+[ads] slot ad failed to load (code 0)
+[ads] interstitial loaded
+[ads] rewarded loaded
+[r8] iso interstitial: consent allows requests true
+[ads] modification #1 → no interstitial for this one
+[r8] FULL-SCREEN AD: an interstitial may follow Done
+[r8] interstitial at a safe transition: shown
+[ads] tool_done: interstitial shown (session rule)
+[ads] interstitial loaded
+[r8] RESULT [iso interstitial] 0 failed check(s), 0 step(s) not reached
+03:19 +1 -1: iso C: free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request
+[ads] initializing consent + Mobile Ads SDK
+[r8] iso: Free by the build gate: isPremium false (override false)
+[ads] slot ad failed to load (code 0)
+[ads] interstitial loaded
+[ads] rewarded loaded
+[r8] iso ai ads: Watch ad at Offset(219.7, 810.3), screen Size(411.4, 914.3)
+[r8] FULL-SCREEN AD: rewarded requested
+[r8] rewarded ad -> RewardEarned
+[ads] rewarded shown → interstitials paused for 90s
+[r8] FULL-SCREEN AD: rewarded requested
+[ads] rewarded loaded
+[r8] rewarded ad -> RewardEarned
+[ads] rewarded shown → interstitials paused for 90s
+[r8] RESULT [iso ai ads] 0 failed check(s), 0 step(s) not reached
+05:28 +2 -1: (tearDownAll)
+05:28 +2 -1: Some tests failed.
+-- ads.log
+ad: full-screen ad on screen
+ad: BACK after 36 s
+ad: gone after 36 s
+ad: full-screen ad on screen
+ad: BACK after 36 s
+ad: gone after 36 s
+ad: full-screen ad on screen
+ad: BACK after 36 s
+ad: gone after 36 s
+-- logcat (native ad answers, full-screen ad starts)
+10-08 08:26:47.313 I/Ads     ( 6266): Received log message: <Google:HTML> Incorrect native ad response. Click actions were not properly specified
+10-08 08:26:47.347 I/Ads     ( 6266): Ad failed to load : 0
+10-08 08:28:25.746 I/Ads     ( 6266): Received log message: <Google:HTML> Incorrect native ad response. Click actions were not properly specified
+10-08 08:28:25.901 I/Ads     ( 6266): Ad failed to load : 0
+10-08 08:28:47.101 I/ActivityTaskManager(  637): START u0 {cmp=com.pdfnova.app/com.google.android.gms.ads.AdActivity (has extras)} with LAUNCH_MULTIPLE from uid 10209 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+10-08 08:29:52.834 I/Ads     ( 6266): Received log message: <Google:HTML> Incorrect native ad response. Click actions were not properly specified
+10-08 08:29:52.842 I/Ads     ( 6266): Ad failed to load : 0
+10-08 08:29:55.754 I/ActivityTaskManager(  637): START u0 {cmp=com.pdfnova.app/com.google.android.gms.ads.AdActivity (has extras)} with LAUNCH_MULTIPLE from uid 10209 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+10-08 08:30:55.195 I/ActivityTaskManager(  637): START u0 {cmp=com.pdfnova.app/com.google.android.gms.ads.AdActivity (has extras)} with LAUNCH_MULTIPLE from uid 10209 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+
+## isolated A / B / C, dark, attempt 1: emulator exited during B
+00:00 +0: loading F:/claude/paperly/integration_test/r8_isolated_ads_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings
+[ads] initializing consent + Mobile Ads SDK
+[r8] iso: Free by the build gate: isPremium false (override false)
+[ads] interstitial loaded
+[ads] slot ad failed to load (code 0)
+[ads] rewarded loaded
+[r8] iso slot: consent allows requests true, slot loads 2
+[r8] STEP FAILED [iso slot] Home: a Google test native ad in the 104 dp slot: Expected: exactly one matching candidate
+  Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'ad-slot'>]: []>
+[r8] NOT REACHED [iso slot] the same ad on Files and Tools, above the tab bar; none on Settings
+[r8] RESULT [iso slot] 1 failed check(s), 1 step(s) not reached
+  FAILED Home: a Google test native ad in the 104 dp slot: Expected: exactly one matching candidate
+  NOT REACHED the same ad on Files and Tools, above the tab bar; none on Settings
+01:51 +0 -1: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings [E]
+01:51 +0 -1: iso B: after 15 s a saved export uses one free document and Done shows an interstitial
+[ads] initializing consent + Mobile Ads SDK
+[r8] iso: Free by the build gate: isPremium false (override false)
+[ads] slot ad failed to load (code 0)
+[ads] interstitial loaded
+[ads] rewarded loaded
+02:15 +0 -1: iso B: after 15 s a saved export uses one free document and Done shows an interstitial - did not complete [E]
+02:15 +0 -1: iso C: free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request - did not complete [E]
+02:15 +0 -1: (tearDownAll) - did not complete [E]
+02:15 +0 -1: Some tests failed.
+  F:/claude/paperly/integration_test/r8_isolated_ads_test.dart: (tearDownAll) (did not complete)
+  F:/claude/paperly/integration_test/r8_isolated_ads_test.dart: iso B: after 15 s a saved export uses one free document and Done shows an interstitial (did not complete)
+  F:/claude/paperly/integration_test/r8_isolated_ads_test.dart: iso C: free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request (did not complete)
+-- keep_unlocked.log
+10:57:13 asleep or locked: waking + unlocking
+adb.exe: no devices/emulators found
+-- logcat (native ad answers, full-screen ad starts)
+10-08 08:55:19.875 I/Ads     (13384): Received log message: <Google:HTML> Incorrect native ad response. Click actions were not properly specified
+10-08 08:55:19.902 I/Ads     (13384): Ad failed to load : 0
+10-08 08:56:53.901 I/Ads     (13384): Received log message: <Google:HTML> Incorrect native ad response. Click actions were not properly specified
+10-08 08:56:53.946 I/Ads     (13384): Ad failed to load : 0
+
+## isolated B / C, dark, attempt 2 (emulator restarted)
+00:00 +0: loading F:/claude/paperly/integration_test/r8_isolated_ads_test.dart
+00:00 +0: (setUpAll)
+00:01 +0: iso B: after 15 s a saved export uses one free document and Done shows an interstitial
+[ads] initializing consent + Mobile Ads SDK
+[r8] iso: Free by the build gate: isPremium false (override false)
+[ads] slot ad failed to load (code 0)
+[ads] interstitial loaded
+[ads] rewarded loaded
+[r8] iso interstitial: consent allows requests true
+[ads] modification #1 → no interstitial for this one
+[r8] FULL-SCREEN AD: an interstitial may follow Done
+[r8] interstitial at a safe transition: shown
+[ads] tool_done: interstitial shown (session rule)
+[ads] interstitial loaded
+[r8] RESULT [iso interstitial] 0 failed check(s), 0 step(s) not reached
+01:30 +1: iso C: free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request
+[ads] initializing consent + Mobile Ads SDK
+[r8] iso: Free by the build gate: isPremium false (override false)
+[ads] slot ad failed to load (code 0)
+[ads] interstitial loaded
+[ads] rewarded loaded
+[r8] iso ai ads: Watch ad at Offset(219.7, 810.3), screen Size(411.4, 914.3)
+[r8] FULL-SCREEN AD: rewarded requested
+[r8] rewarded ad -> RewardEarned
+[ads] rewarded shown → interstitials paused for 90s
+[r8] FULL-SCREEN AD: rewarded requested
+[ads] rewarded loaded
+[r8] rewarded ad -> RewardEarned
+[ads] rewarded shown → interstitials paused for 90s
+[r8] RESULT [iso ai ads] 0 failed check(s), 0 step(s) not reached
+03:50 +2: (tearDownAll)
+03:50 +2: All tests passed!
+-- ads.log
+ad: full-screen ad on screen
+ad: BACK after 36 s
+ad: gone after 36 s
+ad: full-screen ad on screen
+ad: BACK after 36 s
+ad: gone after 36 s
+ad: full-screen ad on screen
+ad: BACK after 36 s
+-- logcat (native ad answers, full-screen ad starts)
+10-08 09:01:35.879 I/Ads     ( 3999): Received log message: <Google:HTML> Incorrect native ad response. Click actions were not properly specified
+10-08 09:01:35.960 I/Ads     ( 3999): Ad failed to load : 0
+10-08 09:01:55.125 I/ActivityTaskManager(  636): START u0 {cmp=com.pdfnova.app/com.google.android.gms.ads.AdActivity (has extras)} with LAUNCH_MULTIPLE from uid 10209 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+10-08 09:02:55.565 I/Ads     ( 3999): Received log message: <Google:HTML> Incorrect native ad response. Click actions were not properly specified
+10-08 09:02:55.664 I/Ads     ( 3999): Ad failed to load : 0
+10-08 09:03:02.092 I/ActivityTaskManager(  636): START u0 {cmp=com.pdfnova.app/com.google.android.gms.ads.AdActivity (has extras)} with LAUNCH_MULTIPLE from uid 10209 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+10-08 09:04:08.701 I/ActivityTaskManager(  636): START u0 {cmp=com.pdfnova.app/com.google.android.gms.ads.AdActivity (has extras)} with LAUNCH_MULTIPLE from uid 10209 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+

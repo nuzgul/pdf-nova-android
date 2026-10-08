@@ -1,0 +1,146 @@
+# D12: device round 2, Object controls (REGRESSION vs 2c16280). Light reruns of the flow alone (run_r8_device.sh NAME='Object controls'), bisect builds (files checked out from 2c16280 into the tree for one run, then restored: git status clean after each), the flow alone on a freshly restarted emulator, and the steps the flow did not reach run on their own (temporary integration_test/r8_isolated_objects_test.dart, source in D12_isolated_objects_source.txt), light + dark.
+
+## rerun 1, light, 90d65a1, same emulator as D10
+00:00 +0: loading F:/claude/paperly/integration_test/round8_device_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened
+[r8] objects focus: viewport scale 2.50 (before the pinch 2.50), resize handle at Offset(168.3, 703.9) in Rect.fromLTRB(2.0, 109.8, 409.4, 828.3)
+[r8] objects focus: resized Rect.fromLTRB(120.0, 300.0, 177.9, 324.0) -> Rect.fromLTRB(120.0, 300.0, 237.9, 336.0), font 24.0 pt
+[r8] objects focus: moved Rect.fromLTRB(120.0, 300.0, 237.9, 336.0) -> Rect.fromLTRB(160.0, 330.0, 277.9, 366.0)
+[r8] objects pinched: viewport scale 4.95 (before the pinch 2.50), resize handle at Offset(312.9, 545.7) in Rect.fromLTRB(2.0, 109.8, 409.4, 828.3)
+[r8] objects pinched: resized Rect.fromLTRB(120.0, 520.0, 177.9, 544.0) -> Rect.fromLTRB(120.0, 520.0, 237.9, 556.0), font 24.0 pt
+[r8] objects pinched: moved Rect.fromLTRB(120.0, 520.0, 237.9, 556.0) -> Rect.fromLTRB(160.0, 550.0, 277.9, 586.0)
+[r8] objects pinched: pinch over the selected text: scale 4.95 -> 3.40, text Rect.fromLTRB(160.0, 550.0, 277.9, 586.0) -> Rect.fromLTRB(160.0, 550.0, 277.9, 586.0)
+[r8] objects: sizes after the same resize: focus zoom Size(117.9, 36.0) vs pinched Size(117.9, 36.0)
+]" derived an Offset (Offset(317.8, 945.3)) that would not hit test on the specified widget.
+Indeed, Offset(317.8, 945.3) is outside the bounds of the root of the render tree, Size(411.4, 914.3).
+Expected: empty
+  Actual: WhereIterable<TextItem>:[Instance of 'TextItem']
+00:36 +0 -1: Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened [E]
+00:36 +0 -1: (tearDownAll)
+00:36 +0 -1: Some tests failed.
+
+## bisect A, light: lib/features/pdf_editor/editor_workspace.dart + annotate_layout.dart from 2c16280 (d251fdd + 7b19fa9 undone), rest 90d65a1
+00:00 +0: loading F:/claude/paperly/integration_test/round8_device_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened
+[r8] objects focus: viewport scale 2.50 (before the pinch 2.50), resize handle at Offset(168.3, 703.9) in Rect.fromLTRB(2.0, 109.8, 409.4, 828.3)
+[r8] objects focus: resized Rect.fromLTRB(120.0, 300.0, 177.9, 324.0) -> Rect.fromLTRB(120.0, 300.0, 237.9, 336.0), font 24.0 pt
+[r8] objects focus: moved Rect.fromLTRB(120.0, 300.0, 237.9, 336.0) -> Rect.fromLTRB(160.0, 330.0, 277.9, 366.0)
+[r8] objects pinched: viewport scale 4.97 (before the pinch 2.50), resize handle at Offset(311.3, 550.7) in Rect.fromLTRB(2.0, 109.8, 409.4, 828.3)
+[r8] objects pinched: resized Rect.fromLTRB(120.0, 520.0, 177.9, 544.0) -> Rect.fromLTRB(120.0, 520.0, 237.9, 556.0), font 24.0 pt
+[r8] objects pinched: moved Rect.fromLTRB(120.0, 520.0, 237.9, 556.0) -> Rect.fromLTRB(160.0, 550.0, 277.9, 586.0)
+[r8] objects pinched: pinch over the selected text: scale 4.97 -> 3.41, text Rect.fromLTRB(160.0, 550.0, 277.9, 586.0) -> Rect.fromLTRB(160.0, 550.0, 277.9, 586.0)
+[r8] objects: sizes after the same resize: focus zoom Size(117.9, 36.0) vs pinched Size(117.9, 36.0)
+]" derived an Offset (Offset(317.8, 945.3)) that would not hit test on the specified widget.
+Indeed, Offset(317.8, 945.3) is outside the bounds of the root of the render tree, Size(411.4, 914.3).
+Expected: empty
+  Actual: WhereIterable<TextItem>:[Instance of 'TextItem']
+00:36 +0 -1: Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened [E]
+00:36 +0 -1: (tearDownAll)
+00:36 +0 -1: Some tests failed.
+
+## bisect B, light: lib/app/app.dart + lib/core/ads/consent_service.dart + lib/features/ads/ad_slot.dart from 2c16280 (cb12fae undone)
+00:00 +0: loading F:/claude/paperly/integration_test/round8_device_test.dart
+00:00 +0: (setUpAll)
+00:01 +0: Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened
+[r8] objects focus: viewport scale 2.50 (before the pinch 2.50), resize handle at Offset(168.3, 703.9) in Rect.fromLTRB(2.0, 109.8, 409.4, 828.3)
+[r8] objects focus: resized Rect.fromLTRB(120.0, 300.0, 177.9, 324.0) -> Rect.fromLTRB(120.0, 300.0, 237.9, 336.0), font 24.0 pt
+[r8] objects focus: moved Rect.fromLTRB(120.0, 300.0, 237.9, 336.0) -> Rect.fromLTRB(160.0, 330.0, 277.9, 366.0)
+[r8] objects pinched: viewport scale 4.95 (before the pinch 2.50), resize handle at Offset(313.0, 545.7) in Rect.fromLTRB(2.0, 109.8, 409.4, 828.3)
+[r8] objects pinched: resized Rect.fromLTRB(120.0, 520.0, 177.9, 544.0) -> Rect.fromLTRB(120.0, 520.0, 237.9, 556.0), font 24.0 pt
+[r8] objects pinched: moved Rect.fromLTRB(120.0, 520.0, 237.9, 556.0) -> Rect.fromLTRB(160.0, 550.0, 277.9, 586.0)
+[r8] objects pinched: pinch over the selected text: scale 4.95 -> 3.40, text Rect.fromLTRB(160.0, 550.0, 277.9, 586.0) -> Rect.fromLTRB(160.0, 550.0, 277.9, 586.0)
+[r8] objects: sizes after the same resize: focus zoom Size(117.9, 36.0) vs pinched Size(117.9, 36.0)
+]" derived an Offset (Offset(310.8, 865.1)) that would not hit test on the specified widget.
+Expected: empty
+  Actual: WhereIterable<TextItem>:[Instance of 'TextItem']
+00:36 +0 -1: Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened [E]
+00:36 +0 -1: (tearDownAll)
+00:36 +0 -1: Some tests failed.
+
+## bisect C, light: lib/ + android/ + integration_test/round8_device_test.dart all from 2c16280 (the tree that passed D2 / D3)
+00:00 +0: loading F:/claude/paperly/integration_test/round8_device_test.dart
+00:00 +0: (setUpAll)
+00:01 +0: Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened
+[r8] objects focus: viewport scale 2.50 (before the pinch 2.50), resize handle at Offset(168.3, 703.9) in Rect.fromLTRB(2.0, 109.8, 409.4, 828.3)
+[r8] objects focus: resized Rect.fromLTRB(120.0, 300.0, 177.9, 324.0) -> Rect.fromLTRB(120.0, 300.0, 237.9, 336.0), font 24.0 pt
+[r8] objects focus: moved Rect.fromLTRB(120.0, 300.0, 237.9, 336.0) -> Rect.fromLTRB(160.0, 330.0, 277.9, 366.0)
+[r8] objects pinched: viewport scale 3.56 (before the pinch 2.01), resize handle at Offset(291.3, 496.3) in Rect.fromLTRB(2.0, 109.8, 409.4, 828.3)
+[r8] objects pinched: resized Rect.fromLTRB(120.0, 520.0, 177.9, 544.0) -> Rect.fromLTRB(120.0, 520.0, 237.9, 556.0), font 24.0 pt
+[r8] objects pinched: moved Rect.fromLTRB(120.0, 520.0, 237.9, 556.0) -> Rect.fromLTRB(160.0, 550.0, 277.9, 586.0)
+[r8] objects pinched: pinch over the selected text: scale 3.56 -> 2.44, text Rect.fromLTRB(160.0, 550.0, 277.9, 586.0) -> Rect.fromLTRB(160.0, 550.0, 277.9, 586.0)
+[r8] objects: sizes after the same resize: focus zoom Size(117.9, 36.0) vs pinched Size(117.9, 36.0)
+]" derived an Offset (Offset(314.4, 905.8)) that would not hit test on the specified widget.
+Expected: empty
+  Actual: WhereIterable<TextItem>:[Instance of 'TextItem']
+00:40 +0 -1: Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened [E]
+00:40 +0 -1: (tearDownAll)
+00:40 +0 -1: Some tests failed.
+
+## rerun 2, light, 90d65a1, emulator restarted 10:12 (fresh)
+00:00 +0: loading F:/claude/paperly/integration_test/round8_device_test.dart
+00:00 +0: (setUpAll)
+00:01 +0: Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened
+[r8] objects focus: viewport scale 2.01 (before the pinch 2.01), resize handle at Offset(257.5, 524.8) in Rect.fromLTRB(2.0, 109.8, 409.4, 828.3)
+[r8] objects focus: resized Rect.fromLTRB(120.0, 300.0, 177.9, 324.0) -> Rect.fromLTRB(120.0, 300.0, 237.9, 336.0), font 24.0 pt
+[r8] objects focus: moved Rect.fromLTRB(120.0, 300.0, 237.9, 336.0) -> Rect.fromLTRB(160.0, 330.0, 277.9, 366.0)
+[r8] objects pinched: viewport scale 4.97 (before the pinch 2.50), resize handle at Offset(311.3, 550.7) in Rect.fromLTRB(2.0, 109.8, 409.4, 828.3)
+[r8] objects pinched: resized Rect.fromLTRB(120.0, 520.0, 177.9, 544.0) -> Rect.fromLTRB(120.0, 520.0, 237.9, 556.0), font 24.0 pt
+[r8] objects pinched: moved Rect.fromLTRB(120.0, 520.0, 237.9, 556.0) -> Rect.fromLTRB(160.0, 550.0, 277.9, 586.0)
+[r8] objects pinched: pinch over the selected text: scale 4.97 -> 3.41, text Rect.fromLTRB(160.0, 550.0, 277.9, 586.0) -> Rect.fromLTRB(160.0, 550.0, 277.9, 586.0)
+[r8] objects: sizes after the same resize: focus zoom Size(117.9, 36.0) vs pinched Size(117.9, 36.0)
+]" derived an Offset (Offset(317.8, 945.3)) that would not hit test on the specified widget.
+Indeed, Offset(317.8, 945.3) is outside the bounds of the root of the render tree, Size(411.4, 914.3).
+Expected: empty
+  Actual: WhereIterable<TextItem>:[Instance of 'TextItem']
+00:40 +0 -1: Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened [E]
+00:40 +0 -1: (tearDownAll)
+00:41 +0 -1: Some tests failed.
+
+## isolated, light, first version (test 2 had no other edit, so after the X there was nothing to save: a test-setup slip, rerun below)
+00:00 +0: loading F:/claude/paperly/integration_test/r8_isolated_objects_test.dart
+00:00 +0: isolated objects: saved and reopened, the same font size from the same resize at both zoom levels
+[r8] iso objects focus: scale 2.50
+[r8] iso objects: Zoom A resized Rect.fromLTRB(120.0, 300.0, 177.9, 324.0) -> Rect.fromLTRB(120.0, 300.0, 237.9, 336.0), 24.0 pt
+[r8] iso objects pinched: scale 4.97
+[r8] iso objects: Zoom B resized Rect.fromLTRB(120.0, 520.0, 177.9, 544.0) -> Rect.fromLTRB(120.0, 520.0, 237.9, 556.0), 24.0 pt
+[r8] iso objects reopened: "Zoom A" 24.0 pt at Rect.fromLTRB(121.4, 303.9, 207.5, 321.9); "Zoom B" 24.0 pt at Rect.fromLTRB(121.4, 523.9, 205.9, 541.9); all [Object , controls , page, Zoom A, Zoom B]
+00:29 +1: isolated objects: the X deletes a zoomed object, the saved PDF has no trace of it
+[r8] iso delete: focus scale 2.50, X at Offset(310.8, 864.5)
+[r8] iso delete: pinched scale 2.50, X at Offset(310.8, 864.5), on screen true, canvas Rect.fromLTRB(2.0, 109.8, 409.4, 828.3)
+[r8] iso delete: dragged the page by Offset(-105.1, -200.0): X at Offset(216.2, 684.5), selected true
+[r8] iso delete: after the X, "Delete me" items 0
+Bad state: No element
+00:47 +1 -1: isolated objects: the X deletes a zoomed object, the saved PDF has no trace of it [E]
+00:47 +1 -1: (tearDownAll)
+00:47 +1 -1: Some tests failed.
+
+## isolated test 2 again, light, with an edit that stays ('Keep me')
+00:00 +0: loading F:/claude/paperly/integration_test/r8_isolated_objects_test.dart
+00:00 +0: isolated objects: the X deletes a zoomed object, the saved PDF has no trace of it
+[r8] iso delete: focus scale 2.50, X at Offset(310.8, 864.3)
+[r8] iso delete: pinched scale 2.50, X at Offset(310.8, 864.3), on screen true, canvas Rect.fromLTRB(2.0, 109.8, 409.4, 828.3)
+[r8] iso delete: dragged the page by Offset(-105.0, -200.0): X at Offset(216.2, 684.3), selected true
+[r8] iso delete: after the X, "Delete me" items 0
+[r8] iso delete: reopened text objects [Object , controls , page, Keep me]
+00:28 +1: (tearDownAll)
+00:29 +1: All tests passed!
+
+## isolated, dark, both tests
+00:00 +0: loading F:/claude/paperly/integration_test/r8_isolated_objects_test.dart
+00:00 +0: isolated objects: saved and reopened, the same font size from the same resize at both zoom levels
+[r8] iso objects focus: scale 2.01
+[r8] iso objects: Zoom A resized Rect.fromLTRB(120.0, 300.0, 177.9, 324.0) -> Rect.fromLTRB(120.0, 300.0, 237.9, 336.0), 24.0 pt
+[r8] iso objects pinched: scale 4.97
+[r8] iso objects: Zoom B resized Rect.fromLTRB(120.0, 520.0, 177.9, 544.0) -> Rect.fromLTRB(120.0, 520.0, 237.9, 556.0), 24.0 pt
+[r8] iso objects reopened: "Zoom A" 24.0 pt at Rect.fromLTRB(121.4, 303.9, 207.5, 321.9); "Zoom B" 24.0 pt at Rect.fromLTRB(121.4, 523.9, 205.9, 541.9); all [Object , controls , page, Zoom A, Zoom B]
+00:28 +1: isolated objects: the X deletes a zoomed object, the saved PDF has no trace of it
+[r8] iso delete: focus scale 2.50, X at Offset(310.8, 864.5)
+[r8] iso delete: pinched scale 2.50, X at Offset(310.8, 864.5), on screen true, canvas Rect.fromLTRB(2.0, 109.8, 409.4, 828.3)
+[r8] iso delete: dragged the page by Offset(-105.1, -200.0): X at Offset(216.2, 684.5), selected true
+[r8] iso delete: after the X, "Delete me" items 0
+[r8] iso delete: reopened text objects [Object , controls , page, Keep me]
+00:48 +2: (tearDownAll)
+00:48 +2: All tests passed!
+

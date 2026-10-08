@@ -1,0 +1,203 @@
+# D15: device round 2, scanner_device_test with the emulator posters (docs/round6/scratch/scan/run_posters.sh, P = round 1's poster set, OBJECT_penOnPage=pen OBJECT_fingerOnEdge=finger; dark: DEFINES=--dart-define=QA_DARK=true), tested commit 90d65a1. Each poster restarts the emulator with it in front of the camera (tool/emu_scan.sh, ZOOM 0.8).
+
+## light
+=== whiteOnBlack (content latin) 11:14:08
+test exit 0
+  [scan-dev] live quad Quad((0.167, 0.210) (0.780, 0.170) (0.767, 0.730) (0.295, 0.755)) raw Quad((0.167, 0.210) (0.780, 0.170) (0.767, 0.730) (0.295, 0.755)) confidence 0.996 stable true
+  [scan-dev] AUTO-CAPTURE fired ≈ 7.7 s after the first analysed frame
+  [scan-dev] crop quad Quad((0.169, 0.207) (0.775, 0.172) (0.762, 0.732) (0.287, 0.754)) autoDetected true
+  [scan-dev] QUALITY on the view copy: issues [] objects [] (outline [0.16888746642155272, 0.2068167619585416, 0.7749469781681227, 0.171606185614375, 0.761940085299919, 0.7323247430167017, 0.2869807350651688, 0.7537775200348814], bend false)
+  [scan-dev] QUALITY on the photo copy: issues [] objects [] (outline [0.16888746642155272, 0.2068167619585416, 0.7749469781681227, 0.171606185614375, 0.761940085299919, 0.7323247430167017, 0.2869807350651688, 0.7537775200348814], bend false)
+  [scan-dev] OBJECTS none reported
+  [scan-dev] processed page 583×824 in 541 ms with Quad((0.169, 0.207) (0.775, 0.172) (0.762, 0.732) (0.287, 0.754)) filter ScanFilter.document → /data/user/0/com.pdfnova.app/code_cache/qa/scan_out.jpg
+  [scan-dev] READABILITY latin: 91.6 % of 119 words read back (mlkit-latin, 2793 ms); the unprocessed photo: 89.1 %
+  [scan-dev] Save scan: OCR switch off by default
+  [scan-dev] SAVED Scan 2026-10-08 09.18.pdf 64045 B in 2021 ms: 1 page 210×297 pt, aspect 1.413 (A4 1.414), text layer 0 chars, source scan
+  01:06 +1: All tests passed!
+=== colouredDocument (content coloured) 11:19:01
+test exit 0
+  [scan-dev] live quad Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) raw Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) confidence 0.242 stable false
+  [scan-dev] NO AUTO-CAPTURE within 15 s of frames
+  [scan-dev] crop quad Quad((0.154, 0.209) (0.775, 0.160) (0.762, 0.720) (0.298, 0.746)) autoDetected true
+  [scan-dev] QUALITY on the view copy: issues [] objects [] (outline [0.15432941044520881, 0.20868720540624477, 0.7746033920770664, 0.15979213853528526, 0.7617629927565774, 0.7201474348907526, 0.29775813236296084, 0.7457319028265321], bend false)
+  [scan-dev] QUALITY on the photo copy: issues [] objects [] (outline [0.15432941044520881, 0.20868720540624477, 0.7746033920770664, 0.15979213853528526, 0.7617629927565774, 0.7201474348907526, 0.29775813236296084, 0.7457319028265321], bend false)
+  [scan-dev] OBJECTS none reported
+  [scan-dev] processed page 598×846 in 661 ms with Quad((0.154, 0.209) (0.775, 0.160) (0.762, 0.720) (0.298, 0.746)) filter ScanFilter.document → /data/user/0/com.pdfnova.app/code_cache/qa/scan_out.jpg
+  [scan-dev] READABILITY coloured: 27.9 % of 129 words read back (mlkit-latin, 2921 ms); the unprocessed photo: 25.6 %
+  [scan-dev] Save scan: OCR switch off by default
+  [scan-dev] SAVED Scan 2026-10-08 09.24.pdf 65242 B in 2073 ms: 1 page 215×305 pt, aspect 1.415 (A4 1.414), text layer 0 chars, source scan
+  01:28 +1: All tests passed!
+=== penOnPage (content form) 11:24:15
+test exit 0
+  [scan-dev] live quad Quad((0.192, 0.197) (0.785, 0.182) (0.759, 0.746) (0.270, 0.759)) raw Quad((0.192, 0.197) (0.785, 0.182) (0.759, 0.746) (0.270, 0.759)) confidence 0.996 stable true
+  [scan-dev] AUTO-CAPTURE fired ≈ 10.0 s after the first analysed frame
+  [scan-dev] crop quad Quad((0.191, 0.202) (0.781, 0.185) (0.755, 0.745) (0.269, 0.757)) autoDetected true
+  [scan-dev] QUALITY on the view copy: issues [] objects [pen] (outline [0.19065346774190609, 0.20162759992995138, 0.78117117977792, 0.18494810554629584, 0.7546620910791221, 0.7454385041155454, 0.2694999462351997, 0.7567680000044636], bend false)
+  [scan-dev] QUALITY on the photo copy: issues [] objects [pen] (outline [0.19065346774190609, 0.20162759992995138, 0.78117117977792, 0.18494810554629584, 0.7546620910791221, 0.7454385041155454, 0.2694999462351997, 0.7567680000044636], bend false)
+  [scan-dev] OBJECTS Pen over the page | Remove
+  [scan-dev] OBJECTS removed: Pen removed | Undo
+  [scan-dev] processed page 567×801 in 793 ms with Quad((0.191, 0.202) (0.781, 0.185) (0.755, 0.745) (0.269, 0.757)) filter ScanFilter.document → /data/user/0/com.pdfnova.app/code_cache/qa/scan_out.jpg
+  [scan-dev] READABILITY form: 13.3 % of 45 words read back (mlkit-latin, 2307 ms); the unprocessed photo: 8.9 %
+  [scan-dev] Save scan: OCR switch off by default
+  [scan-dev] SAVED Scan 2026-10-08 09.29.pdf 41587 B in 3122 ms: 1 page 204×288 pt, aspect 1.413 (A4 1.414), text layer 0 chars, source scan
+  01:00 +1: All tests passed!
+=== fingerOnEdge (content latin) 11:29:18
+test exit 1
+  [scan-dev] live quad Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) raw Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) confidence 0.737 stable true
+  [scan-dev] AUTO-CAPTURE fired ≈ 7.0 s after the first analysed frame
+  [scan-dev] crop quad Quad((0.230, 0.185) (0.810, 0.209) (0.727, 0.766) (0.234, 0.748)) autoDetected true
+  [scan-dev] QUALITY on the view copy: issues [] objects [] (outline [0.2303405536479485, 0.18450881405521705, 0.8100942606682262, 0.20907017684477822, 0.7269420350171883, 0.7655903275821123, 0.2344194819460108, 0.7480250303303276], bend false)
+  [scan-dev] QUALITY on the photo copy: issues [] objects [] (outline [0.2303405536479485, 0.18450881405521705, 0.8100942606682262, 0.20907017684477822, 0.7269420350171883, 0.7655903275821123, 0.2344194819460108, 0.7480250303303276], bend false)
+  [scan-dev] OBJECTS none reported
+  01:27 +0 -1: live scan: detect, capture, crop, review, process [E]
+  01:28 +0 -1: Some tests failed.
+=== light_desk_preview (content none) 11:34:23
+test exit 1
+  [scan-dev] live quad Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) raw Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) confidence 0.152 stable false
+  [scan-dev] NO AUTO-CAPTURE within 15 s of frames
+  [scan-dev] crop quad Quad((0.109, 0.267) (0.888, 0.195) (0.906, 0.680) (0.105, 0.741)) autoDetected true
+  [scan-dev] QUALITY on the view copy: issues [border] objects [] (outline [0.108544567382365, 0.26706950421785375, 0.8879706854664764, 0.1952933839689439, 0.9061025228206383, 0.6800567818019894, 0.1046003606112125, 0.7412688190560953], bend false)
+  [scan-dev] QUALITY on the photo copy: issues [border] objects [] (outline [0.108544567382365, 0.26706950421785375, 0.8879706854664764, 0.1952933839689439, 0.9061025228206383, 0.6800567818019894, 0.1046003606112125, 0.7412688190560953], bend false)
+  [scan-dev] OBJECTS none reported
+  [scan-dev] processed page 773×622 in 931 ms with Quad((0.109, 0.267) (0.888, 0.195) (0.906, 0.680) (0.105, 0.741)) filter ScanFilter.document → /data/user/0/com.pdfnova.app/code_cache/qa/scan_out.jpg
+  [scan-dev] Save scan: OCR switch off by default
+  [scan-dev] SAVED Scan 2026-10-08 09.39.pdf 79806 B in 2701 ms: 1 page 278×224 pt, aspect 0.805 (A4 1.414), text layer 0 chars, source scan
+  01:13 +0 -1: live scan: detect, capture, crop, review, process [E]
+  01:14 +0 -1: Some tests failed.
+=== whiteOnWhite (content latin) 11:39:29
+test exit 0
+  [scan-dev] live quad Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) raw Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) confidence 0.658 stable false
+  [scan-dev] NO AUTO-CAPTURE within 15 s of frames
+  [scan-dev] crop quad Quad((0.197, 0.137) (0.861, 0.177) (0.699, 0.705) (0.254, 0.687)) autoDetected true
+  [scan-dev] QUALITY on the view copy: issues [] objects [] (outline [0.19664524362333888, 0.13697168790336636, 0.860660980701689, 0.1769061276661634, 0.6991119900937925, 0.7051881563942786, 0.2535249443973225, 0.6872018890812657], bend false)
+  [scan-dev] QUALITY on the photo copy: issues [] objects [] (outline [0.19664524362333888, 0.13697168790336636, 0.860660980701689, 0.1769061276661634, 0.6991119900937925, 0.7051881563942786, 0.2535249443973225, 0.6872018890812657], bend false)
+  [scan-dev] OBJECTS none reported
+  [scan-dev] processed page 639×903 in 530 ms with Quad((0.197, 0.137) (0.861, 0.177) (0.699, 0.705) (0.254, 0.687)) filter ScanFilter.document → /data/user/0/com.pdfnova.app/code_cache/qa/scan_out.jpg
+  [scan-dev] READABILITY latin: 1.7 % of 119 words read back (mlkit-latin, 1630 ms); the unprocessed photo: 2.5 %
+  [scan-dev] Save scan: OCR switch off by default
+  [scan-dev] SAVED Scan 2026-10-08 09.44.pdf 48736 B in 2620 ms: 1 page 230×325 pt, aspect 1.413 (A4 1.414), text layer 0 chars, source scan
+  01:16 +1: All tests passed!
+
+## dark
+=== whiteOnBlack (content latin) 11:44:52
+test exit 0
+  [scan-dev] live quad Quad((0.167, 0.210) (0.780, 0.170) (0.767, 0.730) (0.295, 0.755)) raw Quad((0.167, 0.210) (0.780, 0.170) (0.767, 0.730) (0.295, 0.755)) confidence 0.996 stable true
+  [scan-dev] AUTO-CAPTURE fired ≈ 8.9 s after the first analysed frame
+  [scan-dev] crop quad Quad((0.169, 0.207) (0.775, 0.172) (0.762, 0.732) (0.287, 0.754)) autoDetected true
+  [scan-dev] QUALITY on the view copy: issues [] objects [] (outline [0.16888746642155272, 0.2068167619585416, 0.7749469781681227, 0.171606185614375, 0.761940085299919, 0.7323247430167017, 0.2869807350651688, 0.7537775200348814], bend false)
+  [scan-dev] QUALITY on the photo copy: issues [] objects [] (outline [0.16888746642155272, 0.2068167619585416, 0.7749469781681227, 0.171606185614375, 0.761940085299919, 0.7323247430167017, 0.2869807350651688, 0.7537775200348814], bend false)
+  [scan-dev] OBJECTS none reported
+  [scan-dev] processed page 583×824 in 559 ms with Quad((0.169, 0.207) (0.775, 0.172) (0.762, 0.732) (0.287, 0.754)) filter ScanFilter.document → /data/user/0/com.pdfnova.app/code_cache/qa/scan_out.jpg
+  [scan-dev] READABILITY latin: 91.6 % of 119 words read back (mlkit-latin, 3104 ms); the unprocessed photo: 89.1 %
+  [scan-dev] Save scan: OCR switch off by default
+  [scan-dev] SAVED Scan 2026-10-08 09.50.pdf 64045 B in 2855 ms: 1 page 210×297 pt, aspect 1.413 (A4 1.414), text layer 0 chars, source scan
+  01:11 +1: All tests passed!
+=== colouredDocument (content coloured) 11:50:10
+test exit 0
+  [scan-dev] live quad Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) raw Quad((0.171, 0.279) (0.793, 0.270) (0.762, 0.721) (0.303, 0.745)) confidence 0.242 stable false
+  [scan-dev] NO AUTO-CAPTURE within 15 s of frames
+  [scan-dev] crop quad Quad((0.154, 0.209) (0.775, 0.160) (0.762, 0.720) (0.298, 0.746)) autoDetected true
+  [scan-dev] QUALITY on the view copy: issues [] objects [] (outline [0.15432941044520881, 0.20868720540624477, 0.7746033920770664, 0.15979213853528526, 0.7617629927565774, 0.7201474348907526, 0.29775813236296084, 0.7457319028265321], bend false)
+  [scan-dev] QUALITY on the photo copy: issues [] objects [] (outline [0.15432941044520881, 0.20868720540624477, 0.7746033920770664, 0.15979213853528526, 0.7617629927565774, 0.7201474348907526, 0.29775813236296084, 0.7457319028265321], bend false)
+  [scan-dev] OBJECTS none reported
+  [scan-dev] processed page 598×846 in 702 ms with Quad((0.154, 0.209) (0.775, 0.160) (0.762, 0.720) (0.298, 0.746)) filter ScanFilter.document → /data/user/0/com.pdfnova.app/code_cache/qa/scan_out.jpg
+  [scan-dev] READABILITY coloured: 27.9 % of 129 words read back (mlkit-latin, 2846 ms); the unprocessed photo: 25.6 %
+  [scan-dev] Save scan: OCR switch off by default
+  [scan-dev] SAVED Scan 2026-10-08 09.55.pdf 65242 B in 2599 ms: 1 page 215×305 pt, aspect 1.415 (A4 1.414), text layer 0 chars, source scan
+  01:23 +1: All tests passed!
+=== penOnPage (content form) 11:55:21
+test exit 0
+  [scan-dev] live quad Quad((0.192, 0.197) (0.785, 0.182) (0.759, 0.746) (0.270, 0.759)) raw Quad((0.192, 0.197) (0.785, 0.182) (0.759, 0.746) (0.270, 0.759)) confidence 0.996 stable true
+  [scan-dev] AUTO-CAPTURE fired ≈ 9.4 s after the first analysed frame
+  [scan-dev] crop quad Quad((0.191, 0.202) (0.781, 0.185) (0.755, 0.745) (0.269, 0.757)) autoDetected true
+  [scan-dev] QUALITY on the view copy: issues [] objects [pen] (outline [0.19065346774190609, 0.20162759992995138, 0.78117117977792, 0.18494810554629584, 0.7546620910791221, 0.7454385041155454, 0.2694999462351997, 0.7567680000044636], bend false)
+  [scan-dev] QUALITY on the photo copy: issues [] objects [pen] (outline [0.19065346774190609, 0.20162759992995138, 0.78117117977792, 0.18494810554629584, 0.7546620910791221, 0.7454385041155454, 0.2694999462351997, 0.7567680000044636], bend false)
+  [scan-dev] OBJECTS Pen over the page | Remove
+  [scan-dev] OBJECTS removed: Pen removed | Undo
+  [scan-dev] processed page 567×801 in 746 ms with Quad((0.191, 0.202) (0.781, 0.185) (0.755, 0.745) (0.269, 0.757)) filter ScanFilter.document → /data/user/0/com.pdfnova.app/code_cache/qa/scan_out.jpg
+  [scan-dev] READABILITY form: 13.3 % of 45 words read back (mlkit-latin, 2073 ms); the unprocessed photo: 8.9 %
+  [scan-dev] Save scan: OCR switch off by default
+  [scan-dev] SAVED Scan 2026-10-08 09.59.pdf 41587 B in 3134 ms: 1 page 204×288 pt, aspect 1.413 (A4 1.414), text layer 0 chars, source scan
+  01:01 +1: All tests passed!
+=== fingerOnEdge (content latin) 12:00:11
+test exit 1
+  [scan-dev] live quad Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) raw Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) confidence 0.737 stable true
+  [scan-dev] AUTO-CAPTURE fired ≈ 8.3 s after the first analysed frame
+  [scan-dev] crop quad Quad((0.230, 0.185) (0.810, 0.209) (0.727, 0.766) (0.234, 0.748)) autoDetected true
+  [scan-dev] QUALITY on the view copy: issues [] objects [] (outline [0.2303405536479485, 0.18450881405521705, 0.8100942606682262, 0.20907017684477822, 0.7269420350171883, 0.7655903275821123, 0.2344194819460108, 0.7480250303303276], bend false)
+  [scan-dev] QUALITY on the photo copy: issues [] objects [] (outline [0.2303405536479485, 0.18450881405521705, 0.8100942606682262, 0.20907017684477822, 0.7269420350171883, 0.7655903275821123, 0.2344194819460108, 0.7480250303303276], bend false)
+  [scan-dev] OBJECTS none reported
+  01:26 +0 -1: live scan: detect, capture, crop, review, process [E]
+  01:27 +0 -1: Some tests failed.
+=== light_desk_preview (content none) 12:05:28
+test exit 1
+  [scan-dev] live quad Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) raw Quad((0.106, 0.267) (0.795, 0.203) (0.796, 0.686) (0.106, 0.741)) confidence 0.152 stable false
+  [scan-dev] NO AUTO-CAPTURE within 15 s of frames
+  [scan-dev] crop quad Quad((0.109, 0.267) (0.888, 0.195) (0.906, 0.680) (0.105, 0.741)) autoDetected true
+  [scan-dev] QUALITY on the view copy: issues [border] objects [] (outline [0.108544567382365, 0.26706950421785375, 0.8879706854664764, 0.1952933839689439, 0.9061025228206383, 0.6800567818019894, 0.1046003606112125, 0.7412688190560953], bend false)
+  [scan-dev] QUALITY on the photo copy: issues [border] objects [] (outline [0.108544567382365, 0.26706950421785375, 0.8879706854664764, 0.1952933839689439, 0.9061025228206383, 0.6800567818019894, 0.1046003606112125, 0.7412688190560953], bend false)
+  [scan-dev] OBJECTS none reported
+  [scan-dev] processed page 773×622 in 910 ms with Quad((0.109, 0.267) (0.888, 0.195) (0.906, 0.680) (0.105, 0.741)) filter ScanFilter.document → /data/user/0/com.pdfnova.app/code_cache/qa/scan_out.jpg
+  [scan-dev] Save scan: OCR switch off by default
+  [scan-dev] SAVED Scan 2026-10-08 10.10.pdf 79806 B in 2689 ms: 1 page 278×224 pt, aspect 0.805 (A4 1.414), text layer 0 chars, source scan
+  01:15 +0 -1: live scan: detect, capture, crop, review, process [E]
+  01:16 +0 -1: Some tests failed.
+=== whiteOnWhite (content latin) 12:10:34
+test exit 0
+  [scan-dev] live quad Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) raw Quad((0.194, 0.133) (0.862, 0.177) (0.700, 0.705) (0.258, 0.688)) confidence 0.658 stable false
+  [scan-dev] NO AUTO-CAPTURE within 15 s of frames
+  [scan-dev] crop quad Quad((0.197, 0.137) (0.861, 0.177) (0.699, 0.705) (0.254, 0.687)) autoDetected true
+  [scan-dev] QUALITY on the view copy: issues [] objects [] (outline [0.19664524362333888, 0.13697168790336636, 0.860660980701689, 0.1769061276661634, 0.6991119900937925, 0.7051881563942786, 0.2535249443973225, 0.6872018890812657], bend false)
+  [scan-dev] QUALITY on the photo copy: issues [] objects [] (outline [0.19664524362333888, 0.13697168790336636, 0.860660980701689, 0.1769061276661634, 0.6991119900937925, 0.7051881563942786, 0.2535249443973225, 0.6872018890812657], bend false)
+  [scan-dev] OBJECTS none reported
+  [scan-dev] processed page 639×903 in 628 ms with Quad((0.197, 0.137) (0.861, 0.177) (0.699, 0.705) (0.254, 0.687)) filter ScanFilter.document → /data/user/0/com.pdfnova.app/code_cache/qa/scan_out.jpg
+  [scan-dev] READABILITY latin: 1.7 % of 119 words read back (mlkit-latin, 1670 ms); the unprocessed photo: 2.5 %
+  [scan-dev] Save scan: OCR switch off by default
+  [scan-dev] SAVED Scan 2026-10-08 10.15.pdf 48736 B in 2548 ms: 1 page 230×325 pt, aspect 1.413 (A4 1.414), text layer 0 chars, source scan
+  01:15 +1: All tests passed!
+
+## fingerOnEdge, the steps after the finger offer on their own (no SCAN_OBJECT): light, then dark
+=== fingerOnEdge (content latin) 12:15:23
+test exit 0
+  [scan-dev] live quad Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) raw Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) confidence 0.737 stable true
+  [scan-dev] AUTO-CAPTURE fired ≈ 10.7 s after the first analysed frame
+  [scan-dev] crop quad Quad((0.230, 0.185) (0.810, 0.209) (0.727, 0.766) (0.234, 0.748)) autoDetected true
+  [scan-dev] QUALITY on the view copy: issues [] objects [] (outline [0.2303405536479485, 0.18450881405521705, 0.8100942606682262, 0.20907017684477822, 0.7269420350171883, 0.7655903275821123, 0.2344194819460108, 0.7480250303303276], bend false)
+  [scan-dev] QUALITY on the photo copy: issues [] objects [] (outline [0.2303405536479485, 0.18450881405521705, 0.8100942606682262, 0.20907017684477822, 0.7269420350171883, 0.7655903275821123, 0.2344194819460108, 0.7480250303303276], bend false)
+  [scan-dev] OBJECTS none reported
+  [scan-dev] processed page 557×788 in 548 ms with Quad((0.230, 0.185) (0.810, 0.209) (0.727, 0.766) (0.234, 0.748)) filter ScanFilter.document → /data/user/0/com.pdfnova.app/code_cache/qa/scan_out.jpg
+  [scan-dev] READABILITY latin: 66.4 % of 119 words read back (mlkit-latin, 2558 ms); the unprocessed photo: 66.4 %
+  [scan-dev] Save scan: OCR switch off by default
+  [scan-dev] SAVED Scan 2026-10-08 10.20.pdf 50125 B in 2786 ms: 1 page 201×284 pt, aspect 1.415 (A4 1.414), text layer 0 chars, source scan
+  01:10 +1: All tests passed!
+=== fingerOnEdge (content latin) 12:20:25
+test exit 0
+  [scan-dev] live quad Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) raw Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) confidence 0.737 stable true
+  [scan-dev] AUTO-CAPTURE fired ≈ 8.9 s after the first analysed frame
+  [scan-dev] crop quad Quad((0.230, 0.185) (0.810, 0.209) (0.727, 0.766) (0.234, 0.748)) autoDetected true
+  [scan-dev] QUALITY on the view copy: issues [] objects [] (outline [0.2303405536479485, 0.18450881405521705, 0.8100942606682262, 0.20907017684477822, 0.7269420350171883, 0.7655903275821123, 0.2344194819460108, 0.7480250303303276], bend false)
+  [scan-dev] QUALITY on the photo copy: issues [] objects [] (outline [0.2303405536479485, 0.18450881405521705, 0.8100942606682262, 0.20907017684477822, 0.7269420350171883, 0.7655903275821123, 0.2344194819460108, 0.7480250303303276], bend false)
+  [scan-dev] OBJECTS none reported
+  [scan-dev] processed page 557×788 in 499 ms with Quad((0.230, 0.185) (0.810, 0.209) (0.727, 0.766) (0.234, 0.748)) filter ScanFilter.document → /data/user/0/com.pdfnova.app/code_cache/qa/scan_out.jpg
+  [scan-dev] READABILITY latin: 66.4 % of 119 words read back (mlkit-latin, 2918 ms); the unprocessed photo: 66.4 %
+  [scan-dev] Save scan: OCR switch off by default
+  [scan-dev] SAVED Scan 2026-10-08 10.25.pdf 50125 B in 2596 ms: 1 page 201×284 pt, aspect 1.415 (A4 1.414), text layer 0 chars, source scan
+  01:06 +1: All tests passed!
+
+## failure detail (test.log)
+-- light fingerOnEdge
+Expected: exactly one matching candidate
+  Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'scan-objects'>]: []>
+   Which: means none were found but one was expected
+-- light light_desk_preview
+Expected: a value less than <0.06>
+  Actual: <0.6095563856043987>
+   Which: is not a value less than <0.06>
+-- dark fingerOnEdge
+Expected: exactly one matching candidate
+  Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'scan-objects'>]: []>
+   Which: means none were found but one was expected
+-- dark light_desk_preview
+Expected: a value less than <0.06>
+  Actual: <0.6095563856043987>
+   Which: is not a value less than <0.06>

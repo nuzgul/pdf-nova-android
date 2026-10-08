@@ -1,0 +1,34 @@
+# D14: device round 2, My designs on the QA flavor (Pro by itself), 90d65a1: run_r8_coverage.sh FLAVOR=qa NAME='My designs' (via r8_run.sh), light then dark. The flow's check now reads PDFium characters including the form XObject (4e15588).
+
+## light
+00:00 +0: loading F:/claude/paperly/integration_test/round8_device_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: My designs (Pro on the QA flavor): import a PDF letterhead, make a letter on it, reopened
+[r8] my designs: imported "R8 letterhead", text area top 108.10588235294118 bottom 44.0
+[r8] my designs: letter text "24 · MA
+     | October 24, 2026
+     | Ms. Sarah Jenkins
+     | Hiring Manager, Northwind Apps
+     | 500 Market Street, San Francisco, CA
+     | Subject: Application for the Senior Product Designer role
+     | Dear Ms. Jenk"
+[r8] RESULT [my designs] 0 failed check(s), 0 step(s) not reached
+00:17 +1: (tearDownAll)
+00:18 +1: All tests passed!
+
+## dark
+00:00 +0: loading F:/claude/paperly/integration_test/round8_device_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: My designs (Pro on the QA flavor): import a PDF letterhead, make a letter on it, reopened
+[r8] my designs: imported "R8 letterhead", text area top 108.10588235294118 bottom 44.0
+[r8] my designs: letter text "24 · MA
+     | October 24, 2026
+     | Ms. Sarah Jenkins
+     | Hiring Manager, Northwind Apps
+     | 500 Market Street, San Francisco, CA
+     | Subject: Application for the Senior Product Designer role
+     | Dear Ms. Jenk"
+[r8] RESULT [my designs] 0 failed check(s), 0 step(s) not reached
+00:17 +1: (tearDownAll)
+00:17 +1: All tests passed!
+

@@ -1,0 +1,103 @@
+# D10: device round 2, LIGHT, prod debug, tested commit 90d65a1 (= 683875f code). One build runs the 16 selected round8_device_test flows (all but ads and My designs) with run_r8_coverage.sh + the quick-actions driver of run_r8_device.sh (verbatim, scratch wrapper r8_run.sh / notif_only.sh) + keep_unlocked. Emulator Paperly_API35 (started 08:20 by tool/emu_scan.sh).
+
+## light
+00:00 +0: loading F:/claude/paperly/integration_test/round8_device_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: main tabs + Settings (round 8 screens)
+00:32 +1: Edit PDF: native text in a Word-made PDF replaced once, style kept, reopened
+[r8] edit: 42 editable boxes on page 1: "PDF NOVA conversion fixture", "Page 1", "Quarterly report", "Arial 11 pt regular, ", "bold, ", "italic, ", "bold italic red.", "Times New Roman 12 pt regular, ", "bold, ", "italic, ", "bold italic red.", "Calibri 10 pt regular, "
+[r8] edit: target "Quarterly report" Rect.fromLTRB(195.6, 76.0, 400.3, 99.3) font Georgia-Bold 24.0 pt bold true italic false colour #1f3a68
+[r8] edit preview: 1 opaque cover(s), new line drawn 1 time(s)
+[r8] edit native: page 1 before "PDF NOVA conversion fixture
+     | Page 1
+     | Quarterly report
+     | Arial 11 pt regular, bold, italic, bold italic red.
+     | Times New Roman 12 pt regular, bold, italic,"
+[r8] edit native: page 1 after  "PDF NOVA conversion fixture
+     | Page 1
+     | Arial 11 pt regular, bold, italic, bold italic red.
+     | Times New Roman 12 pt regular, bold, italic, bold italic red.
+     |"
+[r8] edit native: written "Annual summary 2026" font NvGelasioBol 20.4 pt bold true colour #1f3a68 at Rect.fromLTRB(178.5, 78.5, 417.4, 98.5) (was Rect.fromLTRB(195.6, 76.0, 400.3, 99.3))
+00:48 +2: Edit PDF: Arabic native text replaced, reopened
+[r8] edit: 7 editable boxes on page 1: "فاتورة ", "رقم ", "4821", "المبلغ ", "الإجمالي ", "350 ", "دينار"
+[r8] edit: target "4821" Rect.fromLTRB(92.1, 53.3, 126.3, 65.2) font NotoNaskhArabic-Regular 16.0 pt bold false italic false colour #0
+[r8] edit preview: 1 opaque cover(s), new line drawn 1 time(s)
+[r8] edit arabic: text "فاتورة رقم
+     | المبلغ الإجمالي 350 دينار
+     | 7777"; objects "فاتورة " NotoNaskhArabic-Regular, "رقم" NotoNaskhArabic-Regular, "المبلغ " NotoNaskhArabic-Regular, "الإجمالي " NotoNaskhArabic-Regular, "350 " NotoNaskhArabic-Regular, "دينار" NotoNaskhArabic-Regular, "7777" NvNotoNaskhArabicRegula
+01:01 +3: Sign: draw, place, Apply & save, reopened with the signature on the page
+[r8] sign: placed signature at Rect.fromLTRB(217.6, 566.4, 377.6, 612.2) (view points)
+[r8] sign: reopened: ink in the signature box 3.1 % (before 0.0 %), placed images 1; text "Service contract
+     | Signed by the client:"
+01:14 +4: Redact: mark a line, confirm, the saved PDF has no trace of it
+[r8] redact: page 1 text "", objects []; black over the line 100 %, ink of the next line 11.0 %; page 2 text "IBAN TN59 0809 1234 5678 9012
+     | Keep this line visible
+     | Customer reference 77-ALPHA"
+01:27 +5: PDF → Word: Word-made PDF converted, .docx reopened
+[r8] pdf->word: Newsletter (5).docx 3300 B in 1532 ms, 17 blocks, words kept 100.0 %
+01:36 +6: Word → PDF: docx_text_styles converted on the phone, PDF reopened
+[r8] word->pdf: docx_text_styles (5).pdf 58958 B in 1643 ms, 2 page(s), words of the Word app’s own PDF found 97.0 %, missing [الختبار, االتجاه]
+01:44 +7: Excel → PDF: xlsx_invoice converted on the phone, PDF reopened
+[r8] excel->pdf: xlsx_invoice (5).pdf 17205 B in 1349 ms, 2 page(s), words of the Excel app’s own PDF found 96.4 %, missing [695]
+01:52 +8: Header & Footer: header text + default footer on every page, reopened
+[r8] hf: page 1 "Chapter 1
+     | Body text of page 1.
+     | QA HEADER R8
+     | Handbook (6).pdf Page 1 of 3 Oct 8, 2026"
+[r8] hf: page 2 "Chapter 2
+     | Body text of page 2.
+     | QA HEADER R8
+     | Handbook (6).pdf Page 2 of 3 Oct 8, 2026"
+[r8] hf: page 3 "Chapter 3
+     | Body text of page 3.
+     | QA HEADER R8
+     | Handbook (6).pdf Page 3 of 3 Oct 8, 2026"
+02:08 +9: Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened
+[r8] objects focus: viewport scale 2.50 (before the pinch 2.50), resize handle at Offset(191.6, 681.3) in Rect.fromLTRB(2.0, 109.8, 409.4, 828.3)
+[r8] objects focus: resized Rect.fromLTRB(120.0, 300.0, 177.9, 324.0) -> Rect.fromLTRB(120.0, 300.0, 237.9, 336.0), font 24.0 pt
+[r8] objects focus: moved Rect.fromLTRB(120.0, 300.0, 237.9, 336.0) -> Rect.fromLTRB(160.0, 330.0, 277.9, 366.0)
+[r8] objects pinched: viewport scale 4.95 (before the pinch 2.50), resize handle at Offset(313.0, 545.7) in Rect.fromLTRB(2.0, 109.8, 409.4, 828.3)
+[r8] objects pinched: resized Rect.fromLTRB(120.0, 520.0, 177.9, 544.0) -> Rect.fromLTRB(120.0, 520.0, 237.9, 556.0), font 24.0 pt
+[r8] objects pinched: moved Rect.fromLTRB(120.0, 520.0, 237.9, 556.0) -> Rect.fromLTRB(160.0, 550.0, 277.9, 586.0)
+[r8] objects pinched: pinch over the selected text: scale 4.95 -> 3.40, text Rect.fromLTRB(160.0, 550.0, 277.9, 586.0) -> Rect.fromLTRB(160.0, 550.0, 277.9, 586.0)
+[r8] objects: sizes after the same resize: focus zoom Size(117.9, 36.0) vs pinched Size(117.9, 36.0)
+]" derived an Offset (Offset(317.8, 945.3)) that would not hit test on the specified widget.
+Indeed, Offset(317.8, 945.3) is outside the bounds of the root of the render tree, Size(411.4, 914.3).
+Expected: empty
+  Actual: WhereIterable<TextItem>:[Instance of 'TextItem']
+02:39 +9 -1: Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened [E]
+02:39 +9 -1: quick actions: Settings switch posts the notification, its Sign button opens Sign
+[r8] QUICK ACTIONS ON: waiting for a tap on the notification
+[r8] QUICK ACTIONS: Sign opened from the notification
+03:23 +10 -1: camera scan: capture, compact review, OCR off by default, saved PDF reopened
+[r8] camera scan: Scan 2026-10-08 07.45.pdf 50125 B, 1 page(s), text ""
+[r8] RESULT [camera scan] 0 failed check(s), 0 step(s) not reached
+03:59 +11 -1: open with: a PDF from another app is imported and opened; a URI of PDF NOVA’s own provider is refused
+[r8] OPEN WITH READY: waiting for the runner’s two VIEW intents
+[r8] RESULT [open with] 0 failed check(s), 0 step(s) not reached
+04:23 +12 -1: 150-page PDF: viewer, page jump, Page Numbers on every page, reopened
+[r8] 150 pages: fixture 3964332 B built and saved in 11132 ms, 150 pages
+[r8] 150 pages: viewer ready in 1237 ms
+[r8] 150 pages: numbered and saved in 6689 ms
+[r8] RESULT [150 pages] 0 failed check(s), 0 step(s) not reached
+04:58 +13 -1: Read Aloud: OCR Text on a scanned page joins the session, nothing saved
+[r8] read aloud ocr: live text "Quarterly maintenance report The north building passed every safety inspection. Replace the lobby lights before winter.", words found 100 %
+[r8] RESULT [read aloud ocr] 0 failed check(s), 0 step(s) not reached
+05:15 +14 -1: Edit PDF: an OCR line on a scan replaced once, the rest of the scan untouched, reopened
+[r8] edit ocr: 3 line(s): "Invoice number 4821", "The payment is due within thirty days of", "delivery."
+[r8] edit ocr: reopened text "Invoice number 9930", text objects ["Invoice number 9930" Rect.fromLTRB(72.3, 94.3, 347.4, 116.4)], images 1
+[r8] edit ocr: ink of the next line 7.4 % -> 7.4 %
+[r8] RESULT [edit ocr] 0 failed check(s), 0 step(s) not reached
+05:36 +15 -1: (tearDownAll)
+05:36 +15 -1: Some tests failed.
+-- notification.log
+notif: posted (channel quick_actions)
+notif: tapped com.pdfnova.app:id/qa_sign at 624 902
+notif: tapped com.pdfnova.app:id/qa_close at 943 901
+notif: X removed it
+-- openwith.log
+open-with: own provider URI sent
+test_assets/conversion/docx_columns.ref.pdf: 1 file pushed, 0 skipped. 23.5 MB/s (77286 bytes in 0.003s)
+open-with: MediaStore URI content://media/external/file/1000000135 sent
+
