@@ -121,8 +121,8 @@ validated by Google on both rewarded units; Google's signed test callback verifi
 coming). Open: (1) end-to-end rewarded ad on the emulator answered no fill (code 3) at 18:51 / 19:05 — retry with the QA
 build (`--flavor qa` + `PDFNOVA_QA_FREE=true`, no sample-id defines) once the units serve, then check D1
 `ad_reward_transactions` has a `verified` row and the claim granted; (2) owner: Play listing → link in AdMob (app is
-"review required"), GDPR message in AdMob Privacy & messaging (page blank in automation), approve
-`docs/ads/upload_app_ads.sh` (app-ads.txt on mwt-services.fr), terms URL (mwt-services.fr/pdf-nova/terms is 404);
+"review required"), GDPR message in AdMob Privacy & messaging (page blank in automation), decide the developer website for
+app-ads.txt and the public privacy policy URL Google asks for (owner wants legal texts in the app; pdfnova.app does not resolve);
 (3) set REQUIRE_AI_UNLOCK="true" only after PLAY_SERVICE_ACCOUNT_JSON / PLAY_PACKAGE_NAME exist.
 
 **ROUND 8 — final QA done 2026-10-08 (HEAD 200baf6, code 60bd9d1).** Spec `docs/round8/SPEC.md`, log `docs/round8/PROGRESS.md`,
