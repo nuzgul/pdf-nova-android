@@ -42,6 +42,9 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- An opened PDF's content:// URI is not a route: PlatformBridge imports it and opens the viewer. Flutter's
+                 deep linking (on by default) also pushed it to go_router, whose error page covered the viewer. -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

@@ -55,6 +55,14 @@ void main() {
     }
   });
 
+  test('an opened or shared PDF is never a route: Flutter deep linking is off on the launcher activity', () {
+    // On by default since Flutter 3.27: the VIEW intent's content:// URI also went to go_router, matched no route
+    // and its error page ("Something went wrong") covered the viewer PlatformBridge had opened.
+    final main = app.findElements('activity').singleWhere((c) => _attr(c, 'name') == '.MainActivity');
+    final flag = main.findElements('meta-data').where((m) => _attr(m, 'name') == 'flutter_deeplinking_enabled');
+    expect(flag.map((m) => _attr(m, 'value')), ['false']);
+  });
+
   test('incoming files: the native side copies content:// streams of other apps only', () {
     final kt = File('android/app/src/main/kotlin/com/pdfnova/app/MainActivity.kt').readAsStringSync();
     expect(kt, contains('uri.scheme != "content" || isOwnProvider(uri)'));
