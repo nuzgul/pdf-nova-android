@@ -338,11 +338,16 @@ void main() {
       await t.ensureVisible(find.byKey(const ValueKey('pn-pos-TR')));
       await t.tap(find.byKey(const ValueKey('pn-pos-TR')));
       await settle(t, 800);
-      for (var i = 0; i < 4; i++) {
-        await t.ensureVisible(find.byKey(const ValueKey('stepper-plus')).first);
-        await t.tap(find.byKey(const ValueKey('stepper-plus')).first);
-        await settle(t, 400);
+      // "Start numbering from": + until it reads 5 (the value is preloaded from the stored settings).
+      final plus = find.byKey(const ValueKey('stepper-plus')).first;
+      await t.ensureVisible(plus);
+      await settle(t, 600);
+      final row = find.ancestor(of: plus, matching: find.byType(Row)).first;
+      for (var i = 0; i < 8 && find.descendant(of: row, matching: find.text('5')).evaluate().isEmpty; i++) {
+        await t.tap(plus);
+        await settle(t, 500);
       }
+      s.check(find.descendant(of: row, matching: find.text('5')).evaluate().isNotEmpty, 'start number set to 5');
       final second = await runAndSave(t, a.container);
       final n = numbers((await t.runAsync(() => pagesText(second.path)))!);
       log('page numbers 2nd: $n');

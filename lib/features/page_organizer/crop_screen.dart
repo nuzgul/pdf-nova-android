@@ -508,7 +508,6 @@ class _CropScreenState extends State<CropScreen> {
                 setState(() => _page = v);
                 _fill(pdf.pages[v]);
               },
-              share: .6,
               preview: canvas,
               settings: [
                 sizeRow,

@@ -485,7 +485,6 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
                 _page = v;
                 _selected = null;
               }),
-              share: .6,
               preview: canvas,
               settings: [
                 Container(

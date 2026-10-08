@@ -299,7 +299,6 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
                 _page = v;
                 _selected = null;
               }),
-              share: .6,
               preview: canvas,
               settings: [
                 Align(

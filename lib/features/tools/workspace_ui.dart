@@ -658,7 +658,7 @@ class _MoreBelowHintState extends State<MoreBelowHint> with SingleTickerProvider
 /// the page), the settings scrolling right below it. In full-screen document focus ([DocumentFocus]) the settings step aside and the preview takes the
 /// whole screen; the preview keeps its place in the tree, so zoom and edits survive the switch.
 class PreviewFirstLayout extends StatelessWidget {
-  const PreviewFirstLayout({super.key, required this.preview, required this.settings, this.page = 0, this.count = 1, this.onPage, this.share = .6});
+  const PreviewFirstLayout({super.key, required this.preview, required this.settings, this.page = 0, this.count = 1, this.onPage, this.share = .68});
   final Widget preview;
   final List<Widget> settings;
   final int page;

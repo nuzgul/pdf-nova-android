@@ -272,7 +272,6 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
                 _pageChars = null;
                 _test = null;
               }),
-              share: .5,
               preview: PinchZoomArea(
                 child: Center(
                   child: AspectRatio(

@@ -683,7 +683,6 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
               _page = v;
               _selected = null;
             }),
-            share: .6,
             preview: canvas,
             settings: [
               // How to use the page above: two short lines.

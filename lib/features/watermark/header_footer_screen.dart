@@ -260,7 +260,6 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
               page: preview,
               count: count,
               onPage: (v) => setState(() => _previewPage = v),
-              share: .6,
               preview: Stack(
                 children: [
                   Positioned.fill(

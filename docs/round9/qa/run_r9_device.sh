@@ -15,19 +15,31 @@ cd /c/claude/paperly
 adb shell pm grant $APP android.permission.POST_NOTIFICATIONS 2>/dev/null
 adb shell run-as $APP rm -rf code_cache/qa 2>/dev/null
 adb shell svc power stayon true
+# The app posts the quick-actions notification by itself at start (#25); flutter force-stops the app after the
+# test, which clears it, so it is checked while the test runs: the first time it is seen, the shade is captured.
+notif_watch() {
+  for _ in $(seq 1 600); do
+    if adb shell dumpsys notification --noredact 2>/dev/null | grep -q "pkg=$APP user.*channel=quick_actions"; then
+      echo "notif: quick actions posted by default (channel quick_actions) at $(date +%T)"
+      adb exec-out screencap -p > "$OUT/status_bar.png"
+      adb shell cmd statusbar expand-notifications
+      sleep 2
+      adb exec-out screencap -p > "$OUT/notification_shade.png"
+      adb shell cmd statusbar collapse
+      return
+    fi
+    sleep 3
+  done
+  echo "notif: quick actions NOT posted during the test"
+}
+notif_watch > "$OUT/notification.log" 2>&1 &
+WATCH=$!
 flutter test integration_test/round9_device_test.dart -d emulator-5554 --flavor prod --no-uninstall \
   --dart-define=QA_DARK=$DARK ${NAME:+--plain-name "$NAME"} > "$OUT/test.log" 2>&1
 echo "test exit $?"
+kill $WATCH 2>/dev/null
+cat "$OUT/notification.log"
 for f in $(adb shell run-as $APP ls code_cache/qa 2>/dev/null | tr -d '\r'); do
   adb exec-out run-as $APP cat "code_cache/qa/$f" > "$OUT/$f"
 done
-if adb shell dumpsys notification --noredact 2>/dev/null | grep -q "pkg=$APP user.*channel=quick_actions"; then
-  echo "notif: quick actions posted by default (channel quick_actions)"
-else
-  echo "notif: quick actions NOT posted"
-fi
-adb shell cmd statusbar expand-notifications
-sleep 2
-adb exec-out screencap -p > "$OUT/notification_shade${DARK:+_$DARK}.png"
-adb shell cmd statusbar collapse
 grep -E "^\[r9\]|All tests passed|Some tests failed|FAILED|^[0-9:]+ \+[0-9]+.*(-[0-9]+)?:" "$OUT/test.log" | tail -120

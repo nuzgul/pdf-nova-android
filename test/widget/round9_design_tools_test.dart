@@ -54,9 +54,19 @@ Future<void> _open(WidgetTester t, Uint8List bytes, Widget Function(String id) s
 
 Future<void> _tap(WidgetTester t, Finder f) async {
   // The settings list builds lazily: bring a control that scrolled far away back first.
-  for (var i = 0; i < 12 && f.evaluate().isEmpty; i++) {
-    await t.drag(find.byType(ListView), const Offset(0, 300));
-    await t.pump();
+  bool missing() {
+    try {
+      return f.evaluate().isEmpty;
+    } on StateError {
+      return true; // a `.first` finder with nothing to pick yet
+    }
+  }
+
+  for (final dy in [300.0, -300.0]) {
+    for (var i = 0; i < 12 && missing(); i++) {
+      await t.drag(find.byType(ListView), Offset(0, dy));
+      await t.pump();
+    }
   }
   await t.ensureVisible(f);
   await t.pump();
