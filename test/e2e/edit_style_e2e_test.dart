@@ -209,6 +209,36 @@ void main() {
 
     expect((await texts(File(out).readAsBytesSync()))[0], isNot(contains('100.00')), reason: 'old words gone');
   });
+
+  test('a number retyped in an Arabic line keeps the line’s Noto Naskh, not a Latin substitute (device QA, round 8)', () async {
+    // Arabic PDFs PDF NOVA writes (OCR layer, templates, Text to PDF) and many others use Noto Naskh Arabic, embedded
+    // as a subset: the new digits are not in it, but the app ships the full face. Found on the emulator: "7777" came
+    // back in Liberation Sans.
+    final naskh = pw.Font.ttf(ByteData.sublistView(File('assets/fonts/NotoNaskhArabic-Regular.ttf').readAsBytesSync()));
+    final doc = pw.Document()
+      ..addPage(
+        pw.Page(
+          pageFormat: PdfPageFormat.a4,
+          build: (_) => pw.Text('فاتورة رقم 4821', textDirection: pw.TextDirection.rtl, style: pw.TextStyle(font: naskh, fontSize: 16)),
+        ),
+      );
+    final src = save('naskh_number.pdf', await doc.save());
+    final units = editableTextUnits(await readTextObjects(src, 0), pageWidth: pageW);
+    final number = units.firstWhere((u) => u.text.trim() == '4821');
+    expect(number.style.source!.family, 'Noto Naskh Arabic');
+    final out = save(
+      'naskh_number_edited.pdf',
+      await applyEdits(src, [
+        TextObjectEdit(page: 0, index: number.index, members: number.members, original: number.viewRect, originalText: number.text, style: number.style, text: '7777', fit: TextFit.expand),
+      ]),
+    );
+    final after = await readTextObjects(out, 0);
+    final edited = after.firstWhere((o) => o.text.trim() == '7777');
+    expect(edited.style.source!.family, 'Noto Naskh Arabic', reason: 'written in ${edited.style.fontName}');
+    expect(edited.style.size, closeTo(number.style.size, .05));
+    expect(edited.viewRect.right, closeTo(number.viewRect.right, 1), reason: 'the right edge of the number stays');
+    expect(after.where((o) => o.text.contains('4821')), isEmpty);
+  });
 }
 
 typedef Obj = ({int index, String text, Rect viewRect, SourceTextStyle style});

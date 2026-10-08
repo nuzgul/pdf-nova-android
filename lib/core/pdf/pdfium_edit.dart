@@ -1638,6 +1638,14 @@ class PdfiumEditor {
           FontResolution(same ? FontMatch.exact : FontMatch.metricCompatible, same ? FontNotice.none : FontNotice.standardFont, requested: st.family, familyUsed: std.split('-').first, psName: std),
         );
       }
+      // The full Noto Naskh the app ships, for a line set in it (PDF NOVA's own Arabic outputs, many others): digits
+      // and punctuation typed into it keep its family instead of a Latin substitute.
+      if (st.family == 'Noto Naskh Arabic') {
+        final f = _arabicFont;
+        if (f != ffi.nullptr && runes.every((r) => _glyphWidth(f, r, st.size) > 0)) {
+          yield _Face(f, FontResolution(FontMatch.exact, FontNotice.none, requested: st.family, familyUsed: st.family, psName: _psNames[f.address] ?? ''), shape: true);
+        }
+      }
       final reg = _registry;
       if (reg != null && _latinSubset(text)) {
         if (st.family == 'Inter' && !italic) {
