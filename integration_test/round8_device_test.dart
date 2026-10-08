@@ -966,7 +966,6 @@ void main() {
       final dir = await Directory('${cache.path}/share_plus').create(recursive: true);
       await File('${dir.path}/r8_probe.pdf').writeAsBytes(await textPdf(['OWN PROVIDER PROBE']));
     });
-    final truth = (await t.runAsync(() => pagesText('${support.path}/qa_in/docx_columns.ref.pdf')))!.join('\n');
     log('OPEN WITH READY: waiting for the runner’s two VIEW intents');
     Document? got;
     final arrived = await s.step('the shared PDF (MediaStore URI) is imported and opens in the viewer', () async {
@@ -979,7 +978,8 @@ void main() {
       s.check(find.byType(PdfViewer).evaluate().isNotEmpty, 'opened in the viewer');
       await shot(t, 'open_with_viewer');
     });
-    await s.step('the library copy is the shared file', () async {
+    await s.step('the library copy is the shared file (the runner pushed the same PDF into qa_in)', () async {
+      final truth = (await t.runAsync(() => pagesText('${support.path}/qa_in/docx_columns.ref.pdf')))!.join('\n');
       final text = (await t.runAsync(() => pagesText(got!.path)))!.join('\n');
       s.check(recall(truth, text) > .95, 'same words as the shared PDF (${(recall(truth, text) * 100).round()} %)');
     }, needs: arrived);
