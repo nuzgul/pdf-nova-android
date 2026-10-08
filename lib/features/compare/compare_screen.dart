@@ -398,7 +398,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
                     children: [
                       _stat(c.surfaceContainer, c.textPrimary, l.compareChanges(flat.length), dot: c.brandStrong),
                       _stat(c.successOn, Colors.white, l.compareAddedN(kind(ChangeKind.added)), icon: Icons.add_rounded),
-                      _stat(c.error, Colors.white, l.compareDeletedN(kind(ChangeKind.removed)), icon: Icons.remove_rounded),
+                      _stat(c.errorStrong, Colors.white, l.compareDeletedN(kind(ChangeKind.removed)), icon: Icons.remove_rounded),
                       _stat(c.brand, Colors.white, l.compareReplacedN(kind(ChangeKind.replaced)), icon: Icons.edit_outlined),
                       _stat(c.surfaceContainer, c.textSecondary, '${changed.length}/${result.length} ${l.comparePagesChanged}'),
                       if (pagesA != pagesB) _stat(c.warningTint, c.warningOn, l.comparePageCounts(pagesA, pagesB), icon: Icons.warning_amber_rounded),

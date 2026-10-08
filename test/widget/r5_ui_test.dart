@@ -73,6 +73,26 @@ void main() {
       expect(_contrast(PdfNovaColors.dark.brand, PdfNovaColors.dark.card), greaterThanOrEqualTo(4.5));
       expect(_contrast(Colors.white, PdfNovaColors.light.brandDeep), greaterThanOrEqualTo(4.5));
       expect(_contrast(Colors.white, PdfNovaColors.dark.brandDeep), greaterThanOrEqualTo(4.5));
+      for (final set in [PdfNovaColors.light, PdfNovaColors.dark]) {
+        expect(_contrast(Colors.white, set.errorStrong), greaterThanOrEqualTo(4.5), reason: 'destructive fills (buttons, Compare deleted count)');
+      }
+    });
+
+    // Device QA round 8: "Permanently redact" was white on the dark error colour #FF8A80 (2.28:1).
+    testWidgets('a destructive button (Permanently redact, Delete) keeps its white label at WCAG AA in both themes', (t) async {
+      for (final a in PdfNovaAccent.values) {
+        for (final b in Brightness.values) {
+          await t.pumpWidget(
+            MaterialApp(
+              theme: buildPdfNovaTheme(b, accent: a),
+              home: Scaffold(body: PdfNovaPrimaryButton(label: 'Permanently redact', destructive: true, onPressed: () {})),
+            ),
+          );
+          final fill = (t.widget<AnimatedContainer>(find.descendant(of: find.byType(PdfNovaPrimaryButton), matching: find.byType(AnimatedContainer))).decoration! as BoxDecoration).color!;
+          final label = t.widget<Text>(find.text('Permanently redact')).style!.color!;
+          expect(_contrast(label, fill), greaterThanOrEqualTo(4.5), reason: '${a.name} ${b.name}: $label on $fill');
+        }
+      }
     });
 
     test('a saved accent is respected', () {

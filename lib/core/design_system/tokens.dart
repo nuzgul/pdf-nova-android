@@ -31,6 +31,7 @@ class PdfNovaColors extends ThemeExtension<PdfNovaColors> {
     required this.warningOn,
     required this.error,
     required this.errorTint,
+    required this.errorStrong,
     required this.premium,
     required this.premiumTint,
     required this.glass,
@@ -69,6 +70,7 @@ class PdfNovaColors extends ThemeExtension<PdfNovaColors> {
   final Color warningOn;
   final Color error;
   final Color errorTint;
+  final Color errorStrong; // destructive fills with white text (error is a text / icon colour: light on dark)
   final Color premium;
   final Color premiumTint;
   final Color glass; // Level 2 frosted bars
@@ -108,6 +110,7 @@ class PdfNovaColors extends ThemeExtension<PdfNovaColors> {
     warningOn: Color(0xFF92400E),
     error: Color(0xFFBA1A1A),
     errorTint: Color(0xFFFFDAD6),
+    errorStrong: Color(0xFFBA1A1A), // white on it 6.5:1
     premium: Color(0xFFD97706),
     premiumTint: Color(0xFFFFF4E0),
     glass: Color(0xD9FFFFFF), // rgba(255,255,255,.85)
@@ -149,6 +152,7 @@ class PdfNovaColors extends ThemeExtension<PdfNovaColors> {
     warningOn: Color(0xFFFDE68A),
     error: Color(0xFFFF8A80),
     errorTint: Color(0xFF4A1515),
+    errorStrong: Color(0xFFD32F2F), // white on it 5.0:1 (white on error #FF8A80 was 2.3:1)
     premium: Color(0xFFFBBF24),
     premiumTint: Color(0xFF3A2A10),
     glass: Color(0xD1131A29), // rgba(19,26,41,.82)
@@ -197,6 +201,7 @@ class PdfNovaColors extends ThemeExtension<PdfNovaColors> {
       warningOn: warningOn,
       error: error,
       errorTint: errorTint,
+      errorStrong: errorStrong,
       premium: premium,
       premiumTint: premiumTint,
       glass: glass,
@@ -238,6 +243,7 @@ class PdfNovaColors extends ThemeExtension<PdfNovaColors> {
     warningOn: warningOn,
     error: error,
     errorTint: errorTint,
+    errorStrong: errorStrong,
     premium: premium,
     premiumTint: premiumTint,
     glass: glass,

@@ -64,7 +64,7 @@ class PdfNovaPrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.pc;
     final enabled = onPressed != null && !loading;
-    final bg = destructive ? c.error : c.brandStrong;
+    final bg = destructive ? c.errorStrong : c.brandStrong;
     final child = Row(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
