@@ -9,7 +9,7 @@ The account only adds things that need a server: Pro entitlement on a new device
 | Action | Where | Notes |
 |---|---|---|
 | Create account (e-mail + password, name) | Profile sheet → Create account | Firebase sends the verification e-mail; "E-mail not verified · Resend" in the sheet. |
-| Sign in / sign out | Profile sheet | E-mail + password, **Google** (Credential Manager → Firebase), **Microsoft** (Firebase hosted OAuth in a Custom Tab). |
+| Sign in / sign out | Profile sheet | Rows in this order (round 9 #20): **Google** (Credential Manager → Firebase), **Facebook**, **Microsoft** (Firebase hosted OAuth in a Custom Tab), OR, **Continue with Email** (e-mail + password; Yahoo users use this, there is no Yahoo button). A provider the build can't run shows "Configuration required" on tap. Facebook has no flow yet: on Android Firebase requires the Facebook SDK (owner decision, `docs/round9/OWNER_CLOUD_AUTH.md` §3). |
 | Reset password | Sign-in screen → Forgot password; Security → Send reset e-mail | Firebase e-mail. |
 | Manage profile | Security → **Edit name**; Change password (re-auth; signs out other devices) | |
 | Pro status | Profile sheet → Subscription (Free / Pro, "Pro from your account" when only the server grants it) | Server Pro only after Google Play verification. |
@@ -172,9 +172,12 @@ app permission **View financial data, orders and cancellation survey responses**
 2. Sign out → Sign in; wrong password shows "Wrong e-mail or password".
 3. "Forgot password" → reset e-mail arrives.
 4. Google and Microsoft buttons → the native/Custom Tab flows → signed in (the provider must be enabled, otherwise the
-   app says "Not enabled for this app").
-5. `curl -H "Authorization: Bearer <ID token>" https://<worker>/v1/account/me` → JSON with your uid.
-6. Buy Pro on device A while signed in, sign in on device B → Pro appears after the Worker verified the purchase.
+   app says "Not enabled for this app"; without `PDFNOVA_GOOGLE_SERVER_CLIENT_ID` / `PDFNOVA_MICROSOFT_SIGNIN=true` the
+   button says "Configuration required"). Exact console steps: `docs/round9/OWNER_CLOUD_AUTH.md`.
+5. Verify the e-mail link in the mail app, switch back to PDF NOVA → the profile shows the address verified at once
+   (AuthService reloads the user on app resume and forces a new ID token; no sign-out).
+6. `curl -H "Authorization: Bearer <ID token>" https://<worker>/v1/account/me` → JSON with your uid.
+7. Buy Pro on device A while signed in, sign in on device B → Pro appears after the Worker verified the purchase.
 
 ## Exact values still needed for production
 

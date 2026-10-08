@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_appauth/flutter_appauth.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -112,17 +113,26 @@ void main() {
       expect(await c.connect(), 'ana@example.com');
       final a = appAuth.request!;
       expect(a.clientId, 'APPKEY');
-      expect(a.redirectUrl, 'com.pdfnova.app.oauth:/callback');
-      expect(a.scopes, containsAll(['files.metadata.read', 'files.content.read', 'files.content.write', 'account_info.read']));
+      expect(a.redirectUrl, 'com.pdfnova.app.oauth://callback');
+      // Exactly what the client uses: account label, list/search, download, upload. Nothing more.
+      expect(a.scopes, ['account_info.read', 'files.metadata.read', 'files.content.read', 'files.content.write']);
       expect(a.additionalParameters, {'token_access_type': 'offline'});
       expect(a.serviceConfiguration!.authorizationEndpoint, 'https://www.dropbox.com/oauth2/authorize');
       final t = form(api.last('oauth2/token'));
-      expect(t, {'grant_type': 'authorization_code', 'code': 'CODE123', 'redirect_uri': 'com.pdfnova.app.oauth:/callback', 'client_id': 'APPKEY', 'code_verifier': 'VERIFIER456'});
+      expect(t, {'grant_type': 'authorization_code', 'code': 'CODE123', 'redirect_uri': 'com.pdfnova.app.oauth://callback', 'client_id': 'APPKEY', 'code_verifier': 'VERIFIER456'});
       expect(t.keys, isNot(contains('client_secret')));
       expect(api.last('get_current_account').headers['Authorization'], 'Bearer AT1');
       final saved = jsonDecode(store.m['cloud.dropbox']!) as Map;
       expect([saved['r'], saved['n']], ['RT', 'ana@example.com']);
       expect(await c.account(), 'ana@example.com');
+    });
+
+    test('an authorization response without a PKCE verifier is refused: no code exchange', () async {
+      final api = api0({});
+      final c = DropboxClient(store: store, appKey: 'K', client: api.client, authorize: (_) async => const AuthorizationResponse(authorizationCode: 'CODE'));
+      await expectLater(c.connect(), throwsA(isA<CloudException>().having((e) => e.detail, 'detail', 'no code')));
+      expect(api.calls, isEmpty);
+      expect(store.m, isEmpty);
     });
 
     test('user closes the browser → cancelled', () async {
@@ -423,6 +433,38 @@ void main() {
       await c.disconnect();
       expect(form(api.last('revoke')), {'token': 'G1'});
       expect(store.m, isEmpty);
+    });
+  });
+
+  group('OAuth configuration (no secret, minimal scopes, redirect = manifest)', () {
+    test('no client secret anywhere in the app code', () {
+      for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+        final src = f.readAsStringSync();
+        expect(RegExp(r'client_secret|clientSecret|app_secret|appSecret', caseSensitive: false).hasMatch(src), isFalse, reason: f.path);
+      }
+    });
+
+    test('redirect URI per flavor = the appAuthRedirectScheme of that flavor in build.gradle.kts', () {
+      final gradle = File('android/app/build.gradle.kts').readAsStringSync();
+      for (final (flavor, name) in [(null, 'prod'), ('qa', 'qa')]) {
+        final block = RegExp('create\\("$name"\\)\\s*\\{([^}]*)\\}').firstMatch(gradle)![1]!;
+        final scheme = RegExp(r'manifestPlaceholders\["appAuthRedirectScheme"\] = "([^"]+)"').firstMatch(block)![1]!;
+        expect(CloudConfig.redirectUriFor(flavor), '$scheme://callback', reason: name);
+      }
+      expect(CloudConfig.redirectUriFor(null), 'com.pdfnova.app.oauth://callback');
+      expect(CloudConfig.redirectUriFor('qa'), 'com.pdfnova.app.qa.oauth://callback');
+    });
+
+    test('the app builds no SharePoint client: Sites.Read.All is never requested; OneDrive asks only for what it uses', () {
+      final container = ProviderContainer(overrides: [cloudSecureStoreProvider.overrideWithValue(MemStore())]);
+      addTearDown(container.dispose);
+      final clients = container.read(cloudClientsProvider);
+      expect(clients.keys, unorderedEquals(CloudDrive.mobile));
+      final od = clients[CloudDrive.oneDrive]! as GraphClient;
+      expect(od.oauth.scopes, ['offline_access', 'User.Read', 'Files.ReadWrite']);
+      expect(od.oauth.authorizationEndpoint, 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize');
+      final db = clients[CloudDrive.dropbox]! as DropboxClient;
+      expect(db.oauth.extraParams, {'token_access_type': 'offline'});
     });
   });
 

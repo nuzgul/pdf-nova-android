@@ -21,5 +21,17 @@ Owner text: `docs/round9/OWNER_REQUEST.md` items 20–23, 38. Owner setup: `docs
 - [x] 2. #21 resume listener moved into AuthService (WidgetsBindingObserver; app.dart block removed) + a check at build
        (session kept from before the click). Test: account_verification_resume_test (real AuthService, fake FirebaseAuth:
        resume → reload + getIdToken(true) → profile sheet shows Verified, still signed in; verified users not reloaded).
-- [ ] 3. #22/#23 redirect `scheme://callback`, exact scopes, SharePoint client dropped, tests (PKCE, no secret, manifest match)
-- [ ] 4. docs: OWNER_CLOUD_AUTH.md, OWNER_SETUP.md, ACCOUNTS.md, CLOUD_SETUP.md / CLOUD_STORAGE.md redirect strings
+- [x] 3. #22/#23 redirect `com.pdfnova.app[.qa].oauth://callback` (scheme://host, accepted by Dropbox + Entra; the
+       Android scheme per flavor is unchanged), `cloudClientsProvider` builds no SharePoint client (Sites.Read.All never
+       requested). Tests (cloud_clients_test, 48/48 with network/flow/states): Dropbox scopes exactly
+       account_info.read files.metadata.read files.content.read files.content.write + token_access_type=offline;
+       OneDrive exactly offline_access User.Read Files.ReadWrite on /common; no client_secret/app_secret in lib/;
+       redirect per flavor == build.gradle.kts appAuthRedirectScheme; response without PKCE verifier refused;
+       refresh paths (existing). S256 challenge itself is generated natively by AppAuth (not host-testable).
+- [x] 4. docs: round9/OWNER_CLOUD_AUTH.md (new), round7/OWNER_SETUP.md (§1–3 → pointer), ACCOUNTS.md, CLOUD_STORAGE.md.
+       Not mine, stale, for the orchestrator: HANDOFF "What the owner must provide" items 4–5 (`:/callback`,
+       Sites.Read.All) and SECURITY.md line 47 (`:/callback`). CLOUD_SETUP.md is the AI backend doc: nothing to change.
+
+## Remaining / blocked
+- Facebook: owner decision to add the Facebook Android SDK (`flutter_facebook_auth`) + Meta App ID / client token.
+- No real OAuth login possible yet (no Dropbox / Entra / Meta apps exist; Google not tried with a real account).

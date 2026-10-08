@@ -40,9 +40,11 @@ abstract final class CloudConfig {
   /// the browser only sees files PDF NOVA created).
   static const googleDriveScope = String.fromEnvironment('PDFNOVA_GOOGLE_DRIVE_SCOPE', defaultValue: 'readonly');
 
-  /// Registered in android/app/build.gradle.kts (appAuthRedirectScheme, one per flavor) and with each provider:
-  /// prod `com.pdfnova.app.oauth:/callback`, QA `com.pdfnova.app.qa.oauth:/callback`.
-  static const redirectUri = appFlavor == 'qa' ? 'com.pdfnova.app.qa.oauth:/callback' : 'com.pdfnova.app.oauth:/callback';
+  /// Registered in android/app/build.gradle.kts (appAuthRedirectScheme, one per flavor, so a QA login never lands in
+  /// the store app) and with Dropbox + Microsoft: prod `com.pdfnova.app.oauth://callback`, QA
+  /// `com.pdfnova.app.qa.oauth://callback` (scheme://host: the form both consoles accept for native apps).
+  static String redirectUriFor(String? flavor) => 'com.pdfnova.app${flavor == 'qa' ? '.qa' : ''}.oauth://callback';
+  static final redirectUri = redirectUriFor(appFlavor);
 }
 
 class CloudEntry {
@@ -131,7 +133,8 @@ class CloudLink {
 
 final cloudSecureStoreProvider = Provider<SecureStore>((_) => KeystoreSecureStore());
 
-/// Every drive client of this build (configured or not). Tests override it with fakes.
+/// Every drive client of this build (configured or not). Tests override it with fakes. No SharePoint client on mobile
+/// (round 8): its Sites.Read.All / Files.ReadWrite.All scopes are never requested by the app.
 final cloudClientsProvider = Provider<Map<CloudDrive, CloudDriveClient>>((ref) {
   final store = ref.watch(cloudSecureStoreProvider);
   return {
@@ -142,7 +145,6 @@ final cloudClientsProvider = Provider<Map<CloudDrive, CloudDriveClient>>((ref) {
     ),
     CloudDrive.dropbox: DropboxClient(store: store, appKey: CloudConfig.dropboxAppKey),
     CloudDrive.oneDrive: GraphClient(CloudDrive.oneDrive, store: store, clientId: CloudConfig.microsoftClientId),
-    CloudDrive.sharePoint: GraphClient(CloudDrive.sharePoint, store: store, clientId: CloudConfig.microsoftClientId),
   };
 });
 
