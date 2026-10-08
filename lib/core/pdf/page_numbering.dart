@@ -90,8 +90,9 @@ String _utf16(ffi.Pointer<ffi.UnsignedShort> buf, int bytes) => bytes < 2 ? '' :
 Future<bool> looksNumbered(PdfDocument doc) async {
   final pages = doc.pages.take(5).toList();
   final offsets = <int, int>{}; // number − page number → pages showing it
-  final number = RegExp(r'(?<![\d.,:/-])\d{1,4}(?![\d.,:%])');
-  for (final p in pages) {
+  final number = RegExp(r'(?<![\d.,:/])\d{1,4}(?![\d.,:%])'); // "3", "- 3 -", "Page 3", "3 / 9"; not 1.5, 12:30, 40 %
+  for (final page in pages) {
+    final p = await page.ensureLoaded(); // a viewer's document loads its pages progressively
     final t = await p.loadStructuredText();
     final found = <int>{};
     for (final f in t.fragments) {

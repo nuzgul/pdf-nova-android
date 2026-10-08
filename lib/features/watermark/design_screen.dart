@@ -413,7 +413,7 @@ class _DesignScreenState extends ConsumerState<DesignScreen> {
               _foreignChecked = true;
               looksNumbered(pdf).then((v) {
                 if (v && mounted) setState(() => _foreign = true);
-              }, onError: (Object _) {});
+              }, onError: (Object e) => debugPrint('[page numbers] foreign check skipped: $e'));
             }
             Set<int>? pages;
             String? rangeError;

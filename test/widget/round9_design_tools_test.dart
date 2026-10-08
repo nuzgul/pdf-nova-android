@@ -149,6 +149,30 @@ void main() {
     await closeScreen(t);
   }, timeout: const Timeout(Duration(minutes: 2)));
 
+  testWidgets('Page Numbers on a PDF numbered by another app: a notice, nothing selected as existing, nothing to apply (#8)', (t) async {
+    final doc = pw.Document();
+    for (var i = 1; i <= 3; i++) {
+      doc.addPage(
+        pw.Page(
+          pageFormat: PdfPageFormat.a4,
+          build: (_) => pw.Column(
+            children: [
+              pw.Text('Chapter text'),
+              pw.Spacer(),
+              pw.Center(child: pw.Text('- $i -')),
+            ],
+          ),
+        ),
+      );
+    }
+    await _open(t, await doc.save(), (id) => DesignScreen(docId: id, kind: DesignKind.pageNumbers));
+    await _idle(t, rounds: 40, until: find.byKey(const ValueKey('pn-foreign')));
+    expect(find.byKey(const ValueKey('pn-foreign')), findsOneWidget);
+    expect(find.byKey(const ValueKey('pn-existing')), findsNothing, reason: 'not PDF NOVA numbering: nothing to replace');
+    expect(_apply, findsNothing);
+    await closeScreen(t);
+  }, timeout: const Timeout(Duration(minutes: 2)));
+
   testWidgets('Page Numbers on a real 3-page PDF: numbered, reopened (found, preloaded, no Apply), moved top right from 5, replaced (#7)', (t) async {
     // 1. Number it with the tool: bottom left, from 3.
     await _open(t, three, (id) => DesignScreen(docId: id, kind: DesignKind.pageNumbers));
