@@ -13926,3 +13926,9 @@ policy (Drive consent screen) NOT accepted. He created the project himself with 
 ## 2026-10-07 04:00 — deploy
 "Your OK to run wrangler deploy … cant u run urself ?" → taken as approval; Worker deployed (version 9a3e1a0c).
 "updated the handoff cuz im gonna start another session" → handoff checked and completed for a new chat.
+
+## 2026-10-08 — round 8 device QA
+Owner chose batching ("rebuild all, then rerun on emulator one after another"), then: "dont skip any test and make sure
+evry thing is working perfectly", "watch out" for a crash hiding later bugs and fixes interacting, "dont retest what u
+already tested and confirmed work", "forget the Ads on the emulator. dont work on it", and "finish in 3 hours max".
+Result: docs/round8/FINAL_REPORT.md.

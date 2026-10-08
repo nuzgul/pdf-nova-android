@@ -117,7 +117,8 @@ NEXT, in order (no owner input needed for 1-3):
    Convert and dark theme (not run: owner deadline).
 2. light_desk_preview poster: re-shoot it without the emulator inset border and the old green overlay (the detector cannot be tuned to that
    artefact honestly; the repo fixture passes on host). Then rerun the posters.
-3. Compare's "replaced" pill is about 2.5:1 in dark theme (flagged, not fixed).
+3. Compare's "replaced" pill is about 2.5:1 in dark theme (flagged, not fixed). Known limit (not a bug): an xlsx formula saved
+   without a cached value prints empty (test invoice total, script-made; real Excel saves values). Owner report: docs/round8/FINAL_REPORT.md.
 4. Owner-blocked: physical phone QA (ads #64-66 incl. the native slot, which the google_apis emulator rejects; phone frame timings #68; finger
    photo); Microsoft / Facebook / Dropbox developer apps and Google Drive OAuth (#17/#18, docs/round7/OWNER_SETUP.md); Google 2-step verification
    on the Firebase account; AdMob server-side verification for the AI unlock; Play Console products + PLAY_SERVICE_ACCOUNT_JSON +
