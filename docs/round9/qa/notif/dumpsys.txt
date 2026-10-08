@@ -1,0 +1,1 @@
+    NotificationRecord(0x0b3fe87b: pkg=com.pdfnova.app user=UserHandle{0} id=21 tag=null importance=2 key=0|com.pdfnova.app|21|null|10210: Notification(channel=quick_actions shortcut=null contentView=com.pdfnova.app/0x7f0c002f vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE|LOCAL_ONLY color=0xffc62839 vis=PRIVATE))

@@ -339,6 +339,12 @@ void main() {
       await t.tap(find.byKey(const ValueKey('pn-pos-TR')));
       await settle(t, 800);
       // "Start numbering from": + until it reads 5 (the value is preloaded from the stored settings).
+      // The settings list builds lazily: scroll it until the stepper exists.
+      final list = find.ancestor(of: find.byKey(const ValueKey('pn-pos-TR')), matching: find.byType(ListView)).first;
+      for (var i = 0; i < 12 && find.byKey(const ValueKey('stepper-plus')).evaluate().isEmpty; i++) {
+        await t.drag(list, const Offset(0, -150));
+        await settle(t, 300);
+      }
       final plus = find.byKey(const ValueKey('stepper-plus')).first;
       await t.ensureVisible(plus);
       await settle(t, 600);
