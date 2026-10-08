@@ -110,6 +110,14 @@ void main() {
       expect(AdConfig.clientGrantAllowed, isTrue, reason: 'tests run as a debug (dev) build');
     });
 
+    test('a QA phone registers its own test id with the SDK (real units in test mode)', () {
+      AdConfig.qaOwnTestId = null;
+      expect(AdConfig.requestTestDeviceIds, AdConfig.testDeviceIds, reason: 'no own id read: only the build list');
+      AdConfig.qaOwnTestId = '33BE2250B43518CCDA7DE426D04EE231';
+      expect(AdConfig.requestTestDeviceIds, contains('33BE2250B43518CCDA7DE426D04EE231'));
+      AdConfig.qaOwnTestId = null;
+    });
+
     test('the manifest app id (Gradle) is the AdConfig app id, never the sample one', () {
       final gradle = File('android/app/build.gradle.kts').readAsStringSync();
       expect(gradle, contains('val realAdmobAppId = "${AdConfig.appId}"'));

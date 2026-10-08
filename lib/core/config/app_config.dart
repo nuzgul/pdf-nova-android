@@ -58,9 +58,10 @@ abstract final class AppConfig {
 
 /// Which ad units a build uses (docs/ADS.md):
 /// - [dev]: debug and profile builds → Google's sample units; the only place a reward may be granted on the client callback.
-/// - [qa]: the qa flavor's release build → the real units (server-side verification works). AdMob serves test ads on
-///   an emulator by itself; a phone gets the real units only when its test id is in PDFNOVA_ADMOB_TEST_DEVICES,
-///   otherwise the sample units (a real ad on an unregistered test phone is invalid traffic).
+/// - [qa]: the qa flavor's release build → the real units (server-side verification works), always in AdMob test mode:
+///   AdMob serves test ads on an emulator by itself, and every QA phone registers its own test id (the SDK's MD5 of
+///   ANDROID_ID) in the request configuration, so it gets real ads labelled "Test Ad" — never invalid traffic. If the
+///   id cannot be read, the sample units.
 /// - [production]: the prod flavor's release build → the real units only, never a sample id.
 enum AdEnvironment { dev, qa, production }
 
@@ -109,16 +110,25 @@ abstract final class AdConfig {
 
   static AdEnvironment get environment => !kReleaseMode ? AdEnvironment.dev : (appFlavor == 'qa' ? AdEnvironment.qa : AdEnvironment.production);
 
-  /// qa only: this device may receive the real units (an emulator, or a phone listed in [testDeviceIds]). Set by
-  /// [resolveDevice] before the first ad request; until then the sample units.
+  /// qa only: this device receives the real units in test mode (an emulator, or a phone whose own test id is
+  /// registered). Set by [resolveDevice] before the first ad request; until then the sample units.
   static bool qaTestDevice = false;
 
-  /// Reads whether this device is an emulator or a registered test phone (qa builds only; nothing else asks).
+  /// qa only: this phone's own AdMob test id, registered with the SDK by [requestTestDeviceIds].
+  static String? qaOwnTestId;
+
+  /// The test ids given to the Mobile Ads SDK: the build's [testDeviceIds] plus, in a QA build, this phone's own id
+  /// (QA builds are only installed by the team: each install is a test device; owner, round 9 "real ads").
+  static List<String> get requestTestDeviceIds => {...testDeviceIds, ?qaOwnTestId}.toList();
+
+  /// Reads this device's AdMob test id (qa builds only; nothing else asks).
   static Future<void> resolveDevice() async {
     if (environment != AdEnvironment.qa) return;
     try {
       final m = await const MethodChannel('pdfnova/intent').invokeMapMethod<String, Object?>('adsDevice');
-      qaTestDevice = m?['emulator'] == true || testDeviceIds.contains(m?['testId']);
+      final id = m?['testId'];
+      qaOwnTestId = id is String && id.length == 32 ? id : null;
+      qaTestDevice = m?['emulator'] == true || qaOwnTestId != null;
     } catch (_) {
       qaTestDevice = false;
     }

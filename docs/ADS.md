@@ -106,9 +106,10 @@ interstitial and never covers the app: while it shows, the page ends above it in
   pub-3889070640803851: native slot `…/2735458983`, rewarded documents `…/5750661254` (item `documents` ×3),
   rewarded AI `…/6189644950` (item `ai_step` ×1), interstitial `…/3124497916`. A `--dart-define` overrides each one.
 - Environments: **dev** = debug / profile build → Google's sample units (the only place a reward may be granted on the client
-  callback). **qa** = qa flavor release → the real units on an emulator (AdMob serves test ads there itself) or on a
-  phone whose test id (the MD5 the SDK logs) is in `--dart-define=PDFNOVA_ADMOB_TEST_DEVICES=ID1,ID2` (also set as
-  `RequestConfiguration.testDeviceIds`); any other phone gets the sample units. **production** = prod flavor
+  callback). **qa** = qa flavor release → the real units, always in AdMob test mode: an emulator gets test ads by
+  itself, and every QA phone registers its own test id (the SDK's MD5 of ANDROID_ID, read natively) plus any
+  `--dart-define=PDFNOVA_ADMOB_TEST_DEVICES=ID1,ID2` as `RequestConfiguration.testDeviceIds` (since 2026-10-09); only a
+  phone whose id cannot be read gets the sample units. **production** = prod flavor
   release → real units only; a sample id is dropped even if passed by mistake (`test/core/rewards_flow_test.dart`).
 - The qa flavor is Pro by default (no ads at all). `--dart-define=PDFNOVA_QA_FREE=true` builds a Free-plan QA app to
   test ads, rewards and credits.

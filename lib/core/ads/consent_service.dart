@@ -41,9 +41,10 @@ class ConsentService {
   Future<void> _refresh() async {
     _canRequestAds = await ConsentInformation.instance.canRequestAds();
     if (_canRequestAds && !_initialized) {
-      await AdConfig.resolveDevice(); // qa: emulator / registered test phone → real units, else sample units
+      await AdConfig.resolveDevice(); // qa: this phone registers itself as a test device → real units in test mode
       await MobileAds.instance.initialize();
-      if (AdConfig.testDeviceIds.isNotEmpty) await MobileAds.instance.updateRequestConfiguration(RequestConfiguration(testDeviceIds: AdConfig.testDeviceIds));
+      final testIds = AdConfig.requestTestDeviceIds;
+      if (testIds.isNotEmpty) await MobileAds.instance.updateRequestConfiguration(RequestConfiguration(testDeviceIds: testIds));
       _initialized = true;
     }
     _adsReady.value = _canRequestAds && _initialized;

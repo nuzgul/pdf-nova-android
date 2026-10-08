@@ -14173,3 +14173,6 @@ Do NOT say "fixed" unless actually tested.
 
 ## 2026-10-09 — Facebook sign-in
 "Facebook sign-in : OK" — the owner approves adding the Facebook SDK (flutter_facebook_auth) for a real Continue with Facebook (Firebase alone cannot do it on Android).
+
+## 2026-10-09 — Free build with real ads
+"rebuild free version i wanna test the ads" → "why Google test ads only ? i wanna real ads" → chose the recommended option: real ad units with the phone as an AdMob test device ("do it and build the apk").
