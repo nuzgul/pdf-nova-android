@@ -114,6 +114,13 @@ phone falls back to the sample units, which can't be verified by the server). Re
 8. Pending question: may we download OFL Arabic fonts (Noto Sans Arabic / Vazirmatn / IBM Plex Sans Arabic) to improve
    DOCX→PDF Arabic widths (~10 %)?
 
+## ▶ ROUND 9 IN PROGRESS (started 2026-10-08 22:00) — "proceed" continues here
+Owner request: `docs/round9/OWNER_REQUEST.md` (38 items). Plan + shared API + work split: `docs/round9/SPEC.md`.
+Shared layer committed (7499a39). Six parallel agents own areas (editor / boxes / design / auth / platform / look); each logs
+in `docs/round9/progress_<key>.md` (done items, next step). On "proceed": read SPEC.md + every progress file, finish the
+unchecked steps per area, then: dart format changed files, flutter analyze, full flutter test, emulator pass of every page
+tool light + dark, QA APK (command below), 20-point report. Builds were held by the owner until this batch is done.
+
 ## ▶ NEW SESSION — start here (2026-10-08 21:45)
 The owner is starting a new chat with a NEW batch of points: read them, plan, work in `C:\claude\paperly`.
 State at hand-over (HEAD `d203bfc`, tree clean, nothing pushed):
