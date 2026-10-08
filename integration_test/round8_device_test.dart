@@ -404,21 +404,34 @@ class CountingAds implements AdProvider {
   final rewarded = <String>[];
   var interstitials = 0, slotLoads = 0;
 
+  /// Full-screen ads asked for and not closed yet (an interstitial is counted only once it closes).
+  var open = 0;
+
   @override
   Future<RewardOutcome> showRewarded() async {
     log('FULL-SCREEN AD: rewarded requested');
-    final o = await real.showRewarded();
-    rewarded.add(o is RewardUnavailable ? 'unavailable (${o.reason})' : '${o.runtimeType}');
-    log('rewarded ad -> ${rewarded.last}');
-    return o;
+    open++;
+    try {
+      final o = await real.showRewarded();
+      rewarded.add(o is RewardUnavailable ? 'unavailable (${o.reason})' : '${o.runtimeType}');
+      log('rewarded ad -> ${rewarded.last}');
+      return o;
+    } finally {
+      open--;
+    }
   }
 
   @override
   Future<bool> showInterstitial() async {
-    final shown = await real.showInterstitial();
-    if (shown) interstitials++;
-    log('interstitial at a safe transition: ${shown ? 'shown' : 'none ready'}');
-    return shown;
+    open++;
+    try {
+      final shown = await real.showInterstitial();
+      if (shown) interstitials++;
+      log('interstitial at a safe transition: ${shown ? 'shown' : 'none ready'}');
+      return shown;
+    } finally {
+      open--;
+    }
   }
 
   @override
@@ -428,6 +441,20 @@ class CountingAds implements AdProvider {
   Future<SlotAd?> loadSlotAd(NativeTemplateStyle style) {
     slotLoads++;
     return real.loadSlotAd(style);
+  }
+}
+
+/// How long a flow waits for a full-screen test ad to go: run_r8_coverage.sh's closer taps its close button (else
+/// BACK) once it has been on screen 36 s (past a rewarded ad's countdown); test/tool/qa_runner_test.dart keeps the two
+/// in step.
+const fullScreenAdSeconds = 60;
+
+/// Waits until every full-screen ad [ads] handed out is closed, at most [fullScreenAdSeconds] (device round 2: a fixed
+/// 20 s checked the interstitial while it was still up, and the next rewarded ad got RewardBusy behind it).
+Future<void> untilAdsClosed(WidgetTester t, CountingAds ads) async {
+  await settle(t, 2000); // Done -> the coordinator asks for its interstitial
+  for (var i = 0; i < fullScreenAdSeconds * 4 && ads.open > 0; i++) {
+    await settle(t, 250);
   }
 }
 
@@ -936,7 +963,7 @@ void main() {
       s.check(after == before - 1, 'one free document used ($before -> $after)');
       log('FULL-SCREEN AD: an interstitial may follow Done');
       await t.tap(find.text('Done').last);
-      await settle(t, 20000); // the runner closes the full-screen ad meanwhile
+      await untilAdsClosed(t, ads); // the runner closes the full-screen ad meanwhile
       s.check(ads.interstitials >= 1, 'an interstitial at the first safe transition after 15 s (${ads.interstitials})');
       router.go('/home');
       await settle(t, 1500);
