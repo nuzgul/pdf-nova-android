@@ -687,7 +687,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolWhiteout => 'Corrector blanco';
 
   @override
-  String get toolWhiteoutSub => 'Tapa contenido visualmente (no es una censura segura)';
+  String get toolWhiteoutSub => 'Tapa visualmente (no es seguro)';
 
   @override
   String get toolSign => 'Firmar PDF';
@@ -741,7 +741,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolRepair => 'Reparar y reconstruir PDF';
 
   @override
-  String get toolRepairSub => 'Repara un PDF dañado y reconstruye su estructura';
+  String get toolRepairSub => 'Repara un PDF dañado';
 
   @override
   String get toolPdfToJpg => 'PDF a JPG';
@@ -765,13 +765,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolOfficeToPdf => 'Office a PDF';
 
   @override
-  String get toolOfficeToPdfSub => 'Convertir archivos de Word, Excel y PowerPoint a PDF';
+  String get toolOfficeToPdfSub => 'De Word, Excel y PowerPoint a PDF';
 
   @override
   String get toolPdfToOffice => 'PDF a Office';
 
   @override
-  String get toolPdfToOfficeSub => 'Convertir un PDF a Word, Excel o PowerPoint editables';
+  String get toolPdfToOfficeSub => 'PDF a Word, Excel o PowerPoint editables';
 
   @override
   String get toolProtect => 'Proteger PDF';
@@ -789,13 +789,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolRedact => 'Censurar PDF';
 
   @override
-  String get toolRedactSub => 'Tachar y eliminar para siempre el contenido sensible';
+  String get toolRedactSub => 'Elimina para siempre el contenido sensible';
 
   @override
   String get toolMetadata => 'Quitar metadatos';
 
   @override
-  String get toolMetadataSub => 'Ver o quitar autor, título y otras propiedades';
+  String get toolMetadataSub => 'Ver o quitar las propiedades del documento';
 
   @override
   String get toolWatermark => 'Marca de agua';
@@ -807,19 +807,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolPageNumbers => 'Números de página';
 
   @override
-  String get toolPageNumbersSub => 'Añadir números de página personalizados en cualquier posición';
+  String get toolPageNumbersSub => 'Añade números de página en cualquier posición';
 
   @override
   String get toolHeaderFooter => 'Encabezado y pie';
 
   @override
-  String get toolHeaderFooterSub => 'Añadir texto, logotipos, fechas y números de página a encabezados o pies';
+  String get toolHeaderFooterSub => 'Texto, logotipos, fechas y números de página';
 
   @override
   String get toolStamp => 'Sellos';
 
   @override
-  String get toolStampSub => 'Poner sellos de aprobación, revisión, borrador o personalizados en tu PDF';
+  String get toolStampSub => 'Sellos de aprobado, borrador o personalizados';
 
   @override
   String get toolOcr => 'Texto OCR';
@@ -843,13 +843,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolAskPdf => 'Preguntar al PDF';
 
   @override
-  String get toolAskPdfSub => 'Haz preguntas y obtén respuestas con referencias de página';
+  String get toolAskPdfSub => 'Respuestas con referencias de página';
 
   @override
   String get toolSummarize => 'Resumir PDF';
 
   @override
-  String get toolSummarizeSub => 'Frases clave, fechas e importes con sus páginas';
+  String get toolSummarizeSub => 'Puntos clave, fechas e importes con página';
 
   @override
   String get toolCompare => 'Comparar PDF';
@@ -867,7 +867,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolStudy => 'Herramientas de estudio con IA';
 
   @override
-  String get toolStudySub => 'Apuntes, tarjetas, cuestionarios y práctica de examen a partir de un PDF';
+  String get toolStudySub => 'Apuntes, tarjetas y cuestionarios de un PDF';
 
   @override
   String get toolMultiAi => 'Preguntar a varios PDF';
@@ -1029,8 +1029,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsCloudProcessingSub => 'Confirmar cada tarea de IA o nube';
 
   @override
-  String get settingsCloudNote =>
-      'Los documentos se procesan en este dispositivo. Solo se envía contenido al servicio de PDF NOVA cuando inicias una función de IA o de conversión en la nube y lo confirmas.';
+  String get settingsCloudNote => 'Se procesa en este dispositivo. El contenido solo se envía a PDF NOVA cuando confirmas una tarea de IA o de nube.';
 
   @override
   String get settingsAutoPurge => 'Borrar archivos temporales';
@@ -1062,9 +1061,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsAdPrivacy => 'Opciones de privacidad de anuncios';
-
-  @override
-  String get settingsAdPrivacySub => 'Revisa tu consentimiento publicitario';
 
   @override
   String get settingsAi => 'Preferencias del copiloto IA';
@@ -2908,7 +2904,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cropReset => 'Página completa';
 
   @override
-  String get settingsAiFeatures => 'Funciones de IA';
+  String get settingsAiFeatures => 'Procesamiento e IA';
 
   @override
   String get settingsCloudAi => 'IA en la nube';
@@ -3391,13 +3387,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolToc => 'Índice';
 
   @override
-  String get toolTocSub => 'Añadir, renombrar o reordenar marcadores y capítulos';
+  String get toolTocSub => 'Edita marcadores y capítulos';
 
   @override
   String get toolLetterhead => 'Membrete / fondo';
 
   @override
-  String get toolLetterheadSub => 'Añadir un membrete, una imagen o un fondo a las páginas del PDF';
+  String get toolLetterheadSub => 'Añadir un membrete o un fondo a las páginas';
 
   @override
   String get toolPdfA => 'Archivo PDF/A';
@@ -3409,7 +3405,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolFindReplace => 'Buscar y reemplazar';
 
   @override
-  String get toolFindReplaceSub => 'Buscar palabras y reemplazarlas en todo el PDF';
+  String get toolFindReplaceSub => 'Reemplaza palabras en todo el PDF';
 
   @override
   String get toolCreateForm => 'Crear formulario rellenable';
@@ -3421,7 +3417,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolAddLinks => 'Añadir enlace';
 
   @override
-  String get toolAddLinksSub => 'Enlazar texto o zonas a webs, correos o páginas';
+  String get toolAddLinksSub => 'Enlaza texto o zonas a webs o páginas';
 
   @override
   String get toolDuplexScan => 'Escaneo a doble cara';
@@ -4292,9 +4288,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsAppLock => 'Bloqueo biométrico';
-
-  @override
-  String get settingsAppLockSub => 'Desbloqueo con huella o rostro';
 
   @override
   String get settingsAppLockCredential => 'Con el bloqueo de pantalla';
@@ -6021,7 +6014,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsBackground => 'Fondo';
 
   @override
-  String get settingsBackgroundSub => 'Solo en las pantallas de la app. Los documentos conservan sus páginas.';
+  String get settingsBackgroundSub => 'Solo pantallas de la app, no documentos';
 
   @override
   String get bgStandard => 'Predeterminado';
@@ -6413,16 +6406,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get settingsSaveLocationSub => 'Dónde se guardan también los archivos exportados';
-
-  @override
-  String get settingsSecSecurity => 'Seguridad de documentos y biometría';
+  String get settingsSecSecurity => 'Seguridad y privacidad';
 
   @override
   String get settingsLocalFirstBadge => 'Primero local';
-
-  @override
-  String get settingsSecEngine => 'Preferencias de documentos y motor';
 
   @override
   String get settingsOnDeviceOcr => 'OCR en el dispositivo';
@@ -6440,31 +6427,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsPageLetter => 'Carta EE. UU. (8,5×11 in)';
 
   @override
-  String get settingsOcrLanguageSub => 'Idioma que lee el OCR y los PDF con búsqueda';
-
-  @override
   String get settingsCompressionSub => 'Nivel inicial de la herramienta Comprimir';
 
   @override
-  String get settingsViewerModeSub => 'Cómo se desplazan las páginas en el lector';
-
-  @override
-  String get settingsKeepAwakeSub => 'La pantalla sigue encendida mientras lees';
-
-  @override
-  String get settingsSecApp => 'Preferencias de la app y tema';
-
-  @override
-  String get settingsThemeSub => 'Elige el ambiente de color de la app';
-
-  @override
-  String get settingsSecSupport => 'Soporte y confianza';
+  String get settingsSecSupport => 'Soporte';
 
   @override
   String get settingsHelpSub => 'Guías y preguntas frecuentes';
-
-  @override
-  String get settingsPrivacyPolicySub => 'Cómo se tratan tus documentos y datos';
 
   @override
   String get settingsQaBuild => 'Versión QA · Pro desbloqueado';
@@ -10066,7 +10035,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get toolCertSign => 'Firma con certificado';
 
   @override
-  String get toolCertSignSub => 'Firma un PDF digitalmente con tu certificado .p12 / .pfx';
+  String get toolCertSignSub => 'Firma con tu certificado .p12 / .pfx';
 
   @override
   String certCount(int count) {
@@ -10877,6 +10846,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get redactConfirmAction => 'Censurar definitivamente';
 
   @override
+  String get redactColor => 'Color de censura';
+
+  @override
+  String get redactConfirmApplyTitle => '¿Aplicar la censura?';
+
+  @override
+  String get redactConfirmMessage => 'La censura elimina de forma permanente el contenido seleccionado y no se puede deshacer después de guardar.';
+
+  @override
+  String get redactConfirmApply => 'Aplicar censura';
+
+  @override
   String get signNotDigitalShort => 'Firma de imagen · sin certificado';
 
   @override
@@ -11065,4 +11046,40 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rewardRejected => 'No se pudo verificar este anuncio, así que no se desbloqueó nada.';
+
+  @override
+  String get settingsSecAccount => 'Cuenta y plan';
+
+  @override
+  String get settingsSecAppearance => 'Apariencia';
+
+  @override
+  String get settingsSecDocuments => 'Documentos y visor';
+
+  @override
+  String get settingsSecScan => 'Escaneo y OCR';
+
+  @override
+  String get settingsSecStorage => 'Almacenamiento';
+
+  @override
+  String get settingsSecNotifications => 'Notificaciones y acciones rápidas';
+
+  @override
+  String get settingsSecAbout => 'Acerca de';
+
+  @override
+  String get settingsAccountOptionalSub => 'Opcional. Las herramientas locales no lo necesitan.';
+
+  @override
+  String get settingsManageAccount => 'Gestionar cuenta';
+
+  @override
+  String get settingsConnectedAccount => 'Cuenta conectada';
+
+  @override
+  String get settingsQuickBarBlocked => 'Las notificaciones están bloqueadas para PDF NOVA.';
+
+  @override
+  String get premiumRestoreFailed => 'No se pudieron restaurar las compras. Inténtalo de nuevo.';
 }

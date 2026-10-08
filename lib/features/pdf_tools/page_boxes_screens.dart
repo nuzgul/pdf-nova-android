@@ -17,8 +17,7 @@ import '../../core/pdf/sf_ops.dart';
 import '../../core/pdf/table_extract.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../forms/forms_screen.dart' show formTabs;
-import '../page_organizer/page_grid.dart' show pickPageSheet;
-import '../pdf_editor/editor_workspace.dart' show EditorPageBar;
+import '../tools/document_canvas.dart';
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
 import '../tools/workspace_ui.dart' show PreviewFirstLayout;
@@ -142,6 +141,7 @@ class _CreateFormScreenState extends ConsumerState<CreateFormScreen> with _PageD
           actionLabel: l.formAction(_fields.length),
           actionIcon: Icons.dynamic_form_outlined,
           canRun: _fields.isNotEmpty,
+          dirty: _fields.isNotEmpty, // the first field slides Save in (owner, round 9 #6)
           unsavedChanges: _fields.isNotEmpty,
           run: (progress) async {
             progress.indeterminate(null);
@@ -159,70 +159,79 @@ class _CreateFormScreenState extends ConsumerState<CreateFormScreen> with _PageD
             children: [
               Visibility(
                 visible: !focus,
-                child: Padding(padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.md, PSpace.md, 0), child: formTabs(context, doc.id, builder: true)),
+                child: Padding(padding: const EdgeInsets.fromLTRB(PSpace.md, 8, PSpace.md, 0), child: formTabs(context, doc.id, builder: true)),
               ),
+              // The field types: the tool's top toolbar, compact (round 9 #32).
               PdfNovaHScroll(
-                padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.sm, PSpace.md, 0),
+                padding: const EdgeInsets.fromLTRB(PSpace.md, 4, PSpace.md, 0),
                 children: [for (final k in NewFieldKind.values) PdfNovaFilterChip(label: _kindLabel(k), icon: _kindIcon(k), selected: _kind == k, onTap: () => setState(() => _kind = k))],
               ),
+              // The page in the shared canvas: side page navigation, counter and full-screen control float over it
+              // (owner, round 9 #1–5); slim side margins give the page the width.
               Expanded(
-                child: Stack(children: [Positioned.fill(child: Padding(
-                  padding: const EdgeInsets.all(PSpace.md),
-                  child: pdf == null
-                      ? const Center(child: CircularProgressIndicator())
-                      : PageBoxEditor(
-                          pageSize: Size(pdf!.pages[page].width, pdf!.pages[page].height),
-                          pageKey: page,
-                          page: PdfPageView(document: pdf!, pageNumber: page + 1, maximumDpi: 220),
-                          boxes: [
-                            for (final f in _fields)
-                              if (f.page == page) EditableBox(f.id, f.rect, label: f.name),
-                          ],
-                          selectedId: _selected,
-                          onSelect: (id) => setState(() => _selected = id),
-                          onCreate: (r) async {
-                            // Checkboxes are square; a quick drag still gives a usable box.
-                            final side = r.shortestSide.clamp(12, 24).toDouble();
-                            final kind = _kind;
-                            final rect = kind == NewFieldKind.checkbox ? Rect.fromLTWH(r.left, r.top, side, side) : r;
-                            var options = const <String>[];
-                            if (kind == NewFieldKind.dropdown) {
-                              final raw = await _ask(l.formDropdownOptions, hint: l.formDropdownOptionsHint);
-                              options = [
-                                for (final o in (raw ?? '').split(','))
-                                  if (o.trim().isNotEmpty) o.trim(),
-                              ];
-                              if (options.isEmpty || !mounted) return;
-                            }
-                            final n = _fields.where((f) => f.kind == kind).length + 1;
-                            final f = _Field(page, rect, kind, '${_kindLabel(kind)} $n', options: options);
-                            setState(() {
-                              _fields.add(f);
-                              _selected = f.id;
-                            });
-                          },
-                          onUpdate: (id, r) => setState(() => _fields.firstWhere((f) => f.id == id).rect = r),
-                          actionsFor: (b) => [
-                            (
-                              icon: Icons.edit_outlined,
-                              label: l.formRename,
-                              destructive: false,
-                              onTap: () async {
-                                final f = _fields.firstWhere((f) => f.id == b.id);
-                                final v = await _ask(l.formRename, initial: f.name);
-                                if (v != null && v.trim().isNotEmpty && mounted) setState(() => f.name = v.trim());
-                              },
-                            ),
-                          ],
-                          onDelete: (id) => setState(() {
-                            _fields.removeWhere((f) => f.id == id);
-                            _selected = null;
-                          }),
-                        ),
-                )),
-                  // The page navigator floats over the page (owner, round 8 #3).
-                  if (count > 1) Positioned(left: 0, right: 0, bottom: 4, child: EditorPageBar(page: page, count: count, onPage: (v) => setState(() { _page = v; _selected = null; }))),
-                ]),
+                child: Padding(
+                  padding: focus ? const EdgeInsets.all(4) : const EdgeInsets.fromLTRB(8, 4, 8, 2),
+                  child: DocumentCanvas(
+                    key: const ValueKey('page-preview'),
+                    page: page,
+                    count: count,
+                    onPage: (v) => setState(() {
+                      _page = v;
+                      _selected = null;
+                    }),
+                    child: pdf == null
+                        ? const Center(child: CircularProgressIndicator())
+                        : PageBoxEditor(
+                            pageSize: Size(pdf!.pages[page].width, pdf!.pages[page].height),
+                            pageKey: page,
+                            page: PdfPageView(document: pdf!, pageNumber: page + 1, maximumDpi: 220),
+                            boxes: [
+                              for (final f in _fields)
+                                if (f.page == page) EditableBox(f.id, f.rect, label: f.name),
+                            ],
+                            selectedId: _selected,
+                            onSelect: (id) => setState(() => _selected = id),
+                            onCreate: (r) async {
+                              // Checkboxes are square; a quick drag still gives a usable box.
+                              final side = r.shortestSide.clamp(12, 24).toDouble();
+                              final kind = _kind;
+                              final rect = kind == NewFieldKind.checkbox ? Rect.fromLTWH(r.left, r.top, side, side) : r;
+                              var options = const <String>[];
+                              if (kind == NewFieldKind.dropdown) {
+                                final raw = await _ask(l.formDropdownOptions, hint: l.formDropdownOptionsHint);
+                                options = [
+                                  for (final o in (raw ?? '').split(','))
+                                    if (o.trim().isNotEmpty) o.trim(),
+                                ];
+                                if (options.isEmpty || !mounted) return;
+                              }
+                              final n = _fields.where((f) => f.kind == kind).length + 1;
+                              final f = _Field(page, rect, kind, '${_kindLabel(kind)} $n', options: options);
+                              setState(() {
+                                _fields.add(f);
+                                _selected = f.id;
+                              });
+                            },
+                            onUpdate: (id, r) => setState(() => _fields.firstWhere((f) => f.id == id).rect = r),
+                            actionsFor: (b) => [
+                              (
+                                icon: Icons.edit_outlined,
+                                label: l.formRename,
+                                destructive: false,
+                                onTap: () async {
+                                  final f = _fields.firstWhere((f) => f.id == b.id);
+                                  final v = await _ask(l.formRename, initial: f.name);
+                                  if (v != null && v.trim().isNotEmpty && mounted) setState(() => f.name = v.trim());
+                                },
+                              ),
+                            ],
+                            onDelete: (id) => setState(() {
+                              _fields.removeWhere((f) => f.id == id);
+                              _selected = null;
+                            }),
+                          ),
+                  ),
+                ),
               ),
               Visibility(
                 visible: !focus,
@@ -626,8 +635,8 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
           actionIcon: Icons.save_outlined,
           canRun: _changes > 0 && _links.where((k) => !k.deleted && k.changed).every((k) => _validTarget(k.target)),
           unsavedChanges: _changes > 0,
-          // Save / Discard slide in with the first change (owner, round 8 #4).
-          hideActionUntilReady: _changes == 0,
+          // Save / Discard slide in with the first change (owner, round 8 #4, round 9 #6).
+          dirty: _changes > 0,
           focusable: true,
           secondaryAction: (
             label: l.imgDiscard,
@@ -671,7 +680,7 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
             );
             return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} links.pdf', sourceType: SourceType.edited, bytes: bytes)]);
           },
-          // The page first, navigator floating under it, settings below (owner, round 8 #48 / #3).
+          // The page first (side page navigation on the canvas; no "Page x of y" bar), settings below (round 9 #2–5).
           body: PreviewFirstLayout(
             page: page,
             count: count,
@@ -686,84 +695,6 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
               Text(l.linkTapToResize, textAlign: TextAlign.center, style: PType.labelSm.copyWith(color: c.textSecondary)),
               Text(l.linkDrawHint, textAlign: TextAlign.center, style: PType.labelSm.copyWith(color: c.textSecondary)),
               const SizedBox(height: 12),
-              // Document bar
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.card), boxShadow: PShadow.card(c)),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.sm)),
-                      child: Icon(Icons.picture_as_pdf_outlined, size: 20, color: c.brandStrong),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            doc.displayName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: PType.titleSm.copyWith(color: c.textPrimary),
-                          ),
-                          Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(text: l.commonPageOf(page + 1, count)),
-                                const TextSpan(text: '  •  '),
-                                TextSpan(
-                                  text: l.linkActiveCount(_links.where((k) => !k.deleted).length),
-                                  style: TextStyle(color: c.brandStrong),
-                                ),
-                              ],
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: PType.labelSm.copyWith(color: c.textSecondary),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (count > 1)
-                      Material(
-                        color: c.surfaceContainer,
-                        borderRadius: BorderRadius.circular(PRadius.sm),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(PRadius.sm),
-                          onTap: pdf == null
-                              ? null
-                              : () async {
-                                  final v = await pickPageSheet(context, pdf!, page);
-                                  if (v != null && mounted) {
-                                    setState(() {
-                                      _page = v;
-                                      _selected = null;
-                                    });
-                                  }
-                                },
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.swap_vert_rounded, size: 16, color: c.brandStrong),
-                                const SizedBox(width: 4),
-                                Text(
-                                  l.viewerPages,
-                                  style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
               card([
                 Row(
                   children: [

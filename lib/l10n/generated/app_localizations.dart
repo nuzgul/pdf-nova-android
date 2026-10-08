@@ -1389,7 +1389,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolWhiteoutSub.
   ///
   /// In en, this message translates to:
-  /// **'Cover content visually (not secure redaction)'**
+  /// **'Cover content visually, not securely'**
   String get toolWhiteoutSub;
 
   /// No description provided for @toolSign.
@@ -1497,7 +1497,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolRepairSub.
   ///
   /// In en, this message translates to:
-  /// **'Repair a damaged PDF and rebuild its structure'**
+  /// **'Rebuild a damaged PDF'**
   String get toolRepairSub;
 
   /// No description provided for @toolPdfToJpg.
@@ -1545,7 +1545,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolOfficeToPdfSub.
   ///
   /// In en, this message translates to:
-  /// **'Convert Word, Excel and PowerPoint files to PDF'**
+  /// **'Word, Excel and PowerPoint to PDF'**
   String get toolOfficeToPdfSub;
 
   /// No description provided for @toolPdfToOffice.
@@ -1557,7 +1557,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolPdfToOfficeSub.
   ///
   /// In en, this message translates to:
-  /// **'Convert a PDF to editable Word, Excel or PowerPoint'**
+  /// **'PDF to editable Word, Excel or PowerPoint'**
   String get toolPdfToOfficeSub;
 
   /// No description provided for @toolProtect.
@@ -1593,7 +1593,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolRedactSub.
   ///
   /// In en, this message translates to:
-  /// **'Black out and permanently remove sensitive content'**
+  /// **'Permanently remove sensitive content'**
   String get toolRedactSub;
 
   /// No description provided for @toolMetadata.
@@ -1605,7 +1605,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolMetadataSub.
   ///
   /// In en, this message translates to:
-  /// **'View or remove author, title and other properties'**
+  /// **'View or remove document properties'**
   String get toolMetadataSub;
 
   /// No description provided for @toolWatermark.
@@ -1629,7 +1629,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolPageNumbersSub.
   ///
   /// In en, this message translates to:
-  /// **'Add customizable page numbers to any position'**
+  /// **'Add page numbers in any position'**
   String get toolPageNumbersSub;
 
   /// No description provided for @toolHeaderFooter.
@@ -1641,7 +1641,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolHeaderFooterSub.
   ///
   /// In en, this message translates to:
-  /// **'Add text, logos, dates and page numbers to page headers or footers'**
+  /// **'Text, logos, dates and page numbers'**
   String get toolHeaderFooterSub;
 
   /// No description provided for @toolStamp.
@@ -1653,7 +1653,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolStampSub.
   ///
   /// In en, this message translates to:
-  /// **'Place approval, review, draft or custom stamps on your PDF'**
+  /// **'Approved, draft or custom stamps'**
   String get toolStampSub;
 
   /// No description provided for @toolOcr.
@@ -1701,7 +1701,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolAskPdfSub.
   ///
   /// In en, this message translates to:
-  /// **'Ask questions and get answers with page references'**
+  /// **'Get answers with page references'**
   String get toolAskPdfSub;
 
   /// No description provided for @toolSummarize.
@@ -1713,7 +1713,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolSummarizeSub.
   ///
   /// In en, this message translates to:
-  /// **'Key sentences, dates and amounts with their pages'**
+  /// **'Key points, dates and amounts with pages'**
   String get toolSummarizeSub;
 
   /// No description provided for @toolCompare.
@@ -1749,7 +1749,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolStudySub.
   ///
   /// In en, this message translates to:
-  /// **'Notes, flashcards, quizzes and exam practice from a PDF'**
+  /// **'Notes, flashcards and quizzes from a PDF'**
   String get toolStudySub;
 
   /// No description provided for @toolMultiAi.
@@ -2073,7 +2073,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsCloudNote.
   ///
   /// In en, this message translates to:
-  /// **'Documents are processed on this device. Content is only sent to the PDF NOVA service when you start an AI or cloud conversion feature and confirm.'**
+  /// **'Processed on this device. Content goes to PDF NOVA only when you confirm an AI or cloud task.'**
   String get settingsCloudNote;
 
   /// No description provided for @settingsAutoPurge.
@@ -2129,12 +2129,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ad privacy choices'**
   String get settingsAdPrivacy;
-
-  /// No description provided for @settingsAdPrivacySub.
-  ///
-  /// In en, this message translates to:
-  /// **'Review your advertising consent'**
-  String get settingsAdPrivacySub;
 
   /// No description provided for @settingsAi.
   ///
@@ -2241,7 +2235,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsNightReadingSub.
   ///
   /// In en, this message translates to:
-  /// **'Dims pages on screen; files are never altered'**
+  /// **'Dims the screen, not your files'**
   String get settingsNightReadingSub;
 
   /// No description provided for @settingsVersion.
@@ -5595,7 +5589,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAiFeatures.
   ///
   /// In en, this message translates to:
-  /// **'AI features'**
+  /// **'Processing & AI'**
   String get settingsAiFeatures;
 
   /// No description provided for @settingsCloudAi.
@@ -6405,7 +6399,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolTocSub.
   ///
   /// In en, this message translates to:
-  /// **'Add, rename or reorder bookmarks and chapters'**
+  /// **'Edit bookmarks and chapters'**
   String get toolTocSub;
 
   /// No description provided for @toolLetterhead.
@@ -6417,7 +6411,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolLetterheadSub.
   ///
   /// In en, this message translates to:
-  /// **'Add a branded letterhead, image or background to PDF pages'**
+  /// **'Add a letterhead or background to pages'**
   String get toolLetterheadSub;
 
   /// No description provided for @toolPdfA.
@@ -6441,7 +6435,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolFindReplaceSub.
   ///
   /// In en, this message translates to:
-  /// **'Find words and replace them throughout the PDF'**
+  /// **'Replace words throughout the PDF'**
   String get toolFindReplaceSub;
 
   /// No description provided for @toolCreateForm.
@@ -6465,7 +6459,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolAddLinksSub.
   ///
   /// In en, this message translates to:
-  /// **'Link text or areas to websites, emails or pages'**
+  /// **'Link text or areas to sites or pages'**
   String get toolAddLinksSub;
 
   /// No description provided for @toolDuplexScan.
@@ -7746,12 +7740,6 @@ abstract class AppLocalizations {
   /// **'Biometric app lock'**
   String get settingsAppLock;
 
-  /// No description provided for @settingsAppLockSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock with fingerprint or face'**
-  String get settingsAppLockSub;
-
   /// No description provided for @settingsAppLockCredential.
   ///
   /// In en, this message translates to:
@@ -7923,7 +7911,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVaultSyncSub.
   ///
   /// In en, this message translates to:
-  /// **'End-to-end encrypted sync between your devices'**
+  /// **'End-to-end encrypted sync'**
   String get settingsVaultSyncSub;
 
   /// No description provided for @settingsStorageCleaner.
@@ -10857,7 +10845,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsBackgroundSub.
   ///
   /// In en, this message translates to:
-  /// **'App screens only. Documents keep their own pages.'**
+  /// **'App screens only, not documents'**
   String get settingsBackgroundSub;
 
   /// No description provided for @bgStandard.
@@ -11595,7 +11583,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSecCloud.
   ///
   /// In en, this message translates to:
-  /// **'Cloud Storage & Sync'**
+  /// **'Cloud Drives & Sync'**
   String get settingsSecCloud;
 
   /// No description provided for @settingsCloudDrives.
@@ -11616,16 +11604,10 @@ abstract class AppLocalizations {
   /// **'Library {size} · {free} free on this device'**
   String settingsLibraryUsage(String size, String free);
 
-  /// No description provided for @settingsSaveLocationSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Where exported files are also saved'**
-  String get settingsSaveLocationSub;
-
   /// No description provided for @settingsSecSecurity.
   ///
   /// In en, this message translates to:
-  /// **'Document Security & Biometrics'**
+  /// **'Security & Privacy'**
   String get settingsSecSecurity;
 
   /// No description provided for @settingsLocalFirstBadge.
@@ -11633,12 +11615,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Local-First'**
   String get settingsLocalFirstBadge;
-
-  /// No description provided for @settingsSecEngine.
-  ///
-  /// In en, this message translates to:
-  /// **'Document & Engine Preferences'**
-  String get settingsSecEngine;
 
   /// No description provided for @settingsOnDeviceOcr.
   ///
@@ -11655,7 +11631,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPageFormatSub.
   ///
   /// In en, this message translates to:
-  /// **'Page size for new PDFs from text and images'**
+  /// **'Page size of PDFs you create'**
   String get settingsPageFormatSub;
 
   /// No description provided for @settingsPageA4.
@@ -11670,46 +11646,16 @@ abstract class AppLocalizations {
   /// **'US Letter (8.5×11 in)'**
   String get settingsPageLetter;
 
-  /// No description provided for @settingsOcrLanguageSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Language read by OCR and searchable PDFs'**
-  String get settingsOcrLanguageSub;
-
   /// No description provided for @settingsCompressionSub.
   ///
   /// In en, this message translates to:
   /// **'Starting level of the Compress tool'**
   String get settingsCompressionSub;
 
-  /// No description provided for @settingsViewerModeSub.
-  ///
-  /// In en, this message translates to:
-  /// **'How pages scroll in the reader'**
-  String get settingsViewerModeSub;
-
-  /// No description provided for @settingsKeepAwakeSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Screen stays on while you read'**
-  String get settingsKeepAwakeSub;
-
-  /// No description provided for @settingsSecApp.
-  ///
-  /// In en, this message translates to:
-  /// **'App Preferences & Theme'**
-  String get settingsSecApp;
-
-  /// No description provided for @settingsThemeSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Select the app colour atmosphere'**
-  String get settingsThemeSub;
-
   /// No description provided for @settingsSecSupport.
   ///
   /// In en, this message translates to:
-  /// **'Support & Trust'**
+  /// **'Support'**
   String get settingsSecSupport;
 
   /// No description provided for @settingsHelpSub.
@@ -11717,12 +11663,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Guides and frequently asked questions'**
   String get settingsHelpSub;
-
-  /// No description provided for @settingsPrivacyPolicySub.
-  ///
-  /// In en, this message translates to:
-  /// **'How your documents and data are handled'**
-  String get settingsPrivacyPolicySub;
 
   /// No description provided for @settingsQaBuild.
   ///
@@ -18237,7 +18177,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolCertSignSub.
   ///
   /// In en, this message translates to:
-  /// **'Sign a PDF digitally with your .p12 / .pfx certificate'**
+  /// **'Sign with your .p12 / .pfx certificate'**
   String get toolCertSignSub;
 
   /// No description provided for @certCount.
@@ -19704,6 +19644,30 @@ abstract class AppLocalizations {
   /// **'Permanently redact'**
   String get redactConfirmAction;
 
+  /// No description provided for @redactColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Redaction colour'**
+  String get redactColor;
+
+  /// No description provided for @redactConfirmApplyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply redaction?'**
+  String get redactConfirmApplyTitle;
+
+  /// No description provided for @redactConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Redaction permanently removes the selected content and cannot be undone after saving.'**
+  String get redactConfirmMessage;
+
+  /// No description provided for @redactConfirmApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Redaction'**
+  String get redactConfirmApply;
+
   /// No description provided for @signNotDigitalShort.
   ///
   /// In en, this message translates to:
@@ -20051,6 +20015,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This ad couldn\'t be verified, so nothing was unlocked.'**
   String get rewardRejected;
+
+  /// No description provided for @settingsSecAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account & Plan'**
+  String get settingsSecAccount;
+
+  /// No description provided for @settingsSecAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsSecAppearance;
+
+  /// No description provided for @settingsSecDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents & Viewer'**
+  String get settingsSecDocuments;
+
+  /// No description provided for @settingsSecScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan & OCR'**
+  String get settingsSecScan;
+
+  /// No description provided for @settingsSecStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get settingsSecStorage;
+
+  /// No description provided for @settingsSecNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications & Quick Actions'**
+  String get settingsSecNotifications;
+
+  /// No description provided for @settingsSecAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsSecAbout;
+
+  /// No description provided for @settingsAccountOptionalSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Local tools never need it.'**
+  String get settingsAccountOptionalSub;
+
+  /// No description provided for @settingsManageAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage account'**
+  String get settingsManageAccount;
+
+  /// No description provided for @settingsConnectedAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected account'**
+  String get settingsConnectedAccount;
+
+  /// No description provided for @settingsQuickBarBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are blocked for PDF NOVA.'**
+  String get settingsQuickBarBlocked;
+
+  /// No description provided for @premiumRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t restore purchases. Try again.'**
+  String get premiumRestoreFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -56,7 +56,9 @@ class _CropScreenState extends State<CropScreen> {
   bool _snapping = false;
   bool _center = false; // keep the frame centred on the page
   double? _zoom; // canvas width as a fraction of the card (null = fit the screen height)
+  double _fit = 1; // the "fit" zoom of the last layout (the zoom row under the page shows it)
   bool _canvasTouch = false;
+  bool _edited = false; // the frame was changed: Apply slides in (owner, round 9 #6 / #34)
   final _margin = {
     for (final k in ['t', 'b', 'l', 'r']) k: TextEditingController(),
   };
@@ -82,7 +84,10 @@ class _CropScreenState extends State<CropScreen> {
 
   void _setFrac(Rect f, PdfPage page) {
     if (_center) f = Rect.fromCenter(center: const Offset(.5, .5), width: f.width, height: f.height);
-    setState(() => _frac = f);
+    setState(() {
+      _frac = f;
+      _edited = true;
+    });
     _fill(page);
   }
 
@@ -109,7 +114,10 @@ class _CropScreenState extends State<CropScreen> {
       };
     }
     if (f.width > .05 && f.height > .05 && f.left >= 0 && f.top >= 0 && f.right <= 1 && f.bottom <= 1) {
-      setState(() => _frac = f);
+      setState(() {
+        _frac = f;
+        _edited = true;
+      });
       if (refill) _fill(page);
     }
   }
@@ -361,107 +369,107 @@ class _CropScreenState extends State<CropScreen> {
             return '${v.round()} mm (${(pct * 100).round()}%)';
           }
 
-          // Canvas width: "fit" keeps the whole page in the preview area (under the 40 dp size / zoom row); zoomed in,
-          // the page scrolls inside that area.
-          final canvas = LayoutBuilder(
-            builder: (context, box) {
-              final fit = math.min(1.0, math.max(0, box.maxHeight - 50) * page.width / page.height / box.maxWidth);
-              final z = (_zoom ?? fit).clamp(.4, 1.0);
-              return Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.pill), boxShadow: PShadow.card(c)),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
+          final z = (_zoom ?? _fit).clamp(.4, 1.0);
+          // The crop size and the zoom: the first row under the page, so the page gets the canvas's whole height
+          // (owner, round 9 #2).
+          final sizeRow = Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.pill), boxShadow: PShadow.card(c)),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(color: c.tertiary, shape: BoxShape.circle),
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text.rich(
+                            TextSpan(
                               children: [
-                                Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: BoxDecoration(color: c.tertiary, shape: BoxShape.circle),
+                                TextSpan(
+                                  text: '${(_frac.width * page.width / _mmPt).round()} × ${(_frac.height * page.height / _mmPt).round()} mm',
+                                  style: TextStyle(color: c.textPrimary, fontWeight: FontWeight.w600),
                                 ),
-                                const SizedBox(width: 6),
-                                Flexible(
-                                  child: Text.rich(
-                                    TextSpan(
-                                      children: [
-                                        TextSpan(
-                                          text: '${(_frac.width * page.width / _mmPt).round()} × ${(_frac.height * page.height / _mmPt).round()} mm',
-                                          style: TextStyle(color: c.textPrimary, fontWeight: FontWeight.w600),
-                                        ),
-                                        TextSpan(text: ' • $aspectName • ${(_frac.width * _frac.height * 100).round()}%'),
-                                      ],
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: PType.labelSm.copyWith(color: c.textSecondary),
-                                  ),
-                                ),
+                                TextSpan(text: ' • $aspectName • ${(_frac.width * _frac.height * 100).round()}%'),
                               ],
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: PType.labelSm.copyWith(color: c.textSecondary),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.pill), boxShadow: PShadow.card(c)),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              tooltip: l.woZoomOut,
-                              icon: const Icon(Icons.remove_rounded, size: 16),
-                              onPressed: z > .41 ? () => setState(() => _zoom = math.max(.4, z - .15)) : null,
-                            ),
-                            Text(
-                              '${(z * 100).round()}%',
-                              style: PType.labelSm.copyWith(color: c.textPrimary, fontWeight: FontWeight.w600),
-                            ),
-                            IconButton(
-                              tooltip: l.woZoomIn,
-                              icon: const Icon(Icons.add_rounded, size: 16),
-                              onPressed: z < 1 ? () => setState(() => _zoom = math.min(1, z + .15)) : null,
-                            ),
-                            IconButton(
-                              tooltip: l.woZoomFit,
-                              icon: Icon(Icons.fit_screen_outlined, size: 16, color: c.brandStrong),
-                              onPressed: () => setState(() => _zoom = null),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 10),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      physics: _canvasTouch ? const NeverScrollableScrollPhysics() : null,
-                      child: Center(
-                        child: Listener(
-                          onPointerDown: (_) => setState(() => _canvasTouch = true),
-                          onPointerUp: (_) => setState(() => _canvasTouch = false),
-                          onPointerCancel: (_) => setState(() => _canvasTouch = false),
-                          child: SizedBox(
-                            width: box.maxWidth * z,
-                            child: _CropCanvas(
-                              doc: pdf,
-                              pageIndex: _page,
-                              frac: _frac,
-                              aspect: _aspect,
-                              onChanged: (f) => _setFrac(f, page),
-                              tags: (top: '${l.cropTop}: ${tag('t')}', bottom: '${l.cropBottom}: ${tag('b')}', left: '${_mm('l', page).round()} mm', right: '${_mm('r', page).round()} mm'),
-                            ),
-                          ),
-                        ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.pill), boxShadow: PShadow.card(c)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: l.woZoomOut,
+                      icon: const Icon(Icons.remove_rounded, size: 16),
+                      onPressed: z > .41 ? () => setState(() => _zoom = math.max(.4, z - .15)) : null,
+                    ),
+                    Text(
+                      '${(z * 100).round()}%',
+                      style: PType.labelSm.copyWith(color: c.textPrimary, fontWeight: FontWeight.w600),
+                    ),
+                    IconButton(
+                      tooltip: l.woZoomIn,
+                      icon: const Icon(Icons.add_rounded, size: 16),
+                      onPressed: z < 1 ? () => setState(() => _zoom = math.min(1, z + .15)) : null,
+                    ),
+                    IconButton(
+                      tooltip: l.woZoomFit,
+                      icon: Icon(Icons.fit_screen_outlined, size: 16, color: c.brandStrong),
+                      onPressed: () => setState(() => _zoom = null),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+
+          // Canvas width: "fit" keeps the whole page in the preview area; zoomed in, the page scrolls inside it.
+          final canvas = LayoutBuilder(
+            builder: (context, box) {
+              final fit = math.min(1.0, math.max(0, box.maxHeight) * page.width / page.height / box.maxWidth);
+              if (fit != _fit) {
+                _fit = fit;
+                if (_zoom == null) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? setState(() {}) : null);
+              }
+              final z = (_zoom ?? fit).clamp(.4, 1.0);
+              return SingleChildScrollView(
+                physics: _canvasTouch ? const NeverScrollableScrollPhysics() : null,
+                child: Center(
+                  child: Listener(
+                    onPointerDown: (_) => setState(() => _canvasTouch = true),
+                    onPointerUp: (_) => setState(() => _canvasTouch = false),
+                    onPointerCancel: (_) => setState(() => _canvasTouch = false),
+                    child: SizedBox(
+                      width: box.maxWidth * z,
+                      child: _CropCanvas(
+                        doc: pdf,
+                        pageIndex: _page,
+                        frac: _frac,
+                        aspect: _aspect,
+                        onChanged: (f) => _setFrac(f, page),
+                        tags: (top: '${l.cropTop}: ${tag('t')}', bottom: '${l.cropBottom}: ${tag('b')}', left: '${_mm('l', page).round()} mm', right: '${_mm('r', page).round()} mm'),
                       ),
                     ),
                   ),
-                ],
+                ),
               );
             },
           );
@@ -473,12 +481,14 @@ class _CropScreenState extends State<CropScreen> {
             actionLabel: l.cropApplyN(n),
             actionIcon: Icons.crop_rounded,
             canRun: _frac.width > .02 && _frac.height > .02 && n > 0,
+            dirty: _edited,
             secondaryAction: (
               label: l.recolorReset,
               icon: Icons.restart_alt_rounded,
               onPressed: () => setState(() {
                 _aspect = null;
                 _center = false;
+                _edited = true;
                 _frac = const Rect.fromLTRB(0, 0, 1, 1);
                 _fill(page);
               }),
@@ -489,7 +499,7 @@ class _CropScreenState extends State<CropScreen> {
               final bytes = await cropPdf(doc.path, _frac, pages: pages, password: password);
               return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} cropped.pdf', sourceType: SourceType.edited, bytes: bytes)]);
             },
-            // The crop frame on the page first, navigator floating under it, settings below (owner, round 8 #48 / #3).
+            // The crop frame on the page first (side page navigation on the canvas), settings below (owner, round 9 #2–5).
             focusable: true,
             body: PreviewFirstLayout(
               page: _page,
@@ -501,39 +511,8 @@ class _CropScreenState extends State<CropScreen> {
               share: .6,
               preview: canvas,
               settings: [
-                card([
-                  Row(
-                    children: [
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.sm)),
-                        child: Icon(Icons.picture_as_pdf_outlined, size: 20, color: c.brandStrong),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              doc.displayName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: PType.titleSm.copyWith(color: c.textPrimary),
-                            ),
-                            Text('${l.commonPages(count)} • ${(page.width / _mmPt).round()} × ${(page.height / _mmPt).round()} mm', style: PType.bodySm.copyWith(color: c.textSecondary)),
-                          ],
-                        ),
-                      ),
-                      // Icon only (round 8 #12): the name is the tooltip and the screen-reader label, so the file name
-                      // and size keep the row (#70); "Snap to content" is also the first preset below.
-                      _snapping
-                          ? const SizedBox.square(dimension: 48, child: Center(child: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))))
-                          : PdfNovaIconButton(icon: Icons.auto_awesome, tooltip: l.cropAutoSnap, tinted: true, size: 40, color: c.brandStrong, onPressed: () => _snap(doc.path, password, page)),
-                    ],
-                  ),
-                ]),
-                const SizedBox(height: 16),
+                sizeRow,
+                const SizedBox(height: 12),
                 // The custom-ratio button moves under the heading when both don't fit (round 8 #70).
                 Wrap(
                   alignment: WrapAlignment.spaceBetween,

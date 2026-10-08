@@ -1,0 +1,6 @@
+{
+ "redactColor": "لون الحجب",
+ "redactConfirmApplyTitle": "تطبيق الحجب؟",
+ "redactConfirmMessage": "يزيل الحجب المحتوى المحدد نهائيًا ولا يمكن التراجع عنه بعد الحفظ.",
+ "redactConfirmApply": "تطبيق الحجب"
+}

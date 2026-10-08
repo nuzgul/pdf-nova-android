@@ -15,8 +15,8 @@ class EditableBox {
   final String id;
   final Rect rect;
   final String label;
-  final Color? color; // outline/tint; null = brand
-  final bool preview; // redaction preview: a dark box (nothing is removed yet)
+  final Color? color; // outline/tint; null = brand (a redaction preview: its fill, null = black)
+  final bool preview; // redaction preview: a filled box in the redaction colour (nothing is removed yet)
 }
 
 /// A button shown by the selected box or by the text selection.
@@ -107,7 +107,7 @@ class PageBoxEditor extends StatefulWidget {
   final List<BoxAction> Function(List<Rect> areas, String text, VoidCallback clear)? textActions;
   final double minSize;
   final Color? drawColor;
-  final bool previewDraw; // draw new boxes dark (redaction)
+  final bool previewDraw; // draw new boxes filled with [drawColor] (redaction; null = black)
 
   @override
   State<PageBoxEditor> createState() => _PageBoxEditorState();
@@ -401,8 +401,8 @@ class _PageBoxEditorState extends State<PageBoxEditor> {
                                     child: IgnorePointer(
                                       child: DecoratedBox(
                                         decoration: BoxDecoration(
-                                          color: widget.previewDraw ? Colors.black.withValues(alpha: .6) : (widget.drawColor ?? c.brand).withValues(alpha: .14),
-                                          border: Border.all(color: widget.drawColor ?? c.brand, width: 2),
+                                          color: widget.previewDraw ? (widget.drawColor ?? Colors.black).withValues(alpha: .6) : (widget.drawColor ?? c.brand).withValues(alpha: .14),
+                                          border: Border.all(color: widget.previewDraw ? c.error : (widget.drawColor ?? c.brand), width: 2),
                                         ),
                                       ),
                                     ),
@@ -451,7 +451,8 @@ class _PageBoxEditorState extends State<PageBoxEditor> {
 
   Widget _box(BuildContext context, EditableBox b, Rect r, bool selected) {
     final c = context.pc;
-    final color = b.color ?? c.brand;
+    final color = b.color ?? (b.preview ? Colors.black : c.brand);
+    final light = b.preview && color.computeLuminance() > .5; // a white / pale redaction box: dark label
     return Positioned.fromRect(
       rect: r,
       child: IgnorePointer(
@@ -460,7 +461,7 @@ class _PageBoxEditorState extends State<PageBoxEditor> {
           selected: selected,
           child: Container(
             decoration: BoxDecoration(
-              color: b.preview ? Colors.black.withValues(alpha: .82) : color.withValues(alpha: selected ? .22 : .14),
+              color: b.preview ? color.withValues(alpha: .82) : color.withValues(alpha: selected ? .22 : .14),
               border: Border.all(color: selected ? c.brand : (b.preview ? c.error : color), width: selected ? 2 : 1.5),
             ),
             alignment: AlignmentDirectional.topStart,
@@ -472,7 +473,7 @@ class _PageBoxEditorState extends State<PageBoxEditor> {
                       b.label,
                       maxLines: 1,
                       overflow: TextOverflow.clip,
-                      style: PType.micro.copyWith(color: b.preview ? Colors.white70 : color),
+                      style: PType.micro.copyWith(color: b.preview ? (light ? Colors.black54 : Colors.white70) : color),
                     ),
                   ),
           ),

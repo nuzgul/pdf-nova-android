@@ -1,0 +1,6 @@
+{
+ "redactColor": "Couleur de caviardage",
+ "redactConfirmApplyTitle": "Appliquer le caviardage ?",
+ "redactConfirmMessage": "Le caviardage supprime définitivement le contenu sélectionné et ne peut pas être annulé après l’enregistrement.",
+ "redactConfirmApply": "Appliquer le caviardage"
+}

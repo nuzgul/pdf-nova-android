@@ -88,8 +88,9 @@ Future<List<PiiMatch>> findPii(PdfDocument doc) async {
 /// nor are document metadata, bookmarks or attachments. Other pages are copied unchanged.
 /// The result is re-opened and verified before it is returned; failure throws
 /// [FailureKind.redactionVerificationFailed] and nothing is saved.
-/// [white]: the burned-in boxes are white instead of black (the content is removed either way).
-Future<Uint8List> redactPdf(String path, RedactionMap boxes, {String? password, double dpi = 200, bool white = false, List<String> mustNotContain = const [], PageProgress? onProgress}) async {
+/// [white]: the burned-in boxes are white instead of black; [color] (ARGB, alpha ignored) picks any other colour (the
+/// content is removed either way).
+Future<Uint8List> redactPdf(String path, RedactionMap boxes, {String? password, double dpi = 200, bool white = false, int? color, List<String> mustNotContain = const [], PageProgress? onProgress}) async {
   final pages = boxes.keys.where((k) => boxes[k]!.isNotEmpty).toList()..sort();
   if (pages.isEmpty) throw const PdfNovaFailure(FailureKind.processingFailed, detail: 'no boxes');
   final src = await openForProcessing(path, password: password);
@@ -100,7 +101,7 @@ Future<Uint8List> redactPdf(String path, RedactionMap boxes, {String? password, 
       final page = src.pages[pages[n]];
       final r = await renderPageBgra(page, dpi);
       final black = [for (final b in boxes[pages[n]]!) (x: (b.left * k).floor(), y: (b.top * k).floor(), w: (b.width * k).ceil() + 1, h: (b.height * k).ceil() + 1)];
-      return (jpeg: await encodeBgra(r.bgra, r.width, r.height, quality: 90, blackBoxes: black, boxColor: white ? 0xFFFFFF : 0x000000), widthPt: page.width, heightPt: page.height);
+      return (jpeg: await encodeBgra(r.bgra, r.width, r.height, quality: 90, blackBoxes: black, boxColor: color != null ? color & 0xFFFFFF : (white ? 0xFFFFFF : 0x000000)), widthPt: page.width, heightPt: page.height);
     }, onProgress: onProgress);
     raster = await PdfDocument.openData(rasterPdf);
     final bytes = await assemblePdf([src, raster], [for (var i = 0; i < src.pages.length; i++) pages.contains(i) ? (source: 1, page: pages.indexOf(i), turns: 0) : (source: 0, page: i, turns: 0)]);

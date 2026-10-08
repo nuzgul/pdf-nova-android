@@ -15,6 +15,7 @@ import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../files/save_location.dart';
 import '../tables/tables_screen.dart' show csvBytes;
+import '../tools/document_canvas.dart' show DocumentFullscreenControl;
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
 import 'autofill_profile.dart';
@@ -226,6 +227,7 @@ class _FormsBodyState extends ConsumerState<_FormsBody> {
           actionLabel: _flatten ? l.formsFlattenSave : l.formsSave,
           actionIcon: _flatten ? Icons.lock_outline_rounded : Icons.check_circle_outline_rounded,
           canRun: _values.isNotEmpty,
+          dirty: _values.isNotEmpty, // Save slides in with the first filled / edited field (owner, round 9 #6)
           // Full-screen focus (owner, round 8 #2): only the fields to fill (and the jump / autofill helpers) stay.
           focusable: true,
           bottomLeading: _values.isEmpty
@@ -336,8 +338,9 @@ class _FormsBodyState extends ConsumerState<_FormsBody> {
     final matches = fields.where((f) => f.kind == FormFieldKind.text && !f.readOnly && _text(f).trim().isEmpty && (autofillKeyFor(f.name) != null || isDateField(f.name))).length;
     var number = 0;
     final focus = DocumentFocus.activeOf(context);
-    return ListView(
-      padding: const EdgeInsets.all(PSpace.margin),
+    final list = ListView(
+      // Full screen: the exit control floats in the top-right corner, above the first field.
+      padding: focus ? const EdgeInsets.fromLTRB(PSpace.margin, 52, PSpace.margin, PSpace.margin) : const EdgeInsets.all(PSpace.margin),
       children: [
         if (!focus) ...[
         _card([
@@ -371,6 +374,8 @@ class _FormsBodyState extends ConsumerState<_FormsBody> {
               ),
               const SizedBox(width: 8),
               StitchPill(l.formsValid, icon: Icons.verified_outlined, color: c.successOn, background: c.successTint.withValues(alpha: .6)),
+              // The one full-screen control (owner, round 9 #1): no page preview here, so it sits on the document card.
+              const DocumentFullscreenControl(),
             ],
           ),
           const SizedBox(height: 10),
@@ -579,6 +584,13 @@ class _FormsBodyState extends ConsumerState<_FormsBody> {
           ),
           ],
         ],
+      ],
+    );
+    if (!focus) return list;
+    return Stack(
+      children: [
+        Positioned.fill(child: list),
+        const PositionedDirectional(top: 4, end: 4, child: DocumentFullscreenControl()),
       ],
     );
   }

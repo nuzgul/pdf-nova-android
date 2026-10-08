@@ -1,0 +1,6 @@
+{
+ "redactColor": "Schwärzungsfarbe",
+ "redactConfirmApplyTitle": "Schwärzung anwenden?",
+ "redactConfirmMessage": "Die Schwärzung entfernt den ausgewählten Inhalt dauerhaft und kann nach dem Speichern nicht rückgängig gemacht werden.",
+ "redactConfirmApply": "Schwärzung anwenden"
+}

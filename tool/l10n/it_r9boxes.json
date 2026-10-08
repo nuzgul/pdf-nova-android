@@ -1,0 +1,6 @@
+{
+ "redactColor": "Colore di oscuramento",
+ "redactConfirmApplyTitle": "Applicare l’oscuramento?",
+ "redactConfirmMessage": "L’oscuramento rimuove definitivamente il contenuto selezionato e non può essere annullato dopo il salvataggio.",
+ "redactConfirmApply": "Applica oscuramento"
+}

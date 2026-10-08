@@ -1336,6 +1336,7 @@ class _RecolorScreenState extends ConsumerState<RecolorScreen> {
   double _zoom = 1;
   _RecolorScope _scope = _RecolorScope.all;
   final _range = TextEditingController();
+  bool _chosen = false; // a mode / setting was tapped: Apply slides in (owner, round 9 #6 / #34)
 
   @override
   void dispose() {
@@ -1354,7 +1355,10 @@ class _RecolorScreenState extends ConsumerState<RecolorScreen> {
   }
 
   void _update(Document doc, String? password, RecolorSpec spec) {
-    setState(() => _spec = spec);
+    setState(() {
+      _spec = spec;
+      _chosen = true;
+    });
     _refresh(doc, password);
   }
 
@@ -1431,7 +1435,16 @@ class _RecolorScreenState extends ConsumerState<RecolorScreen> {
                   thumbColor: c.brandStrong,
                   thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 9),
                 ),
-                child: Slider(value: v.clamp(min, max), min: min, max: max, onChanged: (x) => setState(() => _spec = make(x)), onChangeEnd: (_) => _refresh(doc, password)),
+                child: Slider(
+                  value: v.clamp(min, max),
+                  min: min,
+                  max: max,
+                  onChanged: (x) => setState(() {
+                    _spec = make(x);
+                    _chosen = true;
+                  }),
+                  onChangeEnd: (_) => _refresh(doc, password),
+                ),
               ),
               if (low != null)
                 Row(
@@ -1572,6 +1585,8 @@ class _RecolorScreenState extends ConsumerState<RecolorScreen> {
             actionLabel: l.recolorApply(converting),
             actionIcon: Icons.check_rounded,
             canRun: !rangeError && converting > 0,
+            // Opening, turning pages, zooming or dragging the compare divider is not a choice (round 9 #6).
+            dirty: _chosen,
             secondaryAction: (label: MaterialLocalizations.of(context).cancelButtonLabel, icon: Icons.close_rounded, onPressed: () => Navigator.of(context).maybePop()),
             run: (progress) async {
               final work = await ref.read(documentRepositoryProvider).workDir();
@@ -1893,7 +1908,16 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
   _ResizeScope _scope = _ResizeScope.all;
   int _page = 0;
 
+  bool _chosen = false; // a real choice was made: Apply slides in (owner, round 9 #6 / #34)
+
   bool get _custom => _family == _PaperFamily.custom;
+
+  /// A format, orientation, scaling, anchor or margin choice (tapping the preselected one too); turning pages,
+  /// switching a format family tab or the page scope is not.
+  void _choose(VoidCallback f) => setState(() {
+    f();
+    _chosen = true;
+  });
 
   @override
   void dispose() {
@@ -2102,7 +2126,7 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
                   borderRadius: BorderRadius.circular(PRadius.card),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(PRadius.card),
-                    onTap: () => setState(() => _scale = v),
+                    onTap: () => _choose(() => _scale = v),
                     child: Padding(
                       padding: const EdgeInsets.all(8),
                       child: Row(
@@ -2179,6 +2203,7 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
             actionLabel: l.resizeApply(n),
             actionIcon: Icons.aspect_ratio_rounded,
             canRun: customOk && !rangeError && n > 0,
+            dirty: _chosen,
             secondaryAction: (
               label: l.recolorReset,
               icon: Icons.replay_rounded,
@@ -2289,7 +2314,7 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
                                   borderRadius: BorderRadius.circular(PRadius.pill),
                                   child: InkWell(
                                     borderRadius: BorderRadius.circular(PRadius.pill),
-                                    onTap: () => setState(() => _family = f),
+                                    onTap: () => (f == _PaperFamily.custom ? _choose : setState)(() => _family = f),
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                                       child: Text(
@@ -2313,7 +2338,7 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
                           child: TextField(
                             controller: _w,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            onChanged: (_) => setState(() {}),
+                            onChanged: (_) => _choose(() {}),
                             decoration: InputDecoration(labelText: l.resizeWidth, suffixText: 'mm', errorText: _customPt == null ? l.resizeCustomRange : null, errorMaxLines: 2),
                           ),
                         ),
@@ -2322,7 +2347,7 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
                           child: TextField(
                             controller: _h,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            onChanged: (_) => setState(() {}),
+                            onChanged: (_) => _choose(() {}),
                             decoration: InputDecoration(labelText: l.resizeHeight, suffixText: 'mm'),
                           ),
                         ),
@@ -2343,7 +2368,7 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
                               borderRadius: BorderRadius.circular(PRadius.card),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(PRadius.card),
-                                onTap: () => setState(() => _format = f),
+                                onTap: () => _choose(() => _format = f),
                                 child: Padding(
                                   padding: const EdgeInsets.all(8),
                                   child: Column(
@@ -2390,7 +2415,7 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
                   const SizedBox(height: 6),
                   StitchSegmented<int>(
                     value: _orientation,
-                    onChanged: (v) => setState(() => _orientation = v),
+                    onChanged: (v) => _choose(() => _orientation = v),
                     segments: [
                       (value: 0, label: l.resizeAsPage, icon: null),
                       (value: 1, label: l.webPortrait, icon: Icons.crop_portrait_rounded),
@@ -2431,7 +2456,7 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
                             thumbColor: c.brandStrong,
                             thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 9),
                           ),
-                          child: Slider(value: _zoom, min: .5, max: 2, divisions: 30, onChanged: (v) => setState(() => _zoom = (v * 20).roundToDouble() / 20)),
+                          child: Slider(value: _zoom, min: .5, max: 2, divisions: 30, onChanged: (v) => _choose(() => _zoom = (v * 20).roundToDouble() / 20)),
                         ),
                         Row(
                           children: [
@@ -2476,13 +2501,13 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
                                   selected: _anchor == (x, y),
                                   label: '${[l.cropTop, l.resizeAnchorMiddle, l.cropBottom][(y * 2).round()]} / ${[l.alignLeft, l.alignCenter, l.alignRight][(x * 2).round()]}',
                                   excludeSemantics: true,
-                                  onTap: () => setState(() => _anchor = (x, y)),
+                                  onTap: () => _choose(() => _anchor = (x, y)),
                                   child: Material(
                                     color: _anchor == (x, y) ? c.brandStrong : c.card,
                                     borderRadius: BorderRadius.circular(PRadius.sm),
                                     child: InkWell(
                                       borderRadius: BorderRadius.circular(PRadius.sm),
-                                      onTap: () => setState(() => _anchor = (x, y)),
+                                      onTap: () => _choose(() => _anchor = (x, y)),
                                       child: _anchor == (x, y) ? const Icon(Icons.adjust_rounded, size: 16, color: Colors.white) : null,
                                     ),
                                   ),
@@ -2494,9 +2519,9 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
                       Expanded(
                         child: Column(
                           children: [
-                            toggle(l.resizeAutoCenter, l.resizeAutoCenterSub, _anchor == (.5, .5), (v) => setState(() => _anchor = v ? (.5, .5) : (0, 0))),
+                            toggle(l.resizeAutoCenter, l.resizeAutoCenterSub, _anchor == (.5, .5), (v) => _choose(() => _anchor = v ? (.5, .5) : (0, 0))),
                             const SizedBox(height: 8),
-                            toggle(l.resizeMirror, l.resizeMirrorSub, _mirror, (v) => setState(() => _mirror = v)),
+                            toggle(l.resizeMirror, l.resizeMirrorSub, _mirror, (v) => _choose(() => _mirror = v)),
                           ],
                         ),
                       ),
@@ -2507,7 +2532,7 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
                   const SizedBox(height: 6),
                   StitchSegmented<double>(
                     value: _margin,
-                    onChanged: (v) => setState(() => _margin = v),
+                    onChanged: (v) => _choose(() => _margin = v),
                     segments: [(value: 0.0, label: l.marginNone, icon: null), (value: 28.35, label: l.marginSmall, icon: null), (value: 56.7, label: l.marginLarge, icon: null)],
                   ),
                 ]),
@@ -3804,7 +3829,7 @@ class _LetterheadScreenState extends ConsumerState<LetterheadScreen> {
             actionLabel: l.letterheadAction,
             actionIcon: Icons.branding_watermark_outlined,
             canRun: _ready,
-            hideActionUntilReady: true, // nothing to apply until a letterhead is chosen or named (owner, round 8 #4)
+            dirty: _ready, // nothing to apply until a letterhead is chosen or named (owner, round 8 #4, round 9 #6)
             focusable: true,
             run: (progress) async {
               progress.indeterminate(null);
@@ -3846,7 +3871,7 @@ class _LetterheadScreenState extends ConsumerState<LetterheadScreen> {
               );
               return ToolOutput([ToolResultFile(name: '${_base(doc)} letterhead.pdf', sourceType: SourceType.edited, bytes: bytes)]);
             },
-            // Live preview first, navigator floating under the page, settings below (owner, round 8 #48 / #3).
+            // Live preview first (side page navigation on the canvas), settings below (owner, round 9 #2–5).
             body: PreviewFirstLayout(
               page: _page,
               count: pdf.pages.length,

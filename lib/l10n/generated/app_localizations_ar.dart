@@ -695,7 +695,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolWhiteout => 'تغطية بالأبيض';
 
   @override
-  String get toolWhiteoutSub => 'تغطية المحتوى بصريًا (ليست تنقيحًا آمنًا)';
+  String get toolWhiteoutSub => 'تغطية بصرية (غير آمنة)';
 
   @override
   String get toolSign => 'توقيع PDF';
@@ -749,7 +749,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolRepair => 'إصلاح وإعادة بناء PDF';
 
   @override
-  String get toolRepairSub => 'أصلح ملف PDF تالفًا وأعد بناء بنيته';
+  String get toolRepairSub => 'أصلح ملف PDF تالفًا';
 
   @override
   String get toolPdfToJpg => 'PDF إلى JPG';
@@ -773,13 +773,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolOfficeToPdf => 'Office إلى PDF';
 
   @override
-  String get toolOfficeToPdfSub => 'حوّل ملفات Word وExcel وPowerPoint إلى PDF';
+  String get toolOfficeToPdfSub => 'من Word وExcel وPowerPoint إلى PDF';
 
   @override
   String get toolPdfToOffice => 'PDF إلى Office';
 
   @override
-  String get toolPdfToOfficeSub => 'حوّل PDF إلى Word أو Excel أو PowerPoint قابل للتعديل';
+  String get toolPdfToOfficeSub => 'PDF إلى Word أو Excel أو PowerPoint قابل للتعديل';
 
   @override
   String get toolProtect => 'حماية PDF';
@@ -797,13 +797,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolRedact => 'تنقيح PDF';
 
   @override
-  String get toolRedactSub => 'احجب المحتوى الحساس واحذفه نهائيًا';
+  String get toolRedactSub => 'احذف المحتوى الحساس نهائيًا';
 
   @override
   String get toolMetadata => 'إزالة البيانات الوصفية';
 
   @override
-  String get toolMetadataSub => 'اعرض أو احذف المؤلف والعنوان وخصائص أخرى';
+  String get toolMetadataSub => 'اعرض أو احذف خصائص المستند';
 
   @override
   String get toolWatermark => 'علامة مائية';
@@ -815,19 +815,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolPageNumbers => 'أرقام الصفحات';
 
   @override
-  String get toolPageNumbersSub => 'أضف أرقام صفحات مخصصة في أي موضع';
+  String get toolPageNumbersSub => 'أضف أرقام صفحات في أي موضع';
 
   @override
   String get toolHeaderFooter => 'الرأس والتذييل';
 
   @override
-  String get toolHeaderFooterSub => 'أضف نصًا وشعارات وتواريخ وأرقام صفحات إلى الرؤوس أو التذييلات';
+  String get toolHeaderFooterSub => 'نص وشعارات وتواريخ وأرقام صفحات';
 
   @override
   String get toolStamp => 'الأختام';
 
   @override
-  String get toolStampSub => 'ضع أختام اعتماد أو مراجعة أو مسودة أو أختامًا مخصصة على ملفك';
+  String get toolStampSub => 'أختام معتمد أو مسودة أو مخصصة';
 
   @override
   String get toolOcr => 'التعرّف الضوئي على النص';
@@ -851,13 +851,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolAskPdf => 'اسأل PDF';
 
   @override
-  String get toolAskPdfSub => 'اطرح أسئلة واحصل على إجابات مع أرقام الصفحات';
+  String get toolAskPdfSub => 'إجابات مع أرقام الصفحات';
 
   @override
   String get toolSummarize => 'تلخيص PDF';
 
   @override
-  String get toolSummarizeSub => 'الجمل الأساسية والتواريخ والمبالغ مع صفحاتها';
+  String get toolSummarizeSub => 'النقاط الأساسية والتواريخ والمبالغ مع الصفحات';
 
   @override
   String get toolCompare => 'مقارنة ملفات PDF';
@@ -875,7 +875,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolStudy => 'أدوات الدراسة بالذكاء الاصطناعي';
 
   @override
-  String get toolStudySub => 'ملاحظات وبطاقات واختبارات وتدريب على الامتحان من ملف PDF';
+  String get toolStudySub => 'ملاحظات وبطاقات واختبارات من ملف PDF';
 
   @override
   String get toolMultiAi => 'اسأل عدة ملفات PDF';
@@ -1037,7 +1037,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsCloudProcessingSub => 'السؤال قبل كل مهمة سحابية';
 
   @override
-  String get settingsCloudNote => 'تتم معالجة المستندات على هذا الجهاز. لا يُرسل أي محتوى إلى خدمة PDF NOVA إلا عندما تبدأ ميزة ذكاء اصطناعي أو تحويل سحابي وتؤكد ذلك.';
+  String get settingsCloudNote => 'تتم المعالجة على هذا الجهاز. لا يُرسل المحتوى إلى PDF NOVA إلا عند تأكيدك مهمة ذكاء اصطناعي أو سحابية.';
 
   @override
   String get settingsAutoPurge => 'حذف الملفات المؤقتة تلقائيًا';
@@ -1069,9 +1069,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsAdPrivacy => 'خيارات خصوصية الإعلانات';
-
-  @override
-  String get settingsAdPrivacySub => 'راجع موافقتك على الإعلانات';
 
   @override
   String get settingsAi => 'تفضيلات المساعد الذكي';
@@ -2949,7 +2946,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cropReset => 'الصفحة كاملة';
 
   @override
-  String get settingsAiFeatures => 'ميزات الذكاء الاصطناعي';
+  String get settingsAiFeatures => 'المعالجة والذكاء الاصطناعي';
 
   @override
   String get settingsCloudAi => 'الذكاء الاصطناعي السحابي';
@@ -3432,13 +3429,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolToc => 'جدول المحتويات';
 
   @override
-  String get toolTocSub => 'أضف الإشارات المرجعية والفصول أو أعد تسميتها أو ترتيبها';
+  String get toolTocSub => 'عدّل الإشارات المرجعية والفصول';
 
   @override
   String get toolLetterhead => 'ورق رسمي / خلفية';
 
   @override
-  String get toolLetterheadSub => 'أضف ورقًا رسميًا أو صورة أو خلفية إلى صفحات PDF';
+  String get toolLetterheadSub => 'أضف ورقًا رسميًا أو خلفية إلى الصفحات';
 
   @override
   String get toolPdfA => 'أرشيف PDF/A';
@@ -3450,7 +3447,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolFindReplace => 'بحث واستبدال';
 
   @override
-  String get toolFindReplaceSub => 'ابحث عن كلمات واستبدلها في الملف كله';
+  String get toolFindReplaceSub => 'استبدل كلمات في الملف كله';
 
   @override
   String get toolCreateForm => 'إنشاء نموذج قابل للتعبئة';
@@ -3462,7 +3459,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolAddLinks => 'إضافة رابط';
 
   @override
-  String get toolAddLinksSub => 'اربط نصًا أو مناطق بمواقع أو بريد أو صفحات';
+  String get toolAddLinksSub => 'اربط نصًا أو مناطق بموقع أو صفحة';
 
   @override
   String get toolDuplexScan => 'مسح على الوجهين';
@@ -4348,9 +4345,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsAppLock => 'القفل البيومتري';
 
   @override
-  String get settingsAppLockSub => 'الفتح بالبصمة أو الوجه';
-
-  @override
   String get settingsAppLockCredential => 'الفتح بقفل الشاشة';
 
   @override
@@ -4435,7 +4429,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsVaultSync => 'PDF NOVA Vault Sync';
 
   @override
-  String get settingsVaultSyncSub => 'مزامنة مشفّرة من طرف إلى طرف بين أجهزتك';
+  String get settingsVaultSyncSub => 'مزامنة مشفّرة من طرف إلى طرف';
 
   @override
   String get settingsStorageCleaner => 'منظّف التخزين';
@@ -6264,7 +6258,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsBackground => 'الخلفية';
 
   @override
-  String get settingsBackgroundSub => 'لشاشات التطبيق فقط. تحتفظ المستندات بصفحاتها.';
+  String get settingsBackgroundSub => 'لشاشات التطبيق فقط، لا المستندات';
 
   @override
   String get bgStandard => 'الافتراضي';
@@ -6656,16 +6650,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get settingsSaveLocationSub => 'مكان حفظ نسخة من الملفات المصدَّرة';
-
-  @override
-  String get settingsSecSecurity => 'أمان المستندات والقياسات الحيوية';
+  String get settingsSecSecurity => 'الأمان والخصوصية';
 
   @override
   String get settingsLocalFirstBadge => 'محلي أولًا';
-
-  @override
-  String get settingsSecEngine => 'تفضيلات المستندات والمحرك';
 
   @override
   String get settingsOnDeviceOcr => 'تعرف ضوئي على الجهاز';
@@ -6674,7 +6662,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsPageFormat => 'حجم الصفحة الافتراضي';
 
   @override
-  String get settingsPageFormatSub => 'حجم ملفات PDF الجديدة من النصوص والصور';
+  String get settingsPageFormatSub => 'حجم صفحات ملفات PDF التي تنشئها';
 
   @override
   String get settingsPageA4 => 'ISO A4 (210×297 مم)';
@@ -6683,31 +6671,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsPageLetter => 'US Letter (8.5×11 بوصة)';
 
   @override
-  String get settingsOcrLanguageSub => 'لغة التعرف الضوئي والبحث';
-
-  @override
   String get settingsCompressionSub => 'المستوى الافتراضي لأداة الضغط';
 
   @override
-  String get settingsViewerModeSub => 'طريقة تمرير الصفحات في القارئ';
-
-  @override
-  String get settingsKeepAwakeSub => 'تبقى الشاشة مضاءة أثناء القراءة';
-
-  @override
-  String get settingsSecApp => 'تفضيلات التطبيق والمظهر';
-
-  @override
-  String get settingsThemeSub => 'اختر أجواء ألوان التطبيق';
-
-  @override
-  String get settingsSecSupport => 'الدعم والثقة';
+  String get settingsSecSupport => 'الدعم';
 
   @override
   String get settingsHelpSub => 'أدلة وأسئلة شائعة';
-
-  @override
-  String get settingsPrivacyPolicySub => 'كيف تُعالَج مستنداتك وبياناتك';
 
   @override
   String get settingsQaBuild => 'نسخة اختبار · Pro مفعّل';
@@ -10299,7 +10269,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolCertSign => 'التوقيع بالشهادة';
 
   @override
-  String get toolCertSignSub => 'وقّع ملف PDF رقميًا بشهادتك ‎.p12 / .pfx';
+  String get toolCertSignSub => 'وقّع بشهادتك ‎.p12 / .pfx';
 
   @override
   String certCount(int count) {
@@ -11109,6 +11079,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get redactConfirmAction => 'إخفاء نهائي';
 
   @override
+  String get redactColor => 'لون الحجب';
+
+  @override
+  String get redactConfirmApplyTitle => 'تطبيق الحجب؟';
+
+  @override
+  String get redactConfirmMessage => 'يزيل الحجب المحتوى المحدد نهائيًا ولا يمكن التراجع عنه بعد الحفظ.';
+
+  @override
+  String get redactConfirmApply => 'تطبيق الحجب';
+
+  @override
   String get signNotDigitalShort => 'توقيع صورة · بدون شهادة';
 
   @override
@@ -11296,4 +11278,40 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rewardRejected => 'تعذّر التحقق من هذا الإعلان، لذلك لم يُفتح أي شيء.';
+
+  @override
+  String get settingsSecAccount => 'الحساب والخطة';
+
+  @override
+  String get settingsSecAppearance => 'المظهر';
+
+  @override
+  String get settingsSecDocuments => 'المستندات والعارض';
+
+  @override
+  String get settingsSecScan => 'المسح الضوئي وOCR';
+
+  @override
+  String get settingsSecStorage => 'التخزين';
+
+  @override
+  String get settingsSecNotifications => 'الإشعارات والإجراءات السريعة';
+
+  @override
+  String get settingsSecAbout => 'حول';
+
+  @override
+  String get settingsAccountOptionalSub => 'اختياري. الأدوات المحلية لا تحتاج إليه.';
+
+  @override
+  String get settingsManageAccount => 'إدارة الحساب';
+
+  @override
+  String get settingsConnectedAccount => 'الحساب المتصل';
+
+  @override
+  String get settingsQuickBarBlocked => 'الإشعارات محظورة لتطبيق PDF NOVA.';
+
+  @override
+  String get premiumRestoreFailed => 'تعذّرت استعادة المشتريات. حاول مرة أخرى.';
 }

@@ -1,0 +1,6 @@
+{
+ "redactColor": "Color de censura",
+ "redactConfirmApplyTitle": "¿Aplicar la censura?",
+ "redactConfirmMessage": "La censura elimina de forma permanente el contenido seleccionado y no se puede deshacer después de guardar.",
+ "redactConfirmApply": "Aplicar censura"
+}

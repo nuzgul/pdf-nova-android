@@ -72,7 +72,7 @@ void main() {
     await _open(t, bytes!, (id) => CreateFormScreen(docId: id));
     final page = find.byType(PageBoxEditor);
     await _idle(t, rounds: 80, until: page);
-    await t.tap(find.byTooltip('Next page'));
+    await t.tap(find.byKey(const ValueKey('page-nav-next'))); // the side navigation on the page canvas (round 9 #4)
     await _idle(t, rounds: 8);
     final state = t.state(page);
     final before = t.getRect(page);

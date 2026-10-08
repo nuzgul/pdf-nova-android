@@ -8,9 +8,11 @@ import '../../core/pdf/redaction.dart';
 import '../../core/pdf/sf_ops.dart' show flattenPdf;
 import '../../core/utilities/l10n_x.dart';
 import '../page_organizer/page_grid.dart';
+import '../pdf_editor/editor_workspace.dart' show annotateColorName, colorSwatches;
 import '../pdf_tools/box_editor.dart';
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
+import '../tools/workspace_ui.dart' show PreviewFirstLayout;
 
 /// A redaction box while preparing: movable, resizable and deletable. [term] and [found] remember a search
 /// match (typed term or detected personal data), so "the text is gone" is only verified for terms whose matches
@@ -50,9 +52,11 @@ class _RedactScreenState extends State<RedactScreen> {
   List<PiiMatch>? _pii; // null: not scanned yet
   final _piiKinds = <PiiKind>{};
   final _piiMarked = <PiiKind>{};
-  bool _white = false; // Stitch "Mode": blackout or whiteout boxes
+  int _color = 0xFF000000; // the redaction boxes' colour (owner, round 9 #14)
   bool _flatten = false;
-  bool _canvasTouch = false; // a finger on the page: the list must not scroll
+
+  /// Redaction colours: black first, white (the old "Whiteout" mode), then a few solid inks; "More colours" for any.
+  static const _palette = [0xFF000000, 0xFFFFFFFF, 0xFF64748B, 0xFF171B26, 0xFFDC2626, 0xFF3525CD];
 
   RedactionMap get _map {
     final m = <int, List<Rect>>{};
@@ -174,6 +178,54 @@ class _RedactScreenState extends State<RedactScreen> {
     final page = pdf.pages[i];
     final whole = Rect.fromLTWH(0, 0, page.width, page.height);
     return _marks.any((k) => k.page == i && k.rect == whole);
+  }
+
+  Future<void> _pickColor() async {
+    final v = await showPdfNovaSheet<int>(
+      context,
+      builder: (ctx) => PdfNovaSheetBody(
+        icon: Icons.palette_outlined,
+        title: ctx.l10n.redactColor,
+        child: colorSwatches(ctx, _color, (v) => Navigator.pop(ctx, v), palette: _palette),
+      ),
+    );
+    if (v != null && mounted) setState(() => _color = v);
+  }
+
+  /// The redaction colour in the top options toolbar (owner, round 9 #14): a small dot in a 44 dp target that opens the
+  /// shared colour row in a sheet; no colour section under the page.
+  Widget _colorDot() {
+    final l = context.l10n;
+    final c = context.pc;
+    return Tooltip(
+      message: l.redactColor,
+      child: Semantics(
+        button: true,
+        label: '${l.redactColor}: ${annotateColorName(l, _color)}',
+        excludeSemantics: true,
+        onTap: _pickColor,
+        child: GestureDetector(
+          key: const Key('redact-color'),
+          behavior: HitTestBehavior.opaque,
+          onTap: _pickColor,
+          child: SizedBox.square(
+            dimension: 44,
+            child: Center(
+              child: Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: Color(_color),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: c.outlineVariant, width: 1.5),
+                  boxShadow: PShadow.card(c),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _areasPanel(PdfDocument pdf) {
@@ -466,7 +518,6 @@ class _RedactScreenState extends State<RedactScreen> {
         password: password,
         builder: (context, pdf) {
           final page = pdf.pages[_page];
-          final onPage = _marks.where((k) => k.page == _page).length;
           return ToolScaffold(
             toolId: 'redact',
             focusable: true,
@@ -492,13 +543,14 @@ class _RedactScreenState extends State<RedactScreen> {
             actionLabel: l.redactApply(_marks.length),
             actionIcon: Icons.security_update_good_outlined,
             canRun: _marks.isNotEmpty,
-            hideActionUntilReady: true, // Apply slides in with the first mark (owner, round 8 #59)
-            // Permanent: one clear confirmation instead of a standing warning (#60).
+            // Apply slides in with the first redaction area, not before (owner, round 9 #15 / #6).
+            dirty: _marks.isNotEmpty,
+            // Permanent: one concise confirmation instead of a standing warning; only "Apply Redaction" runs it (#15).
             confirm: () => showPdfNovaConfirm(
               context,
-              title: l.redactConfirmTitle,
-              message: l.redactConfirmBody,
-              confirmLabel: l.redactConfirmAction,
+              title: l.redactConfirmApplyTitle,
+              message: l.redactConfirmMessage,
+              confirmLabel: l.redactConfirmApply,
               destructive: true,
               icon: Icons.security_rounded,
             ),
@@ -507,7 +559,7 @@ class _RedactScreenState extends State<RedactScreen> {
                 doc.path,
                 _map,
                 password: password,
-                white: _white,
+                color: _color,
                 mustNotContain: _verifiableTerms,
                 onProgress: (d, t) {
                   progress.report(d, t, label: l.redactProcessing);
@@ -517,174 +569,92 @@ class _RedactScreenState extends State<RedactScreen> {
               if (_flatten) bytes = await flattenPdf(bytes);
               return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} redacted.pdf', sourceType: SourceType.redacted, bytes: bytes)]);
             },
-            body: Listener(
-              onPointerUp: (_) => _canvasTouch ? setState(() => _canvasTouch = false) : null,
-              onPointerCancel: (_) => _canvasTouch ? setState(() => _canvasTouch = false) : null,
-              child: ListView(
-                physics: _canvasTouch ? const NeverScrollableScrollPhysics() : null,
-                padding: const EdgeInsets.all(PSpace.margin),
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.security_rounded, size: 22, color: c.brandStrong),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+            body: Builder(
+              builder: (context) {
+                final focus = DocumentFocus.activeOf(context);
+                return Column(
+                  children: [
+                    // The top options toolbar (owner, round 9 #14 / #32): how to mark, Redact whole page, the colour.
+                    // Full screen keeps the page only (Visibility keeps the slot: the page is not rebuilt).
+                    Visibility(
+                      visible: !focus,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(PSpace.margin, 4, 8, 0),
+                        child: Row(
                           children: [
-                            Text(
-                              doc.displayName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: PType.titleSm.copyWith(color: c.textPrimary),
+                            Expanded(
+                              child: PdfNovaSegmented<_Panel>(
+                                value: _panel,
+                                onChanged: (v) => setState(() => _panel = v),
+                                segments: [
+                                  (value: _Panel.areas, label: l.redactTabAreas, icon: Icons.highlight_alt_rounded),
+                                  (value: _Panel.find, label: l.redactTabFind, icon: Icons.saved_search_rounded),
+                                  (value: _Panel.pages, label: l.redactTabPages, icon: Icons.auto_stories_outlined),
+                                ],
+                              ),
                             ),
-                            Text(l.redactAreas(_marks.length), key: const Key('redact-count'), style: PType.bodySm.copyWith(color: c.textSecondary)),
+                            // Redact whole page lives in the mode bar (round 8 #58).
+                            IconButton(
+                              key: const Key('redact-whole-page'),
+                              tooltip: _wholePage(pdf, _page) ? l.redactUnmarkPage : l.redactWholePage,
+                              isSelected: _wholePage(pdf, _page),
+                              icon: Icon(Icons.crop_portrait_rounded, color: _wholePage(pdf, _page) ? c.error : c.textSecondary),
+                              onPressed: () => _toggleWholePage(pdf, _page),
+                            ),
+                            _colorDot(),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 180),
-                        child: StitchPill(l.redactPermanent.toUpperCase(), icon: Icons.circle, color: c.error, background: c.errorTint),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: PdfNovaSegmented<_Panel>(
-                          value: _panel,
-                          onChanged: (v) => setState(() => _panel = v),
-                          segments: [
-                            (value: _Panel.areas, label: l.redactTabAreas, icon: Icons.highlight_alt_rounded),
-                            (value: _Panel.find, label: l.redactTabFind, icon: Icons.saved_search_rounded),
-                            (value: _Panel.pages, label: l.redactTabPages, icon: Icons.auto_stories_outlined),
-                          ],
-                        ),
-                      ),
-                      // Redact whole page lives in the mode bar (#58).
-                      IconButton(
-                        key: const Key('redact-whole-page'),
-                        tooltip: _wholePage(pdf, _page) ? l.redactUnmarkPage : l.redactWholePage,
-                        isSelected: _wholePage(pdf, _page),
-                        icon: Icon(Icons.crop_portrait_rounded, color: _wholePage(pdf, _page) ? c.error : c.textSecondary),
-                        onPressed: () => _toggleWholePage(pdf, _page),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  switch (_panel) {
-                    _Panel.areas => _areasPanel(pdf),
-                    _Panel.find => _findPanel(pdf),
-                    _Panel.pages => _pagesPanel(pdf),
-                  },
-                  const SizedBox(height: 12),
-                  Container(
-                    clipBehavior: Clip.antiAlias,
-                    decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.sheet), boxShadow: PShadow.card(c)),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 6, 6),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(l.commonPageOf(_page + 1, pdf.pages.length).toUpperCase(), style: PType.sectionHeader.copyWith(color: c.textSecondary)),
-                              ),
-                              for (final (icon, tip, to) in [(Icons.chevron_left_rounded, l.editPrevPage, _page - 1), (Icons.chevron_right_rounded, l.editNextPage, _page + 1)])
-                                Padding(
-                                  padding: const EdgeInsetsDirectional.only(start: 6),
-                                  child: IconButton(
-                                    tooltip: tip,
-                                    onPressed: to < 0 || to >= pdf.pages.length
-                                        ? null
-                                        : () => setState(() {
-                                            _page = to;
-                                            _selected = null;
-                                          }),
-                                    style: IconButton.styleFrom(backgroundColor: c.container, minimumSize: const Size(36, 36)),
-                                    icon: Icon(icon, size: 18),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        LayoutBuilder(
-                          builder: (context, box) {
-                            final w = box.maxWidth - 24;
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                              child: Listener(
-                                onPointerDown: (_) => setState(() => _canvasTouch = true),
-                                child: SizedBox(
-                                  width: w,
-                                  height: w * page.height / page.width,
-                                  child: PageBoxEditor(
-                                    pageSize: Size(page.width, page.height),
-                                    pageKey: _page,
-                                    page: PdfPageView(document: pdf, pageNumber: _page + 1, maximumDpi: 220),
-                                    previewDraw: true,
-                                    drawColor: c.error,
-                                    minSize: 4,
-                                    boxes: [
-                                      for (final k in _marks)
-                                        if (k.page == _page) EditableBox(k.id, k.rect, preview: true, label: l.redactPreviewLabel),
-                                    ],
-                                    selectedId: _selected,
-                                    onSelect: (id) => setState(() => _selected = id),
-                                    onCreate: (r) => setState(() {
-                                      final m = _Mark(_page, r);
-                                      _marks.add(m);
-                                      _selected = m.id;
-                                    }),
-                                    onUpdate: (id, r) => setState(() => _marks.firstWhere((k) => k.id == id).rect = r),
-                                    onDelete: (id) => setState(() {
-                                      _marks.removeWhere((k) => k.id == id);
-                                      _selected = null;
-                                    }),
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 10, 6, 6),
-                          child: Row(
-                            children: [
-                              Icon(Icons.verified_outlined, size: 18, color: onPage > 0 ? c.tertiary : c.textTertiary),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(l.redactOnPage(onPage), style: PType.labelMd.copyWith(color: c.textPrimary)),
-                              ),
-                              Text('${l.redactMode} ', style: PType.labelSm.copyWith(color: c.textSecondary)),
-                              PopupMenuButton<bool>(
-                                initialValue: _white,
-                                tooltip: l.redactMode,
-                                onSelected: (v) => setState(() => _white = v),
-                                itemBuilder: (_) => [PopupMenuItem(value: false, child: Text(l.redactBlackout)), PopupMenuItem(value: true, child: Text(l.redactWhiteout))],
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-                                  child: Text(
-                                    _white ? l.redactWhiteout : l.redactBlackout,
-                                    style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
                     ),
-                  ),
-                  const SizedBox(height: PSpace.md),
-                  _piiCard(pdf),
-                  const SizedBox(height: PSpace.md),
-                  _sanitizeCard(),
-                ],
-              ),
+                    // The page in the shared canvas (side page navigation, "n / N", full screen); no page row (#1-5).
+                    Expanded(
+                      child: PreviewFirstLayout(
+                        page: _page,
+                        count: pdf.pages.length,
+                        onPage: (v) => setState(() {
+                          _page = v;
+                          _selected = null;
+                        }),
+                        preview: PageBoxEditor(
+                          pageSize: Size(page.width, page.height),
+                          pageKey: _page,
+                          page: PdfPageView(document: pdf, pageNumber: _page + 1, maximumDpi: 220),
+                          previewDraw: true,
+                          drawColor: Color(_color),
+                          minSize: 4,
+                          boxes: [
+                            for (final k in _marks)
+                              if (k.page == _page) EditableBox(k.id, k.rect, preview: true, color: Color(_color), label: l.redactPreviewLabel),
+                          ],
+                          selectedId: _selected,
+                          onSelect: (id) => setState(() => _selected = id),
+                          onCreate: (r) => setState(() {
+                            final m = _Mark(_page, r);
+                            _marks.add(m);
+                            _selected = m.id;
+                          }),
+                          onUpdate: (id, r) => setState(() => _marks.firstWhere((k) => k.id == id).rect = r),
+                          onDelete: (id) => setState(() {
+                            _marks.removeWhere((k) => k.id == id);
+                            _selected = null;
+                          }),
+                        ),
+                        settings: [
+                          switch (_panel) {
+                            _Panel.areas => _areasPanel(pdf),
+                            _Panel.find => _findPanel(pdf),
+                            _Panel.pages => _pagesPanel(pdf),
+                          },
+                          const SizedBox(height: PSpace.md),
+                          _piiCard(pdf),
+                          const SizedBox(height: PSpace.md),
+                          _sanitizeCard(),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           );
         },
