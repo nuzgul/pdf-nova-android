@@ -1,9 +1,11 @@
 # PDF NOVA — handoff (living document, newest state first)
 
-Updated: 2026-10-08 (Compare "Replaced" pill white label at WCAG AA in dark theme, bb2ab12).
+Updated: 2026-10-08 21:45 (project moved to the C: SSD; AdMob production pass; ready for the owner's next batch).
 
 ## Where things are
-- Project: `C:\claude\paperly` (folder keeps its old name until the very end; moving it breaks running sessions).
+- Project: `C:\claude\paperly` (SSD, since 2026-10-08). The old `F:\claude\paperly` + `F:\dev\*` copies are backups only —
+  NEVER work there: the F:/G: hard disk has bad sectors (CRC errors). Owner has not yet OK'd deleting them (~59 GB).
+  Folder keeps its old name until the very end.
   Dart package `pdf_nova`; Android app id `com.pdfnova.app` (QA flavor `com.pdfnova.app.qa`, Pro unlocked only there).
 - Toolchain: Flutter `C:\dev\flutter\bin`, Android SDK `C:\dev\android-sdk`. In Git Bash:
   `export PATH="/c/dev/flutter/bin:/c/dev/android-sdk/platform-tools:$PATH"`. `dart format` page width 200.
@@ -111,6 +113,25 @@ phone falls back to the sample units, which can't be verified by the server). Re
    `PLAY_PACKAGE_NAME` worker secrets; real AdMob ids for release only.
 8. Pending question: may we download OFL Arabic fonts (Noto Sans Arabic / Vazirmatn / IBM Plex Sans Arabic) to improve
    DOCX→PDF Arabic widths (~10 %)?
+
+## ▶ NEW SESSION — start here (2026-10-08 21:45)
+The owner is starting a new chat with a NEW batch of points: read them, plan, work in `C:\claude\paperly`.
+State at hand-over (HEAD `d203bfc`, tree clean, nothing pushed):
+- Verified on C:: `flutter analyze` clean; full host suite 931 passed / 24 env-gated skipped / 0 failed (22 min);
+  QA x86_64 release built and launched on Paperly_API35 (Home, open PDF, Annotate, Free counter) with 0 crashes.
+- AdMob: real app + 4 units, AdConfig, SSV backend live — details in the ADMOB block below and `docs/ads/ADMOB.md`.
+- Builds: owner said NOT to build an APK until the new points are done. Production command when asked:
+  `flutter build apk --release --flavor prod --target-platform android-arm64 --split-debug-info=build/symbols`
+  `--dart-define=PDFNOVA_API_BASE_URL=https://pdf-nova-api.paperly-api-worker.workers.dev --dart-define=PDFNOVA_AI_MAX_CHARS=9000`
+  `--dart-define-from-file=config/firebase_prod.json` (same defines for `flutter build appbundle --flavor prod`).
+  QA with ads: the QA APK block above but WITHOUT the three sample-id defines and WITH `--dart-define=PDFNOVA_QA_FREE=true`.
+  First build on C: took 13 min (cold cache); delete `GeneratedPluginRegistrant.java` first if it mentions integration_test.
+- Emulator: Paperly_API35 from `C:\dev\android-sdk\emulator`; screen may doze — `adb shell svc power stayon true`,
+  KEYCODE_WAKEUP, swipe up, PIN 1234.
+- Open questions to the owner: delete the old F: copies? support e-mail default is still `support@pdfnova.app`
+  (privacy/terms now point at the planned site `https://pdf-nova.com/privacy` and `/terms`).
+- Open work (not started): end-to-end rewarded ad + D1 `verified` row once the new ad units serve (no fill so far);
+  round 8 leftovers in the ROUND 8 block below.
 
 ## ▶ When the owner says "proceed" (in ANY chat, including a new one)
 **ADMOB PRODUCTION — 2026-10-08 (17:46–19:10).** AdMob app + 4 units created in the owner's account (`docs/ads/ADMOB.md`),
