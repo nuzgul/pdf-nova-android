@@ -4,10 +4,12 @@
 // to see…" hint floating over the page (no layout room) and fading at the first touch, and "Make searchable (OCR)"
 // off by default when the scan is saved.
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:pdf_nova/core/design_system/design_system.dart';
 import 'package:pdf_nova/core/scanner/scan_processing.dart';
 import 'package:pdf_nova/core/scanner/scan_quality.dart';
 import 'package:pdf_nova/features/scan_review/scan_export_screen.dart';
@@ -96,6 +98,24 @@ void main() {
     await t.tapAt(t.getCenter(find.byType(InteractiveViewer)));
     await t.pump(const Duration(milliseconds: 600));
     expect(opacity(), 0, reason: 'the hint collapses after the first touch');
+    await closeScreen(t);
+  });
+
+  testWidgets('dark theme: every Smart Filter icon stands out from its tile (B&W Doc was near-black on dark)', (t) async {
+    await _pump(t, Theme(data: buildPdfNovaTheme(Brightness.dark), child: const ScanReviewScreen()));
+    final canvas = buildPdfNovaTheme(Brightness.dark).extension<PdfNovaColors>()!.canvas;
+    double contrast(Color a, Color b) {
+      final (x, y) = (a.computeLuminance(), b.computeLuminance());
+      return (math.max(x, y) + .05) / (math.min(x, y) + .05);
+    }
+
+    for (final name in ['Original', 'Auto', 'Document', 'B&W Doc', 'Grayscale', 'Magic Color']) {
+      final tile = find.ancestor(of: find.text(name), matching: find.byWidgetPredicate((w) => w is Semantics && w.properties.label == name)).first;
+      final icon = t.widget<Icon>(find.descendant(of: tile, matching: find.byType(Icon)));
+      final box = t.widget<AnimatedContainer>(find.descendant(of: tile, matching: find.byType(AnimatedContainer)));
+      final fill = Color.alphaBlend((box.decoration! as BoxDecoration).color!, canvas);
+      expect(contrast(icon.color!, fill), greaterThanOrEqualTo(3), reason: '$name icon ${icon.color} on its tile $fill');
+    }
     await closeScreen(t);
   });
 

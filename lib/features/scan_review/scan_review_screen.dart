@@ -135,7 +135,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
       (ScanFilter.original, l.filterOriginal, Icons.photo_camera_outlined, const Color(0xFFEA7A20)),
       (ScanFilter.enhanced, l.filterAuto, Icons.auto_fix_high_rounded, c.brand),
       (ScanFilter.document, l.filterDocument, Icons.description_outlined, const Color(0xFF0E9F6E)),
-      (ScanFilter.bw, l.filterBw, Icons.contrast_rounded, const Color(0xFF171B26)),
+      (ScanFilter.bw, l.filterBw, Icons.contrast_rounded, c.textPrimary), // ink in light, light ink in dark (was near-black on dark)
       (ScanFilter.grayscale, l.filterGrayscale, Icons.tonality_rounded, const Color(0xFF6B7280)),
       (ScanFilter.color, l.filterColor, Icons.palette_outlined, const Color(0xFF06B6D4)),
     ];
