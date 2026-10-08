@@ -1,14 +1,22 @@
 // Round 5 visual identity: red primary (contrast, default, saved accents), the ambient background motion guards,
 // discovery-row auto-scroll and the red "More options below" control.
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' show FramePhase, FrameTiming;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf_nova/core/design_system/design_system.dart';
+import 'package:pdf_nova/core/files/document_repository.dart';
 import 'package:pdf_nova/core/settings/app_settings.dart';
+import 'package:pdf_nova/features/compare/compare_screen.dart';
 import 'package:pdf_nova/features/tools/workspace_ui.dart';
 import 'package:pdf_nova/l10n/generated/app_localizations.dart';
+import 'package:pdfrx/pdfrx.dart';
+
+import 'screen_harness.dart';
 
 double _contrast(Color a, Color b) {
   final la = a.computeLuminance(), lb = b.computeLuminance();
@@ -94,6 +102,58 @@ void main() {
         }
       }
     });
+
+    // Compare's "N Replaced" count was white on the brand text accent: dark #FF7A8A 2.5:1 (light emerald 3.8:1).
+    testWidgets('Compare\'s "Replaced" count keeps its white label at WCAG AA in both themes', (t) async {
+      await t.runAsync(() async {
+        Pdfrx.pdfiumModulePath = File('build/native_assets/windows/pdfium.dll').absolute.path;
+        await pdfrxInitialize();
+      });
+      Future<List<int>> pdf(String text) => (pw.Document()..addPage(pw.Page(pageFormat: PdfPageFormat.a4, build: (_) => pw.Text(text)))).save();
+      final a = await t.runAsync(() => pdf('The fee is 100 euros')), b = await t.runAsync(() => pdf('The fee is 200 euros'));
+      late String ida, idb;
+      var theme = buildPdfNovaTheme(Brightness.light);
+      late StateSetter setTheme;
+      await pumpScreen(
+        t,
+        StatefulBuilder(
+          builder: (_, set) {
+            setTheme = set;
+            return Theme(data: theme, child: CompareScreen(initialDocId: ida, otherDocId: idb));
+          },
+        ),
+        size: const Size(412, 1400),
+        seed: (db, repo) async {
+          ida = (await repo.saveBytes(a!, 'v1.pdf', sourceType: SourceType.imported)).id;
+          idb = (await repo.saveBytes(b!, 'v2.pdf', sourceType: SourceType.imported)).id;
+        },
+      );
+      Future<void> idle(Finder until) async {
+        for (var i = 0; i < 100 && until.evaluate().isEmpty; i++) {
+          await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+          await t.pump(const Duration(milliseconds: 60));
+        }
+      }
+
+      final run = find.widgetWithText(PdfNovaPrimaryButton, 'Compare');
+      await idle(find.text('v2.pdf'));
+      await t.tap(run);
+      final pill = find.text('1 Replaced');
+      await idle(pill);
+      expect(pill, findsOneWidget);
+      for (final accent in PdfNovaAccent.values) {
+        for (final mode in Brightness.values) {
+          setTheme(() => theme = buildPdfNovaTheme(mode, accent: accent));
+          await t.pump();
+          final fill = (t.widget<Container>(find.ancestor(of: pill, matching: find.byType(Container)).first).decoration! as BoxDecoration).color!;
+          final label = t.widget<Text>(pill).style!.color!;
+          expect(_contrast(label, fill), greaterThanOrEqualTo(4.5), reason: '${accent.name} ${mode.name}: $label on $fill');
+          if (mode == Brightness.light && accent != PdfNovaAccent.emerald) expect(fill, accent.light.brand, reason: '${accent.name}: light look unchanged');
+        }
+      }
+      await closeScreen(t);
+      await t.pump(const Duration(seconds: 10));
+    }, timeout: const Timeout(Duration(minutes: 2)));
 
     test('a saved accent is respected', () {
       for (final a in [PdfNovaAccent.indigo, PdfNovaAccent.emerald, PdfNovaAccent.rose]) {

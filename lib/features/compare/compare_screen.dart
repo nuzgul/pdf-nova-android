@@ -399,7 +399,8 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
                       _stat(c.surfaceContainer, c.textPrimary, l.compareChanges(flat.length), dot: c.brandStrong),
                       _stat(c.successOn, Colors.white, l.compareAddedN(kind(ChangeKind.added)), icon: Icons.add_rounded),
                       _stat(c.errorStrong, Colors.white, l.compareDeletedN(kind(ChangeKind.removed)), icon: Icons.remove_rounded),
-                      _stat(c.brand, Colors.white, l.compareReplacedN(kind(ChangeKind.replaced)), icon: Icons.edit_outlined),
+                      // brand is a text accent (dark #FF7A8A: white on it 2.5:1); keep it where white reaches WCAG AA, else brandStrong.
+                      _stat(1.05 / (c.brand.computeLuminance() + .05) >= 4.5 ? c.brand : c.brandStrong, Colors.white, l.compareReplacedN(kind(ChangeKind.replaced)), icon: Icons.edit_outlined),
                       _stat(c.surfaceContainer, c.textSecondary, '${changed.length}/${result.length} ${l.comparePagesChanged}'),
                       if (pagesA != pagesB) _stat(c.warningTint, c.warningOn, l.comparePageCounts(pagesA, pagesB), icon: Icons.warning_amber_rounded),
                     ],
