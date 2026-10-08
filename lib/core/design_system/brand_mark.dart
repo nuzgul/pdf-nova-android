@@ -73,13 +73,19 @@ Path sparklePath(double r) {
 
 /// Cold-start intro over the first screen: the light or dark intro video (the resolved app theme, read once), muted,
 /// no controls, letterboxed on its own edge colour (= the native splash colour, so no flash before or around it).
-/// The assets are already cut to 3.5 s with no audio track; at the end the last frame holds while a short crossfade
-/// reveals the app. If the video can't start, the plain background fades straight into the app. Tapping skips it.
+/// The assets are already cut to 00:00-00:02.75 with no audio track (owner, round 9 #19); at the end the last frame
+/// holds while a short crossfade reveals the app, so the app is reached at 2.75 s + 280 ms at the very latest. If the
+/// video can't start, the plain background fades straight into the app. Tapping skips it. It plays once per cold
+/// start: the app shell keeps the "done" flag above the navigator, so navigation, theme changes and resume never
+/// bring it back.
 class PdfNovaVideoIntro extends StatefulWidget {
   const PdfNovaVideoIntro({super.key, required this.onDone});
   final VoidCallback onDone;
 
-  static const length = Duration(milliseconds: 3500);
+  static const length = Duration(milliseconds: 2750);
+
+  /// Crossfade from the last frame into the app.
+  static const fade = Duration(milliseconds: 280);
 
   /// The videos' edge colours (also the native splash colours in pubspec.yaml).
   static const lightBackground = Color(0xFFF0F0F0);
@@ -90,7 +96,7 @@ class PdfNovaVideoIntro extends StatefulWidget {
 }
 
 class _PdfNovaVideoIntroState extends State<PdfNovaVideoIntro> with SingleTickerProviderStateMixin {
-  late final _out = AnimationController(vsync: this, duration: const Duration(milliseconds: 280));
+  late final _out = AnimationController(vsync: this, duration: PdfNovaVideoIntro.fade);
   VideoPlayerController? _video;
   Timer? _guard;
   bool _dark = false;
@@ -105,8 +111,9 @@ class _PdfNovaVideoIntroState extends State<PdfNovaVideoIntro> with SingleTicker
       'assets/intro/intro_${_dark ? 'dark' : 'light'}.mp4',
       videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true), // never takes audio focus from the user's music
     );
-    // Not ready within 3 s (missing codec, a very slow first launch): don't keep the user waiting on a blank screen.
-    _guard = Timer(const Duration(seconds: 3), () => _fail('timeout'));
+    // Not ready within the intro's own length (missing codec, a very slow first launch): don't keep the user waiting
+    // on a blank screen.
+    _guard = Timer(PdfNovaVideoIntro.length, () => _fail('timeout'));
     video
         .initialize()
         .then((_) async {
@@ -119,8 +126,8 @@ class _PdfNovaVideoIntroState extends State<PdfNovaVideoIntro> with SingleTicker
           // position would only report it ~500 ms later and hide the start of the animation).
           setState(() => _showing = true);
           _guard?.cancel();
-          // Wall-clock backstop in case playback stalls: the intro never outlasts its 3.5 s by more than a beat.
-          _guard = Timer(PdfNovaVideoIntro.length + const Duration(milliseconds: 500), _finish);
+          // Wall-clock backstop in case playback stalls: the crossfade into the app starts at 2.75 s at the latest.
+          _guard = Timer(PdfNovaVideoIntro.length, _finish);
         })
         .catchError((Object e) => _fail(e));
   }
