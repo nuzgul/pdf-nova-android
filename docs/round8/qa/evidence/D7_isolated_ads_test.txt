@@ -1,0 +1,301 @@
+# D7: the ads steps that failed / were not reached, each from a fresh app (integration_test/r8_isolated_ads_test.dart, temporary; source in D7_isolated_ads_source.txt).
+# Free from the build's own gate (prod flavor, empty entitlement), consent gathered by the app itself; iso D = the original setup (isPremiumProvider overridden) as control. Tested commit 4463c2c + that untracked test file.
+# Note: light run 3 ran iso A2 with ONE retry; the loop of up to three retries (as in the source file) was added after it, for the dark runs.
+
+## light run 1: the emulator process exited 43 s in (right after the Mobile Ads SDK loaded ads)
+00:00 +0: loading F:/claude/paperly/integration_test/r8_isolated_ads_test.dart
+Running Gradle task 'assembleProdDebug'...                      
+WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): firebase_auth, firebase_core, flutter_tts
+Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
+
+Please check the changelogs of these plugins and upgrade to a version that supports Built-in Kotlin.
+If no such version exists, report the issue to the plugin. If necessary, here is a guide on filing
+an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
+
+If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
+Running Gradle task 'assembleProdDebug'...                         93,5s
+√ Built build\app\outputs\flutter-apk\app-prod-debug.apk
+Installing build\app\outputs\flutter-apk\app-prod-debug.apk...         3,6s
+00:00 +0: (setUpAll)
+00:00 +0: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings
+[ads] initializing consent + Mobile Ads SDK
+PDF NOVA intro video failed: timeout
+[r8] iso: Free by the build gate: isPremium false (override false)
+[ads] interstitial loaded
+[ads] rewarded loaded
+00:43 +0: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings - did not complete [E]
+00:43 +0: iso B: after 15 s a saved export uses one free document and Done shows an interstitial - did not complete [E]
+00:43 +0: iso C: free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request - did not complete [E]
+00:43 +0: iso D (control): the original setup, isPremiumProvider overridden to false: is consent gathered? - did not complete [E]
+00:43 +0: (tearDownAll) - did not complete [E]
+00:43 +0: Some tests failed.
+
+Failing tests:
+  F:/claude/paperly/integration_test/r8_isolated_ads_test.dart: (tearDownAll) (did not complete)
+  F:/claude/paperly/integration_test/r8_isolated_ads_test.dart: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings (did not complete)
+  F:/claude/paperly/integration_test/r8_isolated_ads_test.dart: iso B: after 15 s a saved export uses one free document and Done shows an interstitial (did not complete)
+  F:/claude/paperly/integration_test/r8_isolated_ads_test.dart: iso C: free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request (did not complete)
+  F:/claude/paperly/integration_test/r8_isolated_ads_test.dart: iso D (control): the original setup, isPremiumProvider overridden to false: is consent gathered? (did not complete)
+No tests were found.
+
+## light run 2 (iso A, B, C, D), logcat captured
+test exit 1
+ad: full-screen ad on screen
+ad: BACK after 36 s
+ad: tapped close at 1019 62
+ad: BACK after 42 s
+ad: gone after 42 s
+00:00 +0: loading F:/claude/paperly/integration_test/r8_isolated_ads_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings
+[ads] initializing consent + Mobile Ads SDK
+[r8] iso: Free by the build gate: isPremium false (override false)
+[ads] interstitial loaded
+[ads] rewarded loaded
+[r8] iso slot: consent allows requests true, slot loads 1
+[r8] STEP FAILED [iso slot] Home: a Google test native ad in the 104 dp slot: Expected: exactly one matching candidate
+[r8] NOT REACHED [iso slot] the same ad on Files and Tools, above the tab bar; none on Settings
+[r8] RESULT [iso slot] 1 failed check(s), 1 step(s) not reached
+01:48 +0 -1: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings [E]
+01:48 +0 -1: iso B: after 15 s a saved export uses one free document and Done shows an interstitial
+01:49 +0 -1: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings
+[ads] initializing consent + Mobile Ads SDK
+01:52 +0 -1: iso B: after 15 s a saved export uses one free document and Done shows an interstitial
+[r8] iso: Free by the build gate: isPremium false (override false)
+01:55 +0 -1: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings
+[ads] interstitial loaded
+[ads] rewarded loaded
+02:11 +0 -1: iso B: after 15 s a saved export uses one free document and Done shows an interstitial
+[r8] iso interstitial: consent allows requests true
+02:12 +0 -1: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings
+02:15 +0 -1: iso B: after 15 s a saved export uses one free document and Done shows an interstitial
+[ads] modification #1 → no interstitial for this one
+[r8] FULL-SCREEN AD: an interstitial may follow Done
+[r8] CHECK FAILED [iso interstitial] an interstitial at the first safe transition after 15 s (0)
+[r8] RESULT [iso interstitial] 1 failed check(s), 0 step(s) not reached
+02:40 +0 -2: iso B: after 15 s a saved export uses one free document and Done shows an interstitial [E]
+02:40 +0 -2: iso C: free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request
+02:41 +0 -2: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings
+[ads] initializing consent + Mobile Ads SDK
+02:43 +0 -2: iso C: free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request
+[r8] iso: Free by the build gate: isPremium false (override false)
+02:46 +0 -2: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings
+[ads] interstitial loaded
+[ads] rewarded loaded
+02:49 +0 -2: iso C: free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request
+[r8] iso ai ads: Watch ad at Offset(219.7, 810.3), screen Size(411.4, 914.3)
+[r8] FULL-SCREEN AD: rewarded requested
+[r8] rewarded ad -> RewardEarned
+[ads] rewarded shown → interstitials paused for 90s
+[r8] FULL-SCREEN AD: rewarded requested
+03:22 +0 -2: iso B: after 15 s a saved export uses one free document and Done shows an interstitial
+[r8] interstitial at a safe transition: shown
+[ads] tool_done: interstitial shown (session rule)
+03:24 +0 -2: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings
+[ads] rewarded loaded
+[ads] interstitial loaded
+03:32 +0 -2: iso C: free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request
+[r8] rewarded ad -> RewardEarned
+[ads] rewarded shown → interstitials paused for 90s
+[r8] RESULT [iso ai ads] 0 failed check(s), 0 step(s) not reached
+03:35 +1 -2: iso D (control): the original setup, isPremiumProvider overridden to false: is consent gathered?
+[r8] iso: Free by the build gate: isPremium false (override true)
+[r8] iso control: consent allows requests false, slot loads 1, slot shown 0
+[r8] CHECK FAILED [iso control] slot on Home with the override
+[r8] RESULT [iso control] 1 failed check(s), 0 step(s) not reached
+04:43 +1 -3: iso D (control): the original setup, isPremiumProvider overridden to false: is consent gathered? [E]
+04:43 +1 -3: (tearDownAll)
+04:44 +1 -3: Some tests failed.
+done
+### logcat: full-screen AdActivity starts (B's interstitial at 04:29:26, C's two rewarded ads)
+10-08 04:29:00.432 V/WindowManager(  630):     info={id=13 t=CLOSE f=0x0 trk=0 r=[] c=[]}
+10-08 04:29:00.452 V/WindowManagerShell(  882): onTransitionReady (#13) android.os.BinderProxy@45e246: {id=13 t=CLOSE f=0x0 trk=0 r=[] c=[]}
+10-08 04:29:00.582 V/WindowManagerShell(  882): onTransitionReady (#15) android.os.BinderProxy@fbd9fb: {id=15 t=CLOSE f=0x0 trk=2 r=[] c=[]}
+10-08 04:29:00.583 V/WindowManager(  630):     info={id=15 t=CLOSE f=0x0 trk=2 r=[] c=[]}
+10-08 04:29:26.469 I/ActivityTaskManager(  630): START u0 {cmp=com.pdfnova.app/com.google.android.gms.ads.AdActivity (has extras)} with LAUNCH_MULTIPLE from uid
+10-08 04:29:27.390 I/ActivityTaskManager(  630): Displayed com.pdfnova.app/com.google.android.gms.ads.AdActivity for user 0: +937ms
+10-08 04:30:00.128 I/ActivityTaskManager(  630): START u0 {cmp=com.pdfnova.app/com.google.android.gms.ads.AdActivity (has extras)} with LAUNCH_MULTIPLE from uid
+10-08 04:30:00.555 I/ActivityTaskManager(  630): Displayed com.pdfnova.app/com.google.android.gms.ads.AdActivity for user 0: +519ms
+10-08 04:30:26.591 V/WindowManagerShell(  882): onTransitionReady (#18) android.os.BinderProxy@cda2cf9: {id=18 t=CLOSE f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point
+10-08 04:30:26.597 V/WindowManager(  630):     info={id=18 t=CLOSE f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[
+10-08 04:30:26.598 V/WindowManagerShell(  882): Transition doesn't have explicit remote, search filters for match for {id=18 t=CLOSE f=0x0 trk=0 opt={t=FROM_STY
+10-08 04:30:26.598 V/WindowManagerShell(  882): start default transition animation, info = {id=18 t=CLOSE f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{n
+10-08 04:30:32.674 V/WindowManagerShell(  882): onTransitionReady (#19) android.os.BinderProxy@5e6564a: {id=19 t=CLOSE f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point
+10-08 04:30:32.677 V/WindowManager(  630):     info={id=19 t=CLOSE f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[
+10-08 04:30:32.681 V/WindowManagerShell(  882): Transition doesn't have explicit remote, search filters for match for {id=19 t=CLOSE f=0x0 trk=0 opt={t=FROM_STY
+10-08 04:30:32.681 V/WindowManagerShell(  882): start default transition animation, info = {id=19 t=CLOSE f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{n
+10-08 04:30:34.860 I/ActivityTaskManager(  630): START u0 {cmp=com.pdfnova.app/com.google.android.gms.ads.AdActivity (has extras)} with LAUNCH_MULTIPLE from uid
+10-08 04:30:35.143 I/ActivityTaskManager(  630): Displayed com.pdfnova.app/com.google.android.gms.ads.AdActivity for user 0: +273ms
+10-08 04:30:43.089 V/WindowManager(  630):     info={id=21 t=CLOSE f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[
+10-08 04:30:43.112 V/WindowManagerShell(  882): onTransitionReady (#21) android.os.BinderProxy@fef0c1c: {id=21 t=CLOSE f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point
+10-08 04:30:43.113 V/WindowManagerShell(  882): Transition doesn't have explicit remote, search filters for match for {id=21 t=CLOSE f=0x0 trk=0 opt={t=FROM_STY
+10-08 04:30:43.113 V/WindowManagerShell(  882): start default transition animation, info = {id=21 t=CLOSE f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{n
+10-08 04:31:54.851 V/WindowManagerShell(  882): onTransitionReady (#22) android.os.BinderProxy@5c1ab14: {id=22 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{and
+10-08 04:31:54.852 V/WindowManagerShell(  882): Transition doesn't have explicit remote, search filters for match for {id=22 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0
+10-08 04:31:55.243 V/WindowManager(  630):     info={id=22 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+10-08 04:39:41.598 I/ActivityTaskManager(  630): START u0 {cmp=com.pdfnova.app/com.google.android.gms.ads.AdActivity (has extras)} with LAUNCH_MULTIPLE from uid
+10-08 04:39:43.307 I/ActivityTaskManager(  630): Displayed com.pdfnova.app/com.google.android.gms.ads.AdActivity for user 0: +1s728ms
+10-08 04:40:22.456 V/WindowManager(  630):     info={id=25 t=CLOSE f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[
+10-08 04:40:22.531 V/WindowManagerShell(  882): onTransitionReady (#25) android.os.BinderProxy@f5c1b11: {id=25 t=CLOSE f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point
+10-08 04:40:22.535 V/WindowManagerShell(  882): Transition doesn't have explicit remote, search filters for match for {id=25 t=CLOSE f=0x0 trk=0 opt={t=FROM_STY
+10-08 04:40:22.535 V/WindowManagerShell(  882): start default transition animation, info = {id=25 t=CLOSE f=0x0 trk=0 opt={t=FROM_STYLE} r=[0@Point(0, 0)] c=[{n
+10-08 04:40:39.132 V/WindowManagerShell(  882): onTransitionReady (#26) android.os.BinderProxy@dc56d50: {id=26 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{and
+10-08 04:40:39.132 V/WindowManagerShell(  882): Transition doesn't have explicit remote, search filters for match for {id=26 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0
+10-08 04:40:39.307 V/WindowManager(  630):     info={id=26 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+
+## light run 3 (iso A2 retry path, iso B with a 50 s wait)
+test exit 1
+ad: full-screen ad on screen
+ad: BACK after 36 s
+ad: gone after 36 s
+00:00 +0: loading F:/claude/paperly/integration_test/r8_isolated_ads_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: iso A2: slot filled through the app's own retry (Settings and back after a minute), then Files / Tools / Settings
+[ads] initializing consent + Mobile Ads SDK
+[r8] iso: Free by the build gate: isPremium false (override false)
+[ads] interstitial loaded
+[ads] rewarded loaded
+[ads] slot ad failed to load (code 0)
+[r8] iso slot retry: consent true, slot loads 2, shown 0
+[r8] STEP FAILED [iso slot retry] consent first, then Settings and back to Home after 65 s: the slot loads: Expected: exactly one matching candidate
+[r8] NOT REACHED [iso slot retry] the same ad on Files and Tools, above the tab bar; none on Settings
+[r8] RESULT [iso slot retry] 1 failed check(s), 1 step(s) not reached
+02:29 +0 -1: iso A2: slot filled through the app's own retry (Settings and back after a minute), then Files / Tools / Settings [E]
+02:29 +0 -1: iso B: after 15 s a saved export uses one free document and Done shows an interstitial
+02:29 +0 -1: iso A2: slot filled through the app's own retry (Settings and back after a minute), then Files / Tools / Settings
+[ads] initializing consent + Mobile Ads SDK
+02:31 +0 -1: iso B: after 15 s a saved export uses one free document and Done shows an interstitial
+[r8] iso: Free by the build gate: isPremium false (override false)
+02:35 +0 -1: iso A2: slot filled through the app's own retry (Settings and back after a minute), then Files / Tools / Settings
+[ads] interstitial loaded
+[ads] rewarded loaded
+02:51 +0 -1: iso B: after 15 s a saved export uses one free document and Done shows an interstitial
+[r8] iso interstitial: consent allows requests true
+02:52 +0 -1: iso A2: slot filled through the app's own retry (Settings and back after a minute), then Files / Tools / Settings
+02:55 +0 -1: iso B: after 15 s a saved export uses one free document and Done shows an interstitial
+[ads] modification #1 → no interstitial for this one
+[r8] FULL-SCREEN AD: an interstitial may follow Done
+[r8] interstitial at a safe transition: shown
+[ads] tool_done: interstitial shown (session rule)
+03:39 +0 -1: iso A2: slot filled through the app's own retry (Settings and back after a minute), then Files / Tools / Settings
+[ads] interstitial loaded
+03:52 +0 -1: iso B: after 15 s a saved export uses one free document and Done shows an interstitial
+[r8] RESULT [iso interstitial] 0 failed check(s), 0 step(s) not reached
+03:53 +1 -1: (tearDownAll)
+03:54 +1 -1: Some tests failed.
+done
+### logcat at the A2 retry (adb logcat -d, 04:38):
+10-08 04:38:10.475 I/Ads     ( 5374): Received log message: <Google:HTML> Incorrect native ad response. Click actions were not properly specified
+10-08 04:38:10.486 I/Ads     ( 5374): Ad failed to load : 0
+
+## dark run 1 (host GPU): the emulator process exited 9 s in
+00:00 +0: loading F:/claude/paperly/integration_test/r8_isolated_ads_test.dart
+Running Gradle task 'assembleProdDebug'...                      
+WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): firebase_auth, firebase_core, flutter_tts
+Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
+
+Please check the changelogs of these plugins and upgrade to a version that supports Built-in Kotlin.
+If no such version exists, report the issue to the plugin. If necessary, here is a guide on filing
+an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
+
+If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
+Running Gradle task 'assembleProdDebug'...                        112,4s
+√ Built build\app\outputs\flutter-apk\app-prod-debug.apk
+Installing build\app\outputs\flutter-apk\app-prod-debug.apk...      2 555ms
+00:00 +0: (setUpAll)
+00:00 +0: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings
+[ads] initializing consent + Mobile Ads SDK
+PDF NOVA intro video failed: timeout
+[r8] iso: Free by the build gate: isPremium false (override false)
+00:09 +0: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings - did not complete [E]
+00:09 +0: iso A2: slot filled through the app's own retry (Settings and back after a minute), then Files / Tools / Settings - did not complete [E]
+00:09 +0: iso B: after 15 s a saved export uses one free document and Done shows an interstitial - did not complete [E]
+00:09 +0: iso C: free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request - did not complete [E]
+00:09 +0: (tearDownAll) - did not complete [E]
+00:09 +0: Some tests failed.
+
+Failing tests:
+  F:/claude/paperly/integration_test/r8_isolated_ads_test.dart: (tearDownAll) (did not complete)
+  F:/claude/paperly/integration_test/r8_isolated_ads_test.dart: iso A2: slot filled through the app's own retry (Settings and back after a minute), then Files / Tools / Settings (did not complete)
+  F:/claude/paperly/integration_test/r8_isolated_ads_test.dart: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings (did not complete)
+  F:/claude/paperly/integration_test/r8_isolated_ads_test.dart: iso B: after 15 s a saved export uses one free document and Done shows an interstitial (did not complete)
+  F:/claude/paperly/integration_test/r8_isolated_ads_test.dart: iso C: free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request (did not complete)
+No tests match regular expression "^iso (A|A2|B|C):".
+### last logcat lines
+10-08 04:44:13.228 I/resolv  (  402): GetAddrInfoHandler::run: {100 100 100 983140 10209 0}
+10-08 04:44:13.228 I/resolv  (  402): res_nmkquery: (QUERY, IN, A)
+10-08 04:44:13.228 I/resolv  (  402): res_nmkquery: (QUERY, IN, AAAA)
+
+## dark run 2 (emulator restarted with GPU=swiftshader_indirect): the emulator process exited 40 s in, again right after the native ad SDK page loaded
+test exit 79
+00:00 +0: loading F:/claude/paperly/integration_test/r8_isolated_ads_test.dart
+00:00 +0: (setUpAll)
+00:08 +0: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings
+[ads] initializing consent + Mobile Ads SDK
+[r8] iso: Free by the build gate: isPremium false (override false)
+00:40 +0: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings - did not complete [E]
+00:40 +0: iso A2: slot filled through the app's own retry (Settings and back after a minute), then Files / Tools / Settings - did not complete [E]
+00:40 +0: iso B: after 15 s a saved export uses one free document and Done shows an interstitial - did not complete [E]
+00:40 +0: iso C: free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request - did not complete [E]
+00:40 +0: (tearDownAll) - did not complete [E]
+00:40 +0: Some tests failed.
+done
+### last logcat lines
+10-08 04:49:19.104 I/Ads     ( 3612): JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1108)
+10-08 04:49:19.104 I/chromium( 3612): [INFO:CONSOLE(1108)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1108)
+
+## host: Windows Error Reporting LiveKernelEvent 141 (video engine timeout) at 06:00:19 and 06:38:45 local; no emulator crash dump in %TEMP%/AndroidEmulator
+
+## light run 4: iso A2 with up to three retries (Settings and back after 65 s each)
+test exit 1
+00:00 +0: loading F:/claude/paperly/integration_test/r8_isolated_ads_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: iso A2: slot filled through the app's own retry (Settings and back after a minute), then Files / Tools / Settings
+[ads] initializing consent + Mobile Ads SDK
+[r8] iso: Free by the build gate: isPremium false (override false)
+[ads] interstitial loaded
+[ads] rewarded loaded
+[ads] slot ad failed to load (code 0)
+[r8] iso slot retry 1: consent true, slot loads 2, shown 0
+[ads] slot ad failed to load (code 0)
+[r8] iso slot retry 2: consent true, slot loads 3, shown 0
+[ads] slot ad failed to load (code 0)
+[r8] iso slot retry 3: consent true, slot loads 4, shown 0
+[r8] STEP FAILED [iso slot retry] consent first, then Settings and back to Home after 65 s: the slot loads: Expected: exactly one matching candidate
+[r8] NOT REACHED [iso slot retry] the same ad on Files and Tools, above the tab bar; none on Settings
+[r8] RESULT [iso slot retry] 1 failed check(s), 1 step(s) not reached
+05:27 +0 -1: iso A2: slot filled through the app's own retry (Settings and back after a minute), then Files / Tools / Settings [E]
+05:27 +0 -1: (tearDownAll)
+05:28 +0 -1: Some tests failed.
+done
+### logcat: every native request
+10-08 06:09:53.014 I/Ads     ( 4258): Received log message: <Google:HTML> Incorrect native ad response. Click actions were not properly specified
+10-08 06:09:53.021 I/Ads     ( 4258): Ad failed to load : 0
+10-08 06:11:36.303 I/Ads     ( 4258): Received log message: <Google:HTML> Incorrect native ad response. Click actions were not properly specified
+10-08 06:11:36.309 I/Ads     ( 4258): Ad failed to load : 0
+10-08 06:13:19.308 I/Ads     ( 4258): Received log message: <Google:HTML> Incorrect native ad response. Click actions were not properly specified
+10-08 06:13:19.329 I/Ads     ( 4258): Ad failed to load : 0
+
+## dark run 3 (host GPU, after the poster runs): the emulator process exited 66 s in, during iso A
+test exit 79
+00:00 +0: loading F:/claude/paperly/integration_test/r8_isolated_ads_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings
+[ads] initializing consent + Mobile Ads SDK
+[r8] iso: Free by the build gate: isPremium false (override false)
+[ads] interstitial loaded
+[ads] rewarded loaded
+01:06 +0: iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings - did not complete [E]
+01:06 +0: iso A2: slot filled through the app's own retry (Settings and back after a minute), then Files / Tools / Settings - did not complete [E]
+01:06 +0: iso B: after 15 s a saved export uses one free document and Done shows an interstitial - did not complete [E]
+01:06 +0: iso C: free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request - did not complete [E]
+01:06 +0: (tearDownAll) - did not complete [E]
+01:06 +0: Some tests failed.
+done
+### last logcat lines
+10-08 06:17:19.691 D/EGL_emulation( 5823): app_time_stats: avg=263.24ms min=250.52ms max=277.49ms count=4
+10-08 06:17:20.759 D/EGL_emulation( 5823): app_time_stats: avg=266.91ms min=254.16ms max=286.52ms count=4
+10-08 06:17:21.818 D/EGL_emulation( 5823): app_time_stats: avg=264.65ms min=255.97ms max=275.05ms count=4
+10-08 06:17:22.817 I/wpa_supplicant(  847): wlan0: CTRL-EVENT-BEACON-LOSS 
+
+## host: LiveKernelEvent 141 at 06:00:19, 06:38:45, 07:25:45; emulator exits at about 05:57, 06:22, 06:44, 06:49, 08:17 (host clock): no one-to-one match

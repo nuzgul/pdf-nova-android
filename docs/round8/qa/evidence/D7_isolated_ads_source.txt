@@ -1,0 +1,249 @@
+// integration_test/r8_isolated_ads_test.dart as run (temporary QA file, deleted after the round)
+// Round 8 QA, device round 1: the ads-flow steps that failed or were not reached in round8_device_test.dart, each
+// run on its own from a fresh app. Free comes from the build's own gate (prod flavor, empty entitlement), NOT from
+// an isPremiumProvider override; the last test repeats the original setup (override) as the control.
+// Temporary QA file (not committed); its source is kept in docs/round8/qa/evidence.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderContainer;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart' show AdWidget;
+import 'package:integration_test/integration_test.dart';
+import 'package:pdf_nova/app/router.dart';
+import 'package:pdf_nova/core/ads/ad_provider.dart';
+import 'package:pdf_nova/core/providers.dart';
+import 'package:pdf_nova/core/settings/app_settings.dart';
+import 'package:pdf_nova/features/ai/ai_assistant_screen.dart' show cloudAiProvider;
+import 'package:pdfrx/pdfrx.dart';
+
+import 'round8_device_test.dart' as r8;
+
+const _dark = bool.fromEnvironment('QA_DARK');
+
+Future<({ProviderContainer container, CountingAdsRef ads, RecordingAiRef ai, DateTime started})> freeApp(WidgetTester t, {bool overridePro = false}) async {
+  late r8.CountingAds ads;
+  final ai = r8.RecordingAi();
+  final a = await r8.appAs(
+    t,
+    pro: overridePro ? false : null,
+    settings: AppSettings(onboardingDone: true, aiConsent: true, themeMode: _dark ? ThemeMode.dark : ThemeMode.light),
+    overrides: [
+      adProviderProvider.overrideWith((ref) {
+        final consent = ref.watch(consentServiceProvider);
+        return ads = r8.CountingAds(AdMobProvider(canRequestAds: () => consent.canRequestAds));
+      }),
+      cloudAiProvider.overrideWithValue(ai),
+    ],
+  );
+  r8.log('iso: Free by the build gate: isPremium ${a.container.read(isPremiumProvider)} (override $overridePro)');
+  return (container: a.container, ads: CountingAdsRef(() => ads), ai: RecordingAiRef(ai), started: DateTime.now());
+}
+
+class CountingAdsRef {
+  CountingAdsRef(this._get);
+  final r8.CountingAds Function() _get;
+  r8.CountingAds get v => _get();
+}
+
+class RecordingAiRef {
+  RecordingAiRef(this.v);
+  final r8.RecordingAi v;
+}
+
+final slot = find.byKey(const Key('ad-slot'));
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    await pdfrxFlutterInitialize();
+  });
+
+  testWidgets('iso A: the slot ad on Home, then Files and Tools above the tab bar, none on Settings', (t) async {
+    final s = r8.Soft('iso slot');
+    final a = await freeApp(t);
+    final router = a.container.read(routerProvider);
+    final home = await s.step('Home: a Google test native ad in the 104 dp slot', () async {
+      router.go('/home');
+      await r8.until(t, slot, seconds: 90);
+      r8.log('iso slot: consent allows requests ${a.container.read(consentServiceProvider).canRequestAds}, slot loads ${a.ads.v.slotLoads}');
+      expect(slot, findsOneWidget, reason: 'a Google test native ad fills the slot');
+      s.check((t.getSize(slot).height - 104).abs() < .5, 'the slot is 104 dp tall (${t.getSize(slot).height})');
+      s.check(find.descendant(of: slot, matching: find.byType(AdWidget)).evaluate().isNotEmpty, "Google's own ad view");
+      await r8.shot(t, 'iso_ads_home');
+    });
+    await s.step('the same ad on Files and Tools, above the tab bar; none on Settings', () async {
+      for (final (route, name) in [('/files', 'files'), ('/tools', 'tools')]) {
+        router.go(route);
+        await r8.settle(t, 2500);
+        if (s.check(slot.evaluate().length == 1, 'slot on $name')) {
+          s.check(t.getRect(slot).bottom <= t.getRect(find.byType(BackdropFilter).last).top + .5, 'the slot sits above the tab bar on $name');
+        }
+        await r8.shot(t, 'iso_ads_$name');
+      }
+      router.go('/settings');
+      await r8.settle(t, 1500);
+      s.check(slot.evaluate().isEmpty, 'no slot on Settings');
+      await r8.shot(t, 'iso_ads_settings');
+      s.check(a.ads.v.slotLoads == 1, 'one slot ad for the session (${a.ads.v.slotLoads} loads)');
+    }, needs: home);
+    await s.finish(t);
+  }, timeout: const Timeout(Duration(minutes: 5)));
+
+  testWidgets('iso A2: slot filled through the app\'s own retry (Settings and back after a minute), then Files / Tools / Settings', (t) async {
+    final s = r8.Soft('iso slot retry');
+    final a = await freeApp(t);
+    final router = a.container.read(routerProvider);
+    final filled = await s.step('consent first, then Settings and back to Home after 65 s: the slot loads', () async {
+      router.go('/home');
+      for (var i = 0; i < 60 && !a.container.read(consentServiceProvider).canRequestAds; i++) {
+        await r8.settle(t, 500);
+      }
+      // Up to three of the app's own retries (each needs a minute since the last try): a no-fill is retried.
+      for (var round = 1; round <= 3 && slot.evaluate().isEmpty; round++) {
+        await r8.settle(t, 65000);
+        router.go('/settings');
+        await r8.settle(t, 1500);
+        router.go('/home');
+        await r8.until(t, slot, seconds: 30);
+        r8.log('iso slot retry $round: consent ${a.container.read(consentServiceProvider).canRequestAds}, slot loads ${a.ads.v.slotLoads}, shown ${slot.evaluate().length}');
+      }
+      expect(slot, findsOneWidget, reason: 'the retry fills the slot');
+      await r8.settle(t, 2000);
+      s.check((t.getSize(slot).height - 104).abs() < .5, 'the slot is 104 dp tall (${t.getSize(slot).height})');
+      s.check(find.descendant(of: slot, matching: find.byType(AdWidget)).evaluate().isNotEmpty, "Google's own ad view");
+      await r8.shot(t, 'iso_ads_home');
+    });
+    await s.step('the same ad on Files and Tools, above the tab bar; none on Settings', () async {
+      final loads = a.ads.v.slotLoads;
+      for (final (route, name) in [('/files', 'files'), ('/tools', 'tools')]) {
+        router.go(route);
+        await r8.settle(t, 2500);
+        if (s.check(slot.evaluate().length == 1, 'slot on $name')) {
+          s.check(t.getRect(slot).bottom <= t.getRect(find.byType(BackdropFilter).last).top + .5, 'the slot sits above the tab bar on $name');
+        }
+        await r8.shot(t, 'iso_ads_$name');
+      }
+      router.go('/settings');
+      await r8.settle(t, 1500);
+      s.check(slot.evaluate().isEmpty, 'no slot on Settings');
+      await r8.shot(t, 'iso_ads_settings');
+      s.check(a.ads.v.slotLoads == loads, 'the same ad kept: no new load on Files / Tools / Settings ($loads -> ${a.ads.v.slotLoads})');
+    }, needs: filled);
+    await s.finish(t);
+  }, timeout: const Timeout(Duration(minutes: 8)));
+
+  testWidgets('iso B: after 15 s a saved export uses one free document and Done shows an interstitial', (t) async {
+    final s = r8.Soft('iso interstitial');
+    final a = await freeApp(t);
+    final router = a.container.read(routerProvider);
+    final credits = a.container.read(creditRepositoryProvider);
+    final doc = await r8.seed(t, a.container.read(documentRepositoryProvider), (await t.runAsync(() => r8.textPdf(['Invoice total 120 EUR, due on 12 March 2026.'])))!, 'Ads.pdf');
+    await s.step('watermark export, then Done', () async {
+      router.go('/home');
+      final wait = 16 - DateTime.now().difference(a.started).inSeconds;
+      if (wait > 0) await r8.settle(t, wait * 1000);
+      r8.log('iso interstitial: consent allows requests ${a.container.read(consentServiceProvider).canRequestAds}');
+      final before = (await t.runAsync(credits.read))!.credits;
+      router.push('/design?type=watermark&doc=${doc.id}');
+      await r8.until(t, find.text('Apply watermark'));
+      await r8.settle(t, 1500);
+      await r8.runAndSave(t, a.container, find.text('Apply watermark'));
+      final after = (await t.runAsync(credits.read))!.credits;
+      s.check(after == before - 1, 'one free document used ($before -> $after)');
+      r8.log('FULL-SCREEN AD: an interstitial may follow Done');
+      await t.tap(find.text('Done').last);
+      await r8.settle(t, 50000); // counted when the ad is dismissed: the runner closes it after 36 s
+      s.check(a.ads.v.interstitials >= 1, 'an interstitial at the first safe transition after 15 s (${a.ads.v.interstitials})');
+      await r8.shot(t, 'iso_after_done');
+    });
+    await s.finish(t);
+  }, timeout: const Timeout(Duration(minutes: 5)));
+
+  testWidgets('iso C: free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request', (t) async {
+    final s = r8.Soft('iso ai ads');
+    final a = await freeApp(t);
+    final router = a.container.read(routerProvider);
+    final doc = await r8.seed(t, a.container.read(documentRepositoryProvider), (await t.runAsync(() => r8.textPdf(['Invoice total 120 EUR, due on 12 March 2026.'])))!, 'Ads.pdf');
+    final first = await s.step('Summarize asks for Ad 1 / 2; the sheet is on screen', () async {
+      router.push('/ai/summary?doc=${doc.id}');
+      await r8.until(t, find.text('Ad 1 / 2'), seconds: 30);
+      expect(find.text('Ad 1 / 2'), findsOneWidget, reason: 'opening Summarize asks for the first ad');
+      await r8.settle(t, 2500); // the sheet slides in
+      final watch = find.text('Watch ad');
+      final at = t.getCenter(watch), screen = t.view.physicalSize / t.view.devicePixelRatio;
+      r8.log('iso ai ads: Watch ad at $at, screen $screen');
+      s.check(at.dy < screen.height && at.dy > 0, 'Watch ad is on screen ($at)');
+      await r8.shot(t, 'iso_ai_gate');
+    });
+    final one = await s.step('Watch ad: the first rewarded ad is earned, nothing sent yet', () async {
+      await t.tap(find.text('Watch ad'));
+      await r8.until(t, find.text('Ad 2 / 2'), seconds: 150);
+      expect(find.text('Ad 2 / 2'), findsOneWidget, reason: 'the first ad was earned (${a.ads.v.rewarded})');
+      expect(a.ai.v.calls, isEmpty, reason: 'nothing sent after one ad');
+      await r8.settle(t, 2500);
+      await r8.shot(t, 'iso_ai_gate_2');
+    }, needs: first);
+    await s.step('Watch ad again: the summary arrives, exactly one AI request', () async {
+      await t.tap(find.text('Watch ad'));
+      await r8.until(t, find.text('R8 recorded summary.'), seconds: 150);
+      s.check(find.text('R8 recorded summary.').evaluate().isNotEmpty, 'the summary after the second ad (${a.ads.v.rewarded})');
+      s.check(a.ai.v.calls.length == 1 && a.ai.v.calls.single == 'summarize', 'exactly one AI request (${a.ai.v.calls})');
+      await r8.shot(t, 'iso_ai_done');
+    }, needs: one);
+    await s.finish(t);
+  }, timeout: const Timeout(Duration(minutes: 8)));
+
+  testWidgets('iso D (control): the original setup, isPremiumProvider overridden to false: is consent gathered?', (t) async {
+    final s = r8.Soft('iso control');
+    final a = await freeApp(t, overridePro: true);
+    a.container.read(routerProvider).go('/home');
+    await r8.until(t, slot, seconds: 60);
+    r8.log('iso control: consent allows requests ${a.container.read(consentServiceProvider).canRequestAds}, slot loads ${a.ads.v.slotLoads}, slot shown ${slot.evaluate().length}');
+    s.check(slot.evaluate().length == 1, 'slot on Home with the override');
+    await s.finish(t);
+  }, timeout: const Timeout(Duration(minutes: 3)));
+}
+
+# ---- run_iso.sh (scratch runner; closer_part.sh = run_r8_coverage.sh's tap_close + ad_closer, verbatim)
+#!/usr/bin/env bash
+# Scratch runner (round 8 QA device round 1): integration_test/r8_isolated_ads_test.dart with run_r8_coverage.sh's
+# ad closer (closer_part.sh, copied verbatim).   OUT=<dir> [DARK=true] [NAME=<regex>] run_iso.sh
+set -u
+export PATH="/f/dev/flutter/bin:/f/dev/android-sdk/platform-tools:$PATH"
+export MSYS_NO_PATHCONV=1
+APP=com.pdfnova.app
+OUT=${OUT:?set OUT}
+DARK=${DARK:-false}
+mkdir -p "$OUT"
+cd /f/claude/paperly
+adb shell run-as $APP rm -rf code_cache/qa 2>/dev/null
+source "$(dirname "$0")/closer_part.sh"
+ad_closer > "$OUT/ads.log" 2>&1 &
+CLOSER=$!
+flutter test integration_test/r8_isolated_ads_test.dart -d emulator-5554 --flavor prod --no-uninstall \
+  --dart-define=QA_DARK=$DARK ${NAME:+--name "$NAME"} > "$OUT/test.log" 2>&1
+echo "test exit $?"
+kill $CLOSER 2>/dev/null
+for f in $(adb shell run-as $APP ls code_cache/qa 2>/dev/null | tr -d '\r'); do
+  adb exec-out run-as $APP cat "code_cache/qa/$f" > "$OUT/$f"
+done
+cat "$OUT/ads.log"
+grep -E "^\[r8\]|\[ads\]|All tests passed|Some tests failed|^[0-9:]+ \+[0-9]+" "$OUT/test.log" | tail -80
+
+# ---- keep_unlocked.sh
+#!/usr/bin/env bash
+# While a device run goes on: when the emulator fell asleep or shows its lock screen, wake it and unlock it with the
+# owner's documented test PIN (the same steps as tool/emu_scan.sh). Logs every time it had to act. Stop with kill.
+export PATH="/f/dev/android-sdk/platform-tools:$PATH"
+unlocked() { adb shell dumpsys window 2>/dev/null | grep -q 'isKeyguardShowing=false' && adb shell dumpsys power 2>/dev/null | grep -q 'mWakefulness=Awake'; }
+while true; do
+  if ! unlocked; then
+    echo "$(date +%T) asleep or locked: waking + unlocking"
+    adb shell input keyevent KEYCODE_WAKEUP; sleep 1
+    adb shell dumpsys window 2>/dev/null | grep -q 'isKeyguardShowing=true' && {
+      adb shell input keyevent 82; sleep 1
+      adb shell input swipe 540 1900 540 500 300; sleep 1.5
+      adb shell input text 1234; adb shell input keyevent 66; sleep 2
+    }
+  fi
+  sleep 10
+done

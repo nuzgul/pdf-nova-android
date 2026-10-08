@@ -1,0 +1,80 @@
+files 62  passed 462  failed 3  skipped 0
+test/core/conversion_ui_stall_test.dart  2 pass  0 fail  0 skip
+test/core/editor_model_test.dart  9 pass  0 fail  0 skip
+test/core/headings_test.dart  2 pass  0 fail  0 skip
+test/core/ocr_cache_test.dart  2 pass  0 fail  0 skip
+test/core/ocr_pipeline_test.dart  10 pass  0 fail  0 skip
+test/core/office_to_pdf_test.dart  18 pass  0 fail  0 skip
+test/core/pdf_to_office_fidelity_test.dart  6 pass  0 fail  0 skip
+test/core/phase2_tools_test.dart  5 pass  0 fail  0 skip
+test/core/phase3_tools_test.dart  4 pass  0 fail  0 skip
+test/core/release_logs_test.dart  1 pass  0 fail  0 skip
+test/core/scan_batch_test.dart  1 pass  0 fail  0 skip
+test/core/scan_perf_test.dart  2 pass  0 fail  0 skip
+test/core/scanner_geometry_test.dart  19 pass  0 fail  0 skip
+test/core/scanner_live_replay_test.dart  29 pass  0 fail  0 skip
+test/core/scanner_scenes_export_test.dart  2 pass  0 fail  0 skip
+test/core/straighten_stroke_test.dart  1 pass  0 fail  0 skip
+test/core/study_test.dart  10 pass  0 fail  0 skip
+test/core/whiteout_bitmap_test.dart  2 pass  0 fail  0 skip
+test/e2e/create_convert_e2e_test.dart  26 pass  0 fail  0 skip
+test/e2e/design_e2e_test.dart  9 pass  0 fail  0 skip
+test/e2e/forms_links_e2e_test.dart  6 pass  0 fail  0 skip
+test/e2e/my_designs_e2e_test.dart  4 pass  0 fail  0 skip
+test/e2e/optimize_e2e_test.dart  10 pass  0 fail  0 skip
+test/e2e/organize_e2e_test.dart  10 pass  0 fail  0 skip
+test/e2e/security_e2e_test.dart  8 pass  0 fail  0 skip
+test/e2e/tool_scaffold_flow_test.dart  4 pass  0 fail  0 skip
+test/widget/a11y_audit_test.dart  23 pass  0 fail  0 skip
+test/widget/account_profile_sheet_test.dart  9 pass  0 fail  0 skip
+test/widget/ad_slot_test.dart  3 pass  0 fail  0 skip
+test/widget/ai_ad_gate_test.dart  8 pass  0 fail  0 skip
+test/widget/ai_not_configured_test.dart  1 pass  0 fail  0 skip
+test/widget/app_lock_test.dart  5 pass  0 fail  0 skip
+test/widget/cloud_flow_test.dart  1 pass  0 fail  0 skip
+test/widget/cloud_processing_mode_test.dart  2 pass  0 fail  0 skip
+test/widget/cloud_states_test.dart  11 pass  0 fail  0 skip
+test/widget/crop_editor_test.dart  1 pass  0 fail  0 skip
+test/widget/files_controls_test.dart  2 pass  0 fail  0 skip
+test/widget/forms_focus_test.dart  2 pass  0 fail  0 skip
+test/widget/hf_preview_test.dart  3 pass  0 fail  0 skip
+test/widget/large_pdf_viewer_test.dart  4 pass  0 fail  0 skip
+test/widget/more_below_hint_test.dart  5 pass  0 fail  0 skip
+test/widget/my_designs_test.dart  3 pass  0 fail  0 skip
+test/widget/page_tools_layout_test.dart  13 pass  0 fail  0 skip
+test/widget/perf_budget_test.dart  3 pass  0 fail  0 skip
+test/widget/phase4_layout_test.dart  48 pass  0 fail  0 skip
+test/widget/phase4_test.dart  10 pass  0 fail  0 skip
+test/widget/quick_actions_notification_test.dart  6 pass  0 fail  0 skip
+test/widget/r5_ui_test.dart  14 pass  0 fail  0 skip
+test/widget/r6_ui_verify_test.dart  3 pass  0 fail  0 skip
+test/widget/read_aloud_ocr_test.dart  1 pass  0 fail  0 skip
+test/widget/redact_screen_test.dart  2 pass  0 fail  0 skip
+test/widget/round2_test.dart  10 pass  0 fail  0 skip
+test/widget/round8_gaps_test.dart  10 pass  3 fail  0 skip
+test/widget/screens_test.dart  8 pass  0 fail  0 skip
+test/widget/settings_order_test.dart  1 pass  0 fail  0 skip
+test/widget/show_in_folder_test.dart  2 pass  0 fail  0 skip
+test/widget/stitch_grid_test.dart  1 pass  0 fail  0 skip
+test/widget/text_wrap_audit_test.dart  29 pass  0 fail  0 skip
+test/widget/tool_done_restart_test.dart  3 pass  0 fail  0 skip
+test/widget/tool_monetization_test.dart  8 pass  0 fail  0 skip
+test/widget/tool_routes_test.dart  1 pass  0 fail  0 skip
+test/widget/vault_account_screen_test.dart  4 pass  0 fail  0 skip
+--- failing
+test/widget/round8_gaps_test.dart :: #20 Settings: every row is a title, its state and at most one line of description
+    Test failed. See exception logs above. The test description was: #20 Settings: every row is a title, its state and at most one line of description
+test/widget/round8_gaps_test.dart :: #11 Edit PDF colour row: 28 dp dots in 48 dp targets, and a More colors entry
+    Test failed. See exception logs above. The test description was: #11 Edit PDF colour row: 28 dp dots in 48 dp targets, and a More colors entry
+test/widget/round8_gaps_test.dart :: #11 Annotate colour row: the same small dots in 48 dp targets
+    Test failed. See exception logs above. The test description was: #11 Annotate colour row: the same small dots in 48 dp targets
+
+--- console tail
+08:29 +462 -3: F:/claude/paperly/test/widget/text_wrap_audit_test.dart: (tearDownAll)
+08:29 +462 -3: Some tests failed.
+
+Failing tests:
+  F:/claude/paperly/test/widget/round8_gaps_test.dart: #11 Annotate colour row: the same small dots in 48 dp targets
+  F:/claude/paperly/test/widget/round8_gaps_test.dart: #11 Edit PDF colour row: 28 dp dots in 48 dp targets, and a More colors entry
+  F:/claude/paperly/test/widget/round8_gaps_test.dart: #20 Settings: every row is a title, its state and at most one line of description
+exit 1

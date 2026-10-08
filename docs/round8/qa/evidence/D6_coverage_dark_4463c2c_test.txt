@@ -1,0 +1,443 @@
+# D6: coverage flows, dark (QA_DARK=true), prod debug, tested commit 4463c2c
+## run 1 (all 6): camera scan passed, then the emulator process exited 33 s into the ads flow (adb: device offline)
+test_assets/conversion/docx_columns.ref.pdf: 1 file pushed, 0 skipped. 45.9 MB/s (77286 bytes in 0.002s)
+test exit 1
+adb: error: failed to get feature set: device offline
+adb.exe: no devices/emulators found
+00:00 +0: loading F:/claude/paperly/integration_test/round8_device_test.dart
+00:00 +0: (setUpAll)
+00:02 +0: camera scan: capture, compact review, OCR off by default, saved PDF reopened
+[r8] camera scan: Scan 2026-10-08 03.54.pdf 50125 B, 1 page(s), text ""
+[r8] RESULT [camera scan] 0 failed check(s), 0 step(s) not reached
+00:56 +1: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset
+01:29 +1: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset - did not complete [E]
+01:29 +1: open with: a PDF from another app is imported and opened; a URI of PDF NOVA’s own provider is refused - did not complete [E]
+01:29 +1: 150-page PDF: viewer, page jump, Page Numbers on every page, reopened - did not complete [E]
+01:29 +1: Read Aloud: OCR Text on a scanned page joins the session, nothing saved - did not complete [E]
+01:29 +1: Edit PDF: an OCR line on a scan replaced once, the rest of the scan untouched, reopened - did not complete [E]
+01:29 +1: (tearDownAll) - did not complete [E]
+01:29 +1: Some tests failed.
+done
+00:00 +0: loading F:/claude/paperly/integration_test/round8_device_test.dart
+Running Gradle task 'assembleProdDebug'...                      
+WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): firebase_auth, firebase_core, flutter_tts
+Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
+
+Please check the changelogs of these plugins and upgrade to a version that supports Built-in Kotlin.
+If no such version exists, report the issue to the plugin. If necessary, here is a guide on filing
+an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
+
+If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
+Running Gradle task 'assembleProdDebug'...                        104,0s
+√ Built build\app\outputs\flutter-apk\app-prod-debug.apk
+Installing build\app\outputs\flutter-apk\app-prod-debug.apk...         3,3s
+00:00 +0: (setUpAll)
+00:02 +0: camera scan: capture, compact review, OCR off by default, saved PDF reopened
+PDF NOVA intro video failed: timeout
+[scan] analysis frame 1280×960, preview Size(1280.0, 960.0), sensor 90°
+[scan] capture: frame 1280×960 (upright aspect 0.750), live leader Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) conf 0.74
+[scan] photo 960×1280 exif 1 → upright 960×1280, work 960×1280, detect 420×560
+[scan] live Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745)) conf 0.74 (frame aspect 0.750) → photo Quad((0.234, 0.184) (0.811, 0.206) (0.733, 0.765) (0.234, 0.745))
+[scan] candidates 8595, {maps: 492, lines: 230, blobs: 190, score: 572, total: 1484}; top:
+[scan]   hough 0.975 Quad((0.231, 0.186) (0.806, 0.209) (0.728, 0.767) (0.231, 0.748)) [sides 0.96 interior 1.00 corner 1.00 geometry 0.96 fill 1.00 text 1.00 layout 1.00 s0 1.00 s1 1.00 s2 1.00 s3 0.91 c0 1.00 c1 1.00 c2 1.00 c3 1.00 k0 0.00 k1 0.00 k2 0.00 k3 0.00 o0 0.00 o1 0.00 o2 0.00 o3 0.00 x0 0.00 x1 0.00 x2 0.00 x3 0.00 li0 236.00 li1 235.00 li2 233.00 li3 238.00 lo0 171.00 lo1 170.00 lo2 169.00 lo3 174.00 ti0 1.00 ti1 1.00 ti2 1.00 ti3 6.00 to0 1.00 to1 2.00 to2 2.00 to3 2.00 ri0 204.00 ri1 184.00 ri2 179.00 ri3 191.00 ro0 134.00 ro1 118.00 ro2 113.00 ro3 132.00 ir0 0.00 ir1 0.00 ir2 0.00 ir3 0.00 b0 0.00 b1 0.00 b2 0.00 b3 0.00]
+[scan]   hough 0.939 Quad((0.231, 0.186) (0.806, 0.209) (0.728, 0.770) (0.231, 0.725)) [sides 0.92 interior 1.00 corner 0.95 geometry 0.91 fill 1.00 text 1.00 layout 1.00 s0 1.00 s1 1.00 s2 0.80 s3 0.91 c0 1.00 c1 1.00 c2 1.00 c3 1.00 k0 0.00 k1 0.00 k2 0.06 k3 0.00 o0 0.00 o1 0.00 o2 0.00 o3 0.00 x0 0.00 x1 0.00 x2 0.03 x3 0.00 li0 236.00 li1 234.00 li2 233.00 li3 238.00 lo0 171.00 lo1 169.00 lo2 165.00 lo3 173.00 ti0 1.00 ti1 1.00 ti2 1.00 ti3 7.00 to0 1.00 to1 2.00 to2 2.00 to3 2.00 ri0 204.00 ri1 184.00 ri2 180.00 ri3 190.00 ro0 134.00 ro1 118.00 ro2 114.00 ro3 133.00 ir0 0.00 ir1 0.00 ir2 0.00 ir3 0.00 b0 0.00 b1 0.00 b2 0.00 b3 0.00]
+[scan]   rect-otsu 0.875 Quad((0.232, 0.185) (0.809, 0.207) (0.772, 0.767) (0.195, 0.746)) [sides 0.83 interior 1.00 corner 0.80 geometry 1.00 fill 1.00 text 1.00 layout 1.00 s0 1.00 s1 0.70 s2 0.94 s3 0.61 c0 1.00 c1 1.00 c2 1.00 c3 1.00 k0 0.00 k1 0.00 k2 0.00 k3 0.00 o0 0.00 o1 0.00 o2 0.00 o3 0.00 x0 0.00 x1 0.00 x2 0.03 x3 0.00 li0 237.00 li1 235.00 li2 233.00 li3 240.00 lo0 171.00 lo1 179.00 lo2 170.00 lo3 184.00 ti0 1.00 ti1 1.00 ti2 1.00 ti3 1.00 to0 1.00 to1 2.00 to2 2.00 to3 2.00 ri0 204.00 ri1 183.00 ri2 178.00 ri3 194.00 ro0 134.00 ro1 119.00 ro2 113.00 ro3 133.00 ir0 0.00 ir1 0.00 ir2 0.00 ir3 0.00 b0 0.00 b1 0.00 b2 0.00 b3 0.00]
+[scan] detected Quad((0.231, 0.186) (0.806, 0.209) (0.728, 0.767) (0.231, 0.748)) score 0.97 (min 0.5)
+[scan] refined Quad((0.230, 0.185) (0.810, 0.209) (0.727, 0.766) (0.234, 0.748)) = full-res px (221,236) (777,267) (697,979) (225,957), sides bend no
+[scan] ms: decode 824, detect 1603, refine 804
+[analytics] scanCompleted
+[scan] crop applied: Quad((0.230, 0.185) (0.810, 0.209) (0.727, 0.766) (0.234, 0.748)) on a 960×1280 preview
+[scan] page daac334d corners now Quad((0.230, 0.185) (0.810, 0.209) (0.727, 0.766) (0.234, 0.748))
+[scan] stage images: /data/user/0/com.pdfnova.app/cache/work/scan_debug/daac334d
+[scan] stage images: /data/user/0/com.pdfnova.app/cache/work/scan_debug/daac334d
+[analytics] scanCompleted tool=scan
+[r8] camera scan: Scan 2026-10-08 03.54.pdf 50125 B, 1 page(s), text ""
+[r8] RESULT [camera scan] 0 failed check(s), 0 step(s) not reached
+00:56 +1: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset
+WARNING (drift): It looks like you've created the database class PdfNovaDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$PdfNovaDatabase (package:pdf_nova/core/database/database.g.dart:2443:40)
+#4      new PdfNovaDatabase (package:pdf_nova/core/database/database.dart:109:48)
+#5      appAs (file:///F:/claude/paperly/integration_test/round8_device_test.dart:315:14)
+#6      main.<anonymous closure> (file:///F:/claude/paperly/integration_test/round8_device_test.dart:860:21)
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#9      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+01:29 +1: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset - did not complete [E]
+01:29 +1: open with: a PDF from another app is imported and opened; a URI of PDF NOVA’s own provider is refused - did not complete [E]
+01:29 +1: 150-page PDF: viewer, page jump, Page Numbers on every page, reopened - did not complete [E]
+01:29 +1: Read Aloud: OCR Text on a scanned page joins the session, nothing saved - did not complete [E]
+01:29 +1: Edit PDF: an OCR line on a scan replaced once, the rest of the scan untouched, reopened - did not complete [E]
+01:29 +1: (tearDownAll) - did not complete [E]
+01:29 +1: Some tests failed.
+
+Failing tests:
+  F:/claude/paperly/integration_test/round8_device_test.dart: (tearDownAll) (did not complete)
+  F:/claude/paperly/integration_test/round8_device_test.dart: 150-page PDF: viewer, page jump, Page Numbers on every page, reopened (did not complete)
+  F:/claude/paperly/integration_test/round8_device_test.dart: Edit PDF: an OCR line on a scan replaced once, the rest of the scan untouched, reopened (did not complete)
+  F:/claude/paperly/integration_test/round8_device_test.dart: Read Aloud: OCR Text on a scanned page joins the session, nothing saved (did not complete)
+  ... and 2 more
+
+## run 2 (5 left) after the emulator restart: install failed (package service broken pipe right after boot)
+00:00 +0: loading F:/claude/paperly/integration_test/round8_device_test.dart
+Running Gradle task 'assembleProdDebug'...                      
+WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): firebase_auth, firebase_core, flutter_tts
+Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
+
+Please check the changelogs of these plugins and upgrade to a version that supports Built-in Kotlin.
+If no such version exists, report the issue to the plugin. If necessary, here is a guide on filing
+an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
+
+If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
+Running Gradle task 'assembleProdDebug'...                        119,3s
+√ Built build\app\outputs\flutter-apk\app-prod-debug.apk
+Installing build\app\outputs\flutter-apk\app-prod-debug.apk...        22,5s
+Error: ADB exited with exit code 1
+Performing Streamed Install
+
+adb.exe: failed to install F:\claude\paperly\build\app\outputs\flutter-apk\app-prod-debug.apk: cmd: Failure calling service package: Broken pipe (32)
+00:00 +0 -1: loading F:/claude/paperly/integration_test/round8_device_test.dart [E]
+  Failed to load "F:/claude/paperly/integration_test/round8_device_test.dart": Unable to start the app on the device.
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  F:/claude/paperly/integration_test/round8_device_test.dart: loading F:/claude/paperly/integration_test/round8_device_test.dart
+
+## run 3: the emulator screen had gone to sleep behind the lock screen; the app never reached the VM service
+00:00 +0: loading F:/claude/paperly/integration_test/round8_device_test.dart
+Running Gradle task 'assembleProdDebug'...                      
+WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): firebase_auth, firebase_core, flutter_tts
+Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
+
+Please check the changelogs of these plugins and upgrade to a version that supports Built-in Kotlin.
+If no such version exists, report the issue to the plugin. If necessary, here is a guide on filing
+an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
+
+If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
+Running Gradle task 'assembleProdDebug'...                        129,6s
+√ Built build\app\outputs\flutter-apk\app-prod-debug.apk
+Installing build\app\outputs\flutter-apk\app-prod-debug.apk...      2 463ms
+00:00 +0 -1: loading F:/claude/paperly/integration_test/round8_device_test.dart [E]
+  Failed to load "F:/claude/paperly/integration_test/round8_device_test.dart": WebSocketChannelException: HttpException: Connection closed before full header was received, uri = http://127.0.0.1:53600/c3aVpSfw9ig=/ws
+  
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  F:/claude/paperly/integration_test/round8_device_test.dart: loading F:/claude/paperly/integration_test/round8_device_test.dart
+
+## run 4 (5 left), emulator woken + unlocked (owner's test PIN), keep_unlocked.sh watching: it never had to act
+test_assets/conversion/docx_columns.ref.pdf: 1 file pushed, 0 skipped. 44.3 MB/s (77286 bytes in 0.002s)
+test exit 1
+test_assets/conversion/docx_columns.ref.pdf: 1 file pushed, 0 skipped. 26.2 MB/s (77286 bytes in 0.003s)
+ad: full-screen ad on screen
+ad: BACK after 36 s
+ad: gone after 36 s
+open-with: own provider URI sent
+test_assets/conversion/docx_columns.ref.pdf: 1 file pushed, 0 skipped. 48.8 MB/s (77286 bytes in 0.002s)
+open-with: MediaStore URI content://media/external/file/1000000106 sent
+00:00 +0: loading F:/claude/paperly/integration_test/round8_device_test.dart
+00:00 +0: (setUpAll)
+00:01 +0: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset
+[r8] ads: consent allows requests false, slot loads 1
+[r8] STEP FAILED [ads] Free: a native test ad in the reserved slot on Home (#64): Expected: exactly one matching candidate
+[r8] NOT REACHED [ads] the same ad on Files and Tools, above the tab bar; none on Settings
+[r8] FULL-SCREEN AD: an interstitial may follow Done
+[r8] CHECK FAILED [ads] an interstitial at the first safe transition after 15 s (0)
+[r8] STEP FAILED [ads] free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request (#66): Expected: exactly one matching candidate
+[r8] FULL-SCREEN AD: rewarded requested
+[r8] rewarded ad -> RewardEarned
+[r8] RESULT [ads] 3 failed check(s), 1 step(s) not reached
+  FAILED Free: a native test ad in the reserved slot on Home (#64): Expected: exactly one matching
+  FAILED an interstitial at the first safe transition after 15 s (0)
+  FAILED free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request (#66):
+  NOT REACHED the same ad on Files and Tools, above the tab bar; none on Settings
+05:53 +0 -1: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset [E]
+05:53 +0 -1: open with: a PDF from another app is imported and opened; a URI of PDF NOVA’s own provider is refused
+[r8] OPEN WITH READY: waiting for the runner’s two VIEW intents
+[r8] CHECK FAILED [open with] opened in the viewer
+[r8] RESULT [open with] 1 failed check(s), 0 step(s) not reached
+  FAILED opened in the viewer
+06:16 +0 -2: open with: a PDF from another app is imported and opened; a URI of PDF NOVA’s own provider is refused [E]
+06:16 +0 -2: 150-page PDF: viewer, page jump, Page Numbers on every page, reopened
+[r8] 150 pages: fixture 3964332 B built and saved in 10619 ms, 150 pages
+06:30 +0 -2: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset
+06:31 +0 -2: 150-page PDF: viewer, page jump, Page Numbers on every page, reopened
+[r8] 150 pages: viewer ready in 1759 ms
+06:31 +0 -2: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset
+06:47 +0 -2: 150-page PDF: viewer, page jump, Page Numbers on every page, reopened
+[r8] 150 pages: numbered and saved in 6454 ms
+[r8] RESULT [150 pages] 0 failed check(s), 0 step(s) not reached
+06:50 +1 -2: Read Aloud: OCR Text on a scanned page joins the session, nothing saved
+06:55 +1 -2: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset
+07:05 +1 -2: Read Aloud: OCR Text on a scanned page joins the session, nothing saved
+[r8] read aloud ocr: live text "Quarterly maintenance report The north building passed every safety inspection. Replace the lobby lights before winter.", words found 100 %
+[r8] RESULT [read aloud ocr] 0 failed check(s), 0 step(s) not reached
+07:07 +2 -2: Edit PDF: an OCR line on a scan replaced once, the rest of the scan untouched, reopened
+07:11 +2 -2: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset
+07:21 +2 -2: Edit PDF: an OCR line on a scan replaced once, the rest of the scan untouched, reopened
+[r8] edit ocr: 3 line(s): "Invoice number 4821", "The payment is due within thirty days of", "delivery."
+[r8] edit ocr: reopened text "Invoice number 9930", text objects ["Invoice number 9930" Rect.fromLTRB(72.3, 94.3, 347.4, 116.4)], images 1
+[r8] edit ocr: ink of the next line 7.4 % -> 7.4 %
+[r8] RESULT [edit ocr] 0 failed check(s), 0 step(s) not reached
+07:28 +3 -2: (tearDownAll)
+07:28 +3 -2: Some tests failed.
+done
+00:00 +0: loading F:/claude/paperly/integration_test/round8_device_test.dart
+Running Gradle task 'assembleProdDebug'...                      
+WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): firebase_auth, firebase_core, flutter_tts
+Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
+
+Please check the changelogs of these plugins and upgrade to a version that supports Built-in Kotlin.
+If no such version exists, report the issue to the plugin. If necessary, here is a guide on filing
+an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
+
+If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
+Running Gradle task 'assembleProdDebug'...                         92,7s
+√ Built build\app\outputs\flutter-apk\app-prod-debug.apk
+Installing build\app\outputs\flutter-apk\app-prod-debug.apk...      2 306ms
+00:00 +0: (setUpAll)
+00:01 +0: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset
+PDF NOVA intro video failed: timeout
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+[r8] ads: consent allows requests false, slot loads 1
+[r8] STEP FAILED [ads] Free: a native test ad in the reserved slot on Home (#64): Expected: exactly one matching candidate
+  Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'ad-slot'>]: []>
+   Which: means none were found but one was expected
+a Google test native ad fills the slot
+
+[r8] NOT REACHED [ads] the same ad on Files and Tools, above the tab bar; none on Settings
+PdfDocument initial load: PdfDocumentRefKey(/data/user/0/com.pdfnova.app/app_flutter/library/Ads (3).pdf) (53 ms)
+[ads] modification #1 → no interstitial for this one
+[analytics] exportCompleted tool=watermark
+[r8] FULL-SCREEN AD: an interstitial may follow Done
+[ads] tool_done: no interstitial (nothing due (active 0s))
+[r8] CHECK FAILED [ads] an interstitial at the first safe transition after 15 s (0)
+
+Warning: A call to tap() with finder "Found 1 widget with text "Watch ad": [
+  Text("Watch ad", inherit: true, color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), family: Inter, size: 13.0, weight: 600, letterSpacing: 0.1, height: 1.4x, overflow: ellipsis, maxLines: 1, dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery]),
+]" derived an Offset (Offset(219.7, 1221.3)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+Indeed, Offset(219.7, 1221.3) is outside the bounds of the root of the render tree, Size(411.4, 914.3).
+The finder corresponds to this RenderBox: RenderParagraph#0ff83 relayoutBoundary=up36
+The hit test result at that offset is: HitTestResult(HitTestEntry<HitTestTarget>#5b89b(_ReusableRenderView#9018f), HitTestEntry<HitTestTarget>#950dc(<IntegrationTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure>.<anonymous closure> (file:///F:/claude/paperly/integration_test/round8_device_test.dart:924:15)
+<asynchronous suspension>
+#4      Soft.step (file:///F:/claude/paperly/integration_test/round8_device_test.dart:293:7)
+<asynchronous suspension>
+#5      main.<anonymous closure> (file:///F:/claude/paperly/integration_test/round8_device_test.dart:919:5)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#8      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+[r8] STEP FAILED [ads] free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request (#66): Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "Ad 2 / 2": []>
+   Which: means none were found but one was expected
+the first ad was earned ([])
+
+PdfDocument initial load: PdfDocumentRefKey(/data/user/0/com.pdfnova.app/app_flutter/library/Ads (3).pdf) (16 ms)
+[r8] FULL-SCREEN AD: rewarded requested
+[ads] rewarded loaded
+[r8] rewarded ad -> RewardEarned
+[ads] rewarded shown → interstitials paused for 90s
+[analytics] rewardedAdCompleted
+[ads] modification #4 → no interstitial for this one
+[analytics] exportCompleted tool=watermark
+[r8] RESULT [ads] 3 failed check(s), 1 step(s) not reached
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+ads:
+  FAILED Free: a native test ad in the reserved slot on Home (#64): Expected: exactly one matching
+candidate   Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'ad-slot'>]: []>    Which: means
+none were found but one was expected a Google test native ad fills the slot
+  FAILED an interstitial at the first safe transition after 15 s (0)
+  FAILED free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request (#66):
+Expected: exactly one matching candidate   Actual: _TextWidgetFinder:<Found 0 widgets with text "Ad
+2 / 2": []>    Which: means none were found but one was expected the first ad was earned ([])
+  NOT REACHED the same ad on Files and Tools, above the tab bar; none on Settings
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      Soft.finish (file:///F:/claude/paperly/integration_test/round8_device_test.dart:307:7)
+<asynchronous suspension>
+#2      main.<anonymous closure> (file:///F:/claude/paperly/integration_test/round8_device_test.dart:956:5)
+<asynchronous suspension>
+#3      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#4      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two
+  rewarded ads, rewarded document reset
+════════════════════════════════════════════════════════════════════════════════════════════════════
+05:53 +0 -1: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset [E]
+  Test failed. See exception logs above.
+  The test description was: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset
+  
+05:53 +0 -1: open with: a PDF from another app is imported and opened; a URI of PDF NOVA’s own provider is refused
+WARNING (drift): It looks like you've created the database class PdfNovaDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$PdfNovaDatabase (package:pdf_nova/core/database/database.g.dart:2443:40)
+#4      new PdfNovaDatabase (package:pdf_nova/core/database/database.dart:109:48)
+#5      app (file:///F:/claude/paperly/integration_test/round8_device_test.dart:96:14)
+#6      main.<anonymous closure> (file:///F:/claude/paperly/integration_test/round8_device_test.dart:961:21)
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#9      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+[r8] OPEN WITH READY: waiting for the runner’s two VIEW intents
+[r8] CHECK FAILED [open with] opened in the viewer
+[r8] RESULT [open with] 1 failed check(s), 0 step(s) not reached
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+open with:
+  FAILED opened in the viewer
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      Soft.finish (file:///F:/claude/paperly/integration_test/round8_device_test.dart:307:7)
+<asynchronous suspension>
+#2      main.<anonymous closure> (file:///F:/claude/paperly/integration_test/round8_device_test.dart:993:5)
+<asynchronous suspension>
+#3      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#4      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  open with: a PDF from another app is imported and opened; a URI of PDF NOVA’s own provider is
+  refused
+════════════════════════════════════════════════════════════════════════════════════════════════════
+06:16 +0 -2: open with: a PDF from another app is imported and opened; a URI of PDF NOVA’s own provider is refused [E]
+  Test failed. See exception logs above.
+  The test description was: open with: a PDF from another app is imported and opened; a URI of PDF NOVA’s own provider is refused
+  
+06:16 +0 -2: 150-page PDF: viewer, page jump, Page Numbers on every page, reopened
+WARNING (drift): It looks like you've created the database class PdfNovaDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$PdfNovaDatabase (package:pdf_nova/core/database/database.g.dart:2443:40)
+#4      new PdfNovaDatabase (package:pdf_nova/core/database/database.dart:109:48)
+#5      app (file:///F:/claude/paperly/integration_test/round8_device_test.dart:96:14)
+#6      main.<anonymous closure> (file:///F:/claude/paperly/integration_test/round8_device_test.dart:998:21)
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#9      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+[r8] 150 pages: fixture 3964332 B built and saved in 10619 ms, 150 pages
+06:30 +0 -2: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset
+PdfDocument initial load: PdfDocumentRefKey(/data/user/0/com.pdfnova.app/app_flutter/library/Large handbook (2).pdf) (88 ms)
+06:31 +0 -2: 150-page PDF: viewer, page jump, Page Numbers on every page, reopened
+[r8] 150 pages: viewer ready in 1759 ms
+06:31 +0 -2: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset
+PdfViewer: Loaded 31 of 150 pages in 328 ms
+PdfViewer: Loaded 150 of 150 pages in 515 ms
+PdfDocument initial load: PdfDocumentRefKey(/data/user/0/com.pdfnova.app/app_flutter/library/Large handbook (2).pdf) (31 ms)
+06:47 +0 -2: 150-page PDF: viewer, page jump, Page Numbers on every page, reopened
+[analytics] exportCompleted tool=page_numbers
+[r8] 150 pages: numbered and saved in 6454 ms
+[r8] RESULT [150 pages] 0 failed check(s), 0 step(s) not reached
+06:50 +1 -2: Read Aloud: OCR Text on a scanned page joins the session, nothing saved
+WARNING (drift): It looks like you've created the database class PdfNovaDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$PdfNovaDatabase (package:pdf_nova/core/database/database.g.dart:2443:40)
+#4      new PdfNovaDatabase (package:pdf_nova/core/database/database.dart:109:48)
+#5      app (file:///F:/claude/paperly/integration_test/round8_device_test.dart:96:14)
+#6      main.<anonymous closure> (file:///F:/claude/paperly/integration_test/round8_device_test.dart:1053:21)
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#9      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+06:55 +1 -2: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset
+PdfDocument initial load: PdfDocumentRefKey(/data/user/0/com.pdfnova.app/app_flutter/library/Scanned report (2).pdf) (73 ms)
+07:05 +1 -2: Read Aloud: OCR Text on a scanned page joins the session, nothing saved
+[r8] read aloud ocr: live text "Quarterly maintenance report The north building passed every safety inspection. Replace the lobby lights before winter.", words found 100 %
+[r8] RESULT [read aloud ocr] 0 failed check(s), 0 step(s) not reached
+07:07 +2 -2: Edit PDF: an OCR line on a scan replaced once, the rest of the scan untouched, reopened
+WARNING (drift): It looks like you've created the database class PdfNovaDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$PdfNovaDatabase (package:pdf_nova/core/database/database.g.dart:2443:40)
+#4      new PdfNovaDatabase (package:pdf_nova/core/database/database.dart:109:48)
+#5      app (file:///F:/claude/paperly/integration_test/round8_device_test.dart:96:14)
+#6      main.<anonymous closure> (file:///F:/claude/paperly/integration_test/round8_device_test.dart:1085:21)
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#9      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+07:11 +2 -2: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset
+PdfDocument initial load: PdfDocumentRefKey(/data/user/0/com.pdfnova.app/app_flutter/library/Scanned invoice (2).pdf) (32 ms)
+07:21 +2 -2: Edit PDF: an OCR line on a scan replaced once, the rest of the scan untouched, reopened
+[r8] edit ocr: 3 line(s): "Invoice number 4821", "The payment is due within thirty days of", "delivery."
+[analytics] exportCompleted tool=edit_text
+[r8] edit ocr: reopened text "Invoice number 9930", text objects ["Invoice number 9930" Rect.fromLTRB(72.3, 94.3, 347.4, 116.4)], images 1
+[r8] edit ocr: ink of the next line 7.4 % -> 7.4 %
+[r8] RESULT [edit ocr] 0 failed check(s), 0 step(s) not reached
+07:28 +3 -2: (tearDownAll)
+07:28 +3 -2: Some tests failed.
+
+Failing tests:
+  F:/claude/paperly/integration_test/round8_device_test.dart: ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset
+  F:/claude/paperly/integration_test/round8_device_test.dart: open with: a PDF from another app is imported and opened; a URI of PDF NOVA’s own provider is refused
+
+## run 5: camera scan alone again, only to collect its dark screenshots (run 1's were lost with the emulator)
+test_assets/conversion/docx_columns.ref.pdf: 1 file pushed, 0 skipped. 44.7 MB/s (77286 bytes in 0.002s)
+test exit 0
+test_assets/conversion/docx_columns.ref.pdf: 1 file pushed, 0 skipped. 49.0 MB/s (77286 bytes in 0.002s)
+00:00 +0: loading F:/claude/paperly/integration_test/round8_device_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: camera scan: capture, compact review, OCR off by default, saved PDF reopened
+[r8] camera scan: Scan 2026-10-08 04.19.pdf 50125 B, 1 page(s), text ""
+[r8] RESULT [camera scan] 0 failed check(s), 0 step(s) not reached
+00:40 +1: (tearDownAll)
+00:41 +1: All tests passed!
+done
