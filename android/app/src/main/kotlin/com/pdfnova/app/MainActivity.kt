@@ -86,6 +86,16 @@ class MainActivity : FlutterFragmentActivity() {
                         result.success(null)
                     }
                     // Battery saver: the background animation stays still (lib/core/design_system/decor.dart).
+                    // AdMob: an emulator always gets test ads; a phone only when its test id (MD5 of ANDROID_ID, the id the
+                    // SDK logs) is listed in PDFNOVA_ADMOB_TEST_DEVICES (lib/core/config/app_config.dart AdConfig).
+                    "adsDevice" -> {
+                        @SuppressLint("HardwareIds")
+                        val androidId = android.provider.Settings.Secure.getString(contentResolver, android.provider.Settings.Secure.ANDROID_ID) ?: ""
+                        val md5 = java.security.MessageDigest.getInstance("MD5").digest(androidId.toByteArray()).joinToString("") { "%02X".format(it) }
+                        val b = android.os.Build.FINGERPRINT + "|" + android.os.Build.HARDWARE + "|" + android.os.Build.PRODUCT
+                        val emulator = listOf("generic", "goldfish", "ranchu", "sdk_gphone", "emulator").any { b.contains(it) }
+                        result.success(mapOf("emulator" to emulator, "testId" to md5))
+                    }
                     "powerSave" -> result.success((getSystemService(POWER_SERVICE) as android.os.PowerManager).isPowerSaveMode)
                     "appVersion" -> {
                         val p = packageManager.getPackageInfo(packageName, 0)

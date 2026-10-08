@@ -3,11 +3,15 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import '../config/app_config.dart';
+
 /// Isolated Google UMP consent flow. Ads SDK is initialized only after consent info is gathered,
-/// and only if [canRequestAds] is true (EEA/UK users see Google's certified consent form).
+/// and only if [canRequestAds] is true (EEA/UK users see Google's certified consent form). Personalisation follows
+/// the user's choice: the SDK reads the consent string UMP stores, so a refusal gets non-personalised ads only.
 class ConsentService {
   bool _canRequestAds = false;
   bool _initialized = false;
+  Future<void>? _gathering;
   bool get canRequestAds => _canRequestAds;
 
   /// True once ads may be requested and the SDK is ready. An ad view built before that (the reserved slot on a cold
@@ -15,7 +19,9 @@ class ConsentService {
   ValueListenable<bool> get adsReady => _adsReady;
   final _adsReady = ValueNotifier(false);
 
-  Future<void> gatherAndInitialize() async {
+  Future<void> gatherAndInitialize() => _gathering = _gather();
+
+  Future<void> _gather() async {
     final done = Completer<void>();
     ConsentInformation.instance.requestConsentInfoUpdate(
       ConsentRequestParameters(),
@@ -28,21 +34,32 @@ class ConsentService {
       },
     );
     await done.future.timeout(const Duration(seconds: 15), onTimeout: () {});
+    await _refresh();
+  }
+
+  /// After a consent change: re-read it and start the SDK (with this build's test devices) if ads are now allowed.
+  Future<void> _refresh() async {
     _canRequestAds = await ConsentInformation.instance.canRequestAds();
     if (_canRequestAds && !_initialized) {
+      await AdConfig.resolveDevice(); // qa: emulator / registered test phone → real units, else sample units
       await MobileAds.instance.initialize();
+      if (AdConfig.testDeviceIds.isNotEmpty) await MobileAds.instance.updateRequestConfiguration(RequestConfiguration(testDeviceIds: AdConfig.testDeviceIds));
       _initialized = true;
     }
     _adsReady.value = _canRequestAds && _initialized;
   }
 
-  Future<bool> privacyOptionsRequired() async => await ConsentInformation.instance.getPrivacyOptionsRequirementStatus() == PrivacyOptionsRequirementStatus.required;
+  /// Whether Settings shows "Ad privacy choices" (only where a privacy options form is required). Waits for the
+  /// consent info of this launch first: asked earlier, the status would still read "unknown".
+  Future<bool> privacyOptionsRequired() async {
+    await _gathering;
+    return await ConsentInformation.instance.getPrivacyOptionsRequirementStatus() == PrivacyOptionsRequirementStatus.required;
+  }
 
   Future<void> showPrivacyOptions() async {
     final c = Completer<void>();
     ConsentForm.showPrivacyOptionsForm((_) => c.complete());
     await c.future;
-    _canRequestAds = await ConsentInformation.instance.canRequestAds();
-    _adsReady.value = _canRequestAds && _initialized;
+    await _refresh();
   }
 }

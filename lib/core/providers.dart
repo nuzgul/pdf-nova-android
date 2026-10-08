@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'ads/ad_provider.dart';
 import 'ads/consent_service.dart';
 import 'ads/monetization_coordinator.dart';
+import 'ads/rewards.dart';
 import 'auth/account_sync.dart';
+import 'auth/auth_service.dart';
 import 'billing/entitlement_service.dart';
+import 'cloud/cloud_client_base.dart' show KeystoreSecureStore;
 import 'config/app_config.dart';
 import 'credits/credit_repository.dart';
 import 'database/database.dart';
@@ -28,8 +31,22 @@ final consentServiceProvider = Provider((ref) => ConsentService());
 
 final adProviderProvider = Provider<AdProvider>((ref) {
   final consent = ref.watch(consentServiceProvider);
-  return AdMobProvider(canRequestAds: () => consent.canRequestAds);
+  // Pro: no ad request of any kind (interstitial, rewarded, native), whoever asks.
+  return AdMobProvider(canRequestAds: () => consent.canRequestAds, isPremium: () => ref.read(isPremiumProvider));
 });
+
+/// Rewarded-ad server-side verification (docs/ads/SSV_PROTOCOL.md): Firebase ID token when signed in, else a guest token.
+final rewardsApiProvider = Provider((ref) => RewardsApi(idToken: ref.read(authServiceProvider.notifier).idToken, store: KeystoreSecureStore()));
+
+/// One rewarded-ad flow per app session (it remembers an earned ad whose server callback is still on its way).
+final rewardedFlowProvider = Provider(
+  (ref) => RewardedFlow(
+    ads: ref.watch(adProviderProvider),
+    api: ref.watch(rewardsApiProvider),
+    credits: ref.watch(creditRepositoryProvider),
+    onRewardedShown: () => ref.read(monetizationCoordinatorProvider).onRewardedShown(),
+  ),
+);
 
 final monetizationConfigProvider = Provider((ref) => const MonetizationConfig());
 

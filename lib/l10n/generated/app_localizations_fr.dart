@@ -10951,7 +10951,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String aiAdsStep(int current, int total) {
-    return 'Pub $current / $total';
+    return 'Pub $current sur $total';
   }
 
   @override
@@ -11074,4 +11074,32 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsCertSignSub => 'Vos certificats .p12 / .pfx';
+
+  @override
+  String rewardOfferDocs(int count) {
+    return 'Regardez une pub pour débloquer $count opérations sur documents de plus';
+  }
+
+  @override
+  String rewardDocsUnlocked(int count) {
+    return '$count opérations sur documents débloquées';
+  }
+
+  @override
+  String get aiAdsUnlocked => 'Accès à l’IA débloqué';
+
+  @override
+  String get rewardOffline => 'Une connexion Internet est nécessaire pour débloquer cette opération.';
+
+  @override
+  String get rewardAdNotNow => 'Aucune pub n’est disponible pour le moment.';
+
+  @override
+  String get rewardVerifying => 'Vérification de votre pub en cours. Réessayez dans un instant : inutile de la regarder à nouveau.';
+
+  @override
+  String get rewardCheckAgain => 'Vérifier à nouveau';
+
+  @override
+  String get rewardRejected => 'Cette pub n’a pas pu être vérifiée : rien n’a été débloqué.';
 }

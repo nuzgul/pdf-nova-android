@@ -3282,7 +3282,7 @@
   "docFocusExit": "Vollbild beenden",
   "aiAdsTitle": "Diese KI-Aktion freischalten",
   "aiAdsBody": "Gratis-Version: Jede KI-Aktion wird nach zwei kurzen Werbespots freigeschaltet. PDF NOVA Pro: alle KI-Werkzeuge, keine Werbung.",
-  "aiAdsStep": "Werbung {current} / {total}",
+  "aiAdsStep": "Werbung {current} von {total}",
   "aiAdsWatch": "Werbung ansehen",
   "aiAdsDismissedBody": "Die Werbung wurde vor dem Ende geschlossen, daher wurde nichts an PDF NOVA AI gesendet. Ihr Text bleibt erhalten.",
   "aiAdsUnavailableBody": "Gerade konnte keine Werbung geladen werden, daher wurde nichts gesendet. Ihr Text bleibt erhalten. Erneut versuchen oder Pro nutzen – KI ohne Werbung.",
@@ -3319,5 +3319,13 @@
   "myDesignsDeleteBody": "„{name}“ wird aus Meine Designs entfernt. Bereits damit erstellte Dokumente bleiben unverändert.",
   "letterheadMyDesignSub": "Ein in Meine Designs gespeichertes Design, hinter jede Seite gelegt",
   "settingsCloudOffInOffline": "Im Offlinemodus aus",
-  "settingsCertSignSub": "Ihre .p12-/.pfx-Zertifikate"
+  "settingsCertSignSub": "Ihre .p12-/.pfx-Zertifikate",
+  "rewardOfferDocs": "Sieh dir eine Werbung an, um {count} weitere Dokumentvorgänge freizuschalten",
+  "rewardDocsUnlocked": "{count} Dokumentvorgänge freigeschaltet",
+  "aiAdsUnlocked": "KI-Zugang freigeschaltet",
+  "rewardOffline": "Zum Freischalten dieses Vorgangs ist eine Internetverbindung erforderlich.",
+  "rewardAdNotNow": "Gerade ist keine Werbung verfügbar.",
+  "rewardVerifying": "Deine Werbung wird noch überprüft. Versuche es gleich noch einmal – du musst sie nicht erneut ansehen.",
+  "rewardCheckAgain": "Erneut prüfen",
+  "rewardRejected": "Diese Werbung konnte nicht überprüft werden, daher wurde nichts freigeschaltet."
 }

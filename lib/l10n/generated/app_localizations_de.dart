@@ -10940,7 +10940,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String aiAdsStep(int current, int total) {
-    return 'Werbung $current / $total';
+    return 'Werbung $current von $total';
   }
 
   @override
@@ -11064,4 +11064,32 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsCertSignSub => 'Ihre .p12-/.pfx-Zertifikate';
+
+  @override
+  String rewardOfferDocs(int count) {
+    return 'Sieh dir eine Werbung an, um $count weitere Dokumentvorgänge freizuschalten';
+  }
+
+  @override
+  String rewardDocsUnlocked(int count) {
+    return '$count Dokumentvorgänge freigeschaltet';
+  }
+
+  @override
+  String get aiAdsUnlocked => 'KI-Zugang freigeschaltet';
+
+  @override
+  String get rewardOffline => 'Zum Freischalten dieses Vorgangs ist eine Internetverbindung erforderlich.';
+
+  @override
+  String get rewardAdNotNow => 'Gerade ist keine Werbung verfügbar.';
+
+  @override
+  String get rewardVerifying => 'Deine Werbung wird noch überprüft. Versuche es gleich noch einmal – du musst sie nicht erneut ansehen.';
+
+  @override
+  String get rewardCheckAgain => 'Erneut prüfen';
+
+  @override
+  String get rewardRejected => 'Diese Werbung konnte nicht überprüft werden, daher wurde nichts freigeschaltet.';
 }

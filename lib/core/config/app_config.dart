@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart' show appFlavor;
+import 'package:flutter/services.dart' show MethodChannel, appFlavor;
 
 import '../ai/ai_transports.dart';
 
@@ -13,7 +13,8 @@ abstract final class AppConfig {
   /// without a Play purchase. Only the qa flavor sets [appFlavor] to 'qa' — it has its own application id and Gradle
   /// refuses to bundle it — so the production app (flavor prod) always uses the real Google Play entitlement.
   /// AI still needs the real backend: nothing is faked.
-  static const qaPro = appFlavor == 'qa';
+  /// `--dart-define=PDFNOVA_QA_FREE=true` builds a QA app on the Free plan, to test ads, rewards and credits.
+  static const qaPro = appFlavor == 'qa' && !bool.fromEnvironment('PDFNOVA_QA_FREE');
 
   /// The user-visible folder everything is saved to: `Documents/<this>/PDF`, `Scans`, `Word`… (docs/STORAGE.md).
   /// A new value moves the files PDF NOVA already saved there on the next launch.
@@ -43,23 +44,7 @@ abstract final class AppConfig {
   /// Play). Whenever Play answers, its prices replace these.
   static const listPricesUsd = {proMonthlyId: 2.99, proYearlyId: 19.99, proLifetimeId: 39.99};
 
-  // Google's official test ad units. Release builds must supply real ids via dart-define;
-  // if they don't, ads are disabled in release rather than serving test ads.
-  static const _testRewarded = 'ca-app-pub-3940256099942544/5224354917';
-  static const _testInterstitial = 'ca-app-pub-3940256099942544/1033173712';
-  static const _testNative = 'ca-app-pub-3940256099942544/2247696110';
-  static const _rewarded = String.fromEnvironment('PDFNOVA_ADMOB_REWARDED_ID');
-  static const _native = String.fromEnvironment('PDFNOVA_ADMOB_NATIVE_ID');
-  static const _interstitial = String.fromEnvironment('PDFNOVA_ADMOB_INTERSTITIAL_ID');
-
-  static String? get rewardedUnitId => _rewarded.isNotEmpty ? _rewarded : (kReleaseMode ? null : _testRewarded);
-  static String? get interstitialUnitId => _interstitial.isNotEmpty ? _interstitial : (kReleaseMode ? null : _testInterstitial);
-
-  /// Native ad unit for the compact, dismissible ad panel (Free plan only). Same rule: no id in release → no panel.
-  static String? get nativeUnitId => _native.isNotEmpty ? _native : (kReleaseMode ? null : _testNative);
-  static bool get usingTestAds => _rewarded.isEmpty;
-
-  static const privacyPolicyUrl = String.fromEnvironment('PDFNOVA_PRIVACY_URL', defaultValue: 'https://pdfnova.app/privacy');
+  static const privacyPolicyUrl = String.fromEnvironment('PDFNOVA_PRIVACY_URL', defaultValue: 'https://mwt-services.fr/pdf-nova/privacy');
   static const termsUrl = String.fromEnvironment('PDFNOVA_TERMS_URL', defaultValue: 'https://pdfnova.app/terms');
   static const supportEmail = String.fromEnvironment('PDFNOVA_SUPPORT_EMAIL', defaultValue: 'support@pdfnova.app');
 
@@ -69,6 +54,100 @@ abstract final class AppConfig {
 
   /// Guard against memory blow-ups: files above this are refused with a clear message.
   static const maxImportBytes = 512 * 1024 * 1024;
+}
+
+/// Which ad units a build uses (docs/ADS.md):
+/// - [dev]: debug builds → Google's sample units; the only place a reward may be granted on the client callback.
+/// - [qa]: the qa flavor's release build → the real units (server-side verification works). AdMob serves test ads on
+///   an emulator by itself; a phone gets the real units only when its test id is in PDFNOVA_ADMOB_TEST_DEVICES,
+///   otherwise the sample units (a real ad on an unregistered test phone is invalid traffic).
+/// - [production]: the prod flavor's release build → the real units only, never a sample id.
+enum AdEnvironment { dev, qa, production }
+
+/// The ad unit ids of one build.
+class AdIds {
+  const AdIds({required this.slotId, required this.documentRewardedId, required this.aiRewardedId, required this.interstitialId});
+
+  /// Native unit of the reserved slot (Home, Files, Tools) and the compact panel (Settings).
+  final String? slotId;
+  final String? documentRewardedId;
+  final String? aiRewardedId;
+  final String? interstitialId;
+
+  List<String?> get all => [slotId, documentRewardedId, aiRewardedId, interstitialId];
+}
+
+/// Every AdMob id in one place: widgets and providers never hold an id.
+abstract final class AdConfig {
+  // ADMOB_REAL_IDS ─ AdMob console, account pub-3889070640803851 (format ca-app-pub-XXXXXXXXXXXXXXXX/NNNNNNNNNN). An empty id turns that
+  // ad type off in qa / production (never a sample id instead). The app id itself lives in android/app/build.gradle.kts
+  // (realAdmobAppId, same marker). A --dart-define still overrides each one.
+  static const _realSlot = String.fromEnvironment('PDFNOVA_ADMOB_NATIVE_ID', defaultValue: 'ca-app-pub-3889070640803851/2735458983'); // ADMOB_REAL_IDS native slot (PDFNOVA_ANDROID_NATIVE_MAIN)
+  static const _realDocumentRewarded = String.fromEnvironment('PDFNOVA_ADMOB_REWARDED_ID', defaultValue: 'ca-app-pub-3889070640803851/5750661254'); // ADMOB_REAL_IDS rewarded: documents (item "documents" x3)
+  static const _realAiRewarded = String.fromEnvironment('PDFNOVA_ADMOB_REWARDED_AI_ID', defaultValue: 'ca-app-pub-3889070640803851/6189644950'); // ADMOB_REAL_IDS rewarded: AI (item "ai_step" x1)
+  static const _realInterstitial = String.fromEnvironment('PDFNOVA_ADMOB_INTERSTITIAL_ID', defaultValue: 'ca-app-pub-3889070640803851/3124497916'); // ADMOB_REAL_IDS interstitial (PDFNOVA_ANDROID_INTERSTITIAL)
+  // ─ end ADMOB_REAL_IDS
+
+  /// Google's official sample units (dev, and qa on an unregistered phone).
+  static const sampleAppId = 'ca-app-pub-3940256099942544~3347511713';
+  static const sample = AdIds(
+    slotId: 'ca-app-pub-3940256099942544/2247696110',
+    documentRewardedId: 'ca-app-pub-3940256099942544/5224354917',
+    aiRewardedId: 'ca-app-pub-3940256099942544/5224354917',
+    interstitialId: 'ca-app-pub-3940256099942544/1033173712',
+  );
+  static const real = AdIds(
+    slotId: _realSlot == '' ? null : _realSlot,
+    documentRewardedId: _realDocumentRewarded == '' ? null : _realDocumentRewarded,
+    aiRewardedId: _realAiRewarded == '' ? null : _realAiRewarded,
+    interstitialId: _realInterstitial == '' ? null : _realInterstitial,
+  );
+
+  /// AdMob test device ids (the MD5 the SDK logs), comma separated: `--dart-define=PDFNOVA_ADMOB_TEST_DEVICES=ABC…,DEF…`.
+  static final testDeviceIds = const String.fromEnvironment('PDFNOVA_ADMOB_TEST_DEVICES').split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+
+  static AdEnvironment get environment => kDebugMode ? AdEnvironment.dev : (appFlavor == 'qa' ? AdEnvironment.qa : AdEnvironment.production);
+
+  /// qa only: this device may receive the real units (an emulator, or a phone listed in [testDeviceIds]). Set by
+  /// [resolveDevice] before the first ad request; until then the sample units.
+  static bool qaTestDevice = false;
+
+  /// Reads whether this device is an emulator or a registered test phone (qa builds only; nothing else asks).
+  static Future<void> resolveDevice() async {
+    if (environment != AdEnvironment.qa) return;
+    try {
+      final m = await const MethodChannel('pdfnova/intent').invokeMapMethod<String, Object?>('adsDevice');
+      qaTestDevice = m?['emulator'] == true || testDeviceIds.contains(m?['testId']);
+    } catch (_) {
+      qaTestDevice = false;
+    }
+  }
+
+  /// The units for [env]. Production never returns a sample id (test/core/ad_config_test.dart).
+  static AdIds idsFor(AdEnvironment env, {bool testDevice = false, AdIds realIds = real}) {
+    final ids = switch (env) {
+      AdEnvironment.dev => sample,
+      AdEnvironment.qa => testDevice ? realIds : sample,
+      // Even a sample id passed by mistake through a --dart-define is dropped (that ad type is then off).
+      AdEnvironment.production => AdIds(
+        slotId: _noSample(realIds.slotId),
+        documentRewardedId: _noSample(realIds.documentRewardedId),
+        aiRewardedId: _noSample(realIds.aiRewardedId),
+        interstitialId: _noSample(realIds.interstitialId),
+      ),
+    };
+    return ids;
+  }
+
+  static String? _noSample(String? id) => isSampleId(id) ? null : id;
+
+  static AdIds get ids => idsFor(environment, testDevice: qaTestDevice);
+
+  /// True for Google's sample publisher id (3940256099942544).
+  static bool isSampleId(String? id) => id != null && id.contains('3940256099942544');
+
+  /// Only dev builds (sample units, no server-side verification possible) grant a reward on the SDK callback alone.
+  static bool get clientGrantAllowed => environment == AdEnvironment.dev;
 }
 
 /// Ad schedule (docs/ADS.md). Local defaults; a remote config can override them later.

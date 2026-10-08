@@ -35,6 +35,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf_nova/app/app.dart';
 import 'package:pdf_nova/app/router.dart';
 import 'package:pdf_nova/core/ads/ad_provider.dart';
+import 'package:pdf_nova/core/ads/rewards.dart' show RewardKind;
 import 'package:pdf_nova/core/ai/ai_models.dart';
 import 'package:pdf_nova/core/ai/ai_service.dart' show AiProvider;
 import 'package:pdf_nova/core/ai/doc_index.dart' show AiCorpus;
@@ -408,11 +409,11 @@ class CountingAds implements AdProvider {
   var open = 0;
 
   @override
-  Future<RewardOutcome> showRewarded() async {
+  Future<RewardOutcome> showRewarded({RewardKind kind = RewardKind.documents, SsvOptions? ssv}) async {
     log('FULL-SCREEN AD: rewarded requested');
     open++;
     try {
-      final o = await real.showRewarded();
+      final o = await real.showRewarded(kind: kind, ssv: ssv);
       rewarded.add(o is RewardUnavailable ? 'unavailable (${o.reason})' : '${o.runtimeType}');
       log('rewarded ad -> ${rewarded.last}');
       return o;
@@ -436,6 +437,9 @@ class CountingAds implements AdProvider {
 
   @override
   Future<void> preload() => real.preload();
+
+  @override
+  Future<void> preloadRewarded(RewardKind kind) => real.preloadRewarded(kind);
 
   @override
   Future<SlotAd?> loadSlotAd(NativeTemplateStyle style) {

@@ -38,18 +38,26 @@ class DiagnosticsScreen extends StatelessWidget {
         'Same PDFNOVA_API_BASE_URL; backend runs a LibreOffice/Gotenberg converter (docs/CLOUD_SETUP.md).',
       ),
       (
-        'Rewarded ad unit',
-        AppConfig.usingTestAds ? _State.test : _State.ok,
-        AppConfig.usingTestAds ? 'Google test unit' : 'Production unit set',
-        '--dart-define=PDFNOVA_ADMOB_REWARDED_ID=ca-app-pub-…/… (release only).',
+        'Ad environment',
+        AdConfig.environment == AdEnvironment.production ? _State.ok : _State.test,
+        AdConfig.environment.name,
+        'dev = debug build (Google sample units) · qa = qa flavor release · production = prod flavor release (lib/core/config/app_config.dart AdConfig).',
       ),
-      (
-        'Interstitial ad unit',
-        AppConfig.interstitialUnitId == null ? _State.missing : (AppConfig.usingTestAds ? _State.test : _State.ok),
-        AppConfig.usingTestAds ? 'Google test unit' : 'Production unit set',
-        '--dart-define=PDFNOVA_ADMOB_INTERSTITIAL_ID=ca-app-pub-…/… (release only).',
-      ),
-      ('AdMob app id', _State.test, 'Manifest placeholder admobAppId', 'Gradle property: -PadmobAppId=ca-app-pub-…~… (defaults to Google\'s test app id).'),
+      // Never the raw ids, only whether each one is set: an id shown as selectable text could be sent to the browser.
+      for (final (name, id, define) in [
+        ('Native slot unit', AdConfig.ids.slotId, 'PDFNOVA_ADMOB_NATIVE_ID'),
+        ('Rewarded unit (documents)', AdConfig.ids.documentRewardedId, 'PDFNOVA_ADMOB_REWARDED_ID'),
+        ('Rewarded unit (AI)', AdConfig.ids.aiRewardedId, 'PDFNOVA_ADMOB_REWARDED_AI_ID'),
+        ('Interstitial unit', AdConfig.ids.interstitialId, 'PDFNOVA_ADMOB_INTERSTITIAL_ID'),
+      ])
+        (
+          name,
+          id == null ? _State.missing : (AdConfig.isSampleId(id) ? _State.test : _State.ok),
+          id == null ? 'Not set (no ad of this type)' : (AdConfig.isSampleId(id) ? 'Google sample unit' : 'Real unit set'),
+          'ADMOB_REAL_IDS block in app_config.dart, or --dart-define=$define=….',
+        ),
+      ('AdMob app id', _State.ok, 'Gradle realAdmobAppId', 'android/app/build.gradle.kts (ADMOB_REAL_IDS); -PadmobAppId=… overrides it.'),
+      ('AdMob test devices', AdConfig.testDeviceIds.isEmpty ? _State.missing : _State.ok, '${AdConfig.testDeviceIds.length} registered', '--dart-define=PDFNOVA_ADMOB_TEST_DEVICES=<id from the SDK log>,… (qa phones).'),
       ('Consent (UMP)', _State.ok, 'SDK integrated', 'Create the GDPR/US-states messages in AdMob → Privacy & messaging for the production app.'),
       (
         'Billing (Premium)',
@@ -87,9 +95,9 @@ class DiagnosticsScreen extends StatelessWidget {
                     children: [
                       Text(service, style: PType.titleMd),
                       const SizedBox(height: 2),
-                      SelectableText(status, style: PType.bodyMd.copyWith(color: c.textSecondary)),
+                      Text(status, style: PType.bodyMd.copyWith(color: c.textSecondary)), // plain text: no selection menu that sends ids / URLs to a browser
                       const SizedBox(height: 6),
-                      SelectableText(requirement, style: PType.labelMd.copyWith(color: c.textTertiary)),
+                      Text(requirement, style: PType.labelMd.copyWith(color: c.textTertiary)),
                     ],
                   ),
                 ),

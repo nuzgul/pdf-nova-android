@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/ads/ad_provider.dart';
+import '../../core/ads/rewards.dart';
 import '../../core/ai/ai_service.dart';
 import '../../core/ai/doc_index.dart';
 import '../../core/database/database.dart';
@@ -72,7 +72,7 @@ class OcrProgress extends StatelessWidget {
 /// [CloudNotConfiguredCard]); a Pro-only tool ([proOnly]: Ask PDF, AI Study) for a Free user (the Pro offer
 /// instead); the user declined to send passages; or, Free plan, the two rewarded ads of [showAiAdGate] were not
 /// both earned. Pro: every AI tool, no ads. Nothing is sent before this returns.
-// ponytail: the 2-ad unlock is checked on the phone only; server-side enforcement needs rewarded-ad SSV on the backend.
+// The server enforces the unlock on /v1/ai when REQUIRE_AI_UNLOCK is on (docs/ads/SSV_PROTOCOL.md §5).
 Future<AiProvider?> requireCloud(BuildContext context, WidgetRef ref, {bool proOnly = false}) async {
   final provider = ref.read(cloudAiProvider);
   if (provider == null) return null;
@@ -98,9 +98,9 @@ Future<void> showAiProOffer(BuildContext context) async {
   if (go && context.mounted) unawaited(context.push('/premium'));
 }
 
-/// Free plan: one AI action unlocks after two rewarded ads, each started by the user ("Ad 1 / 2", then "Ad 2 / 2").
-/// Only the ad SDK's reward callback counts: an ad closed early or not available unlocks nothing, and the caller
-/// keeps what the user typed. True when both ads were earned.
+/// Free plan: one AI action unlocks after two rewarded ads, each started by the user ("Ad 1 of 2", then "Ad 2 of 2").
+/// Each ad counts only once the server verified its AdMob callback (SSV); an ad closed early, not available or not
+/// verified unlocks nothing, and the caller keeps what the user typed. True when the server says unlocked.
 Future<bool> showAiAdGate(BuildContext context) async => await showPdfNovaSheet<bool>(context, builder: (_) => const _AiAdGateSheet()) ?? false;
 
 class _AiAdGateSheet extends ConsumerStatefulWidget {
@@ -111,9 +111,17 @@ class _AiAdGateSheet extends ConsumerStatefulWidget {
 
 class _AiAdGateSheetState extends ConsumerState<_AiAdGateSheet> {
   static const _ads = 2;
-  int _earned = 0;
+  late int _earned = ref.read(rewardedFlowProvider).aiStep; // an ad verified earlier this session still counts
   bool _loading = false;
-  RewardOutcome? _failed; // why the last ad did not count (closed early / unavailable)
+  bool _unlocked = false;
+  bool _retryWait = false; // after a no-fill: Retry waits out the backoff (no request spam)
+  RewardStatus? _failed; // why the last ad did not count
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(adProviderProvider).preloadRewarded(RewardKind.ai).ignore(); // the user is about to watch one
+  }
 
   Future<void> _watch() async {
     if (_loading) return; // one ad at a time
@@ -127,18 +135,22 @@ class _AiAdGateSheetState extends ConsumerState<_AiAdGateSheet> {
         await consent.gatherAndInitialize();
       } catch (_) {}
     }
-    final outcome = await ref.read(adProviderProvider).showRewarded();
-    // An interstitial must not follow a rewarded ad straight away (docs/ADS.md).
-    if (outcome is RewardEarned || outcome is RewardDismissed) ref.read(monetizationCoordinatorProvider).onRewardedShown();
+    // The server verifies each ad (SSV) and says which step it was and when the unlock exists.
+    final flow = ref.read(rewardedFlowProvider);
+    final r = await flow.run(RewardKind.ai);
     if (!mounted) return;
-    if (outcome is RewardEarned && ++_earned == _ads) {
-      Navigator.pop(context, true);
-      return;
-    }
+    final wait = flow.retryIn(RewardKind.ai);
     setState(() {
       _loading = false;
-      if (outcome is! RewardEarned) _failed = outcome;
+      if (r.status == RewardStatus.granted) {
+        _earned = r.step.clamp(0, _ads);
+        _unlocked = r.unlocked;
+      } else {
+        _failed = r.status;
+      }
+      _retryWait = wait > Duration.zero;
     });
+    if (_retryWait) Timer(wait, () => mounted ? setState(() => _retryWait = false) : null);
   }
 
   void _premium() {
@@ -150,9 +162,17 @@ class _AiAdGateSheetState extends ConsumerState<_AiAdGateSheet> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.pc;
-    final step = l.aiAdsStep(_earned + 1, _ads);
+    final step = l.aiAdsStep((_earned + 1).clamp(1, _ads), _ads);
     if (_loading) {
       return SingleChildScrollView(child: PdfNovaProgressView(title: step, detail: l.rewardLoadingBody)); // no fixed height: large text fits
+    }
+    if (_unlocked) {
+      return PdfNovaSheetBody(
+        icon: Icons.auto_awesome,
+        iconColor: c.success,
+        title: l.aiAdsUnlocked,
+        primary: PdfNovaPrimaryButton(label: l.commonContinue, onPressed: () => Navigator.pop(context, true)),
+      );
     }
     final failed = _failed;
     return PdfNovaSheetBody(
@@ -160,13 +180,17 @@ class _AiAdGateSheetState extends ConsumerState<_AiAdGateSheet> {
       iconColor: failed == null ? null : c.warning,
       title: switch (failed) {
         null => l.aiAdsTitle,
-        RewardDismissed() => l.rewardDismissed,
-        _ => l.errAdUnavailable,
+        RewardStatus.dismissed => l.rewardDismissed,
+        RewardStatus.offline => l.rewardOffline,
+        RewardStatus.verifying => l.rewardVerifying,
+        RewardStatus.rejected || RewardStatus.duplicate => l.rewardRejected,
+        _ => l.rewardAdNotNow,
       },
       message: switch (failed) {
         null => l.aiAdsBody,
-        RewardDismissed() => l.aiAdsDismissedBody,
-        _ => l.aiAdsUnavailableBody,
+        RewardStatus.dismissed => l.aiAdsDismissedBody,
+        RewardStatus.unavailable => l.aiAdsUnavailableBody,
+        _ => null,
       },
       child: Align(
         child: Container(
@@ -176,7 +200,15 @@ class _AiAdGateSheetState extends ConsumerState<_AiAdGateSheet> {
           child: Text(step, style: PType.labelLg.copyWith(color: c.brand, fontWeight: FontWeight.w700)),
         ),
       ),
-      primary: PdfNovaPrimaryButton(label: failed == null ? l.aiAdsWatch : l.commonRetry, icon: Icons.play_circle_outline_rounded, onPressed: _watch),
+      primary: PdfNovaPrimaryButton(
+        label: switch (failed) {
+          null => l.aiAdsWatch,
+          RewardStatus.verifying => l.rewardCheckAgain,
+          _ => l.commonRetry,
+        },
+        icon: Icons.play_circle_outline_rounded,
+        onPressed: _retryWait ? null : _watch,
+      ),
       secondary: Row(
         children: [
           Expanded(

@@ -2411,7 +2411,7 @@
  "docFocusExit": "Quitter le plein écran",
  "aiAdsTitle": "Débloquer cette action IA",
  "aiAdsBody": "Offre gratuite : chaque action IA se débloque après deux courtes publicités. PDF NOVA Pro : tous les outils IA, sans publicité.",
- "aiAdsStep": "Pub {current} / {total}",
+ "aiAdsStep": "Pub {current} sur {total}",
  "aiAdsWatch": "Regarder la pub",
  "aiAdsDismissedBody": "La publicité a été fermée avant la fin : rien n’a été envoyé à PDF NOVA AI. Votre texte est conservé.",
  "aiAdsUnavailableBody": "Aucune publicité disponible pour le moment : rien n’a été envoyé. Votre texte est conservé. Réessayez, ou passez à Pro pour l’IA sans publicité.",
@@ -2451,5 +2451,13 @@
  "settingsCloudOffInOffline": "Désactivé en mode hors ligne",
  "settingsNightReadingSub": "Assombrit l’écran, pas les fichiers",
  "settingsSmartCategoriesSub": "D’après les noms et le texte",
- "settingsCertSignSub": "Vos certificats .p12 / .pfx"
+ "settingsCertSignSub": "Vos certificats .p12 / .pfx",
+ "rewardOfferDocs": "Regardez une pub pour débloquer {count} opérations sur documents de plus",
+ "rewardDocsUnlocked": "{count} opérations sur documents débloquées",
+ "aiAdsUnlocked": "Accès à l’IA débloqué",
+ "rewardOffline": "Une connexion Internet est nécessaire pour débloquer cette opération.",
+ "rewardAdNotNow": "Aucune pub n’est disponible pour le moment.",
+ "rewardVerifying": "Vérification de votre pub en cours. Réessayez dans un instant : inutile de la regarder à nouveau.",
+ "rewardCheckAgain": "Vérifier à nouveau",
+ "rewardRejected": "Cette pub n’a pas pu être vérifiée : rien n’a été débloqué."
 }

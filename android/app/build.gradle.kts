@@ -24,8 +24,11 @@ val targetAbis = (project.findProperty("target-platform") as String?)
     ?.split(',')?.mapNotNull { abiFor[it.trim()] }?.takeIf { it.isNotEmpty() }
     ?: listOf("arm64-v8a", "x86_64")
 
-// Google's official AdMob *test* app id. Release builds must pass -PadmobAppId=ca-app-pub-XXX~YYY.
+// Google's official AdMob *test* app id: used only while realAdmobAppId is still empty.
 val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
+// ADMOB_REAL_IDS: the PDF NOVA app id from the AdMob console (account pub-3889070640803851), used by
+// both flavors (Google's sample ad units work under any app id). -PadmobAppId=… still overrides it.
+val realAdmobAppId = "ca-app-pub-3889070640803851~9939072292"
 
 android {
     namespace = "com.pdfnova.app"
@@ -46,7 +49,7 @@ android {
         // 64-bit only for now: this machine's NDK r28c armv7 runtime makes ld.lld crash (see docs/BUILDING.md).
         ndk { abiFilters += targetAbis }
         manifestPlaceholders["admobAppId"] =
-            (project.findProperty("admobAppId") as String?) ?: testAdmobAppId
+            (project.findProperty("admobAppId") as String?) ?: realAdmobAppId.ifEmpty { testAdmobAppId }
     }
 
     // Prebuilt AARs (ML Kit, Tesseract…) still carry armeabi-v7a libs, but Flutter and plugin CMake libs are 64-bit

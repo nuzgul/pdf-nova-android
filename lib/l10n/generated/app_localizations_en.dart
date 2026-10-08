@@ -10895,7 +10895,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String aiAdsStep(int current, int total) {
-    return 'Ad $current / $total';
+    return 'Ad $current of $total';
   }
 
   @override
@@ -11016,4 +11016,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsCertSignSub => 'Your .p12 / .pfx certificates';
+
+  @override
+  String rewardOfferDocs(int count) {
+    return 'Watch an ad to unlock $count more document operations';
+  }
+
+  @override
+  String rewardDocsUnlocked(int count) {
+    return '$count document operations unlocked';
+  }
+
+  @override
+  String get aiAdsUnlocked => 'AI access unlocked';
+
+  @override
+  String get rewardOffline => 'Internet connection is required to unlock this operation.';
+
+  @override
+  String get rewardAdNotNow => 'Ad isn\'t available right now.';
+
+  @override
+  String get rewardVerifying => 'Still verifying your ad. Check again in a moment — you won\'t have to watch it again.';
+
+  @override
+  String get rewardCheckAgain => 'Check again';
+
+  @override
+  String get rewardRejected => 'This ad couldn\'t be verified, so nothing was unlocked.';
 }

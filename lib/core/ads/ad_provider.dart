@@ -4,8 +4,10 @@ import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:uuid/uuid.dart';
 
+import '../analytics/analytics.dart';
 import '../config/app_config.dart';
 import 'monetization_coordinator.dart' show adsLog;
+import 'rewards.dart' show RewardKind;
 
 sealed class RewardOutcome {
   const RewardOutcome();
@@ -40,49 +42,71 @@ class SlotAd {
   final void Function() dispose;
 }
 
+/// Server-side verification values set on a rewarded ad before it is shown (docs/ads/SSV_PROTOCOL.md).
+typedef SsvOptions = ({String userId, String customData});
+
 abstract class AdProvider {
-  /// Loads (if needed) and shows a rewarded ad. Completes when the ad is dismissed or fails.
-  Future<RewardOutcome> showRewarded();
+  /// Loads (if needed) and shows the rewarded ad of [kind]. [ssv]: the intent's userId / nonce, set before show().
+  /// Completes when the ad is dismissed or fails.
+  Future<RewardOutcome> showRewarded({RewardKind kind = RewardKind.documents, SsvOptions? ssv});
+
+  /// Loads the rewarded ad of [kind] ahead of time, when the user approaches a gated action (last free operation
+  /// used, AI gate opened). Safe to ignore failures.
+  Future<void> preloadRewarded(RewardKind kind) async {}
 
   /// Shows an already-loaded interstitial. Returns true if one was actually shown; never waits on the network
   /// (callers are at a transition the user is waiting on).
   Future<bool> showInterstitial();
 
-  /// Warm the rewarded and interstitial caches without showing; safe to ignore failures.
+  /// Warm the interstitial cache without showing; safe to ignore failures.
   Future<void> preload() async {}
 
-  /// Loads one native ad for the reserved ad slot (Home, Files, Tools); null = none to show (no fill, consent,
-  /// no unit id), and the slot then takes no space.
+  /// Loads one native ad for the reserved ad slot (Home, Files, Tools) or the compact panel; null = none to show
+  /// (no fill, consent, no unit id, Pro), and the slot then takes no space.
   Future<SlotAd?> loadSlotAd(NativeTemplateStyle style);
 }
 
-/// Google Mobile Ads implementation. Test unit ids in debug (AppConfig), never production ids in dev.
+/// Google Mobile Ads implementation. Every unit id comes from [AdConfig.ids] (sample units in dev builds).
+/// Pro ([isPremium]) or no consent ([canRequestAds]) = no ad request at all, whatever the caller asks.
 class AdMobProvider implements AdProvider {
-  AdMobProvider({required this.canRequestAds});
+  AdMobProvider({required this.canRequestAds, bool Function()? isPremium, AdIds Function()? ids}) : isPremium = isPremium ?? (() => false), _ids = ids ?? (() => AdConfig.ids);
 
   /// From the UMP consent flow; false → never request.
   final bool Function() canRequestAds;
+  final bool Function() isPremium;
+  final AdIds Function() _ids;
 
   final _uuid = const Uuid();
   bool _busy = false;
-  RewardedAd? _cachedRewarded;
+  final _rewarded = <RewardKind, Future<RewardedAd?>>{}; // loaded or loading, one per kind
   InterstitialAd? _cachedInterstitial;
   bool _loadingInterstitial = false;
 
-  Future<RewardedAd?> _loadRewarded() {
-    final id = AppConfig.rewardedUnitId;
-    if (id == null) return Future.value(null);
+  /// Ads may be requested: Free plan and consent allows it.
+  bool get _mayRequest => !isPremium() && canRequestAds();
+
+  String? _rewardedId(RewardKind kind) => switch (kind) {
+    RewardKind.documents => _ids().documentRewardedId,
+    RewardKind.ai => _ids().aiRewardedId,
+  };
+
+  Future<RewardedAd?> _loadRewarded(RewardKind kind) {
+    final id = _rewardedId(kind);
+    if (id == null || !_mayRequest) return Future.value(null);
     final c = Completer<RewardedAd?>();
+    Analytics.log(AnalyticsEvent.adRequest);
     RewardedAd.load(
       adUnitId: id,
       request: const AdRequest(), // no keywords / content URLs: document content never reaches ad networks
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {
-          adsLog('rewarded loaded');
+          adsLog('rewarded (${kind.name}) loaded');
+          Analytics.log(AnalyticsEvent.adLoaded);
           c.complete(ad);
         },
         onAdFailedToLoad: (e) {
-          adsLog('rewarded failed to load (code ${e.code})');
+          adsLog('rewarded (${kind.name}) failed to load (code ${e.code})');
+          Analytics.log(AnalyticsEvent.adFailed);
           c.complete(null);
         },
       ),
@@ -90,21 +114,36 @@ class AdMobProvider implements AdProvider {
     return c.future.timeout(const Duration(seconds: 20), onTimeout: () => null);
   }
 
+  /// The cached (or loading) rewarded ad of [kind]; a failed load is forgotten so a later call asks again.
+  Future<RewardedAd?> _rewardedFor(RewardKind kind) => _rewarded[kind] ??= _loadRewarded(kind).then((ad) {
+    if (ad == null) _rewarded.remove(kind);
+    return ad;
+  });
+
+  @override
+  Future<void> preloadRewarded(RewardKind kind) async {
+    if (!_mayRequest || _rewardedId(kind) == null) return;
+    await _rewardedFor(kind);
+  }
+
   Future<void> _loadInterstitial() async {
-    final id = AppConfig.interstitialUnitId;
-    if (id == null || _cachedInterstitial != null || _loadingInterstitial || !canRequestAds()) return;
+    final id = _ids().interstitialId;
+    if (id == null || _cachedInterstitial != null || _loadingInterstitial || !_mayRequest) return;
     _loadingInterstitial = true;
     final c = Completer<InterstitialAd?>();
+    Analytics.log(AnalyticsEvent.adRequest);
     InterstitialAd.load(
       adUnitId: id,
       request: const AdRequest(), // no keywords / content URLs: document content never reaches ad networks
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (ad) {
           adsLog('interstitial loaded');
+          Analytics.log(AnalyticsEvent.adLoaded);
           c.complete(ad);
         },
         onAdFailedToLoad: (e) {
           adsLog('interstitial failed to load (code ${e.code})');
+          Analytics.log(AnalyticsEvent.adFailed);
           c.complete(null);
         },
       ),
@@ -115,28 +154,31 @@ class AdMobProvider implements AdProvider {
 
   @override
   Future<void> preload() async {
-    if (!canRequestAds()) {
-      adsLog('preload skipped (consent does not allow ad requests)');
+    if (!_mayRequest) {
+      adsLog('preload skipped (Pro, or consent does not allow ad requests)');
       return;
     }
-    await Future.wait([_loadInterstitial(), if (!_busy && _cachedRewarded == null) _loadRewarded().then((ad) => _cachedRewarded ??= ad)]);
+    await _loadInterstitial();
   }
 
   @override
-  Future<RewardOutcome> showRewarded() async {
+  Future<RewardOutcome> showRewarded({RewardKind kind = RewardKind.documents, SsvOptions? ssv}) async {
     if (_busy) return const RewardBusy();
+    if (isPremium()) return const RewardUnavailable('premium');
     if (!canRequestAds()) return const RewardUnavailable('consent');
-    if (AppConfig.rewardedUnitId == null) return const RewardUnavailable('not_configured');
+    if (_rewardedId(kind) == null) return const RewardUnavailable('not_configured');
     _busy = true;
     try {
-      final ad = _cachedRewarded ?? await _loadRewarded();
-      _cachedRewarded = null;
+      final ad = await _rewardedFor(kind);
+      _rewarded.remove(kind); // one show per loaded ad
       if (ad == null) return const RewardUnavailable('no_fill');
+      if (ssv != null) await ad.setServerSideOptions(ServerSideVerificationOptions(userId: ssv.userId, customData: ssv.customData));
 
       final done = Completer<RewardOutcome>();
       final token = _uuid.v4(); // one token per impression
       var earned = false; // guards duplicate onUserEarnedReward callbacks
       ad.fullScreenContentCallback = FullScreenContentCallback(
+        onAdImpression: (_) => Analytics.log(AnalyticsEvent.adImpression),
         onAdDismissedFullScreenContent: (a) {
           a.dispose();
           if (!done.isCompleted) done.complete(earned ? RewardEarned(token) : const RewardDismissed());
@@ -155,9 +197,10 @@ class AdMobProvider implements AdProvider {
 
   @override
   Future<SlotAd?> loadSlotAd(NativeTemplateStyle style) {
-    final id = AppConfig.nativeUnitId;
-    if (id == null || !canRequestAds()) return Future.value(null);
+    final id = _ids().slotId;
+    if (id == null || !_mayRequest) return Future.value(null);
     final c = Completer<SlotAd?>();
+    Analytics.log(AnalyticsEvent.adRequest);
     NativeAd(
       adUnitId: id,
       request: const AdRequest(), // no keywords / content URLs: document content never reaches ad networks
@@ -166,10 +209,13 @@ class AdMobProvider implements AdProvider {
       listener: NativeAdListener(
         onAdLoaded: (ad) {
           adsLog('slot ad loaded');
+          Analytics.log(AnalyticsEvent.adLoaded);
           c.complete(SlotAd(AdWidget(ad: ad as NativeAd), ad.dispose));
         },
+        onAdImpression: (_) => Analytics.log(AnalyticsEvent.adImpression),
         onAdFailedToLoad: (ad, e) {
           adsLog('slot ad failed to load (code ${e.code})');
+          Analytics.log(AnalyticsEvent.adFailed);
           ad.dispose();
           c.complete(null);
         },
@@ -181,12 +227,13 @@ class AdMobProvider implements AdProvider {
   @override
   Future<bool> showInterstitial() async {
     final ad = _cachedInterstitial;
-    if (_busy || ad == null || !canRequestAds()) return false;
+    if (_busy || ad == null || !_mayRequest) return false;
     _cachedInterstitial = null;
     _busy = true;
     try {
       final closed = Completer<bool>();
       ad.fullScreenContentCallback = FullScreenContentCallback(
+        onAdImpression: (_) => Analytics.log(AnalyticsEvent.adImpression),
         onAdDismissedFullScreenContent: (a) {
           a.dispose();
           if (!closed.isCompleted) closed.complete(true);
@@ -215,10 +262,15 @@ class TestAdProvider implements AdProvider {
   int rewardedShows = 0;
   int interstitialShows = 0;
   int preloads = 0;
+  final rewardedPreloads = <RewardKind>[];
+  RewardKind? lastKind;
+  SsvOptions? lastSsv;
 
   @override
-  Future<RewardOutcome> showRewarded() async {
+  Future<RewardOutcome> showRewarded({RewardKind kind = RewardKind.documents, SsvOptions? ssv}) async {
     rewardedShows++;
+    lastKind = kind;
+    lastSsv = ssv;
     final n = next;
     if (n is RewardEarned) return RewardEarned('${n.token}-$rewardedShows');
     return n;
@@ -233,6 +285,9 @@ class TestAdProvider implements AdProvider {
 
   @override
   Future<void> preload() async => preloads++;
+
+  @override
+  Future<void> preloadRewarded(RewardKind kind) async => rewardedPreloads.add(kind);
 
   @override
   Future<SlotAd?> loadSlotAd(NativeTemplateStyle style) async {

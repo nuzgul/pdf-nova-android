@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/ads/rewards.dart' show RewardKind;
 import '../../core/analytics/analytics.dart';
 import '../../core/database/database.dart';
 import '../../core/design_system/design_system.dart';
@@ -258,8 +259,14 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
       }
       if (widget.consumesCredit) {
         // The document is saved and the database committed: only now does this count as a modification.
-        final snap = await ref.read(creditRepositoryProvider).recordSuccessfulExport(premium: ref.read(isPremiumProvider));
+        final pro = ref.read(isPremiumProvider);
+        final snap = await ref.read(creditRepositoryProvider).recordSuccessfulExport(premium: pro);
         ref.read(monetizationCoordinatorProvider).onModificationCommitted(snap.lifetimeExports);
+        if (!pro) {
+          Analytics.log(AnalyticsEvent.documentCreditUsed);
+          // The last free operation is used: load the rewarded ad now, so the offer plays at once next time.
+          if (snap.credits == 0) ref.read(adProviderProvider).preloadRewarded(RewardKind.documents).ignore();
+        }
       }
       // Settings → Default save location: a visible copy in Documents/PDF NOVA/<PDF|Scans|Word…> (or the picked folder).
       final savedTo = mounted ? await publishSaved(context, ref, saved) : null;

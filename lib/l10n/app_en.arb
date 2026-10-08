@@ -5879,7 +5879,7 @@
  "docFocusExit": "Exit full screen",
  "aiAdsTitle": "Unlock this AI action",
  "aiAdsBody": "Free plan: each AI action unlocks after two short ads. PDF NOVA Pro: every AI tool, no ads.",
- "aiAdsStep": "Ad {current} / {total}",
+ "aiAdsStep": "Ad {current} of {total}",
  "@aiAdsStep": {
   "placeholders": {
    "current": {
@@ -5957,5 +5957,27 @@
  },
  "letterheadMyDesignSub": "A design saved in My designs, placed behind every page",
  "settingsCloudOffInOffline": "Off while Offline mode is on",
- "settingsCertSignSub": "Your .p12 / .pfx certificates"
+ "settingsCertSignSub": "Your .p12 / .pfx certificates",
+ "rewardOfferDocs": "Watch an ad to unlock {count} more document operations",
+ "@rewardOfferDocs": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "rewardDocsUnlocked": "{count} document operations unlocked",
+ "@rewardDocsUnlocked": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "aiAdsUnlocked": "AI access unlocked",
+ "rewardOffline": "Internet connection is required to unlock this operation.",
+ "rewardAdNotNow": "Ad isn't available right now.",
+ "rewardVerifying": "Still verifying your ad. Check again in a moment — you won't have to watch it again.",
+ "rewardCheckAgain": "Check again",
+ "rewardRejected": "This ad couldn't be verified, so nothing was unlocked."
 }

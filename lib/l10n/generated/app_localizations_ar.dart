@@ -11156,7 +11156,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String aiAdsStep(int current, int total) {
-    return 'إعلان $current / $total';
+    return 'الإعلان $current من $total';
   }
 
   @override
@@ -11278,4 +11278,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsCertSignSub => 'شهاداتك ‎.p12 / .pfx';
+
+  @override
+  String rewardOfferDocs(int count) {
+    return 'شاهد إعلانًا لفتح $count عمليات إضافية على المستندات';
+  }
+
+  @override
+  String rewardDocsUnlocked(int count) {
+    return 'تم فتح $count عمليات على المستندات';
+  }
+
+  @override
+  String get aiAdsUnlocked => 'تم فتح الوصول إلى الذكاء الاصطناعي';
+
+  @override
+  String get rewardOffline => 'يلزم الاتصال بالإنترنت لفتح هذه العملية.';
+
+  @override
+  String get rewardAdNotNow => 'الإعلان غير متاح حاليًا.';
+
+  @override
+  String get rewardVerifying => 'ما زلنا نتحقق من إعلانك. أعد المحاولة بعد لحظة، ولن تحتاج إلى مشاهدته مرة أخرى.';
+
+  @override
+  String get rewardCheckAgain => 'تحقق مرة أخرى';
+
+  @override
+  String get rewardRejected => 'تعذّر التحقق من هذا الإعلان، لذلك لم يُفتح أي شيء.';
 }

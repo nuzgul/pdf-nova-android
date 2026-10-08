@@ -19791,7 +19791,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiAdsStep.
   ///
   /// In en, this message translates to:
-  /// **'Ad {current} / {total}'**
+  /// **'Ad {current} of {total}'**
   String aiAdsStep(int current, int total);
 
   /// No description provided for @aiAdsWatch.
@@ -20015,6 +20015,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your .p12 / .pfx certificates'**
   String get settingsCertSignSub;
+
+  /// No description provided for @rewardOfferDocs.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch an ad to unlock {count} more document operations'**
+  String rewardOfferDocs(int count);
+
+  /// No description provided for @rewardDocsUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} document operations unlocked'**
+  String rewardDocsUnlocked(int count);
+
+  /// No description provided for @aiAdsUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'AI access unlocked'**
+  String get aiAdsUnlocked;
+
+  /// No description provided for @rewardOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet connection is required to unlock this operation.'**
+  String get rewardOffline;
+
+  /// No description provided for @rewardAdNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad isn\'t available right now.'**
+  String get rewardAdNotNow;
+
+  /// No description provided for @rewardVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Still verifying your ad. Check again in a moment — you won\'t have to watch it again.'**
+  String get rewardVerifying;
+
+  /// No description provided for @rewardCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get rewardCheckAgain;
+
+  /// No description provided for @rewardRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'This ad couldn\'t be verified, so nothing was unlocked.'**
+  String get rewardRejected;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -2411,7 +2411,7 @@
  "docFocusExit": "Esci da schermo intero",
  "aiAdsTitle": "Sblocca questa azione IA",
  "aiAdsBody": "Piano gratuito: ogni azione IA si sblocca dopo due brevi annunci. PDF NOVA Pro: tutti gli strumenti IA, senza annunci.",
- "aiAdsStep": "Annuncio {current} / {total}",
+ "aiAdsStep": "Annuncio {current} di {total}",
  "aiAdsWatch": "Guarda l’annuncio",
  "aiAdsDismissedBody": "L’annuncio è stato chiuso prima della fine, quindi nulla è stato inviato a PDF NOVA AI. Il testo che hai scritto resta.",
  "aiAdsUnavailableBody": "Al momento non è stato possibile caricare un annuncio, quindi nulla è stato inviato. Il testo che hai scritto resta. Riprova, o passa a Pro per l’IA senza annunci.",
@@ -2451,5 +2451,13 @@
  "settingsCloudOffInOffline": "Disattivato in modalità offline",
  "settingsNightReadingSub": "Scurisce lo schermo, non i file",
  "settingsSmartCategoriesSub": "Da nomi dei file e testo",
- "settingsCertSignSub": "I tuoi certificati .p12 / .pfx"
+ "settingsCertSignSub": "I tuoi certificati .p12 / .pfx",
+ "rewardOfferDocs": "Guarda un annuncio per sbloccare altre {count} operazioni sui documenti",
+ "rewardDocsUnlocked": "{count} operazioni sui documenti sbloccate",
+ "aiAdsUnlocked": "Accesso all’IA sbloccato",
+ "rewardOffline": "Per sbloccare questa operazione è necessaria una connessione Internet.",
+ "rewardAdNotNow": "Nessun annuncio disponibile al momento.",
+ "rewardVerifying": "Stiamo ancora verificando il tuo annuncio. Riprova tra un attimo: non dovrai guardarlo di nuovo.",
+ "rewardCheckAgain": "Verifica di nuovo",
+ "rewardRejected": "Non è stato possibile verificare questo annuncio, quindi non è stato sbloccato nulla."
 }

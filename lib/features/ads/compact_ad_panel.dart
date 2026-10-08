@@ -2,10 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import '../../core/ads/ad_provider.dart' show SlotAd;
 import '../../core/ads/monetization_coordinator.dart' show adsLog;
-import '../../core/config/app_config.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
@@ -36,7 +35,7 @@ class CompactAdPanel extends ConsumerStatefulWidget {
 
 class _CompactAdPanelState extends ConsumerState<CompactAdPanel> {
   Timer? _timer;
-  NativeAd? _ad;
+  SlotAd? _ad;
   bool _loading = false;
   bool _visible = false;
 
@@ -63,42 +62,30 @@ class _CompactAdPanelState extends ConsumerState<CompactAdPanel> {
       WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
       DateTime.now().difference(_lastTouch) > const Duration(seconds: 2);
 
-  void _tick() {
-    if (_visible || _loading || !mounted) return;
-    final id = AppConfig.nativeUnitId;
-    if (id == null || !ref.read(consentServiceProvider).canRequestAds) return;
+  Future<void> _tick() async {
+    if (_visible || _loading || !mounted || !ref.read(consentServiceProvider).canRequestAds) return;
     final blocked = ref.read(monetizationCoordinatorProvider).panelBlockedReason(calm: _calm);
     if (blocked != null) return;
     _loading = true;
-    final c = context.pc;
-    NativeAd(
-      adUnitId: id,
-      request: const AdRequest(), // no keywords / content URLs: document content never reaches ad networks
-      nativeAdOptions: NativeAdOptions(adChoicesPlacement: AdChoicesPlacement.topRightCorner),
-      nativeTemplateStyle: nativeAdStyle(c),
-      listener: NativeAdListener(
-        onAdLoaded: (ad) {
-          _loading = false;
-          // Still calm and still Free? Otherwise drop it: it's never shown late over something else.
-          if (!mounted || ref.read(monetizationCoordinatorProvider).panelBlockedReason(calm: _calm) != null) {
-            ad.dispose();
-            return;
-          }
-          ref.read(monetizationCoordinatorProvider).onPanelShown();
-          setState(() {
-            _ad = ad as NativeAd;
-            _visible = true;
-          });
-          compactAdVisible.value = true;
-        },
-        onAdFailedToLoad: (ad, e) {
-          _loading = false;
-          adsLog('panel ad failed to load (code ${e.code})');
-          ad.dispose();
-          if (mounted) ref.read(monetizationCoordinatorProvider).onPanelUnavailable();
-        },
-      ),
-    ).load();
+    // The same native unit, consent and Pro rules as the reserved slot (AdProvider; ids only in AdConfig).
+    final ad = await ref.read(adProviderProvider).loadSlotAd(nativeAdStyle(context.pc));
+    _loading = false;
+    if (ad == null) {
+      adsLog('panel ad unavailable');
+      if (mounted) ref.read(monetizationCoordinatorProvider).onPanelUnavailable();
+      return;
+    }
+    // Still calm and still Free? Otherwise drop it: it's never shown late over something else.
+    if (!mounted || ref.read(monetizationCoordinatorProvider).panelBlockedReason(calm: _calm) != null) {
+      ad.dispose();
+      return;
+    }
+    ref.read(monetizationCoordinatorProvider).onPanelShown();
+    setState(() {
+      _ad = ad;
+      _visible = true;
+    });
+    compactAdVisible.value = true;
   }
 
   void _close() {
@@ -163,7 +150,7 @@ class _CompactAdPanelState extends ConsumerState<CompactAdPanel> {
                     ),
                     Padding(
                       padding: const EdgeInsets.only(right: 6),
-                      child: SizedBox(height: 104, child: AdWidget(ad: ad)),
+                      child: SizedBox(height: 104, child: ad.view),
                     ),
                   ],
                 ),

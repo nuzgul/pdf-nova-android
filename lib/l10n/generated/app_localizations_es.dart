@@ -10924,7 +10924,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String aiAdsStep(int current, int total) {
-    return 'Anuncio $current / $total';
+    return 'Anuncio $current de $total';
   }
 
   @override
@@ -11047,4 +11047,32 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsCertSignSub => 'Tus certificados .p12 / .pfx';
+
+  @override
+  String rewardOfferDocs(int count) {
+    return 'Mira un anuncio para desbloquear $count operaciones de documentos más';
+  }
+
+  @override
+  String rewardDocsUnlocked(int count) {
+    return '$count operaciones de documentos desbloqueadas';
+  }
+
+  @override
+  String get aiAdsUnlocked => 'Acceso a la IA desbloqueado';
+
+  @override
+  String get rewardOffline => 'Se necesita conexión a Internet para desbloquear esta operación.';
+
+  @override
+  String get rewardAdNotNow => 'No hay ningún anuncio disponible en este momento.';
+
+  @override
+  String get rewardVerifying => 'Aún estamos verificando tu anuncio. Vuelve a comprobarlo en un momento; no tendrás que verlo otra vez.';
+
+  @override
+  String get rewardCheckAgain => 'Comprobar de nuevo';
+
+  @override
+  String get rewardRejected => 'No se pudo verificar este anuncio, así que no se desbloqueó nada.';
 }
