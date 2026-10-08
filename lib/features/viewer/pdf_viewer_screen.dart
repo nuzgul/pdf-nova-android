@@ -134,6 +134,21 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     super.dispose();
   }
 
+  // Continuous: pages in a column, each drawn as wide as the widest one, so the zoom that fits the screen fits every
+  // page. pdfrx's own layout keeps the pages' sizes: a short portrait document with a landscape page opened zoomed to
+  // its height, the landscape page cut on both sides and no way to zoom out to it (device QA round 8, open with).
+  PdfPageLayout _verticalLayout(List<PdfPage> pages, PdfViewerParams params) {
+    final width = pages.fold(0.0, (m, p) => math.max(m, p.width));
+    final rects = <Rect>[];
+    var y = params.margin;
+    for (final p in pages) {
+      final h = p.height * width / p.width;
+      rects.add(Rect.fromLTWH(params.margin, y, width, h));
+      y += h + params.margin;
+    }
+    return PdfPageLayout(pageLayouts: rects, documentSize: Size(width + params.margin * 2, y));
+  }
+
   // Horizontal / single page: pages side by side, each fitted to the tallest page.
   PdfPageLayout _horizontalLayout(List<PdfPage> pages, PdfViewerParams params) {
     final height = pages.fold(0.0, (m, p) => math.max(m, p.height)) + params.margin * 2;
@@ -503,7 +518,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
       params: PdfViewerParams(
         backgroundColor: c.pageBackdrop,
         margin: _mode == ViewerMode.continuous ? 12 : 16,
-        layoutPages: _mode == ViewerMode.continuous ? null : _horizontalLayout,
+        layoutPages: _mode == ViewerMode.continuous ? _verticalLayout : _horizontalLayout,
         panAxis: PanAxis.free,
         sizeDelegateProvider: const PdfViewerSizeDelegateProviderLegacy(maxScale: 8),
         pageDropShadow: BoxShadow(color: c.shadow.withValues(alpha: .10), blurRadius: 16, offset: const Offset(0, 4)),

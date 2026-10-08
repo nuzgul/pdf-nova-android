@@ -6,6 +6,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pdf/pdf.dart' show PdfPageFormat;
+import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf_nova/core/files/document_repository.dart';
 import 'package:pdf_nova/core/pdf/pdf_ops.dart' show pageText;
 import 'package:pdf_nova/core/pdf/pdf_tools.dart' show detectHeadings;
@@ -174,6 +176,40 @@ void main() {
       await doc.dispose();
     }
   });
+
+  // Device QA round 8 (open with): page 2 of a two-page portrait + landscape PDF ran past both screen edges, and the
+  // view could not be zoomed out far enough to see it whole.
+  for (final (name, formats) in [
+    ('portrait then landscape', [PdfPageFormat.a4, PdfPageFormat.a4.landscape]),
+    ('six pages, one landscape', [for (var i = 0; i < 6; i++) i == 3 ? PdfPageFormat.a4.landscape : PdfPageFormat.a4]),
+  ]) {
+    testWidgets('continuous view, $name: at the opening zoom every page fits the screen width, and fills it', (t) async {
+      final doc = pw.Document();
+      for (final f in formats) {
+        doc.addPage(pw.Page(pageFormat: f, build: (_) => pw.Text('Page')));
+      }
+      final pdf = await doc.save();
+      late String id;
+      await pumpScreen(
+        t,
+        Builder(builder: (_) => PdfViewerScreen(docId: id)),
+        size: const Size(412, 915),
+        seed: (db, repo) async => id = (await repo.saveBytes(pdf, 'mixed.pdf', sourceType: SourceType.imported)).id,
+      );
+      await waitFor(t, () => find.text('1 / ${formats.length}').evaluate().isNotEmpty);
+      await waitFor(t, () => false, tries: 10); // the header settles
+      final c = t.widget<PdfViewer>(find.byType(PdfViewer)).controller!;
+      final view = t.getRect(find.byType(PdfViewer));
+      for (final (i, r) in c.layout.pageLayouts.indexed) {
+        final s = MatrixUtils.transformRect(c.value, r);
+        expect(s.left >= -.5 && s.right <= view.width + .5, isTrue, reason: 'page ${i + 1} at x ${s.left.toStringAsFixed(1)}..${s.right.toStringAsFixed(1)} on a ${view.width} dp view');
+        expect(s.width, greaterThan(view.width * .9), reason: 'page ${i + 1} uses the width of the phone (${s.width.toStringAsFixed(1)} dp)');
+      }
+      expect(c.minScale, lessThanOrEqualTo(c.currentZoom + 1e-6), reason: 'the opening zoom is reachable again by zooming out');
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 2));
+    });
+  }
 
   test('exporting the whole 150-page document (page numbers): every page numbered, scans too, text kept; reopened by PDFium', () async {
     final fonts = Fonts(File('assets/fonts/Inter-Regular.ttf').readAsBytesSync(), File('assets/fonts/NotoNaskhArabic-Regular.ttf').readAsBytesSync());
