@@ -1,0 +1,58 @@
+# E14: batch-fix round 1, host, the files affected since ca89dd7 (python tool/affected_tests.py ca89dd7) incl. the two
+# that failed in E13, at 683875f (clean tree): 54 files, 378 passed, 13 skipped (r5_snap_test 12 + snapshot_test 1,
+# screenshot generators, env-gated), 0 failed, 08:04 wall. flutter analyze: no issues.
+# file: result
+test/core/phase3_tools_test.dart: pass
+test/core/release_logs_test.dart: pass
+test/core/scan_batch_test.dart: pass
+test/core/scan_perf_test.dart: pass
+test/core/study_test.dart: pass
+test/e2e/create_convert_e2e_test.dart: pass
+test/e2e/design_e2e_test.dart: pass
+test/e2e/forms_links_e2e_test.dart: pass
+test/e2e/optimize_e2e_test.dart: pass
+test/e2e/organize_e2e_test.dart: pass
+test/e2e/tool_scaffold_flow_test.dart: pass
+test/tool/snapshot_test.dart: env-gated (skipped)
+test/widget/a11y_audit_test.dart: pass
+test/widget/ai_ad_gate_test.dart: pass
+test/widget/ai_not_configured_test.dart: pass
+test/widget/app_start_ads_test.dart: pass
+test/widget/box_editor_test.dart: pass
+test/widget/cloud_processing_mode_test.dart: pass
+test/widget/compact_toolbars_test.dart: pass
+test/widget/edit_existing_inspector_test.dart: pass
+test/widget/edit_sign_layout_test.dart: pass
+test/widget/edit_text_preview_test.dart: pass
+test/widget/editor_multiselect_test.dart: pass
+test/widget/focused_edit_test.dart: pass
+test/widget/forms_focus_test.dart: pass
+test/widget/hf_preview_test.dart: pass
+test/widget/more_below_hint_test.dart: pass
+test/widget/my_designs_test.dart: pass
+test/widget/object_controls_test.dart: pass
+test/widget/ocr_edit_test.dart: pass
+test/widget/page_tools_layout_test.dart: pass
+test/widget/perf_budget_test.dart: pass
+test/widget/perf_round8_test.dart: pass
+test/widget/phase4_layout_test.dart: pass
+test/widget/phase4_test.dart: pass
+test/widget/quick_actions_notification_test.dart: pass
+test/widget/r5_snap_test.dart: env-gated (skipped)
+test/widget/r5_ui_test.dart: pass
+test/widget/read_aloud_ocr_test.dart: pass
+test/widget/redact_screen_test.dart: pass
+test/widget/round2_test.dart: pass
+test/widget/round3_test.dart: pass
+test/widget/round8_gaps_test.dart: pass
+test/widget/scan_review_ui_test.dart: pass
+test/widget/screens_test.dart: pass
+test/widget/settings_order_test.dart: pass
+test/widget/show_in_folder_test.dart: pass
+test/widget/sign_screen_test.dart: pass
+test/widget/sign_ux_test.dart: pass
+test/widget/stitch_grid_test.dart: pass
+test/widget/text_wrap_audit_test.dart: pass
+test/widget/tool_done_restart_test.dart: pass
+test/widget/tool_monetization_test.dart: pass
+test/widget/tool_routes_test.dart: pass

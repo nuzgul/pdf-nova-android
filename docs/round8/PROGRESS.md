@@ -43,7 +43,7 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
 - #52-53: PDF↔Office: no file yet = one centred "Choose / Upload PDF" / "Choose Word document" button (+ accepted formats line), the file card only once chosen. Tests round2/text_wrap/screens 27/27. Still: #54 separate Excel→PDF tool.
 - #13: top-bar wordmark 24 -> 30 dp (main tabs + Settings breadcrumb); main tabs drop the Home/Files/Tools subtitle (semantics label keeps it). top_bar_test updated, screens/phase4 green.
 - #14: Files empty state no longer has its own import button (it sat half under the nav); the floating Add document (above the nav) is the single add action. Files tests 19/19.
-- #20: Settings sections reordered: App & Theme, Document & Engine, Cloud & Sync, AI & Processing, Security, Membership, Support (settings_order_test; Settings tests 86/86). Still: trim options/descriptions to title + state + ≤1 line.
+- #20: Settings sections reordered: App & Theme, Document & Engine, Cloud & Sync, AI & Processing, Security, Membership, Support (settings_order_test; Settings tests 86/86). Descriptions trimmed to one line at 412 dp in all six languages (d251fdd, batch-fix round 1).
 - #9/#35: EditorInfoBar (all editor helpers, 6 uses) compact + centred: labelSm, 13 dp icon, 3 dp vertical padding, eased in once. Editor widget tests 21/21. Still: collapse after interaction, separate hand animation.
 - #11: editor colour rows (colorSwatches, whiteout cover, no fill): 28 dp dots in 40 dp tap areas, 2 dp selected ring, smaller check. Editor tests green (inspector ring test updated 3 -> 2). Still: other tools' palettes (stamps, watermark, signature) + "More colors".
 - #50: Header & Footer zones = compact Left / Center / Right tabs (PdfNovaSegmented) with only the chosen zone's editor below (was 3 stacked cards). HF tests 15/15.
@@ -286,3 +286,26 @@ QA: [x] analyze/test (batch 1; dart format = new files only) [ ] device E2E [~] 
   dots 36 dp. New Soft-checked device flows (not run: no device build in this step): camera scan, ads with Google test
   units, open-with intents (own provider refused), 150-page PDF, Read Aloud OCR, Edit PDF OCR, My designs (FLAVOR=qa);
   runner qa/run_r8_coverage.sh. Device GAP seen earlier: posters fingerOnEdge (no finger offered on the emulator photo).
+- Batch-fix round 1 (the failures of device round 1, docs/round8/qa/device_round_1.md; emulator not touched):
+  d251fdd #20 every Settings description on one line at 412 dp in en/fr/ar/es/de/it (round8_gaps_test checks all six) +
+  #11 "More colours" ends every colour row, Annotate dots 28 dp in 48 dp targets (was 36 in 44). 7b19fa9: the entry
+  never takes room from the dots (in view when the row fits, else the scrolling row's last item: the Edit Text
+  inspector's 5th dot had gone under the scroll arrow, E13). 683875f: screens_test looks for the new #20 text.
+  53d8ffb l10n: d251fdd's patch had appended the changed keys a second time (CRLF "$" miss); one entry per key again.
+  cb12fae ads #64 #65: the Free slot asks again as soon as consent allows ads (ConsentService.adsReady; it waited for a
+  return from Settings); _initAds listens to entitlementProvider while it waits (a QA override of the Pro gate left it
+  paused, so consent was never gathered); the session clock starts with the app (ad_slot_test, app_start_ads_test).
+  4e15588 QA flows: the AI gate's "Watch ad" is tapped once hit-testable; My designs checks the letter's top against the
+  letterhead with PDFium characters (form XObjects included; checked on host on all ten letter styles);
+  run_r8_coverage.sh default NAME without the backslash bash drops (test/tool/qa_runner_test).
+  8665711 open with: Flutter deep linking off on MainActivity (the content:// URI went to go_router, whose error page
+  covered the viewer); android_security_test checks it.
+  2569101 scan review: the B&W Doc icon follows the theme's text colour (near-black on dark before); light unchanged.
+  54f0f61 tool action bar: the secondary button takes its own width up to half the bar ("Preview all" had 66 dp);
+  French designPreviewAll "Tout voir" so "Appliquer la numérotation" keeps its room (round8_gaps_test, six languages).
+  ca89dd7 scanner: when the outline can't tell the lens, a paper size some plausible lens gives (19 mm to 2x zoom) and
+  within 6 % is taken exactly (whiteOnWhite on the emulator: 1.476 -> A4; its outline was right).
+  Not fixed here: poster light_desk_preview (no candidate within 10 % of the page among 6543 on the pulled emulator
+  photo: the page's sides on the light desk are not generated; known miss; the original fixture passes on host),
+  poster fingerOnEdge (emulator photo: flat finger), the test native ad's "Incorrect native ad response" (Google's
+  answer on the emulator), emulator exits (host). Host at ca89dd7 + 683875f: every file at ca89dd7 904 passed / 24 env-gated / 2 failed (E13: the inspector's blue under the arrow -> 7b19fa9 "More colours never takes room from the dots"; screens_test's old #20 text -> 683875f), the 54 affected files at 683875f 378 / 13 env-gated / 0 (E14); flutter analyze clean.

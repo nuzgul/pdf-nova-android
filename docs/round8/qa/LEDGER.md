@@ -30,6 +30,8 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | D3 | Device, dark theme (QA_DARK=true), **2c16280**: 11/11 "All tests passed"; notification posted, Sign tapped, X removed it. The previous agent's session was stopped while this run went on (its tool call shows as interrupted), but the run completed: its own log ends "All tests passed!". | `evidence/D3_dark_2c16280_test.txt`, `D3_dark_notification.txt` |
 | D4 | Device, scanner_device_test with emulator posters (run_posters.sh), light only: colouredDocument, penOnPage (pen offered + removed), whiteOnBlack passed, but on bb7a5e5 + uncommitted edits of the test and of scan_quality.dart (committed later in 9a62b0c), so not at any commit. Failed: fingerOnEdge x3 (no finger offered: on the emulator photo the finger candidate is flat, shade sigma 3.2 < 6), light_desk_preview x2 (a Clip offered while the outline takes in the desk: fixed in 9a62b0c, not rerun), whiteOnWhite (page aspect 1.476 vs A4 1.414, tolerance 0.06). | `evidence/D4_scanner_*.txt` |
 | E12 | Device round 1, host: the 62 selected files at **4463c2c** (clean tree): 61 files / 462 tests pass, `round8_gaps_test` 10 / 13 (the same 3 gaps), 0 skipped. Report: `device_round_1.md`. | `evidence/E12_host_selected_4463c2c.txt` |
+| E13 | Batch-fix round 1, host, **every** test file (the l10n change selects all) at **ca89dd7** (clean tree): 904 passed, 24 env-gated skipped, 2 failed (edit_existing_inspector_test: the inspector's blue dot under the scroll arrow after #11's More entry, fixed 7b19fa9; screens_test: the old #20 text, updated 683875f). | `evidence/E13_host_all_ca89dd7.txt` |
+| E14 | Batch-fix round 1, host, the 54 files affected since ca89dd7 (both E13 failures included) at **683875f** (clean tree): 378 passed, 13 env-gated skipped, 0 failed; `flutter analyze` clean. | `evidence/E14_host_selected_683875f.txt` |
 | D5 | Device round 1, light, prod debug, **4463c2c**: coverage flows camera scan, 150 pages, Read Aloud OCR, edit OCR pass; ads (3 failed checks, 1 step not reached) and open with (error page instead of the viewer) fail. | `evidence/D5_coverage_light_4463c2c_test.txt`, `screens/` |
 | D6 | Device round 1, dark (QA_DARK=true), **4463c2c**: the same results. Run 1 ended in an emulator exit after camera scan passed; the other 5 flows passed / failed in run 4; camera scan rerun alone only for its dark screens. | `evidence/D6_coverage_dark_4463c2c_test.txt`, `screens/` |
 | D7 | Device round 1, the ads steps from fresh apps (temporary `integration_test/r8_isolated_ads_test.dart` on 4463c2c, Free from the prod gate): light: interstitial after Done PASS, AI two rewarded ads + one request PASS; the slot never fills (AdSlot loads once, before consent; the app's own retries all get Google's `Incorrect native ad response` code 0), so the Files / Tools / Settings slot step stays not reached; dark: not reached (emulator exits in 3 attempts). | `evidence/D7_isolated_ads_test.txt`, `evidence/D7_isolated_ads_source.txt` |
@@ -40,154 +42,156 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 
 | test file | last confirmed pass | evidence |
 |---|---|---|
-| `test/core/account_sync_test.dart` | 9886e99 | E1 |
-| `test/core/ai_live_test.dart` | 9886e99 | E1; the "live backend" group is env-gated (PDFNOVA_AI_LIVE=<backend URL>): skipped |
-| `test/core/ai_prompts_sync_test.dart` | 9886e99 | E1 |
-| `test/core/ai_provider_test.dart` | 9886e99 | E1 |
-| `test/core/ai_response_test.dart` | 9886e99 | E1 |
-| `test/core/android_security_test.dart` | 9886e99 | E1 |
-| `test/core/audio_export_test.dart` | 9886e99 | E1 |
-| `test/core/autofill_profile_test.dart` | 9886e99 | E1 |
-| `test/core/billing_test.dart` | 9886e99 | E1 |
-| `test/core/bundled_fonts_test.dart` | 9886e99 | E1 |
-| `test/core/business_card_test.dart` | 9886e99 | E1 |
-| `test/core/certificates_test.dart` | 9886e99 | E1 |
-| `test/core/cloud_clients_test.dart` | 9886e99 | E1 |
-| `test/core/cloud_network_test.dart` | 9886e99 | E1 |
-| `test/core/compare_tables_test.dart` | 9886e99 | E1 |
-| `test/core/conversion_ui_stall_test.dart` | 4463c2c | E12 |
+| `test/core/account_sync_test.dart` | ca89dd7 | E13 |
+| `test/core/ai_live_test.dart` | ca89dd7 | E13; the "live backend" group is env-gated (PDFNOVA_AI_LIVE=<backend URL>): skipped |
+| `test/core/ai_prompts_sync_test.dart` | ca89dd7 | E13 |
+| `test/core/ai_provider_test.dart` | ca89dd7 | E13 |
+| `test/core/ai_response_test.dart` | ca89dd7 | E13 |
+| `test/core/android_security_test.dart` | ca89dd7 | E13 |
+| `test/core/audio_export_test.dart` | ca89dd7 | E13 |
+| `test/core/autofill_profile_test.dart` | ca89dd7 | E13 |
+| `test/core/billing_test.dart` | ca89dd7 | E13 |
+| `test/core/bundled_fonts_test.dart` | ca89dd7 | E13 |
+| `test/core/business_card_test.dart` | ca89dd7 | E13 |
+| `test/core/certificates_test.dart` | ca89dd7 | E13 |
+| `test/core/cloud_clients_test.dart` | ca89dd7 | E13 |
+| `test/core/cloud_network_test.dart` | ca89dd7 | E13 |
+| `test/core/compare_tables_test.dart` | ca89dd7 | E13 |
+| `test/core/conversion_ui_stall_test.dart` | ca89dd7 | E13 |
 | `test/core/conversion_visual_test.dart` | env-gated: its one test needs OFFICE_QA_DIR (Windows + Microsoft Office + python, Office visual QA); skipped in every suite run | - |
-| `test/core/credit_repository_test.dart` | 9886e99 | E1 |
-| `test/core/design_marks_test.dart` | 9886e99 | E1 |
-| `test/core/diff_segments_test.dart` | 9886e99 | E1 |
-| `test/core/doc_index_test.dart` | 9886e99 | E1 |
-| `test/core/document_analyzer_test.dart` | 9886e99 | E1 |
-| `test/core/document_repository_test.dart` | 9886e99 | E1 |
-| `test/core/duplex_order_test.dart` | 9886e99 | E1 |
-| `test/core/edge_detect_robust_test.dart` | 9886e99 | E1 |
-| `test/core/edge_detect_test.dart` | 9886e99 | E1 |
-| `test/core/editable_ocr_test.dart` | b8f6fe7 | E7 |
-| `test/core/editor_model_test.dart` | 4463c2c | E12 |
-| `test/core/entitlement_state_test.dart` | 9886e99 | E1 |
-| `test/core/header_footer_test.dart` | 9886e99 | E1 |
-| `test/core/headings_test.dart` | 4463c2c | E12 |
-| `test/core/hocr_test.dart` | 9886e99 | E1 |
-| `test/core/insights_test.dart` | 9886e99 | E1 |
-| `test/core/letterhead_gen_test.dart` | 9886e99 | E1 |
-| `test/core/monetization_coordinator_test.dart` | 9886e99 | E1 |
-| `test/core/ocr_cache_test.dart` | 4463c2c | E12 |
-| `test/core/ocr_pipeline_test.dart` | 4463c2c | E12 |
-| `test/core/office_to_pdf_test.dart` | 4463c2c | E12 |
-| `test/core/ooxml_test.dart` | bb7a5e5 | E2 |
-| `test/core/output_folders_test.dart` | 9886e99 | E1 |
-| `test/core/page_ranges_test.dart` | 9886e99 | E1 |
-| `test/core/pdf_font_edit_test.dart` | b8f6fe7 | E7 |
-| `test/core/pdf_layout_test.dart` | bb7a5e5 | E2 |
-| `test/core/pdf_to_office_fidelity_test.dart` | 4463c2c | E12 |
-| `test/core/pdf_tools_sf_test.dart` | 9886e99 | E1 |
-| `test/core/performance_test.dart` | 9886e99 | E1 |
-| `test/core/phase2_tools_test.dart` | 4463c2c | E12 |
-| `test/core/phase3_tools_test.dart` | 4463c2c | E12 |
-| `test/core/pii_test.dart` | 9886e99 | E1 |
-| `test/core/receipt_parser_test.dart` | 9886e99 | E1 |
-| `test/core/release_logs_test.dart` | 4463c2c | E12 |
-| `test/core/round2_units_test.dart` | 9886e99 | E1 |
-| `test/core/scan_batch_test.dart` | 4463c2c | E12 |
-| `test/core/scan_colour_test.dart` | 9886e99 | E1 |
-| `test/core/scan_edges_test.dart` | 9886e99 | E1 |
-| `test/core/scan_perf_test.dart` | 4463c2c | E12 |
-| `test/core/scan_processing_test.dart` | 9a62b0c | E5 |
-| `test/core/scan_quality_test.dart` | 9a62b0c | E4 |
-| `test/core/scanner_benchmark_test.dart` | 9a62b0c | E4 |
-| `test/core/scanner_geometry_test.dart` | 4463c2c | E12 |
-| `test/core/scanner_live_replay_test.dart` | 4463c2c | E12 |
-| `test/core/scanner_scenes_export_test.dart` | 4463c2c | E12 |
-| `test/core/search_test.dart` | 9886e99 | E1 |
-| `test/core/sentences_test.dart` | 9886e99 | E1 |
-| `test/core/signature_image_test.dart` | bb7a5e5 | E2 |
-| `test/core/smart_category_test.dart` | 9886e99 | E1 |
-| `test/core/straighten_stroke_test.dart` | 4463c2c | E12 |
-| `test/core/study_test.dart` | 4463c2c | E12 |
-| `test/core/temp_purge_audit_test.dart` | 9886e99 | E1 |
-| `test/core/templates_test.dart` | 9886e99 | E1 |
-| `test/core/temporary_file_manager_test.dart` | 9886e99 | E1 |
-| `test/core/translation_tools_test.dart` | 9886e99 | E1 |
-| `test/core/vault_account_test.dart` | 9886e99 | E1 |
-| `test/core/vault_sync_test.dart` | 9886e99 | E1; the Vault Sync E2E test is env-gated (PDFNOVA_VAULT_E2E + PDFNOVA_AUTH_EMULATOR): skipped |
-| `test/core/web_capture_test.dart` | 9886e99 | E1 |
-| `test/core/whiteout_bitmap_test.dart` | 4463c2c | E12 |
-| `test/e2e/create_convert_e2e_test.dart` | 4463c2c | E12 |
-| `test/e2e/design_e2e_test.dart` | 4463c2c | E12 |
-| `test/e2e/edit_style_e2e_test.dart` | b8f6fe7 | E6 |
-| `test/e2e/editor_e2e_test.dart` | 3732119 | E10 |
-| `test/e2e/forms_links_e2e_test.dart` | 4463c2c | E12 |
-| `test/e2e/my_designs_e2e_test.dart` | 4463c2c | E12 |
-| `test/e2e/optimize_e2e_test.dart` | 4463c2c | E12 |
-| `test/e2e/organize_e2e_test.dart` | 4463c2c | E12 |
-| `test/e2e/security_e2e_test.dart` | 4463c2c | E12 |
-| `test/e2e/tool_scaffold_flow_test.dart` | 4463c2c | E12 |
+| `test/core/credit_repository_test.dart` | ca89dd7 | E13 |
+| `test/core/design_marks_test.dart` | ca89dd7 | E13 |
+| `test/core/diff_segments_test.dart` | ca89dd7 | E13 |
+| `test/core/doc_index_test.dart` | ca89dd7 | E13 |
+| `test/core/document_analyzer_test.dart` | ca89dd7 | E13 |
+| `test/core/document_repository_test.dart` | ca89dd7 | E13 |
+| `test/core/duplex_order_test.dart` | ca89dd7 | E13 |
+| `test/core/edge_detect_robust_test.dart` | ca89dd7 | E13 |
+| `test/core/edge_detect_test.dart` | ca89dd7 | E13 |
+| `test/core/editable_ocr_test.dart` | ca89dd7 | E13 |
+| `test/core/editor_model_test.dart` | ca89dd7 | E13 |
+| `test/core/entitlement_state_test.dart` | ca89dd7 | E13 |
+| `test/core/header_footer_test.dart` | ca89dd7 | E13 |
+| `test/core/headings_test.dart` | ca89dd7 | E13 |
+| `test/core/hocr_test.dart` | ca89dd7 | E13 |
+| `test/core/insights_test.dart` | ca89dd7 | E13 |
+| `test/core/letterhead_gen_test.dart` | ca89dd7 | E13 |
+| `test/core/monetization_coordinator_test.dart` | ca89dd7 | E13 |
+| `test/core/ocr_cache_test.dart` | ca89dd7 | E13 |
+| `test/core/ocr_pipeline_test.dart` | ca89dd7 | E13 |
+| `test/core/office_to_pdf_test.dart` | ca89dd7 | E13 |
+| `test/core/ooxml_test.dart` | ca89dd7 | E13 |
+| `test/core/output_folders_test.dart` | ca89dd7 | E13 |
+| `test/core/page_ranges_test.dart` | ca89dd7 | E13 |
+| `test/core/pdf_font_edit_test.dart` | ca89dd7 | E13 |
+| `test/core/pdf_layout_test.dart` | ca89dd7 | E13 |
+| `test/core/pdf_to_office_fidelity_test.dart` | ca89dd7 | E13 |
+| `test/core/pdf_tools_sf_test.dart` | ca89dd7 | E13 |
+| `test/core/performance_test.dart` | ca89dd7 | E13 |
+| `test/core/phase2_tools_test.dart` | ca89dd7 | E13 |
+| `test/core/phase3_tools_test.dart` | 683875f | E14 |
+| `test/core/pii_test.dart` | ca89dd7 | E13 |
+| `test/core/receipt_parser_test.dart` | ca89dd7 | E13 |
+| `test/core/release_logs_test.dart` | 683875f | E14 |
+| `test/core/round2_units_test.dart` | ca89dd7 | E13 |
+| `test/core/scan_batch_test.dart` | 683875f | E14 |
+| `test/core/scan_colour_test.dart` | ca89dd7 | E13 |
+| `test/core/scan_edges_test.dart` | ca89dd7 | E13 |
+| `test/core/scan_perf_test.dart` | 683875f | E14 |
+| `test/core/scan_processing_test.dart` | ca89dd7 | E13 |
+| `test/core/scan_quality_test.dart` | ca89dd7 | E13 |
+| `test/core/scanner_benchmark_test.dart` | ca89dd7 | E13 |
+| `test/core/scanner_geometry_test.dart` | ca89dd7 | E13 |
+| `test/core/scanner_live_replay_test.dart` | ca89dd7 | E13 |
+| `test/core/scanner_scenes_export_test.dart` | ca89dd7 | E13 |
+| `test/core/search_test.dart` | ca89dd7 | E13 |
+| `test/core/sentences_test.dart` | ca89dd7 | E13 |
+| `test/core/signature_image_test.dart` | ca89dd7 | E13 |
+| `test/core/smart_category_test.dart` | ca89dd7 | E13 |
+| `test/core/straighten_stroke_test.dart` | ca89dd7 | E13 |
+| `test/core/study_test.dart` | 683875f | E14 |
+| `test/core/temp_purge_audit_test.dart` | ca89dd7 | E13 |
+| `test/core/templates_test.dart` | ca89dd7 | E13 |
+| `test/core/temporary_file_manager_test.dart` | ca89dd7 | E13 |
+| `test/core/translation_tools_test.dart` | ca89dd7 | E13 |
+| `test/core/vault_account_test.dart` | ca89dd7 | E13 |
+| `test/core/vault_sync_test.dart` | ca89dd7 | E13; the Vault Sync E2E test is env-gated (PDFNOVA_VAULT_E2E + PDFNOVA_AUTH_EMULATOR): skipped |
+| `test/core/web_capture_test.dart` | ca89dd7 | E13 |
+| `test/core/whiteout_bitmap_test.dart` | ca89dd7 | E13 |
+| `test/e2e/create_convert_e2e_test.dart` | 683875f | E14 |
+| `test/e2e/design_e2e_test.dart` | 683875f | E14 |
+| `test/e2e/edit_style_e2e_test.dart` | ca89dd7 | E13 |
+| `test/e2e/editor_e2e_test.dart` | ca89dd7 | E13 |
+| `test/e2e/forms_links_e2e_test.dart` | 683875f | E14 |
+| `test/e2e/my_designs_e2e_test.dart` | ca89dd7 | E13 |
+| `test/e2e/optimize_e2e_test.dart` | 683875f | E14 |
+| `test/e2e/organize_e2e_test.dart` | 683875f | E14 |
+| `test/e2e/security_e2e_test.dart` | ca89dd7 | E13 |
+| `test/e2e/tool_scaffold_flow_test.dart` | 683875f | E14 |
+| `test/tool/qa_runner_test.dart` | ca89dd7 | E13 (new, batch-fix round 1) |
 | `test/tool/snapshot_test.dart` | env-gated: a screenshot generator (SNAP=<screen>), skipped without it; proves nothing by itself | - |
-| `test/widget/a11y_audit_test.dart` | 4463c2c | E12 |
-| `test/widget/account_profile_sheet_test.dart` | 4463c2c | E12 |
-| `test/widget/ad_slot_test.dart` | 4463c2c | E12 |
-| `test/widget/ai_ad_gate_test.dart` | 4463c2c | E12 |
-| `test/widget/ai_not_configured_test.dart` | 4463c2c | E12 |
-| `test/widget/app_lock_test.dart` | 4463c2c | E12 |
-| `test/widget/box_editor_test.dart` | 3732119 | E10 |
-| `test/widget/brand_marks_test.dart` | 9886e99 | E1 |
-| `test/widget/carousel_test.dart` | 9886e99 | E1 |
-| `test/widget/cloud_flow_test.dart` | 4463c2c | E12 |
-| `test/widget/cloud_processing_mode_test.dart` | 4463c2c | E12 |
-| `test/widget/cloud_states_test.dart` | 4463c2c | E12 |
-| `test/widget/compact_toolbars_test.dart` | 3732119 | E9 |
-| `test/widget/crop_editor_test.dart` | 4463c2c | E12 |
-| `test/widget/edit_existing_inspector_test.dart` | 3732119 | E9 |
-| `test/widget/edit_sign_layout_test.dart` | 3732119 | E9 |
-| `test/widget/edit_text_preview_test.dart` | 3732119 | E9 |
-| `test/widget/editor_multiselect_test.dart` | 3732119 | E8 |
-| `test/widget/empty_state_test.dart` | 9886e99 | E1 |
-| `test/widget/files_controls_test.dart` | 4463c2c | E12 |
-| `test/widget/focused_edit_test.dart` | 3732119 | E8 |
-| `test/widget/forms_focus_test.dart` | 4463c2c | E12 |
-| `test/widget/hf_preview_test.dart` | 4463c2c | E12 |
-| `test/widget/large_pdf_viewer_test.dart` | 4463c2c | E12 |
-| `test/widget/more_below_hint_test.dart` | 4463c2c | E12 |
-| `test/widget/my_designs_test.dart` | 4463c2c | E12 |
-| `test/widget/object_controls_test.dart` | 3732119 | E9 |
-| `test/widget/ocr_edit_test.dart` | 3732119 | E9 |
-| `test/widget/page_tools_layout_test.dart` | 4463c2c | E12 |
-| `test/widget/password_sheet_test.dart` | 9886e99 | E1 |
-| `test/widget/perf_budget_test.dart` | 4463c2c | E12 |
-| `test/widget/perf_round8_test.dart` | 3732119 | E9 |
-| `test/widget/phase4_layout_test.dart` | 4463c2c | E12 |
-| `test/widget/phase4_test.dart` | 4463c2c | E12 |
-| `test/widget/premium_screen_test.dart` | 9886e99 | E1 |
-| `test/widget/quick_actions_notification_test.dart` | 4463c2c | E12 |
+| `test/widget/a11y_audit_test.dart` | 683875f | E14 |
+| `test/widget/account_profile_sheet_test.dart` | ca89dd7 | E13 |
+| `test/widget/ad_slot_test.dart` | ca89dd7 | E13 |
+| `test/widget/ai_ad_gate_test.dart` | 683875f | E14 |
+| `test/widget/ai_not_configured_test.dart` | 683875f | E14 |
+| `test/widget/app_lock_test.dart` | ca89dd7 | E13 |
+| `test/widget/app_start_ads_test.dart` | 683875f | E14 (new, batch-fix round 1) |
+| `test/widget/box_editor_test.dart` | 683875f | E14 |
+| `test/widget/brand_marks_test.dart` | ca89dd7 | E13 |
+| `test/widget/carousel_test.dart` | ca89dd7 | E13 |
+| `test/widget/cloud_flow_test.dart` | ca89dd7 | E13 |
+| `test/widget/cloud_processing_mode_test.dart` | 683875f | E14 |
+| `test/widget/cloud_states_test.dart` | ca89dd7 | E13 |
+| `test/widget/compact_toolbars_test.dart` | 683875f | E14 |
+| `test/widget/crop_editor_test.dart` | ca89dd7 | E13 |
+| `test/widget/edit_existing_inspector_test.dart` | 683875f | E14; failed in E13 (fixed 7b19fa9) |
+| `test/widget/edit_sign_layout_test.dart` | 683875f | E14 |
+| `test/widget/edit_text_preview_test.dart` | 683875f | E14 |
+| `test/widget/editor_multiselect_test.dart` | 683875f | E14 |
+| `test/widget/empty_state_test.dart` | ca89dd7 | E13 |
+| `test/widget/files_controls_test.dart` | ca89dd7 | E13 |
+| `test/widget/focused_edit_test.dart` | 683875f | E14 |
+| `test/widget/forms_focus_test.dart` | 683875f | E14 |
+| `test/widget/hf_preview_test.dart` | 683875f | E14 |
+| `test/widget/large_pdf_viewer_test.dart` | ca89dd7 | E13 |
+| `test/widget/more_below_hint_test.dart` | 683875f | E14 |
+| `test/widget/my_designs_test.dart` | 683875f | E14 |
+| `test/widget/object_controls_test.dart` | 683875f | E14 |
+| `test/widget/ocr_edit_test.dart` | 683875f | E14 |
+| `test/widget/page_tools_layout_test.dart` | 683875f | E14 |
+| `test/widget/password_sheet_test.dart` | ca89dd7 | E13 |
+| `test/widget/perf_budget_test.dart` | 683875f | E14 |
+| `test/widget/perf_round8_test.dart` | 683875f | E14 |
+| `test/widget/phase4_layout_test.dart` | 683875f | E14 |
+| `test/widget/phase4_test.dart` | 683875f | E14 |
+| `test/widget/premium_screen_test.dart` | ca89dd7 | E13 |
+| `test/widget/quick_actions_notification_test.dart` | 683875f | E14 |
 | `test/widget/r5_snap_test.dart` | env-gated: a screenshot generator (R5SNAP=<dir>), skipped without it; proves nothing by itself | - |
-| `test/widget/r5_ui_test.dart` | 4463c2c | E12 |
-| `test/widget/r6_ui_verify_test.dart` | 4463c2c | E12 |
-| `test/widget/read_aloud_ocr_test.dart` | 4463c2c | E12 |
-| `test/widget/redact_screen_test.dart` | 4463c2c | E12 |
-| `test/widget/round2_test.dart` | 4463c2c | E12 |
-| `test/widget/round3_test.dart` | 3732119 | E10 |
-| `test/widget/round8_gaps_test.dart` | never confirmed: the same 3 of 13 fail at 4463c2c | E12: 10 pass; FAIL #20 Settings descriptions over one line (9 rows at 412 dp; E11 said 8, a miscount: nothing in lib/ changed between 254bd6e and 4463c2c), #11 no "More colors" entry in the editor palette, #11 Annotate dots 36 dp (spec: small dots) |
-| `test/widget/scan_adjust_test.dart` | 9a62b0c | E5 |
-| `test/widget/scan_review_ui_test.dart` | 254bd6e | E11 (2/2) |
-| `test/widget/screens_test.dart` | 4463c2c | E12 |
-| `test/widget/settings_order_test.dart` | 4463c2c | E12 |
-| `test/widget/show_in_folder_test.dart` | 4463c2c | E12 |
-| `test/widget/sign_screen_test.dart` | 3732119 | E9 |
-| `test/widget/sign_ux_test.dart` | 3732119 | E9 |
-| `test/widget/stitch_grid_test.dart` | 4463c2c | E12 |
-| `test/widget/text_wrap_audit_test.dart` | 4463c2c | E12 |
-| `test/widget/thumbnail_cache_test.dart` | bb7a5e5 | E3 |
-| `test/widget/tool_done_restart_test.dart` | 4463c2c | E12 |
-| `test/widget/tool_info_test.dart` | 9886e99 | E1 |
-| `test/widget/tool_monetization_test.dart` | 4463c2c | E12 |
-| `test/widget/tool_routes_test.dart` | 4463c2c | E12 |
-| `test/widget/top_bar_test.dart` | 9886e99 | E1 |
-| `test/widget/vault_account_screen_test.dart` | 4463c2c | E12 |
-| `test/widget/video_intro_test.dart` | 9886e99 | E1 |
+| `test/widget/r5_ui_test.dart` | 683875f | E14 |
+| `test/widget/r6_ui_verify_test.dart` | ca89dd7 | E13 |
+| `test/widget/read_aloud_ocr_test.dart` | 683875f | E14 |
+| `test/widget/redact_screen_test.dart` | 683875f | E14 |
+| `test/widget/round2_test.dart` | 683875f | E14 |
+| `test/widget/round3_test.dart` | 683875f | E14 |
+| `test/widget/round8_gaps_test.dart` | 683875f | E14: 14 / 14 (the 3 gaps fixed: #20 d251fdd, #11 d251fdd + 7b19fa9; new #70 Page Numbers 54f0f61) |
+| `test/widget/scan_adjust_test.dart` | ca89dd7 | E13 |
+| `test/widget/scan_review_ui_test.dart` | 683875f | E14 |
+| `test/widget/screens_test.dart` | 683875f | E14; failed in E13 (#20 text, test updated) |
+| `test/widget/settings_order_test.dart` | 683875f | E14 |
+| `test/widget/show_in_folder_test.dart` | 683875f | E14 |
+| `test/widget/sign_screen_test.dart` | 683875f | E14 |
+| `test/widget/sign_ux_test.dart` | 683875f | E14 |
+| `test/widget/stitch_grid_test.dart` | 683875f | E14 |
+| `test/widget/text_wrap_audit_test.dart` | 683875f | E14 |
+| `test/widget/thumbnail_cache_test.dart` | ca89dd7 | E13 |
+| `test/widget/tool_done_restart_test.dart` | 683875f | E14 |
+| `test/widget/tool_info_test.dart` | ca89dd7 | E13 |
+| `test/widget/tool_monetization_test.dart` | 683875f | E14 |
+| `test/widget/tool_routes_test.dart` | 683875f | E14 |
+| `test/widget/top_bar_test.dart` | ca89dd7 | E13 |
+| `test/widget/vault_account_screen_test.dart` | ca89dd7 | E13 |
+| `test/widget/video_intro_test.dart` | ca89dd7 | E13 |
 
 ## Device flows
 
@@ -207,13 +211,13 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened | 2c16280 | 2c16280 | D2 + D3 |
 | quick actions: Settings switch posts the notification, its Sign button opens Sign | 2c16280 | 2c16280 | D1 + D3 |
 | camera scan: capture, compact review, OCR off by default, saved PDF reopened | 4463c2c | 4463c2c | D5 + D6 |
-| ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset | never confirmed: fails at 4463c2c (D5) | never confirmed: fails at 4463c2c (D6) | D5 + D6 + D7: the slot never fills (app: AdSlot loads before consent; flow: its isPremium override stops consent), interstitial and AI ads pass only isolated (D7), rewarded document reset passes |
-| open with: a PDF from another app is imported and opened; a URI of PDF NOVA’s own provider is refused | never confirmed: fails at 4463c2c (D5) | never confirmed: fails at 4463c2c (D6) | D5 + D6: imported and own-provider URI refused, but the router's error page covers the viewer |
+| ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset | never confirmed: fails at 4463c2c (D5) | never confirmed: fails at 4463c2c (D6) | D5 + D6 + D7: the slot never fills (app: AdSlot loads before consent; flow: its isPremium override stops consent), interstitial and AI ads pass only isolated (D7), rewarded document reset passes Batch-fix round 1: slot asks again when consent arrives, consent gathered under the flow's Pro-gate override, session clock from app start (cb12fae); AI tap waits for the sheet (4e15588): rerun. |
+| open with: a PDF from another app is imported and opened; a URI of PDF NOVA’s own provider is refused | never confirmed: fails at 4463c2c (D5) | never confirmed: fails at 4463c2c (D6) | D5 + D6: imported and own-provider URI refused, but the router's error page covers the viewer Batch-fix round 1: Flutter deep linking off (8665711): rerun. |
 | 150-page PDF: viewer, page jump, Page Numbers on every page, reopened | 4463c2c | 4463c2c | D5 + D6 |
 | Read Aloud: OCR Text on a scanned page joins the session, nothing saved | 4463c2c | 4463c2c | D5 + D6 |
 | Edit PDF: an OCR line on a scan replaced once, the rest of the scan untouched, reopened | 4463c2c | 4463c2c | D5 + D6 |
-| My designs (Pro on the QA flavor): import a PDF letterhead, make a letter on it, reopened | never confirmed: its own check fails at 4463c2c (D8) | never confirmed: its own check fails at 4463c2c (D8) | D8: the check misses text inside the form XObject; the exported PDF itself is right |
-| scanner_device_test: live scan, posters whiteOnBlack / colouredDocument / penOnPage / fingerOnEdge / light_desk_preview / whiteOnWhite | never confirmed: 3 of 6 posters fail at 4463c2c (D9) | never confirmed: 3 of 6 posters fail at 4463c2c (D9) | D9 (D4 before): fingerOnEdge, light_desk_preview, whiteOnWhite fail |
+| My designs (Pro on the QA flavor): import a PDF letterhead, make a letter on it, reopened | never confirmed: its own check fails at 4463c2c (D8) | never confirmed: its own check fails at 4463c2c (D8) | D8: the check misses text inside the form XObject; the exported PDF itself is right Batch-fix round 1: the check reads PDFium characters incl. the form XObject (4e15588): rerun. |
+| scanner_device_test: live scan, posters whiteOnBlack / colouredDocument / penOnPage / fingerOnEdge / light_desk_preview / whiteOnWhite | never confirmed: 3 of 6 posters fail at 4463c2c (D9) | never confirmed: 3 of 6 posters fail at 4463c2c (D9) | D9 (D4 before): fingerOnEdge, light_desk_preview, whiteOnWhite fail Batch-fix round 1: whiteOnWhite proportions (ca89dd7): rerun; light_desk_preview and fingerOnEdge not fixed (see device_round_1 / PROGRESS). |
 
 Earlier-round device targets (`account_device_test`, `cloud_device_test`, `convert_acceptance_test`, `engine_test`,
 `large_pdf_test`, `mp3_bench_test`, `ocr_accuracy_test`, `ocr_edit_device_test`, `ocr_languages_test`, `perf_test`,
