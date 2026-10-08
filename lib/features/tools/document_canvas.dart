@@ -11,7 +11,7 @@ import 'tool_scaffold.dart' show DocumentFocus;
 ///   "5 ›" goes forward, the direction that is not available is faint (no row under the page any more).
 /// [child] is the page itself (usually a PinchZoomArea); its pinch hint parks below the corner controls.
 class DocumentCanvas extends StatelessWidget {
-  const DocumentCanvas({super.key, required this.child, this.page = 0, this.count = 1, this.onPage, this.counter = true});
+  const DocumentCanvas({super.key, required this.child, this.page = 0, this.count = 1, this.onPage, this.counter = true, this.expand = true});
 
   final Widget child;
 
@@ -25,22 +25,30 @@ class DocumentCanvas extends StatelessWidget {
   /// The "n / N" chip in the top-right corner.
   final bool counter;
 
+  /// True: the canvas fills the space it is given (a page area). False: it takes [child]'s height, for a page of text in
+  /// a scrolling list (Compare); the side navigation stays centred on it.
+  final bool expand;
+
   @override
   Widget build(BuildContext context) {
     final nav = onPage != null && count > 1;
     final p = count <= 0 ? 0 : page.clamp(0, count - 1);
     return Stack(
-      fit: StackFit.expand,
+      fit: expand ? StackFit.expand : StackFit.loose,
       children: [
         child,
         if (nav) ...[
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: _SideNav(key: const ValueKey('page-nav-prev'), forward: false, number: p < 1 ? 1 : p, enabled: p > 0, onTap: () => onPage!(p - 1)),
+          Positioned.fill(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: _SideNav(key: const ValueKey('page-nav-prev'), forward: false, number: p < 1 ? 1 : p, enabled: p > 0, onTap: () => onPage!(p - 1)),
+            ),
           ),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: _SideNav(key: const ValueKey('page-nav-next'), forward: true, number: p + 2 > count ? count : p + 2, enabled: p < count - 1, onTap: () => onPage!(p + 1)),
+          Positioned.fill(
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: _SideNav(key: const ValueKey('page-nav-next'), forward: true, number: p + 2 > count ? count : p + 2, enabled: p < count - 1, onTap: () => onPage!(p + 1)),
+            ),
           ),
         ],
         PositionedDirectional(

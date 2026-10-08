@@ -21,6 +21,7 @@ import '../page_organizer/page_grid.dart';
 import '../scan_review/scan_export_screen.dart' show ocrServiceProvider;
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
+import '../tools/workspace_ui.dart' show PinchZoomArea, PreviewFirstLayout;
 import 'ocr_language.dart';
 
 enum _OcrProfile { accuracy, balanced, speed }
@@ -199,7 +200,9 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
             actionLabel: _searchable ? l.ocrCreateSearchable : l.ocrRun,
             actionIcon: _searchable ? Icons.manage_search_rounded : Icons.bolt_rounded,
             analyticsEvent: AnalyticsEvent.ocrCompleted,
+            // A process on the opened document with no required choice: the action stays (owner, round 9 #6 note).
             canRun: photos || _all || pages != null,
+            focusable: true,
             secondaryAction: photos ? null : (label: l.ocrTestPage(_page + 1), icon: Icons.science_outlined, onPressed: _testing ? null : () => _testPage(doc.path, password)),
             run: (progress) async {
               if (photos) {
@@ -259,9 +262,29 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
               final sections = [for (final po in recognised) (l.commonPageOf(po.pageIndex + 1, count), po.ocr.text)];
               return ToolOutput([ToolResultFile(name: '$base (OCR).txt', sourceType: SourceType.ocr, bytes: utf8.encode(all))], details: (context, _) => _TextResult(text: all, sections: sections));
             },
-            body: ListView(
-              padding: const EdgeInsets.all(PSpace.margin),
-              children: [
+            // The page first, in the shared canvas (side page navigation, "n / N", full screen; owner, round 9 #1–5): it is
+            // the page "Test page" reads. The settings scroll below it.
+            body: PreviewFirstLayout(
+              page: _page,
+              count: count,
+              onPage: (v) => setState(() {
+                _page = v;
+                _pageChars = null;
+                _test = null;
+              }),
+              share: .5,
+              preview: PinchZoomArea(
+                child: Center(
+                  child: AspectRatio(
+                    aspectRatio: pdf.pages[_page].width / pdf.pages[_page].height,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(color: Colors.white, boxShadow: PShadow.md(c)),
+                      child: PdfPageView(document: pdf, pageNumber: _page + 1, maximumDpi: 150),
+                    ),
+                  ),
+                ),
+              ),
+              settings: [
                 PdfNovaScrollCue(
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
@@ -287,87 +310,16 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
                 const SizedBox(height: 6),
                 Text(_lang == OcrLanguage.auto ? l.ocrAutoNote : (_lang == OcrLanguage.ar ? l.ocrArabicNote : l.ocrLatinNote), style: PType.labelSm.copyWith(color: c.textTertiary)),
                 const SizedBox(height: 12),
-                _card(padding: EdgeInsets.zero, [
-                  Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        GestureDetector(
-                          onTap: count > 1
-                              ? () async {
-                                  final v = await pickPageSheet(context, pdf, _page);
-                                  if (v != null) {
-                                    setState(() {
-                                      _page = v;
-                                      _pageChars = null;
-                                      _test = null;
-                                    });
-                                  }
-                                }
-                              : null,
-                          child: SizedBox(
-                            width: 64,
-                            height: 84,
-                            child: Stack(
-                              children: [
-                                Positioned.fill(
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      border: Border.all(color: c.border),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    clipBehavior: Clip.antiAlias,
-                                    child: PdfPageView(document: pdf, pageNumber: _page + 1, maximumDpi: 40),
-                                  ),
-                                ),
-                                Positioned(
-                                  left: 4,
-                                  bottom: 4,
-                                  child: StitchPill('P. ${(_page + 1).toString().padLeft(2, '0')}', color: Colors.white, background: Colors.black54),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                doc.displayName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: PType.titleSm.copyWith(color: c.textPrimary),
-                              ),
-                              Text(
-                                [l.commonPageOf(_page + 1, count), if (_pageChars != null) _pageChars! >= 40 ? l.ocrHasTextLayer : l.ocrScanDetected].join(' • '),
-                                style: PType.bodySm.copyWith(color: c.textSecondary),
-                              ),
-                              const SizedBox(height: 6),
-                              StitchPill(l.ocrOnDeviceEngine, icon: Icons.bolt_rounded, color: c.successOn, background: c.successTint.withValues(alpha: .6)),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    color: c.container,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    child: Row(
-                      children: [
-                        Icon(Icons.lock_outline_rounded, size: 16, color: c.tertiary),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(l.ocrNoUpload, style: PType.labelSm.copyWith(color: c.textSecondary)),
-                        ),
-                      ],
-                    ),
-                  ),
-                ]),
+                // What the page holds and the engine; the page itself is the preview above (no thumbnail, no
+                // "name • Page x of y").
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    if (_pageChars != null) StitchPill(_pageChars! >= 40 ? l.ocrHasTextLayer : l.ocrScanDetected, icon: Icons.document_scanner_outlined),
+                    StitchPill(l.ocrOnDeviceEngine, icon: Icons.bolt_rounded, color: c.successOn, background: c.successTint.withValues(alpha: .6)),
+                  ],
+                ),
                 const SizedBox(height: PSpace.md),
                 PdfNovaSegmented<bool>(
                   value: _searchable,

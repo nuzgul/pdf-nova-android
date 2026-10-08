@@ -17,9 +17,11 @@ import '../conversion/simple_tools.dart' show textToPdf;
 import '../files/document_actions.dart';
 import '../files/save_location.dart';
 import '../premium/profile_sheet.dart';
+import '../tools/document_canvas.dart';
 import '../tools/tool_document.dart' show docMeta;
 import '../tools/tool_info_sheet.dart';
 import '../tools/tool_registry.dart';
+import '../tools/tool_scaffold.dart' show DocumentFocus;
 import '../viewer/password_sheet.dart';
 import '../tools/workspace_ui.dart';
 
@@ -62,6 +64,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
   final _pageKeys = <int, GlobalKey>{};
   final _viewerKey = GlobalKey();
   bool _exporting = false;
+  bool _focus = false; // full-screen focus on the diff viewer (owner, round 9 #1 / #24)
 
   @override
   void initState() {
@@ -325,15 +328,20 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
     final meta = result == null ? const <({String field, String a, String b})>[] : _meta;
     final ready = result != null && !_noText;
     final tool = allTools.where((t) => t.id == 'compare').firstOrNull;
-    return Scaffold(
-      appBar: PdfNovaFlowHeader(
+    final viewer = ready && !(flat.isEmpty && _filter != _Filter.layout && _filter != _Filter.metadata);
+    final focus = _focus && viewer;
+    return DocumentFocus(
+      active: focus,
+      onToggle: viewer ? () => setState(() => _focus = !_focus) : null,
+      child: Scaffold(
+      appBar: focus ? null : PdfNovaFlowHeader(
         title: l.toolCompare,
         actions: [
           if (tool != null) PdfNovaIconButton(icon: Icons.more_vert_rounded, tooltip: l.toolInfoFor(l.toolCompare), color: c.textSecondary, onPressed: () => showToolInfo(context, ref, tool)),
           PdfNovaProfileButton(tooltip: l.profileTooltip, onTap: () => showProfileSheet(context, ref)),
         ],
       ),
-      bottomNavigationBar: ready && (flat.isNotEmpty || layout.isNotEmpty || meta.isNotEmpty)
+      bottomNavigationBar: !focus && ready && (flat.isNotEmpty || layout.isNotEmpty || meta.isNotEmpty)
           ? Container(
               decoration: BoxDecoration(
                 color: c.card,
@@ -367,7 +375,12 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
               ),
             )
           : null,
-      body: MoreBelowHint(
+      // Full screen: the diff viewer alone, the page canvas's control to come back (owner, round 9 #24).
+      body: focus
+          ? SafeArea(
+              child: Padding(padding: const EdgeInsets.all(4), child: _viewer(context, result, changed, flat, layout, meta, fill: true)),
+            )
+          : MoreBelowHint(
         hintKey: 'compare',
         child: ListView(
           padding: const EdgeInsets.all(PSpace.margin),
@@ -438,6 +451,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
             ],
           ],
         ),
+      ),
       ),
     );
   }
@@ -524,8 +538,9 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
     List<_PageDiff> changed,
     List<({int page, int index})> flat,
     List<({int page, String a, String b})> layout,
-    List<({String field, String a, String b})> meta,
-  ) {
+    List<({String field, String a, String b})> meta, {
+    bool fill = false,
+  }) {
     final l = context.l10n;
     final c = context.pc;
     final page = result[_page.clamp(0, result.length - 1)];
@@ -592,6 +607,52 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
             );
     }
 
+    final text = Padding(
+      padding: const EdgeInsets.all(PSpace.margin),
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(MediaQuery.textScalerOf(context).scale(1) * _zoom)),
+        child: content,
+      ),
+    );
+    // The page canvas (owner, round 9 #1–5): "n / N" and the full-screen control in the corner of the title strip, the
+    // side navigation centred on the page's text; no "Page N / M" title and no page row under the text. Full screen:
+    // the canvas fills the screen and the text scrolls inside it.
+    final canvas = DocumentCanvas(
+      expand: fill,
+      page: page.page,
+      count: result.length,
+      onPage: paged ? _goTo : null,
+      counter: paged,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            color: c.container,
+            constraints: const BoxConstraints(minHeight: 52),
+            // The end side is the corner controls' (counter + full screen).
+            padding: EdgeInsetsDirectional.fromSTEB(12, 4, paged ? 112 : 56, 4),
+            child: Row(
+              children: [
+                Icon(Icons.menu_book_outlined, size: 18, color: c.outline),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: paged
+                      ? StitchPill(page.onlyA ? l.compareOnlyOriginal : (page.onlyB ? l.compareOnlyRevised : l.compareChanges(_changes(page).length)))
+                      : Text(
+                          special ? (_filter == _Filter.layout ? l.compareLayout : l.compareMetadata) : l.compareFilterAll,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: PType.labelMd.copyWith(color: c.textPrimary, fontWeight: FontWeight.w600),
+                        ),
+                ),
+              ],
+            ),
+          ),
+          if (fill) Expanded(child: SingleChildScrollView(child: text)) else text,
+        ],
+      ),
+    );
+
     return Container(
       key: _viewerKey,
       clipBehavior: Clip.antiAlias,
@@ -599,103 +660,61 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (fill) Expanded(child: canvas) else canvas,
           Container(
             color: c.container,
-            padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 4, 4),
-            child: Row(
+            padding: const EdgeInsets.all(12),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Icon(Icons.menu_book_outlined, size: 18, color: c.outline),
-                const SizedBox(width: 8),
-                Expanded(
+                Container(
+                  decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.pill), boxShadow: PShadow.card(c)),
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Flexible(
+                      zoomButton(Icons.zoom_out_rounded, l.woZoomOut, _zoom > .85 ? () => setState(() => _zoom = (_zoom - .1).clamp(.8, 1.6)) : null),
+                      SizedBox(
+                        width: 40,
                         child: Text(
-                          special ? (_filter == _Filter.layout ? l.compareLayout : l.compareMetadata) : (paged ? '${l.commonPageN(page.page + 1)} / ${result.length}' : l.compareFilterAll),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: PType.labelMd.copyWith(color: c.textPrimary, fontWeight: FontWeight.w600),
+                          '${(_zoom * 100).round()}%',
+                          textAlign: TextAlign.center,
+                          style: PType.labelSm.copyWith(color: c.textSecondary),
                         ),
                       ),
-                      if (paged) ...[
-                        const SizedBox(width: 8),
-                        Flexible(child: StitchPill(page.onlyA ? l.compareOnlyOriginal : (page.onlyB ? l.compareOnlyRevised : l.compareChanges(_changes(page).length)))),
-                      ],
+                      zoomButton(Icons.zoom_in_rounded, l.woZoomIn, _zoom < 1.55 ? () => setState(() => _zoom = (_zoom + .1).clamp(.8, 1.6)) : null),
                     ],
                   ),
                 ),
-                zoomButton(Icons.zoom_out_rounded, l.woZoomOut, _zoom > .85 ? () => setState(() => _zoom = (_zoom - .1).clamp(.8, 1.6)) : null),
-                SizedBox(
-                  width: 40,
-                  child: Text(
-                    '${(_zoom * 100).round()}%',
-                    textAlign: TextAlign.center,
-                    style: PType.labelSm.copyWith(color: c.textSecondary),
-                  ),
-                ),
-                zoomButton(Icons.zoom_in_rounded, l.woZoomIn, _zoom < 1.55 ? () => setState(() => _zoom = (_zoom + .1).clamp(.8, 1.6)) : null),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(PSpace.margin),
-            child: MediaQuery(
-              data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(MediaQuery.textScalerOf(context).scale(1) * _zoom)),
-              child: content,
-            ),
-          ),
-          if (!special)
-            Container(
-              color: c.container,
-              padding: const EdgeInsets.all(12),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (paged)
-                    Container(
-                      decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.pill), boxShadow: PShadow.card(c)),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          zoomButton(Icons.chevron_left_rounded, l.editPrevPage, page.page > 0 ? () => _goTo(page.page - 1) : null),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: Text(l.commonPageOf(page.page + 1, result.length), style: PType.labelMd.copyWith(color: c.textPrimary)),
-                          ),
-                          zoomButton(Icons.chevron_right_rounded, l.editNextPage, page.page < result.length - 1 ? () => _goTo(page.page + 1) : null),
-                        ],
-                      ),
-                    ),
-                  if (flat.isNotEmpty)
-                    Material(
-                      color: c.brandStrong,
+                if (!special && flat.isNotEmpty)
+                  Material(
+                    color: c.brandStrong,
+                    borderRadius: BorderRadius.circular(PRadius.pill),
+                    child: InkWell(
                       borderRadius: BorderRadius.circular(PRadius.pill),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(PRadius.pill),
-                        onTap: () => _nextChange(flat),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  l.compareNextChange(_cursor.clamp(0, flat.length - 1) + 1, flat.length),
-                                  style: PType.labelMd.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
-                                ),
+                      onTap: () => _nextChange(flat),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                l.compareNextChange(_cursor.clamp(0, flat.length - 1) + 1, flat.length),
+                                style: PType.labelMd.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
                               ),
-                              const SizedBox(width: 6),
-                              const Icon(Icons.arrow_downward_rounded, size: 18, color: Colors.white),
-                            ],
-                          ),
+                            ),
+                            const SizedBox(width: 6),
+                            const Icon(Icons.arrow_downward_rounded, size: 18, color: Colors.white),
+                          ],
                         ),
                       ),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
+          ),
         ],
       ),
     );
