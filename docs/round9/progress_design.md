@@ -29,3 +29,14 @@ Owner items: 1–13, 16, 24, 32–35, 38 for these four tools; #7 (existing page
 - Tests: `test/widget/round9_design_tools_test.dart`; updated `hf_preview_test.dart` (side nav, section tabs),
   `object_controls_test.dart` (Stamps: tile first, delete X now present), `round8_gaps_test.dart` #70 (place the
   numbers first, then the bar with Preview all).
+
+## Status (all committed: b499a47, 2cff5e0, 357fe4c)
+- Tests green: `test/widget/round9_design_tools_test.dart` (5), `test/core/page_numbering_test.dart` (3),
+  `test/core/design_marks_test.dart`, `test/e2e/design_e2e_test.dart`, `page_tools_layout_test.dart` (the 4 tools),
+  `hf_preview_test.dart`, `object_controls_test.dart` (Stamps), `round8_gaps_test.dart` (#49, #70), a11y / text-wrap
+  audits for the 4 screens.
+- Known limits: the header's top-right zone on the page sits under the canvas corner controls (counter + full screen,
+  shared layer) — it is picked with the Right tab instead; foreign-number detection is a heuristic over the first 5
+  pages (notice only); numbering beyond page 12 without stored settings is found at Apply (full scan), not on open;
+  re-numbering regenerates the numbered pages' content through PDFium (spacing kept by `withPage`).
+- Not done: no emulator pass (orchestrator), no "remove numbering" action (not requested).
