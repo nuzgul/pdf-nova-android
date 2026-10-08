@@ -221,7 +221,7 @@ class SettingsScreen extends ConsumerWidget {
                   icon: Icons.cloud_outlined,
                   title: l.settingsCloudProcessing,
                   badge: StitchBadge(aiStatusLabel(l), tone: AppConfig.aiBaseUrl.isNotEmpty ? StitchBadgeTone.tertiary : StitchBadgeTone.neutral),
-                  subtitle: s.offlineMode ? l.offlineModeBlocked : l.settingsCloudProcessingSub,
+                  subtitle: s.offlineMode ? l.settingsCloudOffInOffline : l.settingsCloudProcessingSub,
                   trailing: StitchToggle(
                     key: const Key('cloudToggle'),
                     value: s.cloudProcessing,
@@ -443,7 +443,7 @@ class SettingsScreen extends ConsumerWidget {
                       icon: Icons.verified_user_outlined,
                       title: l.settingsCryptoSignatures,
                       badge: StitchBadge('PAdES', tone: n > 0 ? StitchBadgeTone.tertiary : StitchBadgeTone.neutral),
-                      subtitle: l.toolCertSignSub,
+                      subtitle: l.settingsCertSignSub,
                       trailing: StitchValue(l.certCount(n)),
                       onTap: () => context.push('/certificates'),
                     );
@@ -914,7 +914,7 @@ class _StorageCleanerRowState extends ConsumerState<_StorageCleanerRow> {
         return StitchRow(
           icon: Icons.cleaning_services_outlined,
           title: l.settingsStorageCleaner,
-          subtitle: size == null ? l.settingsStorageCleanerSub : '${l.settingsStorageSub(formatBytes(size))} · ${l.settingsStorageCleanerSub}',
+          subtitle: size == null ? l.settingsStorageCleanerSub : l.settingsStorageSub(formatBytes(size)), // one line (round 8 #20)
           trailing: roomy ? button : null,
           below: roomy ? null : Align(alignment: AlignmentDirectional.centerStart, child: button),
         );

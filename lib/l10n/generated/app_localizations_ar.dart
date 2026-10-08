@@ -1034,7 +1034,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsCloudProcessing => 'المعالجة السحابية';
 
   @override
-  String get settingsCloudProcessingSub => 'السماح بالذكاء الاصطناعي والتحويل السحابي مع السؤال في كل مرة';
+  String get settingsCloudProcessingSub => 'السؤال قبل كل مهمة سحابية';
 
   @override
   String get settingsCloudNote => 'تتم معالجة المستندات على هذا الجهاز. لا يُرسل أي محتوى إلى خدمة PDF NOVA إلا عندما تبدأ ميزة ذكاء اصطناعي أو تحويل سحابي وتؤكد ذلك.';
@@ -1043,7 +1043,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsAutoPurge => 'حذف الملفات المؤقتة تلقائيًا';
 
   @override
-  String get settingsAutoPurgeSub => 'يحذف ملفات PDF NOVA المؤقتة الأقدم من 24 ساعة عند تشغيل التطبيق أو إعادة فتحه';
+  String get settingsAutoPurgeSub => 'يحذف الملفات المؤقتة بعد 24 ساعة';
 
   @override
   String get settingsStorage => 'المساحة المستخدمة';
@@ -1065,7 +1065,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsSmartCategories => 'الفئات الذكية';
 
   @override
-  String get settingsSmartCategoriesSub => 'اقتراح الفئات على الجهاز من أسماء الملفات ونصوصها';
+  String get settingsSmartCategoriesSub => 'من أسماء الملفات ونصوصها';
 
   @override
   String get settingsAdPrivacy => 'خيارات خصوصية الإعلانات';
@@ -1125,7 +1125,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsNightReading => 'مرشّح القراءة الليلية';
 
   @override
-  String get settingsNightReadingSub => 'يعتّم الصفحات على الشاشة؛ لا تُعدَّل الملفات أبدًا';
+  String get settingsNightReadingSub => 'يعتّم الشاشة دون تعديل الملفات';
 
   @override
   String settingsVersion(String version) {
@@ -2977,7 +2977,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsAvailable => 'متاح';
 
   @override
-  String get settingsAiExplain => 'يعثر البحث المحلي على المقاطع والتواريخ والمبالغ والمهام في مستنداتك على هذا الجهاز. ويضيف الذكاء الاصطناعي السحابي ملخصات مكتوبة وإجابات وترجمة وأدوات دراسة.';
+  String get settingsAiExplain => 'ملخصات وإجابات وترجمة';
 
   @override
   String get topUpgrade => 'ترقية';
@@ -4358,16 +4358,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsAppLock => 'القفل البيومتري';
 
   @override
-  String get settingsAppLockSub => 'المصادقة بالبصمة أو الوجه عند فتح PDF NOVA أو العودة إليه بعد 30 ثانية من الغياب. يعمل قفل الشاشة كبديل.';
+  String get settingsAppLockSub => 'الفتح بالبصمة أو الوجه';
 
   @override
-  String get settingsAppLockCredential => 'لا توجد بصمة أو وجه مسجّل: سيطلب PDF NOVA قفل الشاشة (الرمز أو النقش أو كلمة المرور).';
+  String get settingsAppLockCredential => 'الفتح بقفل الشاشة';
 
   @override
-  String get settingsAppLockNotEnrolled => 'أعدّ بصمة أو وجهًا أو قفلًا للشاشة في إعدادات Android لاستعمال هذا الخيار.';
+  String get settingsAppLockNotEnrolled => 'اضبط قفل الشاشة أولًا';
 
   @override
-  String get settingsAppLockUnavailable => 'لا يحتوي هذا الجهاز على مستشعر بيومتري ولا على قفل للشاشة، لذا لا يمكن قفل PDF NOVA.';
+  String get settingsAppLockUnavailable => 'غير متاح على هذا الجهاز';
 
   @override
   String get appLockReason => 'فتح قفل PDF NOVA';
@@ -4451,7 +4451,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsStorageCleaner => 'منظّف التخزين';
 
   @override
-  String get settingsStorageCleanerSub => 'ذاكرة التخزين المؤقت والملفات المؤقتة وملفات عمل التعرّف الضوئي. لا تُحذف مستنداتك وملفاتك المصدّرة أبدًا.';
+  String get settingsStorageCleanerSub => 'الملفات المؤقتة وذاكرة التخزين';
 
   @override
   String settingsCleanSize(String size) {
@@ -4474,10 +4474,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsAutoRectify => 'التقويم والمنظور التلقائي';
 
   @override
-  String get settingsAutoRectifySub => 'اكتشاف حواف الصفحة وتقويم المنظور وقص كل مسح. عند الإيقاف: تُحفظ الصورة كاملة (يبقى اكتشاف الحواف متاحًا في شاشة القص).';
+  String get settingsAutoRectifySub => 'كشف الحواف والتقويم والقص';
 
   @override
-  String get settingsScanQualitySub => 'الإعدادات الأعلى تعطي مسوحات أوضح وأكبر حجمًا وتستهلك ذاكرة أكثر أثناء المسح.';
+  String get settingsScanQualitySub => 'أوضح لكن تستهلك ذاكرة أكثر';
 
   @override
   String get scanQualityFast => 'سريع (120 نقطة/بوصة)';
@@ -4486,8 +4486,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsOfflineMode => 'وضع عدم الاتصال';
 
   @override
-  String get settingsOfflineModeSub =>
-      'معالجة الأدوات المدعومة محليًا على هذا الجهاز. تُعطَّل الأدوات التي تحتاج إلى خدمة سحابية (إجابات الذكاء الاصطناعي، الترجمة، أدوات الدراسة، تحويل Office السحابي).';
+  String get settingsOfflineModeSub => 'كل المعالجة على هذا الجهاز';
 
   @override
   String get offlineModeBlocked => 'وضع عدم الاتصال مفعّل. تحتاج هذه الأداة إلى خدمة سحابية، لذا لا يمكن تشغيلها ما دامت المعالجة على هذا الجهاز.';
@@ -6694,7 +6693,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsPageLetter => 'US Letter (8.5×11 بوصة)';
 
   @override
-  String get settingsOcrLanguageSub => 'اللغة التي يقرؤها التعرف الضوئي وملفات PDF القابلة للبحث';
+  String get settingsOcrLanguageSub => 'لغة التعرف الضوئي والبحث';
 
   @override
   String get settingsCompressionSub => 'المستوى الافتراضي لأداة الضغط';
@@ -11186,7 +11185,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsQuickBar => 'إشعار الإجراءات السريعة';
 
   @override
-  String get settingsQuickBarSub => 'امسح أو عدّل أو وقّع أو اسأل الذكاء الاصطناعي من إشعاراتك';
+  String get settingsQuickBarSub => 'مسح وتعديل وتوقيع وسؤال الذكاء الاصطناعي';
 
   @override
   String get quickBarDenied => 'اسمح بإشعارات PDF NOVA لعرض الإجراءات السريعة.';
@@ -11273,4 +11272,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get letterheadMyDesignSub => 'تصميم محفوظ في تصاميمي، يوضع خلف كل صفحة';
+
+  @override
+  String get settingsCloudOffInOffline => 'متوقف في وضع عدم الاتصال';
+
+  @override
+  String get settingsCertSignSub => 'شهاداتك ‎.p12 / .pfx';
 }

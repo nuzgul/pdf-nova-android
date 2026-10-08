@@ -2446,5 +2446,22 @@
  "myDesignsNameHint": "اسم التصميم",
  "myDesignsDeleteTitle": "حذف هذا التصميم؟",
  "myDesignsDeleteBody": "ستتم إزالة «{name}» من تصاميمي. لن تتأثر المستندات التي أنشأتها به.",
- "letterheadMyDesignSub": "تصميم محفوظ في تصاميمي، يوضع خلف كل صفحة"
+ "letterheadMyDesignSub": "تصميم محفوظ في تصاميمي، يوضع خلف كل صفحة",
+ "settingsQuickBarSub": "مسح وتعديل وتوقيع وسؤال الذكاء الاصطناعي",
+ "settingsOfflineModeSub": "كل المعالجة على هذا الجهاز",
+ "settingsCloudProcessingSub": "السؤال قبل كل مهمة سحابية",
+ "settingsCloudOffInOffline": "متوقف في وضع عدم الاتصال",
+ "settingsScanQualitySub": "أوضح لكن تستهلك ذاكرة أكثر",
+ "settingsAutoRectifySub": "كشف الحواف والتقويم والقص",
+ "settingsOcrLanguageSub": "لغة التعرف الضوئي والبحث",
+ "settingsNightReadingSub": "يعتّم الشاشة دون تعديل الملفات",
+ "settingsStorageCleanerSub": "الملفات المؤقتة وذاكرة التخزين",
+ "settingsAutoPurgeSub": "يحذف الملفات المؤقتة بعد 24 ساعة",
+ "settingsAiExplain": "ملخصات وإجابات وترجمة",
+ "settingsAppLockSub": "الفتح بالبصمة أو الوجه",
+ "settingsAppLockCredential": "الفتح بقفل الشاشة",
+ "settingsAppLockNotEnrolled": "اضبط قفل الشاشة أولًا",
+ "settingsAppLockUnavailable": "غير متاح على هذا الجهاز",
+ "settingsSmartCategoriesSub": "من أسماء الملفات ونصوصها",
+ "settingsCertSignSub": "شهاداتك ‎.p12 / .pfx"
 }

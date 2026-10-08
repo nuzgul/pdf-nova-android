@@ -2446,5 +2446,22 @@
  "myDesignsNameHint": "Nome del design",
  "myDesignsDeleteTitle": "Eliminare questo design?",
  "myDesignsDeleteBody": "«{name}» verrà rimosso da I miei design. I documenti già creati con esso non cambiano.",
- "letterheadMyDesignSub": "Un design salvato in I miei design, posto dietro ogni pagina"
+ "letterheadMyDesignSub": "Un design salvato in I miei design, posto dietro ogni pagina",
+ "settingsQuickBarSub": "Scansiona, modifica, firma, chiedi all’IA",
+ "settingsOfflineModeSub": "Elabora tutto su questo dispositivo",
+ "settingsCloudProcessingSub": "Chiedi prima di ogni attività cloud",
+ "settingsCloudOffInOffline": "Disattivato in modalità offline",
+ "settingsScanQualitySub": "Più nitide, ma più memoria",
+ "settingsAutoRectifySub": "Bordi, prospettiva e ritaglio",
+ "settingsNightReadingSub": "Scurisce lo schermo, non i file",
+ "settingsVaultSyncSub": "Sincronizzazione cifrata end-to-end",
+ "settingsStorageCleanerSub": "Cache e file temporanei",
+ "settingsAutoPurgeSub": "Elimina i temporanei dopo 24 ore",
+ "settingsAiExplain": "Riassunti, risposte e traduzione",
+ "settingsAppLockSub": "Sblocco con impronta o volto",
+ "settingsAppLockCredential": "Con il blocco schermo",
+ "settingsAppLockNotEnrolled": "Imposta prima un blocco schermo",
+ "settingsAppLockUnavailable": "Non disponibile sul dispositivo",
+ "settingsSmartCategoriesSub": "Da nomi dei file e testo",
+ "settingsCertSignSub": "I tuoi certificati .p12 / .pfx"
 }

@@ -67,43 +67,6 @@ extension _AnnotateLayout on _EditorWorkspaceState {
     });
   }
 
-  Future<void> _customColor(int current, ValueChanged<int> onPick) async {
-    final l = context.l10n;
-    final v = await showPdfNovaSheet<int>(
-      context,
-      builder: (ctx) => PdfNovaSheetBody(
-        icon: Icons.colorize_outlined,
-        title: l.designColor,
-        child: Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            for (final col in {..._markupColors, ...editorPalette})
-              Semantics(
-                button: true,
-                selected: col == current,
-                label: annotateColorName(l, col),
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: () => Navigator.pop(ctx, col),
-                  child: Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: Color(col),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: col == current ? ctx.pc.brandStrong : ctx.pc.border, width: col == current ? 3 : 1),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-    if (v != null && mounted) onPick(v);
-  }
-
   Widget _annotateScaffold(BuildContext context, Document doc, String? password, PdfDocument pdf) {
     final l = context.l10n;
     final c = context.pc;
@@ -148,7 +111,11 @@ extension _AnnotateLayout on _EditorWorkspaceState {
       ],
     );
 
-    // Colour circles of the active tool (or the selected mark) + the custom picker.
+    void more(int current, ValueChanged<int> pick, List<int> palette) => pickMoreColor(context, current, palette).then((v) {
+      if (v != null && mounted) pick(v);
+    });
+
+    // Colour circles of the active tool (or the selected mark) + "More colours".
     Widget colors(int current, ValueChanged<int> pick, {required bool pastel}) {
       final palette = pastel ? _markupColors : _inkColors;
       return Row(
@@ -165,19 +132,19 @@ extension _AnnotateLayout on _EditorWorkspaceState {
                 onTap: () => pick(col),
                 radius: 24,
                 child: SizedBox.square(
-                  dimension: 44,
+                  dimension: 48, // round 8 #11: 28 dp dots in 48 dp targets, like every colour row
                   child: Center(
                     child: AnimatedContainer(
                       duration: PMotion.fast,
-                      width: 36,
-                      height: 36,
+                      width: 28,
+                      height: 28,
                       decoration: BoxDecoration(
                         color: Color(col),
                         shape: BoxShape.circle,
                         boxShadow: PShadow.card(c),
                         border: col == current ? Border.all(color: c.brandStrong, width: 2.5) : null,
                       ),
-                      child: col == current ? Icon(Icons.check_rounded, size: 18, color: Color(col).computeLuminance() < .4 ? Colors.white : const Color(0xFF1E293B)) : null,
+                      child: col == current ? Icon(Icons.check_rounded, size: 16, color: Color(col).computeLuminance() < .4 ? Colors.white : const Color(0xFF1E293B)) : null,
                     ),
                   ),
                 ),
@@ -188,22 +155,22 @@ extension _AnnotateLayout on _EditorWorkspaceState {
             selected: !palette.contains(current),
             label: l.annCustomColor,
             excludeSemantics: true,
-            onTap: () => _customColor(current, pick),
+            onTap: () => more(current, pick, palette),
             child: InkResponse(
-              onTap: () => _customColor(current, pick),
+              onTap: () => more(current, pick, palette),
               radius: 24,
               child: SizedBox.square(
-                dimension: 44,
+                dimension: 48,
                 child: Center(
                   child: Container(
-                    width: 36,
-                    height: 36,
+                    width: 28,
+                    height: 28,
                     decoration: BoxDecoration(
                       color: palette.contains(current) ? c.surfaceContainer : Color(current),
                       shape: BoxShape.circle,
                       border: palette.contains(current) ? null : Border.all(color: c.brandStrong, width: 2.5),
                     ),
-                    child: Icon(Icons.colorize_outlined, size: 18, color: palette.contains(current) || Color(current).computeLuminance() > .4 ? c.textPrimary : Colors.white),
+                    child: Icon(Icons.colorize_outlined, size: 16, color: palette.contains(current) || Color(current).computeLuminance() > .4 ? c.textPrimary : Colors.white),
                   ),
                 ),
               ),

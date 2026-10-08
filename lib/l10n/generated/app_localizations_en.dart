@@ -1026,7 +1026,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsCloudProcessing => 'Cloud processing';
 
   @override
-  String get settingsCloudProcessingSub => 'Allow AI and cloud conversion after asking each time';
+  String get settingsCloudProcessingSub => 'Ask before each AI or cloud task';
 
   @override
   String get settingsCloudNote => 'Documents are processed on this device. Content is only sent to the PDF NOVA service when you start an AI or cloud conversion feature and confirm.';
@@ -1035,7 +1035,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAutoPurge => 'Auto-purge temporary files';
 
   @override
-  String get settingsAutoPurgeSub => 'Removes PDF NOVA\'s temporary files older than 24 hours when the app starts or reopens';
+  String get settingsAutoPurgeSub => 'Clears temporary files after 24 hours';
 
   @override
   String get settingsStorage => 'Storage footprint';
@@ -1057,7 +1057,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSmartCategories => 'Smart categories';
 
   @override
-  String get settingsSmartCategoriesSub => 'Suggest categories on-device from file names and text';
+  String get settingsSmartCategoriesSub => 'From file names and text';
 
   @override
   String get settingsAdPrivacy => 'Ad privacy choices';
@@ -2933,7 +2933,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAvailable => 'Available';
 
   @override
-  String get settingsAiExplain => 'Local search finds passages, dates, amounts and tasks in your documents on this device. Cloud AI adds written summaries, answers, translation and study tools.';
+  String get settingsAiExplain => 'Summaries, answers and translation';
 
   @override
   String get topUpgrade => 'UPGRADE';
@@ -4292,16 +4292,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAppLock => 'Biometric app lock';
 
   @override
-  String get settingsAppLockSub => 'Fingerprint or face authentication when PDF NOVA opens or comes back after 30 seconds away. Your screen lock works as a fallback.';
+  String get settingsAppLockSub => 'Unlock with fingerprint or face';
 
   @override
-  String get settingsAppLockCredential => 'No fingerprint or face is set up: PDF NOVA will ask for your screen lock (PIN, pattern or password).';
+  String get settingsAppLockCredential => 'Unlocks with your screen lock';
 
   @override
-  String get settingsAppLockNotEnrolled => 'Set up a fingerprint, face or screen lock in Android settings to use this.';
+  String get settingsAppLockNotEnrolled => 'Set up a screen lock first';
 
   @override
-  String get settingsAppLockUnavailable => 'This device has no biometric sensor and no screen lock, so PDF NOVA can\'t be locked.';
+  String get settingsAppLockUnavailable => 'Not available on this device';
 
   @override
   String get appLockReason => 'Unlock PDF NOVA';
@@ -4385,7 +4385,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsStorageCleaner => 'Storage cleaner';
 
   @override
-  String get settingsStorageCleanerSub => 'Cache, temporary and OCR working files. Your documents and exports are never removed.';
+  String get settingsStorageCleanerSub => 'Cache and temporary files';
 
   @override
   String settingsCleanSize(String size) {
@@ -4408,10 +4408,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAutoRectify => 'Auto-rectify & perspective';
 
   @override
-  String get settingsAutoRectifySub => 'Find the page edges, straighten the perspective and crop each scan. Off: keep the whole photo (Detect edges stays available on the crop screen).';
+  String get settingsAutoRectifySub => 'Find edges, straighten and crop';
 
   @override
-  String get settingsScanQualitySub => 'Higher presets give sharper, larger scans and use more memory while scanning.';
+  String get settingsScanQualitySub => 'Sharper scans use more memory';
 
   @override
   String get scanQualityFast => 'Fast (120 DPI)';
@@ -4420,8 +4420,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsOfflineMode => 'Offline mode';
 
   @override
-  String get settingsOfflineModeSub =>
-      'Process supported tools locally on this device. Tools that need a cloud service (AI answers, translation, study tools, cloud Office conversion) are turned off.';
+  String get settingsOfflineModeSub => 'Keep all processing on this device';
 
   @override
   String get offlineModeBlocked => 'Offline mode is on. This tool needs a cloud service, so it can\'t run while processing stays on this device.';
@@ -11011,4 +11010,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get letterheadMyDesignSub => 'A design saved in My designs, placed behind every page';
+
+  @override
+  String get settingsCloudOffInOffline => 'Off while Offline mode is on';
+
+  @override
+  String get settingsCertSignSub => 'Your .p12 / .pfx certificates';
 }

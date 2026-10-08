@@ -1243,42 +1243,115 @@ class EditorPageBar extends StatelessWidget {
   }
 }
 
-/// Compact colour row (owner, round 8 #11): small dots, each inside a 48 dp tap area (#69), named for screen readers.
-Widget colorSwatches(BuildContext context, int selected, ValueChanged<int> onPick, {List<int> palette = editorPalette, double dot = 28}) {
-  final c = context.pc;
-  final pad = dot < 48 ? (48 - dot) / 2 : 0.0;
-  return SizedBox(
-    height: dot + 2 * pad,
-    child: PdfNovaScrollCue(
-      child: ListView(
-        scrollDirection: Axis.horizontal,
+/// The "More colours" sheet of every colour row: [palette] plus the other named colours of the app (ink, markup,
+/// white), as the same small dots in 48 dp targets. The picked colour, or null when dismissed.
+Future<int?> pickMoreColor(BuildContext context, int current, List<int> palette) {
+  final l = context.l10n;
+  return showPdfNovaSheet<int>(
+    context,
+    builder: (ctx) => PdfNovaSheetBody(
+      icon: Icons.colorize_outlined,
+      title: l.annCustomColor,
+      child: Wrap(
         children: [
-          for (final col in palette)
+          for (final col in {...palette, ..._inkColors, ..._markupColors, ...editorPalette})
             Semantics(
               button: true,
-              selected: col == selected,
-              label: annotateColorName(context.l10n, col),
+              selected: col == current,
+              label: annotateColorName(l, col),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: () => onPick(col),
+                onTap: () => Navigator.pop(ctx, col),
                 child: Padding(
-                  padding: EdgeInsets.all(pad),
-                  child: AnimatedContainer(
-                    duration: PMotion.fast,
-                    width: dot,
-                    height: dot,
+                  padding: const EdgeInsets.all(10),
+                  child: Container(
+                    width: 28,
+                    height: 28,
                     decoration: BoxDecoration(
                       color: Color(col),
                       shape: BoxShape.circle,
-                      border: Border.all(color: col == selected ? c.brand : c.divider, width: col == selected ? 2 : 1),
+                      border: Border.all(color: col == current ? ctx.pc.brand : ctx.pc.divider, width: col == current ? 2 : 1),
                     ),
-                    child: col == selected ? Icon(Icons.check_rounded, size: dot * .6, color: col == 0xFFFFFFFF || col == 0xFFFDE047 ? Colors.black : Colors.white) : null,
                   ),
                 ),
               ),
             ),
         ],
       ),
+    ),
+  );
+}
+
+/// Compact colour row (owner, round 8 #11): small dots, each inside a 48 dp tap area (#69), named for screen readers,
+/// ending with "More colours" ([pickMoreColor]), which shows the colour in use when it is not one of the row's.
+Widget colorSwatches(BuildContext context, int selected, ValueChanged<int> onPick, {List<int> palette = editorPalette, double dot = 28}) {
+  final c = context.pc;
+  final pad = dot < 48 ? (48 - dot) / 2 : 0.0;
+  final other = !palette.contains(selected);
+  return SizedBox(
+    height: dot + 2 * pad,
+    child: Row(
+      children: [
+        // The dots scroll when they don't fit; "More colours" right after them stays in view.
+        Flexible(
+          child: PdfNovaScrollCue(
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              shrinkWrap: true,
+              children: [
+                for (final col in palette)
+                  Semantics(
+                    button: true,
+                    selected: col == selected,
+                    label: annotateColorName(context.l10n, col),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => onPick(col),
+                      child: Padding(
+                        padding: EdgeInsets.all(pad),
+                        child: AnimatedContainer(
+                          duration: PMotion.fast,
+                          width: dot,
+                          height: dot,
+                          decoration: BoxDecoration(
+                            color: Color(col),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: col == selected ? c.brand : c.divider, width: col == selected ? 2 : 1),
+                          ),
+                          child: col == selected ? Icon(Icons.check_rounded, size: dot * .6, color: col == 0xFFFFFFFF || col == 0xFFFDE047 ? Colors.black : Colors.white) : null,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        Semantics(
+          button: true,
+          selected: other,
+          label: context.l10n.annCustomColor,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => pickMoreColor(context, selected, palette).then((v) {
+              if (v != null) onPick(v);
+            }),
+            child: Padding(
+              padding: EdgeInsets.all(pad),
+              child: Container(
+                width: dot,
+                height: dot,
+                decoration: BoxDecoration(
+                  color: other ? Color(selected) : c.surfaceContainer,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: other ? c.brand : c.divider, width: other ? 2 : 1),
+                ),
+                child: Icon(Icons.colorize_outlined, size: dot * .55, color: !other || Color(selected).computeLuminance() > .4 ? c.textPrimary : Colors.white),
+              ),
+            ),
+          ),
+        ),
+      ],
     ),
   );
 }

@@ -110,17 +110,20 @@ void main() {
 
   testWidgets('#20 Settings: every row is a title, its state and at most one line of description', (t) async {
     await loadRealFonts();
-    await pumpScreen(t, const SettingsScreen(), size: const Size(412, 9000));
-    await _idle(t, rounds: 10);
-    final rows = t.widgetList<StitchRow>(find.byType(StitchRow)).where((r) => r.subtitle != null).toList();
-    expect(rows, isNotEmpty);
     final long = <String>[];
-    for (final r in rows) {
-      final text = find.descendant(of: find.byWidget(r), matching: find.text(r.subtitle!));
-      if (text.evaluate().isNotEmpty && _lines(t, text) > 1) long.add('${r.title}: "${r.subtitle}" (${_lines(t, text)} lines)');
+    // Every language the app ships: a translation is a description too.
+    for (final loc in const ['en', 'fr', 'ar', 'es', 'de', 'it']) {
+      await pumpScreen(t, const SettingsScreen(), size: const Size(412, 9000), locale: Locale(loc));
+      await _idle(t, rounds: 10);
+      final rows = t.widgetList<StitchRow>(find.byType(StitchRow)).where((r) => r.subtitle != null).toList();
+      expect(rows, isNotEmpty);
+      for (final r in rows) {
+        final text = find.descendant(of: find.byWidget(r), matching: find.text(r.subtitle!));
+        if (text.evaluate().isNotEmpty && _lines(t, text) > 1) long.add('$loc ${r.title}: "${r.subtitle}" (${_lines(t, text)} lines)');
+      }
+      await closeScreen(t);
     }
     expect(long, isEmpty, reason: 'descriptions longer than one line at 412 dp:\n${long.join('\n')}');
-    await closeScreen(t);
   });
 
   testWidgets('#46 Sign: the image-signature note is one small centred line; the full sentence is in its tooltip', (t) async {
@@ -191,7 +194,8 @@ void main() {
 
   testWidgets('#11 Edit PDF colour row: 28 dp dots in 48 dp targets, and a More colors entry', (t) async {
     final semantics = t.ensureSemantics();
-    await pumpScreen(t, Scaffold(body: Builder(builder: (context) => Center(child: colorSwatches(context, editorPalette.first, (_) {})))), size: _phone);
+    int? picked;
+    await pumpScreen(t, Scaffold(body: Builder(builder: (context) => Center(child: colorSwatches(context, editorPalette.first, (v) => picked = v)))), size: _phone);
     final dots = find.byWidgetPredicate((w) => w is AnimatedContainer && w.decoration is BoxDecoration && (w.decoration! as BoxDecoration).shape == BoxShape.circle);
     expect(dots, findsNWidgets(editorPalette.length));
     for (final d in dots.evaluate()) {
@@ -202,7 +206,17 @@ void main() {
       final s = t.getSize(find.bySemanticsLabel(name));
       expect(s.width >= 48 && s.height >= 48, isTrue, reason: '$name: 48 dp target ($s)');
     }
-    expect(find.bySemanticsLabel(RegExp(r'^(More colou?rs|Custom colou?r)$')), findsOneWidget, reason: 'the compact palette ends with a "More colors" entry (spec #11)');
+    final more = find.bySemanticsLabel(RegExp(r'^(More colou?rs|Custom colou?r)$'));
+    expect(more, findsOneWidget, reason: 'the compact palette ends with a "More colors" entry (spec #11)');
+    final m = t.getSize(more);
+    expect(m.width >= 48 && m.height >= 48, isTrue, reason: 'More colors: 48 dp target ($m)');
+    // It works: a colour that is not in the row is picked from it.
+    await t.tap(more);
+    await t.pumpAndSettle();
+    expect(editorPalette, isNot(contains(0xFF86EFAC)));
+    await t.tap(find.bySemanticsLabel('Mint green'));
+    await t.pumpAndSettle();
+    expect(picked, 0xFF86EFAC);
     semantics.dispose();
     await closeScreen(t);
   });

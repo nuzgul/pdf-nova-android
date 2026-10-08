@@ -5955,5 +5955,19 @@
    }
   }
  },
- "letterheadMyDesignSub": "A design saved in My designs, placed behind every page"
+ "letterheadMyDesignSub": "A design saved in My designs, placed behind every page",
+ "settingsOfflineModeSub": "Keep all processing on this device",
+ "settingsCloudProcessingSub": "Ask before each AI or cloud task",
+ "settingsCloudOffInOffline": "Off while Offline mode is on",
+ "settingsScanQualitySub": "Sharper scans use more memory",
+ "settingsAutoRectifySub": "Find edges, straighten and crop",
+ "settingsStorageCleanerSub": "Cache and temporary files",
+ "settingsAutoPurgeSub": "Clears temporary files after 24 hours",
+ "settingsAiExplain": "Summaries, answers and translation",
+ "settingsAppLockSub": "Unlock with fingerprint or face",
+ "settingsAppLockCredential": "Unlocks with your screen lock",
+ "settingsAppLockNotEnrolled": "Set up a screen lock first",
+ "settingsAppLockUnavailable": "Not available on this device",
+ "settingsSmartCategoriesSub": "From file names and text",
+ "settingsCertSignSub": "Your .p12 / .pfx certificates"
 }

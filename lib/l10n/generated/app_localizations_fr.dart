@@ -1026,7 +1026,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsCloudProcessing => 'Traitement cloud';
 
   @override
-  String get settingsCloudProcessingSub => 'Autoriser l’IA et la conversion cloud, avec confirmation à chaque fois';
+  String get settingsCloudProcessingSub => 'Confirmer chaque tâche IA ou cloud';
 
   @override
   String get settingsCloudNote =>
@@ -1036,7 +1036,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsAutoPurge => 'Purger les fichiers temporaires';
 
   @override
-  String get settingsAutoPurgeSub => 'Supprime les fichiers temporaires de PDF NOVA de plus de 24 heures au démarrage ou à la réouverture';
+  String get settingsAutoPurgeSub => 'Efface les temporaires après 24 h';
 
   @override
   String get settingsStorage => 'Espace occupé';
@@ -1058,7 +1058,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsSmartCategories => 'Catégories intelligentes';
 
   @override
-  String get settingsSmartCategoriesSub => 'Suggérer des catégories sur l’appareil à partir des noms et du texte';
+  String get settingsSmartCategoriesSub => 'D’après les noms et le texte';
 
   @override
   String get settingsAdPrivacy => 'Choix de confidentialité publicitaire';
@@ -1118,7 +1118,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsNightReading => 'Filtre de lecture nocturne';
 
   @override
-  String get settingsNightReadingSub => 'Assombrit les pages à l’écran ; les fichiers ne sont jamais modifiés';
+  String get settingsNightReadingSub => 'Assombrit l’écran, pas les fichiers';
 
   @override
   String settingsVersion(String version) {
@@ -2939,8 +2939,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsAvailable => 'Disponible';
 
   @override
-  String get settingsAiExplain =>
-      'La recherche locale trouve les passages, dates, montants et tâches de vos documents sur cet appareil. L’IA cloud ajoute des résumés rédigés, des réponses, la traduction et les outils d’étude.';
+  String get settingsAiExplain => 'Résumés, réponses et traduction';
 
   @override
   String get topUpgrade => 'PREMIUM';
@@ -4314,17 +4313,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsAppLock => 'Verrouillage biométrique';
 
   @override
-  String get settingsAppLockSub =>
-      'Authentification par empreinte ou visage à l\'ouverture de PDF NOVA ou au retour après 30 secondes d\'absence. Le verrouillage de l\'écran sert de solution de secours.';
+  String get settingsAppLockSub => 'Empreinte ou visage pour ouvrir';
 
   @override
-  String get settingsAppLockCredential => 'Aucune empreinte ni visage enregistré : PDF NOVA demandera le verrouillage de l\'écran (code, schéma ou mot de passe).';
+  String get settingsAppLockCredential => 'Avec le verrouillage de l’écran';
 
   @override
-  String get settingsAppLockNotEnrolled => 'Configurez une empreinte, un visage ou un verrouillage de l\'écran dans les paramètres Android pour l\'utiliser.';
+  String get settingsAppLockNotEnrolled => 'Configurez d’abord un verrouillage';
 
   @override
-  String get settingsAppLockUnavailable => 'Cet appareil n\'a ni capteur biométrique ni verrouillage de l\'écran : PDF NOVA ne peut pas être verrouillé.';
+  String get settingsAppLockUnavailable => 'Indisponible sur cet appareil';
 
   @override
   String get appLockReason => 'Déverrouiller PDF NOVA';
@@ -4402,13 +4400,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsVaultSync => 'PDF NOVA Vault Sync';
 
   @override
-  String get settingsVaultSyncSub => 'Synchronisation chiffrée de bout en bout entre vos appareils';
+  String get settingsVaultSyncSub => 'Synchro chiffrée de bout en bout';
 
   @override
   String get settingsStorageCleaner => 'Nettoyage du stockage';
 
   @override
-  String get settingsStorageCleanerSub => 'Cache, fichiers temporaires et fichiers de travail OCR. Vos documents et exports ne sont jamais supprimés.';
+  String get settingsStorageCleanerSub => 'Cache et fichiers temporaires';
 
   @override
   String settingsCleanSize(String size) {
@@ -4431,11 +4429,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsAutoRectify => 'Redressement et perspective auto';
 
   @override
-  String get settingsAutoRectifySub =>
-      'Détecte les bords de la page, corrige la perspective et recadre chaque scan. Désactivé : la photo entière est conservée (Détecter les bords reste disponible à l\'écran de recadrage).';
+  String get settingsAutoRectifySub => 'Bords, perspective et recadrage';
 
   @override
-  String get settingsScanQualitySub => 'Les préréglages élevés donnent des scans plus nets et plus lourds, et utilisent plus de mémoire pendant la numérisation.';
+  String get settingsScanQualitySub => 'Plus net, mais plus de mémoire';
 
   @override
   String get scanQualityFast => 'Rapide (120 DPI)';
@@ -4444,8 +4441,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsOfflineMode => 'Mode hors ligne';
 
   @override
-  String get settingsOfflineModeSub =>
-      'Traite les outils compatibles localement sur cet appareil. Les outils qui nécessitent un service cloud (réponses IA, traduction, outils d\'étude, conversion Office dans le cloud) sont désactivés.';
+  String get settingsOfflineModeSub => 'Tout traiter sur cet appareil';
 
   @override
   String get offlineModeBlocked => 'Le mode hors ligne est activé. Cet outil nécessite un service cloud et ne peut donc pas fonctionner tant que le traitement reste sur cet appareil.';
@@ -6461,7 +6457,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsPageFormat => 'Format de page par défaut';
 
   @override
-  String get settingsPageFormatSub => 'Taille des nouveaux PDF créés à partir de texte et d’images';
+  String get settingsPageFormatSub => 'Taille des PDF créés à partir de texte';
 
   @override
   String get settingsPageA4 => 'ISO A4 (210×297 mm)';
@@ -10984,7 +10980,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsQuickBar => 'Notification d’actions rapides';
 
   @override
-  String get settingsQuickBarSub => 'Scanner, modifier, signer ou demander à l’IA depuis vos notifications';
+  String get settingsQuickBarSub => 'Scanner, modifier, signer, demander à l’IA';
 
   @override
   String get quickBarDenied => 'Autorisez les notifications de PDF NOVA pour afficher les actions rapides.';
@@ -11072,4 +11068,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get letterheadMyDesignSub => 'Un design enregistré dans Mes designs, placé derrière chaque page';
+
+  @override
+  String get settingsCloudOffInOffline => 'Désactivé en mode hors ligne';
+
+  @override
+  String get settingsCertSignSub => 'Vos certificats .p12 / .pfx';
 }

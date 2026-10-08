@@ -2067,7 +2067,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsCloudProcessingSub.
   ///
   /// In en, this message translates to:
-  /// **'Allow AI and cloud conversion after asking each time'**
+  /// **'Ask before each AI or cloud task'**
   String get settingsCloudProcessingSub;
 
   /// No description provided for @settingsCloudNote.
@@ -2085,7 +2085,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAutoPurgeSub.
   ///
   /// In en, this message translates to:
-  /// **'Removes PDF NOVA\'s temporary files older than 24 hours when the app starts or reopens'**
+  /// **'Clears temporary files after 24 hours'**
   String get settingsAutoPurgeSub;
 
   /// No description provided for @settingsStorage.
@@ -2121,7 +2121,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSmartCategoriesSub.
   ///
   /// In en, this message translates to:
-  /// **'Suggest categories on-device from file names and text'**
+  /// **'From file names and text'**
   String get settingsSmartCategoriesSub;
 
   /// No description provided for @settingsAdPrivacy.
@@ -5643,7 +5643,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAiExplain.
   ///
   /// In en, this message translates to:
-  /// **'Local search finds passages, dates, amounts and tasks in your documents on this device. Cloud AI adds written summaries, answers, translation and study tools.'**
+  /// **'Summaries, answers and translation'**
   String get settingsAiExplain;
 
   /// No description provided for @topUpgrade.
@@ -7761,25 +7761,25 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAppLockSub.
   ///
   /// In en, this message translates to:
-  /// **'Fingerprint or face authentication when PDF NOVA opens or comes back after 30 seconds away. Your screen lock works as a fallback.'**
+  /// **'Unlock with fingerprint or face'**
   String get settingsAppLockSub;
 
   /// No description provided for @settingsAppLockCredential.
   ///
   /// In en, this message translates to:
-  /// **'No fingerprint or face is set up: PDF NOVA will ask for your screen lock (PIN, pattern or password).'**
+  /// **'Unlocks with your screen lock'**
   String get settingsAppLockCredential;
 
   /// No description provided for @settingsAppLockNotEnrolled.
   ///
   /// In en, this message translates to:
-  /// **'Set up a fingerprint, face or screen lock in Android settings to use this.'**
+  /// **'Set up a screen lock first'**
   String get settingsAppLockNotEnrolled;
 
   /// No description provided for @settingsAppLockUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'This device has no biometric sensor and no screen lock, so PDF NOVA can\'t be locked.'**
+  /// **'Not available on this device'**
   String get settingsAppLockUnavailable;
 
   /// No description provided for @appLockReason.
@@ -7947,7 +7947,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsStorageCleanerSub.
   ///
   /// In en, this message translates to:
-  /// **'Cache, temporary and OCR working files. Your documents and exports are never removed.'**
+  /// **'Cache and temporary files'**
   String get settingsStorageCleanerSub;
 
   /// No description provided for @settingsCleanSize.
@@ -7989,13 +7989,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAutoRectifySub.
   ///
   /// In en, this message translates to:
-  /// **'Find the page edges, straighten the perspective and crop each scan. Off: keep the whole photo (Detect edges stays available on the crop screen).'**
+  /// **'Find edges, straighten and crop'**
   String get settingsAutoRectifySub;
 
   /// No description provided for @settingsScanQualitySub.
   ///
   /// In en, this message translates to:
-  /// **'Higher presets give sharper, larger scans and use more memory while scanning.'**
+  /// **'Sharper scans use more memory'**
   String get settingsScanQualitySub;
 
   /// No description provided for @scanQualityFast.
@@ -8013,7 +8013,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsOfflineModeSub.
   ///
   /// In en, this message translates to:
-  /// **'Process supported tools locally on this device. Tools that need a cloud service (AI answers, translation, study tools, cloud Office conversion) are turned off.'**
+  /// **'Keep all processing on this device'**
   String get settingsOfflineModeSub;
 
   /// No description provided for @offlineModeBlocked.
@@ -20003,6 +20003,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A design saved in My designs, placed behind every page'**
   String get letterheadMyDesignSub;
+
+  /// No description provided for @settingsCloudOffInOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Off while Offline mode is on'**
+  String get settingsCloudOffInOffline;
+
+  /// No description provided for @settingsCertSignSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your .p12 / .pfx certificates'**
+  String get settingsCertSignSub;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

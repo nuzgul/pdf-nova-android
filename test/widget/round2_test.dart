@@ -83,10 +83,14 @@ void main() {
 
   testWidgets('Settings rows: title and value on top, description across the card below; real vault / certificate states', (t) async {
     await pumpScreen(t, const SettingsScreen(), size: const Size(412, 6000));
-    final purge = t.getRect(find.text('Removes PDF NOVA\'s temporary files older than 24 hours when the app starts or reopens'));
+    // Round 8 #20 shortened the description to one line, so its own width says nothing: the room it is laid out in
+    // (the whole card width under the title, not the space beside the switch) is what this checks.
+    final description = find.text('Clears temporary files after 24 hours');
+    final purge = t.getRect(description);
     final title = find.textContaining('Auto-purge temporary'); // may break after the 2nd word at this width
     final row = t.getRect(find.ancestor(of: title, matching: find.byType(StitchRow)));
-    expect(purge.width, greaterThan(row.width * .7), reason: 'description uses almost the whole card width');
+    final room = t.renderObject<RenderBox>(find.descendant(of: description, matching: find.byType(RichText))).constraints.maxWidth;
+    expect(room, greaterThan(row.width * .7), reason: 'description laid out across almost the whole card width');
     expect(purge.top, greaterThan(t.getRect(title).bottom - 1), reason: 'below the title row');
     expect(find.descendant(of: find.byKey(const Key('vaultRow')), matching: find.text('Off')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('certRow')), matching: find.text('Not set up')), findsOneWidget);
