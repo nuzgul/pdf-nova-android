@@ -4,6 +4,11 @@ import 'dart:ui' show Offset, Rect, Size;
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sf;
+// The document-information dictionary: Syncfusion has no public setter for a custom entry (owner, round 9 #7).
+// ignore: implementation_imports
+import 'package:syncfusion_flutter_pdf/src/pdf/implementation/pdf_document/pdf_document_information.dart' show PdfDocumentInformationHelper;
+// ignore: implementation_imports
+import 'package:syncfusion_flutter_pdf/src/pdf/implementation/primitives/pdf_dictionary.dart' show PdfDictionary;
 
 import '../errors/pdf_nova_failure.dart';
 
@@ -66,18 +71,23 @@ Size displayedSpace(sf.PdfPage page, sf.PdfGraphics g) {
     case sf.PdfPageRotateAngle.rotateAngle90:
       g.translateTransform(0, s.height);
       g.rotateTransform(-90);
-      return Size(s.height, s.width);
     case sf.PdfPageRotateAngle.rotateAngle180:
       g.translateTransform(s.width, s.height);
       g.rotateTransform(180);
-      return s;
     case sf.PdfPageRotateAngle.rotateAngle270:
       g.translateTransform(s.width, 0);
       g.rotateTransform(90);
-      return Size(s.height, s.width);
     case sf.PdfPageRotateAngle.rotateAngle0:
-      return s;
+      break;
   }
+  return displayedSize(page);
+}
+
+/// The page's size as displayed (its /Rotate applied), points. Graphics of a layer ([sf.PdfLayer.createGraphics]) come
+/// already turned that way from Syncfusion.
+Size displayedSize(sf.PdfPage page) {
+  final s = page.getClientSize();
+  return page.rotation == sf.PdfPageRotateAngle.rotateAngle90 || page.rotation == sf.PdfPageRotateAngle.rotateAngle270 ? Size(s.height, s.width) : s;
 }
 
 Uint8List _save(sf.PdfDocument d) {
@@ -89,6 +99,13 @@ Uint8List _save(sf.PdfDocument d) {
 }
 
 enum DesignKind { watermark, pageNumbers, stamp }
+
+/// PDF NOVA's own page numbers (owner, round 9 #7): [applyDesign] draws them inside an optional-content layer of this
+/// name — a marked-content sequence PDFium can find and remove again (page_numbering.dart) — and keeps the Page
+/// Numbers tool's settings (JSON) in the document information under [numbersInfoKey], so the tool reopens them for
+/// editing and Apply replaces them instead of drawing a second set on top.
+const numbersLayerName = 'PDF NOVA page numbers';
+const numbersInfoKey = 'PdfNovaPageNumbers';
 
 enum NumberFormatKind { n, pageN, nOfTotal, pageNOfTotal, dashed, roman, custom }
 
@@ -135,7 +152,12 @@ class DesignSpec {
     this.underlay = false,
     this.at,
     this.customPattern = '{n}',
+    this.numberingSettings,
   });
+
+  /// Page numbers: the tool's settings (JSON), stored in the PDF with the numbers so the tool can find and edit them
+  /// later (owner, round 9 #7).
+  final String? numberingSettings;
 
   /// Watermark multiplied into the page (PDF blend mode Multiply): dark text under it stays fully dark.
   final bool underlay;
@@ -202,13 +224,25 @@ Future<Uint8List> applyDesign(Uint8List pdf, Fonts fonts, DesignSpec spec, {Stri
     final doc = _open(pdf, password);
     final total = doc.pages.count;
     final logo = spec.image == null ? null : sf.PdfBitmap(spec.image!);
+    // Page numbers go in PDF NOVA's numbers layer (marked content) with the settings in the document information, so
+    // the tool can find them, take them out (stripNumbering, done by the caller before this) and number anew instead
+    // of drawing over the old numbers. The stale layer entry of the old ones is dropped here (owner, round 9 #7).
+    sf.PdfLayer? layer;
+    if (spec.kind == DesignKind.pageNumbers) {
+      for (var i = doc.layers.count - 1; i >= 0; i--) {
+        if (doc.layers[i].name == numbersLayerName) doc.layers.removeAt(i);
+      }
+      layer = doc.layers.add(name: numbersLayerName);
+      final info = PdfDocumentInformationHelper.getHelper(doc.documentInformation).element;
+      if (spec.numberingSettings != null && info is PdfDictionary) info.setString(numbersInfoKey, spec.numberingSettings);
+    }
     for (var i = 0; i < total; i++) {
       final marks = marksFor(spec, i + 1, total);
       if (marks.isEmpty) continue;
       final page = doc.pages[i];
-      final g = page.graphics;
+      final g = layer?.createGraphics(page) ?? page.graphics;
       g.save();
-      final size = displayedSpace(page, g);
+      final size = layer != null ? displayedSize(page) : displayedSpace(page, g);
       for (final m in marks) {
         final isAr = _arabic.hasMatch(m.text);
         final standard = spec.kind != DesignKind.pageNumbers || isAr || !RegExp(r'^[\x00-\xff—]*$').hasMatch(m.text)
