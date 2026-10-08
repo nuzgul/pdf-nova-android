@@ -830,8 +830,9 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
                           segment: sel is ShapeItem && sel.isSegment ? (sel.a, sel.b) : null,
                           toScreen: (v) => MatrixUtils.transformPoint(viewport.value, pageRect.topLeft + v * k),
                           toDoc: _toPt,
+                          // One resize corner (owner, round 9 #16): pictures keep their proportions there; no
+                          // separate stretch handle (Add Image's crop reshapes a picture).
                           resize: sel.canResize,
-                          stretch: sel.canResize && sel.keepAspect,
                           rotate: sel.canRotate,
                           onDelete: () => _delete(sel),
                           onStart: (h) => _handleStart(sel, h),
@@ -865,7 +866,7 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
   }
 
   /// A recognised line that saving will rewrite (moved, restyled, retyped or deleted).
-  static bool _changed(TextObjectEdit? ed) => ed != null && (ed.text != null || ed.delta != Offset.zero || ed.deleted || !ed.overrides.isEmpty);
+  static bool _changed(TextObjectEdit? ed) => ed?.changed ?? false;
 
   Widget _existingOverlay(ExistingText e, TextObjectEdit? ed, double k, PdfNovaColors c) {
     final r = e.viewRect.shift(ed?.delta ?? Offset.zero);

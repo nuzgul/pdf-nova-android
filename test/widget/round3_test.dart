@@ -118,7 +118,7 @@ void main() {
     expect(shown('Previous page'), isTrue);
   });
 
-  testWidgets('editor: the page chip floats under the canvas and the page takes nearly the full width', (t) async {
+  testWidgets('editor: the page navigation floats on the page sides (no row under it) and the page takes nearly the full width', (t) async {
     late String id;
     await pumpScreen(
       t,
@@ -129,12 +129,15 @@ void main() {
     );
     await _idle(t, rounds: 20, until: find.byType(PageEditCanvas));
     await _idle(t, rounds: 3);
-    expect(find.byKey(const ValueKey('page-navigator')), findsOneWidget);
+    // Round 9 #3 / #4: the old navigator row is gone; ‹ 1 | 2 › float on the page's sides, "1 / 2" in its corner.
+    expect(find.byKey(const ValueKey('page-navigator')), findsNothing);
     expect(find.text('1 / 2'), findsOneWidget);
     final canvas = t.getRect(find.byType(PageEditCanvas));
     expect(canvas.width, greaterThanOrEqualTo(344), reason: '360 wide screen, 6 px each side');
-    expect(t.getRect(find.byKey(const ValueKey('page-navigator-chip'))).top, greaterThanOrEqualTo(canvas.bottom - 1), reason: 'under the page, not over it');
-    await t.tap(find.byTooltip('Next page'));
+    final next = t.getRect(find.byKey(const ValueKey('page-nav-next')));
+    expect(next.top, greaterThan(canvas.top), reason: 'on the page, not under it');
+    expect(next.bottom, lessThan(canvas.bottom));
+    await t.tap(find.byKey(const ValueKey('page-nav-next')));
     await _idle(t, rounds: 3);
     expect(find.text('2 / 2'), findsOneWidget);
     await t.pumpWidget(const SizedBox());

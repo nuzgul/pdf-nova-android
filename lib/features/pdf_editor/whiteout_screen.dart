@@ -14,7 +14,7 @@ import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
 import '../tools/workspace_ui.dart' show PreviewFirstLayout;
 import 'edit_items.dart';
-import 'editor_workspace.dart' show coverPalette;
+import 'editor_workspace.dart' show colorSwatches, coverColorName, coverPalette;
 import 'page_edit_canvas.dart';
 
 enum _MaskStyle { box, strip, freeform }
@@ -291,7 +291,6 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
         password: password,
         builder: (context, pdf) {
           WidgetsBinding.instance.addPostFrameCallback((_) => _checkText(pdf));
-          final page = pdf.pages[_page];
           final masks = _masks;
           final sel = _sel;
           final hidden = _peek ? {for (final m in masks) m.id} : _hidden;
@@ -319,6 +318,12 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
             ),
           );
 
+          // Undo / redo: in the header (the action bar only comes with a mask); floating on the page in full screen.
+          List<Widget> undoRedo() => [
+            PdfNovaIconButton(icon: Icons.undo_rounded, tooltip: l.commonUndo, onPressed: _history.canUndo ? () => setState(_history.undo) : null),
+            PdfNovaIconButton(icon: Icons.redo_rounded, tooltip: l.commonRedo, onPressed: _history.canRedo ? () => setState(_history.redo) : null),
+          ];
+
           // 36 dp circles in 48 dp targets (round 8 #69).
           Widget roundBtn(IconData icon, String tip, VoidCallback? onTap, {Color? color}) => IconButton(
             tooltip: tip,
@@ -327,39 +332,41 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
             icon: Icon(icon, size: 18, color: color ?? c.textSecondary),
           );
 
-          final canvas = Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .5), borderRadius: BorderRadius.circular(16), boxShadow: PShadow.card(c)),
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: page.width / page.height,
-                child: LayoutBuilder(
-                  builder: (context, box) {
-                    _canvasSize = box.biggest;
-                    return Stack(
-                      children: [
-                        Positioned.fill(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(PRadius.card),
-                            child: PageEditCanvas(
-                              doc: pdf,
-                              pageIndex: _page,
-                              history: _history,
-                              onChanged: () => setState(() {}),
-                              tool: tool,
-                              style: style,
-                              selectedId: _selected,
-                              onSelect: (id) => setState(() => _selected = id),
-                              viewport: _viewport,
-                              hidden: hidden,
-                              selectionBar: sel == null || hidden.contains(sel.id) ? null : _selectionBar(sel, pdf),
-                            ),
-                          ),
-                        ),
-                        PositionedDirectional(
-                          end: 8,
-                          bottom: 8,
-                          child: ListenableBuilder(
+          final canvas = LayoutBuilder(
+            builder: (context, box) {
+              _canvasSize = box.biggest;
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: PageEditCanvas(
+                      doc: pdf,
+                      pageIndex: _page,
+                      history: _history,
+                      onChanged: () => setState(() {}),
+                      tool: tool,
+                      style: style,
+                      selectedId: _selected,
+                      onSelect: (id) => setState(() => _selected = id),
+                      viewport: _viewport,
+                      hidden: hidden,
+                      selectionBar: sel == null || hidden.contains(sel.id) ? null : _selectionBar(sel, pdf),
+                    ),
+                  ),
+                  // Full screen hides the header: undo / redo float on the page (owner, round 9 #24).
+                  if (DocumentFocus.activeOf(context))
+                    PositionedDirectional(
+                      start: 6,
+                      bottom: 6,
+                      child: DecoratedBox(
+                        key: const Key('focus-undo'),
+                        decoration: BoxDecoration(color: c.card.withValues(alpha: .92), borderRadius: BorderRadius.circular(PRadius.pill), border: Border.all(color: c.border), boxShadow: PShadow.raised(c)),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: undoRedo()),
+                      ),
+                    ),
+                  PositionedDirectional(
+                    end: 6,
+                    bottom: 6,
+                    child: ListenableBuilder(
                             listenable: _viewport,
                             builder: (context, _) {
                               final s = _viewport.value.getMaxScaleOnAxis();
@@ -388,14 +395,11 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
                                 ),
                               );
                             },
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-            ),
+                    ),
+                  ),
+                ],
+              );
+            },
           );
 
           // Compact icon toolbar (owner, round 8 #12): the name is the tooltip / long press and the screen-reader label.
@@ -414,52 +418,33 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
             ),
           );
 
-          Widget swatch(int? col) {
-            final eyedropper = col == null;
-            final custom = !coverPalette.contains(_cover);
-            final on = eyedropper ? custom : _cover == col;
-            final fill = eyedropper ? (custom ? Color(_cover) : c.brandTint) : Color(col);
-            final dark = fill.computeLuminance() < .4;
-            // Compact like every colour row (owner, round 8 #11): a 28 dp dot in a 48 dp tap area (#69).
-            return Semantics(
-              button: true,
-              selected: on,
-              label: eyedropper ? l.woEyedropper : _colorName(col),
-              excludeSemantics: true,
-              onTap: eyedropper ? (_sampling ? null : () => _sample(pdf)) : () => _setCover(col),
-              child: Tooltip(
-                message: eyedropper ? l.woEyedropper : _colorName(col),
-                child: InkResponse(
-                  onTap: eyedropper ? (_sampling ? null : () => _sample(pdf)) : () => _setCover(col),
-                  radius: 24,
-                  child: SizedBox.square(
-                    dimension: 48,
+          final eyedropper = Semantics(
+            button: true,
+            label: l.woEyedropper,
+            excludeSemantics: true,
+            onTap: _sampling ? null : () => _sample(pdf),
+            child: Tooltip(
+              message: l.woEyedropper,
+              child: GestureDetector(
+                key: const Key('wo-eyedropper'),
+                behavior: HitTestBehavior.opaque,
+                onTap: _sampling ? null : () => _sample(pdf),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12), // a 20 dp dot in a 36 × 44 dp target
+                  child: Container(
+                    width: 20,
+                    height: 20,
+                    decoration: BoxDecoration(color: c.brandTint, shape: BoxShape.circle, border: Border.all(color: c.divider)),
                     child: Center(
-                      child: AnimatedContainer(
-                        duration: PMotion.fast,
-                        width: 28,
-                        height: 28,
-                        decoration: BoxDecoration(
-                          color: fill,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: on ? c.brand : c.divider, width: on ? 2 : 1),
-                        ),
-                        child: Center(
-                          child: _sampling && eyedropper
-                              ? const SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                              : eyedropper
-                              ? Icon(on ? Icons.check_rounded : Icons.colorize_outlined, size: 16, color: custom ? (dark ? Colors.white : Colors.black) : c.brandStrong)
-                              : on
-                              ? Icon(Icons.check_rounded, size: 16, color: dark ? Colors.white : c.brandStrong)
-                              : null,
-                        ),
-                      ),
+                      child: _sampling
+                          ? const SizedBox.square(dimension: 12, child: CircularProgressIndicator(strokeWidth: 2))
+                          : Icon(Icons.colorize_rounded, size: 12, color: c.brandStrong),
                     ),
                   ),
                 ),
               ),
-            );
-          }
+            ),
+          );
 
           final featherNow = switch (sel) {
             final WhiteoutItem w => w.feather,
@@ -475,20 +460,12 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
             title: l.toolWhiteout,
             overline: l.woStudio,
             unsavedChanges: _history.items.isNotEmpty,
+            // Apply slides in with the first mask (owner, round 9 #6 / #34) and needs one that is shown.
+            dirty: _history.items.isNotEmpty,
+            canRun: _history.items.any((i) => !_hidden.contains(i.id)),
+            actions: undoRedo(),
             actionLabel: l.woApply,
             actionIcon: Icons.verified_outlined,
-            canRun: _history.items.any((i) => !_hidden.contains(i.id)),
-            bottomLeading: Container(
-              decoration: BoxDecoration(color: c.containerHigh, borderRadius: BorderRadius.circular(PRadius.button)),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(tooltip: l.commonUndo, icon: const Icon(Icons.undo_rounded), onPressed: _history.canUndo ? () => setState(_history.undo) : null),
-                  SizedBox(height: 20, child: VerticalDivider(width: 1, color: c.border)),
-                  IconButton(tooltip: l.commonRedo, icon: const Icon(Icons.redo_rounded), onPressed: _history.canRedo ? () => setState(_history.redo) : null),
-                ],
-              ),
-            ),
             run: (progress) async {
               progress.indeterminate(l.processingSaving);
               final bytes = await applyEdits(doc.path, [
@@ -497,10 +474,8 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
               ], password: password);
               return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} whiteout.pdf', sourceType: SourceType.edited, bytes: bytes)]);
             },
-            // The page first, navigator floating under it, settings below (owner, round 8 #48 / #3).
+            // The page first with its side navigation and full-screen control, settings below (owner, round 9 #1–5).
             focusable: true,
-            // Apply slides in with the first mask (owner, round 8 #4); once there is history the bar stays for undo / redo.
-            hideActionUntilReady: !_history.canUndo && !_history.canRedo,
             body: PreviewFirstLayout(
               page: _page,
               count: pdf.pages.length,
@@ -512,27 +487,29 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
               preview: canvas,
               settings: [
                 Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(color: c.containerHigh, borderRadius: BorderRadius.circular(PRadius.card), boxShadow: PShadow.card(c)),
+                  key: const ValueKey('wo-warning'),
+                  padding: const EdgeInsets.fromLTRB(4, 2, 8, 2),
+                  decoration: BoxDecoration(color: c.containerHigh, borderRadius: BorderRadius.circular(PRadius.card)),
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Icon(Icons.info_outline_rounded, size: 20, color: c.brandStrong),
+                      Tooltip(
+                        message: l.woLayerBody,
+                        triggerMode: TooltipTriggerMode.tap,
+                        child: Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: Icon(Icons.info_outline_rounded, size: 20, color: c.brandStrong, semanticLabel: l.woLayerBody),
+                        ),
                       ),
-                      const SizedBox(width: 6),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               l.woLayerOnly.toUpperCase(),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600, letterSpacing: .5),
                             ),
-                            const SizedBox(height: 2),
-                            Text(l.woLayerBody, style: PType.bodySm.copyWith(color: c.textSecondary, height: 1.35)),
-                            const SizedBox(height: 4),
                             InkWell(
                               onTap: () => context.push('/redact?doc=${doc.id}'),
                               child: Padding(
@@ -558,50 +535,7 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.sm)),
-                      child: Icon(Icons.picture_as_pdf_outlined, size: 20, color: c.brandStrong),
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  doc.displayName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: PType.titleSm.copyWith(color: c.textPrimary),
-                                ),
-                              ),
-                              if (hasText != null) ...[
-                                const SizedBox(width: 6),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                                  decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(4)),
-                                  child: Text(hasText ? l.woVector : l.woScan, style: PType.labelSm.copyWith(color: c.textSecondary)),
-                                ),
-                              ],
-                            ],
-                          ),
-                          Text(l.commonPageOf(_page + 1, pdf.pages.length), style: PType.bodySm.copyWith(color: c.textSecondary)),
-                        ],
-                      ),
-                    ),
-                    squareBtn(_peek ? Icons.layers_clear_outlined : Icons.layers_outlined, _peek ? l.woShowMasks : l.woHideMasks, () => setState(() => _peek = !_peek), on: _peek),
-                    const SizedBox(width: 4),
-                    squareBtn(Icons.auto_stories_outlined, l.viewerPages, () => _pickPage(pdf)),
-                  ],
-                ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(
@@ -616,17 +550,28 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 4),
                 Row(
                   children: [
                     styleTile(_MaskStyle.box, Icons.crop_square_rounded, l.woBox),
                     styleTile(_MaskStyle.strip, Icons.border_color_outlined, l.woStrip),
                     styleTile(_MaskStyle.freeform, Icons.brush_outlined, l.woFreeform),
+                    const Spacer(),
+                    if (hasText != null)
+                      Container(
+                        margin: const EdgeInsetsDirectional.only(end: 4),
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                        decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(4)),
+                        child: Text(hasText ? l.woVector : l.woScan, style: PType.labelSm.copyWith(color: c.textSecondary)),
+                      ),
+                    squareBtn(_peek ? Icons.layers_clear_outlined : Icons.layers_outlined, _peek ? l.woShowMasks : l.woHideMasks, () => setState(() => _peek = !_peek), on: _peek),
+                    const SizedBox(width: 4),
+                    squareBtn(Icons.auto_stories_outlined, l.viewerPages, () => _pickPage(pdf)),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
                   decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(16), boxShadow: PShadow.card(c)),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -640,11 +585,13 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
                           Text(_colorName(_cover), style: PType.labelSm.copyWith(color: c.brandStrong)),
                         ],
                       ),
-                      const SizedBox(height: 12),
                       Row(
-                        children: [for (final col in coverPalette) swatch(col), swatch(null)],
+                        children: [
+                          Expanded(child: colorSwatches(context, _cover, _setCover, palette: coverPalette, name: (col) => coverColorName(l, col))),
+                          eyedropper,
+                        ],
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 8),
                       Row(
                         children: [
                           Expanded(

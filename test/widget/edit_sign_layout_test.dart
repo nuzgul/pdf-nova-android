@@ -195,7 +195,7 @@ void main() {
   });
 
   for (final (size, vault, draw) in const [(Size(360, 800), 480.0, 300.0), (Size(412, 915), 560.0, 420.0)]) {
-    testWidgets('Sign ${size.width.round()} dp: a slimmer panel makes the page bigger; the navigator still floats over it', (t) async {
+    testWidgets('Sign ${size.width.round()} dp: a slimmer panel makes the page bigger; the page navigation floats on its sides', (t) async {
       late String id;
       await pumpScreen(
         t,
@@ -206,8 +206,9 @@ void main() {
       await idle(t, rounds: 60, until: () => find.text('Draw').evaluate().isNotEmpty);
       await idle(t, rounds: 10);
       expect(pageHeight(t), greaterThan(vault), reason: 'vault tab');
-      final nav = t.getRect(find.byKey(const ValueKey('page-navigator')));
-      expect(nav.top, lessThan(t.getRect(find.byType(PageEditCanvas)).bottom), reason: 'floating at the page, no row of its own');
+      final nav = t.getRect(find.byKey(const ValueKey('page-nav-next')));
+      expect(nav.bottom, lessThan(t.getRect(find.byType(PageEditCanvas)).bottom), reason: 'on the page, no row of its own (round 9 #3 / #4)');
+      expect(find.byKey(const ValueKey('page-navigator')), findsNothing);
       await t.tap(find.text('Draw'));
       await idle(t, rounds: 10);
       expect(pageHeight(t), greaterThan(draw), reason: 'draw tab: shorter pad, one toggles row');

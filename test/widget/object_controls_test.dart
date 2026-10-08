@@ -1,7 +1,7 @@
 // Round 8 #6/#7 — one direct-manipulation model for every placed object. Every selected object (added text, stamp,
 // picture, signature, shape, line / arrow, pen ink, whiteout, note, text markup; redaction / link / form boxes) shows
-// the same ObjectControls: X on the top-right corner, resize on the bottom-right, rotate where the object turns, a
-// stretch handle on pictures, the two ends of a line. The handles keep one screen size at every zoom (48 dp targets)
+// the same ObjectControls: X on the top-right corner, one resize corner on the bottom-right (no stretch handle since
+// round 9 #16), rotate where the object turns, the two ends of a line. The handles keep one screen size at every zoom (48 dp targets)
 // and the same gestures land on the same page coordinates at zoom 1x, 2.5x and after the canvas turns to landscape
 // while zoomed; the saved files are reopened with PDFium: the text, the picture and the redaction box are where they
 // were put. The Stamps tool's hand-placed stamp has the same resize corner and tilt stem. Host PDFium.
@@ -130,8 +130,8 @@ void main() {
       final items = <EditItem, Set<String>>{
         TextItem(page: 0, box: const Rect.fromLTWH(100, 200, 120, 24), text: 'Text', size: 16): {'delete', 'resize', 'rotate'},
         TextItem(page: 0, box: const Rect.fromLTWH(100, 200, 140, 40), text: 'APPROVED', size: 20, bold: true, border: true): {'delete', 'resize', 'rotate'},
-        ImageItem(page: 0, box: const Rect.fromLTWH(100, 200, 120, 80), path: photo): {'delete', 'resize', 'rotate', 'stretch'},
-        ImageItem(page: 0, box: const Rect.fromLTWH(100, 200, 150, 50), path: photo, isSignature: true): {'delete', 'resize', 'rotate', 'stretch'},
+        ImageItem(page: 0, box: const Rect.fromLTWH(100, 200, 120, 80), path: photo): {'delete', 'resize', 'rotate'}, // one resize corner (round 9 #16)
+        ImageItem(page: 0, box: const Rect.fromLTWH(100, 200, 150, 50), path: photo, isSignature: true): {'delete', 'resize', 'rotate'},
         ShapeItem(page: 0, kind: ShapeKind.rect, a: const Offset(100, 200), b: const Offset(220, 280)): {'delete', 'resize', 'rotate'},
         ShapeItem(page: 0, kind: ShapeKind.ellipse, a: const Offset(100, 200), b: const Offset(220, 280)): {'delete', 'resize', 'rotate'},
         ShapeItem(page: 0, kind: ShapeKind.line, a: const Offset(100, 200), b: const Offset(220, 280)): {'delete', 'endA', 'endB'},
@@ -443,6 +443,10 @@ void main() {
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
       await t.pump(const Duration(milliseconds: 60));
     }
+    await t.ensureVisible(tile);
+    await t.pump();
+    await t.tap(tile);
+    await t.pump();
     expect(resize, findsOneWidget);
     expect(find.byKey(const Key('object-rotate')), findsOneWidget);
     expect(find.byKey(const Key('object-delete')), findsOneWidget, reason: 'delete X like every placed object (round 9 #16)');

@@ -27,7 +27,6 @@ class _StageState extends State<_Stage> {
     child: SignLayout(
       placing: placing,
       preview: const ColoredBox(key: Key('preview'), color: Colors.white),
-      pageBar: const SizedBox(height: 48),
       full: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -101,7 +100,7 @@ void main() {
     await t.pumpWidget(_app(const _Stage()));
     double previewH() => t.getSize(find.byKey(const Key('preview'))).height;
     expect(find.byKey(const Key('pad')), findsNothing);
-    expect(previewH(), closeTo(600 - 40, .5), reason: 'the panel is only as tall as the tabs; the page bar floats over the page (round 8 #45)');
+    expect(previewH(), closeTo(600 - 40, .5), reason: 'the panel is only as tall as the tabs; the page navigation floats on the page (round 9 #3)');
     final closed = previewH();
 
     final st = t.state<_StageState>(find.byType(_Stage));
@@ -144,7 +143,6 @@ void main() {
           child: SignLayout(
             placing: false,
             preview: const ColoredBox(key: Key('preview'), color: Colors.white),
-            pageBar: const SizedBox(height: 48),
             full: const SizedBox(height: 900),
             compact: const SizedBox(height: 70),
           ),

@@ -486,6 +486,9 @@ class TextObjectEdit extends EditItem {
   /// box with the sampled paper colour and writes the text over it ([PdfiumPage.applyRecognized]).
   final RecognizedLine? ocr;
 
+  /// Saving rewrites this text (moved, retyped, restyled or deleted); an inspector closed unchanged is no change.
+  bool get changed => text != null || delta != Offset.zero || deleted || !overrides.isEmpty;
+
   @override
   Rect get bounds => original.shift(delta);
   @override

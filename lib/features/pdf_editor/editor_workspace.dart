@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -20,6 +21,7 @@ import '../../core/utilities/l10n_x.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../image_to_pdf/image_to_pdf_screen.dart';
 import '../page_organizer/page_grid.dart';
+import '../tools/document_canvas.dart';
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
 import 'edit_items.dart';
@@ -61,8 +63,8 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   bool _loadingExisting = false;
   bool _flatten = false; // annotate: burn the annotations into the page on save
   bool _multiply = false; // annotate: marker strokes written with the Multiply blend mode
-  bool _palm = false; // annotate: palm rejection — only a stylus draws ink
-  bool _canvasTouch = false; // a finger on the page: the Annotate list must not scroll
+  bool _palm = true; // annotate: palm rejection, ON by default (owner, round 9 #17); see _palmActive
+  bool _stylusSeen = false; // a stylus has touched the Annotate page in this session
   final _viewport = TransformationController(); // pinch-zoom / pan of the page; zooms to the object in focus
   final _foldedHints = <String>{}; // helper texts folded into their corner icon by a touch on the page (round 8 #35)
 
@@ -496,7 +498,10 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
     });
   }
 
-  bool get _dirty => _history.items.isNotEmpty;
+  /// A real change (owner, round 9 #6 / #34): an added object, or an existing text actually moved, retyped, restyled
+  /// or deleted. Opening, selecting, switching tools, turning pages, zooming and an inspector closed unchanged leave
+  /// it false; undoing back to the start makes it false again. Save and the leave guard follow it.
+  bool get _dirty => _history.items.any((i) => i is! TextObjectEdit || i.changed);
 
   EditItem? get _selectedItem => _history.items.where((i) => i.id == _selected).firstOrNull;
 
@@ -754,7 +759,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
     ];
     return Container(
       key: const Key('focusBar'),
-      height: 60,
+      height: 52, // 44 dp buttons, 4 dp above and below (was 60: owner, round 9 #32)
       decoration: BoxDecoration(
         color: c.card,
         border: Border(top: BorderSide(color: c.divider)),
@@ -809,18 +814,13 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
           final folded = hint != null && _foldedHints.contains(hint);
           return ToolScaffold(
             unsavedChanges: _dirty,
+            // Save slides in with the first real change only (owner, round 9 #6 / #34).
+            dirty: _dirty,
             chrome: !focused,
             focusable: true,
             toolId: widget.mode == EditorMode.editor ? 'edit_text' : 'annotate',
             title: widget.mode == EditorMode.editor ? l.toolEditText : l.toolAnnotate,
-            subtitle: focused
-                ? null
-                : Text(
-                    '${doc.displayName} • ${l.commonPageOf(_page + 1, pdf.pages.length)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: PType.bodySm.copyWith(color: c.textSecondary),
-                  ),
+            // No "document • Page x of y" line: the page counter is on the canvas (owner, round 9 #3 / #4).
             actions: [
               if (!focused) PdfNovaIconButton(icon: Icons.layers_outlined, tooltip: l.editPageItemsTip, onPressed: _showItems),
               PdfNovaIconButton(icon: Icons.undo_rounded, tooltip: l.commonUndo, onPressed: _history.canUndo ? () => setState(_history.undo) : null),
@@ -828,8 +828,6 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
             ],
             actionLabel: l.editSave,
             actionIcon: Icons.check_circle_outline_rounded,
-            canRun: _dirty,
-            hideActionUntilReady: true, // Save as new PDF slides in with the first change (owner, round 8 #4)
             bottomExtra: widget.mode == EditorMode.annotate && _dirty
                 ? SwitchListTile(
                     dense: true,
@@ -848,138 +846,160 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
               final base = p.basenameWithoutExtension(doc.displayName);
               return ToolOutput([ToolResultFile(name: '$base ${widget.mode == EditorMode.editor ? 'edited' : 'annotated'}.pdf', sourceType: SourceType.edited, bytes: bytes)]);
             },
-            body: Column(
-              children: [
-                _collapse(
-                  !focused && !DocumentFocus.activeOf(context), // full-screen focus hides tool tabs and helpers
-                  Column(
-                    children: [
-                      _ToolTabs(mode: widget.mode, tool: _tool, onTool: _setTool, onImage: _addImage),
-                      // Keyed by its words: a new message eases in and taps its hand again.
-                      if (hint != null) _collapse(!folded, EditorInfoBar(key: ValueKey(hint), icon: Icons.touch_app_outlined, text: hint, hint: true)),
-                      if (_tool == CanvasTool.whiteout)
-                        EditorInfoBar(
-                          icon: Icons.warning_amber_rounded,
-                          text: l.editWhiteoutWarning,
-                          warning: true,
-                          action: TextButton(onPressed: () => context.push('/redact?doc=${doc.id}'), child: Text(l.editUseRedact)),
-                        ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: AnimatedPadding(
-                          duration: PMotion.base,
-                          curve: PMotion.curve,
-                          // A hair of margin around the page; below it only the floating page navigator's room (#36).
-                          padding: EdgeInsets.fromLTRB(2, 2, 2, focused || pdf.pages.length < 2 ? 2 : 48),
-                          child: Listener(
-                            onPointerDown: hint == null || folded ? null : (_) => setState(() => _foldedHints.add(hint)),
-                            child: PageEditCanvas(
-                              doc: pdf,
-                              pageIndex: _page,
-                              history: _history,
-                              onChanged: () => setState(() {}),
-                              tool: _tool,
-                              style: _style,
-                              selectedId: _selected,
-                              onSelect: (id) => setState(() {
-                                _selected = id;
-                                _group.clear();
-                              }),
-                              group: _groupNow,
-                              onLongPressItem: _toggleGroup,
-                              onRequestText: ({String? initial, bool note = false}) => _askText(initial: initial, note: note),
-                              existingText: _existing[_page] ?? const [],
-                              onTapExisting: _editExisting,
-                              viewport: _viewport,
-                              focusId: focus?.id,
-                              panOffObject: focused,
-                              onTapSelected: (i) {
-                                if (i is TextItem) _editText(i);
-                              },
+            // Read below ToolScaffold: full-screen focus (owner, round 9 #1 / #24) keeps the page, the edits in progress
+            // (the object toolbar, the selection bar) and undo; tool tabs, helpers and the style panel step aside.
+            body: Builder(
+              builder: (context) {
+                final full = DocumentFocus.activeOf(context);
+                return Column(
+                  children: [
+                    _collapse(
+                      !focused && !full,
+                      Column(
+                        children: [
+                          _ToolTabs(mode: widget.mode, tool: _tool, onTool: _setTool, onImage: _addImage),
+                          // Keyed by its words: a new message eases in and taps its hand again.
+                          if (hint != null) _collapse(!folded, EditorInfoBar(key: ValueKey(hint), icon: Icons.touch_app_outlined, text: hint, hint: true)),
+                          if (_tool == CanvasTool.whiteout)
+                            EditorInfoBar(
+                              icon: Icons.warning_amber_rounded,
+                              text: l.editWhiteoutWarning,
+                              warning: true,
+                              action: TextButton(onPressed: () => context.push('/redact?doc=${doc.id}'), child: Text(l.editUseRedact)),
                             ),
-                          ),
-                        ),
+                        ],
                       ),
-                      if (hint != null && folded && !focused && !DocumentFocus.activeOf(context))
-                        PositionedDirectional(
-                          top: 0,
-                          start: 0,
-                          child: EditorInfoBar(
-                            icon: Icons.touch_app_outlined,
-                            text: hint,
-                            hint: true,
-                            collapsed: true,
-                            onTap: () => setState(() => _foldedHints.remove(hint)),
-                          ),
-                        ),
-                      if (offerOcr)
-                        PositionedDirectional(
-                          start: PSpace.md,
-                          end: PSpace.md,
-                          bottom: pdf.pages.length > 1 ? 60 : PSpace.md,
-                          child: Center(child: OcrEditCta(onPressed: () => _makeEditable(doc.path, password, pdf.pages.length))),
-                        ),
-                      if (!focused && pdf.pages.length > 1)
-                        PositionedDirectional(
-                          start: 0,
-                          end: 0,
-                          bottom: 4,
-                          child: EditorPageBar(
-                            page: _page,
-                            count: pdf.pages.length,
-                            onPage: (v) => setState(() {
-                              _page = v;
-                              _selected = null;
-                            }),
-                          ),
-                        ),
-                      PositionedDirectional(
-                        end: PSpace.md,
-                        bottom: PSpace.md,
-                        child: AnimatedSwitcher(
-                          duration: PMotion.base,
-                          transitionBuilder: (child, a) => ScaleTransition(
-                            scale: a,
-                            child: FadeTransition(opacity: a, child: child),
-                          ),
-                          child: focused
-                              ? FilledButton.icon(
-                                  key: const Key('focusDone'),
-                                  onPressed: _done,
-                                  style: FilledButton.styleFrom(shape: const StadiumBorder(), padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12), elevation: 3),
-                                  icon: const Icon(Icons.check_rounded, size: 20),
-                                  label: Text(l.commonDone),
-                                )
-                              : const SizedBox.shrink(),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (focus != null)
-                  _focusBar(focus)
-                else if (_selectedItem case final sel?) ...[
-                  if (sel is InkItem || sel is WhiteoutItem) _ItemStylePanel(item: sel, history: _history, onChanged: () => setState(() {})),
-                  if (_groupNow case final group)
-                    SelectionActions(
-                      key: const Key('selectionActions'),
-                      label: group.isEmpty ? l.editLongPressMore : l.commonFilesSelected(group.length + 1),
-                      // Several objects: they move together and are deleted together by the X (one undo step).
-                      onDuplicate: sel is MarkupItem || group.isNotEmpty ? null : () => setState(() => _selected = _history.duplicate(sel.id).id),
-                      onForward: group.isNotEmpty ? null : () => setState(() => _history.reorder(sel.id, 1)),
-                      onBackward: group.isNotEmpty ? null : () => setState(() => _history.reorder(sel.id, -1)),
                     ),
-                ] else if (_tool != CanvasTool.editText && _tool != CanvasTool.select)
-                  _StylePanel(tool: _tool, style: _style, onChange: (s) => setState(() => _style = s)),
-              ],
+                    Expanded(
+                      // The page canvas (owner, round 9 #1–5): side page navigation, "n / N" and the full-screen control
+                      // float on it; no navigator row under the page any more.
+                      child: DocumentCanvas(
+                        page: _page,
+                        count: pdf.pages.length,
+                        counter: !focused,
+                        onPage: focused
+                            ? null
+                            : (v) => setState(() {
+                                _page = v;
+                                _selected = null;
+                              }),
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: Padding(
+                                padding: const EdgeInsets.all(2), // a hair of margin around the page
+                                child: Listener(
+                                  onPointerDown: hint == null || folded ? null : (_) => setState(() => _foldedHints.add(hint)),
+                                  child: PageEditCanvas(
+                                    doc: pdf,
+                                    pageIndex: _page,
+                                    history: _history,
+                                    onChanged: () => setState(() {}),
+                                    tool: _tool,
+                                    style: _style,
+                                    selectedId: _selected,
+                                    onSelect: (id) => setState(() {
+                                      _selected = id;
+                                      _group.clear();
+                                    }),
+                                    group: _groupNow,
+                                    onLongPressItem: _toggleGroup,
+                                    onRequestText: ({String? initial, bool note = false}) => _askText(initial: initial, note: note),
+                                    existingText: _existing[_page] ?? const [],
+                                    onTapExisting: _editExisting,
+                                    viewport: _viewport,
+                                    focusId: focus?.id,
+                                    panOffObject: focused,
+                                    onTapSelected: (i) {
+                                      if (i is TextItem) _editText(i);
+                                    },
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (hint != null && folded && !focused && !full)
+                              PositionedDirectional(
+                                top: 0,
+                                start: 0,
+                                child: EditorInfoBar(
+                                  icon: Icons.touch_app_outlined,
+                                  text: hint,
+                                  hint: true,
+                                  collapsed: true,
+                                  onTap: () => setState(() => _foldedHints.remove(hint)),
+                                ),
+                              ),
+                            if (offerOcr)
+                              PositionedDirectional(
+                                start: PSpace.md,
+                                end: PSpace.md,
+                                bottom: PSpace.md,
+                                child: Center(child: OcrEditCta(onPressed: () => _makeEditable(doc.path, password, pdf.pages.length))),
+                              ),
+                            if (full && !focused) PositionedDirectional(start: 6, bottom: 6, child: _undoPill()),
+                            PositionedDirectional(
+                              end: PSpace.md,
+                              bottom: PSpace.md,
+                              child: AnimatedSwitcher(
+                                duration: PMotion.base,
+                                transitionBuilder: (child, a) => ScaleTransition(
+                                  scale: a,
+                                  child: FadeTransition(opacity: a, child: child),
+                                ),
+                                child: focused
+                                    ? FilledButton.icon(
+                                        key: const Key('focusDone'),
+                                        onPressed: _done,
+                                        style: FilledButton.styleFrom(shape: const StadiumBorder(), padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12), elevation: 3),
+                                        icon: const Icon(Icons.check_rounded, size: 20),
+                                        label: Text(l.commonDone),
+                                      )
+                                    : const SizedBox.shrink(),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (focus != null)
+                      _focusBar(focus)
+                    else if (_selectedItem case final sel?) ...[
+                      if (sel is InkItem || sel is WhiteoutItem) _ItemStylePanel(item: sel, history: _history, onChanged: () => setState(() {})),
+                      if (_groupNow case final group)
+                        SelectionActions(
+                          key: const Key('selectionActions'),
+                          label: group.isEmpty ? l.editLongPressMore : l.commonFilesSelected(group.length + 1),
+                          // Several objects: they move together and are deleted together by the X (one undo step).
+                          onDuplicate: sel is MarkupItem || group.isNotEmpty ? null : () => setState(() => _selected = _history.duplicate(sel.id).id),
+                          onForward: group.isNotEmpty ? null : () => setState(() => _history.reorder(sel.id, 1)),
+                          onBackward: group.isNotEmpty ? null : () => setState(() => _history.reorder(sel.id, -1)),
+                        ),
+                    ] else if (!full && _tool != CanvasTool.editText && _tool != CanvasTool.select)
+                      _StylePanel(tool: _tool, style: _style, onChange: (s) => setState(() => _style = s)),
+                  ],
+                );
+              },
             ),
           );
         },
+      ),
+    );
+  }
+
+  /// Undo / redo floating on the page in full-screen focus, where the header that holds them is hidden (owner,
+  /// round 9 #24: the edits stay within reach).
+  Widget _undoPill() {
+    final l = context.l10n;
+    final c = context.pc;
+    return DecoratedBox(
+      key: const Key('focus-undo'),
+      decoration: BoxDecoration(color: c.card.withValues(alpha: .92), borderRadius: BorderRadius.circular(PRadius.pill), border: Border.all(color: c.border), boxShadow: PShadow.raised(c)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          PdfNovaIconButton(icon: Icons.undo_rounded, tooltip: l.commonUndo, onPressed: _history.canUndo ? () => setState(_history.undo) : null),
+          PdfNovaIconButton(icon: Icons.redo_rounded, tooltip: l.commonRedo, onPressed: _history.canRedo ? () => setState(_history.redo) : null),
+        ],
       ),
     );
   }
@@ -1125,10 +1145,11 @@ class _ToolTabs extends StatelessWidget {
       ],
     ];
     // Compact icon toolbar (owner, round 8 #12): only the tool in use shows its name; the others are 48 dp icons
-    // named by their tooltip (long press) and screen-reader label. 48 dp targets in a 50 dp bar (was 52).
+    // named by their tooltip (long press) and screen-reader label. 48 dp targets in a 50 dp bar, 2 dp under the header
+    // (was 4: owner, round 9 #32).
     return Container(
       height: 50,
-      margin: const EdgeInsets.fromLTRB(PSpace.sm, PSpace.xs, PSpace.sm, 0),
+      margin: const EdgeInsets.fromLTRB(PSpace.sm, 2, PSpace.sm, 0),
       decoration: BoxDecoration(
         color: c.container,
         borderRadius: BorderRadius.circular(PRadius.card),
@@ -1287,17 +1308,19 @@ Future<int?> pickMoreColor(BuildContext context, int current, List<int> palette)
 /// ending with "More colours" ([pickMoreColor]), which shows the colour in use when it is not one of the row's. When
 /// the whole row fits, it is all in view; when not, the dots keep the room they had (as many in view as without the
 /// entry) and "More colours" is the last item of the scrolling row.
-Widget colorSwatches(BuildContext context, int selected, ValueChanged<int> onPick, {List<int> palette = editorPalette, double dot = 20}) {
+/// [name]: the dots' own names where the shared ones don't fit (Whiteout's paper / scan grey).
+Widget colorSwatches(BuildContext context, int selected, ValueChanged<int> onPick, {List<int> palette = editorPalette, double dot = 20, String Function(int color)? name}) {
   final c = context.pc;
   final pad = EdgeInsets.symmetric(horizontal: dot < 36 ? (36 - dot) / 2 : 0, vertical: dot < 44 ? (44 - dot) / 2 : 0);
   final cell = dot + pad.horizontal, height = dot + pad.vertical;
-  final other = !palette.contains(selected);
+  final other = selected != 0 && !palette.contains(selected); // 0: "none" (no fill / no border), no dot is picked
+  final dark = Theme.of(context).brightness == Brightness.dark;
   final dots = [
     for (final col in palette)
       Semantics(
         button: true,
         selected: col == selected,
-        label: annotateColorName(context.l10n, col),
+        label: name?.call(col) ?? annotateColorName(context.l10n, col),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => onPick(col),
@@ -1310,9 +1333,10 @@ Widget colorSwatches(BuildContext context, int selected, ValueChanged<int> onPic
               decoration: BoxDecoration(
                 color: Color(col),
                 shape: BoxShape.circle,
-                border: Border.all(color: col == selected ? c.brand : c.divider, width: col == selected ? 2 : 1),
+                // A near-black dot on the dark theme keeps a visible edge (device QA round 8: the ink swatch vanished).
+                border: Border.all(color: col == selected ? c.brand : (dark && Color(col).computeLuminance() < .1 ? c.textTertiary : c.divider), width: col == selected ? 2 : 1),
               ),
-              child: col == selected ? Icon(Icons.check_rounded, size: dot * .6, color: col == 0xFFFFFFFF || col == 0xFFFDE047 ? Colors.black : Colors.white) : null,
+              child: col == selected ? Icon(Icons.check_rounded, size: dot * .6, color: Color(col).computeLuminance() > .4 ? Colors.black : Colors.white) : null,
             ),
           ),
         ),
@@ -1354,40 +1378,17 @@ Widget colorSwatches(BuildContext context, int selected, ValueChanged<int> onPic
   );
 }
 
-/// Whiteout cover colours, same look as [colorSwatches].
-Widget coverSwatches(BuildContext context, int selected, ValueChanged<int> onPick) {
-  final c = context.pc;
-  final l = context.l10n;
-  final names = [l.coverWhite, l.coverPaper, l.coverGray, l.coverBlack];
-  // 28 dp dots in 48 dp targets (round 8 #69), same 50 dp pitch as before.
-  return Wrap(
-    spacing: 2,
-    children: [
-      for (final (i, col) in coverPalette.indexed)
-        Semantics(
-          button: true,
-          selected: col == selected,
-          label: names[i],
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => onPick(col),
-            child: AnimatedContainer(
-              duration: PMotion.fast,
-              width: 28,
-              height: 28,
-              margin: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Color(col),
-                shape: BoxShape.circle,
-                border: Border.all(color: col == selected ? c.brand : c.divider, width: col == selected ? 3 : 1),
-              ),
-              child: col == selected ? Icon(Icons.check_rounded, size: 16, color: col == 0xFF000000 ? Colors.white : Colors.black) : null,
-            ),
-          ),
-        ),
-    ],
-  );
-}
+/// Whiteout cover colours: the shared [colorSwatches] row (owner, round 9 #13) with the covers' own names.
+Widget coverSwatches(BuildContext context, int selected, ValueChanged<int> onPick) => colorSwatches(context, selected, onPick, palette: coverPalette, name: (col) => coverColorName(context.l10n, col));
+
+/// White / Paper / Scan grey / Black for the cover palette, the hex code for any other colour.
+String coverColorName(AppLocalizations l, int col) => switch (coverPalette.indexOf(col)) {
+  0 => l.coverWhite,
+  1 => l.coverPaper,
+  2 => l.coverGray,
+  3 => l.coverBlack,
+  _ => annotateColorName(l, col),
+};
 
 String shapeLabel(AppLocalizations l, ShapeKind k) => switch (k) {
   ShapeKind.rect => l.annRect,
@@ -1411,36 +1412,35 @@ IconData shapeIcon(ShapeKind k) => switch (k) {
   ShapeKind.cross => Icons.close_rounded,
 };
 
-/// "No fill" + palette, for closed shapes.
-Widget fillSwatches(BuildContext context, int selected, ValueChanged<int> onPick) {
+/// "No fill" (0) + the [colorSwatches] row, for closed shapes; Add Image's border ("No border") too. The "none" dot
+/// is one of the row's small dots (owner, round 9 #13).
+Widget fillSwatches(BuildContext context, int selected, ValueChanged<int> onPick, {List<int> palette = editorPalette, String? noneLabel}) {
   final c = context.pc;
-  final l = context.l10n;
   return Row(
     children: [
-      Padding(
-        padding: const EdgeInsets.only(right: 10),
-        child: Semantics(
-          button: true,
-          selected: selected == 0,
-          label: l.editNoFill,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => onPick(0),
+      Semantics(
+        button: true,
+        selected: selected == 0,
+        label: noneLabel ?? context.l10n.editNoFill,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onPick(0),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12), // a 20 dp dot in a 36 × 44 dp target
             child: Container(
-              width: 28,
-              height: 28,
-              margin: const EdgeInsets.all(6),
+              width: 20,
+              height: 20,
               decoration: BoxDecoration(
                 color: c.card,
                 shape: BoxShape.circle,
-                border: Border.all(color: selected == 0 ? c.brand : c.divider, width: selected == 0 ? 3 : 1),
+                border: Border.all(color: selected == 0 ? c.brand : c.divider, width: selected == 0 ? 2 : 1),
               ),
-              child: Icon(Icons.format_color_reset_outlined, size: 20, color: c.textSecondary),
+              child: Icon(Icons.format_color_reset_outlined, size: 13, color: c.textSecondary),
             ),
           ),
         ),
       ),
-      Expanded(child: colorSwatches(context, selected, onPick)),
+      Expanded(child: colorSwatches(context, selected, onPick, palette: palette)),
     ],
   );
 }
@@ -1465,7 +1465,8 @@ class _StylePanel extends StatelessWidget {
         border: Border(top: BorderSide(color: c.divider)),
       ),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.sm, PSpace.md, 0),
+        // Tight around the palettes (owner, round 9 #13 / #32): the page keeps the room.
+        padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.xs, PSpace.md, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -1576,7 +1577,7 @@ class _StylePanel extends StatelessWidget {
               ),
             // Add Text's helper is the compact line over the page (#43).
             if (tool != CanvasTool.text) Text(_hint(l, tool), style: PType.labelMd.copyWith(color: c.textTertiary)),
-            const SizedBox(height: PSpace.sm),
+            const SizedBox(height: PSpace.xs),
           ],
         ),
       ),
@@ -1639,7 +1640,7 @@ class _ItemStylePanel extends StatelessWidget {
         border: Border(top: BorderSide(color: c.divider)),
       ),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.sm, PSpace.md, 0),
+        padding: const EdgeInsets.fromLTRB(PSpace.md, PSpace.xs, PSpace.md, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,

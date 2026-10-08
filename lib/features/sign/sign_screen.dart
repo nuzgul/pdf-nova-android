@@ -15,6 +15,7 @@ import '../page_organizer/page_grid.dart';
 import '../pdf_editor/edit_items.dart';
 import '../pdf_editor/editor_workspace.dart';
 import '../pdf_editor/page_edit_canvas.dart';
+import '../tools/document_canvas.dart';
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
 import 'sign_layout.dart';
@@ -200,13 +201,10 @@ class _SignScreenState extends ConsumerState<SignScreen> {
             focusable: true,
             toolId: 'sign',
             title: l.toolSign,
-            subtitle: Text(
-              '${doc.displayName} • ${l.commonPageOf(_page + 1, pdf.pages.length)}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: PType.bodySm.copyWith(color: c.textSecondary),
-            ),
+            // No "document • Page x of y" line: the counter is on the page canvas (owner, round 9 #3 / #4).
             unsavedChanges: _history.items.isNotEmpty,
+            // Apply & save appears once something is placed (owner, round 9 #6) and there is a signature to apply.
+            dirty: _history.items.isNotEmpty,
             actions: [
               PdfNovaIconButton(
                 icon: Icons.undo_rounded,
@@ -222,7 +220,6 @@ class _SignScreenState extends ConsumerState<SignScreen> {
             actionLabel: l.signApply,
             actionIcon: Icons.check_circle_outline_rounded,
             canRun: _hasSignature,
-            hideActionUntilReady: true, // Apply & save appears once a signature is on the page (owner, round 8 #4)
             // One small centred line; the full explanation is in the tooltip (#46).
             bottomExtra: Padding(
               padding: const EdgeInsets.only(bottom: 6),
@@ -250,26 +247,27 @@ class _SignScreenState extends ConsumerState<SignScreen> {
               placing: _placing,
               preview: Padding(
                 padding: const EdgeInsets.fromLTRB(PSpace.xs, PSpace.xs, PSpace.xs, 0), // the page as wide as it gets (#44)
-                child: Center(
-                  child: PageEditCanvas(
-                    doc: pdf,
-                    pageIndex: _page,
-                    history: _history,
-                    onChanged: () => setState(_afterRemove), // the X corner may remove the last signature
-                    tool: CanvasTool.select,
-                    style: const ToolStyle(),
-                    selectedId: _selected,
-                    onSelect: (id) => setState(() => _selected = id),
+                child: DocumentCanvas(
+                  key: const ValueKey('page-preview'),
+                  page: _page,
+                  count: pdf.pages.length,
+                  onPage: (v) => setState(() {
+                    _page = v;
+                    _selected = null;
+                  }),
+                  child: Center(
+                    child: PageEditCanvas(
+                      doc: pdf,
+                      pageIndex: _page,
+                      history: _history,
+                      onChanged: () => setState(_afterRemove), // the X corner may remove the last signature
+                      tool: CanvasTool.select,
+                      style: const ToolStyle(),
+                      selectedId: _selected,
+                      onSelect: (id) => setState(() => _selected = id),
+                    ),
                   ),
                 ),
-              ),
-              pageBar: EditorPageBar(
-                page: _page,
-                count: pdf.pages.length,
-                onPage: (v) => setState(() {
-                  _page = v;
-                  _selected = null;
-                }),
               ),
               full: _full(context, pageSize),
               compact: _compact(context, pageSize),
@@ -287,7 +285,6 @@ class _SignScreenState extends ConsumerState<SignScreen> {
   Widget _full(BuildContext context, Size pageSize) {
     final l = context.l10n;
     final c = context.pc;
-    final dark = Theme.of(context).brightness == Brightness.dark; // ink swatches: the near-black one needs an outline
     final saved = ref.watch(savedSignaturesProvider).value ?? const <SavedSignature>[];
     final defaultId = ref.watch(settingsProvider.select((s) => s.defaultSignatureId));
     final padHeight = (MediaQuery.sizeOf(context).height * .18).clamp(100.0, 170.0);
@@ -405,30 +402,11 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                 const SizedBox(height: PSpace.xs),
                 Row(
                   children: [
-                    for (final ink in _inks)
-                      Semantics(
-                        selected: ink == _ink,
-                        button: true,
-                        label: l.signInkColor,
-                        child: InkWell(
-                          customBorder: const CircleBorder(),
-                          onTap: () => setState(() => _ink = ink),
-                          child: SizedBox.square(
-                            dimension: 40,
-                            child: Center(
-                              child: Container(
-                                width: 24,
-                                height: 24,
-                                decoration: BoxDecoration(
-                                  color: Color(ink),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: ink == _ink ? c.brand : (dark ? c.textTertiary : Colors.transparent), width: ink == _ink || !dark ? 3 : 1.5),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                    // The shared compact colour row with "More colours" (owner, round 9 #13).
+                    SizedBox(
+                      width: (_inks.length + 1) * 36,
+                      child: colorSwatches(context, _ink, (v) => setState(() => _ink = v), palette: _inks, name: (_) => l.signInkColor),
+                    ),
                     const SizedBox(width: 8),
                     // A long translation shrinks instead of pushing the button off a narrow phone.
                     Expanded(

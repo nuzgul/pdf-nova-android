@@ -11,12 +11,12 @@ import '../../core/design_system/design_system.dart';
 import '../../core/files/document_repository.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../image_to_pdf/image_to_pdf_screen.dart' show pickImagesToWork;
-import '../page_organizer/page_grid.dart';
+import '../page_organizer/page_grid.dart' show PdfDocLoader;
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
 import '../tools/workspace_ui.dart' show PreviewFirstLayout;
 import 'edit_items.dart';
-import 'editor_workspace.dart' show annotateColorName, colorSwatches;
+import 'editor_workspace.dart' show annotateColorName, fillSwatches;
 import 'page_edit_canvas.dart';
 
 /// Stitch "Add Image Studio" (design_reference/v2/add_image.png): the page with the picture (handles, size, centre
@@ -62,16 +62,6 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
   ];
 
   void _set(ImageItem next) => setState(() => _history.replace(next));
-
-  /// Any border colour, from the full palette.
-  Future<void> _customBorder(ImageItem sel) async {
-    final l = context.l10n;
-    final v = await showPdfNovaSheet<int>(
-      context,
-      builder: (ctx) => PdfNovaSheetBody(icon: Icons.colorize_outlined, title: l.imgBorder, child: colorSwatches(ctx, sel.borderColor, (v) => Navigator.pop(ctx, v))),
-    );
-    if (v != null && mounted) _set(sel.styled(borderColor: v));
-  }
 
   Future<({int bytes, int w, int h})> _infoOf(String path) async {
     if (_info[path] case final i?) return i;
@@ -209,71 +199,66 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
                   ),
                 );
 
-          final canvas = Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: c.containerHigh.withValues(alpha: .7), borderRadius: BorderRadius.circular(16), boxShadow: PShadow.card(c)),
-            child: Column(
-              children: [
-                // The page fills the preview area (owner, round 8 #48).
-                Expanded(
-                  child: Center(
-                    child: AspectRatio(
-                      aspectRatio: page.width / page.height,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(PRadius.card), boxShadow: PShadow.md(c)),
-                        child: PageEditCanvas(
-                          doc: pdf,
-                          pageIndex: _page,
-                          history: _history,
-                          onChanged: () => setState(() {}),
-                          tool: CanvasTool.select,
-                          style: const ToolStyle(),
-                          selectedId: _selected,
-                          onSelect: (id) => setState(() {
-                            _selected = id;
-                            _focus = null;
-                          }),
-                          viewport: _viewport,
-                          focusId: _focus,
-                          snap: _snap,
-                          sizeLabel: true,
-                          selectionBar: bar,
+          // The page fills the canvas (owner, round 9 #2): no frame around it, no zoom row under it; the zoom level and
+          // the two view buttons float in its bottom corner.
+          final canvas = Stack(
+            children: [
+              Positioned.fill(
+                child: PageEditCanvas(
+                  doc: pdf,
+                  pageIndex: _page,
+                  history: _history,
+                  onChanged: () => setState(() {}),
+                  tool: CanvasTool.select,
+                  style: const ToolStyle(),
+                  selectedId: _selected,
+                  onSelect: (id) => setState(() {
+                    _selected = id;
+                    _focus = null;
+                  }),
+                  viewport: _viewport,
+                  focusId: _focus,
+                  snap: _snap,
+                  sizeLabel: true,
+                  selectionBar: bar,
+                ),
+              ),
+              PositionedDirectional(
+                end: 6,
+                bottom: 6,
+                child: Container(
+                  key: const ValueKey('img-zoom'),
+                  padding: const EdgeInsetsDirectional.only(start: 10),
+                  decoration: BoxDecoration(color: c.card.withValues(alpha: .92), borderRadius: BorderRadius.circular(PRadius.pill), border: Border.all(color: c.border), boxShadow: PShadow.raised(c)),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ListenableBuilder(
+                        listenable: _viewport,
+                        builder: (context, _) => Semantics(
+                          label: l.imgZoom((_viewport.value.getMaxScaleOnAxis() * 100).round()),
+                          excludeSemantics: true,
+                          child: Text(
+                            '${(_viewport.value.getMaxScaleOnAxis() * 100).round()}%',
+                            style: PType.labelSm.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600),
+                          ),
                         ),
                       ),
-                    ),
+                      // Icons with tooltips (round 8 #12 / #69): no long labels to overflow, 44 dp targets.
+                      PdfNovaIconButton(
+                        icon: Icons.fit_screen_outlined,
+                        tooltip: l.imgResetView,
+                        onPressed: () => setState(() {
+                          _focus = null;
+                          _viewport.value = Matrix4.identity();
+                        }),
+                      ),
+                      PdfNovaIconButton(icon: Icons.center_focus_strong_outlined, tooltip: l.imgFitImage, onPressed: sel == null ? null : () => setState(() => _focus = sel.id)),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Icon(Icons.zoom_in_rounded, size: 18, color: c.brandStrong),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: ListenableBuilder(
-                        listenable: _viewport,
-                        builder: (context, _) => Text(
-                          l.imgZoom((_viewport.value.getMaxScaleOnAxis() * 100).round()),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: PType.labelMd.copyWith(color: c.textSecondary),
-                        ),
-                      ),
-                    ),
-                    // Icons with tooltips (round 8 #12 / #69): no long labels to overflow, 48 dp targets.
-                    PdfNovaIconButton(
-                      icon: Icons.fit_screen_outlined,
-                      tooltip: l.imgResetView,
-                      size: 36,
-                      onPressed: () => setState(() {
-                        _focus = null;
-                        _viewport.value = Matrix4.identity();
-                      }),
-                    ),
-                    PdfNovaIconButton(icon: Icons.center_focus_strong_outlined, tooltip: l.imgFitImage, size: 36, onPressed: sel == null ? null : () => setState(() => _focus = sel.id)),
-                  ],
-                ),
-              ],
-            ),
+              ),
+            ],
           );
 
           final info = sel == null ? null : _info[sel.path];
@@ -283,11 +268,11 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
             toolId: 'add_image',
             title: l.imgStudio,
             unsavedChanges: _history.items.isNotEmpty,
+            // Embed / Discard slide in with the first picture placed (owner, round 9 #6 / #34).
+            dirty: _history.items.isNotEmpty,
             actions: [PdfNovaIconButton(icon: Icons.add_photo_alternate_outlined, tooltip: l.toolAddImage, onPressed: () => _add())],
             actionLabel: l.imgEmbed,
             actionIcon: Icons.lock_outline_rounded,
-            canRun: _history.items.isNotEmpty,
-            hideActionUntilReady: true, // Embed / Discard slide in with the first picture (owner, round 8 #4)
             secondaryAction: (
               label: l.imgDiscard,
               icon: Icons.close_rounded,
@@ -319,42 +304,6 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
               settings: [
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(PRadius.pill),
-                    onTap: () async {
-                      final v = await pickPageSheet(context, pdf, _page);
-                      if (v != null && mounted) {
-                        setState(() {
-                          _page = v;
-                          _selected = null;
-                        });
-                      }
-                    },
-                    // A 30 dp chip in a 48 dp target (round 8 #69).
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(vertical: 9),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.pill)),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.picture_as_pdf_outlined, size: 18, color: c.brandStrong),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              '${doc.displayName} • ${l.commonPageOf(_page + 1, pdf.pages.length)} • ${_size(doc.sizeBytes)}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: PType.labelMd.copyWith(color: c.textPrimary),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
                   child: Semantics(
                     button: true,
                     toggled: _snap,
@@ -362,8 +311,8 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
                       borderRadius: BorderRadius.circular(PRadius.pill),
                       onTap: () => setState(() => _snap = !_snap),
                       child: Container(
-                        margin: const EdgeInsets.symmetric(vertical: 9),
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        margin: const EdgeInsets.symmetric(vertical: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                         decoration: BoxDecoration(color: c.tertiary.withValues(alpha: .10), borderRadius: BorderRadius.circular(PRadius.pill)),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -386,7 +335,7 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 4),
                 if (sel == null)
                   card([
                     Text(onPage.isEmpty ? l.imgNone : l.imgTapToEdit, style: PType.bodyMd.copyWith(color: c.textSecondary)),
@@ -493,71 +442,8 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(l.imgBorder, style: PType.titleMd.copyWith(color: c.textPrimary)),
-                              Text(
-                                sel.borderColor == 0 ? l.imgBorderNone : '${sel.borderWidth.round()} pt • ${annotateColorName(l, sel.borderColor)}',
-                                style: PType.bodySm.copyWith(color: c.textSecondary),
-                              ),
-                            ],
-                          ),
-                        ),
-                        for (final col in [0, ..._borderColors])
-                          Semantics(
-                            button: true,
-                            selected: sel.borderColor == col,
-                            label: col == 0 ? l.imgBorderNone : annotateColorName(l, col),
-                            excludeSemantics: true,
-                            onTap: () => _set(sel.styled(borderColor: col)),
-                            child: InkResponse(
-                              radius: 22,
-                              onTap: () => _set(sel.styled(borderColor: col)),
-                              child: SizedBox.square(
-                                dimension: 40,
-                                child: Center(
-                                  child: Container(
-                                    width: 28,
-                                    height: 28,
-                                    decoration: BoxDecoration(
-                                      color: col == 0 ? c.card : Color(col),
-                                      shape: BoxShape.circle,
-                                      boxShadow: PShadow.card(c),
-                                      border: Border.all(color: sel.borderColor == col ? c.brandStrong : c.border, width: sel.borderColor == col ? 2 : 1),
-                                    ),
-                                    child: col == 0 ? Icon(Icons.block_rounded, size: 16, color: c.textTertiary) : null,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        Semantics(
-                          button: true,
-                          label: l.annCustomColor,
-                          onTap: () => _customBorder(sel),
-                          excludeSemantics: true,
-                          child: InkResponse(
-                            radius: 22,
-                            onTap: () => _customBorder(sel),
-                            child: SizedBox.square(
-                              dimension: 40,
-                              child: Center(
-                                child: Container(
-                                  width: 28,
-                                  height: 28,
-                                  decoration: BoxDecoration(color: c.surfaceContainer, shape: BoxShape.circle),
-                                  child: Icon(Icons.colorize_outlined, size: 16, color: c.textPrimary),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                    title(l.imgBorder, trailing: sel.borderColor == 0 ? l.imgBorderNone : '${sel.borderWidth.round()} pt • ${annotateColorName(l, sel.borderColor)}'),
+                    fillSwatches(context, sel.borderColor, (v) => _set(sel.styled(borderColor: v)), palette: _borderColors, noneLabel: l.imgBorderNone),
                     if (sel.borderColor != 0) ...[
                       const SizedBox(height: 8),
                       Row(

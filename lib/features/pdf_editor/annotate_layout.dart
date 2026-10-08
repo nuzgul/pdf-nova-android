@@ -18,10 +18,12 @@ String annotateColorName(AppLocalizations l, int v) => switch (v) {
   _ => '#${(v & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}',
 };
 
-/// Stitch "Annotate PDF & Markup" (design_reference/v2/annotate.png): document bar (undo / redo, palm rejection),
-/// the page with a floating bar for the selected mark, the tool strip, the tool's colour / stroke card, the
-/// multiply / auto-straighten / flatten switches, the annotation count with its filters, then "Flatten & save",
-/// "Share marked PDF" and the page grid. Focused editing of text boxes and shapes keeps the full-screen layout.
+/// Stitch "Annotate PDF & Markup" (design_reference/v2/annotate.png), round 9 (owner #1–6, #13, #17): the page canvas
+/// first and as large as it gets (side page navigation, "n / N", full screen and the palm-rejection chip float on it;
+/// the selected mark's floating bar too), the tool strip right under it, then a scrolling panel with the tool's colour /
+/// stroke card, the multiply / auto-straighten / flatten switches and the annotation count with its filters. Undo / redo
+/// and the page items are in the header; "Save" slides in with the first annotation. Focused editing of text boxes and
+/// shapes keeps the full-screen layout.
 extension _AnnotateLayout on _EditorWorkspaceState {
   static const _strokes = [1.0, 3.0, 6.0, 12.0];
 
@@ -70,7 +72,6 @@ extension _AnnotateLayout on _EditorWorkspaceState {
   Widget _annotateScaffold(BuildContext context, Document doc, String? password, PdfDocument pdf) {
     final l = context.l10n;
     final c = context.pc;
-    final page = pdf.pages[_page];
     final sel = _selectedItem;
     final onPage = [
       for (final i in _history.items)
@@ -111,74 +112,8 @@ extension _AnnotateLayout on _EditorWorkspaceState {
       ],
     );
 
-    void more(int current, ValueChanged<int> pick, List<int> palette) => pickMoreColor(context, current, palette).then((v) {
-      if (v != null && mounted) pick(v);
-    });
-
-    // Colour circles of the active tool (or the selected mark) + "More colours".
-    Widget colors(int current, ValueChanged<int> pick, {required bool pastel}) {
-      final palette = pastel ? _markupColors : _inkColors;
-      return Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          for (final col in palette)
-            Semantics(
-              button: true,
-              selected: col == current,
-              label: annotateColorName(l, col),
-              excludeSemantics: true,
-              onTap: () => pick(col),
-              child: InkResponse(
-                onTap: () => pick(col),
-                radius: 24,
-                child: SizedBox.square(
-                  dimension: 48, // round 8 #11: 28 dp dots in 48 dp targets, like every colour row
-                  child: Center(
-                    child: AnimatedContainer(
-                      duration: PMotion.fast,
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        color: Color(col),
-                        shape: BoxShape.circle,
-                        boxShadow: PShadow.card(c),
-                        border: col == current ? Border.all(color: c.brandStrong, width: 2.5) : null,
-                      ),
-                      child: col == current ? Icon(Icons.check_rounded, size: 16, color: Color(col).computeLuminance() < .4 ? Colors.white : const Color(0xFF1E293B)) : null,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          Semantics(
-            button: true,
-            selected: !palette.contains(current),
-            label: l.annCustomColor,
-            excludeSemantics: true,
-            onTap: () => more(current, pick, palette),
-            child: InkResponse(
-              onTap: () => more(current, pick, palette),
-              radius: 24,
-              child: SizedBox.square(
-                dimension: 48,
-                child: Center(
-                  child: Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: palette.contains(current) ? c.surfaceContainer : Color(current),
-                      shape: BoxShape.circle,
-                      border: palette.contains(current) ? null : Border.all(color: c.brandStrong, width: 2.5),
-                    ),
-                    child: Icon(Icons.colorize_outlined, size: 16, color: palette.contains(current) || Color(current).computeLuminance() > .4 ? c.textPrimary : Colors.white),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      );
-    }
+    // The tool's (or the selected mark's) colours: the shared compact row ending with "More colours" (owner, round 9 #13).
+    Widget colors(int current, ValueChanged<int> pick, {required bool pastel}) => colorSwatches(context, current, pick, palette: pastel ? _markupColors : _inkColors);
 
     String strokeName(double w) => switch (w) {
       1 => l.annWidthHair,
@@ -261,19 +196,27 @@ extension _AnnotateLayout on _EditorWorkspaceState {
         _ItemStylePanel(item: sel!, history: _history, onChanged: () => _update(() {})),
         padding: const EdgeInsets.only(bottom: 8),
       );
-    } else if (sel case final MarkupItem m) {
+    } else if (sel != null && (sel is MarkupItem || sel is NoteItem)) {
+      // The selected mark / note's own colour (the quick colours of its floating bar moved here: one colour row).
+      final col = _colorOf(sel)!;
+      final name = switch (sel) {
+        MarkupItem(kind: MarkupKind.highlight) => l.annHighlight,
+        MarkupItem(kind: MarkupKind.underline) => l.annUnderline,
+        MarkupItem() => l.annStrike,
+        _ => l.annNote,
+      };
       styleCard = card(
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             caps(
-              l.annColorOf(label),
-              trailing: Text(annotateColorName(l, m.color), style: PType.labelSm.copyWith(color: c.brandStrong)),
+              l.annColorOf(name),
+              trailing: Text(annotateColorName(l, col), style: PType.labelSm.copyWith(color: c.brandStrong)),
             ),
-            const SizedBox(height: 8),
-            colors(m.color, (v) => _update(() => _history.replace(_recolored(m, v))), pastel: m.kind == MarkupKind.highlight),
+            colors(col, (v) => _update(() => _history.replace(_recolored(sel, v))), pastel: sel is MarkupItem && sel.kind == MarkupKind.highlight),
           ],
         ),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
       );
     } else if (_tool == CanvasTool.erase) {
       styleCard = card(
@@ -321,19 +264,17 @@ extension _AnnotateLayout on _EditorWorkspaceState {
             ],
             if (t == CanvasTool.whiteout) ...[
               caps(l.editCoverColor),
-              const SizedBox(height: 8),
               coverSwatches(context, _style.cover, (v) => setStyle(_style.copyWith(cover: v))),
             ] else ...[
               caps(
                 l.annColorOf(label),
                 trailing: Text(annotateColorName(l, _style.color), style: PType.labelSm.copyWith(color: c.brandStrong)),
               ),
-              const SizedBox(height: 8),
               colors(_style.color, (v) => setStyle(_style.copyWith(color: v)), pastel: _pastel(t)),
             ],
-            if (closed) ...[const SizedBox(height: 12), caps(l.editFill), const SizedBox(height: 8), fillSwatches(context, _style.fill, (v) => setStyle(_style.copyWith(fill: v)))],
+            if (closed) ...[const SizedBox(height: 4), caps(l.editFill), fillSwatches(context, _style.fill, (v) => setStyle(_style.copyWith(fill: v)))],
             if (stroke) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 8),
               caps(
                 l.annStrokeWidth,
                 trailing: Text(
@@ -362,187 +303,155 @@ extension _AnnotateLayout on _EditorWorkspaceState {
                 ],
               ),
             ],
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             Text(_StylePanel._hint(l, t), style: PType.labelSm.copyWith(color: c.textTertiary)),
           ],
         ),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
       );
     }
 
-    // Floating bar over the page for the selected mark: quick colours · note (delete: the mark's X corner).
-    final quick = sel == null ? null : _colorOf(sel);
-    final floating = sel == null
+    // Floating bar on the page for a selected text mark: add a note to it (delete: the mark's X corner; its colour: the
+    // card under the page).
+    final floating = sel is! MarkupItem
         ? null
         : Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+            key: const Key('mark-bar'),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
             decoration: BoxDecoration(color: const Color(0xFF283044), borderRadius: BorderRadius.circular(PRadius.card), boxShadow: PShadow.modal(c)),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
+            child: IconButton(
+              tooltip: l.annAddNote,
+              icon: const Icon(Icons.add_comment_outlined, size: 18, color: Color(0xFFEEF0FF)),
+              onPressed: () => _noteOn(sel),
+            ),
+          );
+
+    // Tool strip: a compact icon toolbar (owner, round 8 #12): only the tool in use is named, the others are 48 dp
+    // icons named by their tooltip (long press) and screen-reader label; right under the page (owner, round 9 #2).
+    final strip = Padding(
+      padding: const EdgeInsets.fromLTRB(PSpace.sm, 4, PSpace.sm, 0),
+      child: card(
+        SizedBox(
+          height: 48,
+          child: PdfNovaScrollCue(
+            child: ListView(
+              scrollDirection: Axis.horizontal,
               children: [
-                if (quick != null) ...[
-                  for (final col in (sel is MarkupItem && sel.kind == MarkupKind.highlight) || (sel is InkItem && sel.highlighter) ? _markupColors.take(3) : _inkColors.take(3))
-                    Semantics(
+                for (final (t, icon, name) in tools)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 4),
+                    child: Semantics(
                       button: true,
-                      selected: quick == col,
-                      label: annotateColorName(l, col),
+                      selected: t == _tool,
+                      label: name,
                       excludeSemantics: true,
-                      onTap: () => _update(() => _history.replace(_recolored(sel, col))),
-                      child: InkResponse(
-                        onTap: () => _update(() => _history.replace(_recolored(sel, col))),
-                        radius: 18,
-                        child: Padding(
-                          padding: const EdgeInsets.all(6),
-                          child: Container(
-                            width: 18,
-                            height: 18,
-                            decoration: BoxDecoration(
-                              color: Color(col),
-                              shape: BoxShape.circle,
-                              border: Border.all(color: quick == col ? Colors.white : Colors.transparent, width: 2),
+                      onTap: () => _setTool(t),
+                      child: Tooltip(
+                        message: name,
+                        child: Material(
+                          color: t == _tool ? c.brandStrong : Colors.transparent,
+                          borderRadius: BorderRadius.circular(PRadius.sm),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(PRadius.sm),
+                            onTap: () => _setTool(t),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minWidth: 48),
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(horizontal: t == _tool ? 12 : 6),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Stack(
+                                      clipBehavior: Clip.none,
+                                      children: [
+                                        Icon(icon, size: 20, color: t == _tool ? Colors.white : c.textSecondary),
+                                        if (t == _tool && t != CanvasTool.erase && t != CanvasTool.whiteout)
+                                          Positioned(
+                                            top: -2,
+                                            right: -4,
+                                            child: Container(
+                                              width: 7,
+                                              height: 7,
+                                              decoration: BoxDecoration(
+                                                color: Color(_style.color),
+                                                shape: BoxShape.circle,
+                                                border: Border.all(color: Colors.white),
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                    if (t == _tool) ...[
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        name,
+                                        maxLines: 1,
+                                        style: PType.labelMd.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  Container(width: 1, height: 16, margin: const EdgeInsets.symmetric(horizontal: 4), color: const Color(0xFF777587)),
-                ],
-                if (sel is MarkupItem)
-                  IconButton(
-                    tooltip: l.annAddNote,
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.add_comment_outlined, size: 18, color: Color(0xFFEEF0FF)),
-                    onPressed: () => _noteOn(sel),
                   ),
               ],
             ),
-          );
+          ),
+        ),
+        padding: const EdgeInsets.all(4),
+      ),
+    );
 
     return ToolScaffold(
       unsavedChanges: _dirty,
+      // "Save" only once something is drawn (owner, round 9 #6): opening, picking a tool or a page is no change.
+      dirty: _dirty,
+      focusable: true,
       toolId: 'annotate',
       title: l.toolAnnotate,
-      actions: [PdfNovaIconButton(icon: Icons.layers_outlined, tooltip: l.editPageItemsTip, onPressed: _showItems)],
+      actions: [
+        PdfNovaIconButton(icon: Icons.layers_outlined, tooltip: l.editPageItemsTip, onPressed: _showItems),
+        PdfNovaIconButton(icon: Icons.undo_rounded, tooltip: l.commonUndo, onPressed: _history.canUndo ? () => _update(_history.undo) : null),
+        PdfNovaIconButton(icon: Icons.redo_rounded, tooltip: l.commonRedo, onPressed: _history.canRedo ? () => _update(_history.redo) : null),
+      ],
       actionLabel: _flatten ? l.annFlattenSave : l.annSave,
       actionIcon: _flatten ? Icons.layers_rounded : Icons.check_circle_outline_rounded,
-      canRun: _dirty,
-      // Pages next to Save; sharing is offered right after a successful save (no permanent Share button).
-      bottomLeading: Tooltip(
-        message: l.viewerPages,
-        child: Material(
-          color: c.card,
-          borderRadius: BorderRadius.circular(PRadius.button),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(PRadius.button),
-            onTap: () async {
-              final v = await pickPageSheet(context, pdf, _page);
-              if (v != null && mounted) {
-                _update(() {
-                  _page = v;
-                  _selected = null;
-                });
-              }
-            },
-            child: SizedBox.square(
-              dimension: 48,
-              child: Icon(Icons.grid_view_rounded, color: c.textPrimary, semanticLabel: l.viewerPages),
-            ),
-          ),
-        ),
-      ),
       run: (progress) async {
         progress.indeterminate(l.processingSaving);
         var bytes = await applyEdits(doc.path, _history.items, password: password, multiplyMarkers: _multiply, inkAsContent: _flatten);
         if (_flatten) bytes = await flattenPdf(bytes);
         return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} annotated.pdf', sourceType: SourceType.edited, bytes: bytes)]);
       },
-      body: ListView(
-        physics: _canvasTouch ? const NeverScrollableScrollPhysics() : null,
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          // Document bar
-          Container(
-            padding: const EdgeInsets.fromLTRB(PSpace.margin, 8, 12, 8),
-            decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .5), boxShadow: PShadow.card(c)),
-            child: Row(
+      body: Builder(
+        builder: (context) {
+          final full = DocumentFocus.activeOf(context); // below ToolScaffold: full-screen focus (owner, round 9 #24)
+          return LayoutBuilder(
+            builder: (context, box) => Column(
               children: [
-                Icon(Icons.description_outlined, size: 20, color: c.brandStrong),
-                const SizedBox(width: 6),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        doc.displayName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: PType.titleSm.copyWith(color: c.textPrimary),
-                      ),
-                      Text(l.commonPageOf(_page + 1, pdf.pages.length), maxLines: 1, style: PType.labelSm.copyWith(color: c.textSecondary)),
-                    ],
-                  ),
-                ),
-                IconButton(tooltip: l.commonUndo, icon: const Icon(Icons.undo_rounded, size: 20), onPressed: _history.canUndo ? () => _update(_history.undo) : null),
-                IconButton(tooltip: l.commonRedo, icon: const Icon(Icons.redo_rounded, size: 20), onPressed: _history.canRedo ? () => _update(_history.redo) : null),
-                Semantics(
-                  button: true,
-                  toggled: _palm,
-                  child: Tooltip(
-                    message: l.annPalmSub,
-                    child: InkWell(
-                      key: const Key('palmToggle'),
-                      borderRadius: BorderRadius.circular(PRadius.pill),
-                      onTap: () => _update(() => _palm = !_palm),
-                      child: Container(
-                        constraints: const BoxConstraints(minHeight: 32),
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        decoration: BoxDecoration(color: c.containerHigh, borderRadius: BorderRadius.circular(PRadius.pill)),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: BoxDecoration(color: _palm ? const Color(0xFF00A36C) : c.textTertiary, shape: BoxShape.circle),
-                            ),
-                            const SizedBox(width: 4),
-                            ConstrainedBox(
-                              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .28),
-                              child: Text(
-                                l.annPalm,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: PType.labelSm.copyWith(color: c.textSecondary, fontWeight: FontWeight.w500),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          // The page
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: PSpace.margin),
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.card), boxShadow: PShadow.md(c)),
-              child: Column(
-                children: [
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxHeight: math.min(620, MediaQuery.sizeOf(context).height * .66)),
-                    child: AspectRatio(
-                      aspectRatio: page.width / page.height,
-                      child: Listener(
-                        onPointerDown: (_) => _update(() => _canvasTouch = true),
-                        onPointerUp: (_) => _update(() => _canvasTouch = false),
-                        onPointerCancel: (_) => _update(() => _canvasTouch = false),
-                        child: Stack(
-                          children: [
-                            Positioned.fill(
+                  child: Padding(
+                    padding: full ? const EdgeInsets.all(4) : const EdgeInsets.fromLTRB(PSpace.sm, 4, PSpace.sm, 0),
+                    child: DocumentCanvas(
+                      key: const ValueKey('page-preview'),
+                      page: _page,
+                      count: pdf.pages.length,
+                      onPage: (v) => _update(() {
+                        _page = v;
+                        _selected = null;
+                      }),
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: Listener(
+                              // Palm rejection turns on with the first stylus touch (owner, round 9 #17).
+                              onPointerDown: (e) {
+                                if (!_stylusSeen && (e.kind == PointerDeviceKind.stylus || e.kind == PointerDeviceKind.invertedStylus)) _update(() => _stylusSeen = true);
+                              },
                               child: PageEditCanvas(
                                 doc: pdf,
                                 pageIndex: _page,
@@ -554,225 +463,223 @@ extension _AnnotateLayout on _EditorWorkspaceState {
                                 onSelect: (id) => _update(() => _selected = id),
                                 onRequestText: ({String? initial, bool note = false}) => _askText(initial: initial, note: note),
                                 viewport: _viewport,
-                                stylusOnly: _palm,
+                                stylusOnly: _palmActive,
                                 onTapSelected: (i) {
                                   if (i is TextItem) _editText(i);
                                 },
                               ),
                             ),
-                            if (floating != null) PositionedDirectional(top: 6, start: 6, end: 6, child: Center(child: floating)),
-                          ],
-                        ),
+                          ),
+                          PositionedDirectional(top: 0, start: 0, child: _palmChip(context)),
+                          if (floating != null) PositionedDirectional(bottom: 8, start: 56, end: 56, child: Center(child: floating)),
+                          if (full) PositionedDirectional(start: 6, bottom: 6, child: _undoPill()),
+                        ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      PdfNovaIconButton(
-                        icon: Icons.chevron_left_rounded,
-                        tooltip: l.editPrevPage,
-                        onPressed: _page > 0
-                            ? () => _update(() {
-                                _page--;
-                                _selected = null;
-                              })
-                            : null,
-                      ),
-                      PdfNovaIconButton(
-                        icon: Icons.chevron_right_rounded,
-                        tooltip: l.editNextPage,
-                        onPressed: _page < pdf.pages.length - 1
-                            ? () => _update(() {
-                                _page++;
-                                _selected = null;
-                              })
-                            : null,
-                      ),
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(PRadius.pill)),
-                        child: Text(
-                          l.commonPageN(_page + 1),
-                          style: PType.labelSm.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (sel != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(PSpace.margin, 8, PSpace.margin, 0),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(PRadius.card),
-                child: SelectionActions(
-                  onDuplicate: sel is MarkupItem ? null : () => _update(() => _selected = _history.duplicate(sel.id).id),
-                  onForward: () => _update(() => _history.reorder(sel.id, 1)),
-                  onBackward: () => _update(() => _history.reorder(sel.id, -1)),
                 ),
-              ),
-            ),
-          const SizedBox(height: 12),
-          // Tool strip: a compact icon toolbar (owner, round 8 #12): only the tool in use is named, the others are 48 dp
-          // icons named by their tooltip (long press) and screen-reader label; 48 dp tall (was 56 with labels).
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: PSpace.margin),
-            child: card(
-              SizedBox(
-                height: 48,
-                child: PdfNovaScrollCue(
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: [
-                      for (final (t, icon, name) in tools)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(end: 4),
-                          child: Semantics(
-                            button: true,
-                            selected: t == _tool,
-                            label: name,
-                            excludeSemantics: true,
-                            onTap: () => _setTool(t),
-                            child: Tooltip(
-                              message: name,
-                              child: Material(
-                                color: t == _tool ? c.brandStrong : Colors.transparent,
-                                borderRadius: BorderRadius.circular(PRadius.sm),
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(PRadius.sm),
-                                  onTap: () => _setTool(t),
-                                  child: ConstrainedBox(
-                                    constraints: const BoxConstraints(minWidth: 48),
-                                    child: Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: t == _tool ? 12 : 6),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Stack(
-                                            clipBehavior: Clip.none,
-                                            children: [
-                                              Icon(icon, size: 20, color: t == _tool ? Colors.white : c.textSecondary),
-                                              if (t == _tool && t != CanvasTool.erase && t != CanvasTool.whiteout)
-                                                Positioned(
-                                                  top: -2,
-                                                  right: -4,
-                                                  child: Container(
-                                                    width: 7,
-                                                    height: 7,
-                                                    decoration: BoxDecoration(
-                                                      color: Color(_style.color),
-                                                      shape: BoxShape.circle,
-                                                      border: Border.all(color: Colors.white),
-                                                    ),
-                                                  ),
-                                                ),
-                                            ],
-                                          ),
-                                          if (t == _tool) ...[
-                                            const SizedBox(width: 8),
-                                            Text(
-                                              name,
-                                              maxLines: 1,
-                                              style: PType.labelMd.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
-                                            ),
-                                          ],
-                                        ],
-                                      ),
-                                    ),
+                if (!full) ...[
+                  strip,
+                  // The settings scroll in their own share of the body; the page keeps the rest.
+                  SizedBox(
+                    height: box.maxHeight * .3,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(PSpace.sm, 8, PSpace.sm, 16),
+                      children: [
+                        if (sel != null) ...[
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(PRadius.card),
+                            child: SelectionActions(
+                              onDuplicate: sel is MarkupItem ? null : () => _update(() => _selected = _history.duplicate(sel.id).id),
+                              onForward: () => _update(() => _history.reorder(sel.id, 1)),
+                              onBackward: () => _update(() => _history.reorder(sel.id, -1)),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                        styleCard,
+                        const SizedBox(height: 8),
+                        card(
+                          Column(
+                            children: [
+                              toggle(l.annMultiply, l.annMultiplySub, _multiply, (v) => _update(() => _multiply = v)),
+                              const SizedBox(height: 12),
+                              toggle(l.annStraighten, l.annStraightenSub, _style.straighten, (v) => setStyle(_style.copyWith(straighten: v))),
+                              const SizedBox(height: 12),
+                              toggle(l.annFlattenOnSave, l.annFlattenOnSaveSub, _flatten, (v) => _update(() => _flatten = v), key: const Key('flattenToggle')),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        // Annotation count + filters
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.card)),
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            runSpacing: 8,
+                            children: [
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: BoxDecoration(color: c.brandStrong, shape: BoxShape.circle),
                                   ),
+                                  const SizedBox(width: 8),
+                                  Text(l.annOnPage(onPage.length, _page + 1), style: PType.titleSm.copyWith(color: c.textPrimary)),
+                                ],
+                              ),
+                              Container(
+                                padding: const EdgeInsets.all(3),
+                                decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(PRadius.sm)),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    for (final (i, (name, n, where)) in [
+                                      (l.annFilterAll, onPage.length, null),
+                                      (l.annFilterNotes, notes, (EditItem e) => e is NoteItem),
+                                      (l.annFilterMarks, onPage.length - notes, (EditItem e) => e is! NoteItem),
+                                    ].indexed)
+                                      InkWell(
+                                        borderRadius: BorderRadius.circular(6),
+                                        onTap: n == 0 ? null : () => _showItems(where: where),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                          decoration: i == 0 ? BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(6), boxShadow: PShadow.card(c)) : null,
+                                          child: Text(
+                                            '$name ($n)',
+                                            style: PType.labelSm.copyWith(color: i == 0 ? c.brandStrong : c.textSecondary, fontWeight: i == 0 ? FontWeight.w600 : FontWeight.w500),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
-                            ),
+                            ],
                           ),
                         ),
-                    ],
-                  ),
-                ),
-              ),
-              padding: const EdgeInsets.all(6),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: PSpace.margin),
-            child: styleCard,
-          ),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: PSpace.margin),
-            child: card(
-              Column(
-                children: [
-                  toggle(l.annMultiply, l.annMultiplySub, _multiply, (v) => _update(() => _multiply = v)),
-                  const SizedBox(height: 16),
-                  toggle(l.annStraighten, l.annStraightenSub, _style.straighten, (v) => setStyle(_style.copyWith(straighten: v))),
-                  const SizedBox(height: 16),
-                  toggle(l.annFlattenOnSave, l.annFlattenOnSaveSub, _flatten, (v) => _update(() => _flatten = v), key: const Key('flattenToggle')),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          // Annotation count + filters
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: PSpace.margin),
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.card)),
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                runSpacing: 8,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(color: c.brandStrong, shape: BoxShape.circle),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(l.annOnPage(onPage.length, _page + 1), style: PType.titleSm.copyWith(color: c.textPrimary)),
-                    ],
-                  ),
-                  Container(
-                    padding: const EdgeInsets.all(3),
-                    decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(PRadius.sm)),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (final (i, (name, n, where)) in [
-                          (l.annFilterAll, onPage.length, null),
-                          (l.annFilterNotes, notes, (EditItem e) => e is NoteItem),
-                          (l.annFilterMarks, onPage.length - notes, (EditItem e) => e is! NoteItem),
-                        ].indexed)
-                          InkWell(
-                            borderRadius: BorderRadius.circular(6),
-                            onTap: n == 0 ? null : () => _showItems(where: where),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                              decoration: i == 0 ? BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(6), boxShadow: PShadow.card(c)) : null,
-                              child: Text(
-                                '$name ($n)',
-                                style: PType.labelSm.copyWith(color: i == 0 ? c.brandStrong : c.textSecondary, fontWeight: i == 0 ? FontWeight.w600 : FontWeight.w500),
-                              ),
-                            ),
-                          ),
                       ],
                     ),
                   ),
                 ],
-              ),
+              ],
             ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
+
+  /// Palm rejection is ON by default (owner, round 9 #17). So that a finger-only phone still draws, ON takes effect
+  /// once a stylus has touched the page in this session: from then on fingers pan and zoom, only the pen draws.
+  bool get _palmActive => _palm && _stylusSeen;
+
+  /// The palm-rejection switch, floating in the page's top-left corner: a gently pulsing green dot while it is on.
+  Widget _palmChip(BuildContext context) {
+    final l = context.l10n;
+    final c = context.pc;
+    return Semantics(
+      button: true,
+      toggled: _palm,
+      label: l.annPalm,
+      excludeSemantics: true,
+      onTap: () => _update(() => _palm = !_palm),
+      child: Tooltip(
+        message: l.annPalmSub,
+        child: GestureDetector(
+          key: const Key('palmToggle'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _update(() => _palm = !_palm),
+          // A 32 dp chip in a 44 dp target.
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 32),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(color: c.card.withValues(alpha: .9), borderRadius: BorderRadius.circular(PRadius.pill), border: Border.all(color: c.border), boxShadow: PShadow.raised(c)),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  PalmStatusDot(on: _palm),
+                  const SizedBox(width: 6),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .3),
+                    child: Text(
+                      l.annPalm,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: PType.labelSm.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Palm rejection's status (owner, round 9 #17): green while on, scaling 1.0 → 1.08 → 1.0 in a slow, smooth 2.4 s
+/// loop (no blinking); grey and still when off, and still when the system asks for reduced motion. Its own layer, so
+/// the pulse repaints the dot only.
+class PalmStatusDot extends StatefulWidget {
+  const PalmStatusDot({super.key, required this.on});
+  final bool on;
+
+  static const green = Color(0xFF00A36C);
+
+  @override
+  State<PalmStatusDot> createState() => _PalmStatusDotState();
+}
+
+class _PalmStatusDotState extends State<PalmStatusDot> with SingleTickerProviderStateMixin {
+  late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200));
+  late final _scale = Tween(begin: 1.0, end: 1.08).animate(CurvedAnimation(parent: _pulse, curve: Curves.easeInOut));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(PalmStatusDot old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  void _sync() {
+    final run = widget.on && !MediaQuery.disableAnimationsOf(context);
+    if (run && !_pulse.isAnimating) {
+      _pulse.repeat(reverse: true); // 1.2 s up, 1.2 s down
+    } else if (!run && (_pulse.isAnimating || _pulse.value != 0)) {
+      _pulse
+        ..stop()
+        ..value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: ScaleTransition(
+      key: const Key('palm-dot'),
+      scale: _scale,
+      child: Container(
+        width: 8,
+        height: 8,
+        decoration: BoxDecoration(color: widget.on ? PalmStatusDot.green : context.pc.textTertiary, shape: BoxShape.circle),
+      ),
+    ),
+  );
 }
