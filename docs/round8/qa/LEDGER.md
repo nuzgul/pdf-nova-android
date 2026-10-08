@@ -48,6 +48,8 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | D17 | Device round 3, dark (QA_DARK=true), **0582b9c**: the same 16 flows, 16/16 "All tests passed!"; Sign pad ink seen on paper (cb8b607), "Permanently redact" white on #D32F2F, 4.98:1 measured on the screenshot (fb6e58f). | `evidence/D17_dark_0582b9c_test.txt`, `screens/round3/` |
 | D18 | Device round 3, My designs on the QA flavor, **0582b9c**, light + dark: PASS. | `evidence/D18_my_designs_qa_0582b9c.txt` |
 | D19 | Device round 3, scanner posters, **0582b9c**: dark only (light not run in the time): whiteOnBlack, colouredDocument, penOnPage (second run: the first lost the app 7 s in, at the ads SDK start, like D13's emulator exits), whiteOnWhite pass; fingerOnEdge and light_desk_preview not run (another agent is fixing them) | `evidence/D19_scanner_posters_0582b9c.txt` |
+| E16 | Scanner-fix merge check, host, **60bd9d1** (merge of round8-scanner-fix db4b529 into b00e7b3, no conflicts): the 17 files `python tool/affected_tests.py b00e7b3` picks, 110 passed, 13 skipped (the env-gated r5_snap_test 12 + snapshot_test 1), 0 failed; includes scan_quality_test's new "a finger the camera shows softly shaded is still a finger; a flat printed block of skin colour never is". | `evidence/E16_host_scanner_merge_60bd9d1.txt` |
+| D20 | Scanner-fix check, device, light, **60bd9d1** (run_posters.sh, OBJECT_fingerOnEdge=finger): fingerOnEdge **passes** ("Finger over the page / Remove", removed, Undo offered; auto-capture 9.7 s; readability 66.4 %; A4 1.415; no text layer). light_desk_preview **fails** as before: aspect 0.805 (tolerance 0.06 of A4), the outline takes in the desk; the review now flags [border] and offers no Clip. Dark and the other four posters not run (deadline). | `evidence/D20_scanner_posters_60bd9d1.txt`, `screens/round3/poster_fingerOnEdge_review_removed_light.jpg` |
 
 ## Host test files (test/)
 
@@ -103,18 +105,18 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | `test/core/phase3_tools_test.dart` | 79c697e | E15 |
 | `test/core/pii_test.dart` | ca89dd7 | E13 |
 | `test/core/receipt_parser_test.dart` | ca89dd7 | E13 |
-| `test/core/release_logs_test.dart` | 79c697e | E15 |
+| `test/core/release_logs_test.dart` | 60bd9d1 | E16 |
 | `test/core/round2_units_test.dart` | 79c697e | E15 |
-| `test/core/scan_batch_test.dart` | 79c697e | E15 |
+| `test/core/scan_batch_test.dart` | 60bd9d1 | E16 |
 | `test/core/scan_colour_test.dart` | ca89dd7 | E13 |
 | `test/core/scan_edges_test.dart` | ca89dd7 | E13 |
-| `test/core/scan_perf_test.dart` | 79c697e | E15 |
-| `test/core/scan_processing_test.dart` | ca89dd7 | E13 |
-| `test/core/scan_quality_test.dart` | ca89dd7 | E13 |
-| `test/core/scanner_benchmark_test.dart` | ca89dd7 | E13 |
-| `test/core/scanner_geometry_test.dart` | ca89dd7 | E13 |
-| `test/core/scanner_live_replay_test.dart` | ca89dd7 | E13 |
-| `test/core/scanner_scenes_export_test.dart` | 79c697e | E15 |
+| `test/core/scan_perf_test.dart` | 60bd9d1 | E16 |
+| `test/core/scan_processing_test.dart` | 60bd9d1 | E16 |
+| `test/core/scan_quality_test.dart` | 60bd9d1 | E16 |
+| `test/core/scanner_benchmark_test.dart` | 60bd9d1 | E16 |
+| `test/core/scanner_geometry_test.dart` | 60bd9d1 | E16 |
+| `test/core/scanner_live_replay_test.dart` | 60bd9d1 | E16 |
+| `test/core/scanner_scenes_export_test.dart` | 60bd9d1 | E16 |
 | `test/core/search_test.dart` | 79c697e | E15 |
 | `test/core/sentences_test.dart` | ca89dd7 | E13 |
 | `test/core/signature_image_test.dart` | 79c697e | E15 |
@@ -147,7 +149,7 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | `test/widget/ai_ad_gate_test.dart` | 79c697e | E15 |
 | `test/widget/ai_not_configured_test.dart` | 79c697e | E15 |
 | `test/widget/app_lock_test.dart` | 79c697e | E15 |
-| `test/widget/app_start_ads_test.dart` | 79c697e | E15 |
+| `test/widget/app_start_ads_test.dart` | 60bd9d1 | E16 |
 | `test/widget/box_editor_test.dart` | 79c697e | E15 |
 | `test/widget/brand_marks_test.dart` | ca89dd7 | E13 |
 | `test/widget/carousel_test.dart` | 79c697e | E15 |
@@ -172,12 +174,12 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | `test/widget/ocr_edit_test.dart` | 79c697e | E15 |
 | `test/widget/page_tools_layout_test.dart` | 79c697e | E15 |
 | `test/widget/password_sheet_test.dart` | 79c697e | E15 |
-| `test/widget/perf_budget_test.dart` | 79c697e | E15 |
+| `test/widget/perf_budget_test.dart` | 60bd9d1 | E16 |
 | `test/widget/perf_round8_test.dart` | 79c697e | E15 |
 | `test/widget/phase4_layout_test.dart` | 79c697e | E15 |
 | `test/widget/phase4_test.dart` | 79c697e | E15 |
 | `test/widget/premium_screen_test.dart` | 79c697e | E15 |
-| `test/widget/quick_actions_notification_test.dart` | 79c697e | E15 |
+| `test/widget/quick_actions_notification_test.dart` | 60bd9d1 | E16 |
 | `test/widget/r5_snap_test.dart` | env-gated: a screenshot generator (R5SNAP=<dir>), skipped without it; proves nothing by itself | - |
 | `test/widget/r5_ui_test.dart` | 79c697e | E15 |
 | `test/widget/r6_ui_verify_test.dart` | 79c697e | E15 |
@@ -186,8 +188,8 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | `test/widget/round2_test.dart` | 79c697e | E15 |
 | `test/widget/round3_test.dart` | 79c697e | E15 |
 | `test/widget/round8_gaps_test.dart` | 79c697e | E15 |
-| `test/widget/scan_adjust_test.dart` | 79c697e | E15 |
-| `test/widget/scan_review_ui_test.dart` | 79c697e | E15 |
+| `test/widget/scan_adjust_test.dart` | 60bd9d1 | E16 |
+| `test/widget/scan_review_ui_test.dart` | 60bd9d1 | E16 |
 | `test/widget/screens_test.dart` | 79c697e | E15 |
 | `test/widget/settings_order_test.dart` | 79c697e | E15 |
 | `test/widget/show_in_folder_test.dart` | 79c697e | E15 |
@@ -199,7 +201,7 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | `test/widget/tool_done_restart_test.dart` | 79c697e | E15 |
 | `test/widget/tool_info_test.dart` | 79c697e | E15 |
 | `test/widget/tool_monetization_test.dart` | 79c697e | E15 |
-| `test/widget/tool_routes_test.dart` | 79c697e | E15 |
+| `test/widget/tool_routes_test.dart` | 60bd9d1 | E16 |
 | `test/widget/top_bar_test.dart` | 79c697e | E15 |
 | `test/widget/vault_account_screen_test.dart` | 79c697e | E15 |
 | `test/widget/video_intro_test.dart` | 79c697e | E15 |
@@ -228,7 +230,7 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | Read Aloud: OCR Text on a scanned page joins the session, nothing saved | 0582b9c | 0582b9c | D16 + D17 |
 | Edit PDF: an OCR line on a scan replaced once, the rest of the scan untouched, reopened | 0582b9c | 0582b9c | D16 + D17 |
 | My designs (Pro on the QA flavor): import a PDF letterhead, make a letter on it, reopened | 0582b9c | 0582b9c | D18 |
-| scanner_device_test: live scan, posters whiteOnBlack / colouredDocument / penOnPage / fingerOnEdge / light_desk_preview / whiteOnWhite | never confirmed: fails at 90d65a1 (D15) | never confirmed: fails at 90d65a1 (D15) | D15: whiteOnBlack, colouredDocument, penOnPage, whiteOnWhite (fixed by ca89dd7: aspect 1.413) pass light + dark; fingerOnEdge (no finger offered on the emulator photo; its later steps pass on their own) and light_desk_preview (outline takes the desk: aspect 0.805) fail. Round 3: dark only (light not run in the time): whiteOnBlack, colouredDocument, penOnPage (second run: the first lost the app 7 s in, at the ads SDK start, like D13's emulator exits), whiteOnWhite pass; fingerOnEdge and light_desk_preview not run (another agent is fixing them) (D19) |
+| scanner_device_test: live scan, posters whiteOnBlack / colouredDocument / penOnPage / fingerOnEdge / light_desk_preview / whiteOnWhite | never confirmed: light_desk_preview fails at 60bd9d1 (D20) | never confirmed: fails at 90d65a1 (D15) | D15: whiteOnBlack, colouredDocument, penOnPage, whiteOnWhite (fixed by ca89dd7: aspect 1.413) pass light + dark; fingerOnEdge (no finger offered on the emulator photo; its later steps pass on their own) and light_desk_preview (outline takes the desk: aspect 0.805) fail. Round 3: dark only (light not run in the time): whiteOnBlack, colouredDocument, penOnPage (second run: the first lost the app 7 s in, at the ads SDK start, like D13's emulator exits), whiteOnWhite pass; fingerOnEdge and light_desk_preview not run (another agent is fixing them) (D19). Round 3 scanner-fix check (60bd9d1, light only): fingerOnEdge passes (finger offered and removed, db4b529); light_desk_preview still fails (aspect 0.805, the outline takes in the desk) (D20) |
 
 Earlier-round device targets (`account_device_test`, `cloud_device_test`, `convert_acceptance_test`, `engine_test`,
 `large_pdf_test`, `mp3_bench_test`, `ocr_accuracy_test`, `ocr_edit_device_test`, `ocr_languages_test`, `perf_test`,

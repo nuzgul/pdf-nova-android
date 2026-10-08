@@ -1,0 +1,60 @@
+# E16: scanner-fix merge check, host. Merge 60bd9d1 (master b00e7b3 + round8-scanner-fix db4b529, no conflicts).
+# Selected by `python tool/affected_tests.py b00e7b3` (the files whose dependencies the merge changed:
+# lib/core/scanner/scan_objects.dart, test/core/scan_quality_test.dart, the new fixture): 17 files, run in one
+# `flutter test <files> -r expanded` at 60bd9d1 (clean tree). Result: 110 passed, 13 skipped, 0 failed, 01:44 wall.
+# The 13 skips are the two env-gated screenshot generators: widget/r5_snap_test.dart (12, R5SNAP unset) and
+# tool/snapshot_test.dart (1, SNAP unset). No name filter was used, so every other test of the 17 files ran,
+# including scan_quality_test "a finger the camera shows softly shaded is still a finger; a flat printed block of
+# skin colour never is (device QA, round 8)" (new in db4b529; fails on the old code per the fix agent).
+
+## files (the selector's output)
+- test/core/release_logs_test.dart
+- test/core/scan_batch_test.dart
+- test/core/scan_perf_test.dart
+- test/core/scan_processing_test.dart
+- test/core/scan_quality_test.dart
+- test/core/scanner_benchmark_test.dart
+- test/core/scanner_geometry_test.dart
+- test/core/scanner_live_replay_test.dart
+- test/core/scanner_scenes_export_test.dart
+- test/tool/snapshot_test.dart
+- test/widget/app_start_ads_test.dart
+- test/widget/perf_budget_test.dart
+- test/widget/quick_actions_notification_test.dart
+- test/widget/r5_snap_test.dart
+- test/widget/scan_adjust_test.dart
+- test/widget/scan_review_ui_test.dart
+- test/widget/tool_routes_test.dart
+
+## scanner_benchmark_test table (as printed)
+whiteOnBlack          | yes | 1.00 | 0.01  | =       | 0.00  | 0.00  | 254 | 162 | -    | -   | 0.0  | -                        | 5674
+whiteOnWhite          | yes | 0.84 | 0.10  | 0.10    | 0.00  | 0.00  | 254 | 99  | -    | -   | 0.0  | -                        | 5404
+partlyShadowed        | yes | 1.00 | 0.02  | =       | 0.00  | 0.00  | 253 | 110 | -    | -   | 0.0  | -                        | 5049
+strongPerspective     | yes | 0.99 | 0.07  | =       | 0.00  | 0.00  | 254 | 150 | -    | -   | 0.0  | -                        | 4087
+slightlyRotated       | yes | 1.00 | 0.06  | =       | 0.00  | 0.00  | 254 | 123 | -    | -   | 0.0  | -                        | 4160
+weakEdges             | yes | 0.80 | 0.12  | =       | 0.00  | 0.00  | 254 | 110 | -    | -   | 0.0  | -                        | 4176
+printedArabic         | yes | 1.00 | 0.02  | =       | 0.00  | 0.00  | 254 | 123 | -    | -   | 0.0  | -                        | 4353
+handwriting           | yes | 1.00 | 0.07  | =       | 0.00  | 0.00  | 254 | 130 | -    | -   | 0.0  | -                        | 4457
+colouredDocument      | yes | 0.94 | 0.35  | =       | 0.02  | 0.00  | 254 | 188 | 1.15 | -   | 0.0  | -                        | 5233
+manualCornerAdjust    | yes | 0.99 | 0.06  | 0.06    | 0.00  | 0.00  | 254 | 107 | -    | -   | 0.0  | -                        | 5009
+fingerOnEdge          | yes | 0.98 | 0.05  | =       | 0.00  | 0.03  | 254 | 128 | -    | -   | 0.0  | finger 1.1/0.6% +5.0     | 4638
+penOnPage             | yes | 1.00 | 0.07  | =       | 0.00  | 0.00  | 254 | 108 | -    | -   | 0.0  | pen 3.8/1.9% +4.7        | 5084
+light_desk_preview    | yes | 0.72 | 1.33  | 1.33    | 0.48  | 0.12  | 247 | 105 | -    | -   | -    | -                        | 7403
+scene                 | det | conf | err%  | noHint% | bg%   | seam% | p5  | ink | col  | tri | asp% | objects (fill/obj, mm) | ms
+whiteOnBlack          | yes | 1.00 | 0.01  | =       | 0.00  | 0.00  | 254 | 162 | -    | -   | 0.0  | -                        | 5674
+whiteOnWhite          | yes | 0.84 | 0.10  | 0.10    | 0.00  | 0.00  | 254 | 99  | -    | -   | 0.0  | -                        | 5404
+partlyShadowed        | yes | 1.00 | 0.02  | =       | 0.00  | 0.00  | 253 | 110 | -    | -   | 0.0  | -                        | 5049
+strongPerspective     | yes | 0.99 | 0.07  | =       | 0.00  | 0.00  | 254 | 150 | -    | -   | 0.0  | -                        | 4087
+slightlyRotated       | yes | 1.00 | 0.06  | =       | 0.00  | 0.00  | 254 | 123 | -    | -   | 0.0  | -                        | 4160
+weakEdges             | yes | 0.80 | 0.12  | =       | 0.00  | 0.00  | 254 | 110 | -    | -   | 0.0  | -                        | 4176
+printedArabic         | yes | 1.00 | 0.02  | =       | 0.00  | 0.00  | 254 | 123 | -    | -   | 0.0  | -                        | 4353
+handwriting           | yes | 1.00 | 0.07  | =       | 0.00  | 0.00  | 254 | 130 | -    | -   | 0.0  | -                        | 4457
+colouredDocument      | yes | 0.94 | 0.35  | =       | 0.02  | 0.00  | 254 | 188 | 1.15 | -   | 0.0  | -                        | 5233
+manualCornerAdjust    | yes | 0.99 | 0.06  | 0.06    | 0.00  | 0.00  | 254 | 107 | -    | -   | 0.0  | -                        | 5009
+fingerOnEdge          | yes | 0.98 | 0.05  | =       | 0.00  | 0.03  | 254 | 128 | -    | -   | 0.0  | finger 1.1/0.6% +5.0     | 4638
+penOnPage             | yes | 1.00 | 0.07  | =       | 0.00  | 0.00  | 254 | 108 | -    | -   | 0.0  | pen 3.8/1.9% +4.7        | 5084
+light_desk_preview    | yes | 0.72 | 1.33  | 1.33    | 0.48  | 0.12  | 247 | 105 | -    | -   | -    | -                        | 7403
+
+## end
+01:44 +110 ~13: All tests passed!
+EXIT 0

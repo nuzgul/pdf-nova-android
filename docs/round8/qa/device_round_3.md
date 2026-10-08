@@ -61,6 +61,7 @@ under test is 79c697e's. The tree was clean again after the runs.
 | Edit PDF: an OCR line on a scan replaced once | **PASS** (ink of the next line 7.4 % -> 7.4 %) | **PASS** | D16, D17 |
 | My designs (QA flavor) | **PASS** | **PASS** | D18 |
 | scanner posters | NOT RUN (time) | **4 of 4 run pass** (penOnPage on its second run) | D19 |
+| scanner posters fingerOnEdge / light_desk_preview, after the fix merge (60bd9d1) | fingerOnEdge **PASS**, light_desk_preview **FAIL** (aspect 0.805) | NOT RUN (deadline) | D20 |
 
 Light: `07:31 +16: All tests passed!`. Dark: `06:34 +16: All tests passed!`. My designs: `All tests passed!` in both.
 No flow stopped early, so no step had to be run on its own.
@@ -142,6 +143,30 @@ before and after (pixel-identical), and no scanner file changed since round 2.
   accounts; QA creates none and types no password), #19 Pro (a real purchase), #67 recent-apps snapshot with the app
   lock (the OS lock-screen PIN prompt), #68 device frame timings (physical phone), #55 Office visual QA (Microsoft
   Office), #66 live AI answer (PDFNOVA_AI_LIVE).
+
+## Scanner-fix check (after the round): fingerOnEdge + light_desk_preview, light - E16, D20
+
+Orchestrator's item, 25-minute deadline (14:18-14:43). Branch `round8-scanner-fix` (db4b529, a finger the camera shows
+softly shaded is still offered for removal: `lib/core/scanner/scan_objects.dart`) merged into master as **60bd9d1**
+(no conflicts; b00e7b3 changed only docs). Tree clean during both runs; the integration build's gen-l10n changed nothing.
+
+- **Host** (E16): `python tool/affected_tests.py b00e7b3` -> 17 files, run at 60bd9d1: **110 passed, 13 skipped, 0
+  failed**. The skips are the env-gated generators (r5_snap_test 12, snapshot_test 1). Includes the new
+  scan_quality_test case with the emulator's own finger capture. Not selected: every other host file, confirmed earlier
+  (their rows in LEDGER.md: 79c697e / ca89dd7); none depends on the merge's files.
+- **Device** (D20), `run_posters.sh fingerOnEdge light_desk_preview` with round 1's posters, `OBJECT_fingerOnEdge=finger`,
+  light theme:
+
+| poster | light | detail |
+|---|---|---|
+| fingerOnEdge | **PASS** (fixed by db4b529) | auto-capture 9.7 s; QUALITY objects [finger] on the view and photo copies; "Finger over the page / Remove", removed, "Finger removed / Undo"; readability 66.4 % (photo 66.4 %); A4 1.415, no text layer. Looked at: `screens/round3/poster_fingerOnEdge_review_removed_light.jpg` (the fingertip on the left edge before, gone after) |
+| light_desk_preview | **FAIL** (not fixed, as the fix agent reported) | crop quad (0.109, 0.267) (0.888, 0.195) (0.906, 0.680) (0.105, 0.741): the outline takes in the desk, saved page 278x224 pt, aspect 0.805 vs A4 1.414 (`Expected: a value less than <0.06>, Actual: <0.6096>`). The review flags [border] (outline may include the desk) and offers no Clip (9a62b0c holds). Fix agent's analysis: the winner's sides are the emulator's ZOOM 0.8 poster border and the poster carries the old app's green overlay; the repo fixture without those artefacts passes on the host (scanner_benchmark_test `real: light_desk_preview`, E16). Suggested next step: re-shoot this poster without the inset border / overlay. |
+
+- **Not run, and why**: both posters in dark, and whiteOnBlack / colouredDocument / penOnPage / whiteOnWhite in light
+  (the fix touched `scan_objects.dart`, which every poster's review uses): the 25-minute deadline (each poster
+  restarts the emulator and rebuilds, about 5 minutes; the two light posters ended at 14:34). Their host guards pass at
+  60bd9d1 (scanner_benchmark_test and scan_quality_test, E16). Ads: not
+  run (orchestrator).
 
 ## Not selected (confirmed earlier, not rerun)
 
