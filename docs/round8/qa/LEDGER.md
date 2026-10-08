@@ -44,6 +44,10 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 | D14 | Device round 2, My designs on the QA flavor, **90d65a1**, light + dark: PASS. | `evidence/D14_my_designs_qa_90d65a1.txt` |
 | D15 | Device round 2, scanner posters light + dark, **90d65a1** (run_posters.sh): whiteOnBlack, colouredDocument, penOnPage, whiteOnWhite pass (whiteOnWhite aspect 1.413, fixed by ca89dd7); fingerOnEdge fails (no finger offered; its later steps pass on their own), light_desk_preview fails (aspect 0.805), both as in round 1. | `evidence/D15_scanner_posters_90d65a1.txt`, `screens/round2/poster_*` |
 | E15 | Batch-fix round 2, host, the 85 files the selector picks (`--ledger --paths`; the design-system fix fb6e58f selects most) at **79c697e** (clean tree): 538 passed, 0 skipped, 0 failed; `flutter analyze` clean. New tests (each fails on the old code): focused_edit_test (focus zoom after the canvas grows), sign_screen_test (dark ink contrast), r5_ui_test (destructive fill), large_pdf_viewer_test (mixed page widths), qa_runner_test (ads wait vs closer). | `evidence/E15_host_selected_79c697e.txt` |
+| D16 | Device round 3, light, prod debug, **0582b9c** (= 79c697e code; one build, run_r8_coverage.sh + run_r8_device.sh's notification driver verbatim): the 16 prod flows (all but ads and My designs) "All tests passed!" 16/16. Object controls passes (87144ee: focus zoom 2.01 centred, the X deletes "Delete me"); open with shows the landscape page whole (d9280d2). | `evidence/D16_light_0582b9c_test.txt`, `screens/round3/` |
+| D17 | Device round 3, dark (QA_DARK=true), **0582b9c**: the same 16 flows, 16/16 "All tests passed!"; Sign pad ink seen on paper (cb8b607), "Permanently redact" white on #D32F2F, 4.98:1 measured on the screenshot (fb6e58f). | `evidence/D17_dark_0582b9c_test.txt`, `screens/round3/` |
+| D18 | Device round 3, My designs on the QA flavor, **0582b9c**, light + dark: PASS. | `evidence/D18_my_designs_qa_0582b9c.txt` |
+| D19 | Device round 3, scanner posters, **0582b9c**: dark only (light not run in the time): whiteOnBlack, colouredDocument, penOnPage (second run: the first lost the app 7 s in, at the ads SDK start, like D13's emulator exits), whiteOnWhite pass; fingerOnEdge and light_desk_preview not run (another agent is fixing them) | `evidence/D19_scanner_posters_0582b9c.txt` |
 
 ## Host test files (test/)
 
@@ -206,25 +210,25 @@ depends on changed since the commit of its last confirmed pass. Everything else 
 
 | flow | light | dark | evidence |
 |---|---|---|---|
-| main tabs + Settings (round 8 screens) | 90d65a1 | 90d65a1 | D10 + D11 |
-| Edit PDF: native text in a Word-made PDF replaced once, style kept, reopened | 90d65a1 | 90d65a1 | D10 + D11 |
-| Edit PDF: Arabic native text replaced, reopened | 90d65a1 | 90d65a1 | D10 + D11 |
-| Sign: draw, place, Apply & save, reopened with the signature on the page | 90d65a1 | 90d65a1 | D10 + D11 |
-| Redact: mark a line, confirm, the saved PDF has no trace of it | 90d65a1 | 90d65a1 | D10 + D11 |
-| PDF → Word: Word-made PDF converted, .docx reopened | 90d65a1 | 90d65a1 | D10 + D11 |
-| Word → PDF: docx_text_styles converted on the phone, PDF reopened | 90d65a1 | 90d65a1 | D10 + D11 |
-| Excel → PDF: xlsx_invoice converted on the phone, PDF reopened | 90d65a1 | 90d65a1 | D10 + D11 |
-| Header & Footer: header text + default footer on every page, reopened | 90d65a1 | 90d65a1 | D10 + D11 |
-| Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened | failed at 90d65a1 (REGRESSION; last pass 2c16280, D2) | failed at 90d65a1 (REGRESSION; last pass 2c16280, D3) | D10 + D11 + D12: the zoomed third object's X out of reach (focus zoom 2.5x off-centre); the 2c16280 tree fails the same way today, so no commit caused it; its later steps pass on their own. Cause: the focus zoom ended while Add Text's keyboard was still closing (a race); fixed 87144ee, host-tested (E15), device rerun pending |
-| quick actions: Settings switch posts the notification, its Sign button opens Sign | 90d65a1 | 90d65a1 | D10 + D11 (notification posted, Sign tapped, X removed it) |
-| camera scan: capture, compact review, OCR off by default, saved PDF reopened | 90d65a1 | 90d65a1 | D10 + D11 |
-| ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset | never confirmed: fails at 90d65a1 (D13) | never confirmed: fails at 90d65a1 (D13) | D13: slot never filled (Google answers every native request "Incorrect native ad response"), so Files / Tools not reached; interstitial (check 20 s too early, the ad is counted when closed at 36 s) and AI (RewardBusy behind that interstitial) pass on their own light + dark; rewarded document reset passes. The flow now waits for the ad to close (79c697e); the slot stays unverifiable on this google_apis emulator (no Play Store) |
-| open with: a PDF from another app is imported and opened; a URI of PDF NOVA’s own provider is refused | 90d65a1 | 90d65a1 | D10 + D11 |
-| 150-page PDF: viewer, page jump, Page Numbers on every page, reopened | 90d65a1 | 90d65a1 | D10 + D11 |
-| Read Aloud: OCR Text on a scanned page joins the session, nothing saved | 90d65a1 | 90d65a1 | D10 + D11 |
-| Edit PDF: an OCR line on a scan replaced once, the rest of the scan untouched, reopened | 90d65a1 | 90d65a1 | D10 + D11 |
-| My designs (Pro on the QA flavor): import a PDF letterhead, make a letter on it, reopened | 90d65a1 | 90d65a1 | D14 |
-| scanner_device_test: live scan, posters whiteOnBlack / colouredDocument / penOnPage / fingerOnEdge / light_desk_preview / whiteOnWhite | never confirmed: fails at 90d65a1 (D15) | never confirmed: fails at 90d65a1 (D15) | D15: whiteOnBlack, colouredDocument, penOnPage, whiteOnWhite (fixed by ca89dd7: aspect 1.413) pass light + dark; fingerOnEdge (no finger offered on the emulator photo; its later steps pass on their own) and light_desk_preview (outline takes the desk: aspect 0.805) fail |
+| main tabs + Settings (round 8 screens) | 0582b9c | 0582b9c | D16 + D17 |
+| Edit PDF: native text in a Word-made PDF replaced once, style kept, reopened | 0582b9c | 0582b9c | D16 + D17 |
+| Edit PDF: Arabic native text replaced, reopened | 0582b9c | 0582b9c | D16 + D17 |
+| Sign: draw, place, Apply & save, reopened with the signature on the page | 0582b9c | 0582b9c | D16 + D17 |
+| Redact: mark a line, confirm, the saved PDF has no trace of it | 0582b9c | 0582b9c | D16 + D17 |
+| PDF → Word: Word-made PDF converted, .docx reopened | 0582b9c | 0582b9c | D16 + D17 |
+| Word → PDF: docx_text_styles converted on the phone, PDF reopened | 0582b9c | 0582b9c | D16 + D17 |
+| Excel → PDF: xlsx_invoice converted on the phone, PDF reopened | 0582b9c | 0582b9c | D16 + D17 |
+| Header & Footer: header text + default footer on every page, reopened | 0582b9c | 0582b9c | D16 + D17 |
+| Object controls: move / resize / delete at 1x and pinch-zoomed give the same page result, reopened | 0582b9c | 0582b9c | D16 + D17: passes again (fixed by 87144ee: the focus zoom follows the canvas when it grows; focus 2.01 centred, the X deletes "Delete me", Zoom A / B both 24.0 pt reopened). It was a regression at 90d65a1 (D10-D12: focus 2.5x off-centre, a race with the closing keyboard) |
+| quick actions: Settings switch posts the notification, its Sign button opens Sign | 0582b9c | 0582b9c | D16 + D17 (notification posted, Sign tapped, X removed it) |
+| camera scan: capture, compact review, OCR off by default, saved PDF reopened | 0582b9c | 0582b9c | D16 + D17 |
+| ads (Free, Google test ad units): slot on Home / Files / Tools, interstitial after 15 s, AI two rewarded ads, rewarded document reset | never confirmed: fails at 90d65a1 (D13) | never confirmed: fails at 90d65a1 (D13) | D13: slot never filled (Google answers every native request "Incorrect native ad response"), so Files / Tools not reached; interstitial (check 20 s too early, the ad is counted when closed at 36 s) and AI (RewardBusy behind that interstitial) pass on their own light + dark; rewarded document reset passes. The flow now waits for the ad to close (79c697e); the slot stays unverifiable on this google_apis emulator (no Play Store). Round 3 (0582b9c): not run, owner decision (no ads on the emulator; the slot needs a real phone with Play services), so still never confirmed |
+| open with: a PDF from another app is imported and opened; a URI of PDF NOVA’s own provider is refused | 0582b9c | 0582b9c | D16 + D17 |
+| 150-page PDF: viewer, page jump, Page Numbers on every page, reopened | 0582b9c | 0582b9c | D16 + D17 |
+| Read Aloud: OCR Text on a scanned page joins the session, nothing saved | 0582b9c | 0582b9c | D16 + D17 |
+| Edit PDF: an OCR line on a scan replaced once, the rest of the scan untouched, reopened | 0582b9c | 0582b9c | D16 + D17 |
+| My designs (Pro on the QA flavor): import a PDF letterhead, make a letter on it, reopened | 0582b9c | 0582b9c | D18 |
+| scanner_device_test: live scan, posters whiteOnBlack / colouredDocument / penOnPage / fingerOnEdge / light_desk_preview / whiteOnWhite | never confirmed: fails at 90d65a1 (D15) | never confirmed: fails at 90d65a1 (D15) | D15: whiteOnBlack, colouredDocument, penOnPage, whiteOnWhite (fixed by ca89dd7: aspect 1.413) pass light + dark; fingerOnEdge (no finger offered on the emulator photo; its later steps pass on their own) and light_desk_preview (outline takes the desk: aspect 0.805) fail. Round 3: dark only (light not run in the time): whiteOnBlack, colouredDocument, penOnPage (second run: the first lost the app 7 s in, at the ads SDK start, like D13's emulator exits), whiteOnWhite pass; fingerOnEdge and light_desk_preview not run (another agent is fixing them) (D19) |
 
 Earlier-round device targets (`account_device_test`, `cloud_device_test`, `convert_acceptance_test`, `engine_test`,
 `large_pdf_test`, `mp3_bench_test`, `ocr_accuracy_test`, `ocr_edit_device_test`, `ocr_languages_test`, `perf_test`,
