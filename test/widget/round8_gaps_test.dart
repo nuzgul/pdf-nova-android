@@ -228,13 +228,25 @@ void main() {
     expect(more, findsOneWidget, reason: 'the compact palette ends with a "More colors" entry (spec #11)');
     final m = t.getSize(more);
     expect(m.width >= 48 && m.height >= 48, isTrue, reason: 'More colors: 48 dp target ($m)');
-    // It works: a colour that is not in the row is picked from it.
+    // Eight dots and the entry don't fit 412 dp: the dots keep the row and the entry is its last item, reached by
+    // scrolling. It works: a colour that is not in the row is picked from it.
+    await t.ensureVisible(more);
+    await t.pumpAndSettle();
     await t.tap(more);
     await t.pumpAndSettle();
     expect(editorPalette, isNot(contains(0xFF86EFAC)));
     await t.tap(find.bySemanticsLabel('Mint green'));
     await t.pumpAndSettle();
     expect(picked, 0xFF86EFAC);
+    await closeScreen(t);
+
+    // A row that fits shows the entry right after its dots, nothing to scroll.
+    const five = [0xFF171B26, 0xFF6B7280, 0xFF4F46E5, 0xFFDC2626, 0xFF059669];
+    await pumpScreen(t, Scaffold(body: Builder(builder: (context) => Center(child: colorSwatches(context, five.first, (_) {}, palette: five)))), size: _phone);
+    final last = t.getRect(find.bySemanticsLabel('#059669'));
+    final entry = t.getRect(more);
+    expect((entry.left - last.right).abs() < .5 && entry.right <= _phone.width, isTrue, reason: 'in view after the dots: $last / $entry');
+    expect(find.byType(Scrollable), findsNothing);
     semantics.dispose();
     await closeScreen(t);
   });
