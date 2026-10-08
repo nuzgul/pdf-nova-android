@@ -1,6 +1,7 @@
 # PDF NOVA — handoff (living document, newest state first)
 
-Updated: 2026-10-08 21:45 (project moved to the C: SSD; AdMob production pass; ready for the owner's next batch).
+Updated: 2026-10-09 (round 9 done: global page canvas / side navigation / dirty-state rule, page-number editing, auth + cloud app side,
+quick actions default on, settings order, intro 2.75 s, background — see the ROUND 9 block below).
 
 ## Where things are
 - Project: `C:\claude\paperly` (SSD, since 2026-10-08). The old `F:\claude\paperly` + `F:\dev\*` copies are backups only —
@@ -115,12 +116,21 @@ phone falls back to the sample units, which can't be verified by the server). Re
 8. Pending question: may we download OFL Arabic fonts (Noto Sans Arabic / Vazirmatn / IBM Plex Sans Arabic) to improve
    DOCX→PDF Arabic widths (~10 %)?
 
-## ▶ ROUND 9 IN PROGRESS (started 2026-10-08 22:00) — "proceed" continues here
-Owner request: `docs/round9/OWNER_REQUEST.md` (38 items). Plan + shared API + work split: `docs/round9/SPEC.md`.
-Shared layer committed (7499a39). Six parallel agents own areas (editor / boxes / design / auth / platform / look); each logs
-in `docs/round9/progress_<key>.md` (done items, next step). On "proceed": read SPEC.md + every progress file, finish the
-unchecked steps per area, then: dart format changed files, flutter analyze, full flutter test, emulator pass of every page
-tool light + dark, QA APK (command below), 20-point report. Builds were held by the owner until this batch is done.
+## ▶ ROUND 9 DONE (2026-10-08 22:00 → 2026-10-09) — "proceed" continues here
+Owner request `docs/round9/OWNER_REQUEST.md` (38 items) · plan / shared API `docs/round9/SPEC.md` · per-area logs
+`docs/round9/progress_*.md` · **report `docs/round9/REPORT.md` (20 points, limits, blockers)** · device evidence `docs/round9/qa/`.
+State: flutter analyze clean; full host suite 995 passed / 44 env-gated / 0 failed (+103 layout/tool tests rerun after the last
+68 % preview change); emulator: 17 page tools light + dark 0 failures, HF / Page Numbers / Redact / Watermark / Annotate /
+Whiteout to reopened files, default quick-actions notification + new icon seen. QA APK `dist/PDF-NOVA-1.0.0-qa-arm64.apk`.
+Shared pieces to reuse in any new page tool: `DocumentCanvas` + `DocumentFullscreenControl` (lib/features/tools/document_canvas.dart),
+`ToolScaffold(dirty:)`, `PreviewFirstLayout`, `colorSwatches`, `ObjectControls`, `ClampedDescription`. Device rerun:
+`OUT=<dir> [DARK=true] [NAME=<flow>] docs/round9/qa/run_r9_device.sh`; notification check: integration_test/r9_quick_actions_test.dart.
+Owner decisions: Facebook SDK approved, then PARKED ("forget the facebook for now") — the started SDK work sits UNMERGED on branch
+`worktree-agent-a00959a53ef1f5561` (worktree .claude/worktrees/agent-a00959a53ef1f5561); the app shows "Configuration required" for
+Facebook. Meta developer registration (account creation + SMS) is the owner's own step.
+NEXT (owner input needed): provider apps per `docs/round9/OWNER_CLOUD_AUTH.md` (Dropbox app key, OneDrive client id, Microsoft
+sign-in in Firebase, Facebook later); a physical phone (stylus palm rejection, real shade, frame timings); pdf-nova.com privacy /
+data-deletion pages. Without the owner: round 8 leftovers below (scanner device reruns, light-desk poster re-shoot).
 
 ## ▶ NEW SESSION — start here (2026-10-08 21:45)
 The owner is starting a new chat with a NEW batch of points: read them, plan, work in `C:\claude\paperly`.

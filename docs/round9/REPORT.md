@@ -8,11 +8,11 @@ Evidence: host tests (named below), device runs `docs/round9/qa/{light,dark}/` (
 1. **Full-screen icon** — one `DocumentFullscreenControl` (lib/features/tools/document_canvas.dart) in the top-right corner of
    the page canvas of every page tool (Edit PDF, Sign, Annotate, Redact, Whiteout, Crop, Watermark, Page Numbers, Header &
    Footer, Add Image, Add Link, Create form, Stamps, OCR, Compare, Letterhead, Grayscale, Resize; Fill forms on its document
-   card). The header button is gone. Device: 17 tools, light, 0 failures (header hidden, page > 80 % of the screen, exit on the canvas).
+   card). The header button is gone. Device: 17 tools, light AND dark, 0 failures (header hidden, page > 80 % of the screen, exit on the canvas).
 2. **Canvas** — page rows, file-name subtitles, helper banners and frames removed; tool header 56 → 52 dp; preview-first
    tools give the page 68 % of the body (A4 fills the phone width). Page height on the 411 × 914 dp emulator: Edit PDF 710 dp,
-   Create form 644, Sign 570, Annotate 505 (page first, ~70 %), preview-first tools 466 → ~528 dp after the last change
-   (round 8: ≈ 340 dp under a 44 dp navigator row).
+   Create form 644, Sign 570, Annotate 505 (page first, ~70 %), preview-first tools 529 dp = 58 % of the screen (dark run, after
+   the last change; round 8: ≈ 340 dp under a 44 dp navigator row).
 3. **Side page navigation** — `DocumentCanvas`: ‹ n on the left, n+2 › on the right, vertically centred, the unavailable side at
    35 % opacity, plus a small "n / N" counter top-right. No navigation row anywhere (checked per tool on device).
 4. **Dirty-state rule** — `ToolScaffold(dirty:)`: hidden, no reserved space, slides up + fades in on the first real change; used
@@ -23,8 +23,7 @@ Evidence: host tests (named below), device runs `docs/round9/qa/{light,dark}/` (
    settings as JSON in the document info. On open the tool shows "Page numbers added with PDF NOVA", preloads position,
    format, font, size, colour, start, range, margins; Apply removes the old layer and writes the new one (no second layer).
    Foreign numbering → a notice only. Host: page_numbering_test, round9_design_tools_test (3-page real PDF: 3,4,5 → 5,6,7,
-   one number per page, top right). Device: found + replaced, one number per page (light run: start value off by one in the
-   test's taps, fixed in the test; dark run below).
+   one number per page, top right). Device (dark): numbered 1, 2, 3 → reopened → found → top right from 5 → exactly 5, 6, 7.
 6. **Header/Footer auto-dirty** — fixed. Cause: the starting settings pre-filled the footer (file name, Page X of Y, date).
    Opens empty, no Apply; typing shows Apply; clearing hides it. Host + device (reopened file: only the typed footer on every page).
    Left / Center / Right are compact tabs per section; "Previewing page…", file name and the description under the page are gone.
@@ -53,7 +52,9 @@ Evidence: host tests (named below), device runs `docs/round9/qa/{light,dark}/` (
     (Entra web app + secret pasted by the owner in Firebase). Full steps: `docs/round9/OWNER_CLOUD_AUTH.md`.
 15. **Quick actions + icon** — ON by default (asked once after onboarding on Android 13+; a stored OFF stays OFF; blocked state
     with Open settings); Scan / Edit PDF / Sign PDF / Ask AI + X. New white VectorDrawable small icon traced from the mark
-    (`docs/round9/notification_icon_preview.png`), crimson accent. Device: see the dark-run line below.
+    (`docs/round9/notification_icon_preview.png`), crimson accent. Device: posted by the app itself at start with default
+   settings (dumpsys: channel quick_actions, colour #C62839); status-bar icon crisp and recognisable (`docs/round9/qa/notif/`).
+   Deep links: round 8 routing tests still pass; not re-tapped on the emulator this round.
 16. **Settings** — Account & Plan, Appearance, Documents & Viewer, Scan & OCR, Storage, Cloud Drives & Sync, Processing & AI,
     Security & Privacy, Notifications & Quick Actions, Support, About (settings_order_test). Restore purchases added.
 17. **2-line rule** — `ClampedDescription`: max 2 lines, ⓘ only when clamped, opens the full text in the shared sheet; every
