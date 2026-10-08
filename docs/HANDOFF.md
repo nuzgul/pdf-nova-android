@@ -104,9 +104,10 @@ phone falls back to the sample units, which can't be verified by the server). Re
 3. Google Drive: Drive API, OAuth consent screen + test users, Android OAuth clients for both package names/SHA-1s
    (`drive.readonly` is a restricted scope → Google verification/CASA for production; alternative
    `PDFNOVA_GOOGLE_DRIVE_SCOPE=file`).
-4. Dropbox app key → `PDFNOVA_DROPBOX_APP_KEY`, redirect `com.pdfnova.app.oauth:/callback`.
-5. Microsoft Entra app (public client, redirect `com.pdfnova.app.oauth:/callback`) → `PDFNOVA_MS_CLIENT_ID`;
-   Files.ReadWrite, Sites.Read.All (+ admin consent for SharePoint in work tenants).
+4. Dropbox app key → `PDFNOVA_DROPBOX_APP_KEY`, redirects `com.pdfnova.app.oauth://callback` + `com.pdfnova.app.qa.oauth://callback`
+   (round 9; exact console steps in `docs/round9/OWNER_CLOUD_AUTH.md`).
+5. Microsoft Entra app for OneDrive (public client, same two redirects) → `PDFNOVA_MS_CLIENT_ID`; Graph delegated
+   `offline_access User.Read Files.ReadWrite` (SharePoint removed from mobile: no Sites.Read.All).
 6. `npx wrangler secret put GROQ_API_KEY --name pdf-nova-api`, then delete the old `paperly-api` worker.
 7. Optional: Adobe PDF Services / Gotenberg for server conversions; Cloudflare R2 (card on file) for large vault blobs;
    Play Console products `pdf_nova_pro_monthly / _yearly / _lifetime`, `PLAY_SERVICE_ACCOUNT_JSON` +
