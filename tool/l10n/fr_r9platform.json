@@ -1,0 +1,14 @@
+{
+ "settingsSecAccount": "Compte et abonnement",
+ "settingsSecAppearance": "Apparence",
+ "settingsSecDocuments": "Documents et lecteur",
+ "settingsSecScan": "Scan et OCR",
+ "settingsSecStorage": "Stockage",
+ "settingsSecNotifications": "Notifications et actions rapides",
+ "settingsSecAbout": "À propos",
+ "settingsAccountOptionalSub": "Facultatif. Les outils locaux n’en ont pas besoin.",
+ "settingsManageAccount": "Gérer le compte",
+ "settingsConnectedAccount": "Compte connecté",
+ "settingsQuickBarBlocked": "Les notifications sont bloquées pour PDF NOVA.",
+ "premiumRestoreFailed": "Impossible de restaurer les achats. Réessayez."
+}

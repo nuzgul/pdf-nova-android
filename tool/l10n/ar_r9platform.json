@@ -1,0 +1,14 @@
+{
+ "settingsSecAccount": "الحساب والخطة",
+ "settingsSecAppearance": "المظهر",
+ "settingsSecDocuments": "المستندات والعارض",
+ "settingsSecScan": "المسح الضوئي وOCR",
+ "settingsSecStorage": "التخزين",
+ "settingsSecNotifications": "الإشعارات والإجراءات السريعة",
+ "settingsSecAbout": "حول",
+ "settingsAccountOptionalSub": "اختياري. الأدوات المحلية لا تحتاج إليه.",
+ "settingsManageAccount": "إدارة الحساب",
+ "settingsConnectedAccount": "الحساب المتصل",
+ "settingsQuickBarBlocked": "الإشعارات محظورة لتطبيق PDF NOVA.",
+ "premiumRestoreFailed": "تعذّرت استعادة المشتريات. حاول مرة أخرى."
+}

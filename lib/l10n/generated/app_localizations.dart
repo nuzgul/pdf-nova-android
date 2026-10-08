@@ -12105,7 +12105,7 @@ abstract class AppLocalizations {
   /// No description provided for @annPalmSub.
   ///
   /// In en, this message translates to:
-  /// **'Only a stylus draws; fingers scroll and zoom'**
+  /// **'Once a stylus touches the page, only the stylus draws; fingers scroll and zoom'**
   String get annPalmSub;
 
   /// No description provided for @annSave.
@@ -16037,6 +16037,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Numbers are added on top; the original vector text of the PDF is untouched.'**
   String get designNumbersSafe;
+
+  /// No description provided for @designExistingNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Page numbers added with PDF NOVA'**
+  String get designExistingNumbers;
+
+  /// No description provided for @designExistingNumbersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Change them below; applying replaces them.'**
+  String get designExistingNumbersSub;
+
+  /// No description provided for @designForeignNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF already seems to have page numbers. They stay as they are.'**
+  String get designForeignNumbers;
 
   /// No description provided for @designChoosePage.
   ///

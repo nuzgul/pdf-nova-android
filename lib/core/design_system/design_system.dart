@@ -1,6 +1,7 @@
 export 'brand_mark.dart';
 export 'buttons.dart';
 export 'carousel.dart';
+export 'clamped_description.dart';
 export 'decor.dart';
 export 'feedback.dart';
 export 'fit_text.dart';

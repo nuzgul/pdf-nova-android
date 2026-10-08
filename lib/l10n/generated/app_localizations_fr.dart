@@ -621,7 +621,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get toolScan => 'Scanner en PDF';
 
   @override
-  String get toolScanSub => 'Scanner des documents de plusieurs pages avec l’appareil photo';
+  String get toolScanSub => 'Scanner des documents multipages';
 
   @override
   String get toolHighSpeedScan => 'Scan rapide';
@@ -6676,7 +6676,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get annPalm => 'Rejet de la paume';
 
   @override
-  String get annPalmSub => 'Seul un stylet dessine ; les doigts défilent et zooment';
+  String get annPalmSub => 'Dès qu\'un stylet touche la page, seul le stylet dessine ; les doigts défilent et zooment';
 
   @override
   String get annSave => 'Enregistrer les annotations';
@@ -8872,6 +8872,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get designNumbersSafe => 'Les numéros sont ajoutés par-dessus ; le texte vectoriel d’origine n’est pas modifié.';
+
+  @override
+  String get designExistingNumbers => 'Numéros de page ajoutés avec PDF NOVA';
+
+  @override
+  String get designExistingNumbersSub => 'Modifiez-les ci-dessous ; l\'application les remplace.';
+
+  @override
+  String get designForeignNumbers => 'Ce PDF semble déjà numéroté. Ces numéros restent tels quels.';
 
   @override
   String get designChoosePage => 'Choisir la page';

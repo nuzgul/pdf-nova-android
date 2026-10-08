@@ -50,7 +50,7 @@ class AppSettings {
     this.nightReading = false,
     this.readingPaper = 'sepia', // Stitch reading mode opens on sepia paper
     this.lockOrientation = false,
-    this.quickActions = false,
+    this.quickActions = true,
     this.saveTarget = SaveTarget.documents,
     this.saveFolderUri,
     this.saveFolderLabel,
@@ -86,7 +86,7 @@ class AppSettings {
   final bool nightReading;
   final String readingPaper; // reading mode: day | sepia | dusk | oled (display only)
   final bool lockOrientation;
-  final bool quickActions; // Android quick-actions notification (Scan, Edit PDF, Sign PDF, Ask AI); off by default
+  final bool quickActions; // Android quick-actions notification (Scan, Edit PDF, Sign PDF, Ask AI); on by default since round 9 #25 (an explicit off, stored as 'false', stays off)
   final SaveTarget saveTarget;
   final String? saveFolderUri; // SaveTarget.folder: the picked folder (content:// tree URI, permission persisted)
   final String? saveFolderLabel; // what the user sees for it, e.g. "Documents/Work"
@@ -159,7 +159,7 @@ class AppSettings {
       nightReading: b('nightReading', false),
       readingPaper: m['readingPaper'] ?? 'sepia',
       lockOrientation: b('lockOrientation', false),
-      quickActions: b('quickActions', false),
+      quickActions: b('quickActions', true), // a missing value = a new install: on; a stored 'false' (turned off before) stays off
       saveTarget: pick(SaveTarget.values, m['saveTarget'], SaveTarget.documents),
       saveFolderUri: (m['saveFolderUri'] ?? '').isEmpty ? null : m['saveFolderUri'],
       saveFolderLabel: (m['saveFolderLabel'] ?? '').isEmpty ? null : m['saveFolderLabel'],

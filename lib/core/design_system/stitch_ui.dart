@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'clamped_description.dart';
 import 'fit_text.dart';
 import 'tokens.dart';
 
@@ -307,7 +308,8 @@ class StitchRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (badge != null) Padding(padding: const EdgeInsets.only(bottom: 4), child: badge),
-                  if (subtitle != null) Text(subtitle!, style: PType.bodySm.copyWith(color: c.textSecondary)),
+                  // At most two lines; longer text gets an (i) that opens the full text (owner, round 9 #28).
+                  if (subtitle != null) ClampedDescription(subtitle!, title: title, icon: icon),
                 ],
               ),
             ),

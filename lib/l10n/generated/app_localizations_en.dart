@@ -6633,7 +6633,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get annPalm => 'Palm rejection';
 
   @override
-  String get annPalmSub => 'Only a stylus draws; fingers scroll and zoom';
+  String get annPalmSub => 'Once a stylus touches the page, only the stylus draws; fingers scroll and zoom';
 
   @override
   String get annSave => 'Save annotations';
@@ -8824,6 +8824,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get designNumbersSafe => 'Numbers are added on top; the original vector text of the PDF is untouched.';
+
+  @override
+  String get designExistingNumbers => 'Page numbers added with PDF NOVA';
+
+  @override
+  String get designExistingNumbersSub => 'Change them below; applying replaces them.';
+
+  @override
+  String get designForeignNumbers => 'This PDF already seems to have page numbers. They stay as they are.';
 
   @override
   String get designChoosePage => 'Choose the page';

@@ -72,8 +72,20 @@ class PlatformBridge {
     }
   }
 
-  /// Android 13+ asks for the notification permission (only when the user turns the quick actions on); older
-  /// versions answer whether notifications are allowed. True when PDF NOVA may post them.
+  /// Whether PDF NOVA may post notifications right now, without asking (Android 13+ permission, or blocked in the system
+  /// settings). True off Android: nothing to block.
+  Future<bool> notificationsAllowed() async {
+    if (!_android) return true;
+    try {
+      return (await Permission.notification.status).isGranted;
+    } on Exception {
+      return false;
+    }
+  }
+
+  /// Android 13+ asks for the notification permission (once after onboarding for the default-on quick actions, and
+  /// when the user turns them on again); older versions answer whether notifications are allowed. True when PDF NOVA may
+  /// post them.
   Future<bool> requestNotifications() async {
     if (!_android) return false;
     try {

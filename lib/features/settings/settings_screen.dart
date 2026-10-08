@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart';
@@ -9,6 +10,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/app_lock_gate.dart';
 import '../../core/ai/ai_transports.dart';
+import '../../core/auth/auth_service.dart';
+import '../../core/billing/entitlement_service.dart' show PurchaseFlowState;
 import '../../core/cloud/cloud_drives.dart';
 import '../../core/config/app_config.dart';
 import '../../core/design_system/design_system.dart';
@@ -27,6 +30,7 @@ import '../files/document_thumbnail.dart';
 import '../files/save_location.dart';
 import '../ocr/ocr_language.dart';
 import '../premium/main_top_bar.dart';
+import '../premium/profile_sheet.dart' show showProfileSheet;
 import '../sign/certificate_screens.dart' show certificatesProvider;
 import 'structured_info.dart';
 import 'vault_screen.dart' show vaultPhaseLabel;
@@ -52,10 +56,11 @@ String languageName(AppLocalizations l, String? code) => switch (code) {
 /// Cloud AI status shown in Settings (see docs/AI_CURRENT_STATE.md).
 String aiStatusLabel(AppLocalizations l) => AppConfig.aiBaseUrl.isNotEmpty ? l.settingsConfigured : (DevAiConfig.enabled ? l.settingsDevKey : l.settingsNotConfigured);
 
-/// Stitch "Settings — Refined 2026 Redesign" (design_reference/v2/settings.png): membership card, then
-/// Cloud Storage & Sync, Document Security & Biometrics, Document & Engine Preferences, App Preferences & Theme,
-/// AI & Processing and Support & Trust groups. The optional PDF NOVA account lives in the top-bar profile sheet
-/// (docs/ACCOUNTS.md), so the membership card shows the plan and the library instead of a person.
+/// Stitch "Settings — Refined 2026 Redesign" (design_reference/v2/settings.png), in the owner's round 9 #27 order:
+/// Account & Plan (membership card, sign in / profile, restore purchases), Appearance, Documents & Viewer, Scan & OCR,
+/// Storage, Cloud Drives & Sync, Processing / AI, Security & Privacy, Notifications / Quick Actions, Support, About.
+/// The optional PDF NOVA account (docs/ACCOUNTS.md) also lives in the top-bar profile sheet. Descriptions are clamped to
+/// two lines with an (i) for the rest (ClampedDescription, round 9 #28).
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -90,6 +95,7 @@ class SettingsScreen extends ConsumerWidget {
     final library = ref.watch(_libraryBytesProvider).value;
     final storage = ref.watch(_storageProvider).value;
     final drives = ref.watch(cloudDriveProvidersProvider);
+    final auth = ref.watch(authServiceProvider);
     final lock = ref.watch(lockSupportProvider).value;
     final canLock = lock == LockSupport.biometrics || lock == LockSupport.deviceCredential;
 
@@ -129,14 +135,61 @@ class SettingsScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(PSpace.margin, 12, PSpace.margin, 140),
           children: [
-            // 1 · App Preferences & Theme
-            StitchSectionLabel(l.settingsSecApp, trailing: version?.name, trailingColor: c.textSecondary),
+            // Order (owner, round 9 #27): Account & Plan, Appearance, Documents & Viewer, Scan & OCR, Storage, Cloud Drives & Sync,
+            // Processing / AI, Security & Privacy, Notifications / Quick Actions, Support, About. Rows only moved.
+            // 1 · Account & Plan: Pro status, sign in / profile, manage account, connected account, restore purchases
+            StitchSectionLabel(l.settingsSecAccount),
+            _MembershipCard(premium: premium, credits: credits?.credits ?? AppConfig.freeCreditsOnInstall, docCount: docCount, exports: credits?.lifetimeExports ?? 0, offline: s.offlineMode),
+            const SizedBox(height: 8),
+            StitchCard(
+              children: [
+                // The optional PDF NOVA account (docs/ACCOUNTS.md): signed out it signs in, signed in it opens the profile.
+                switch (auth) {
+                  AuthSignedIn(:final user) => StitchRow(
+                    key: const Key('settingsAccountRow'),
+                    icon: Icons.account_circle_outlined,
+                    title: user.displayName?.trim().isNotEmpty ?? false ? user.displayName!.trim() : (user.email ?? l.accountTitle),
+                    subtitle: user.displayName?.trim().isNotEmpty ?? false ? user.email : null,
+                    trailing: const StitchValue(''),
+                    onTap: () => showProfileSheet(context, ref),
+                  ),
+                  AuthConfigurationRequired() => StitchRow(
+                    key: const Key('settingsAccountRow'),
+                    icon: Icons.account_circle_outlined,
+                    title: l.accountTitle,
+                    subtitle: l.accountConfigRequired,
+                    trailing: const StitchValue(''),
+                    onTap: () => showProfileSheet(context, ref),
+                  ),
+                  _ => StitchRow(
+                    key: const Key('settingsAccountRow'),
+                    icon: Icons.account_circle_outlined,
+                    title: l.accountSignIn,
+                    subtitle: l.settingsAccountOptionalSub,
+                    trailing: const StitchValue(''),
+                    onTap: () => context.push('/account/sign-in'),
+                  ),
+                },
+                if (auth is AuthSignedIn) ...[
+                  StitchRow(key: const Key('settingsManageAccount'), icon: Icons.manage_accounts_outlined, title: l.settingsManageAccount, trailing: const StitchValue(''), onTap: () => context.push('/account/security')),
+                  StitchRow(
+                    key: const Key('settingsConnectedAccount'),
+                    icon: Icons.link_rounded,
+                    title: l.settingsConnectedAccount,
+                    trailing: StitchValue(_providerNames(l, auth.user), icon: null),
+                  ),
+                ],
+                const _RestorePurchasesRow(),
+              ],
+            ),
+            gap,
+            // 2 · Appearance: theme, accent, language, viewer appearance (night reading)
+            StitchSectionLabel(l.settingsSecAppearance),
             StitchCard(
               children: [
                 StitchRow(
                   icon: Icons.palette_outlined,
                   title: l.settingsTheme,
-                  subtitle: l.settingsThemeSub,
                   below: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -184,57 +237,21 @@ class SettingsScreen extends ConsumerWidget {
                     for (final code in AppLocalizations.supportedLocales.map((e) => e.languageCode)) (code, languageName(l, code)),
                   ], (s, v) => s.copyWith(localeCode: () => v.isEmpty ? null : v)),
                 ),
-                // Optional notification toolbar (round 8 #21). Android 13+ asks for the permission only when it is turned on.
                 StitchRow(
-                  icon: Icons.notifications_active_outlined,
-                  title: l.settingsQuickBar,
-                  subtitle: l.settingsQuickBarSub,
+                  icon: Icons.nightlight_outlined,
+                  title: l.settingsNightReading,
+                  subtitle: l.settingsNightReadingSub,
                   trailing: StitchToggle(
-                    key: const Key('quickActionsToggle'),
-                    value: s.quickActions,
-                    semanticLabel: l.settingsQuickBar,
-                    onChanged: (v) async {
-                      final bridge = PlatformBridge.instance;
-                      if (v && !await bridge.requestNotifications()) {
-                        if (context.mounted) showPdfNovaSnack(context, l.quickBarDenied, actionLabel: l.permOpenSettings, onAction: openAppSettings);
-                        return;
-                      }
-                      ctl.update((s) => s.copyWith(quickActions: v));
-                      await bridge.setQuickActions(v ? l : null);
-                    },
+                    value: s.nightReading,
+                    semanticLabel: l.settingsNightReading,
+                    onChanged: (v) => ctl.update((s) => s.copyWith(nightReading: v)),
                   ),
-                ),
-                // Offline mode and Cloud processing are one choice (ProcessingMode): switching one on switches the other off.
-                StitchRow(
-                  icon: Icons.offline_bolt_outlined,
-                  title: l.settingsOfflineMode,
-                  badge: StitchBadge(l.settingsLocalFirstBadge),
-                  subtitle: l.settingsOfflineModeSub,
-                  trailing: StitchToggle(
-                    key: const Key('offlineToggle'),
-                    value: s.offlineMode,
-                    semanticLabel: l.settingsOfflineMode,
-                    onChanged: (v) => ctl.update((s) => s.copyWith(processingMode: v ? ProcessingMode.offline : ProcessingMode.cloud)),
-                  ),
-                ),
-                StitchRow(
-                  icon: Icons.cloud_outlined,
-                  title: l.settingsCloudProcessing,
-                  badge: StitchBadge(aiStatusLabel(l), tone: AppConfig.aiBaseUrl.isNotEmpty ? StitchBadgeTone.tertiary : StitchBadgeTone.neutral),
-                  subtitle: s.offlineMode ? l.settingsCloudOffInOffline : l.settingsCloudProcessingSub,
-                  trailing: StitchToggle(
-                    key: const Key('cloudToggle'),
-                    value: s.cloudProcessing,
-                    semanticLabel: l.settingsCloudProcessing,
-                    onChanged: (v) => ctl.update((s) => s.copyWith(processingMode: v ? ProcessingMode.cloud : ProcessingMode.offline)),
-                  ),
-                  below: _Note(icon: Icons.verified_user_outlined, text: l.settingsCloudNote),
                 ),
               ],
             ),
             gap,
-            // 2 · Document & Engine Preferences
-            StitchSectionLabel(l.settingsSecEngine, trailing: l.settingsOnDeviceOcr, trailingIcon: Icons.psychology_outlined, trailingColor: c.brandStrong),
+            // 3 · Documents & Viewer
+            StitchSectionLabel(l.settingsSecDocuments),
             StitchCard(
               children: [
                 StitchRow(
@@ -246,6 +263,47 @@ class SettingsScreen extends ConsumerWidget {
                     for (final f in DefaultPageFormat.values) (f, pageLabel(f)),
                   ], (s, v) => s.copyWith(defaultPageFormat: v)),
                 ),
+                StitchRow(
+                  icon: Icons.chrome_reader_mode_outlined,
+                  title: l.settingsViewerMode,
+                  trailing: StitchValue(viewerLabel(s.viewerMode), icon: Icons.unfold_more_rounded),
+                  onTap: () =>
+                      pick(l.settingsViewerMode, Icons.chrome_reader_mode_outlined, s.viewerMode, [for (final m in ViewerMode.values) (m, viewerLabel(m))], (s, v) => s.copyWith(viewerMode: v)),
+                ),
+                StitchRow(
+                  icon: Icons.light_mode_outlined,
+                  title: l.settingsKeepAwake,
+                  trailing: StitchToggle(
+                    value: s.keepScreenAwake,
+                    semanticLabel: l.settingsKeepAwake,
+                    onChanged: (v) => ctl.update((s) => s.copyWith(keepScreenAwake: v)),
+                  ),
+                ),
+                StitchRow(
+                  icon: Icons.compress_rounded,
+                  title: l.settingsCompression,
+                  subtitle: l.settingsCompressionSub,
+                  trailing: StitchValue(compLabel(s.compression), icon: Icons.unfold_more_rounded),
+                  onTap: () => pick(l.settingsCompression, Icons.compress_rounded, s.compression, [for (final q in CompressionLevel.values) (q, compLabel(q))], (s, v) => s.copyWith(compression: v)),
+                ),
+                StitchRow(
+                  icon: Icons.category_outlined,
+                  title: l.settingsSmartCategories,
+                  badge: StitchBadge(l.settingsLocalFirstBadge),
+                  subtitle: l.settingsSmartCategoriesSub,
+                  trailing: StitchToggle(
+                    value: s.smartCategories,
+                    semanticLabel: l.settingsSmartCategories,
+                    onChanged: (v) => ctl.update((s) => s.copyWith(smartCategories: v)),
+                  ),
+                ),
+              ],
+            ),
+            gap,
+            // 4 · Scan & OCR
+            StitchSectionLabel(l.settingsSecScan, trailing: l.settingsOnDeviceOcr, trailingIcon: Icons.psychology_outlined, trailingColor: c.brandStrong),
+            StitchCard(
+              children: [
                 StitchRow(
                   icon: Icons.high_quality_outlined,
                   title: l.settingsScanQuality,
@@ -266,51 +324,39 @@ class SettingsScreen extends ConsumerWidget {
                 StitchRow(
                   icon: Icons.translate_rounded,
                   title: l.settingsOcrLanguage,
-                  subtitle: l.settingsOcrLanguageSub,
                   trailing: StitchValue(ocrLabel(s.ocrLanguage), icon: Icons.unfold_more_rounded),
                   onTap: () => pick(l.settingsOcrLanguage, Icons.translate_rounded, s.ocrLanguage, [
                     for (final lang in OcrLanguage.values) (lang.name, ocrLabel(lang.name)),
                   ], (s, v) => s.copyWith(ocrLanguage: v)),
                 ),
+              ],
+            ),
+            gap,
+            // 5 · Storage
+            StitchSectionLabel(l.settingsSecStorage),
+            StitchCard(
+              children: [
                 StitchRow(
-                  icon: Icons.compress_rounded,
-                  title: l.settingsCompression,
-                  subtitle: l.settingsCompressionSub,
-                  trailing: StitchValue(compLabel(s.compression), icon: Icons.unfold_more_rounded),
-                  onTap: () => pick(l.settingsCompression, Icons.compress_rounded, s.compression, [for (final q in CompressionLevel.values) (q, compLabel(q))], (s, v) => s.copyWith(compression: v)),
+                  icon: Icons.folder_special_outlined,
+                  title: l.settingsSaveLocation,
+                  trailing: StitchValue(saveLocationLabel(s) ?? l.settingsSaveLocationAppOnly, icon: Icons.unfold_more_rounded),
+                  onTap: () => showSaveLocationSheet(context, ref),
                 ),
+                const _StorageCleanerRow(),
                 StitchRow(
-                  icon: Icons.chrome_reader_mode_outlined,
-                  title: l.settingsViewerMode,
-                  subtitle: l.settingsViewerModeSub,
-                  trailing: StitchValue(viewerLabel(s.viewerMode), icon: Icons.unfold_more_rounded),
-                  onTap: () =>
-                      pick(l.settingsViewerMode, Icons.chrome_reader_mode_outlined, s.viewerMode, [for (final m in ViewerMode.values) (m, viewerLabel(m))], (s, v) => s.copyWith(viewerMode: v)),
-                ),
-                StitchRow(
-                  icon: Icons.light_mode_outlined,
-                  title: l.settingsKeepAwake,
-                  subtitle: l.settingsKeepAwakeSub,
+                  icon: Icons.auto_delete_outlined,
+                  title: l.settingsAutoPurge,
+                  subtitle: l.settingsAutoPurgeSub,
                   trailing: StitchToggle(
-                    value: s.keepScreenAwake,
-                    semanticLabel: l.settingsKeepAwake,
-                    onChanged: (v) => ctl.update((s) => s.copyWith(keepScreenAwake: v)),
-                  ),
-                ),
-                StitchRow(
-                  icon: Icons.nightlight_outlined,
-                  title: l.settingsNightReading,
-                  subtitle: l.settingsNightReadingSub,
-                  trailing: StitchToggle(
-                    value: s.nightReading,
-                    semanticLabel: l.settingsNightReading,
-                    onChanged: (v) => ctl.update((s) => s.copyWith(nightReading: v)),
+                    value: s.autoPurgeTemp,
+                    semanticLabel: l.settingsAutoPurge,
+                    onChanged: (v) => ctl.update((s) => s.copyWith(autoPurgeTemp: v)),
                   ),
                 ),
               ],
             ),
             gap,
-            // 3 · Cloud Storage & Sync
+            // 6 · Cloud Drives & Sync
             StitchSectionLabel(l.settingsSecCloud, trailing: l.settingsLocalFirst, trailingColor: c.tertiary, dot: true),
             StitchCard(
               children: [
@@ -343,31 +389,39 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                StitchRow(
-                  icon: Icons.folder_special_outlined,
-                  title: l.settingsSaveLocation,
-                  subtitle: l.settingsSaveLocationSub,
-                  trailing: StitchValue(saveLocationLabel(s) ?? l.settingsSaveLocationAppOnly, icon: Icons.unfold_more_rounded),
-                  onTap: () => showSaveLocationSheet(context, ref),
-                ),
-                const _StorageCleanerRow(),
-                StitchRow(
-                  icon: Icons.auto_delete_outlined,
-                  title: l.settingsAutoPurge,
-                  subtitle: l.settingsAutoPurgeSub,
-                  trailing: StitchToggle(
-                    value: s.autoPurgeTemp,
-                    semanticLabel: l.settingsAutoPurge,
-                    onChanged: (v) => ctl.update((s) => s.copyWith(autoPurgeTemp: v)),
-                  ),
-                ),
               ],
             ),
             gap,
-            // 4 · AI & Processing (existing AI settings, in the Stitch group style)
+            // 7 · Processing / AI (offline mode and cloud processing are one choice, then the existing AI settings)
             StitchSectionLabel(l.settingsAiFeatures, trailing: aiStatusLabel(l), trailingIcon: Icons.auto_awesome, trailingColor: c.brandStrong),
             StitchCard(
               children: [
+                // Offline mode and Cloud processing are one choice (ProcessingMode): switching one on switches the other off.
+                StitchRow(
+                  icon: Icons.offline_bolt_outlined,
+                  title: l.settingsOfflineMode,
+                  badge: StitchBadge(l.settingsLocalFirstBadge),
+                  subtitle: l.settingsOfflineModeSub,
+                  trailing: StitchToggle(
+                    key: const Key('offlineToggle'),
+                    value: s.offlineMode,
+                    semanticLabel: l.settingsOfflineMode,
+                    onChanged: (v) => ctl.update((s) => s.copyWith(processingMode: v ? ProcessingMode.offline : ProcessingMode.cloud)),
+                  ),
+                ),
+                StitchRow(
+                  icon: Icons.cloud_outlined,
+                  title: l.settingsCloudProcessing,
+                  badge: StitchBadge(aiStatusLabel(l), tone: AppConfig.aiBaseUrl.isNotEmpty ? StitchBadgeTone.tertiary : StitchBadgeTone.neutral),
+                  subtitle: s.offlineMode ? l.settingsCloudOffInOffline : l.settingsCloudProcessingSub,
+                  trailing: StitchToggle(
+                    key: const Key('cloudToggle'),
+                    value: s.cloudProcessing,
+                    semanticLabel: l.settingsCloudProcessing,
+                    onChanged: (v) => ctl.update((s) => s.copyWith(processingMode: v ? ProcessingMode.cloud : ProcessingMode.offline)),
+                  ),
+                  below: _Note(icon: Icons.verified_user_outlined, title: l.settingsCloudProcessing, text: l.settingsCloudNote),
+                ),
                 StitchRow(
                   icon: Icons.cloud_outlined,
                   title: l.settingsCloudAi,
@@ -398,7 +452,7 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
             gap,
-            // 5 · Document Security & Biometrics
+            // 8 · Security & Privacy
             StitchSectionLabel(l.settingsSecSecurity, trailing: l.commonOnDevice, trailingIcon: Icons.shield_outlined, trailingColor: c.textSecondary),
             StitchCard(
               children: [
@@ -409,7 +463,7 @@ class SettingsScreen extends ConsumerWidget {
                     LockSupport.deviceCredential => l.settingsAppLockCredential,
                     LockSupport.notEnrolled => l.settingsAppLockNotEnrolled,
                     LockSupport.unavailable => l.settingsAppLockUnavailable,
-                    _ => l.settingsAppLockSub,
+                    _ => null,
                   },
                   trailing: StitchToggle(
                     value: s.appLock && canLock,
@@ -421,17 +475,6 @@ class SettingsScreen extends ConsumerWidget {
                             ctl.update((s) => s.copyWith(appLock: v));
                           }
                         : null,
-                  ),
-                ),
-                StitchRow(
-                  icon: Icons.category_outlined,
-                  title: l.settingsSmartCategories,
-                  badge: StitchBadge(l.settingsLocalFirstBadge),
-                  subtitle: l.settingsSmartCategoriesSub,
-                  trailing: StitchToggle(
-                    value: s.smartCategories,
-                    semanticLabel: l.settingsSmartCategories,
-                    onChanged: (v) => ctl.update((s) => s.copyWith(smartCategories: v)),
                   ),
                 ),
                 // Counts only certificates really imported on this device.
@@ -449,33 +492,20 @@ class SettingsScreen extends ConsumerWidget {
                     );
                   },
                 ),
-                if (adPrivacy && !premium)
-                  StitchRow(
-                    icon: Icons.privacy_tip_outlined,
-                    title: l.settingsAdPrivacy,
-                    subtitle: l.settingsAdPrivacySub,
-                    trailing: const StitchValue(''),
-                    onTap: () => ref.read(consentServiceProvider).showPrivacyOptions(),
-                  ),
+                if (adPrivacy && !premium) StitchRow(icon: Icons.privacy_tip_outlined, title: l.settingsAdPrivacy, trailing: const StitchValue(''), onTap: () => ref.read(consentServiceProvider).showPrivacyOptions()),
               ],
             ),
             gap,
-            // 6 · Membership card
-            _MembershipCard(premium: premium, credits: credits?.credits ?? AppConfig.freeCreditsOnInstall, docCount: docCount, exports: credits?.lifetimeExports ?? 0, offline: s.offlineMode),
+            // 9 · Notifications / Quick Actions: on by default, Android 13+ asks once after onboarding (round 9 #25)
+            StitchSectionLabel(l.settingsSecNotifications),
+            const StitchCard(children: [_QuickActionsRow()]),
             gap,
-            // 7 · Support & Trust
+            // 10 · Support
             StitchSectionLabel(l.settingsSecSupport),
             StitchCard(
               children: [
                 StitchRow(icon: Icons.support_agent_outlined, title: l.settingsHelp, subtitle: l.settingsHelpSub, trailing: const StitchValue(''), onTap: () => context.push('/settings/help')),
-                StitchRow(
-                  icon: Icons.policy_outlined,
-                  iconColor: c.textSecondary,
-                  title: l.settingsPrivacyPolicy,
-                  subtitle: l.settingsPrivacyPolicySub,
-                  trailing: const StitchValue(''),
-                  onTap: () => context.push('/settings/privacy'),
-                ),
+                StitchRow(icon: Icons.policy_outlined, iconColor: c.textSecondary, title: l.settingsPrivacyPolicy, trailing: const StitchValue(''), onTap: () => context.push('/settings/privacy')),
                 StitchRow(
                   icon: Icons.gavel_outlined,
                   iconColor: c.textSecondary,
@@ -483,6 +513,13 @@ class SettingsScreen extends ConsumerWidget {
                   trailing: const StitchValue(''),
                   onTap: () => launchUrl(Uri.parse(AppConfig.termsUrl), mode: LaunchMode.externalApplication),
                 ),
+              ],
+            ),
+            gap,
+            // 11 · About
+            StitchSectionLabel(l.settingsSecAbout, trailing: version?.name, trailingColor: c.textSecondary),
+            StitchCard(
+              children: [
                 StitchRow(icon: Icons.info_outline_rounded, iconColor: c.textSecondary, title: l.settingsAbout, trailing: const StitchValue(''), onTap: () => context.push('/settings/about')),
                 StitchRow(
                   icon: Icons.tag_rounded,
@@ -519,6 +556,148 @@ class SettingsScreen extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// "Google", "Microsoft, E-mail": how the signed-in account is connected (Firebase provider ids).
+String _providerNames(AppLocalizations l, AccountUser user) {
+  final names = {
+    for (final p in user.providers)
+      switch (p) {
+        'google.com' => 'Google',
+        'microsoft.com' => 'Microsoft',
+        'facebook.com' => 'Facebook',
+        'apple.com' => 'Apple',
+        'password' => l.accountEmail,
+        _ => p,
+      },
+  };
+  return names.isEmpty ? (user.email ?? '') : names.join(', ');
+}
+
+/// Restore Purchases (Google Play) in Account & Plan: asks Play again and answers on the purchase-flow stream the Pro
+/// screen listens to too (restored = Pro is back, nothing found, failed).
+class _RestorePurchasesRow extends ConsumerStatefulWidget {
+  const _RestorePurchasesRow();
+  @override
+  ConsumerState<_RestorePurchasesRow> createState() => _RestorePurchasesRowState();
+}
+
+class _RestorePurchasesRowState extends ConsumerState<_RestorePurchasesRow> {
+  StreamSubscription<PurchaseFlowState>? _sub;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  void _done(String Function(AppLocalizations l) message) {
+    _sub?.cancel();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    showPdfNovaSnack(context, message(context.l10n));
+  }
+
+  Future<void> _restore() async {
+    final svc = ref.read(entitlementServiceProvider);
+    setState(() => _busy = true);
+    _sub?.cancel();
+    _sub = svc.flow.listen((st) {
+      switch (st) {
+        case PurchaseFlowState.pending:
+          break;
+        case PurchaseFlowState.restored || PurchaseFlowState.success:
+          _done((l) => l.premiumWelcome);
+        case PurchaseFlowState.nothingToRestore:
+          _done((l) => l.premiumNothingToRestore);
+        default:
+          _done((l) => l.premiumRestoreFailed);
+      }
+    });
+    try {
+      await svc.restore();
+    } catch (_) {
+      _done((l) => l.premiumRestoreFailed);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StitchRow(
+      key: const Key('restorePurchasesRow'),
+      icon: Icons.restore_rounded,
+      title: context.l10n.premiumRestore,
+      enabled: !_busy,
+      trailing: _busy ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const StitchValue(''),
+      onTap: _restore,
+    );
+  }
+}
+
+/// Quick-actions notification switch (round 8 #21, on by default since round 9 #25). Android 13+ asks for the permission
+/// once after onboarding (app.dart); while it is on but notifications are blocked, the row says so and opens the system
+/// settings, and posts the notification as soon as the user comes back with it allowed.
+class _QuickActionsRow extends ConsumerStatefulWidget {
+  const _QuickActionsRow();
+  @override
+  ConsumerState<_QuickActionsRow> createState() => _QuickActionsRowState();
+}
+
+class _QuickActionsRowState extends ConsumerState<_QuickActionsRow> with WidgetsBindingObserver {
+  bool _allowed = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(_check());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(_check());
+  }
+
+  Future<void> _check() async {
+    final allowed = await PlatformBridge.instance.notificationsAllowed();
+    if (!mounted) return;
+    final nowAllowed = allowed && !_allowed;
+    setState(() => _allowed = allowed);
+    if (nowAllowed && ref.read(settingsProvider).quickActions) unawaited(PlatformBridge.instance.setQuickActions(context.l10n));
+  }
+
+  Future<void> _toggle(bool v) async {
+    final l = context.l10n;
+    final bridge = PlatformBridge.instance;
+    if (v && !await bridge.requestNotifications()) {
+      if (mounted) showPdfNovaSnack(context, l.quickBarDenied, actionLabel: l.permOpenSettings, onAction: openAppSettings);
+      return;
+    }
+    if (v) setState(() => _allowed = true);
+    await ref.read(settingsProvider.notifier).update((s) => s.copyWith(quickActions: v));
+    await bridge.setQuickActions(v ? l : null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final on = ref.watch(settingsProvider.select((s) => s.quickActions));
+    final blocked = on && !_allowed;
+    return StitchRow(
+      icon: Icons.notifications_active_outlined,
+      title: l.settingsQuickBar,
+      subtitle: blocked ? l.settingsQuickBarBlocked : l.settingsQuickBarSub,
+      trailing: StitchToggle(key: const Key('quickActionsToggle'), value: on, semanticLabel: l.settingsQuickBar, onChanged: _toggle),
+      below: blocked ? Align(alignment: AlignmentDirectional.centerStart, child: StitchSmallButton(label: l.permOpenSettings, icon: Icons.settings_outlined, onPressed: openAppSettings)) : null,
     );
   }
 }
@@ -700,8 +879,9 @@ class _UsageBar extends StatelessWidget {
 }
 
 class _Note extends StatelessWidget {
-  const _Note({required this.icon, required this.text});
+  const _Note({required this.icon, required this.title, required this.text});
   final IconData icon;
+  final String title; // heads the full-text sheet when the note needs more than two lines
   final String text;
   @override
   Widget build(BuildContext context) {
@@ -714,9 +894,7 @@ class _Note extends StatelessWidget {
         children: [
           Icon(icon, size: 16, color: c.tertiary),
           const SizedBox(width: 8),
-          Expanded(
-            child: Text(text, style: PType.bodySm.copyWith(color: c.textSecondary)),
-          ),
+          Expanded(child: ClampedDescription(text, title: title, icon: icon)),
         ],
       ),
     );

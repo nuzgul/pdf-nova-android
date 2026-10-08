@@ -12,8 +12,9 @@ import android.widget.RemoteViews
 import org.json.JSONObject
 
 /**
- * Optional quick-actions notification (round 8 #21, off by default, Settings switch): Scan, Edit PDF, Sign PDF,
- * Ask AI and a close button, on its own low-importance channel (no sound, no vibration, no badge).
+ * Quick-actions notification (round 8 #21, on by default since round 9 #25; the Settings switch turns it off): Scan, Edit PDF,
+ * Sign PDF, Ask AI and a close button, on its own low-importance channel (no sound, no vibration, no badge). Nothing is
+ * posted while notifications are not allowed (Android 13+ asks once after onboarding, see lib/app/app.dart).
  *
  * Each button is an explicit PendingIntent to MainActivity with [ACTION] and a tool id; nothing new is exported.
  * MainActivity accepts only the ids in [tools] (any app can start the launcher activity) and hands the id to

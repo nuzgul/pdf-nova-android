@@ -20,11 +20,33 @@ import 'app_lock_gate.dart';
 import 'router.dart';
 import '../core/vault/vault_library.dart';
 
+/// Settings-table flag: the notification permission was already asked for once (the default-on quick actions never ask twice).
+const quickActionsAskedKey = 'quickActionsAsked';
+
 /// Quick-actions notification tap: opens that tool from the root navigator as the Tools tab does (a document tool
 /// asks for a document first).
 Future<void> openQuickAction(WidgetRef ref, String id) async {
   final ctx = rootNavigatorKey.currentContext;
   if (ctx != null) await launchTool(ctx, ref, toolById(id));
+}
+
+/// Posts the quick-actions notification again on every start while the setting is on (so it comes back after its
+/// close button or a force stop, in the current language) and removes it when the setting is off. It is on by default
+/// (round 9 #25): after onboarding (not before, the first screens stay quiet) Android 13+ is asked for the notification
+/// permission ONCE; a refusal is not asked again, Settings shows that it is blocked and opens the system settings.
+/// Without the permission nothing is posted (QuickActions.kt checks it).
+Future<void> syncQuickActions(WidgetRef ref) async {
+  final s = ref.read(settingsProvider);
+  if (!s.onboardingDone || rootNavigatorKey.currentContext == null) return;
+  final bridge = PlatformBridge.instance;
+  if (!s.quickActions) return bridge.setQuickActions(null);
+  final repo = ref.read(settingsRepositoryProvider);
+  if (await repo.readValue(quickActionsAskedKey) == null) {
+    await repo.writeValue(quickActionsAskedKey, '1');
+    await bridge.requestNotifications();
+  }
+  final ctx = rootNavigatorKey.currentContext;
+  if (ctx != null && ctx.mounted && ref.read(settingsProvider).quickActions) await bridge.setQuickActions(ctx.l10n);
 }
 
 class PdfNovaApp extends ConsumerStatefulWidget {
@@ -71,7 +93,7 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
     _incoming = PlatformBridge.instance.incomingFiles.listen(_openIncoming);
     _quickActionTaps = PlatformBridge.instance.quickActionTaps.listen((id) => unawaited(openQuickAction(ref, id)));
     // The quick-actions notification speaks the app's language.
-    ref.listenManual(settingsProvider.select((s) => s.localeCode), (_, _) => WidgetsBinding.instance.addPostFrameCallback((_) => _syncQuickActions()));
+    ref.listenManual(settingsProvider.select((s) => s.localeCode), (_, _) => WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_syncQuickActions())));
     // The next cold start's system splash (and so the intro video's first frame) matches the chosen theme.
     ref.listenManual(settingsProvider.select((s) => s.themeMode), (_, m) => unawaited(PlatformBridge.instance.setSplashNightMode(m.index)), fireImmediately: true);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -79,7 +101,7 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
       if (initial != null) await _openIncoming(initial);
       final quickAction = await PlatformBridge.instance.consumeQuickAction();
       if (quickAction != null) unawaited(openQuickAction(ref, quickAction));
-      _syncQuickActions();
+      unawaited(_syncQuickActions());
       // Consent + ads SDK after first frame so startup is never blocked; no ad is shown here.
       if (ref.read(settingsProvider).onboardingDone) _initAds();
       _refreshEntitlement();
@@ -96,7 +118,10 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
     // First run: onboarding finishes inside this session, so initialize ads then (previously they only started
     // on the *next* launch — docs/ADS_AUDIT.md root cause 3).
     ref.listenManual(settingsProvider.select((s) => s.onboardingDone), (was, done) {
-      if (done && was == false) _initAds();
+      if (!done || was != false) return;
+      // The quick actions are on by default (round 9 #25): once the consent form is done, never on top of it, the
+      // notification permission is asked for the first time.
+      unawaited(_initAds().catchError((_) {}).whenComplete(_syncQuickActions));
     });
   }
 
@@ -141,13 +166,7 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
     }
   }
 
-  /// Posts the quick-actions notification again on every start while the setting is on (so it comes back after its
-  /// close button or a force stop, in the current language) and removes it when the setting is off.
-  void _syncQuickActions() {
-    final ctx = rootNavigatorKey.currentContext;
-    if (ctx == null) return;
-    unawaited(PlatformBridge.instance.setQuickActions(ref.read(settingsProvider).quickActions ? ctx.l10n : null));
-  }
+  Future<void> _syncQuickActions() => syncQuickActions(ref);
 
   @override
   void dispose() {

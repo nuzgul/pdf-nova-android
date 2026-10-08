@@ -777,7 +777,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get toolProtect => 'PDF schützen';
 
   @override
-  String get toolProtectSub => 'AES-256-Passwortverschlüsselung hinzufügen';
+  String get toolProtectSub => 'Mit Passwort verschlüsseln (AES-256)';
 
   @override
   String get toolUnlock => 'PDF entsperren';
@@ -6669,7 +6669,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get annPalm => 'Handballen-Erkennung';
 
   @override
-  String get annPalmSub => 'Nur ein Stift zeichnet; Finger scrollen und zoomen';
+  String get annPalmSub => 'Sobald ein Stift die Seite berührt, zeichnet nur der Stift; Finger scrollen und zoomen';
 
   @override
   String get annSave => 'Anmerkungen speichern';
@@ -8865,6 +8865,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get designNumbersSafe => 'Die Nummern werden darübergelegt; der ursprüngliche Vektortext bleibt unverändert.';
+
+  @override
+  String get designExistingNumbers => 'Mit PDF NOVA hinzugefügte Seitenzahlen';
+
+  @override
+  String get designExistingNumbersSub => 'Unten ändern; beim Anwenden werden sie ersetzt.';
+
+  @override
+  String get designForeignNumbers => 'Dieses PDF scheint bereits Seitenzahlen zu haben. Sie bleiben unverändert.';
 
   @override
   String get designChoosePage => 'Seite wählen';

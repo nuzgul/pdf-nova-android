@@ -6904,7 +6904,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get annPalm => 'رفض راحة اليد';
 
   @override
-  String get annPalmSub => 'القلم الرقمي فقط يرسم؛ الأصابع للتمرير والتكبير';
+  String get annPalmSub => 'بعد أن يلمس القلم الرقمي الصفحة، يرسم القلم وحده؛ الأصابع للتمرير والتكبير';
 
   @override
   String get annSave => 'حفظ التعليقات';
@@ -9090,6 +9090,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get designNumbersSafe => 'تُضاف الأرقام فوق الصفحة ويبقى النص المتجهي الأصلي كما هو.';
+
+  @override
+  String get designExistingNumbers => 'أرقام صفحات أُضيفت باستخدام PDF NOVA';
+
+  @override
+  String get designExistingNumbersSub => 'عدّلها أدناه؛ التطبيق يستبدلها.';
+
+  @override
+  String get designForeignNumbers => 'يبدو أن هذا الملف مرقّم مسبقًا. تبقى أرقامه كما هي.';
 
   @override
   String get designChoosePage => 'اختر الصفحة';
