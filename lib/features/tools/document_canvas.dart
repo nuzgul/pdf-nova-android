@@ -91,9 +91,9 @@ class DocumentFullscreenControl extends StatelessWidget {
           key: Key(active ? 'doc-focus-exit' : 'doc-focus'),
           behavior: HitTestBehavior.opaque,
           onTap: toggle,
-          // A 34 dp disc in a 44 dp target.
+          // A 34 dp disc in a 48 dp target (the app's a11y minimum).
           child: Padding(
-            padding: const EdgeInsets.all(5),
+            padding: const EdgeInsets.all(7),
             child: DecoratedBox(
               decoration: BoxDecoration(color: c.card.withValues(alpha: .9), shape: BoxShape.circle, border: Border.all(color: c.border), boxShadow: PShadow.raised(c)),
               child: SizedBox.square(

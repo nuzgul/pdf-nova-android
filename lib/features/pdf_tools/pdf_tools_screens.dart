@@ -3923,7 +3923,7 @@ class _LetterheadScreenState extends ConsumerState<LetterheadScreen> {
                       ],
                       option(_LhSource.frame, Icons.crop_free_rounded, l.letterheadFrame, l.letterheadFrameSub),
                       if (_source == _LhSource.header || _source == _LhSource.frame) ...[
-                        // The app's compact colour row: 28 dp dots in 40 dp tap areas (owner, round 8 #11).
+                        // The app's shared compact colour row + "More colours" (owner, round 8 #11, round 9 #13).
                         colorSwatches(context, _color, (v) => setState(() => _color = v), palette: const [0xFF3525CD, 0xFF171B26, 0xFF059669, 0xFFDC2626, 0xFF6B7280]),
                         const SizedBox(height: 10),
                       ],

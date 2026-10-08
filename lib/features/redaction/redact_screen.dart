@@ -192,7 +192,7 @@ class _RedactScreenState extends State<RedactScreen> {
     if (v != null && mounted) setState(() => _color = v);
   }
 
-  /// The redaction colour in the top options toolbar (owner, round 9 #14): a small dot in a 44 dp target that opens the
+  /// The redaction colour in the top options toolbar (owner, round 9 #14): a small dot in a 48 dp target that opens the
   /// shared colour row in a sheet; no colour section under the page.
   Widget _colorDot() {
     final l = context.l10n;
@@ -209,7 +209,7 @@ class _RedactScreenState extends State<RedactScreen> {
           behavior: HitTestBehavior.opaque,
           onTap: _pickColor,
           child: SizedBox.square(
-            dimension: 44,
+            dimension: 48,
             child: Center(
               child: Container(
                 width: 22,

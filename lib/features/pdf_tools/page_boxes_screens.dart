@@ -131,13 +131,8 @@ class _CreateFormScreenState extends ConsumerState<CreateFormScreen> with _PageD
         final page = _page.clamp(0, count - 1);
         return ToolScaffold(
           toolId: 'create_form',
+          // No file-name subtitle: the compact header keeps one line (round 9 #2 / #29).
           title: l.toolCreateForm,
-          subtitle: Text(
-            doc.displayName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: PType.bodySm.copyWith(color: c.textSecondary),
-          ),
           actionLabel: l.formAction(_fields.length),
           actionIcon: Icons.dynamic_form_outlined,
           canRun: _fields.isNotEmpty,
