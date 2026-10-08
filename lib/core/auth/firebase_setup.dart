@@ -10,10 +10,9 @@ abstract final class FirebaseSetup {
   static const appId = String.fromEnvironment('PDFNOVA_FIREBASE_APP_ID');
   static const projectId = String.fromEnvironment('PDFNOVA_FIREBASE_PROJECT_ID');
   static const senderId = String.fromEnvironment('PDFNOVA_FIREBASE_SENDER_ID');
-  /// Set only once the provider is enabled in Firebase > Authentication (Microsoft needs an Entra app, Facebook a Meta
-  /// app; their secrets live in the Firebase console, never in the APK). Off = no button, never a button that can't work.
+  /// Set only once Microsoft is enabled in Firebase > Authentication (an Entra app whose secret lives in the Firebase
+  /// console, never in the APK). Off = the button says "Configuration required".
   static const microsoftSignIn = bool.fromEnvironment('PDFNOVA_MICROSOFT_SIGNIN');
-  static const facebookSignIn = bool.fromEnvironment('PDFNOVA_FACEBOOK_SIGNIN');
 
   /// host:port of a local Firebase Auth emulator; honoured by debug/profile builds only.
   static const authEmulator = String.fromEnvironment('PDFNOVA_FIREBASE_AUTH_EMULATOR');
@@ -23,6 +22,8 @@ abstract final class FirebaseSetup {
   /// True once [init] connected Firebase. False = "Configuration required".
   static bool get ready => _ready;
   static bool _ready = false;
+  @visibleForTesting
+  static set debugReady(bool v) => _ready = v;
 
   /// True when this build talks to the Auth emulator (tests / QA only).
   static bool get usesEmulator => _ready && authEmulator.isNotEmpty && !kReleaseMode;

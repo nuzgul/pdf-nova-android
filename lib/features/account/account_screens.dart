@@ -93,16 +93,20 @@ class _AccountAuthScreenState extends ConsumerState<AccountAuthScreen> {
     final auth = ref.read(authServiceProvider.notifier);
     final busy = state is AuthSigningIn;
     final c = context.pc;
+    // Always the three providers (owner #20): a flow this build can't run (no ids / provider off / no Facebook SDK) says
+    // "Configuration required" on tap, never a fake success. Yahoo = e-mail + password, no Yahoo button.
+    Widget provider(String id, String label, BrandMark mark, Future<AuthErrorKind?> Function()? flow) => _SocialButton(
+      key: Key('account-$id'),
+      label: label,
+      mark: mark,
+      onTap: busy ? null : () async => flow == null ? setState(() => _error = AuthErrorKind.configurationRequired) : _done(await flow()),
+    );
     final social = [
-      if (auth.googleAvailable)
-        _SocialButton(key: const Key('account-google'), label: l.accountContinueGoogle, mark: BrandMark.google, onTap: busy ? null : () async => _done(await auth.signInWithGoogle())),
-      if (auth.facebookAvailable)
-        _SocialButton(key: const Key('account-facebook'), label: l.accountContinueFacebook, mark: BrandMark.facebook, onTap: busy ? null : () async => _done(await auth.signInWithFacebook())),
-      if (auth.microsoftAvailable)
-        _SocialButton(key: const Key('account-microsoft'), label: l.accountContinueMicrosoft, mark: BrandMark.microsoft, onTap: busy ? null : () async => _done(await auth.signInWithMicrosoft())),
+      provider('google', l.accountContinueGoogle, BrandMark.google, auth.googleAvailable ? auth.signInWithGoogle : null),
+      provider('facebook', l.accountContinueFacebook, BrandMark.facebook, null),
+      provider('microsoft', l.accountContinueMicrosoft, BrandMark.microsoft, auth.microsoftAvailable ? auth.signInWithMicrosoft : null),
     ];
     // Providers first, then OR, then e-mail behind its own "Continue with Email" (no provider mark beside the form).
-    final showForm = social.isEmpty || _emailOpen;
     return Scaffold(
       appBar: PdfNovaFlowHeader(title: widget.create ? l.accountCreate : l.accountSignIn),
       body: state is AuthConfigurationRequired
@@ -115,29 +119,27 @@ class _AccountAuthScreenState extends ConsumerState<AccountAuthScreen> {
                   children: [
                     Text(l.accountOptionalBody, style: PType.bodyMd.copyWith(color: c.textSecondary)),
                     const SizedBox(height: 20),
-                    if (social.isNotEmpty) ...[
-                      for (final b in social) Padding(padding: const EdgeInsets.only(bottom: 10), child: b),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          const Expanded(child: Divider()),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Text(l.accountOr.toUpperCase(), style: PType.bodySm.copyWith(color: c.textSecondary)),
-                          ),
-                          const Expanded(child: Divider()),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      if (!_emailOpen)
-                        PdfNovaSecondaryButton(
-                          key: const Key('account-continue-email'),
-                          label: l.accountContinueEmail,
-                          icon: Icons.mail_outline_rounded,
-                          onPressed: busy ? null : () => setState(() => _emailOpen = true),
+                    for (final b in social) Padding(padding: const EdgeInsets.only(bottom: 10), child: b),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        const Expanded(child: Divider()),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Text(l.accountOr.toUpperCase(), style: PType.bodySm.copyWith(color: c.textSecondary)),
                         ),
-                    ],
-                    if (showForm && widget.create) ...[
+                        const Expanded(child: Divider()),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    if (!_emailOpen)
+                      PdfNovaSecondaryButton(
+                        key: const Key('account-continue-email'),
+                        label: l.accountContinueEmail,
+                        icon: Icons.mail_outline_rounded,
+                        onPressed: busy ? null : () => setState(() => _emailOpen = true),
+                      ),
+                    if (_emailOpen && widget.create) ...[
                       TextFormField(
                         key: const Key('account-name'),
                         controller: _name,
@@ -147,7 +149,7 @@ class _AccountAuthScreenState extends ConsumerState<AccountAuthScreen> {
                       ),
                       const SizedBox(height: 12),
                     ],
-                    if (showForm) ...[
+                    if (_emailOpen) ...[
                     TextFormField(
                       key: const Key('account-email'),
                       controller: _email,
@@ -191,7 +193,7 @@ class _AccountAuthScreenState extends ConsumerState<AccountAuthScreen> {
                     const SizedBox(height: 16),
                     PdfNovaPrimaryButton(key: const Key('account-submit'), label: widget.create ? l.accountCreate : l.accountSignIn, loading: busy, onPressed: _submit),
                     ],
-                    if (!showForm && _error != null) ...[
+                    if (!_emailOpen && _error != null) ...[
                       const SizedBox(height: 8),
                       Text(authErrorText(l, _error!), key: const Key('account-error'), style: PType.bodyMd.copyWith(color: c.error)),
                     ],

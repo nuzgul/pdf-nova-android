@@ -105,20 +105,27 @@ AuthErrorKind authErrorKindOf(Object e) {
 /// Optional PDF NOVA account. Every action returns null on success or the
 /// [AuthErrorKind] that stopped it; nothing here ever stores a password —
 /// the Firebase SDK keeps its own refresh token in app-private storage.
-class AuthService extends Notifier<AuthState> {
+class AuthService extends Notifier<AuthState> with WidgetsBindingObserver {
   StreamSubscription<User?>? _sub;
   bool _leaving = false; // our own sign-out / delete (vs. the session ending by itself)
 
-  FirebaseAuth get _auth => FirebaseAuth.instance;
+  /// The Firebase Auth instance (tests pass a fake).
+  @visibleForTesting
+  FirebaseAuth get firebaseAuth => FirebaseAuth.instance;
+  FirebaseAuth get _auth => firebaseAuth;
 
-  /// Social buttons are shown only for providers this build can actually use.
+  /// Whether a provider's flow can run in this build; the buttons are always shown, an unavailable one says
+  /// "Configuration required". Facebook has no flow on Android without the Facebook Android SDK (Firebase refuses
+  /// `facebook.com` in its browser flow there), see docs/round9/OWNER_CLOUD_AUTH.md.
   bool get googleAvailable => FirebaseSetup.ready && GoogleIdentity.configured;
   bool get microsoftAvailable => FirebaseSetup.ready && FirebaseSetup.microsoftSignIn;
-  bool get facebookAvailable => FirebaseSetup.ready && FirebaseSetup.facebookSignIn;
 
   @override
   AuthState build() {
     if (!FirebaseSetup.ready) return const AuthConfigurationRequired();
+    // The verification link is opened in a browser while the app is away: back in the app → re-read the user.
+    WidgetsBinding.instance.addObserver(this);
+    ref.onDispose(() => WidgetsBinding.instance.removeObserver(this));
     _sub = _auth.userChanges().listen((u) {
       if (u != null) {
         state = AuthSignedIn(AccountUser.fromFirebase(u));
@@ -129,13 +136,24 @@ class AuthService extends Notifier<AuthState> {
     });
     ref.onDispose(() => _sub?.cancel());
     final u = _auth.currentUser;
-    return u == null ? const AuthSignedOut() : AuthSignedIn(AccountUser.fromFirebase(u));
+    if (u == null) return const AuthSignedOut();
+    final account = AccountUser.fromFirebase(u);
+    // The kept session may predate the click on the link (verified while the app was closed).
+    if (account.hasPassword && !account.emailVerified) unawaited(refreshVerification());
+    return AuthSignedIn(account);
   }
 
   AccountUser? get user => switch (state) {
     AuthSignedIn(:final user) => user,
     _ => null,
   };
+
+  /// Resumed with an unverified e-mail account: reload it, so Verified shows at once (no sign-out / sign-in).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    final u = user;
+    if (s == AppLifecycleState.resumed && u != null && u.hasPassword && !u.emailVerified) unawaited(refreshVerification());
+  }
 
   /// Fresh Firebase ID token for the PDF NOVA backend (the SDK refreshes it when it is about to expire).
   Future<String?> idToken({bool forceRefresh = false}) async => FirebaseSetup.ready ? _auth.currentUser?.getIdToken(forceRefresh) : null;
@@ -254,9 +272,6 @@ class AuthService extends Notifier<AuthState> {
   /// Microsoft through Firebase's hosted OAuth flow (Custom Tab); the Azure client
   /// secret lives only in the Firebase console.
   Future<AuthErrorKind?> signInWithMicrosoft() => _signIn(() => _auth.signInWithProvider(_microsoft()));
-
-  /// Facebook through Firebase's hosted handler (a Custom Tab): no Facebook SDK and no app secret in the APK.
-  Future<AuthErrorKind?> signInWithFacebook() => _signIn(() => _auth.signInWithProvider(FacebookAuthProvider()..addScope('email')));
 
   ({AuthCredential credential, String email})? _pendingLink;
 
