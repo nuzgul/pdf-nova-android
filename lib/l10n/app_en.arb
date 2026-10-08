@@ -638,14 +638,6 @@
  "premiumCancelled": "Purchase cancelled.",
  "premiumNothingToRestore": "No previous purchase was found for this Google account.",
  "rewardTitle": "You've used your free operations",
- "rewardBody": "Watch a short ad to unlock {count} more document operations. Reading, searching and bookmarking stay free.",
- "@rewardBody": {
-  "placeholders": {
-   "count": {
-    "type": "int"
-   }
-  }
- },
  "rewardWatch": "Watch ad • unlock {count}",
  "@rewardWatch": {
   "placeholders": {
@@ -658,14 +650,6 @@
  "rewardFootnote": "Ad-supported PDF NOVA • your document stays open and unchanged",
  "rewardLoading": "Loading ad…",
  "rewardLoadingBody": "The ad is provided by Google. Its length and close button are controlled by the ad.",
- "rewardGranted": "+{count} operations unlocked",
- "@rewardGranted": {
-  "placeholders": {
-   "count": {
-    "type": "int"
-   }
-  }
- },
  "rewardGrantedBody": "Thanks for supporting PDF NOVA. Your export will continue now.",
  "rewardDismissed": "Ad closed early",
  "rewardDismissedBody": "The ad was closed before it finished, so no operations were unlocked.",

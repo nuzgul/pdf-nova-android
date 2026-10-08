@@ -1498,11 +1498,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rewardTitle => 'Deine kostenlosen Vorgänge sind aufgebraucht';
 
   @override
-  String rewardBody(int count) {
-    return 'Sieh dir eine kurze Werbung an, um $count weitere Dokumentvorgänge freizuschalten. Lesen, Suchen und Lesezeichen bleiben kostenlos.';
-  }
-
-  @override
   String rewardWatch(int count) {
     return 'Werbung ansehen • $count freischalten';
   }
@@ -1518,11 +1513,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rewardLoadingBody => 'Die Werbung stammt von Google. Dauer und Schließen-Schaltfläche werden von der Werbung bestimmt.';
-
-  @override
-  String rewardGranted(int count) {
-    return '+$count Vorgänge freigeschaltet';
-  }
 
   @override
   String get rewardGrantedBody => 'Danke, dass du PDF NOVA unterstützt. Dein Export wird jetzt fortgesetzt.';

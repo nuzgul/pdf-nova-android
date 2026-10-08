@@ -1498,11 +1498,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rewardTitle => 'Hai usato le operazioni gratuite';
 
   @override
-  String rewardBody(int count) {
-    return 'Guarda un breve annuncio per sbloccare altre $count operazioni sui documenti. Leggere, cercare e aggiungere segnalibri resta gratis.';
-  }
-
-  @override
   String rewardWatch(int count) {
     return 'Guarda l’annuncio • sblocca $count';
   }
@@ -1518,11 +1513,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get rewardLoadingBody => 'L’annuncio è fornito da Google. Durata e pulsante di chiusura dipendono dall’annuncio.';
-
-  @override
-  String rewardGranted(int count) {
-    return '+$count operazioni sbloccate';
-  }
 
   @override
   String get rewardGrantedBody => 'Grazie per sostenere PDF NOVA. L’esportazione ora continua.';

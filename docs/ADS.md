@@ -8,8 +8,8 @@ Rules and numbers come from `MonetizationConfig` (`lib/core/config/app_config.da
 **Two rules make an interstitial due. Being due never shows an ad by itself; it's shown at the next safe
 transition.**
 
-1. **Session rule.** After **30 seconds of foreground time** in a session, one interstitial becomes due. At most
-   one per session. Time spent in the background doesn't count.
+1. **Session rule.** After **15 seconds of active use** in a session, one interstitial becomes due. At most
+   one per session. Time in the background or with the screen locked doesn't count.
 2. **Count rule.** After the **3rd, 5th, 7th, 9th…** successful modification
    (`count >= 3 && (count - 3) % 2 == 0`, lifetime count), one interstitial becomes due.
 
@@ -22,7 +22,7 @@ watermark/page numbers/header-footer/stamps, sign, fill forms, edit/annotate, OC
 
 **Safe transitions:**
 - leaving a finished tool's success screen ("Done" or Back);
-- switching between the four main tabs.
+- switching between the four main tabs (not while the keyboard is up: the user is typing).
 
 Never during processing, never before the result is saved, never inside the camera, an editor or a sheet.
 
@@ -37,8 +37,9 @@ In these cases (except Premium) the due ad **waits** for a later transition inst
 interstitial also satisfies the session rule for that session.
 
 **Loading:** the SDK starts right after onboarding (first run) or after the first frame (later runs), following
-UMP consent. Interstitial and rewarded ads are then preloaded. A transition only shows an ad that is already
-loaded; if none is ready, nothing is shown, the ad stays due, and a new preload starts.
+UMP consent. The interstitial is then preloaded; a rewarded ad is preloaded only when the user approaches a gated
+action (the last free operation was just used, or the AI gate opened). A transition only shows an ad that is
+already loaded; if none is ready, nothing is shown, the ad stays due, and a new preload starts.
 
 ## Free operations and rewarded ads
 
@@ -47,11 +48,21 @@ loaded; if none is ready, nothing is shown, the ad stays due, and a new preload 
   read-aloud and on-device AI are always free.
 - With 0 left, starting a tool opens the offer sheet (`reward_unlock_sheet.dart`): watch an ad, view Premium, or
   cancel. The pending export and all edits stay open throughout. UMP consent is gathered first if needed.
-- **+2 operations** are granted only from the SDK's `onUserEarnedReward` callback, once per impression (UUID
-  token; `CreditRepository.grantReward` is idempotent, so duplicate callbacks can't double-grant). The outcomes:
-  - earned → "+2 unlocked", then Continue runs the export;
+- The allowance is **reset to 3** only after the **server verified** the ad (AdMob server-side verification,
+  contract `docs/ads/SSV_PROTOCOL.md`, code `lib/core/ads/rewards.dart`): `RewardsApi.intent(kind)` → the kind's
+  rewarded unit with `ServerSideVerificationOptions(userId, customData: nonce)` → on close, `claim(nonce)` every
+  1.5 s for up to 30 s → grant only on `granted` (`CreditRepository.grantReward(nonce)`, idempotent, persisted).
+  Auth: the Firebase ID token when signed in, else a Worker guest token kept in secure storage. The outcomes:
+  - verified → "3 document operations unlocked", then Continue runs the export;
   - closed early → nothing granted, retry offered;
-  - no fill, offline or no consent → an honest "Ad unavailable" and nothing granted.
+  - no fill / load error → "Ad isn't available right now." + Retry, with a backoff (5 s, 10 s, 20 s… 2 min) during
+    which Retry is disabled and no request is made;
+  - offline / server unreachable → "Internet connection is required to unlock this operation.", nothing granted;
+  - rejected or already claimed → nothing granted; still pending after 30 s → "Check again" re-polls the same ad.
+  - Dev builds (`kDebugMode`, Google sample units, no SSV possible) grant on the SDK callback instead.
+- **AI (Free):** every AI action except Ask PDF and AI Study (Pro-only) needs two rewarded ads of the AI unit
+  ("Ad 1 of 2", "Ad 2 of 2"), each verified the same way; the server says when the unlock exists ("AI access
+  unlocked"). Independent of document operations.
 - PDF NOVA never draws a fake ad, countdown or close button. The ad UI is Google's.
 - After a rewarded ad is shown, interstitials pause for 90 s.
 - Premium: no ads, no counter.
@@ -86,23 +97,34 @@ interstitial and never covers the app: while it shows, the page ends above it in
 - **Close:** a Close button outside the ad view removes it immediately (and frees the ad). Opening a tool while it
   shows removes it too: it is never left under another screen.
 - **Premium:** never loaded, never shown; becoming Pro closes an open panel.
-- Only loaded when consent allows ad requests and a native unit id is configured:
-  `PDFNOVA_ADMOB_NATIVE_ID` in release (none → no panel; Google's test native unit in debug builds).
+- Loaded through `AdProvider.loadSlotAd` like the slot (same native unit, consent and Pro rules).
 
-## Consent, privacy, test ads
+## Ad ids, environments, consent
 
-- Google UMP runs before any ad request; ads are requested only when `canRequestAds` is true. The privacy
-  options form is reachable from Settings when required.
+- **Every id lives in `AdConfig`** (`lib/core/config/app_config.dart`, block marked `ADMOB_REAL_IDS`; the app id is
+  `realAdmobAppId` in `android/app/build.gradle.kts`, same marker, `-PadmobAppId=…` still overrides it). Account
+  pub-3889070640803851: native slot `…/2735458983`, rewarded documents `…/5750661254` (item `documents` ×3),
+  rewarded AI `…/6189644950` (item `ai_step` ×1), interstitial `…/3124497916`. A `--dart-define` overrides each one.
+- Environments: **dev** = debug build → Google's sample units (the only place a reward may be granted on the client
+  callback). **qa** = qa flavor release → the real units on an emulator (AdMob serves test ads there itself) or on a
+  phone whose test id (the MD5 the SDK logs) is in `--dart-define=PDFNOVA_ADMOB_TEST_DEVICES=ID1,ID2` (also set as
+  `RequestConfiguration.testDeviceIds`); any other phone gets the sample units. **production** = prod flavor
+  release → real units only; a sample id is dropped even if passed by mistake (`test/core/rewards_flow_test.dart`).
+- The qa flavor is Pro by default (no ads at all). `--dart-define=PDFNOVA_QA_FREE=true` builds a Free-plan QA app to
+  test ads, rewards and credits.
+- Google UMP runs before any ad request; ads are requested only when `canRequestAds` is true, and non-personalised
+  ads follow the user's choice (the SDK reads UMP's consent string). Settings → "Ad privacy choices" opens the
+  privacy options form, shown only when UMP says it is required (checked after this launch's consent update).
 - Ad requests carry no keywords or content URLs: document content never reaches ad networks.
-- Debug builds use Google's official **test ad units**. Never test with production ids; register test devices in
-  AdMob instead. Release builds serve ads only when
-  `PDFNOVA_ADMOB_REWARDED_ID` / `PDFNOVA_ADMOB_INTERSTITIAL_ID` / `PDFNOVA_ADMOB_NATIVE_ID` are provided, and otherwise show none. They never
-  serve test ads. The AdMob app id comes from the Gradle property `admobAppId`.
-- `[ads] …` logs (decision, reason, load/show results) are printed in debug builds only.
+- Pro: `AdMobProvider` makes no request of any kind (interstitial, rewarded, native), whoever asks.
+- Developer diagnostics never print raw ad ids, only whether each is set (plain, non-selectable text).
+- `[ads] …` logs and the ad analytics events (`ad_request`, `ad_loaded`, `ad_failed`, `ad_impression`,
+  `reward_started`, `reward_client_completed`, `reward_ssv_verified`, `reward_rejected`, `document_credit_used`,
+  `ai_reward_progress`: names only) are printed in debug builds only; no analytics SDK is bundled.
 
 ## Tests
 
-- `test/core/monetization_coordinator_test.dart`: 3/5/7 cadence, 30 s session rule and once per session,
+- `test/core/monetization_coordinator_test.dart`: 3/5/7 cadence, session rule and once per session,
   background time excluded, premium/disabled config, rewarded cooldown (the due ad waits), minimum gap,
   nothing loaded → nothing shown + preload.
 - `test/core/monetization_coordinator_test.dart` (panel group): due after 3 min of use and 3 min after each one,
@@ -110,7 +132,14 @@ interstitial and never covers the app: while it shows, the page ends above it in
 - `test/core/credit_repository_test.dart`: 3 on install, consume after success only, idempotent reward grants.
 - `test/widget/tool_monetization_test.dart`: through the real tool flow:
   - credits consumed only after success;
-  - reward grants +2 via the callback, closed early grants nothing, no fill is handled honestly;
+  - a reward resets the allowance to 3 (dev: SDK callback), closed early grants nothing, no fill is handled honestly;
+  - qa/production offline: "Internet connection is required…", no ad, nothing granted;
   - the 3rd export's interstitial appears only after the document is saved and the user taps Done;
   - failed runs don't count;
   - Premium sees no ads.
+- `test/core/rewards_flow_test.dart`: production never returns a sample id (dev = sample, qa = real only on a test
+  device); guest / Firebase auth; SSV options set; reset to 3 only after "granted" and persisted across a restart;
+  AI Ad 1 of 2 → 2 of 2 → unlock (credits untouched); offline; rejected; duplicate claim; no fill + backoff without
+  request spam; closed early; 30 s "verifying" then re-poll of the same ad; dev client grant; Pro makes no ad
+  request; first interstitial after 15 s of active use (lock time excluded), only at a safe transition.
+- `test/widget/ai_ad_gate_test.dart`: Ad 1 of 2 / 2 of 2, closed early and no fill send nothing, Pro-only tools.

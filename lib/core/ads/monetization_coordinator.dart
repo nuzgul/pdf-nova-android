@@ -15,7 +15,7 @@ bool countRuleDue(int count, MonetizationConfig c) => count >= c.firstCountInter
 /// The single place that decides whether an interstitial may appear (docs/ADS.md):
 ///
 /// - **Session rule:** once the app has been in the foreground for [MonetizationConfig.sessionInterstitialAfter]
-///   (30 s), one interstitial becomes due; it's shown at the next safe transition, at most once per session.
+///   (15 s of active use), one interstitial becomes due; it's shown at the next safe transition, at most once per session.
 /// - **Count rule:** after the 3rd, 5th, 7th… successful modification (a tool saved a new document and the
 ///   database committed it), one interstitial becomes due for the next safe transition.
 /// - Never for Premium users or when interstitials are disabled; never within

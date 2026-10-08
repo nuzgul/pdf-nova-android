@@ -1497,11 +1497,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rewardTitle => 'You\'ve used your free operations';
 
   @override
-  String rewardBody(int count) {
-    return 'Watch a short ad to unlock $count more document operations. Reading, searching and bookmarking stay free.';
-  }
-
-  @override
   String rewardWatch(int count) {
     return 'Watch ad • unlock $count';
   }
@@ -1517,11 +1512,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rewardLoadingBody => 'The ad is provided by Google. Its length and close button are controlled by the ad.';
-
-  @override
-  String rewardGranted(int count) {
-    return '+$count operations unlocked';
-  }
 
   @override
   String get rewardGrantedBody => 'Thanks for supporting PDF NOVA. Your export will continue now.';

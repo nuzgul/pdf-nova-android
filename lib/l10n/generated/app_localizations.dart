@@ -2964,12 +2964,6 @@ abstract class AppLocalizations {
   /// **'You\'ve used your free operations'**
   String get rewardTitle;
 
-  /// No description provided for @rewardBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Watch a short ad to unlock {count} more document operations. Reading, searching and bookmarking stay free.'**
-  String rewardBody(int count);
-
   /// No description provided for @rewardWatch.
   ///
   /// In en, this message translates to:
@@ -2999,12 +2993,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The ad is provided by Google. Its length and close button are controlled by the ad.'**
   String get rewardLoadingBody;
-
-  /// No description provided for @rewardGranted.
-  ///
-  /// In en, this message translates to:
-  /// **'+{count} operations unlocked'**
-  String rewardGranted(int count);
 
   /// No description provided for @rewardGrantedBody.
   ///
