@@ -16,6 +16,12 @@ void main() {
     expect(marksFor(const DesignSpec(kind: DesignKind.watermark, text: 'DRAFT'), 1, 1).single.border, isFalse);
   });
 
+  test('round 9: nothing placed draws nothing; a dragged watermark keeps where it was put', () {
+    expect(marksFor(const DesignSpec(kind: DesignKind.watermark), 1, 1), isEmpty, reason: 'the tool opens without a watermark');
+    expect(marksFor(const DesignSpec(kind: DesignKind.stamp, text: '  '), 1, 1), isEmpty);
+    expect(marksFor(const DesignSpec(kind: DesignKind.watermark, text: 'DRAFT', at: (.3, .7)), 1, 1).single.at, (.3, .7));
+  });
+
   test('tiled watermark: 2 × 3 marks placed inside the page, only on chosen pages', () {
     const s = DesignSpec(kind: DesignKind.watermark, text: 'DRAFT', tiled: true, pages: {2});
     expect(marksFor(s, 1, 3), isEmpty);

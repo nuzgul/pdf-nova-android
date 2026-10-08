@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -13,6 +14,7 @@ import 'package:pdfrx/pdfrx.dart';
 import '../../core/database/database.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/files/document_repository.dart';
+import '../../core/pdf/page_numbering.dart';
 import '../../core/pdf/page_ranges.dart';
 import '../../core/pdf/sf_ops.dart';
 import '../../core/providers.dart';
@@ -98,6 +100,19 @@ class _DesignScreenState extends ConsumerState<DesignScreen> {
   _StampGroup _group = _StampGroup.all;
   final _customStamps = <String>[];
   final _undo = <_Snap>[], _redo = <_Snap>[];
+  double _logoAspect = 1; // height / width of the logo picture (its object frame on the page)
+
+  /// The user configured something — a preset tapped counts even when it was already the chosen one. With the
+  /// settings differing from how the tool opened, this is the dirty state: nothing to apply before (owner, round 9 #6).
+  bool _touched = false;
+
+  // Page Numbers over PDF NOVA's own numbering (owner, round 9 #7): found when the tool opens, its settings preloaded,
+  // the page previewed without it (the preview draws the numbers being edited) and Apply replaces it.
+  bool _detecting = false, _detected = false;
+  bool _existing = false;
+  bool _foreign = false; // numbers another app drew: a notice only (#8)
+  bool _foreignChecked = false;
+  String? _base; // work copy of the document without PDF NOVA's numbers
 
   @override
   void initState() {
@@ -107,7 +122,7 @@ class _DesignScreenState extends ConsumerState<DesignScreen> {
     _opened = _settings;
   }
 
-  late final Object _opened;
+  late Object _opened;
 
   /// Everything that changes the output: compared with how the screen opened to know about unsaved changes.
   Object get _settings => (
@@ -118,11 +133,8 @@ class _DesignScreenState extends ConsumerState<DesignScreen> {
 
   void _defaults(DesignKind k) {
     _kind = k;
-    _text = switch (k) {
-      DesignKind.watermark => 'CONFIDENTIAL',
-      DesignKind.stamp => 'APPROVED',
-      _ => '',
-    };
+    // Watermark and Stamps open with nothing on the page: a preset, typed text or a logo places one (round 9 #6 / #10).
+    _text = '';
     _custom.clear();
     _position = switch (k) {
       DesignKind.watermark => MarkPosition.center,
@@ -162,10 +174,18 @@ class _DesignScreenState extends ConsumerState<DesignScreen> {
     for (final c in [_custom, _startNumber, _range, _pattern, _stampIdText]) {
       c.dispose();
     }
+    if (_base case final b?) File(b).delete().then((_) {}, onError: (Object _) {}); // the work copy; the temp purge takes a locked one
     super.dispose();
   }
 
+  /// A view change (page, filter tab): never a change of the document.
   void _update(VoidCallback f) => setState(f);
+
+  /// A change of what the tool applies.
+  void _change(VoidCallback f) => setState(() {
+    _touched = true;
+    f();
+  });
 
   _Snap get _snap => (text: _text, custom: _custom.text, color: _color, opacity: _opacity, angle: _angle, at: _at, position: _position, date: _stampDate, id: _stampId);
 
@@ -183,6 +203,7 @@ class _DesignScreenState extends ConsumerState<DesignScreen> {
 
   /// A stamp edit that undo can take back.
   void _edit(VoidCallback f) => setState(() {
+    _touched = true;
     _undo.add(_snap);
     if (_undo.length > 50) _undo.removeAt(0);
     _redo.clear();
@@ -203,7 +224,7 @@ class _DesignScreenState extends ConsumerState<DesignScreen> {
 
   String get _effectiveText {
     final t = _custom.text.trim().isNotEmpty ? _custom.text.trim() : _text;
-    if (_kind != DesignKind.stamp) return t;
+    if (_kind != DesignKind.stamp || t.isEmpty) return t;
     final second = [if (_stampDate) _date(), if (_stampId && _stampIdText.text.trim().isNotEmpty) _stampIdText.text.trim()].join(' • ');
     return second.isEmpty ? t : '$t\n$second';
   }
@@ -230,9 +251,72 @@ class _DesignScreenState extends ConsumerState<DesignScreen> {
     image: _usesLogo ? _logo : null,
     imageScale: _logoScale,
     underlay: _kind == DesignKind.watermark && _underlay,
-    at: _kind == DesignKind.stamp ? _at : null,
+    at: _kind == DesignKind.pageNumbers ? null : _at,
     customPattern: _pattern.text.contains('{n}') ? _pattern.text : '${_pattern.text}{n}',
+    numberingSettings: _kind == DesignKind.pageNumbers ? jsonEncode(_numbering) : null,
   );
+
+  /// The Page Numbers settings stored in the PDF with the numbers ([DesignSpec.numberingSettings]).
+  Map<String, Object> get _numbering => {
+    'v': 1,
+    'position': _position.name,
+    'format': _format.name,
+    'pattern': _pattern.text,
+    'font': _numberFont.name,
+    'size': _fontSize,
+    'color': _color,
+    'opacity': _opacity,
+    'start': int.tryParse(_startNumber.text) ?? 1,
+    'margin': _numberMargin,
+    'scope': _scope.name,
+    'range': _range.text,
+  };
+
+  /// Preloads stored Page Numbers settings; anything missing or unknown keeps its default.
+  void _loadNumbering(String json) {
+    final Map<String, dynamic> m;
+    try {
+      m = jsonDecode(json) as Map<String, dynamic>;
+    } on Object {
+      return;
+    }
+    T pick<T extends Enum>(List<T> values, Object? name, T fallback) => values.asNameMap()[name] ?? fallback;
+    double number(Object? v, double fallback) => v is num ? v.toDouble() : fallback;
+    _position = pick(MarkPosition.values, m['position'], _position);
+    _format = pick(NumberFormatKind.values, m['format'], _format);
+    _numberFont = pick(NumberFont.values, m['font'], _numberFont);
+    _scope = pick(_Scope.values, m['scope'], _scope);
+    _fontSize = number(m['size'], _fontSize);
+    _opacity = number(m['opacity'], _opacity);
+    _numberMargin = number(m['margin'], _numberMargin);
+    if (m['color'] case final int v) _color = v;
+    if (m['start'] case final int v) _startNumber.text = '$v';
+    if (m['pattern'] case final String v when v.isNotEmpty) _pattern.text = v;
+    if (m['range'] case final String v) _range.text = v;
+  }
+
+  /// Page Numbers: looks for PDF NOVA numbering when the tool opens (owner, round 9 #7). Found: its settings are
+  /// preloaded and become the state the tool compares with, and a work copy without the old numbers is what the tool
+  /// previews and numbers. A file PDFium can't read this way opens as a fresh one.
+  Future<void> _detect(Document doc, String? password) async {
+    try {
+      final scan = await scanNumbering(doc.path, password: password);
+      if (scan.ours) {
+        final bytes = await stripNumbering(doc.path, password: password);
+        if (bytes != null) {
+          final f = File(p.join((await ref.read(documentRepositoryProvider).workDir()).path, 'numbers_${DateTime.now().microsecondsSinceEpoch}.pdf'));
+          await f.writeAsBytes(bytes, flush: true);
+          _base = f.path;
+        }
+        if (scan.settings != null) _loadNumbering(scan.settings!);
+        _existing = true;
+        _opened = _settings;
+      }
+    } on Object catch (e) {
+      debugPrint('[page numbers] detection skipped: $e');
+    }
+    if (mounted) setState(() => _detected = true);
+  }
 
   Future<void> _pickLogo() async {
     final picked = await FilePicker.pickFiles(type: FileType.image);
@@ -243,10 +327,20 @@ class _DesignScreenState extends ConsumerState<DesignScreen> {
       b.add(chunk);
     }
     await ref.read(documentRepositoryProvider).discardTemp([f.path]);
+    final bytes = b.takeBytes();
+    var aspect = 1.0;
+    try {
+      final im = await decodeImageFromList(bytes);
+      aspect = im.height / im.width;
+      im.dispose();
+    } on Object {
+      // not a picture Flutter decodes: the exporter decides; the frame stays square
+    }
     if (mounted) {
-      setState(() {
-        _logo = b.takeBytes();
+      _change(() {
+        _logo = bytes;
         _logoName = f.name;
+        _logoAspect = aspect;
       });
     }
   }
@@ -264,16 +358,16 @@ class _DesignScreenState extends ConsumerState<DesignScreen> {
             PageView(
               controller: PageController(initialPage: _page),
               children: [
+                // The page number floats in a corner: no "Page x of y" line under the page (owner, round 9 #3).
                 for (var i = 0; i < pdf.pages.length; i++)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 56, 16, 16),
-                    child: Column(
+                    child: Stack(
                       children: [
-                        Expanded(
+                        Positioned.fill(
                           child: _Preview(pdf: pdf, spec: spec, page: i + 1, maxHeight: 2000),
                         ),
-                        const SizedBox(height: 8),
-                        Text(ctx.l10n.commonPageOf(i + 1, pdf.pages.length), style: PType.labelMd),
+                        PositionedDirectional(top: 6, start: 6, child: StitchPill('${i + 1} / ${pdf.pages.length}')),
                       ],
                     ),
                   ),
@@ -300,132 +394,163 @@ class _DesignScreenState extends ConsumerState<DesignScreen> {
     };
     return ToolDocument(
       docId: widget.docId,
-      builder: (context, doc, password) => PdfDocLoader(
-        path: doc.path,
-        password: password,
-        builder: (context, pdf) {
-          final count = pdf.pages.length;
-          _page = _page.clamp(0, count - 1);
-          Set<int>? pages;
-          String? rangeError;
-          switch (_scope) {
-            case _Scope.all:
-              pages = null;
-            case _Scope.skipFirst:
-              pages = {for (var i = 2; i <= count; i++) i};
-            case _Scope.firstOnly:
-              pages = {1};
-            case _Scope.current:
-              pages = {_page + 1};
-            case _Scope.custom:
-              try {
-                pages = parsePageSelection(_range.text, count).toSet();
-              } on FormatException {
-                rangeError = l.rangeSyntax;
-              }
+      builder: (context, doc, password) {
+        if (_kind == DesignKind.pageNumbers && !_detected) {
+          if (!_detecting) {
+            _detecting = true;
+            _detect(doc, password);
           }
-          final valid =
-              (_scope != _Scope.custom || (pages != null && pages.isNotEmpty)) &&
-              (pages == null || pages.isNotEmpty) &&
-              switch (_kind) {
-                DesignKind.watermark => _usesLogo ? _logo != null : _effectiveText.trim().isNotEmpty,
-                DesignKind.stamp => _effectiveText.trim().isNotEmpty,
-                DesignKind.pageNumbers => int.tryParse(_startNumber.text) != null && (_format != NumberFormatKind.custom || _pattern.text.trim().isNotEmpty),
-              };
-          final spec = _spec(pages);
-          final selected = pages?.length ?? count;
-          return ToolScaffold(
-            unsavedChanges: _settings != _opened,
-            toolId: switch (_kind) {
-              DesignKind.watermark => 'watermark',
-              DesignKind.pageNumbers => 'page_numbers',
-              DesignKind.stamp => 'stamp',
-            },
-            title: title,
-            actionLabel: switch (_kind) {
-              DesignKind.watermark => l.designApplyWatermark,
-              DesignKind.pageNumbers => l.designApplyNumbers,
-              DesignKind.stamp => l.designBurnIn,
-            },
-            actionIcon: switch (_kind) {
-              DesignKind.watermark => Icons.auto_fix_high_rounded,
-              DesignKind.pageNumbers => Icons.format_list_numbered_rounded,
-              DesignKind.stamp => Icons.check_rounded,
-            },
-            canRun: valid,
-            secondaryAction: _kind == DesignKind.pageNumbers ? (label: l.designPreviewAll, icon: Icons.preview_outlined, onPressed: () => _fullPreview(pdf, spec)) : null,
-            bottomLeading: switch (_kind) {
-              DesignKind.stamp => Container(
-                decoration: BoxDecoration(color: context.pc.surfaceContainer, borderRadius: BorderRadius.circular(PRadius.card)),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(tooltip: l.commonUndo, onPressed: _undo.isEmpty ? null : _undoStep, icon: const Icon(Icons.undo_rounded)),
-                    IconButton(tooltip: l.commonRedo, onPressed: _redo.isEmpty ? null : _redoStep, icon: const Icon(Icons.redo_rounded)),
-                  ],
-                ),
-              ),
-              DesignKind.watermark => Semantics(
-                button: true,
-                label: l.designPreviewAll,
-                child: Material(
-                  color: context.pc.surfaceContainer,
-                  borderRadius: BorderRadius.circular(PRadius.card),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(PRadius.card),
-                    onTap: () => _fullPreview(pdf, spec),
-                    child: const SizedBox(width: 48, height: 48, child: Icon(Icons.fullscreen_rounded)),
-                  ),
-                ),
-              ),
-              _ => null,
-            },
-            run: (progress) async {
-              progress.indeterminate(null);
-              final fonts = await Fonts.load();
-              final bytes = await applyDesign(await File(doc.path).readAsBytes(), fonts, spec, password: password);
-              return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} ${title.toLowerCase()}.pdf', sourceType: SourceType.edited, bytes: bytes)]);
-            },
-            // Live preview first, navigator floating under the page, settings below (owner, round 8 #48 / #3).
-            focusable: true,
-            body: PreviewFirstLayout(
-              page: _page,
-              count: count,
-              onPage: (v) => _update(() => _page = v),
-              preview: _Preview(
-                pdf: pdf,
-                spec: spec,
-                page: _page + 1,
-                maxHeight: double.infinity,
-                onDrag: _kind == DesignKind.stamp ? (at) => _update(() => _at = at) : null,
-                onFontSize: (v) => _update(() => _fontSize = v.clamp(12, 60)),
-                onTilt: (v) => _update(() => _angle = v.clamp(-30, 30)),
-              ),
-              settings: switch (_kind) {
-                DesignKind.watermark => _watermarkLayout(doc, pdf, spec, selected, rangeError),
-                DesignKind.pageNumbers => _numbersLayout(doc, pdf, spec, selected, rangeError),
-                DesignKind.stamp => _stampLayout(doc, pdf, spec, selected, rangeError),
+          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        }
+        return PdfDocLoader(
+          path: _base ?? doc.path,
+          password: password,
+          builder: (context, pdf) {
+            final count = pdf.pages.length;
+            _page = _page.clamp(0, count - 1);
+            if (_kind == DesignKind.pageNumbers && !_existing && !_foreignChecked) {
+              // Numbers another app drew: a notice, never touched (owner, round 9 #8).
+              _foreignChecked = true;
+              looksNumbered(pdf).then((v) {
+                if (v && mounted) setState(() => _foreign = true);
+              }, onError: (Object _) {});
+            }
+            Set<int>? pages;
+            String? rangeError;
+            switch (_scope) {
+              case _Scope.all:
+                pages = null;
+              case _Scope.skipFirst:
+                pages = {for (var i = 2; i <= count; i++) i};
+              case _Scope.firstOnly:
+                pages = {1};
+              case _Scope.current:
+                pages = {_page + 1};
+              case _Scope.custom:
+                try {
+                  pages = parsePageSelection(_range.text, count).toSet();
+                } on FormatException {
+                  rangeError = l.rangeSyntax;
+                }
+            }
+            final valid =
+                (_scope != _Scope.custom || (pages != null && pages.isNotEmpty)) &&
+                (pages == null || pages.isNotEmpty) &&
+                switch (_kind) {
+                  DesignKind.watermark => _usesLogo ? _logo != null : _effectiveText.trim().isNotEmpty,
+                  DesignKind.stamp => _effectiveText.trim().isNotEmpty,
+                  DesignKind.pageNumbers => int.tryParse(_startNumber.text) != null && (_format != NumberFormatKind.custom || _pattern.text.trim().isNotEmpty),
+                };
+            final spec = _spec(pages);
+            final selected = pages?.length ?? count;
+            final changed = _settings != _opened;
+            // A stamp or watermark on the page, without the tiles' repeat: the one object the page's controls act on.
+            final movable = _kind == DesignKind.stamp || (_kind == DesignKind.watermark && !_tiled);
+            return ToolScaffold(
+              unsavedChanges: changed,
+              // Hidden until a real change (owner, round 9 #6 / #34). Over existing numbering only a different setting
+              // counts; elsewhere tapping the preset already chosen is the user's choice too.
+              dirty: changed || (_touched && !_existing),
+              toolId: switch (_kind) {
+                DesignKind.watermark => 'watermark',
+                DesignKind.pageNumbers => 'page_numbers',
+                DesignKind.stamp => 'stamp',
               },
-            ),
-          );
-        },
-      ),
+              title: title,
+              actionLabel: switch (_kind) {
+                DesignKind.watermark => l.designApplyWatermark,
+                DesignKind.pageNumbers => l.designApplyNumbers,
+                DesignKind.stamp => l.designBurnIn,
+              },
+              actionIcon: switch (_kind) {
+                DesignKind.watermark => Icons.auto_fix_high_rounded,
+                DesignKind.pageNumbers => Icons.format_list_numbered_rounded,
+                DesignKind.stamp => Icons.check_rounded,
+              },
+              canRun: valid,
+              secondaryAction: _kind == DesignKind.pageNumbers ? (label: l.designPreviewAll, icon: Icons.preview_outlined, onPressed: () => _fullPreview(pdf, spec)) : null,
+              bottomLeading: _kind == DesignKind.stamp
+                  ? Container(
+                      decoration: BoxDecoration(color: context.pc.surfaceContainer, borderRadius: BorderRadius.circular(PRadius.card)),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(tooltip: l.commonUndo, onPressed: _undo.isEmpty ? null : _undoStep, icon: const Icon(Icons.undo_rounded)),
+                          IconButton(tooltip: l.commonRedo, onPressed: _redo.isEmpty ? null : _redoStep, icon: const Icon(Icons.redo_rounded)),
+                        ],
+                      ),
+                    )
+                  : null,
+              run: (progress) async {
+                progress.indeterminate(null);
+                final fonts = await Fonts.load();
+                // Page numbers replace PDF NOVA's earlier ones, never stack on them (owner, round 9 #7): the work copy
+                // without them, or — numbering the first pages didn't show — the document stripped now.
+                final source = switch (_kind) {
+                  DesignKind.pageNumbers when _base != null => await File(_base!).readAsBytes(),
+                  DesignKind.pageNumbers => await stripNumbering(doc.path, password: password) ?? await File(doc.path).readAsBytes(),
+                  _ => await File(doc.path).readAsBytes(),
+                };
+                final bytes = await applyDesign(source, fonts, spec, password: password);
+                return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} ${title.toLowerCase()}.pdf', sourceType: SourceType.edited, bytes: bytes)]);
+              },
+              // The page first and as big as it gets; page navigation, counter and full screen float on it, the tool's
+              // own settings come right under it (owner, round 9 #1–5).
+              focusable: true,
+              body: PreviewFirstLayout(
+                page: _page,
+                count: count,
+                onPage: (v) => _update(() => _page = v),
+                preview: _Preview(
+                  pdf: pdf,
+                  spec: spec,
+                  page: _page + 1,
+                  maxHeight: double.infinity,
+                  imageAspect: _logoAspect,
+                  onDrag: movable ? (at) => _change(() => _at = at) : null,
+                  onResize: (f) => _change(() {
+                    if (_usesLogo) {
+                      _logoScale = (_logoScale * f).clamp(.1, .9);
+                    } else {
+                      _fontSize = (_fontSize * f).clamp(12.0, _kind == DesignKind.stamp ? 60.0 : 120.0);
+                    }
+                  }),
+                  onTilt: (v) => _change(() => _angle = _kind == DesignKind.stamp ? v.clamp(-30, 30) : v.clamp(-90, 90)),
+                  onDelete: () => _change(() {
+                    _text = '';
+                    _custom.clear();
+                    if (_usesLogo) _logo = _logoName = null;
+                  }),
+                ),
+                settings: switch (_kind) {
+                  DesignKind.watermark => _watermarkLayout(doc, pdf, spec, selected, rangeError),
+                  DesignKind.pageNumbers => _numbersLayout(doc, pdf, spec, selected, rangeError),
+                  DesignKind.stamp => _stampLayout(doc, pdf, spec, selected, rangeError),
+                },
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }
 
 /// Approximate on-screen preview of one page (same positioning rules as the exporter, scaled to the page).
-/// [onDrag]: the stamp follows the finger (centre as page fractions). With it, the stamp also has the shared
-/// [ObjectControls] (owner, round 8 #6): the bottom-right corner scales it about its centre ([onFontSize]), the stem
-/// tilts it ([onTilt]). It has no delete corner: the stamp is what the tool applies.
+/// [onDrag]: the stamp / watermark follows the finger (centre as page fractions). With it, the one placed object has
+/// the shared [ObjectControls] (owner, round 8 #6, round 9 #16): delete (X, [onDelete]) on the top-right corner, the
+/// bottom-right corner scales it about its centre ([onResize], a factor), the stem turns it ([onTilt]), correct at
+/// every zoom.
 class _Preview extends StatelessWidget {
-  const _Preview({required this.pdf, required this.spec, required this.page, this.maxHeight = 360, this.onDrag, this.onFontSize, this.onTilt});
+  const _Preview({required this.pdf, required this.spec, required this.page, this.maxHeight = 360, this.imageAspect = 1, this.onDrag, this.onResize, this.onTilt, this.onDelete});
   final PdfDocument pdf;
   final DesignSpec spec;
   final int page; // 1-based
   final double maxHeight;
+  final double imageAspect; // logo height / width
   final ValueChanged<(double, double)>? onDrag;
-  final ValueChanged<double>? onFontSize, onTilt;
+  final ValueChanged<double>? onResize, onTilt;
+  final VoidCallback? onDelete;
 
   static Alignment _align(MarkPosition p) => switch (p) {
     MarkPosition.topLeft => Alignment.topLeft,
@@ -439,9 +564,20 @@ class _Preview extends StatelessWidget {
     MarkPosition.bottomRight => Alignment.bottomRight,
   };
 
-  /// The stamp's unrotated frame in page points, as the preview lays it out at [k] px per point (its text in the
-  /// inherited style, padding, frame line).
-  static Rect _stampFrame(BuildContext context, TextDraw m, Size page, double k) {
+  /// The mark's unrotated frame in page points, as the preview lays it out at [k] px per point: a logo [image] of
+  /// [aspect] (height / width) at its width share of the page, or the text in the inherited style with a stamp's
+  /// padding and frame line.
+  static Rect _markFrame(BuildContext context, TextDraw m, Size page, double k, {Uint8List? image, double imageScale = .4, double aspect = 1}) {
+    final w = page.width * imageScale;
+    final size = image != null ? Size(w, w * aspect) : _textFrame(context, m, k);
+    final centre = switch (m.at) {
+      (final x, final y) => Offset(x * page.width, y * page.height),
+      _ => _align(m.position).inscribe(size + Offset(m.margin * 2, m.margin * 2), Offset.zero & page).center,
+    };
+    return Rect.fromCenter(center: centre, width: size.width, height: size.height);
+  }
+
+  static Size _textFrame(BuildContext context, TextDraw m, double k) {
     final tp = TextPainter(
       text: TextSpan(
         text: m.text,
@@ -453,14 +589,10 @@ class _Preview extends StatelessWidget {
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
     )..layout();
-    final pad = m.fontSize * .5 + 2.4;
+    final pad = m.border ? m.fontSize * .5 + 2.4 : 0.0;
     final size = Size(tp.width / k + pad * 2, tp.height / k + pad * 2);
     tp.dispose();
-    final centre = switch (m.at) {
-      (final x, final y) => Offset(x * page.width, y * page.height),
-      _ => _align(m.position).inscribe(size + Offset(m.margin * 2, m.margin * 2), Offset.zero & page).center,
-    };
-    return Rect.fromCenter(center: centre, width: size.width, height: size.height);
+    return size;
   }
 
   @override
@@ -532,24 +664,25 @@ class _Preview extends StatelessWidget {
                           alignment: _align(m.position),
                           child: Padding(padding: EdgeInsets.all(m.margin * k), child: mark(m)),
                         ),
-                    if (marks.isEmpty) Positioned(left: 8, top: 8, child: StitchPill(context.l10n.designNotInScope, icon: Icons.info_outline_rounded)),
+                    if (spec.pages?.contains(page) == false) Positioned(left: 8, top: 8, child: StitchPill(context.l10n.designNotInScope, icon: Icons.info_outline_rounded)),
                   ],
                 ),
               );
               if (onDrag == null) return PinchZoomArea(child: content);
               void drag(Offset o) => onDrag!(((o.dx / box.maxWidth).clamp(.08, .92), (o.dy / box.maxHeight).clamp(.05, .95)));
               final pageSize = Size(pg.width, pg.height);
-              final stamp = spec.kind == DesignKind.stamp && spec.image == null ? marks.firstOrNull : null;
+              final one = marks.length == 1 ? marks.single : null;
               Widget controls(Matrix4 view) {
-                final m = stamp!, frame = _stampFrame(context, m, pageSize, k);
+                final m = one!, frame = _markFrame(context, m, pageSize, k, image: spec.image, imageScale: spec.imageScale, aspect: imageAspect);
                 return ObjectControls(
                   frame: frame,
                   rotation: -m.angle, // the exporter's angle turns counter-clockwise
                   toScreen: (v) => MatrixUtils.transformPoint(view, v * k),
                   toDoc: (l) => MatrixUtils.transformPoint(Matrix4.inverted(view), l) / k,
-                  resize: onFontSize != null,
+                  resize: onResize != null,
                   rotate: onTilt != null,
-                  // A stamp snapped to a corner is pinned where it is first, so it scales and turns about its centre.
+                  onDelete: onDelete,
+                  // A mark snapped to a position is pinned where it is first, so it scales and turns about its centre.
                   onStart: (_) {
                     if (m.at == null) onDrag!((frame.center.dx / pageSize.width, frame.center.dy / pageSize.height));
                   },
@@ -562,12 +695,12 @@ class _Preview extends StatelessWidget {
                     // The corner follows the finger along the diagonal: scale about the centre.
                     final d = frame.bottomRight - c, q = p - c;
                     final along = (q.dx * d.dx + q.dy * d.dy) / d.distanceSquared;
-                    if (along > 0) onFontSize!(m.fontSize * along);
+                    if (along > 0) onResize!(along);
                   },
                 );
               }
 
-              return PinchZoomArea(onDragStart: drag, onDragUpdate: drag, onTapUp: drag, overlay: stamp == null ? null : controls, child: content);
+              return PinchZoomArea(onDragStart: drag, onDragUpdate: drag, onTapUp: drag, overlay: one == null ? null : controls, child: content);
             },
           ),
         ),

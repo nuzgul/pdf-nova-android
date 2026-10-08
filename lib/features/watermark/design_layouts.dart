@@ -31,7 +31,7 @@ extension _DesignLayouts on _DesignScreenState {
     child: Text(t, style: PType.labelMd.copyWith(color: _c.textSecondary)),
   );
 
-  // The app's compact colour row: 28 dp dots in 40 dp tap areas (owner, round 8 #11).
+  // The app's one compact colour row: small dots, full-size tap targets, More colours (owner, round 9 #13).
   Widget _palette(List<int> colors) => colorSwatches(context, _color, (v) => _edit(() => _color = v), palette: colors);
 
   Widget _slider(String name, String value, double v, double min, double max, ValueChanged<double> on, {int? divisions}) => Column(
@@ -82,7 +82,7 @@ extension _DesignLayouts on _DesignScreenState {
             borderRadius: BorderRadius.circular(PRadius.card),
             child: InkWell(
               borderRadius: BorderRadius.circular(PRadius.card),
-              onTap: () => _update(() => _scope = s),
+              onTap: () => _change(() => _scope = s),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 child: Row(
@@ -106,7 +106,7 @@ extension _DesignLayouts on _DesignScreenState {
       if (_scope == _Scope.custom)
         TextField(
           controller: _range,
-          onChanged: (_) => _update(() {}),
+          onChanged: (_) => _change(() {}),
           keyboardType: TextInputType.visiblePassword,
           inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,\- ]'))],
           decoration: InputDecoration(hintText: '1-3, 5', errorText: rangeError),
@@ -126,25 +126,8 @@ extension _DesignLayouts on _DesignScreenState {
       selected: on,
       child: PdfNovaIconButton(icon: icon, tooltip: label, size: 40, filled: on, tinted: !on, onPressed: tap),
     );
+    // The tool's own settings first, right under the page: no file name or page line repeated (owner, round 9 #3 / #8).
     return [
-      Row(
-        children: [
-          Icon(Icons.description_outlined, size: 20, color: c.brandStrong),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              doc.displayName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: PType.titleSm.copyWith(color: c.textPrimary),
-            ),
-          ),
-          StitchPill(l.commonPages(count), color: c.textSecondary, background: c.surfaceContainer),
-          IconButton(tooltip: l.designPreviewAll, onPressed: () => _fullPreview(pdf, spec), icon: const Icon(Icons.fullscreen_rounded, size: 20)),
-        ],
-      ),
-      const SizedBox(height: 8),
-      PdfNovaCapsLabel(l.designWatermarkType),
       PdfNovaSegmented<bool>(
         value: _logoMode,
         onChanged: (v) => _update(() => _logoMode = v),
@@ -155,7 +138,7 @@ extension _DesignLayouts on _DesignScreenState {
         _card([
           _cardHead(l.designTypeLogo),
           PdfNovaChoiceCard(title: _logoName ?? l.designPickLogo, subtitle: l.designPickLogoSub, icon: Icons.add_photo_alternate_outlined, selected: _logo != null, onTap: _pickLogo),
-          _slider(l.designScale, '${(_logoScale * 100).round()}%', _logoScale, .1, .9, (v) => _update(() => _logoScale = v)),
+          _slider(l.designScale, '${(_logoScale * 100).round()}%', _logoScale, .1, .9, (v) => _change(() => _logoScale = v)),
         ])
       else
         _card([
@@ -170,11 +153,11 @@ extension _DesignLayouts on _DesignScreenState {
           ),
           TextField(
             controller: _custom,
-            onChanged: (_) => _update(() {}),
+            onChanged: (_) => _change(() {}),
             textCapitalization: TextCapitalization.characters,
             decoration: InputDecoration(
               hintText: _text.isEmpty ? l.designCustomText : _text,
-              suffixIcon: _custom.text.isEmpty ? null : IconButton(tooltip: l.commonDelete, icon: const Icon(Icons.close_rounded, size: 18), onPressed: () => _update(_custom.clear)),
+              suffixIcon: _custom.text.isEmpty ? null : IconButton(tooltip: l.commonDelete, icon: const Icon(Icons.close_rounded, size: 18), onPressed: () => _change(_custom.clear)),
             ),
           ),
           const SizedBox(height: 10),
@@ -183,7 +166,7 @@ extension _DesignLayouts on _DesignScreenState {
               PdfNovaFilterChip(
                 label: t,
                 selected: _custom.text.isEmpty && _text == t,
-                onTap: () => _update(() {
+                onTap: () => _change(() {
                   _text = t;
                   _custom.clear();
                 }),
@@ -201,8 +184,8 @@ extension _DesignLayouts on _DesignScreenState {
           const SizedBox(height: 8),
           _palette(const [_indigo, _red, _green, _ink, _gray, _amber]),
         ],
-        _slider(l.designOpacityDensity, '${(_opacity * 100).round()}%', _opacity, .05, 1, (v) => _update(() => _opacity = v)),
-        if (!_usesLogo) _slider(l.designScale, '${(_fontSize / 120 * 100).round()}%', _fontSize, 12, 120, (v) => _update(() => _fontSize = v)),
+        _slider(l.designOpacityDensity, '${(_opacity * 100).round()}%', _opacity, .05, 1, (v) => _change(() => _opacity = v)),
+        if (!_usesLogo) _slider(l.designScale, '${(_fontSize / 120 * 100).round()}%', _fontSize, 12, 120, (v) => _change(() => _fontSize = v)),
         _fieldLabel(l.designOrientation),
         Row(
           children: [
@@ -210,7 +193,7 @@ extension _DesignLayouts on _DesignScreenState {
               Icons.north_east_rounded,
               l.designDiagonal45,
               !_tiled && _angle == 45,
-              () => _update(() {
+              () => _change(() {
                 _tiled = false;
                 _angle = 45;
               }),
@@ -219,20 +202,27 @@ extension _DesignLayouts on _DesignScreenState {
               Icons.east_rounded,
               l.designHorizontal0,
               !_tiled && _angle == 0,
-              () => _update(() {
+              () => _change(() {
                 _tiled = false;
                 _angle = 0;
               }),
             ),
-            orientation(Icons.grid_view_rounded, l.designTiledMatrix, _tiled, () => _update(() => _tiled = true)),
+            orientation(Icons.grid_view_rounded, l.designTiledMatrix, _tiled, () => _change(() => _tiled = true)),
           ],
         ),
-        _slider(l.designAngle, '${_angle.round()}°', _angle, -90, 90, (v) => _update(() => _angle = v), divisions: 36),
+        _slider(l.designAngle, '${_angle.round()}°', _angle, -90, 90, (v) => _change(() => _angle = v), divisions: 36),
         if (!_tiled) ...[
           _fieldLabel(l.designPosition),
           _hScroll([
             for (final (pos, t) in [(MarkPosition.center, l.posCenter), (MarkPosition.topCenter, l.posTopCenter), (MarkPosition.bottomCenter, l.posBottomCenter)])
-              PdfNovaFilterChip(label: t, selected: _position == pos, onTap: () => _update(() => _position = pos)),
+              PdfNovaFilterChip(
+                label: t,
+                selected: _at == null && _position == pos,
+                onTap: () => _change(() {
+                  _at = null; // back from where it was dragged
+                  _position = pos;
+                }),
+              ),
           ]),
         ],
         const SizedBox(height: 12),
@@ -240,9 +230,9 @@ extension _DesignLayouts on _DesignScreenState {
           icon: Icons.layers_outlined,
           title: l.designUnderlay,
           subtitle: l.designUnderlaySub,
-          onTap: () => _update(() => _underlay = !_underlay),
+          onTap: () => _change(() => _underlay = !_underlay),
           trailing: ExcludeSemantics(
-            child: StitchToggle(value: _underlay, onChanged: (v) => _update(() => _underlay = v), semanticLabel: l.designUnderlay),
+            child: StitchToggle(value: _underlay, onChanged: (v) => _change(() => _underlay = v), semanticLabel: l.designUnderlay),
           ),
         ),
       ]),
@@ -268,17 +258,7 @@ extension _DesignLayouts on _DesignScreenState {
     final l = _l;
     final c = _c;
     final count = pdf.pages.length;
-    final first = pdf.pages.first;
     int mm(double pt) => (pt / 72 * 25.4).round();
-    final paper = switch ((mm(first.width < first.height ? first.width : first.height), mm(first.width < first.height ? first.height : first.width))) {
-      (210, 297) => 'A4',
-      (216, 279) => 'Letter',
-      (216, 356) => 'Legal',
-      (148, 210) => 'A5',
-      (297, 420) => 'A3',
-      (final w, final h) => '$w × $h mm',
-    };
-    final orientation = first.width > first.height ? l.designLandscape : l.designPortrait;
     String posName(MarkPosition p) => switch (p) {
       MarkPosition.topLeft => l.posTopLeft,
       MarkPosition.topCenter => l.posTopCenter,
@@ -297,14 +277,15 @@ extension _DesignLayouts on _DesignScreenState {
             selected: _position == p,
             label: posName(p),
             excludeSemantics: true,
-            onTap: () => _update(() => _position = p),
+            onTap: () => _change(() => _position = p),
             child: Material(
               color: _position == p ? c.brandStrong : c.card,
               borderRadius: BorderRadius.circular(PRadius.sm),
               elevation: _position == p ? 2 : 0,
               child: InkWell(
+                key: ValueKey('pn-pos-$code'),
                 borderRadius: BorderRadius.circular(PRadius.sm),
-                onTap: () => _update(() => _position = p),
+                onTap: () => _change(() => _position = p),
                 child: SizedBox(
                   width: 44,
                   height: 40,
@@ -330,7 +311,7 @@ extension _DesignLayouts on _DesignScreenState {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton(tooltip: l.commonDecrease, visualDensity: VisualDensity.compact, onPressed: minus, icon: const Icon(Icons.remove_rounded, size: 18)),
+          IconButton(key: const ValueKey('stepper-minus'), tooltip: l.commonDecrease, visualDensity: VisualDensity.compact, onPressed: minus, icon: const Icon(Icons.remove_rounded, size: 18)),
           ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 36),
             child: Text(
@@ -339,60 +320,30 @@ extension _DesignLayouts on _DesignScreenState {
               style: PType.titleSm.copyWith(color: c.textPrimary),
             ),
           ),
-          IconButton(tooltip: l.commonIncrease, visualDensity: VisualDensity.compact, onPressed: plus, icon: const Icon(Icons.add_rounded, size: 18)),
+          IconButton(key: const ValueKey('stepper-plus'), tooltip: l.commonIncrease, visualDensity: VisualDensity.compact, onPressed: plus, icon: const Icon(Icons.add_rounded, size: 18)),
         ],
       ),
     );
     return [
-      _card([
-        Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.card)),
-              child: Icon(Icons.picture_as_pdf_outlined, size: 22, color: c.brandStrong),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          doc.displayName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: PType.titleSm.copyWith(color: c.textPrimary),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      StitchPill(l.designActive, color: c.successOn, background: c.successTint.withValues(alpha: .6)),
-                    ],
-                  ),
-                  Text(
-                    '${l.commonPages(count)} • $paper $orientation • ${formatBytes(doc.sizeBytes)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: PType.bodySm.copyWith(color: c.textSecondary),
-                  ),
-                ],
-              ),
-            ),
-            IconButton(
-              tooltip: l.designReset,
-              style: IconButton.styleFrom(backgroundColor: c.container),
-              onPressed: () => _update(() => _defaults(DesignKind.pageNumbers)),
-              icon: const Icon(Icons.restart_alt_rounded, size: 18),
-            ),
-          ],
+      // PDF NOVA numbering already in the document: shown as the numbering being edited, Apply replaces it (owner, round
+      // 9 #7). Numbers another app drew: only said (#8).
+      if (_existing)
+        Padding(
+          padding: const EdgeInsets.only(bottom: PSpace.md),
+          child: PdfNovaChoiceCard(
+            key: const ValueKey('pn-existing'),
+            title: l.designExistingNumbers,
+            subtitle: l.designExistingNumbersSub,
+            icon: Icons.format_list_numbered_rounded,
+            selected: true,
+            onTap: () {},
+          ),
+        )
+      else if (_foreign)
+        Padding(
+          padding: const EdgeInsets.only(bottom: PSpace.md),
+          child: PdfNovaNoteCard(key: const ValueKey('pn-foreign'), title: l.designForeignNumbers, icon: Icons.info_outline_rounded, tone: TagTone.warning),
         ),
-        PdfNovaCapsLabel(l.designNumberingScope),
-        ..._scopeRows(count, rangeError, first: false),
-      ]),
-      const SizedBox(height: PSpace.md),
       _card([
         _cardHead(
           l.designPositionAlign,
@@ -444,7 +395,7 @@ extension _DesignLayouts on _DesignScreenState {
             ],
           ),
         ),
-        Slider(value: _numberMargin.clamp(14, 100), min: 14, max: 100, onChanged: (v) => _update(() => _numberMargin = v)),
+        Slider(value: _numberMargin.clamp(14, 100), min: 14, max: 100, onChanged: (v) => _change(() => _numberMargin = v)),
         Row(
           children: [
             Expanded(
@@ -464,7 +415,16 @@ extension _DesignLayouts on _DesignScreenState {
       ]),
       const SizedBox(height: PSpace.md),
       _card([
-        _cardHead(l.designFormatStyle, subtitle: l.designFormatStyleSub),
+        _cardHead(
+          l.designFormatStyle,
+          subtitle: l.designFormatStyleSub,
+          trailing: IconButton(
+            tooltip: l.designReset,
+            style: IconButton.styleFrom(backgroundColor: c.container),
+            onPressed: () => _change(() => _defaults(DesignKind.pageNumbers)),
+            icon: const Icon(Icons.restart_alt_rounded, size: 18),
+          ),
+        ),
         PdfNovaCapsLabel(l.designNumberFormat),
         _hScroll([
           for (final (f, t) in [
@@ -476,13 +436,13 @@ extension _DesignLayouts on _DesignScreenState {
             (NumberFormatKind.roman, l.designRoman),
             (NumberFormatKind.custom, l.designCustomFormat),
           ])
-            PdfNovaFilterChip(label: t, selected: _format == f, onTap: () => _update(() => _format = f)),
+            PdfNovaFilterChip(label: t, selected: _format == f, onTap: () => _change(() => _format = f)),
         ]),
         if (_format == NumberFormatKind.custom) ...[
           const SizedBox(height: 10),
           TextField(
             controller: _pattern,
-            onChanged: (_) => _update(() {}),
+            onChanged: (_) => _change(() {}),
             decoration: InputDecoration(hintText: 'REF-{n}', helperText: l.designCustomFormatHelp('{n}', '{total}'), helperMaxLines: 2),
           ),
         ],
@@ -490,7 +450,7 @@ extension _DesignLayouts on _DesignScreenState {
         StitchTile(
           title: l.designStartFrom,
           subtitle: l.designStartFromSub,
-          trailing: stepper('$start', start > 0 ? () => _update(() => _startNumber.text = '${start - 1}') : null, () => _update(() => _startNumber.text = '${start + 1}')),
+          trailing: stepper('$start', start > 0 ? () => _change(() => _startNumber.text = '${start - 1}') : null, () => _change(() => _startNumber.text = '${start + 1}')),
         ),
         PdfNovaCapsLabel(l.pnTypeface),
         StitchDropdown<NumberFont>(
@@ -498,15 +458,15 @@ extension _DesignLayouts on _DesignScreenState {
           filled: true,
           expanded: true,
           items: [(value: NumberFont.inter, label: l.designFontInter), (value: NumberFont.times, label: l.designFontTimes), (value: NumberFont.courier, label: l.designFontCourier)],
-          onChanged: (v) => _update(() => _numberFont = v),
+          onChanged: (v) => _change(() => _numberFont = v),
         ),
         PdfNovaCapsLabel(l.designFontSize),
         StitchTile(
           title: l.designSizePt,
           trailing: stepper(
             '${_fontSize.round()} pt',
-            _fontSize > 7 ? () => _update(() => _fontSize = (_fontSize - 1).clamp(7, 24)) : null,
-            _fontSize < 24 ? () => _update(() => _fontSize = (_fontSize + 1).clamp(7, 24)) : null,
+            _fontSize > 7 ? () => _change(() => _fontSize = (_fontSize - 1).clamp(7, 24)) : null,
+            _fontSize < 24 ? () => _change(() => _fontSize = (_fontSize + 1).clamp(7, 24)) : null,
           ),
         ),
         PdfNovaCapsLabel(l.designInk),
@@ -521,8 +481,10 @@ extension _DesignLayouts on _DesignScreenState {
             ),
           ],
         ),
-        Slider(value: _opacity.clamp(.2, 1), min: .2, max: 1, onChanged: (v) => _update(() => _opacity = v)),
+        Slider(value: _opacity.clamp(.2, 1), min: .2, max: 1, onChanged: (v) => _change(() => _opacity = v)),
       ]),
+      const SizedBox(height: PSpace.md),
+      _card([PdfNovaCapsLabel(l.designNumberingScope), ..._scopeRows(count, rangeError, first: false)]),
       const SizedBox(height: PSpace.md),
       PdfNovaNoteCard(title: l.designNumbersSafeTitle, body: l.designNumbersSafe, icon: Icons.info_outline_rounded),
     ];
@@ -622,57 +584,7 @@ extension _DesignLayouts on _DesignScreenState {
     }
 
     return [
-      // How to use the page above, one short centred line.
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.pan_tool_alt_outlined, size: 14, color: c.brandStrong),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(l.designDragStamp, style: PType.labelSm.copyWith(color: c.brandStrong)),
-          ),
-        ],
-      ),
-      const SizedBox(height: 8),
-      Container(
-        padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
-        decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.card)),
-        child: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.sm)),
-              child: Icon(Icons.description_outlined, size: 18, color: c.brandStrong),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    doc.displayName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: PType.titleSm.copyWith(color: c.textPrimary),
-                  ),
-                  Text(l.commonPageOf(_page + 1, count), style: PType.bodySm.copyWith(color: c.textSecondary)),
-                ],
-              ),
-            ),
-            IconButton(tooltip: l.designPreviewAll, onPressed: () => _fullPreview(pdf, spec), icon: const Icon(Icons.fit_screen_outlined, size: 20)),
-            IconButton(
-              tooltip: l.designChoosePage,
-              onPressed: () async {
-                final v = await pickPageSheet(context, pdf, _page);
-                if (v != null) _update(() => _page = v);
-              },
-              icon: const Icon(Icons.layers_outlined, size: 20),
-            ),
-          ],
-        ),
-      ),
-      const SizedBox(height: 12),
+      // The tabs first, right under the page: no file name, page line or hint repeated there (owner, round 9 #3 / #8).
       PdfNovaSegmented<int>(
         value: 0,
         onChanged: (v) {
@@ -739,8 +651,8 @@ extension _DesignLayouts on _DesignScreenState {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: _hScroll([
-              PdfNovaFilterChip(label: l.designDateIso, selected: _isoDate, onTap: () => _update(() => _isoDate = true)),
-              PdfNovaFilterChip(label: l.designDateLocal, selected: !_isoDate, onTap: () => _update(() => _isoDate = false)),
+              PdfNovaFilterChip(label: l.designDateIso, selected: _isoDate, onTap: () => _change(() => _isoDate = true)),
+              PdfNovaFilterChip(label: l.designDateLocal, selected: !_isoDate, onTap: () => _change(() => _isoDate = false)),
             ]),
           ),
         StitchTile(
@@ -755,18 +667,18 @@ extension _DesignLayouts on _DesignScreenState {
         if (_stampId)
           TextField(
             controller: _stampIdText,
-            onChanged: (_) => _update(() {}),
+            onChanged: (_) => _change(() {}),
             decoration: InputDecoration(hintText: '#REF-0001', helperText: l.designVerificationIdHelp),
           ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: _slider(l.designInkDensity, '${(_opacity * 100).round()}%', _opacity, .2, 1, (v) => _update(() => _opacity = v))),
+            Expanded(child: _slider(l.designInkDensity, '${(_opacity * 100).round()}%', _opacity, .2, 1, (v) => _change(() => _opacity = v))),
             const SizedBox(width: 12),
-            Expanded(child: _slider(l.designHandTilt, '${_angle.round()}°', _angle, -30, 30, (v) => _update(() => _angle = v), divisions: 60)),
+            Expanded(child: _slider(l.designHandTilt, '${_angle.round()}°', _angle, -30, 30, (v) => _change(() => _angle = v), divisions: 60)),
           ],
         ),
-        _slider(l.designFontSize, '${_fontSize.round()} pt', _fontSize, 12, 60, (v) => _update(() => _fontSize = v)),
+        _slider(l.designFontSize, '${_fontSize.round()} pt', _fontSize, 12, 60, (v) => _change(() => _fontSize = v)),
         _fieldLabel(l.designSnapTo),
         _hScroll([
           for (final (pos, t) in [

@@ -63,16 +63,16 @@ class HeaderFooterScreen extends ConsumerStatefulWidget {
   ConsumerState<HeaderFooterScreen> createState() => _HeaderFooterScreenState();
 }
 
-const _defaultSpec = HeaderFooterSpec(
-  footer: [
-    HfZone(content: HfContent.fileName),
-    HfZone(content: HfContent.pageOfTotal),
-    HfZone(content: HfContent.date),
-  ],
+/// How the tool opens: every zone an empty text field, nothing drawn. The footer used to open pre-filled (file name,
+/// "Page X of Y", date), so merely opening the tool counted as a change and offered Apply (owner, round 9 #10): opening
+/// must leave the document as it is; only what the user types or picks is applied.
+const _emptySpec = HeaderFooterSpec(
+  header: [HfZone(content: HfContent.text), HfZone(content: HfContent.text), HfZone(content: HfContent.text)],
+  footer: [HfZone(content: HfContent.text), HfZone(content: HfContent.text), HfZone(content: HfContent.text)],
 );
 
 class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
-  HeaderFooterSpec _spec = _defaultSpec;
+  HeaderFooterSpec _spec = _emptySpec;
   bool _header = false; // editing the footer first: that's where most people start
   bool _rules = false; // the "Tokens & rules" tab
   bool _focus = false; // preview zoomed on the band being edited (top for the header, bottom for the footer)
@@ -171,7 +171,7 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
 
   void _reset() {
     setState(() {
-      _spec = _defaultSpec;
+      _spec = _emptySpec;
       _allPages = true;
       _range.clear();
       _dateFormat = 'yMMMd';
@@ -235,15 +235,15 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
             for (var i = 1; i <= count; i++)
               if ((pages == null || pages.contains(i)) && !(spec.skipFirst && i == 1)) i,
           ];
-          final first = pdf.pages.first;
-          int mm(double pt) => (pt / 72 * 25.4).round();
-          final (pw, ph) = (mm(first.width), mm(first.height));
           return ToolScaffold(
             toolId: 'header_footer',
             title: l.toolHeaderFooter,
             actionLabel: l.hfApplyTo(effective.length),
             actionIcon: Icons.check_circle_outline_rounded,
-            canRun: !spec.isEmpty && (_allPages || pages != null) && effective.isNotEmpty,
+            canRun: (_allPages || pages != null) && effective.isNotEmpty,
+            // Apply only once there is something to draw: typed text, a picked value or logo (owner, round 9 #6 / #10).
+            // Tabs, zones, zoom and page turns are not changes; clearing the text again hides Apply again.
+            dirty: !_spec.isEmpty,
             unsavedChanges: !_spec.isEmpty,
             secondaryAction: (label: l.hfReset, icon: Icons.restart_alt_rounded, onPressed: _reset),
             run: (progress) async {
@@ -252,10 +252,10 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
               final bytes = await applyHeaderFooter(await File(doc.path).readAsBytes(), await Fonts.load(), spec, password: password, font: files.font, fallback: files.fallback);
               return ToolOutput([ToolResultFile(name: '${p.basenameWithoutExtension(doc.displayName)} header footer.pdf', sourceType: SourceType.edited, bytes: bytes)]);
             },
-            // Live preview first, navigator floating under the page, settings below (owner, round 8 #48 / #3).
             focusable: true,
             // A big, interactive page (owner, round 8 #51): pinch to zoom (with the shared pinch hint), tap a zone to
-            // edit it, page navigator floating under it.
+            // edit it. Page navigation, counter and full screen float on the canvas; nothing repeats the file name or
+            // the page under it, the tabs come first (owner, round 9 #3 / #8).
             body: PreviewFirstLayout(
               page: preview,
               count: count,
@@ -268,16 +268,11 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
                       child: HeaderFooterPreview(pdf: pdf, pageIndex: preview, spec: spec, header: _header, zone: _zone, focused: _focus, onZone: _pickOnPage),
                     ),
                   ),
-                  // The top-end corner belongs to the pinch hint's hand.
-                  PositionedDirectional(
-                    start: 6,
-                    top: 6,
-                    child: IgnorePointer(child: StitchPill(l.hfLiveRender, icon: Icons.circle, color: c.successOn, background: c.card)),
-                  ),
-                  // Away from the band being looked at: top corner (under the hint's) for the footer, bottom otherwise.
+                  // Away from the band being looked at and from the corner controls: bottom-end corner, or under the
+                  // corner controls when the footer is zoomed in.
                   PositionedDirectional(
                     end: 0,
-                    top: _focus && !_header ? 40 : null,
+                    top: _focus && !_header ? 96 : null,
                     bottom: _focus && !_header ? null : 0,
                     child: PdfNovaIconButton(
                       icon: _focus ? Icons.zoom_out_map_rounded : Icons.zoom_in_rounded,
@@ -290,48 +285,6 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
                 ],
               ),
               settings: [
-                Text(
-                  l.hfMirrorsCaption,
-                  textAlign: TextAlign.center,
-                  style: PType.bodySm.copyWith(color: c.textSecondary),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.card)),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.sm)),
-                        child: Icon(Icons.picture_as_pdf_outlined, size: 18, color: c.brandStrong),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              doc.displayName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: PType.titleSm.copyWith(color: c.textPrimary),
-                            ),
-                            Text(
-                              '${l.commonPages(count)} • ${first.width > first.height ? l.designLandscape : l.designPortrait} ($pw × $ph mm)',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: PType.bodySm.copyWith(color: c.textSecondary),
-                            ),
-                          ],
-                        ),
-                      ),
-                      StitchPill(l.extractImagesReady, color: c.successOn, background: c.successTint.withValues(alpha: .6)),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: PSpace.md),
                 PdfNovaSegmented<int>(
                   segments: [(value: 0, label: l.hfHeaderSetup, icon: null), (value: 1, label: l.hfFooterSetup, icon: null), (value: 2, label: l.hfTokensRules, icon: null)],
                   value: _rules ? 2 : (_header ? 0 : 1),
@@ -410,138 +363,92 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
 
   Widget _slotsCard(AppLocalizations l, PdfNovaColors c, Document doc) {
     final zones = _zones;
-    return KeyedSubtree(key: _slotsKey, child: _card([
-      _cardHead(Icons.view_column_outlined, _header ? l.hfHeaderSlots : l.hfFooterSlots, l.hfSlotsSub, trailing: StitchPill(l.hfAutoAlign)),
-      // Left / Center / Right side by side; only the chosen zone's settings below (owner, round 8 #50).
-      PdfNovaSegmented<int>(
-        key: const Key('hf-zone-tabs'),
-        value: _zone,
-        onChanged: (v) => _select(zone: v),
-        segments: [
-          (value: 0, label: l.hfLeftSlot, icon: Icons.align_horizontal_left_rounded),
-          (value: 1, label: l.hfCenterSlot, icon: Icons.align_horizontal_center_rounded),
-          (value: 2, label: l.hfRightSlot, icon: Icons.align_horizontal_right_rounded),
-        ],
-      ),
-      const SizedBox(height: 10),
-      for (final (i, name, icon) in [
-        (0, l.hfLeftSlot, Icons.align_horizontal_left_rounded),
-        (1, l.hfCenterSlot, Icons.align_horizontal_center_rounded),
-        (2, l.hfRightSlot, Icons.align_horizontal_right_rounded),
-      ].where((z) => z.$1 == _zone))
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: GestureDetector(
-            onTap: () => _select(zone: i),
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: c.container,
-                borderRadius: BorderRadius.circular(PRadius.card),
-                border: Border.all(color: i == _zone ? c.brandStrong : Colors.transparent, width: 1.5),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Icon(icon, size: 18, color: c.textSecondary),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        // The tabs above name the zone too: on a narrow card the name shrinks, never breaks (#70).
-                        child: PdfNovaFitText(name, style: PType.titleSm.copyWith(color: c.textPrimary)),
+    final i = _zone;
+    final z = zones[i];
+    return KeyedSubtree(
+      key: _slotsKey,
+      child: _card([
+        // [ Left ] [ Center ] [ Right ]: compact side-by-side tabs, and one row below edits the chosen zone (owner, round 9
+        // #9; it was a large separate field per zone).
+        PdfNovaSegmented<int>(
+          key: const Key('hf-zone-tabs'),
+          value: i,
+          onChanged: (v) => _select(zone: v),
+          segments: [(value: 0, label: l.alignLeft, icon: null), (value: 1, label: l.alignCenter, icon: null), (value: 2, label: l.alignRight, icon: null)],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: switch (z.content) {
+                HfContent.text => TextField(
+                  key: _textKeys[(_header, i)],
+                  controller: _texts[(_header, i)],
+                  focusNode: _focusNodes[(_header, i)],
+                  textInputAction: TextInputAction.done,
+                  onChanged: (v) => _setZone(i, zones[i].copyWith(text: v)),
+                  decoration: InputDecoration(isDense: true, fillColor: c.container, hintText: _header ? l.hfEnterHeaderText : l.hfEnterFooterText),
+                ),
+                HfContent.image => Row(
+                  children: [
+                    if (z.image != null)
+                      Container(
+                        height: 40,
+                        constraints: const BoxConstraints(maxWidth: 96),
+                        padding: const EdgeInsets.all(4),
+                        margin: const EdgeInsetsDirectional.only(end: 8),
+                        decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.sm)),
+                        child: Image.memory(z.image!, fit: BoxFit.contain),
                       ),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 170),
-                        child: StitchDropdown<HfContent>(
-                          value: zones[i].content,
-                          items: [for (final k in HfContent.values) (value: k, label: hfContentLabel(l, k))],
-                          onChanged: (k) {
-                            _select(zone: i);
-                            if (k == HfContent.image && zones[i].image == null) {
-                              _pickImage(i);
-                              return;
-                            }
-                            _setZone(i, zones[i].copyWith(content: k));
-                            if (k == HfContent.text) _editText(i);
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  if (zones[i].content == HfContent.text)
-                    TextField(
-                      key: _textKeys[(_header, i)],
-                      controller: _texts[(_header, i)],
-                      focusNode: _focusNodes[(_header, i)],
-                      textInputAction: TextInputAction.done,
-                      onChanged: (v) => _setZone(i, zones[i].copyWith(text: v)),
-                      decoration: InputDecoration(fillColor: c.card, hintText: _header ? l.hfEnterHeaderText : l.hfEnterFooterText),
-                    )
-                  else if (zones[i].content == HfContent.image)
-                    Row(
-                      children: [
-                        if (zones[i].image != null)
-                          Container(
-                            height: 44,
-                            constraints: const BoxConstraints(maxWidth: 120),
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.sm)),
-                            child: Image.memory(zones[i].image!, fit: BoxFit.contain),
-                          ),
-                        const SizedBox(width: 8),
-                        StitchSmallButton(label: zones[i].image == null ? l.hfChooseImage : l.hfChangeImage, icon: Icons.image_outlined, onPressed: () => _pickImage(i)),
-                      ],
-                    )
-                  else
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.sm)),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              zones[i].content == HfContent.blank ? l.hfBlankSlot : l.hfValue(_resolved(l, zones[i], doc)),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: PType.bodySm.copyWith(color: c.textSecondary),
-                            ),
-                          ),
-                          if (zones[i].content != HfContent.blank)
-                            Text(
-                              zones[i].content == HfContent.date ? l.hfLocalized : l.hfDynamic,
-                              style: PType.labelSm.copyWith(color: c.successOn, fontWeight: FontWeight.w600),
-                            ),
-                        ],
-                      ),
-                    ),
-                  if (i == _zone && zones[i].content == HfContent.text) ...[
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        for (final (token, name) in [('{page}', l.designTokenPage), ('{total}', l.designTokenTotal), ('{date}', l.designTokenDate), ('{filename}', l.designTokenFile)])
-                          ActionChip(visualDensity: VisualDensity.compact, label: Text(name), onPressed: () => _insertToken(token)),
-                      ],
+                    Flexible(
+                      child: StitchSmallButton(label: z.image == null ? l.hfChooseImage : l.hfChangeImage, icon: Icons.image_outlined, onPressed: () => _pickImage(i)),
                     ),
                   ],
-                ],
+                ),
+                _ => Text(
+                  z.content == HfContent.blank ? l.hfBlankSlot : l.hfValue(_resolved(l, z, doc)),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: PType.bodySm.copyWith(color: c.textSecondary),
+                ),
+              },
+            ),
+            const SizedBox(width: 8),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 150),
+              child: StitchDropdown<HfContent>(
+                value: z.content,
+                items: [for (final k in HfContent.values) (value: k, label: hfContentLabel(l, k))],
+                onChanged: (k) {
+                  if (k == HfContent.image && z.image == null) {
+                    _pickImage(i);
+                    return;
+                  }
+                  _setZone(i, z.copyWith(content: k));
+                  if (k == HfContent.text) _editText(i);
+                },
               ),
             ),
+          ],
+        ),
+        if (z.content == HfContent.text) ...[
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final (token, name) in [('{page}', l.designTokenPage), ('{total}', l.designTokenTotal), ('{date}', l.designTokenDate), ('{filename}', l.designTokenFile)])
+                ActionChip(visualDensity: VisualDensity.compact, label: Text(name), onPressed: () => _insertToken(token)),
+            ],
           ),
-        ),
-      if (zones.any((z) => z.content == HfContent.image)) ...[
-        Text('${l.hfImageSize}: ${_spec.imageHeight.round()} pt', style: PType.labelMd.copyWith(color: c.textSecondary)),
-        Slider(
-          value: _spec.imageHeight,
-          min: 12,
-          max: 72,
-          onChanged: (v) => setState(() => _spec = _spec.copyWith(imageHeight: v)),
-        ),
-      ],
-    ]));
+        ],
+        if (zones.any((z) => z.content == HfContent.image)) ...[
+          const SizedBox(height: 8),
+          Text('${l.hfImageSize}: ${_spec.imageHeight.round()} pt', style: PType.labelMd.copyWith(color: c.textSecondary)),
+          Slider(value: _spec.imageHeight, min: 12, max: 72, onChanged: (v) => setState(() => _spec = _spec.copyWith(imageHeight: v))),
+        ],
+      ]),
+    );
   }
 
   Widget _typographyCard(AppLocalizations l, PdfNovaColors c) {
@@ -640,7 +547,7 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
       const SizedBox(height: 12),
       Text(l.hfInk, style: PType.labelMd.copyWith(color: c.textSecondary)),
       const SizedBox(height: 6),
-      // The app's compact colour row: 28 dp dots in 40 dp tap areas (owner, round 8 #11).
+      // The app's one compact colour row: small dots, full-size tap targets, More colours (owner, round 9 #13).
       colorSwatches(context, _spec.color, (v) => setState(() => _spec = _spec.copyWith(color: v)), palette: _palette),
       const SizedBox(height: 12),
       Row(

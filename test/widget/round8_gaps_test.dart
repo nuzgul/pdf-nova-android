@@ -198,7 +198,13 @@ void main() {
     for (final loc in const ['en', 'fr', 'ar', 'es', 'de', 'it']) {
       await open(t, (id) => DesignScreen(docId: id, kind: DesignKind.pageNumbers), locale: Locale(loc));
       final secondary = find.byType(PdfNovaSecondaryButton);
-      await _idle(t, rounds: 80, until: secondary);
+      // The bar shows once the numbering is placed (round 9 #6): pick a position first.
+      final place = find.byKey(const ValueKey('pn-pos-BR'));
+      await _idle(t, rounds: 80, until: place);
+      await t.ensureVisible(place);
+      await t.pump();
+      await t.tap(place);
+      await _idle(t, rounds: 20, until: secondary);
       expect(secondary, findsOneWidget, reason: '$loc: the Preview all button');
       for (final b in [secondary, find.byType(PdfNovaPrimaryButton)]) {
         for (final p in t.renderObjectList<RenderParagraph>(find.descendant(of: b, matching: find.byType(RichText)))) {

@@ -162,7 +162,7 @@ class DesignSpec {
   /// Watermark multiplied into the page (PDF blend mode Multiply): dark text under it stays fully dark.
   final bool underlay;
 
-  /// Stamp centre as fractions of the page (dragged on the preview); overrides [position].
+  /// Stamp / watermark centre as fractions of the page (dragged on the preview); overrides [position].
   final (double, double)? at;
 
   /// [NumberFormatKind.custom]: "{n}" = the number, "{total}" = the last number ("DOC-REF {n}").
@@ -190,6 +190,8 @@ class DesignSpec {
 /// Marks for one page (pure; unit tested).
 List<TextDraw> marksFor(DesignSpec s, int page, int total) {
   if (s.pages != null && !s.pages!.contains(page)) return const [];
+  // Nothing placed yet (the tools open without a watermark or stamp, owner round 9 #6 / #10): nothing drawn.
+  if (s.kind != DesignKind.pageNumbers && s.image == null && s.text.trim().isEmpty) return const [];
   switch (s.kind) {
     case DesignKind.watermark:
       if (s.tiled) {
@@ -198,7 +200,7 @@ List<TextDraw> marksFor(DesignSpec s, int page, int total) {
             for (final x in const [.28, .72]) TextDraw(text: s.text, position: MarkPosition.center, fontSize: s.fontSize, color: s.color, opacity: s.opacity, angle: s.angle, bold: true, at: (x, y)),
         ];
       }
-      return [TextDraw(text: s.text, position: s.position, fontSize: s.fontSize, color: s.color, opacity: s.opacity, angle: s.angle, bold: true)];
+      return [TextDraw(text: s.text, position: s.position, fontSize: s.fontSize, color: s.color, opacity: s.opacity, angle: s.angle, bold: true, at: s.at)];
     case DesignKind.stamp:
       return [TextDraw(text: s.text, position: s.position, fontSize: s.fontSize, color: s.color, opacity: s.opacity, angle: s.angle, border: true, bold: true, margin: 36, at: s.at)];
     case DesignKind.pageNumbers:

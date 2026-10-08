@@ -425,7 +425,7 @@ void main() {
     }
   });
 
-  testWidgets('Stamps tool: the hand-placed stamp has the resize corner and the tilt stem, one size when zoomed, no delete', (t) async {
+  testWidgets('Stamps tool: the placed stamp has delete, the resize corner and the tilt stem, one size when zoomed', (t) async {
     await loadRealFonts(); // real text widths: the controls' frame is measured like the preview lays the stamp out
     late String id;
     await pumpScreen(
@@ -437,13 +437,15 @@ void main() {
       seed: (db, repo) async => id = (await repo.saveBytes(File(src).readAsBytesSync(), 'page.pdf', sourceType: SourceType.imported)).id,
     );
     final resize = find.byKey(const Key('object-resize'));
-    for (var i = 0; i < 80 && resize.evaluate().isEmpty; i++) {
+    // The tool opens with nothing on the page (round 9 #6): a stamp tile places one.
+    final tile = find.bySemanticsLabel('APPROVED');
+    for (var i = 0; i < 80 && tile.evaluate().isEmpty; i++) {
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
       await t.pump(const Duration(milliseconds: 60));
     }
     expect(resize, findsOneWidget);
     expect(find.byKey(const Key('object-rotate')), findsOneWidget);
-    expect(find.byKey(const Key('object-delete')), findsNothing, reason: 'the stamp is what the tool applies');
+    expect(find.byKey(const Key('object-delete')), findsOneWidget, reason: 'delete X like every placed object (round 9 #16)');
     final label = find.descendant(of: find.byKey(const ValueKey('page-preview')), matching: find.textContaining('APPROVED'));
     final stamp = find.ancestor(of: label, matching: find.byType(Container)).first;
     double size() => t.widget<Text>(label).style!.fontSize!;

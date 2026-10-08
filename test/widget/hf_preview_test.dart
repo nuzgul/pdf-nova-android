@@ -153,17 +153,18 @@ void main() {
     final pane = t.getRect(find.byKey(const ValueKey('page-preview')));
     expect(pane.height, greaterThan(size.height * .45), reason: 'the page takes most of the body');
     expect(find.ancestor(of: preview, matching: find.byType(PinchZoomArea)), findsOneWidget, reason: 'pinch to zoom, with the shared hint');
-    expect(find.byKey(const ValueKey('page-navigator')), findsOneWidget, reason: 'floating page navigator');
+    expect(find.byKey(const ValueKey('page-nav-next')), findsOneWidget, reason: 'side page navigation on the canvas (round 9 #4)');
     HeaderFooterPreview hf() => t.widget<HeaderFooterPreview>(preview);
     expect((hf().header, hf().zone), (false, 1), reason: 'footer centre first');
 
-    await t.tap(find.byKey(const ValueKey('hf-zone-header-2')));
+    // The left zone: the canvas's corner controls (page counter, full screen) float over the top-right one (round 9 #1).
+    await t.tap(find.byKey(const ValueKey('hf-zone-header-0')));
     for (var i = 0; i < 8; i++) {
       await t.pump(const Duration(milliseconds: 60));
     }
-    expect((hf().header, hf().zone, hf().focused), (true, 2, true), reason: 'header right picked and zoomed to');
-    expect(t.widget<PdfNovaSegmented<int>>(find.byKey(const Key('hf-zone-tabs'))).value, 2, reason: 'the Right slot settings');
-    expect(find.text('3-zone header slots'), findsOneWidget, reason: 'header settings in view');
+    expect((hf().header, hf().zone, hf().focused), (true, 0, true), reason: 'header left picked and zoomed to');
+    expect(t.widget<PdfNovaSegmented<int>>(find.byKey(const Key('hf-zone-tabs'))).value, 0, reason: 'the Left slot settings');
+    expect(t.widget<PdfNovaSegmented<int>>(find.byType(PdfNovaSegmented<int>).first).value, 0, reason: 'header settings in view');
     await t.pumpWidget(const SizedBox());
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await t.pump(const Duration(seconds: 2));

@@ -3,13 +3,29 @@
 Owner items: 1–13, 16, 24, 32–35, 38 for these four tools; #7 (existing page numbers), #8/#9/#10 (Header & Footer).
 
 ## Done
-- C6 numbering metadata (core): `applyDesign` draws page numbers inside the optional-content layer
+- C6 numbering metadata (core, commit b499a47): `applyDesign` draws page numbers inside the optional-content layer
   `PDF NOVA page numbers` (marked content) and stores the tool settings (JSON) in the document information
   (`PdfNovaPageNumbers`, Syncfusion internal dictionary; no public setter). `lib/core/pdf/page_numbering.dart`:
-  `scanNumbering` (stored settings + layer on the first pages, PDFium marks), `stripNumbering` (removes every object of
-  the layer, regenerates only those pages, keeps text spacing via `PdfiumEditor.withPage`), `looksNumbered` (foreign
-  numbers hint, #8). Test: `test/core/page_numbering_test.dart` (renumber → exactly one new number per page at the new
-  place; no stored settings → still no duplicate; foreign hint). `test/e2e/design_e2e_test.dart` green (rotated / cropped).
-
-## Next
-- Screens: dirty state, canvas cleanup, colour rows, H&F tabs + auto-dirty fix, Page Numbers detection UI.
+  `scanNumbering` (stored settings + layer on the first 12 pages, PDFium marks), `stripNumbering` (removes every
+  object of the layer, regenerates only those pages, keeps text spacing via `PdfiumEditor.withPage`), `looksNumbered`
+  (foreign numbers hint, #8). Test: `test/core/page_numbering_test.dart`. `test/e2e/design_e2e_test.dart` green
+  (rotated / cropped pages through the layer graphics).
+- Screens (A1–A3, B4–B5, C7–C8):
+  - Watermark / Stamps open with nothing on the page (no CONFIDENTIAL / APPROVED pre-placed); a preset, typed text,
+    a logo or a stamp tile places it. The placed object has ObjectControls: delete X, resize corner, rotate stem,
+    drag; the watermark can now be dragged too (`DesignSpec.at` honoured for non-tiled watermarks).
+  - `ToolScaffold(dirty:)`: settings differ from how the tool opened, or (fresh document) the user tapped a choice,
+    even the preselected one. Page turns, filter chips, zoom: not changes.
+  - File-name rows, "Page x of y", the stamp hint and pick-page row, the watermark full-screen button, the H&F caption,
+    document card and "Live render" pill are gone; the tool's tabs/settings come first under the page.
+  - Header & Footer: opens with every zone an empty text field (the old default pre-filled the footer with file
+    name / Page X of Y / date → Apply on open, #10). `dirty: !spec.isEmpty`. Zones: compact [Left][Center][Right]
+    segmented + one row (field + content dropdown) for the chosen zone (#9).
+  - Page Numbers: detection on open (spinner while scanning), existing numbering shown as a selected card, settings
+    preloaded (position, format, pattern, font, size, colour, opacity, start, margin, scope, range), the preview is a
+    work copy without the old numbers; Apply strips + redraws (replace, never stack). Foreign numbers → notice.
+  - l10n: 3 keys (`designExistingNumbers`, `designExistingNumbersSub`, `designForeignNumbers`), translations in
+    `tool/l10n/*_r9design.json`.
+- Tests: `test/widget/round9_design_tools_test.dart`; updated `hf_preview_test.dart` (side nav, section tabs),
+  `object_controls_test.dart` (Stamps: tile first, delete X now present), `round8_gaps_test.dart` #70 (place the
+  numbers first, then the bar with Preview all).

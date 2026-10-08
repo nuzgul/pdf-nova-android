@@ -12,7 +12,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../e2e/e2e_helpers.dart';
 
-/// Every page's PDF NOVA labels ("N-<n>"), in reading order.
+/// Every page's PDF NOVA labels ("N-n"), in reading order.
 Future<List<List<String>>> labels(List<int> pdf) async => [for (final t in await texts(pdf)) RegExp(r'N-\d+').allMatches(t).map((m) => m[0]!).toList()];
 
 void main() {
@@ -104,7 +104,13 @@ void main() {
       corner.addPage(
         pw.Page(
           pageFormat: PdfPageFormat.a4,
-          build: (_) => pw.Column(children: [pw.Text('Body'), pw.Spacer(), pw.Align(alignment: pw.Alignment.bottomRight, child: pw.Text('${i + 9}'))]),
+          build: (_) => pw.Column(
+            children: [
+              pw.Text('Body'),
+              pw.Spacer(),
+              pw.Align(alignment: pw.Alignment.bottomRight, child: pw.Text('${i + 9}')),
+            ],
+          ),
         ),
       );
     }
