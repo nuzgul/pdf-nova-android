@@ -89,6 +89,22 @@ void main() {
     }
   });
 
+  test('page proportions when the outline cannot tell the lens: a paper size some phone lens gives is exact, an odd page keeps its own', () {
+    // Device QA round 1, poster whiteOnWhite: an A4 outline seen through the emulator's 0.8 zoom (a lens of 0.6 x the
+    // long edge, ~21 mm equivalent) came out 1.476 with the 26 mm guess, 4.4 % off A4.
+    final jpg = img.encodeJpg(img.Image(width: 960, height: 1280)..clear(img.ColorRgb8(240, 240, 236)));
+    const a4 = Quad(NPoint(.197, .137), NPoint(.861, .177), NPoint(.699, .705), NPoint(.254, .687));
+    expect(1 / pageAspect(a4, 960, 1280)!, closeTo(1.477, .005), reason: 'the 26 mm guess alone');
+    final reach = pageAspectRange(a4, 960, 1280)!;
+    expect(reach.$1 <= 210 / 297 && 210 / 297 <= reach.$2, isTrue, reason: 'A4 within what a phone lens gives: $reach');
+    final out = warpPage(jpg, const ScanEdit(quad: a4), 2339);
+    expect(out.height / out.width, closeTo(297 / 210, .004), reason: '${out.width} x ${out.height}');
+    // Seen straight on, the lens changes nothing: a 2:3 card is neither A4 nor ID-1 (both 6 % away).
+    const card = Quad(NPoint(.2, .2), NPoint(.6, .2), NPoint(.6, .65), NPoint(.2, .65));
+    final flat = warpPage(jpg, const ScanEdit(quad: card), 2339);
+    expect(flat.height / flat.width, closeTo(1.5, .01), reason: '${flat.width} x ${flat.height}');
+  });
+
   test('rotation turns portrait into landscape', () async {
     final r = await processScan(photo(), const ScanEdit(turns: 1, filter: ScanFilter.original), maxLongEdge: 500);
     expect(r.width, greaterThan(r.height));

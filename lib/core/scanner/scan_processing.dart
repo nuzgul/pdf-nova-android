@@ -467,7 +467,7 @@ void _toneAdjust(img.Image im, double brightness, double contrast) {
 
 /// Four-point perspective transform (homography), following curved sides when the page isn't flat ([coons]): the
 /// outline becomes the whole output image, so nothing outside the page is kept. Output proportions are the page's
-/// real ones ([pageAspect], snapped to A4 / Letter / Legal / ID-1 when within 3.5 %; the longest top/bottom side ×
+/// real ones ([pageAspect], snapped to A4 / Letter / Legal / ID-1 when close; the longest top/bottom side ×
 /// longest left/right side when no estimate), at the resolution of the longest side, capped at [maxLongEdge].
 /// A small inset (0.2 % of the short side, 2–6 px) drops the seam where paper meets background, [_trimEdges]
 /// removes any strip of background that is left, and [whitenEdgeGaps] paints thin leftovers at the border white.
@@ -481,11 +481,19 @@ img.Image _warp(img.Image im, Quad q, List<double>? bend, int maxLongEdge, [_Lap
     // Tilt shortens the sides leaning away from the camera (a 40° tilt made A4 come out almost square).
     final byPerspective = pageAspect(q, im.width, im.height);
     var ratio = byPerspective == null ? sidesW / sidesH : byPerspective.clamp(sidesW / sidesH / 1.8, sidesW / sidesH * 1.8);
+    // A sheet of paper or a card: its exact proportions, the nearest within 3.5 %, or within 6 % when the photo
+    // can't tell the lens and some plausible lens gives exactly them ([pageAspectRange]; posters seen through the
+    // emulator's 0.8 zoom, a 21 mm-equivalent lens, came out 4.4 % off A4 with the 26 mm guess).
+    final reach = byPerspective == null ? null : pageAspectRange(q, im.width, im.height);
+    double? paperRatio;
     for (final paper in const [210 / 297, 8.5 / 11, 8.5 / 14, 53.98 / 85.6]) {
       for (final r in [paper, 1 / paper]) {
-        if ((ratio / r - 1).abs() < .035) ratio = r; // a sheet of paper or a card: its exact proportions
+        final off = (ratio / r - 1).abs();
+        final fits = off < .035 || (reach != null && off < .06 && r >= reach.$1 && r <= reach.$2);
+        if (fits && (paperRatio == null || off < (ratio / paperRatio - 1).abs())) paperRatio = r;
       }
     }
+    if (paperRatio != null) ratio = paperRatio;
     final ow = math.max(sidesW, sidesH * ratio), oh = ow / ratio;
     final s = math.min(1.0, maxLongEdge / math.max(ow, oh));
     final w = math.max(16, (ow * s).round()), h = math.max(16, (oh * s).round());
@@ -880,33 +888,55 @@ void _cleanBounds(img.Image im) {
 /// assumed, 0.75 × the long edge (≈26 mm equivalent). The principal point is taken at the image centre. Null when
 /// not computable.
 double? pageAspect(Quad q, int w, int h) {
+  final m = _aspectModel(q, w, h);
+  return m == null ? null : _finite(m.at(m.focal ?? .75 * m.long));
+}
+
+/// When the outline can't tell the focal length ([pageAspect] then assumes 26 mm), the width / height every
+/// plausible phone lens would give: 0.55–1.6 × the long edge (a 19 mm-equivalent wide main camera to 2× zoom), as
+/// (min, max). Null when the focal length comes from the outline itself, or nothing is computable.
+/// ponytail: a flat prior over that range; read EXIF FocalLengthIn35mmFilm to narrow it when a phone writes it.
+(double, double)? pageAspectRange(Quad q, int w, int h) {
+  final m = _aspectModel(q, w, h);
+  if (m == null || m.focal != null) return null;
+  final a = _finite(m.at(.55 * m.long)), b = _finite(m.at(1.6 * m.long)); // monotonic in the focal length
+  return a == null || b == null ? null : (math.min(a, b), math.max(a, b));
+}
+
+double? _finite(double r) => r.isFinite && r > 0 ? r : null;
+
+/// [pageAspect]'s geometry: width / height [at] a focal length, the focal length the outline gives (null when one
+/// vanishing point is too weak to tell), and the photo's long edge.
+({double Function(double f) at, double? focal, double long})? _aspectModel(Quad q, int w, int h) {
   List<double> m(NPoint p) => [p.x * (w - 1), p.y * (h - 1), 1];
   List<double> cross(List<double> a, List<double> b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   double dot(List<double> a, List<double> b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   final m1 = m(q.tl), m2 = m(q.tr), m3 = m(q.bl), m4 = m(q.br);
   final k2 = dot(cross(m1, m4), m3) / dot(cross(m2, m4), m3);
   final k3 = dot(cross(m1, m4), m2) / dot(cross(m3, m4), m2);
+  if (!k2.isFinite || !k3.isFinite) return null;
   final n2 = [for (var i = 0; i < 3; i++) k2 * m2[i] - m1[i]]; // along the top side (width)
   final n3 = [for (var i = 0; i < 3; i++) k3 * m3[i] - m1[i]]; // along the left side (height)
   final u0 = (w - 1) / 2, v0 = (h - 1) / 2, long = math.max(w, h).toDouble();
-  var f = .75 * long;
+  double? focal;
   final den = n2[2] * n3[2];
   // A nearly parallel pair of sides (|k − 1| small) puts its vanishing point near infinity, where 0.1 % of corner
-  // noise moves the estimated focal length by ±40 % (a 40° tilt came out 14.5 % off A4, a coloured page 6.6 %).
-  // ponytail: one weak vanishing point leaves the focal length unobservable, so a 26 mm-equivalent main camera is
-  // assumed; a wider lens or a cropped photo of a strongly tilted page comes out a few % off (the emulator's poster
-  // geometry, 0.6 × long edge: 7 % at 40°). Read EXIF FocalLengthIn35mmFilm when that matters.
+  // noise moves the estimated focal length by ±40 % (a 40° tilt came out 14.5 % off A4, a coloured page 6.6 %):
+  // the focal length is then unobservable ([pageAspectRange]).
   if (den.abs() > 1e-9 && (k2 - 1).abs() > .1 && (k3 - 1).abs() > .1) {
     final f2 = -((n2[0] * n3[0] - (n2[0] * n3[2] + n2[2] * n3[0]) * u0 + n2[2] * n3[2] * u0 * u0) + (n2[1] * n3[1] - (n2[1] * n3[2] + n2[2] * n3[1]) * v0 + n2[2] * n3[2] * v0 * v0)) / den;
-    if (f2 > 0 && math.sqrt(f2) > .3 * long && math.sqrt(f2) < 3 * long) f = math.sqrt(f2);
+    if (f2 > 0 && math.sqrt(f2) > .3 * long && math.sqrt(f2) < 3 * long) focal = math.sqrt(f2);
   }
-  double len2(List<double> n) {
-    final x = (n[0] - u0 * n[2]) / f, y = (n[1] - v0 * n[2]) / f;
-    return x * x + y * y + n[2] * n[2];
+  double at(double f) {
+    double len2(List<double> n) {
+      final x = (n[0] - u0 * n[2]) / f, y = (n[1] - v0 * n[2]) / f;
+      return x * x + y * y + n[2] * n[2];
+    }
+
+    return math.sqrt(len2(n2) / len2(n3));
   }
 
-  final r = math.sqrt(len2(n2) / len2(n3));
-  return r.isFinite && r > 0 ? r : null;
+  return (at: at, focal: focal, long: long);
 }
 
 /// Per-channel 1%–99% stretch (removes grey cast, lifts faded ink).
