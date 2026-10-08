@@ -190,6 +190,36 @@ void main() {
       expect(now<ShapeItem>(line.id).a, line.a);
     });
 
+    testWidgets('two fingers on a selected object zoom the page, they never drag the object (device QA, round 8)', (t) async {
+      // Found on the emulator: pinching out with both fingers on a zoomed-in text moved it by one finger's travel.
+      final text = TextItem(page: 0, box: const Rect.fromLTWH(100, 300, 200, 40), text: 'Pinch on me', size: 24);
+      history.add(text);
+      selected = text.id;
+      await t.pumpWidget(canvas());
+      zoomOn(t, text.box.center, 3);
+      await t.pump();
+      final c = at(t, text.box.center);
+      expect(at(t, text.box.centerLeft).dx, lessThan(c.dx - 60), reason: 'both fingers land on the object');
+      for (final (from, to) in [(60.0, 30.0), (30.0, 60.0)]) {
+        final s0 = view.value.getMaxScaleOnAxis();
+        final a = await t.startGesture(c - Offset(from, 0), pointer: 11);
+        final b = await t.startGesture(c + Offset(from, 0), pointer: 12);
+        for (var i = 1; i <= 10; i++) {
+          final d = from + (to - from) * i / 10;
+          await a.moveTo(c - Offset(d, 0));
+          await b.moveTo(c + Offset(d, 0));
+          await t.pump(const Duration(milliseconds: 16));
+        }
+        await a.up();
+        await b.up();
+        await t.pump();
+        expect(now<TextItem>(text.id).box, _near(text.box), reason: 'the object stays where it was ($from -> $to px)');
+        // (The recognizer takes its first span after the slop, so a short synthetic pinch zooms less than its fingers.)
+        expect(view.value.getMaxScaleOnAxis(), to < from ? lessThan(s0 * .9) : greaterThan(s0 * 1.1), reason: 'the page zoomed with the fingers');
+      }
+      expect(history.items, hasLength(1));
+    });
+
     testWidgets('a small object moves from its middle; a tap inside it never deletes it', (t) async {
       final small = TextItem(page: 0, box: const Rect.fromLTWH(300, 300, 30, 20), text: 'OK', size: 14);
       history.add(small);

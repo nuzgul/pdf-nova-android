@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -207,6 +208,60 @@ void main() {
     expect(find.byTooltip('Add text'), findsNothing);
 
     // Unmount so PDFium closes the file (the temp library is deleted after the test) and timers run out.
+    await t.pumpWidget(const SizedBox());
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await t.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('editor: a pinch with both fingers on the selected text zooms; the text stays put (device QA, round 8)', (t) async {
+    late String id;
+    await pumpScreen(
+      t,
+      Builder(
+        builder: (_) => EditorWorkspace(docId: id, mode: EditorMode.editor),
+      ),
+      seed: (db, repo) async => id = (await repo.saveBytes(a4, 'contract.pdf', sourceType: SourceType.imported)).id,
+    );
+    for (var i = 0; i < 10 && find.byType(PageEditCanvas).evaluate().isEmpty; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    await t.tap(find.byTooltip('Add text'));
+    await settle(t);
+    await t.tapAt(t.getCenter(find.byType(PageEditCanvas)));
+    await settle(t);
+    await t.enterText(find.byType(TextField), 'Pinch on this text');
+    await t.tap(find.text('Done'));
+    await settle(t);
+    PageEditCanvas canvas() => t.widget<PageEditCanvas>(find.byType(PageEditCanvas));
+    final item = canvas().history.items.whereType<TextItem>().single;
+    expect(canvas().selectedId, item.id);
+    Offset at(Offset v) {
+      final box = t.getRect(find.byType(PageEditCanvas));
+      final page = canvas().doc.pages[0];
+      final w = math.min(box.width, box.height * page.width / page.height), k = w / page.width;
+      return box.topLeft + MatrixUtils.transformPoint(canvas().viewport!.value, Offset((box.width - w) / 2, (box.height - w * page.height / page.width) / 2) + v * k);
+    }
+
+    final c = at(item.box.center), half = (at(item.box.centerRight) - c).dx;
+    for (final (from, to) in [(half * .7, half * .3), (half * .3, half * .7)]) {
+      final s0 = canvas().viewport!.value.getMaxScaleOnAxis();
+      final a = await t.startGesture(c - Offset(from, 0), pointer: 21);
+      final b = await t.startGesture(c + Offset(from, 0), pointer: 22);
+      await t.pump(const Duration(milliseconds: 700)); // the fingers rest a moment before they spread (long-press time)
+      for (var i = 1; i <= 10; i++) {
+        final d = from + (to - from) * i / 10;
+        await a.moveTo(c - Offset(d, 0));
+        await b.moveTo(c + Offset(d, 0));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      await a.up();
+      await b.up();
+      await settle(t);
+      final now = canvas().history.items.whereType<TextItem>().single;
+      expect(now.box, item.box, reason: 'both fingers on the text ($from -> $to px): the text stays where it was');
+      expect(canvas().viewport!.value.getMaxScaleOnAxis(), to < from ? lessThan(s0) : greaterThan(s0), reason: 'the page zoomed');
+    }
     await t.pumpWidget(const SizedBox());
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await t.pump(const Duration(seconds: 2));

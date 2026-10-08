@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -89,6 +89,21 @@ class ExistingText {
 
   /// A line recognised by OCR on a scan (no PDF object behind it; [index] is negative).
   final RecognizedLine? ocr;
+}
+
+/// A long press of one finger: a second finger landing before the deadline turns it down, so the pinch it starts
+/// keeps both pointers.
+class _OneFingerLongPress extends LongPressGestureRecognizer {
+  _OneFingerLongPress({super.debugOwner});
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    if (state == GestureRecognizerState.possible && event.pointer != primaryPointer) {
+      resolve(GestureDisposition.rejected);
+      return;
+    }
+    super.addAllowedPointer(event);
+  }
 }
 
 /// View-points rect → PDF page-space rect (y up, unrotated) for a pdfrx page.
@@ -763,17 +778,26 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
                         _down = e.localPosition;
                         if (!_touched) setState(() => _touched = true);
                       },
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTapUp: (d) => _tap(_toPt(d.localPosition)),
-                        onLongPressStart: widget.onLongPressItem == null
-                            ? null
-                            : (d) {
+                      // Long press = one finger only: two fingers resting on an object before they spread are a
+                      // pinch (the stock recognizer took both pointers after 500 ms: no zoom, a group toggled, and on
+                      // the emulator the object then followed one finger).
+                      child: RawGestureDetector(
+                        gestures: {
+                          if (widget.onLongPressItem != null)
+                            _OneFingerLongPress: GestureRecognizerFactoryWithHandlers<_OneFingerLongPress>(
+                              () => _OneFingerLongPress(debugOwner: this),
+                              (r) => r.onLongPressStart = (d) {
                                 if (_hit(_toPt(d.localPosition)) case final hit?) widget.onLongPressItem!(hit.id);
                               },
-                        onScaleStart: _scaleStart,
-                        onScaleUpdate: _scaleUpdate,
-                        onScaleEnd: _scaleEnd,
+                            ),
+                        },
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTapUp: (d) => _tap(_toPt(d.localPosition)),
+                          onScaleStart: _scaleStart,
+                          onScaleUpdate: _scaleUpdate,
+                          onScaleEnd: _scaleEnd,
+                        ),
                       ),
                     ),
                   ),
