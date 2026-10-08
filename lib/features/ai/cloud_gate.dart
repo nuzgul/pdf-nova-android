@@ -113,14 +113,20 @@ class _AiAdGateSheetState extends ConsumerState<_AiAdGateSheet> {
   static const _ads = 2;
   late int _earned = ref.read(rewardedFlowProvider).aiStep; // an ad verified earlier this session still counts
   bool _loading = false;
-  bool _unlocked = false;
   bool _retryWait = false; // after a no-fill: Retry waits out the backoff (no request spam)
   RewardStatus? _failed; // why the last ad did not count
+  Timer? _retryTimer;
 
   @override
   void initState() {
     super.initState();
     ref.read(adProviderProvider).preloadRewarded(RewardKind.ai).ignore(); // the user is about to watch one
+  }
+
+  @override
+  void dispose() {
+    _retryTimer?.cancel();
+    super.dispose();
   }
 
   Future<void> _watch() async {
@@ -139,18 +145,23 @@ class _AiAdGateSheetState extends ConsumerState<_AiAdGateSheet> {
     final flow = ref.read(rewardedFlowProvider);
     final r = await flow.run(RewardKind.ai);
     if (!mounted) return;
+    if (r.status == RewardStatus.granted && r.unlocked) {
+      showPdfNovaSnack(context, context.l10n.aiAdsUnlocked); // "AI access unlocked", and the AI action goes on
+      Navigator.pop(context, true);
+      return;
+    }
     final wait = flow.retryIn(RewardKind.ai);
     setState(() {
       _loading = false;
       if (r.status == RewardStatus.granted) {
-        _earned = r.step.clamp(0, _ads);
-        _unlocked = r.unlocked;
+        _earned = r.step.clamp(0, _ads); // "Ad 2 of 2" next
       } else {
         _failed = r.status;
       }
       _retryWait = wait > Duration.zero;
     });
-    if (_retryWait) Timer(wait, () => mounted ? setState(() => _retryWait = false) : null);
+    _retryTimer?.cancel();
+    if (_retryWait) _retryTimer = Timer(wait, () => mounted ? setState(() => _retryWait = false) : null);
   }
 
   void _premium() {
@@ -165,14 +176,6 @@ class _AiAdGateSheetState extends ConsumerState<_AiAdGateSheet> {
     final step = l.aiAdsStep((_earned + 1).clamp(1, _ads), _ads);
     if (_loading) {
       return SingleChildScrollView(child: PdfNovaProgressView(title: step, detail: l.rewardLoadingBody)); // no fixed height: large text fits
-    }
-    if (_unlocked) {
-      return PdfNovaSheetBody(
-        icon: Icons.auto_awesome,
-        iconColor: c.success,
-        title: l.aiAdsUnlocked,
-        primary: PdfNovaPrimaryButton(label: l.commonContinue, onPressed: () => Navigator.pop(context, true)),
-      );
     }
     final failed = _failed;
     return PdfNovaSheetBody(

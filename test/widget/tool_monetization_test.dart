@@ -8,9 +8,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
 import 'package:pdf_nova/core/ads/ad_provider.dart';
 import 'package:pdf_nova/core/ads/consent_service.dart';
+import 'package:pdf_nova/core/ads/rewards.dart';
+import 'package:pdf_nova/core/cloud/cloud_client_base.dart' show SecureStore;
 import 'package:pdf_nova/core/credits/credit_repository.dart';
 import 'package:pdf_nova/core/database/database.dart';
 import 'package:pdf_nova/core/design_system/design_system.dart';
@@ -27,6 +31,15 @@ class _Consent extends ConsentService {
   Future<void> gatherAndInitialize() async {}
 }
 
+class _NoStore implements SecureStore {
+  @override
+  Future<String?> read(String key) async => null;
+  @override
+  Future<void> write(String key, String value) async {}
+  @override
+  Future<void> delete(String key) async {}
+}
+
 class _Harness {
   _Harness(this.db, this.ads, this.dir);
   final PdfNovaDatabase db;
@@ -36,7 +49,7 @@ class _Harness {
   late final credits = CreditRepository(db);
 }
 
-Future<_Harness> _pump(WidgetTester t, {required int credits, RewardOutcome? ad, bool premium = false, bool failRun = false}) async {
+Future<_Harness> _pump(WidgetTester t, {required int credits, RewardOutcome? ad, bool premium = false, bool failRun = false, RewardsApi? rewardsApi}) async {
   final dir = Directory.systemTemp.createTempSync('pdf_nova_widget');
   final db = PdfNovaDatabase(NativeDatabase.memory());
   final h = _Harness(db, TestAdProvider(next: ad ?? const RewardEarned('tok')), dir);
@@ -55,6 +68,9 @@ Future<_Harness> _pump(WidgetTester t, {required int credits, RewardOutcome? ad,
         adProviderProvider.overrideWithValue(h.ads),
         consentServiceProvider.overrideWithValue(_Consent()),
         isPremiumProvider.overrideWithValue(premium),
+        // A qa / production build: rewards go through the server (SSV), never the SDK callback alone.
+        if (rewardsApi != null)
+          rewardedFlowProvider.overrideWith((ref) => RewardedFlow(ads: h.ads, api: rewardsApi, credits: () => h.credits, clientGrant: false)),
       ],
       child: MaterialApp(
         theme: buildPdfNovaTheme(Brightness.light),
@@ -125,7 +141,7 @@ void main() {
     await t.tap(find.textContaining('Watch ad'));
     await _settle(t);
     expect(h.ads.rewardedShows, 1);
-    expect(find.text('+3 operations unlocked'), findsOneWidget);
+    expect(find.text('3 document operations unlocked'), findsOneWidget);
     await t.tap(find.text('Continue'));
     await _settle(t);
     expect(h.runs, 1);
@@ -155,7 +171,29 @@ void main() {
     await _settle(t);
     await t.tap(find.textContaining('Watch ad'));
     await _settle(t);
-    expect(find.text('Ad unavailable.'), findsOneWidget);
+    expect(find.text("Ad isn't available right now."), findsOneWidget);
+    await t.tap(find.text('Cancel'));
+    await _settle(t);
+    expect(h.runs, 0);
+    expect(await _credits(t, h), 0);
+    await _end(t, h);
+  });
+
+  testWidgets('offline (qa / production): the ad needs the server, nothing granted, nothing exported', (t) async {
+    final offline = RewardsApi(
+      idToken: ({forceRefresh = false}) async => 'jwt',
+      store: _NoStore(),
+      client: MockClient((_) async => throw http.ClientException('offline')),
+      base: 'https://worker.test',
+    );
+    final h = await _pump(t, credits: 0, rewardsApi: offline);
+    await t.tap(find.text('Export'));
+    await _settle(t);
+    expect(find.text('Watch an ad to unlock 3 more document operations'), findsOneWidget);
+    await t.tap(find.textContaining('Watch ad'));
+    await _settle(t);
+    expect(find.text('Internet connection is required to unlock this operation.'), findsOneWidget);
+    expect(h.ads.rewardedShows, 0, reason: 'no intent, no ad');
     await t.tap(find.text('Cancel'));
     await _settle(t);
     expect(h.runs, 0);

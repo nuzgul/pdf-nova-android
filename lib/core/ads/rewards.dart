@@ -167,7 +167,7 @@ class RewardedFlow {
 
   final AdProvider ads;
   final RewardsApi api;
-  final CreditRepository credits;
+  final CreditRepository Function() credits; // read only when documents are granted
 
   /// A rewarded ad was on screen (interstitials then pause, docs/ADS.md).
   final void Function()? onRewardedShown;
@@ -290,7 +290,7 @@ class RewardedFlow {
     switch (kind) {
       case RewardKind.documents:
         // Idempotent per token (the nonce): a repeated answer can never grant twice on this device either.
-        final fresh = await credits.grantReward(token, amount: c.credits > 0 ? c.credits : AppConfig.creditsPerReward);
+        final fresh = await credits().grantReward(token, amount: c.credits > 0 ? c.credits : AppConfig.creditsPerReward);
         Analytics.log(AnalyticsEvent.rewardedAdCompleted);
         return RewardResult(fresh ? RewardStatus.granted : RewardStatus.duplicate);
       case RewardKind.ai:

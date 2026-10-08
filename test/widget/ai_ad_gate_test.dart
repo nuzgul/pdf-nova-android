@@ -135,7 +135,7 @@ void main() {
       final (cloud, ads) = await _probe(t, premium: true);
       await _tap(t, 'Go');
       expect(ads.rewardedShows, 0);
-      expect(find.text('Ad 1 / 2'), findsNothing);
+      expect(find.text('Ad 1 of 2'), findsNothing);
       expect(cloud.calls, ['translate']);
     });
 
@@ -149,13 +149,13 @@ void main() {
     testWidgets('Free: Ad 1 / 2, then Ad 2 / 2, both earned, then sent exactly once', (t) async {
       final (cloud, ads) = await _probe(t);
       await _tap(t, 'Go');
-      expect(find.text('Ad 1 / 2'), findsOneWidget);
+      expect(find.text('Ad 1 of 2'), findsOneWidget);
       expect(ads.rewardedShows, 0, reason: 'each ad is started by the user');
       await _tap(t, 'Watch ad');
-      expect(find.text('Ad 2 / 2'), findsOneWidget);
+      expect(find.text('Ad 2 of 2'), findsOneWidget);
       expect(cloud.calls, isEmpty, reason: 'one ad does not unlock the action');
       await _tap(t, 'Watch ad');
-      expect(find.text('Ad 2 / 2'), findsNothing, reason: 'the sheet closed');
+      expect(find.text('Ad 2 of 2'), findsNothing, reason: 'the sheet closed');
       expect(ads.rewardedShows, 2);
       expect(cloud.calls, ['translate']);
     });
@@ -168,12 +168,12 @@ void main() {
       await _tap(t, 'Watch ad');
       expect(find.text('Ad closed early'), findsOneWidget);
       expect(find.textContaining('nothing was sent'), findsOneWidget);
-      expect(find.text('Ad 2 / 2'), findsOneWidget, reason: 'the earned first ad still counts in this sheet');
+      expect(find.text('Ad 2 of 2'), findsOneWidget, reason: 'the earned first ad still counts in this sheet');
       ads.next = const RewardUnavailable('no_fill');
       await _tap(t, 'Try again');
-      expect(find.text('Ad unavailable.'), findsOneWidget);
+      expect(find.text("Ad isn't available right now."), findsOneWidget);
       await _tap(t, 'Cancel');
-      expect(find.text('Ad 2 / 2'), findsNothing);
+      expect(find.text('Ad 2 of 2'), findsNothing);
       expect(ads.rewardedShows, 3);
       expect(cloud.calls, isEmpty);
     });
@@ -200,11 +200,11 @@ void main() {
 
     testWidgets('Summarize: two earned ads, then one summary request', (t) async {
       final (cloud, ads) = await _screen(t, (id) => AiAssistantScreen(docIds: [id], task: AiTask.summary));
-      await _idle(t, find.text('Ad 1 / 2'));
-      expect(find.text('Ad 1 / 2'), findsOneWidget, reason: 'opening Summarize = one AI use');
+      await _idle(t, find.text('Ad 1 of 2'));
+      expect(find.text('Ad 1 of 2'), findsOneWidget, reason: 'opening Summarize = one AI use');
       expect(cloud.calls, isEmpty);
       await t.tap(find.text('Watch ad'));
-      await _idle(t, find.text('Ad 2 / 2'));
+      await _idle(t, find.text('Ad 2 of 2'));
       expect(cloud.calls, isEmpty);
       await t.tap(find.text('Watch ad'));
       await _idle(t, find.text('A short test document.'));

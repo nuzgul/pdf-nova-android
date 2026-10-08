@@ -21,8 +21,9 @@ class PdfNovaShell extends ConsumerWidget {
     void go(int i) {
       final switching = i != navigationShell.currentIndex;
       navigationShell.goBranch(i, initialLocation: !switching);
-      // Moving between main tabs is a safe transition: nothing is being processed or edited there.
-      if (switching) ref.read(monetizationCoordinatorProvider).atSafeTransition('tab').ignore();
+      // Moving between main tabs is a safe transition: nothing is being processed or edited there. Not while the
+      // keyboard is up (the user is typing, e.g. a search): a due ad then waits for the next transition.
+      if (switching && MediaQuery.viewInsetsOf(context).bottom == 0) ref.read(monetizationCoordinatorProvider).atSafeTransition('tab').ignore();
     }
 
     final l = context.l10n;

@@ -30,6 +30,13 @@ class _RewardUnlockSheetState extends ConsumerState<_RewardUnlockSheet> {
   RewardStatus? _result; // null = the offer
   bool _loading = false;
   bool _retryWait = false; // after a no-fill: Retry waits out the backoff (no request spam)
+  Timer? _retryTimer;
+
+  @override
+  void dispose() {
+    _retryTimer?.cancel();
+    super.dispose();
+  }
 
   Future<void> _watch() async {
     if (_loading) return; // one ad request at a time
@@ -49,7 +56,8 @@ class _RewardUnlockSheetState extends ConsumerState<_RewardUnlockSheet> {
       _result = r.status;
       _retryWait = wait > Duration.zero;
     });
-    if (_retryWait) Timer(wait, () => mounted ? setState(() => _retryWait = false) : null);
+    _retryTimer?.cancel();
+    if (_retryWait) _retryTimer = Timer(wait, () => mounted ? setState(() => _retryWait = false) : null);
   }
 
   void _premium() {

@@ -36,14 +36,16 @@ final adProviderProvider = Provider<AdProvider>((ref) {
 });
 
 /// Rewarded-ad server-side verification (docs/ads/SSV_PROTOCOL.md): Firebase ID token when signed in, else a guest token.
-final rewardsApiProvider = Provider((ref) => RewardsApi(idToken: ref.read(authServiceProvider.notifier).idToken, store: KeystoreSecureStore()));
+final rewardsApiProvider = Provider(
+  (ref) => RewardsApi(idToken: ({forceRefresh = false}) => ref.read(authServiceProvider.notifier).idToken(forceRefresh: forceRefresh), store: KeystoreSecureStore()),
+);
 
 /// One rewarded-ad flow per app session (it remembers an earned ad whose server callback is still on its way).
 final rewardedFlowProvider = Provider(
   (ref) => RewardedFlow(
     ads: ref.watch(adProviderProvider),
     api: ref.watch(rewardsApiProvider),
-    credits: ref.watch(creditRepositoryProvider),
+    credits: () => ref.read(creditRepositoryProvider),
     onRewardedShown: () => ref.read(monetizationCoordinatorProvider).onRewardedShown(),
   ),
 );
