@@ -42,7 +42,10 @@ Owner words: `docs/round9/OWNER_REQUEST.md` items 19, 30, 31, 36. Files owned: `
   Transform, `hasScheduledFrame` false after 3 s. Reduced motion and TickerMode-off: activeCount 0, no frames scheduled.
 - Host numbers (flutter_tester, software raster, so only relative): build + paint per 50 ms motion tick about 1.9 ms; one full-screen
   background picture at dpr 2.625 incl. read-back: home 12-16 ms, tools 10-16, files 10-16, settings 6-10, workflow 6-9 (first frame only; cached after).
-  Compared with before: the old picture had about 5 draw calls fewer per style; the new static picture is recorded once and cached.
+  Old vs new on the same host (3 rounds x 10 raster+read-back, dark, dpr 2.625): home old 9.7-15.7 ms vs new 19.2-23.9 ms; workflow old 5.1-7.6 ms vs
+  new 9.4-14.1 ms. So the richer static picture costs roughly 1.5-2x more to rasterise (software, noisy). It is recorded once and sits on its own
+  layer, so the cost is per repaint of that layer, not per frame, but whether the GPU re-tessellates it every composited frame (Impeller) is NOT
+  measured: if a phone shows jank, the existing jank guard (more than 10 % slow frames in 2 s) already switches the motion off for the session.
 - `perf_budget_test.dart` (static layer repaints 0 in 1 s) and `r5_ui_test.dart` (background motion group) still pass; the r5 reduced-motion test now uses
   `home` (workflow no longer moves at all).
 - Not done: frame timing on a real phone / emulator (not allowed in this round).
