@@ -3,7 +3,6 @@
 // only with the first real redaction area and asks once, in a concise modal; only "Apply Redaction" removes the
 // content, for good (the reopened file has no text left there).
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -137,7 +136,7 @@ void main() {
     final text = await t.runAsync(() async {
       final d = await PdfDocument.openFile(out.path);
       try {
-        return pageText(d.pages.first);
+        return await pageText(d.pages.first);
       } finally {
         await d.dispose();
       }

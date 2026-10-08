@@ -334,124 +334,126 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
       active: focus,
       onToggle: viewer ? () => setState(() => _focus = !_focus) : null,
       child: Scaffold(
-      appBar: focus ? null : PdfNovaFlowHeader(
-        title: l.toolCompare,
-        actions: [
-          if (tool != null) PdfNovaIconButton(icon: Icons.more_vert_rounded, tooltip: l.toolInfoFor(l.toolCompare), color: c.textSecondary, onPressed: () => showToolInfo(context, ref, tool)),
-          PdfNovaProfileButton(tooltip: l.profileTooltip, onTap: () => showProfileSheet(context, ref)),
-        ],
-      ),
-      bottomNavigationBar: !focus && ready && (flat.isNotEmpty || layout.isNotEmpty || meta.isNotEmpty)
-          ? Container(
-              decoration: BoxDecoration(
-                color: c.card,
-                border: Border(top: BorderSide(color: c.outlineVariant.withValues(alpha: .3))),
+        appBar: focus
+            ? null
+            : PdfNovaFlowHeader(
+                title: l.toolCompare,
+                actions: [
+                  if (tool != null) PdfNovaIconButton(icon: Icons.more_vert_rounded, tooltip: l.toolInfoFor(l.toolCompare), color: c.textSecondary, onPressed: () => showToolInfo(context, ref, tool)),
+                  PdfNovaProfileButton(tooltip: l.profileTooltip, onTap: () => showProfileSheet(context, ref)),
+                ],
               ),
-              child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(PSpace.margin, 12, PSpace.margin, 12),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: PdfNovaPrimaryButton(label: l.compareExport, icon: Icons.download_rounded, loading: _exporting, onPressed: _exporting ? null : () => _export(result)),
-                      ),
-                      const SizedBox(width: 12),
-                      Semantics(
-                        button: true,
-                        label: l.compareShare,
-                        child: Material(
-                          color: c.surfaceContainer,
-                          borderRadius: BorderRadius.circular(PRadius.card),
-                          child: InkWell(
+        bottomNavigationBar: !focus && ready && (flat.isNotEmpty || layout.isNotEmpty || meta.isNotEmpty)
+            ? Container(
+                decoration: BoxDecoration(
+                  color: c.card,
+                  border: Border(top: BorderSide(color: c.outlineVariant.withValues(alpha: .3))),
+                ),
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(PSpace.margin, 12, PSpace.margin, 12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: PdfNovaPrimaryButton(label: l.compareExport, icon: Icons.download_rounded, loading: _exporting, onPressed: _exporting ? null : () => _export(result)),
+                        ),
+                        const SizedBox(width: 12),
+                        Semantics(
+                          button: true,
+                          label: l.compareShare,
+                          child: Material(
+                            color: c.surfaceContainer,
                             borderRadius: BorderRadius.circular(PRadius.card),
-                            onTap: () => _share(result),
-                            child: SizedBox(width: 48, height: 48, child: Icon(Icons.share_outlined, size: 22, color: c.brandStrong)),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(PRadius.card),
+                              onTap: () => _share(result),
+                              child: SizedBox(width: 48, height: 48, child: Icon(Icons.share_outlined, size: 22, color: c.brandStrong)),
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            )
-          : null,
-      // Full screen: the diff viewer alone, the page canvas's control to come back (owner, round 9 #24).
-      body: focus
-          ? SafeArea(
-              child: Padding(padding: const EdgeInsets.all(4), child: _viewer(context, result, changed, flat, layout, meta, fill: true)),
-            )
-          : MoreBelowHint(
-        hintKey: 'compare',
-        child: ListView(
-          padding: const EdgeInsets.all(PSpace.margin),
-          children: [
-            PdfNovaSection(
-              icon: Icons.difference_outlined,
-              title: l.compareActive,
-              trailing: StitchSmallButton(label: l.compareSwap, icon: Icons.swap_horiz_rounded, onPressed: _a != null || _b != null ? _swap : null),
-              children: [
-                _slot(context, l.compareOriginal, _a, () => _pick(true), false),
-                const SizedBox(height: PSpace.sm),
-                _slot(context, l.compareRevised, _b, () => _pick(false), true),
-                if (result == null) ...[
-                  const SizedBox(height: 12),
-                  PdfNovaPrimaryButton(
-                    label: l.compareRun,
-                    icon: Icons.compare_arrows_rounded,
-                    loading: _running,
-                    onPressed: _a != null && _b != null && !_running && _a!.id != _b!.id ? _compare : null,
-                  ),
-                  if (_running && _total > 0) ...[const SizedBox(height: 12), LinearProgressIndicator(value: (_done / _total).clamp(0, 1))],
-                ],
-                if (ready) ...[
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      _stat(c.surfaceContainer, c.textPrimary, l.compareChanges(flat.length), dot: c.brandStrong),
-                      _stat(c.successOn, Colors.white, l.compareAddedN(kind(ChangeKind.added)), icon: Icons.add_rounded),
-                      _stat(c.errorStrong, Colors.white, l.compareDeletedN(kind(ChangeKind.removed)), icon: Icons.remove_rounded),
-                      // brand is a text accent (dark #FF7A8A: white on it 2.5:1); keep it where white reaches WCAG AA, else brandStrong.
-                      _stat(1.05 / (c.brand.computeLuminance() + .05) >= 4.5 ? c.brand : c.brandStrong, Colors.white, l.compareReplacedN(kind(ChangeKind.replaced)), icon: Icons.edit_outlined),
-                      _stat(c.surfaceContainer, c.textSecondary, '${changed.length}/${result.length} ${l.comparePagesChanged}'),
-                      if (pagesA != pagesB) _stat(c.warningTint, c.warningOn, l.comparePageCounts(pagesA, pagesB), icon: Icons.warning_amber_rounded),
+              )
+            : null,
+        // Full screen: the diff viewer alone, the page canvas's control to come back (owner, round 9 #24).
+        body: focus
+            ? SafeArea(
+                child: Padding(padding: const EdgeInsets.all(4), child: _viewer(context, result, changed, flat, layout, meta, fill: true)),
+              )
+            : MoreBelowHint(
+                hintKey: 'compare',
+                child: ListView(
+                  padding: const EdgeInsets.all(PSpace.margin),
+                  children: [
+                    PdfNovaSection(
+                      icon: Icons.difference_outlined,
+                      title: l.compareActive,
+                      trailing: StitchSmallButton(label: l.compareSwap, icon: Icons.swap_horiz_rounded, onPressed: _a != null || _b != null ? _swap : null),
+                      children: [
+                        _slot(context, l.compareOriginal, _a, () => _pick(true), false),
+                        const SizedBox(height: PSpace.sm),
+                        _slot(context, l.compareRevised, _b, () => _pick(false), true),
+                        if (result == null) ...[
+                          const SizedBox(height: 12),
+                          PdfNovaPrimaryButton(
+                            label: l.compareRun,
+                            icon: Icons.compare_arrows_rounded,
+                            loading: _running,
+                            onPressed: _a != null && _b != null && !_running && _a!.id != _b!.id ? _compare : null,
+                          ),
+                          if (_running && _total > 0) ...[const SizedBox(height: 12), LinearProgressIndicator(value: (_done / _total).clamp(0, 1))],
+                        ],
+                        if (ready) ...[
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              _stat(c.surfaceContainer, c.textPrimary, l.compareChanges(flat.length), dot: c.brandStrong),
+                              _stat(c.successOn, Colors.white, l.compareAddedN(kind(ChangeKind.added)), icon: Icons.add_rounded),
+                              _stat(c.errorStrong, Colors.white, l.compareDeletedN(kind(ChangeKind.removed)), icon: Icons.remove_rounded),
+                              // brand is a text accent (dark #FF7A8A: white on it 2.5:1); keep it where white reaches WCAG AA, else brandStrong.
+                              _stat(1.05 / (c.brand.computeLuminance() + .05) >= 4.5 ? c.brand : c.brandStrong, Colors.white, l.compareReplacedN(kind(ChangeKind.replaced)), icon: Icons.edit_outlined),
+                              _stat(c.surfaceContainer, c.textSecondary, '${changed.length}/${result.length} ${l.comparePagesChanged}'),
+                              if (pagesA != pagesB) _stat(c.warningTint, c.warningOn, l.comparePageCounts(pagesA, pagesB), icon: Icons.warning_amber_rounded),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                    if (_error != null) ...[const SizedBox(height: PSpace.md), PdfNovaErrorState(title: l.errTitle, message: failureMessage(l, _error!))],
+                    if (result != null) ...[
+                      const SizedBox(height: PSpace.md),
+                      if (_noText)
+                        PdfNovaEmptyState(icon: Icons.document_scanner_outlined, title: l.compareNoTextTitle, message: l.compareNoTextBody)
+                      else ...[
+                        PdfNovaSegmented<_View>(
+                          value: _view,
+                          onChanged: (v) => setState(() => _view = v),
+                          segments: [
+                            (value: _View.side, label: l.compareSide, icon: Icons.vertical_split_outlined),
+                            (value: _View.heat, label: l.compareHeat, icon: Icons.layers_outlined),
+                            (value: _View.list, label: l.compareListView, icon: Icons.format_list_bulleted_rounded),
+                          ],
+                        ),
+                        const SizedBox(height: PSpace.md),
+                        if (flat.isEmpty && _filter != _Filter.layout && _filter != _Filter.metadata)
+                          PdfNovaSuccessState(title: l.compareIdentical, message: l.compareIdenticalBody)
+                        else
+                          _viewer(context, result, changed, flat, layout, meta),
+                        const SizedBox(height: PSpace.md),
+                        _filters(context, flat.length, layout.length, meta.length),
+                        const SizedBox(height: PSpace.md),
+                        _PageMap(result: result, current: _page, onPage: _goTo),
+                        const SizedBox(height: PSpace.md),
+                        PdfNovaNoteCard(title: l.compareScopeTitle, body: l.compareScopeBody, icon: Icons.info_outline_rounded),
+                      ],
                     ],
-                  ),
-                ],
-              ],
-            ),
-            if (_error != null) ...[const SizedBox(height: PSpace.md), PdfNovaErrorState(title: l.errTitle, message: failureMessage(l, _error!))],
-            if (result != null) ...[
-              const SizedBox(height: PSpace.md),
-              if (_noText)
-                PdfNovaEmptyState(icon: Icons.document_scanner_outlined, title: l.compareNoTextTitle, message: l.compareNoTextBody)
-              else ...[
-                PdfNovaSegmented<_View>(
-                  value: _view,
-                  onChanged: (v) => setState(() => _view = v),
-                  segments: [
-                    (value: _View.side, label: l.compareSide, icon: Icons.vertical_split_outlined),
-                    (value: _View.heat, label: l.compareHeat, icon: Icons.layers_outlined),
-                    (value: _View.list, label: l.compareListView, icon: Icons.format_list_bulleted_rounded),
                   ],
                 ),
-                const SizedBox(height: PSpace.md),
-                if (flat.isEmpty && _filter != _Filter.layout && _filter != _Filter.metadata)
-                  PdfNovaSuccessState(title: l.compareIdentical, message: l.compareIdenticalBody)
-                else
-                  _viewer(context, result, changed, flat, layout, meta),
-                const SizedBox(height: PSpace.md),
-                _filters(context, flat.length, layout.length, meta.length),
-                const SizedBox(height: PSpace.md),
-                _PageMap(result: result, current: _page, onPage: _goTo),
-                const SizedBox(height: PSpace.md),
-                PdfNovaNoteCard(title: l.compareScopeTitle, body: l.compareScopeBody, icon: Icons.info_outline_rounded),
-              ],
-            ],
-          ],
-        ),
-      ),
+              ),
       ),
     );
   }
