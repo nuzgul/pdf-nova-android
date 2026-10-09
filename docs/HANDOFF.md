@@ -117,7 +117,7 @@ no invalid traffic) — no PDFNOVA_ADMOB_TEST_DEVICES needed. Rewards need the W
 8. Pending question: may we download OFL Arabic fonts (Noto Sans Arabic / Vazirmatn / IBM Plex Sans Arabic) to improve
    DOCX→PDF Arabic widths (~10 %)?
 
-## ▶ PAUSED 2026-10-09 ~09:35 — physical phone QA (owner is charging the phone) — "proceed" continues here
+## ▶ PHONE QA 2026-10-09 (S24 FE) — "proceed" continues here
 First physical phone: Samsung Galaxy S24 FE SM-S721B, Android 16 (API 36), adb serial R5CX92TT0VB; extra users 95 (Dual App)
 and 150 (Secure Folder) → use `pm ... --user 0`, `adb install --user 0 -r`. NEVER change the phone's settings without asking.
 Done on the phone (evidence `docs/round9/qa/phone/`): `dist/PDF-NOVA-1.0.0-qa-free-ads-arm64.apk` installed for user 0 and runs
@@ -125,15 +125,19 @@ Done on the phone (evidence `docs/round9/qa/phone/`): `dist/PDF-NOVA-1.0.0-qa-fr
 AdMob side (app "review required", not linked to a Play listing); quick-actions notification posted by default ✅, real Samsung
 shade shows the colour mark + Scanner / Modifier / Signer / Demander + ✕, status-bar icon crisp ✅; notification "Signer" →
 Sign's document picker ✅.
-NOT done: `integration_test/round9_device_test.dart` on the phone. Twice: build + install OK, then "WebSocketChannelException:
-Connection closed before full header was received" (VM service). Causes seen: (1) the phone slept — Power saving was ON (battery
-20 %), it overrides Stay awake, screen timeout 30 s; the PC USB port drains the battery; (2) still the same error once awake →
-cause unclear (suspects: the debug app also installed for Dual App user 95 — logcat "Force stopping com.pdfnova.app ... user=95",
-Samsung FreecessController freezing it). A hard-debugger agent was started and stopped by the owner before reporting.
-On "proceed": ask the owner to (a) charge the phone, (b) turn Power saving OFF, (c) Screen timeout 10 min, keep it unlocked;
-then hand the WebSocket error to the hard-debugger agent (same context as above), then run
-`OUT=docs/round9/qa/phone DEVICE=R5CX92TT0VB bash docs/round9/qa/run_r9_device.sh` (~15 min) and add the result to
-docs/round9/REPORT.md. Real ads: nothing to fix in the app; re-check fill later (AdMob review / Play listing link).
+2026-10-09 12:30–13:00 (owner's 30-min cap), phone charged + awake: `round9_device_test.dart` RAN on the phone —
+layout of all 17 page tools **0 failures** (canvas: Edit 694 dp, preview-first tools 531 dp = 60 % of the screen, Annotate 507);
+flows (the test now forces English, the phone is French): Header & Footer ✅, Redact ✅, Watermark + Annotate + Whiteout ✅ (all
+reopened). **Page Numbers flow FAILS on the phone (twice)**: tapping the Bottom-left position tile does not show Apply ("placing
+the numbers shows Apply"), while it passes on the emulator and on the host. Not investigated further (stuck rule + deadline);
+suspect the tile under the floating "More options below" pill on the shorter screen, or the tap landing during a scroll —
+next: screenshot right before the tap (`docs/round9/qa/phone/flows_pn.log`), check it by hand on the phone, hand to hard-debugger.
+The earlier VM-service "WebSocketChannelException" did not come back once the phone stayed awake (cause not proven; if it
+returns: add `--device-user 0` to the runner, capture `-v` + logcat at once). Runner: `DEVICE=R5CX92TT0VB` (never changes phone
+settings). Flutter's android-sdk config pointed at F:\dev\android-sdk — set to C:\dev\android-sdk 2026-10-09.
+Phone state: Power saving still ON, debug app com.pdfnova.app installed for users 0 and 95 (may `pm uninstall --user 95`);
+com.pdfnova.app.qa no longer installed (not removed by us — reinstall with `adb install --user 0 -r dist/PDF-NOVA-1.0.0-qa-free-ads-arm64.apk`).
+Real ads: nothing to fix in the app; re-check fill later (AdMob review / Play listing link).
 
 ## ▶ ROUND 9 DONE (2026-10-08 22:00 → 2026-10-09)
 Owner request `docs/round9/OWNER_REQUEST.md` (38 items) · plan / shared API `docs/round9/SPEC.md` · per-area logs

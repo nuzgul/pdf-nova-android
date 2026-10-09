@@ -69,7 +69,8 @@ Future<({ProviderContainer container, DocumentRepository repo})> app(WidgetTeste
   final container = ProviderContainer(
     overrides: [
       databaseProvider.overrideWithValue(db),
-      initialSettingsProvider.overrideWithValue(AppSettings(onboardingDone: true, themeMode: _dark ? ThemeMode.dark : ThemeMode.light)),
+      // English UI on any phone language: the flows find buttons by their English labels.
+      initialSettingsProvider.overrideWithValue(AppSettings(onboardingDone: true, localeCode: 'en', themeMode: _dark ? ThemeMode.dark : ThemeMode.light)),
       isPremiumProvider.overrideWithValue(true),
     ],
   );
@@ -313,6 +314,9 @@ void main() {
       await settle(t, 2000);
       s.check(_primary.evaluate().isEmpty, 'no Apply on open');
       await t.ensureVisible(find.byKey(const ValueKey('pn-pos-BL')));
+      // Off the bottom edge, where the floating "More options below" button sits on shorter screens.
+      await t.drag(find.ancestor(of: find.byKey(const ValueKey('pn-pos-BL')), matching: find.byType(ListView)).first, const Offset(0, -120));
+      await settle(t, 600);
       await t.tap(find.byKey(const ValueKey('pn-pos-BL')));
       await settle(t, 1000);
       s.check(_primary.evaluate().isNotEmpty, 'placing the numbers shows Apply');
