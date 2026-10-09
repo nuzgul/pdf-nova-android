@@ -559,3 +559,258 @@ List<Scene> loadRealScenes() {
   }
   return out;
 }
+
+// ───────────────────────────── round 11: coloured planar objects ─────────────────────────────
+
+/// A box (or a flat card / sheet when [depthMm] is 0) lying on a desk, photographed like [renderScene]: its top face
+/// ([face]: a printed design in face coordinates) is the target; its visible sides are the same print shaded darker,
+/// so a detector that takes "the coloured blob" instead of the top face is caught. Desks: white, wood, darkWood,
+/// dark, grey. [castDepth] lays a soft shadow band across object and desk alike; [flare] lifts the blacks (veiling
+/// glare); [cover] adds the notebook's translucent plastic sheet sticking out on the right; [clutter] a dark mouse
+/// pad with a red rim and a keyboard behind the object (the owner's desk).
+class ObjectSpec {
+  const ObjectSpec(
+    this.name, {
+    required this.face,
+    this.wMm = 120,
+    this.hMm = 80,
+    this.depthMm = 30,
+    this.desk = 'white',
+    this.tiltX = 18,
+    this.tiltY = 0,
+    this.rotZ = 8,
+    this.shiftX = 0,
+    this.shiftY = 0,
+    this.distance = .32,
+    this.lampX = -.6,
+    this.lampY = -1,
+    this.gradient = .18,
+    this.castDepth = 0,
+    this.castFrom = 0,
+    this.blur = 2,
+    this.noise = 4,
+    this.flare = 8,
+    this.jpegQuality = 85,
+    this.cover = false,
+    this.clutter = false,
+    this.edgeSoftness = 0,
+  });
+  final String name, face, desk;
+  final double wMm, hMm, depthMm, tiltX, tiltY, rotZ, shiftX, shiftY, distance, lampX, lampY, gradient, castDepth, castFrom;
+  final int blur, jpegQuality;
+  final double noise, flare;
+  final bool cover, clutter;
+  final double edgeSoftness; // 0..1: the face's colour fades towards the desk colour over its outer 4 mm (low-contrast edges)
+
+  String get knobs =>
+      'obj $name $face ${wMm}x${hMm}x$depthMm desk=$desk tilt=$tiltX/$tiltY rot=$rotZ shift=$shiftX/$shiftY d=$distance lamp=$lampX/$lampY '
+      'grad=$gradient cast=$castDepth/$castFrom blur=$blur noise=$noise flare=$flare q=$jpegQuality cover=$cover clutter=$clutter soft=$edgeSoftness';
+}
+
+/// The printed design of a face at (u, v) ∈ 0..1 of a [wMm] × [hMm] face, sRGB.
+(double, double, double) objectFace(String face, double u, double v, double wMm, double hMm) {
+  bool rows(double v0, double v1, double pitchMm, double inkMm) => v >= v0 && v <= v1 && ((v - v0) * hMm) % pitchMm < inkMm;
+  bool disk(double cu, double cv, double rMm) => math.pow((u - cu) * wMm, 2) + math.pow((v - cv) * hMm, 2) <= rMm * rMm;
+  switch (face) {
+    case 'red': // medicine carton: red, a white band with text, a darker logo block, a yellow stripe
+      if (v > .62 && v < .80) return u > .1 && u < .7 && rows(.65, .78, 3.2, 1.2) ? (40, 40, 45) : (238, 236, 232);
+      if (u > .07 && u < .36 && v > .12 && v < .46) return disk(.215, .29, 9) ? (245, 240, 235) : (138, 18, 24);
+      if (v > .88 && v < .93) return (242, 196, 40);
+      if (u > .45 && u < .9 && rows(.15, .45, 4.5, 2)) return (250, 238, 236);
+      return (196, 30, 38);
+    case 'blue': // product box: deep blue, white title, a green badge, a light-blue panel
+      if (disk(.8, .3, 12)) return (44, 160, 86);
+      if (u > .08 && u < .62 && rows(.14, .32, 5, 2.6)) return (246, 246, 250);
+      if (u > .1 && u < .9 && v > .56 && v < .86) return rows(.6, .82, 4, 1.4) && u < .7 ? (20, 40, 90) : (120, 170, 226);
+      return (26, 74, 160);
+    case 'lotion': // teal-green lotion box with a white label
+      if (u > .15 && u < .85 && v > .3 && v < .72) return u > .22 && u < .78 && rows(.36, .66, 3.6, 1.3) ? (30, 70, 60) : (240, 242, 238);
+      if (v < .12) return (24, 96, 80);
+      return (36, 142, 118);
+    case 'cookie': // multicolour cookie box: yellow ground, red title band, brown cookies, a blue badge, a gradient
+      if (v < .22) return u > .1 && u < .75 && rows(.06, .18, 4.4, 2.2) ? (250, 244, 230) : (198, 40, 36);
+      for (final (cu, cv) in [(.25, .5), (.48, .58), (.7, .48), (.36, .76), (.62, .78)]) {
+        if (disk(cu, cv, 11)) return disk(cu + .02, cv - .03, 2.5) ? (60, 32, 16) : (128, 74, 34);
+      }
+      if (disk(.86, .86, 8)) return (30, 90, 190);
+      if (v > .32) return (236 - 40 * (v - .32), 186 - 50 * (v - .32), 52.0);
+      return (236, 188, 48);
+    case 'card': // orange-pink loyalty card with a white text panel
+      if (u > .06 && u < .55 && v > .55 && v < .86) return rows(.6, .82, 3.2, 1.2) && u < .48 ? (50, 40, 40) : (246, 240, 236);
+      if (disk(.8, .3, 7)) return (255, 214, 80);
+      return (232, 108, 86);
+    case 'kraft': // kraft-orange packaging with dark print (the shadow-across scene)
+      if (u > .1 && u < .8 && rows(.2, .5, 6, 3)) return (60, 34, 20);
+      if (v > .7 && v < .85) return (180, 30, 40);
+      return (206, 130, 64);
+    case 'notebook': // white spiral notebook cover: red dot clusters top and bottom, a dotted red logo
+      final cu = (u * 37).floor(), cv = (v * 53).floor(), rnd = (cu * 7919 + cv * 104729) % 97;
+      final dot = rnd < 40 && disk((cu + .5) / 37, (cv + .5) / 53, 1.5);
+      if (dot && ((v < .1 && u < .55) || (v > .86 && u < .45))) return (205, 52, 48);
+      if (v > .44 && v < .48 && u > .38 && u < .66 && disk(((u * 60).floor() + .5) / 60, .46, 1.2)) return (200, 60, 56);
+      return (232, 232, 228);
+    default: // 'paper': white sheet, text rows
+      if (u > .1 && u < .9 && rows(.1, .9, 6, 1.6)) return (44, 44, 48);
+      return (240, 240, 236);
+  }
+}
+
+(double, double, double) _deskAt(String desk, double lx, double ly) {
+  final mmx = lx * 1000, mmy = ly * 1000;
+  switch (desk) {
+    case 'wood':
+    case 'darkWood':
+      final grain = .82 + .12 * math.sin(mmy / 2.1 + 3 * math.sin(mmx / 60)) + .06 * math.sin(mmy / .7 + mmx / 90);
+      final base = desk == 'wood' ? (128.0, 82.0, 50.0) : (78.0, 50.0, 32.0);
+      return (base.$1 * grain, base.$2 * grain, base.$3 * grain);
+    case 'dark':
+      final t = 2 * math.sin(mmx / 37 + 2 * math.sin(mmy / 110));
+      return (38 + t, 36 + t, 35 + t);
+    case 'grey':
+      return (150, 150, 152);
+    default: // white laminate
+      final t = 4 * math.sin(mmx / 37 + 2 * math.sin(mmy / 110)) + 2 * math.sin(mmy / 23);
+      return (226 + t, 225 + t, 220 + t);
+  }
+}
+
+/// Renders an [ObjectSpec] as a 3:4 phone photo; [Scene.truth] = the top face's corners.
+Scene renderObjectScene(ObjectSpec s, {int w = 1080, int h = 1440}) {
+  final cam = PageCamera(tiltX: s.tiltX, tiltY: s.tiltY, rotZ: s.rotZ, shiftX: s.shiftX, shiftY: s.shiftY, distance: s.distance, w: w, h: h);
+  final r = cam.r, t = [cam.shiftX, cam.shiftY, cam.distance];
+  final bt = [for (var i = 0; i < 3; i++) r[0][i] * t[0] + r[1][i] * t[1] + r[2][i] * t[2]]; // Rᵀ·T
+  final hw = s.wMm / 2000, hh = s.hMm / 2000, d = s.depthMm / 1000;
+  ({double x, double y}) proj(double lx, double ly, double lz) {
+    final x = r[0][0] * lx + r[0][1] * ly + r[0][2] * lz + t[0], y = r[1][0] * lx + r[1][1] * ly + r[1][2] * lz + t[1];
+    final z = r[2][0] * lx + r[2][1] * ly + r[2][2] * lz + t[2];
+    return (x: cam.ccx + cam.f * x / z, y: cam.ccy + cam.f * y / z);
+  }
+
+  NPoint np(({double x, double y}) p) => NPoint(p.x / (w - 1), p.y / (h - 1));
+  final truth = Quad(np(proj(-hw, -hh, -d)), np(proj(hw, -hh, -d)), np(proj(hw, hh, -d)), np(proj(-hw, hh, -d)));
+  final ll = math.sqrt(s.lampX * s.lampX + s.lampY * s.lampY), ax = -s.lampX / ll, ay = -s.lampY / ll;
+  final out = Uint8List(w * h * 3);
+  var seed = 13, o = 0;
+  for (var py = 0; py < h; py++) {
+    for (var px = 0; px < w; px++) {
+      final dx = (px - cam.ccx) / cam.f, dy = (py - cam.ccy) / cam.f;
+      final a = [for (var i = 0; i < 3; i++) r[0][i] * dx + r[1][i] * dy + r[2][i]]; // Rᵀ·d
+      var bestK = double.infinity;
+      var col = (0.0, 0.0, 0.0);
+      var hitLx = 0.0, hitLy = 0.0;
+      void consider(double k, (double, double, double) c, double lx, double ly) {
+        if (k > 0 && k < bestK) {
+          bestK = k;
+          col = c;
+          hitLx = lx;
+          hitLy = ly;
+        }
+      }
+
+      // Top face (z = −d) and the notebook's rings / translucent cover just beside it.
+      if (a[2].abs() > 1e-9) {
+        final k = (-d + bt[2]) / a[2], lx = k * a[0] - bt[0], ly = k * a[1] - bt[1];
+        if (lx.abs() <= hw && ly.abs() <= hh) {
+          final u = (lx + hw) / (2 * hw), v = (ly + hh) / (2 * hh);
+          var c = objectFace(s.face, u, v, s.wMm, s.hMm);
+          if (s.edgeSoftness > 0) {
+            final edgeMm = math.min(math.min(u, 1 - u) * s.wMm, math.min(v, 1 - v) * s.hMm);
+            final f = s.edgeSoftness * (1 - (edgeMm / 4).clamp(0.0, 1.0));
+            final dc = _deskAt(s.desk, lx, ly);
+            c = (c.$1 + (dc.$1 - c.$1) * f, c.$2 + (dc.$2 - c.$2) * f, c.$3 + (dc.$3 - c.$3) * f);
+          }
+          consider(k, c, lx, ly);
+        } else if (s.face == 'notebook' && lx < -hw && lx > -hw - .007 && ly.abs() <= hh * .96) {
+          if (((ly + hh) * 1000) % 6 < 2) consider(k, (196, 198, 204), lx, ly); // spiral wire every 6 mm
+        } else if (s.cover && lx > hw && lx < hw + .016 && ly.abs() <= hh * .9) {
+          final dc = _deskAt(s.desk, lx, ly);
+          consider(k, (dc.$1 * .55 + 110, dc.$2 * .55 + 112, dc.$3 * .55 + 116), lx, ly);
+        }
+      }
+      // Sides (a box with depth): x = ±hw, y = ±hh, z in [−d, 0]; shaded by which way they face the lamp.
+      if (d > 0) {
+        for (final (axis, sign) in [(0, -1.0), (0, 1.0), (1, -1.0), (1, 1.0)]) {
+          if (a[axis].abs() < 1e-9) continue;
+          final k = (sign * (axis == 0 ? hw : hh) + bt[axis]) / a[axis];
+          final lx = k * a[0] - bt[0], ly = k * a[1] - bt[1], lz = k * a[2] - bt[2];
+          if (lz < -d || lz > 0) continue;
+          if (axis == 0 ? ly.abs() > hh : lx.abs() > hw) continue;
+          final along = axis == 0 ? (ly + hh) / (2 * hh) : (lx + hw) / (2 * hw);
+          final c = objectFace(s.face, axis == 0 ? (sign < 0 ? .02 : .98) : along, axis == 0 ? along : (sign < 0 ? .02 : .98), s.wMm, s.hMm);
+          final facing = axis == 0 ? sign * -ax : sign * -ay; // > 0: faces the lamp
+          final shade = .62 + .2 * facing.clamp(-1.0, 1.0);
+          consider(k, (c.$1 * shade, c.$2 * shade, c.$3 * shade), lx, ly);
+        }
+      }
+      // The desk (z = 0) with a soft contact shadow cast away from the lamp, and the clutter.
+      if (a[2].abs() > 1e-9) {
+        final k = bt[2] / a[2], lx = k * a[0] - bt[0], ly = k * a[1] - bt[1];
+        var c = _deskAt(s.desk, lx, ly);
+        if (s.clutter && ly < -hh - .03) {
+          final pad = ly > -hh - .16 && lx > -hw * .3 && lx < hw + .12;
+          final rim = pad && (ly < -hh - .155 || ly > -hh - .035 || lx < -hw * .3 + .005 || lx > hw + .115);
+          if (pad) c = rim ? (190, 40, 44) : (30, 30, 34);
+          if (ly < -hh - .19) {
+            final key = ((lx * 1000) % 19).abs() < 15 && ((ly * 1000) % 19).abs() < 15;
+            c = key ? (36, 36, 40) : (196, 196, 200);
+          }
+        }
+        final sx = lx - ax * d * .8, sy = ly - ay * d * .8; // the footprint pushed away from the lamp
+        final ex = math.max(0.0, sx.abs() - hw), ey = math.max(0.0, sy.abs() - hh);
+        final dist = math.sqrt(ex * ex + ey * ey) * 1000; // mm
+        final sh = 1 - (d > 0 ? .4 : .15) * math.exp(-dist / (d > 0 ? 6 : 2));
+        consider(k, (c.$1 * sh, c.$2 * sh, c.$3 * sh), lx, ly);
+      }
+      var (cr, cg, cb) = col;
+      if (s.castDepth > 0) {
+        final tt = (hitLx / (2 * hw)) * ax + (hitLy / (2 * hh)) * ay, e = ((tt - s.castFrom) / .08).clamp(-1.0, 1.0);
+        final kk = 1 - s.castDepth * (e + 1) / 2;
+        cr *= kk;
+        cg *= kk;
+        cb *= kk;
+      }
+      final it = ((px / w - .5) * ax + (py / h - .5) * ay + .5).clamp(0.0, 1.0), ik = 1 - s.gradient * it;
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      final nz = ((seed >> 16) % 1001 / 1000 - .5) * 2 * s.noise;
+      final fl = s.flare, keep = 1 - fl / 255;
+      out[o++] = (cr * ik * keep + fl + nz).round().clamp(0, 255);
+      out[o++] = (cg * ik * .99 * keep + fl + nz).round().clamp(0, 255);
+      out[o++] = (cb * ik * .96 * keep + fl + nz).round().clamp(0, 255);
+    }
+  }
+  final blurred = _gaussianRgb(out, w, h, s.blur);
+  final im = img.Image.fromBytes(width: w, height: h, bytes: blurred.buffer, numChannels: 3, order: img.ChannelOrder.rgb);
+  return Scene(s.name, img.encodeJpg(im, quality: s.jpegQuality), w, h, truth);
+}
+
+/// [renderObjectScene] with the same JPEG cache as [cachedScene].
+Scene cachedObjectScene(ObjectSpec s) {
+  final dir = Directory('$scannerFixtures/generated')..createSync(recursive: true);
+  final jpg = File('${dir.path}/${s.name}.jpg'), meta = File('${dir.path}/${s.name}.json');
+  final key = 'v1 ${s.knobs}';
+  if (jpg.existsSync() && meta.existsSync()) {
+    final j = jsonDecode(meta.readAsStringSync()) as Map<String, Object?>;
+    if (j['key'] == key) {
+      final t = (j['truth'] as List).map((p) => (p as List).cast<num>()).toList();
+      return Scene(s.name, jpg.readAsBytesSync(), j['width'] as int, j['height'] as int, Quad(NPoint(t[0][0] * 1.0, t[0][1] * 1.0), NPoint(t[1][0] * 1.0, t[1][1] * 1.0), NPoint(t[2][0] * 1.0, t[2][1] * 1.0), NPoint(t[3][0] * 1.0, t[3][1] * 1.0)));
+    }
+  }
+  final scene = renderObjectScene(s);
+  jpg.writeAsBytesSync(scene.jpeg);
+  meta.writeAsStringSync(jsonEncode({...scene.toJson(), 'key': key}));
+  return scene;
+}
+
+/// The round 11 planar-object set (owner's item 26 cases, synthetic until the real photos arrive).
+const objectScenes = <ObjectSpec>[
+  ObjectSpec('redCartonOnWhite', face: 'red', wMm: 120, hMm: 62, depthMm: 28, desk: 'white', tiltX: 20, rotZ: 9),
+  ObjectSpec('blueBoxOnWood', face: 'blue', wMm: 150, hMm: 105, depthMm: 40, desk: 'wood', tiltX: 16, rotZ: -6),
+  ObjectSpec('lotionOnWood', face: 'lotion', wMm: 110, hMm: 60, depthMm: 35, desk: 'wood', tiltX: 22, rotZ: 14, distance: .28),
+  ObjectSpec('cookieOnGrey', face: 'cookie', wMm: 170, hMm: 120, depthMm: 50, desk: 'grey', tiltX: 14, rotZ: 4, distance: .36),
+  ObjectSpec('cardOnDark', face: 'card', wMm: 85.6, hMm: 54, depthMm: 0.8, desk: 'dark', tiltX: 12, rotZ: -10, distance: .2),
+  ObjectSpec('cardOnWood', face: 'card', wMm: 85.6, hMm: 54, depthMm: 0.8, desk: 'wood', tiltX: 25, rotZ: 18, distance: .24),
+  ObjectSpec('kraftShadowAcross', face: 'kraft', wMm: 140, hMm: 100, depthMm: 40, desk: 'white', tiltX: 15, rotZ: 3, castDepth: .45, castFrom: 0),
+  ObjectSpec('redCartonLowContrast', face: 'red', wMm: 120, hMm: 62, depthMm: 28, desk: 'wood', tiltX: 20, rotZ: -7, edgeSoftness: .6, blur: 3),
+  ObjectSpec('notebookOnDarkWood', face: 'notebook', wMm: 105, hMm: 148, depthMm: 12, desk: 'darkWood', tiltX: 30, rotZ: 80, shiftX: .03, distance: .34, cover: true, clutter: true),
+  ObjectSpec('smallRedCarton', face: 'red', wMm: 90, hMm: 45, depthMm: 25, desk: 'white', tiltX: 18, rotZ: -15, distance: .5),
+];

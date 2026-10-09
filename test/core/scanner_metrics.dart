@@ -291,3 +291,60 @@ double edgeSeams(img.Image out) {
   }
   return 100 * seams / ring;
 }
+
+// ───────────────────────────── round 11: colour fidelity ─────────────────────────────
+
+/// sRGB 0..255 → CIELAB (D65).
+List<double> lab(num r, num g, num b) {
+  double lin(num v) => v / 255 <= .04045 ? v / 255 / 12.92 : math.pow((v / 255 + .055) / 1.055, 2.4).toDouble();
+  final rl = lin(r), gl = lin(g), bl = lin(b);
+  final x = (rl * .4124 + gl * .3576 + bl * .1805) / .95047, y = rl * .2126 + gl * .7152 + bl * .0722, z = (rl * .0193 + gl * .1192 + bl * .9505) / 1.08883;
+  double f(double t) => t > 216 / 24389 ? math.pow(t, 1 / 3).toDouble() : (24389 / 27 * t + 16) / 116;
+  final fx = f(x), fy = f(y), fz = f(z);
+  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+}
+
+/// CIEDE2000 colour difference between two Lab colours (Sharma, Wu & Dalal 2005).
+double deltaE2000(List<double> a, List<double> b) {
+  double deg(double r) => r * 180 / math.pi;
+  double rad(double d) => d * math.pi / 180;
+  final c1 = math.sqrt(a[1] * a[1] + a[2] * a[2]), c2 = math.sqrt(b[1] * b[1] + b[2] * b[2]), cm = (c1 + c2) / 2;
+  final g = .5 * (1 - math.sqrt(math.pow(cm, 7) / (math.pow(cm, 7) + math.pow(25, 7))));
+  final a1 = a[1] * (1 + g), a2 = b[1] * (1 + g);
+  final cp1 = math.sqrt(a1 * a1 + a[2] * a[2]), cp2 = math.sqrt(a2 * a2 + b[2] * b[2]);
+  double hue(double bb, double aa) => (bb == 0 && aa == 0) ? 0 : (deg(math.atan2(bb, aa)) + 360) % 360;
+  final h1 = hue(a[2], a1), h2 = hue(b[2], a2);
+  final dl = b[0] - a[0], dc = cp2 - cp1;
+  var dh = 0.0;
+  if (cp1 * cp2 != 0) {
+    dh = h2 - h1;
+    if (dh > 180) dh -= 360;
+    if (dh < -180) dh += 360;
+  }
+  final dH = 2 * math.sqrt(cp1 * cp2) * math.sin(rad(dh / 2));
+  final lm = (a[0] + b[0]) / 2, cpm = (cp1 + cp2) / 2;
+  var hm = h1 + h2;
+  if (cp1 * cp2 != 0) {
+    hm = (h1 - h2).abs() <= 180 ? (h1 + h2) / 2 : ((h1 + h2) < 360 ? (h1 + h2 + 360) / 2 : (h1 + h2 - 360) / 2);
+  }
+  final t = 1 - .17 * math.cos(rad(hm - 30)) + .24 * math.cos(rad(2 * hm)) + .32 * math.cos(rad(3 * hm + 6)) - .2 * math.cos(rad(4 * hm - 63));
+  final sl = 1 + .015 * math.pow(lm - 50, 2) / math.sqrt(20 + math.pow(lm - 50, 2)), sc = 1 + .045 * cpm, sh = 1 + .015 * cpm * t;
+  final rt = -2 * math.sqrt(math.pow(cpm, 7) / (math.pow(cpm, 7) + math.pow(25, 7))) * math.sin(rad(60 * math.exp(-math.pow((hm - 275) / 25, 2))));
+  return math.sqrt(math.pow(dl / sl, 2) + math.pow(dc / sc, 2) + math.pow(dH / sh, 2) + rt * (dc / sc) * (dH / sh));
+}
+
+/// Mean CIEDE2000 between two same-size images (matched pixel for pixel: the same warp), every [step]-th pixel,
+/// skipping a 3 % border (the inset / trim may differ by a pixel between filters).
+double meanDeltaE(img.Image a, img.Image b, {int step = 4}) {
+  final w = math.min(a.width, b.width), h = math.min(a.height, b.height);
+  final mx = (w * .03).round(), my = (h * .03).round();
+  var s = 0.0, n = 0;
+  for (var y = my; y < h - my; y += step) {
+    for (var x = mx; x < w - mx; x += step) {
+      final p = a.getPixel(x, y), q = b.getPixel(x, y);
+      s += deltaE2000(lab(p.r, p.g, p.b), lab(q.r, q.g, q.b));
+      n++;
+    }
+  }
+  return n == 0 ? 0 : s / n;
+}

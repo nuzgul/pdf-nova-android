@@ -1,0 +1,7 @@
+{
+  "source": "docs/round11/owner_scanner_notebook.jpg rows 300-1720 (the owner's S24 FE live scanner, 2026-10-09), overlay undone by docs/round11/scan/clean_owner_screenshot.py",
+  "crop": [0, 0, 1080, 1420],
+  "truthCrop": [[406, 272], [784, 257], [799, 700], [313, 694]],
+  "truthNote": "the white front cover of the spiral notebook, hand-traced at 3x zoom (+-6 px); the translucent sleeve to its right and the page block under it are not the cover",
+  "wrongLiveQuadNote": "the app drew (screenshot px) TL off-screen left, TR (469, 98), BR (649, 972), BL (19, 1091) in this crop: wood left of the notebook"
+}

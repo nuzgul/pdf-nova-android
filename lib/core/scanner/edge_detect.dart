@@ -130,9 +130,11 @@ Quad mapBetweenStreams(Quad q, double fromAspect, double toAspect) {
 }
 
 /// Box-averages an 8-bit luminance plane (e.g. camera Y plane with row stride) down to ≈[target] px wide. With
-/// the camera's [u] and [v] planes (YUV420, [uvPixelStride] 1 planar / 2 interleaved, sampled at half size) a
-/// chroma plane comes along: 128 = neutral, below = warmer (red/yellow), above = bluer; see [chromaFromRgb].
-({Uint8List gray, int width, int height, Uint8List? chroma}) downsampleLuma(
+/// the camera's [u] and [v] planes (YUV420, [uvPixelStride] 1 planar / 2 interleaved, sampled at half size) the two
+/// chroma planes come along: [chroma] 128 = neutral, below = warmer (red/yellow), above = bluer ([chromaFromRgb]);
+/// [chroma2] the other opponent axis, above = greener, below = magenta ([chroma2FromRgb]). Together they separate any
+/// two hues (a green box on a grey desk has no blue–red difference at all).
+({Uint8List gray, int width, int height, Uint8List? chroma, Uint8List? chroma2}) downsampleLuma(
   Uint8List plane,
   int width,
   int height,
@@ -159,9 +161,10 @@ Quad mapBetweenStreams(Quad q, double fromAspect, double toAspect) {
       out[y * w + x] = s ~/ n;
     }
   }
-  Uint8List? chroma;
+  Uint8List? chroma, chroma2;
   if (u != null && v != null && uvRowStride > 0) {
     chroma = Uint8List(w * h);
+    chroma2 = Uint8List(w * h);
     final uw = (width ~/ 2), uh = (height ~/ 2);
     for (var y = 0; y < h; y++) {
       final cy = math.min(uh - 1, (y * step + step ~/ 2) ~/ 2);
@@ -171,10 +174,12 @@ Quad mapBetweenStreams(Quad q, double fromAspect, double toAspect) {
         if (i >= u.length || i >= v.length) continue;
         // Cb − Cr ≈ 0.56·(B−Y) − 0.71·(R−Y): the same sign and roughly the scale of chromaFromRgb's 0.6·(B−R).
         chroma[y * w + x] = (128 + (u[i] - v[i]) * .5).round().clamp(0, 255);
+        // 0.6·(G − (R + B)/2) = −0.85·(Cr − 128) − 0.74·(Cb − 128).
+        chroma2[y * w + x] = (128 - .85 * (v[i] - 128) - .74 * (u[i] - 128)).round().clamp(0, 255);
       }
     }
   }
-  return (gray: out, width: w, height: h, chroma: chroma);
+  return (gray: out, width: w, height: h, chroma: chroma, chroma2: chroma2);
 }
 
 /// The chroma plane [detectDocument] takes, from packed RGB bytes: 128 + 0.6·(B − R).
@@ -182,6 +187,15 @@ Uint8List chromaFromRgb(Uint8List rgb, int w, int h) {
   final c = Uint8List(w * h);
   for (var p = 0; p < c.length; p++) {
     c[p] = (128 + (rgb[p * 3 + 2] - rgb[p * 3]) * .6).round().clamp(0, 255);
+  }
+  return c;
+}
+
+/// The second chroma plane, from packed RGB bytes: 128 + 0.6·(G − (R + B)/2) (green above, magenta below).
+Uint8List chroma2FromRgb(Uint8List rgb, int w, int h) {
+  final c = Uint8List(w * h);
+  for (var p = 0; p < c.length; p++) {
+    c[p] = (128 + (rgb[p * 3 + 1] - (rgb[p * 3] + rgb[p * 3 + 2]) / 2) * .6).round().clamp(0, 255);
   }
   return c;
 }
@@ -1383,6 +1397,7 @@ DetectResult detectCandidates(
   Quad? hint,
   double hintConfidence = 0,
   Uint8List? chroma,
+  Uint8List? chroma2,
   List<Quad> seeds = const [],
   NRect visible = NRect.full,
   bool turned = false,
