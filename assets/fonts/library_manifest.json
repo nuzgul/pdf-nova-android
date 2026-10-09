@@ -1,0 +1,827 @@
+{
+ "version": 1,
+ "googleFontsCommit": "51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca",
+ "families": [
+  {
+   "name": "Inter",
+   "category": "sans",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/inter",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/inter.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuOKfMZg.ttf", "ps": "Inter-Light", "bytes": 325748, "sha256": "d0f4bc7faca468376e3db9b5e57afcdc2192134c9ac82a9511f32767b56853a4", "glyphs": 2871},
+    {"w": 300, "i": true, "url": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTch9thjQ.ttf", "ps": "Inter-LightItalic", "bytes": 329212, "sha256": "e59f6349bc74d1f9f46d50d47d6c12a57a51eb56d632c03642d678b2e7b054eb", "glyphs": 2835},
+    {"w": 400, "i": false, "asset": "assets/fonts/Inter-Regular.ttf", "ps": "Inter-Regular", "bytes": 411640, "sha256": "40d692fce188e4471e2b3cba937be967878f631ad3ebbbdcd587687c7ebe0c82", "glyphs": 2937},
+    {"w": 400, "i": true, "asset": "assets/fonts/nova/Inter-Italic.ttf", "ps": "Inter-Italic", "bytes": 68652, "sha256": "199c5f44458015e3ee81a2dfdb9e6417c46c96f50e1a3c574218c8fd829da580", "glyphs": 559},
+    {"w": 500, "i": false, "asset": "assets/fonts/Inter-Medium.ttf", "ps": "Inter-Medium", "bytes": 417300, "sha256": "97ad806f526e41546d46365bb3a393145f75b7b1568913db74549ad8b8dba872", "glyphs": 2937},
+    {"w": 500, "i": true, "url": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTc69thjQ.ttf", "ps": "Inter-MediumItalic", "bytes": 328764, "sha256": "f0f1d28363e3a64ef7ed59937b268494ad5e55e76b2c77eaab2f94c80cce17c9", "glyphs": 2835},
+    {"w": 600, "i": false, "asset": "assets/fonts/Inter-SemiBold.ttf", "ps": "Inter-SemiBold", "bytes": 419744, "sha256": "78a843fade9d4612a5567302fb595b56976eb5fcebf4fea5a5912d638bafcde3", "glyphs": 2937},
+    {"w": 600, "i": true, "url": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcB9xhjQ.ttf", "ps": "Inter-SemiBoldItalic", "bytes": 329620, "sha256": "5b6f0c6f26e5c554a64cdcc3a9b5d802b7f9aec6206f1dbcfcdcad7b5860a2a9", "glyphs": 2835},
+    {"w": 700, "i": false, "asset": "assets/fonts/Inter-Bold.ttf", "ps": "Inter-Bold", "bytes": 420428, "sha256": "288316099b1e0a47a4716d159098005eef7c0066921f34e3200393dbdb01947f", "glyphs": 2937},
+    {"w": 700, "i": true, "asset": "assets/fonts/nova/Inter-BoldItalic.ttf", "ps": "Inter-BoldItalic", "bytes": 68992, "sha256": "428a080d488e9cd15432f3bcbc31eb4f184394c8c64219284b4bd2179cc9c220", "glyphs": 559},
+    {"w": 800, "i": false, "url": "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuDyYMZg.ttf", "ps": "Inter-ExtraBold", "bytes": 327324, "sha256": "eec66af7f2337bd34fe6e801cf92ededcb57a20c0d7bc40a61d4eefcbe3dd40c", "glyphs": 2871},
+    {"w": 800, "i": true, "url": "https://fonts.gstatic.com/s/inter/v20/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTcWdxhjQ.ttf", "ps": "Inter-ExtraBoldItalic", "bytes": 331020, "sha256": "43650eb9c3a23ddc6fc1f499d1e74892fa573119ae1ae3d83975918b10fa22a7", "glyphs": 2835}
+   ]
+  },
+  {
+   "name": "Roboto",
+   "category": "sans",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/roboto",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/roboto.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://fonts.gstatic.com/s/roboto/v51/KFOMCnqEu92Fr1ME7kSn66aGLdTylUAMQXC89YmC2DPNWuaabWmT.ttf", "ps": "Roboto-Light", "bytes": 123812, "sha256": "396e242e054f351378358eca1302b6a1a34c8fc59a3d848c49deb49dc4a4ef87", "glyphs": 1036},
+    {"w": 300, "i": true, "url": "https://fonts.gstatic.com/s/roboto/v51/KFOKCnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmOClHrs6ljXfMMLt_QiA8.ttf", "ps": "Roboto-LightItalic", "bytes": 127904, "sha256": "52e56cb32619eece70bf58f7b1b010eaacdee8843beea6051137009e283f1308", "glyphs": 1036},
+    {"w": 400, "i": false, "asset": "assets/fonts/hf/Roboto-Regular.ttf", "ps": "Roboto-Regular", "bytes": 45856, "sha256": "6b5923d2efa74a9123521ec58f96cc342f107193f6d60d625daa571ce3d60de8", "glyphs": 361},
+    {"w": 400, "i": true, "asset": "assets/fonts/nova/Roboto-Italic.ttf", "ps": "Roboto-Italic", "bytes": 37172, "sha256": "e816dfb2e132e8a1826344db81ca8d7d1f79fbaf8f7e271a80fd6edf35f345ed", "glyphs": 417},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/roboto/v51/KFOMCnqEu92Fr1ME7kSn66aGLdTylUAMQXC89YmC2DPNWub2bWmT.ttf", "ps": "Roboto-Medium", "bytes": 123904, "sha256": "4d984240cefb093a74300bcae4b5dbd49f700e0af501eaaa079c56aa64142d2f", "glyphs": 1036},
+    {"w": 500, "i": true, "url": "https://fonts.gstatic.com/s/roboto/v51/KFOKCnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmOClHrs6ljXfMMLrPQiA8.ttf", "ps": "Roboto-MediumItalic", "bytes": 128308, "sha256": "d6e0eea05cc710faabcd185c7c4b96974ff6f4195715761079cf27266d6b53fd", "glyphs": 1036},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/roboto/v51/KFOMCnqEu92Fr1ME7kSn66aGLdTylUAMQXC89YmC2DPNWuYaammT.ttf", "ps": "Roboto-SemiBold", "bytes": 124288, "sha256": "f478ba88b0292e685e487901dfbb1401457d32d6ebee4030cdfd5698235bffa8", "glyphs": 1036},
+    {"w": 600, "i": true, "url": "https://fonts.gstatic.com/s/roboto/v51/KFOKCnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmOClHrs6ljXfMMLl_XiA8.ttf", "ps": "Roboto-SemiBoldItalic", "bytes": 128740, "sha256": "d2920cbb1b60a3fd11fbf22049286e43a6baf522d37fdf1e7c89562319bcfea5", "glyphs": 1036},
+    {"w": 700, "i": false, "asset": "assets/fonts/hf/Roboto-Bold.ttf", "ps": "Roboto-Bold", "bytes": 45308, "sha256": "843f6b961437b56089285ea7174fcf6c33b1e45e55880f93f01a8ad1b3bc5414", "glyphs": 361},
+    {"w": 700, "i": true, "asset": "assets/fonts/nova/Roboto-BoldItalic.ttf", "ps": "Roboto-BoldItalic", "bytes": 37456, "sha256": "27a0931fed67e8ca5d4e7eb6f3863cf0e7533dbf55d58ecbe758d9528c1a80a0", "glyphs": 417},
+    {"w": 800, "i": false, "url": "https://fonts.gstatic.com/s/roboto/v51/KFOMCnqEu92Fr1ME7kSn66aGLdTylUAMQXC89YmC2DPNWuZEammT.ttf", "ps": "Roboto-ExtraBold", "bytes": 124452, "sha256": "8e2e0999f2abc8a2b1c761dd8bf3b88bd0d742191099b55c09775bc6713931ff", "glyphs": 1036},
+    {"w": 800, "i": true, "url": "https://fonts.gstatic.com/s/roboto/v51/KFOKCnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmOClHrs6ljXfMMLgHXiA8.ttf", "ps": "Roboto-ExtraBoldItalic", "bytes": 128956, "sha256": "1af3744429942c3adebc9ab2bec5414e38ba338c8acb0f01c9f497d21bb92910", "glyphs": 1036}
+   ]
+  },
+  {
+   "name": "Open Sans",
+   "category": "sans",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Open Sans Project Authors (https://github.com/googlefonts/opensans)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/opensans",
+   "compatible": [],
+   "similar": [
+    "Verdana",
+    "Tahoma"
+   ],
+   "preview": "assets/fonts/library/previews/opensans.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://fonts.gstatic.com/s/opensans/v44/memSYaGs126MiZpBA-UvWbX2vVnXBbObj2OVZyOOSr4dVJWUgsiH0C4n.ttf", "ps": "OpenSans-Light", "bytes": 122104, "sha256": "afdae82811cf046213e1f65db56ffd21e01a7fb0e5d6194c34717df15535338b", "glyphs": 1086},
+    {"w": 300, "i": true, "url": "https://fonts.gstatic.com/s/opensans/v44/memQYaGs126MiZpBA-UFUIcVXSCEkx2cmqvXlWq8tWZ0Pw86hd0Rk5hkaVc.ttf", "ps": "OpenSans-LightItalic", "bytes": 127700, "sha256": "0f568402dec9731d448210a502e822307d7a62e281a4235265838606e70f7c5f", "glyphs": 1098},
+    {"w": 400, "i": false, "asset": "assets/fonts/hf/OpenSans-Regular.ttf", "ps": "OpenSans-Regular", "bytes": 39764, "sha256": "f4e17091f8d8e5fb13ad206f2999a9fb9b662726bfe0074921b3f7dc809adbd1", "glyphs": 358},
+    {"w": 400, "i": true, "asset": "assets/fonts/nova/OpenSans-Italic.ttf", "ps": "OpenSans-Italic", "bytes": 32672, "sha256": "3bd24827e23204081aa202ae9b1ddd1dd36148988ccc4442ddd5ba40867ebd33", "glyphs": 433},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/opensans/v44/memSYaGs126MiZpBA-UvWbX2vVnXBbObj2OVZyOOSr4dVJWUgsjr0C4n.ttf", "ps": "OpenSans-Medium", "bytes": 122264, "sha256": "05f24e5e4d738b9f8e8643809ebed4800287d61a75d19ac2716f12b5d26279dd", "glyphs": 1086},
+    {"w": 500, "i": true, "url": "https://fonts.gstatic.com/s/opensans/v44/memQYaGs126MiZpBA-UFUIcVXSCEkx2cmqvXlWq8tWZ0Pw86hd0Rk_RkaVc.ttf", "ps": "OpenSans-MediumItalic", "bytes": 127580, "sha256": "32c78cc0077c01b5222d45980f00481dbf9420f6275e10f83913a3721376d959", "glyphs": 1098},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/opensans/v44/memSYaGs126MiZpBA-UvWbX2vVnXBbObj2OVZyOOSr4dVJWUgsgH1y4n.ttf", "ps": "OpenSans-SemiBold", "bytes": 122060, "sha256": "733eb93b167e6d45de09aa768f6c0355647c2c26f5416dbc7407a08ed41e81c6", "glyphs": 1086},
+    {"w": 600, "i": true, "url": "https://fonts.gstatic.com/s/opensans/v44/memQYaGs126MiZpBA-UFUIcVXSCEkx2cmqvXlWq8tWZ0Pw86hd0RkxhjaVc.ttf", "ps": "OpenSans-SemiBoldItalic", "bytes": 127548, "sha256": "ff4fdc11204e0edd14e9a0bb6c374b847a9093b0ec2c16702e03afca79ac4ef7", "glyphs": 1098},
+    {"w": 700, "i": false, "asset": "assets/fonts/hf/OpenSans-Bold.ttf", "ps": "OpenSans-Bold", "bytes": 39440, "sha256": "1ac54e5506e259eb826c1c5c4a43334083c9f7ab9f497a895fdc9f5b337210e7", "glyphs": 358},
+    {"w": 700, "i": true, "asset": "assets/fonts/nova/OpenSans-BoldItalic.ttf", "ps": "OpenSans-BoldItalic", "bytes": 32600, "sha256": "123f0f031b9f437333f9a52dc90e39c10ce78cb88745c52742b10c5fe24bc244", "glyphs": 433},
+    {"w": 800, "i": false, "url": "https://fonts.gstatic.com/s/opensans/v44/memSYaGs126MiZpBA-UvWbX2vVnXBbObj2OVZyOOSr4dVJWUgshZ1y4n.ttf", "ps": "OpenSans-ExtraBold", "bytes": 122536, "sha256": "8e325b2fc46c5f9ca4f8d9bde772b0f46fc7cbfbff6bc19c9570d2cd965b0954", "glyphs": 1086},
+    {"w": 800, "i": true, "url": "https://fonts.gstatic.com/s/opensans/v44/memQYaGs126MiZpBA-UFUIcVXSCEkx2cmqvXlWq8tWZ0Pw86hd0Rk0ZjaVc.ttf", "ps": "OpenSans-ExtraBoldItalic", "bytes": 127720, "sha256": "16bfcc73cb096970989ba59ef550f0b2cee0eaef314d08b76e47a9bc0ed956a1", "glyphs": 1098}
+   ]
+  },
+  {
+   "name": "Lato",
+   "category": "sans",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2011-2015 by tyPoland Lukasz Dziedzic (http://www.typoland.com/) with Reserved Font Name \"Lato\". Licensed under the SIL Open Font License, Version 1.1 (http://scripts.sil.org/OFL). ",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/lato",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/lato.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/lato/Lato-Light.ttf", "ps": "Lato-Light", "bytes": 643884, "sha256": "cf2a774503baf418d584f49967bd160e1e03f087c13b25602f28024ec7788f08", "glyphs": 3023},
+    {"w": 300, "i": true, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/lato/Lato-LightItalic.ttf", "ps": "Lato-LightItalic", "bytes": 657552, "sha256": "700e6722fd14a10e7646347a6b14c486d4c364a373ba61c70e0b5ccee7811635", "glyphs": 3023},
+    {"w": 400, "i": false, "asset": "assets/fonts/hf/Lato-Regular.ttf", "ps": "Lato-Regular", "bytes": 656568, "sha256": "d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251", "glyphs": 3023},
+    {"w": 400, "i": true, "asset": "assets/fonts/hf/Lato-Italic.ttf", "ps": "Lato-Italic", "bytes": 722900, "sha256": "e399c44efe1387100531d26c7e4800c5d12251b890d6654a3098c7c679cb1786", "glyphs": 3023},
+    {"w": 700, "i": false, "asset": "assets/fonts/hf/Lato-Bold.ttf", "ps": "Lato-Bold", "bytes": 656544, "sha256": "8a0aace75d33794eece4b28187bfc1df0bbd2888b5d8a56e01788c8d65d16be1", "glyphs": 3023},
+    {"w": 700, "i": true, "asset": "assets/fonts/hf/Lato-BoldItalic.ttf", "ps": "Lato-BoldItalic", "bytes": 698364, "sha256": "62c1b7f0d2e74b45960154c3520efc337b553db0961bfdc950d5618334596cc8", "glyphs": 3023}
+   ]
+  },
+  {
+   "name": "Montserrat",
+   "category": "sans",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/montserrat",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/montserrat.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://fonts.gstatic.com/s/montserrat/v31/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCs16Ew-.ttf", "ps": "Montserrat-Light", "bytes": 179980, "sha256": "8e33101ba7e73cd44aa39e60eb3ea3b4912bac6fe155275a2e23cf1b7f6ed315", "glyphs": 1527},
+    {"w": 300, "i": true, "url": "https://fonts.gstatic.com/s/montserrat/v31/JTUFjIg1_i6t8kCHKm459Wx7xQYXK0vOoz6jq_p9aX8.ttf", "ps": "Montserrat-LightItalic", "bytes": 181628, "sha256": "483933f4b53ebd3fd7a11a4eb9fab73ca7fffe77ebcb05a015d27324028b38d3", "glyphs": 1526},
+    {"w": 400, "i": false, "asset": "assets/fonts/hf/Montserrat-Regular.ttf", "ps": "Montserrat-Regular", "bytes": 56744, "sha256": "0f5bbe50aa323a9d3d9854d5eea98b140829e32ce0e0dd86f9090a0ddda32836", "glyphs": 395},
+    {"w": 400, "i": true, "asset": "assets/fonts/nova/Montserrat-Italic.ttf", "ps": "Montserrat-Italic", "bytes": 52188, "sha256": "f4f8eb7e7680503024ae744b12d100aa5e4be18d31ef9010b8b36907bde0497f", "glyphs": 455},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/montserrat/v31/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCtZ6Ew-.ttf", "ps": "Montserrat-Medium", "bytes": 180036, "sha256": "637639da93fdd9178e52662cce4bd5a59a544eb60677bb6ef9f89bc472607e5d", "glyphs": 1527},
+    {"w": 500, "i": true, "url": "https://fonts.gstatic.com/s/montserrat/v31/JTUFjIg1_i6t8kCHKm459Wx7xQYXK0vOoz6jq5Z9aX8.ttf", "ps": "Montserrat-MediumItalic", "bytes": 181660, "sha256": "17f571fc0ecdaa21872b3af351742fbcd0abd64464b7143f86c5d69e5f543d67", "glyphs": 1526},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/montserrat/v31/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCu170w-.ttf", "ps": "Montserrat-SemiBold", "bytes": 180584, "sha256": "c535bb158e8cfc3c27654f73aa68a87732899e7d9b10d8496b68605a56d947a7", "glyphs": 1529},
+    {"w": 600, "i": true, "url": "https://fonts.gstatic.com/s/montserrat/v31/JTUFjIg1_i6t8kCHKm459Wx7xQYXK0vOoz6jq3p6aX8.ttf", "ps": "Montserrat-SemiBoldItalic", "bytes": 182280, "sha256": "9f7e3c163e7bc1bfaa9ffa8d797cea10a6ede7f6745d4aab12480e7f1818cc15", "glyphs": 1528},
+    {"w": 700, "i": false, "asset": "assets/fonts/hf/Montserrat-Bold.ttf", "ps": "Montserrat-Bold", "bytes": 58848, "sha256": "d84b0bbe6e9f7a99f4cef59131f22daab10cc376d24fbf32a4a34ea0e93bde44", "glyphs": 395},
+    {"w": 700, "i": true, "asset": "assets/fonts/nova/Montserrat-BoldItalic.ttf", "ps": "Montserrat-BoldItalic", "bytes": 52236, "sha256": "47b805be0f17312820bb0636858ff0d4c1609f4e11ea84d2b053b8f3aee04c5f", "glyphs": 455},
+    {"w": 800, "i": false, "url": "https://fonts.gstatic.com/s/montserrat/v31/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCvr70w-.ttf", "ps": "Montserrat-ExtraBold", "bytes": 183604, "sha256": "f0123e28dc0c4cac86559d1ffe587dded6ec57a4819956f56fcf6ad31d696eed", "glyphs": 1539},
+    {"w": 800, "i": true, "url": "https://fonts.gstatic.com/s/montserrat/v31/JTUFjIg1_i6t8kCHKm459Wx7xQYXK0vOoz6jqyR6aX8.ttf", "ps": "Montserrat-ExtraBoldItalic", "bytes": 184032, "sha256": "26950a300be25c16196278f7df632147f7c4fce63681d325f63c9c30daaf566b", "glyphs": 1537}
+   ]
+  },
+  {
+   "name": "Poppins",
+   "category": "sans",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/poppins",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/poppins.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/poppins/Poppins-Light.ttf", "ps": "Poppins-Light", "bytes": 161936, "sha256": "650ba57fa99d12ec40c31ccfb680be656be4497fbe14164617d67e32ffe9cd46", "glyphs": 1060},
+    {"w": 300, "i": true, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/poppins/Poppins-LightItalic.ttf", "ps": "Poppins-LightItalic", "bytes": 186976, "sha256": "b8f9c5be59723fadf8e5447fa1245c2c53b60a3464a24d6ece9ee3c283d8917b", "glyphs": 1060},
+    {"w": 400, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/poppins/Poppins-Regular.ttf", "ps": "Poppins-Regular", "bytes": 160316, "sha256": "7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba", "glyphs": 1060},
+    {"w": 400, "i": true, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/poppins/Poppins-Italic.ttf", "ps": "Poppins-Italic", "bytes": 184544, "sha256": "4fa76ae75b40f926420514044722cb97f32186cafd3b38263cc34dad7174d46d", "glyphs": 1060},
+    {"w": 500, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/poppins/Poppins-Medium.ttf", "ps": "Poppins-Medium", "bytes": 158576, "sha256": "90373e7d838d32468438fc3e152dca0bdb12edcab99ea639f158790b1ba1fd05", "glyphs": 1060},
+    {"w": 500, "i": true, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/poppins/Poppins-MediumItalic.ttf", "ps": "Poppins-MediumItalic", "bytes": 183012, "sha256": "765addf6c7c11ec3c54325cacd68cabd05df8e4b6455302d812a9b9bafd1c614", "glyphs": 1060},
+    {"w": 600, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/poppins/Poppins-SemiBold.ttf", "ps": "Poppins-SemiBold", "bytes": 157312, "sha256": "d3bf1bdaf0550e83da9ac0b1d1d9fe6db086835a83aa28578e609a394b9a0286", "glyphs": 1060},
+    {"w": 600, "i": true, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/poppins/Poppins-SemiBoldItalic.ttf", "ps": "Poppins-SemiBoldItalic", "bytes": 181108, "sha256": "16bb118aa232c9a13fa238027d24d7854dd1a1d9cbaf99b17fec4388d56b432c", "glyphs": 1060},
+    {"w": 700, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/poppins/Poppins-Bold.ttf", "ps": "Poppins-Bold", "bytes": 155996, "sha256": "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c", "glyphs": 1060},
+    {"w": 700, "i": true, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/poppins/Poppins-BoldItalic.ttf", "ps": "Poppins-BoldItalic", "bytes": 179108, "sha256": "3572ac8116a0ac7317d342262b29937bcbaf94d8f03f90df6fe666fa7e2fb43a", "glyphs": 1060},
+    {"w": 800, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/poppins/Poppins-ExtraBold.ttf", "ps": "Poppins-ExtraBold", "bytes": 154836, "sha256": "f2ab17c1a63a0ecc12c2461848fc8a469395e3cd2d641803e889c643d9f958e1", "glyphs": 1060},
+    {"w": 800, "i": true, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/poppins/Poppins-ExtraBoldItalic.ttf", "ps": "Poppins-ExtraBoldItalic", "bytes": 176468, "sha256": "dc00a2eb988373e9f4e99bf8ff76c6315ee21d36b341cbbff024e4c18cc7ac03", "glyphs": 1060}
+   ]
+  },
+  {
+   "name": "Nunito",
+   "category": "sans",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/nunito",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/nunito.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDOUhRTM.ttf", "ps": "Nunito-Light", "bytes": 125564, "sha256": "3760b7585b52d4beda5f161d0a86050b82e24428fec40f36edd7b872d0ee35b0", "glyphs": 1050},
+    {"w": 300, "i": true, "url": "https://fonts.gstatic.com/s/nunito/v32/XRXK3I6Li01BKofIMPyPbj8d7IEAGXNi83A3ig.ttf", "ps": "Nunito-LightItalic", "bytes": 128532, "sha256": "5c86a400b8d1d7c4e12246e2721a2e2f0d093713bac22703e0f570f820f7f3d3", "glyphs": 1050},
+    {"w": 400, "i": false, "url": "https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDLshRTM.ttf", "ps": "Nunito-Regular", "bytes": 125528, "sha256": "9ecbdba35fa74f10a1a916c31649b802a12deb9e66c7b1fe4650afcfd4d16971", "glyphs": 1050},
+    {"w": 400, "i": true, "url": "https://fonts.gstatic.com/s/nunito/v32/XRXK3I6Li01BKofIMPyPbj8d7IEAGXNirXA3ig.ttf", "ps": "Nunito-Italic", "bytes": 128400, "sha256": "49a2a2cbe1e0b58a4313217cc74fc122c8a4e5ba1539e67f2a87e0832d881281", "glyphs": 1050},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhRTM.ttf", "ps": "Nunito-Medium", "bytes": 125652, "sha256": "ceb6eec0a584cae83e8f3ab868e2f03977b38ff6e78632bc8a7ec69dcf9f7c18", "glyphs": 1050},
+    {"w": 500, "i": true, "url": "https://fonts.gstatic.com/s/nunito/v32/XRXK3I6Li01BKofIMPyPbj8d7IEAGXNin3A3ig.ttf", "ps": "Nunito-MediumItalic", "bytes": 128464, "sha256": "330c7673b5890a37e8c01c515fe7d98b4b72b96c85ef63c5ffba55a013a0c502", "glyphs": 1050},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDGUmRTM.ttf", "ps": "Nunito-SemiBold", "bytes": 125536, "sha256": "1506fc96971e84d1a4ca89f0d1157a881b9ce217bbfa05d2b3c9e3c8f6723091", "glyphs": 1050},
+    {"w": 600, "i": true, "url": "https://fonts.gstatic.com/s/nunito/v32/XRXK3I6Li01BKofIMPyPbj8d7IEAGXNic3c3ig.ttf", "ps": "Nunito-SemiBoldItalic", "bytes": 128328, "sha256": "79b0eb3b5e6e684d501890f0adc9b435fec688b4fccf303c2e7646cb776885a8", "glyphs": 1050},
+    {"w": 700, "i": false, "url": "https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDFwmRTM.ttf", "ps": "Nunito-Bold", "bytes": 125464, "sha256": "1a025dfce6e6e03bbe31ba82277ec5ed96df8b8dd58b3df6267269490b90b1dc", "glyphs": 1050},
+    {"w": 700, "i": true, "url": "https://fonts.gstatic.com/s/nunito/v32/XRXK3I6Li01BKofIMPyPbj8d7IEAGXNiSnc3ig.ttf", "ps": "Nunito-BoldItalic", "bytes": 128268, "sha256": "4d6c0d42a74b753d33fba2c33f117264ca8c0e3f40df7a4313419ad5e6c95eae", "glyphs": 1050},
+    {"w": 800, "i": false, "url": "https://fonts.gstatic.com/s/nunito/v32/XRXI3I6Li01BKofiOc5wtlZ2di8HDDsmRTM.ttf", "ps": "Nunito-ExtraBold", "bytes": 125416, "sha256": "c5776505c7b3df3c3ca763477b795d6bbc6517760bede0462ab77d1fb44954a6", "glyphs": 1050},
+    {"w": 800, "i": true, "url": "https://fonts.gstatic.com/s/nunito/v32/XRXK3I6Li01BKofIMPyPbj8d7IEAGXNiLXc3ig.ttf", "ps": "Nunito-ExtraBoldItalic", "bytes": 128304, "sha256": "8b72eea5961f3f4bdaea9c763771209f9c79ddc399768f78e4dd77296e46fa5e", "glyphs": 1050}
+   ]
+  },
+  {
+   "name": "Source Sans 3",
+   "category": "sans",
+   "licence": "OFL-1.1",
+   "copyright": "© 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/sourcesans3",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/sourcesans3.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://fonts.gstatic.com/s/sourcesans3/v20/nwpBtKy2OAdR1K-IwhWudF-R9QMylBJAV3Bo8Kzm61EN.ttf", "ps": "SourceSans3-Light", "bytes": 234604, "sha256": "a237cc261c42e5bb85a27365c4fea397fae2a269bd0899e2e1f24f399419b388", "glyphs": 1801},
+    {"w": 300, "i": true, "url": "https://fonts.gstatic.com/s/sourcesans3/v20/nwpDtKy2OAdR1K-IwhWudF-R3woAa8opPOrG97lwqOdO9C4.ttf", "ps": "SourceSans3-LightItalic", "bytes": 209528, "sha256": "6af69c56494b14d1f6ed05a29ddd629e8ed00c22502a54c12ddcd39eb153737c", "glyphs": 1799},
+    {"w": 400, "i": false, "url": "https://fonts.gstatic.com/s/sourcesans3/v20/nwpBtKy2OAdR1K-IwhWudF-R9QMylBJAV3Bo8Ky461EN.ttf", "ps": "SourceSans3-Regular", "bytes": 234708, "sha256": "20ab9752bd19a373dba627393b6c142e6cf8fc2f219119a8e0cb1442ef679ec5", "glyphs": 1801},
+    {"w": 400, "i": true, "url": "https://fonts.gstatic.com/s/sourcesans3/v20/nwpDtKy2OAdR1K-IwhWudF-R3woAa8opPOrG97lwqLlO9C4.ttf", "ps": "SourceSans3-Italic", "bytes": 209376, "sha256": "4c51c2a49d1bd7046376443c1577b76f251944a6366f5f7918a8377e20e50c1f", "glyphs": 1799},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/sourcesans3/v20/nwpBtKy2OAdR1K-IwhWudF-R9QMylBJAV3Bo8KyK61EN.ttf", "ps": "SourceSans3-Medium", "bytes": 234496, "sha256": "bec4ffe926595df756b5a1e39a9f704debfab88055d9a157f978eb500444dd28", "glyphs": 1801},
+    {"w": 500, "i": true, "url": "https://fonts.gstatic.com/s/sourcesans3/v20/nwpDtKy2OAdR1K-IwhWudF-R3woAa8opPOrG97lwqItO9C4.ttf", "ps": "SourceSans3-MediumItalic", "bytes": 209176, "sha256": "9b78feb9e0d89971b3416cbac24ccf8c6eb37696f15b3a7d0f9d3e59d9629b58", "glyphs": 1799},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/sourcesans3/v20/nwpBtKy2OAdR1K-IwhWudF-R9QMylBJAV3Bo8Kxm7FEN.ttf", "ps": "SourceSans3-SemiBold", "bytes": 234680, "sha256": "950e66c48e5e60c9407421d0fa601047176f17e0d22a598bbd084dde45a98be2", "glyphs": 1801},
+    {"w": 600, "i": true, "url": "https://fonts.gstatic.com/s/sourcesans3/v20/nwpDtKy2OAdR1K-IwhWudF-R3woAa8opPOrG97lwqGdJ9C4.ttf", "ps": "SourceSans3-SemiBoldItalic", "bytes": 209336, "sha256": "32e0ed70107262f4c45e925808978139546cc5f3f800272a836b6b60c701fa0c", "glyphs": 1799},
+    {"w": 700, "i": false, "url": "https://fonts.gstatic.com/s/sourcesans3/v20/nwpBtKy2OAdR1K-IwhWudF-R9QMylBJAV3Bo8Kxf7FEN.ttf", "ps": "SourceSans3-Bold", "bytes": 234640, "sha256": "83a72786970a93a8c48eaead886c995676d512c0ee7164138f8ea76ea847d75c", "glyphs": 1801},
+    {"w": 700, "i": true, "url": "https://fonts.gstatic.com/s/sourcesans3/v20/nwpDtKy2OAdR1K-IwhWudF-R3woAa8opPOrG97lwqF5J9C4.ttf", "ps": "SourceSans3-BoldItalic", "bytes": 209356, "sha256": "3d685c1b7bc3660ab9d92a6e0c04cdf8605065f09c46617fe078b8f1c260d5f3", "glyphs": 1799},
+    {"w": 800, "i": false, "url": "https://fonts.gstatic.com/s/sourcesans3/v20/nwpBtKy2OAdR1K-IwhWudF-R9QMylBJAV3Bo8Kw47FEN.ttf", "ps": "SourceSans3-ExtraBold", "bytes": 234660, "sha256": "096020cb33598ea74c556c9446d6261c8993e5f742e9e96b7cd952457a9f1e2d", "glyphs": 1801},
+    {"w": 800, "i": true, "url": "https://fonts.gstatic.com/s/sourcesans3/v20/nwpDtKy2OAdR1K-IwhWudF-R3woAa8opPOrG97lwqDlJ9C4.ttf", "ps": "SourceSans3-ExtraBoldItalic", "bytes": 209256, "sha256": "057bbc56932246dc849bd0397b299298613ea044a5668f27dfb00e5babc7bc33", "glyphs": 1799}
+   ]
+  },
+  {
+   "name": "Work Sans",
+   "category": "sans",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2019 The Work Sans Project Authors (https://github.com/weiweihuanghuang/Work-Sans)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/worksans",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/worksans.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://fonts.gstatic.com/s/worksans/v24/QGY_z_wNahGAdqQ43RhVcIgYT2Xz5u32KxfXNig.ttf", "ps": "WorkSans-Light", "bytes": 114064, "sha256": "da310ec7c3ccbcba76fed4543b3c963c3fe602499d45755ead42cf1085f76d61", "glyphs": 896},
+    {"w": 300, "i": true, "url": "https://fonts.gstatic.com/s/worksans/v24/QGY9z_wNahGAdqQ43Rh_ebrnlwyYfEPxPoGUgGsJow.ttf", "ps": "WorkSans-LightItalic", "bytes": 109172, "sha256": "1d8ad78aa5f57bf28fd3507961f0a30121851af9f843e7ff3e34fa87035868ee", "glyphs": 824},
+    {"w": 400, "i": false, "url": "https://fonts.gstatic.com/s/worksans/v24/QGY_z_wNahGAdqQ43RhVcIgYT2Xz5u32K0nXNig.ttf", "ps": "WorkSans-Regular", "bytes": 114144, "sha256": "a131e7022b34ef1950a9d6bdda16f5d4509cc1fe1af5991a4552febd2a4027e5", "glyphs": 898},
+    {"w": 400, "i": true, "url": "https://fonts.gstatic.com/s/worksans/v24/QGY9z_wNahGAdqQ43Rh_ebrnlwyYfEPxPoGU3msJow.ttf", "ps": "WorkSans-Italic", "bytes": 109088, "sha256": "d38632ddd219dea11541e99bcbcf9b0569ca6aa3fcdb942fbddbaf79cc3a6a99", "glyphs": 826},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/worksans/v24/QGY_z_wNahGAdqQ43RhVcIgYT2Xz5u32K3vXNig.ttf", "ps": "WorkSans-Medium", "bytes": 114612, "sha256": "caf10fc6636298661234c70bfd5c806835ea65a3b594b5fb3899bf164286f2ff", "glyphs": 899},
+    {"w": 500, "i": true, "url": "https://fonts.gstatic.com/s/worksans/v24/QGY9z_wNahGAdqQ43Rh_ebrnlwyYfEPxPoGU7GsJow.ttf", "ps": "WorkSans-MediumItalic", "bytes": 109764, "sha256": "71c586c2b31948e4aa8117cc5f80642a403af12e50db10dfadf87673df58833a", "glyphs": 827},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/worksans/v24/QGY_z_wNahGAdqQ43RhVcIgYT2Xz5u32K5fQNig.ttf", "ps": "WorkSans-SemiBold", "bytes": 115376, "sha256": "4bcd994d0502df7c45f2e3c3c95411e92a3cb240fa0167bd2bd74abaae0dcb56", "glyphs": 904},
+    {"w": 600, "i": true, "url": "https://fonts.gstatic.com/s/worksans/v24/QGY9z_wNahGAdqQ43Rh_ebrnlwyYfEPxPoGUAGwJow.ttf", "ps": "WorkSans-SemiBoldItalic", "bytes": 110144, "sha256": "7239b7f079bbb67948c4b64f2ee5e0dfcedbf796f673efadda1dc7a700170d10", "glyphs": 829},
+    {"w": 700, "i": false, "url": "https://fonts.gstatic.com/s/worksans/v24/QGY_z_wNahGAdqQ43RhVcIgYT2Xz5u32K67QNig.ttf", "ps": "WorkSans-Bold", "bytes": 115632, "sha256": "e8398b22225a1f971df9bb12fa8fb9dd4c76e80aa4d67d45bde60ebbc6c5ad81", "glyphs": 906},
+    {"w": 700, "i": true, "url": "https://fonts.gstatic.com/s/worksans/v24/QGY9z_wNahGAdqQ43Rh_ebrnlwyYfEPxPoGUOWwJow.ttf", "ps": "WorkSans-BoldItalic", "bytes": 110364, "sha256": "2907c2e697650caf6cd7dde599e3a7471d3e8713ce5c694f838a0296f464d6d6", "glyphs": 831},
+    {"w": 800, "i": false, "url": "https://fonts.gstatic.com/s/worksans/v24/QGY_z_wNahGAdqQ43RhVcIgYT2Xz5u32K8nQNig.ttf", "ps": "WorkSans-ExtraBold", "bytes": 116972, "sha256": "6debb300d1ba977250e6ddce0e6fe35607d9d5f4f6e0ae57ce5eb7505279fe2f", "glyphs": 912},
+    {"w": 800, "i": true, "url": "https://fonts.gstatic.com/s/worksans/v24/QGY9z_wNahGAdqQ43Rh_ebrnlwyYfEPxPoGUXmwJow.ttf", "ps": "WorkSans-ExtraBoldItalic", "bytes": 111796, "sha256": "de7cd03dd44136bd0e3de6a9cc7618243bb031b37d023ec2da739a20b5b70a2d", "glyphs": 837}
+   ]
+  },
+  {
+   "name": "Noto Sans",
+   "category": "sans",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/notosans",
+   "compatible": [],
+   "similar": [
+    "Tahoma",
+    "Segoe UI"
+   ],
+   "preview": "assets/fonts/library/previews/notosans.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://fonts.gstatic.com/s/notosans/v42/o-0mIpQlx3QUlC5A4PNB6Ryti20_6n1iPHjcz6L1SoM-jCpoiyCjA99d.ttf", "ps": "NotoSans-Light", "bytes": 556924, "sha256": "cfffc3ecf6aaa6a205b16c68070cceca472208a06581e6f131cdd0294913d900", "glyphs": 3836},
+    {"w": 300, "i": true, "url": "https://fonts.gstatic.com/s/notosans/v42/o-0kIpQlx3QUlC5A4PNr4C5OaxRsfNNlKbCePevHtVtX57DGjDU1QGke6Vc.ttf", "ps": "NotoSans-LightItalic", "bytes": 572428, "sha256": "888b7308c338bd1e48aadb3fa41dab6a71386dadb5d573c431e6c99e8fc64e93", "glyphs": 3809},
+    {"w": 400, "i": false, "url": "https://fonts.gstatic.com/s/notosans/v42/o-0mIpQlx3QUlC5A4PNB6Ryti20_6n1iPHjcz6L1SoM-jCpoiyD9A99d.ttf", "ps": "NotoSans-Regular", "bytes": 556328, "sha256": "5be701a9511117e73603bdab95947feef4f18bd1851dbddc30659370b26c69f1", "glyphs": 3836},
+    {"w": 400, "i": true, "url": "https://fonts.gstatic.com/s/notosans/v42/o-0kIpQlx3QUlC5A4PNr4C5OaxRsfNNlKbCePevHtVtX57DGjDU1QDce6Vc.ttf", "ps": "NotoSans-Italic", "bytes": 570384, "sha256": "45648f562e6bab5361c9b04e85529fb457ee7045357df4f585bc5d7ea0114cc0", "glyphs": 3809},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/notosans/v42/o-0mIpQlx3QUlC5A4PNB6Ryti20_6n1iPHjcz6L1SoM-jCpoiyDPA99d.ttf", "ps": "NotoSans-Medium", "bytes": 558180, "sha256": "94499fa8e77fbb927426767aa48e98f96e94dc4919d7bb7d98732ee985e2afe3", "glyphs": 3836},
+    {"w": 500, "i": true, "url": "https://fonts.gstatic.com/s/notosans/v42/o-0kIpQlx3QUlC5A4PNr4C5OaxRsfNNlKbCePevHtVtX57DGjDU1QAUe6Vc.ttf", "ps": "NotoSans-MediumItalic", "bytes": 575100, "sha256": "5e1d0220d85b4dda1eed572c6124d8c8edacc2a0eb49b592d026fcf40b1c1cf7", "glyphs": 3809},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/notosans/v42/o-0mIpQlx3QUlC5A4PNB6Ryti20_6n1iPHjcz6L1SoM-jCpoiyAjBN9d.ttf", "ps": "NotoSans-SemiBold", "bytes": 558412, "sha256": "d28e6da8972668eff5b2faacb865cab11195aba6b0683aee040d20a04928817b", "glyphs": 3836},
+    {"w": 600, "i": true, "url": "https://fonts.gstatic.com/s/notosans/v42/o-0kIpQlx3QUlC5A4PNr4C5OaxRsfNNlKbCePevHtVtX57DGjDU1QOkZ6Vc.ttf", "ps": "NotoSans-SemiBoldItalic", "bytes": 572392, "sha256": "25cd2c5c1649f6050c91897b8df1867b775fb3624ca5f21f1b30b829d601096b", "glyphs": 3809},
+    {"w": 700, "i": false, "url": "https://fonts.gstatic.com/s/notosans/v42/o-0mIpQlx3QUlC5A4PNB6Ryti20_6n1iPHjcz6L1SoM-jCpoiyAaBN9d.ttf", "ps": "NotoSans-Bold", "bytes": 558012, "sha256": "9f0ce911354e554bbac00c399dcea71c785962cebfd86e965656f0bd011dfca9", "glyphs": 3836},
+    {"w": 700, "i": true, "url": "https://fonts.gstatic.com/s/notosans/v42/o-0kIpQlx3QUlC5A4PNr4C5OaxRsfNNlKbCePevHtVtX57DGjDU1QNAZ6Vc.ttf", "ps": "NotoSans-BoldItalic", "bytes": 572252, "sha256": "7816e05d1be6cf199044c307bd20fe8a87ce1c306c1168bf6f820f809b128bb1", "glyphs": 3809},
+    {"w": 800, "i": false, "url": "https://fonts.gstatic.com/s/notosans/v42/o-0mIpQlx3QUlC5A4PNB6Ryti20_6n1iPHjcz6L1SoM-jCpoiyB9BN9d.ttf", "ps": "NotoSans-ExtraBold", "bytes": 558324, "sha256": "e8afb13f9dbbe99ee02775c71bdf1c4a37f72f14b99fb4fa57924071b3e91000", "glyphs": 3836},
+    {"w": 800, "i": true, "url": "https://fonts.gstatic.com/s/notosans/v42/o-0kIpQlx3QUlC5A4PNr4C5OaxRsfNNlKbCePevHtVtX57DGjDU1QLcZ6Vc.ttf", "ps": "NotoSans-ExtraBoldItalic", "bytes": 572340, "sha256": "8c18807c2bb42603e9d0ddcd34a630eae00e99b15eac5cf5e353add544e25639", "glyphs": 3809}
+   ]
+  },
+  {
+   "name": "Ubuntu",
+   "category": "sans",
+   "licence": "UFL-1.0",
+   "copyright": "Copyright 2011 Canonical Ltd. Licensed under the Ubuntu Font Licence 1.0",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ufl/ubuntu",
+   "compatible": [],
+   "similar": [
+    "Trebuchet MS"
+   ],
+   "preview": "assets/fonts/library/previews/ubuntu.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ufl/ubuntu/Ubuntu-Light.ttf", "ps": "Ubuntu-Light", "bytes": 413600, "sha256": "a5d3ef89f219e90e1f22616adf2bd4a86c8ddd37aff58cd223482c44e3a92eef", "glyphs": 1264},
+    {"w": 300, "i": true, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ufl/ubuntu/Ubuntu-LightItalic.ttf", "ps": "Ubuntu-LightItalic", "bytes": 407728, "sha256": "8fc50d6238be2076f602578d846c81a680f3c1ad58c372cc272b4dee6e68ff90", "glyphs": 1269},
+    {"w": 400, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ufl/ubuntu/Ubuntu-Regular.ttf", "ps": "Ubuntu-Regular", "bytes": 351884, "sha256": "3128df86a31805618436d0ae5651ba4285d0c9de0a39057d025f64ee33bceb64", "glyphs": 1264},
+    {"w": 400, "i": true, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ufl/ubuntu/Ubuntu-Italic.ttf", "ps": "Ubuntu-Italic", "bytes": 384408, "sha256": "4ab857e72f781a8967a6e4a9ac8858fbd6b3a9f9782db349d4b62b78ed02860b", "glyphs": 1269},
+    {"w": 500, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ufl/ubuntu/Ubuntu-Medium.ttf", "ps": "Ubuntu-Medium", "bytes": 339360, "sha256": "3cd952b8b52581e48a8fa95b31c8829c2baa41b635042a69587d57f98092961e", "glyphs": 1264},
+    {"w": 500, "i": true, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ufl/ubuntu/Ubuntu-MediumItalic.ttf", "ps": "Ubuntu-MediumItalic", "bytes": 365080, "sha256": "54f65387b462fef9b4fb45f4e84344d5a9cfa660e281189e8d5e0ddcfccf5e8c", "glyphs": 1269},
+    {"w": 700, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ufl/ubuntu/Ubuntu-Bold.ttf", "ps": "Ubuntu-Bold", "bytes": 331612, "sha256": "679b5c1e09cab3156bb8ef529735f9382bf31ca7ac737382ab959297f8d82ad4", "glyphs": 1264},
+    {"w": 700, "i": true, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ufl/ubuntu/Ubuntu-BoldItalic.ttf", "ps": "Ubuntu-BoldItalic", "bytes": 354956, "sha256": "875d776e7f33c50b1d1b594791da0eba9865648f232f08bcba00bba9dfa01d96", "glyphs": 1269}
+   ]
+  },
+  {
+   "name": "Raleway",
+   "category": "sans",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2010 The Raleway Project Authors (impallari@gmail.com), with Reserved Font Name \"Raleway\".",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/raleway",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/raleway.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://fonts.gstatic.com/s/raleway/v37/1Ptxg8zYS_SKggPN4iEgvnHyvveLxVuEooCP.ttf", "ps": "Raleway-Light", "bytes": 138840, "sha256": "b49a0cb1fa9987832f2ee80f5b8caca95d0b93382150ea1cbc7de2469170816d", "glyphs": 1018},
+    {"w": 300, "i": true, "url": "https://fonts.gstatic.com/s/raleway/v37/1Pt_g8zYS_SKggPNyCgSQamb1W0lwk4S4TbMPrQ.ttf", "ps": "Raleway-LightItalic", "bytes": 136752, "sha256": "ca255b28a18668c65094b16112b787d77835fe42429c6f3ee4dd43a32ca5af26", "glyphs": 986},
+    {"w": 400, "i": false, "url": "https://fonts.gstatic.com/s/raleway/v37/1Ptxg8zYS_SKggPN4iEgvnHyvveLxVvaooCP.ttf", "ps": "Raleway-Regular", "bytes": 138808, "sha256": "943300b002516feaf028c27aceaa2f473f2e1c0229ed913652a406d43277d9ba", "glyphs": 1018},
+    {"w": 400, "i": true, "url": "https://fonts.gstatic.com/s/raleway/v37/1Pt_g8zYS_SKggPNyCgSQamb1W0lwk4S4WjMPrQ.ttf", "ps": "Raleway-Italic", "bytes": 136572, "sha256": "947194506dcf722728b84075659c60350c6a730d1ef8bbfe03acb4980e0b165a", "glyphs": 986},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/raleway/v37/1Ptxg8zYS_SKggPN4iEgvnHyvveLxVvoooCP.ttf", "ps": "Raleway-Medium", "bytes": 138808, "sha256": "c2f3b7985c385221ae1c9d3482d2b7d292c240cfe92dd55c2784d3f3cbc2afff", "glyphs": 1018},
+    {"w": 500, "i": true, "url": "https://fonts.gstatic.com/s/raleway/v37/1Pt_g8zYS_SKggPNyCgSQamb1W0lwk4S4VrMPrQ.ttf", "ps": "Raleway-MediumItalic", "bytes": 136668, "sha256": "ed12d96cb6d0760c95b846996b842d92187520a724c42f59a6df04eda3bc2287", "glyphs": 986},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/raleway/v37/1Ptxg8zYS_SKggPN4iEgvnHyvveLxVsEpYCP.ttf", "ps": "Raleway-SemiBold", "bytes": 138840, "sha256": "85ad6f6d9c2737c93ee3f1c2e420f46fe5da289914aec32a11666801b34780a3", "glyphs": 1018},
+    {"w": 600, "i": true, "url": "https://fonts.gstatic.com/s/raleway/v37/1Pt_g8zYS_SKggPNyCgSQamb1W0lwk4S4bbLPrQ.ttf", "ps": "Raleway-SemiBoldItalic", "bytes": 136788, "sha256": "691660334ce3b0cacfeb558b99337213608bbce2e1ca68fe6dc5ba1a3d08d546", "glyphs": 986},
+    {"w": 700, "i": false, "url": "https://fonts.gstatic.com/s/raleway/v37/1Ptxg8zYS_SKggPN4iEgvnHyvveLxVs9pYCP.ttf", "ps": "Raleway-Bold", "bytes": 138748, "sha256": "6cd34aa42be80b5ae85cc8c816f241d46a6d77a3a3277a6a20962b134b567cea", "glyphs": 1018},
+    {"w": 700, "i": true, "url": "https://fonts.gstatic.com/s/raleway/v37/1Pt_g8zYS_SKggPNyCgSQamb1W0lwk4S4Y_LPrQ.ttf", "ps": "Raleway-BoldItalic", "bytes": 136680, "sha256": "4f8f9bad6e888d63aea502d11b85db15ac6b751bacb1198fb4ca5b722b1fbc68", "glyphs": 986},
+    {"w": 800, "i": false, "url": "https://fonts.gstatic.com/s/raleway/v37/1Ptxg8zYS_SKggPN4iEgvnHyvveLxVtapYCP.ttf", "ps": "Raleway-ExtraBold", "bytes": 138856, "sha256": "c39669abe18b047a68a2dd174ec75feb5ec8131ea702ff913e4b443a7b2d2c21", "glyphs": 1018},
+    {"w": 800, "i": true, "url": "https://fonts.gstatic.com/s/raleway/v37/1Pt_g8zYS_SKggPNyCgSQamb1W0lwk4S4ejLPrQ.ttf", "ps": "Raleway-ExtraBoldItalic", "bytes": 136936, "sha256": "8cceae9a814e0b12c3e913ae57e66092ffaa27d62a48c580336f81c2ad85869b", "glyphs": 987}
+   ]
+  },
+  {
+   "name": "Liberation Sans",
+   "category": "sans",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2012 Red Hat, Inc.",
+   "source": "https://github.com/liberationfonts/liberation-fonts",
+   "compatible": [
+    "Arial",
+    "Helvetica"
+   ],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/liberationsans.ttf",
+   "faces": [
+    {"w": 400, "i": false, "asset": "assets/fonts/nova/LiberationSans-Regular.ttf", "ps": "LiberationSans", "bytes": 29744, "sha256": "d347b95b97210f55336dd49fbe0d954a4a68038f811cedc2b203592cc7125e7d", "glyphs": 431},
+    {"w": 400, "i": true, "asset": "assets/fonts/nova/LiberationSans-Italic.ttf", "ps": "LiberationSans-Italic", "bytes": 31008, "sha256": "780beae1f0c364e6d2ed056044c9b030ac929ae1874f0398d155bbed7fdbe343", "glyphs": 431},
+    {"w": 700, "i": false, "asset": "assets/fonts/nova/LiberationSans-Bold.ttf", "ps": "LiberationSans-Bold", "bytes": 30020, "sha256": "ffa7b18e60da60a16426ecd7fbeec6dbd664c7ce63b7ae48096a320d7820f88e", "glyphs": 430},
+    {"w": 700, "i": true, "asset": "assets/fonts/nova/LiberationSans-BoldItalic.ttf", "ps": "LiberationSans-BoldItalic", "bytes": 30932, "sha256": "6b351ad325db7bd4193ee8769a1c8adcb3abddd74a1d87bc1874b09aad25b360", "glyphs": 429}
+   ]
+  },
+  {
+   "name": "Arimo",
+   "category": "sans",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2020 The Arimo Project Authors (https://github.com/googlefonts/arimo)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/arimo",
+   "compatible": [
+    "Arial",
+    "Helvetica"
+   ],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/arimo.ttf",
+   "faces": [
+    {"w": 400, "i": false, "asset": "assets/fonts/hf/Arimo-Regular.ttf", "ps": "Arimo-Regular", "bytes": 40676, "sha256": "ebcba256eb85e54b44466eb8317fec1774c47bf85c03bac70efdd988ac4d2bd3", "glyphs": 376},
+    {"w": 400, "i": true, "url": "https://fonts.gstatic.com/s/arimo/v36/P5sdzZCDf9_T_10c3i9MeUcyat4iJY-ERBrE.ttf", "ps": "Arimo-Italic", "bytes": 338536, "sha256": "a442dfa53860966c8a895ada31313f0bc3e0e3a821b1e0ec032e8cfe6524fc1c", "glyphs": 3240},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/arimo/v36/P5sfzZCDf9_T_3cV7NCUECyoxNk338xsBw.ttf", "ps": "Arimo-Medium", "bytes": 319152, "sha256": "dd3eeea7203ee274a450e3992c80199e7e240bbe27d339c0e3c3abc41ecf9283", "glyphs": 3237},
+    {"w": 500, "i": true, "url": "https://fonts.gstatic.com/s/arimo/v36/P5sdzZCDf9_T_10c3i9MeUcyat4iJY-2RBrE.ttf", "ps": "Arimo-MediumItalic", "bytes": 343104, "sha256": "0b054c63d25a966ce3566a0d1e31b93758465896987b519f692350ec7ee1a423", "glyphs": 3240},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/arimo/v36/P5sfzZCDf9_T_3cV7NCUECyoxNk3M8tsBw.ttf", "ps": "Arimo-SemiBold", "bytes": 320144, "sha256": "b5e9e6a806c7cd2536ed2c8ecea5dfbb7aaffa63029964510293880ebdc1ec22", "glyphs": 3237},
+    {"w": 600, "i": true, "url": "https://fonts.gstatic.com/s/arimo/v36/P5sdzZCDf9_T_10c3i9MeUcyat4iJY9aQxrE.ttf", "ps": "Arimo-SemiBoldItalic", "bytes": 343660, "sha256": "d884d15533a20c6fb69f78d93b7c829ef957e522c5fc427bd6455891e0b5bc6e", "glyphs": 3240},
+    {"w": 700, "i": false, "asset": "assets/fonts/hf/Arimo-Bold.ttf", "ps": "Arimo-Bold", "bytes": 41492, "sha256": "06f25761c112e5ce084154e13ee09725ff2a6305b0debc1491c960376a53dabb", "glyphs": 376},
+    {"w": 700, "i": true, "url": "https://fonts.gstatic.com/s/arimo/v36/P5sdzZCDf9_T_10c3i9MeUcyat4iJY9jQxrE.ttf", "ps": "Arimo-BoldItalic", "bytes": 339928, "sha256": "cd9567cc96a376549a10a0812b72753839b00f56fc775bf18b5f04acfd06a53f", "glyphs": 3240}
+   ]
+  },
+  {
+   "name": "Carlito",
+   "category": "sans",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2013 The Carlito Project Authors (https://github.com/googlefonts/carlito)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/carlito",
+   "compatible": [
+    "Calibri"
+   ],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/carlito.ttf",
+   "faces": [
+    {"w": 400, "i": false, "asset": "assets/fonts/nova/Carlito-Regular.ttf", "ps": "Carlito-Regular", "bytes": 67480, "sha256": "76b2211e06366fd190f75cf40049f927ee40a57725187f8951a2e4c67bac4752", "glyphs": 562},
+    {"w": 400, "i": true, "asset": "assets/fonts/nova/Carlito-Italic.ttf", "ps": "Carlito-Italic", "bytes": 65400, "sha256": "f1d0ec9843902ff3c392a0a315db7e1b841d794a9f34e9282f76af92c53d56de", "glyphs": 560},
+    {"w": 700, "i": false, "asset": "assets/fonts/nova/Carlito-Bold.ttf", "ps": "Carlito-Bold", "bytes": 71088, "sha256": "65c3cdf3856ea50061151eb081d6b03eafbe72b7e0065e96dab862c0959f8c9e", "glyphs": 563},
+    {"w": 700, "i": true, "asset": "assets/fonts/nova/Carlito-BoldItalic.ttf", "ps": "Carlito-BoldItalic", "bytes": 89752, "sha256": "4be156e730dec819623cb3b32b96d5446022f02b075df4cf386b19f47facd543", "glyphs": 520}
+   ]
+  },
+  {
+   "name": "Liberation Serif",
+   "category": "serif",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2012 Red Hat, Inc.",
+   "source": "https://github.com/liberationfonts/liberation-fonts",
+   "compatible": [
+    "Times New Roman",
+    "Times"
+   ],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/liberationserif.ttf",
+   "faces": [
+    {"w": 400, "i": false, "asset": "assets/fonts/nova/LiberationSerif-Regular.ttf", "ps": "LiberationSerif", "bytes": 31584, "sha256": "9bf22749970d9aa354781df514ed973591df8980f3844b0137f902091aea689e", "glyphs": 422},
+    {"w": 400, "i": true, "asset": "assets/fonts/nova/LiberationSerif-Italic.ttf", "ps": "LiberationSerif-Italic", "bytes": 32744, "sha256": "55a56baeb12fac7f87b6a37c6bc27248b20993cc874a4ac7749d4d51cdd02b21", "glyphs": 423},
+    {"w": 700, "i": false, "asset": "assets/fonts/nova/LiberationSerif-Bold.ttf", "ps": "LiberationSerif-Bold", "bytes": 31772, "sha256": "6f9e238a11200e477d8c36026796346b64d4a414a6cd6630780f258167dc6a84", "glyphs": 422},
+    {"w": 700, "i": true, "asset": "assets/fonts/nova/LiberationSerif-BoldItalic.ttf", "ps": "LiberationSerif-BoldItalic", "bytes": 32596, "sha256": "0378cf21143184ded925f39ec1a1abae815c8bc6ad2c0afaac04cd17f402dcdb", "glyphs": 423}
+   ]
+  },
+  {
+   "name": "Tinos",
+   "category": "serif",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2026 The Tinos Project Authors (https://github.com/googlefonts/tinos)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/tinos",
+   "compatible": [
+    "Times New Roman",
+    "Times"
+   ],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/tinos.ttf",
+   "faces": [
+    {"w": 400, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/tinos/Tinos-Regular.ttf", "ps": "Tinos-Regular", "bytes": 521588, "sha256": "60a0e8ef0c04dd5dd69ffe91025fa2ae5836cbd35600a82ba031977557e2cb61", "glyphs": 3285},
+    {"w": 400, "i": true, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/tinos/Tinos-Italic.ttf", "ps": "Tinos-Italic", "bytes": 565016, "sha256": "5942266ed398b155d7dc23e36833e7ec6be988f2439bdbeb8ef1bede808eaa91", "glyphs": 3290},
+    {"w": 700, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/tinos/Tinos-Bold.ttf", "ps": "Tinos-Bold", "bytes": 597880, "sha256": "393269dbab8899f938db19783eca5eac92eb431f7ae0ab45b8349ca895f1a06b", "glyphs": 3285},
+    {"w": 700, "i": true, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/tinos/Tinos-BoldItalic.ttf", "ps": "Tinos-BoldItalic", "bytes": 578976, "sha256": "a5de79f0fe863ea0954757acb3d47b3ccd0a930ce3dd5b97230cd3866790a06e", "glyphs": 3290}
+   ]
+  },
+  {
+   "name": "Gelasio",
+   "category": "serif",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2022 The Gelasio Project Authors (https://github.com/SorkinType/Gelasio)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/gelasio",
+   "compatible": [
+    "Georgia"
+   ],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/gelasio.ttf",
+   "faces": [
+    {"w": 400, "i": false, "asset": "assets/fonts/hf/Gelasio-Regular.ttf", "ps": "Gelasio-Regular", "bytes": 57436, "sha256": "8a9979072208cf744460bcb03f09033e7a0432736df350baadd2ad0a17a84972", "glyphs": 393},
+    {"w": 400, "i": true, "asset": "assets/fonts/nova/Gelasio-Italic.ttf", "ps": "Gelasio-Italic", "bytes": 47404, "sha256": "9d7b01ccb6d1b9b2087f2960f068bc2a3dd267c6957839275af46229ef74b2b2", "glyphs": 464},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/gelasio/v14/cIfiMaFfvUQxTTqS3iKJkLGbI41wQL86lycs.ttf", "ps": "Gelasio-Medium", "bytes": 101256, "sha256": "a6821780eb45a161eab7343d8a1ea478c08810b4683a1edc7dccc1e93fb1bc78", "glyphs": 1028},
+    {"w": 500, "i": true, "url": "https://fonts.gstatic.com/s/gelasio/v14/cIfsMaFfvUQxTTqS9Cu7b2nySBfeR6rA1P1v8zQ.ttf", "ps": "Gelasio-MediumItalic", "bytes": 102984, "sha256": "6cda2ecd652e90e3092d2988ad3d9393754efc1b05ec236fac6c2a06a855318e", "glyphs": 1028},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/gelasio/v14/cIfiMaFfvUQxTTqS3iKJkLGbI41wQL_WkCcs.ttf", "ps": "Gelasio-SemiBold", "bytes": 101364, "sha256": "595c99c3563159ffaf0feba0141089899da44ee085c84d8dfc981a93f352fc80", "glyphs": 1028},
+    {"w": 600, "i": true, "url": "https://fonts.gstatic.com/s/gelasio/v14/cIfsMaFfvUQxTTqS9Cu7b2nySBfeR6rA1BFo8zQ.ttf", "ps": "Gelasio-SemiBoldItalic", "bytes": 103048, "sha256": "15f2c5230d0c497662881faf723ef5e4dd99ee5f07fd247adc7849891b6adaf3", "glyphs": 1028},
+    {"w": 700, "i": false, "asset": "assets/fonts/hf/Gelasio-Bold.ttf", "ps": "Gelasio-Bold", "bytes": 56176, "sha256": "13ce9f6328b43db7b1c52a86c7ce738f00d2d9eb1de8a20f65da20a5109ed192", "glyphs": 393},
+    {"w": 700, "i": true, "asset": "assets/fonts/nova/Gelasio-BoldItalic.ttf", "ps": "Gelasio-BoldItalic", "bytes": 47364, "sha256": "8daa1c03261f20a92090375c02309ee81aaab7fa23b5aff17536087b4269f7c7", "glyphs": 464}
+   ]
+  },
+  {
+   "name": "Caladea",
+   "category": "serif",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2012 The Caladea Project Authors (https://github.com/huertatipografica/Caladea)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/caladea",
+   "compatible": [
+    "Cambria"
+   ],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/caladea.ttf",
+   "faces": [
+    {"w": 400, "i": false, "asset": "assets/fonts/nova/Caladea-Regular.ttf", "ps": "Caladea-Regular", "bytes": 42392, "sha256": "4007161790cf5c1b7687a3ec64e3933f04dccfa1607c9e6e94b219aed401233e", "glyphs": 394},
+    {"w": 400, "i": true, "asset": "assets/fonts/nova/Caladea-Italic.ttf", "ps": "Caladea-Italic", "bytes": 42244, "sha256": "04a4209b3aa7c2f04c04a3fab7af140d35e2209edf4e35574a01bfb7c7181c2e", "glyphs": 389},
+    {"w": 700, "i": false, "asset": "assets/fonts/nova/Caladea-Bold.ttf", "ps": "Caladea-Bold", "bytes": 43468, "sha256": "7b4603bd14ea4557f87d9444cf6018113a63b41c42f587b4f32018ebc7abbc6b", "glyphs": 394},
+    {"w": 700, "i": true, "asset": "assets/fonts/nova/Caladea-BoldItalic.ttf", "ps": "Caladea-BoldItalic", "bytes": 42344, "sha256": "b1ece651ed2748162658ab69142cf0345da185edd4835c2a882cbde5b86be0bf", "glyphs": 389}
+   ]
+  },
+  {
+   "name": "Noto Serif",
+   "category": "serif",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/notoserif",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/notoserif.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://fonts.gstatic.com/s/notoserif/v33/ga6iaw1J5X9T9RW6j9bNVls-hfgvz8JcMofYTa32J4wsL2JAlAhZ9lCjwA.ttf", "ps": "NotoSerif-Light", "bytes": 445036, "sha256": "cb6ac56a7f30eeb92fbba99db888560bb921e2e3ab824d93ac1966021a2ecd74", "glyphs": 3178},
+    {"w": 300, "i": true, "url": "https://fonts.gstatic.com/s/notoserif/v33/ga6saw1J5X9T9RW6j9bNfFIMZhhWnFTyNZIQD1-_FXP0RgnaOg9MYBMVg8cP.ttf", "ps": "NotoSerif-LightItalic", "bytes": 478132, "sha256": "3c734b959a235838077a801b07a8f285401406a76e4829d6ef8dc89235171c36", "glyphs": 3185},
+    {"w": 400, "i": false, "url": "https://fonts.gstatic.com/s/notoserif/v33/ga6iaw1J5X9T9RW6j9bNVls-hfgvz8JcMofYTa32J4wsL2JAlAhZqFCjwA.ttf", "ps": "NotoSerif-Regular", "bytes": 444064, "sha256": "5473d2e43bdd018ee124a4addba8091fd0a29894b121cbb741023af6549662b6", "glyphs": 3178},
+    {"w": 400, "i": true, "url": "https://fonts.gstatic.com/s/notoserif/v33/ga6saw1J5X9T9RW6j9bNfFIMZhhWnFTyNZIQD1-_FXP0RgnaOg9MYBNLg8cP.ttf", "ps": "NotoSerif-Italic", "bytes": 476400, "sha256": "f06cb5f088620048826b520a145b0410065bfef099113c4e8898b3fab48d506d", "glyphs": 3185},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/notoserif/v33/ga6iaw1J5X9T9RW6j9bNVls-hfgvz8JcMofYTa32J4wsL2JAlAhZmlCjwA.ttf", "ps": "NotoSerif-Medium", "bytes": 445448, "sha256": "4ac293744360aaf983c105398e3fb4b5bfe03c784689c3c4f5c0071dce73e8df", "glyphs": 3178},
+    {"w": 500, "i": true, "url": "https://fonts.gstatic.com/s/notoserif/v33/ga6saw1J5X9T9RW6j9bNfFIMZhhWnFTyNZIQD1-_FXP0RgnaOg9MYBN5g8cP.ttf", "ps": "NotoSerif-MediumItalic", "bytes": 477208, "sha256": "c7fc83d551359a1d548a41bbf6f86a49ef71de8f273b5b7da0b1f6b5b5582a1c", "glyphs": 3185},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/notoserif/v33/ga6iaw1J5X9T9RW6j9bNVls-hfgvz8JcMofYTa32J4wsL2JAlAhZdlejwA.ttf", "ps": "NotoSerif-SemiBold", "bytes": 445604, "sha256": "6f232358fe1ca18c9ef85a5e6ef09b82188794256c9e8873f8f323f424eb6373", "glyphs": 3178},
+    {"w": 600, "i": true, "url": "https://fonts.gstatic.com/s/notoserif/v33/ga6saw1J5X9T9RW6j9bNfFIMZhhWnFTyNZIQD1-_FXP0RgnaOg9MYBOVhMcP.ttf", "ps": "NotoSerif-SemiBoldItalic", "bytes": 477268, "sha256": "acce9d6b4e4dda066ed26dc641057911d5a0ab9fc50470df9f8c17eaf0900c48", "glyphs": 3185},
+    {"w": 700, "i": false, "url": "https://fonts.gstatic.com/s/notoserif/v33/ga6iaw1J5X9T9RW6j9bNVls-hfgvz8JcMofYTa32J4wsL2JAlAhZT1ejwA.ttf", "ps": "NotoSerif-Bold", "bytes": 445548, "sha256": "0fb67e6eecf823169409867bdda4fe1b91d6ff1adee5288f233cba0d42dc4734", "glyphs": 3178},
+    {"w": 700, "i": true, "url": "https://fonts.gstatic.com/s/notoserif/v33/ga6saw1J5X9T9RW6j9bNfFIMZhhWnFTyNZIQD1-_FXP0RgnaOg9MYBOshMcP.ttf", "ps": "NotoSerif-BoldItalic", "bytes": 476596, "sha256": "e8f4212d591d4075bfb39422937bb71b2d893a59f87606503b789f7e3d23bd7f", "glyphs": 3185},
+    {"w": 800, "i": false, "url": "https://fonts.gstatic.com/s/notoserif/v33/ga6iaw1J5X9T9RW6j9bNVls-hfgvz8JcMofYTa32J4wsL2JAlAhZKFejwA.ttf", "ps": "NotoSerif-ExtraBold", "bytes": 446188, "sha256": "464c84d053720db470814fcedb02616085c803ca7d39426370b4641a9a1e4f07", "glyphs": 3178},
+    {"w": 800, "i": true, "url": "https://fonts.gstatic.com/s/notoserif/v33/ga6saw1J5X9T9RW6j9bNfFIMZhhWnFTyNZIQD1-_FXP0RgnaOg9MYBPLhMcP.ttf", "ps": "NotoSerif-ExtraBoldItalic", "bytes": 477876, "sha256": "93d74338fd0061cbca0f91aa18957310ad798b6746386d5311a3b4e6debbef40", "glyphs": 3185}
+   ]
+  },
+  {
+   "name": "Source Serif 4",
+   "category": "serif",
+   "licence": "OFL-1.1",
+   "copyright": "© 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name ‘Source’.",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/sourceserif4",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/sourceserif4.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://fonts.gstatic.com/s/sourceserif4/v15/vEFy2_tTDB4M7-auWDN0ahZJW3IX2ih5nk3AucvUHf6OAVIJmeUDygwjiklqrhw.ttf", "ps": "SourceSerif4-Light", "bytes": 194508, "sha256": "9283a53d9995d1f47015a235530c0b62747ed26f37dc5a09bfdeeab0b14692f5", "glyphs": 1035},
+    {"w": 300, "i": true, "url": "https://fonts.gstatic.com/s/sourceserif4/v15/vEF02_tTDB4M7-auWDN0ahZJW1ge6NmXpVAHV83Bfb_US2D2QYxoUKIkn98pGF9dCw.ttf", "ps": "SourceSerif4-LightItalic", "bytes": 183696, "sha256": "2d80ec687630e04d289d514ec2ad7502bca958cb5feb5e1276316c57076924d6", "glyphs": 1031},
+    {"w": 400, "i": false, "url": "https://fonts.gstatic.com/s/sourceserif4/v15/vEFy2_tTDB4M7-auWDN0ahZJW3IX2ih5nk3AucvUHf6OAVIJmeUDygwjihdqrhw.ttf", "ps": "SourceSerif4-Regular", "bytes": 194464, "sha256": "f01900495012279f1e95d721c59363395eeffb79ef806eaa4dfa8bd923ccec0b", "glyphs": 1035},
+    {"w": 400, "i": true, "url": "https://fonts.gstatic.com/s/sourceserif4/v15/vEF02_tTDB4M7-auWDN0ahZJW1ge6NmXpVAHV83Bfb_US2D2QYxoUKIkn98pRl9dCw.ttf", "ps": "SourceSerif4-Italic", "bytes": 183552, "sha256": "eb04ae6974781ab7145f7ea57838bf0248b6fc0280a5a5e803c1b56f687e7621", "glyphs": 1031},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/sourceserif4/v15/vEFy2_tTDB4M7-auWDN0ahZJW3IX2ih5nk3AucvUHf6OAVIJmeUDygwjiiVqrhw.ttf", "ps": "SourceSerif4-Medium", "bytes": 194716, "sha256": "2e76f944e209d9af33d2420ec5b03db8676375aa73f55be489c6e5a8d0eabeff", "glyphs": 1035},
+    {"w": 500, "i": true, "url": "https://fonts.gstatic.com/s/sourceserif4/v15/vEF02_tTDB4M7-auWDN0ahZJW1ge6NmXpVAHV83Bfb_US2D2QYxoUKIkn98pdF9dCw.ttf", "ps": "SourceSerif4-MediumItalic", "bytes": 183716, "sha256": "bbf90c52aa521b430f378f9914ee2e2f6433fa74ff03e30aa2b24efcff55ed4f", "glyphs": 1031},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/sourceserif4/v15/vEFy2_tTDB4M7-auWDN0ahZJW3IX2ih5nk3AucvUHf6OAVIJmeUDygwjisltrhw.ttf", "ps": "SourceSerif4-SemiBold", "bytes": 194800, "sha256": "0b03b227d7edf5addbf0094b88c3aa1d66d9448b2b501ed686eb4818b691c247", "glyphs": 1035},
+    {"w": 600, "i": true, "url": "https://fonts.gstatic.com/s/sourceserif4/v15/vEF02_tTDB4M7-auWDN0ahZJW1ge6NmXpVAHV83Bfb_US2D2QYxoUKIkn98pmFhdCw.ttf", "ps": "SourceSerif4-SemiBoldItalic", "bytes": 183688, "sha256": "aebf26dd952d32e92c453df0ad8abaed06320ec56b2acfd3d58379392e64b1db", "glyphs": 1031},
+    {"w": 700, "i": false, "url": "https://fonts.gstatic.com/s/sourceserif4/v15/vEFy2_tTDB4M7-auWDN0ahZJW3IX2ih5nk3AucvUHf6OAVIJmeUDygwjivBtrhw.ttf", "ps": "SourceSerif4-Bold", "bytes": 194760, "sha256": "0efc0b44578e439999fc8654670925d7abc22d17b557588487acd673ff07c068", "glyphs": 1035},
+    {"w": 700, "i": true, "url": "https://fonts.gstatic.com/s/sourceserif4/v15/vEF02_tTDB4M7-auWDN0ahZJW1ge6NmXpVAHV83Bfb_US2D2QYxoUKIkn98poVhdCw.ttf", "ps": "SourceSerif4-BoldItalic", "bytes": 183648, "sha256": "c1ad73c368fd9ae22df53fbd75ee3b81d9900885a607491586fe182584b03a13", "glyphs": 1031},
+    {"w": 800, "i": false, "url": "https://fonts.gstatic.com/s/sourceserif4/v15/vEFy2_tTDB4M7-auWDN0ahZJW3IX2ih5nk3AucvUHf6OAVIJmeUDygwjipdtrhw.ttf", "ps": "SourceSerif4-ExtraBold", "bytes": 194796, "sha256": "1c0b765482e89566c10fa9ddf41278cf3d48617c66e5babc3d87433a60082995", "glyphs": 1035},
+    {"w": 800, "i": true, "url": "https://fonts.gstatic.com/s/sourceserif4/v15/vEF02_tTDB4M7-auWDN0ahZJW1ge6NmXpVAHV83Bfb_US2D2QYxoUKIkn98pxlhdCw.ttf", "ps": "SourceSerif4-ExtraBoldItalic", "bytes": 183760, "sha256": "e924460ae160d9c4bb4a464bb716945e4c5f6bf2cd6dc456e222e9fa9cc5e91a", "glyphs": 1031}
+   ]
+  },
+  {
+   "name": "Merriweather",
+   "category": "serif",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2024 The Merriweather Project Authors (https://github.com/EbenSorkin/Merriweather4) with Reserved Font Name \"Merriweather\".",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/merriweather",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/merriweather.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://fonts.gstatic.com/s/merriweather/v33/u-4D0qyriQwlOrhSvowK_l5UcA6zuSYEqOzpPe3HOZJ5eX1WtLaQwmYiScCmDxhtNOKl8yDrgCcqEw.ttf", "ps": "Merriweather-Light", "bytes": 585732, "sha256": "bbff895ad97ee6c29182a071ab3d25d15d2f1a3742442f156e8aff478a106207", "glyphs": 1603},
+    {"w": 300, "i": true, "url": "https://fonts.gstatic.com/s/merriweather/v33/u-4B0qyriQwlOrhSvowK_l5-eTxCVx0ZbwLvKH2Gk9hLmp0v5yA-xXPqCzLvPee1XYk_XSf-FmScUF3w.ttf", "ps": "Merriweather-LightItalic", "bytes": 595504, "sha256": "18404a12c396cb36978a9ed46073a4081252ac1923208671e7a999872a4adca5", "glyphs": 1607},
+    {"w": 400, "i": false, "url": "https://fonts.gstatic.com/s/merriweather/v33/u-4D0qyriQwlOrhSvowK_l5UcA6zuSYEqOzpPe3HOZJ5eX1WtLaQwmYiScCmDxhtNOKl8yDr3icqEw.ttf", "ps": "Merriweather-Regular", "bytes": 585976, "sha256": "e029d3b71e5bae3877c73f4f2b15af28db16593d49b0aed2a328d37ff7075846", "glyphs": 1603},
+    {"w": 400, "i": true, "url": "https://fonts.gstatic.com/s/merriweather/v33/u-4B0qyriQwlOrhSvowK_l5-eTxCVx0ZbwLvKH2Gk9hLmp0v5yA-xXPqCzLvPee1XYk_XSf-FmTCUF3w.ttf", "ps": "Merriweather-Italic", "bytes": 595652, "sha256": "afff81272b7653417bb6f8bef57add055b1f9fda36f27eba5f32b40752bd08da", "glyphs": 1607},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/merriweather/v33/u-4D0qyriQwlOrhSvowK_l5UcA6zuSYEqOzpPe3HOZJ5eX1WtLaQwmYiScCmDxhtNOKl8yDr7CcqEw.ttf", "ps": "Merriweather-Medium", "bytes": 586020, "sha256": "5ce8a7ccb9a180feff4a8f29a0b0a207a66d740adb67d9f3ebd3d96d8094579f", "glyphs": 1603},
+    {"w": 500, "i": true, "url": "https://fonts.gstatic.com/s/merriweather/v33/u-4B0qyriQwlOrhSvowK_l5-eTxCVx0ZbwLvKH2Gk9hLmp0v5yA-xXPqCzLvPee1XYk_XSf-FmTwUF3w.ttf", "ps": "Merriweather-MediumItalic", "bytes": 599524, "sha256": "0f67b21b07ae4b11c5493e8751effd38b12b9582b6ebdfa001b8d8443c0fe8cb", "glyphs": 1607},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/merriweather/v33/u-4D0qyriQwlOrhSvowK_l5UcA6zuSYEqOzpPe3HOZJ5eX1WtLaQwmYiScCmDxhtNOKl8yDrACAqEw.ttf", "ps": "Merriweather-SemiBold", "bytes": 586020, "sha256": "1c54f91b910454251c4c2b7bd4e472e1abf265fba7ca3c0ef2eee2f41324099e", "glyphs": 1603},
+    {"w": 600, "i": true, "url": "https://fonts.gstatic.com/s/merriweather/v33/u-4B0qyriQwlOrhSvowK_l5-eTxCVx0ZbwLvKH2Gk9hLmp0v5yA-xXPqCzLvPee1XYk_XSf-FmQcV13w.ttf", "ps": "Merriweather-SemiBoldItalic", "bytes": 595864, "sha256": "fa71baebdd20a7d0de2e5e445a5922530fe9e1d740efbe791f113b682d3cb093", "glyphs": 1607},
+    {"w": 700, "i": false, "url": "https://fonts.gstatic.com/s/merriweather/v33/u-4D0qyriQwlOrhSvowK_l5UcA6zuSYEqOzpPe3HOZJ5eX1WtLaQwmYiScCmDxhtNOKl8yDrOSAqEw.ttf", "ps": "Merriweather-Bold", "bytes": 586052, "sha256": "90b7db4460fcd1a5ca49575c2668a793f3cd6447664d312a068d690e1c01e6bc", "glyphs": 1603},
+    {"w": 700, "i": true, "url": "https://fonts.gstatic.com/s/merriweather/v33/u-4B0qyriQwlOrhSvowK_l5-eTxCVx0ZbwLvKH2Gk9hLmp0v5yA-xXPqCzLvPee1XYk_XSf-FmQlV13w.ttf", "ps": "Merriweather-BoldItalic", "bytes": 599500, "sha256": "e9864a6790bf712a04e20f3662b206a1535186ed3e877fd859dd5fb9682335df", "glyphs": 1607},
+    {"w": 800, "i": false, "url": "https://fonts.gstatic.com/s/merriweather/v33/u-4D0qyriQwlOrhSvowK_l5UcA6zuSYEqOzpPe3HOZJ5eX1WtLaQwmYiScCmDxhtNOKl8yDrXiAqEw.ttf", "ps": "Merriweather-ExtraBold", "bytes": 586084, "sha256": "3f5607991216456e2419e16a4735588fae0aaae659a76935690d5db5df0f9bf7", "glyphs": 1603},
+    {"w": 800, "i": true, "url": "https://fonts.gstatic.com/s/merriweather/v33/u-4B0qyriQwlOrhSvowK_l5-eTxCVx0ZbwLvKH2Gk9hLmp0v5yA-xXPqCzLvPee1XYk_XSf-FmRCV13w.ttf", "ps": "Merriweather-ExtraBoldItalic", "bytes": 599540, "sha256": "5f9281a30acdc5ed5b21a21971d077d3ca77c2dca2712fd3335b3544205a0168", "glyphs": 1607}
+   ]
+  },
+  {
+   "name": "Lora",
+   "category": "serif",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name \"Lora\".",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/lora",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/lora.ttf",
+   "faces": [
+    {"w": 400, "i": false, "url": "https://fonts.gstatic.com/s/lora/v37/0QI6MX1D_JOuGQbT0gvTJPa787weuyJG.ttf", "ps": "Lora-Regular", "bytes": 132188, "sha256": "1d37d1e34c77be80f0119754ad78df9aad30d5b1c78132a4cbdac0fe567f5d4f", "glyphs": 888},
+    {"w": 400, "i": true, "url": "https://fonts.gstatic.com/s/lora/v37/0QI8MX1D_JOuMw_hLdO6T2wV9KnW-MoFkqg.ttf", "ps": "Lora-Italic", "bytes": 137328, "sha256": "26243fda8cd938cc2734f46d20d7464822d89378c7f375e187e39f9ed3f20907", "glyphs": 882},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/lora/v37/0QI6MX1D_JOuGQbT0gvTJPa787wsuyJG.ttf", "ps": "Lora-Medium", "bytes": 132320, "sha256": "9bfe70fd1d70600c523d7ef66c8a024187270f115570d82baf97df7f05e6c2aa", "glyphs": 888},
+    {"w": 500, "i": true, "url": "https://fonts.gstatic.com/s/lora/v37/0QI8MX1D_JOuMw_hLdO6T2wV9KnW-PgFkqg.ttf", "ps": "Lora-MediumItalic", "bytes": 138288, "sha256": "648252b8a79d5f6974baed600eb8bad4646466a0733446706288ca528a4313cb", "glyphs": 882},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/lora/v37/0QI6MX1D_JOuGQbT0gvTJPa787zAvCJG.ttf", "ps": "Lora-SemiBold", "bytes": 132672, "sha256": "36120862013ba0d8059ee03b3f6155d6420cabbf0743ccf5542f22ef918c20a2", "glyphs": 889},
+    {"w": 600, "i": true, "url": "https://fonts.gstatic.com/s/lora/v37/0QI8MX1D_JOuMw_hLdO6T2wV9KnW-BQCkqg.ttf", "ps": "Lora-SemiBoldItalic", "bytes": 138428, "sha256": "cd5b4501440e73a403012b14e38b48628ef7a4b9545c79d3cfbd6a7ecd44833e", "glyphs": 882},
+    {"w": 700, "i": false, "url": "https://fonts.gstatic.com/s/lora/v37/0QI6MX1D_JOuGQbT0gvTJPa787z5vCJG.ttf", "ps": "Lora-Bold", "bytes": 132124, "sha256": "ac3145cd8846b6ab3522ac0579a4f5378271f6a93896cb800d27f301fa9f7758", "glyphs": 889},
+    {"w": 700, "i": true, "url": "https://fonts.gstatic.com/s/lora/v37/0QI8MX1D_JOuMw_hLdO6T2wV9KnW-C0Ckqg.ttf", "ps": "Lora-BoldItalic", "bytes": 138352, "sha256": "467b540c3c722fc6b1eb483cbf18db45bcb54ab3cdafe07ceb90a55dfb03f779", "glyphs": 883}
+   ]
+  },
+  {
+   "name": "Libre Baskerville",
+   "category": "serif",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2012 The Libre Baskerville Project Authors (https://github.com/impallari/Libre-Baskerville)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/librebaskerville",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/librebaskerville.ttf",
+   "faces": [
+    {"w": 400, "i": false, "url": "https://fonts.gstatic.com/s/librebaskerville/v24/kmKUZrc3Hgbbcjq75U4uslyuy4kn0olVQ-LglH6T17uj8Q4SCQ.ttf", "ps": "LibreBaskerville-Regular", "bytes": 106728, "sha256": "f5bc4341f15de5e877d8d95b6b14b33e9a3da1f8fef4ed0700ed407f096cffb6", "glyphs": 849},
+    {"w": 400, "i": true, "url": "https://fonts.gstatic.com/s/librebaskerville/v24/kmKWZrc3Hgbbcjq75U4uslyuy4kn0qNccR04_RUJeby2OU36SgNK.ttf", "ps": "LibreBaskerville-Italic", "bytes": 109748, "sha256": "b2149da8101de6ecbc0d5ea9616a0a0a45fbd01701f012a0ae9b0d0ed733c070", "glyphs": 849},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/librebaskerville/v24/kmKUZrc3Hgbbcjq75U4uslyuy4kn0olVQ-LglH6T17ujww4SCQ.ttf", "ps": "LibreBaskerville-Medium", "bytes": 106880, "sha256": "6c80b13c0dee742b2998ee5ea6dd24b1f59e7030333897f220837ed35a9d9552", "glyphs": 849},
+    {"w": 500, "i": true, "url": "https://fonts.gstatic.com/s/librebaskerville/v24/kmKWZrc3Hgbbcjq75U4uslyuy4kn0qNccR04_RUJeby2OU3ISgNK.ttf", "ps": "LibreBaskerville-MediumItalic", "bytes": 110080, "sha256": "7bfd3be2ff24a7b676c5374760c37915c59295f50f690cc23da0cc4fa8c27002", "glyphs": 849},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/librebaskerville/v24/kmKUZrc3Hgbbcjq75U4uslyuy4kn0olVQ-LglH6T17ujLwkSCQ.ttf", "ps": "LibreBaskerville-SemiBold", "bytes": 106848, "sha256": "78e5873cfaf12958a2aff8db4d0b7db482641a5aa17f05f8b9555e026cead62a", "glyphs": 849},
+    {"w": 600, "i": true, "url": "https://fonts.gstatic.com/s/librebaskerville/v24/kmKWZrc3Hgbbcjq75U4uslyuy4kn0qNccR04_RUJeby2OU0kTQNK.ttf", "ps": "LibreBaskerville-SemiBoldItalic", "bytes": 110180, "sha256": "c2dbb090c03c8cf6842356121031435f38d218412fb3eb8679183f4b561a3553", "glyphs": 849},
+    {"w": 700, "i": false, "url": "https://fonts.gstatic.com/s/librebaskerville/v24/kmKUZrc3Hgbbcjq75U4uslyuy4kn0olVQ-LglH6T17ujFgkSCQ.ttf", "ps": "LibreBaskerville-Bold", "bytes": 106752, "sha256": "8b008ffdae31b314657cb8e28d822da09893035d06bad9b1ab53ea762549cbd1", "glyphs": 849},
+    {"w": 700, "i": true, "url": "https://fonts.gstatic.com/s/librebaskerville/v24/kmKWZrc3Hgbbcjq75U4uslyuy4kn0qNccR04_RUJeby2OU0dTQNK.ttf", "ps": "LibreBaskerville-BoldItalic", "bytes": 110032, "sha256": "98ccff0ec50430e03ac0ec19c4e46bb15a90092bae861290f4464b39740228e8", "glyphs": 849}
+   ]
+  },
+  {
+   "name": "Liberation Mono",
+   "category": "mono",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright (c) 2012 Red Hat, Inc.",
+   "source": "https://github.com/liberationfonts/liberation-fonts",
+   "compatible": [
+    "Courier New",
+    "Courier"
+   ],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/liberationmono.ttf",
+   "faces": [
+    {"w": 400, "i": false, "asset": "assets/fonts/nova/LiberationMono-Regular.ttf", "ps": "LiberationMono", "bytes": 28956, "sha256": "4d6db4d77d7d68dc09cd7b2bdb917dbf7c010da25ecc96540541c362a7312a07", "glyphs": 413},
+    {"w": 400, "i": true, "asset": "assets/fonts/nova/LiberationMono-Italic.ttf", "ps": "LiberationMono-Italic", "bytes": 30656, "sha256": "15af6534042d8877803d45586a2c893c6ab7f1d97d4d8f757d7d2ffc62155fd4", "glyphs": 413},
+    {"w": 700, "i": false, "asset": "assets/fonts/nova/LiberationMono-Bold.ttf", "ps": "LiberationMono-Bold", "bytes": 29288, "sha256": "d043aa308f6ffc23928dde1aa2a960ecf7761b9fd4ab425a38fd7e926287be4c", "glyphs": 413},
+    {"w": 700, "i": true, "asset": "assets/fonts/nova/LiberationMono-BoldItalic.ttf", "ps": "LiberationMono-BoldItalic", "bytes": 30808, "sha256": "1d6cdb583ad57e2bc7a02fb346c22fdc16307695525fbdad272538548bd05d27", "glyphs": 413}
+   ]
+  },
+  {
+   "name": "Cousine",
+   "category": "mono",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2026 The Cousine Project Authors (https://github.com/googlefonts/cousine)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/cousine",
+   "compatible": [
+    "Courier New",
+    "Courier"
+   ],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/cousine.ttf",
+   "faces": [
+    {"w": 400, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/cousine/Cousine-Regular.ttf", "ps": "Cousine-Regular", "bytes": 296856, "sha256": "1da22250675fc4c42fcf3a9736c44bc0570516105331443b663fd5cfbd1412fe", "glyphs": 2396},
+    {"w": 400, "i": true, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/cousine/Cousine-Italic.ttf", "ps": "Cousine-Italic", "bytes": 306880, "sha256": "ea2a76ae3d0ece9cd59f0d30fdc08dd70e8f5f457beee5b0852a7b50c2286c7c", "glyphs": 2401},
+    {"w": 700, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/cousine/Cousine-Bold.ttf", "ps": "Cousine-Bold", "bytes": 298048, "sha256": "17c8a7245156d2253531c9e529474937b09d9f641c5ae7695c5e33f22822eef4", "glyphs": 2396},
+    {"w": 700, "i": true, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/cousine/Cousine-BoldItalic.ttf", "ps": "Cousine-BoldItalic", "bytes": 308292, "sha256": "848e858726fee0ae27b754e4cd6a2755209bf1428a8c91f747696d58c33906c3", "glyphs": 2401}
+   ]
+  },
+  {
+   "name": "Roboto Mono",
+   "category": "mono",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2015 The Roboto Mono Project Authors (https://github.com/googlefonts/robotomono)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/robotomono",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/robotomono.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://fonts.gstatic.com/s/robotomono/v31/L0xuDF4xlVMF-BfR8bXMIhJHg45mwgGEFl0_gPqPQw.ttf", "ps": "RobotoMono-Light", "bytes": 79708, "sha256": "31f0914235681d2ac4e2345b31850db9c84d47384a97a36f187aeb389c494b7e", "glyphs": 888},
+    {"w": 300, "i": true, "url": "https://fonts.gstatic.com/s/robotomono/v31/L0xoDF4xlVMF-BfR8bXMIjhOsXG-q2oeuFoqFrk5AOW9.ttf", "ps": "RobotoMono-LightItalic", "bytes": 85580, "sha256": "21ebf562cc49854aed05cc1ded4cfabc4579160c7ea88f6e01d9d9875d06dd30", "glyphs": 888},
+    {"w": 400, "i": false, "url": "https://fonts.gstatic.com/s/robotomono/v31/L0xuDF4xlVMF-BfR8bXMIhJHg45mwgGEFl0_3vqPQw.ttf", "ps": "RobotoMono-Regular", "bytes": 78948, "sha256": "329949c551e04130eeb43580e149a2d548090e71359d05d925329ae123fac5c9", "glyphs": 888},
+    {"w": 400, "i": true, "url": "https://fonts.gstatic.com/s/robotomono/v31/L0xoDF4xlVMF-BfR8bXMIjhOsXG-q2oeuFoqFrlnAOW9.ttf", "ps": "RobotoMono-Italic", "bytes": 85656, "sha256": "87fc6201da3a3aea956017c59a0638f16aca1d53f96b0690b307aa46d2db03cc", "glyphs": 888},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/robotomono/v31/L0xuDF4xlVMF-BfR8bXMIhJHg45mwgGEFl0_7PqPQw.ttf", "ps": "RobotoMono-Medium", "bytes": 78936, "sha256": "9c0842c2df23beb4b0e22d3152393127fb737d5315713776be66154f009d4266", "glyphs": 888},
+    {"w": 500, "i": true, "url": "https://fonts.gstatic.com/s/robotomono/v31/L0xoDF4xlVMF-BfR8bXMIjhOsXG-q2oeuFoqFrlVAOW9.ttf", "ps": "RobotoMono-MediumItalic", "bytes": 85736, "sha256": "e6b5e0f1ddb7a0ed5a3b98bdd8e9bac6f792dc81f4cccafcee003a1b4c91fae9", "glyphs": 888},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/robotomono/v31/L0xuDF4xlVMF-BfR8bXMIhJHg45mwgGEFl0_AP2PQw.ttf", "ps": "RobotoMono-SemiBold", "bytes": 79204, "sha256": "40e1778962cfbd95e667363c0aab56e60269465ea653c9bc31f0067c75b0083e", "glyphs": 888},
+    {"w": 600, "i": true, "url": "https://fonts.gstatic.com/s/robotomono/v31/L0xoDF4xlVMF-BfR8bXMIjhOsXG-q2oeuFoqFrm5B-W9.ttf", "ps": "RobotoMono-SemiBoldItalic", "bytes": 85776, "sha256": "7fc13adbe04cd65c95e391a710183318ce48bc85c8f6107ac109ba932e74f3c8", "glyphs": 888},
+    {"w": 700, "i": false, "url": "https://fonts.gstatic.com/s/robotomono/v31/L0xuDF4xlVMF-BfR8bXMIhJHg45mwgGEFl0_Of2PQw.ttf", "ps": "RobotoMono-Bold", "bytes": 79124, "sha256": "5231999c0ede4f61cc74b39415c35edcaf48d4d29d2e85ed1547ddbc8e531ab6", "glyphs": 888},
+    {"w": 700, "i": true, "url": "https://fonts.gstatic.com/s/robotomono/v31/L0xoDF4xlVMF-BfR8bXMIjhOsXG-q2oeuFoqFrmAB-W9.ttf", "ps": "RobotoMono-BoldItalic", "bytes": 85916, "sha256": "71d90c47fcfc02766911e433d9946c0a7b50655b982b557af2ae06731704a188", "glyphs": 888}
+   ]
+  },
+  {
+   "name": "Source Code Pro",
+   "category": "mono",
+   "licence": "OFL-1.1",
+   "copyright": "© 2010 - 2020 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name ‘Source’.",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/sourcecodepro",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/sourcecodepro.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://fonts.gstatic.com/s/sourcecodepro/v32/HI_diYsKILxRpg3hIP6sJ7fM7PqPMcMnZFqUwX28DJKQhM4.ttf", "ps": "SourceCodePro-Light", "bytes": 121216, "sha256": "671f276bcdf44fc358d82376a6e634550f398f994345f28468ba817cacf1b05f", "glyphs": 1439},
+    {"w": 300, "i": true, "url": "https://fonts.gstatic.com/s/sourcecodepro/v32/HI_jiYsKILxRpg3hIP6sJ7fM7PqlOPHYvDP_W9O7GQTTMo1rSQ.ttf", "ps": "SourceCodePro-LightItalic", "bytes": 101992, "sha256": "7bf892b22e20d83e294424800d7d7a04a50210721a8b994de8f588b2d56710d4", "glyphs": 1182},
+    {"w": 400, "i": false, "url": "https://fonts.gstatic.com/s/sourcecodepro/v32/HI_diYsKILxRpg3hIP6sJ7fM7PqPMcMnZFqUwX28DMyQhM4.ttf", "ps": "SourceCodePro-Regular", "bytes": 121080, "sha256": "66a11c481af5bdcdb91a72282bdb0b9bb5992208a72d89e1dd393e5e8255c7a2", "glyphs": 1439},
+    {"w": 400, "i": true, "url": "https://fonts.gstatic.com/s/sourcecodepro/v32/HI_jiYsKILxRpg3hIP6sJ7fM7PqlOPHYvDP_W9O7GQTTbI1rSQ.ttf", "ps": "SourceCodePro-Italic", "bytes": 101800, "sha256": "ccb7013cde3e3391663e4bb385dfd7019ff2f27486639e7604d905fea79664f6", "glyphs": 1182},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/sourcecodepro/v32/HI_diYsKILxRpg3hIP6sJ7fM7PqPMcMnZFqUwX28DP6QhM4.ttf", "ps": "SourceCodePro-Medium", "bytes": 120888, "sha256": "d04c6deeebebe706b13e82b0fc91d0becba43b492ec84e3763ce4724132f05ea", "glyphs": 1439},
+    {"w": 500, "i": true, "url": "https://fonts.gstatic.com/s/sourcecodepro/v32/HI_jiYsKILxRpg3hIP6sJ7fM7PqlOPHYvDP_W9O7GQTTXo1rSQ.ttf", "ps": "SourceCodePro-MediumItalic", "bytes": 101772, "sha256": "022e02c329861f85cd53ac0d8c1a7135c34de4b537f304b678142709d32d3bc5", "glyphs": 1182},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/sourcecodepro/v32/HI_diYsKILxRpg3hIP6sJ7fM7PqPMcMnZFqUwX28DBKXhM4.ttf", "ps": "SourceCodePro-SemiBold", "bytes": 120884, "sha256": "f4ab279cd712d3dd109a7359f4c10b74bb2ad12eac363bc008be64d03685a05c", "glyphs": 1439},
+    {"w": 600, "i": true, "url": "https://fonts.gstatic.com/s/sourcecodepro/v32/HI_jiYsKILxRpg3hIP6sJ7fM7PqlOPHYvDP_W9O7GQTTsoprSQ.ttf", "ps": "SourceCodePro-SemiBoldItalic", "bytes": 101764, "sha256": "2bed9b089903cbed364db198c2194c9e6a312133424633efdfd5b24ab4e04b44", "glyphs": 1182},
+    {"w": 700, "i": false, "url": "https://fonts.gstatic.com/s/sourcecodepro/v32/HI_diYsKILxRpg3hIP6sJ7fM7PqPMcMnZFqUwX28DCuXhM4.ttf", "ps": "SourceCodePro-Bold", "bytes": 120940, "sha256": "9caf5a028723b6bf7a23a8eff5da13aadbc44b7c18be4320a89fbd30b3f2df25", "glyphs": 1439},
+    {"w": 700, "i": true, "url": "https://fonts.gstatic.com/s/sourcecodepro/v32/HI_jiYsKILxRpg3hIP6sJ7fM7PqlOPHYvDP_W9O7GQTTi4prSQ.ttf", "ps": "SourceCodePro-BoldItalic", "bytes": 101756, "sha256": "d408b0017035dde7d849723c1c510ddfdf5f0c54a069cc02d35fc4853dd1635f", "glyphs": 1182},
+    {"w": 800, "i": false, "url": "https://fonts.gstatic.com/s/sourcecodepro/v32/HI_diYsKILxRpg3hIP6sJ7fM7PqPMcMnZFqUwX28DEyXhM4.ttf", "ps": "SourceCodePro-ExtraBold", "bytes": 120972, "sha256": "175f4135e98ce1751fe602d245127b762d5438a0ea0f2b0324ca10a0881d3687", "glyphs": 1439},
+    {"w": 800, "i": true, "url": "https://fonts.gstatic.com/s/sourcecodepro/v32/HI_jiYsKILxRpg3hIP6sJ7fM7PqlOPHYvDP_W9O7GQTT7IprSQ.ttf", "ps": "SourceCodePro-ExtraBoldItalic", "bytes": 101828, "sha256": "6c9d5ffc001ebaf1f2814441298dab214b9f5533eb5186cab4a7d82c348d8a77", "glyphs": 1182}
+   ]
+  },
+  {
+   "name": "Noto Sans Mono",
+   "category": "mono",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/notosansmono",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/notosansmono.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://fonts.gstatic.com/s/notosansmono/v37/BngrUXNETWXI6LwhGYvaxZikqZqK6fBq6kPvUce2oAZcdthSBUsYck4-_A1J49o.ttf", "ps": "NotoSansMono-Light", "bytes": 389692, "sha256": "d50362e8902f2b8519881698e019e8a171b5f649646536fb2fa45df216a6472d", "glyphs": 3748},
+    {"w": 400, "i": false, "url": "https://fonts.gstatic.com/s/notosansmono/v37/BngrUXNETWXI6LwhGYvaxZikqZqK6fBq6kPvUce2oAZcdthSBUsYck4-_FNJ49o.ttf", "ps": "NotoSansMono-Regular", "bytes": 388868, "sha256": "bc58118562112a4c876e2771199b0f35aae07000e5fe1f4ac6d03496900981f4", "glyphs": 3748},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/notosansmono/v37/BngrUXNETWXI6LwhGYvaxZikqZqK6fBq6kPvUce2oAZcdthSBUsYck4-_GFJ49o.ttf", "ps": "NotoSansMono-Medium", "bytes": 389272, "sha256": "be96ee99786a6fd3ba295b70621b81eed81c822066fa55fa7387d7fb4a1880ab", "glyphs": 3748},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/notosansmono/v37/BngrUXNETWXI6LwhGYvaxZikqZqK6fBq6kPvUce2oAZcdthSBUsYck4-_I1O49o.ttf", "ps": "NotoSansMono-SemiBold", "bytes": 389180, "sha256": "c39fc0783a4e06074f2522d7ead30fe0cb572e63a9cfca8822b313b91a1dfa89", "glyphs": 3748},
+    {"w": 700, "i": false, "url": "https://fonts.gstatic.com/s/notosansmono/v37/BngrUXNETWXI6LwhGYvaxZikqZqK6fBq6kPvUce2oAZcdthSBUsYck4-_LRO49o.ttf", "ps": "NotoSansMono-Bold", "bytes": 388576, "sha256": "120dec836c18233686683990401f3c0cd42003d505a8dd8db978eba4e6a69c5f", "glyphs": 3748},
+    {"w": 800, "i": false, "url": "https://fonts.gstatic.com/s/notosansmono/v37/BngrUXNETWXI6LwhGYvaxZikqZqK6fBq6kPvUce2oAZcdthSBUsYck4-_NNO49o.ttf", "ps": "NotoSansMono-ExtraBold", "bytes": 388888, "sha256": "aa57ac0c378359d0d0af8df9fc29140bb1fc828d4573a5ab7ea3d7e8b6c8c3e5", "glyphs": 3748}
+   ]
+  },
+  {
+   "name": "Noto Naskh Arabic",
+   "category": "arabic",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/notonaskharabic",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/notonaskharabic.ttf",
+   "faces": [
+    {"w": 400, "i": false, "asset": "assets/fonts/NotoNaskhArabic-Regular.ttf", "ps": "NotoNaskhArabic-Regular", "bytes": 247336, "sha256": "6f0a92031367b2f5a2078fe9d24f3433122b61a0bad57c423aad8f3c39aa2e6e", "glyphs": 1415},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/notonaskharabic/v44/RrQ5bpV-9Dd1b1OAGA6M9PkyDuVBePeKNaxcsss0Y7bwj85krA.ttf", "ps": "NotoNaskhArabic-Medium", "bytes": 197824, "sha256": "7a6a5f83db397a78da35d6d062bbf4f01dbd7c0c091be1e600adb7daa0310233", "glyphs": 1712},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/notonaskharabic/v44/RrQ5bpV-9Dd1b1OAGA6M9PkyDuVBePeKNaxcsss0Y7bwY8lkrA.ttf", "ps": "NotoNaskhArabic-SemiBold", "bytes": 197852, "sha256": "ac4fb133d2283ddfe4750bc86b8c70b7c74b7d1cc6077268196d11533fcec067", "glyphs": 1712},
+    {"w": 700, "i": false, "url": "https://fonts.gstatic.com/s/notonaskharabic/v44/RrQ5bpV-9Dd1b1OAGA6M9PkyDuVBePeKNaxcsss0Y7bwWslkrA.ttf", "ps": "NotoNaskhArabic-Bold", "bytes": 197532, "sha256": "76e7b3b17abc5068fda755d657d475863df2d48cee60dc21bd22efb11ecb2268", "glyphs": 1712}
+   ]
+  },
+  {
+   "name": "Noto Sans Arabic",
+   "category": "arabic",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/notosansarabic",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/notosansarabic.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://fonts.gstatic.com/s/notosansarabic/v33/nwpxtLGrOAZMl5nJ_wfgRg3DrWFZWsnVBJ_sS6tlqHHFlhQ5l3sQWIHPqzCflmyvuw.ttf", "ps": "NotoSansArabic-Light", "bytes": 192564, "sha256": "f5026a872caf96218c39f5f07a19b4be611520e1e96751c86deb8b7767a6f3ae", "glyphs": 1708},
+    {"w": 400, "i": false, "url": "https://fonts.gstatic.com/s/notosansarabic/v33/nwpxtLGrOAZMl5nJ_wfgRg3DrWFZWsnVBJ_sS6tlqHHFlhQ5l3sQWIHPqzCfyGyvuw.ttf", "ps": "NotoSansArabic-Regular", "bytes": 192144, "sha256": "146b2193f4aee343a8da5e2295255b04db547d74339a12be51763b3a0081868d", "glyphs": 1708},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/notosansarabic/v33/nwpxtLGrOAZMl5nJ_wfgRg3DrWFZWsnVBJ_sS6tlqHHFlhQ5l3sQWIHPqzCf-myvuw.ttf", "ps": "NotoSansArabic-Medium", "bytes": 192404, "sha256": "d7a418213a9c26385114c96a836da1483005baa3f508e94053ff0e060027232f", "glyphs": 1708},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/notosansarabic/v33/nwpxtLGrOAZMl5nJ_wfgRg3DrWFZWsnVBJ_sS6tlqHHFlhQ5l3sQWIHPqzCfFmuvuw.ttf", "ps": "NotoSansArabic-SemiBold", "bytes": 192452, "sha256": "f74ac4557632e30aece5cd6a2398f8f4738bf23eae46eab2328e8e390339010c", "glyphs": 1708},
+    {"w": 700, "i": false, "url": "https://fonts.gstatic.com/s/notosansarabic/v33/nwpxtLGrOAZMl5nJ_wfgRg3DrWFZWsnVBJ_sS6tlqHHFlhQ5l3sQWIHPqzCfL2uvuw.ttf", "ps": "NotoSansArabic-Bold", "bytes": 192348, "sha256": "195e8d8e1e723630e46c1d19fe7ec118a73e5825baa198737d6a96df8c4063b1", "glyphs": 1708},
+    {"w": 800, "i": false, "url": "https://fonts.gstatic.com/s/notosansarabic/v33/nwpxtLGrOAZMl5nJ_wfgRg3DrWFZWsnVBJ_sS6tlqHHFlhQ5l3sQWIHPqzCfSGuvuw.ttf", "ps": "NotoSansArabic-ExtraBold", "bytes": 192508, "sha256": "7d51610876edf5ef9564ee6c98b95bd5bddb4073a43299b7338360b577073bcf", "glyphs": 1708}
+   ]
+  },
+  {
+   "name": "Noto Kufi Arabic",
+   "category": "arabic",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2019-2022 Google LLC. All Rights Reserved.",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/notokufiarabic",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/notokufiarabic.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://fonts.gstatic.com/s/notokufiarabic/v27/CSRp4ydQnPyaDxEXLFF6LZVLKrodhu8t57o1kDc5Wh4x34bP.ttf", "ps": "NotoKufiArabic-Light", "bytes": 178964, "sha256": "693b126e82830f9541cbafe16d54367e42dfa53076af13e23da0da36fe4a08f5", "glyphs": 1704},
+    {"w": 400, "i": false, "url": "https://fonts.gstatic.com/s/notokufiarabic/v27/CSRp4ydQnPyaDxEXLFF6LZVLKrodhu8t57o1kDc5Wh5v34bP.ttf", "ps": "NotoKufiArabic-Regular", "bytes": 178472, "sha256": "40445bc7084e6fb2f402d45646174493883bb944d2e70132e578249e24e39e2e", "glyphs": 1704},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/notokufiarabic/v27/CSRp4ydQnPyaDxEXLFF6LZVLKrodhu8t57o1kDc5Wh5d34bP.ttf", "ps": "NotoKufiArabic-Medium", "bytes": 178752, "sha256": "359ea9af3fdf440d29e0432ccf6883e2572c17ee46147211d096bf73da968b1e", "glyphs": 1704},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/notokufiarabic/v27/CSRp4ydQnPyaDxEXLFF6LZVLKrodhu8t57o1kDc5Wh6x2IbP.ttf", "ps": "NotoKufiArabic-SemiBold", "bytes": 178760, "sha256": "14c29af737bc90bafdaa6c043868f5fc6c186f0b5e3482e93cf87ea6094eb0a1", "glyphs": 1704},
+    {"w": 700, "i": false, "url": "https://fonts.gstatic.com/s/notokufiarabic/v27/CSRp4ydQnPyaDxEXLFF6LZVLKrodhu8t57o1kDc5Wh6I2IbP.ttf", "ps": "NotoKufiArabic-Bold", "bytes": 178596, "sha256": "24b17f81d261dbc0192e3fbd000c6e51b4f36aedfbc3d8598a91992b842f861d", "glyphs": 1704},
+    {"w": 800, "i": false, "url": "https://fonts.gstatic.com/s/notokufiarabic/v27/CSRp4ydQnPyaDxEXLFF6LZVLKrodhu8t57o1kDc5Wh7v2IbP.ttf", "ps": "NotoKufiArabic-ExtraBold", "bytes": 178972, "sha256": "9b8309021e3ed2a2938b44ca375defb948d5c07b44fc6b8d64f71a3e2e0c704e", "glyphs": 1704}
+   ]
+  },
+  {
+   "name": "Amiri",
+   "category": "arabic",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri).",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/amiri",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/amiri.ttf",
+   "faces": [
+    {"w": 400, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/amiri/Amiri-Regular.ttf", "ps": "Amiri-Regular", "bytes": 431116, "sha256": "ab391c4147d054c48976e98322ad0eefe1427aa0e0502a12a4c75d80a70cfcd7", "glyphs": 6710},
+    {"w": 400, "i": true, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/amiri/Amiri-Italic.ttf", "ps": "Amiri-Italic", "bytes": 428532, "sha256": "770e4da44d0459c0ddd6484483d475b95f2d088dd27ce472427624081eb68c70", "glyphs": 6705},
+    {"w": 700, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/amiri/Amiri-Bold.ttf", "ps": "Amiri-Bold", "bytes": 413480, "sha256": "cfccb794268e7d573d857e6d6a67f89cf8a053e8ffd85dfa0c8ec1bb36fc4827", "glyphs": 6551},
+    {"w": 700, "i": true, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/amiri/Amiri-BoldItalic.ttf", "ps": "Amiri-BoldItalic", "bytes": 409692, "sha256": "241300e2dcb2c541ac3617872960d99683d261e4f526dc4691d0727e7bef130b", "glyphs": 6555}
+   ]
+  },
+  {
+   "name": "Cairo",
+   "category": "arabic",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2009 The Cairo Project Authors (https://github.com/Gue3bara/Cairo)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/cairo",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/cairo.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://fonts.gstatic.com/s/cairo/v31/SLXgc1nY6HkvangtZmpQdkhzfH5lkSs2SgRjCAGMQ1z0hL4-W1Q.ttf", "ps": "Cairo-Light", "bytes": 89832, "sha256": "efb4c0ec37aca0cceb91c8fe10df2798d8a1a6a60581ea760f4a59550496bdcb", "glyphs": 817},
+    {"w": 400, "i": false, "url": "https://fonts.gstatic.com/s/cairo/v31/SLXgc1nY6HkvangtZmpQdkhzfH5lkSs2SgRjCAGMQ1z0hOA-W1Q.ttf", "ps": "Cairo-Regular", "bytes": 91500, "sha256": "7ecb9b6a465072bce7b0e2a6d2d0355add8151fa9f8f342b516b57b26a2914c6", "glyphs": 822},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/cairo/v31/SLXgc1nY6HkvangtZmpQdkhzfH5lkSs2SgRjCAGMQ1z0hNI-W1Q.ttf", "ps": "Cairo-Medium", "bytes": 91676, "sha256": "361766f154ae7cab731b8aef8ee4470b64d7c8d1a4c9ad25b91a85b7bd2f1a1d", "glyphs": 822},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/cairo/v31/SLXgc1nY6HkvangtZmpQdkhzfH5lkSs2SgRjCAGMQ1z0hD45W1Q.ttf", "ps": "Cairo-SemiBold", "bytes": 91724, "sha256": "ed4acaa1f0bc99766193cb9536d166daa74aa09ea412e9ce7448ffdf75a997da", "glyphs": 822},
+    {"w": 700, "i": false, "url": "https://fonts.gstatic.com/s/cairo/v31/SLXgc1nY6HkvangtZmpQdkhzfH5lkSs2SgRjCAGMQ1z0hAc5W1Q.ttf", "ps": "Cairo-Bold", "bytes": 91664, "sha256": "cad8564334938a5867e2b8200e9b882067811bc09e26314f2d3aa95ccfe54015", "glyphs": 822},
+    {"w": 800, "i": false, "url": "https://fonts.gstatic.com/s/cairo/v31/SLXgc1nY6HkvangtZmpQdkhzfH5lkSs2SgRjCAGMQ1z0hGA5W1Q.ttf", "ps": "Cairo-ExtraBold", "bytes": 91748, "sha256": "accb750bc74f1b44d0f915868596740eac91bfb98f2fde93253185a7e80cd24d", "glyphs": 822}
+   ]
+  },
+  {
+   "name": "Tajawal",
+   "category": "arabic",
+   "licence": "OFL-1.1",
+   "copyright": "(c) 2017 by Boutros International. All rights reserved.",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/tajawal",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/tajawal.ttf",
+   "faces": [
+    {"w": 300, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/tajawal/Tajawal-Light.ttf", "ps": "Tajawal-Light", "bytes": 61864, "sha256": "ab26ed3e0c5af2c71b469b5780decff8088d290ab91aa29b07321580136e813a", "glyphs": 473},
+    {"w": 400, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/tajawal/Tajawal-Regular.ttf", "ps": "Tajawal-Regular", "bytes": 60364, "sha256": "6882892da3e03527d5db2bbab3b48bde6ef2e878a43f522d1a4eebda90010a19", "glyphs": 465},
+    {"w": 500, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/tajawal/Tajawal-Medium.ttf", "ps": "Tajawal-Medium", "bytes": 62280, "sha256": "1ff8bd943a261c9dd7906bdb1993cab87b6d925a7fb5f848cdb51ed301531090", "glyphs": 474},
+    {"w": 700, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/tajawal/Tajawal-Bold.ttf", "ps": "Tajawal-Bold", "bytes": 59988, "sha256": "0342ab6b74b6bd1b4b5bf7beda45a9734a2b3147a31e8a3a45b6a3417a52d9d7", "glyphs": 474},
+    {"w": 800, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/tajawal/Tajawal-ExtraBold.ttf", "ps": "Tajawal-ExtraBold", "bytes": 59648, "sha256": "3d1298b747c22579f9e1bdeb0d4165064cb17f7e66145e2f43f9deb12ad7a2cf", "glyphs": 465}
+   ]
+  },
+  {
+   "name": "Playfair Display",
+   "category": "display",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name \"Playfair Display\".",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/playfairdisplay",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/playfairdisplay.ttf",
+   "faces": [
+    {"w": 400, "i": false, "url": "https://fonts.gstatic.com/s/playfairdisplay/v40/nuFvD-vYSZviVYUb_rj3ij__anPXJzDwcbmjWBN2PKdFvUDQ.ttf", "ps": "PlayfairDisplay-Regular", "bytes": 123240, "sha256": "1609a54fa3ad1abc8d0037132f73700333241ea0b65672079998e352f151dea7", "glyphs": 756},
+    {"w": 400, "i": true, "url": "https://fonts.gstatic.com/s/playfairdisplay/v40/nuFRD-vYSZviVYUb_rj3ij__anPXDTnCjmHKM4nYO7KN_qiTbtY.ttf", "ps": "PlayfairDisplay-Italic", "bytes": 110816, "sha256": "6021680663c58b344d8404c289c755aadc662a02189ffe4f5ca79378f9e97840", "glyphs": 749},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/playfairdisplay/v40/nuFvD-vYSZviVYUb_rj3ij__anPXJzDwcbmjWBN2PKd3vUDQ.ttf", "ps": "PlayfairDisplay-Medium", "bytes": 123608, "sha256": "b60ffb0ee2b4e09d71d67ff3ea16d6a23cf2e0cf637c5f4e36fff2e3b1465252", "glyphs": 756},
+    {"w": 500, "i": true, "url": "https://fonts.gstatic.com/s/playfairdisplay/v40/nuFRD-vYSZviVYUb_rj3ij__anPXDTnCjmHKM4nYO7KN_pqTbtY.ttf", "ps": "PlayfairDisplay-MediumItalic", "bytes": 111168, "sha256": "ef1515fa19156794b36e5f362c677f78837c38ccdd6fa1fa76d1dd918ea7abbe", "glyphs": 749},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/playfairdisplay/v40/nuFvD-vYSZviVYUb_rj3ij__anPXJzDwcbmjWBN2PKebukDQ.ttf", "ps": "PlayfairDisplay-SemiBold", "bytes": 123672, "sha256": "8ab6a1db2d7caeb46c742371da500d0f3de1dc6ec6bea2aef0106f678d7a1f8d", "glyphs": 756},
+    {"w": 600, "i": true, "url": "https://fonts.gstatic.com/s/playfairdisplay/v40/nuFRD-vYSZviVYUb_rj3ij__anPXDTnCjmHKM4nYO7KN_naUbtY.ttf", "ps": "PlayfairDisplay-SemiBoldItalic", "bytes": 111208, "sha256": "5b667e91b59a4e1d7985eb9933be7f03ad46e1ea6380b8e729ff6f136ef2ab42", "glyphs": 749},
+    {"w": 700, "i": false, "url": "https://fonts.gstatic.com/s/playfairdisplay/v40/nuFvD-vYSZviVYUb_rj3ij__anPXJzDwcbmjWBN2PKeiukDQ.ttf", "ps": "PlayfairDisplay-Bold", "bytes": 123536, "sha256": "adefc53e7b3d483f1fa5e85edd82b7689ca79db25a1f6786bd7949cdcfeec601", "glyphs": 756},
+    {"w": 700, "i": true, "url": "https://fonts.gstatic.com/s/playfairdisplay/v40/nuFRD-vYSZviVYUb_rj3ij__anPXDTnCjmHKM4nYO7KN_k-UbtY.ttf", "ps": "PlayfairDisplay-BoldItalic", "bytes": 111128, "sha256": "954e20ee10ae685d0a5a6e6ee380165ea9c8eb329c0e22a58739496714f66991", "glyphs": 749},
+    {"w": 800, "i": false, "url": "https://fonts.gstatic.com/s/playfairdisplay/v40/nuFvD-vYSZviVYUb_rj3ij__anPXJzDwcbmjWBN2PKfFukDQ.ttf", "ps": "PlayfairDisplay-ExtraBold", "bytes": 123608, "sha256": "71a599c413e0126bb042a4b757adaf801fa8b67cdbbcc9cb42da427d7c3c5533", "glyphs": 756},
+    {"w": 800, "i": true, "url": "https://fonts.gstatic.com/s/playfairdisplay/v40/nuFRD-vYSZviVYUb_rj3ij__anPXDTnCjmHKM4nYO7KN_iiUbtY.ttf", "ps": "PlayfairDisplay-ExtraBoldItalic", "bytes": 111116, "sha256": "a466e5d1f7c0e282d047f4d168f788986f49ba01281c6278162745ec2e124388", "glyphs": 749}
+   ]
+  },
+  {
+   "name": "Caveat",
+   "category": "handwriting",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/caveat",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/caveat.ttf",
+   "faces": [
+    {"w": 400, "i": false, "url": "https://fonts.gstatic.com/s/caveat/v23/WnznHAc5bAfYB2QRah7pcpNvOx-pjfJ9SII.ttf", "ps": "Caveat-Regular", "bytes": 251024, "sha256": "012f33f9814bf9614973983335c3a375fe267c094e7c09a02a276cd1dcd4180a", "glyphs": 993},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/caveat/v23/WnznHAc5bAfYB2QRah7pcpNvOx-pjcB9SII.ttf", "ps": "Caveat-Medium", "bytes": 251752, "sha256": "7062df7fee2e131cf42c6175f12078e14b6b880df7b301299abdc4a92e4674fb", "glyphs": 993},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/caveat/v23/WnznHAc5bAfYB2QRah7pcpNvOx-pjSx6SII.ttf", "ps": "Caveat-SemiBold", "bytes": 251816, "sha256": "e5be0a7ef2eb97414937cb70d079c8c9fb2e472cf74eab5b8fe9dfa2f6fb2704", "glyphs": 993},
+    {"w": 700, "i": false, "url": "https://fonts.gstatic.com/s/caveat/v23/WnznHAc5bAfYB2QRah7pcpNvOx-pjRV6SII.ttf", "ps": "Caveat-Bold", "bytes": 251256, "sha256": "f4365d9874c1b64026aca48786cf835a5decf2c740c06de04dbb05ce8c93ff37", "glyphs": 993}
+   ]
+  },
+  {
+   "name": "Dancing Script",
+   "category": "handwriting",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2016 The Dancing Script Project Authors (https://github.com/googlefonts/DancingScript), with Reserved Font Name 'Dancing Script'.",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/dancingscript",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/dancingscript.ttf",
+   "faces": [
+    {"w": 400, "i": false, "url": "https://fonts.gstatic.com/s/dancingscript/v29/If2cXTr6YS-zF4S-kcSWSVi_sxjsohD9F50Ruu7BMSoHTQ.ttf", "ps": "DancingScript-Regular", "bytes": 76340, "sha256": "cbf45d12702db573b174863d83fc137f29ac270240f289aa41942b36032d5201", "glyphs": 596},
+    {"w": 500, "i": false, "url": "https://fonts.gstatic.com/s/dancingscript/v29/If2cXTr6YS-zF4S-kcSWSVi_sxjsohD9F50Ruu7BAyoHTQ.ttf", "ps": "DancingScript-Medium", "bytes": 76672, "sha256": "7e16dc0c53665907f8b4c685bb75a8aaa0b1509445ce3de0a967846a37b1e7c1", "glyphs": 596},
+    {"w": 600, "i": false, "url": "https://fonts.gstatic.com/s/dancingscript/v29/If2cXTr6YS-zF4S-kcSWSVi_sxjsohD9F50Ruu7B7y0HTQ.ttf", "ps": "DancingScript-SemiBold", "bytes": 76664, "sha256": "6f4ac953d32c1874437a8f7927fc0f938ead352ae5b7e1074cb85240f9667c7d", "glyphs": 596},
+    {"w": 700, "i": false, "url": "https://fonts.gstatic.com/s/dancingscript/v29/If2cXTr6YS-zF4S-kcSWSVi_sxjsohD9F50Ruu7B1i0HTQ.ttf", "ps": "DancingScript-Bold", "bytes": 76596, "sha256": "d2b3a6ce8d91be38a76aa1a1696a9e184140ac5fb5c3aa6a1b8f03dabd9560ee", "glyphs": 596}
+   ]
+  },
+  {
+   "name": "Pacifico",
+   "category": "handwriting",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/pacifico",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/pacifico.ttf",
+   "faces": [
+    {"w": 400, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/pacifico/Pacifico-Regular.ttf", "ps": "Pacifico-Regular", "bytes": 329380, "sha256": "5b6c0d5334a7bf77dea52b975c5a0c408878c0f7115ed5b6fb151f634b7bf701", "glyphs": 1533}
+   ]
+  },
+  {
+   "name": "Great Vibes",
+   "category": "handwriting",
+   "licence": "OFL-1.1",
+   "copyright": "Copyright 2010 The Great Vibes Pro Project Authors (https://github.com/googlefonts/great-vibes)",
+   "source": "https://github.com/google/fonts/tree/51303ca9e8ac/ofl/greatvibes",
+   "compatible": [],
+   "similar": [],
+   "preview": "assets/fonts/library/previews/greatvibes.ttf",
+   "faces": [
+    {"w": 400, "i": false, "url": "https://raw.githubusercontent.com/google/fonts/51303ca9e8ac9dcea7b12d307ba568fd0e6fcfca/ofl/greatvibes/GreatVibes-Regular.ttf", "ps": "GreatVibes-Regular", "bytes": 457588, "sha256": "8d509802186f1b51572531ecf313e8098f9a5bfdfaca93f0c9b34467f9982d15", "glyphs": 2025}
+   ]
+  }
+ ]
+}

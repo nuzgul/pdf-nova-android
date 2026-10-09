@@ -93,6 +93,9 @@ flutter:
     - assets/fonts/hf/Lato-Italic.ttf # unmodified (OFL Reserved Font Name "Lato"); editor / Office->PDF italics
     - assets/fonts/hf/Lato-BoldItalic.ttf
     - assets/fonts/nova/ # editor / Office->PDF font registry (tool/fonts/build_fonts.py); licences in nova/LICENSES.txt
+    - assets/fonts/library_manifest.json # Add Text font library (tool/fonts/build_library.py): bundled + pinned downloadable faces
+    - assets/fonts/library/LICENSES.txt
+    - assets/fonts/library/previews/ # picker previews: few-glyph renamed subsets, loaded lazily
     - assets/fonts/OpenDyslexic-OFL.txt
   fonts:
     - family: Inter
