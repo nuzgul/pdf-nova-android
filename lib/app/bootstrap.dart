@@ -34,7 +34,7 @@ Future<void> bootstrap() async {
   LicenseRegistry.addLicense(() async* {
     final ofl = await rootBundle.loadString('assets/fonts/Inter-OFL.txt');
     yield LicenseEntryWithLineBreaks(const ['Inter (font)'], ofl);
-    yield LicenseEntryWithLineBreaks(const ['Noto Naskh Arabic (font)'], 'Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)\n\n$ofl');
+    yield LicenseEntryWithLineBreaks(const ['Noto Naskh Arabic, Noto Sans Arabic (fonts)'], 'Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)\n\n$ofl');
     yield LicenseEntryWithLineBreaks(const ['Arimo, Gelasio, Open Sans, Lato, Montserrat, Roboto (fonts)'], await rootBundle.loadString('assets/fonts/hf/LICENSES.txt'));
     yield LicenseEntryWithLineBreaks(const [
       'Liberation Sans, Liberation Serif, Liberation Mono, Carlito, Caladea, Gelasio, Roboto, Open Sans, Montserrat, Lato, Inter (fonts)',

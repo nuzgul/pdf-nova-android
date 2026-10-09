@@ -319,6 +319,8 @@ void main() {
       expect(arRuns.map((r) => r.box.left).reduce((a, b) => a < b ? a : b), _near(70.85 + 3, 4));
       expect(arRuns.map((r) => r.box.right).reduce((a, b) => a > b ? a : b), lessThan(p1.width - 70.85 - 60), reason: 'left-aligned, clear of the right margin');
       expect(ar.size, _near(11, .3), reason: 'complex-script size, as in Word');
+      final arWidth = arRuns.map((r) => r.box.right).reduce((a, b) => a > b ? a : b) - arRuns.map((r) => r.box.left).reduce((a, b) => a < b ? a : b);
+      expect(arWidth, _near(307.6, 10), reason: "Word's Arial Arabic line is 307.6 pt wide (Noto Naskh set it ~337 pt)");
       // The embedded LTR word keeps one space on each side (Word: 3.96 / 3.69 pt), not glued to one neighbour.
       final pdfWord = p1.runs.firstWhere((r) => r.text.trim() == 'PDF' && (r.box.center.dy - ar.box.center.dy).abs() < 4);
       final leftGap = pdfWord.box.left - arRuns.where((r) => r.box.right <= pdfWord.box.left + .5).map((r) => r.box.right).reduce((a, b) => a > b ? a : b);
@@ -502,6 +504,7 @@ void main() {
       final ar = s1.runs.firstWhere((r) => RegExp(r'[؀-ۿ]').hasMatch(r.text));
       expect(ar.box.right, _near(60 + 600 - 7.2, 5), reason: 'right-aligned Arabic');
       expect(ar.size, _near(24, .5));
+      expect(ar.box.width, _near(212.7, 6), reason: "PowerPoint's Arial Arabic title is 212.7 pt wide (Noto Naskh set it ~229 pt)");
       final s2 = pages[1];
       expect(s2.pixel(10, 10), _rgb(0xFFDEEAF6));
       final thanks = s2.run('Thank you');

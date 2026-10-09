@@ -1,6 +1,6 @@
 // Font resolution for Office → PDF: a document font name (Arial, Calibri, Georgia, "+mn-lt" …) → a bundled TTF face
 // from the registry (lib/core/fonts/bundled_fonts.dart) with real Bold / Italic / BoldItalic faces (never a Type1
-// Helvetica-Oblique), Noto Naskh Arabic for RTL scripts and Liberation Sans as the symbol fallback.
+// Helvetica-Oblique), Noto Sans Arabic ExtraCondensed for RTL scripts and Liberation Sans as the symbol fallback.
 // [loadOfficeFontPack] runs on the UI isolate (asset bundle); [OfficeFontSet] is built from the pack inside the render
 // isolate and owns the package:pdf font objects of one document plus their line metrics.
 import 'dart:typed_data';
@@ -11,7 +11,7 @@ import 'package:pdf/pdf.dart';
 import '../fonts/bundled_fonts.dart';
 import 'office_layout.dart';
 
-const officeArabicAsset = 'assets/fonts/NotoNaskhArabic-Regular.ttf';
+const officeArabicAsset = 'assets/fonts/NotoSansArabic-ExtraCondensed.ttf';
 const officeDefaultFamily = 'Calibri';
 const officeSymbolFamily = 'Liberation Sans'; // widest symbol coverage of the bundle (bullets, arrows, box drawing)
 
@@ -143,7 +143,10 @@ class OfficeFontSet {
   /// else [f]'s (fallback pieces: Arabic, symbols).
   FontLineMetrics lineMetrics(String? family, PdfTtfFont f, {bool bold = false, bool italic = false}) {
     final own = officeLineMetrics[(family ?? officeDefaultFamily).trim().toLowerCase()];
-    return own != null && identical(f, font(family, bold: bold, italic: italic)) ? own : metricsOf(f);
+    final base = font(family, bold: bold, italic: italic);
+    // Arabic pieces take the pitch of the document's font (Word sets Arabic in Arial's line height), not the Arabic face's own.
+    if (identical(f, arabic)) return own ?? metricsOf(base);
+    return own != null && identical(f, base) ? own : metricsOf(f);
   }
 
   /// The asset a run is set in: the Arabic face for RTL text, else its resolved family face.
