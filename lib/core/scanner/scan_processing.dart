@@ -7,16 +7,20 @@ import 'dart:typed_data';
 import 'package:image/image.dart' as img;
 
 import 'edge_detect.dart';
+import 'scan_profile.dart';
 
-/// Six distinct targets (round 8 #27; scan_colour_test measures each against the printed page):
-/// original: the photo as taken, warped only · enhanced ("Auto"): faithful: light evened out, paper white, black
-/// ink black again, colours at the page's own saturation and depth · document ("magic colour"): text first: paper
-/// pure white, neutral ink darker (gamma), colours kept with a light boost, pastel fills kept · color: colour
-/// first: paper white, vivid colours (1.3× saturation, more contrast), text stays neutral · grayscale: luminance
-/// only, levels stretched · bw: adaptive threshold. Every mode but original runs the illumination stage
-/// ([_flatten]); [ScanEdit.cleanup] sets its strength. Text sharpening ([_sharpenText]) is on by default for every
-/// mode but original and bw.
-enum ScanFilter { original, enhanced, document, color, grayscale, bw }
+/// The processing profiles (round 11 #24; scan_colour_test and scanner_planar_test measure them):
+/// original: the photo as taken, warped only · enhanced = AUTO: the profile [classifyScan] picks on the warped page
+/// ([effectiveFilter]: paper → document, colour document → color, coloured object → object) · document (PAPER,
+/// "magic colour"): text first: shadows out, paper pure white, neutral ink darker (gamma), colours kept with a light
+/// boost, pastel fills kept · color (COLOR DOCUMENT): shadows out, paper white, black ink black again, colours at the
+/// page's own saturation and depth · object (COLORED PLANAR OBJECT): geometry, realistic white balance and exposure,
+/// mild local contrast, nothing whitened or desaturated ([_objectTone]) · grayscale: luminance only, levels stretched
+/// · bw: adaptive threshold. Document, color, grayscale and bw run the illumination stage ([_flatten]);
+/// [ScanEdit.cleanup] sets its strength. Text sharpening ([_sharpenText]) is on by default for every mode but
+/// original and bw (object: a light touch). (Round 11: color used to be "vivid" 1.3× saturation; it is the colour-
+/// document profile now, the old faithful Auto look.)
+enum ScanFilter { original, enhanced, document, color, grayscale, bw, object }
 
 /// Everything needed to (re)produce a processed page from its original photo. Plain data → isolate-safe.
 class ScanEdit {
@@ -218,19 +222,23 @@ PreparedPhoto _prepare(Uint8List bytes, DetectOptions options, Quad? hint, doubl
   // Detection on a small copy (the detector is tuned for a few hundred pixels), refinement at working size.
   final small = work.width >= work.height ? shrinkAverage(work, width: 560) : shrinkAverage(work, height: 560);
   final gray = _luma(small);
-  final chroma = small.numChannels >= 3 && !small.hasPalette && small.format == img.Format.uint8 ? chromaFromRgb(small.getBytes(order: img.ChannelOrder.rgb), small.width, small.height) : null;
-  final result = detectCandidates(gray, small.width, small.height, options: options, hint: mapped, hintConfidence: hintConfidence, chroma: chroma);
+  final rgbSmall = small.numChannels >= 3 && !small.hasPalette && small.format == img.Format.uint8 ? small.getBytes(order: img.ChannelOrder.rgb) : null;
+  final chroma = rgbSmall == null ? null : chromaFromRgb(rgbSmall, small.width, small.height);
+  final chroma2 = rgbSmall == null ? null : chroma2FromRgb(rgbSmall, small.width, small.height);
+  final result = detectCandidates(gray, small.width, small.height, options: options, hint: mapped, hintConfidence: hintConfidence, chroma: chroma, chroma2: chroma2);
   final found = result.best;
   lap('detect');
   final tDetect = sw.elapsedMilliseconds - tDecode;
-  final workChroma = found != null && work.numChannels >= 3 && !work.hasPalette && work.format == img.Format.uint8
-      ? chromaFromRgb(work.getBytes(order: img.ChannelOrder.rgb), work.width, work.height)
-      : null;
-  final outline = found == null ? null : refineOutline(_luma(work), work.width, work.height, Quad.ordered(found.quad.points), options: options, chroma: workChroma);
+  final workRgb = found != null && work.numChannels >= 3 && !work.hasPalette && work.format == img.Format.uint8 ? work.getBytes(order: img.ChannelOrder.rgb) : null;
+  final workChroma = workRgb == null ? null : chromaFromRgb(workRgb, work.width, work.height);
+  final workChroma2 = workRgb == null ? null : chroma2FromRgb(workRgb, work.width, work.height);
+  final outline = found == null
+      ? null
+      : refineOutline(_luma(work), work.width, work.height, Quad.ordered(found.quad.points), options: options, chroma: workChroma, chroma2: workChroma2);
   final refined = outline == null ? null : found!.withOutline(outline.quad, outline.bend);
   final tRefine = sw.elapsedMilliseconds - tDecode - tDetect;
   lap('refine');
-  if (debugDir != null) _writeDetectionDebug(debugDir, small, gray, chroma, result, found, mapped);
+  if (debugDir != null) _writeDetectionDebug(debugDir, small, gray, chroma, chroma2, result, found, mapped);
   String px(Quad? q) => q == null ? '-' : q.points.map((p) => '(${(p.x * (upright.width - 1)).round()},${(p.y * (upright.height - 1)).round()})').join(' ');
   final log =
       'photo ${raw.width}×${raw.height} exif $exif → upright ${upright.width}×${upright.height}, work ${work.width}×${work.height}, detect ${small.width}×${small.height}\n'
@@ -247,11 +255,11 @@ PreparedPhoto _prepare(Uint8List bytes, DetectOptions options, Quad? hint, doubl
 
 /// 03_segmentation.png (flattened luma | edges | paperness | Otsu, side by side) and 04_detected_quad.png (the
 /// top-3 candidates red/orange/yellow, the chosen one green, the live hint blue) on the detection-size copy.
-void _writeDetectionDebug(String dir, img.Image small, Uint8List gray, Uint8List? chroma, DetectResult result, Detection? found, Quad? hint) {
+void _writeDetectionDebug(String dir, img.Image small, Uint8List gray, Uint8List? chroma, Uint8List? chroma2, DetectResult result, Detection? found, Quad? hint) {
   try {
     Directory(dir).createSync(recursive: true);
     final w = small.width, h = small.height;
-    final maps = detectionMaps(gray, w, h, chroma: chroma);
+    final maps = detectionMaps(gray, w, h, chroma: chroma, chroma2: chroma2);
     final seg = img.Image(width: w * 4, height: h, numChannels: 3);
     for (var y = 0; y < h; y++) {
       for (var x = 0; x < w; x++) {
@@ -412,25 +420,53 @@ class _Laps {
   }
 }
 
-/// Illumination → filter → text sharpening → brightness / contrast on a warped page ([warpPage]), in place.
+/// The filter [finishPage] really applies: AUTO ([ScanFilter.enhanced]) becomes the profile [autoProfile] picks on
+/// the warped page — paper → Document, colour document → Color, coloured planar object → Object; every other filter
+/// is itself.
+ScanFilter effectiveFilter(img.Image warped, ScanFilter f) => f != ScanFilter.enhanced
+    ? f
+    : switch (autoProfile(warped)) {
+        ScanProfile.paper => ScanFilter.document,
+        ScanProfile.colorDocument => ScanFilter.color,
+        ScanProfile.object => ScanFilter.object,
+      };
+
+/// [classifyScan] on a 128-px area-averaged copy of the warped page: the 1200-px review preview and the full-size
+/// export classify (nearly) the same pixels, so they pick the same profile.
+// ponytail: stateless; a page right at a class boundary could still flip between preview and export. Store the
+// resolved profile in ScanEdit if that is ever seen.
+ScanProfile autoProfile(img.Image warped) => classifyScan(_thumb(warped)).profile;
+
+img.Image _thumb(img.Image im) {
+  final long = math.max(im.width, im.height);
+  if (long <= 128) return im;
+  return im.width >= im.height ? shrinkAverage(im, width: 128) : shrinkAverage(im, height: 128);
+}
+
+/// Illumination → filter → text sharpening → brightness / contrast on a warped page ([warpPage]), in place. AUTO is
+/// resolved first ([effectiveFilter]); the Object profile skips the illumination stage (it estimates paper).
 img.Image finishPage(img.Image im, ScanEdit e, {Map<String, int>? timings}) {
   final lap = _Laps(timings);
-  final noise = e.filter == ScanFilter.original ? null : _flatten(im, local: e.cleanup);
+  final filter = effectiveFilter(im, e.filter);
+  lap('classify');
+  final noise = filter == ScanFilter.original || filter == ScanFilter.object ? null : _flatten(im, local: e.cleanup);
   lap('cleanup');
   var amount = 0.0; // text sharpening
-  switch (e.filter) {
+  switch (filter) {
     case ScanFilter.original:
       break;
-    case ScanFilter.enhanced:
-      // Faithful: half the measured black lift is removed (the rest may be the ink's own grey).
+    case ScanFilter.enhanced: // resolved by effectiveFilter
+    case ScanFilter.color:
+      // Colour document, faithful: half the measured black lift is removed (the rest may be the ink's own grey).
       _tone(im, black: _blackPoint(im) ~/ 2);
       amount = .6;
     case ScanFilter.document:
       _tone(im, black: _blackPoint(im), saturation: 1.1, ink: true);
       amount = 1;
-    case ScanFilter.color:
-      _tone(im, black: _blackPoint(im), saturation: 1.3, contrast: 1.12);
-      amount = .6;
+    case ScanFilter.object:
+      _objectTone(im);
+      _localContrast(im, .15, 10);
+      amount = .3;
     case ScanFilter.grayscale:
       im = img.grayscale(im);
       _autoLevels(im);
@@ -442,7 +478,7 @@ img.Image finishPage(img.Image im, ScanEdit e, {Map<String, int>? timings}) {
   lap('filter');
   if (e.sharpen && e.sharpenable) _sharpenText(im, noise, amount);
   lap('sharpen');
-  if (e.filter != ScanFilter.original) _cleanBounds(im);
+  if (filter != ScanFilter.original) _cleanBounds(im);
   lap('bounds');
   // Last, so the review preview can show it live as a colour matrix ([ScanEdit.toneMatrix]) over a page processed
   // without it. (The sharpening is clamped to each pixel's neighbourhood, which a monotonic tone map keeps.)
@@ -1152,10 +1188,17 @@ _Noise _flatten(img.Image im, {required bool local}) {
       ),
   ];
   final paperLum = ch == 1 ? paper[0] : paper[0] * .299 + paper[1] * .587 + paper[2] * .114;
-  final pt = [for (var c = 0; c < ch; c++) math.max(paper[c], 1) / math.max(paperLum, 1)];
+  // Round 11 #23: the "paper" found on a coloured surface (a carton, a coloured card) is the surface's own colour,
+  // not a white lit by a coloured lamp: dividing its tint out and pushing its luma to 245 whitened it (kraft box
+  // saturation 0.68 → 0.15). A clearly coloured paper (saturation > 0.25) keeps its tint and only has its light
+  // evened out, its brightest channel taken to 235 instead of its luma to 245 (no channel driven into clipping).
+  final pMax = paper.reduce(math.max), pMin = paper.reduce(math.min);
+  final colouredPaper = ch == 3 && pMax > 16 && (pMax - pMin) / pMax > .25;
+  final target = colouredPaper ? 235 * paperLum / pMax : 245.0;
+  final pt = [for (var c = 0; c < ch; c++) colouredPaper ? 1.0 : math.max(paper[c], 1) / math.max(paperLum, 1)];
   final field = _inpaint(braw, wgt, cw, chh, pLum);
   final tf = <Float32List>[];
-  if (ch == 3) {
+  if (ch == 3 && !colouredPaper) {
     final bl = lumaOf(bc), tint = [for (var c = 0; c < 3; c++) Float32List(n)];
     for (var p = 0; p < n; p++) {
       var dev = 0.0;
@@ -1173,11 +1216,11 @@ _Noise _flatten(img.Image im, {required bool local}) {
   }
   final gain = Float32List(n * ch), cls = Uint8List(n), fl = Float32List(n), ramp = Float32List(n);
   for (var p = 0; p < n; p++) {
-    final lum = math.max(local ? field[p] : pLum, 16.0), g = 245 / lum;
+    final lum = math.max(local ? field[p] : pLum, 16.0), g = target / lum;
     fl[p] = lum;
     cls[p] = g > 2.5 ? 2 : (g > 1.5 ? 1 : 0);
     for (var c = 0; c < ch; c++) {
-      gain[p * ch + c] = ch == 1 ? g : 245 / math.max(lum * (local ? tf[c][p] : pt[c]), 16);
+      gain[p * ch + c] = ch == 1 || colouredPaper ? g : target / math.max(lum * (local ? tf[c][p] : pt[c]), 16);
     }
     // A ramp cell: paper whose paper neighbours differ by more than 12 levels (a penumbra, a contact shadow). The
     // cell field cannot follow a ramp shorter than a cell (a dark band stayed along hard penumbras, black in B&W), so
@@ -1213,10 +1256,14 @@ _Noise _flatten(img.Image im, {required bool local}) {
         final ref = (cl2[row2 + (x >> 1)] / math.max(fl[ia] * wa + fl[ib] * wb + fl[ic] * wc + fl[id] * wd, 16)).clamp(.5, 1.5);
         refine = 1 - rt + rt / ref;
       }
-      for (var c = 0; c < ch; c++) {
-        final g = gain[ia * ch + c] * wa + gain[ib * ch + c] * wb + gain[ic * ch + c] * wc + gain[id * ch + c] * wd;
+      if (ch == 1) {
+        final g = gain[ia] * wa + gain[ib] * wb + gain[ic] * wc + gain[id] * wd;
         bytes[i] = (bytes[i] * g * refine).round().clamp(0, 255);
         i++;
+      } else {
+        double at(int c) => bytes[i + c] * (gain[ia * 3 + c] * wa + gain[ib * 3 + c] * wb + gain[ic * 3 + c] * wc + gain[id * 3 + c] * wd) * refine;
+        _putFitted(bytes, i, at(0), at(1), at(2));
+        i += 3;
       }
     }
   }
@@ -1410,9 +1457,186 @@ void _tone(img.Image im, {required int black, double saturation = 1, double cont
         final spread = math.max(r, math.max(g, b)) - math.min(r, math.min(g, b));
         if (spread < 48) t += inkLut[l.round()] * (1 - spread / 48);
       }
-      bytes[i] = (t + (r - l) * saturation).round().clamp(0, 255);
-      bytes[i + 1] = (t + (g - l) * saturation).round().clamp(0, 255);
-      bytes[i + 2] = (t + (b - l) * saturation).round().clamp(0, 255);
+      _putFitted(bytes, i, t + (r - l) * saturation, t + (g - l) * saturation, t + (b - l) * saturation);
+    }
+  }
+  _writeBack(im, bytes, ch);
+}
+
+/// Writes an RGB triple at [i] brought into 0..255 without a hue shift (round 11 #23): a per-channel clamp of an
+/// out-of-range colour changes its hue (a bright red past 255 in red only turned orange, a blue band violet). Here
+/// the colour moves towards its own luma, just enough for every channel to fit: hue and luma kept, only the excess
+/// saturation goes; a luma beyond the range is white (or black).
+void _putFitted(Uint8List bytes, int i, double r, double g, double b) {
+  final mx = math.max(r, math.max(g, b)), mn = math.min(r, math.min(g, b));
+  if (mx > 255.5 || mn < -.5) {
+    final l = (r * 299 + g * 587 + b * 114) / 1000;
+    if (l >= 255) {
+      r = g = b = 255;
+    } else if (l <= 0) {
+      r = g = b = 0;
+    } else {
+      var k = 1.0;
+      if (mx > 255) k = math.min(k, (255 - l) / (mx - l));
+      if (mn < 0) k = math.min(k, l / (l - mn));
+      r = l + (r - l) * k;
+      g = l + (g - l) * k;
+      b = l + (b - l) * k;
+    }
+  }
+  bytes[i] = r.round().clamp(0, 255);
+  bytes[i + 1] = g.round().clamp(0, 255);
+  bytes[i + 2] = b.round().clamp(0, 255);
+}
+
+/// COLORED PLANAR OBJECT (round 11 #22–24): realistic, nothing whitened. In linear light: a white balance taken only
+/// from the surface's own near-neutral highlights (a white label or band: ±12 % per channel at most, at 75 %, none
+/// when under 1.5 % of the surface is near-neutral, so a fully coloured carton keeps the camera's balance); half of
+/// the veiling flare removed (the 0.5th percentile of each pixel's darkest channel, at most sRGB 24: flare greys
+/// colours); a lift only for a clearly under-exposed photo (its brightest content below sRGB 137, at most 2×), never
+/// a darkening; and a highlight shoulder above 0.8 that scales a pixel's channels together (hue and saturation kept,
+/// nothing clipped). No paper estimate, no levels stretch, no saturation change.
+void _objectTone(img.Image im) {
+  final ch = im.numChannels.clamp(1, 3);
+  final bytes = im.getBytes(order: ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb);
+  final lin = srgbToLinear;
+  final minHist = Int32List(256), maxHist = Int32List(256), lumHist = Int32List(256);
+  var sampled = 0;
+  for (var i = 0; i < bytes.length; i += ch * 4) {
+    final r = bytes[i], g = ch == 1 ? r : bytes[i + 1], b = ch == 1 ? r : bytes[i + 2];
+    minHist[math.min(r, math.min(g, b))]++;
+    maxHist[math.max(r, math.max(g, b))]++;
+    lumHist[(r * 299 + g * 587 + b * 114) ~/ 1000]++;
+    sampled++;
+  }
+  if (sampled == 0) return;
+  int pct(Int32List h, double q) {
+    var acc = 0;
+    for (var v = 0; v < 256; v++) {
+      acc += h[v];
+      if (acc >= sampled * q) return v;
+    }
+    return 255;
+  }
+
+  final black = math.min(pct(minHist, .005), 24), bLin = lin[black] * .5;
+  final mLin = lin[pct(maxHist, .995)];
+  final exposure = mLin < .25 ? math.min(2.0, .25 / math.max(mLin, 1e-4)) : 1.0;
+  var gr = 1.0, gg = 1.0, gb = 1.0;
+  if (ch == 3) {
+    final lumRef = pct(lumHist, .99) * .5;
+    var sr = 0.0, sg = 0.0, sb = 0.0, k = 0, seen = 0;
+    for (var i = 0; i < bytes.length; i += 12) {
+      seen++;
+      final r = bytes[i], g = bytes[i + 1], b = bytes[i + 2];
+      final mx = math.max(r, math.max(g, b)), mn = math.min(r, math.min(g, b));
+      if (mx >= 250 || mx < 24 || (mx - mn) / mx >= .15 || (r * 299 + g * 587 + b * 114) / 1000 < lumRef) continue;
+      sr += lin[r];
+      sg += lin[g];
+      sb += lin[b];
+      k++;
+    }
+    if (k >= seen * .015 && k > 0) {
+      final y = .2126 * sr + .7152 * sg + .0722 * sb;
+      double gain(double c) => 1 + .75 * ((y / math.max(c, 1e-6)).clamp(.88, 1.14) - 1);
+      gr = gain(sr);
+      gg = gain(sg);
+      gb = gain(sb);
+      final norm = .2126 * gr + .7152 * gg + .0722 * gb; // keep the luminance
+      gr /= norm;
+      gg /= norm;
+      gb /= norm;
+    }
+  }
+  Float32List table(double g) => Float32List.fromList([for (var v = 0; v < 256; v++) math.max(0.0, (lin[v] * g - bLin) / (1 - bLin) * exposure)]);
+  final tr = table(gr), tg = table(gg), tb = table(gb);
+  const knee = .8;
+  double shoulder(double m) => m <= knee ? m : knee + (1 - knee) * (1 - math.exp(-(m - knee) / (1 - knee)));
+  if (ch == 1) {
+    for (var i = 0; i < bytes.length; i++) {
+      bytes[i] = linearToSrgb(shoulder(tr[bytes[i]]));
+    }
+  } else {
+    for (var i = 0; i < bytes.length; i += 3) {
+      var r = tr[bytes[i]], g = tg[bytes[i + 1]], b = tb[bytes[i + 2]];
+      final m = math.max(r, math.max(g, b));
+      if (m > knee) {
+        final k = shoulder(m) / m;
+        r *= k;
+        g *= k;
+        b *= k;
+      }
+      bytes[i] = linearToSrgb(r);
+      bytes[i + 1] = linearToSrgb(g);
+      bytes[i + 2] = linearToSrgb(b);
+    }
+  }
+  _writeBack(im, bytes, ch);
+}
+
+/// Mild local contrast (round 11 #24, Object): each pixel's luma moves away from its box mean over a radius of 1 % of
+/// the long edge by [amount], at most ±[limit] levels; every channel gets the same shift, limited so no channel leaves
+/// 0..255 (no clipping, no hue change).
+void _localContrast(img.Image im, double amount, int limit) {
+  final w = im.width, h = im.height, ch = im.numChannels.clamp(1, 3);
+  final r = math.max(4, (math.max(w, h) / 100).round());
+  if (w <= 2 * r || h <= 2 * r) return;
+  final bytes = im.getBytes(order: ch == 1 ? img.ChannelOrder.red : img.ChannelOrder.rgb);
+  final l = Uint8List(w * h);
+  for (var p = 0; p < l.length; p++) {
+    l[p] = ch == 1 ? bytes[p] : (bytes[p * 3] * 299 + bytes[p * 3 + 1] * 587 + bytes[p * 3 + 2] * 114) ~/ 1000;
+  }
+  // Box sums by running sums, rows then columns (edges clipped).
+  final hs = Int32List(w * h);
+  for (var y = 0; y < h; y++) {
+    final o = y * w;
+    var s = 0;
+    for (var x = 0; x <= r; x++) {
+      s += l[o + x];
+    }
+    for (var x = 0; x < w; x++) {
+      hs[o + x] = s;
+      if (x + r + 1 < w) s += l[o + x + r + 1];
+      if (x - r >= 0) s -= l[o + x - r];
+    }
+  }
+  final cnt = Int32List(w);
+  for (var x = 0; x < w; x++) {
+    cnt[x] = (math.min(w - 1, x + r) - math.max(0, x - r) + 1).toInt();
+  }
+  final col = Int32List(w);
+  for (var y = 0; y <= r; y++) {
+    for (var x = 0; x < w; x++) {
+      col[x] += hs[y * w + x];
+    }
+  }
+  for (var y = 0; y < h; y++) {
+    final rows = math.min(h - 1, y + r) - math.max(0, y - r) + 1;
+    for (var x = 0; x < w; x++) {
+      final p = y * w + x;
+      final d = (amount * (l[p] - col[x] / (rows * cnt[x]))).clamp(-limit.toDouble(), limit.toDouble());
+      if (d.abs() < .5) continue;
+      final o = p * ch;
+      var mx = bytes[o], mn = bytes[o];
+      for (var c = 1; c < ch; c++) {
+        mx = math.max(mx, bytes[o + c]);
+        mn = math.min(mn, bytes[o + c]);
+      }
+      final s = d.clamp(-mn.toDouble(), 255.0 - mx).round();
+      for (var c = 0; c < ch; c++) {
+        bytes[o + c] += s;
+      }
+    }
+    // slide the column window: add the row entering below, drop the row leaving above
+    if (y + r + 1 < h) {
+      for (var x = 0; x < w; x++) {
+        col[x] += hs[(y + r + 1) * w + x];
+      }
+    }
+    if (y - r >= 0) {
+      for (var x = 0; x < w; x++) {
+        col[x] -= hs[(y - r) * w + x];
+      }
     }
   }
   _writeBack(im, bytes, ch);
