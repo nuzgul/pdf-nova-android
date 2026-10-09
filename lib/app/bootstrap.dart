@@ -40,6 +40,10 @@ Future<void> bootstrap() async {
       'Liberation Sans, Liberation Serif, Liberation Mono, Carlito, Caladea, Gelasio, Roboto, Open Sans, Montserrat, Lato, Inter (fonts)',
     ], await rootBundle.loadString('assets/fonts/nova/LICENSES.txt'));
     yield LicenseEntryWithLineBreaks(const ['OpenDyslexic (font)'], await rootBundle.loadString('assets/fonts/OpenDyslexic-OFL.txt'));
+    // Add Text font library (40 families: bundled or downloaded on first use; licence per family + OFL / UFL texts).
+    yield LicenseEntryWithLineBreaks(const [
+      'Font library: Inter, Roboto, Open Sans, Lato, Montserrat, Poppins, Nunito, Source Sans 3, Work Sans, Noto, Ubuntu, Raleway, Lora, Merriweather … (fonts)',
+    ], await rootBundle.loadString('assets/fonts/library/LICENSES.txt'));
     yield const LicenseEntryWithLineBreaks(
       ['Tesseract OCR, Tesseract4Android, tessdata_fast'],
       'Copyright Google Inc., Robert Theis and contributors.\n\nLicensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.',
