@@ -131,11 +131,7 @@ class _FontPickerState extends State<FontPicker> {
                   ? Center(
                       child: Text(l.fontLibNoResults, style: PType.bodyMd.copyWith(color: c.textTertiary)),
                     )
-                  : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, PSpace.lg),
-                      itemCount: rows.length,
-                      itemBuilder: (_, i) => rows[i],
-                    ),
+                  : ListView.builder(padding: const EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, PSpace.lg), itemCount: rows.length, itemBuilder: (_, i) => rows[i]),
             ),
           ],
         );
@@ -156,12 +152,21 @@ class _FontPickerState extends State<FontPicker> {
           for (final w in weights)
             Padding(
               padding: const EdgeInsets.only(right: 6, bottom: 6),
-              child: PdfNovaFilterChip(label: fontWeightLabel(l, w), selected: _choice!.weight == w, onTap: () => _select(fam, weight: w)),
+              child: PdfNovaFilterChip(
+                label: fontWeightLabel(l, w),
+                selected: _choice!.weight == w,
+                onTap: () => _select(fam, weight: w),
+              ),
             ),
           if (fam.hasItalic)
             Padding(
               padding: const EdgeInsets.only(right: 6, bottom: 6),
-              child: PdfNovaFilterChip(label: l.editItalic, icon: Icons.format_italic_rounded, selected: italic, onTap: () => _select(fam, italic: !italic)),
+              child: PdfNovaFilterChip(
+                label: l.editItalic,
+                icon: Icons.format_italic_rounded,
+                selected: italic,
+                onTap: () => _select(fam, italic: !italic),
+              ),
             ),
         ],
       ),
@@ -177,16 +182,16 @@ class _FontPickerState extends State<FontPicker> {
       (l.fontLibMono, _lib.search('', category: FontCategory.mono), null),
       (l.fontLibArabic, _lib.search('', category: FontCategory.arabic), null),
       (l.fontLibDisplay, [..._lib.search('', category: FontCategory.display), ..._lib.search('', category: FontCategory.handwriting)], null),
-      (
-        l.fontLibCustom,
-        _lib.customFamilies,
-        TextButton.icon(onPressed: _import, icon: const Icon(Icons.upload_file_rounded, size: 18), label: Text(l.fontLibImport)),
-      ),
+      (l.fontLibCustom, _lib.customFamilies, TextButton.icon(onPressed: _import, icon: const Icon(Icons.upload_file_rounded, size: 18), label: Text(l.fontLibImport))),
     ];
     final hits = _query.trim().isEmpty ? null : _lib.search(_query).toSet();
     return [
       for (final (title, fams, action) in sections)
-        if ([for (final f in fams) if (hits == null || hits.contains(f)) f] case final shown when shown.isNotEmpty || (action != null && hits == null)) ...[
+        if ([
+              for (final f in fams)
+                if (hits == null || hits.contains(f)) f,
+            ]
+            case final shown when shown.isNotEmpty || (action != null && hits == null)) ...[
           PdfNovaCapsLabel(title, trailing: action),
           for (final f in shown) _FontRow(family: f, library: _lib, selected: _choice?.family == f.name, progress: _progress[f.name], onTap: () => _select(f)),
         ],
@@ -242,9 +247,7 @@ class _FontRow extends StatelessWidget {
                         overflow: TextOverflow.fade,
                         softWrap: false,
                         textDirection: family.arabic ? TextDirection.rtl : TextDirection.ltr,
-                        style: s.data == null
-                            ? PType.bodyLg.copyWith(color: c.disabled, fontSize: 19)
-                            : TextStyle(fontFamily: s.data, fontSize: 21, height: 1.3, color: c.textPrimary),
+                        style: s.data == null ? PType.bodyLg.copyWith(color: c.disabled, fontSize: 19) : TextStyle(fontFamily: s.data, fontSize: 21, height: 1.3, color: c.textPrimary),
                       ),
                     ),
                     if (note != null) Text(note, style: PType.labelSm.copyWith(color: c.textTertiary)),

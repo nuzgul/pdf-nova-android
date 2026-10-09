@@ -102,6 +102,15 @@ we download it unmodified). Preview subsets are renamed "NovaPreview<n>" (no Res
   the face's PS name + whole program; page render docs/round11/fonts/r11_fonts_export.png (Arabic joined, RTL);
   offline reload of every downloaded face from the cache 10–46 ms.
 
+- Emulator, real editor UI (same test, 2nd case): Add Text → font chip → picker (512 ms) → search "Lora" → Lora →
+  Italic (both downloaded) → canvas shows Lora Italic → Save as new PDF → reopened: NvLoraItali, whole program
+  (docs/round11/fonts/r11_font_picker*.png, r11_font_lora_canvas.png).
+
+## Open / for others
+- `test/widget/edit_sign_layout_test.dart` "Edit Text inspector … compact" fails since 44f4439 (text agent's QA
+  diagnostics line makes the inspector sheet 528 px > 400 in debug test runs); passes at 8211e72. Not a fonts change.
+- Not done: per-weight previews in the weight row (labels only); DejaVu Sans (licence / not metric-compatible).
+
 ## Performance (item 28)
 - App start: zero — nothing references FontLibrary before the editor; the licence closure is lazy.
 - Editor open: catalog JSON parse in the background (288 ms debug/JIT on the emulator, includes creating the cache dir).

@@ -105,7 +105,10 @@ class FontFamilyInfo {
   bool get bundled => faces.every((f) => f.bundled || f.imported);
 
   /// Weights with a real face, ascending ([italic]: of the italic faces).
-  List<int> weights({bool italic = false}) => ({for (final f in faces) if (f.italic == italic) f.weight}.toList()..sort());
+  List<int> weights({bool italic = false}) => ({
+    for (final f in faces)
+      if (f.italic == italic) f.weight,
+  }.toList()..sort());
 
   /// The real face closest to [weight] / [italic]: the slant first (an upright face is never slanted, an italic one
   /// never straightened), then the weight; on a tie the heavier one from 500 up, the lighter one below (CSS matching).
@@ -258,7 +261,10 @@ class FontLibrary {
   /// catalog order, names starting with the query first; [category] filters (FontCategory.custom: the imported ones).
   List<FontFamilyInfo> search(String query, {FontCategory? category}) {
     final q = _key(query);
-    final pool = [for (final f in families) if (category == null || f.category == category) f];
+    final pool = [
+      for (final f in families)
+        if (category == null || f.category == category) f,
+    ];
     if (q.isEmpty) return pool;
     bool hit(FontFamilyInfo f) => _key(f.name).contains(q) || f.category.name == q || [...f.compatible, ...f.similar].any((a) => _key(a).contains(q));
     final hits = pool.where(hit).toList();
@@ -338,7 +344,11 @@ class FontLibrary {
     }
     final Uint8List b;
     try {
-      b = await _fetch(Uri.parse(url), maxBytes: face.bytes > maxFontFileBytes ? face.bytes : maxFontFileBytes, onChunk: onProgress == null || face.bytes <= 0 ? null : (n) => onProgress((n / face.bytes).clamp(0.0, 1.0)));
+      b = await _fetch(
+        Uri.parse(url),
+        maxBytes: face.bytes > maxFontFileBytes ? face.bytes : maxFontFileBytes,
+        onChunk: onProgress == null || face.bytes <= 0 ? null : (n) => onProgress((n / face.bytes).clamp(0.0, 1.0)),
+      );
     } on FontLoadException {
       rethrow;
     } catch (e) {
@@ -379,16 +389,17 @@ class FontLibrary {
 
   /// Registers [face]'s bytes (the same the PDF export embeds) with Flutter under a family name of its own and returns
   /// it; TextStyle should then ask for [face]'s own weight and slant so nothing is synthesised.
-  Future<String> flutterFamily(FontFaceInfo face) => _flutter[face.key] ??= () async {
-    final name = flutterFamilyName(face);
-    final bytes = await loadFace(face);
-    await (FontLoader(name)..addFont(Future.value(ByteData.sublistView(bytes)))).load();
-    _registered.add(face.key);
-    return name;
-  }().catchError((Object e) {
-    _flutter.remove(face.key);
-    throw e;
-  });
+  Future<String> flutterFamily(FontFaceInfo face) => _flutter[face.key] ??=
+      () async {
+        final name = flutterFamilyName(face);
+        final bytes = await loadFace(face);
+        await (FontLoader(name)..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+        _registered.add(face.key);
+        return name;
+      }().catchError((Object e) {
+        _flutter.remove(face.key);
+        throw e;
+      });
 
   static String flutterFamilyName(FontFaceInfo face) => 'NovaLib ${face.key}';
 
@@ -423,10 +434,8 @@ class FontLibrary {
     }
     final face = FontFaceInfo(family: name, weight: info.weight, italic: info.italic, psName: info.psName, bytes: bytes.length, file: file.path, sha256: sha);
     final i = _custom.indexWhere((f) => f.name == name);
-    final faces = [
-      if (i >= 0) ...(_custom[i].faces.where((f) => f.weight != face.weight || f.italic != face.italic)),
-      face,
-    ]..sort((a, b) => a.weight != b.weight ? a.weight - b.weight : (a.italic ? 1 : 0) - (b.italic ? 1 : 0));
+    final faces = [if (i >= 0) ...(_custom[i].faces.where((f) => f.weight != face.weight || f.italic != face.italic)), face]
+      ..sort((a, b) => a.weight != b.weight ? a.weight - b.weight : (a.italic ? 1 : 0) - (b.italic ? 1 : 0));
     final fam = FontFamilyInfo(name: name, category: FontCategory.custom, faces: faces);
     if (i >= 0) {
       _custom[i] = fam;
@@ -438,7 +447,11 @@ class FontLibrary {
     _registered.remove(face.key);
     _previews.remove(name);
     await _writeJson('custom.json', [
-      for (final f in _custom) {'name': f.name, 'faces': [for (final x in f.faces) x._toJson()]},
+      for (final f in _custom)
+        {
+          'name': f.name,
+          'faces': [for (final x in f.faces) x._toJson()],
+        },
     ]);
     return fam;
   }

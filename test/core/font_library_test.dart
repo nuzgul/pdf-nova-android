@@ -281,7 +281,12 @@ void main() {
       Pdfrx.pdfiumModulePath = File('build/native_assets/windows/pdfium.dll').absolute.path;
       await pdfrxInitialize();
       dir = await Directory.systemTemp.createTemp('font_export');
-      FontLibrary.instance = FontLibrary(manifest: manifest, bundle: FileBundle(), storage: () async => Directory('${dir.path}/lib'), fetch: fixtureFetcher(manifest, log: requested));
+      FontLibrary.instance = FontLibrary(
+        manifest: manifest,
+        bundle: FileBundle(),
+        storage: () async => Directory('${dir.path}/lib'),
+        fetch: fixtureFetcher(manifest, log: requested),
+      );
       await FontLibrary.instance.load();
       final doc = pw.Document()..addPage(pw.Page(pageFormat: PdfPageFormat.a4, build: (_) => pw.SizedBox()));
       blank = '${dir.path}/blank.pdf';
@@ -305,8 +310,7 @@ void main() {
 
     test('family / weight / slant reach the PDF: embedded PostScript name and program are the face', () async {
       final items = [
-        for (final (i, c) in cases.indexed)
-          TextItem(page: 0, box: Rect.fromLTWH(60, 80.0 + i * 70, 400, 40), text: c.$5, size: 26, family: c.$2, weight: c.$3, italic: c.$4, bold: c.$3 >= 600),
+        for (final (i, c) in cases.indexed) TextItem(page: 0, box: Rect.fromLTWH(60, 80.0 + i * 70, 400, 40), text: c.$5, size: 26, family: c.$2, weight: c.$3, italic: c.$4, bold: c.$3 >= 600),
       ];
       final out = await export(items, 'families');
       final objs = await readTextObjects(out, 0);
@@ -327,7 +331,9 @@ void main() {
       for (final c in cases) {
         final face = FontLibrary.instance.family(c.$2)!.face(weight: c.$3, italic: c.$4);
         final bytes = await FontLibrary.instance.loadFace(face);
-        final out = await export([TextItem(page: 0, box: const Rect.fromLTWH(60, 100, 460, 60), text: c.$5, size: 30, family: c.$2, weight: c.$3, italic: c.$4)], 'r_${face.key.replaceAll(RegExp(r'\W'), '_')}');
+        final out = await export([
+          TextItem(page: 0, box: const Rect.fromLTWH(60, 100, 460, 60), text: c.$5, size: 30, family: c.$2, weight: c.$3, italic: c.$4),
+        ], 'r_${face.key.replaceAll(RegExp(r'\W'), '_')}');
         final ours = await inkPatch(out);
         final ref = await inkPatch(await referencePdf(dir, bytes, c.$5, rtl: c.$2.contains('Arabic')));
         scores[c.$1] = ncc(ours, ref);
@@ -381,7 +387,11 @@ Future<String> referencePdf(Directory dir, Uint8List font, String text, {bool rt
         pageFormat: PdfPageFormat.a4,
         build: (_) => pw.Padding(
           padding: const pw.EdgeInsets.only(left: 60, top: 60),
-          child: pw.Text(text, style: pw.TextStyle(font: f, fontSize: 30, color: PdfColors.black), textDirection: rtl ? pw.TextDirection.rtl : pw.TextDirection.ltr),
+          child: pw.Text(
+            text,
+            style: pw.TextStyle(font: f, fontSize: 30, color: PdfColors.black),
+            textDirection: rtl ? pw.TextDirection.rtl : pw.TextDirection.ltr,
+          ),
         ),
       ),
     );
@@ -408,7 +418,14 @@ Future<Patch> inkPatch(String path) async {
     }
     expect(x1, greaterThan(x0), reason: 'no ink in $path');
     final w = x1 - x0 + 1, h = y1 - y0 + 1;
-    return (v: [for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) dark(x, y)], w: w, h: h);
+    return (
+      v: [
+        for (var y = y0; y <= y1; y++)
+          for (var x = x0; x <= x1; x++) dark(x, y),
+      ],
+      w: w,
+      h: h,
+    );
   } finally {
     await doc.dispose();
   }
