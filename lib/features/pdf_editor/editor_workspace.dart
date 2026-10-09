@@ -12,6 +12,7 @@ import 'package:pdfrx/pdfrx.dart' show PdfDocument;
 import '../../core/database/database.dart' show Document;
 import '../../core/design_system/design_system.dart';
 import '../../core/files/document_repository.dart';
+import '../../core/fonts/font_library.dart';
 import '../../core/pdf/pdf_fonts.dart' show FontMatch, FontNotice, FontResolution;
 import '../../core/ocr/ocr_service.dart' show ocrLanguageFromSetting;
 import '../../core/pdf/pdfium_edit.dart' show RecognizedLine, TextFit, TextMeasure, TextOverrides, measureRecognized, measureText;
@@ -25,6 +26,7 @@ import '../tools/document_canvas.dart';
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
 import 'edit_items.dart';
+import 'font_picker.dart';
 import 'ocr_edit.dart';
 import 'page_edit_canvas.dart';
 
@@ -53,7 +55,7 @@ class EditorWorkspace extends ConsumerStatefulWidget {
 class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   final _history = EditHistory();
   late CanvasTool _tool = widget.initialTool ?? (widget.mode == EditorMode.editor ? CanvasTool.editText : CanvasTool.highlight);
-  ToolStyle _style = const ToolStyle();
+  ToolStyle _style = const ToolStyle(fontFamily: 'Inter'); // Add Text writes in a font-library face (round 11)
   int _page = 0;
   String? _selected;
   final _group = <String>{}; // multi-select: objects selected together with _selected (long press)
@@ -71,6 +73,8 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   @override
   void initState() {
     super.initState();
+    // The font library's catalog (JSON only; faces load when used), so Add Text items preview in their library face.
+    unawaited(FontLibrary.instance.load().catchError((Object _) {}));
     if (widget.mode == EditorMode.annotate) _style = _style.copyWith(color: 0xFFFDE047);
     if (widget.pickImage) WidgetsBinding.instance.addPostFrameCallback((_) => _addImage());
   }
@@ -539,7 +543,76 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
 
   void _done() => setState(() => _selected = null);
 
-  static const _fonts = [(FontKind.sans, 'Inter'), (FontKind.serif, 'Serif'), (FontKind.mono, 'Mono')];
+  /// The library family Add Text item [it] is written in: its own, or Inter for the classic sans (the classic serif /
+  /// mono keep the standard Times / Courier until a library family is chosen).
+  static String? _libraryFamilyOf(TextItem it) => it.family ?? (it.font == FontKind.sans ? 'Inter' : null);
+
+  /// [t] with a left-aligned box fitted to its words as set in its face (centred / right boxes keep their width).
+  static TextItem _fitted(TextItem t, {String? text}) {
+    if (t.border) return text == null ? t : t.copy(text: text);
+    final lines = (text ?? t.text).split('\n');
+    final w = lines.map((l) => textItemLineWidth(t, l, t.size)).reduce(math.max) + 8;
+    final width = math.max(math.max(40.0, w), t.align == TextAlignKind.left ? 0.0 : t.box.width);
+    return t.copy(text: text, box: Rect.fromLTWH(t.box.left, t.box.top, width, lines.length * t.size * 1.25 + 4));
+  }
+
+  /// Font picker for Add Text item [it] (null: the style of the next new text). Each choice applies live, its face
+  /// already loaded and registered, so the page shows the very bytes the export embeds.
+  Future<void> _pickFont(TextItem? it) async {
+    final lib = FontLibrary.instance;
+    try {
+      await lib.load();
+    } catch (_) {
+      return;
+    }
+    // DOCUMENT FONTS: the fonts of the pages read so far (Edit Text reads the open page on entry).
+    lib.setDocumentFonts([
+      for (final page in _existing.values)
+        for (final t in page) t.style.fontName,
+    ]);
+    if (!mounted) return;
+    final current = it == null
+        ? (family: _style.fontFamily ?? 'Inter', weight: _style.fontWeight ?? 400, italic: _style.fontItalic)
+        : (family: _libraryFamilyOf(it) ?? 'Inter', weight: it.fontWeight, italic: it.italic);
+    await showFontPicker(
+      context,
+      current: current,
+      onChanged: (c) {
+        if (!mounted) return;
+        setState(() {
+          final sel = _selectedItem;
+          if (it == null) {
+            _style = _style.copyWith(fontFamily: c.family, fontWeight: c.weight, fontItalic: c.italic);
+          } else if (sel is TextItem && sel.id == it.id) {
+            _history.replace(_fitted(sel.copy(family: c.family, weight: c.weight, bold: c.weight >= 600, italic: c.italic)));
+          }
+        });
+      },
+    );
+  }
+
+  /// Bold / Italic of Add Text item [it]. A library family switches to its REAL other face (Bold ↔ Regular, upright ↔
+  /// italic) and the button is disabled when there is none; the classic serif / mono toggle as before.
+  VoidCallback? _styleToggle(TextItem it, {required bool bold}) {
+    final lib = FontLibrary.instance;
+    final fam = _libraryFamilyOf(it) == null || !lib.loaded ? null : lib.family(_libraryFamilyOf(it)!);
+    if (fam == null) return () => setState(() => _history.replace(bold ? it.copy(bold: !it.bold) : it.copy(italic: !it.italic)));
+    final now = fam.face(weight: it.fontWeight, italic: it.italic);
+    final next = bold ? fam.face(weight: it.fontWeight >= 600 ? 400 : 700, italic: it.italic) : fam.face(weight: it.fontWeight, italic: !it.italic);
+    if (next.key == now.key || (!bold && next.italic == it.italic)) return null;
+    return () async {
+      final l = context.l10n;
+      try {
+        await lib.flutterFamily(next); // loads (downloads on first use) and registers the face
+      } on FontLoadException catch (e) {
+        if (mounted) showPdfNovaSnack(context, e.error == FontLoadError.offline ? l.fontLibOffline(fam.name) : l.fontLibIntegrity(fam.name));
+        return;
+      }
+      final sel = _selectedItem;
+      if (!mounted || sel is! TextItem || sel.id != it.id) return;
+      setState(() => _history.replace(_fitted(sel.copy(family: fam.name, weight: next.weight, bold: next.weight >= 600, italic: next.italic))));
+    };
+  }
 
   /// [t] at [size]; its frame scales with it so the whole text stays selectable.
   static TextItem _textSized(TextItem t, double size) {
@@ -550,12 +623,8 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   Future<void> _editText(TextItem sel) async {
     final text = await _askText(initial: sel.text, title: context.l10n.editChangeText);
     if (text == null || text.trim().isEmpty || !mounted) return;
-    final lines = text.split('\n');
-    final fitted = lines.map((l) => approxTextWidth(l, sel.size, sel.font)).reduce(math.max) + 8;
-    // Left-aligned boxes fit the new words; centred / right boxes keep the width they were given.
-    final w = math.max(math.max(40.0, fitted), sel.align == TextAlignKind.left ? 0.0 : sel.box.width);
-    final box = Rect.fromLTWH(sel.box.left, sel.box.top, w, lines.length * sel.size * 1.25 + 4);
-    setState(() => _history.replace(sel.border ? sel.copy(text: text) : sel.copy(text: text, box: box)));
+    // Left-aligned boxes fit the new words (measured in the item's face); centred / right boxes keep their width.
+    setState(() => _history.replace(_fitted(sel, text: text)));
   }
 
   Future<void> _enterSize(TextItem it) async {
@@ -674,29 +743,37 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
     );
     final tools = <Widget>[
       if (it is TextItem) ...[
-        PopupMenuButton<FontKind>(
-          tooltip: l.editFont,
-          initialValue: it.font,
-          onSelected: (f) => set(it.copy(font: f)),
-          itemBuilder: (_) => [
-            for (final (f, name) in _fonts)
-              PopupMenuItem(
-                value: f,
-                child: Text(name, style: TextStyle(fontFamily: fontFamilyFor(f))),
+        // The font library picker (round 11 #10); the chip shows the family in its own face.
+        Semantics(
+          button: true,
+          label: l.editFont,
+          child: InkWell(
+            key: const Key('addTextFont'),
+            borderRadius: BorderRadius.circular(PRadius.pill),
+            onTap: () => _pickFont(it),
+            child: Container(
+              height: 40,
+              constraints: const BoxConstraints(maxWidth: 156),
+              padding: const EdgeInsets.only(left: 12, right: 4),
+              decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.pill)),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      _libraryFamilyOf(it) ?? (it.font == FontKind.serif ? 'Times' : 'Courier'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: PType.labelLg.copyWith(
+                        fontFamily: libraryPreviewStyle(it)?.family ?? fontFamilyFor(it.font),
+                        fontWeight: libraryPreviewStyle(it)?.weight ?? FontWeight.w600,
+                        fontStyle: libraryPreviewStyle(it)?.style,
+                      ),
+                    ),
+                  ),
+                  Icon(Icons.arrow_drop_down_rounded, color: c.textSecondary),
+                ],
               ),
-          ],
-          child: Container(
-            height: 40,
-            padding: const EdgeInsets.only(left: 12, right: 4),
-            decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.pill)),
-            child: Row(
-              children: [
-                Text(
-                  _fonts.firstWhere((f) => f.$1 == it.font).$2,
-                  style: PType.labelLg.copyWith(fontFamily: fontFamilyFor(it.font), fontWeight: FontWeight.w600),
-                ),
-                Icon(Icons.arrow_drop_down_rounded, color: c.textSecondary),
-              ],
             ),
           ),
         ),
@@ -722,8 +799,8 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
           ),
         ),
         btn(Icons.add_rounded, l.editLarger, it.size < 200 ? () => set(_textSized(it, math.min(200, it.size.roundToDouble() + 1))) : null),
-        btn(Icons.format_bold_rounded, l.editBold, () => set(it.copy(bold: !it.bold)), on: it.bold),
-        btn(Icons.format_italic_rounded, l.editItalic, () => set(it.copy(italic: !it.italic)), on: it.italic),
+        btn(Icons.format_bold_rounded, l.editBold, _styleToggle(it, bold: true), on: it.fontWeight >= 600),
+        btn(Icons.format_italic_rounded, l.editItalic, _styleToggle(it, bold: false), on: it.italic),
         Semantics(
           button: true,
           label: l.designColor,
@@ -975,7 +1052,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                           onBackward: group.isNotEmpty ? null : () => setState(() => _history.reorder(sel.id, -1)),
                         ),
                     ] else if (!full && _tool != CanvasTool.editText && _tool != CanvasTool.select)
-                      _StylePanel(tool: _tool, style: _style, onChange: (s) => setState(() => _style = s)),
+                      _StylePanel(tool: _tool, style: _style, onChange: (s) => setState(() => _style = s), onFont: () => _pickFont(null)),
                   ],
                 );
               },
@@ -1446,10 +1523,11 @@ Widget fillSwatches(BuildContext context, int selected, ValueChanged<int> onPick
 }
 
 class _StylePanel extends StatelessWidget {
-  const _StylePanel({required this.tool, required this.style, required this.onChange});
+  const _StylePanel({required this.tool, required this.style, required this.onChange, this.onFont});
   final CanvasTool tool;
   final ToolStyle style;
   final ValueChanged<ToolStyle> onChange;
+  final VoidCallback? onFont; // Add Text: opens the font library picker for the next text
 
   @override
   Widget build(BuildContext context) {
@@ -1542,6 +1620,44 @@ class _StylePanel extends StatelessWidget {
             if (tool == CanvasTool.text)
               Row(
                 children: [
+                  if (onFont != null)
+                    Flexible(
+                      child: Semantics(
+                        button: true,
+                        label: l.editFont,
+                        child: InkWell(
+                          key: const Key('addTextToolFont'),
+                          borderRadius: BorderRadius.circular(PRadius.pill),
+                          onTap: onFont,
+                          child: Container(
+                            height: 36,
+                            padding: const EdgeInsets.only(left: 10, right: 2),
+                            decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.pill)),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.font_download_outlined, size: 16, color: c.brandStrong),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    [
+                                      style.fontFamily ?? 'Inter',
+                                      if ((style.fontWeight ?? 400) != 400) fontWeightLabel(l, style.fontWeight!),
+                                      if (style.fontItalic) l.editItalic,
+                                    ].join(' · '),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: PType.labelMd.copyWith(color: c.textPrimary),
+                                  ),
+                                ),
+                                Icon(Icons.arrow_drop_down_rounded, color: c.textSecondary),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  const SizedBox(width: PSpace.sm),
                   Text(l.designFontSize, style: PType.labelMd),
                   Expanded(
                     child: Slider(

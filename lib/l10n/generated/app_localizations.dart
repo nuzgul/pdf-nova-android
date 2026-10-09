@@ -20105,6 +20105,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn’t restore purchases. Try again.'**
   String get premiumRestoreFailed;
+
+  /// No description provided for @fontLibSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search fonts…'**
+  String get fontLibSearch;
+
+  /// No description provided for @fontLibDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Document fonts'**
+  String get fontLibDocument;
+
+  /// No description provided for @fontLibRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently used'**
+  String get fontLibRecent;
+
+  /// No description provided for @fontLibSans.
+  ///
+  /// In en, this message translates to:
+  /// **'Sans serif'**
+  String get fontLibSans;
+
+  /// No description provided for @fontLibSerif.
+  ///
+  /// In en, this message translates to:
+  /// **'Serif'**
+  String get fontLibSerif;
+
+  /// No description provided for @fontLibMono.
+  ///
+  /// In en, this message translates to:
+  /// **'Monospace'**
+  String get fontLibMono;
+
+  /// No description provided for @fontLibArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic'**
+  String get fontLibArabic;
+
+  /// No description provided for @fontLibDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Display / handwriting'**
+  String get fontLibDisplay;
+
+  /// No description provided for @fontLibCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get fontLibCustom;
+
+  /// No description provided for @fontLibImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import font'**
+  String get fontLibImport;
+
+  /// No description provided for @fontLibCompatible.
+  ///
+  /// In en, this message translates to:
+  /// **'Compatible with {fonts} (same widths)'**
+  String fontLibCompatible(String fonts);
+
+  /// No description provided for @fontLibSimilar.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar to {fonts}'**
+  String fontLibSimilar(String fonts);
+
+  /// No description provided for @fontLibDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads on first use'**
+  String get fontLibDownload;
+
+  /// No description provided for @fontLibOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'{family} isn\'t downloaded yet and there\'s no connection. Connect once to use it; it then stays available offline.'**
+  String fontLibOffline(String family);
+
+  /// No description provided for @fontLibIntegrity.
+  ///
+  /// In en, this message translates to:
+  /// **'{family} couldn\'t be verified, so it wasn\'t used. Try again.'**
+  String fontLibIntegrity(String family);
+
+  /// No description provided for @fontLibImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Font added: {family}'**
+  String fontLibImported(String family);
+
+  /// No description provided for @fontLibImportTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This font file is larger than 15 MB.'**
+  String get fontLibImportTooLarge;
+
+  /// No description provided for @fontLibImportInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This file isn\'t a valid TTF or OTF font.'**
+  String get fontLibImportInvalid;
+
+  /// No description provided for @fontLibImportCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Font collections (.ttc) aren\'t supported. Choose a single TTF or OTF file.'**
+  String get fontLibImportCollection;
+
+  /// No description provided for @fontLibImportRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'This font\'s licence doesn\'t allow embedding it in documents.'**
+  String get fontLibImportRestricted;
+
+  /// No description provided for @fontLibNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No fonts found'**
+  String get fontLibNoResults;
+
+  /// No description provided for @fontLibMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get fontLibMedium;
+
+  /// No description provided for @fontLibSemiBold.
+  ///
+  /// In en, this message translates to:
+  /// **'SemiBold'**
+  String get fontLibSemiBold;
+
+  /// No description provided for @fontLibExtraBold.
+  ///
+  /// In en, this message translates to:
+  /// **'ExtraBold'**
+  String get fontLibExtraBold;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -5,8 +5,6 @@
 // the same face by package:pdf.
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:typed_data';
-import 'dart:ui' show Rect;
 
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter/services.dart';

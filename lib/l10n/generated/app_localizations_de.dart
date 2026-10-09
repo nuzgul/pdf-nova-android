@@ -11108,4 +11108,86 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get premiumRestoreFailed => 'Käufe konnten nicht wiederhergestellt werden. Versuche es erneut.';
+
+  @override
+  String get fontLibSearch => 'Schriften suchen…';
+
+  @override
+  String get fontLibDocument => 'Schriften im Dokument';
+
+  @override
+  String get fontLibRecent => 'Zuletzt verwendet';
+
+  @override
+  String get fontLibSans => 'Serifenlos';
+
+  @override
+  String get fontLibSerif => 'Serifenschrift';
+
+  @override
+  String get fontLibMono => 'Festbreite';
+
+  @override
+  String get fontLibArabic => 'Arabisch';
+
+  @override
+  String get fontLibDisplay => 'Display / Handschrift';
+
+  @override
+  String get fontLibCustom => 'Eigene';
+
+  @override
+  String get fontLibImport => 'Schrift importieren';
+
+  @override
+  String fontLibCompatible(String fonts) {
+    return 'Kompatibel mit $fonts (gleiche Breiten)';
+  }
+
+  @override
+  String fontLibSimilar(String fonts) {
+    return 'Ähnlich wie $fonts';
+  }
+
+  @override
+  String get fontLibDownload => 'Wird bei der ersten Verwendung geladen';
+
+  @override
+  String fontLibOffline(String family) {
+    return '$family ist noch nicht heruntergeladen und es besteht keine Verbindung. Einmal mit Verbindung verwenden, danach bleibt sie offline verfügbar.';
+  }
+
+  @override
+  String fontLibIntegrity(String family) {
+    return '$family konnte nicht überprüft werden und wurde nicht verwendet. Bitte erneut versuchen.';
+  }
+
+  @override
+  String fontLibImported(String family) {
+    return 'Schrift hinzugefügt: $family';
+  }
+
+  @override
+  String get fontLibImportTooLarge => 'Diese Schriftdatei ist größer als 15 MB.';
+
+  @override
+  String get fontLibImportInvalid => 'Diese Datei ist keine gültige TTF- oder OTF-Schrift.';
+
+  @override
+  String get fontLibImportCollection => 'Schriftsammlungen (.ttc) werden nicht unterstützt. Wähle eine einzelne TTF- oder OTF-Datei.';
+
+  @override
+  String get fontLibImportRestricted => 'Die Lizenz dieser Schrift erlaubt keine Einbettung in Dokumente.';
+
+  @override
+  String get fontLibNoResults => 'Keine Schriften gefunden';
+
+  @override
+  String get fontLibMedium => 'Mittel';
+
+  @override
+  String get fontLibSemiBold => 'Halbfett';
+
+  @override
+  String get fontLibExtraBold => 'Extrafett';
 }

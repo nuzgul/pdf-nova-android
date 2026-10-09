@@ -11323,4 +11323,86 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get premiumRestoreFailed => 'تعذّرت استعادة المشتريات. حاول مرة أخرى.';
+
+  @override
+  String get fontLibSearch => 'ابحث عن خط…';
+
+  @override
+  String get fontLibDocument => 'خطوط المستند';
+
+  @override
+  String get fontLibRecent => 'المستخدمة مؤخرًا';
+
+  @override
+  String get fontLibSans => 'بدون زوائد (Sans serif)';
+
+  @override
+  String get fontLibSerif => 'بزوائد (Serif)';
+
+  @override
+  String get fontLibMono => 'أحادي المسافة';
+
+  @override
+  String get fontLibArabic => 'عربي';
+
+  @override
+  String get fontLibDisplay => 'زخرفي / بخط اليد';
+
+  @override
+  String get fontLibCustom => 'مخصّص';
+
+  @override
+  String get fontLibImport => 'استيراد خط';
+
+  @override
+  String fontLibCompatible(String fonts) {
+    return 'متوافق مع $fonts (نفس العروض)';
+  }
+
+  @override
+  String fontLibSimilar(String fonts) {
+    return 'مشابه لـ $fonts';
+  }
+
+  @override
+  String get fontLibDownload => 'يُنزَّل عند أول استخدام';
+
+  @override
+  String fontLibOffline(String family) {
+    return 'لم يُنزَّل $family بعد ولا يوجد اتصال. اتصل مرة واحدة لاستخدامه، وبعدها يبقى متاحًا دون اتصال.';
+  }
+
+  @override
+  String fontLibIntegrity(String family) {
+    return 'تعذّر التحقق من $family لذلك لم يُستخدم. حاول مرة أخرى.';
+  }
+
+  @override
+  String fontLibImported(String family) {
+    return 'تمت إضافة الخط: $family';
+  }
+
+  @override
+  String get fontLibImportTooLarge => 'ملف الخط هذا أكبر من 15 ميغابايت.';
+
+  @override
+  String get fontLibImportInvalid => 'هذا الملف ليس خط TTF أو OTF صالحًا.';
+
+  @override
+  String get fontLibImportCollection => 'مجموعات الخطوط (.ttc) غير مدعومة. اختر ملف TTF أو OTF واحدًا.';
+
+  @override
+  String get fontLibImportRestricted => 'ترخيص هذا الخط لا يسمح بتضمينه في المستندات.';
+
+  @override
+  String get fontLibNoResults => 'لم يُعثر على خطوط';
+
+  @override
+  String get fontLibMedium => 'متوسط';
+
+  @override
+  String get fontLibSemiBold => 'شبه عريض';
+
+  @override
+  String get fontLibExtraBold => 'عريض جدًا';
 }

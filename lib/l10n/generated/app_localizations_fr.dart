@@ -11118,4 +11118,86 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get premiumRestoreFailed => 'Impossible de restaurer les achats. Réessayez.';
+
+  @override
+  String get fontLibSearch => 'Rechercher une police…';
+
+  @override
+  String get fontLibDocument => 'Polices du document';
+
+  @override
+  String get fontLibRecent => 'Utilisées récemment';
+
+  @override
+  String get fontLibSans => 'Sans empattement';
+
+  @override
+  String get fontLibSerif => 'Avec empattement';
+
+  @override
+  String get fontLibMono => 'Chasse fixe';
+
+  @override
+  String get fontLibArabic => 'Arabe';
+
+  @override
+  String get fontLibDisplay => 'Fantaisie / manuscrite';
+
+  @override
+  String get fontLibCustom => 'Personnalisées';
+
+  @override
+  String get fontLibImport => 'Importer une police';
+
+  @override
+  String fontLibCompatible(String fonts) {
+    return 'Compatible avec $fonts (mêmes largeurs)';
+  }
+
+  @override
+  String fontLibSimilar(String fonts) {
+    return 'Proche de $fonts';
+  }
+
+  @override
+  String get fontLibDownload => 'Téléchargée à la première utilisation';
+
+  @override
+  String fontLibOffline(String family) {
+    return '$family n\'est pas encore téléchargée et il n\'y a pas de connexion. Connectez-vous une fois pour l\'utiliser ; elle restera ensuite disponible hors ligne.';
+  }
+
+  @override
+  String fontLibIntegrity(String family) {
+    return '$family n\'a pas pu être vérifiée et n\'a donc pas été utilisée. Réessayez.';
+  }
+
+  @override
+  String fontLibImported(String family) {
+    return 'Police ajoutée : $family';
+  }
+
+  @override
+  String get fontLibImportTooLarge => 'Ce fichier de police dépasse 15 Mo.';
+
+  @override
+  String get fontLibImportInvalid => 'Ce fichier n\'est pas une police TTF ou OTF valide.';
+
+  @override
+  String get fontLibImportCollection => 'Les collections de polices (.ttc) ne sont pas prises en charge. Choisissez un seul fichier TTF ou OTF.';
+
+  @override
+  String get fontLibImportRestricted => 'La licence de cette police n\'autorise pas son incorporation dans des documents.';
+
+  @override
+  String get fontLibNoResults => 'Aucune police trouvée';
+
+  @override
+  String get fontLibMedium => 'Moyen';
+
+  @override
+  String get fontLibSemiBold => 'Demi-gras';
+
+  @override
+  String get fontLibExtraBold => 'Extra-gras';
 }

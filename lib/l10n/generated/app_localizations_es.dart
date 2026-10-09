@@ -11091,4 +11091,86 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get premiumRestoreFailed => 'No se pudieron restaurar las compras. Inténtalo de nuevo.';
+
+  @override
+  String get fontLibSearch => 'Buscar fuentes…';
+
+  @override
+  String get fontLibDocument => 'Fuentes del documento';
+
+  @override
+  String get fontLibRecent => 'Usadas recientemente';
+
+  @override
+  String get fontLibSans => 'Sans serif';
+
+  @override
+  String get fontLibSerif => 'Serif';
+
+  @override
+  String get fontLibMono => 'Monoespaciada';
+
+  @override
+  String get fontLibArabic => 'Árabe';
+
+  @override
+  String get fontLibDisplay => 'Decorativa / manuscrita';
+
+  @override
+  String get fontLibCustom => 'Personalizadas';
+
+  @override
+  String get fontLibImport => 'Importar fuente';
+
+  @override
+  String fontLibCompatible(String fonts) {
+    return 'Compatible con $fonts (mismos anchos)';
+  }
+
+  @override
+  String fontLibSimilar(String fonts) {
+    return 'Similar a $fonts';
+  }
+
+  @override
+  String get fontLibDownload => 'Se descarga al usarla por primera vez';
+
+  @override
+  String fontLibOffline(String family) {
+    return '$family aún no se ha descargado y no hay conexión. Conéctate una vez para usarla; después seguirá disponible sin conexión.';
+  }
+
+  @override
+  String fontLibIntegrity(String family) {
+    return 'No se pudo verificar $family, así que no se ha usado. Inténtalo de nuevo.';
+  }
+
+  @override
+  String fontLibImported(String family) {
+    return 'Fuente añadida: $family';
+  }
+
+  @override
+  String get fontLibImportTooLarge => 'Este archivo de fuente supera los 15 MB.';
+
+  @override
+  String get fontLibImportInvalid => 'Este archivo no es una fuente TTF u OTF válida.';
+
+  @override
+  String get fontLibImportCollection => 'Las colecciones de fuentes (.ttc) no son compatibles. Elige un solo archivo TTF u OTF.';
+
+  @override
+  String get fontLibImportRestricted => 'La licencia de esta fuente no permite incrustarla en documentos.';
+
+  @override
+  String get fontLibNoResults => 'No se encontraron fuentes';
+
+  @override
+  String get fontLibMedium => 'Media';
+
+  @override
+  String get fontLibSemiBold => 'Seminegrita';
+
+  @override
+  String get fontLibExtraBold => 'Extranegrita';
 }

@@ -5972,5 +5972,64 @@
  "settingsManageAccount": "Manage account",
  "settingsConnectedAccount": "Connected account",
  "settingsQuickBarBlocked": "Notifications are blocked for PDF NOVA.",
- "premiumRestoreFailed": "Couldn’t restore purchases. Try again."
+ "premiumRestoreFailed": "Couldn’t restore purchases. Try again.",
+ "fontLibSearch": "Search fonts…",
+ "fontLibDocument": "Document fonts",
+ "fontLibRecent": "Recently used",
+ "fontLibSans": "Sans serif",
+ "fontLibSerif": "Serif",
+ "fontLibMono": "Monospace",
+ "fontLibArabic": "Arabic",
+ "fontLibDisplay": "Display / handwriting",
+ "fontLibCustom": "Custom",
+ "fontLibImport": "Import font",
+ "fontLibCompatible": "Compatible with {fonts} (same widths)",
+ "@fontLibCompatible": {
+  "placeholders": {
+   "fonts": {
+    "type": "String"
+   }
+  }
+ },
+ "fontLibSimilar": "Similar to {fonts}",
+ "@fontLibSimilar": {
+  "placeholders": {
+   "fonts": {
+    "type": "String"
+   }
+  }
+ },
+ "fontLibDownload": "Downloads on first use",
+ "fontLibOffline": "{family} isn't downloaded yet and there's no connection. Connect once to use it; it then stays available offline.",
+ "@fontLibOffline": {
+  "placeholders": {
+   "family": {
+    "type": "String"
+   }
+  }
+ },
+ "fontLibIntegrity": "{family} couldn't be verified, so it wasn't used. Try again.",
+ "@fontLibIntegrity": {
+  "placeholders": {
+   "family": {
+    "type": "String"
+   }
+  }
+ },
+ "fontLibImported": "Font added: {family}",
+ "@fontLibImported": {
+  "placeholders": {
+   "family": {
+    "type": "String"
+   }
+  }
+ },
+ "fontLibImportTooLarge": "This font file is larger than 15 MB.",
+ "fontLibImportInvalid": "This file isn't a valid TTF or OTF font.",
+ "fontLibImportCollection": "Font collections (.ttc) aren't supported. Choose a single TTF or OTF file.",
+ "fontLibImportRestricted": "This font's licence doesn't allow embedding it in documents.",
+ "fontLibNoResults": "No fonts found",
+ "fontLibMedium": "Medium",
+ "fontLibSemiBold": "SemiBold",
+ "fontLibExtraBold": "ExtraBold"
 }

@@ -11109,4 +11109,86 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get premiumRestoreFailed => 'Impossibile ripristinare gli acquisti. Riprova.';
+
+  @override
+  String get fontLibSearch => 'Cerca font…';
+
+  @override
+  String get fontLibDocument => 'Font del documento';
+
+  @override
+  String get fontLibRecent => 'Usati di recente';
+
+  @override
+  String get fontLibSans => 'Sans serif';
+
+  @override
+  String get fontLibSerif => 'Serif';
+
+  @override
+  String get fontLibMono => 'Monospaziato';
+
+  @override
+  String get fontLibArabic => 'Arabo';
+
+  @override
+  String get fontLibDisplay => 'Decorativi / scrittura a mano';
+
+  @override
+  String get fontLibCustom => 'Personalizzati';
+
+  @override
+  String get fontLibImport => 'Importa font';
+
+  @override
+  String fontLibCompatible(String fonts) {
+    return 'Compatibile con $fonts (stesse larghezze)';
+  }
+
+  @override
+  String fontLibSimilar(String fonts) {
+    return 'Simile a $fonts';
+  }
+
+  @override
+  String get fontLibDownload => 'Si scarica al primo utilizzo';
+
+  @override
+  String fontLibOffline(String family) {
+    return '$family non è ancora stato scaricato e non c\'è connessione. Collegati una volta per usarlo; poi resterà disponibile offline.';
+  }
+
+  @override
+  String fontLibIntegrity(String family) {
+    return 'Impossibile verificare $family, quindi non è stato usato. Riprova.';
+  }
+
+  @override
+  String fontLibImported(String family) {
+    return 'Font aggiunto: $family';
+  }
+
+  @override
+  String get fontLibImportTooLarge => 'Questo file di font supera i 15 MB.';
+
+  @override
+  String get fontLibImportInvalid => 'Questo file non è un font TTF o OTF valido.';
+
+  @override
+  String get fontLibImportCollection => 'Le raccolte di font (.ttc) non sono supportate. Scegli un singolo file TTF o OTF.';
+
+  @override
+  String get fontLibImportRestricted => 'La licenza di questo font non consente di incorporarlo nei documenti.';
+
+  @override
+  String get fontLibNoResults => 'Nessun font trovato';
+
+  @override
+  String get fontLibMedium => 'Medio';
+
+  @override
+  String get fontLibSemiBold => 'Semigrassetto';
+
+  @override
+  String get fontLibExtraBold => 'Extra grassetto';
 }

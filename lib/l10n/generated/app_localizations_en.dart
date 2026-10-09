@@ -11061,4 +11061,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumRestoreFailed => 'Couldn’t restore purchases. Try again.';
+
+  @override
+  String get fontLibSearch => 'Search fonts…';
+
+  @override
+  String get fontLibDocument => 'Document fonts';
+
+  @override
+  String get fontLibRecent => 'Recently used';
+
+  @override
+  String get fontLibSans => 'Sans serif';
+
+  @override
+  String get fontLibSerif => 'Serif';
+
+  @override
+  String get fontLibMono => 'Monospace';
+
+  @override
+  String get fontLibArabic => 'Arabic';
+
+  @override
+  String get fontLibDisplay => 'Display / handwriting';
+
+  @override
+  String get fontLibCustom => 'Custom';
+
+  @override
+  String get fontLibImport => 'Import font';
+
+  @override
+  String fontLibCompatible(String fonts) {
+    return 'Compatible with $fonts (same widths)';
+  }
+
+  @override
+  String fontLibSimilar(String fonts) {
+    return 'Similar to $fonts';
+  }
+
+  @override
+  String get fontLibDownload => 'Downloads on first use';
+
+  @override
+  String fontLibOffline(String family) {
+    return '$family isn\'t downloaded yet and there\'s no connection. Connect once to use it; it then stays available offline.';
+  }
+
+  @override
+  String fontLibIntegrity(String family) {
+    return '$family couldn\'t be verified, so it wasn\'t used. Try again.';
+  }
+
+  @override
+  String fontLibImported(String family) {
+    return 'Font added: $family';
+  }
+
+  @override
+  String get fontLibImportTooLarge => 'This font file is larger than 15 MB.';
+
+  @override
+  String get fontLibImportInvalid => 'This file isn\'t a valid TTF or OTF font.';
+
+  @override
+  String get fontLibImportCollection => 'Font collections (.ttc) aren\'t supported. Choose a single TTF or OTF file.';
+
+  @override
+  String get fontLibImportRestricted => 'This font\'s licence doesn\'t allow embedding it in documents.';
+
+  @override
+  String get fontLibNoResults => 'No fonts found';
+
+  @override
+  String get fontLibMedium => 'Medium';
+
+  @override
+  String get fontLibSemiBold => 'SemiBold';
+
+  @override
+  String get fontLibExtraBold => 'ExtraBold';
 }
