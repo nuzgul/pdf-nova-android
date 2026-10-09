@@ -14176,3 +14176,6 @@ Do NOT say "fixed" unless actually tested.
 
 ## 2026-10-09 — Free build with real ads
 "rebuild free version i wanna test the ads" → "why Google test ads only ? i wanna real ads" → chose the recommended option: real ad units with the phone as an AdMob test device ("do it and build the apk").
+
+## 2026-10-09 morning — phone QA
+"i connected my phone with cable do the test on it" … "contunie the 15 min test u said and take over the screen" … "stop i will chagre the phone then contunie".

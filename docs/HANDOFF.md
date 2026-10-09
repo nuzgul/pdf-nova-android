@@ -117,7 +117,25 @@ no invalid traffic) — no PDFNOVA_ADMOB_TEST_DEVICES needed. Rewards need the W
 8. Pending question: may we download OFL Arabic fonts (Noto Sans Arabic / Vazirmatn / IBM Plex Sans Arabic) to improve
    DOCX→PDF Arabic widths (~10 %)?
 
-## ▶ ROUND 9 DONE (2026-10-08 22:00 → 2026-10-09) — "proceed" continues here
+## ▶ PAUSED 2026-10-09 ~09:35 — physical phone QA (owner is charging the phone) — "proceed" continues here
+First physical phone: Samsung Galaxy S24 FE SM-S721B, Android 16 (API 36), adb serial R5CX92TT0VB; extra users 95 (Dual App)
+and 150 (Secure Folder) → use `pm ... --user 0`, `adb install --user 0 -r`. NEVER change the phone's settings without asking.
+Done on the phone (evidence `docs/round9/qa/phone/`): `dist/PDF-NOVA-1.0.0-qa-free-ads-arm64.apk` installed for user 0 and runs
+(Free, French, dark); AdMob: "This request is sent from a test device" ✅ but every real unit answers "no fill" (code 3) —
+AdMob side (app "review required", not linked to a Play listing); quick-actions notification posted by default ✅, real Samsung
+shade shows the colour mark + Scanner / Modifier / Signer / Demander + ✕, status-bar icon crisp ✅; notification "Signer" →
+Sign's document picker ✅.
+NOT done: `integration_test/round9_device_test.dart` on the phone. Twice: build + install OK, then "WebSocketChannelException:
+Connection closed before full header was received" (VM service). Causes seen: (1) the phone slept — Power saving was ON (battery
+20 %), it overrides Stay awake, screen timeout 30 s; the PC USB port drains the battery; (2) still the same error once awake →
+cause unclear (suspects: the debug app also installed for Dual App user 95 — logcat "Force stopping com.pdfnova.app ... user=95",
+Samsung FreecessController freezing it). A hard-debugger agent was started and stopped by the owner before reporting.
+On "proceed": ask the owner to (a) charge the phone, (b) turn Power saving OFF, (c) Screen timeout 10 min, keep it unlocked;
+then hand the WebSocket error to the hard-debugger agent (same context as above), then run
+`OUT=docs/round9/qa/phone DEVICE=R5CX92TT0VB bash docs/round9/qa/run_r9_device.sh` (~15 min) and add the result to
+docs/round9/REPORT.md. Real ads: nothing to fix in the app; re-check fill later (AdMob review / Play listing link).
+
+## ▶ ROUND 9 DONE (2026-10-08 22:00 → 2026-10-09)
 Owner request `docs/round9/OWNER_REQUEST.md` (38 items) · plan / shared API `docs/round9/SPEC.md` · per-area logs
 `docs/round9/progress_*.md` · **report `docs/round9/REPORT.md` (20 points, limits, blockers)** · device evidence `docs/round9/qa/`.
 State: flutter analyze clean; full host suite 995 passed / 44 env-gated / 0 failed (+103 layout/tool tests rerun after the last
