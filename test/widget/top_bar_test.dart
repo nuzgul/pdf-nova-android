@@ -28,16 +28,29 @@ void main() {
     expect(t.getSize(find.byType(PdfNovaUpgradeCta)).height, greaterThanOrEqualTo(48));
     await t.tap(find.text('UPGRADE'));
     expect(taps, 1);
-    await t.pump(const Duration(seconds: 1)); // the first burst + twinkle runs without throwing
-    await t.pump(const Duration(seconds: 3));
-    expect(t.binding.hasScheduledFrame, isFalse, reason: 'between bursts nothing animates (no endless 120 fps redraw, round 10)');
-    await t.pump(const Duration(seconds: 9)); // the next burst comes back
-    await t.pump(const Duration(seconds: 3));
+    // Restrained (round 11 P2): one soft sweep + a 1.5 % breath every 9–12 s, nothing else.
+    double scale() => t.widget<Transform>(find.byKey(const ValueKey('upgrade-breath'))).transform.getMaxScaleOnAxis();
+    expect(scale(), 1.0, reason: 'still until the first sweep');
+    var peak = 1.0;
+    await t.pump(const Duration(milliseconds: 2500)); // the first sweep starts
+    for (var i = 0; i < 18; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+      peak = peak > scale() ? peak : scale();
+    }
+    expect(peak, inInclusiveRange(1.005, PdfNovaUpgradeCta.maxScale + 1e-6), reason: 'a gentle breath, at most 1.015');
+    expect(PdfNovaUpgradeCta.maxScale, lessThanOrEqualTo(1.015));
+    expect(PdfNovaUpgradeCta.sweepAlpha, lessThanOrEqualTo(.25), reason: 'a faint highlight, no flash');
+    await t.pump(const Duration(seconds: 1));
+    expect(scale(), 1.0);
+    expect(t.binding.hasScheduledFrame, isFalse, reason: 'between sweeps nothing animates (no endless redraw)');
+    await t.pump(const Duration(seconds: 13)); // the next sweep comes back
+    await t.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('reduced motion: no sparkle timer, nothing left animating', (t) async {
+  testWidgets('reduced motion: no sweep timer, nothing left animating', (t) async {
     await t.pumpWidget(app(reduceMotion: true, onUpgrade: () {}));
-    await t.pump(const Duration(seconds: 10));
+    await t.pump(const Duration(seconds: 15));
+    expect(t.widget<Transform>(find.byKey(const ValueKey('upgrade-breath'))).transform.getMaxScaleOnAxis(), 1.0);
     expect(t.binding.hasScheduledFrame, isFalse);
   });
 }
