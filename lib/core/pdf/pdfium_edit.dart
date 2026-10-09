@@ -1306,7 +1306,7 @@ class PdfiumPage {
   pd.FPDF_PAGEOBJECT _textObj(_Face face, PdfFontDescriptor st, String text, Affine m, int argb, pd.FPDF_PAGEOBJECT? like) {
     final lib = _e._lib;
     final n = lib.FPDFPageObj_CreateTextObj(_e.doc, face.font, st.size);
-    lib.FPDFText_SetText(n, _e._wide(face.shape ? visualOrder(shapeArabic(text)) : text));
+    lib.FPDFText_SetText(n, _e._wide(face.shape ? visualOrder(_e.shapedFor(face.font, text)) : text));
     _e._fill(n, argb);
     if (like != null) lib.FPDFTextObj_SetTextRenderMode(n, lib.FPDFTextObj_GetTextRenderMode(like)); // invisible OCR layers stay invisible
     if (st.stroked) {
@@ -1357,7 +1357,7 @@ class PdfiumPage {
     final sx = math.sqrt(st.a * st.a + st.b * st.b);
     final tc = st.hasSpacing && sx > 0 ? st.charSpacing / sx : 0.0, tw = st.hasSpacing && sx > 0 ? st.wordSpacing / sx : 0.0;
     var x = 0.0;
-    for (final r in (face.shape ? shapeArabic(text) : text).runes) {
+    for (final r in (face.shape ? _e.shapedFor(face.font, text) : text).runes) {
       x += (r == 32 && space != null ? space : _e._glyphWidth(face.font, r, st.size)) + tc + (r == 32 ? tw : 0);
     }
     return x == 0 ? 0 : x - tc; // no letter spacing after the last glyph: Fit compares what is drawn with the box
@@ -1969,8 +1969,21 @@ class PdfiumEditor {
     final p = _arenaAlloc<ffi.Uint8>(renamed.length);
     p.asTypedList(renamed.length).setAll(0, renamed);
     final f = _lib.FPDFText_LoadFont(doc, p, renamed.length, pd.FPDF_FONT_TRUETYPE, 1);
-    if (f != ffi.nullptr) _psNames[f.address] = readPsName(renamed) ?? '';
+    if (f != ffi.nullptr) {
+      _psNames[f.address] = readPsName(renamed) ?? '';
+      _loadedFacts[f.address] = _loadedFactsCache[bytes.length ^ bytes.hashCode] ??= SfntFacts.parse(bytes);
+    }
     return f;
+  }
+
+  /// What a face loaded by [_loadTtf] maps (for [SfntFacts.reachableForms]); parsed once per program.
+  final _loadedFacts = <int, SfntFacts?>{};
+  static final _loadedFactsCache = <int, SfntFacts?>{};
+
+  /// Arabic [text] shaped for [font]: presentation forms, those sharing their glyph with a base letter as that letter.
+  String shapedFor(pd.FPDF_FONT font, String text) {
+    final s = shapeArabic(text);
+    return _loadedFacts[font.address]?.reachableForms(s) ?? s;
   }
 
   pd.FPDF_FONT _standard(String name) => _std.putIfAbsent(name, () => _lib.FPDFText_LoadStandardFont(doc, _bytes(name)));

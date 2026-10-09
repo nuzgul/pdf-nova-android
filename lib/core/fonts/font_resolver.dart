@@ -12,13 +12,39 @@ import 'bundled_fonts.dart';
 /// What an embedded sfnt program (TrueType / OpenType) says about itself. [glyphs] = unicodes with a real outline,
 /// null when the program is CFF-based or has no usable cmap (then only the page's own characters are trusted).
 class SfntFacts {
-  const SfntFacts({this.fsType = -1, this.weightClass, this.italic, this.glyphs});
+  SfntFacts({this.fsType = -1, this.weightClass, this.italic, this.glyphs, this.arabicGids});
   final int fsType; // OS/2 fsType, -1 when there is no OS/2 table
   final int? weightClass; // OS/2 usWeightClass (100–900)
   final bool? italic; // OS/2 fsSelection bit 0, else head.macStyle bit 1
   final Set<int>? glyphs;
 
+  /// Glyph index of every Arabic code point (U+0600–06FF, U+FB50–FEFF) the cmap maps, for [reachableForms].
+  final Map<int, int>? arabicGids;
+
   bool hasGlyph(int rune) => glyphs?.contains(rune) ?? false;
+
+  Map<int, int>? _lowestByGid;
+
+  /// [shaped] (presentation forms from arabic_shape.dart) with every form whose glyph the font also maps from a lower
+  /// code point replaced by that code point — the same outline, but reachable: PDFium's `FPDFText_LoadFont` keeps ONE
+  /// unicode per glyph (the lowest), so the isolated forms Noto Naskh shares with the base letters (FEED = 0648 …)
+  /// would otherwise be set as glyph 0 and drawn as a box (owner, round 11; measured on "جدول").
+  String reachableForms(String shaped) {
+    final gids = arabicGids;
+    if (gids == null) return shaped;
+    final lowest = _lowestByGid ??= () {
+      final m = <int, int>{};
+      for (final e in gids.entries) {
+        final cur = m[e.value];
+        if (cur == null || e.key < cur) m[e.value] = e.key;
+      }
+      return m;
+    }();
+    return String.fromCharCodes([
+      for (final r in shaped.runes)
+        if (r >= 0xFB50 && r <= 0xFEFF && gids[r] != null) lowest[gids[r]!] ?? r else r,
+    ]);
+  }
 
   /// Parses [b]; null when it is not an sfnt (bare CFF / Type 1 programs).
   static SfntFacts? parse(Uint8List b) {
@@ -44,22 +70,30 @@ class SfntFacts {
     } else if (tables['head'] case (final off, _) when off + 46 <= b.length) {
       italic = d.getUint16(off + 44) & 2 != 0;
     }
-    return SfntFacts(fsType: fsType, weightClass: weight, italic: italic, glyphs: tag == 0x4F54544F ? null : _glyphs(b, d, tables));
+    final arabic = <int, int>{};
+    final glyphs = _glyphs(b, d, tables, arabic);
+    return SfntFacts(fsType: fsType, weightClass: weight, italic: italic, glyphs: tag == 0x4F54544F ? null : glyphs, arabicGids: arabic.isEmpty ? null : arabic);
   }
 
   /// Unicodes the cmap (3,1 / 3,10 / 0,x; formats 4 and 12) maps to a glyph with outline data in glyf. Null for a
   /// synthetic cmap (a subsetter's Identity-H program that numbers its glyphs from 0 in order of use — package:pdf,
   /// PDF NOVA's own outputs): its "unicodes" are glyph indices, and PDFium can only set the characters such a font's
   /// ToUnicode knows, which is what the page's own characters tell.
-  static Set<int>? _glyphs(Uint8List b, ByteData d, Map<String, (int, int)> t) {
+  static Set<int>? _glyphs(Uint8List b, ByteData d, Map<String, (int, int)> t, Map<int, int> arabic) {
     final cmap = t['cmap'], head = t['head'], loca = t['loca'], maxp = t['maxp'];
-    if (cmap == null || head == null || loca == null || maxp == null) return null;
-    final long = d.getUint16(head.$1 + 50) != 0, numGlyphs = d.getUint16(maxp.$1 + 4);
+    if (cmap == null) return null;
+    final cff = head == null || loca == null || maxp == null; // OpenType CFF: no glyf / loca, outlines not checked
+    final long = cff ? false : d.getUint16(head.$1 + 50) != 0, numGlyphs = cff ? 0 : d.getUint16(maxp.$1 + 4);
     bool drawn(int gid) {
+      if (cff) return gid > 0;
       if (gid <= 0 || gid >= numGlyphs) return false;
       final o = loca.$1 + gid * (long ? 4 : 2);
       if (o + (long ? 8 : 4) > b.length) return false;
       return long ? d.getUint32(o + 4) > d.getUint32(o) : d.getUint16(o + 2) > d.getUint16(o);
+    }
+
+    void seen(int c, int gid) {
+      if (gid > 0 && ((c >= 0x600 && c <= 0x6FF) || (c >= 0xFB50 && c <= 0xFEFF))) arabic[c] = gid;
     }
 
     final out = <int>{};
@@ -90,6 +124,7 @@ class SfntFacts {
               gid = d.getUint16(a);
               if (gid != 0) gid = (gid + delta) & 0xFFFF;
             }
+            seen(c, gid);
             if (drawn(gid)) out.add(c);
           }
         }
@@ -102,13 +137,14 @@ class SfntFacts {
           final start = d.getUint32(a), end = d.getUint32(a + 4), gid0 = d.getUint32(a + 8);
           if (gid0 == 0) return null; // a character mapped to .notdef: synthetic
           for (var c = start; c <= end && c - start < 0x10000; c++) {
+            seen(c, gid0 + c - start);
             if (drawn(gid0 + c - start)) out.add(c);
           }
         }
         found = true;
       }
     }
-    return found ? out : null;
+    return found && !cff ? out : null;
   }
 }
 

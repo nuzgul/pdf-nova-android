@@ -18,6 +18,9 @@ import 'package:pdf_nova/features/pdf_editor/page_edit_canvas.dart' show Existin
 
 import 'round8_device_test.dart' show app, close, count, editLine, fixture, log, pagesText, seed;
 
+/// The line (as Edit Text lists it: words of one style joined) carrying [marker] in the exported file.
+Future<TextUnit> lineWith(String path, String marker) async => editableTextUnits(await readTextObjects(path, 0), pageWidth: 595.28).firstWhere((u) => u.text.contains(marker));
+
 String hex(int argb) => '#${(argb & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
 
 /// Liberation Sans (bundled) embedded under the name Word gives Arial, with a subset tag: "Invoice Number: 3582".
@@ -54,7 +57,7 @@ Future<Uint8List> arialNamedPdf() async {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  Future<void> checkStyle(ExistingText target, TextObj edited, {Set<String> families = const {}}) async {
+  Future<void> checkStyle(ExistingText target, TextUnit edited, {Set<String> families = const {}}) async {
     log('r11 written "${edited.text}" as ${edited.style.fontName} family ${edited.style.family} ${edited.style.size.toStringAsFixed(2)} pt w${edited.style.weight} italic ${edited.style.italic} ${hex(edited.style.color)} at ${edited.viewRect} (was ${target.style.fontName} ${target.style.size.toStringAsFixed(2)} pt w${target.style.weight} ${hex(target.style.color)} ${target.viewRect})');
     expect({target.style.family, ...families}, contains(edited.style.family), reason: 'family');
     expect(edited.style.size, closeTo(target.style.size, .06), reason: 'exact size');
@@ -73,8 +76,7 @@ void main() {
     final text = (await t.runAsync(() => pagesText(saved.path)))![0];
     expect(count(text, 'Calibri 10 pt popular'), 1, reason: 'once');
     expect(count(text, 'Calibri 10 pt regular'), 0, reason: 'old words gone');
-    final objs = (await t.runAsync(() => readTextObjects(saved.path, 0)))!;
-    final edited = objs.firstWhere((o) => o.text.contains('popular'));
+    final edited = (await t.runAsync(() => lineWith(saved.path, 'popular')))!;
     await checkStyle(target, edited);
     expect(edited.style.fontName, 'Calibri', reason: 'the original program, in place');
     await close(t);
@@ -88,8 +90,7 @@ void main() {
     final text = (await t.runAsync(() => pagesText(saved.path)))![0];
     expect(count(text, 'Arial 11 pt Zq normal'), 1);
     expect(count(text, 'Arial 11 pt regular'), 0);
-    final objs = (await t.runAsync(() => readTextObjects(saved.path, 0)))!;
-    final edited = objs.firstWhere((o) => o.text.contains('Zq normal'));
+    final edited = (await t.runAsync(() => lineWith(saved.path, 'Zq normal')))!;
     await checkStyle(target, edited, families: {'Liberation Sans'});
     await close(t);
   });
@@ -102,8 +103,7 @@ void main() {
     final text = (await t.runAsync(() => pagesText(saved.path)))![0];
     expect(count(text, 'Invoice Number: 4917'), 1);
     expect(text.contains('3582'), isFalse);
-    final objs = (await t.runAsync(() => readTextObjects(saved.path, 0)))!;
-    final edited = objs.firstWhere((o) => o.text.contains('4917'));
+    final edited = (await t.runAsync(() => lineWith(saved.path, '4917')))!;
     await checkStyle(target, edited);
     expect(edited.style.fontName, 'ArialMT', reason: 'the embedded subset itself');
     await close(t);

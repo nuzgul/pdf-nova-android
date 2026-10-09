@@ -56,6 +56,17 @@ void main() {
     expect(SfntFacts.parse(Uint8List.fromList(List.filled(64, 0x25))), isNull, reason: 'not an sfnt');
   });
 
+  test('reachable Arabic forms: an isolated form whose glyph the font shares with the base letter is set as the base letter', () {
+    final naskh = SfntFacts.parse(File('assets/fonts/NotoNaskhArabic-Regular.ttf').readAsBytesSync())!;
+    expect(naskh.arabicGids, isNotNull);
+    expect(naskh.arabicGids![0xFEED], naskh.arabicGids![0x0648], reason: 'isolated waw = base waw glyph in Noto Naskh');
+    // جدول shaped: jeem initial FE9F, dal final FEAA, waw isolated FEED, lam isolated FEDD.
+    final shaped = '\u{FE9F}\u{FEAA}\u{FEED}\u{FEDD}';
+    expect(naskh.reachableForms(shaped), '\u{FE9F}\u{FEAA}\u{0648}\u{0644}', reason: 'unique glyphs keep their form, shared ones become the base letter');
+    expect(naskh.reachableForms('abc 123'), 'abc 123');
+    expect(SfntFacts(glyphs: const {}).reachableForms(shaped), shaped, reason: 'no cmap knowledge: unchanged');
+  });
+
   PdfFontDescriptor style({String baseFont = 'ArialMT', String family = 'Arial', String cls = 'sans', bool bold = false, bool italic = false, int weight = 400, bool embedded = true, int handle = 1, int fsType = 0}) =>
       PdfFontDescriptor(baseFont: baseFont, family: family, genericClass: cls, bold: bold, italic: italic, weight: weight, embedded: embedded, fontHandle: handle, fsType: fsType, size: 11, effectiveSize: 11);
 
