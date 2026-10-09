@@ -89,6 +89,8 @@ flutter:
     - assets/fonts/Inter-Regular.ttf
     - assets/fonts/Inter-OFL.txt
     - assets/fonts/hf/LICENSES.txt
+    - assets/fonts/hf/Lato-Italic.ttf # unmodified (OFL Reserved Font Name "Lato"); editor / Office->PDF italics
+    - assets/fonts/hf/Lato-BoldItalic.ttf
     - assets/fonts/nova/ # editor / Office->PDF font registry (tool/fonts/build_fonts.py); licences in nova/LICENSES.txt
     - assets/fonts/OpenDyslexic-OFL.txt
   fonts:

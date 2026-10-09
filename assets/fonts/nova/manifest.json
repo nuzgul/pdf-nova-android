@@ -376,9 +376,9 @@
    "avgCharWidth": 1045,
    "usWeightClass": 400,
    "usWidthClass": 5,
-   "glyphCount": 564,
-   "asset": "assets/fonts/nova/Lato-Italic.ttf",
-   "bytes": 91808
+   "glyphCount": 3023,
+   "asset": "assets/fonts/hf/Lato-Italic.ttf",
+   "bytes": 722900
   },
   {
    "family": "Lato",
@@ -422,9 +422,9 @@
    "avgCharWidth": 1065,
    "usWeightClass": 700,
    "usWidthClass": 5,
-   "glyphCount": 567,
-   "asset": "assets/fonts/nova/Lato-BoldItalic.ttf",
-   "bytes": 88156
+   "glyphCount": 3023,
+   "asset": "assets/fonts/hf/Lato-BoldItalic.ttf",
+   "bytes": 698364
   },
   {
    "family": "Liberation Mono",

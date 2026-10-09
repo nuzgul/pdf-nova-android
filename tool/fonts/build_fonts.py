@@ -66,12 +66,13 @@ for st in ('Italic', 'BoldItalic'):
     SOURCES[('Roboto', st)] = ('vf', f'{GF}/roboto/Roboto-Italic[wdth,wght].ttf', {'wght': w, 'wdth': 100})
     SOURCES[('Open Sans', st)] = ('vf', f'{GF}/opensans/OpenSans-Italic[wdth,wght].ttf', {'wght': w, 'wdth': 100})
     SOURCES[('Montserrat', st)] = ('vf', f'{GF}/montserrat/Montserrat-Italic[wght].ttf', {'wght': w})
-    SOURCES[('Lato', st)] = ('static', f'{GF}/lato/Lato-{st}.ttf')
     # Inter: the google/fonts copy is the official rsms release (Inter 4.x); the GitHub release zip is ~100 MB.
     SOURCES[('Inter', st)] = ('vf', f'{GF}/inter/Inter-Italic[opsz,wght].ttf', {'wght': w, 'opsz': 14})
 
 # Faces already shipped as Latin subsets for header/footer: listed in the manifest, never rebuilt.
 HF_FACES = {(f, s): HF / f'{f.replace(" ", "")}-{s}.ttf' for f in ('Gelasio', 'Roboto', 'Open Sans', 'Montserrat', 'Lato') for s in ('Regular', 'Bold')}
+# Lato's italics too ship unmodified from google/fonts (OFL with Reserved Font Name "Lato": a subset may not keep the name).
+HF_FACES.update({('Lato', s): HF / f'Lato-{s}.ttf' for s in ('Italic', 'BoldItalic')})
 
 LICENCE_URLS = {
     'Liberation': 'https://raw.githubusercontent.com/liberationfonts/liberation-fonts/main/LICENSE',
