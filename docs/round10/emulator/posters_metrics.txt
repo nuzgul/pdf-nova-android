@@ -1,0 +1,10 @@
+| theme | poster | live_conf_max | auto | crop_err_pct | bg_pct | cut_pct | out | aspect_err_pct | readability | photo_readability | result |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| dark | whiteOnBlack | 1.0 | 14.0 s | 0.04 | 0.0 | 0.19 | 583x824 | 0.1 | 91.6 % of 119 words | 89.1 % | pass |
+| dark | colouredDocument | 0.24 | no | 0.34 | 0.32 | 0.22 | 598x846 | 0.0 | 27.9 % of 129 words | 25.6 % | pass |
+| dark | penOnPage | 1.0 | 8.7 s | 0.14 | 0.12 | 0.18 | 567x801 | 0.1 | 13.3 % of 45 words | 8.9 % | pass |
+| dark | whiteOnWhite | 0.66 | no | 0.16 | 0.07 | 0.33 | 639x903 | 0.1 | 1.7 % of 119 words | 2.5 % | pass |
+| dark | fingerOnEdge | 0.74 | 9.4 s | 0.07 | 0.0 | 0.0 | 557x788 | 0.0 | 66.4 % of 119 words | 66.4 % | pass |
+| light | whiteOnBlack | 1.0 | 11.4 s | 0.04 | 0.0 | 0.19 | 583x824 | 0.1 | 91.6 % of 119 words | 89.1 % | pass |
+| light | colouredDocument | 0.24 | no | 0.34 | 0.32 | 0.22 | 598x846 | 0.0 | 27.9 % of 129 words | 25.6 % | pass |
+| light | whiteOnWhite | 0.66 | no | 0.16 | 0.07 | 0.33 | 639x903 | 0.1 | 1.7 % of 119 words | 2.5 % | pass |
