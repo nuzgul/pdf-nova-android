@@ -160,7 +160,8 @@ FontFaceInfo? libraryFaceOf(TextItem t, {FontLibrary? library}) {
   return (family: fam, weight: FontWeight.values[(face.weight ~/ 100 - 1).clamp(0, 8)], style: face.italic ? FontStyle.italic : FontStyle.normal);
 }
 
-/// Width of [line] set like [t] (view points): measured in its library face once registered, else [approxTextWidth].
+/// Width of [line] set like [t] (view points): measured in its library face once registered (plus an italic's overhang:
+/// the last slanted glyph reaches past its advance), else [approxTextWidth].
 double textItemLineWidth(TextItem t, String line, double size) {
   final st = libraryPreviewStyle(t);
   if (st == null) return approxTextWidth(line, size, t.font);
@@ -171,7 +172,7 @@ double textItemLineWidth(TextItem t, String line, double size) {
     ),
     textDirection: _rtlText.hasMatch(line) ? TextDirection.rtl : TextDirection.ltr,
   )..layout();
-  final w = tp.width;
+  final w = tp.width + (st.style == FontStyle.italic ? size * .2 : 0);
   tp.dispose();
   return w;
 }
