@@ -8,6 +8,9 @@
 //   whole screen (473 render objects).
 // - Read Aloud: each spoken word rebuilt the whole screen (~700 elements) and repainted ~385 render objects (page
 //   view).
+// Round 10 (phone perf): drawing a shape in Edit PDF still rebuilt the page canvas (24 elements, the page view among
+// them) and repainted the rendered page image at every move; focus on the new shape grew the canvas and pdfrx rendered
+// the page again.
 import 'dart:async';
 import 'dart:io';
 
@@ -55,9 +58,9 @@ bool _inside(Element e, Element root) {
 /// What one frame after [event] rebuilt and repainted: all of it, and how much of it lies outside [scope]
 /// (an element; its render object for paints).
 class _Frame {
-  int rebuilds = 0, paints = 0, rebuildsOutside = 0, paintsOutside = 0;
+  int rebuilds = 0, paints = 0, rebuildsOutside = 0, paintsOutside = 0, images = 0;
   @override
-  String toString() => '$rebuilds rebuilds ($rebuildsOutside outside), $paints paints ($paintsOutside outside)';
+  String toString() => '$rebuilds rebuilds ($rebuildsOutside outside), $paints paints ($paintsOutside outside, $images images)';
 }
 
 Future<_Frame> _frame(WidgetTester t, Future<void> Function() event, {required Element Function() scope}) async {
@@ -79,6 +82,7 @@ Future<_Frame> _frame(WidgetTester t, Future<void> Function() event, {required E
   debugOnProfilePaint = (o) {
     f.paints++;
     if (!_under(o, boundary)) f.paintsOutside++;
+    if (o is RenderImage) f.images++; // the rendered page, in the editor
   };
   try {
     await event();
@@ -153,6 +157,35 @@ void main() {
     expect(text().box.center.dx, greaterThan(before.center.dx), reason: 'the box moved');
     expect(text().box.center.dy, greaterThan(before.center.dy));
     expect(canvas(t).history.canUndo, isTrue, reason: 'one undo step for the drag');
+    await close(t);
+  }, skip: !pdfium.existsSync());
+
+  testWidgets('Edit PDF: drawing a shape repaints its outline only, never the rendered page; focus on it does not render the page again (round 10, phone perf)', (t) async {
+    await open(t, (id) => EditorWorkspace(docId: id, mode: EditorMode.editor));
+    await _idle(t, rounds: 80, until: () => find.byType(PageEditCanvas).evaluate().isNotEmpty && canvas(t).existingText.isNotEmpty);
+    await t.tap(find.byKey(const ValueKey('tool-tab-shape')));
+    await _idle(t, rounds: 10);
+    final page = find.descendant(of: find.byType(PageEditCanvas), matching: find.byType(RawImage));
+    expect(page, findsOneWidget, reason: 'the page is rendered');
+    final image = t.widget<RawImage>(page).image;
+    final before = t.getSize(find.byType(PageEditCanvas));
+    final g = await t.startGesture(t.getCenter(find.byType(PageEditCanvas)) - const Offset(100, 120));
+    for (var i = 0; i < 40; i++) {
+      await g.moveBy(const Offset(2, 2)); // past the touch slop; the pinch hint slides to its corner (450 ms): let that settle
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    final frames = [for (var i = 0; i < 12; i++) await _frame(t, () => g.moveBy(const Offset(5, 4)), scope: () => canvasElement(t))];
+    _log('Edit PDF shape, per move: ${frames[6]}');
+    for (final f in frames) {
+      expect(f.images, 0, reason: 'a move never repaints the rendered page ($f)');
+      expect(f.rebuilds, 0, reason: 'nor rebuilds anything ($f)');
+      expect(f.paints, lessThanOrEqualTo(2), reason: 'the outline alone ($f)');
+    }
+    await g.up();
+    await _idle(t, rounds: 12);
+    expect(canvas(t).history.items.whereType<ShapeItem>(), hasLength(1), reason: 'the shape is kept');
+    expect(t.getSize(find.byType(PageEditCanvas)).height, greaterThan(before.height + 100), reason: 'focus on the new shape: the editor chrome slid away, the page grew');
+    expect(t.widget<RawImage>(page).image, same(image), reason: 'the page is not rendered again for the bigger canvas');
     await close(t);
   }, skip: !pdfium.existsSync());
 

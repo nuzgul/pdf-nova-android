@@ -222,8 +222,7 @@ class PageEditCanvas extends StatefulWidget {
 
 class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProviderStateMixin {
   PdfPageText? _text;
-  List<Offset>? _stroke;
-  Offset? _dragStart, _dragNow;
+  final _draft = _Draft();
   _Drag? _drag;
   Map<String, EditItem>? _groupStart; // a multi-selection being dragged: where each member started
   double _k = 1; // screen px per view point at zoom 1 (set in build)
@@ -283,6 +282,7 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
   void dispose() {
     _anim.dispose();
     _ownView.dispose();
+    _draft.dispose();
     super.dispose();
   }
 
@@ -366,10 +366,7 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
     if (g != _Gesture.edit) return;
     // A second finger landed: the recognizer restarts as a pinch, so a just-begun stroke or frame is dropped.
     if (d.pointerCount > 1 && _drag == null) {
-      setState(() {
-        _stroke = null;
-        _dragStart = _dragNow = null;
-      });
+      _draft.clear();
       return;
     }
     _panEnd();
@@ -578,14 +575,11 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
     if (sel != null) widget.onSelect(null);
     switch (widget.tool) {
       case CanvasTool.pen || CanvasTool.highlighterPen:
-        setState(() => _stroke = [p]);
+        _draft.begin(stroke: [p]);
       case CanvasTool.select || CanvasTool.editText || CanvasTool.text || CanvasTool.note || CanvasTool.stamp:
         return false;
       default:
-        setState(() {
-          _dragStart = p;
-          _dragNow = p;
-        });
+        _draft.begin(at: p);
     }
     return true;
   }
@@ -619,11 +613,9 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
       setState(() {});
       return;
     }
-    if (_stroke != null) {
-      setState(() => _stroke!.add(p));
-    } else if (_dragStart != null) {
-      setState(() => _dragNow = p);
-    }
+    // The stroke / frame being drawn repaints its own layer, no rebuild (round 10, phone perf: a setState here rebuilt
+    // the canvas and repainted the rendered page at every move, so drawing a shape ran at 60 fps on a 120 Hz phone).
+    _draft.extend(p);
   }
 
   EditItem _resized(EditItem it, Handle h, Offset p) {
@@ -649,23 +641,22 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
       widget.onChanged();
       return;
     }
-    if (_stroke != null) {
-      if (_stroke!.length > 1) {
+    if (_draft.stroke case final stroke?) {
+      _draft.clear();
+      if (stroke.length > 1) {
         final hl = widget.tool == CanvasTool.highlighterPen;
-        final shape = s.straighten && !hl ? straightenStroke(_stroke!) : null;
+        final shape = s.straighten && !hl ? straightenStroke(stroke) : null;
         if (shape != null) {
           _add(ShapeItem(page: widget.pageIndex, kind: shape.kind, a: shape.a, b: shape.b, color: s.color, width: s.width), select: false);
-          setState(() => _stroke = null);
           return;
         }
         // Ink isn't auto-selected: the next stroke often starts on the previous one.
-        _add(InkItem(page: widget.pageIndex, strokes: [_stroke!], color: s.color, width: hl ? math.max(s.width, 12) : s.width, highlighter: hl), select: false);
+        _add(InkItem(page: widget.pageIndex, strokes: [stroke], color: s.color, width: hl ? math.max(s.width, 12) : s.width, highlighter: hl), select: false);
       }
-      setState(() => _stroke = null);
       return;
     }
-    final a = _dragStart, b = _dragNow;
-    setState(() => _dragStart = _dragNow = null);
+    final a = _draft.start, b = _draft.now;
+    _draft.clear();
     if (a == null || b == null || (a - b).distance < 6) return;
     final r = Rect.fromPoints(a, b);
     switch (widget.tool) {
@@ -698,16 +689,40 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
     }
   }
 
+  /// The rendered page, one widget per page / screen / theme, on its own layer: a canvas rebuild (an object dragged,
+  /// an item added) neither rebuilds nor repaints it, nor does the draft or an item repainting over it (round 10,
+  /// phone perf).
+  (Object, Widget)? _pageLayer;
+
+  Widget _renderedPage(PdfNovaColors c) {
+    final screen = MediaQuery.sizeOf(context) * MediaQuery.devicePixelRatioOf(context);
+    final key = (widget.doc, widget.pageIndex, c.shadow, screen);
+    if (_pageLayer case (final k, final w) when k == key) return w;
+    final w = RepaintBoundary(
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: Colors.white, boxShadow: PShadow.modal(c)),
+        child: PdfPageView(
+          document: widget.doc,
+          pageNumber: widget.pageIndex + 1,
+          // Rendered for the whole screen (at most 220 dpi), not for the canvas: the canvas grows and shrinks while the
+          // editor chrome slides (focus on a new shape, the keyboard, a panel), and pdfrx rendered the page again at
+          // every frame of that slide (round 10, phone perf).
+          pageSizeCallback: (_, page, _) {
+            final s = math.min(220 / 72, math.min(screen.width / page.width, screen.height / page.height));
+            return Size(page.width * s, page.height * s);
+          },
+        ),
+      ),
+    );
+    _pageLayer = (key, w);
+    return w;
+  }
+
   /// The page and everything drawn on it, in view points × [k] (no gestures).
   List<Widget> _layers(PdfNovaColors c, double k, List<EditItem> items, Map<int, TextObjectEdit> edits, {required bool chrome}) {
     Rect px(Rect r) => Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
     return [
-      Positioned.fill(
-        child: DecoratedBox(
-          decoration: BoxDecoration(color: Colors.white, boxShadow: PShadow.modal(c)),
-          child: PdfPageView(document: widget.doc, pageNumber: widget.pageIndex + 1, maximumDpi: 220),
-        ),
-      ),
+      Positioned.fill(child: _renderedPage(c)),
       // existing text objects (Edit Text)
       if (widget.tool == CanvasTool.editText)
         for (final e in widget.existingText) ...[
@@ -731,8 +746,11 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
       ],
       Positioned.fill(
         child: IgnorePointer(
-          child: CustomPaint(
-            painter: _DraftPainter(k: k, brand: c.brand, stroke: _stroke, rect: _dragStart == null || _dragNow == null ? null : (_dragStart!, _dragNow!), tool: widget.tool, style: widget.style),
+          // Its own layer, repainted by [_draft] alone while a stroke or frame is drawn (round 10, phone perf).
+          child: RepaintBoundary(
+            child: CustomPaint(
+              painter: _DraftPainter(draft: _draft, k: k, brand: c.brand, tool: widget.tool, style: widget.style),
+            ),
           ),
         ),
       ),
@@ -1331,19 +1349,49 @@ void paintShape(Canvas canvas, ShapeItem s, double k) {
   );
 }
 
-/// In-progress stroke or drag rectangle.
+/// The stroke or drag frame being drawn. A pointer move only repaints its painter, nothing is rebuilt (round 10,
+/// phone perf).
+class _Draft extends ChangeNotifier {
+  List<Offset>? stroke;
+  Offset? start, now;
+
+  void begin({List<Offset>? stroke, Offset? at}) {
+    this.stroke = stroke;
+    start = now = at;
+    notifyListeners();
+  }
+
+  void extend(Offset p) {
+    if (stroke case final s?) {
+      s.add(p);
+    } else if (start != null) {
+      now = p;
+    } else {
+      return;
+    }
+    notifyListeners();
+  }
+
+  void clear() {
+    if (stroke == null && start == null) return;
+    stroke = null;
+    start = now = null;
+    notifyListeners();
+  }
+}
+
+/// In-progress stroke or drag rectangle ([draft], repainted as it changes).
 class _DraftPainter extends CustomPainter {
-  _DraftPainter({required this.k, required this.brand, this.stroke, this.rect, required this.tool, required this.style});
+  _DraftPainter({required this.draft, required this.k, required this.brand, required this.tool, required this.style}) : super(repaint: draft);
+  final _Draft draft;
   final double k;
   final Color brand;
-  final List<Offset>? stroke;
-  final (Offset, Offset)? rect;
   final CanvasTool tool;
   final ToolStyle style;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final ds = stroke;
+    final ds = draft.stroke;
     if (ds != null) {
       final hl = tool == CanvasTool.highlighterPen;
       _polyline(
@@ -1357,9 +1405,8 @@ class _DraftPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round,
       );
     }
-    final dr = rect;
-    if (dr == null) return;
-    final (a, b) = dr;
+    final a = draft.start, b = draft.now;
+    if (a == null || b == null) return;
     final s = Rect.fromPoints(a * k, b * k);
     final outline = Paint()
       ..color = brand
@@ -1385,7 +1432,7 @@ class _DraftPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DraftPainter old) => true;
+  bool shouldRepaint(_DraftPainter old) => old.draft != draft || old.k != k || old.brand != brand || old.tool != tool || !identical(old.style, style);
 }
 
 /// Places the selection bar just under the object, centred on it; above it when the canvas ends first. Always
