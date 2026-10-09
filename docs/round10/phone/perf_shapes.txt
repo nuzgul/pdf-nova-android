@@ -1,0 +1,116 @@
+# Round 10 perf: Edit PDF shape drawing, SurfaceFlinger + /proc thread CPU (docs/round10/phone/sf_shapes.py), S24 FE, QA release
+# before = QA build installed 12:58 (pre-fix); after = 610641c. after_r2 ran while installd compiled the fresh APK (discarded).
+# before_r1  layer periods seen (ns): 8333333x32, 16666666x33
+draw#0 1.81s frames=139 janky(>12.5ms)=35 (25.4%) p50=8.3 p90=16.7 p99=25.5 max=25.8 | cpu 1.raster=640ms .pdfnova.app.qa=470ms binder:6721_8=50ms IplrVkResMgr=50ms
+focus#0 1.38s frames=0 | cpu .pdfnova.app.qa=30ms
+done#0 1.48s frames=105 janky(>12.5ms)=4 (3.8%) p50=8.3 p90=8.5 p99=190.9 max=199.7 | cpu 1.raster=460ms .pdfnova.app.qa=280ms IplrVkResMgr=60ms DartWorker=60ms
+draw#1 1.79s frames=174 janky(>12.5ms)=1 (0.6%) p50=8.3 p90=8.4 p99=12.3 max=16.7 | cpu 1.raster=700ms .pdfnova.app.qa=530ms binder:6721_8=60ms IplrVkResMgr=60ms
+focus#1 1.33s frames=0 | cpu pool-18-thread-=20ms .pdfnova.app.qa=10ms
+done#1 1.47s frames=104 janky(>12.5ms)=3 (2.9%) p50=8.3 p90=8.4 p99=200.9 max=208.6 | cpu 1.raster=450ms .pdfnova.app.qa=290ms DartWorker=100ms IplrVkResMgr=80ms
+draw#2 1.77s frames=172 janky(>12.5ms)=3 (1.8%) p50=8.3 p90=8.4 p99=16.7 max=16.7 | cpu 1.raster=750ms .pdfnova.app.qa=530ms binder:6721_8=50ms IplrVkFenceWait=50ms
+focus#2 1.37s frames=0 | cpu .pdfnova.app.qa=20ms
+done#2 1.56s frames=105 janky(>12.5ms)=3 (2.9%) p50=8.3 p90=8.4 p99=190.8 max=200.0 | cpu 1.raster=460ms .pdfnova.app.qa=300ms DartWorker=70ms IplrVkResMgr=60ms
+draw#3 1.98s frames=173 janky(>12.5ms)=2 (1.2%) p50=8.3 p90=8.4 p99=16.7 max=16.7 | cpu 1.raster=770ms .pdfnova.app.qa=510ms IplrVkResMgr=50ms binder:6721_6=50ms
+focus#3 1.43s frames=0 | cpu .pdfnova.app.qa=30ms pool-18-thread-=10ms
+done#3 1.84s frames=104 janky(>12.5ms)=3 (2.9%) p50=8.3 p90=8.5 p99=200.6 max=208.2 | cpu 1.raster=480ms .pdfnova.app.qa=310ms IplrVkResMgr=50ms DartWorker=40ms
+ALL draw: intervals=654 janky=41 (6.3%) p50=8.3 p90=8.5 p95=16.6 p99=16.8 max=25.8
+ALL done: intervals=414 janky=13 (3.1%) p50=8.3 p90=8.4 p95=8.6 p99=173.5 max=208.6
+
+# before_r2  layer periods seen (ns): 8333333x32, 16666666x24
+draw#0 1.75s frames=163 janky(>12.5ms)=7 (4.3%) p50=8.3 p90=8.4 p99=16.7 max=16.7 | cpu 1.raster=570ms .pdfnova.app.qa=470ms binder:6721_6=50ms IplrVkFenceWait=40ms
+focus#0 1.48s frames=20 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.4 p99=8.4 max=8.4 | cpu .pdfnova.app.qa=30ms 1.raster=20ms binder:6721_A=20ms IplrVkResMgr=10ms
+done#0 1.65s frames=106 janky(>12.5ms)=2 (1.9%) p50=8.3 p90=8.4 p99=196.9 max=208.4 | cpu 1.raster=470ms .pdfnova.app.qa=290ms IplrVkResMgr=80ms DartWorker=60ms
+draw#1 1.92s frames=164 janky(>12.5ms)=6 (3.7%) p50=8.3 p90=8.4 p99=22.7 max=33.3 | cpu 1.raster=710ms .pdfnova.app.qa=500ms binder:6721_A=50ms IplrVkFenceWait=40ms
+focus#1 1.46s frames=17 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.9 p99=9.2 max=9.1 | cpu .pdfnova.app.qa=30ms 1.raster=10ms
+done#1 1.61s frames=106 janky(>12.5ms)=2 (1.9%) p50=8.3 p90=8.5 p99=189.1 max=200.1 | cpu 1.raster=510ms .pdfnova.app.qa=310ms IplrVkResMgr=80ms DartWorker=60ms
+draw#2 1.96s frames=175 janky(>12.5ms)=2 (1.1%) p50=8.3 p90=8.4 p99=16.7 max=17.0 | cpu 1.raster=690ms .pdfnova.app.qa=510ms DartWorker=70ms IplrVkResMgr=60ms
+focus#2 1.57s frames=15 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.6 p99=8.7 max=8.6 | cpu .pdfnova.app.qa=10ms
+done#2 1.69s frames=105 janky(>12.5ms)=3 (2.9%) p50=8.3 p90=8.6 p99=198.8 max=208.0 | cpu 1.raster=470ms .pdfnova.app.qa=290ms DartWorker=70ms IplrVkResMgr=50ms
+draw#3 1.91s frames=167 janky(>12.5ms)=5 (3.0%) p50=8.3 p90=8.4 p99=19.4 max=25.0 | cpu 1.raster=670ms .pdfnova.app.qa=480ms binder:6721_6=60ms DartWorker=50ms
+focus#3 1.44s frames=19 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.5 p99=8.6 max=8.5 | cpu .pdfnova.app.qa=30ms 1.raster=20ms pool-18-thread-=10ms
+done#3 1.58s frames=106 janky(>12.5ms)=2 (1.9%) p50=8.3 p90=8.6 p99=189.1 max=200.1 | cpu 1.raster=470ms .pdfnova.app.qa=280ms IplrVkResMgr=70ms DartWorker=40ms
+ALL draw: intervals=665 janky=20 (3.0%) p50=8.3 p90=8.4 p95=8.6 p99=16.7 max=33.3
+ALL focus: intervals=67 janky=0 (0.0%) p50=8.3 p90=8.5 p95=8.6 p99=9.1 max=9.1
+ALL done: intervals=419 janky=9 (2.1%) p50=8.3 p90=8.5 p95=8.6 p99=165.1 max=208.4
+
+# after_r1  layer periods seen (ns): 8333333x36, 16666666x22
+draw#0 1.77s frames=173 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.4 p99=8.6 max=8.7 | cpu 1.raster=630ms .pdfnova.app.qa=370ms IplrVkFenceWait=40ms binder:13009_4=30ms
+focus#0 1.44s frames=16 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.5 p99=8.6 max=8.5 | cpu .pdfnova.app.qa=30ms 1.raster=30ms IplrVkResMgr=10ms binder:13009_5=10ms
+done#0 1.55s frames=105 janky(>12.5ms)=4 (3.8%) p50=8.3 p90=8.5 p99=190.8 max=200.0 | cpu 1.raster=480ms .pdfnova.app.qa=240ms IplrVkResMgr=120ms binder:13009_5=30ms
+draw#1 1.88s frames=167 janky(>12.5ms)=4 (2.4%) p50=8.3 p90=8.4 p99=16.7 max=16.7 | cpu 1.raster=690ms .pdfnova.app.qa=380ms IplrVkResMgr=70ms binder:13009_4=50ms
+focus#1 1.45s frames=20 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.5 p99=8.7 max=8.6 | cpu .pdfnova.app.qa=50ms Chrome_InProcGp=20ms 1.raster=10ms IplrVkResMgr=10ms
+done#1 1.60s frames=106 janky(>12.5ms)=2 (1.9%) p50=8.3 p90=8.5 p99=180.8 max=191.3 | cpu 1.raster=480ms .pdfnova.app.qa=240ms IplrVkResMgr=100ms binder:13009_5=40ms
+draw#2 1.83s frames=169 janky(>12.5ms)=3 (1.8%) p50=8.3 p90=8.4 p99=16.7 max=16.7 | cpu 1.raster=630ms .pdfnova.app.qa=320ms IplrVkResMgr=60ms binder:13009_5=50ms
+focus#2 1.41s frames=19 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.5 p99=8.6 max=8.5 | cpu .pdfnova.app.qa=50ms 1.raster=30ms IplrVkResMgr=20ms pool-20-thread-=10ms
+done#2 1.58s frames=106 janky(>12.5ms)=2 (1.9%) p50=8.3 p90=8.5 p99=181.2 max=191.7 | cpu 1.raster=470ms .pdfnova.app.qa=240ms IplrVkResMgr=100ms binder:13009_5=30ms
+draw#3 1.90s frames=174 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.4 p99=8.9 max=9.3 | cpu 1.raster=790ms .pdfnova.app.qa=430ms IplrVkResMgr=80ms IplrVkFenceWait=40ms
+focus#3 1.43s frames=18 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.6 p99=8.8 max=8.7 | cpu .pdfnova.app.qa=30ms 1.raster=10ms IplrVkResMgr=10ms Chrome_IOThread=10ms
+done#3 1.57s frames=107 janky(>12.5ms)=4 (3.8%) p50=8.3 p90=8.5 p99=180.0 max=191.7 | cpu 1.raster=490ms .pdfnova.app.qa=240ms IplrVkResMgr=110ms binder:13009_5=60ms
+ALL draw: intervals=679 janky=7 (1.0%) p50=8.3 p90=8.4 p95=8.5 p99=16.6 max=16.7
+ALL focus: intervals=69 janky=0 (0.0%) p50=8.3 p90=8.5 p95=8.6 p99=8.7 max=8.7
+ALL done: intervals=420 janky=12 (2.9%) p50=8.3 p90=8.5 p95=8.7 p99=156.4 max=200.0
+
+# after_r2  layer periods seen (ns): 8333333x37, 16666666x21
+draw#0 1.75s frames=115 janky(>12.5ms)=49 (43.0%) p50=8.4 p90=16.7 p99=25.0 max=25.0 | cpu 1.raster=570ms .pdfnova.app.qa=380ms binder:13009_4=50ms IplrVkResMgr=40ms
+focus#0 1.48s frames=20 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.5 p99=8.6 max=8.5 | cpu .pdfnova.app.qa=20ms 1.raster=20ms pool-20-thread-=10ms
+done#0 1.64s frames=104 janky(>12.5ms)=2 (1.9%) p50=8.3 p90=8.5 p99=193.0 max=200.0 | cpu 1.raster=470ms .pdfnova.app.qa=250ms IplrVkResMgr=100ms IplrVkFenceWait=30ms
+draw#1 1.84s frames=111 janky(>12.5ms)=49 (44.5%) p50=8.4 p90=16.8 p99=25.3 max=25.3 | cpu 1.raster=600ms .pdfnova.app.qa=380ms IplrVkResMgr=70ms binder:13009_7=40ms
+focus#1 1.46s frames=22 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.4 p99=8.4 max=8.4 | cpu .pdfnova.app.qa=40ms DartWorker=30ms 1.raster=20ms IplrVkFenceWait=10ms
+done#1 1.59s frames=106 janky(>12.5ms)=4 (3.8%) p50=8.3 p90=8.4 p99=189.3 max=199.8 | cpu 1.raster=480ms .pdfnova.app.qa=240ms IplrVkResMgr=120ms binder:13009_7=50ms
+draw#2 1.85s frames=125 janky(>12.5ms)=43 (34.7%) p50=8.4 p90=16.7 p99=25.0 max=25.0 | cpu 1.raster=630ms .pdfnova.app.qa=380ms IplrVkResMgr=50ms binder:13009_4=40ms
+focus#2 1.43s frames=21 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.5 p99=9.0 max=8.8 | cpu .pdfnova.app.qa=40ms 1.raster=20ms IplrVkResMgr=10ms Chrome_IOThread=10ms
+done#2 1.58s frames=106 janky(>12.5ms)=4 (3.8%) p50=8.3 p90=8.4 p99=181.2 max=191.7 | cpu 1.raster=370ms .pdfnova.app.qa=200ms IplrVkResMgr=100ms HeapTaskDaemon=30ms
+draw#3 1.81s frames=155 janky(>12.5ms)=18 (11.7%) p50=8.3 p90=16.6 p99=16.7 max=16.7 | cpu 1.raster=590ms .pdfnova.app.qa=320ms IplrVkResMgr=60ms DartWorker=50ms
+focus#3 1.43s frames=22 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.4 p99=8.5 max=8.5 | cpu .pdfnova.app.qa=30ms 1.raster=20ms IplrVkResMgr=10ms binder:13009_5=10ms
+done#3 1.60s frames=106 janky(>12.5ms)=2 (1.9%) p50=8.3 p90=8.4 p99=181.3 max=191.8 | cpu 1.raster=470ms .pdfnova.app.qa=250ms IplrVkResMgr=90ms binder:13009_4=50ms
+ALL draw: intervals=502 janky=159 (31.7%) p50=8.4 p90=16.7 p95=16.8 p99=25.0 max=25.3
+ALL focus: intervals=81 janky=0 (0.0%) p50=8.3 p90=8.4 p95=8.5 p99=8.8 max=8.8
+ALL done: intervals=418 janky=12 (2.9%) p50=8.3 p90=8.4 p95=8.6 p99=160.0 max=200.0
+
+# after_A  layer periods seen (ns): 8333333x31, 16666666x27
+draw#0 1.76s frames=151 janky(>12.5ms)=20 (13.3%) p50=8.3 p90=16.6 p99=106.6 max=191.6 | cpu 1.raster=650ms .pdfnova.app.qa=350ms binder:13009_1=70ms IplrVkFenceWait=40ms
+focus#0 1.68s frames=19 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.5 p99=8.6 max=8.5 | cpu .pdfnova.app.qa=30ms 1.raster=10ms Chrome_IOThread=10ms pool-20-thread-=10ms
+done#0 1.66s frames=106 janky(>12.5ms)=1 (1.0%) p50=8.3 p90=8.4 p99=204.2 max=216.7 | cpu 1.raster=450ms .pdfnova.app.qa=230ms IplrVkResMgr=70ms binder:13009_3=70ms
+draw#1 1.89s frames=171 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.4 p99=9.0 max=9.1 | cpu 1.raster=790ms .pdfnova.app.qa=400ms binder:13009_3=50ms IplrVkFenceWait=40ms
+focus#1 1.45s frames=19 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.5 p99=8.7 max=8.6 | cpu .pdfnova.app.qa=30ms DartWorker=30ms ReferenceQueueD=20ms 1.raster=20ms
+done#1 1.59s frames=106 janky(>12.5ms)=2 (1.9%) p50=8.3 p90=8.5 p99=189.0 max=200.0 | cpu 1.raster=480ms .pdfnova.app.qa=240ms IplrVkResMgr=80ms binder:13009_8=50ms
+draw#2 1.93s frames=170 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.4 p99=9.6 max=12.0 | cpu 1.raster=710ms .pdfnova.app.qa=350ms binder:13009_8=50ms IplrVkResMgr=40ms
+focus#2 1.45s frames=22 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.4 p99=8.4 max=8.4 | cpu .pdfnova.app.qa=30ms 1.raster=30ms IplrVkFenceWait=10ms pool-20-thread-=10ms
+done#2 1.61s frames=106 janky(>12.5ms)=2 (1.9%) p50=8.3 p90=8.4 p99=181.2 max=191.7 | cpu 1.raster=490ms .pdfnova.app.qa=230ms IplrVkResMgr=70ms binder:13009_1=30ms
+draw#3 1.94s frames=166 janky(>12.5ms)=8 (4.8%) p50=8.3 p90=8.4 p99=16.8 max=17.0 | cpu 1.raster=700ms .pdfnova.app.qa=350ms binder:13009_7=70ms IplrVkFenceWait=40ms
+focus#3 1.45s frames=18 janky(>12.5ms)=0 (0.0%) p50=8.4 p90=8.5 p99=8.8 max=8.7 | cpu .pdfnova.app.qa=40ms 1.raster=10ms JavaBridge=10ms pool-20-thread-=10ms
+done#3 1.60s frames=34 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.5 p99=9.0 max=8.9 | cpu 1.raster=100ms .pdfnova.app.qa=80ms IplrVkFenceWait=10ms binder:13009_1=10ms
+ALL draw: intervals=654 janky=28 (4.3%) p50=8.3 p90=8.5 p95=9.0 p99=16.7 max=191.6
+ALL focus: intervals=74 janky=0 (0.0%) p50=8.3 p90=8.4 p95=8.5 p99=8.7 max=8.7
+ALL done: intervals=348 janky=5 (1.4%) p50=8.3 p90=8.4 p95=8.6 p99=105.9 max=216.7
+
+# after_B  layer periods seen (ns): 8333333x31, 16666666x26
+draw#0 1.76s frames=155 janky(>12.5ms)=16 (10.4%) p50=8.3 p90=16.6 p99=16.8 max=16.8 | cpu 1.raster=630ms .pdfnova.app.qa=350ms binder:13009_1=60ms IplrVkFenceWait=40ms
+focus#0 1.44s frames=18 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.5 p99=8.7 max=8.6 | cpu .pdfnova.app.qa=30ms 1.raster=10ms dart:io EventHa=10ms
+done#0 1.65s frames=106 janky(>12.5ms)=2 (1.9%) p50=8.3 p90=8.5 p99=188.8 max=199.8 | cpu 1.raster=480ms .pdfnova.app.qa=220ms IplrVkResMgr=70ms binder:13009_7=50ms
+draw#1 1.94s frames=169 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.4 p99=8.6 max=8.7 | cpu 1.raster=720ms .pdfnova.app.qa=400ms binder:13009_1=70ms IplrVkFenceWait=40ms
+focus#1 1.46s frames=20 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.4 p99=8.7 max=8.5 | cpu .pdfnova.app.qa=30ms 1.raster=10ms Chrome_IOThread=10ms pool-20-thread-=10ms
+done#1 1.63s frames=106 janky(>12.5ms)=2 (1.9%) p50=8.3 p90=8.5 p99=196.9 max=208.5 | cpu 1.raster=500ms .pdfnova.app.qa=250ms IplrVkResMgr=80ms binder:13009_7=40ms
+draw#2 1.86s frames=146 janky(>12.5ms)=24 (16.6%) p50=8.3 p90=16.7 p99=21.5 max=25.0 | cpu 1.raster=660ms .pdfnova.app.qa=380ms binder:13009_7=60ms DartWorker=50ms
+focus#2 1.46s frames=21 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.4 p99=9.0 max=8.7 | cpu .pdfnova.app.qa=30ms 1.raster=20ms binder:13009_1=10ms IplrVkResMgr=10ms
+done#2 1.63s frames=106 janky(>12.5ms)=2 (1.9%) p50=8.3 p90=8.5 p99=196.9 max=208.4 | cpu 1.raster=480ms .pdfnova.app.qa=230ms binder:13009_1=70ms IplrVkResMgr=50ms
+draw#3 1.92s frames=170 janky(>12.5ms)=6 (3.6%) p50=8.3 p90=8.5 p99=16.7 max=16.7 | cpu 1.raster=760ms .pdfnova.app.qa=410ms binder:13009_1=60ms IplrVkResMgr=60ms
+focus#3 1.50s frames=17 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.5 p99=8.5 max=8.5 | cpu .pdfnova.app.qa=20ms pool-20-thread-=10ms
+done#3 1.59s frames=34 janky(>12.5ms)=0 (0.0%) p50=8.3 p90=8.4 p99=8.6 max=8.6 | cpu 1.raster=120ms .pdfnova.app.qa=80ms binder:13009_1=10ms pool-20-thread-=10ms
+ALL draw: intervals=636 janky=46 (7.2%) p50=8.3 p90=8.5 p95=16.6 p99=16.8 max=25.0
+ALL focus: intervals=72 janky=0 (0.0%) p50=8.3 p90=8.4 p95=8.5 p99=8.8 max=8.7
+ALL done: intervals=348 janky=6 (1.7%) p50=8.3 p90=8.5 p95=8.6 p99=110.1 max=208.5
+
+# aggregates (first interval of each window dropped)
+before_r2                    draw: windows=4 intervals=661 >12.5ms=20 (3.0%) >50ms=0 p50=8.3 p90=8.4 p99=16.7 max=33.3 | main 490 ms/window (2.93 ms/frame) raster 660 ms/window (3.95 ms/frame) DartWorker 30 ms/window
+before_r2                    done: windows=4 intervals=415 >12.5ms=8 (1.9%) >50ms=4 p50=8.3 p90=8.5 p99=172.1 max=208.4 | main 292 ms/window (2.77 ms/frame) raster 480 ms/window (4.54 ms/frame) DartWorker 58 ms/window
+after_r1,after_A,after_B     draw: windows=12 intervals=1957 >12.5ms=80 (4.1%) >50ms=0 p50=8.3 p90=8.4 p99=16.7 max=25.0 | main 374 ms/window (2.27 ms/frame) raster 697 ms/window (4.22 ms/frame) DartWorker 4 ms/window
+after_r1,after_A,after_B     done: windows=12 intervals=1104 >12.5ms=20 (1.8%) >50ms=10 p50=8.3 p90=8.5 p99=16.7 max=216.7 | main 210 ms/window (2.23 ms/frame) raster 418 ms/window (4.45 ms/frame) DartWorker 0 ms/window
+# atrace per-frame (before, one 1.5 s drag)
+inputs=182 over 1.48s, presents=157 (106/s), choreographer callbacks=174
+main thread busy 466 ms (2.97 ms/frame), raster busy 604 ms (3.84 ms/frame)
+main/frame: median 2.57 ms, p90 3.10 ms, max 6.10 ms
+raster/frame: median 3.77 ms, p90 4.44 ms, max 6.53 ms
+present intervals: median 8.3 ms, >12.5 ms: 2 of 156, max 34.5
+input intervals: median 8.3 ms, >12.5 ms: 2 of 181, max 21.5
+present gaps > 12.5 ms with no input event in between (input-starved, not app jank): 1
