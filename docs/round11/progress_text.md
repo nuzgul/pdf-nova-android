@@ -152,5 +152,20 @@ justified lines no longer come back as single glyphs after an edit.
   bundled_fonts_test, round8_gaps_test, focused_edit_test.
 - integration_test/round11_text_device_test.dart: emulator, real app + inspector + Save as new PDF, reopened.
 
-## 6. Status / next
-(see the end of this file — updated as the work lands)
+## 6. Also found and fixed on the way
+- **Spaces became boxes** when a line was re-set in place in a CID subset that has no space glyph (package:pdf sets
+  words as separate objects, so PDF NOVA's own PDFs): PDFium's `FPDFText_SetText` wrote glyph 0 for every space and
+  text extraction could not see it (the crop did). Such a line is now written one object per word in its own font,
+  the words spaced as the original (`_wordGap`, from the words' pen origins); test asserts a blank gap.
+- The QA diagnostics sit behind an info icon in the "Detected" row (dialog) so the inspector sheet stays under 400 px
+  (edit_sign_layout_test).
+- `PdfFontPack.ready()` waits at most 3 s for a warm() in flight (a stuck one must not block an edit).
+- test/widget/ocr_edit_test.dart: the first measure also loads the library catalog → tries 40 → 200 like its sibling.
+
+## 7. Status
+- Host: font_resolver_test 11/11, edit_text_round11_test 15/15, pdf_font_edit_test, edit_style_e2e_test,
+  editor_e2e_test, edit_existing_inspector_test, edit_text_preview_test, ocr_edit_test, editable_ocr_test,
+  editor_model_test, bundled_fonts_test, round8_gaps_test, focused_edit_test, edit_sign_layout_test, a11y_audit_test,
+  compact_toolbars_test, font_library_test: all green (118 + 40); flutter analyze clean on the touched files.
+- Device: integration_test/round11_text_device_test.dart on emulator-5554 (see the end of this file).
+- Commits: 44f4439 (resolver, model, inspector, tests, crops), + the per-word / RTL / diagnostics-icon commit.
