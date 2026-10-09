@@ -1,0 +1,6 @@
+| theme | ZOOM | poster | live_conf_max | auto | crop_err_pct | bg_pct | cut_pct | out | aspect_err_pct | result |
+| light | 0.8 | light_desk_preview | 0.16 | no | 25.09 | 37.34 | 0.83 | - | - | FAIL |
+| dark | 0.8 | light_desk_preview | 0.16 | no | 25.09 | 37.34 | 0.83 | - | - | FAIL |
+| light | 1 | light_desk_preview | 0.49 | no | 1.12 | 0.54 | 2.03 | 808x1143 | 0.0 | pass |
+| dark | 1 | light_desk_preview | 0.49 | no | 1.12 | 0.54 | 2.03 | 808x1143 | 0.0 | pass |
+| light | 1 (round 8 poster, control) | light_desk_preview | 0.09 | no | 4.3 | 0.52 | 9.29 | 774x1002 | 8.5 | FAIL |
