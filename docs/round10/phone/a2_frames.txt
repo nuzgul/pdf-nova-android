@@ -1,0 +1,11 @@
+# SurfaceFlinger --latency samples, QA release app, S24 FE (120 Hz panel, Power saving ON), 2026-10-09
+home: frames=1966 vsync=8.3ms intervals=1964 janky(>1.5x p50)=8 (0.4%) >33ms=0 p50=8.3 p90=8.4 p95=8.5 p99=9.1 max=33.3
+home_idle: frames=862 vsync=8.3ms intervals=861 janky(>1.5x p50)=5 (0.6%) >33ms=1 p50=8.3 p90=8.4 p95=8.5 p99=9.4 max=241.6
+viewer: frames=857 vsync=16.7ms intervals=845 janky(>1.5x p50)=26 (3.1%) >33ms=0 p50=8.3 p90=8.5 p95=8.7 p99=16.9 max=33.2
+edit: frames=1115 vsync=16.7ms intervals=1111 janky(>1.5x p50)=6 (0.5%) >33ms=1 p50=8.3 p90=8.4 p95=8.5 p99=9.0 max=41.6
+edit_draw: frames=385 vsync=16.7ms intervals=382 janky(>1.5x p50)=44 (11.5%) >33ms=1 p50=8.3 p90=16.6 p95=16.7 p99=16.8 max=133.5
+sign: frames=645 vsync=16.7ms intervals=636 janky(>1.5x p50)=7 (1.1%) >33ms=1 p50=8.3 p90=8.4 p95=8.6 p99=16.6 max=141.6
+sign_draw: frames=463 vsync=8.3ms intervals=461 janky(>1.5x p50)=0 (0.0%) >33ms=0 p50=8.3 p90=8.4 p95=8.5 p99=8.9 max=11.0
+ra_open: frames=654 vsync=16.7ms intervals=652 janky(>1.5x p50)=10 (1.5%) >33ms=1 p50=8.3 p90=8.5 p95=8.6 p99=16.7 max=150.1
+ra_scroll: frames=829 vsync=16.7ms intervals=820 janky(>1.5x p50)=3 (0.4%) >33ms=0 p50=8.3 p90=8.5 p95=8.6 p99=9.3 max=25.1
+ra_idle: frames=243 vsync=16.7ms intervals=240 janky(>1.5x p50)=0 (0.0%) >33ms=0 p50=8.3 p90=8.5 p95=8.6 p99=9.2 max=10.5
