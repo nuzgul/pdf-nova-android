@@ -356,6 +356,17 @@ void main() {
     final inv = unit(units, 'Invoice Number: 3582');
     expect([inv.style.family, inv.style.source!.subset, inv.style.source!.embedded, inv.style.size], ['Arial', true, true, closeTo(10.5, .01)]);
     await check('pdf_arial_subset_invoice', src, inv, 'Invoice Number: 4917', marker: '4917', oldWord: '3582', expectExact: true, baselineTol: .1);
+    // The subset has no space glyph (package:pdf sets words separately): the line is re-set per word in its own
+    // font, never with glyph 0 (a box) for the spaces — the gap between the words stays blank.
+    final outPath = '${e2eDir.path}/pdf_arial_subset_invoice.pdf';
+    final line = (await readTextObjects(outPath, 0)).where((o) => (o.viewRect.center.dy - inv.viewRect.center.dy).abs() < inv.viewRect.height).toList()..sort((a, b) => a.viewRect.left.compareTo(b.viewRect.left));
+    expect(line.map((o) => o.text.trim()).toList(), ['Invoice', 'Number:', '4917'], reason: 'one object per word, own font');
+    expect(line.map((o) => o.style.fontName).toSet(), {'ArialMT'});
+    final gapBox = Rect.fromLTRB(line[0].viewRect.right + .3, inv.viewRect.top, line[1].viewRect.left - .3, inv.viewRect.bottom);
+    expect(gapBox.width, greaterThan(1.5), reason: 'a word gap as wide as the original space (${gapBox.width.toStringAsFixed(2)} pt)');
+    expect(await inkShare(File(outPath).readAsBytesSync(), gapBox, dpi: 300, dark: 200), lessThan(.02), reason: 'no box drawn for the space');
+    final orig = (await readTextObjects(src, 0)).where((o) => (o.viewRect.center.dy - inv.viewRect.center.dy).abs() < inv.viewRect.height).toList()..sort((a, b) => a.viewRect.left.compareTo(b.viewRect.left));
+    expect(line[1].viewRect.left - line[0].viewRect.right, closeTo(orig[1].viewRect.left - orig[0].viewRect.right, .6), reason: 'the word gap the original had');
     await check('pdf_arial_subset_outside', src, inv, 'Invoice Number: Zq', marker: 'Zq', oldWord: '3582', twins: {'Liberation Sans'}, baselineTol: .1);
     final mont = unit(units, 'Custom embedded italic');
     expect([mont.style.family, mont.style.italic, hex(mont.style.color), mont.style.size], ['Montserrat', true, '#242424', closeTo(10.5, .01)]);

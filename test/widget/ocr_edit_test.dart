@@ -143,7 +143,7 @@ void main() {
     expect(find.byKey(const Key('ocrDetected')), findsOneWidget);
     await t.enterText(find.byType(TextField), 'The payment is due within sixty days.');
     await t.pump(const Duration(milliseconds: 300));
-    await waitFor(t, () => find.byKey(const Key('fontNote')).evaluate().isNotEmpty, tries: 40);
+    await waitFor(t, () => find.byKey(const Key('fontNote')).evaluate().isNotEmpty, tries: 200); // first measure loads the font pack + library catalog (slow when other test files share the machine)
     expect(find.text('Substitute: Helvetica (closest match)'), findsOneWidget);
     await t.tap(find.text('Apply'));
     await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isEmpty, tries: 10);

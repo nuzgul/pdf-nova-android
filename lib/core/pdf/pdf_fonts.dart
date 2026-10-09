@@ -296,8 +296,11 @@ class PdfFontPack {
   static Future<PdfFontPack?> ready() async {
     // A warm() still loading the page's families finishes first, or an edit applied right after opening the page
     // would run with the twins missing and fall through to the nearest face / Inter (owner, round 11).
-    while (_loading != null) {
-      await _loading;
+    final pending = _loading;
+    if (pending != null) {
+      try {
+        await pending.timeout(const Duration(seconds: 3)); // a failed or stuck warm() must not block the edit: the cached core serves
+      } catch (_) {}
     }
     if (cached != null) return cached;
     try {

@@ -1017,6 +1017,11 @@ class PdfiumPage {
     final obj = lib.FPDFPage_GetObject(handle, index);
     if (obj == ffi.nullptr || lib.FPDFPageObj_GetType(obj) != pd.FPDF_PAGEOBJ_TEXT || newText.trim().isEmpty) return TextEdit.failed;
     final (own, oldText, coverage) = _inspect(obj);
+    // A CID subset of a page set word by word (package:pdf, PDF NOVA's own outputs) has no space glyph: PDFium would write
+    // glyph 0 for every space (a box). Such a line is re-set in its own font one object per word, the words spaced as
+    // the original was (owner, round 11).
+    final ownSpace = _ownHasSpace(own, newText, coverage);
+    final gap = ownSpace ? null : _wordGap(own, [index, ...members]);
     final st = members.isEmpty || own.hasSpacing ? own : (_glyphRunSpacing(own, [index, ...members]) ?? own);
     final ov = overrides ?? const TextOverrides();
     final bold = ov.bold ?? st.bold, italic = ov.italic ?? st.italic;
@@ -1028,7 +1033,7 @@ class PdfiumPage {
     final pitch = linePitch ?? st.effectiveSize * k * 1.2; // a size override changes the pitch with it
     dirty = true;
     for (final face in _e._candidates(st, newText, bold: bold, italic: italic, allowOwn: bold == st.bold && italic == st.italic, coverage: coverage)) {
-      if (face.own && fit != TextFit.wrap && !st.hasSpacing) {
+      if (face.own && fit != TextFit.wrap && !st.hasSpacing && ownSpace) {
         // One line in its own font: change the object itself (keeps its z-order).
         if (lib.FPDFText_SetText(obj, _e._wide(newText)) != 0 && _verify([obj], newText)) {
           var m = _scaled(m0, k);
@@ -1046,17 +1051,18 @@ class PdfiumPage {
         lib.FPDFText_SetText(obj, _e._wide(oldText)); // best effort: a broken object goes with the original once a fallback is appended
         continue; // the same font cannot write it as a new object either
       }
-      final lines = fit == TextFit.wrap && sx * k > 0 ? _wrap(face, st, newText, (maxWidth ?? box.width) / (sx * k)) : [newText];
+      final space = face.own ? gap : null;
+      final lines = fit == TextFit.wrap && sx * k > 0 ? _wrap(face, st, newText, (maxWidth ?? box.width) / (sx * k), space: space) : [newText];
       var m = _scaled(m0, k);
       if (fit == TextFit.fit) {
-        final w = _advance(face, st, newText) * sx * k;
+        final w = _advance(face, st, newText, space: space) * sx * k;
         if (w > box.width + .5) m = _scaled(m, math.max(.85, box.width / w));
       }
       final perLine = <List<pd.FPDF_PAGEOBJECT>>[];
       for (final (n, line) in lines.indexed) {
         // Line n sits n pitches down the matrix's vertical direction.
         final lm = n == 0 || sy <= 0 ? m : Affine(m.a, m.b, m.c, m.d, m.e - n * pitch * m0.c / sy, m.f - n * pitch * m0.d / sy);
-        perLine.add(st.hasSpacing && !face.shape ? _glyphObjects(face, st, line, lm, argb, obj) : [_textObj(face, st, line, lm, argb, obj)]);
+        perLine.add((st.hasSpacing || space != null) && !face.shape ? _glyphObjects(face, st, line, lm, argb, obj, spaceAdvance: space) : [_textObj(face, st, line, lm, argb, obj)]);
       }
       final made = [for (final l in perLine) ...l];
       for (final o in made) {
@@ -1082,6 +1088,7 @@ class PdfiumPage {
       return const TextMeasure(width: 0, height: 0, box: Rect.zero, resolution: FontResolution.failed, spaceRight: 0, spaceBelow: 0);
     }
     final (own, _, coverage) = _inspect(obj);
+    final gap = _ownHasSpace(own, newText, coverage) ? null : _wordGap(own, [index, ...members]);
     final st = members.isEmpty || own.hasSpacing ? own : (_glyphRunSpacing(own, [index, ...members]) ?? own); // as [editText] writes it
     final ov = overrides ?? const TextOverrides();
     final bold = ov.bold ?? st.bold, italic = ov.italic ?? st.italic;
@@ -1097,7 +1104,7 @@ class PdfiumPage {
         _discard([o]);
         if (ok) {
           res = face.resolution;
-          adv = _advance(face, st, newText);
+          adv = _advance(face, st, newText, space: face.own ? gap : null);
           break;
         }
       }
@@ -1315,7 +1322,7 @@ class PdfiumPage {
   /// nil, Word's Tw carries the justification) — each at the advance the original's Tc / Tw dictate (text space along
   /// the baseline, mapped through [m]), so the spacing survives content regeneration without turning every letter
   /// into an object (owner, round 11 item 8). Whitespace draws nothing.
-  List<pd.FPDF_PAGEOBJECT> _glyphObjects(_Face face, PdfFontDescriptor st, String line, Affine m, int argb, pd.FPDF_PAGEOBJECT like) {
+  List<pd.FPDF_PAGEOBJECT> _glyphObjects(_Face face, PdfFontDescriptor st, String line, Affine m, int argb, pd.FPDF_PAGEOBJECT like, {double? spaceAdvance}) {
     final sx = math.sqrt(st.a * st.a + st.b * st.b);
     final tc = sx > 0 ? st.charSpacing / sx : 0.0, tw = sx > 0 ? st.wordSpacing / sx : 0.0;
     final perWord = tc.abs() < .15 / math.max(sx, 1e-6);
@@ -1338,7 +1345,7 @@ class PdfiumPage {
       } else {
         out.add(_textObj(face, st, String.fromCharCode(r), Affine(m.a, m.b, m.c, m.d, m.e + m.a * x, m.f + m.b * x), argb, like));
       }
-      x += _e._glyphWidth(face.font, r, st.size) + tc + (r == 32 ? tw : 0);
+      x += (r == 32 && spaceAdvance != null ? spaceAdvance : _e._glyphWidth(face.font, r, st.size)) + tc + (r == 32 ? tw : 0);
     }
     flush();
     return out;
@@ -1346,25 +1353,25 @@ class PdfiumPage {
 
   /// Advance of [text] in [face] at [st]'s size, text-space units (× the matrix's horizontal scale = page points),
   /// including the original's letter / word spacing when known (between glyphs, not after the last one).
-  double _advance(_Face face, PdfFontDescriptor st, String text) {
+  double _advance(_Face face, PdfFontDescriptor st, String text, {double? space}) {
     final sx = math.sqrt(st.a * st.a + st.b * st.b);
     final tc = st.hasSpacing && sx > 0 ? st.charSpacing / sx : 0.0, tw = st.hasSpacing && sx > 0 ? st.wordSpacing / sx : 0.0;
     var x = 0.0;
     for (final r in (face.shape ? shapeArabic(text) : text).runes) {
-      x += _e._glyphWidth(face.font, r, st.size) + tc + (r == 32 ? tw : 0);
+      x += (r == 32 && space != null ? space : _e._glyphWidth(face.font, r, st.size)) + tc + (r == 32 ? tw : 0);
     }
     return x == 0 ? 0 : x - tc; // no letter spacing after the last glyph: Fit compares what is drawn with the box
   }
 
   /// Greedy word wrap of [text] to [maxAdvance] text-space units; explicit line breaks are kept.
-  List<String> _wrap(_Face face, PdfFontDescriptor st, String text, double maxAdvance) {
+  List<String> _wrap(_Face face, PdfFontDescriptor st, String text, double maxAdvance, {double? space}) {
     final out = <String>[];
     for (final para in text.split('\n')) {
       var line = '';
       for (final word in para.split(' ')) {
         if (word.isEmpty) continue;
         final t = line.isEmpty ? word : '$line $word';
-        if (line.isNotEmpty && _advance(face, st, t) > maxAdvance) {
+        if (line.isNotEmpty && _advance(face, st, t, space: space) > maxAdvance) {
           out.add(line);
           line = word;
         } else {
@@ -1428,6 +1435,35 @@ class PdfiumPage {
     for (final o in objs) {
       if (_e._lib.FPDFPage_RemoveObject(handle, o) != 0) _e._lib.FPDFPageObj_Destroy(o);
     }
+  }
+
+  /// Whether the object's own font draws a space: one is drawn with it on this page, or its program maps U+0020 to an
+  /// outline, or the font is not embedded (the standard faces have one). Only asked when [text] has a space.
+  bool _ownHasSpace(PdfFontDescriptor st, String text, Set<int>? coverage) =>
+      !text.contains(' ') || !st.embedded || (coverage?.contains(32) ?? false) || (_e._facts[st.fontHandle]?.sfnt?.glyphs?.contains(32) ?? false);
+
+  /// Advance of a word gap (text space at [st]'s size) as the line's objects [indices] show it: the median distance
+  /// from a word's pen origin plus its advance to the next word's origin along the baseline; a quarter em when the
+  /// line is one object or the words are not in the object's own font.
+  double _wordGap(PdfFontDescriptor st, List<int> indices) {
+    final sx = math.sqrt(st.a * st.a + st.b * st.b);
+    if (indices.length < 2 || sx <= 0 || st.fontHandle == 0) return st.size * .25;
+    final font = pd.FPDF_FONT.fromAddress(st.fontHandle);
+    final byIndex = {for (final o in textObjects()) o.index: o};
+    final words = [for (final i in indices) byIndex[i]].nonNulls.toList()..sort((p, q) => p.style.baselineX.compareTo(q.style.baselineX));
+    final ux = st.a / sx, uy = st.b / sx;
+    double along(PdfTextObject o) => o.style.baselineX * ux + o.style.baselineY * uy;
+    final gaps = <double>[];
+    for (var i = 1; i < words.length; i++) {
+      var adv = 0.0;
+      for (final r in words[i - 1].text.trimRight().runes) {
+        adv += _e._glyphWidth(font, r, st.size);
+      }
+      final g = (along(words[i]) - along(words[i - 1])) / sx - adv;
+      if (g > 0 && g < st.size * 2) gaps.add(g);
+    }
+    gaps.sort();
+    return gaps.isEmpty ? st.size * .25 : gaps[gaps.length ~/ 2];
   }
 
   /// Before the content stream is regenerated: text objects whose letter / word spacing (Tc / Tw, which the generator

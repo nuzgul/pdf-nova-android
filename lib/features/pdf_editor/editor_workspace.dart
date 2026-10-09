@@ -293,6 +293,26 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                         ],
                       ),
                     ),
+                    // QA / debug builds only (owner, round 11 item 29): what the PDF says and which face the edit resolves
+                    // to, behind an icon in this row so the sheet does not grow (shown in a dialog).
+                    if (qaDiagnostics)
+                      PdfNovaIconButton(
+                        key: const Key('textDiagnosticsButton'),
+                        icon: Icons.info_outline_rounded,
+                        tooltip: 'QA: text diagnostics',
+                        size: 36,
+                        onPressed: () => showDialog<void>(
+                          context: ctx,
+                          builder: (_) => AlertDialog(
+                            title: const Text('Text diagnostics (QA)'),
+                            content: SelectableText(
+                              textDiagnostics(t.style, m, t.viewRect).replaceAll(' · ', '\n'),
+                              key: const Key('textDiagnostics'),
+                              style: PType.labelSm.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                            ),
+                          ),
+                        ),
+                      ),
                     PdfNovaIconButton(
                       key: const Key('deleteText'),
                       icon: Icons.delete_outline_rounded,
@@ -364,16 +384,6 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                     style: PType.labelSm.copyWith(color: c.textTertiary),
                   ),
                 ],
-                // QA / debug builds only (owner, round 11 item 29): what the PDF says and which face the edit resolves to.
-                if (qaDiagnostics)
-                  Padding(
-                    padding: const EdgeInsets.only(top: PSpace.xs),
-                    child: Text(
-                      textDiagnostics(t.style, m, t.viewRect),
-                      key: const Key('textDiagnostics'),
-                      style: PType.labelSm.copyWith(color: c.textTertiary, fontFeatures: const [FontFeature.tabularFigures()]),
-                    ),
-                  ),
                 if (longer) ...[
                   const SizedBox(height: PSpace.sm),
                   Text(l.editTextLonger, style: PType.labelSm.copyWith(color: c.textSecondary)),
