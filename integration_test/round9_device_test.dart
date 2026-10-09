@@ -313,12 +313,15 @@ void main() {
       await until(t, find.byKey(const ValueKey('pn-pos-BL')), seconds: 40);
       await settle(t, 2000);
       s.check(_primary.evaluate().isEmpty, 'no Apply on open');
-      await t.ensureVisible(find.byKey(const ValueKey('pn-pos-BL')));
-      // Off the bottom edge, where the floating "More options below" button sits on shorter screens.
-      await t.drag(find.ancestor(of: find.byKey(const ValueKey('pn-pos-BL')), matching: find.byType(ListView)).first, const Offset(0, -120));
+      // Centred in the settings list (round 10): ensureVisible alone leaves the bottom row on the list's bottom edge,
+      // under the floating "More options below" pill on the S24 FE (the tap hit the pill), and a drag after it flung
+      // the tile past the list's top, under the page preview (the tap hit the page image).
+      final bl = find.byKey(const ValueKey('pn-pos-BL'));
+      await Scrollable.ensureVisible(t.element(bl), alignment: .5);
       await settle(t, 600);
-      await t.tap(find.byKey(const ValueKey('pn-pos-BL')));
+      await t.tap(bl);
       await settle(t, 1000);
+      s.check(find.text('Bottom left').evaluate().isNotEmpty, 'bottom left chosen');
       s.check(_primary.evaluate().isNotEmpty, 'placing the numbers shows Apply');
       first = await runAndSave(t, a.container);
       final n = numbers((await t.runAsync(() => pagesText(first!.path)))!);
@@ -339,9 +342,12 @@ void main() {
       await shot(t, 'pn_existing');
       s.check(find.byKey(const ValueKey('pn-existing')).evaluate().isNotEmpty, 'PDF NOVA numbering recognised');
       s.check(_primary.evaluate().isEmpty, 'nothing to apply yet');
-      await t.ensureVisible(find.byKey(const ValueKey('pn-pos-TR')));
+      // Centred too: on the phone the notice above pushes the grid down to the pill (round 10).
+      await Scrollable.ensureVisible(t.element(find.byKey(const ValueKey('pn-pos-TR'))), alignment: .5);
+      await settle(t, 600);
       await t.tap(find.byKey(const ValueKey('pn-pos-TR')));
       await settle(t, 800);
+      s.check(find.text('Top right').evaluate().isNotEmpty, 'top right chosen');
       // "Start numbering from": + until it reads 5 (the value is preloaded from the stored settings).
       // The settings list builds lazily: scroll it until the stepper exists.
       final list = find.ancestor(of: find.byKey(const ValueKey('pn-pos-TR')), matching: find.byType(ListView)).first;
