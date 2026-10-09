@@ -98,7 +98,7 @@ Future<({ProviderContainer container, DocumentRepository repo})> app(WidgetTeste
   final container = ProviderContainer(
     overrides: [
       databaseProvider.overrideWithValue(db),
-      initialSettingsProvider.overrideWithValue(AppSettings(onboardingDone: true, themeMode: _dark ? ThemeMode.dark : ThemeMode.light)),
+      initialSettingsProvider.overrideWithValue(AppSettings(onboardingDone: true, localeCode: 'en', themeMode: _dark ? ThemeMode.dark : ThemeMode.light)),
       isPremiumProvider.overrideWithValue(true),
     ],
   );
@@ -317,7 +317,7 @@ Future<({ProviderContainer container, DocumentRepository repo})> appAs(WidgetTes
   final container = ProviderContainer(
     overrides: [
       databaseProvider.overrideWithValue(db),
-      initialSettingsProvider.overrideWithValue(settings ?? AppSettings(onboardingDone: true, themeMode: _dark ? ThemeMode.dark : ThemeMode.light)),
+      initialSettingsProvider.overrideWithValue(settings ?? AppSettings(onboardingDone: true, localeCode: 'en', themeMode: _dark ? ThemeMode.dark : ThemeMode.light)),
       if (pro != null) isPremiumProvider.overrideWithValue(pro),
       ...overrides,
     ],
