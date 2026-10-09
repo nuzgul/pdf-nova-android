@@ -7,15 +7,17 @@ import '../../core/ads/ad_provider.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/providers.dart';
 
-/// Google's small native template in PDF NOVA's colours (the compact panel and the reserved ad slot).
+/// Google's small native template (the compact panel and the reserved ad slot). Its outer card is the template's own
+/// white outline shape, which no style reaches, so the card is light in both themes: white behind the texts too, dark
+/// text, PDF NOVA's red action (in dark mode a dark text background on the white card looked broken; round 10).
 NativeTemplateStyle nativeAdStyle(PdfNovaColors c) => NativeTemplateStyle(
   templateType: TemplateType.small,
-  mainBackgroundColor: c.card,
+  mainBackgroundColor: Colors.white,
   cornerRadius: 12,
   callToActionTextStyle: NativeTemplateTextStyle(textColor: Colors.white, backgroundColor: c.brandStrong, style: NativeTemplateFontStyle.bold, size: 14),
-  primaryTextStyle: NativeTemplateTextStyle(textColor: c.textPrimary, style: NativeTemplateFontStyle.bold, size: 15),
-  secondaryTextStyle: NativeTemplateTextStyle(textColor: c.textSecondary, size: 13),
-  tertiaryTextStyle: NativeTemplateTextStyle(textColor: c.textSecondary, size: 12),
+  primaryTextStyle: NativeTemplateTextStyle(textColor: const Color(0xFF171B26), style: NativeTemplateFontStyle.bold, size: 15),
+  secondaryTextStyle: NativeTemplateTextStyle(textColor: const Color(0xFF4B5263), size: 13),
+  tertiaryTextStyle: NativeTemplateTextStyle(textColor: const Color(0xFF4B5263), size: 12),
 );
 
 /// True once the reserved slot holds an ad: the shell then ends the page above it, so nothing scrolls under it.
@@ -41,7 +43,7 @@ class AdSlot extends ConsumerStatefulWidget {
 
 class _AdSlotState extends ConsumerState<AdSlot> {
   SlotAd? _ad;
-  Color? _styledFor; // the theme's card colour the ad was styled with: a theme change loads a matching ad
+  Color? _styledFor; // the theme's brand colour the ad was styled with: a theme change loads a matching ad
   DateTime _triedAt = DateTime(0);
   bool _loading = false;
   late final ValueListenable<bool> _adsReady = ref.read(consentServiceProvider).adsReady;
@@ -61,7 +63,7 @@ class _AdSlotState extends ConsumerState<AdSlot> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (context.pc.card != _styledFor) _load();
+    if (context.pc.brandStrong != _styledFor) _load();
   }
 
   @override
@@ -75,7 +77,7 @@ class _AdSlotState extends ConsumerState<AdSlot> {
     if (_loading) return;
     _loading = true;
     final c = context.pc;
-    _styledFor = c.card;
+    _styledFor = c.brandStrong; // the only themed colour of the card
     _triedAt = DateTime.now();
     final readyBefore = _adsReady.value;
     final ad = await ref.read(adProviderProvider).loadSlotAd(nativeAdStyle(c));
@@ -90,7 +92,7 @@ class _AdSlotState extends ConsumerState<AdSlot> {
     setState(() => _ad = ad);
     ref.read(adSlotFilledProvider.notifier).set(ad != null);
     if (old != null) WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose()); // once its view is gone
-    if (context.pc.card != _styledFor) _load(); // the theme changed while this one loaded
+    if (context.pc.brandStrong != _styledFor) _load(); // the theme changed while this one loaded
   }
 
   @override

@@ -28,8 +28,11 @@ void main() {
     expect(t.getSize(find.byType(PdfNovaUpgradeCta)).height, greaterThanOrEqualTo(48));
     await t.tap(find.text('UPGRADE'));
     expect(taps, 1);
-    await t.pump(const Duration(seconds: 7)); // a sparkle burst runs without throwing
-    await t.pump(const Duration(seconds: 2));
+    await t.pump(const Duration(seconds: 1)); // the first burst + twinkle runs without throwing
+    await t.pump(const Duration(seconds: 3));
+    expect(t.binding.hasScheduledFrame, isFalse, reason: 'between bursts nothing animates (no endless 120 fps redraw, round 10)');
+    await t.pump(const Duration(seconds: 9)); // the next burst comes back
+    await t.pump(const Duration(seconds: 3));
   });
 
   testWidgets('reduced motion: no sparkle timer, nothing left animating', (t) async {

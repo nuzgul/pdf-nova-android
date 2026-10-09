@@ -6,9 +6,10 @@ import 'package:flutter/material.dart';
 import 'brand_mark.dart' show sparklePath;
 import 'tokens.dart';
 
-/// Top-bar "✦ UPGRADE" pill: stars twinkle around it all the time; every 2–3.5 s a burst of stars flies out,
-/// a light shimmer sweeps across the pill and the ✦ spins. The layout never moves. Nothing animates with reduced
-/// motion, and offstage shell tabs (muted tickers) skip their bursts.
+/// Top-bar "✦ UPGRADE" pill: every 6–9 s the stars around it twinkle once while a burst of stars flies out, a light
+/// shimmer sweeps across the pill and the ✦ spins; between bursts nothing is drawn (a timer rests, no frames: the
+/// endless twinkle kept Home redrawing at 120 fps on a phone, round 10). The layout never moves. Nothing animates with
+/// reduced motion, and offstage shell tabs (muted tickers) skip their bursts.
 class PdfNovaUpgradeCta extends StatefulWidget {
   const PdfNovaUpgradeCta({super.key, required this.label, required this.semanticLabel, required this.onPressed});
   final String label;
@@ -37,17 +38,17 @@ class _PdfNovaUpgradeCtaState extends State<PdfNovaUpgradeCta> with TickerProvid
       _burst.value = 0;
       _sparkles = const [];
     } else {
-      _twinkle.repeat();
       _schedule(first: true);
     }
   }
 
   void _schedule({bool first = false}) {
-    _timer = Timer(Duration(milliseconds: first ? 900 : 2000 + _rng.nextInt(1500)), () {
+    _timer = Timer(Duration(milliseconds: first ? 900 : 6000 + _rng.nextInt(3000)), () {
       if (!mounted) return;
       if (TickerMode.valuesOf(context).enabled) {
         setState(() => _sparkles = [for (var i = 0; i < 8 + _rng.nextInt(4); i++) _Sparkle.random(_rng)]);
         _burst.forward(from: 0);
+        _twinkle.forward(from: 0); // one twinkle per burst, then still
       }
       _schedule();
     });
