@@ -12,7 +12,7 @@ import 'package:pdf_nova/core/conversion/pdf_layout.dart';
 import 'package:pdf_nova/core/conversion/pdf_to_office.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:pdfrx/pdfrx.dart';
+import 'package:pdfrx/pdfrx.dart' show Pdfrx, pdfrxInitialize;
 
 import 'pdf_layout_test.dart' show expectValidPackage;
 
@@ -357,6 +357,42 @@ void main() {
         File('$keep/report.xlsx').writeAsBytesSync(xlsx);
         File('$keep/report.pptx').writeAsBytesSync(pptx);
       }
+    }, skip: pdfium.existsSync() ? false : 'host PDFium not built');
+
+    test('a short line above a longer one ends its paragraph; lines far apart stay apart (round 10 phone smoke)', () async {
+      Future<List<String>> paras(List<int> pdf) async {
+        final file = File('${(await Directory.systemTemp.createTemp('lines')).path}/lines.pdf')..writeAsBytesSync(pdf);
+        return [
+          for (final p in readDocx(await pdfToDocx(file)).whereType<ParaBlock>())
+            if (p.text.trim().isNotEmpty) p.text.trim(),
+        ];
+      }
+
+      // The phone's QA file: 14 pt Helvetica lines 22 pt apart. The title stopped 3.8 em short of the line under it
+      // (under the 4 em that ends a paragraph) and all three lines became one paragraph. The last two stay one: at an
+      // even pitch with the longer line first they are a wrapped paragraph at ~1.5 line spacing.
+      final phone = PdfDocument();
+      final g = PdfPage(phone, pageFormat: const PdfPageFormat(595, 842)).getGraphics();
+      for (final (i, l) in ['PDF NOVA convert test', 'A small text paragraph for Word.', 'Second line of text.'].indexed) {
+        g.drawString(PdfFont.helvetica(phone), 14, l, 60, 780 - 22.0 * i);
+      }
+      expect(await paras(await phone.save()), ['PDF NOVA convert test', 'A small text paragraph for Word. Second line of text.']);
+      // The device tests' textPdf: 16 pt lines with 18 pt under each (pitch ~2.3× the size) stay three paragraphs.
+      final spaced = pw.Document()
+        ..addPage(
+          pw.Page(
+            pageFormat: PdfPageFormat.a4,
+            margin: const pw.EdgeInsets.all(48),
+            build: (_) => pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                for (final l in ['PDF NOVA QA text page', 'Second line of text.', 'Third line, the last one.'])
+                  pw.Padding(padding: const pw.EdgeInsets.only(bottom: 18), child: pw.Text(l, style: const pw.TextStyle(fontSize: 16))),
+              ],
+            ),
+          ),
+        );
+      expect(await paras(await spaced.save()), ['PDF NOVA QA text page', 'Second line of text.', 'Third line, the last one.']);
     }, skip: pdfium.existsSync() ? false : 'host PDFium not built');
   });
 }

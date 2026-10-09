@@ -783,8 +783,8 @@ List<LayoutBlock> sideBySide(List<LayoutBlock> blocks) {
 }
 
 /// Lines → paragraphs: a new paragraph starts after extra vertical space, a size or weight change, a different
-/// indent, or when the previous line stopped well short of the right edge. Alignment comes from how the lines sit
-/// in the column [left]..[right].
+/// indent, or when the previous line stopped well short of the right edge or with room left for the next line's first
+/// word. Alignment comes from how the lines sit in the column [left]..[right].
 List<LayoutParagraph> paragraphs(List<LayoutLine> lines, double left, double right) {
   final groups = <List<LayoutLine>>[];
   for (final l in lines) {
@@ -798,6 +798,12 @@ List<LayoutParagraph> paragraphs(List<LayoutLine> lines, double left, double rig
       // A list item's first line starts at its marker; the lines after it hang to the right of it.
       final hanging = cur.length == 1 && !prev.rtl && listMarker(prev.text) != null && l.box.left > prev.box.left && l.box.left - prev.box.left < size * 4;
       final markerTab = !prev.rtl && listMarker(prev.text)?.text.length == prev.text.indexOf('\t'); // "•\ttext": the tab is the marker's gap
+      // The next line's first word would have fitted at the end of this line (the width judged by this paragraph's
+      // lines and the next one): this line ended its paragraph (round 10: a title 3.8 em shorter than the line under
+      // it, at a 1.57× line pitch, merged into it).
+      final reach = cur.fold(l.box.right, (r, x) => math.max(r, x.box.right));
+      final firstWord = l.box.width / math.max(1, l.text.length) * (l.text.split(' ').first.length + 1);
+      final wordFitted = !l.rtl && prev.box.right + firstWord < reach - size;
       newPara =
           gap > prev.box.height * .8 ||
           gap < -prev.box.height * .3 ||
@@ -808,6 +814,7 @@ List<LayoutParagraph> paragraphs(List<LayoutLine> lines, double left, double rig
           l.rtl != prev.rtl ||
           (!firstLineIndent && !hanging && (l.box.left - prev.box.left).abs() > size * 1.5) ||
           prev.box.right < right - size * 4 ||
+          wordFitted ||
           l.text.startsWith('\t') ||
           (!l.rtl && listMarker(l.text) != null);
     }
