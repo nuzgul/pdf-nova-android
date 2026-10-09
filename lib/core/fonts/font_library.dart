@@ -588,6 +588,26 @@ bool fontCoversText(Uint8List font, String text) {
   }
 }
 
+/// Ascent / descent (fractions of the em, both positive) the way Flutter's text engine reads them: OS/2 typo metrics
+/// when the font sets USE_TYPO_METRICS, else hhea. Null when the tables cannot be read.
+({double ascent, double descent})? fontVerticalMetrics(Uint8List font) {
+  try {
+    final d = ByteData.sublistView(font);
+    final t = _tableDirectory(font, d);
+    final head = t['head'], hhea = t['hhea'], os2 = t['OS/2'];
+    if (head == null || hhea == null) return null;
+    final upm = d.getUint16(head.offset + 18);
+    var asc = d.getInt16(hhea.offset + 4), desc = -d.getInt16(hhea.offset + 6);
+    if (os2 != null && os2.length >= 74 && (d.getUint16(os2.offset + 62) & 0x80) != 0) {
+      asc = d.getInt16(os2.offset + 68);
+      desc = -d.getInt16(os2.offset + 70);
+    }
+    return upm <= 0 || asc + desc <= 0 ? null : (ascent: asc / upm, descent: desc / upm);
+  } catch (_) {
+    return null;
+  }
+}
+
 bool _cmapHas(ByteData d, int sub, int cp) {
   if (d.getUint16(sub) == 12) {
     final n = d.getUint32(sub + 12);

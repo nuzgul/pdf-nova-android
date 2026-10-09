@@ -31,7 +31,15 @@ class ToolStyle {
     this.coverGrain = false,
     this.coverFeather = 0,
     this.straighten = false,
+    this.fontFamily,
+    this.fontWeight,
+    this.fontItalic = false,
   });
+
+  /// Add Text's font-library family / weight / slant for new text (round 11); null family: the classic [font].
+  final String? fontFamily;
+  final int? fontWeight;
+  final bool fontItalic;
   final bool straighten; // pen strokes that are nearly a line / box / ellipse become that shape
   final int cover; // whiteout colour
   final bool coverStrip; // whiteout snaps to the text lines under the drag
@@ -59,7 +67,13 @@ class ToolStyle {
     bool? coverGrain,
     double? coverFeather,
     bool? straighten,
+    String? fontFamily,
+    int? fontWeight,
+    bool? fontItalic,
   }) => ToolStyle(
+    fontFamily: fontFamily ?? this.fontFamily,
+    fontWeight: fontWeight ?? this.fontWeight,
+    fontItalic: fontItalic ?? this.fontItalic,
     straighten: straighten ?? this.straighten,
     cover: cover ?? this.cover,
     coverStrip: coverStrip ?? this.coverStrip,
@@ -462,17 +476,20 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
         final lines = text.split('\n');
         // Readable on any page: the size is meant for a Letter/A4-wide page and grows with larger (scanned) pages.
         final size = (s.fontSize * math.max(1, _page.width / 612)).roundToDouble();
-        final w = lines.map((l) => approxTextWidth(l, size, s.font)).reduce(math.max) + 8;
-        _add(
-          TextItem(
-            page: widget.pageIndex,
-            box: Rect.fromLTWH(p.dx, p.dy, w.clamp(40, math.max(40, _page.width - p.dx)).toDouble(), lines.length * size * 1.25 + 4),
-            text: text,
-            size: size,
-            color: s.color,
-            font: s.font,
-          ),
+        final item = TextItem(
+          page: widget.pageIndex,
+          box: Rect.zero,
+          text: text,
+          size: size,
+          color: s.color,
+          font: s.font,
+          family: s.fontFamily,
+          weight: s.fontWeight,
+          bold: (s.fontWeight ?? 400) >= 600,
+          italic: s.fontItalic,
         );
+        final w = lines.map((l) => textItemLineWidth(item, l, size)).reduce(math.max) + 8;
+        _add(item.copy(box: Rect.fromLTWH(p.dx, p.dy, w.clamp(40, math.max(40, _page.width - p.dx)).toDouble(), lines.length * size * 1.25 + 4)));
       case CanvasTool.note:
         final text = await widget.onRequestText?.call(note: true);
         if (text == null || text.trim().isEmpty) return;
@@ -1022,13 +1039,14 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
               TextAlignKind.center => TextAlign.center,
               TextAlignKind.right => TextAlign.right,
             },
+            // A font-library face previews in the very bytes the export embeds, at its own weight and slant.
             style: TextStyle(
-              fontFamily: fontFamilyFor(i.font),
+              fontFamily: libraryPreviewStyle(i)?.family ?? fontFamilyFor(i.font),
               fontSize: i.size * k,
               height: 1.25,
               color: Color(i.color),
-              fontWeight: i.bold ? FontWeight.w700 : FontWeight.w400,
-              fontStyle: i.italic ? FontStyle.italic : FontStyle.normal,
+              fontWeight: libraryPreviewStyle(i)?.weight ?? (i.bold ? FontWeight.w700 : FontWeight.w400),
+              fontStyle: libraryPreviewStyle(i)?.style ?? (i.italic ? FontStyle.italic : FontStyle.normal),
               decoration: TextDecoration.combine([if (i.underline) TextDecoration.underline, if (i.strike) TextDecoration.lineThrough]),
               decorationColor: Color(i.color),
             ),

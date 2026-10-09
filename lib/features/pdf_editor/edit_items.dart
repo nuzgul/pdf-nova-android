@@ -4,13 +4,16 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
 
-import 'package:flutter/foundation.dart' show ChangeNotifier;
+import 'package:flutter/foundation.dart' show ChangeNotifier, debugPrint;
+import 'package:flutter/painting.dart' as painting show TextPainter, TextSpan, TextStyle;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:image/image.dart' as img;
 import 'package:pdfium_dart/pdfium_dart.dart' as pd;
 import 'package:uuid/uuid.dart';
 
 import '../../core/fonts/bundled_fonts.dart';
+import '../../core/fonts/font_library.dart';
+import '../../core/pdf/arabic_shape.dart';
 import '../../core/pdf/pdf_fonts.dart';
 import '../../core/pdf/pdfium_edit.dart';
 
@@ -55,6 +58,8 @@ class TextItem extends EditItem {
     this.align = TextAlignKind.left,
     this.border = false,
     this.rotation = 0,
+    this.family,
+    this.weight,
   });
   final Rect box;
   final String text;
@@ -62,6 +67,14 @@ class TextItem extends EditItem {
   final int color;
   final FontKind font;
   final bool bold, italic, underline, strike;
+
+  /// Font-library family (FontLibrary; round 11): the preview and the exported PDF use its real face closest to
+  /// [fontWeight] / [italic]. Null: the original three classes ([font]: Inter / Times / Courier).
+  final String? family;
+
+  /// CSS weight asked for with a library [family] (300 Light … 800 ExtraBold); null follows [bold].
+  final int? weight;
+  int get fontWeight => weight ?? (bold ? 700 : 400);
   final TextAlignKind align;
   final bool border; // stamps
   @override
@@ -94,9 +107,25 @@ class TextItem extends EditItem {
     align: align,
     border: border,
     rotation: rotation,
+    family: family,
+    weight: weight,
   );
 
-  TextItem copy({Rect? box, String? text, double? size, int? color, FontKind? font, bool? bold, bool? italic, bool? underline, bool? strike, TextAlignKind? align, double? rotation}) => TextItem(
+  TextItem copy({
+    Rect? box,
+    String? text,
+    double? size,
+    int? color,
+    FontKind? font,
+    bool? bold,
+    bool? italic,
+    bool? underline,
+    bool? strike,
+    TextAlignKind? align,
+    double? rotation,
+    String? family,
+    int? weight,
+  }) => TextItem(
     id: id,
     page: page,
     box: box ?? this.box,
@@ -111,7 +140,63 @@ class TextItem extends EditItem {
     align: align ?? this.align,
     border: border,
     rotation: rotation ?? this.rotation,
+    family: family ?? this.family,
+    weight: weight ?? this.weight,
   );
+}
+
+/// The library face an Add Text item asks for (null: no library family, or the family is unknown).
+FontFaceInfo? libraryFaceOf(TextItem t, {FontLibrary? library}) {
+  final lib = library ?? FontLibrary.instance;
+  return t.family == null || !lib.loaded ? null : lib.family(t.family!)?.face(weight: t.fontWeight, italic: t.italic);
+}
+
+/// What the canvas previews an Add Text item in: the Flutter family FontLibrary registered for its face (the bytes the
+/// export embeds) with that face's own weight and slant; null until the face is registered (or without a family).
+({String family, FontWeight weight, FontStyle style})? libraryPreviewStyle(TextItem t) {
+  final face = libraryFaceOf(t);
+  final fam = face == null ? null : FontLibrary.instance.registeredFamily(face);
+  if (face == null || fam == null) return null;
+  return (family: fam, weight: FontWeight.values[(face.weight ~/ 100 - 1).clamp(0, 8)], style: face.italic ? FontStyle.italic : FontStyle.normal);
+}
+
+/// Width of [line] set like [t] (view points): measured in its library face once registered, else [approxTextWidth].
+double textItemLineWidth(TextItem t, String line, double size) {
+  final st = libraryPreviewStyle(t);
+  if (st == null) return approxTextWidth(line, size, t.font);
+  final tp = painting.TextPainter(
+    text: painting.TextSpan(
+      text: line,
+      style: painting.TextStyle(fontFamily: st.family, fontSize: size, fontWeight: st.weight, fontStyle: st.style),
+    ),
+    textDirection: _rtlText.hasMatch(line) ? TextDirection.rtl : TextDirection.ltr,
+  )..layout();
+  final w = tp.width;
+  tp.dispose();
+  return w;
+}
+
+/// The bytes Add Text item [t] is exported in: its library face when it draws every character of the text (Arabic
+/// shaped to presentation forms first, as the PDF stores it); null keeps the default faces (Inter / Noto Naskh).
+Future<({String key, Uint8List bytes, double ascent, double descent})?> libraryFaceBytes(TextItem t, {FontLibrary? library}) async {
+  if (t.family == null) return null;
+  final lib = library ?? FontLibrary.instance;
+  await lib.load();
+  final face = libraryFaceOf(t, library: lib);
+  if (face == null) return null;
+  try {
+    final bytes = await lib.loadFace(face);
+    final text = _rtlText.hasMatch(t.text) ? shapeArabic(t.text) : t.text;
+    if (!fontCoversText(bytes, text)) {
+      debugPrint('Add Text: ${face.key} lacks glyphs of the text; default face used');
+      return null;
+    }
+    final v = fontVerticalMetrics(bytes) ?? (ascent: .9, descent: .25);
+    return (key: face.key, bytes: bytes, ascent: v.ascent, descent: v.descent);
+  } on FontLoadException catch (e) {
+    debugPrint('Add Text: $e; default face used');
+    return null;
+  }
 }
 
 /// PDF blend modes offered for pictures (Add Image → Blend mode).
@@ -897,6 +982,10 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
   for (final i in items.whereType<WhiteoutItem>().where((i) => i.textured)) {
     images[i.id] = whiteoutBitmap(i);
   }
+  // Add Text in a font-library family: the chosen real face, embedded (round 11 #15).
+  final faces = {
+    for (final t in items.whereType<TextItem>().where((t) => t.family != null)) t.id: await libraryFaceBytes(t),
+  };
   final latin = (await rootBundle.load('assets/fonts/Inter-Regular.ttf')).buffer.asUint8List();
   final latinBold = (await rootBundle.load('assets/fonts/Inter-Bold.ttf')).buffer.asUint8List();
   final arabic = (await rootBundle.load('assets/fonts/NotoNaskhArabic-Regular.ttf')).buffer.asUint8List();
@@ -976,7 +1065,7 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
             case WhiteoutItem():
               p.addRect(p.rectFromView(item.box), item.color);
             case TextItem():
-              _writeText(p, item);
+              _writeText(p, item, faces[item.id]);
             case ImageItem():
               final im = images[item.id]!;
               p.addViewImage(im.bgra, im.w, im.h, item.box, rotation: item.rotation, blendMode: item.blend == ImageBlend.normal ? null : item.blend.pdfName);
@@ -1029,23 +1118,39 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
 /// Approximate advance width of [line] at [size] (preview and export use the same estimate for alignment).
 double approxTextWidth(String line, double size, FontKind font) => line.length * size * (font == FontKind.mono ? .6 : .52);
 
-void _writeText(PdfiumPage p, TextItem item) {
+void _writeText(PdfiumPage p, TextItem item, ({String key, Uint8List bytes, double ascent, double descent})? face) {
   final lines = item.text.split('\n');
   final lineH = item.size * 1.25;
   final pad = item.border ? item.size * .5 : 0.0;
   final pivot = item.box.center;
+  // A library face sits where Flutter's 1.25 line puts it in the preview: the extra leading split in the ratio of the
+  // face's own ascent and descent.
+  final firstBaseline = face == null ? item.size * .9 : lineH * face.ascent / (face.ascent + face.descent);
   for (final (n, line) in lines.indexed) {
-    final w = approxTextWidth(line, item.size, item.font);
-    final x = switch (item.align) {
-      TextAlignKind.left => item.box.left + pad,
-      TextAlignKind.center => item.box.center.dx - w / 2,
-      TextAlignKind.right => item.box.right - w - pad,
+    final (x, anchor) = switch (item.align) {
+      TextAlignKind.left => (item.box.left + pad, 0.0),
+      TextAlignKind.center => (item.box.center.dx, .5),
+      TextAlignKind.right => (item.box.right - pad, 1.0),
     };
-    final baseline = item.box.top + pad + item.size * .9 + n * lineH;
-    p.addViewText(line, x, baseline, item.size, item.color, font: item.font.name, bold: item.bold, italic: item.italic, rotation: item.rotation, pivot: pivot);
+    final baseline = item.box.top + pad + firstBaseline + n * lineH;
+    final w = p.addViewText(
+      line,
+      x,
+      baseline,
+      item.size,
+      item.color,
+      font: item.font.name,
+      bold: item.bold,
+      italic: item.italic,
+      rotation: item.rotation,
+      pivot: pivot,
+      fontBytes: face?.bytes,
+      fontKey: face?.key,
+      anchor: anchor,
+    );
     if (item.underline || item.strike) {
       final y = item.underline ? baseline + item.size * .12 : baseline - item.size * .3;
-      p.addViewPath(rectOutline(Rect.fromLTWH(x, y, w, item.size * .07), pivot, item.rotation), fillArgb: item.color);
+      p.addViewPath(rectOutline(Rect.fromLTWH(x - w * anchor, y, w, item.size * .07), pivot, item.rotation), fillArgb: item.color);
     }
   }
   if (item.border) p.addViewPath(rectOutline(item.box, pivot, item.rotation), strokeArgb: item.color, strokeWidth: 2.4);

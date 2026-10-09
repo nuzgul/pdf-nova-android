@@ -321,23 +321,45 @@ class PdfiumPage {
   }
 
   /// Text written left-to-right in the *displayed* page with its baseline at view point ([x], [baseline]),
-  /// turned [rotation] degrees clockwise about [pivot] (view space).
+  /// turned [rotation] degrees clockwise about [pivot] (view space). Returns the run's measured width (view points).
   /// [font]: 'sans' (Inter, embedded) | 'serif' (Times) | 'mono' (Courier). Arabic text always uses the embedded
   /// Noto Naskh; text the standard fonts can't encode falls back to Inter.
-  void addViewText(String text, double x, double baseline, double size, int argb, {String font = 'sans', bool bold = false, bool italic = false, double rotation = 0, Offset? pivot}) {
-    if (text.isEmpty) return;
+  /// Add Text in a font-library face (round 11): [fontBytes] is the chosen family / weight / slant
+  /// (FontLibrary.faceBytes), embedded under its Nova PostScript name, loaded once per run and [fontKey]; never a
+  /// synthetic bold or slant. Right-to-left text is shaped to presentation forms in visual order, as editText writes it.
+  /// [anchor]: the point of the run placed at [x] (0 its pen origin, .5 its middle, 1 its right end), from its real width.
+  double addViewText(
+    String text,
+    double x,
+    double baseline,
+    double size,
+    int argb, {
+    String font = 'sans',
+    bool bold = false,
+    bool italic = false,
+    double rotation = 0,
+    Offset? pivot,
+    Uint8List? fontBytes,
+    String? fontKey,
+    double anchor = 0,
+  }) {
+    if (text.isEmpty) return 0;
     final lib = _e._lib;
-    final pick = _e._pickFont(text, family: font, bold: bold, italic: italic);
+    final own = fontBytes == null ? null : (_e._loaded['library:${fontKey ?? fontBytes.length}'] ??= _e._loadTtf(fontBytes));
+    final pick = own != null && own != ffi.nullptr ? (font: own, fakeItalic: false) : _e._pickFont(text, family: font, bold: bold, italic: italic);
     final obj = lib.FPDFPageObj_CreateTextObj(_e.doc, pick.font, size);
-    lib.FPDFText_SetText(obj, _e._wide(text));
+    lib.FPDFText_SetText(obj, _e._wide(_rtlChar.hasMatch(text) ? visualOrder(shapeArabic(text)) : text));
     lib.FPDFPageObj_SetFillColor(obj, (argb >> 16) & 0xff, (argb >> 8) & 0xff, argb & 0xff, (argb >> 24) & 0xff);
+    // Pen origin → right end of the ink, at the origin before the transform (the advance less the last side bearing).
+    final width = math.max(0.0, _e._bounds(obj).right);
     // glyph space (y up) → view (y down) at the baseline → rotated about the pivot → page
     var m = pick.fakeItalic ? Affine.skewX(.21) : Affine.identity;
-    m = m.then(Affine(1, 0, 0, -1, x, baseline));
+    m = m.then(Affine(1, 0, 0, -1, x - width * anchor, baseline));
     if (rotation != 0) m = m.then(Affine.rotationAbout(pivot ?? Offset(x, baseline), rotation));
     _transform(obj, m.then(viewToPage));
     lib.FPDFPage_InsertObject(handle, obj);
     dirty = true;
+    return width;
   }
 
   /// BGRA image filling the view-space [box], turned [rotation] degrees clockwise about its centre.
