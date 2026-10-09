@@ -57,7 +57,8 @@ class DocumentCanvas extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (counter && count > 0) _CounterChip(page: p, count: count),
+              // Information only: touches pass through to the page (Header & Footer's top-right zone sits under it).
+              if (counter && count > 0) IgnorePointer(child: _CounterChip(page: p, count: count)),
               const DocumentFullscreenControl(),
             ],
           ),
