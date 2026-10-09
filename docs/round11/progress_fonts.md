@@ -58,7 +58,58 @@ Licences: OFL-1.1 for all but Ubuntu (UFL-1.0: free use, redistribution and embe
 we download it unmodified). Preview subsets are renamed "NovaPreview<n>" (no Reserved Font Name on a modified font).
 
 ## Done
-- [x] font_library.dart (contract above), build_library.py, manifest, previews (199 KB), library LICENSES.txt.
+- [x] font_library.dart (contract above), build_library.py, manifest, previews (199 KB), library LICENSES.txt. (cbe2a05)
+- [x] Export (owner #15) (bd3c806): `TextItem.family` + `weight`; `applyEdits` → `libraryFaceBytes` (FontLibrary bytes,
+  cmap coverage check: text the face cannot draw keeps Inter / Noto Naskh instead of empty boxes) → new Add Text entry
+  point in pdfium_edit.dart: `PdfiumPage.addViewText(..., fontBytes:, fontKey:, anchor:)` — embeds the face under its
+  Nova PS name (whole program), never fake bold / slant, shapes RTL to presentation forms in visual order (this also
+  fixes the old Add Text Arabic, which was written unshaped), places centred / right runs on the measured width and
+  returns it (underline). editText / existing-text replacement untouched. The canvas previews a TextItem in
+  `FontLibrary.flutterFamily(face)` = the same bytes (unique FontLoader family per face, face's own weight / slant);
+  baseline from the face's ascent / descent like Flutter's 1.25 line.
+- [x] Picker (owner #10, 12, 13, 16) (8211e72): `lib/features/pdf_editor/font_picker.dart` — Search fonts…, DOCUMENT
+  FONTS (fonts of the pages Edit Text read, mapped to the same / compatible / similar family), RECENTLY USED, SANS SERIF,
+  SERIF, MONOSPACE, ARABIC, DISPLAY / HANDWRITING, CUSTOM + Import font. Rows preview their face ("The quick brown fox" /
+  "نص تجريبي") from the preview subset, loaded when the row is built (placeholder meanwhile); weight chips = real faces
+  only, Italic only with an italic face; cloud icon → progress ring → check. Editor: focus-bar font chip
+  (Key addTextFont, shows the family in its face) and a font chip in the Add Text tool panel (Key addTextToolFont);
+  Bold / Italic buttons switch to the family's real faces (disabled when none); boxes refit to the measured width; new
+  text defaults to library Inter. l10n: tool/l10n/*_r11fonts.json (21 keys + 3 weight names).
+- [x] Licence page entry (68a6bfc) — LicenseRegistry closure, lazy (runs only when the licence page opens).
+- [x] Import (owner #16): FileType.any + content validation (`parseFontFile`: size ≤ 15 MB, sfnt magic 0x00010000 / 'true'
+  / 'OTTO', 'ttcf' refused, table records in bounds, cmap/head/hhea/hmtx/maxp/name + glyf&loca or CFF/CFF2, head magic,
+  unitsPerEm, Unicode cmap format 4/12 in bounds, readable name, OS/2 fsType "restricted licence" refused). Stored in
+  app support (`fonts/custom/<sha256>.ttf|otf`, `custom.json`); a name already in the catalog becomes "Name 2".
+  Limit: CFF-outline OTFs import and preview, and PDFium embeds them (FontFile2 is all FPDFText_LoadFont writes); PDFium
+  and pdf.js render them, strict readers may not — TTF / TrueType-outline OTF is the safe choice.
 
-## Next
-- picker UI, Add Text export wiring (pdfium_edit.dart addViewText entry point), licence page, tests, device checks.
+## Evidence
+- Host `flutter test test/core/font_library_test.dart` (15 green): catalog / search / category / compatible + similar /
+  document fonts / nearest real face / recents; every bundled asset matches its pinned SHA-256; REAL HTTP download from a
+  local server (39 ms), progress, atomic cache, offline from cache; truncated cache → re-download; tampered bytes →
+  `FontLoadError.integrity`, nothing cached; offline + not cached → `FontLoadError.offline`; import validation (random,
+  short, > 15 MB, ttcf, half file, table out of bounds, numTables 0, no cmap, bad head magic, restricted fsType);
+  EXPORT → reopen with PDFium: embedded PS name = novaPsName(face) and program size = face size for Montserrat SemiBold,
+  Lora Italic, Roboto Mono (downloaded through the pinned-URL path from test/fixtures/fonts), Noto Naskh Arabic,
+  Liberation Serif Bold, an imported TTF; render NCC vs a package:pdf reference in the same face: Montserrat SemiBold .98,
+  Lora Italic .95, Roboto Mono .96, Noto Naskh Arabic .93, Liberation Serif Bold .94; control SemiBold vs Regular .27;
+  centred / right runs on the box; Arabic in a Latin family falls back to Naskh.
+- `test/widget/font_picker_test.dart`: sections, compatible note, six real weights + Italic, search, select (bundled),
+  SemiBold downloaded + cached + applied.
+- Emulator (Paperly_API35, debug build, `integration_test/round11_fonts_device_test.dart`): REAL downloads —
+  Montserrat 600 (gstatic) 2.2 s, Lora 400i 0.4 s, Roboto Mono 0.7 s, Poppins 700 (google/fonts GitHub) 1.5 s, Caveat
+  1.3 s, Noto Sans Arabic 700 1.2 s; bundled faces 6–9 ms; export of 9 families 572 ms; reopened: all 9 embedded with
+  the face's PS name + whole program; page render docs/round11/fonts/r11_fonts_export.png (Arabic joined, RTL);
+  offline reload of every downloaded face from the cache 10–46 ms.
+
+## Performance (item 28)
+- App start: zero — nothing references FontLibrary before the editor; the licence closure is lazy.
+- Editor open: catalog JSON parse in the background (288 ms debug/JIT on the emulator, includes creating the cache dir).
+- Picker open (tap → sections built, incl. sheet animation): 532 ms debug on the emulator; previews load per visible row.
+- First download 0.4–2.2 s per face on the emulator's network; cached load 10–46 ms; bundled 6–9 ms.
+- APK: +314 KB raw / ≈155 KB deflated (manifest 99 KB, 40 preview subsets 199 KB, licences 17 KB); no new font file
+  bundled (the 49 bundled faces were already in the APK).
+
+## Notes
+- Copy / search text of shaped Arabic: PDFium's ToUnicode maps some joined forms back to their Persian twins
+  (e.g. medial yeh → ی), as for every shaped write (editText too); the rendering is correct.
