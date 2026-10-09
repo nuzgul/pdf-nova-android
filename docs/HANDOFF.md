@@ -121,7 +121,25 @@ granted on the SDK callback) → `dist/PDF-NOVA-1.0.0-qa-free-testads-arm64.apk`
 8. Pending question: may we download OFL Arabic fonts (Noto Sans Arabic / Vazirmatn / IBM Plex Sans Arabic) to improve
    DOCX→PDF Arabic widths (~10 %)?
 
-## ▶ PHONE QA 2026-10-09 (S24 FE) — "proceed" continues here
+## ▶ ROUND 10 (2026-10-09, "do it all" leftovers) — "proceed" continues here
+Plan + per-track logs: `docs/round10/PLAN.md`, `docs/round10/progress_{phone,emulator,arabic,pdf2word,perf}.md`. Owner: never
+delete F:; "do whatever you recommend" (decisions below). Done + tested:
+- Page Numbers on the phone: TEST bug (tap under the "More options below" pill) — fixed in round9_device_test; passes on the phone.
+- Real phone (release QA): cold start 0.3–0.6 s; Home / viewer / Sign 120 fps; Redact / Convert / dark smoke pass.
+- Upgrade pill: twinkle only with each burst (Home no longer redraws at 120 fps idle). Native ad card light in both themes.
+- Edit PDF shape drawing: no per-move rebuild / page repaint (610641c, host-proven; phone after-numbers in progress_perf.md).
+- PDF→Word: a short line above a longer one ends its paragraph (8b3f888; round 8 fixtures unchanged).
+- Arabic Office→PDF: Noto Sans Arabic ExtraCondensed (OFL) — lines within 1–2 % of Word (were 8–10 % wider) (6dd1970).
+- Lato licence: italics ship unmodified in assets/fonts/hf (713af5b, +1.2 MB). HF top-right zone tappable (8234947).
+- Emulator: camera-scan flow light + dark pass; 8/8 scanner posters pass (same numbers as round 8); light-desk poster passes
+  only as a clean crop at ZOOM 1 (the source is a screenshot with a baked overlay — a real photo is needed).
+- Decisions taken (owner: "do whatever you recommend"): Lato unmodified; Arabic OFL font yes; no export rewrite (keep smaller
+  files); support e-mail unchanged (no mailbox exists — owner); Facebook parked.
+OPEN: real-world scan on the phone (paper on a desk next to a keyboard) → wrong crop (desk + keyboard + hand) and a false
+"Trombone" (clip) offer. Needs the owner's photo of that scene (Camera app → newest file in /sdcard/DCIM/Camera, copy only that
+one) to reproduce on the host and fix edge_detect / scan_objects. Phone state: debug app also in Dual App user 95.
+
+## ▶ PHONE QA 2026-10-09 (S24 FE)
 First physical phone: Samsung Galaxy S24 FE SM-S721B, Android 16 (API 36), adb serial R5CX92TT0VB; extra users 95 (Dual App)
 and 150 (Secure Folder) → use `pm ... --user 0`, `adb install --user 0 -r`. NEVER change the phone's settings without asking.
 Done on the phone (evidence `docs/round9/qa/phone/`): `dist/PDF-NOVA-1.0.0-qa-free-ads-arm64.apk` installed for user 0 and runs
