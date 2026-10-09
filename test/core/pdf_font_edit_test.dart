@@ -272,7 +272,7 @@ void main() {
       expect(results['five']!.appended, isFalse);
       expect(results['embedded']!.resolution.match, FontMatch.exact, reason: 'full Inter Bold for an Inter subset');
       expect(results['embedded']!.appended, isTrue);
-      expect(results['مرحبا']!.resolution.notice, FontNotice.scriptFallback);
+      expect(results['مرحبا']!.resolution.notice, FontNotice.none, reason: 'the line is Noto Naskh: the full Noto Naskh the app ships is the same family (round 11)');
       expect(results['Hello']!.resolution.psName, 'Helvetica-Bold');
 
       final after = await readTextObjects(out, 0);

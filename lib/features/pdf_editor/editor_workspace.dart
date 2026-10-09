@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show appFlavor;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
@@ -192,6 +194,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
     final path = _docPath, password = _password, page = _page;
     final ocr = t.ocr;
     var fit = cur.fit;
+    var fitChosen = false; // the user picked Fit / Expand / Wrap by hand (else: exact size unless it would hit a neighbour)
     TextMeasure? m;
     String? family = cur.previewFamily;
     Timer? debounce;
@@ -231,6 +234,9 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                   setSheet(() {
                     m = res;
                     family = fam;
+                    // Exact size by default (owner, round 11); only a line that would run into the next run on the same
+                    // line is preselected to Fit — the choice stays visible either way.
+                    if (!fitChosen && cur.text == null) fit = res.width > res.box.width + res.spaceRight - .5 && res.spaceRight < res.width ? TextFit.fit : TextFit.expand;
                   });
                 }
               } catch (_) {} // the note is advisory; applying still verifies the face
@@ -241,6 +247,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
             null => null,
             FontResolution(notice: != FontNotice.failed, :final familyUsed) when ocr != null => l.editFontSubstitute(familyUsed),
             FontResolution(notice: FontNotice.none || FontNotice.reusedEmbedded) => l.editFontOriginal,
+            FontResolution(notice: FontNotice.sameFamily, :final familyUsed) => l.editFontSameFamily(familyUsed),
             FontResolution(notice: FontNotice.standardFont || FontNotice.metricCompatible, :final familyUsed) => l.editFontMetric(familyUsed),
             FontResolution(notice: FontNotice.failed) => l.editFontFailed,
             FontResolution(:final familyUsed) => l.editFontSubstitute(familyUsed),
@@ -278,7 +285,10 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                           ),
                           const SizedBox(width: PSpace.xs),
                           Expanded(
-                            child: Text(l.editFontDetected(_familyLabel(t.style), _styleLabel(l, t.style), _pt(t.style.size)), style: PType.labelSm.copyWith(color: c.textSecondary)),
+                            child: Text(
+                              '${l.editFontDetected(_familyLabel(t.style), _styleLabel(l, t.style), _pt(t.style.size))} · ${_hex(t.style.color)}',
+                              style: PType.labelSm.copyWith(color: c.textSecondary),
+                            ),
                           ),
                         ],
                       ),
@@ -354,6 +364,16 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                     style: PType.labelSm.copyWith(color: c.textTertiary),
                   ),
                 ],
+                // QA / debug builds only (owner, round 11 item 29): what the PDF says and which face the edit resolves to.
+                if (qaDiagnostics)
+                  Padding(
+                    padding: const EdgeInsets.only(top: PSpace.xs),
+                    child: Text(
+                      textDiagnostics(t.style, m, t.viewRect),
+                      key: const Key('textDiagnostics'),
+                      style: PType.labelSm.copyWith(color: c.textTertiary, fontFeatures: const [FontFeature.tabularFigures()]),
+                    ),
+                  ),
                 if (longer) ...[
                   const SizedBox(height: PSpace.sm),
                   Text(l.editTextLonger, style: PType.labelSm.copyWith(color: c.textSecondary)),
@@ -367,7 +387,10 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                       ButtonSegment(value: TextFit.wrap, label: Text(l.editFitWrap)),
                     ],
                     selected: {fit},
-                    onSelectionChanged: (v) => setSheet(() => fit = v.first),
+                    onSelectionChanged: (v) => setSheet(() {
+                      fit = v.first;
+                      fitChosen = true;
+                    }),
                   ),
                 ],
                 const SizedBox(height: PSpace.sm),
@@ -395,11 +418,24 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   /// Normalised family ("Arial" for "ABCDEE+Arial-BoldMT"), the raw name when there is no better one.
   static String _familyLabel(SourceTextStyle s) => s.family.isNotEmpty ? s.family : (s.fontName.isNotEmpty ? s.fontName : '—');
 
+  /// The weight as the PDF has it (Light / Regular / Medium / SemiBold / Bold …, owner round 11 item 4) plus the slant.
   static String _styleLabel(AppLocalizations l, SourceTextStyle s) {
-    final w = s.weight >= 600 || s.bold ? l.editBold : (s.weight <= 300 ? l.editFontLight : null);
+    final w = switch (s.weight) {
+      <= 100 => l.editFontThin,
+      200 => l.editFontExtraLight,
+      300 => l.editFontLight,
+      500 => l.editFontMedium,
+      600 => l.editFontSemiBold,
+      700 => l.editBold,
+      800 => l.editFontExtraBold,
+      >= 900 => l.editFontBlack,
+      _ => s.bold ? l.editBold : null,
+    };
     if (s.italic) return w == null ? l.editItalic : '$w ${l.editItalic}';
     return w ?? l.editFontRegular;
   }
+
+  static String _hex(int argb) => '#${(argb & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
 
   static String _pt(double v) {
     final r = (v * 10).round() / 10;
@@ -1080,6 +1116,27 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
       ),
     );
   }
+}
+
+/// Technical text-edit diagnostics are for QA / debug builds only (owner, round 11 item 29), never for normal users.
+bool get qaDiagnostics => kDebugMode || appFlavor == 'qa';
+
+/// What the selected text's PDF says and which face a replacement resolves to, one line for the QA inspector.
+String textDiagnostics(SourceTextStyle s, TextMeasure? m, Rect box) {
+  final src = s.source;
+  final r = m?.resolution;
+  String n(double v) => v.toStringAsFixed(1);
+  return [
+    'PDF font = ${src == null ? s.fontName : '${src.subset ? 'subset ' : ''}${src.baseFont}${src.embedded ? ' (embedded, ${(src.fontDataLength / 1024).round()} KB)' : ' (not embedded)'}'}',
+    'Normalized family = ${s.family}',
+    'Font match = ${r == null ? '—' : '${r.label} ${r.familyUsed}${r.reason.isEmpty ? '' : ': ${r.reason}'}'}',
+    'Size = ${n(s.size)} pt (Tf ${n(src?.size ?? s.size)})',
+    'Weight = ${s.weight}${s.italic ? ' italic' : ''}',
+    'Color = #${(s.color & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}',
+    if (src != null) 'Spacing = Tc ${src.charSpacing.toStringAsFixed(2)} Tw ${src.wordSpacing.toStringAsFixed(2)} Tz ${src.horizontalScaling.toStringAsFixed(2)}${src.spacingKnown ? '' : ' (not inferable)'}',
+    if (src != null) 'Baseline = (${n(src.baselineX)}, ${n(src.baselineY)}) rot ${n(src.rotation)}°',
+    'Bounds = ${n(box.left)}, ${n(box.top)} – ${n(box.right)}, ${n(box.bottom)}',
+  ].join(' · ');
 }
 
 /// A line over the page (owner, round 8 #9 / #35): compact, centred and non-blocking, eased in once so it is noticed.

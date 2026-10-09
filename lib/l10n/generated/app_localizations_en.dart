@@ -10326,6 +10326,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editFontLight => 'Light';
 
   @override
+  String get editFontThin => 'Thin';
+
+  @override
+  String get editFontExtraLight => 'ExtraLight';
+
+  @override
+  String get editFontMedium => 'Medium';
+
+  @override
+  String get editFontSemiBold => 'SemiBold';
+
+  @override
+  String get editFontExtraBold => 'ExtraBold';
+
+  @override
+  String get editFontBlack => 'Black';
+
+  @override
+  String editFontSameFamily(String family) {
+    return 'Same family: $family (full font)';
+  }
+
+  @override
   String get editFontOriginal => 'Original font';
 
   @override

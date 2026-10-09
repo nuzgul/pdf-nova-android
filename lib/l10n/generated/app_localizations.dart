@@ -18732,6 +18732,48 @@ abstract class AppLocalizations {
   /// **'Light'**
   String get editFontLight;
 
+  /// No description provided for @editFontThin.
+  ///
+  /// In en, this message translates to:
+  /// **'Thin'**
+  String get editFontThin;
+
+  /// No description provided for @editFontExtraLight.
+  ///
+  /// In en, this message translates to:
+  /// **'ExtraLight'**
+  String get editFontExtraLight;
+
+  /// No description provided for @editFontMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get editFontMedium;
+
+  /// No description provided for @editFontSemiBold.
+  ///
+  /// In en, this message translates to:
+  /// **'SemiBold'**
+  String get editFontSemiBold;
+
+  /// No description provided for @editFontExtraBold.
+  ///
+  /// In en, this message translates to:
+  /// **'ExtraBold'**
+  String get editFontExtraBold;
+
+  /// No description provided for @editFontBlack.
+  ///
+  /// In en, this message translates to:
+  /// **'Black'**
+  String get editFontBlack;
+
+  /// No description provided for @editFontSameFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Same family: {family} (full font)'**
+  String editFontSameFamily(String family);
+
   /// No description provided for @editFontOriginal.
   ///
   /// In en, this message translates to:

@@ -540,7 +540,7 @@ class TextObjectEdit extends EditItem {
     this.delta = Offset.zero,
     this.text,
     this.deleted = false,
-    this.fit = TextFit.fit,
+    this.fit = TextFit.expand,
     this.previewFamily,
     this.overrides = const TextOverrides(),
     this.ocr,
@@ -558,7 +558,8 @@ class TextObjectEdit extends EditItem {
   final String? text; // null = unchanged
   final bool deleted;
 
-  /// How a replacement wider than the original box is written (the inspector's Fit size · Expand · Wrap).
+  /// How a replacement wider than the original box is written (the inspector's Fit size · Expand · Wrap). Expand by
+  /// default: the exact original size, a longer line runs on (owner, round 11 item 5 — Fit shrank it to 85 %).
   final TextFit fit;
 
   /// Flutter family of the face the replacement resolves to (see [previewFamilyFor]); null = the generic class.
@@ -1221,7 +1222,8 @@ List<TextUnit> withParagraphStyle(List<TextUnit> units, {double? pageWidth}) {
   }
   final styles = <int, SourceTextStyle>{};
   for (final p in paras) {
-    final align = p.length == 1 && pageWidth == null ? LineAlign.left : paragraphAlign([for (final u in p) u.viewRect], p.first.style.size, pageWidth ?? 0);
+    final rtl = _rtlText.hasMatch(p.first.text); // a right-to-left line hangs from its right edge (owner, round 11)
+    final align = p.length == 1 && pageWidth == null ? (rtl ? LineAlign.right : LineAlign.left) : paragraphAlign([for (final u in p) u.viewRect], p.first.style.size, pageWidth ?? 0, rtl: rtl);
     final steps = [for (var i = 1; i < p.length; i++) p[i].style.baseline!.dy - p[i - 1].style.baseline!.dy]..sort();
     final pitch = steps.isEmpty ? null : steps[steps.length ~/ 2];
     for (final u in p) {
@@ -1230,7 +1232,14 @@ List<TextUnit> withParagraphStyle(List<TextUnit> units, {double? pageWidth}) {
   }
   return [
     for (final u in units)
-      if (styles[u.index] case final st?) (index: u.index, members: u.members, text: u.text, viewRect: u.viewRect, style: st) else u,
+      if (styles[u.index] case final st?)
+        (index: u.index, members: u.members, text: u.text, viewRect: u.viewRect, style: st)
+      // A right-to-left line (never joined, no view baseline) hangs from its right edge: a shorter or longer replacement
+      // keeps that edge, as the reader expects (owner, round 11).
+      else if (u.style.baseline == null && _rtlText.hasMatch(u.text))
+        (index: u.index, members: u.members, text: u.text, viewRect: u.viewRect, style: u.style.withParagraph(LineAlign.right, null))
+      else
+        u,
   ];
 }
 

@@ -10587,6 +10587,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editFontLight => 'خفيف';
 
   @override
+  String get editFontThin => 'رفيع';
+
+  @override
+  String get editFontExtraLight => 'خفيف جدًا';
+
+  @override
+  String get editFontMedium => 'متوسط';
+
+  @override
+  String get editFontSemiBold => 'شبه عريض';
+
+  @override
+  String get editFontExtraBold => 'عريض جدًا';
+
+  @override
+  String get editFontBlack => 'أسود';
+
+  @override
+  String editFontSameFamily(String family) {
+    return 'العائلة نفسها: $family (خط كامل)';
+  }
+
+  @override
   String get editFontOriginal => 'الخط الأصلي';
 
   @override

@@ -10369,6 +10369,29 @@ class AppLocalizationsDe extends AppLocalizations {
   String get editFontLight => 'Leicht';
 
   @override
+  String get editFontThin => 'Dünn';
+
+  @override
+  String get editFontExtraLight => 'Extraleicht';
+
+  @override
+  String get editFontMedium => 'Mittel';
+
+  @override
+  String get editFontSemiBold => 'Halbfett';
+
+  @override
+  String get editFontExtraBold => 'Extrafett';
+
+  @override
+  String get editFontBlack => 'Schwarz';
+
+  @override
+  String editFontSameFamily(String family) {
+    return 'Gleiche Familie: $family (vollständige Schrift)';
+  }
+
+  @override
   String get editFontOriginal => 'Originalschrift';
 
   @override

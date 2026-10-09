@@ -91,26 +91,26 @@ void main() {
     // Times-Italic: family, slant and size detected.
     await t.tapAt(onScreen(draft.viewRect.center));
     await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isNotEmpty, tries: 10);
-    expect(find.text('Detected: Times · Italic · 12 pt'), findsOneWidget);
+    expect(find.text('Detected: Times · Italic · 12 pt · #000000'), findsOneWidget);
     await t.tapAt(const Offset(5, 5)); // dismiss
     await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isEmpty, tries: 10);
 
     // Helvetica-Bold: detected line with a red swatch.
     await t.tapAt(onScreen(invoice.viewRect.center));
     await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isNotEmpty, tries: 10);
-    expect(find.text('Detected: Helvetica · Bold · 18 pt'), findsOneWidget);
+    expect(find.text('Detected: Helvetica · Bold · 18 pt · #F44336'), findsOneWidget);
     final swatch = t.widget<Container>(find.descendant(of: find.byKey(const Key('detectedFont')), matching: find.byType(Container)).first);
     expect((swatch.decoration! as BoxDecoration).color, const Color(0xFFF44336));
     expect(find.byKey(const Key('fitChoice')), findsNothing, reason: 'nothing typed yet');
 
-    // A longer replacement: the note says the original font is kept, and Fit size is preselected.
+    // A longer replacement: the note says the original font is kept, and Expand (exact size) is preselected.
     await t.enterText(find.byType(TextField), 'Invoices');
     await t.pump(const Duration(milliseconds: 300)); // debounce
     await waitFor(t, () => find.byKey(const Key('fontNote')).evaluate().isNotEmpty);
     expect(find.text('Original font'), findsOneWidget);
     expect(find.byKey(const Key('fitChoice')), findsOneWidget);
     final seg = t.widget<SegmentedButton<TextFit>>(find.byKey(const Key('fitChoice')));
-    expect(seg.selected, {TextFit.fit});
+    expect(seg.selected, {TextFit.expand}, reason: 'exact size by default (owner, round 11)');
     expect(find.text('Fit size'), findsOneWidget);
     expect(find.text('Expand'), findsOneWidget);
     expect(find.text('Wrap'), findsOneWidget);
@@ -118,7 +118,7 @@ void main() {
     await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isEmpty, tries: 10);
 
     final edit = canvas().history.items.whereType<TextObjectEdit>().single;
-    expect([edit.text, edit.fit, edit.previewFamily], ['Invoices', TextFit.fit, 'Nova LiberationSans']);
+    expect([edit.text, edit.fit, edit.previewFamily], ['Invoices', TextFit.expand, 'Nova LiberationSans']);
     expect(edit.overrides.isEmpty, isTrue, reason: 'untouched style controls send no override');
 
     // Write the PDF as Save does and read it back.
@@ -135,8 +135,9 @@ void main() {
     expect(neu.style.fontName, 'Helvetica-Bold');
     expect([neu.style.family, neu.style.bold, neu.style.color], ['Helvetica', true, 0xFFF44336]);
     expect(neu.viewRect.left, closeTo(invoice.viewRect.left, .5));
-    expect(neu.viewRect.right, lessThanOrEqualTo(invoice.viewRect.right + .5), reason: 'fitted into the original box');
-    expect(neu.style.size, inInclusiveRange(18 * .85, 18 * .99), reason: 'scaled down, not below the 85 % floor');
+    // Exact size by default (owner, round 11): nothing sits to the right of the title, so the line grows instead of shrinking.
+    expect(neu.viewRect.right, greaterThan(invoice.viewRect.right + .5), reason: 'expanded, not fitted');
+    expect(neu.style.size, closeTo(18, .05), reason: 'the original size');
 
     await t.pumpWidget(const SizedBox());
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));

@@ -9,9 +9,12 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../errors/pdf_nova_failure.dart';
 import '../fonts/bundled_fonts.dart';
+import '../fonts/font_resolver.dart';
 import 'arabic_shape.dart';
 import 'pdf_fonts.dart';
 import 'pdf_ops.dart';
+
+export '../fonts/font_resolver.dart' show standardFontFor;
 
 /// Direct PDFium edits on a copy of [path], saved as a new PDF (the source file is never written).
 ///
@@ -1060,7 +1063,7 @@ class PdfiumPage {
         lib.FPDFPage_InsertObject(handle, o);
       }
       _align(perLine, box, align);
-      if (made.isNotEmpty && _verify(made, lines.join(), hide: obj, hideIndex: index)) {
+      if (made.isNotEmpty && _verify(made, lines.join(), hide: obj, hideIndex: index, shaped: face.shape)) {
         return TextEdit(true, face.resolution, made.map(_e._bounds).reduce((a, b) => a.expandToInclude(b)), lines: lines.length);
       }
       _discard(made);
@@ -1090,7 +1093,7 @@ class PdfiumPage {
       for (final face in _e._candidates(st, newText, bold: bold, italic: italic, allowOwn: bold == st.bold && italic == st.italic, coverage: coverage)) {
         final o = _textObj(face, st, newText, Affine(st.a, st.b, st.c, st.d, st.e, st.f), st.fillArgb, obj);
         lib.FPDFPage_InsertObject(handle, o);
-        final ok = _verify([o], newText, hide: obj, hideIndex: index);
+        final ok = _verify([o], newText, hide: obj, hideIndex: index, shaped: face.shape);
         _discard([o]);
         if (ok) {
           res = face.resolution;
@@ -1149,7 +1152,7 @@ class PdfiumPage {
     for (final face in _e._candidates(st, text, bold: bold, italic: italic, allowOwn: false)) {
       final o = _textObj(face, st, text, Affine.identity, st.fillArgb, null);
       _e._lib.FPDFPage_InsertObject(handle, o);
-      final ok = _verify([o], text);
+      final ok = _verify([o], text, shaped: face.shape);
       _discard([o]);
       if (ok) return (face, _advance(face, st, text));
     }
@@ -1233,7 +1236,7 @@ class PdfiumPage {
       made.add(o);
     }
     dirty = true;
-    if (_verify(made, lines.join())) return TextEdit(true, face.resolution, made.map(_e._bounds).reduce((a, b) => a.expandToInclude(b)), lines: lines.length);
+    if (_verify(made, lines.join(), shaped: face.shape)) return TextEdit(true, face.resolution, made.map(_e._bounds).reduce((a, b) => a.expandToInclude(b)), lines: lines.length);
     _discard(made);
     return TextEdit.failed;
   }
@@ -1308,17 +1311,36 @@ class PdfiumPage {
     return n;
   }
 
-  /// One text object per glyph of [line], each at the advance the original's Tc / Tw dictate (text space along the
-  /// baseline, mapped through [m]), so the letter spacing survives content regeneration. Whitespace draws nothing.
+  /// One text object per glyph of [line] — per WORD when only the word spacing matters (justified paragraphs: Tc is
+  /// nil, Word's Tw carries the justification) — each at the advance the original's Tc / Tw dictate (text space along
+  /// the baseline, mapped through [m]), so the spacing survives content regeneration without turning every letter
+  /// into an object (owner, round 11 item 8). Whitespace draws nothing.
   List<pd.FPDF_PAGEOBJECT> _glyphObjects(_Face face, PdfFontDescriptor st, String line, Affine m, int argb, pd.FPDF_PAGEOBJECT like) {
     final sx = math.sqrt(st.a * st.a + st.b * st.b);
     final tc = sx > 0 ? st.charSpacing / sx : 0.0, tw = sx > 0 ? st.wordSpacing / sx : 0.0;
+    final perWord = tc.abs() < .15 / math.max(sx, 1e-6);
     final out = <pd.FPDF_PAGEOBJECT>[];
     var x = 0.0;
+    final word = StringBuffer();
+    var wordX = 0.0;
+    void flush() {
+      if (word.isNotEmpty) out.add(_textObj(face, st, word.toString(), Affine(m.a, m.b, m.c, m.d, m.e + m.a * wordX, m.f + m.b * wordX), argb, like));
+      word.clear();
+    }
+
     for (final r in line.runes) {
-      if (r != 32 && r != 0xA0) out.add(_textObj(face, st, String.fromCharCode(r), Affine(m.a, m.b, m.c, m.d, m.e + m.a * x, m.f + m.b * x), argb, like));
+      final space = r == 32 || r == 0xA0;
+      if (space) {
+        flush();
+      } else if (perWord) {
+        if (word.isEmpty) wordX = x;
+        word.writeCharCode(r);
+      } else {
+        out.add(_textObj(face, st, String.fromCharCode(r), Affine(m.a, m.b, m.c, m.d, m.e + m.a * x, m.f + m.b * x), argb, like));
+      }
       x += _e._glyphWidth(face.font, r, st.size) + tc + (r == 32 ? tw : 0);
     }
+    flush();
     return out;
   }
 
@@ -1358,12 +1380,24 @@ class PdfiumPage {
   /// presentation forms aside). Catches fonts that silently wrote glyph 0 for characters they cannot encode and
   /// Arabic written in the wrong order. [hide] (at [hideIndex]) is taken off the page meanwhile: PDFium drops a text
   /// object that duplicates the one before it, which a replacement drawn over its original would be.
-  bool _verify(List<pd.FPDF_PAGEOBJECT> objs, String intended, {pd.FPDF_PAGEOBJECT? hide, int hideIndex = 0}) {
+  /// Every character must also have ink: a font whose /Widths cover a character its program lacks extracts fine and
+  /// draws nothing (a subset with its unused outlines emptied — owner, round 11).
+  /// [shaped] (Arabic written as presentation forms): PDFium's own ToUnicode for a font it loaded loses some final /
+  /// isolated forms on extraction (waw, ra, teh marbuta, ain …) although every glyph is drawn — an engine limit, see
+  /// docs/round11/progress_text.md — so such a run passes when what comes back is most of the text in its order.
+  bool _verify(List<pd.FPDF_PAGEOBJECT> objs, String intended, {pd.FPDF_PAGEOBJECT? hide, int hideIndex = 0, bool shaped = false}) {
     final lib = _e._lib;
     final hidden = hide != null && lib.FPDFPage_RemoveObject(handle, hide) != 0;
     final tp = lib.FPDFText_LoadPage(handle);
     try {
-      return _canon(objs.map((o) => _e._objText(o, tp)).join()) == _canon(intended);
+      final got = _canon(objs.map((o) => _e._objText(o, tp)).join()), want = _canon(intended);
+      if (got != want && !(shaped && _mostly(got, want))) return false;
+      for (final o in objs) {
+        final box = _e._bounds(o);
+        final text = _e._objText(o, tp).trim();
+        if (text.isNotEmpty && (box.width <= 0 || box.height <= 0)) return false; // FPDFPageObj_GetBounds: the drawn glyphs' box
+      }
+      return true;
     } finally {
       lib.FPDFText_ClosePage(tp);
       if (hidden) lib.FPDFPage_InsertObjectAtIndex(handle, hide, hideIndex);
@@ -1372,7 +1406,23 @@ class PdfiumPage {
 
   /// Yeh, alef maksura and Farsi yeh are one letter here: Noto Naskh draws their joined forms with shared glyphs, and
   /// PDFium extracts the yeh of a shaped word as Farsi yeh (ی), so "يرجى" reads back as "یرجی".
-  static String _canon(String s) => unshapeArabic(s).replaceAll(RegExp('[ىی]'), 'ي').replaceAll(RegExp(r'\s'), '');
+  /// A lam-alef ligature comes back from PDFium decomposed, and bidi may hand the pair back either way round (round 11).
+  static String _canon(String s) =>
+      unshapeArabic(s).replaceAll(RegExp('[ىی]'), 'ي').replaceAllMapped(RegExp('ل([آأإا])|([آأإا])ل'), (m) => 'ﻻ${m[1] ?? m[2]}').replaceAll(RegExp(r'\s'), '');
+
+  /// [got] is a subsequence of [want] holding at least 60 % of its characters (order kept).
+  static bool _mostly(String got, String want) {
+    if (want.isEmpty || got.length * 10 < want.length * 6) return false;
+    var i = 0;
+    for (final r in got.runes) {
+      while (i < want.length && want.codeUnitAt(i) != r) {
+        i++;
+      }
+      if (i == want.length) return false;
+      i++;
+    }
+    return true;
+  }
 
   void _discard(List<pd.FPDF_PAGEOBJECT> objs) {
     for (final o in objs) {
@@ -1406,11 +1456,29 @@ class PdfiumPage {
       final m = _e._matrix(obj);
       final made = <pd.FPDF_PAGEOBJECT>[];
       final buf = StringBuffer();
+      // One object per word when only the word spacing is set (justified text), per glyph with letter spacing.
+      final perWord = st.charSpacing.abs() < .15;
+      final word = StringBuffer();
+      var wx = 0.0, wy = 0.0;
+      void flush() {
+        if (word.isNotEmpty) made.add(_textObj(face, st, word.toString(), Affine(m.a, m.b, m.c, m.d, wx, wy), st.fillArgb, obj));
+        word.clear();
+      }
+
       for (final (u, x, y) in g) {
-        if (u == 32 || u == 0xA0 || u == 9) continue; // no ink; readers regenerate the spaces from the gaps
-        made.add(_textObj(face, st, String.fromCharCode(u), Affine(m.a, m.b, m.c, m.d, x, y), st.fillArgb, obj));
+        if (u == 32 || u == 0xA0 || u == 9) {
+          flush();
+          continue; // no ink; readers regenerate the spaces from the gaps
+        }
+        if (perWord) {
+          if (word.isEmpty) (wx, wy) = (x, y);
+          word.writeCharCode(u);
+        } else {
+          made.add(_textObj(face, st, String.fromCharCode(u), Affine(m.a, m.b, m.c, m.d, x, y), st.fillArgb, obj));
+        }
         buf.writeCharCode(u);
       }
+      flush();
       for (final o in made) {
         lib.FPDFPage_InsertObject(handle, o);
       }
@@ -1540,23 +1608,7 @@ class _TextIndex {
   }
 }
 
-/// Standard-14 face for [family] (normalised, or a raw BaseFont) in the Helvetica / Arial, Times / Times New Roman and
-/// Courier / Courier New classes with the wanted style; null for other families. PDFium renders a non-embedded original
-/// of these classes with these very faces, and the Microsoft names share their metrics.
-String? standardFontFor(String family, {bool bold = false, bool italic = false}) {
-  final key = normalizeFontName(family).family.toLowerCase().replaceAll(RegExp(r'[^a-z]'), '');
-  final base = switch (key) {
-    'helvetica' || 'arial' => 'Helvetica',
-    'times' || 'timesnewroman' => 'Times',
-    'courier' || 'couriernew' => 'Courier',
-    _ => null,
-  };
-  if (base == null) return null;
-  final v = (bold ? 1 : 0) + (italic ? 2 : 0);
-  return base == 'Times' ? const ['Times-Roman', 'Times-Bold', 'Times-Italic', 'Times-BoldItalic'][v] : [base, '$base-Bold', '$base-Oblique', '$base-BoldOblique'][v];
-}
-
-typedef _FontFacts = ({String baseFont, bool subset, NormalizedFontName norm, FontTraits traits, int weight, int italicAngle, int flags, bool embedded, int dataLength, int fsType});
+typedef _FontFacts = ({String baseFont, bool subset, NormalizedFontName norm, FontTraits traits, int weight, int italicAngle, int flags, bool embedded, int dataLength, int fsType, SfntFacts? sfnt});
 
 /// Font class used to pick a replacement when a subset font can't render edited text.
 class FontTraits {
@@ -1572,8 +1624,8 @@ final _subsetPrefix = RegExp(r'^[A-Z]{6}\+');
 FontTraits fontTraits(String name, {int weight = -1, int italicAngle = 0, int flags = 0}) {
   final n = name.replaceFirst(_subsetPrefix, '').toLowerCase();
   final sansName = RegExp(r'sans|arial|helvetica|calibri|verdana|tahoma|segoe|roboto|inter|dejavu|liberation ?sans|gotham|futura|avenir').hasMatch(n);
-  final mono = RegExp(r'courier|mono|consol|menlo|inconsolata|lucida ?console|typewriter|fixed').hasMatch(n) || (flags & 1) != 0;
-  final serifName = RegExp(r'times|georgia|garamond|cambria|minion|palatino|book ?antiqua|baskerville|bodoni|caslon|century|bookman|didot|charter|constantia|serif').hasMatch(n);
+  final mono = RegExp(r'courier|mono|consol|menlo|inconsolata|lucida ?console|typewriter|fixed|cousine').hasMatch(n) || (flags & 1) != 0;
+  final serifName = RegExp(r'times|georgia|garamond|cambria|minion|palatino|book ?antiqua|baskerville|bodoni|caslon|century|bookman|didot|charter|constantia|serif|caladea|gelasio|tinos').hasMatch(n);
   final serif = !mono && !sansName && (serifName || (flags & 2) != 0);
   final bold = RegExp(r'bold|black|heavy|semibold|demi').hasMatch(n) || weight >= 600 || (flags & (1 << 18)) != 0;
   final italic = RegExp(r'italic|oblique|slanted').hasMatch(n) || italicAngle != 0 || (flags & (1 << 6)) != 0;
@@ -1630,7 +1682,7 @@ class PdfiumEditor {
   /// synthetic slant for italics.
   ({pd.FPDF_FONT font, bool fakeItalic}) _pickFont(String text, {required String family, required bool bold, required bool italic}) {
     if (_arabicRe.hasMatch(text)) return (font: _check(_arabicFont), fakeItalic: false);
-    if ((family == 'serif' || family == 'mono') && _winAnsi(text)) {
+    if ((family == 'serif' || family == 'mono') && winAnsiText(text)) {
       final v = (bold ? 1 : 0) + (italic ? 2 : 0);
       final name = family == 'serif' ? const ['Times-Roman', 'Times-Bold', 'Times-Italic', 'Times-BoldItalic'][v] : const ['Courier', 'Courier-Bold', 'Courier-Oblique', 'Courier-BoldOblique'][v];
       return (font: _check(_standard(name)), fakeItalic: false);
@@ -1643,109 +1695,50 @@ class PdfiumEditor {
   /// anywhere on the page; [allowOwn] is false when another weight / slant is wanted.
   Iterable<_Face> _candidates(PdfFontDescriptor st, String text, {required bool bold, required bool italic, required bool allowOwn, Set<int>? coverage}) sync* {
     final runes = text.runes.where((r) => r != 32 && r != 0xA0).toSet();
-    final rtl = _rtlChar.hasMatch(text);
-    if (!rtl) {
-      if (allowOwn && st.fontHandle != 0 && !st.restrictedLicense) {
-        final own = pd.FPDF_FONT.fromAddress(st.fontHandle);
-        final covered = st.embedded ? runes.every((r) => coverage?.contains(r) ?? false) : _winAnsi(text);
-        if (covered && runes.every((r) => _glyphWidth(own, r, st.size) > 0)) {
-          yield _Face(own, FontResolution(FontMatch.exact, st.embedded ? FontNotice.reusedEmbedded : FontNotice.none, requested: st.family, familyUsed: st.family, psName: st.baseFont), own: true);
-        }
-      }
-      final std = standardFontFor(st.family, bold: bold, italic: italic);
-      if (std != null && _winAnsi(text)) {
-        final same = std.split('-').first == st.baseFont.split('-').first; // another style of the same standard family is no substitution
-        yield _Face(
-          _standard(std),
-          FontResolution(same ? FontMatch.exact : FontMatch.metricCompatible, same ? FontNotice.none : FontNotice.standardFont, requested: st.family, familyUsed: std.split('-').first, psName: std),
-        );
-      }
-      // The full Noto Naskh the app ships, for a line set in it (PDF NOVA's own Arabic outputs, many others): digits
-      // and punctuation typed into it keep its family instead of a Latin substitute.
-      if (st.family == 'Noto Naskh Arabic') {
-        final f = _arabicFont;
-        if (f != ffi.nullptr && runes.every((r) => _glyphWidth(f, r, st.size) > 0)) {
-          yield _Face(f, FontResolution(FontMatch.exact, FontNotice.none, requested: st.family, familyUsed: st.family, psName: _psNames[f.address] ?? ''), shape: true);
-        }
-      }
-      final reg = _registry;
-      if (reg != null && _latinSubset(text)) {
-        if (st.family == 'Inter' && !italic) {
-          // Upright Inter is shipped whole outside the registry (the app's UI font).
-          final f = _packFont(bold ? PdfFontPack.interBold : PdfFontPack.interRegular);
-          if (f != null) yield _Face(f, FontResolution(FontMatch.exact, FontNotice.none, requested: 'Inter', familyUsed: 'Inter', psName: _psNames[f.address] ?? ''));
-        }
-        final face = reg.resolve(family: st.family, bold: bold, italic: italic);
-        final f = face != null && face.bold == bold ? _bundled(face) : null;
-        if (face != null && f != null) {
-          final same = face.family == st.family;
-          yield _Face(
-            f,
-            FontResolution(
-              same ? FontMatch.exact : FontMatch.metricCompatible,
-              same ? FontNotice.none : FontNotice.metricCompatible,
-              requested: st.family,
-              familyUsed: face.family,
-              psName: _psNames[f.address] ?? '',
-            ),
-            fakeItalic: italic && !face.italic,
-          );
-        }
-        final mono = st.genericClass == 'mono';
-        final near = reg.nearest(serif: mono ? null : st.genericClass == 'serif', mono: mono, weight: bold ? math.max(600, st.weight) : math.min(500, st.weight), italic: italic);
-        final nf = near == face ? null : _bundled(near);
-        if (nf != null) {
-          yield _Face(
-            nf,
-            FontResolution(FontMatch.fallback, FontNotice.nearestFallback, requested: st.family, familyUsed: near.family, psName: _psNames[nf.address] ?? ''),
-            fakeItalic: italic && !near.italic,
-          );
-        }
-      }
+    final own = st.fontHandle == 0 ? null : pd.FPDF_FONT.fromAddress(st.fontHandle);
+    var ownCovers = false;
+    if (own != null && allowOwn) {
+      // The embedded program's own cmap / glyf says which characters it draws (Word embeds the characters of the
+      // whole document, not just this page — owner, round 11); a program that cannot be read falls back to what the
+      // page draws with it; a non-embedded font takes WinAnsi text.
+      final glyphs = _facts[st.fontHandle]?.sfnt?.glyphs;
+      final covered = runes.every((r) => (coverage?.contains(r) ?? false) || (glyphs?.contains(r) ?? false)) || (!st.embedded && winAnsiText(text));
+      ownCovers = covered && runes.every((r) => _glyphWidth(own, r, st.size) > 0);
     }
-    // (e) scripts outside the bundled Latin subsets: the full faces the app ships.
-    if (rtl || _arabicRe.hasMatch(text)) {
-      final f = _arabicFont;
-      if (f != ffi.nullptr) {
-        yield _Face(f, FontResolution(FontMatch.fallback, FontNotice.scriptFallback, requested: st.family, familyUsed: 'Noto Naskh Arabic', psName: _psNames[f.address] ?? ''), shape: true);
-      }
-    } else {
-      final f = bold ? _latinBoldFont : _latinFont;
-      if (f != ffi.nullptr) {
-        yield _Face(
-          f,
-          FontResolution(FontMatch.fallback, FontNotice.scriptFallback, requested: st.family, familyUsed: 'Inter', psName: _psNames[f.address] ?? ''),
-          fakeItalic: italic,
-        );
-      }
+    final plan = planFaces(
+      st,
+      text,
+      bold: bold,
+      italic: italic,
+      allowOwn: allowOwn,
+      ownCovers: ownCovers,
+      registry: _registry,
+      library: fonts?.faces ?? const [],
+      interAvailable: latinFontBytes != null || (fonts?.bytes.containsKey(PdfFontPack.interRegular) ?? false),
+      naskhAvailable: arabicFontBytes != null || (fonts?.bytes.containsKey(PdfFontPack.notoNaskh) ?? false),
+    );
+    for (final c in plan) {
+      final f = switch (c.source) {
+        FaceSource.own => own,
+        FaceSource.standard => _standard(c.standardName!),
+        FaceSource.library || FaceSource.bundled || FaceSource.nearest => _packFont(c.key!),
+        FaceSource.script => c.shape ? _arabicFont : (bold ? _latinBoldFont : _latinFont),
+      };
+      if (f == null || f == ffi.nullptr) continue;
+      if (c.source == FaceSource.script && !_rtlChar.hasMatch(text) && runes.any((r) => _glyphWidth(f, r, st.size) <= 0)) continue;
+      yield _Face(
+        f,
+        FontResolution(c.match, c.notice, requested: st.family, familyUsed: c.family, psName: c.source == FaceSource.own ? st.baseFont : (c.standardName ?? _psNames[f.address] ?? ''), reason: c.reason),
+        own: c.source == FaceSource.own,
+        fakeItalic: c.fakeItalic,
+        shape: c.shape,
+      );
     }
   }
 
   static final _arabicRe = RegExp('[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]');
 
   static pd.FPDF_FONT _check(pd.FPDF_FONT f) => f == ffi.nullptr ? throw const PdfNovaFailure(FailureKind.processingFailed, detail: 'font') : f;
-
-  /// Latin-1 plus the WinAnsi extras in 0x80-0x9F (euro, quotes, dashes, bullet, trademark, ...).
-  static final _winAnsiExtras = '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ'.runes.toSet();
-  static bool _winAnsi(String s) => s.runes.every((r) => r < 0x80 || (r >= 0xA0 && r <= 0xFF) || _winAnsiExtras.contains(r));
-
-  /// The character set the registry faces are subset to (tool/fonts/build_fonts.py UNICODES).
-  static bool _latinSubset(String s) => s.runes.every(
-    (r) =>
-        r < 0x180 ||
-        (r >= 0x2C6 && r <= 0x2C7) ||
-        (r >= 0x2D8 && r <= 0x2DD) ||
-        (r >= 0x2000 && r <= 0x206F) ||
-        (r >= 0x20A0 && r <= 0x20CF) ||
-        r == 0x2116 ||
-        r == 0x2122 ||
-        r == 0x2126 ||
-        r == 0x2212 ||
-        r == 0x25AA ||
-        r == 0x25E6 ||
-        r == 0xFB01 ||
-        r == 0xFB02,
-  );
 
   /// Advance width of [rune] in [font] at [size] (text-space points); 0 when PDFium cannot map it.
   double _glyphWidth(pd.FPDF_FONT font, int rune, double size) => _lib.FPDFFont_GetGlyphWidth(font, rune, size, _f1) != 0 ? _f1.value : 0;
@@ -1760,62 +1753,53 @@ class PdfiumEditor {
     return buf.cast<Utf8>().toDartString();
   }
 
-  /// What the font program / dictionary behind [font] says, read once per handle (fonts are document-lived).
+  /// What the font program / dictionary behind [font] says, read once per handle (fonts are document-lived) and kept
+  /// across runs in [_factsCache] (the inspector measures on every keystroke; parsing a 300 KB program each time is
+  /// waste — owner, round 11 item 28).
   _FontFacts _fontFacts(pd.FPDF_FONT font) => _facts.putIfAbsent(font.address, () {
     final raw = _fontName(font, _lib.FPDFFont_GetBaseFontName);
-    final base = raw.replaceFirst(_subsetPrefix, '');
-    final norm = normalizeFontName(base);
     final pdfWeight = _lib.FPDFFont_GetWeight(font);
     final angle = _arenaAlloc<ffi.Int>(1)..value = 0;
     _lib.FPDFFont_GetItalicAngle(font, angle);
     final flags = _lib.FPDFFont_GetFlags(font);
-    final traits = fontTraits(base, weight: pdfWeight, italicAngle: angle.value, flags: flags);
     final embedded = _lib.FPDFFont_GetIsEmbedded(font) != 0;
-    var dataLength = 0, fsType = -1;
-    if (embedded) {
-      final len = _arenaAlloc<ffi.Size>(1);
-      if (_lib.FPDFFont_GetFontData(font, ffi.nullptr, 0, len) != 0 && len.value > 0) {
-        dataLength = len.value;
-        final buf = calloc<ffi.Uint8>(dataLength); // transient: a full font can be hundreds of KB
-        try {
-          if (_lib.FPDFFont_GetFontData(font, buf, dataLength, len) != 0) fsType = _fsType(buf.asTypedList(dataLength));
-        } finally {
-          calloc.free(buf);
-        }
+    var dataLength = 0;
+    final len = _arenaAlloc<ffi.Size>(1);
+    if (embedded && _lib.FPDFFont_GetFontData(font, ffi.nullptr, 0, len) != 0 && len.value > 0) dataLength = len.value;
+    final key = '$raw|$pdfWeight|${angle.value}|$flags|$embedded|$dataLength';
+    final cached = _factsCache[key];
+    if (cached != null) return cached;
+    final base = raw.replaceFirst(_subsetPrefix, '');
+    final norm = normalizeFontName(base);
+    SfntFacts? sfnt;
+    if (dataLength > 0) {
+      final buf = calloc<ffi.Uint8>(dataLength); // transient: a full font can be hundreds of KB
+      try {
+        if (_lib.FPDFFont_GetFontData(font, buf, dataLength, len) != 0) sfnt = SfntFacts.parse(buf.asTypedList(dataLength));
+      } finally {
+        calloc.free(buf);
       }
     }
-    // Weight: the name's token, else PDFium's StemV-based estimate rounded to the CSS steps.
-    final weight = norm.weightHint ?? (traits.bold ? 700 : (pdfWeight > 0 ? ((pdfWeight / 100).round() * 100).clamp(100, 900) : 400));
-    return (
+    final traits = fontTraits(base, weight: pdfWeight, italicAngle: angle.value, flags: flags);
+    final facts = (
       baseFont: base,
       subset: raw.length != base.length,
       norm: norm,
-      traits: traits,
-      weight: weight,
+      traits: FontTraits(traits.family, traits.bold || (sfnt?.weightClass ?? 0) >= 600, traits.italic || (sfnt?.italic ?? false)),
+      weight: resolveWeight(base, weightClass: sfnt?.weightClass, flags: flags, stemWeight: pdfWeight),
       italicAngle: angle.value,
       flags: flags,
       embedded: embedded,
       dataLength: dataLength,
-      fsType: fsType,
+      fsType: sfnt?.fsType ?? -1,
+      sfnt: sfnt,
     );
+    if (_factsCache.length >= 256) _factsCache.clear(); // ponytail: a plain cap, not an LRU
+    return _factsCache[key] = facts;
   });
 
-  /// OS/2 fsType of an sfnt font program; -1 when there is none (bare CFF / Type 1 programs, no OS/2 table).
-  static int _fsType(Uint8List b) {
-    if (b.length < 12) return -1;
-    final d = ByteData.sublistView(b);
-    final tag = d.getUint32(0);
-    if (tag != 0x00010000 && tag != 0x74727565 && tag != 0x4F54544F) return -1; // 1.0, 'true', 'OTTO'
-    final n = d.getUint16(4);
-    for (var i = 0; i < n; i++) {
-      final o = 12 + i * 16;
-      if (o + 16 > b.length) break;
-      if (String.fromCharCodes(b, o, o + 4) != 'OS/2') continue;
-      final off = d.getUint32(o + 8);
-      return off + 10 <= b.length ? d.getUint16(off + 8) : -1;
-    }
-    return -1;
-  }
+  /// Per-process cache of [_fontFacts] by font name / size / flags (the worker isolate lives as long as the app).
+  static final _factsCache = <String, _FontFacts>{};
 
   /// Everything the editor needs to know about text object [obj]; [ti] (the page's text index) adds the inferred
   /// spacing and the first glyph's origin.
@@ -1823,8 +1807,9 @@ class PdfiumEditor {
     _lib.FPDFTextObj_GetFontSize(obj, _f1);
     final size = _f1.value;
     final rgba = _arenaAlloc<ffi.UnsignedInt>(4);
-    _lib.FPDFPageObj_GetFillColor(obj, rgba, rgba + 1, rgba + 2, rgba + 3);
-    final fill = (rgba[3] << 24) | (rgba[0] << 16) | (rgba[1] << 8) | rgba[2];
+    // No colour operator before the text (the PDF default: opaque black) makes PDFium report nothing; a replacement
+    // painted from the zeroed buffer would be transparent (owner, round 11).
+    final fill = _lib.FPDFPageObj_GetFillColor(obj, rgba, rgba + 1, rgba + 2, rgba + 3) != 0 ? (rgba[3] << 24) | (rgba[0] << 16) | (rgba[1] << 8) | rgba[2] : 0xFF000000;
     final mode = _lib.FPDFTextObj_GetTextRenderMode(obj).value;
     int? stroke;
     var strokeWidth = 1.0;
@@ -1876,6 +1861,7 @@ class PdfiumEditor {
       fontHandle: font.address,
       fontDataLength: fx.dataLength,
       fsType: fx.fsType,
+      programGlyphs: fx.sfnt?.glyphs?.length ?? -1,
       size: size,
       effectiveSize: size * sy,
       ascent: asc[0],
@@ -1960,8 +1946,6 @@ class PdfiumEditor {
     final f = _loaded[asset] ??= _loadTtf(bytes);
     return f == ffi.nullptr ? null : f;
   }
-
-  pd.FPDF_FONT? _bundled(BundledFont face) => _packFont(face.asset);
 
   pd.FPDF_FONT get _latinFont => _latin ??= _loadTtf(fonts?.bytes[PdfFontPack.interRegular] ?? latinFontBytes);
   pd.FPDF_FONT get _latinBoldFont => _latinBold ??= _loadTtf(fonts?.bytes[PdfFontPack.interBold] ?? latinBoldFontBytes ?? latinFontBytes);

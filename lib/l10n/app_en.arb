@@ -5553,6 +5553,20 @@
  "editFontDetected": "Detected: {family} · {style} · {size} pt",
  "editFontRegular": "Regular",
  "editFontLight": "Light",
+ "editFontThin": "Thin",
+ "editFontExtraLight": "ExtraLight",
+ "editFontMedium": "Medium",
+ "editFontSemiBold": "SemiBold",
+ "editFontExtraBold": "ExtraBold",
+ "editFontBlack": "Black",
+ "editFontSameFamily": "Same family: {family} (full font)",
+ "@editFontSameFamily": {
+  "placeholders": {
+   "family": {
+    "type": "String"
+   }
+  }
+ },
  "editFontOriginal": "Original font",
  "editFontMetric": "Metric-compatible: {family}",
  "editFontSubstitute": "Substitute: {family} (closest match)",

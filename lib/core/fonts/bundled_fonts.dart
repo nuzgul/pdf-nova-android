@@ -350,7 +350,11 @@ NormalizedFontName normalizeFontName(String pdfBaseFont) {
   ];
   // A face PDF NOVA embedded under its renamed PostScript name ("NvInterBol", see novaPsName): the family after "Nv",
   // so a document edited twice still resolves to the same bundled family.
-  if (tokens.length > 1 && tokens.first == 'Nv') tokens.removeAt(0);
+  final nova = tokens.length > 1 && tokens.first == 'Nv';
+  if (nova) {
+    tokens.removeAt(0);
+    name = name.substring(2);
+  }
   // Longest token prefix that is a known family ("Times New Roman PS MT" → Times New Roman; "Segoe UI"; "Noto Naskh Arabic UI").
   String? family;
   var rest = 0;
@@ -358,11 +362,27 @@ NormalizedFontName normalizeFontName(String pdfBaseFont) {
     family = _knownFamilies[_norm(tokens.take(n).join())];
     if (family != null) rest = n;
   }
+  // A Nova name is cut to the original PostScript name's length ("NvLiberationSa" for "LiberationSans"): a family whose
+  // key starts with what is left ("liberationsa") is that family (round 11).
+  if (family == null && nova) {
+    final key = _norm(name);
+    final hit = _knownFamilies.keys.where((k) => k.length >= 6 && key.length >= 6 && (k.startsWith(key) || key.startsWith(k))).toList()..sort((a, b) => b.length.compareTo(a.length));
+    if (hit.isNotEmpty) {
+      family = _knownFamilies[hit.first];
+      rest = tokens.length;
+    }
+  }
   var bold = false, italic = false;
   int? weightHint;
   final familyWords = <String>[];
-  for (final raw in tokens.skip(rest)) {
-    final t = raw.toLowerCase();
+  final styleTokens = tokens.skip(rest).toList();
+  for (var i = 0; i < styleTokens.length; i++) {
+    final raw = styleTokens[i];
+    var t = raw.toLowerCase();
+    // "SemiBold" / "ExtraLight" split by the camel-case rule into two tokens: read them as one weight (round 11).
+    if (const {'semi', 'demi', 'extra', 'ultra'}.contains(t) && i + 1 < styleTokens.length && _weightTokens.containsKey(t + styleTokens[i + 1].toLowerCase())) {
+      t += styleTokens[++i].toLowerCase();
+    }
     if (_italicTokens.contains(t)) {
       italic = true;
     } else if (_weightTokens.containsKey(t)) {
