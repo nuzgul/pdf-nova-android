@@ -14179,3 +14179,6 @@ Do NOT say "fixed" unless actually tested.
 
 ## 2026-10-09 morning — phone QA
 "i connected my phone with cable do the test on it" … "contunie the 15 min test u said and take over the screen" … "stop i will chagre the phone then contunie".
+
+## 2026-10-09 13:05 — "Aucune pub n’est disponible" → "fix it"
+Cause: AdMob account not approved yet + app not linked to a store (real units: no fill). Fix for testing: QA-only PDFNOVA_QA_SAMPLE_ADS (Google sample units, client-side reward).

@@ -105,6 +105,11 @@ abstract final class AdConfig {
     interstitialId: _realInterstitial == '' ? null : _realInterstitial,
   );
 
+  /// qa only, `--dart-define=PDFNOVA_QA_SAMPLE_ADS=true`: Google's sample units and the reward granted on the SDK
+  /// callback (sample ads cannot be verified by the server), so the whole ad flow can be tried while the real units
+  /// serve nothing (AdMob account / app not approved yet). Never in production.
+  static const qaSampleAds = bool.fromEnvironment('PDFNOVA_QA_SAMPLE_ADS');
+
   /// AdMob test device ids (the MD5 the SDK logs), comma separated: `--dart-define=PDFNOVA_ADMOB_TEST_DEVICES=ABC…,DEF…`.
   static final testDeviceIds = const String.fromEnvironment('PDFNOVA_ADMOB_TEST_DEVICES').split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
 
@@ -138,7 +143,7 @@ abstract final class AdConfig {
   static AdIds idsFor(AdEnvironment env, {bool testDevice = false, AdIds realIds = real}) {
     final ids = switch (env) {
       AdEnvironment.dev => sample,
-      AdEnvironment.qa => testDevice ? realIds : sample,
+      AdEnvironment.qa => testDevice && !qaSampleAds ? realIds : sample,
       // Even a sample id passed by mistake through a --dart-define is dropped (that ad type is then off).
       AdEnvironment.production => AdIds(
         slotId: _noSample(realIds.slotId),
@@ -157,8 +162,9 @@ abstract final class AdConfig {
   /// True for Google's sample publisher id (3940256099942544).
   static bool isSampleId(String? id) => id != null && id.contains('3940256099942544');
 
-  /// Only dev builds (sample units, no server-side verification possible) grant a reward on the SDK callback alone.
-  static bool get clientGrantAllowed => environment == AdEnvironment.dev;
+  /// Only builds on the sample units (dev, and qa with [qaSampleAds]: no server-side verification possible) grant a
+  /// reward on the SDK callback alone. Production never does.
+  static bool get clientGrantAllowed => environment == AdEnvironment.dev || (environment == AdEnvironment.qa && qaSampleAds);
 }
 
 /// Ad schedule (docs/ADS.md). Local defaults; a remote config can override them later.

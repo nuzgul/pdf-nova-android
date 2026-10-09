@@ -41,6 +41,10 @@ ads + rewards: drop the three `PDFNOVA_ADMOB_*_ID` defines and add `--dart-defin
 in code (AdConfig.requestTestDeviceIds), so it gets the REAL units in test mode ("Test Ad" label, server-verified rewards,
 no invalid traffic) — no PDFNOVA_ADMOB_TEST_DEVICES needed. Rewards need the Worker's
 `/v1/rewards/*` + `/v1/admob/ssv` (docs/ads/SSV_PROTOCOL.md) deployed.
+**Real units serve NOTHING yet (no fill, code 3)** — AdMob home 2026-10-09: "Votre compte n'est pas encore approuvé" (account
+review, ~24 h or longer) and "Associer à un magasin d'applications" (the app must be linked to its Play listing and reviewed).
+Until then, to try the whole ad flow: add `--dart-define=PDFNOVA_QA_SAMPLE_ADS=true` (qa only: Google's sample units + reward
+granted on the SDK callback) → `dist/PDF-NOVA-1.0.0-qa-free-testads-arm64.apk`. Production never uses sample units.
 
 ## Rounds
 - Round 4 (scanner quality, PDF↔Office fidelity, existing-text fonts): closed. Scanner benchmark 10/10 synthetic
