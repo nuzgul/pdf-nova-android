@@ -14182,3 +14182,6 @@ Do NOT say "fixed" unless actually tested.
 
 ## 2026-10-09 13:05 — "Aucune pub n’est disponible" → "fix it"
 Cause: AdMob account not approved yet + app not linked to a store (real units: no fill). Fix for testing: QA-only PDFNOVA_QA_SAMPLE_ADS (Google sample units, client-side reward).
+
+## 2026-10-09 ~19:00 — round 11 (Edit Text style, font library, colored planar scanner, Premium animation)
+(Full text: docs/round11/OWNER_REQUEST.md; screenshot docs/round11/owner_scanner_notebook.jpg.)
