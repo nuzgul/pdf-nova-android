@@ -1362,7 +1362,21 @@ _Side _sideEvidence(_Frame f, List<({double x, double y})> p, int i, double cx, 
       if (f.inkLike(q, paperRef)) inkRing++;
     }
   }
-  if (n < k * .3) return s; // mostly outside the frame: nothing known either way
+  if (n < k * .3) {
+    // Mostly outside the frame: nothing known either way, except what lies just inside it (the desk-to-frame rule
+    // in [_score]: the owner's notebook, an outline out to the frame edge over the dark wood beside the cover).
+    for (var j = 0; j < k; j++) {
+      final t = .05 + .9 * j / (k - 1), xi = a.x + (b.x - a.x) * t + nx * ring, yi = a.y + (b.y - a.y) * t + ny * ring;
+      if (!f.inside(xi, yi)) continue;
+      lumIn.add(f.flat[f.idx(xi, yi)].toDouble());
+      rwIn.add(f.rawBlur[f.idx(xi, yi)].toDouble());
+    }
+    if (lumIn.length >= 4) {
+      s.lumIn = _median(lumIn);
+      s.rawIn = _median(rwIn);
+    }
+    return s;
+  }
   s.seen = true;
   s.border = lumOut.length < 4; // the outside ring is off the frame
   s.crossing = crossing / n;
@@ -1601,7 +1615,9 @@ Detection? _score(_Frame f, _Cand cand) {
     // A side outside the frame, or running along its border (a screenshot's inset, a page cut by the frame),
     // has no evidence either way (0.45: a little below a completed side's prior).
     final known = s.seen && !s.border;
-    final deskToFrame = !known && s.lumIn >= 0 && s.lumIn < .6 * brightestIn;
+    // Raw luma too, against the page's paper level: the flattening lifts a wide dark desk strip to paper level (the
+    // owner's notebook: flattened 190, raw 98 against paper 195).
+    final deskToFrame = !known && s.lumIn >= 0 && (s.lumIn < .6 * brightestIn || s.rawIn < .6 * paperRef);
     var e = known ? .6 * s.support + .4 * s.contrast : (borderSides >= 2 || deskToFrame ? .2 : .45);
     if (i == cand.completed) {
       // From the aspect prior: 0.4 bare, at least 0.45 when the slide found some edge support for it.

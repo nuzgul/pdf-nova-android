@@ -13,7 +13,7 @@ import 'package:pdf_nova/core/scanner/scan_processing.dart';
 
 import 'scanner_metrics.dart';
 import 'scanner_planar_test.dart' show realPlanarScenes, liveFrame;
-import 'scanner_scenes.dart' show loadRealScenes;
+import 'scanner_scenes.dart' show loadRealScene, loadRealScenes, scannerFixtures;
 
 const _keys = ['sides', 'interior', 'corner', 'geometry', 'fill', 'text', 'layout'];
 String _t(Detection d) => '${[for (final k in _keys) '${k.substring(0, 3)} ${d.terms![k]!.toStringAsFixed(2)}'].join(' ')}'
@@ -52,7 +52,8 @@ void main() {
   test('diag', () async {
     // PDFNOVA_REAL_DIAG_ONLY=<substring> limits the run to matching photos (also light_desk_preview, the repo's one).
     final only = Platform.environment['PDFNOVA_REAL_DIAG_ONLY'] ?? '';
-    for (final s in [...realPlanarScenes(), ...loadRealScenes()].where((s) => s.name.contains(only))) {
+    final notebook = loadRealScene('$scannerFixtures/owner_notebook_preview.png', '$scannerFixtures/owner_notebook_preview.json');
+    for (final s in [...realPlanarScenes(), ...loadRealScenes(), ?notebook].where((s) => s.name.contains(only))) {
       print('== ${s.name}');
       final up0 = decodeUpright(s.jpeg);
       final up = math.max(up0.width, up0.height) <= 2000 ? up0 : up0.width >= up0.height ? shrinkAverage(up0, width: 2000) : shrinkAverage(up0, height: 2000);
