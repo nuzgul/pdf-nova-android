@@ -1,6 +1,6 @@
 # PDF NOVA — handoff (living document, newest state first)
 
-Updated: 2026-10-11 (scanner tuning session 1: real photos still 3/10, live 4/10; 10 real scanner photos labelled + measured, see ROUND 11 OPEN; 2026-10-10 round 11 resumed: scanner merge + follow-ups, see ROUND 11 block; earlier: round 9 done: global page canvas / side navigation / dirty-state rule, page-number editing, auth + cloud app side,
+Updated: 2026-10-11 (scanner tuning sessions 1+2: real photos still 3/10, live 4/10, light-desk page fixed, notebook 3.3 %; 10 real scanner photos labelled + measured, see ROUND 11 OPEN; 2026-10-10 round 11 resumed: scanner merge + follow-ups, see ROUND 11 block; earlier: round 9 done: global page canvas / side navigation / dirty-state rule, page-number editing, auth + cloud app side,
 quick actions default on, settings order, intro 2.75 s, background — see the ROUND 9 block below).
 
 ## Where things are
@@ -161,6 +161,12 @@ OPEN (see progress_scan.md "2026-10-10" + "Next"):
   NEXT tuning session: the 6 ranked OPEN items in progress_scan.md "hard-debugger result" (card front still,
   blister `through`, nokia back dedup, aciclovir aspect, white-table generation, foil AUTO). Tool:
   PDFNOVA_REAL_DIAG=1 flutter test test/core/scanner_real_diag_test.dart.
+- Tuning session 2 DONE 2026-10-11 (befe572, ddc850d): light_desk_preview benchmark PASSES again (refinement curve
+  pass undo); owner notebook capture 20.7 → 3.3 %. Failing scanner tests 20 → 18. The rest (object cases, notebook
+  live) needs nested-outline reasoning or better generation — 5 more attempts measured and reverted (progress_scan.md
+  "tuning session 2"). OPEN QUESTION to the owner: keep hand-tuning, or Google ML Kit Document Scanner (on-device,
+  its own capture UI). fps-budget test (edge_detect_robust) is flaky at its 100 ms edge on this host (session-start
+  code also 109–117 ms on 2026-10-11).
 - No device connected 2026-10-10: phone QA + emulator export checks of the new scanner UI not done; QA APK pending.
 On "proceed": check usage (stop at 75 % weekly); with the phone on USB: build the QA APK (command above), phone QA of
 scanner (dashed candidate, AUTO/Object, diagnostics) and Edit Text; then the 13-point report (OWNER_REQUEST "FINAL REPORT").

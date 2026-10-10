@@ -13,7 +13,9 @@ import 'package:pdf_nova/core/scanner/scan_processing.dart';
 
 import 'scanner_metrics.dart';
 import 'scanner_planar_test.dart' show realPlanarScenes, liveFrame;
-import 'scanner_scenes.dart' show loadRealScene, loadRealScenes, scannerFixtures;
+import 'package:pdf_nova/core/scanner/scan_profile.dart';
+
+import 'scanner_scenes.dart';
 
 const _keys = ['sides', 'interior', 'corner', 'geometry', 'fill', 'text', 'layout'];
 String _t(Detection d) => '${[for (final k in _keys) '${k.substring(0, 3)} ${d.terms![k]!.toStringAsFixed(2)}'].join(' ')}'
@@ -88,4 +90,20 @@ void main() {
       _report('live ', r2, all2, f.truth, f.w, f.h);
     }
   }, timeout: const Timeout(Duration(minutes: 5)), skip: Platform.environment['PDFNOVA_REAL_DIAG'] == null ? 'set PDFNOVA_REAL_DIAG=1' : null);
+
+  // The AUTO classifier's measurements on the TRUE outline of every scene (PDFNOVA_REAL_DIAG=profiles).
+  test('profiles', () async {
+    final nb = loadRealScene('$scannerFixtures/owner_notebook_preview.png', '$scannerFixtures/owner_notebook_preview.json');
+    final scenes = [
+      for (final s in benchmarkScenes) cachedScene(s),
+      for (final s in objectScenes) cachedObjectScene(s),
+      ...loadRealScenes(),
+      ?nb,
+      ...realPlanarScenes(),
+    ];
+    for (final s in scenes) {
+      final src = img.decodeJpg((await processScan(s.jpeg, ScanEdit(quad: s.truth, filter: ScanFilter.original), maxLongEdge: 900, quality: 92)).jpeg)!;
+      print('${s.name.padRight(32)} ${classifyScan(src)}');
+    }
+  }, timeout: const Timeout(Duration(minutes: 5)), skip: Platform.environment['PDFNOVA_REAL_DIAG'] != 'profiles' ? 'set PDFNOVA_REAL_DIAG=profiles' : null);
 }

@@ -14195,3 +14195,7 @@ docs/round11/progress_scan.md "2026-10-10 night" (weekly usage 72 %, cap 75 %: m
 Tuning session 1 on the 10 real photos (weekly cap 75 %): inkOut fixes kept (still 2 → 3/10, live 1 → 4/10, no
 regression); 4 attempts reverted; hard-debugger used per the stuck rule. Log: docs/round11/progress_scan.md.
 Owner cancelled the 8-minute usage-check cron mid-session.
+
+## 2026-10-11 ~02:00 — "fix it" (after the scan tuning report + ML Kit question)
+Tuning session 2: light-desk page fixed (refinement), owner notebook capture 20.7 → 3.3 %; 5 attempts reverted.
+ML Kit question still open. Log: docs/round11/progress_scan.md "tuning session 2".

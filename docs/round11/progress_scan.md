@@ -247,3 +247,32 @@ OPEN (next tuning session, measured order of value):
 5. aciclovir / blister on the white table: generation (no candidate within 7 %): short low-contrast box ends, foil on white.
 6. AUTO on the foil blister → colorDocument + clipping (0.9 → 6 %).
 
+## 2026-10-11: tuning session 2 (owner: "fix it"; weekly 73 %)
+KEPT (each: 11 scanner suites, failing set only shrinks, every other planar number identical):
+- befe572 refinement: a side that moved corners in a curve pass and later looks one-sided / shifted had followed a
+  neighbouring edge → undo every curve move. light_desk_preview (benchmark, failing since round 11) now PASSES: the
+  detection was right (1.0 %), the curve pass pulled TR 1.5 % out onto the desk.
+- ddc850d desk-to-frame rule: sides just outside the frame get their inner ring measured, and raw luma is compared
+  with the page's paper level (the flattening lifts a wide dark desk strip to paper brightness: flattened 190, raw 98
+  vs paper 195). owner_notebook_preview capture 20.72 → 3.32 % (left side still on the spiral; live 20.65 unchanged).
+TRIED AND REVERTED:
+- regionMaxAspect 3.5 for segmentation outlines only (blob/rect/snap): aciclovir hand 39.3 → 2.9 %, owner notebook
+  fine, BUT red_card_back still 0.35 → 9.3 % (the white barcode half of the card is itself a 3 : 1 region) and
+  redCartonLowContrast live 1.93 → 7.2 %.
+- "seen side with raw inner ring < 0.35 × paper = desk side" (ev ≤ 0.2): notebook live 20.65 → 4.46 %, BUT
+  scanner_benchmark colouredDocument and scan_batch four-page test fail (dark print along a real page edge).
+- foil vs paper in classifyScan (measured with the new `profiles` diagnostic, PDFNOVA_REAL_DIAG=profiles): neutral grey
+  share at 30–80 % of white = 58 / 66 % on the two blister photos, but partlyShadowed (paper) 52 %, handwriting 34 %:
+  no safe threshold (both foil samples are one blister). Not changed.
+Diagnosed, not fixable by scoring (generation / object-level reasoning needed):
+- red_card_on_white_table live 6.86 %: no live candidate within 6.6 % (white half of the card on a white table).
+- nokia_box_back_hand live 17.5 %: the white SFR sticker (hough, 0.823) wins; the box outline (2.6 %) is generated but
+  cut before scoring, and scores only 0.73 even in the still path.
+- synthetic lotionOnWood / kraft / redCartonLowContrast / notebookOnDarkWood (12–14 % background at ~2.7 % corner
+  error): the outline takes the box's darker top face with the front face (3-D box, which face), same as the aciclovir
+  on the table.
+State after the two sessions: real photos right still 3/10 (+ notebook screenshot 3.3 %), live 4/10; the light-desk
+page passes; failing tests 18 (were 20). Remaining object cases need either nested-outline reasoning ("a rectangle
+printed on an object vs the object": every simple rule tried breaks cards or pages) or better candidate generation —
+or a learned detector (Google ML Kit Document Scanner, on-device; owner decision, asked 2026-10-11).
+
