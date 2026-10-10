@@ -37,8 +37,14 @@ freely, and outlines made of the desk out to the frame are penalised. Full-resol
 after capture, with colour edges used only inside a coloured outline. The live outline stays a thin dashed line
 until the detection is ready (it no longer looks confident when it isn't). Corners you correct by hand are used exactly.
 
-**8. Medicine / product-box real-device test results.** NOT DONE. Your 8 real photos of coloured packaging have not
-been taken yet (request item 26), and no phone was connected on 2026-10-10. Only synthetic scenes and your notebook
+**8. Medicine / product-box real-device test results.** First real photos received 2026-10-10 (3 on disk, on a white
+table; 6 more sent in chat did not arrive as files). Detection: red loyalty card ✅ found (≈ 1–2 % off);
+Aciclovir tube box ❌ (its 3.2 : 1 face is over the detector's 2.4 : 1 shape limit, and its short ends are too short
+to become lines: the chosen outline is the box top plus plain white table); Ibucare silver blister ❌ (foil on white,
+no outline near it is even generated). Fixes for both were tried and measured but NOT shipped: they solved the box
+in isolation and made other cases worse (`progress_scan.md`). Colour: the card was whitened by AUTO (crimson → bright
+red, 41 % clipped); fixed (AUTO → Object when ≥ 25 % of the surface is coloured): 0 % clipped, saturation kept.
+No phone was connected, so the live camera path has not been tried. Only synthetic scenes and your notebook
 screenshot were measured. Synthetic corner error, still / live: blue box on wood 1.30 / 6.13 %, lotion 3.04 / 2.89 %,
 cookie box 0.72 / 1.56 %, cards 0.04 / ≤ 0.54 %, kraft box with a shadow 2.65 / 3.43 %, low-contrast red carton
 2.79 / 1.93 %. A small red carton (≈ 1 % of the frame) is never found. Your notebook screenshot: 20.7 %. The
@@ -71,6 +77,6 @@ final / isolated forms for search, although the rendering is complete. A Tc spac
 can't be reproduced. Type3 fonts and restricted-licence fonts are never re-set. Text inside Form XObjects isn't
 listed. Scanner (not PDF): see 8.
 
-**QA build:** `dist/PDF-NOVA-1.0.0-qa-arm64.apk` (88.1 MB, arm64, QA flavor = Pro unlocked, Google sample ad ids). Phone QA of
+**QA build:** `dist/PDF-NOVA-1.0.0-qa-arm64.apk` (rebuilt 04:22 with the card colour fix; 88.1 MB, arm64, QA flavor = Pro unlocked, Google sample ad ids). Phone QA of
 this build not done: no device connected. To check on the phone: scanner (dashed outline until ready, AUTO / Object
 chips, QA info icon in review), Edit Text on a Word PDF, Add Text font picker.

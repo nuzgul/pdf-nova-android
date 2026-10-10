@@ -132,3 +132,24 @@ export unchanged (3.27 → 3.31 s). Live frame ~100–108 ms host JIT (master 98
 2. smallRedCarton (≈1.2 % of the frame) is never a candidate; owner notebook JPEG fragility (snap onto the spiral).
 3. Phone QA of the live dashed candidate, AUTO/Object and the QA diagnostics dialog.
 
+## 2026-10-10 later: the owner's first REAL photos (test_assets/scanner_real/, git-ignored, 4000×2252 S24 FE)
+red_card_on_white_table, aciclovir_box_on_white_table, ibucare_blister_on_white_table (on a white table, phone above).
+Six more were sent in chat (Nokia Lumia box both faces, Aciclovir / card / blister hand-held over a busy desk) but did
+not arrive as files: ask the owner to copy the camera originals into test_assets/scanner_real/.
+- Card: outline found (≈ 1–2 % off), conf 0.86. AUTO took Colour document (half of the card is white) and turned
+  the crimson bright red (clip 41 %) → classifier fix a4169a1: coloured share ≥ 25 % → Object. Now clip 0 %,
+  saturation 0.28 → 0.28, realistic.
+- Aciclovir tube box: WRONG. Two causes found: (1) its face is 3.2 : 1, over DetectOptions.maxAspect 2.4, so the
+  true outline can never pass the gate; (2) its short ends (~60 px at 560) are never Hough lines, so no line quad
+  exists. Tried (not kept): maxAspect 4 + a "two rails" generator (pair of parallel lines, ends where both have edge
+  support): the box outline then exists (0.65) but a box-top + white-table + table-edge quad wins (0.75; its
+  interior is plain white table = indistinguishable from paper by the interior term; fill prior favours it), and
+  planar scenes went mixed (redCartonOnWhite 4.08 → 1.88 %, redCartonLowContrast live 1.9 → 7.2 %, owner notebook
+  20.7 → 34.2 %). Also tried: edge-enclosed regions as a 7th segmentation (table texture noise fills the edge map:
+  no box blob), a shadow-share interior penalty (the extra area was lit table, not shadow). All reverted.
+- Ibucare blister (silver foil on white): WRONG, no candidate near the truth at all (low-contrast foil edges).
+Next: label all 9 photos (truth corners) into a harness like scanner_planar_test's real-photo group, then work on
+(a) small / elongated objects (aspect gate per mode, rail generator) with (b) a scorer term that stops a quad from
+taking in plain desk beside an object (e.g. compare the interior near each side with the outside ring of the OTHER
+sides: same surface = desk inside), measured on the 9 photos + planar + benchmark together.
+
