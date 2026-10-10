@@ -159,11 +159,11 @@ flutter_launcher_icons:
 
 flutter_native_splash:
   # The intro videos' edge colours, so the native splash hands over to the video without a flash.
-  color: "#F0F0F0"
-  color_dark: "#151C1E"
+  color: "#DEE0E6"
+  color_dark: "#01040D"
   android_12:
-    color: "#F0F0F0"
-    color_dark: "#151C1E"
+    color: "#DEE0E6"
+    color_dark: "#01040D"
     image: assets/branding/splash_android12.png # transparent: a plain screen, the video brings the logo
   ios: false
   web: false

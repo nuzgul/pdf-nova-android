@@ -88,8 +88,8 @@ class PdfNovaVideoIntro extends StatefulWidget {
   static const fade = Duration(milliseconds: 280);
 
   /// The videos' edge colours (also the native splash colours in pubspec.yaml).
-  static const lightBackground = Color(0xFFF0F0F0);
-  static const darkBackground = Color(0xFF151C1E);
+  static const lightBackground = Color(0xFFDEE0E6);
+  static const darkBackground = Color(0xFF01040D);
 
   @override
   State<PdfNovaVideoIntro> createState() => _PdfNovaVideoIntroState();
