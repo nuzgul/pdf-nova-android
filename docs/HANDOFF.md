@@ -12,8 +12,8 @@ quick actions default on, settings order, intro 2.75 s, background — see the R
   `export PATH="/c/dev/flutter/bin:/c/dev/android-sdk/platform-tools:$PATH"`. `dart format` page width 200.
 - Backend: Cloudflare Worker `pdf-nova-api` (`backend/worker`, D1 `pdfnova-vault`):
   `https://pdf-nova-api.paperly-api-worker.workers.dev` (`paperly-api-worker` is the account's workers.dev subdomain).
-  `GROQ_API_KEY` set on `pdf-nova-api` 2026-10-10 (AI = Groq, Workers AI as fallback). The old worker `paperly-api` is
-  no longer needed: delete it with the owner's OK. In PowerShell use `npx.cmd` (script execution is disabled there) and
+  `GROQ_API_KEY` set on `pdf-nova-api` 2026-10-10 (AI = Groq, Workers AI as fallback). The old worker `paperly-api` was
+  deleted 2026-10-10 (owner's request). In PowerShell use `npx.cmd` (script execution is disabled there) and
   paste secrets with right-click / Ctrl+Shift+V (Ctrl+V stores one invisible character).
 - Signing: upload key `C:/Users/NazGouL/.paperly/keys/paperly-upload.jks` (alias `upload`, password in
   `android/key.properties`). Release + QA SHA-1 `D7:6B:6C:7C:9A:77:33:98:48:79:F1:56:E9:5E:6F:BB:17:C2:3D:6B`;
@@ -116,7 +116,7 @@ granted on the SDK callback) → `dist/PDF-NOVA-1.0.0-qa-free-testads-arm64.apk`
 5. Microsoft Entra app for OneDrive (public client, same two redirects) → `PDFNOVA_MS_CLIENT_ID`; Graph delegated
    `offline_access User.Read Files.ReadWrite` (SharePoint removed from mobile: no Sites.Read.All).
 6. ~~`npx wrangler secret put GROQ_API_KEY --name pdf-nova-api`~~ DONE 2026-10-10 (Groq answers, `x-pdfnova-ai: groq`);
-   still to do: delete the old `paperly-api` worker (owner's OK), and rotate the key (it was pasted in a chat).
+   old `paperly-api` worker deleted 2026-10-10; still to do: rotate the key (it was pasted in a chat).
 7. Optional: Adobe PDF Services / Gotenberg for server conversions; Cloudflare R2 (card on file) for large vault blobs;
    Play Console products `pdf_nova_pro_monthly / _yearly / _lifetime`, `PLAY_SERVICE_ACCOUNT_JSON` +
    `PLAY_PACKAGE_NAME` worker secrets; real AdMob ids for release only.
