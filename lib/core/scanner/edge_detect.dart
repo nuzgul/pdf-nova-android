@@ -2156,6 +2156,7 @@ PageOutline refineOutline(
   quad = _refineCorners(probe, quad, math.max(4, (diag * .008).round()), diag * .02, log: log);
 
   List<double>? bend;
+  final straight = quad, moving = <int>{}; // sides whose curve ends have moved corners
   for (var pass = 0; pass < 5; pass++) {
     final hm = Homography.of(quad);
     final p = [for (final n in quad.points) (x: n.x * (w - 1), y: n.y * (h - 1))];
@@ -2197,6 +2198,12 @@ PageOutline refineOutline(
       final shifted = m.abs() > .002 && (bow * m > 0 || bow.abs() < m.abs());
       if (oneSided || shifted) {
         log?.call('curve pass $pass: side $s ends ${o0.toStringAsFixed(4)} / ${o1.toStringAsFixed(4)} bow ${bow.toStringAsFixed(4)}: ${oneSided ? 'one-sided' : 'shifted'}, kept straight');
+        // A side that already moved corners and now looks one-sided or shifted had followed a neighbouring edge
+        // when it moved them (light desk: a corner pulled 1.5 % out onto the desk): undo every curve move.
+        if (moving.contains(s)) {
+          log?.call('curve pass $pass: side $s had moved corners: back to the straight outline');
+          return PageOutline(straight);
+        }
         curves[s] = null;
       }
     }
@@ -2207,6 +2214,9 @@ PageOutline refineOutline(
       double end(int side, double t) => ends[side] ? off(side, t) : 0;
       final moved = Quad(hm.map(end(3, 0), end(0, 0)), hm.map(1 + end(1, 0), end(0, 1)), hm.map(1 + end(1, 1), 1 + end(2, 1)), hm.map(end(3, 1), 1 + end(2, 0)));
       if (!moved.isConvex || moved.maxCornerDistance(quad) > .02) break;
+      for (var s = 0; s < 4; s++) {
+        if (ends[s]) moving.add(s);
+      }
       quad = moved;
       continue;
     }

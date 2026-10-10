@@ -13,6 +13,7 @@ import 'package:pdf_nova/core/scanner/scan_processing.dart';
 
 import 'scanner_metrics.dart';
 import 'scanner_planar_test.dart' show realPlanarScenes, liveFrame;
+import 'scanner_scenes.dart' show loadRealScenes;
 
 const _keys = ['sides', 'interior', 'corner', 'geometry', 'fill', 'text', 'layout'];
 String _t(Detection d) => '${[for (final k in _keys) '${k.substring(0, 3)} ${d.terms![k]!.toStringAsFixed(2)}'].join(' ')}'
@@ -48,8 +49,10 @@ void _report(String label, DetectResult r, List<(Quad, String, Detection?)> all,
 }
 
 void main() {
-  test('diag', () {
-    for (final s in realPlanarScenes()) {
+  test('diag', () async {
+    // PDFNOVA_REAL_DIAG_ONLY=<substring> limits the run to matching photos (also light_desk_preview, the repo's one).
+    final only = Platform.environment['PDFNOVA_REAL_DIAG_ONLY'] ?? '';
+    for (final s in [...realPlanarScenes(), ...loadRealScenes()].where((s) => s.name.contains(only))) {
       print('== ${s.name}');
       final up0 = decodeUpright(s.jpeg);
       final up = math.max(up0.width, up0.height) <= 2000 ? up0 : up0.width >= up0.height ? shrinkAverage(up0, width: 2000) : shrinkAverage(up0, height: 2000);
@@ -63,6 +66,21 @@ void main() {
       final r = detectCandidates(gray, small.width, small.height,
           chroma: chromaFromRgb(rgb, small.width, small.height), chroma2: chroma2FromRgb(rgb, small.width, small.height), trace: (q, src, d) => all.add((q, src, d)));
       _report('still', r, all, Quad.ordered(s.truth.points), small.width, small.height);
+      if (only.isNotEmpty && r.best != null) {
+        // The refinement's own log on the work-size copy (as _prepare runs it).
+        final wrgb = up.getBytes(order: img.ChannelOrder.rgb), wg = Uint8List(up.width * up.height);
+        for (var p = 0; p < wg.length; p++) {
+          wg[p] = (wrgb[p * 3] * 299 + wrgb[p * 3 + 1] * 587 + wrgb[p * 3 + 2] * 114) ~/ 1000;
+        }
+        print('    detected ${Quad.ordered(r.best!.quad.points)}');
+        refineOutline(wg, up.width, up.height, Quad.ordered(r.best!.quad.points),
+            chroma: chromaFromRgb(wrgb, up.width, up.height), chroma2: chroma2FromRgb(wrgb, up.width, up.height), log: (m) => print('    refine: $m'));
+      }
+      final refined = await detectOnStill(s.jpeg);
+      if (refined != null) {
+        final t = Quad.ordered(s.truth.points), q = Quad.ordered(refined.quad.points);
+        print('    REFINED (the capture path) ${[for (var i = 0; i < 4; i++) 'c$i (${q.points[i].x.toStringAsFixed(3)},${q.points[i].y.toStringAsFixed(3)}) truth (${t.points[i].x.toStringAsFixed(3)},${t.points[i].y.toStringAsFixed(3)})'].join(' ')}');
+      }
       final f = liveFrame(s);
       final all2 = <(Quad, String, Detection?)>[];
       final r2 = detectCandidates(f.gray, f.w, f.h, chroma: f.chroma, chroma2: f.chroma2, turned: true, trace: (q, src, d) => all2.add((q, src, d)));
