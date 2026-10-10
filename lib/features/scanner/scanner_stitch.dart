@@ -335,6 +335,7 @@ extension _StitchScanner on _ScannerScreenState {
           title: tool == null ? _modeLabel(_mode) : toolTitle(l, tool.id),
           overline: l.scanStudio,
           actions: [
+            if (AppConfig.qaDiagnostics) PdfNovaIconButton(icon: Icons.document_scanner_outlined, tooltip: 'QA: scan with Google', color: c.textSecondary, onPressed: _scanWithGoogle),
             PdfNovaIconButton(icon: Icons.grid_on_rounded, tooltip: l.scanGrid, tinted: _grid, color: _grid ? c.brandStrong : c.textSecondary, onPressed: () => _update(() => _grid = !_grid)),
             if (tool != null)
               PdfNovaIconButton(icon: Icons.info_outline_rounded, tooltip: l.toolInfoFor(toolTitle(l, tool.id)), color: c.textSecondary, onPressed: () => showToolInfo(context, ref, tool)),

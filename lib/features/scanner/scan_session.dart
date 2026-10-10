@@ -191,8 +191,9 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
   /// Moves [tempPhoto] into the session dir and appends (or replaces [replaceId]) a page. Returns its id.
   /// Page corners are detected in the background, or before returning with [awaitDetection]. [hint] is the live
   /// tracker's leading outline (normalised to its frame, whose upright aspect is [hintAspect]) with its
-  /// [hintConfidence]: a prior for [preparePhoto], never the answer.
-  Future<String> addPhoto(String tempPhoto, {String? replaceId, String? side, bool awaitDetection = false, Quad? hint, double? hintAspect, double hintConfidence = 0}) async {
+  /// [hintConfidence]: a prior for [preparePhoto], never the answer. [detect] false: the photo is already a cropped
+  /// page (Google's scanner, QA) and keeps its full frame.
+  Future<String> addPhoto(String tempPhoto, {String? replaceId, String? side, bool awaitDetection = false, bool detect = true, Quad? hint, double? hintAspect, double hintConfidence = 0}) async {
     final id = replaceId ?? const Uuid().v4();
     final dest = p.join((await _dir()).path, '${const Uuid().v4()}.jpg');
     await File(tempPhoto).copy(dest);
@@ -213,6 +214,7 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
       pages.add(page);
     }
     state = state.copyWith(pages: pages);
+    if (!detect) return id;
     final detecting = _detect(id, dest, hint, hintAspect, hintConfidence);
     if (awaitDetection) await detecting;
     return id;

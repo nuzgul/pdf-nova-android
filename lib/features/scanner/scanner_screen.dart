@@ -10,11 +10,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
 import 'package:path/path.dart' as p;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/analytics/analytics.dart';
+import '../../core/config/app_config.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/providers.dart';
 import '../../core/scanner/edge_detect.dart';
@@ -376,6 +378,25 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     }
   }
 
+  /// QA builds only (owner's side-by-side test, 2026-10-11): Google's ML Kit document scanner, with its own capture,
+  /// edge detection and corner screens (base mode: no Google filters). Its cropped pages join this session as they
+  /// are (no detection of ours) and go to review, where our AUTO / Object processing applies. Our camera is released
+  /// while Google's screen is up (inactive → [didChangeAppLifecycleState]).
+  Future<void> _scanWithGoogle() async {
+    final scanner = DocumentScanner(options: DocumentScannerOptions(pageLimit: 20, mode: ScannerMode.base));
+    try {
+      final pages = (await scanner.scanDocument()).images ?? const <String>[];
+      for (final path in pages) {
+        await ref.read(scanSessionProvider.notifier).addPhoto(path, side: _nextSide, detect: false);
+      }
+      if (mounted && pages.isNotEmpty) _review();
+    } on PlatformException catch (e) {
+      if (mounted && e.message != 'Operation cancelled') showPdfNovaSnack(context, 'Google scanner: ${e.message}');
+    } finally {
+      scanner.close().ignore();
+    }
+  }
+
   /// Shows the page's photo with its detected corners (or the full frame) to drag into place. Back keeps them.
   Future<void> _cropPage(String id) async {
     final page = ref.read(scanSessionProvider).pages.where((e) => e.id == id).firstOrNull;
@@ -587,6 +608,10 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                                   _GlassPill(icon: Icons.speed_rounded, label: [l.scanSpeedCareful, l.scanSpeedBalanced, l.scanSpeedFast][_speed], onTap: _cycleSpeed),
                                 ],
                                 const Spacer(),
+                                if (AppConfig.qaDiagnostics) ...[
+                                  _GlassCircle(icon: Icons.document_scanner_outlined, tooltip: 'QA: scan with Google', onTap: _scanWithGoogle),
+                                  const SizedBox(width: 8),
+                                ],
                                 _GlassCircle(icon: Icons.grid_on_rounded, tooltip: l.scanGrid, active: _grid, onTap: () => setState(() => _grid = !_grid)),
                               ],
                             ),
