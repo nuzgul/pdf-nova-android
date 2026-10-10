@@ -194,3 +194,27 @@ Failure classes (for the next tuning session):
 (d) AUTO on the foil blister picks colorDocument and clips (0.9 → 6 %) — silver foil = object, not paper.
 Next: tune against these 10 + planar + scanner_benchmark together (none may regress); then phone QA.
 
+## 2026-10-11: tuning session 1 (owner: "do whats left to fix scan"; weekly 72 → 73 %, cap 75 %)
+Diagnostic (scratch `test/core/_diag_real_test.dart`, not committed: per photo the winner vs the best candidate
+near the truth, with every term and per-side value, still + live). Findings:
+- On 6/10 photos the right outline IS generated and scored, but loses: a true side gets ev 0 from the `inkOut`
+  penalty (textured stuff beyond the side = "the page goes on"), or from `through` (neighbour lines run past).
+- aciclovir hand (still): the right outline (rect-bg, 1 %) is generated but cut by the hard gate maxAspect 2.4
+  (box face 3.3 : 1). aciclovir white table + blister white table: no candidate within 7 % is generated at all.
+- `interior` = 1.00 and `text` = 1.00 on every winner and every truth: those terms never separate object vs desk.
+KEPT (measured, same 20 failing tests as baseline across edge_detect, edge_detect_robust, scan_edges,
+scanner_benchmark, scanner_geometry, scanner_live_replay, scanner_planar, scan_processing; synthetic unchanged):
+- `_Frame.inkLike`: ink counts only in a surround 0.85–1.25 × the page's paper level (was ≥ 0.85, no upper bound):
+  a dark box / red card held over a white desk saw the desk's clutter as its own print going on.
+  nokia_box_front_hand_a still 14.83 → 2.53 %, live 18.11 → 4.63 %; red_card_front live 35.9 → 26.5 %;
+  blister hand live 13.3 → 42.0 % and nokia front b live 9.0 → 17.6 % (both already wrong; another wrong quad).
+TRIED AND REVERTED (numbers in this session's log, all measured on the same suites):
+- inkOut penalty gated by the ring luma step (|lumIn − lumOut| > 30 = "other surface"): nokia front b fixed
+  (0.94 / 1.46 %) and front a live 2.47 %, BUT red_card_back live 1.28 → 70.9 % and nokia back still 2.02 → 23.95 %:
+  an object's own printed rectangle (the white SFR sticker on the blue box) has the same big step + "ink" outside.
+- centre prior (rank by conf − λ·centroid distance, λ 0.1–0.5, offline on the 10 photos): no photo fixed.
+- maxAspect 2.4 → 3.5: aciclovir hand still 39.3 → 2.9 %, redCartonOnWhite still 4.08 → 1.88 %, BUT owner notebook
+  20.7 → 34.2 %, redCartonLowContrast live 1.93 → 7.2 %, aciclovir white live 3.6 → 18 % (elongated strips win);
+  + "long outlines need 4 real sides with ev ≥ 0.5": kills the aciclovir win (fingers hide a side), strips stay.
+Three failed attempts → owner's stuck rule: handed to the hard-debugger agent (see next section when it reports).
+

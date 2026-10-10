@@ -669,8 +669,10 @@ class _Frame {
   bool inside(double x, double y) => x >= 1 && y >= 1 && x <= w - 2 && y <= h - 2;
 
   /// Ink on paper at pixel [i]: a stroke nearby (texture) in a surround as bright as the paper at [ref] (raw luma,
-  /// so a keyboard's grey key caps, darker than the page under the same light, do not count).
-  bool inkLike(int i, double ref) => tex[i] >= 12 && rawBlur[i] >= 100 && rawBlur[i] >= .85 * ref;
+  /// so a keyboard's grey key caps, darker than the page under the same light, do not count). Not much brighter
+  /// either: a red card or a dark box held over a white desk would otherwise see the desk's clutter as its own
+  /// page going on (owner's real photos, round 11).
+  bool inkLike(int i, double ref) => tex[i] >= 12 && rawBlur[i] >= 100 && rawBlur[i] >= .85 * ref && rawBlur[i] <= 1.25 * ref;
 }
 
 // ───────────────────────────────────────────── candidates ─────────────────────────────────────────────
