@@ -12,8 +12,9 @@ quick actions default on, settings order, intro 2.75 s, background — see the R
   `export PATH="/c/dev/flutter/bin:/c/dev/android-sdk/platform-tools:$PATH"`. `dart format` page width 200.
 - Backend: Cloudflare Worker `pdf-nova-api` (`backend/worker`, D1 `pdfnova-vault`):
   `https://pdf-nova-api.paperly-api-worker.workers.dev` (`paperly-api-worker` is the account's workers.dev subdomain).
-  Old worker `paperly-api` still deployed ONLY because it holds `GROQ_API_KEY` (secrets can't be read back). Until the
-  owner runs `npx wrangler secret put GROQ_API_KEY --name pdf-nova-api`, AI runs on Workers AI. Then delete `paperly-api`.
+  `GROQ_API_KEY` set on `pdf-nova-api` 2026-10-10 (AI = Groq, Workers AI as fallback). The old worker `paperly-api` is
+  no longer needed: delete it with the owner's OK. In PowerShell use `npx.cmd` (script execution is disabled there) and
+  paste secrets with right-click / Ctrl+Shift+V (Ctrl+V stores one invisible character).
 - Signing: upload key `C:/Users/NazGouL/.paperly/keys/paperly-upload.jks` (alias `upload`, password in
   `android/key.properties`). Release + QA SHA-1 `D7:6B:6C:7C:9A:77:33:98:48:79:F1:56:E9:5E:6F:BB:17:C2:3D:6B`;
   debug SHA-1 `46:1F:46:25:81:EA:21:91:E1:D5:4E:DB:EF:DC:6A:5B:58:C0:75:BC`.
