@@ -127,7 +127,9 @@ granted on the SDK callback) → `dist/PDF-NOVA-1.0.0-qa-free-testads-arm64.apk`
 2. Launch-readiness round (code, ~1 session): Firebase Crashlytics; App Check / Play Integrity (app + Worker check);
    Worker rate limits (AI, account, vault per user); move the 41 fonts served from raw.githubusercontent.com
    (assets/fonts/library_manifest.json) to Cloudflare R2; Vault Sync blobs D1 → R2; AI cost caps (per user / day +
-   global daily budget); upload an AAB to Play instead of the APK.
+   global daily budget); upload an AAB to Play instead of the APK; a MEASURED performance pass on a cheap low-memory
+   phone (cold start never timed on a device, memory peaks when scanning / opening big PDFs, capture ≈ 2.2 s and
+   export ≈ 3.3 s on the PC, 88 MB APK) — fix only what the measurements show.
 3. Owner's own steps: card on Cloudflare (R2) + budget alerts (Cloudflare, Groq, Firebase); enable App Check
    (Firebase console) and a Cloudflare rate-limiting rule; `npx wrangler secret put GROQ_API_KEY --name pdf-nova-api`;
    AdMob approval + link to the Play listing; 2–3 cheap low-memory Android phones (or Firebase Test Lab).
