@@ -218,3 +218,32 @@ TRIED AND REVERTED (numbers in this session's log, all measured on the same suit
   + "long outlines need 4 real sides with ev ≥ 0.5": kills the aciclovir win (fingers hide a side), strips stay.
 Three failed attempts → owner's stuck rule: handed to the hard-debugger agent (see next section when it reports).
 
+## 2026-10-11: hard-debugger result (kept, verified by the orchestrator)
+Root cause (b): the inkOut penalty fires on true sides of a darker object over a white desk because the desk's
+mid-tone clutter lands in the 0.85–1.25 × paper band; on those sides the RAW outside ring median is well above both
+the inner ring and the paper level (nokia front b S0: ri 85, ro 150, ref 114), which a page that goes on cannot give.
+The reverted |Δluma| gate was two-way and also freed the white sticker on the blue box (outside DARKER than its
+paper); one-way ("outside brighter") keeps that penalty. Fix in `_score`: `brighterOut` = clamp((rawOut /
+max(rawIn, paperRef) − 1.05) / 0.15) scales the inkOut penalty down; `ref` (paperRef) added to the debug terms.
+`interior` saturates because it only counts pixels under half the paper level (boxes and cards never get that dark);
+`text` caps as soon as a quad holds any print.
+Verified (11 scanner suites, incl. scan_batch / scan_quality / scan_colour): failing set = baseline minus
+nokia_box_front_hand_b (the fps-budget timing test failed once under 11 parallel files, passes alone twice: its known
+100 ms edge); synthetic + owner notebook identical. Real photos still / live %:
+    nokia_box_front_hand_b 29.31 / 17.62 → 0.94 / 1.46 (PASSES) · nokia_box_front_hand_a 2.53 / 4.63 → 2.53 / 2.47
+    red_card_front_hand 27.80 / 26.51 → 63.73 / 1.97 (live right; still: a dark off-frame region now wins, same ratio)
+    ibucare_blister_on_white_table 32.91 → 41.19 still (no candidate near the truth is generated anyway); rest same.
+Session total vs the start (3bbc7d7): real photos right (still ≤ 2 %, live ≤ 3 %): still 2 → 3 (+ nokia a 2.53,
+blister hand 2.58, nokia back 2.02 just over), live 1 → 4 (card back, nokia front a + b, card front).
+Diagnostic kept as `test/core/scanner_real_diag_test.dart` (opt-in: PDFNOVA_REAL_DIAG=1; still path = 2000 → 560 px
+like detectOnStill).
+OPEN (next tuning session, measured order of value):
+1. red_card_front still 63.7 %: a dark region running off the frame wins with the same brighterOut relief
+   (S0 ri 62, ro 147, ref 98) — the ratio alone cannot tell them apart; border/off-frame sides are a lead.
+2. ibucare_blister_hand live: the truth (rank ~57) loses S0 to the `through` penalty (torn foil pocket sticking up,
+   both neighbour lines overrun, o 1.00).
+3. nokia_box_back_hand live: the truth is generated but dropped as a duplicate key before scoring (complete+dup 2.6 %).
+4. aciclovir_box_hand_desk: the 3.3 : 1 face is cut by maxAspect 2.4 (3.5 alone: mixed, see above).
+5. aciclovir / blister on the white table: generation (no candidate within 7 %): short low-contrast box ends, foil on white.
+6. AUTO on the foil blister → colorDocument + clipping (0.9 → 6 %).
+

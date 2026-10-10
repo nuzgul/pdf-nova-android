@@ -1610,7 +1610,11 @@ Detection? _score(_Frame f, _Cand cand) {
       real++;
     }
     // Ink beyond the side: a line inside a page (a text row, a completed side through the text), not an edge.
-    e *= 1 - ((s.inkOut - .25) / .3).clamp(0.0, 1.0);
+    // Not when the outside is a brighter surface than this quad's paper (raw ring median well above both the inner
+    // ring and the paper level): that "ink" is mid-tone desk clutter beside a darker object (the owner's Nokia box
+    // front, the red card front over a white desk); a page that goes on has its own paper level out there.
+    final brighterOut = s.rawOut < 0 || s.rawIn < 0 ? 0.0 : ((s.rawOut / math.max(s.rawIn, paperRef) - 1.05) / .15).clamp(0.0, 1.0);
+    e *= 1 - ((s.inkOut - .25) / .3).clamp(0.0, 1.0) * (1 - brighterOut);
     // Edges running across the side: the side cuts through clutter (cables, keys) or through text.
     e *= 1 - ((s.crossing - .1) / .3).clamp(0.0, 1.0);
     // Both neighbouring sides' lines go on past this side's ends: the page goes on too (a half-page quad whose
@@ -1674,6 +1678,7 @@ Detection? _score(_Frame f, _Cand cand) {
     'fill': fill,
     'text': text,
     'layout': layout,
+    'ref': paperRef,
     for (var i = 0; i < 4; i++) 's$i': sides[i].seen ? sides[i].support : -1,
     for (var i = 0; i < 4; i++) 'c$i': sides[i].seen ? sides[i].contrast : -1,
     for (var i = 0; i < 4; i++) 'k$i': sides[i].inkOut,

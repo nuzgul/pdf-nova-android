@@ -14190,3 +14190,8 @@ Cause: AdMob account not approved yet + app not linked to a store (real units: n
 7 photos (Desktop 20261010_0245xx.heic, JPEGs): Aciclovir box, Nokia Lumia box front ×2 + back, Fripazo card front + back,
 Ibucare blister, all hand-held over the desk. Labelled with the 3 earlier white-table photos; results in
 docs/round11/progress_scan.md "2026-10-10 night" (weekly usage 72 %, cap 75 %: measured only, no tuning).
+
+## 2026-10-11 ~01:00 — "do whats left to fix scan"
+Tuning session 1 on the 10 real photos (weekly cap 75 %): inkOut fixes kept (still 2 → 3/10, live 1 → 4/10, no
+regression); 4 attempts reverted; hard-debugger used per the stuck rule. Log: docs/round11/progress_scan.md.
+Owner cancelled the 8-minute usage-check cron mid-session.
