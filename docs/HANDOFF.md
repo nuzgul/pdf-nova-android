@@ -127,9 +127,8 @@ granted on the SDK callback) → `dist/PDF-NOVA-1.0.0-qa-free-testads-arm64.apk`
 2. Launch-readiness round (code, ~1 session) — DONE 2026-10-10: hourly AI caps in the Worker (ef3363c, needs
    `cd backend/worker && npm test && npx wrangler deploy` with the owner's OK), Office zip-bomb guard (0cfd0d5).
    TODO: Firebase Crashlytics; App Check / Play Integrity (app + Worker check);
-   Worker rate limits (AI, account, vault per user); move the 41 fonts served from raw.githubusercontent.com
-   (assets/fonts/library_manifest.json) to Cloudflare R2; Vault Sync blobs D1 → R2; AI cost caps (per user / day +
-   global daily budget); upload an AAB to Play instead of the APK; a MEASURED performance pass on a cheap low-memory
+   Worker rate limits for the account / vault routes; move the 41 fonts served from raw.githubusercontent.com
+   (assets/fonts/library_manifest.json) to Cloudflare R2; Vault Sync blobs D1 → R2; upload an AAB to Play instead of the APK; a MEASURED performance pass on a cheap low-memory
    phone (cold start never timed on a device, memory peaks when scanning / opening big PDFs, capture ≈ 2.2 s and
    export ≈ 3.3 s on the PC, 88 MB APK) — fix only what the measurements show.
 3. Owner's own steps: card on Cloudflare (R2) + budget alerts (Cloudflare, Groq, Firebase); enable App Check
