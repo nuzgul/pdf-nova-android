@@ -5,13 +5,13 @@ Agent "scan". Owner request: `docs/round11/OWNER_REQUEST.md` (P1 scanner). Evide
 | # | item | status |
 |---|---|---|
 | 17/23 | root-cause audit (detector + colour pipeline), measured | done (below) |
-| 18 | multi-cue planar detection | in progress |
-| 19/24/25 | classification, profiles, AUTO + override | in progress |
+| 18 | multi-cue planar detection | done (colour edges, 6 segmentations, snap, free 4th side, border rules); limits below |
+| 19/24/25 | classification, profiles, AUTO + override | done (AUTO default, Original/Auto/Document/Color/Object chips) |
 | 21 | preview → capture → full-res re-detection → refinement | exists (audited); unchanged contract |
-| 27 | low-confidence state + manual corners | todo |
-| 29 | QA diagnostics | todo |
+| 27 | low-confidence state + manual corners | done live (dashed candidate until ready); crop editor unchanged (already loupe + 4 corners) |
+| 29 | QA diagnostics | done (review → info icon, QA/debug builds only) |
 | 26 | real-photo benchmark | harness done (`test/core/scanner_planar_test.dart`), real photos not delivered yet |
-| 28 | performance before/after | todo |
+| 28 | performance before/after | measured (below) |
 | — | emulator posters (8) regression | todo (end) |
 
 ## Audit (2026-10-09, code at ab39754)
@@ -99,3 +99,36 @@ hand-traced), made by `docs/round11/scan/clean_owner_screenshot.py` (overlay alp
 Processing: coloured-surface guard in `_flatten`, hue-preserving clip, Object profile (linear light), AUTO =
 classifier, defaults → AUTO. Detection: chroma planes live, colour gradients, dark/colour/background-distance
 segmentations, frame-border penalty, minArea, side-face rule. Then low-confidence UI, diagnostics, perf, posters.
+
+## 2026-10-10 (orchestrator, after the pause)
+Merged wip/round11-paused (scratch tests test/core/_r11_* dropped). Six old tests had regressed; root causes + fixes:
+- scan_quality finger: the hue-keeping fit in `_flatten` pulled an over-bright skin colour to grey ("paper") →
+  over-range colours there are now scaled as a whole (hue AND saturation kept).
+- scanner_geometry curled page on wood: colour step in the edge probe at ×1.5 followed the grain → ×1.
+- scan_colour_test: asserted the old vivid Color; Color is now the colour-document profile, AUTO = one of the profiles.
+- live replay: leader identical, a different runner-up → test checks the leader only.
+- light_desk_preview (real): STILL FAILS — corners 1.60 % (≤ 2 % ok) but a 2.3 % sliver of desk at the top right
+  (limit 0.5 %); master was 1.33 % / 0.48 % by cropping ~2 % into the page at the bottom right. Caused by the colour
+  cues in detection (TR x 0.750 vs truth 0.728). Not solved; needs a real-photo set to tune against.
+Also: live camera now sends U/V planes (`scanner_screen.dart` → `downsampleLuma(u:, v:)`), refinement uses colour
+steps only inside a coloured outline, snapped blobs always scored, border side with a dark inner ring = desk (owner
+notebook 32.8 → 19.7 %), R11TMP switches removed.
+
+Planar benchmark now (still / live corner error %, colour on the true outline):
+    redCartonOnWhite 4.08 / 2.84 · blueBoxOnWood 1.30 / 6.13 · lotionOnWood 3.04 / 2.89 · cookieOnGrey 0.72 / 1.56
+    cardOnDark 0.04 / 0.54 · cardOnWood 0.04 / 0.28 · kraftShadowAcross 2.65 / 3.43 · redCartonLowContrast 2.79 / 1.93
+    notebookOnDarkWood 2.70 / 1.83 · smallRedCarton none · whiteOnBlack 0.02 / 0.69 · whiteOnWhite 0.09 / 0.93
+    owner_notebook_preview 20.7 / 20.7 (PNG source finds the cover at ~3 %; the JPEG round trip snaps the left side to
+    the spiral: fragile)
+  Colour (AUTO on objects): clipping 0.0 % on every coloured scene (was 2–38 %), ΔE00 1.2–2.6 (was 4.3–40.6),
+  saturation kept (kraft 0.68 → 0.71, was 0.15).
+  9 / 13 scenes still miss the strict limits (1.5 % still, 3 % live, 0.5 % background).
+Performance (host, scan_perf_test): capture detect 344 → 415 ms, refine 435 → 556 ms, capture total 1.95 → 2.16 s;
+export unchanged (3.27 → 3.31 s). Live frame ~100–108 ms host JIT (master 98–104; the 100 ms test is at its edge).
+
+## Next (scan)
+1. The owner's 8 real photos (OWNER_REQUEST item 26) → test_assets/scanner_real/ + labels; tune against them, not
+   synthetic scenes (light desk + owner notebook show synthetic gains do not carry over cleanly).
+2. smallRedCarton (≈1.2 % of the frame) is never a candidate; owner notebook JPEG fragility (snap onto the spiral).
+3. Phone QA of the live dashed candidate, AUTO/Object and the QA diagnostics dialog.
+

@@ -1,6 +1,6 @@
 # PDF NOVA — handoff (living document, newest state first)
 
-Updated: 2026-10-09 (round 9 done: global page canvas / side navigation / dirty-state rule, page-number editing, auth + cloud app side,
+Updated: 2026-10-10 (round 11 resumed: scanner merge + follow-ups, see ROUND 11 block; earlier: round 9 done: global page canvas / side navigation / dirty-state rule, page-number editing, auth + cloud app side,
 quick actions default on, settings order, intro 2.75 s, background — see the ROUND 9 block below).
 
 ## Where things are
@@ -121,18 +121,19 @@ granted on the SDK callback) → `dist/PDF-NOVA-1.0.0-qa-free-testads-arm64.apk`
 8. Pending question: may we download OFL Arabic fonts (Noto Sans Arabic / Vazirmatn / IBM Plex Sans Arabic) to improve
    DOCX→PDF Arabic widths (~10 %)?
 
-## ▶ ROUND 11 PAUSED (2026-10-09 ~18:55, 5-hour usage limit; weekly 63 %, owner cap 75 %) — "proceed" continues here
+## ▶ ROUND 11 (resumed 2026-10-10, weekly 65 %, owner cap 75 %) — "proceed" continues here
 Request `docs/round11/OWNER_REQUEST.md`, plan `docs/round11/SPEC.md`, logs `docs/round11/progress_{text,fonts,scan}.md`.
-DONE on master: P2 Premium pill restrained (f690b86); P1 font library — 40 families / 309 real faces, lazy download + SHA-256
-cache, picker, custom import, exported PDFs embed the chosen face (agent "fonts", 7 commits, progress_fonts.md).
-IN PROGRESS, uncommitted work saved on branch `wip/round11-paused` (NOT merged — may not compile/pass):
-- P0 Edit Text style (agent "text"): read progress_text.md + docs/round11/text/RESULTS.md first; its commits up to 44f4439 are on
-  master; open: edit_sign_layout_test "inspector compact" fails since 44f4439 (QA diagnostics line makes the sheet 528 px > 400).
-- P1 scanner (agent "scan"): progress_scan.md; it was bisecting regressions with temporary switches (test/core/_r11_*.dart are
-  scratch files — delete before merging); generated colored-object fixtures in test/fixtures/scanner/generated/.
-- Owner's 8 real scanner photos not taken yet (list in the chat / OWNER_REQUEST item 26) → test_assets/scanner_real/.
-On "proceed": check usage (stop at 75 % weekly), `git merge --no-ff wip/round11-paused` only after reviewing it (or cherry-pick),
-then resume P0 (text) and the scanner from their progress files, then full analyze/test, phone QA, QA APK, 13-point report.
+DONE on master: P2 Premium pill restrained; P1 font library (40 families / 309 faces); P0 Edit Text style (text log §7,
+host tests green; device test written, last run status in progress_text.md); wip/round11-paused merged (96317b6, scratch
+tests dropped) + scanner follow-ups (50ec7cb): AUTO default + Object override, colour-preserving profiles (clipping 0 %
+on coloured objects, ΔE00 ≈ 2), live U/V planes, dashed not-ready live outline, QA scan diagnostics dialog.
+OPEN (see progress_scan.md "2026-10-10" + "Next"):
+- test/core/scanner_benchmark_test.dart `real: light_desk_preview` FAILS (2.3 % desk sliver top right; was 0.48 %).
+- scanner_planar_test: 9/13 scenes over the strict limits (smallRedCarton never found; owner notebook JPEG 20.7 %).
+- Owner's 8 real scanner photos still not taken (OWNER_REQUEST item 26) → test_assets/scanner_real/.
+- No device connected 2026-10-10: phone QA + emulator export checks of the new scanner UI not done; QA APK pending.
+On "proceed": check usage (stop at 75 % weekly); with the phone on USB: build the QA APK (command above), phone QA of
+scanner (dashed candidate, AUTO/Object, diagnostics) and Edit Text; then the 13-point report (OWNER_REQUEST "FINAL REPORT").
 
 ## ▶ ROUND 10 (2026-10-09, "do it all" leftovers) — "proceed" continues here
 Plan + per-track logs: `docs/round10/PLAN.md`, `docs/round10/progress_{phone,emulator,arabic,pdf2word,perf}.md`. Owner: never
