@@ -62,8 +62,10 @@ class ProfileGuess {
 /// colour only when it is near-neutral: a warm lamp on white paper is still paper, a red carton is not):
 /// - paper: near-neutral (saturation < 0.18) and at least 55 % as bright as that white;
 /// - coloured: saturation ≥ 0.3;
-/// - paper share < 0.4 → object (a carton, a card, packaging, a dark surface); otherwise coloured share ≥ 4 % →
-///   colour document, else paper.
+/// - paper share < 0.4, or coloured share ≥ 25 % → object (a carton, a card, packaging, a dark surface; a colour
+///   document's figures and fills rarely cover a quarter of the page: the owner's half-white, half-red loyalty card
+///   was whitened as a colour document, its crimson turned bright red); otherwise coloured share ≥ 4 % → colour
+///   document, else paper.
 // ponytail: global shares, no layout or text analysis; a mostly white carton is processed as a colour document
 // (its white really is white). Add a text-density term if real cartons show it.
 ProfileGuess classifyScan(img.Image page) {
@@ -112,7 +114,7 @@ ProfileGuess classifyScan(img.Image page) {
   }
   final n = px.length;
   final ps = paper / n, cs = coloured / n;
-  final profile = ps < .4 ? ScanProfile.object : (cs >= .04 ? ScanProfile.colorDocument : ScanProfile.paper);
+  final profile = ps < .4 || cs >= .25 ? ScanProfile.object : (cs >= .04 ? ScanProfile.colorDocument : ScanProfile.paper);
   return ProfileGuess(profile, paperShare: ps, colouredShare: cs, darkShare: dark / n, saturation: sat / n);
 }
 

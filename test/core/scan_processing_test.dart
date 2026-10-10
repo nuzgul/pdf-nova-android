@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:pdf_nova/core/scanner/edge_detect.dart';
 import 'package:pdf_nova/core/scanner/scan_processing.dart';
+import 'package:pdf_nova/core/scanner/scan_profile.dart';
 import 'package:pdf_nova/core/scanner/scan_quality.dart';
 
 /// 800×1000 "photo": dark desk, a light sheet (with a soft shadow gradient) and some "ink" lines.
@@ -380,5 +381,13 @@ void main() {
     expect(text, contains('Chosen profile = object (AUTO)'));
     expect(text, contains('Confidence = 0.80'));
     expect(text, contains('Highlight clipping before/after = 0.0 % / 0.0 %'));
+  });
+
+  test('AUTO: a half-white, half-crimson loyalty card is an Object, not a colour document (owner photo, round 11)', () {
+    final im = img.Image(width: 320, height: 200, numChannels: 3);
+    img.fill(im, color: img.ColorRgb8(196, 196, 204)); // the white top, a little under-exposed
+    img.fillRect(im, x1: 0, y1: 90, x2: 319, y2: 199, color: img.ColorRgb8(168, 52, 64)); // crimson lower part
+    img.fillRect(im, x1: 70, y1: 30, x2: 250, y2: 60, color: img.ColorRgb8(20, 20, 20)); // barcode
+    expect(classifyScan(im).profile, ScanProfile.object);
   });
 }
