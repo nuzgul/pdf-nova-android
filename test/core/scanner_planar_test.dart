@@ -103,9 +103,17 @@ void main() {
     final guess = classifyScan(src);
     final cs = colourStats(src), ca = colourStats(auto), cd = colourStats(doc);
     final eAuto = meanDeltaE(src, auto), eDoc = meanDeltaE(src, doc);
-    final m = OutputMap(auto, s.truth, null, s.truth);
-    final bg = backgroundFraction(m);
-    final tri = darkCornerTriangles(auto);
+    // Rectification on the DETECTED outline: background (desk) inside the output, judged through the true outline.
+    double? bg;
+    var tri = const <String>[];
+    if (still != null) {
+      final det = img.decodeJpg((await processScan(s.jpeg, ScanEdit(quad: still.quad, bend: still.bend), maxLongEdge: 900, quality: 92)).jpeg)!;
+      bg = backgroundFraction(OutputMap(det, still.quad, still.bend, s.truth));
+      if (!colouredObject) tri = darkCornerTriangles(det); // paper only: the metric expects a white page
+      if (bg > (colouredObject ? 1.5 : .5)) failures.add('background in the output ${_f(bg, 2)} %');
+      if (tri.isNotEmpty) failures.add('dark corner triangles $tri');
+      if (dump != null) File('$dump/${s.name}_detected.jpg').writeAsBytesSync(img.encodeJpg(det, quality: 90));
+    }
     if (dump != null) {
       for (final (k, im) in [('src', src), ('auto', auto), ('doc', doc)]) {
         File('$dump/${s.name}_$k.jpg').writeAsBytesSync(img.encodeJpg(im, quality: 90));

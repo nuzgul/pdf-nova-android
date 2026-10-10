@@ -206,13 +206,16 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     // The plugin may reuse the plane buffer after this callback: [LiveAnalyzer.analyze] copies it once and hands the
     // copy to the analysis isolate, which downsamples and detects: the UI isolate does no per-pixel work.
     final y = f.planes.first;
+    // Round 11 #18: the U and V planes too (YUV420), so the live detector sees colour edges (a blue box on wood has
+    // almost no luma step). Absent on a frame of another layout: luma only, as before.
+    final uv = f.planes.length >= 3 ? (u: f.planes[1].bytes, v: f.planes[2].bytes, rowStride: f.planes[1].bytesPerRow, pixelStride: f.planes[1].bytesPerPixel ?? 1) : null;
     _frame = (w: f.width, h: f.height);
     final options = detectOptionsFor(_mode);
     final visible = _visible;
     final turned = (_cam?.description.sensorOrientation ?? 90) % 180 != 0; // the sensor frame lies sideways
     final record = !kReleaseMode && ScannerScreen.debugRecord != null;
     analyzer
-        .analyze(y.bytes, f.width, f.height, y.bytesPerRow, options, _tracker.seeds, visible, turned, withGray: record && ScannerScreen.debugRecord!.isEmpty)
+        .analyze(y.bytes, f.width, f.height, y.bytesPerRow, options, _tracker.seeds, visible, turned, uv: uv, withGray: record && ScannerScreen.debugRecord!.isEmpty)
         .then((r) {
           if (!mounted) return;
           if (record && ScannerScreen.debugRecord != null) _record(r, visible, r.gray, r.width, r.height, now);
@@ -849,10 +852,22 @@ class LiveAnalyzer {
     return a;
   }
 
-  Future<LiveFrame> analyze(Uint8List plane, int width, int height, int rowStride, DetectOptions options, List<Quad> seeds, NRect visible, bool turned, {bool withGray = false}) {
+  Future<LiveFrame> analyze(
+    Uint8List plane,
+    int width,
+    int height,
+    int rowStride,
+    DetectOptions options,
+    List<Quad> seeds,
+    NRect visible,
+    bool turned, {
+    ({Uint8List u, Uint8List v, int rowStride, int pixelStride})? uv,
+    bool withGray = false,
+  }) {
     if (_closed) return Future.error(StateError('closed'));
     final job = _pending = Completer<LiveFrame>();
-    _send.send((TransferableTypedData.fromList([plane]), width, height, rowStride, options, seeds, visible, turned, withGray));
+    final chroma = uv == null ? null : (TransferableTypedData.fromList([uv.u]), TransferableTypedData.fromList([uv.v]), uv.rowStride, uv.pixelStride);
+    _send.send((TransferableTypedData.fromList([plane]), width, height, rowStride, options, seeds, visible, turned, withGray, chroma));
     return job.future;
   }
 
@@ -871,10 +886,19 @@ void _liveWorker(SendPort reply) {
   reply.send(inbox.sendPort);
   inbox.listen((m) {
     try {
-      final (TransferableTypedData data, int width, int height, int rowStride, DetectOptions options, List<Quad> seeds, NRect visible, bool turned, bool withGray) =
-          m as (TransferableTypedData, int, int, int, DetectOptions, List<Quad>, NRect, bool, bool);
-      final s = downsampleLuma(data.materialize().asUint8List(), width, height, rowStride);
-      final r = detectCandidates(s.gray, s.width, s.height, options: options, seeds: seeds, visible: visible, turned: turned, keep: 3);
+      final (TransferableTypedData data, int width, int height, int rowStride, DetectOptions options, List<Quad> seeds, NRect visible, bool turned, bool withGray, uv) =
+          m as (TransferableTypedData, int, int, int, DetectOptions, List<Quad>, NRect, bool, bool, (TransferableTypedData, TransferableTypedData, int, int)?);
+      final s = downsampleLuma(
+        data.materialize().asUint8List(),
+        width,
+        height,
+        rowStride,
+        u: uv?.$1.materialize().asUint8List(),
+        v: uv?.$2.materialize().asUint8List(),
+        uvRowStride: uv?.$3 ?? 0,
+        uvPixelStride: uv?.$4 ?? 1,
+      );
+      final r = detectCandidates(s.gray, s.width, s.height, options: options, seeds: seeds, visible: visible, turned: turned, keep: 3, chroma: s.chroma, chroma2: s.chroma2);
       final LiveFrame out = (ranked: r.ranked, sharp: sharpness(s.gray, s.width, s.height), ms: r.timing['total'] ?? 0, gray: withGray ? s.gray : null, width: s.width, height: s.height);
       reply.send(out);
     } catch (e) {

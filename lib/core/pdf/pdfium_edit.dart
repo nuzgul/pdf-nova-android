@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'dart:ui' show Rect, Offset;
 
 import 'package:ffi/ffi.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:pdfium_dart/pdfium_dart.dart' as pd;
 import 'package:pdfrx/pdfrx.dart';
 
@@ -1979,6 +1980,10 @@ class PdfiumEditor {
   /// What a face loaded by [_loadTtf] maps (for [SfntFacts.reachableForms]); parsed once per program.
   final _loadedFacts = <int, SfntFacts?>{};
   static final _loadedFactsCache = <int, SfntFacts?>{};
+
+  /// Advance PDFium gives [rune] in the app's Noto Naskh (tests: which code points a loaded face can set at all).
+  @visibleForTesting
+  double naskhAdvance(int rune, double size) => _glyphWidth(_arabicFont, rune, size);
 
   /// Arabic [text] shaped for [font]: presentation forms, those sharing their glyph with a base letter as that letter.
   String shapedFor(pd.FPDF_FONT font, String text) {

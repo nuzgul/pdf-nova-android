@@ -167,7 +167,8 @@ void main() {
     const bands = {
       ScanFilter.enhanced: (chroma: (.92, 1.1), dLuma: (-12.0, 8.0)),
       ScanFilter.document: (chroma: (.98, 1.3), dLuma: (-25.0, 8.0)),
-      ScanFilter.color: (chroma: (1.12, 1.5), dLuma: (-30.0, 8.0)),
+      // Round 11: Color is the COLOR DOCUMENT profile (the old faithful Auto), no longer the 1.3× "vivid" one.
+      ScanFilter.color: (chroma: (.92, 1.1), dLuma: (-12.0, 8.0)),
     };
     final report = <String>[];
     for (final MapEntry(key: f, value: band) in bands.entries) {
@@ -197,12 +198,12 @@ void main() {
     print('COLOUR ${report.join(' · ')}');
   });
 
-  test('the six filters are distinct targets', () {
+  test('the filters are distinct targets; AUTO takes the colour-document profile on a printed colour page', () {
     final st = {for (final f in ScanFilter.values) f: swatchStats(outs[f]!)};
     expect(st[ScanFilter.original]!.chroma, lessThan(.85), reason: 'original = the photo as taken (greyed by the flare)');
     expect(_luma(_mean(outs[ScanFilter.original]!, _pastels.first)), lessThan(225), reason: 'original keeps the lamp light');
     expect(st[ScanFilter.document]!.chroma, greaterThan(st[ScanFilter.enhanced]!.chroma + .05), reason: 'Document boosts colours more than Auto');
-    expect(st[ScanFilter.color]!.chroma, greaterThan(st[ScanFilter.document]!.chroma + .05), reason: 'Color is the most vivid');
+    expect(st[ScanFilter.document]!.chroma, greaterThan(st[ScanFilter.color]!.chroma + .05), reason: 'Document boosts colours more than Color');
     // Document darkens neutral grey text more than Auto (text first); Color does not boost it.
     int grey(ScanFilter f) => _l(outs[f]!, 300, 223);
     expect(grey(ScanFilter.document), lessThan(grey(ScanFilter.enhanced) - 15), reason: 'Document grey text darker than Auto');
@@ -226,9 +227,14 @@ void main() {
       return s / n;
     }
 
-    for (final a in ScanFilter.values) {
-      for (final b in ScanFilter.values) {
-        if (a.index < b.index) expect(diff(outs[a]!, outs[b]!), greaterThan(6), reason: '$a vs $b');
+    // AUTO is one of the profiles (round 11): here the colour document one, pixel for pixel.
+    expect(diff(outs[ScanFilter.enhanced]!, outs[ScanFilter.color]!), lessThan(.5), reason: 'AUTO = Color on a colour page');
+    final distinct = ScanFilter.values.where((f) => f != ScanFilter.enhanced).toList();
+    for (final a in distinct) {
+      for (final b in distinct) {
+        // Object is realistic by design: on paper it stays near the photo (flare out, light white balance, mild contrast).
+        final object = {a, b}.containsAll([ScanFilter.original, ScanFilter.object]);
+        if (a.index < b.index) expect(diff(outs[a]!, outs[b]!), greaterThan(object ? 2 : 6), reason: '$a vs $b');
       }
     }
   });
