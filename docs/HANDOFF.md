@@ -124,7 +124,9 @@ granted on the SDK callback) → `dist/PDF-NOVA-1.0.0-qa-free-testads-arm64.apk`
 ## ★ LAUNCH ROADMAP (owner's goal: 30 million+ users; agreed 2026-10-10) — include this whenever the owner asks "what's left"
 1. Finish the scanner: owner's 9 real photos in test_assets/scanner_real/ (6 still to copy in) + phone on USB → tune
    detection (elongated boxes, quads taking in plain desk, low-contrast foil), phone QA (round 11 open items).
-2. Launch-readiness round (code, ~1 session): Firebase Crashlytics; App Check / Play Integrity (app + Worker check);
+2. Launch-readiness round (code, ~1 session) — DONE 2026-10-10: hourly AI caps in the Worker (ef3363c, needs
+   `cd backend/worker && npm test && npx wrangler deploy` with the owner's OK), Office zip-bomb guard (0cfd0d5).
+   TODO: Firebase Crashlytics; App Check / Play Integrity (app + Worker check);
    Worker rate limits (AI, account, vault per user); move the 41 fonts served from raw.githubusercontent.com
    (assets/fonts/library_manifest.json) to Cloudflare R2; Vault Sync blobs D1 → R2; AI cost caps (per user / day +
    global daily budget); upload an AAB to Play instead of the APK; a MEASURED performance pass on a cheap low-memory

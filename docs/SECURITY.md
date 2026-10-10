@@ -84,8 +84,10 @@ outside this worker's files or an owner action — listed in "Residual risks").
 7. The Worker build with the account-bound vault is **not deployed** yet (deploy was refused by the session's
    permission policy); the live Worker still runs the previous vault code (device token only). The additive D1
    migration (`vaults.owner_uid`, account tables) is already applied.
-8. (round 8) A zip bomb in a DOCX/XLSX/PPTX the user picks can exhaust memory: OOXML parts are inflated in memory with
-   no size cap (`ooxml.dart`, `office_layout.dart`). Local crash only (no code execution, no data leak).
+8. ~~(round 8) A zip bomb in a DOCX/XLSX/PPTX the user picks can exhaust memory: OOXML parts are inflated in memory with
+   no size cap (`ooxml.dart`, `office_layout.dart`). Local crash only (no code execution, no data leak).~~ **Closed
+   2026-10-10**: `ooxmlUnzip` checks the declared part sizes before inflating (256 MB per part, 1 GB total; test in
+   `test/core/ooxml_test.dart`).
 9. (round 8) Android 12 and older: the recent-apps snapshot of a locked app relies on the lock gate's Flutter cover
    (drawn when the app goes inactive); Android 13+ uses `setRecentsScreenshotEnabled(false)` (§8). `FLAG_SECURE` would
    cover older versions too but also blocks the user's own screenshots, so it is not applied.
@@ -114,3 +116,16 @@ Re-checked against this baseline: the merged manifest of the 2026-10-07 `qaRelea
 | Malicious PDF / Office | **OK, 1 residual (item 8).** PDFium chromium/7811 (May 2026) through pdfrx 2.6.5; the `xml` package resolves no external or DTD entities (no XXE, no billion laughs); PDF links open only after a confirm dialog that shows the full URL, in an external app. |
 | Dependencies | **OK.** `flutter pub outdated --show-all`: direct dependencies are at their latest versions except patch releases (drift 2.35.1, go_router 18.0.2, share_plus 13.3.1, url_launcher 6.3.3, wakelock_plus 1.8.1, xml 7.1.0) and syncfusion_flutter_pdf 35 (major, held). OSV.dev batch query of all 210 hosted packages at their locked versions (ecosystem Pub): **0 known advisories** (query checked against `http 0.13.0` → GHSA-4rgh-jx4f-qfcq). Bundled natives: SQLite 3.53.4 (sqlite3 3.5.2), PDFium chromium/7811. Android libraries: item 11. |
 | API auth, server rate limits | Unchanged: residual items 4, 5 and 7 (owner / Cloudflare / Firebase console work). |
+
+## 9. Rounds 9–11 pass (2026-10-10, light)
+
+Diff since be066e7 (115 files in `lib/` + `android/`) scanned for cleartext URLs, secrets, exported components,
+WebView flags and logs: no finding. New `debugPrint`s (font library, Add Text, scanner, page numbers) are silenced in
+release by `quietReleaseLogs()` (§8). Font downloads: 260 faces, all `https://`, each pinned by SHA-256 + size (cap
+15 MB), a damaged cache file is fetched again; custom font import is validated before use (`parseFontFile`: size,
+sfnt magic, table bounds, restricted fsType; tests in `test/core/font_library_test.dart`). Scanner / text QA
+diagnostics only with `kDebugMode || appFlavor == 'qa'` (`AppConfig.qaDiagnostics`). Worker: hourly AI caps in D1 per
+account / guest (else HMAC of the IP) and a global budget (`aiBudget`, rewards.ts; `AI_HOURLY_PER_USER` 30,
+`AI_HOURLY_GLOBAL` 3000) — **not deployed yet** (owner approves each deploy). Still open: residual items 4 (Cloudflare
+rate-limit rule for vault / account routes), 5 (App Check), 11.
+
