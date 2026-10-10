@@ -10,7 +10,7 @@ Agent "scan". Owner request: `docs/round11/OWNER_REQUEST.md` (P1 scanner). Evide
 | 21 | preview → capture → full-res re-detection → refinement | exists (audited); unchanged contract |
 | 27 | low-confidence state + manual corners | done live (dashed candidate until ready); crop editor unchanged (already loupe + 4 corners) |
 | 29 | QA diagnostics | done (review → info icon, QA/debug builds only) |
-| 26 | real-photo benchmark | harness done (`test/core/scanner_planar_test.dart`), real photos not delivered yet |
+| 26 | real-photo benchmark | done: 10 owner photos labelled + measured (3/10 right, see "2026-10-10 night"); tuning todo |
 | 28 | performance before/after | measured (below) |
 | — | emulator posters (8) regression | todo (end) |
 
@@ -152,4 +152,45 @@ Next: label all 9 photos (truth corners) into a harness like scanner_planar_test
 (a) small / elongated objects (aspect gate per mode, rail generator) with (b) a scorer term that stops a quad from
 taking in plain desk beside an object (e.g. compare the interior near each side with the outside ring of the OTHER
 sides: same surface = desk inside), measured on the 9 photos + planar + benchmark together.
+
+## 2026-10-10 night: all 10 real photos labelled and measured (code unchanged, at 3bbc7d7)
+The owner sent 7 hand-held photos (Desktop `20261010_0245xx.heic` = JPEGs renamed .heic, resized to ~800×1410
+upright, EXIF orientation 6). Copied as-is to test_assets/scanner_real/ with hand-traced `<name>.json` truth (TL TR BR
+BL, upright px; corners hidden by fingers extrapolated as a parallelogram); the 3 white-table originals labelled too
+(aciclovir = the top face, not the end flap). test_assets/ is git-ignored, so the labels are repeated here:
+    aciclovir_box_hand_desk [[313,331],[472,332],[484,861],[317,858]]
+    aciclovir_box_on_white_table [[750,1185],[1153,1200],[1160,2446],[642,2432]]
+    ibucare_blister_hand [[224,418],[525,426],[541,845],[235,857]]
+    ibucare_blister_on_white_table [[491,1223],[1315,1230],[1281,2263],[306,2252]]
+    nokia_box_back_hand [[237,451],[540,447],[547,1089],[238,1089]]
+    nokia_box_front_hand_a [[214,357],[621,354],[636,1060],[225,1077]]
+    nokia_box_front_hand_b [[225,424],[577,436],[566,1060],[195,1054]]
+    red_card_back_hand [[173,470],[608,467],[609,756],[175,758]]
+    red_card_front_hand [[294,760],[1018,805],[981,1289],[258,1245]]
+    red_card_on_white_table [[500,1504],[1522,1552],[1502,2191],[372,2124]]
+Harness fix: `liveFrame` decoded with `img.decodeJpg` (ignores EXIF orientation) → `decodeUpright`, so camera files
+work as-is in the live path too.
+Run: `flutter test test/core/scanner_planar_test.dart --plain-name "real photos"` (PDFNOVA_PLANAR_DUMP=<dir> for crops).
+
+    photo                          still err%  live err% (conf)  AUTO profile   what the crop is
+    red_card_back_hand                   0.35   1.28 (0.70)      object         correct (only AUTO sat 0.278→0.263, -5.4 %)
+    red_card_on_white_table              1.66   6.86 (0.74)      object         still OK, live off
+    nokia_box_back_hand                  2.02  17.46 (0.82)      object         still ≈ correct (label tolerance), live wrong
+    ibucare_blister_hand                 2.58  13.32 (0.69)      colorDocument  still ≈ correct (bg 5 %); AUTO clips 0.9→6 %
+    nokia_box_front_hand_a              14.83  18.11 (0.69)      object         printed phone outline + background
+    aciclovir_box_on_white_table        29.77   3.60 (0.66)      object         still wrong (table), live nearly right
+    red_card_front_hand                 27.80  35.86 (0.59)      object         white desk top, card missed (bg 100 %)
+    nokia_box_front_hand_b              29.31   8.97 (0.69)      object         top half: printed phone outline
+    ibucare_blister_on_white_table      32.91  43.93 (0.59)      colorDocument  wrong
+    aciclovir_box_hand_desk             39.32  24.21 (0.68)      object         white desk + hand beside the box (bg 84 %)
+Still: 3 / 10 within 2 %, 2 more within 2.6 %. Live: 1 / 10 within 3 %.
+Failure classes (for the next tuning session):
+(a) plain desk / table-top quads beat the object (aciclovir hand + white table, red card front, blister on white):
+    the interior term reads white desk as paper — the planned "same surface on both sides of an edge = desk" term;
+(b) printed structure inside the object (the phone picture on the Nokia box front) wins over the box outline:
+    prefer the outermost closed outline when a candidate's ring is the object's own print (colour/texture match);
+(c) still vs live disagree a lot (aciclovir white table 29.8 vs 3.6; nokia back 2.0 vs 17.5): the live 426×320 path
+    and the 560-px still path pick different quads — compare their candidate lists on these photos first;
+(d) AUTO on the foil blister picks colorDocument and clips (0.9 → 6 %) — silver foil = object, not paper.
+Next: tune against these 10 + planar + scanner_benchmark together (none may regress); then phone QA.
 

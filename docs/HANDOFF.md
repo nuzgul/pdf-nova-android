@@ -1,6 +1,6 @@
 # PDF NOVA — handoff (living document, newest state first)
 
-Updated: 2026-10-10 (round 11 resumed: scanner merge + follow-ups, see ROUND 11 block; earlier: round 9 done: global page canvas / side navigation / dirty-state rule, page-number editing, auth + cloud app side,
+Updated: 2026-10-11 (10 real scanner photos labelled + measured, see ROUND 11 OPEN; 2026-10-10 round 11 resumed: scanner merge + follow-ups, see ROUND 11 block; earlier: round 9 done: global page canvas / side navigation / dirty-state rule, page-number editing, auth + cloud app side,
 quick actions default on, settings order, intro 2.75 s, background — see the ROUND 9 block below).
 
 ## Where things are
@@ -124,7 +124,7 @@ granted on the SDK callback) → `dist/PDF-NOVA-1.0.0-qa-free-testads-arm64.apk`
    DOCX→PDF Arabic widths (~10 %)?
 
 ## ★ LAUNCH ROADMAP (owner's goal: 30 million+ users; agreed 2026-10-10) — include this whenever the owner asks "what's left"
-1. Finish the scanner: owner's 9 real photos in test_assets/scanner_real/ (6 still to copy in) + phone on USB → tune
+1. Finish the scanner: owner's 10 real photos labelled in test_assets/scanner_real/ (2026-10-11; 3/10 right) + phone on USB → tune
    detection (elongated boxes, quads taking in plain desk, low-contrast foil), phone QA (round 11 open items).
 2. Launch-readiness round (code, ~1 session) — DONE 2026-10-10: hourly AI caps in the Worker (ef3363c, DEPLOYED
    2026-10-10 as version e3477ce8, 53/53 Worker tests), Office zip-bomb guard (0cfd0d5).
@@ -152,7 +152,10 @@ on coloured objects, ΔE00 ≈ 2), live U/V planes, dashed not-ready live outlin
 OPEN (see progress_scan.md "2026-10-10" + "Next"):
 - test/core/scanner_benchmark_test.dart `real: light_desk_preview` FAILS (2.3 % desk sliver top right; was 0.48 %).
 - scanner_planar_test: 9/13 scenes over the strict limits (smallRedCarton never found; owner notebook JPEG 20.7 %).
-- Owner's 8 real scanner photos still not taken (OWNER_REQUEST item 26) → test_assets/scanner_real/.
+- Real-photo benchmark (item 26) DONE 2026-10-11: 10 owner photos labelled in test_assets/scanner_real/ (git-ignored;
+  labels copied in progress_scan.md). Still detection right on 3/10 (+2 within 2.6 %), live 1/10. Failure classes
+  (desk quads win, printed inner outline wins, still≠live, foil → colorDocument) + next steps: progress_scan.md
+  "2026-10-10 night". Next session: tune detection against these 10 + planar + scanner_benchmark (no regressions).
 - No device connected 2026-10-10: phone QA + emulator export checks of the new scanner UI not done; QA APK pending.
 On "proceed": check usage (stop at 75 % weekly); with the phone on USB: build the QA APK (command above), phone QA of
 scanner (dashed candidate, AUTO/Object, diagnostics) and Edit Text; then the 13-point report (OWNER_REQUEST "FINAL REPORT").

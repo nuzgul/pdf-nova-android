@@ -21,7 +21,7 @@ import 'scanner_scenes.dart';
 /// The camera's YUV420 stream for a scene: the upright photo turned a quarter counter-clockwise (the sensor frame),
 /// 1280 × 960, planar U / V at half size; then the live analyser's downsampling (426 × 320).
 ({Uint8List gray, Uint8List? chroma, Uint8List? chroma2, int w, int h, Quad truth}) liveFrame(Scene s, {bool withChroma = true}) {
-  final im = img.copyResize(img.copyRotate(img.decodeJpg(s.jpeg)!, angle: -90), width: 1280, height: 960, interpolation: img.Interpolation.average);
+  final im = img.copyResize(img.copyRotate(decodeUpright(s.jpeg), angle: -90), width: 1280, height: 960, interpolation: img.Interpolation.average);
   final rgb = im.getBytes(order: img.ChannelOrder.rgb);
   final y = Uint8List(1280 * 960), u = Uint8List(640 * 480), v = Uint8List(640 * 480);
   for (var p = 0; p < y.length; p++) {

@@ -14185,3 +14185,8 @@ Cause: AdMob account not approved yet + app not linked to a store (real units: n
 
 ## 2026-10-09 ~19:00 — round 11 (Edit Text style, font library, colored planar scanner, Premium animation)
 (Full text: docs/round11/OWNER_REQUEST.md; screenshot docs/round11/owner_scanner_notebook.jpg.)
+
+## 2026-10-11 ~00:00 — "heres image u asked from to test scan"
+7 photos (Desktop 20261010_0245xx.heic, JPEGs): Aciclovir box, Nokia Lumia box front ×2 + back, Fripazo card front + back,
+Ibucare blister, all hand-held over the desk. Labelled with the 3 earlier white-table photos; results in
+docs/round11/progress_scan.md "2026-10-10 night" (weekly usage 72 %, cap 75 %: measured only, no tuning).
