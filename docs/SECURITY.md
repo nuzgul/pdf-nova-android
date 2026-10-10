@@ -126,6 +126,6 @@ release by `quietReleaseLogs()` (§8). Font downloads: 260 faces, all `https://`
 sfnt magic, table bounds, restricted fsType; tests in `test/core/font_library_test.dart`). Scanner / text QA
 diagnostics only with `kDebugMode || appFlavor == 'qa'` (`AppConfig.qaDiagnostics`). Worker: hourly AI caps in D1 per
 account / guest (else HMAC of the IP) and a global budget (`aiBudget`, rewards.ts; `AI_HOURLY_PER_USER` 30,
-`AI_HOURLY_GLOBAL` 3000) — **not deployed yet** (owner approves each deploy). Still open: residual items 4 (Cloudflare
+`AI_HOURLY_GLOBAL` 3000) — deployed 2026-10-10 (Worker version e3477ce8). Still open: residual items 4 (Cloudflare
 rate-limit rule for vault / account routes), 5 (App Check), 11.
 
