@@ -330,3 +330,27 @@ test('AI: two verified AI claims -> one unlock; /v1/ai consumes it only when enf
   assert.equal(aiCalls, calls + 1, 'the AI is not called without an unlock');
   assert.equal((await ai(`Guest ${await guest()}`, on)).status, 402, 'another guest has no unlock');
 });
+
+test('AI hourly caps: per user, then for the whole service; nothing is spent once over (launch roadmap)', async () => {
+  const AI = { run: async () => ({ response: '{"summary":"ok"}' }) };
+  const caps = { AI_HOURLY_PER_USER: '2', AI_HOURLY_GLOBAL: '5' };
+  const ai = (auth: string | null, ip: string) =>
+    worker.fetch(new Request(`${BASE}/v1/ai/summarize`, { method: 'POST', headers: { ...(auth ? { authorization: auth } : {}), 'cf-connecting-ip': ip }, body: JSON.stringify({ chunks: ['x'] }) }), { ...env, AI, ...caps } as never);
+  raw.prepare("DELETE FROM rate_limits WHERE key LIKE 'ai:%'").run();
+  const a = `Guest ${await guest()}`;
+  assert.equal((await ai(a, '203.0.113.1')).status, 200);
+  assert.equal((await ai(a, '203.0.113.2')).status, 200, 'the same guest from another IP still counts as one user');
+  const over = await ai(a, '203.0.113.3');
+  assert.equal(over.status, 429);
+  assert.equal(((await over.json()) as { error: string }).error, 'ai_hourly_limit');
+  assert.ok(Number(over.headers.get('retry-after')) > 0 && Number(over.headers.get('retry-after')) <= 3600);
+  assert.equal((await ai(null, '203.0.113.9')).status, 200, 'no account: counted per IP');
+  assert.equal((await ai(null, '203.0.113.9')).status, 200);
+  assert.equal((await ai(null, '203.0.113.9')).status, 429, 'same IP over its cap');
+  // global: 5 per hour, 4 counted so far (a×2, ip×2; refused requests do not reach the global counter)
+  assert.equal((await ai(`Guest ${await guest()}`, '203.0.113.20')).status, 200);
+  const busy = await ai(`Guest ${await guest()}`, '203.0.113.21');
+  assert.equal(busy.status, 429);
+  assert.equal(((await busy.json()) as { error: string }).error, 'ai_busy');
+  raw.prepare("DELETE FROM rate_limits WHERE key LIKE 'ai:%'").run();
+});

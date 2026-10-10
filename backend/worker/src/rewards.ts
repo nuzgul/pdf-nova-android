@@ -20,6 +20,10 @@ export interface RewardsEnv extends AccountEnv {
   ADMOB_REWARDS?: string;
   /** "true" = Free users need an AI unlock for /v1/ai (only with Play credentials, see aiUnlockRequired). */
   REQUIRE_AI_UNLOCK?: string;
+  /** /v1/ai requests per hour per account / guest (else per hashed IP); default 30. */
+  AI_HOURLY_PER_USER?: string;
+  /** /v1/ai requests per hour for the whole service (the bill's ceiling); default 3000. */
+  AI_HOURLY_GLOBAL?: string;
 }
 
 export const ADMOB_KEYS_URL = 'https://www.gstatic.com/admob/reward/verifier-keys.json';
@@ -299,6 +303,26 @@ export async function consumeAiUnlock(req: Request, env: RewardsEnv): Promise<st
     .bind(subject, Date.now())
     .first<{ id: string }>();
   return row?.id ?? null;
+}
+
+/** Hourly AI caps in D1, shared by every isolate (launch roadmap: cost and abuse control at scale): per subject
+ *  (account / guest token, else the HMAC of the IP) and one budget for the whole service. 'user' / 'global' when over.
+ *  Fails open on a database error (logged): an outage of the counters must not take AI down, and Groq / Workers AI
+ *  keep their own account limits. */
+// ponytail: 'ai:*' is one hot row; move the global budget to a Durable Object if AI traffic outgrows a D1 row.
+export async function aiBudget(req: Request, env: RewardsEnv): Promise<'ok' | 'user' | 'global'> {
+  const db = env.VAULT_DB, secret = env.GUEST_TOKEN_SECRET;
+  if (!db || !secret) return 'ok';
+  try {
+    let who: string | Response = req.headers.has('authorization') ? await subjectOf(req, env, secret) : '';
+    if (typeof who !== 'string' || !who) who = `ip:${await hmac(secret, `ip:${req.headers.get('cf-connecting-ip') ?? '?'}`)}`;
+    if (!(await allow(db, `ai:${who}`, Number(env.AI_HOURLY_PER_USER || 30)))) return 'user';
+    if (!(await allow(db, 'ai:*', Number(env.AI_HOURLY_GLOBAL || 3000)))) return 'global';
+    return 'ok';
+  } catch (e) {
+    console.log(`[pdf-nova] ai budget check failed: ${(e as Error).name}`);
+    return 'ok';
+  }
 }
 
 /** Gives the use back when the AI request failed upstream. */

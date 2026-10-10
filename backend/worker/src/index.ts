@@ -14,7 +14,7 @@
 import contract from "../../prompts.json" with { type: "json" };
 import { vault, type VaultEnv } from "./vault.ts";
 import { handleAccount, proOf, type AccountEnv } from "./account.ts";
-import { handleRewards, aiUnlockRequired, consumeAiUnlock, refundAiUnlock, type RewardsEnv } from "./rewards.ts";
+import { handleRewards, aiUnlockRequired, aiBudget, consumeAiUnlock, refundAiUnlock, type RewardsEnv } from "./rewards.ts";
 
 interface Env extends VaultEnv, AccountEnv, RewardsEnv {
   AI: { run(model: string, input: unknown): Promise<unknown> };
@@ -309,6 +309,14 @@ export default {
         return (status = 400), json(400, { error: "invalid json" });
       }
       if (task !== "translate" && !Array.isArray(payload?.chunks)) return (status = 400), json(400, { error: "chunks required" });
+      // Hourly caps per user and for the whole service (rewards.ts aiBudget), before any unlock is spent.
+      const budget = await aiBudget(req, env);
+      if (budget !== "ok") {
+        status = 429;
+        const res = json(429, { error: budget === "user" ? "ai_hourly_limit" : "ai_busy" });
+        res.headers.set("retry-after", String(Math.ceil((3_600_000 - (Date.now() % 3_600_000)) / 1000)));
+        return res;
+      }
       // Free users spend one AI unlock (2 verified rewarded ads) per request, once Pro is provable server-side.
       let unlock: string | null = null;
       if (aiUnlockRequired(env) && !(await proOf(req, env))) {
