@@ -370,4 +370,15 @@ void main() {
     }
     expect(mid / (im.width * im.height), lessThan(.05));
   });
+
+  test('QA diagnostics: a red carton face under AUTO is the Object profile, nothing clipped (round 11 #29)', () async {
+    final im = img.Image(width: 400, height: 300, numChannels: 3);
+    img.fill(im, color: img.ColorRgb8(196, 40, 36));
+    img.fillRect(im, x1: 40, y1: 40, x2: 360, y2: 90, color: img.ColorRgb8(245, 240, 235)); // a white label band
+    final text = await scanDiagnostics(img.encodePng(im), const ScanEdit(), confidence: .8);
+    expect(text, contains('Detection mode = Colored planar object'));
+    expect(text, contains('Chosen profile = object (AUTO)'));
+    expect(text, contains('Confidence = 0.80'));
+    expect(text, contains('Highlight clipping before/after = 0.0 % / 0.0 %'));
+  });
 }

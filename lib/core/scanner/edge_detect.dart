@@ -1,9 +1,5 @@
-import 'dart:io' as io; // R11TMP
 import 'dart:math' as math;
 import 'dart:typed_data';
-
-final _off = (io.Platform.environment['R11_OFF'] ?? '').split(','); // R11TMP
-bool _on(String k) => !_off.contains(k); // R11TMP
 
 /// Normalised (0..1) point.
 class NPoint {
@@ -797,7 +793,7 @@ void _completedQuads(_Frame f, List<_Line> pair, List<_Line> cross, List<_Cand> 
           }
           // Round 11 #18: a carton, a card or a notebook seen at an angle has no paper aspect; the fourth side is
           // also searched freely along the rails (0.25–2.5 × the crossing side) for an edge or a region step.
-          if (_on('free') && i < 5 && j < 5 && k < 5) {
+          if (i < 5 && j < 5 && k < 5) {
             for (final d in _freeFourthSides(f, x1, y1, x2, y2, dax * sign, day * sign, dbx * sign, dby * sign, len)) {
               final p4 = NPoint((x1 + dax * sign * d) / w, (y1 + day * sign * d) / h), p3 = NPoint((x2 + dbx * sign * d) / w, (y2 + dby * sign * d) / h);
               if (p3.x < -.15 || p3.x > 1.15 || p3.y < -.15 || p3.y > 1.15 || p4.x < -.15 || p4.x > 1.15 || p4.y < -.15 || p4.y > 1.15) continue;
@@ -964,13 +960,13 @@ List<(String, Uint8List)> _masks(_Frame f) {
   for (var i = 0; i < n; i++) {
     m4[i] = f.blur[i] <= tFlat ? 1 : 0;
   }
-  if (_on('dark')) masks.add(('dark', m4));
+  masks.add(('dark', m4));
   final cf = f.colourfulness;
   if (cf != null) {
     final tc = otsuThreshold(cf);
     if (tc >= 8) masks.add(('colour', Uint8List.fromList([for (var i = 0; i < n; i++) cf[i] > tc ? 1 : 0])));
   }
-  final bg = _on('bg') ? _unlikeBorder(f) : null;
+  final bg = _unlikeBorder(f);
   if (bg != null) masks.add(('bg', bg));
   return masks;
 }
@@ -1281,7 +1277,7 @@ bool _geometryOk(Quad q, _Frame f) {
     if (p.x < -.15 || p.x > 1.15 || p.y < -.15 || p.y > 1.15) return false;
   }
   final area = q.area;
-  if (area < (f.o.minArea == .03 && !_on('minarea') ? .08 : f.o.minArea) * f.visible.area || area > 1.3) return false;
+  if (area < f.o.minArea * f.visible.area || area > 1.3) return false;
   final p = [for (final n in q.points) (x: n.x * f.w, y: n.y * f.h)];
   final sides = <double>[];
   for (var i = 0; i < 4; i++) {
@@ -1559,7 +1555,7 @@ Detection? _score(_Frame f, _Cand cand) {
       // the paper level, at least 0.6 × it): a cast shadow over half a carton or a page is not "dark", the desk or a
       // keyboard in a page-plus-desk outline still is.
       final local = localMean[j * g + i];
-      if (_on('interior') ? v < .5 * math.max(.6 * paper, math.min(local < 0 ? paper : local, paper)) : v < .5 * paper) dark++;
+      if (v < .5 * math.max(.6 * paper, math.min(local < 0 ? paper : local, paper))) dark++;
       if (f.inkLike(q, paperRef)) {
         rowInk[row]++;
         colInk[col]++;
@@ -1754,7 +1750,7 @@ DetectResult detectCandidates(
   final sw = Stopwatch()..start();
   final timing = <String, int>{};
   final c1 = chroma != null && chroma.length == w * h ? chroma : null;
-  final f = _Frame(gray, w, h, c1, visible, options, turned: turned, chroma2: _on('colour') && c1 != null && chroma2 != null && chroma2.length == w * h ? chroma2 : null);
+  final f = _Frame(gray, w, h, c1, visible, options, turned: turned, chroma2: c1 != null && chroma2 != null && chroma2.length == w * h ? chroma2 : null);
   f.lines;
   f.paper;
   timing['maps'] = sw.elapsedMilliseconds;
@@ -1767,7 +1763,7 @@ DetectResult detectCandidates(
   timing['lines'] = sw.elapsedMilliseconds - timing['maps']!;
   _blobQuads(f, cands);
   timing['blobs'] = sw.elapsedMilliseconds - timing['maps']! - timing['lines']!;
-  if (_on('snap')) _snapQuads(f, cands);
+  _snapQuads(f, cands);
   for (final s in seeds) {
     cands.add(_Cand(Quad.ordered(s.points), 'seed'));
   }
@@ -1789,8 +1785,10 @@ DetectResult detectCandidates(
       continue;
     }
     // Round 11: blob outlines compete on edge support too (with a 0.15 head start: a blob's hull may sit a pixel or
-    // two off its edges); only the tracker's seeds are always scored. 100 scored (was 120 with every blob forced in).
-    quick.add((c.source == 'seed' || (!_on('quick') && (c.source.startsWith('blob') || c.source.startsWith('rect'))) ? 2.0 : _quickSupport(f, c) + (c.source.startsWith('blob') || c.source.startsWith('rect') ? .15 : 0), c));
+    // two off its edges); the tracker's seeds and the snapped blobs (≤ 3 per segmentation, the object outlines that
+    // need no line pair) are always scored: on the owner's notebook a JPEG round trip moved its snapped outline out
+    // of the best-supported 100. 100 scored (was 120 with every blob forced in).
+    quick.add((c.source == 'seed' || c.source.startsWith('snap') ? 2.0 : _quickSupport(f, c) + (c.source.startsWith('blob') || c.source.startsWith('rect') ? .15 : 0), c));
   }
   quick.sort((a, b) => b.$1.compareTo(a.$1));
   // Near-duplicates (all corners within 1 %) of a better-supported candidate are not scored again: the blob, snap and
@@ -2056,7 +2054,7 @@ class _EdgeProbe {
       inside.add(at(xi, yi, r));
       outside.add(at(xo, yo, r));
     }
-    return _on('dark-probe') && inside.length >= 6 && _median(inside) < _median(outside) - 8;
+    return inside.length >= 6 && _median(inside) < _median(outside) - 8;
   }
 
   /// How much of a line (between pixel points a and b, outward normal towards the side away from (cx, cy)) is a
@@ -2078,6 +2076,22 @@ class _EdgeProbe {
     }
     return (count, steps.isEmpty ? 0 : _median(steps));
   }
+}
+
+/// Whether the inside of [q] (normalised) is a coloured surface: the median length of the chroma pair over a 12 × 12
+/// grid is at least 12 (0.6 × an RGB spread of 20; paper, even under a warm lamp, stays below).
+bool _colourfulInside(Quad q, Uint8List ca, Uint8List cb, int w, int h) {
+  final hm = Homography.of(q), d = <double>[];
+  for (var j = 0; j < 12; j++) {
+    for (var i = 0; i < 12; i++) {
+      final m = hm.map(.1 + .8 * (i + .5) / 12, .1 + .8 * (j + .5) / 12);
+      final x = (m.x * (w - 1)).round(), y = (m.y * (h - 1)).round();
+      if (x < 0 || y < 0 || x >= w || y >= h) continue;
+      final a = ca[y * w + x] - 128, b = cb[y * w + x] - 128;
+      d.add(math.sqrt(a * a + b * b));
+    }
+  }
+  return d.length >= 20 && _median(d) >= 12;
 }
 
 /// Snaps [q] onto the page's real edges in a larger [gray] image (corners to about a pixel) and measures how much
@@ -2102,7 +2116,9 @@ PageOutline refineOutline(
   void Function(String)? log,
 }) {
   final c1 = chroma != null && chroma.length == w * h ? chroma : null;
-  final c2 = _on('probe') && c1 != null && chroma2 != null && chroma2.length == w * h ? chroma2 : null;
+  // Colour steps only for a coloured object (round 11): on paper the edge is a luma step, and the colour probe cost
+  // ~80 % more refinement time and followed JPEG colour noise / desk clutter.
+  final c2 = c1 != null && chroma2 != null && chroma2.length == w * h && _colourfulInside(q, c1, chroma2, w, h) ? chroma2 : null;
   final probe = _EdgeProbe(gray, w, h, c1, c2);
   final diag = math.sqrt(w * w + h * h);
   var quad = q;

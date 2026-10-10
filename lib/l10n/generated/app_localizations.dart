@@ -4269,7 +4269,7 @@ abstract class AppLocalizations {
   /// No description provided for @filterColor.
   ///
   /// In en, this message translates to:
-  /// **'Magic Color'**
+  /// **'Color'**
   String get filterColor;
 
   /// No description provided for @scanFilterAppliedAll.
@@ -5705,6 +5705,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Document'**
   String get filterDocument;
+
+  /// No description provided for @filterObject.
+  ///
+  /// In en, this message translates to:
+  /// **'Object'**
+  String get filterObject;
 
   /// No description provided for @scanCapturing.
   ///

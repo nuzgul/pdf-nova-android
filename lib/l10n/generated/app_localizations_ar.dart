@@ -2224,7 +2224,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get filterGrayscale => 'تدرج رمادي';
 
   @override
-  String get filterColor => 'ألوان سحرية';
+  String get filterColor => 'ألوان';
 
   @override
   String get scanFilterAppliedAll => 'تم تطبيق المرشّح على كل الصفحات';
@@ -3004,6 +3004,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get filterDocument => 'مستند';
+
+  @override
+  String get filterObject => 'عنصر';
 
   @override
   String get scanCapturing => 'جارٍ الالتقاط…';

@@ -2201,7 +2201,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get filterGrayscale => 'Escala de grises';
 
   @override
-  String get filterColor => 'Color mágico';
+  String get filterColor => 'Color';
 
   @override
   String get scanFilterAppliedAll => 'Filtro aplicado a todas las páginas';
@@ -2962,6 +2962,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get filterDocument => 'Documento';
+
+  @override
+  String get filterObject => 'Objeto';
 
   @override
   String get scanCapturing => 'Capturando…';

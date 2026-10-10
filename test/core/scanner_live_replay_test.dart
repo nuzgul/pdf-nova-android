@@ -119,7 +119,9 @@ void main() {
     final got = detectCandidates(gray, png.width, png.height, visible: NRect(v[0], v[1], v[2], v[3]), turned: r.sensor % 180 != 0, keep: 3).ranked;
     final want = (r.frames.first['ranked']! as List).cast<Map<String, Object?>>();
     expect(got.length, want.length);
-    for (final (i, d) in got.indexed) {
+    // The leader is what the tracker follows: it must be exactly the recorded one. The runners-up may change with
+    // the candidate generators (round 11: the snapped / colour candidates put another outline second).
+    for (final (i, d) in got.take(1).indexed) {
       expect(d.confidence, closeTo((want[i]['c']! as num).toDouble(), 1e-3), reason: 'rank $i');
       expect(d.quad.maxCornerDistance(Quad.fromList([for (final x in want[i]['q']! as List) (x as num).toDouble()])), lessThan(1e-3), reason: 'rank $i');
     }

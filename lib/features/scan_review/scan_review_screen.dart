@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/providers.dart';
 import '../../core/scanner/edge_detect.dart';
@@ -135,9 +136,11 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
       (ScanFilter.original, l.filterOriginal, Icons.photo_camera_outlined, const Color(0xFFEA7A20)),
       (ScanFilter.enhanced, l.filterAuto, Icons.auto_fix_high_rounded, c.brand),
       (ScanFilter.document, l.filterDocument, Icons.description_outlined, const Color(0xFF0E9F6E)),
+      // Round 11 #25: the quick overrides next to Auto (Original, Document, Color, Object), then B&W and Grayscale.
+      (ScanFilter.color, l.filterColor, Icons.palette_outlined, const Color(0xFF06B6D4)),
+      (ScanFilter.object, l.filterObject, Icons.inventory_2_outlined, const Color(0xFFD97706)),
       (ScanFilter.bw, l.filterBw, Icons.contrast_rounded, c.textPrimary), // ink in light, light ink in dark (was near-black on dark)
       (ScanFilter.grayscale, l.filterGrayscale, Icons.tonality_rounded, const Color(0xFF6B7280)),
-      (ScanFilter.color, l.filterColor, Icons.palette_outlined, const Color(0xFF06B6D4)),
     ];
 
     return Scaffold(
@@ -306,6 +309,21 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
                   Expanded(
                     child: Text(l.scanSmartFilters, style: PType.titleSm.copyWith(color: c.textPrimary)),
                   ),
+                  // QA / debug builds only (round 11 #29): profile, confidence, corners, timing, colour before/after.
+                  if (AppConfig.qaDiagnostics)
+                    IconButton(
+                      key: const Key('scanDiagnosticsButton'),
+                      tooltip: 'QA: scan diagnostics',
+                      icon: const Icon(Icons.info_outline_rounded, size: 20),
+                      onPressed: () async {
+                        final text = await scanDiagnostics(await File(page.viewPath).readAsBytes(), page.edit, confidence: page.autoDetected ? page.confidence : null);
+                        if (!context.mounted) return;
+                        await showDialog<void>(
+                          context: context,
+                          builder: (_) => AlertDialog(title: const Text('Scan diagnostics (QA)'), content: SelectableText(text)),
+                        );
+                      },
+                    ),
                   TextButton.icon(onPressed: () => _adjust(page), icon: const Icon(Icons.tune_rounded, size: 18), label: Text(l.scanAdjust)),
                 ],
               ),

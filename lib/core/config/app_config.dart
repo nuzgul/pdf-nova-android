@@ -16,6 +16,9 @@ abstract final class AppConfig {
   /// `--dart-define=PDFNOVA_QA_FREE=true` builds a QA app on the Free plan, to test ads, rewards and credits.
   static const qaPro = appFlavor == 'qa' && !bool.fromEnvironment('PDFNOVA_QA_FREE');
 
+  /// Technical diagnostics (text edit, scanner) are for QA / debug builds only (owner, round 11 item 29).
+  static bool get qaDiagnostics => kDebugMode || appFlavor == 'qa';
+
   /// The user-visible folder everything is saved to: `Documents/<this>/PDF`, `Scans`, `Word`… (docs/STORAGE.md).
   /// A new value moves the files PDF NOVA already saved there on the next launch.
   static const storageFolderName = String.fromEnvironment('PDFNOVA_STORAGE_FOLDER', defaultValue: appName);

@@ -2,15 +2,14 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show appFlavor;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 import 'package:pdfrx/pdfrx.dart' show PdfDocument;
 
+import '../../core/config/app_config.dart';
 import '../../core/database/database.dart' show Document;
 import '../../core/design_system/design_system.dart';
 import '../../core/files/document_repository.dart';
@@ -1129,7 +1128,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
 }
 
 /// Technical text-edit diagnostics are for QA / debug builds only (owner, round 11 item 29), never for normal users.
-bool get qaDiagnostics => kDebugMode || appFlavor == 'qa';
+bool get qaDiagnostics => AppConfig.qaDiagnostics;
 
 /// What the selected text's PDF says and which face a replacement resolves to, one line for the QA inspector.
 String textDiagnostics(SourceTextStyle s, TextMeasure? m, Rect box) {

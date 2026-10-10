@@ -17,10 +17,11 @@ ScanMode scanModeFrom(String? s) => ScanMode.values.where((m) => m.name == s).fi
 ScanEdit defaultEditFor(ScanMode m) => switch (m) {
   ScanMode.receipt => const ScanEdit(filter: ScanFilter.grayscale, cleanup: true),
   ScanMode.whiteboard => const ScanEdit(filter: ScanFilter.color, cleanup: true),
-  ScanMode.id || ScanMode.businessCard => const ScanEdit(filter: ScanFilter.color),
+  // Round 11 #25: AUTO (ScanFilter.enhanced) picks the profile per page: paper → Document, colour document → Color,
+  // a carton / card / label → Object (never whitened). Cards included: a white card is paper, a coloured one an object.
   // Book: page outline + perspective + shadow flattening near the spine. No page-curl dewarping.
-  ScanMode.book => const ScanEdit(filter: ScanFilter.document, cleanup: true),
-  _ => const ScanEdit(filter: ScanFilter.document),
+  ScanMode.book => const ScanEdit(cleanup: true),
+  _ => const ScanEdit(),
 };
 
 /// Receipts are long and narrow; cards are small in the frame.
@@ -46,19 +47,27 @@ int dpiFor(ScanQuality q) => switch (q) {
 };
 
 class ScanPage {
-  const ScanPage({required this.id, required this.photoPath, required this.edit, this.workPath, this.autoDetected = false, this.side});
+  const ScanPage({required this.id, required this.photoPath, required this.edit, this.workPath, this.autoDetected = false, this.side, this.confidence});
   final String id;
   final String photoPath; // full-resolution original (camera JPEG or gallery copy) in the private work dir; export uses it
   final String? workPath; // upright ≤2000 px copy for the crop screen and previews (null until prepared)
   final ScanEdit edit; // the single source of truth for the page's corners, filter and adjustments
   final bool autoDetected; // quad came from edge detection
   final String? side; // 'front' | 'back' for ID mode
+  final double? confidence; // the detector's, for the QA diagnostics (round 11 #29)
 
   /// What the crop screen and previews show: the upright working copy once ready, else the original.
   String get viewPath => workPath ?? photoPath;
 
-  ScanPage copyWith({ScanEdit? edit, bool? autoDetected, String? workPath}) =>
-      ScanPage(id: id, photoPath: photoPath, workPath: workPath ?? this.workPath, edit: edit ?? this.edit, autoDetected: autoDetected ?? this.autoDetected, side: side);
+  ScanPage copyWith({ScanEdit? edit, bool? autoDetected, String? workPath, double? confidence}) => ScanPage(
+    id: id,
+    photoPath: photoPath,
+    workPath: workPath ?? this.workPath,
+    edit: edit ?? this.edit,
+    autoDetected: autoDetected ?? this.autoDetected,
+    side: side,
+    confidence: confidence ?? this.confidence,
+  );
 }
 
 /// What the export makes of a batch (Batch scanner → Storage & assembly): a searchable PDF, a smaller PDF for
@@ -226,7 +235,7 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
       // Settings → Auto-Rectify & Perspective off: keep the whole photo; the crop screen still offers "Detect edges".
       final d = ref.read(settingsProvider).autoRectify ? r.detection : null;
       final pages = [...state.pages];
-      pages[i] = pages[i].copyWith(workPath: work, edit: d == null ? null : pages[i].edit.withOutline(d.quad, state.flattenCurves ? d.bend : null), autoDetected: d != null);
+      pages[i] = pages[i].copyWith(workPath: work, edit: d == null ? null : pages[i].edit.withOutline(d.quad, state.flattenCurves ? d.bend : null), autoDetected: d != null, confidence: d?.confidence);
       state = state.copyWith(pages: pages);
       if (kDebugMode) _debugImages(pages[i], hint: r.hint, raw: r.raw);
     } catch (e) {

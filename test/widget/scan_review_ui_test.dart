@@ -109,7 +109,9 @@ void main() {
       return (math.max(x, y) + .05) / (math.min(x, y) + .05);
     }
 
-    for (final name in ['Original', 'Auto', 'Document', 'B&W Doc', 'Grayscale', 'Magic Color']) {
+    final strip = find.ancestor(of: find.text('Original'), matching: find.byType(Scrollable)).first;
+    for (final name in ['Original', 'Auto', 'Document', 'Color', 'Object', 'B&W Doc', 'Grayscale']) {
+      await t.scrollUntilVisible(find.text(name), 60, scrollable: strip);
       final tile = find.ancestor(of: find.text(name), matching: find.byWidgetPredicate((w) => w is Semantics && w.properties.label == name)).first;
       final icon = t.widget<Icon>(find.descendant(of: tile, matching: find.byType(Icon)));
       final box = t.widget<AnimatedContainer>(find.descendant(of: tile, matching: find.byType(AnimatedContainer)));

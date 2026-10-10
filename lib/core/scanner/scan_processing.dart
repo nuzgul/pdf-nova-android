@@ -408,6 +408,30 @@ img.Image warpPage(Uint8List original, ScanEdit e, int maxLongEdge, {Map<String,
   return im;
 }
 
+/// QA diagnostics of one page (round 11 #29; QA / debug builds only): the profile AUTO picks and why, the corners,
+/// the processing time and the colour before / after (mean saturation, highlight clipping) on a 900-px copy, off
+/// the UI thread. [confidence] is the detector's, when the outline came from detection.
+Future<String> scanDiagnostics(Uint8List photo, ScanEdit e, {double? confidence}) => Isolate.run(() {
+  final sw = Stopwatch()..start();
+  final warped = warpPage(photo, e, 900);
+  final tWarp = sw.elapsedMilliseconds;
+  final guess = classifyScan(_thumb(warped));
+  final before = colourStats(warped);
+  final filter = effectiveFilter(warped, e.filter);
+  final after = colourStats(finishPage(img.Image.from(warped), e));
+  final tFinish = sw.elapsedMilliseconds - tWarp;
+  String pc(double v) => '${(100 * v).toStringAsFixed(1)} %';
+  return [
+    'Detection mode = ${guess.profile == ScanProfile.object ? 'Colored planar object' : 'Document'} (${guess.profile.name}: paper ${pc(guess.paperShare)}, coloured ${pc(guess.colouredShare)})',
+    'Confidence = ${confidence == null ? 'manual / none' : confidence.toStringAsFixed(2)}',
+    'Chosen profile = ${filter.name}${e.filter == ScanFilter.enhanced ? ' (AUTO)' : ' (manual)'}',
+    'Corners = ${e.quad.points.map((p) => '(${p.x.toStringAsFixed(3)}, ${p.y.toStringAsFixed(3)})').join(' ')}',
+    'Processing time = warp $tWarp ms + filter $tFinish ms (900 px)',
+    'Mean saturation before/after = ${before.saturation.toStringAsFixed(2)} / ${after.saturation.toStringAsFixed(2)}',
+    'Highlight clipping before/after = ${pc(before.clipped)} / ${pc(after.clipped)}',
+  ].join('\n');
+});
+
 /// Stage timer for [warpPage] / [finishPage]: each call adds the ms since the previous one under its name.
 class _Laps {
   _Laps(this.out);

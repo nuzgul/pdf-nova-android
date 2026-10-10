@@ -991,7 +991,21 @@ class _QuadPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     Offset o(NPoint p) => Offset(p.x * size.width, p.y * size.height);
     final path = Path()..addPolygon([o(q.tl), o(q.tr), o(q.br), o(q.bl)], true);
-    canvas.drawPath(path, Paint()..color = color.withValues(alpha: locked ? .22 : .12));
+    if (!locked) {
+      // Round 11 #27: not ready = a candidate, not a find: a thin dashed outline, no fill, no corner handles (the
+      // owner's screenshot showed a wrong wood outline drawn solid, as if found). The crop editor fixes it after capture.
+      final dash = Paint()
+        ..color = color.withValues(alpha: .8)
+        ..strokeWidth = 3
+        ..style = PaintingStyle.stroke;
+      for (final m in path.computeMetrics()) {
+        for (var d = 0.0; d < m.length; d += 22) {
+          canvas.drawPath(m.extractPath(d, d + 12 < m.length ? d + 12 : m.length), dash);
+        }
+      }
+      return;
+    }
+    canvas.drawPath(path, Paint()..color = color.withValues(alpha: .22));
     canvas.drawPath(
       path,
       Paint()
