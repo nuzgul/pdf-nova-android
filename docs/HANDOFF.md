@@ -114,7 +114,8 @@ granted on the SDK callback) → `dist/PDF-NOVA-1.0.0-qa-free-testads-arm64.apk`
    (round 9; exact console steps in `docs/round9/OWNER_CLOUD_AUTH.md`).
 5. Microsoft Entra app for OneDrive (public client, same two redirects) → `PDFNOVA_MS_CLIENT_ID`; Graph delegated
    `offline_access User.Read Files.ReadWrite` (SharePoint removed from mobile: no Sites.Read.All).
-6. `npx wrangler secret put GROQ_API_KEY --name pdf-nova-api`, then delete the old `paperly-api` worker.
+6. ~~`npx wrangler secret put GROQ_API_KEY --name pdf-nova-api`~~ DONE 2026-10-10 (Groq answers, `x-pdfnova-ai: groq`);
+   still to do: delete the old `paperly-api` worker (owner's OK), and rotate the key (it was pasted in a chat).
 7. Optional: Adobe PDF Services / Gotenberg for server conversions; Cloudflare R2 (card on file) for large vault blobs;
    Play Console products `pdf_nova_pro_monthly / _yearly / _lifetime`, `PLAY_SERVICE_ACCOUNT_JSON` +
    `PLAY_PACKAGE_NAME` worker secrets; real AdMob ids for release only.
@@ -132,7 +133,7 @@ granted on the SDK callback) → `dist/PDF-NOVA-1.0.0-qa-free-testads-arm64.apk`
    phone (cold start never timed on a device, memory peaks when scanning / opening big PDFs, capture ≈ 2.2 s and
    export ≈ 3.3 s on the PC, 88 MB APK) — fix only what the measurements show.
 3. Owner's own steps: card on Cloudflare (R2) + budget alerts (Cloudflare, Groq, Firebase); enable App Check
-   (Firebase console) and a Cloudflare rate-limiting rule; `npx wrangler secret put GROQ_API_KEY --name pdf-nova-api`;
+   (Firebase console) and a Cloudflare rate-limiting rule; ~~GROQ secret~~ (done 2026-10-10; rotate it once, it was pasted in a chat);
    AdMob approval + link to the Play listing; 2–3 cheap low-memory Android phones (or Firebase Test Lab).
 4. Gradual launch: closed test → open test → one country → staged rollout 1 % → 10 % → 100 %; go on only with
    crash-free sessions ≥ 99.5 % and AI cost per user within budget.

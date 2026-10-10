@@ -82,8 +82,15 @@ async function groq(env: Env, task: string, system: string, user: string, strict
   });
   if (r.status === 400 && strict) return groq(env, task, system, user, false); // schema not accepted → plain JSON mode
   if (!r.ok) {
-    // Only Groq's error code goes to the log: its message / failed_generation can quote the document.
-    const code = await r.json().then((b: any) => String(b?.error?.code ?? b?.error?.type ?? "").replace(/[^a-z0-9_]/gi, "").slice(0, 60), () => "");
+    // Groq's error code and short message go to the log, never its failed_generation (that can quote the document).
+    const text = await r.text().catch(() => "");
+    let code = `${r.headers.get("content-type") ?? "?"} ${text.length}B`;
+    try {
+      const e = (JSON.parse(text) as { error?: { code?: string; type?: string; message?: string } }).error;
+      code = `${e?.code ?? e?.type ?? ""}: ${(e?.message ?? "").slice(0, 160)}`;
+    } catch {
+      // not JSON (a proxy page): content type and size only
+    }
     throw new Upstream(r.status, Number(r.headers.get("retry-after") ?? 0), code);
   }
   const j = (await r.json()) as { choices?: { message?: { content?: string; refusal?: string } }[] };
