@@ -185,7 +185,7 @@ Shared pieces to reuse in any new page tool: `DocumentCanvas` + `DocumentFullscr
 `ToolScaffold(dirty:)`, `PreviewFirstLayout`, `colorSwatches`, `ObjectControls`, `ClampedDescription`. Device rerun:
 `OUT=<dir> [DARK=true] [NAME=<flow>] docs/round9/qa/run_r9_device.sh`; notification check: integration_test/r9_quick_actions_test.dart.
 Owner decisions: Facebook SDK approved, then PARKED ("forget the facebook for now") — the started SDK work sits UNMERGED on branch
-`worktree-agent-a00959a53ef1f5561` (worktree .claude/worktrees/agent-a00959a53ef1f5561); the app shows "Configuration required" for
+`worktree-agent-a00959a53ef1f5561` (worktree removed 2026-10-10, its uncommitted edits committed there as a95b333); the app shows "Configuration required" for
 Facebook. Meta developer registration (account creation + SMS) is the owner's own step.
 NEXT (owner input needed): provider apps per `docs/round9/OWNER_CLOUD_AUTH.md` (Dropbox app key, OneDrive client id, Microsoft
 sign-in in Firebase, Facebook later); a physical phone (stylus palm rejection, real shade, frame timings); pdf-nova.com privacy /
