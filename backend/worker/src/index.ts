@@ -41,10 +41,12 @@ class Refused extends Error {}
 class Upstream extends Error {
   readonly status: number;
   readonly retryAfter: number;
-  constructor(status: number, retryAfter = 0) {
+  readonly code: string; // the provider's short error code (e.g. Groq's "json_validate_failed"), for the log
+  constructor(status: number, retryAfter = 0, code = "") {
     super(`upstream ${status}`);
     this.status = status;
     this.retryAfter = retryAfter;
+    this.code = code;
   }
 }
 
@@ -79,7 +81,11 @@ async function groq(env: Env, task: string, system: string, user: string, strict
     }),
   });
   if (r.status === 400 && strict) return groq(env, task, system, user, false); // schema not accepted → plain JSON mode
-  if (!r.ok) throw new Upstream(r.status, Number(r.headers.get("retry-after") ?? 0));
+  if (!r.ok) {
+    // Only Groq's error code goes to the log: its message / failed_generation can quote the document.
+    const code = await r.json().then((b: any) => String(b?.error?.code ?? b?.error?.type ?? "").replace(/[^a-z0-9_]/gi, "").slice(0, 60), () => "");
+    throw new Upstream(r.status, Number(r.headers.get("retry-after") ?? 0), code);
+  }
   const j = (await r.json()) as { choices?: { message?: { content?: string; refusal?: string } }[] };
   const m = j.choices?.[0]?.message;
   if (m?.refusal) throw new Refused();
@@ -132,7 +138,7 @@ async function runTask(env: Env, task: string, payload: string): Promise<{ resul
           // fall through to Workers AI
         }
       }
-      console.log(`[pdf-nova] groq unavailable (${e instanceof Upstream ? e.status : (e as Error).name}) → workers-ai`);
+      console.log(`[pdf-nova] groq unavailable (${e instanceof Upstream ? `${e.status}${e.code ? ` ${e.code}` : ""}` : (e as Error).name}) → workers-ai`);
     }
   }
   return { result: extractJson(await workersAi(env, system, payload)), via: "workers-ai" };
