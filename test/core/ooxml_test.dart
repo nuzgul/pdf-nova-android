@@ -11,6 +11,7 @@ import 'package:pdf_nova/core/conversion/office_layout.dart';
 import 'package:pdf_nova/core/conversion/office_render.dart';
 import 'package:pdf_nova/core/conversion/ooxml.dart';
 import 'package:pdf_nova/core/conversion/xlsx_read.dart';
+import 'package:pdf_nova/core/errors/pdf_nova_failure.dart';
 
 Uint8List zip(Map<String, String> files, {Map<String, List<int>> binary = const {}}) {
   final a = Archive();
@@ -141,5 +142,15 @@ void main() {
 
   test('not an Office file → a clear failure, not a crash', () {
     expect(() => readDocx(Uint8List.fromList([1, 2, 3])), throwsA(anything));
+  });
+
+  test('a zip bomb is refused before anything is inflated (docs/SECURITY.md residual 8)', () {
+    // 2 MB of zeros deflate to a few KB: the shape of a bomb, scaled down with small limits.
+    final zeros = Uint8List(2 << 20);
+    final bomb = Uint8List.fromList(ZipEncoder().encodeBytes(Archive()..add(ArchiveFile.bytes('word/document.xml', zeros))));
+    expect(bomb.length, lessThan(64 << 10));
+    expect(() => ooxmlUnzip(bomb, maxPart: 1 << 20), throwsA(isA<PdfNovaFailure>()));
+    expect(() => ooxmlUnzip(bomb, maxPart: 4 << 20, maxTotal: 1 << 20), throwsA(isA<PdfNovaFailure>()));
+    expect(ooxmlUnzip(bomb, maxPart: 4 << 20).findFile('word/document.xml')!.size, zeros.length, reason: 'under the limits: read as before');
   });
 }

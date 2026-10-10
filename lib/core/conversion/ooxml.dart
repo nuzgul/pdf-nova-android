@@ -7,6 +7,7 @@ import 'package:archive/archive.dart';
 import 'package:xml/xml.dart';
 
 import '../errors/pdf_nova_failure.dart';
+import 'office_layout.dart' show ooxmlUnzip;
 import 'pdf_layout.dart';
 
 /// Minimal, dependency-light Office Open XML support for on-device conversion: read the *content* of
@@ -61,13 +62,7 @@ class Slide {
 
 // ------------------------------------------------------------------------------------------------ helpers
 
-Archive _unzip(Uint8List bytes) {
-  try {
-    return ZipDecoder().decodeBytes(bytes);
-  } catch (_) {
-    throw const PdfNovaFailure(FailureKind.corruptPdf, detail: 'not an OOXML zip');
-  }
-}
+Archive _unzip(Uint8List bytes) => ooxmlUnzip(bytes); // size-checked (zip bombs)
 
 XmlDocument? _xml(Archive a, String path) {
   final f = a.findFile(path);

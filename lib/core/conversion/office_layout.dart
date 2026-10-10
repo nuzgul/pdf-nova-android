@@ -337,12 +337,23 @@ Set<OfficeFontKey> officeFontsOf(Iterable<OfficeBlock> blocks) {
 
 // ------------------------------------------------------------------------------------------------ OOXML helpers
 
-Archive ooxmlUnzip(Uint8List bytes) {
+/// Office files are zips. A "zip bomb" (a few KB that inflate to gigabytes) exhausted memory (docs/SECURITY.md
+/// residual 8): parts are inflated when read, so their declared sizes are checked first — at most [maxPart] per part
+/// and [maxTotal] in all (a real 50 MB deck stays far below).
+// ponytail: trusts the zip's declared sizes; one that lies about them is bounded only by the inflater itself.
+Archive ooxmlUnzip(Uint8List bytes, {int maxPart = 256 << 20, int maxTotal = 1 << 30}) {
+  final Archive a;
   try {
-    return ZipDecoder().decodeBytes(bytes);
+    a = ZipDecoder().decodeBytes(bytes);
   } catch (_) {
     throw const PdfNovaFailure(FailureKind.corruptPdf, detail: 'not an OOXML zip');
   }
+  var total = 0;
+  for (final f in a) {
+    total += f.size;
+    if (f.size > maxPart || total > maxTotal) throw const PdfNovaFailure(FailureKind.corruptPdf, detail: 'OOXML part too large');
+  }
+  return a;
 }
 
 XmlDocument? xmlPart(Archive a, String? path) {
