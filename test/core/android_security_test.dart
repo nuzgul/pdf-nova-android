@@ -33,13 +33,21 @@ void main() {
     }
   });
 
-  test('only the launcher activity is exported; it opens content:// PDFs only and has its own task', () {
-    final components = app.childElements.where((e) => const {'activity', 'activity-alias', 'service', 'receiver', 'provider'}.contains(e.localName));
+  test('only the launcher activity (and the Facebook login return) is exported; it opens content:// PDFs only and has its own task', () {
+    // tools:node="remove" takes a library's component OUT of the merged manifest (the Facebook SDK's init provider).
+    bool removed(XmlElement e) => e.getAttribute('node', namespace: 'http://schemas.android.com/tools') == 'remove';
+    final components = app.childElements.where((e) => const {'activity', 'activity-alias', 'service', 'receiver', 'provider'}.contains(e.localName) && !removed(e));
     for (final c in components) {
       expect(_attr(c, 'exported'), isNotNull, reason: '${_attr(c, 'name')} must say whether it is exported');
     }
-    expect(components.where((c) => _attr(c, 'exported') == 'true').map((c) => _attr(c, 'name')), ['.MainActivity']);
-    expect(app.findElements('provider'), isEmpty, reason: 'PDF NOVA declares no FileProvider of its own');
+    expect(components.where((c) => _attr(c, 'exported') == 'true').map((c) => _attr(c, 'name')), ['.MainActivity', 'com.facebook.CustomTabActivity']);
+    expect(app.findElements('provider').where((e) => !removed(e)), isEmpty, reason: 'PDF NOVA declares no FileProvider of its own');
+    // Continue with Facebook (round 12): the browser login comes back through VIEW on the app's own fb<app id> scheme
+    // (a dead scheme when no id is built in) — no host, no web link, nothing else.
+    final fb = components.singleWhere((c) => _attr(c, 'name') == 'com.facebook.CustomTabActivity').findElements('intent-filter').single;
+    expect(fb.findElements('action').map((e) => _attr(e, 'name')), ['android.intent.action.VIEW']);
+    expect(fb.findElements('data').map((d) => _attr(d, 'scheme')), [r'${facebookScheme}']);
+    expect(fb.findElements('data').map((d) => _attr(d, 'host')).whereType<String>(), isEmpty);
 
     final main = components.singleWhere((c) => _attr(c, 'name') == '.MainActivity');
     expect(_attr(main, 'taskAffinity'), '', reason: 'no task hijacking (StrandHogg)');

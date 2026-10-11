@@ -148,7 +148,8 @@ void main() {
           final fill = (t.widget<Container>(find.ancestor(of: pill, matching: find.byType(Container)).first).decoration! as BoxDecoration).color!;
           final label = t.widget<Text>(pill).style!.color!;
           expect(_contrast(label, fill), greaterThanOrEqualTo(4.5), reason: '${accent.name} ${mode.name}: $label on $fill');
-          if (mode == Brightness.light && accent != PdfNovaAccent.emerald) expect(fill, accent.light.brand, reason: '${accent.name}: light look unchanged');
+          // The hand-tuned presets keep their look; generated ones (round 12) may take brandStrong for AA.
+          if (mode == Brightness.light && accent != PdfNovaAccent.emerald && accent.seed == null) expect(fill, accent.light.brand, reason: '${accent.name}: light look unchanged');
         }
       }
       await closeScreen(t);
