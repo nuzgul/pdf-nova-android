@@ -10410,7 +10410,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editResetStyle => 'Restablecer original';
 
   @override
-  String get accentCrimson => 'Carmesí';
+  String get accentCrimson => 'Rojo PDF NOVA';
 
   @override
   String get ocrEditNoTextTitle => 'No se detectó texto editable';
@@ -11199,4 +11199,52 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fontLibExtraBold => 'Extranegrita';
+
+  @override
+  String get bgIce => 'Azul hielo';
+
+  @override
+  String get bgIvory => 'Marfil cálido';
+
+  @override
+  String get bgBeige => 'Beige suave';
+
+  @override
+  String get bgSage => 'Salvia';
+
+  @override
+  String get bgGray => 'Gris claro';
+
+  @override
+  String get accentBurgundy => 'Burdeos';
+
+  @override
+  String get accentCoral => 'Coral';
+
+  @override
+  String get accentCyan => 'Cian';
+
+  @override
+  String get accentTeal => 'Verde azulado';
+
+  @override
+  String get accentAmber => 'Ámbar';
+
+  @override
+  String get accentGraphite => 'Grafito';
+
+  @override
+  String get colorMore => 'Más colores';
+
+  @override
+  String get colorCustom => 'Personalizado';
+
+  @override
+  String get colorHue => 'Tono';
+
+  @override
+  String get colorSaturation => 'Saturación';
+
+  @override
+  String get colorLightness => 'Luminosidad';
 }

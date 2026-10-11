@@ -10644,7 +10644,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editResetStyle => 'استعادة الأصل';
 
   @override
-  String get accentCrimson => 'قرمزي';
+  String get accentCrimson => 'أحمر PDF NOVA';
 
   @override
   String get ocrEditNoTextTitle => 'لم يُكتشف نص قابل للتعديل';
@@ -11431,4 +11431,52 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fontLibExtraBold => 'عريض جدًا';
+
+  @override
+  String get bgIce => 'أزرق جليدي';
+
+  @override
+  String get bgIvory => 'عاجي دافئ';
+
+  @override
+  String get bgBeige => 'بيج ناعم';
+
+  @override
+  String get bgSage => 'أخضر مريمية';
+
+  @override
+  String get bgGray => 'رمادي فاتح';
+
+  @override
+  String get accentBurgundy => 'خمري';
+
+  @override
+  String get accentCoral => 'مرجاني';
+
+  @override
+  String get accentCyan => 'سماوي';
+
+  @override
+  String get accentTeal => 'أزرق مخضر';
+
+  @override
+  String get accentAmber => 'كهرماني';
+
+  @override
+  String get accentGraphite => 'جرافيت';
+
+  @override
+  String get colorMore => 'مزيد من الألوان';
+
+  @override
+  String get colorCustom => 'مخصص';
+
+  @override
+  String get colorHue => 'درجة اللون';
+
+  @override
+  String get colorSaturation => 'التشبع';
+
+  @override
+  String get colorLightness => 'السطوع';
 }

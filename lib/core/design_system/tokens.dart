@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 /// PDF NOVA design tokens, taken from the Stitch "Luminous Utility" design system
@@ -174,7 +176,11 @@ class PdfNovaColors extends ThemeExtension<PdfNovaColors> {
   /// changes (buttons, selection, chips, icons, switches, highlights); document content is never recoloured.
   PdfNovaColors withAccent(PdfNovaAccent a) {
     if (a == PdfNovaAccent.crimson) return this;
-    final v = identical(this, dark) || canvas == dark.canvas ? a.dark : a.light;
+    return withAccentSet(identical(this, dark) || canvas == dark.canvas ? a.dark : a.light);
+  }
+
+  /// [withAccent] for any accent set (a generated one: Settings → More colours, [accentSetFrom]).
+  PdfNovaColors withAccentSet(AccentSet v) {
     return PdfNovaColors(
       canvas: canvas,
       card: card,
@@ -273,7 +279,12 @@ enum LightBackground {
   mist(Color(0xFFE3EAF4)),
   pearl(Color(0xFFF1F1F5)),
   linen(Color(0xFFF4F0E9)),
-  blush(Color(0xFFF3EAF0)),
+  blush(Color(0xFFF3EAF0)), // "Rose poudré": the default (owner, round 12)
+  ice(Color(0xFFE6F0F7)),
+  ivory(Color(0xFFFAF6EC)),
+  beige(Color(0xFFF0E8DA)),
+  sage(Color(0xFFE6EDE5)),
+  gray(Color(0xFFECEDEF)),
   twilight(
     Color(0xFFE3EAF4),
     gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFE3EAF4), Color(0xFFE8E3F5), Color(0xFFF2EDF7)]),
@@ -313,11 +324,52 @@ enum PdfNovaAccent {
   rose(
     light: (brand: Color(0xFFE11D48), brandStrong: Color(0xFFBE123C), iris: Color(0xFFFB7185), brandTint: Color(0xFFFFE4E6), aiTint: Color(0xFFFFF1F2), aiOn: Color(0xFFBE123C)),
     dark: (brand: Color(0xFFFB7185), brandStrong: Color(0xFFE11D48), iris: Color(0xFFFDA4AF), brandTint: Color(0xFF4C0519), aiTint: Color(0x26E11D48), aiOn: Color(0xFFFECDD3)),
-  );
+  ),
+  // Round 12: generated from one colour each with the same contrast rules ([accentSetFrom]).
+  burgundy.seeded(Color(0xFF9F1239)),
+  coral.seeded(Color(0xFFE5604D)),
+  cyan.seeded(Color(0xFF0891B2)),
+  teal.seeded(Color(0xFF0D9488)),
+  amber.seeded(Color(0xFFD97706)),
+  graphite.seeded(Color(0xFF4B5563));
 
-  const PdfNovaAccent({required this.light, required this.dark});
-  final AccentSet light;
-  final AccentSet dark;
+  const PdfNovaAccent({required AccentSet light, required AccentSet dark}) : _light = light, _dark = dark, seed = null;
+  const PdfNovaAccent.seeded(Color this.seed) : _light = null, _dark = null;
+  final AccentSet? _light, _dark;
+
+  /// The colour a generated preset comes from (null for the hand-tuned ones).
+  final Color? seed;
+  AccentSet get light => _light ?? accentSetFrom(seed!, dark: false);
+  AccentSet get dark => _dark ?? accentSetFrom(seed!, dark: true);
+}
+
+/// A full accent set from one colour (the newer presets and Settings → More colours), on the steps of the hand-tuned
+/// presets. Light: brand darkened until it reaches 3:1 against white (controls, WCAG 1.4.11), brandStrong until white
+/// text on it reaches 4.5:1 (AA). Dark: a light brand for the dark canvas, brandStrong again ≥ 4.5:1 under white.
+AccentSet accentSetFrom(Color seed, {required bool dark}) {
+  final h = HSLColor.fromColor(seed), s = h.saturation;
+  double onWhite(HSLColor c) => 1.05 / (c.toColor().computeLuminance() + .05);
+  HSLColor darken(HSLColor c, double ratio) {
+    while (onWhite(c) < ratio && c.lightness > .05) {
+      c = c.withLightness(c.lightness - .02);
+    }
+    return c;
+  }
+
+  Color tone(double saturation, double lightness) => HSLColor.fromAHSL(1, h.hue, saturation.clamp(0.0, 1.0), lightness).toColor();
+  if (!dark) {
+    final brand = darken(h.withLightness(h.lightness.clamp(.3, .52)), 3);
+    final strong = darken(brand.withLightness(brand.lightness - .04), 4.5).toColor();
+    return (brand: brand.toColor(), brandStrong: strong, iris: tone(s, .66), brandTint: tone(s * .6, .93), aiTint: tone(s * .5, .97), aiOn: strong);
+  }
+  return (
+    brand: tone(math.min(s, .85), .68),
+    brandStrong: darken(h.withLightness(.5), 4.5).toColor(),
+    iris: tone(s, .8),
+    brandTint: tone(s * .6, .18),
+    aiTint: seed.withValues(alpha: .15),
+    aiOn: tone(s, .86),
+  );
 }
 
 /// 4px sub-grid, 8px rhythm.

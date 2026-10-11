@@ -211,7 +211,9 @@ class SettingsScreen extends ConsumerWidget {
                                 padding: const EdgeInsets.only(top: 12),
                                 child: _BackgroundPicker(
                                   value: s.lightBackground,
-                                  onChanged: (b) => ctl.update((s) => s.copyWith(lightBackground: b)),
+                                  custom: s.lightBackgroundCustom,
+                                  onChanged: (b) => ctl.update((s) => s.copyWith(lightBackground: b, lightBackgroundCustom: () => null)),
+                                  onCustom: (col) => ctl.update((s) => s.copyWith(lightBackgroundCustom: () => col.toARGB32())),
                                 ),
                               )
                             : const SizedBox(width: double.infinity),
@@ -222,10 +224,29 @@ class SettingsScreen extends ConsumerWidget {
                 StitchRow(
                   icon: Icons.brush_outlined,
                   title: l.settingsAccent,
-                  subtitle: accentName(l, s.accent),
-                  trailing: _AccentSwatches(
-                    value: s.accent,
-                    onChanged: (a) => ctl.update((s) => s.copyWith(accent: a)),
+                  subtitle: s.accentCustom == null ? accentName(l, s.accent) : l.colorCustom,
+                  below: _SwatchRow(
+                    swatches: [
+                      for (final a in PdfNovaAccent.values)
+                        (
+                          label: accentName(l, a),
+                          color: (Theme.of(context).brightness == Brightness.dark ? a.dark : a.light).brand,
+                          gradient: null,
+                          selected: s.accentCustom == null && a == s.accent,
+                          onTap: () => ctl.update((s) => s.copyWith(accent: a, accentCustom: () => null)),
+                        ),
+                    ],
+                    customColor: s.accentCustom == null ? null : Color(s.accentCustom!),
+                    onMore: () async {
+                      final col = await _pickAnyColor(
+                        context,
+                        title: l.settingsAccent,
+                        initial: s.accentCustom == null ? PdfNovaAccent.crimson.light.brand : Color(s.accentCustom!),
+                        minLightness: .25,
+                        maxLightness: .6,
+                      );
+                      if (col != null) ctl.update((s) => s.copyWith(accentCustom: () => col.toARGB32()));
+                    },
                   ),
                 ),
                 StitchRow(
@@ -901,53 +922,119 @@ class _Note extends StatelessWidget {
   }
 }
 
-/// Stitch accent hue: 24 px swatches, the chosen one ringed.
-class _AccentSwatches extends StatelessWidget {
-  const _AccentSwatches({required this.value, required this.onChanged});
-  final PdfNovaAccent value;
-  final ValueChanged<PdfNovaAccent> onChanged;
+/// One line of compact colour swatches that scrolls sideways (owner, round 12): 28 px circles in 44 dp targets, the
+/// chosen one ringed and ticked, "More colours" (+) last — ticked and filled with [customColor] while one is in use.
+class _SwatchRow extends StatelessWidget {
+  const _SwatchRow({required this.swatches, required this.onMore, this.customColor});
+  final List<({String label, Color color, Gradient? gradient, bool selected, VoidCallback onTap})> swatches;
+  final VoidCallback onMore;
+  final Color? customColor;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.pc;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return Wrap(
-      spacing: 2,
-      runSpacing: 2,
-      alignment: WrapAlignment.end,
-      children: [
-        for (final a in PdfNovaAccent.values)
-          Semantics(
-            button: true,
-            selected: a == value,
-            label: accentName(l, a),
-            excludeSemantics: true,
-            onTap: () => onChanged(a),
-            child: InkResponse(
-              onTap: () => onChanged(a),
-              radius: 16,
-              child: SizedBox.square(
-                dimension: 32,
-                child: Center(
-                  child: AnimatedContainer(
-                    duration: PMotion.fast,
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: (dark ? a.dark : a.light).brand,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: c.card, width: 2),
-                      boxShadow: a == value ? [BoxShadow(color: c.brandStrong, spreadRadius: 2)] : null,
-                    ),
+    Widget dot(String label, bool selected, VoidCallback onTap, {Color? color, Gradient? gradient, IconData? icon}) {
+      final mark = color == null || color.computeLuminance() > .45 ? c.textPrimary : Colors.white;
+      return Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        excludeSemantics: true,
+        onTap: onTap,
+        child: Tooltip(
+          message: label,
+          child: InkResponse(
+            onTap: onTap,
+            radius: 22,
+            child: SizedBox.square(
+              dimension: 44,
+              child: Center(
+                child: AnimatedContainer(
+                  duration: PMotion.fast,
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: color ?? c.card,
+                    gradient: gradient,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: selected ? c.brandStrong : c.outlineVariant, width: selected ? 2.5 : 1),
                   ),
+                  child: selected || icon != null ? Icon(selected ? Icons.check_rounded : icon, size: 16, color: mark) : null,
                 ),
               ),
             ),
           ),
+        ),
+      );
+    }
+
+    return PdfNovaHScroll(
+      spacing: 0,
+      children: [
+        for (final s in swatches) dot(s.label, s.selected, s.onTap, color: s.color, gradient: s.gradient),
+        dot(customColor == null ? l.colorMore : l.colorCustom, customColor != null, onMore, color: customColor, icon: Icons.add_rounded),
       ],
     );
   }
+}
+
+/// Settings → More colours: any colour by hue, saturation and lightness, with a live swatch. [minLightness] /
+/// [maxLightness] keep the choice readable (a background stays a light tint, an accent stays a mid tone the contrast
+/// rules of [accentSetFrom] can use). Null when dismissed.
+Future<Color?> _pickAnyColor(BuildContext context, {required String title, required Color initial, double minLightness = 0, double maxLightness = 1}) {
+  final l = context.l10n;
+  var hsl = HSLColor.fromColor(initial);
+  hsl = hsl.withLightness(hsl.lightness.clamp(minLightness, maxLightness));
+  return showPdfNovaSheet<Color>(
+    context,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, set) {
+        final c = ctx.pc;
+        Widget slider(String label, double value, double min, double max, ValueChanged<double> onChanged, {Gradient? track}) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(label, style: PType.labelSm.copyWith(color: c.textSecondary)),
+            if (track != null)
+              Container(
+                height: 8,
+                margin: const EdgeInsets.fromLTRB(24, 6, 24, 0),
+                decoration: BoxDecoration(gradient: track, borderRadius: BorderRadius.circular(4)),
+              ),
+            Slider(value: value.clamp(min, max), min: min, max: max, label: label, onChanged: (v) => set(() => onChanged(v))),
+          ],
+        );
+        return PdfNovaSheetBody(
+          icon: Icons.palette_outlined,
+          title: title,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                key: const ValueKey('color-picker-preview'),
+                height: 48,
+                decoration: BoxDecoration(color: hsl.toColor(), borderRadius: BorderRadius.circular(PRadius.sm), border: Border.all(color: c.outlineVariant)),
+              ),
+              const SizedBox(height: 8),
+              slider(
+                l.colorHue,
+                hsl.hue,
+                0,
+                360,
+                (v) => hsl = hsl.withHue(v),
+                track: LinearGradient(colors: [for (var h = 0; h <= 360; h += 60) HSLColor.fromAHSL(1, h.toDouble(), 1, .5).toColor()]),
+              ),
+              slider(l.colorSaturation, hsl.saturation, 0, 1, (v) => hsl = hsl.withSaturation(v)),
+              slider(l.colorLightness, hsl.lightness, minLightness, maxLightness, (v) => hsl = hsl.withLightness(v)),
+              const SizedBox(height: 8),
+              PdfNovaPrimaryButton(label: l.commonApply, onPressed: () => Navigator.pop(ctx, hsl.toColor())),
+            ],
+          ),
+        );
+      },
+    ),
+  );
 }
 
 String accentName(AppLocalizations l, PdfNovaAccent a) => switch (a) {
@@ -957,68 +1044,43 @@ String accentName(AppLocalizations l, PdfNovaAccent a) => switch (a) {
   PdfNovaAccent.emerald => l.accentEmerald,
   PdfNovaAccent.blue => l.accentBlue,
   PdfNovaAccent.rose => l.accentRose,
+  PdfNovaAccent.burgundy => l.accentBurgundy,
+  PdfNovaAccent.coral => l.accentCoral,
+  PdfNovaAccent.cyan => l.accentCyan,
+  PdfNovaAccent.teal => l.accentTeal,
+  PdfNovaAccent.amber => l.accentAmber,
+  PdfNovaAccent.graphite => l.accentGraphite,
 };
 
-/// Light theme backgrounds: soft tints and one gentle gradient, for app screens only (documents keep white pages).
+/// Light theme backgrounds — soft tints, one gentle gradient, or any light colour — for app screens only (documents
+/// keep white pages).
 class _BackgroundPicker extends StatelessWidget {
-  const _BackgroundPicker({required this.value, required this.onChanged});
+  const _BackgroundPicker({required this.value, required this.custom, required this.onChanged, required this.onCustom});
   final LightBackground value;
+  final int? custom;
   final ValueChanged<LightBackground> onChanged;
+  final ValueChanged<Color> onCustom;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.pc;
+    final customColor = custom == null ? null : Color(custom!);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l.settingsBackground, style: PType.titleSm.copyWith(color: c.textPrimary)),
+        Text('${l.settingsBackground} · ${customColor == null ? backgroundName(l, value) : l.colorCustom}', style: PType.titleSm.copyWith(color: c.textPrimary)),
         Text(l.settingsBackgroundSub, style: PType.bodySm.copyWith(color: c.textSecondary)),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final b in LightBackground.values)
-              Semantics(
-                button: true,
-                selected: b == value,
-                label: backgroundName(l, b),
-                excludeSemantics: true,
-                onTap: () => onChanged(b),
-                child: InkWell(
-                  onTap: () => onChanged(b),
-                  borderRadius: BorderRadius.circular(PRadius.sm),
-                  child: SizedBox(
-                    width: 60,
-                    child: Column(
-                      children: [
-                        AnimatedContainer(
-                          duration: PMotion.fast,
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: b.canvas,
-                            gradient: b.gradient,
-                            borderRadius: BorderRadius.circular(PRadius.sm),
-                            border: Border.all(color: b == value ? c.brandStrong : c.outlineVariant, width: b == value ? 2.5 : 1),
-                          ),
-                          child: b == value ? Icon(Icons.check_rounded, color: c.brandStrong) : null,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          backgroundName(l, b),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: PType.labelSm.copyWith(color: c.textSecondary),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+        const SizedBox(height: 4),
+        _SwatchRow(
+          swatches: [
+            for (final b in LightBackground.values) (label: backgroundName(l, b), color: b.canvas, gradient: b.gradient, selected: customColor == null && b == value, onTap: () => onChanged(b)),
           ],
+          customColor: customColor,
+          onMore: () async {
+            final col = await _pickAnyColor(context, title: l.settingsBackground, initial: customColor ?? value.canvas, minLightness: .84, maxLightness: .98);
+            if (col != null) onCustom(col);
+          },
         ),
       ],
     );
@@ -1032,6 +1094,11 @@ String backgroundName(AppLocalizations l, LightBackground b) => switch (b) {
   LightBackground.pearl => l.bgPearl,
   LightBackground.linen => l.bgLinen,
   LightBackground.blush => l.bgBlush,
+  LightBackground.ice => l.bgIce,
+  LightBackground.ivory => l.bgIvory,
+  LightBackground.beige => l.bgBeige,
+  LightBackground.sage => l.bgSage,
+  LightBackground.gray => l.bgGray,
   LightBackground.twilight => l.bgGradient,
 };
 

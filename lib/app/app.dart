@@ -181,12 +181,21 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
     // Only what the app shell shows: any other setting (a learned hint, the reading paper, the TTS rate…) must not
     // rebuild the theme and with it every screen.
     final (accent, themeMode, background, localeCode) = ref.watch(settingsProvider.select((s) => (s.accent, s.themeMode, s.lightBackground, s.localeCode)));
+    final (accentCustom, backgroundCustom) = ref.watch(settingsProvider.select((s) => (s.accentCustom, s.lightBackgroundCustom)));
+    final customAccent = accentCustom == null ? null : Color(accentCustom);
+    final lightOnly = themeMode == ThemeMode.light;
     return MaterialApp.router(
       onGenerateTitle: (ctx) => ctx.l10n.appName,
       debugShowCheckedModeBanner: false,
       // The background choice belongs to the explicit Light theme (Settings shows it only there).
-      theme: buildPdfNovaTheme(Brightness.light, accent: accent, background: themeMode == ThemeMode.light ? background : LightBackground.standard),
-      darkTheme: buildPdfNovaTheme(Brightness.dark, accent: accent),
+      theme: buildPdfNovaTheme(
+        Brightness.light,
+        accent: accent,
+        customAccent: customAccent,
+        background: lightOnly ? background : LightBackground.standard,
+        customBackground: lightOnly && backgroundCustom != null ? Color(backgroundCustom) : null,
+      ),
+      darkTheme: buildPdfNovaTheme(Brightness.dark, accent: accent, customAccent: customAccent),
       themeMode: themeMode,
       locale: localeCode == null ? null : Locale(localeCode),
       supportedLocales: AppLocalizations.supportedLocales,

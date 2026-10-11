@@ -4,11 +4,26 @@ import 'package:flutter/services.dart';
 
 import 'tokens.dart';
 
-ThemeData buildPdfNovaTheme(Brightness brightness, {PdfNovaAccent accent = PdfNovaAccent.crimson, LightBackground background = LightBackground.standard}) {
-  final bg = brightness == Brightness.light ? background : LightBackground.standard;
-  var c = (brightness == Brightness.light ? PdfNovaColors.light : PdfNovaColors.dark).withAccent(accent);
-  if (bg != LightBackground.standard) c = c.withCanvas(bg.canvas);
-  final gradient = bg.gradient;
+/// [customAccent] / [customBackground] (Settings → More colours) win over [accent] / [background]; the background is
+/// the Light theme's only.
+ThemeData buildPdfNovaTheme(
+  Brightness brightness, {
+  PdfNovaAccent accent = PdfNovaAccent.crimson,
+  LightBackground background = LightBackground.standard,
+  Color? customAccent,
+  Color? customBackground,
+}) {
+  final light = brightness == Brightness.light;
+  final bg = light ? background : LightBackground.standard;
+  final base = light ? PdfNovaColors.light : PdfNovaColors.dark;
+  var c = customAccent == null ? base.withAccent(accent) : base.withAccentSet(accentSetFrom(customAccent, dark: !light));
+  final custom = light ? customBackground : null;
+  if (custom != null) {
+    c = c.withCanvas(custom);
+  } else if (bg != LightBackground.standard) {
+    c = c.withCanvas(bg.canvas);
+  }
+  final gradient = custom == null ? bg.gradient : null;
   final scheme = ColorScheme(
     brightness: brightness,
     primary: c.brandStrong,

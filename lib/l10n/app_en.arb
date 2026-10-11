@@ -5604,7 +5604,7 @@
   }
  },
  "editResetStyle": "Reset to original",
- "accentCrimson": "Crimson",
+ "accentCrimson": "PDF NOVA Red",
  "ocrEditNoTextTitle": "No editable text detected",
  "ocrEditNoTextBody": "This page looks like a scan or an image. OCR can turn its words into editable lines; the original stays underneath.",
  "ocrEditAction": "Make text editable with OCR",
@@ -6046,5 +6046,21 @@
  "fontLibNoResults": "No fonts found",
  "fontLibMedium": "Medium",
  "fontLibSemiBold": "SemiBold",
- "fontLibExtraBold": "ExtraBold"
+ "fontLibExtraBold": "ExtraBold",
+ "bgIce": "Ice blue",
+ "bgIvory": "Warm ivory",
+ "bgBeige": "Soft beige",
+ "bgSage": "Sage",
+ "bgGray": "Light gray",
+ "accentBurgundy": "Burgundy",
+ "accentCoral": "Coral",
+ "accentCyan": "Cyan",
+ "accentTeal": "Teal",
+ "accentAmber": "Amber",
+ "accentGraphite": "Graphite",
+ "colorMore": "More colours",
+ "colorCustom": "Custom",
+ "colorHue": "Hue",
+ "colorSaturation": "Saturation",
+ "colorLightness": "Lightness"
 }

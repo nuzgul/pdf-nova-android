@@ -26,7 +26,9 @@ class AppSettings {
   const AppSettings({
     this.themeMode = ThemeMode.system,
     this.accent = PdfNovaAccent.crimson,
-    this.lightBackground = LightBackground.standard,
+    this.lightBackground = LightBackground.blush,
+    this.accentCustom,
+    this.lightBackgroundCustom,
     this.toolsGrid = false,
     this.appLock = false,
     this.autoRectify = true,
@@ -60,7 +62,9 @@ class AppSettings {
 
   final ThemeMode themeMode;
   final PdfNovaAccent accent; // interface accent colour (never applied to document content)
-  final LightBackground lightBackground; // Light theme: app background (never behind document pages)
+  final LightBackground lightBackground; // Light theme: app background (never behind document pages); default "Rose poudré"
+  final int? accentCustom; // Settings → More colours: an accent generated from any colour (ARGB), over [accent]
+  final int? lightBackgroundCustom; // Settings → More colours: any light background (ARGB), over [lightBackground]
   final bool toolsGrid; // Tools tab: icon grid instead of the categorised list
   final bool appLock; // biometric / device-credential lock on launch and when coming back to the app
   final bool autoRectify; // scanner: find the page edges, straighten and crop automatically
@@ -96,7 +100,11 @@ class AppSettings {
   Map<String, String> toMap() => {
     'themeMode': themeMode.name,
     'accent2': accent.name, // 'accent' was always written as indigo (the old implicit default): a new key keeps real choices
-    'lightBackground': lightBackground.name,
+    // 'lightBackground' was always written (standard, the old default): a new key keeps real choices, and a profile
+    // that never chose gets the new default "Rose poudré" (owner, round 12).
+    'lightBackground2': lightBackground.name,
+    'accentCustom': accentCustom?.toRadixString(16) ?? '',
+    'lightBackgroundCustom': lightBackgroundCustom?.toRadixString(16) ?? '',
     'toolsGrid': '$toolsGrid',
     'appLock': '$appLock',
     'autoRectify': '$autoRectify',
@@ -134,7 +142,9 @@ class AppSettings {
     return AppSettings(
       themeMode: pick(ThemeMode.values, m['themeMode'], ThemeMode.system),
       accent: pick(PdfNovaAccent.values, m['accent2'] ?? (m['accent'] == 'indigo' ? null : m['accent']), PdfNovaAccent.crimson),
-      lightBackground: pick(LightBackground.values, m['lightBackground'], LightBackground.standard),
+      lightBackground: pick(LightBackground.values, m['lightBackground2'] ?? (m['lightBackground'] == 'standard' ? null : m['lightBackground']), LightBackground.blush),
+      accentCustom: int.tryParse(m['accentCustom'] ?? '', radix: 16),
+      lightBackgroundCustom: int.tryParse(m['lightBackgroundCustom'] ?? '', radix: 16),
       toolsGrid: b('toolsGrid', false),
       appLock: b('appLock', false),
       autoRectify: b('autoRectify', true),
@@ -172,6 +182,8 @@ class AppSettings {
     ThemeMode? themeMode,
     PdfNovaAccent? accent,
     LightBackground? lightBackground,
+    int? Function()? accentCustom,
+    int? Function()? lightBackgroundCustom,
     bool? toolsGrid,
     bool? appLock,
     bool? autoRectify,
@@ -205,6 +217,8 @@ class AppSettings {
     themeMode: themeMode ?? this.themeMode,
     accent: accent ?? this.accent,
     lightBackground: lightBackground ?? this.lightBackground,
+    accentCustom: accentCustom == null ? this.accentCustom : accentCustom(),
+    lightBackgroundCustom: lightBackgroundCustom == null ? this.lightBackgroundCustom : lightBackgroundCustom(),
     toolsGrid: toolsGrid ?? this.toolsGrid,
     appLock: appLock ?? this.appLock,
     autoRectify: autoRectify ?? this.autoRectify,

@@ -104,8 +104,8 @@ void main() {
       size: const Size(412, 6000),
       settings: const AppSettings(onboardingDone: true, themeMode: ThemeMode.light),
     );
-    expect(find.text('Background'), findsOneWidget);
-    for (final name in ['Default', 'Lavender', 'Mist blue', 'Pearl', 'Linen', 'Blush', 'Twilight']) {
+    expect(find.text('Background · Blush'), findsOneWidget);
+    for (final name in ['Default', 'Lavender', 'Mist blue', 'Pearl', 'Linen', 'Blush', 'Ice blue', 'Sage', 'Twilight']) {
       expect(find.bySemanticsLabel(name), findsOneWidget, reason: name);
     }
     await t.tap(find.bySemanticsLabel('Lavender'));

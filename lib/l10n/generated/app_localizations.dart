@@ -18837,7 +18837,7 @@ abstract class AppLocalizations {
   /// No description provided for @accentCrimson.
   ///
   /// In en, this message translates to:
-  /// **'Crimson'**
+  /// **'PDF NOVA Red'**
   String get accentCrimson;
 
   /// No description provided for @ocrEditNoTextTitle.
@@ -20297,6 +20297,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ExtraBold'**
   String get fontLibExtraBold;
+
+  /// No description provided for @bgIce.
+  ///
+  /// In en, this message translates to:
+  /// **'Ice blue'**
+  String get bgIce;
+
+  /// No description provided for @bgIvory.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm ivory'**
+  String get bgIvory;
+
+  /// No description provided for @bgBeige.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft beige'**
+  String get bgBeige;
+
+  /// No description provided for @bgSage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sage'**
+  String get bgSage;
+
+  /// No description provided for @bgGray.
+  ///
+  /// In en, this message translates to:
+  /// **'Light gray'**
+  String get bgGray;
+
+  /// No description provided for @accentBurgundy.
+  ///
+  /// In en, this message translates to:
+  /// **'Burgundy'**
+  String get accentBurgundy;
+
+  /// No description provided for @accentCoral.
+  ///
+  /// In en, this message translates to:
+  /// **'Coral'**
+  String get accentCoral;
+
+  /// No description provided for @accentCyan.
+  ///
+  /// In en, this message translates to:
+  /// **'Cyan'**
+  String get accentCyan;
+
+  /// No description provided for @accentTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get accentTeal;
+
+  /// No description provided for @accentAmber.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber'**
+  String get accentAmber;
+
+  /// No description provided for @accentGraphite.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphite'**
+  String get accentGraphite;
+
+  /// No description provided for @colorMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More colours'**
+  String get colorMore;
+
+  /// No description provided for @colorCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get colorCustom;
+
+  /// No description provided for @colorHue.
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get colorHue;
+
+  /// No description provided for @colorSaturation.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturation'**
+  String get colorSaturation;
+
+  /// No description provided for @colorLightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Lightness'**
+  String get colorLightness;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
