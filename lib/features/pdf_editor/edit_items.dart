@@ -570,8 +570,9 @@ class TextObjectEdit extends EditItem {
   /// Inspector style overrides (size / colour / bold / italic); empty = the original style kept exactly.
   final TextOverrides overrides;
 
-  /// Set when the "object" is a line recognised by OCR on a scanned page: there is no PDF object; saving covers its
-  /// box with the sampled paper colour and writes the text over it ([PdfiumPage.applyRecognized]).
+  /// Set when the "object" is a line recognised by OCR on a scanned page: there is no PDF object; saving takes the
+  /// line's letters out of the scan, grows the paper back, and puts the scanned letters at their new place (a move) or
+  /// the new words in the scan's style (an edit), with an invisible text layer for search ([PdfiumPage.applyRecognized]).
   final RecognizedLine? ocr;
 
   /// Saving rewrites this text (moved, retyped, restyled or deleted); an inspector closed unchanged is no change.
@@ -1046,13 +1047,13 @@ List<TextEdit> _applyExistingEdits(PdfiumPage p, List<_ObjectEdit> edits) {
 }
 
 /// What Save writes for the existing-text edit [e], drawn by PDFium — the renderer of the page view and of the exported
-/// file — from the same code as [applyEdits] ([_applyExistingEdits]), so the editor shows the real result instead of
-/// approximating the PDF's font with a Flutter one (round 12: a Helvetica line was previewed in Inter, visibly larger
-/// and bolder than its neighbours). [scale]: pixels per view point. Null for OCR lines and rotated pages (the
-/// approximate preview stays).
+/// file — from the same code as [applyEdits] ([_applyExistingEdits]; [PdfiumPage.applyRecognized] for OCR lines), so
+/// the editor shows the real result instead of approximating the PDF's font with a Flutter one (round 12: a Helvetica
+/// line was previewed in Inter, visibly larger and bolder than its neighbours). [scale]: pixels per view point. Null
+/// for rotated pages (the approximate preview stays).
 // ponytail: renders this edit alone; another pending edit overlapping the same box shows its original under it.
 Future<TextEditPreview?> renderTextEditPreview(String path, TextObjectEdit e, {String? password, double scale = 4}) async {
-  if (e.ocr != null || e.deleted || !e.changed) return null;
+  if (e.deleted || !e.changed) return null;
   final fonts = await PdfFontPack.ready();
   final (latin, latinBold, arabic) = await _fallbackFonts();
   final o = _objectEditOf(e), from = e.original.expandToInclude(e.original.shift(e.delta));
@@ -1064,8 +1065,13 @@ Future<TextEditPreview?> renderTextEditPreview(String path, TextObjectEdit e, {S
     return ed.withPage(o.page, (p) {
       if (p.rotation != 0) return null;
       var rect = from;
-      for (final t in _applyExistingEdits(p, [o])) {
+      if (o.ocr != null) {
+        final t = p.applyRecognized(o.ocr!, text: o.text, delta: o.delta, delete: o.delete, fit: o.fit, overrides: o.ov);
         if (t.ok) rect = rect.expandToInclude(p.rectToView(t.bounds));
+      } else {
+        for (final t in _applyExistingEdits(p, [o])) {
+          if (t.ok) rect = rect.expandToInclude(p.rectToView(t.bounds));
+        }
       }
       rect = rect.inflate(2);
       final px = p.renderView(rect, scale);
@@ -1126,7 +1132,7 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
       e.withPage(pageIndex, (p) {
         // 1. Existing objects: move, then replace, removals last.
         _applyExistingEdits(p, objectEdits.where((o) => o.page == pageIndex && o.ocr == null).toList());
-        // 1b. Lines recognised by OCR on a scan: paper patch over the old words, new words over it.
+        // 1b. Lines recognised by OCR on a scan: the scan's letters taken out / moved / replaced in its own style.
         for (final o in objectEdits.where((o) => o.page == pageIndex && o.ocr != null)) {
           p.applyRecognized(o.ocr!, text: o.text, delta: o.delta, delete: o.delete, fit: o.fit, overrides: o.ov);
         }

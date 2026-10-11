@@ -1,6 +1,7 @@
 // Editable OCR (Edit Text → Make text editable with OCR), host PDFium (build/native_assets/windows/pdfium.dll): a text
 // page rendered to an image-only scan, "recognised" by a fake engine that returns the source's true lines and boxes;
-// the style estimated from the pixels, the edit written as a paper patch + new text, the scan kept underneath.
+// the style estimated from the pixels, the edit written into the scan (letters taken out, paper grown back, the new
+// words drawn in the line's style) with an invisible search layer.
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' show Offset, Rect;
@@ -138,7 +139,27 @@ void main() {
     expect(f4.calls, 2);
   });
 
-  test('editing a recognised line: paper patch + new text in its box; other lines and the scan untouched', () async {
+  /// The page of [path] rendered at 2 px per point: the RGB colour at a view point.
+  Future<int Function(Offset)> pixels(String path) async {
+    final d = await PdfDocument.openData(File(path).readAsBytesSync());
+    final img = await d.pages.first.render(fullWidth: d.pages.first.width * 2, fullHeight: d.pages.first.height * 2);
+    final px = Uint8List.fromList(img!.pixels), w = img.width; // BGRA
+    img.dispose();
+    await d.dispose();
+    return (v) {
+      final o = ((v.dy * 2).round() * w + (v.dx * 2).round()) * 4;
+      return (px[o + 2] << 16) | (px[o + 1] << 8) | px[o];
+    };
+  }
+
+  /// Colours of the clearly dark (ink) pixels of [box].
+  List<int> inkIn(int Function(Offset) at, Rect box) => [
+    for (var y = box.top; y < box.bottom; y += .5)
+      for (var x = box.left; x < box.right; x += .5)
+        if (((at(Offset(x, y)) >> 8) & 0xFF) < 120) at(Offset(x, y)),
+  ];
+
+  test('editing a recognised line: the scan patched in place, the new words searchable; other lines untouched', () async {
     final path = await scan('edit', paper: 0xFFF1E7CF);
     final page = (await recognise(path, FakeOcrEngine(boxes), EditableOcrCache()))[0]!;
     final target = page.lines[1], arabic = page.lines[4];
@@ -149,59 +170,52 @@ void main() {
     final objs = await readTextObjects(out, 0);
     // PDFium reads the yeh of shaped Arabic back as Farsi yeh (see PdfiumPage._canon).
     String yeh(String s) => s.trim().replaceAll(RegExp('[ىی]'), 'ي');
-    expect(objs.map((o) => yeh(o.text)).toList()..sort(), [yeh('The payment is due within sixty days.'), yeh('يرجى الاتصال بنا')]..sort(), reason: 'only the edited lines become text');
+    expect(objs.map((o) => yeh(o.text)).toList()..sort(), [yeh('The payment is due within sixty days.'), yeh('يرجى الاتصال بنا')]..sort(), reason: 'only the edited lines get a search layer');
+    expect(objs.every((o) => o.style.source?.renderMode == 3), isTrue, reason: 'the words shown are pixels; the text under them is invisible');
     final neu = objs.firstWhere((o) => o.text.contains('sixty'));
-    expect(neu.viewRect.left, closeTo(target.box.left, 1));
+    expect(neu.viewRect.left, closeTo(target.box.left, 1.5));
     expect(neu.viewRect.center.dy, closeTo(target.box.center.dy, target.box.height * .35));
-    expect(neu.style.size, closeTo(target.size, .01));
-    expect(neu.style.fontName, 'Helvetica');
     final ar = objs.firstWhere((o) => isArabicText(o.text));
-    expect(ar.viewRect.right, closeTo(arabic.box.right, 1.5), reason: 'Arabic anchored right');
-    expect(ar.style.fontName, contains('Naskh'));
-    // The scan image is still the page's first object, and the patch (paper colour) covers exactly the edited box.
-    final shapes = await pdfiumRead(out, (e) => e.withPage(0, (p) => (p.imageBounds(), p.textObjects().length)));
-    expect(shapes.$1, hasLength(1));
-    expect(shapes.$1.single.width, greaterThan(590));
-    final d = await PdfDocument.openData(File(out).readAsBytesSync());
-    final img = await d.pages.first.render(fullWidth: d.pages.first.width * 2, fullHeight: d.pages.first.height * 2);
-    final px = img!.pixels; // BGRA
-    int at(Offset v) {
-      final o = ((v.dy * 2).round() * img.width + (v.dx * 2).round()) * 4;
-      return (px[o + 2] << 16) | (px[o + 1] << 8) | px[o];
+    expect(ar.viewRect.right, closeTo(arabic.box.right, 2), reason: 'Arabic anchored right');
+    // The scan is still the page's picture; each edited line is one patch over it, about the line's size.
+    final images = await pdfiumRead(out, (e) => e.withPage(0, (p) => p.imageBounds()));
+    expect(images.where((r) => r.width > 590), hasLength(1));
+    final patches = images.where((r) => r.width <= 590).toList();
+    expect(patches, hasLength(2));
+    for (final r in patches) {
+      expect(r.height, lessThan(target.box.height * 4));
     }
-
-    // Inside the old line but past the shorter new words' ink: the patch's paper colour, not the old ink.
-    final probe = Offset(target.box.right - 3, target.box.center.dy);
-    final c = at(probe);
-    expect(((c >> 16) & 0xFF) - 0xF1, inInclusiveRange(-8, 8), reason: 'patched with the sampled paper ${c.toRadixString(16)}');
-    expect((c & 0xFF) - 0xCF, inInclusiveRange(-8, 8));
+    final at = await pixels(out);
+    // Inside the old line but past the shorter new words' ink: the scan's paper, not the old ink.
+    final c = at(Offset(target.box.right - 3, target.box.center.dy));
+    expect(((c >> 16) & 0xFF) - 0xF1, inInclusiveRange(-10, 10), reason: 'paper grown back ${c.toRadixString(16)}');
+    expect((c & 0xFF) - 0xCF, inInclusiveRange(-10, 10));
+    expect(inkIn(at, neu.viewRect).length, greaterThan(40), reason: 'the new words are drawn');
     // Another recognised line still shows its scanned ink.
-    final other = page.lines[2].box;
-    var dark = 0;
-    for (var x = other.left; x < other.right; x += 1) {
-      if (((at(Offset(x, other.center.dy)) >> 8) & 0xFF) < 100) dark++;
-    }
-    expect(dark, greaterThan(20), reason: 'untouched recognised lines are left as scanned');
-    img.dispose();
-    await d.dispose();
+    expect(inkIn(at, page.lines[2].box).length, greaterThan(40), reason: 'untouched recognised lines are left as scanned');
   });
 
   test('moving and deleting a recognised line; nothing changed writes nothing', () async {
     final path = await scan('move');
     final page = (await recognise(path, FakeOcrEngine(boxes), EditableOcrCache()))[0]!;
-    final l = page.lines[0];
+    final l = page.lines[0], gone = page.lines[2];
+    final before = await pixels(path);
     final out = await pdfiumEditResult(
       path,
-      (e) => e.withPage(0, (p) => [p.applyRecognized(l, delta: const Offset(0, 300)).ok, p.applyRecognized(page.lines[2], delete: true).ok, p.applyRecognized(page.lines[3]).ok]),
+      (e) => e.withPage(0, (p) => [p.applyRecognized(l, delta: const Offset(0, 300)).ok, p.applyRecognized(gone, delete: true).ok, p.applyRecognized(page.lines[3]).ok]),
     );
     expect(out.result, [true, false, false]);
     final f = '${tmp.path}/moved.pdf';
     File(f).writeAsBytesSync(out.pdf);
     final objs = await readTextObjects(f, 0);
-    expect(objs.single.text.trim(), 'Quarterly Report', reason: 'the moved line is rewritten; the deleted one only patched');
+    expect(objs.single.text.trim(), 'Quarterly Report', reason: 'the moved line is searchable at its new place; the deleted one is gone');
     expect(objs.single.viewRect.top, closeTo(l.box.top + 300, 6));
-    expect(objs.single.style.bold, isTrue);
-    final col = objs.single.style.color;
-    expect(col & 0xFF, greaterThan((col >> 16) & 0xFF), reason: 'still the blue ink of the heading');
+    final at = await pixels(f);
+    expect(inkIn(at, l.box), isEmpty, reason: 'paper where the heading was');
+    expect(inkIn(at, gone.box), isEmpty, reason: 'the deleted line is taken out');
+    final moved = inkIn(at, l.box.shift(const Offset(0, 300))), was = inkIn(before, l.box);
+    expect(moved.length, closeTo(was.length, was.length * .1), reason: 'the same letters, moved');
+    final blue = moved.where((c) => (c & 0xFF) > ((c >> 16) & 0xFF) + 20).length;
+    expect(blue, greaterThan(moved.length * .6), reason: 'still the blue ink of the heading');
   });
 }

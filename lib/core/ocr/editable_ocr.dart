@@ -155,10 +155,10 @@ List<RecognizedLine> recognizedLines(OcrPage ocr, double pxToPt, Uint8List bgra,
     final text = line.text.trim();
     if (text.isEmpty || line.box.width < 2 || line.box.height < 2) continue;
     final rtl = line.rtl || isArabicText(text);
-    final s = _inkStats(bgra, w, h, line.box);
-    final box = Rect.fromLTRB(line.box.left * pxToPt, line.box.top * pxToPt, line.box.right * pxToPt, line.box.bottom * pxToPt);
     final letters = text.runes.map(String.fromCharCode).where((c) => c.toLowerCase() != c.toUpperCase()).toList();
     final lower = letters.where((c) => c == c.toLowerCase()).length;
+    final s = _inkStats(bgra, w, h, line.box, caps: !rtl && letters.isNotEmpty && lower * 2 < letters.length);
+    final box = Rect.fromLTRB(line.box.left * pxToPt, line.box.top * pxToPt, line.box.right * pxToPt, line.box.bottom * pxToPt);
     var size = rtl ? box.height / arabicBoxPerEm : box.height;
     var serif = false, bold = false;
     if (s != null) {
@@ -212,8 +212,10 @@ List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
 
 /// What the pixels of one line box say: [paper] and [ink] colours, the densest band of ink rows ([band] px tall,
 /// bottom row [baseline] + 1 in image px), the median [stem] (horizontal run) and [hStroke] (vertical run) thickness.
+/// [caps]: a line in capitals, whose band is the letters' whole height (round 13: the bars of E / F / T made the
+/// densest rows the top or bottom bars only — "RECETTE DES FINANCES" read as 7.5 pt bold instead of 12 pt regular).
 /// Null when the box holds no contrast.
-({int paper, int ink, double band, double baseline, double stem, double hStroke})? _inkStats(Uint8List bgra, int w, int h, Rect r) {
+({int paper, int ink, double band, double baseline, double stem, double hStroke})? _inkStats(Uint8List bgra, int w, int h, Rect r, {bool caps = false}) {
   final l = r.left.floor().clamp(0, w - 1), t = r.top.floor().clamp(0, h - 1);
   final rr = r.right.ceil().clamp(l + 1, w), b = r.bottom.ceil().clamp(t + 1, h);
   int lum(int o) => (bgra[o + 2] * 299 + bgra[o + 1] * 587 + bgra[o] * 114) ~/ 1000;
@@ -274,6 +276,33 @@ List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
       }
       start = -1;
       gap = 0;
+    }
+  }
+  if (caps) {
+    // Capitals stand on the baseline and reach the cap height: the band runs from the median top to the median bottom
+    // of the inked columns, so a Q's tail or an accent (a few columns) does not stretch it.
+    final tops = <int>[], bottoms = <int>[];
+    for (var x = 0; x < bw; x++) {
+      var top = -1, bottom = -1;
+      for (var y = 0; y < bh; y++) {
+        if (lums[y * bw + x] < thr) {
+          if (top < 0) top = y;
+          bottom = y;
+        }
+      }
+      if (top >= 0) {
+        tops.add(top);
+        bottoms.add(bottom);
+      }
+    }
+    if (tops.length >= 4) {
+      tops.sort();
+      bottoms.sort();
+      final first = tops[tops.length ~/ 2], last = bottoms[bottoms.length ~/ 2];
+      if (last > first) {
+        bestStart = first;
+        bestLen = last - first + 1;
+      }
     }
   }
   // Stroke thickness: horizontal runs through the middle of the band (stems) and vertical runs across it (bars,

@@ -88,7 +88,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
       if (path == null || !mounted) return;
       for (final e in _history.items.whereType<TextObjectEdit>()) {
         final key = e.previewKey;
-        if (e.ocr != null || e.deleted || !e.changed || _textPreviews[e.id]?.key == key || !_previewsRendering.add(key)) continue;
+        if (e.deleted || !e.changed || _textPreviews[e.id]?.key == key || !_previewsRendering.add(key)) continue;
         try {
           final p = await renderTextEditPreview(path, e, password: password);
           if (p != null && mounted && path == _docPath) setState(() => _textPreviews[e.id] = p);

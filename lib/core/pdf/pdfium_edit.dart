@@ -13,6 +13,7 @@ import '../fonts/font_resolver.dart';
 import 'arabic_shape.dart';
 import 'pdf_fonts.dart';
 import 'pdf_ops.dart';
+import 'scan_patch.dart';
 
 export '../fonts/font_resolver.dart' show standardFontFor;
 
@@ -314,14 +315,32 @@ class PdfiumPage {
 
   /// [view] (view points of an upright page) as PDFium draws it, on white, at [scale] pixels per point: BGRA rows top to
   /// bottom. The editor previews an existing-text edit with it (round 12), so the preview is the export's renderer.
-  ({Uint8List bgra, int w, int h}) renderView(Rect view, double scale) {
+  /// By default the page is drawn as a whole-page render at [scale] would draw it (page size and offset on whole
+  /// pixels). [exact]: view points map exactly to pixels, at [scaleY] for the rows if given (round 13: a patch on a scan
+  /// must sit on the scan's own pixels, whose rows are rarely exactly as tall as its columns are wide in points).
+  ({Uint8List bgra, int w, int h}) renderView(Rect view, double scale, {double? scaleY, bool exact = false}) {
     final lib = _e._lib;
-    final w = math.max(1, (view.width * scale).ceil()), h = math.max(1, (view.height * scale).ceil());
+    final sy = scaleY ?? scale;
+    final w = math.max(1, (view.width * scale - 1e-3).ceil()), h = math.max(1, (view.height * sy - 1e-3).ceil());
     final bmp = lib.FPDFBitmap_Create(w, h, 1);
     try {
       lib.FPDFBitmap_FillRect(bmp, 0, 0, w, h, 0xFFFFFFFF);
       // 0x01 = FPDF_ANNOT: annotations drawn, as in the page view.
-      lib.FPDF_RenderPageBitmap(bmp, handle, -(view.left * scale).round(), -(view.top * scale).round(), (width * scale).round(), (height * scale).round(), 0, 0x01);
+      final m = _e._arenaAlloc<pd.FS_MATRIX>(1);
+      m.ref
+        ..a = exact ? scale : (width * scale).round() / width
+        ..b = 0
+        ..c = 0
+        ..d = exact ? sy : (height * sy).round() / height
+        ..e = exact ? -view.left * scale : -(view.left * scale).roundToDouble()
+        ..f = exact ? -view.top * sy : -(view.top * sy).roundToDouble();
+      final clip = _e._arenaAlloc<pd.FS_RECTF>(1);
+      clip.ref
+        ..left = 0
+        ..top = 0
+        ..right = w.toDouble()
+        ..bottom = h.toDouble();
+      lib.FPDF_RenderPageBitmapWithMatrix(bmp, handle, m, clip, 0x01);
       final stride = lib.FPDFBitmap_GetStride(bmp);
       final src = lib.FPDFBitmap_GetBuffer(bmp).cast<ffi.Uint8>().asTypedList(stride * h);
       final out = Uint8List(w * h * 4);
@@ -1215,23 +1234,148 @@ class PdfiumPage {
     );
   }
 
-  /// Applies an edit of a recognised (OCR) line (SPEC 15/19). The scan image is never touched: the [line]'s box is
-  /// covered with a patch of the paper colour sampled around it, then — unless [delete] — [text] (the line's own words
-  /// when null: a move or restyle) is written in the line's estimated style at its place shifted by [delta], anchored
-  /// the way the line was aligned. Words of an invisible OCR text layer (a Searchable PDF) under the line are removed so
-  /// search finds the new words, not the old ones. Nothing happens when nothing changed. Returns the write outcome
-  /// ([TextEdit.failed] when nothing was written; the patch is drawn anyway).
+  /// Applies an edit of a recognised (OCR) line on a scanned page (SPEC 15/19; round 13: the scan stays the picture).
+  /// The region around the line and its new place is rendered at 300 dpi; only the line's own letters are taken out
+  /// (borders, rules and underlines crossing it stay, [inkAlpha]) and the paper is grown back over them with its grain
+  /// ([inpaint]). A move (no new [text], no [overrides]) puts the ORIGINAL letter pixels back at the place shifted by
+  /// [delta] — same face, size, colour and grain by construction. An edit or restyle typesets the new words on a
+  /// scratch page in the line's estimated style (serif / sans, weight, size from the x-height, the scan's width per
+  /// em; anchored as the line was aligned) and draws them in the sampled ink, blurred to the scan's softness. The result
+  /// replaces the region as one image patch over the scan. Words of an invisible OCR layer under the line are removed
+  /// and the line's (new) words are written there invisibly at their new place, so search finds what is shown. Nothing
+  /// happens when nothing changed. Returns the outcome with the new words' page bounds ([TextEdit.failed]: page
+  /// untouched). Rotated pages keep the flat paper patch + typeset words ([_applyRecognizedFlat]).
   TextEdit applyRecognized(RecognizedLine line, {String? text, Offset delta = Offset.zero, bool delete = false, TextFit fit = TextFit.fit, TextOverrides? overrides}) {
     final ov = overrides ?? const TextOverrides();
     if (text == null && delta == Offset.zero && !delete && ov.isEmpty) return TextEdit.failed;
-    final lib = _e._lib;
     final stale = [
       for (final o in textObjects())
         if (o.style.renderMode == 3 && line.box.contains(rectToView(o.bounds).center)) o.index,
     ];
-    for (final i in stale.reversed) {
-      removeObject(i);
+    if (rotation != 0) {
+      for (final i in stale.reversed) {
+        removeObject(i);
+      }
+      return _applyRecognizedFlat(line, text: text, delta: delta, delete: delete, fit: fit, ov: ov);
     }
+    final lib = _e._lib;
+    // The scan under the line: the patch is made on its own pixel grid (at most ~400 dpi) and drawn 1:1 over it — no
+    // resampling, no seam at its edge, and a moved letter is the same pixels (the move is snapped to whole pixels).
+    final g = _scanUnder(line.box);
+    final step = g == null ? 1 : math.max(1, (g.kx * 72 / 400).ceil());
+    final scale = g == null ? 300 / 72 : g.kx / step, sy = g == null ? scale : g.ky / step;
+    if (g != null) delta = Offset((delta.dx * scale).round() / scale, (delta.dy * sy).round() / sy);
+    final l = line.shifted(delta);
+    final words = text ?? line.text;
+    final retype = !delete && ((text != null && text != line.text) || !ov.isEmpty);
+    var target = l.box; // where the words are shown afterwards (view points)
+    var resolution = const FontResolution(FontMatch.exact, FontNotice.none, requested: '', familyUsed: '', psName: '', reason: 'the scanned letters themselves, moved');
+    var lineCount = 1;
+    pd.FPDF_PAGE? scratch;
+    final scratchIndex = lib.FPDF_GetPageCount(_e.doc);
+    try {
+      if (retype) {
+        // The new words, typeset alone on a scratch page with this page's box, in black: their coverage is what is drawn.
+        final sp = lib.FPDFPage_New(_e.doc, scratchIndex, width, height);
+        scratch = sp;
+        lib.FPDFPage_SetMediaBox(sp, origin.dx, origin.dy, origin.dx + width, origin.dy + height);
+        final page = PdfiumPage._(_e, sp, width, height, 0, origin);
+        final st = _recognizedStyle(line);
+        final k = ov.size == null || line.size <= 0 ? 1.0 : ov.size! / line.size;
+        final hs = _recognizedScale(line, st);
+        final r = _recognizedFace(st, words, bold: ov.bold ?? line.bold, italic: ov.italic ?? false);
+        if (r == null) return TextEdit.failed;
+        final face = r.$1;
+        final lines = fit == TextFit.wrap ? _wrap(face, st, words, l.box.width / (hs * k)) : [words];
+        var f = 1.0;
+        if (fit == TextFit.fit) {
+          final w = r.$2 * hs * k;
+          if (w > l.box.width + .5) f = math.max(.85, l.box.width / w);
+        }
+        final made = <pd.FPDF_PAGEOBJECT>[];
+        for (final (n, s) in lines.indexed) {
+          final w = _advance(face, st, s) * hs * k * f;
+          final x = switch (l.align) {
+            LineAlign.left => l.box.left,
+            LineAlign.center => l.box.center.dx - w / 2,
+            LineAlign.right => l.box.right - w,
+          };
+          final o = page._textObj(face, st, s, Affine(hs * k * f, 0, 0, -k * f, x, l.baseline + n * line.size * k * 1.2).then(viewToPage), 0xFF000000, null);
+          lib.FPDFPage_InsertObject(sp, o);
+          made.add(o);
+        }
+        if (!page._verify(made, lines.join(), shaped: face.shape)) return TextEdit.failed;
+        target = rectToView(made.map(_e._bounds).reduce((a, b) => a.expandToInclude(b)));
+        resolution = face.resolution;
+        lineCount = lines.length;
+      }
+      // The region: the old box, the new place, and half an em around (borders are told from letters by what carries on).
+      final em = line.size;
+      var region = Rect.fromLTRB(0, 0, width, height).intersect((delete ? line.box : line.box.expandToInclude(target)).inflate(math.max(4, em * .6)));
+      if (g != null) {
+        double snap(double v, double o, double k, bool up) {
+          final t = (v - o) * k;
+          return o + (up ? (t - 1e-6).ceil() : (t + 1e-6).floor()) / k;
+        }
+        region = Rect.fromLTRB(snap(region.left, g.box.left, scale, false), snap(region.top, g.box.top, sy, false), snap(region.right, g.box.left, scale, true), snap(region.bottom, g.box.top, sy, true)).intersect(g.box);
+      }
+      if (region.isEmpty) return TextEdit.failed;
+      final px = renderView(region, scale, scaleY: sy, exact: true);
+      Rect toPx(Rect r) => Rect.fromLTRB((r.left - region.left) * scale, (r.top - region.top) * sy, (r.right - region.left) * scale, (r.bottom - region.top) * sy);
+      final alpha = inkAlpha(px.bgra, px.w, px.h, toPx(line.box), ink: line.argb, paper: line.paper, em: em * scale, hRun: line.rtl ? 6 : 2.2);
+      final before = Uint8List.fromList(px.bgra);
+      inpaint(px.bgra, px.w, px.h, alpha, paper: line.paper);
+      if (retype) {
+        final t = _renderOther(scratch!, region, scale, sy);
+        final cover = matchSoftness(alphaOfRender(t.bgra, t.w, t.h), t.w, t.h, softness(alpha));
+        paintGlyphs(px.bgra, px.w, px.h, cover, (ov.argb ?? line.argb) | 0xFF000000);
+      } else if (!delete) {
+        paintGlyphs(px.bgra, px.w, px.h, alpha, line.argb | 0xFF000000, src: before, dx: (delta.dx * scale).round(), dy: (delta.dy * sy).round());
+      }
+      for (final i in stale.reversed) {
+        removeObject(i);
+      }
+      final pr = rectFromView(region);
+      _insertImage(px.bgra, px.w, px.h, Affine(pr.width, 0, 0, pr.height, pr.left, pr.top));
+      if (delete) return TextEdit.failed;
+      addInvisibleText(words, rectFromView(target), arabic: line.rtl);
+      dirty = true;
+      return TextEdit(true, resolution, rectFromView(target), lines: lineCount);
+    } finally {
+      if (scratch != null) {
+        lib.FPDF_ClosePage(scratch);
+        lib.FPDFPage_Delete(_e.doc, scratchIndex);
+      }
+    }
+  }
+
+  /// The scan under [box]: the largest upright picture covering it, with its box (view points) and pixels per point
+  /// across ([kx]) and down ([ky]); null when there is none.
+  ({Rect box, double kx, double ky})? _scanUnder(Rect box) {
+    final lib = _e._lib;
+    ({Rect box, double kx, double ky})? best;
+    final px = _e._arenaAlloc<ffi.UnsignedInt>(2);
+    for (var i = 0; i < lib.FPDFPage_CountObjects(handle); i++) {
+      final obj = lib.FPDFPage_GetObject(handle, i);
+      if (lib.FPDFPageObj_GetType(obj) != pd.FPDF_PAGEOBJ_IMAGE) continue;
+      final m = _e._matrix(obj);
+      if (m.b.abs() > 1e-3 || m.c.abs() > 1e-3 || m.a <= 0 || m.d <= 0) continue;
+      final v = rectToView(_e._bounds(obj));
+      if (!v.inflate(.5).contains(box.topLeft) || !v.inflate(.5).contains(box.bottomRight)) continue;
+      if (lib.FPDFImageObj_GetImagePixelSize(obj, px, px + 1) == 0 || px[0] < 2 || px[1] < 2) continue;
+      if (best == null || v.width * v.height > best.box.width * best.box.height) best = (box: v, kx: px[0] / m.a, ky: px[1] / m.d);
+    }
+    return best;
+  }
+
+  /// [renderView] of another page of this document with this page's geometry (the scratch page of [applyRecognized]).
+  ({Uint8List bgra, int w, int h}) _renderOther(pd.FPDF_PAGE page, Rect view, double scale, double scaleY) =>
+      PdfiumPage._(_e, page, width, height, 0, origin).renderView(view, scale, scaleY: scaleY, exact: true);
+
+  /// [applyRecognized] before round 13, kept for rotated pages: the line's box covered with the sampled paper colour,
+  /// then — unless [delete] — the words typeset in the line's estimated style at the shifted place.
+  TextEdit _applyRecognizedFlat(RecognizedLine line, {String? text, Offset delta = Offset.zero, bool delete = false, TextFit fit = TextFit.fit, required TextOverrides ov}) {
+    final lib = _e._lib;
     // A hair wider than the box: OCR boxes hug the glyphs, and the anti-aliased edge of the ink lies just outside.
     final pad = math.min(1.5, line.size * .08);
     addRect(rectFromView(line.box.inflate(pad)), line.paper | 0xFF000000);

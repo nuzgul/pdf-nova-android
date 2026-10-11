@@ -107,7 +107,7 @@ void main() {
     await settle(t);
   });
 
-  testWidgets('recognise → lines outlined in place → edit one in the inspector → saved as patch + text; the file is untouched until Save', (t) async {
+  testWidgets('recognise → lines outlined in place → edit one in the inspector → saved into the scan with a search layer; the file is untouched until Save', (t) async {
     final (:path, :fake, :canvas) = await open(t, scan1);
     final before = File(path).readAsBytesSync();
     await t.tap(find.byKey(const Key('ocrEditStart')));
@@ -151,7 +151,7 @@ void main() {
     expect([edit.index, edit.text, edit.ocr?.text], [-2, 'The payment is due within sixty days.', 'The payment is due within thirty days.']);
     expect(File(path).readAsBytesSync(), before, reason: 'nothing written before Save');
 
-    // What Save writes: only the edited line as text, over the scan.
+    // What Save writes: the scan, one patch over the edited line, and that line's words as (invisible) search text.
     final after = (await t.runAsync(() async {
       final out = '${Directory.systemTemp.path}/ocr_edit_${DateTime.now().microsecondsSinceEpoch}.pdf';
       File(out).writeAsBytesSync(await applyEdits(path, canvas().history.items));
@@ -163,7 +163,9 @@ void main() {
     }))!;
     expect(after.$1.single.text.trim(), 'The payment is due within sixty days.');
     expect(after.$1.single.viewRect.left, closeTo(lines[1].viewRect.left, 1));
-    expect(after.$2, hasLength(1), reason: 'the scan image is still there');
+    expect(after.$1.single.style.source?.renderMode, 3);
+    expect(after.$2.where((r) => r.width > 590), hasLength(1), reason: 'the scan image is still there');
+    expect(after.$2, hasLength(2), reason: 'plus one patch for the edited line');
 
     // Undo brings the document back to its original state (nothing to save).
     await t.tap(find.byTooltip('Undo'));
