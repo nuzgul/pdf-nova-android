@@ -587,32 +587,34 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                             Row(
                               children: [
                                 _GlassCircle(icon: Icons.close_rounded, tooltip: l.commonClose, onTap: () => Navigator.of(context).maybePop()),
-                                const Spacer(),
-                                _GlassPill(
-                                  icon: switch (_flash) {
-                                    FlashMode.auto => Icons.flash_auto_rounded,
-                                    FlashMode.torch => Icons.flash_on_rounded,
-                                    _ => Icons.flash_off_rounded,
-                                  },
-                                  label: switch (_flash) {
-                                    FlashMode.auto => l.scanFlashAuto,
-                                    FlashMode.torch => l.scanFlashOn,
-                                    _ => l.scanFlashOff,
-                                  },
-                                  onTap: _cycleFlash,
-                                ),
                                 const SizedBox(width: 8),
-                                _GlassPill(label: l.scanAutoScan, dot: true, active: _auto, onTap: () => setState(() => _auto = !_auto)),
-                                if (_auto && (_mode == ScanMode.batch || _mode == ScanMode.duplex)) ...[
-                                  const SizedBox(width: 8),
-                                  _GlassPill(icon: Icons.speed_rounded, label: [l.scanSpeedCareful, l.scanSpeedBalanced, l.scanSpeedFast][_speed], onTap: _cycleSpeed),
-                                ],
-                                const Spacer(),
-                                if (AppConfig.qaDiagnostics) ...[
-                                  _GlassCircle(icon: Icons.document_scanner_outlined, tooltip: 'QA: scan with Google', onTap: _scanWithGoogle),
-                                  const SizedBox(width: 8),
-                                ],
-                                _GlassCircle(icon: Icons.grid_on_rounded, tooltip: l.scanGrid, active: _grid, onTap: () => setState(() => _grid = !_grid)),
+                                // One row that scrolls sideways when the controls don't fit (long labels, narrow phones,
+                                // the QA button): every control stays reachable, the edge fades + arrows show there is more.
+                                Expanded(
+                                  key: const ValueKey('scan-top-controls'),
+                                  child: PdfNovaHScroll(
+                                    children: [
+                                      _GlassPill(
+                                        icon: switch (_flash) {
+                                          FlashMode.auto => Icons.flash_auto_rounded,
+                                          FlashMode.torch => Icons.flash_on_rounded,
+                                          _ => Icons.flash_off_rounded,
+                                        },
+                                        label: switch (_flash) {
+                                          FlashMode.auto => l.scanFlashAuto,
+                                          FlashMode.torch => l.scanFlashOn,
+                                          _ => l.scanFlashOff,
+                                        },
+                                        onTap: _cycleFlash,
+                                      ),
+                                      _GlassPill(label: l.scanAutoScan, dot: true, active: _auto, onTap: () => setState(() => _auto = !_auto)),
+                                      if (_auto && (_mode == ScanMode.batch || _mode == ScanMode.duplex))
+                                        _GlassPill(icon: Icons.speed_rounded, label: [l.scanSpeedCareful, l.scanSpeedBalanced, l.scanSpeedFast][_speed], onTap: _cycleSpeed),
+                                      if (AppConfig.qaDiagnostics) _GlassCircle(icon: Icons.document_scanner_outlined, tooltip: 'QA: scan with Google', onTap: _scanWithGoogle),
+                                      _GlassCircle(icon: Icons.grid_on_rounded, tooltip: l.scanGrid, active: _grid, onTap: () => setState(() => _grid = !_grid)),
+                                    ],
+                                  ),
+                                ),
                               ],
                             ),
                             const SizedBox(height: PSpace.md),
