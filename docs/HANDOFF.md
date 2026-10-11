@@ -70,10 +70,12 @@ granted on the SDK callback) → `dist/PDF-NOVA-1.0.0-qa-free-testads-arm64.apk`
   light/dark by theme (About, onboarding, app lock). Launcher icon = mark on white. Old tile logo, splash.png and the
   animated logo+name intro (PdfNovaIntro/PdfNovaWordmark) are deleted.
 - Intro: `PdfNovaVideoIntro` (brand_mark.dart) plays `assets/intro/intro_{light,dark}.mp4` once per cold start over the first
-  screen. Assets are the owner's videos cut to 3.5 s, audio track removed, H.264 Main 720x1280 CRF 20 (SSIM 0.999,
-  ~275 KB each); volume 0 + mixWithOthers (never takes audio focus). Letterboxed on the videos' edge colour
-  (#F0F0F0 / #151C1E) = native splash colour; Android 12+ splash icon is transparent. Ends on video completion
-  (backstop 3.5 s + 0.5 s), 280 ms crossfade; if the player is not ready in 3 s or errors, it fades straight into the app.
+  screen. Assets (2026-10-11, the owner's NEW 4 s videos: light = "intro_1080p", dark = "intro_reveal") are cut to
+  00:01.00–00:03.75 (2.75 s, round 9 limit; ends on the finished logo, the dark reveal completes at ~3.25 s), audio
+  track removed, H.264 Main 720x1280 CRF 22 (SSIM 0.995, ~0.55 MB each); volume 0 + mixWithOthers (never takes audio
+  focus). Letterboxed on the videos' edge colour (#DEE0E6 / #01040D, midpoint of first/last frame edges) = native
+  splash colour; Android 12+ splash icon is transparent. Ends on video completion (backstop 2.75 s), 280 ms
+  crossfade; if the player is not ready in 2.75 s or errors, it fades straight into the app.
 - Android 12+ splash follows the in-app theme via `UiModeManager.setApplicationNightMode` (MainActivity "splashNightMode",
   set from app.dart whenever the theme setting changes). Below Android 12 the native splash follows the system theme.
 - Tested on emulator Paperly_API35 (x86_64): light, dark, system, app-Light over system-dark, cold + hot relaunch.
@@ -164,9 +166,17 @@ OPEN (see progress_scan.md "2026-10-10" + "Next"):
 - Tuning session 2 DONE 2026-10-11 (befe572, ddc850d): light_desk_preview benchmark PASSES again (refinement curve
   pass undo); owner notebook capture 20.7 → 3.3 %. Failing scanner tests 20 → 18. The rest (object cases, notebook
   live) needs nested-outline reasoning or better generation — 5 more attempts measured and reverted (progress_scan.md
-  "tuning session 2"). OPEN QUESTION to the owner: keep hand-tuning, or Google ML Kit Document Scanner (on-device,
-  its own capture UI). fps-budget test (edge_detect_robust) is flaky at its 100 ms edge on this host (session-start
+  "tuning session 2"). fps-budget test (edge_detect_robust) is flaky at its 100 ms edge on this host (session-start
   code also 109–117 ms on 2026-10-11).
+- GOOGLE vs OURS side-by-side (owner chose to test ML Kit, 2026-10-11; 6530f6a): QA/debug builds show a
+  document-scanner icon in the scanner's top bar ("QA: scan with Google") → Google's ML Kit Document Scanner (base mode:
+  its capture + edge detection + corner screens, no Google filters, ≤ 20 pages) → pages join our session WITHOUT our
+  detection → our review / AUTO-Object processing. Owner scans the same items with both (the 10 real-photo objects
+  + real paper pages) and decides: switch / mix (Google capture, ours as fallback for phones without Play services) /
+  keep ours. Not tested on a device yet (no phone on USB 2026-10-11; needs Google Play services). If not adopted:
+  remove google_mlkit_document_scanner + the button (prod builds carry the ~300 KB module unused meanwhile).
+  If adopted for production: Data safety review (ML Kit may send usage metrics to Google), fallback when the module is
+  missing ("Failed to start document scanner").
 - No device connected 2026-10-10: phone QA + emulator export checks of the new scanner UI not done; QA APK pending.
 On "proceed": check usage (stop at 75 % weekly); with the phone on USB: build the QA APK (command above), phone QA of
 scanner (dashed candidate, AUTO/Object, diagnostics) and Edit Text; then the 13-point report (OWNER_REQUEST "FINAL REPORT").
