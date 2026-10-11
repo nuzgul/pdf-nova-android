@@ -93,7 +93,7 @@ class _AccountAuthScreenState extends ConsumerState<AccountAuthScreen> {
     final auth = ref.read(authServiceProvider.notifier);
     final busy = state is AuthSigningIn;
     final c = context.pc;
-    // Always the three providers (owner #20): a flow this build can't run (no ids / provider off / no Facebook SDK) says
+    // Always the three providers (owner #20): a flow this build can't run (no ids / provider off) says
     // "Configuration required" on tap, never a fake success. Yahoo = e-mail + password, no Yahoo button.
     Widget provider(String id, String label, BrandMark mark, Future<AuthErrorKind?> Function()? flow) => _SocialButton(
       key: Key('account-$id'),
@@ -103,7 +103,7 @@ class _AccountAuthScreenState extends ConsumerState<AccountAuthScreen> {
     );
     final social = [
       provider('google', l.accountContinueGoogle, BrandMark.google, auth.googleAvailable ? auth.signInWithGoogle : null),
-      provider('facebook', l.accountContinueFacebook, BrandMark.facebook, null),
+      provider('facebook', l.accountContinueFacebook, BrandMark.facebook, auth.facebookAvailable ? auth.signInWithFacebook : null),
       provider('microsoft', l.accountContinueMicrosoft, BrandMark.microsoft, auth.microsoftAvailable ? auth.signInWithMicrosoft : null),
     ];
     // Providers first, then OR, then e-mail behind its own "Continue with Email" (no provider mark beside the form).

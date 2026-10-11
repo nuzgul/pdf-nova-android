@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart' hide GoogleIdentity;
 import 'package:http/http.dart' as http;
@@ -24,7 +25,7 @@ class AccountUser {
   final String? displayName;
   final bool emailVerified;
 
-  /// Firebase provider ids: "password", "google.com", "microsoft.com", "apple.com".
+  /// Firebase provider ids: "password", "google.com", "facebook.com", "microsoft.com", "apple.com".
   final List<String> providers;
 
   bool get hasPassword => providers.contains('password');
@@ -114,10 +115,15 @@ class AuthService extends Notifier<AuthState> with WidgetsBindingObserver {
   FirebaseAuth get firebaseAuth => FirebaseAuth.instance;
   FirebaseAuth get _auth => firebaseAuth;
 
+  /// The Facebook Android SDK login (tests pass a fake). Firebase refuses `facebook.com` in its own browser flow on
+  /// Android (Facebook TOS), so the SDK gets the access token and Firebase signs in with it.
+  @visibleForTesting
+  FacebookAuth get facebookAuth => FacebookAuth.instance;
+
   /// Whether a provider's flow can run in this build; the buttons are always shown, an unavailable one says
-  /// "Configuration required". Facebook has no flow on Android without the Facebook Android SDK (Firebase refuses
-  /// `facebook.com` in its browser flow there), see docs/round9/OWNER_CLOUD_AUTH.md.
+  /// "Configuration required" (docs/round9/OWNER_CLOUD_AUTH.md).
   bool get googleAvailable => FirebaseSetup.ready && GoogleIdentity.configured;
+  bool get facebookAvailable => FirebaseSetup.ready && FirebaseSetup.facebookConfigured;
   bool get microsoftAvailable => FirebaseSetup.ready && FirebaseSetup.microsoftSignIn;
 
   @override
@@ -273,6 +279,18 @@ class AuthService extends Notifier<AuthState> with WidgetsBindingObserver {
   /// secret lives only in the Firebase console.
   Future<AuthErrorKind?> signInWithMicrosoft() => _signIn(() => _auth.signInWithProvider(_microsoft()));
 
+  /// Facebook through the Facebook Android SDK (public_profile + email only), then Firebase with that access token;
+  /// the Meta App secret lives only in the Firebase console.
+  Future<AuthErrorKind?> signInWithFacebook() => _signIn(() async => _auth.signInWithCredential(FacebookAuthProvider.credential(await _facebookToken())));
+
+  Future<String> _facebookToken() async {
+    final r = await facebookAuth.login(permissions: const ['public_profile', 'email']);
+    final token = r.accessToken?.tokenString;
+    if (r.status == LoginStatus.success && token != null) return token;
+    // Closed / backed out of Facebook: the same "Sign-in cancelled." as Google and Microsoft, nothing signed in.
+    throw FirebaseAuthException(code: r.status == LoginStatus.cancelled ? 'cancelled' : 'facebook-login-failed', message: r.message);
+  }
+
   ({AuthCredential credential, String email})? _pendingLink;
 
   /// The sign-in that just succeeded proved ownership of the account the pending credential collided with: link it,
@@ -307,6 +325,8 @@ class AuthService extends Notifier<AuthState> with WidgetsBindingObserver {
       await u.reauthenticateWithCredential(EmailAuthProvider.credential(email: u.email!, password: password));
     } else if (providers.contains('google.com')) {
       await u.reauthenticateWithCredential(GoogleAuthProvider.credential(idToken: await _googleIdToken()));
+    } else if (providers.contains('facebook.com')) {
+      await u.reauthenticateWithCredential(FacebookAuthProvider.credential(await _facebookToken()));
     } else if (providers.contains('microsoft.com')) {
       await u.reauthenticateWithProvider(_microsoft());
     } else {
@@ -325,6 +345,11 @@ class AuthService extends Notifier<AuthState> with WidgetsBindingObserver {
     if (user?.providers.contains('google.com') ?? false) {
       try {
         await GoogleSignIn.instance.signOut();
+      } catch (_) {}
+    }
+    if (user?.providers.contains('facebook.com') ?? false) {
+      try {
+        await facebookAuth.logOut();
       } catch (_) {}
     }
     await _auth.signOut();

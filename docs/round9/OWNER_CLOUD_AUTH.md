@@ -42,22 +42,37 @@ verification on the owner Google account. Not yet tested with a real Google acco
    "Configuration required". Renew the secret in Firebase before it expires.
 Work/school accounts may need publisher verification or their admin's consent; personal accounts don't.
 
-## 3. Facebook sign-in — needs your decision first
-Firebase's browser flow refuses Facebook on Android (the Firebase Android SDK requires the **Facebook Android SDK**,
-per Facebook's terms), so the round 7 code could never work and was removed; the button says "Configuration required".
-A real button needs: (a) your OK to add the Facebook SDK (`flutter_facebook_auth` plugin → Meta's SDK inside the APK;
-Play Data safety + privacy policy must mention it; I would switch off its automatic app events and advertiser-id
-collection), and (b) a Meta app:
-1. https://developers.facebook.com → My Apps → **Create app** → use case *Authenticate and request data from users with
-   Facebook Login* → name `PDF NOVA`.
-2. App settings → Basic: Privacy Policy URL `https://pdf-nova.com/privacy`, Terms `https://pdf-nova.com/terms`, User data
-   deletion instructions URL, category, icon. **Add platform → Android**: package `com.pdfnova.app`, class
-   `com.pdfnova.app.MainActivity`, Key hashes `12tsfJp3M5hIefFW6V5vuxfCPWs=` and `Rh9GJYHqIZHh1U7b79xqW1jAdbw=`
-   (the QA app uses the same signing keys) + the Play app-signing hash later.
-3. Facebook Login → Settings → Valid OAuth Redirect URIs: `https://pdf-nova-2e8ae.firebaseapp.com/__/auth/handler`.
-4. Permissions: `public_profile`, `email` (standard access, no review). Switch the app to **Live**.
-5. Firebase → Authentication → Sign-in method → **Facebook**: enable, paste **App ID + App secret** yourself.
-6. → build: **App ID** and **Client token** (App settings → Advanced → Security; public, meant for the APK).
+## 3. Facebook sign-in ("Continue with Facebook", Facebook Android SDK → Firebase)
+App side (done, round 9, owner OK): Firebase's browser flow refuses Facebook on Android (Facebook's terms require the
+**Facebook Android SDK**), so the app logs in with the SDK (`flutter_facebook_auth` 7.2.0 → `facebook-login` 18.1.3,
+vendored with a start-up patch, `third_party/flutter_facebook_auth/PATCHES.md`), asks only `public_profile` + `email`,
+and signs in to Firebase with the Facebook access token. The SDK starts only when the user taps Continue with Facebook
+(or signs out of a Facebook account): no init at app start, automatic app events, advertiser-id collection and
+auto-init off. Without the two build ids below the button says "Configuration required".
+1. https://developers.facebook.com → My Apps → **Create app** → app type **Consumer** (newer console: use case
+   *Authenticate and request data from users with Facebook Login*) → name `PDF NOVA`, your contact e-mail.
+2. Add the **Facebook Login** product (Facebook Login for Android; skip the quick-start code steps, the app has them).
+3. App settings → Basic: Privacy Policy URL `https://pdf-nova.com/privacy`, Terms `https://pdf-nova.com/terms`,
+   **User data deletion**: instructions URL (a page saying: in the app, Account → Security → Delete account; or e-mail
+   support), category, icon. **Add platform → Android**: package names `com.pdfnova.app` **and** `com.pdfnova.app.qa`
+   (if the console accepts only one, enter `com.pdfnova.app` and tell me: the QA app may then be refused by Meta),
+   class name `com.pdfnova.app.MainActivity` for both,
+   Key hashes `12tsfJp3M5hIefFW6V5vuxfCPWs=` (upload key: release + QA) and `Rh9GJYHqIZHh1U7b79xqW1jAdbw=` (debug),
+   + the Play app-signing key hash at Play launch (see above). Single Sign On: off.
+4. App Review → Permissions and features: `public_profile` and `email` only (standard access, no review). Nothing else.
+5. Firebase console → Authentication → Sign-in method → Add new provider → **Facebook** → enable → paste the **App ID**
+   and the **App secret** (Meta: App settings → Basic → App secret → Show) **yourself** → copy the **OAuth redirect URI**
+   Firebase shows (`https://pdf-nova-2e8ae.firebaseapp.com/__/auth/handler`) → Save.
+6. Meta: Facebook Login → Settings → **Valid OAuth Redirect URIs**: paste that URI → Save.
+7. Switch the app to **Live** (top bar: App Mode Development → Live; needs the privacy policy + deletion URL above).
+   In Development mode only people with a role on the app (admins, developers, testers) can log in.
+8. → build (public, meant for the APK, never the App secret): **App ID** → `PDFNOVA_FACEBOOK_APP_ID`, **Client token**
+   (App settings → Advanced → Security → Client token) → `PDFNOVA_FACEBOOK_CLIENT_TOKEN`. I put both in
+   `config/firebase_qa.json` / `config/firebase_prod.json`; the Gradle build writes them into the manifest
+   (`facebook_app_id` / `facebook_client_token` strings), Dart reads the same defines to enable the button.
+Play Data safety and the privacy policy must mention Facebook Login (docs/PRIVACY.md, docs/PLAY_STORE_READINESS.md).
+An e-mail already used with another method (e.g. Google) asks the user to sign in with that one first; the Facebook
+credential is then linked to the same account (Firebase "one account per e-mail", the default).
 
 ## 4. Dropbox (connect, browse, import, save back)
 1. https://www.dropbox.com/developers/apps → **Create app** → **Scoped access** → **Full Dropbox** (the browser lists your
@@ -92,7 +107,8 @@ upload sessions above 4 MB. Microsoft has no per-app revoke for public clients: 
 remove the consent at https://account.live.com/consent/Manage (personal) or https://myapps.microsoft.com (work).
 
 ## Build defines (all public; never a secret)
-`PDFNOVA_GOOGLE_SERVER_CLIENT_ID` (present) · `PDFNOVA_MICROSOFT_SIGNIN=true` (after §2) · `PDFNOVA_DROPBOX_APP_KEY`
+`PDFNOVA_GOOGLE_SERVER_CLIENT_ID` (present) · `PDFNOVA_MICROSOFT_SIGNIN=true` (after §2) ·
+`PDFNOVA_FACEBOOK_APP_ID` + `PDFNOVA_FACEBOOK_CLIENT_TOKEN` (after §3) · `PDFNOVA_DROPBOX_APP_KEY`
 (§4) · `PDFNOVA_MS_CLIENT_ID` (§5) · optional `PDFNOVA_GOOGLE_DRIVE_SCOPE=file` (Google Drive, see docs/CLOUD_STORAGE.md).
 Signing in or connecting a drive never turns Cloud Processing on.
 

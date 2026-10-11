@@ -55,6 +55,8 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   video_player: ^2.14.1
   google_mlkit_document_scanner: ^0.6.1
+  # Continue with Facebook: the Facebook Android SDK login (Firebase refuses facebook.com in its browser flow on Android).
+  flutter_facebook_auth: ^7.2.0
 
 
 # Vendored CameraX implementation (third_party/camera_android_camerax/PATCHES.md): ResolutionPreset.max no longer
@@ -62,6 +64,10 @@ dependencies:
 dependency_overrides:
   camera_android_camerax:
     path: third_party/camera_android_camerax
+  # Vendored flutter_facebook_auth (third_party/flutter_facebook_auth/PATCHES.md): the Facebook SDK starts on the first
+  # Facebook call instead of at every app start; Android / iOS only (no desktop package pinning flutter_secure_storage 10).
+  flutter_facebook_auth:
+    path: third_party/flutter_facebook_auth
 
 dev_dependencies:
   flutter_test:

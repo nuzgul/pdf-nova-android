@@ -34,6 +34,8 @@ class FakeAuth extends AuthService {
   @override
   bool get googleAvailable => false;
   @override
+  bool get facebookAvailable => false;
+  @override
   bool get microsoftAvailable => false;
 
   /// Provider flows that actually ran (a button of an unconfigured provider must not start one).
@@ -41,6 +43,12 @@ class FakeAuth extends AuthService {
   @override
   Future<AuthErrorKind?> signInWithGoogle() async {
     flows.add('google');
+    return AuthErrorKind.cancelled;
+  }
+
+  @override
+  Future<AuthErrorKind?> signInWithFacebook() async {
+    flows.add('facebook');
     return AuthErrorKind.cancelled;
   }
 
@@ -67,11 +75,13 @@ class FakeAuth extends AuthService {
   }
 }
 
-/// Google and Microsoft configured in this build (Facebook has no flow on Android without its SDK).
+/// Google, Facebook and Microsoft configured in this build.
 class SocialAuth extends FakeAuth {
   SocialAuth() : super(const AuthSignedOut());
   @override
   bool get googleAvailable => true;
+  @override
+  bool get facebookAvailable => true;
   @override
   bool get microsoftAvailable => true;
 }
@@ -233,12 +243,12 @@ void main() {
       }
       expect(find.textContaining('Yahoo'), findsNothing, reason: 'Yahoo = e-mail + password');
       expect(find.byKey(const Key('account-email')), findsNothing, reason: 'no e-mail form beside the provider buttons');
-      // Configured providers run their real flow (here the fake): Google, Microsoft.
-      await t.tap(find.text('Continue with Google'));
-      await t.pump();
-      await t.tap(find.text('Continue with Microsoft'));
-      await t.pump();
-      expect(auth.flows, ['google', 'microsoft']);
+      // Configured providers run their real flow (here the fake): Google, Facebook, Microsoft.
+      for (final p in ['Google', 'Facebook', 'Microsoft']) {
+        await t.tap(find.text('Continue with $p'));
+        await t.pump();
+      }
+      expect(auth.flows, ['google', 'facebook', 'microsoft']);
       expect(find.text('Sign-in cancelled.'), findsOneWidget);
       await t.tap(find.text('Continue with Email'));
       await t.pump();
@@ -250,7 +260,7 @@ void main() {
   });
 
   testWidgets('sign-in screen: a provider this build cannot use stays visible and says Configuration required', (t) async {
-    final auth = FakeAuth(const AuthSignedOut()); // no Google client id, Microsoft off, no Facebook SDK
+    final auth = FakeAuth(const AuthSignedOut()); // no Google client id, no Facebook app id / client token, Microsoft off
     await pumpScreen(t, const AccountAuthScreen(create: false), overrides: [authServiceProvider.overrideWith(() => auth)]);
     for (final id in ['google', 'facebook', 'microsoft']) {
       await t.tap(find.byKey(Key('account-$id')));

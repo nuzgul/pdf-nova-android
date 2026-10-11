@@ -13,6 +13,11 @@ abstract final class FirebaseSetup {
   /// Set only once Microsoft is enabled in Firebase > Authentication (an Entra app whose secret lives in the Firebase
   /// console, never in the APK). Off = the button says "Configuration required".
   static const microsoftSignIn = bool.fromEnvironment('PDFNOVA_MICROSOFT_SIGNIN');
+  /// Meta app id + client token (public identifiers, also put in the Android manifest by the build; the App SECRET lives
+  /// only in the Firebase console). Either missing = the Facebook button says "Configuration required".
+  static const facebookAppId = String.fromEnvironment('PDFNOVA_FACEBOOK_APP_ID');
+  static const facebookClientToken = String.fromEnvironment('PDFNOVA_FACEBOOK_CLIENT_TOKEN');
+  static bool get facebookConfigured => facebookAppId.isNotEmpty && facebookClientToken.isNotEmpty;
 
   /// host:port of a local Firebase Auth emulator; honoured by debug/profile builds only.
   static const authEmulator = String.fromEnvironment('PDFNOVA_FIREBASE_AUTH_EMULATOR');

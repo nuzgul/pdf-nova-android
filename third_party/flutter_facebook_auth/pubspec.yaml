@@ -1,0 +1,26 @@
+name: flutter_facebook_auth
+description: The easiest way to add facebook login to your flutter app. Feature includes getting user information, profile picture and more. This plugin also supports Web and macOS.
+version: 7.2.0
+homepage: https://github.com/darwin-morocho/flutter-facebook-auth
+publish_to: none # PDF NOVA vendored copy, see PATCHES.md
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.38.0"
+
+# PDF NOVA patch: Android / iOS only. Upstream also depends on flutter_facebook_auth_web and facebook_auth_desktop
+# (default packages for web / macOS); the desktop one pins flutter_secure_storage ^10, which the app can't use.
+dependencies:
+  flutter:
+    sdk: flutter
+
+  flutter_facebook_auth_platform_interface: ^6.1.2
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: app.meedu.flutter_facebook_auth
+        pluginClass: FlutterFacebookAuthPlugin
+      ios:
+        pluginClass: FlutterFacebookAuthPlugin

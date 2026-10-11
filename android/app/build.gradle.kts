@@ -30,6 +30,15 @@ val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
 // both flavors (Google's sample ad units work under any app id). -PadmobAppId=… still overrides it.
 val realAdmobAppId = "ca-app-pub-3889070640803851~9939072292"
 
+// The build's --dart-define values (Flutter hands them to Gradle base64-encoded): the Facebook app id / client token
+// reach the manifest from the same defines the Dart side reads (FirebaseSetup.facebookConfigured), one source of truth.
+val dartDefines: Map<String, String> = (project.findProperty("dart-defines") as String?)
+    ?.split(',')
+    ?.mapNotNull { runCatching { String(java.util.Base64.getDecoder().decode(it)) }.getOrNull() }
+    ?.mapNotNull { d -> d.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] } }
+    ?.toMap() ?: emptyMap()
+val facebookAppId = dartDefines["PDFNOVA_FACEBOOK_APP_ID"].orEmpty()
+
 android {
     namespace = "com.pdfnova.app"
     compileSdk = 37
@@ -50,6 +59,11 @@ android {
         ndk { abiFilters += targetAbis }
         manifestPlaceholders["admobAppId"] =
             (project.findProperty("admobAppId") as String?) ?: realAdmobAppId.ifEmpty { testAdmobAppId }
+        // "fb" + id: an all-digit meta-data value would be read as a number, which the Facebook SDK rejects. Without an
+        // id the login return scheme is a dead one, never plain "fb" (the Facebook app's own links would offer us).
+        manifestPlaceholders["facebookAppId"] = "fb$facebookAppId"
+        manifestPlaceholders["facebookClientToken"] = dartDefines["PDFNOVA_FACEBOOK_CLIENT_TOKEN"].orEmpty()
+        manifestPlaceholders["facebookScheme"] = if (facebookAppId.isEmpty()) "pdfnova-facebook-unset" else "fb$facebookAppId"
     }
 
     // Prebuilt AARs (ML Kit, Tesseract…) still carry armeabi-v7a libs, but Flutter and plugin CMake libs are 64-bit
