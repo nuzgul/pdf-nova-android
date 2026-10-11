@@ -23,6 +23,15 @@ top toolbar → 5–8 background / tint palettes → 9 UI test → 10–12 Faceb
   `PDFNOVA_MICROSOFT_SIGNIN`); needs the owner's Entra app (see report).
 - Test runs: editor + round12 + colours + settings 90/90; account tests 20/20 (incl. email verification on resume).
 
+## UI check on the emulator (x86_64 QA release, 2026-10-11)
+- Scanner top row: 411 dp everything fits; 320 dp (density 540): close pinned, the row scrolls (arrows + fade), the
+  QA Google button and the grid are reached by arrow / swipe and the grid toggles. Every control tappable.
+- Settings → Appearance (320 dp): tint row one line, "PDF NOVA Red" selected; Light theme → "Background · Blush", rose
+  canvas applied, one-line row. Fixed on the way: the chosen swatch is jumped into view inside its row (34623c6).
+- Sign in: Google / Facebook / Microsoft, OR, Continue with Email; Facebook without ids → "Configuration required",
+  no Facebook SDK start / crash at launch (logcat clean).
+- Gradle fix 71e6307 (Base64 import) found by the x86_64 build. QA APK arm64: dist/PDF-NOVA-1.0.0-qa-arm64.apk.
+
 ## Next
-- 9: emulator UI check (x86_64 QA build): scanner row at a narrow width, colour rows, sign-in buttons.
-- QA APK (arm64) for the phone; final report (owner's 11 points); HANDOFF principal update; owner-requests full text.
+- Owner: phone test (Edit Text preview + export, scanner row in French, colours); create the Facebook / Microsoft apps
+  (HANDOFF "What the owner must provide" 1 / 1b), then a build with their ids → first real provider sign-ins.

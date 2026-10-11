@@ -29,7 +29,11 @@ Future<Uint8List> ownerPdf({pw.Font? font}) async {
             pw.Text('Line two of the page'),
             pw.Text('Line three of the page'),
             pw.SizedBox(height: 30),
-            pw.Container(width: 150, height: 120, decoration: pw.BoxDecoration(border: pw.Border.all(color: PdfColors.indigo))),
+            pw.Container(
+              width: 150,
+              height: 120,
+              decoration: pw.BoxDecoration(border: pw.Border.all(color: PdfColors.indigo)),
+            ),
           ],
         ),
       ),
@@ -71,8 +75,10 @@ Future<void> scrollingh(String name, Uint8List pdf) async {
   expect(edited, hasLength(1), reason: '$name: one line carries the new words: ${after.map((x) => '"${x.text}"').toList()}');
   final e = edited.single.style.source!, b = u.style.source!, ref = two.style.source!;
   // ignore: avoid_print
-  print('$name: before ${b.baseFont} ${b.family} ${b.weight} ${b.effectiveSize.toStringAsFixed(2)} | after ${e.baseFont} ${e.family} ${e.weight} '
-      '${e.effectiveSize.toStringAsFixed(2)} | line two ${ref.baseFont} ${ref.family} ${ref.weight} ${ref.effectiveSize.toStringAsFixed(2)} | text "${edited.single.text}"');
+  print(
+    '$name: before ${b.baseFont} ${b.family} ${b.weight} ${b.effectiveSize.toStringAsFixed(2)} | after ${e.baseFont} ${e.family} ${e.weight} '
+    '${e.effectiveSize.toStringAsFixed(2)} | line two ${ref.baseFont} ${ref.family} ${ref.weight} ${ref.effectiveSize.toStringAsFixed(2)} | text "${edited.single.text}"',
+  );
   expect(e.family, ref.family, reason: '$name family (written as ${e.baseFont})');
   expect(e.effectiveSize, closeTo(ref.effectiveSize, .06), reason: '$name size');
   expect(e.weight, ref.weight, reason: '$name weight');

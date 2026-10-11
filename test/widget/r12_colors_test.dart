@@ -46,13 +46,22 @@ void main() {
   });
 
   testWidgets('Settings: background and tint are one scrolling row each; blush selected by default; More colours saves a custom colour', (t) async {
-    final db = await pumpScreen(t, const SettingsScreen(), size: const Size(360, 6000), settings: const AppSettings(onboardingDone: true, themeMode: ThemeMode.light));
+    final db = await pumpScreen(
+      t,
+      const SettingsScreen(),
+      size: const Size(360, 6000),
+      settings: const AppSettings(onboardingDone: true, themeMode: ThemeMode.light),
+    );
     expect(find.text('Background · Blush'), findsOneWidget, reason: 'the new default');
     final rows = find.byType(PdfNovaHScroll);
     for (final name in ['Blush', 'Ice blue', 'Warm ivory', 'Soft beige', 'Sage', 'Light gray', 'Twilight', 'Burgundy', 'Coral', 'Cyan', 'Teal', 'Amber', 'Graphite', 'PDF NOVA Red']) {
       final swatch = find.bySemanticsLabel(name);
       expect(swatch, findsOneWidget, reason: name);
-      expect(find.ancestor(of: swatch, matching: rows), findsOneWidget, reason: '$name sits in a horizontal row');
+      expect(
+        find.ancestor(of: swatch, matching: rows),
+        findsOneWidget,
+        reason: '$name sits in a horizontal row',
+      );
     }
     // One line each: every swatch of a row on the same baseline, 44 dp targets.
     final ice = t.getRect(find.bySemanticsLabel('Ice blue')), blush = t.getRect(find.bySemanticsLabel('Blush'));
