@@ -1,6 +1,6 @@
 # Round 13 — plan and known facts (written 2026-10-11 at the end of the round-12 chat)
 
-Request: `docs/round13/OWNER_REQUEST.md`. Owner's usage stop line: ask (round 12 was 90 %; weekly 76 % at writing).
+Request: `docs/round13/OWNER_REQUEST.md`. Owner's usage stop line: **90 % weekly** (owner, 2026-10-11; 76 % at writing).
 Order (owner): diagnose OCR visual edit → move-only style → style inference → background reconstruction → tables/forms →
 searchable layer update → export/reopen → scanner audit → remove proven-dead code → deps/assets → regression tests.
 
@@ -29,7 +29,8 @@ searchable layer update → export/reopen → scanner audit → remove proven-de
 - The production scanner is **PDF NOVA's own** (lib/features/scanner, lib/core/scanner: edge_detect, page_tracker,
   scan_processing, scan_profile, scan_objects; vendored third_party/camera_android_camerax). Google's ML Kit Document
   Scanner is only a **QA/debug button** added in round 12 (6530f6a) for the owner's side-by-side test; the owner has not
-  decided to switch. Google's pages still go through our review + processing (scan_processing, crop editor, profiles).
+  decided to switch. **Owner decision (2026-10-11): keep ours as the production scanner; remove only code proven
+  unused.** Google's pages still go through our review + processing (scan_processing, crop editor, profiles).
 - So "the old scanner" is not dead code: deleting it removes scanning from production builds. Ask the owner first:
   keep ours (only remove truly dead code) / make Google the production capture with ours as fallback / Google only.
 - Before any deletion: reference search + build + the scanner suites (scanner_benchmark, scanner_planar,

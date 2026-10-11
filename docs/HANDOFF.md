@@ -6,11 +6,11 @@ configuration and test/build status — no micro UI changes. History: `docs/HIST
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
 
 ## ▶ When the owner says "proceed" (any chat)
-1. Check weekly usage (`get_usage`, "Weekly · all models"); stop and save at the owner's cap (90 % for round 12; ask
-   for round 13).
+1. Check weekly usage (`get_usage`, "Weekly · all models"); stop and save at the owner's cap (90 % for round 12 and
+   round 13).
 2. **Round 13 (next): OCR visual editing that keeps the scan's look + scanner legacy audit** — request
    `docs/round13/OWNER_REQUEST.md`, known facts + plan `docs/round13/PLAN.md`. Before deleting any scanner code, read
-   PLAN.md "Scanner audit": our scanner is still the production one (Google is a QA button only) → owner decision.
+   PLAN.md "Scanner audit": owner decided to KEEP our scanner as production; remove only proven-dead code.
 3. Round 12 (`docs/round12/PROGRESS.md`): code done + host-tested; open: emulator / phone UI check of the scanner row,
    colour rows and sign-in buttons; real Facebook / Microsoft sign-in once the owner has created the apps (below).
 3. Scanner decision: the owner tries the Google-vs-ours side-by-side on the QA APK (see Scanner below) and chooses
