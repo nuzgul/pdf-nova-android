@@ -68,8 +68,8 @@ auto-init off. Without the two build ids below the button says "Configuration re
    In Development mode only people with a role on the app (admins, developers, testers) can log in.
 8. → build (public, meant for the APK, never the App secret): **App ID** → `PDFNOVA_FACEBOOK_APP_ID`, **Client token**
    (App settings → Advanced → Security → Client token) → `PDFNOVA_FACEBOOK_CLIENT_TOKEN`. I put both in
-   `config/firebase_qa.json` / `config/firebase_prod.json`; the Gradle build writes them into the manifest
-   (`facebook_app_id` / `facebook_client_token` strings), Dart reads the same defines to enable the button.
+   `config/firebase_qa.json` / `config/firebase_prod.json`; the Gradle build decodes the same dart-defines into the manifest
+   (placeholders `fb<id>` app id, client token, the `fb<id>` login-return scheme), Dart reads them to enable the button.
 Play Data safety and the privacy policy must mention Facebook Login (docs/PRIVACY.md, docs/PLAY_STORE_READINESS.md).
 An e-mail already used with another method (e.g. Google) asks the user to sign in with that one first; the Facebook
 credential is then linked to the same account (Firebase "one account per e-mail", the default).
