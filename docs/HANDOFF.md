@@ -8,9 +8,9 @@ gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/his
 ## ▶ When the owner says "proceed" (any chat)
 1. Check weekly usage (`get_usage`, "Weekly · all models"); stop and save at the owner's cap (90 % for round 12 and
    round 13).
-2. **Round 13 (next): OCR visual editing that keeps the scan's look + scanner legacy audit** — request
-   `docs/round13/OWNER_REQUEST.md`, known facts + plan `docs/round13/PLAN.md`. Before deleting any scanner code, read
-   PLAN.md "Scanner audit": owner decided to KEEP our scanner as production; remove only proven-dead code.
+2. Round 13 is **done** (`docs/round13/PROGRESS.md`): OCR edits on scans keep the scan's look (host-tested on the
+   exported file); scanner audit found no proven-dead code (nothing removed). No APK was built (owner: "don't build
+   the apk"). Open: try an OCR edit on a real scanned form on the phone / emulator with the next QA APK.
 3. Round 12 (`docs/round12/PROGRESS.md`): code done + host-tested; open: emulator / phone UI check of the scanner row,
    colour rows and sign-in buttons; real Facebook / Microsoft sign-in once the owner has created the apps (below).
 3. Scanner decision: the owner tries the Google-vs-ours side-by-side on the QA APK (see Scanner below) and chooses
@@ -58,9 +58,8 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
 - Production: `flutter build apk|appbundle --release --flavor prod --target-platform android-arm64 --split-debug-info=build/symbols
   --dart-define=PDFNOVA_API_BASE_URL=https://pdf-nova-api.paperly-api-worker.workers.dev --dart-define=PDFNOVA_AI_MAX_CHARS=9000
   --dart-define-from-file=config/firebase_prod.json`.
-- Status (2026-10-11, round 12): `flutter analyze` clean; full host suite 1059 passed / 46 skipped / 22 failed → 18 are
-  the strict scanner real-photo / synthetic-object goals (progress_scan.md, not regressions), 2 timing tests pass alone
-  (conversion_ui_stall, round9_editor_tools Sign under load), 2 fixed after the run (android_security, r5_ui).
+- Status (2026-10-11, round 13): `flutter analyze` clean; full host suite 1068 passed / 46 skipped / 18 failed — all 18
+  are the strict scanner real-photo / synthetic-object goals in `scanner_planar_test` (progress_scan.md, not regressions).
   `edge_detect_robust` "fps budget" is flaky at its 100 ms limit on this PC. Last QA APK: 2026-10-11 round 12 (Edit Text
   PDFium preview, scanner row, colours, Facebook wiring), emulator-checked, not yet tried on the phone.
 - Device tests: select what to rerun with `python tool/affected_tests.py --ledger` / `--flows` (`docs/round8/qa/LEDGER.md`);
@@ -96,6 +95,10 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
 - Edit Text: style-preserving edits (export keeps family / size / weight / colour / baseline; font resolver EXACT →
   MATCHED twin → FALLBACK) and, since round 12, a preview that IS the export: PDFium renders the edited line with the
   same code as Save (`renderTextEditPreview`). Font library 40 families / 309 faces (41 fonts from raw.githubusercontent.com).
+  OCR lines on scans (round 13, `scan_patch.dart`): the edit is written INTO the scan on its own pixel grid — a move
+  pastes the scanned letters themselves, an edit draws the new words in the inferred style + sampled ink + scan
+  softness; only the letters are inpainted (borders / rules kept, paper grain restored); invisible search layer
+  follows. Rotated pages keep the old flat paper patch.
 - Appearance: background and tint as compact scrolling swatch rows + "More colours" picker (custom colours persisted);
   default background "Rose poudré" (blush); generated tints keep white text ≥ 4.5:1.
 - Accounts / cloud: Firebase Auth — email, Google, Microsoft (Firebase hosted flow, flag `PDFNOVA_MICROSOFT_SIGNIN`),

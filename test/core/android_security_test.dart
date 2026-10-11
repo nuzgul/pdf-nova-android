@@ -35,7 +35,7 @@ void main() {
 
   test('only the launcher activity (and the Facebook login return) is exported; it opens content:// PDFs only and has its own task', () {
     // tools:node="remove" takes a library's component OUT of the merged manifest (the Facebook SDK's init provider).
-    bool removed(XmlElement e) => e.getAttribute('node', namespace: 'http://schemas.android.com/tools') == 'remove';
+    bool removed(XmlElement e) => e.getAttribute('node', namespaceUri: 'http://schemas.android.com/tools') == 'remove';
     final components = app.childElements.where((e) => const {'activity', 'activity-alias', 'service', 'receiver', 'provider'}.contains(e.localName) && !removed(e));
     for (final c in components) {
       expect(_attr(c, 'exported'), isNotNull, reason: '${_attr(c, 'name')} must say whether it is exported');

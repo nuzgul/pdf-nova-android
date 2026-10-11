@@ -14373,3 +14373,5 @@ actually tested.
 ## 2026-10-11 ~05:30 — round 13: OCR visual editing + scanner legacy cleanup
 Full text: docs/round13/OWNER_REQUEST.md (screenshot of an OCR-edited scanned French bank form). Plan + known facts:
 docs/round13/PLAN.md. Saved at the end of the round-12 chat (context 87 %), to continue in a new chat with "proceed".
+Owner answers (2026-10-11, round-13 chat): scanner — "Keep ours, clean dead code (Recommended)"; usage cap — "Stop at
+90 % (Recommended)"; "Proceed here" (work in the same chat); mid-round: "When u finish don't build the apk".
