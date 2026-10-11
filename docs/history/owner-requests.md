@@ -14284,3 +14284,88 @@ Do not delete critical technical decisions just to make it shorter.
 Apply this documentation rule from now on to all future work.
 → Done: rule in CLAUDE.md "Docs"; HANDOFF.md rewritten (33 → 13 KB), TOOL_STATUS.md trimmed to the current table
 (55 → 11 KB); old texts kept in docs/history/handoff_until_2026-10-11.md and docs/history/tool_status_rounds6-8.md.
+
+## 2026-10-11 round 12 — Edit Text typography, scanner toolbar, colour palettes, Facebook + Microsoft (full text)
+(Two screenshots: the scanner's cut-off top controls; Edit PDF with "Long document for scrollingh" larger than the line below.
+Owner's usage stop line for this round: 90 % weekly.)
+
+Continue modifying the EXISTING PDF NOVA Flutter app. Use the 2 attached screenshots as direct references:
+SCREENSHOT 1: Edit PDF — existing text style changes after editing only one character.
+SCREENSHOT 2: Google scanner — top controls are partially cut off / inaccessible.
+IMPORTANT: Keep the existing Google scanner integration. Do NOT replace the Google scanner with another scanner. Do NOT
+redesign unrelated screens. Fix root causes, not cosmetic symptoms. Preserve all currently working functionality.
+Complete the tasks in the priority order below.
+
+P0 — FIX EXISTING PDF TEXT EDITING PROPERLY (the MOST IMPORTANT issue). Original text "Long document for scrolling";
+I only added "h" to make "Long document for scrollingh". After that tiny edit, the edited text no longer looks identical
+to the text below even though both originally had the same formatting. THIS MUST BE FIXED. If I edit existing PDF text
+and ONLY change its characters, the text must keep its ORIGINAL appearance. Preserve automatically: font family, exact
+font face where possible, font size, font weight, bold, italic, text color, opacity, character spacing, word spacing,
+baseline, line height, alignment, rotation, text transform/matrix, bounding position. Changing characters alone MUST
+NOT reset formatting.
+1. FIND THE REAL ROOT CAUSE — audit the existing Edit Text implementation before modifying UI: actual PDF text style
+   extraction? generic Flutter font? fallback to Inter/Noto? overlaying new text instead of replacing? losing the PDF
+   font resource? rebuilding with default style? failing to resolve embedded/subset fonts? Do not guess. Find the code
+   path: PDF text object → selection → editor state → font resolution → replacement → PDF export.
+2. ORIGINAL STYLE MUST BECOME EDITOR DEFAULT — capture the style BEFORE opening the editor (a PdfTextStyleSnapshot:
+   pdfFontResource, postScriptName, normalizedFamily, fontSize, weight, italic, color, opacity, charSpacing, wordSpacing,
+   baseline, lineHeight, alignment, transform, rotation, boundingBox). If the user only modifies the characters, do not
+   modify any style attribute.
+3. PDF FONT RESOLUTION — subset names (ABCDEE+ArialMT → Arial Regular; ABCXYZ+Arial-BoldMT → Arial Bold; Calibri-Bold
+   → Calibri Bold; TimesNewRomanPSMT → Times New Roman; NotoSansArabic-Regular → Noto Sans Arabic). FontResolver /
+   FontRegistry order: 1 reuse the embedded PDF font, 2 complete installed/bundled font, 3 metrically compatible exact
+   family, 4 only then a fallback; track EXACT / MATCHED / FALLBACK; do NOT silently replace everything with Inter.
+4. SUBSET FONT CASE — a new character missing from an embedded subset must not switch the whole run to an unrelated
+   font; use a full version of the same family/face where legally and technically possible, metrics close.
+5. DO NOT REDRAW WITH DEFAULT TEXT STYLE — the replacement renderer must receive the captured snapshot.
+6. NO DOUBLE TEXT — the original genuinely replaced; after export ONE text result, no ghost / old / duplicate layer.
+7. PRESERVE GEOMETRY — "scrolling" → "scrollingh": baseline identical; no moving up/down, no line height / box height /
+   alignment change; only the horizontal extent may grow.
+8. DO NOT SPLIT EVERYTHING INTO DIFFERENT STYLES — words of one run/line sharing baseline, font, size, style, colour stay
+   grouped where appropriate.
+9. CRITICAL TEST — my exact case: a PDF containing "Long document for scrolling", edit only scrolling → scrollingh,
+   save/export, close, reopen the EXPORTED PDF, compare with the unchanged line below: same family, size, weight,
+   colour, baseline, overall typography. Not fixed based only on the in-app preview.
+
+P1 — KEEP GOOGLE SCANNER, FIX TOP TOOLBAR. 10. Make the top actions horizontally scrollable: one compact row; if they
+do not fit, horizontal scrolling; first item fully visible; never permanently half-clipped; swipe; every control
+reachable/tappable; smooth; safe area; no overlap with status bar/notch; keep the visual style (horizontal ScrollView /
+ListView, not shrinking controls). 11. Optional edge fade / peek showing the row scrolls.
+
+P1 — BACKGROUND COLOR PALETTE: one horizontally scrollable row of compact circular swatches; less gap, smaller circles,
+less padding, accessible touch targets. 12. Make the current "Rose P..." option the DEFAULT (use the existing name/value,
+no duplicate Rose); persist the user's manual choice; default only when no preference exists. 13. More colours (keep the
+existing): Rose, Blush, Soft Lavender, Mist Blue, Ice Blue, Warm Ivory, Soft Beige, Sage, Pearl, Light Gray, Charcoal,
+Near Black; light/dark readable; no childish/saturated colours.
+
+P1 — TINT / ACCENT COLORS: the same compact one-line scrolling design, more tasteful options (PDF NOVA Red, Crimson,
+Burgundy, Rose, Coral, Violet, Indigo, Blue, Cyan, Emerald, Teal, Amber, Graphite); PDF NOVA Red the main brand option;
+no giant circles. 14. At the end of both rows a [+] / More Colors opening a full colour picker; primary screen compact.
+
+P2 — FACEBOOK + MICROSOFT AUTH (only after the above is actually fixed). Register/Login: Continue with Google / Facebook /
+Microsoft ── OR ── Continue with Email. 15. REAL Facebook authentication (not a fake button): Facebook OAuth → return to
+PDF NOVA → authenticated → profile refreshes; official icon, OAuth state protection, secure callback/deep link, secure
+token storage; if configuration is missing implement everything possible and report EXACTLY what to configure (App ID,
+package name, key hash, callback URI, console settings); no Facebook client secret in the APK. 16. REAL Microsoft sign-in
+(official Microsoft authentication / OIDC, common accounts per configured account type, public client + PKCE, report
+Client ID / tenant type / redirect URI / Android config / scopes if missing; no client secret in the APK). 17. Yahoo:
+no dedicated button; Continue with Email works for @yahoo.com. 18. Account linking: Email / Google / Facebook /
+Microsoft safely; no automatic merge on an unverified matching email; provider/backend identity linking. 19. Preserve
+the email verification fix (return/resume → refresh → Verified without logout/login).
+20. PRIORITY — exact order: 1 diagnose, 2 fix, 3 verify the export with "scrollingh", 4 scanner toolbar, 5 compact
+background row, 6 Rose P... default, 7 more backgrounds, 8 compact/add tints, 9 test UI, 10 Facebook, 11 Microsoft,
+12 test auth end-to-end. No auth work while the text editor still changes fonts.
+21. TESTS: dart format ., flutter analyze, flutter test; regression tests for text editing (family, size, weight,
+colour retained, subset normalization, new glyph fallback, no duplicated text, export/reopen), scanner (controls
+reachable, horizontal scroll, small and large Android widths), colours (Rose P... default, persisted preference,
+horizontal scrolling, More Colors), auth (Facebook button, Microsoft button, OAuth cancel, callback, profile refresh,
+account linking).
+22. HANDOFF: principal changes only (e.g. "Improved PDF text editing to preserve original typography and expanded
+appearance customization."), not small UI changes.
+STRICT DEFINITION OF DONE: text editing not done until exported edited text matches; scanner not done until every top
+action can be reached/tapped; colours not done until compact one-line scrollable palettes; Facebook / Microsoft not done
+if only a button exists.
+FINAL REPORT (short): 1 root cause, 2 "scrollingh" exported result, 3 font/style preservation status, 4 scanner toolbar
+status, 5 background default + palette, 6 tint palette, 7 Facebook status, 8 Microsoft status, 9 exact external auth
+configuration still needed, 10 flutter analyze/test result, 11 remaining blocker. Do not claim a feature fixed unless
+actually tested.
