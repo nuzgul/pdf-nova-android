@@ -54,10 +54,11 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
 - Production: `flutter build apk|appbundle --release --flavor prod --target-platform android-arm64 --split-debug-info=build/symbols
   --dart-define=PDFNOVA_API_BASE_URL=https://pdf-nova-api.paperly-api-worker.workers.dev --dart-define=PDFNOVA_AI_MAX_CHARS=9000
   --dart-define-from-file=config/firebase_prod.json`.
-- Status: last full host suite 995 passed / 44 env-gated / 0 failed (round 9). Scanner suites (2026-10-11): 18 failing
-  tests are the strict real-photo / synthetic-object goals listed in progress_scan.md, not regressions;
-  `edge_detect_robust` "fps budget" is flaky at its 100 ms limit on this PC. Last QA APK: 2026-10-11 (new intro + Google
-  scan button), not yet tried on the phone.
+- Status (2026-10-11, round 12): `flutter analyze` clean; full host suite 1059 passed / 46 skipped / 22 failed → 18 are
+  the strict scanner real-photo / synthetic-object goals (progress_scan.md, not regressions), 2 timing tests pass alone
+  (conversion_ui_stall, round9_editor_tools Sign under load), 2 fixed after the run (android_security, r5_ui).
+  `edge_detect_robust` "fps budget" is flaky at its 100 ms limit on this PC. Last QA APK: 2026-10-11 round 12 (Edit Text
+  PDFium preview, scanner row, colours, Facebook wiring), emulator-checked, not yet tried on the phone.
 - Device tests: select what to rerun with `python tool/affected_tests.py --ledger` / `--flows` (`docs/round8/qa/LEDGER.md`);
   runners `docs/round9/qa/run_r9_device.sh` (`OUT=<dir> [DARK=true] [NAME=<flow>]`, `DEVICE=R5CX92TT0VB` for the phone).
 
