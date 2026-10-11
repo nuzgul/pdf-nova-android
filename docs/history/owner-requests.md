@@ -14369,3 +14369,7 @@ FINAL REPORT (short): 1 root cause, 2 "scrollingh" exported result, 3 font/style
 status, 5 background default + palette, 6 tint palette, 7 Facebook status, 8 Microsoft status, 9 exact external auth
 configuration still needed, 10 flutter analyze/test result, 11 remaining blocker. Do not claim a feature fixed unless
 actually tested.
+
+## 2026-10-11 ~05:30 — round 13: OCR visual editing + scanner legacy cleanup
+Full text: docs/round13/OWNER_REQUEST.md (screenshot of an OCR-edited scanned French bank form). Plan + known facts:
+docs/round13/PLAN.md. Saved at the end of the round-12 chat (context 87 %), to continue in a new chat with "proceed".
