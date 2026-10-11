@@ -312,6 +312,28 @@ class PdfiumPage {
 
   Rect rectToView(Rect r) => Rect.fromPoints(toView(r.left, r.top), toView(r.right, r.bottom));
 
+  /// [view] (view points of an upright page) as PDFium draws it, on white, at [scale] pixels per point: BGRA rows top to
+  /// bottom. The editor previews an existing-text edit with it (round 12), so the preview is the export's renderer.
+  ({Uint8List bgra, int w, int h}) renderView(Rect view, double scale) {
+    final lib = _e._lib;
+    final w = math.max(1, (view.width * scale).ceil()), h = math.max(1, (view.height * scale).ceil());
+    final bmp = lib.FPDFBitmap_Create(w, h, 1);
+    try {
+      lib.FPDFBitmap_FillRect(bmp, 0, 0, w, h, 0xFFFFFFFF);
+      // 0x01 = FPDF_ANNOT: annotations drawn, as in the page view.
+      lib.FPDF_RenderPageBitmap(bmp, handle, -(view.left * scale).round(), -(view.top * scale).round(), (width * scale).round(), (height * scale).round(), 0, 0x01);
+      final stride = lib.FPDFBitmap_GetStride(bmp);
+      final src = lib.FPDFBitmap_GetBuffer(bmp).cast<ffi.Uint8>().asTypedList(stride * h);
+      final out = Uint8List(w * h * 4);
+      for (var y = 0; y < h; y++) {
+        out.setRange(y * w * 4, (y + 1) * w * 4, src, y * stride);
+      }
+      return (bgra: out, w: w, h: h);
+    } finally {
+      lib.FPDFBitmap_Destroy(bmp);
+    }
+  }
+
   /// View space (top-left origin, y down, displayed page) → page space, as an affine map.
   Affine get viewToPage {
     final (ox, oy) = (origin.dx, origin.dy);

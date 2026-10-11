@@ -179,6 +179,7 @@ class PageEditCanvas extends StatefulWidget {
     this.selectionBar,
     this.group = const {},
     this.onLongPressItem,
+    this.textPreviews = const {},
   });
 
   /// Multi-select: the other objects selected together with [selectedId]; dragging any of them moves them all.
@@ -186,6 +187,10 @@ class PageEditCanvas extends StatefulWidget {
 
   /// A long press on an added object (the host adds it to / removes it from the multi-selection).
   final void Function(String id)? onLongPressItem;
+
+  /// PDFium renderings of changed existing text by edit id ([renderTextEditPreview]); shown instead of the Flutter
+  /// approximation while their key matches the edit.
+  final Map<String, TextEditPreview> textPreviews;
 
   /// Moving an object snaps its centre to the page's vertical / horizontal centre line (with guides).
   final bool snap;
@@ -906,6 +911,23 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
   static bool _changed(TextObjectEdit? ed) => ed?.changed ?? false;
 
   Widget _existingOverlay(ExistingText e, TextObjectEdit? ed, double k, PdfNovaColors c) {
+    final pv = ed == null ? null : widget.textPreviews[ed.id];
+    if (pv != null && pv.key == ed!.previewKey) {
+      // What Save writes, drawn by PDFium (round 12): the PDF's own font, size, weight and baseline, no Flutter guess.
+      return Positioned(
+        left: pv.rect.left * k,
+        top: pv.rect.top * k,
+        width: pv.rect.width * k,
+        height: pv.rect.height * k,
+        child: IgnorePointer(
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(border: Border.all(color: c.brand.withValues(alpha: .9), width: 2), borderRadius: BorderRadius.circular(3)),
+            child: RawImage(image: pv.image, fit: BoxFit.fill, filterQuality: FilterQuality.medium),
+          ),
+        ),
+      );
+    }
     final r = e.viewRect.shift(ed?.delta ?? Offset.zero);
     final st = e.style;
     // The original is hidden once changed, so a move or restyle previews its own words at the new place too.

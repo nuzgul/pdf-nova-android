@@ -70,6 +70,36 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   bool _stylusSeen = false; // a stylus has touched the Annotate page in this session
   final _viewport = TransformationController(); // pinch-zoom / pan of the page; zooms to the object in focus
   final _foldedHints = <String>{}; // helper texts folded into their corner icon by a touch on the page (round 8 #35)
+  // Changed existing text drawn by PDFium as Save will write it (edit id → preview; round 12), rendered shortly after
+  // an edit settles (Apply, end of a drag, undo / redo): the canvas otherwise approximates the PDF's font.
+  final _textPreviews = <String, TextEditPreview>{};
+  final _previewsRendering = <String>{};
+  Timer? _previewTimer;
+
+  /// Off under widget tests (fake time: a background PDFium read there holds up the test's own PDFium work on the one
+  /// PDFium worker), as [AmbientMotion.enabledByDefault]; test/e2e/edit_text_round12_test.dart covers the renderer.
+  static bool textPreviewsEnabled = !Platform.environment.containsKey('FLUTTER_TEST');
+
+  void _queueTextPreviews() {
+    if (!textPreviewsEnabled) return;
+    _previewTimer?.cancel();
+    _previewTimer = Timer(const Duration(milliseconds: 150), () async {
+      final path = _docPath, password = _password;
+      if (path == null || !mounted) return;
+      for (final e in _history.items.whereType<TextObjectEdit>()) {
+        final key = e.previewKey;
+        if (e.ocr != null || e.deleted || !e.changed || _textPreviews[e.id]?.key == key || !_previewsRendering.add(key)) continue;
+        try {
+          final p = await renderTextEditPreview(path, e, password: password);
+          if (p != null && mounted && path == _docPath) setState(() => _textPreviews[e.id] = p);
+        } catch (_) {
+          // the approximate preview stays; Save verifies the face anyway
+        } finally {
+          _previewsRendering.remove(key);
+        }
+      }
+    });
+  }
 
   @override
   void initState() {
@@ -82,6 +112,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
 
   @override
   void dispose() {
+    _previewTimer?.cancel();
     _viewport.dispose();
     super.dispose();
   }
@@ -102,6 +133,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   }
 
   Future<void> _loadExisting(String path, String? password, double pageWidth) async {
+    if (_docPath != path) _textPreviews.clear();
     _docPath = path;
     _password = password;
     if (_existing.containsKey(_page) || _loadingExisting) return;
@@ -913,6 +945,8 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.pc;
+    // Every change of the edits rebuilds this screen: render the changed existing text once it settles.
+    _queueTextPreviews();
     return ToolDocument(
       docId: widget.docId,
       builder: (context, doc, password) => PdfDocLoader(
@@ -1035,6 +1069,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                                     onTapSelected: (i) {
                                       if (i is TextItem) _editText(i);
                                     },
+                                    textPreviews: _textPreviews,
                                   ),
                                 ),
                               ),

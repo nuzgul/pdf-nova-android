@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:math' as math;
@@ -576,6 +577,9 @@ class TextObjectEdit extends EditItem {
   /// Saving rewrites this text (moved, retyped, restyled or deleted); an inspector closed unchanged is no change.
   bool get changed => text != null || delta != Offset.zero || deleted || !overrides.isEmpty;
 
+  /// Everything that changes what Save draws for this edit ([TextEditPreview.key]).
+  String get previewKey => '$page/$index|$text|$delta|$fit|${overrides.size},${overrides.argb},${overrides.bold},${overrides.italic}|$deleted';
+
   @override
   Rect get bounds => original.shift(delta);
   @override
@@ -963,6 +967,126 @@ List<PathOp> imageFrameOps(ImageItem i) {
   return (kind: er <= ee ? ShapeKind.rect : ShapeKind.ellipse, a: r.topLeft, b: r.bottomRight);
 }
 
+/// An existing-text edit as plain data for the PDFium worker.
+typedef _ObjectEdit = ({
+  int page,
+  int index,
+  List<int> members,
+  Offset delta,
+  String? text,
+  bool delete,
+  TextFit fit,
+  TextOverrides ov,
+  RecognizedLine? ocr,
+  LineAlign align,
+  double? pitch,
+});
+
+_ObjectEdit _objectEditOf(TextObjectEdit e) => (
+  page: e.page,
+  index: e.index,
+  members: e.members,
+  delta: e.delta,
+  text: e.text,
+  delete: e.deleted,
+  fit: e.fit,
+  ov: e.overrides,
+  ocr: e.ocr,
+  align: e.style.align,
+  // The paragraph's line distance, grown or shrunk with a size override.
+  pitch: e.style.linePitch == null || e.style.size <= 0 ? null : e.style.linePitch! * (e.overrides.size ?? e.style.size) / e.style.size,
+);
+
+/// The faces new text falls back to (Inter regular / bold, Noto Naskh), loaded once.
+Future<(Uint8List, Uint8List, Uint8List)>? _fallbackFontsLoaded;
+Future<(Uint8List, Uint8List, Uint8List)> _fallbackFonts() => _fallbackFontsLoaded ??= () async {
+  Future<Uint8List> load(String a) async => (await rootBundle.load(a)).buffer.asUint8List();
+  return (await load('assets/fonts/Inter-Regular.ttf'), await load('assets/fonts/Inter-Bold.ttf'), await load('assets/fonts/NotoNaskhArabic-Regular.ttf'));
+}();
+
+/// Existing true-text edits of one page ([applyEdits] step 1, and the editor's preview): move, then replace (new
+/// objects are appended so indices stay valid), removals last in descending order. Returns each replacement's outcome.
+List<TextEdit> _applyExistingEdits(PdfiumPage p, List<_ObjectEdit> edits) {
+  // Twins (the same words drawn again in the same place: fake bold, shadow, a duplicated layer) follow the edit,
+  // or the untouched copy stays visible under the new text (owner, round 8 #42).
+  final all = edits.isEmpty ? const <TextTwinKey>[] : [for (final t in p.textObjects()) (index: t.index, text: t.text, bounds: t.bounds)];
+  final edited = {
+    for (final o in edits) ...[o.index, ...o.members],
+  };
+  List<int> twinsOf(int index) {
+    final self = all.where((t) => t.index == index).firstOrNull;
+    return self == null ? const [] : [for (final i in textTwinsOf(self, all)) if (!edited.contains(i)) i];
+  }
+
+  // A grouped line (#41) is its lead object [o.index] plus its members, each with its own twins.
+  List<int> others(int lead, List<int> members) => [...members, for (final i in [lead, ...members]) ...twinsOf(i)];
+  final remove = <int>{
+    for (final o in edits.where((o) => o.delete)) ...[o.index, ...others(o.index, o.members)],
+  };
+  final results = <TextEdit>[];
+  for (final o in edits.where((o) => !o.delete)) {
+    final rest = others(o.index, o.members);
+    if (o.delta != Offset.zero) {
+      final a = p.fromView(0, 0), b = p.fromView(o.delta.dx, o.delta.dy);
+      for (final i in [o.index, ...rest]) {
+        p.moveObject(i, b.dx - a.dx, b.dy - a.dy);
+      }
+    }
+    if (o.text == null) continue;
+    // The new words are written at the lead's place in its style; every other object of the line (and every
+    // twin) goes, the lead too when the words were appended as new objects.
+    final r = p.editText(o.index, o.text!, fit: o.fit, overrides: o.ov, members: o.members, align: o.align, linePitch: o.pitch);
+    results.add(r);
+    if (r.ok) remove.addAll([...rest, if (r.appended) o.index]);
+  }
+  for (final i in remove.toList()..sort((a, b) => b.compareTo(a))) {
+    p.removeObject(i);
+  }
+  return results;
+}
+
+/// What Save writes for the existing-text edit [e], drawn by PDFium — the renderer of the page view and of the exported
+/// file — from the same code as [applyEdits] ([_applyExistingEdits]), so the editor shows the real result instead of
+/// approximating the PDF's font with a Flutter one (round 12: a Helvetica line was previewed in Inter, visibly larger
+/// and bolder than its neighbours). [scale]: pixels per view point. Null for OCR lines and rotated pages (the
+/// approximate preview stays).
+// ponytail: renders this edit alone; another pending edit overlapping the same box shows its original under it.
+Future<TextEditPreview?> renderTextEditPreview(String path, TextObjectEdit e, {String? password, double scale = 4}) async {
+  if (e.ocr != null || e.deleted || !e.changed) return null;
+  final fonts = await PdfFontPack.ready();
+  final (latin, latinBold, arabic) = await _fallbackFonts();
+  final o = _objectEditOf(e), from = e.original.expandToInclude(e.original.shift(e.delta));
+  final r = await pdfiumRead(path, password: password, fonts: fonts, (ed) {
+    ed
+      ..latinFontBytes = latin
+      ..latinBoldFontBytes = latinBold
+      ..arabicFontBytes = arabic;
+    return ed.withPage(o.page, (p) {
+      if (p.rotation != 0) return null;
+      var rect = from;
+      for (final t in _applyExistingEdits(p, [o])) {
+        if (t.ok) rect = rect.expandToInclude(p.rectToView(t.bounds));
+      }
+      rect = rect.inflate(2);
+      final px = p.renderView(rect, scale);
+      return (rect: rect, bgra: px.bgra, w: px.w, h: px.h);
+    });
+  });
+  if (r == null) return null;
+  final done = Completer<Image>();
+  decodeImageFromPixels(r.bgra, r.w, r.h, PixelFormat.bgra8888, done.complete);
+  return TextEditPreview(e.previewKey, r.rect, await done.future);
+}
+
+/// A PDFium rendering of one existing-text edit ([renderTextEditPreview]): [image] covers [rect] (view points); [key]
+/// is the [TextObjectEdit.previewKey] it shows, so a later change never displays a stale image.
+class TextEditPreview {
+  const TextEditPreview(this.key, this.rect, this.image);
+  final String key;
+  final Rect rect;
+  final Image image;
+}
+
 /// [multiplyMarkers]: marker strokes are written into the page with the Multiply blend mode (text beneath stays
 /// crisp) instead of as semi-transparent ink annotations.
 /// [inkAsContent]: pen and marker strokes become page content instead of ink annotations (Annotate → Flatten on save:
@@ -988,26 +1112,8 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
   final faces = {
     for (final t in items.whereType<TextItem>().where((t) => t.family != null)) t.id: await libraryFaceBytes(t),
   };
-  final latin = (await rootBundle.load('assets/fonts/Inter-Regular.ttf')).buffer.asUint8List();
-  final latinBold = (await rootBundle.load('assets/fonts/Inter-Bold.ttf')).buffer.asUint8List();
-  final arabic = (await rootBundle.load('assets/fonts/NotoNaskhArabic-Regular.ttf')).buffer.asUint8List();
-  final objectEdits = [
-    for (final e in items.whereType<TextObjectEdit>())
-      (
-        page: e.page,
-        index: e.index,
-        members: e.members,
-        delta: e.delta,
-        text: e.text,
-        delete: e.deleted,
-        fit: e.fit,
-        ov: e.overrides,
-        ocr: e.ocr,
-        align: e.style.align,
-        // The paragraph's line distance, grown or shrunk with a size override.
-        pitch: e.style.linePitch == null || e.style.size <= 0 ? null : e.style.linePitch! * (e.overrides.size ?? e.style.size) / e.style.size,
-      ),
-  ];
+  final (latin, latinBold, arabic) = await _fallbackFonts();
+  final objectEdits = [for (final e in items.whereType<TextObjectEdit>()) _objectEditOf(e)];
   final newItems = items.where((i) => i is! TextObjectEdit).toList();
   final pages = {...newItems.map((i) => i.page), ...objectEdits.map((e) => e.page)};
 
@@ -1018,42 +1124,8 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
       ..arabicFontBytes = arabic;
     for (final pageIndex in pages) {
       e.withPage(pageIndex, (p) {
-        // 1. Existing objects: move, then replace (new objects are appended so indices stay valid),
-        //    removals last in descending order.
-        final edits = objectEdits.where((o) => o.page == pageIndex && o.ocr == null).toList();
-        // Twins (the same words drawn again in the same place: fake bold, shadow, a duplicated layer) follow the edit,
-        // or the untouched copy stays visible under the new text (owner, round 8 #42).
-        final all = edits.isEmpty ? const <TextTwinKey>[] : [for (final t in p.textObjects()) (index: t.index, text: t.text, bounds: t.bounds)];
-        final edited = {
-          for (final o in edits) ...[o.index, ...o.members],
-        };
-        List<int> twinsOf(int index) {
-          final self = all.where((t) => t.index == index).firstOrNull;
-          return self == null ? const [] : [for (final i in textTwinsOf(self, all)) if (!edited.contains(i)) i];
-        }
-
-        // A grouped line (#41) is its lead object [o.index] plus its members, each with its own twins.
-        List<int> others(int lead, List<int> members) => [...members, for (final i in [lead, ...members]) ...twinsOf(i)];
-        final remove = <int>{
-          for (final o in edits.where((o) => o.delete)) ...[o.index, ...others(o.index, o.members)],
-        };
-        for (final o in edits.where((o) => !o.delete)) {
-          final rest = others(o.index, o.members);
-          if (o.delta != Offset.zero) {
-            final a = p.fromView(0, 0), b = p.fromView(o.delta.dx, o.delta.dy);
-            for (final i in [o.index, ...rest]) {
-              p.moveObject(i, b.dx - a.dx, b.dy - a.dy);
-            }
-          }
-          if (o.text == null) continue;
-          // The new words are written at the lead's place in its style; every other object of the line (and every
-          // twin) goes, the lead too when the words were appended as new objects.
-          final r = p.editText(o.index, o.text!, fit: o.fit, overrides: o.ov, members: o.members, align: o.align, linePitch: o.pitch);
-          if (r.ok) remove.addAll([...rest, if (r.appended) o.index]);
-        }
-        for (final i in remove.toList()..sort((a, b) => b.compareTo(a))) {
-          p.removeObject(i);
-        }
+        // 1. Existing objects: move, then replace, removals last.
+        _applyExistingEdits(p, objectEdits.where((o) => o.page == pageIndex && o.ocr == null).toList());
         // 1b. Lines recognised by OCR on a scan: paper patch over the old words, new words over it.
         for (final o in objectEdits.where((o) => o.page == pageIndex && o.ocr != null)) {
           p.applyRecognized(o.ocr!, text: o.text, delta: o.delta, delete: o.delete, fit: o.fit, overrides: o.ov);
