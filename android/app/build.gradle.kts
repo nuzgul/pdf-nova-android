@@ -1,3 +1,4 @@
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -34,7 +35,7 @@ val realAdmobAppId = "ca-app-pub-3889070640803851~9939072292"
 // reach the manifest from the same defines the Dart side reads (FirebaseSetup.facebookConfigured), one source of truth.
 val dartDefines: Map<String, String> = (project.findProperty("dart-defines") as String?)
     ?.split(',')
-    ?.mapNotNull { runCatching { String(java.util.Base64.getDecoder().decode(it)) }.getOrNull() }
+    ?.mapNotNull { runCatching { String(Base64.getDecoder().decode(it)) }.getOrNull() }
     ?.mapNotNull { d -> d.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] } }
     ?.toMap() ?: emptyMap()
 val facebookAppId = dartDefines["PDFNOVA_FACEBOOK_APP_ID"].orEmpty()

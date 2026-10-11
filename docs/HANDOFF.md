@@ -6,13 +6,14 @@ configuration and test/build status — no micro UI changes. History: `docs/HIST
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
 
 ## ▶ When the owner says "proceed" (any chat)
-1. Check weekly usage (`get_usage`, "Weekly · all models"); stop and save at the owner's cap (75 % for round 11).
-2. Scanner decision: the owner tries the Google-vs-ours side-by-side on the QA APK (see Scanner below) and chooses
+1. Check weekly usage (`get_usage`, "Weekly · all models"); stop and save at the owner's cap (90 % for round 12).
+2. Round 12 (`docs/round12/PROGRESS.md`): code done + host-tested; open: emulator / phone UI check of the scanner row,
+   colour rows and sign-in buttons; real Facebook / Microsoft sign-in once the owner has created the apps (below).
+3. Scanner decision: the owner tries the Google-vs-ours side-by-side on the QA APK (see Scanner below) and chooses
    switch / mix / keep ours. Then either integrate ML Kit properly (production entry, our scanner as fallback, Data
    safety review) or remove it and continue tuning (ranked list in `docs/round11/progress_scan.md`, last section).
-3. With the phone on USB: phone QA of round 11 (scanner UI: dashed live outline, AUTO/Object, QA diagnostics; Edit Text
-   style), then the round 11 final report (`docs/round11/OWNER_REQUEST.md`, "FINAL REPORT").
-4. Without the owner: launch-readiness TODO list (roadmap step 2).
+4. With the phone on USB: phone QA of rounds 11–12 (scanner UI, Edit Text preview + export, colours, sign-in).
+5. Without the owner: launch-readiness TODO list (roadmap step 2).
 
 ## Where things are
 - Project `C:\claude\paperly` (SSD). `F:\claude\paperly` and `F:\dev\*` are old backups on a failing disk — never work
@@ -87,10 +88,17 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
   the scanner top bar → Google's capture + crop (base mode) → our review + AUTO processing. If not adopted: remove
   `google_mlkit_document_scanner` and the button. If adopted: production entry with our scanner as fallback (no Play
   services), Data safety review (ML Kit may send usage metrics to Google).
-- Edit Text: style-preserving edits; font library 40 families / 309 faces (41 fonts served from raw.githubusercontent.com).
-- Accounts / cloud: Firebase Auth (email + Google) complete, tested against the Auth emulator; first real sign-in on the
-  phone not confirmed. Drives (Google Drive, Dropbox, OneDrive): real REST + PKCE + secure storage, "Configuration
-  required" until the owner's client ids exist. Facebook parked (unmerged branch `worktree-agent-a00959a53ef1f5561`).
+- Edit Text: style-preserving edits (export keeps family / size / weight / colour / baseline; font resolver EXACT →
+  MATCHED twin → FALLBACK) and, since round 12, a preview that IS the export: PDFium renders the edited line with the
+  same code as Save (`renderTextEditPreview`). Font library 40 families / 309 faces (41 fonts from raw.githubusercontent.com).
+- Appearance: background and tint as compact scrolling swatch rows + "More colours" picker (custom colours persisted);
+  default background "Rose poudré" (blush); generated tints keep white text ≥ 4.5:1.
+- Accounts / cloud: Firebase Auth — email, Google, Microsoft (Firebase hosted flow, flag `PDFNOVA_MICROSOFT_SIGNIN`),
+  Facebook (Facebook Android SDK → Firebase credential, vendored `third_party/flutter_facebook_auth`, defines
+  `PDFNOVA_FACEBOOK_APP_ID` / `_CLIENT_TOKEN` decoded by Gradle into the manifest). Each provider says "Configuration
+  required" until configured; linking never merges on an e-mail alone. Tested with fakes / the Auth emulator only; no
+  real provider sign-in yet. Drives (Google Drive, Dropbox, OneDrive): real REST + PKCE + secure storage, "Configuration
+  required" until the owner's client ids exist.
 - Ads: AdMob app + 4 real units (`AdConfig`, gradle `realAdmobAppId`), SSV live on the Worker (`docs/ads/`). Real units
   serve nothing until AdMob approves the account and the app is linked to its Play listing; the end-to-end rewarded
   flow (D1 `ad_reward_transactions` row `verified`, claim granted) is still unproven. Set `REQUIRE_AI_UNLOCK="true"`
@@ -103,9 +111,15 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
 - Security: `docs/SECURITY.md` (rounds 9–11 reviewed; Office zip-bomb guard; AI caps).
 
 ## What the owner must provide (cannot be done from code)
-1. Microsoft Entra app (public client; redirects `com.pdfnova.app.oauth://callback` and `com.pdfnova.app.qa.oauth://callback`)
-   → `PDFNOVA_MS_CLIENT_ID`, Graph delegated `offline_access User.Read Files.ReadWrite` (SharePoint dropped on mobile:
-   no `Sites.Read.All`); Microsoft sign-in in Firebase.
+1. Microsoft: (a) sign-in — Entra app "Accounts in any organizational directory and personal Microsoft accounts", Web
+   redirect `https://pdf-nova-2e8ae.firebaseapp.com/__/auth/handler`, a client secret, then Firebase > Authentication >
+   Microsoft enabled with that client id + secret; build with `--dart-define=PDFNOVA_MICROSOFT_SIGNIN=true`. (b) OneDrive —
+   public client, redirects `com.pdfnova.app.oauth://callback` and `com.pdfnova.app.qa.oauth://callback` →
+   `PDFNOVA_MS_CLIENT_ID`, Graph delegated `offline_access User.Read Files.ReadWrite` (no `Sites.Read.All` on mobile).
+1b. Facebook: Meta app (Consumer, Facebook Login), Android platform with packages `com.pdfnova.app` +
+   `com.pdfnova.app.qa`, class `com.pdfnova.app.MainActivity`, key hashes `12tsfJp3M5hIefFW6V5vuxfCPWs=` (upload / QA)
+   + `Rh9GJYHqIZHh1U7b79xqW1jAdbw=` (debug) + Play App Signing's hash; permissions public_profile + email; Firebase >
+   Authentication > Facebook with App ID + App secret; build with `PDFNOVA_FACEBOOK_APP_ID` + `PDFNOVA_FACEBOOK_CLIENT_TOKEN`.
 2. Dropbox app key → `PDFNOVA_DROPBOX_APP_KEY`, same two redirects (steps in `docs/round9/OWNER_CLOUD_AUTH.md`).
 3. Google Drive: Drive API, OAuth consent screen + test users, Android OAuth clients for both package names / SHA-1s
    (`drive.readonly` is restricted → Google verification/CASA for production; alternative `PDFNOVA_GOOGLE_DRIVE_SCOPE=file`).
