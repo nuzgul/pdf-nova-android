@@ -14203,3 +14203,84 @@ ML Kit question still open. Log: docs/round11/progress_scan.md "tuning session 2
 ## 2026-10-11 ~02:45 — new intro videos + "do it" (Google scanner side-by-side)
 Owner sent PDF_NOVA_app_intro_1080p (light) and PDF_NOVA_app_intro_reveal (dark), 4 s each, "change the intro to this";
 cut to 1.00-3.75 s (2.75 s limit), muted (5b93881). "do it" = the ML Kit side-by-side QA button (6530f6a).
+
+## 2026-10-11 ~03:00 — documentation style rule (full text)
+Update the project handoff/documentation style.
+
+From now on, STOP adding every tiny UI tweak, spacing adjustment, wording change, icon movement, or minor visual correction to HANDOFF.md / TOOL_STATUS.md.
+
+The handoff is becoming too noisy and too long.
+
+Only record PRINCIPAL / MATERIAL changes.
+
+Good examples to record:
+- New feature added
+- Major workflow changed
+- Authentication architecture changed
+- Cloud provider integration completed
+- Scanner detection architecture changed
+- PDF text editing engine changed
+- AdMob/SSV integration added
+- New backend/service/provider introduced
+- Important unresolved blocker
+- Important production configuration still required
+- Major bug fixed that changes behavior
+- Significant security/performance decision
+- A global UX rule applied across many tools
+
+Do NOT record tiny details such as:
+- reduce logo by 30%
+- reduce padding
+- make icon smaller
+- move button slightly
+- change description length
+- tweak animation speed
+- reduce spacing between colors
+- shift page number position
+- minor typography adjustment
+- small visual polish
+
+Instead, summarize related changes into ONE principal statement.
+
+Example:
+
+BAD:
+- Reduced logo size by 30%
+- Reduced padding in toolbar
+- Moved fullscreen icon
+- Reduced color-circle spacing
+- Made helper text smaller
+- Changed page navigation opacity
+
+GOOD:
+- Refined global PDF-tool layout to maximize document canvas and reduce UI chrome.
+
+Another example:
+
+BAD:
+- Changed scanner color saturation
+- Changed crop corner threshold
+- Reduced filter padding
+- Changed scan helper position
+
+GOOD:
+- Improved scanner detection and processing for documents and colored planar objects.
+
+HANDOFF.md should be concise, high signal, and useful for continuing the project.
+
+Aim to reduce handoff update volume by roughly 70–80%.
+
+When updating documentation:
+1. keep only major architecture/features/status/blockers
+2. merge related minor changes
+3. remove repetitive historical micro-updates
+4. keep exact external configuration still required
+5. keep important test/build status
+6. keep major known limitations
+7. keep enough context so another Claude session can continue safely
+
+Do not delete critical technical decisions just to make it shorter.
+
+Apply this documentation rule from now on to all future work.
+→ Done: rule in CLAUDE.md "Docs"; HANDOFF.md rewritten (33 → 13 KB), TOOL_STATUS.md trimmed to the current table
+(55 → 11 KB); old texts kept in docs/history/handoff_until_2026-10-11.md and docs/history/tool_status_rounds6-8.md.

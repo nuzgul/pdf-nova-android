@@ -5,6 +5,14 @@ Folder keeps the old name `paperly`; package `pdf_nova`, app id `com.pdfnova.app
 Then `docs/HISTORY.md`: timeline of all past work + owner preferences. Every original owner request (full text): `docs/history/owner-requests.md`; every past gotcha: `docs/history/engineering-notes.md` — search these, don't read whole.
 Other docs (`docs/TOOL_STATUS.md`, `design_reference/v2/PROGRESS.md`, `docs/*_ARCHITECTURE.md`): open only when the task touches them; grep, don't read whole.
 
+## Docs (owner rule, 2026-10-11)
+- `HANDOFF.md` / `TOOL_STATUS.md` record only PRINCIPAL changes: new features, major workflow / architecture changes,
+  integrations, important blockers, exact external configuration still required, test/build status, major limits.
+- Never log micro changes (sizes, padding, spacing, wording, icon moves, animation speed, small polish): merge related
+  tweaks into one statement (e.g. "Refined the PDF-tool layout to maximise the canvas"). Details live in round logs / git.
+- Keep enough context for another chat to continue safely; never drop critical technical decisions to save space.
+  Superseded text goes to `docs/history/` (e.g. `handoff_until_2026-10-11.md`), not deleted.
+
 ## Commands (Git Bash)
 - `export PATH="/c/dev/flutter/bin:/c/dev/android-sdk/platform-tools:$PATH"`
 - Check: `flutter analyze` · `flutter test <path>` for the area you changed; full suite only before a release APK.

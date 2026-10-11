@@ -29,3 +29,4 @@ Engineering notes and every past gotcha: `docs/history/engineering-notes.md`.
 - Free services over paid ones (Groq free chosen; Gemini free tier rejected for privacy terms).
 - "pause" = save progress in the repo + build APK; "proceed" = continue from HANDOFF.md.
 - Standing product rules (Unlock PDF inactive, no fake features, no production ad ids in tests…): HANDOFF.md "Standing rules".
+- Docs: HANDOFF / TOOL_STATUS record principal changes only, never micro UI tweaks (2026-10-11, CLAUDE.md "Docs").
