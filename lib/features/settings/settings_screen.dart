@@ -934,9 +934,18 @@ class _SwatchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.pc;
+    // The chosen swatch is brought into view when it is off screen (the default "Rose poudré" sits past the first
+    // screenful on a narrow phone): this row only (Scrollable.ensureVisible would also move the Settings page), and
+    // as a jump — a scroll animation would swallow taps on the swatches while it runs.
+    final chosen = GlobalKey();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = chosen.currentContext, box = ctx?.findRenderObject();
+      if (ctx != null && ctx.mounted && box != null) Scrollable.of(ctx).position.ensureVisible(box, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+    });
     Widget dot(String label, bool selected, VoidCallback onTap, {Color? color, Gradient? gradient, IconData? icon}) {
       final mark = color == null || color.computeLuminance() > .45 ? c.textPrimary : Colors.white;
       return Semantics(
+        key: selected ? chosen : null,
         button: true,
         selected: selected,
         label: label,
