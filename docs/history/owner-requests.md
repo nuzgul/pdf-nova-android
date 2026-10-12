@@ -14404,3 +14404,9 @@ process takes so mcuh time , make it less".
 ## 2026-10-12 — round 16: OCR edits on scans must keep the scan's format and style ("make it perfect")
 Full text + screenshot: docs/round16/OWNER_REQUEST.md — "for now fix the edit OCR file, cuz not good keep changing text
 format and style on file. if u have to, use fable agent whats important make it perfect". Also: "stop using my pc".
+
+## 2026-10-12 — full end-to-end QA + bug-fix pass on the real phone (S24 FE on USB)
+Full text (71 sections): docs/qa_device/OWNER_REQUEST.md — "I want a COMPLETE END-TO-END QA + BUG-FIX PASS of the
+EXISTING PDF NOVA app directly on my connected phone … TEST EVERY LITTLE THING … TEST → FIND BUG → … → RETEST THE SAME
+CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DEVICE_QA_REPORT.md.
+- (during the first build) "finish build then stop , i have to charge the phone , i will say proceed"

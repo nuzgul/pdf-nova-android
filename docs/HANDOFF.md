@@ -26,17 +26,21 @@ gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/his
    Firebase values + `PDFNOVA_GOOGLE_SERVER_CLIENT_ID` in both configs, add `PDFNOVA_MICROSOFT_SIGNIN=true`, Worker
    `wrangler.jsonc` FIREBASE_PROJECT_ID → `pdf-nova-24819` + `npx wrangler deploy` (wrangler is logged in), update
    ACCOUNTS.md / CLOUD_STORAGE.md / this file. Old-project test accounts don't carry over.
-1. Check weekly usage (`get_usage`, "Weekly · all models"); stop and save at the owner's cap (90 % for rounds 12–14).
-   APKs (owner, 2026-10-12): don't build one for the owner unless asked; emulator builds for your own checks are fine.
 0. **Open round: full device QA on the real phone** (owner request 2026-10-12, full text `docs/qa_device/OWNER_REQUEST.md`;
    working log `docs/qa_device/QA_LOG.md`; final report due `docs/FULL_DEVICE_QA_REPORT.md`). Paused at the owner's
-   request ("finish build then stop, I have to charge the phone") right after step 0: phone detected, QA APK of HEAD
-   built (`dist/PDF-NOVA-1.0.0-qa-arm64.apk`), fixtures generated and pushed to `/sdcard/Download/NovaQA/` (helpers
-   `docs/qa_device/tools/qa.py` = taps / uiautomator dump / scaled screenshots, `make_fixtures.py`). **On "proceed":**
-   check usage; `adb devices`; wake + swipe up (no PIN); `adb install --user 0 -r dist/PDF-NOVA-1.0.0-qa-arm64.apk`
-   (not installed yet); `adb logcat -c`; then section 4 onward (startup → Home → Tools → Files → …), fixing each bug
-   before the next test (test → fix → rebuild → reinstall → retest). Free-plan sections need a `PDFNOVA_QA_FREE=true`
-   build (HANDOFF "Ads QA"). Real-camera paper tests need the owner to hold paper (ask once, batched).
+   request ("finish build then stop, I have to charge the phone") right after step 0: phone detected, fixtures
+   generated and pushed to `/sdcard/Download/NovaQA/` (helpers `docs/qa_device/tools/qa.py` = taps / uiautomator dump /
+   scaled screenshots, `make_fixtures.py`), QA APK of 6deb911 built 09:27 → `dist/PDF-NOVA-1.0.0-qa-arm64.apk`, signed
+   with the OLD key (SHA-1 D7:6B…), so it still installs over the phone's QA app with `-r` (not installed yet).
+   **Signing key changed since (8b17efd, item 00):** every later build is signed with `pdfnova-upload-2026.jks`, so the
+   first fix → rebuild needs `adb uninstall --user 0 com.pdfnova.app.qa` first, which wipes the QA app's local data —
+   ask the owner once before that. **On "proceed":** check usage; `adb devices`; wake + swipe up (no PIN);
+   `adb install --user 0 -r dist/PDF-NOVA-1.0.0-qa-arm64.apk`; `adb logcat -c`; then section 4 onward (startup →
+   Home → Tools → Files → …), fixing each bug before the next test (test → fix → rebuild → reinstall → retest).
+   Free-plan sections need a `PDFNOVA_QA_FREE=true` build (HANDOFF "Ads QA"). Real-camera paper tests need the owner
+   to hold paper (ask once, batched). Sign-in tests wait for item 00's Firebase switch (old-project accounts don't carry over).
+1. Check weekly usage (`get_usage`, "Weekly · all models"); stop and save at the owner's cap (90 % for rounds 12–14).
+   APKs (owner, 2026-10-12): don't build one for the owner unless asked; emulator builds for your own checks are fine.
 1a. Round 16 is **done** (`docs/round16/PROGRESS.md`): OCR edits on scans keep the scan's look in the editor too
    (no paper box / app font: the canvas draws the same pieces Save writes, letters moving live with a drag), the
    file keeps it on rotated pages (flat patch deleted), overlapping OCR boxes never damage a neighbour's letters,
