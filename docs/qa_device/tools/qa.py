@@ -25,7 +25,7 @@ def adb(*a, out=False):
 # Inputs go only to PDF NOVA or windows it opened (system file picker, permission dialogs, Google sign-in / share):
 # the owner may be using the phone (2026-10-12: a WhatsApp reply was being typed in the notification shade).
 ALLOWED = (PKG, "com.google.android.documentsui", "com.android.documentsui", "permissioncontroller", "com.google.android.gms",
-           "com.android.intentresolver", "com.android.camera", "com.sec.android.app.camera", "com.google.android.apps.photos")
+           "com.android.intentresolver", "com.android.camera", "com.sec.android.app.camera", "com.google.android.apps.photos", "photopicker")
 
 
 def focus():

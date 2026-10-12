@@ -24,8 +24,10 @@ import '../../core/scanner/business_card.dart';
 import '../../core/scanner/scan_processing.dart';
 import '../../core/settings/app_settings.dart' show ScanQuality;
 import '../../core/utilities/l10n_x.dart';
+import '../files/document_actions.dart' show launchTool;
 import '../ocr/ocr_language.dart';
 import '../scanner/scan_session.dart';
+import '../tools/tool_registry.dart' show toolById;
 import '../tools/tool_scaffold.dart';
 import '../viewer/password_sheet.dart';
 
@@ -220,7 +222,20 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
       canRun: session.pages.isNotEmpty,
       run: _run,
       onDone: () async {
+        final mode = session.mode, into = session.insertInto;
         await ref.read(scanSessionProvider.notifier).clear();
+        if (!context.mounted) return;
+        // Done starts the same scanner again, fresh, like every tool (owner rule 2026-10-08; this predated it, QA-010).
+        // Pages scanned into an existing document still end in Files.
+        final id = switch (mode) {
+          ScanMode.id => 'id_scan',
+          ScanMode.book => 'book_scan',
+          ScanMode.receipt => 'receipt_scan',
+          ScanMode.duplex => 'duplex_scan',
+          ScanMode.batch => 'high_speed_scan',
+          _ => 'scan',
+        };
+        if (into == null && await launchTool(context, ref, toolById(id), replace: true)) return;
         if (context.mounted) context.go('/files');
       },
       body: ListView(
