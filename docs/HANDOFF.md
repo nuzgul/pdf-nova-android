@@ -10,6 +10,10 @@ gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/his
    redeployed with FIREBASE_PROJECT_ID `pdf-nova-24819` (version de75463a). Next: a QA
    APK (uninstall the old-key app first) to try Email / Google / Microsoft sign-in and Google Drive / OneDrive / Dropbox
    on the phone. Microsoft work/school accounts may be refused (unverified multitenant publisher); personal ones work.
+   Facebook: PARKED (2026-10-12) — Meta wouldn't register the owner as a developer (Accounts Center SMS "temporary
+   error" for Tunisian numbers on several accounts, card declined). When it works: owner finishes the developer
+   sign-up, then follow `docs/round9/OWNER_CLOUD_AUTH.md` §3 with key hash `VlDi0hsYAH00grkC7B9zM02wVb8=` and Firebase
+   redirect `https://pdf-nova-24819.firebaseapp.com/__/auth/handler`; the button says "Configuration required" until then.
 0. **Open round: full device QA on the real phone** (owner request 2026-10-12, full text `docs/qa_device/OWNER_REQUEST.md`;
    working log `docs/qa_device/QA_LOG.md`; final report due `docs/FULL_DEVICE_QA_REPORT.md`). Paused at the owner's
    request ("finish build then stop, I have to charge the phone") right after step 0: phone detected, fixtures
