@@ -14394,3 +14394,7 @@ switch mode which can also switch manualy". Plan: docs/round14/PLAN.md.
   later ?" and "is it i have to add card ?".
 - "dropbox is open in ur browser so configure dropbox in my app" → Dropbox app created in the browser (owner ticked
   the API terms), app key added to `config/firebase_*.json`; QA APK build stopped at the owner's request ("stop building the apk for now").
+
+## 2026-10-12 — round 15: clean up + optimise the app, make scanning faster
+Full text: docs/round15/OWNER_REQUEST.md — "after u finish , do clean up and optimise the app , also optimise the scan
+process takes so mcuh time , make it less".

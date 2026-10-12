@@ -57,6 +57,10 @@ shows the card 15 % above centre (cover crop of a real framing) → 20 % + the h
   MainActivity `googleScannerReady` (ModuleInstall.areModulesAvailable on GmsDocumentScanning; when not ready it asks
   Play services to install the module in the background, no UI); the screen asks once per visit and switches by itself
   only when ready. The button still opens Google's flow (download UI on first use is fine when the user asked).
+- Re-checked with that build (03:32): scanner opened on the same card → no Google launch (0 starts of
+  `GmsDocumentScanningDelegateActivity`), Play services logged the background request for mlkit.docscan.* (download
+  fails on this emulator, no UI), the live outline and "Hold steady…" as normal; batch layout: gallery · shutter ·
+  Google · AUTO.
 - Not testable here: Google's screen itself and its pages coming back to our review (the module is missing on this
   emulator); the owner's phone has it (used the QA button in round 12/13).
 
