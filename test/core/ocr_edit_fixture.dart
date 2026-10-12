@@ -7,6 +7,7 @@ import 'dart:ui' show Rect;
 import 'package:pdf_nova/core/ocr/ocr_service.dart';
 import 'package:pdf_nova/core/pdf/pdf_ops.dart';
 import 'package:pdf/pdf.dart' show PdfColor, PdfPageFormat;
+import 'package:image/image.dart' as img;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdfrx/pdfrx.dart';
 
@@ -119,10 +120,14 @@ Future<Uint8List> imageOnlyPdf(Uint8List pdf, {double dpi = 200, int paper = 0xF
 }
 
 /// Fake OCR engine: whatever image it is given, it "reads" [lines] (view-point boxes) at [dpi] — the DPI the editor
-/// renders the page at — one word per space-separated token, boxes split evenly. Counts its calls.
+/// renders the page at — one word per space-separated token. Word boxes as a real engine gives them: [words] when the
+/// test knows them (view points), else the ink runs across the middle of the line box in the image, split at the
+/// widest gaps (round 17: an edit redraws only the words it changes, so even splits would cut letters); boxes split
+/// evenly only when the ink doesn't show the words. Counts its calls.
 class FakeOcrEngine implements OcrEngine {
-  FakeOcrEngine(this.lines, {this.dpi = 150, this.language = 'en', this.delay = Duration.zero});
+  FakeOcrEngine(this.lines, {this.dpi = 150, this.language = 'en', this.delay = Duration.zero, this.words = const {}});
   final List<({String text, Rect box})> lines;
+  final Map<String, List<Rect>> words;
   final double dpi;
   final String language;
   Duration delay;
@@ -134,16 +139,50 @@ class FakeOcrEngine implements OcrEngine {
     if (delay > Duration.zero) await Future<void>.delayed(delay);
     final k = dpi / 72;
     Rect px(Rect r) => Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
+    final image = File(imagePath).existsSync() ? img.decodeImage(File(imagePath).readAsBytesSync()) : null;
+    // The words' ink runs across the middle third of the line box: columns with ink, split at the n - 1 widest gaps.
+    List<Rect>? inkWords(Rect box, int n) {
+      if (image == null) return null;
+      final b = px(box);
+      final x0 = b.left.floor().clamp(0, image.width - 1), x1 = b.right.ceil().clamp(x0 + 1, image.width);
+      final y0 = (b.top + b.height / 3).floor().clamp(0, image.height - 1), y1 = (b.bottom - b.height / 3).ceil().clamp(y0 + 1, image.height);
+      final ink = [
+        for (var x = x0; x < x1; x++)
+          [for (var y = y0; y < y1; y++) image.getPixel(x, y)].any((p) => .299 * p.r + .587 * p.g + .114 * p.b < 128),
+      ];
+      final runs = <(int, int)>[];
+      for (var x = 0; x < ink.length; x++) {
+        if (!ink[x]) continue;
+        if (runs.isNotEmpty && runs.last.$2 == x) {
+          runs.last = (runs.last.$1, x + 1);
+        } else {
+          runs.add((x, x + 1));
+        }
+      }
+      if (runs.length < n) return null;
+      final gaps = [for (var i = 1; i < runs.length; i++) (runs[i].$1 - runs[i - 1].$2, i)]..sort((a, c) => c.$1.compareTo(a.$1));
+      if (n > 1 && runs.length > n && gaps[n - 2].$1 <= gaps[n - 1].$1 * 1.3) return null; // no clear word gaps
+      final cuts = ([for (final g in gaps.take(n - 1)) g.$2]..sort());
+      final out = <Rect>[];
+      var from = 0;
+      for (final c in [...cuts, runs.length]) {
+        out.add(Rect.fromLTRB((x0 + runs[from].$1) / k, box.top, (x0 + runs[c - 1].$2) / k, box.bottom));
+        from = c;
+      }
+      return out;
+    }
+
     return OcrPage(
       [
         for (final l in lines)
           () {
             final words = l.text.split(' ');
             final w = l.box.width / words.length;
+            final boxes = this.words[l.text] ?? inkWords(l.box, words.length) ?? [for (var i = 0; i < words.length; i++) Rect.fromLTWH(l.box.left + i * w, l.box.top, w, l.box.height)];
             return OcrLine(
               l.text,
               px(l.box),
-              [for (final (i, t) in words.indexed) OcrWord(t, px(Rect.fromLTWH(l.box.left + i * w, l.box.top, w, l.box.height)))],
+              [for (final (i, t) in words.indexed) OcrWord(t, px(boxes[i]))],
               rtl: isArabicText(l.text),
               confidence: .95,
             );

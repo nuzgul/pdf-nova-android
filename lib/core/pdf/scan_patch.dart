@@ -21,7 +21,8 @@ double _px(Uint8List bgra, int i) => .299 * bgra[i * 4 + 2] + .587 * bgra[i * 4 
 /// run of at least 1.3 em, or one that crosses the box's top or bottom (a cell border). [em]: the line's size in pixels.
 /// [others]: the boxes of the other recognised lines around (pixels). OCR boxes overlap on tight scans (round 16, the
 /// owner's "AMEN BANK" box reached into the lines above and below): ink connected to a neighbour's letters outside this
-/// box is the neighbour's and stays 0, even inside this box. [keepOut] (w × h) receives 1 where the ink is the form's
+/// box is the neighbour's and stays 0, even inside this box; so do the letters of a smaller line whose box lies inside
+/// this one ([markNested], round 17). [keepOut] (w × h) receives 1 where the ink is the form's
 /// or a neighbour's, so [inpaint] leaves it alone.
 Float32List inkAlpha(Uint8List bgra, int w, int h, Rect box, {required int ink, required int paper, required double em, double hRun = 2.2, List<Rect> others = const [], Uint8List? keepOut}) {
   final a = Float32List(w * h);
@@ -107,6 +108,8 @@ Float32List inkAlpha(Uint8List bgra, int w, int h, Rect box, {required int ink, 
       }
     }
   }
+  // A smaller line lying wholly inside this one's box keeps its letters too (round 17).
+  markNested(w, h, box, others, (i) => keep[i] == 0 && raw(i) >= .3, (i) => keep[i] = 1, faint: (i) => raw(i) > .06);
   // The clear ink inside the box, then the soft edges connected to it, inside the box and in the band around it (never
   // the form, nor a lone speck of grain: the scan's texture stays).
   for (var y = by0; y < by1; y++) {
@@ -332,6 +335,70 @@ Uint8List glyphLayer(Float32List alpha, int ink, {Uint8List? src}) {
     out[i * 4 + 3] = (a * 255).round();
   }
   return out;
+}
+
+/// The letters of lines nested in this one (round 17: the owner's small "Aciclovir" lay wholly inside the OCR box of
+/// the big "Aciclovir opalia" above it; with no ink outside that box to connect to, the round-16 rule took it for the
+/// big line's own letters and erased it). For each box of [others] lying inside [box] (≥ 70 % of it, and at most half
+/// [box]'s area: a smaller line, not a duplicate reading), every component of [clear] ink (8-connected, in w × h) that
+/// stays inside that box (2 px slack) goes to [mark], pixel by pixel, with the [faint] pixels within 2 px of it (its
+/// soft edge). Components reaching out of the nested box are this line's letters passing by.
+void markNested(int w, int h, Rect box, List<Rect> others, bool Function(int i) clear, void Function(int i) mark, {bool Function(int i)? faint}) {
+  final seen = Uint8List(w * h);
+  for (final o in others) {
+    final cut = o.intersect(box);
+    if (cut.isEmpty || cut.width * cut.height < .7 * o.width * o.height || o.width * o.height > .5 * box.width * box.height) continue;
+    final x0 = (o.left - 2).floor().clamp(0, w), x1 = (o.right + 2).ceil().clamp(0, w), y0 = (o.top - 2).floor().clamp(0, h), y1 = (o.bottom + 2).ceil().clamp(0, h);
+    for (var y = o.top.floor().clamp(0, h); y < o.bottom.ceil().clamp(0, h); y++) {
+      for (var x = o.left.floor().clamp(0, w); x < o.right.ceil().clamp(0, w); x++) {
+        final s = y * w + x;
+        if (seen[s] == 1 || !clear(s)) continue;
+        final comp = <int>[s];
+        seen[s] = 1;
+        var inside = true;
+        for (var q = 0; q < comp.length; q++) {
+          final i = comp[q], cx = i % w, cy = i ~/ w;
+          if (cx < x0 || cx >= x1 || cy < y0 || cy >= y1) inside = false;
+          for (var dy = -1; dy <= 1; dy++) {
+            for (var dx = -1; dx <= 1; dx++) {
+              final xx = cx + dx, yy = cy + dy;
+              if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+              final j = yy * w + xx;
+              if (seen[j] == 1 || !clear(j)) continue;
+              seen[j] = 1;
+              comp.add(j);
+            }
+          }
+        }
+        if (!inside) continue;
+        for (final i in comp) {
+          mark(i);
+          if (faint == null) continue;
+          final cx = i % w, cy = i ~/ w;
+          for (var dy = -2; dy <= 2; dy++) {
+            for (var dx = -2; dx <= 2; dx++) {
+              final xx = cx + dx, yy = cy + dy;
+              if (xx >= 0 && yy >= 0 && xx < w && yy < h && faint(yy * w + xx)) mark(yy * w + xx);
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+/// [src] (a [glyphLayer]) laid over the layer [dst] (both straight alpha, [w] wide) shifted by [dx] pixels.
+void overLayer(Uint8List dst, int w, Uint8List src, {int dx = 0}) {
+  for (var i = 0; i < src.length; i += 4) {
+    final as = src[i + 3] / 255;
+    final x = (i ~/ 4) % w + dx;
+    if (as == 0 || x < 0 || x >= w) continue;
+    final t = i + dx * 4, ad = dst[t + 3] / 255, ao = as + ad * (1 - as);
+    for (var c = 0; c < 3; c++) {
+      dst[t + c] = ((src[i + c] * as + dst[t + c] * ad * (1 - as)) / ao).round().clamp(0, 255);
+    }
+    dst[t + 3] = (ao * 255).round();
+  }
 }
 
 /// Draws [layer] (a [glyphLayer], [w] × [h]) onto [dst] shifted by ([dx], [dy]) pixels.

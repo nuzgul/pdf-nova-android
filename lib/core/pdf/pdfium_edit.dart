@@ -194,7 +194,9 @@ LineAlign paragraphAlign(List<Rect> boxes, double size, double pageW, {bool rtl 
 /// points of the displayed page), how it looks as estimated from the scan ([size] in points, [bold], [serif], ink
 /// [argb]), the [paper] colour around it (the patch that covers it when edited), its [align]ment within its paragraph,
 /// its reading [order] and the boxes of the [neighbours] whose OCR boxes touch its own (their letters are never taken
-/// for this line's, round 16). Plain data, so it can travel to the PDFium worker.
+/// for this line's, round 16). [words]: the engine's words, each with the style read from its own pixels (round 17: a
+/// line can mix sizes and faces — the owner's packaging "Aciclovir opalia", big upright then small italic — and an edit
+/// redraws only the words it changes, in their own style). Plain data, so it can travel to the PDFium worker.
 class RecognizedLine {
   const RecognizedLine({
     required this.text,
@@ -205,26 +207,115 @@ class RecognizedLine {
     this.paper = 0xFFFFFFFF,
     this.bold = false,
     this.serif = false,
+    this.italic = false,
     this.rtl = false,
     this.align = LineAlign.left,
     this.order = 0,
     this.neighbours = const [],
+    this.words = const [],
   });
   final String text;
   final Rect box;
   final double baseline, size;
   final int argb, paper;
-  final bool bold, serif, rtl;
+  final bool bold, serif, italic, rtl;
   final LineAlign align;
   final int order;
   final List<Rect> neighbours;
+  final List<RecognizedLine> words;
 
   /// The face the line is written in when its words allow it (the standard face of its class, or Noto Naskh).
   String get family => rtl ? 'Noto Naskh Arabic' : (serif ? 'Times' : 'Helvetica');
 
   RecognizedLine shifted(Offset d) => d == Offset.zero
       ? this
-      : RecognizedLine(text: text, box: box.shift(d), baseline: baseline + d.dy, size: size, argb: argb, paper: paper, bold: bold, serif: serif, rtl: rtl, align: align, order: order, neighbours: neighbours);
+      : RecognizedLine(
+          text: text,
+          box: box.shift(d),
+          baseline: baseline + d.dy,
+          size: size,
+          argb: argb,
+          paper: paper,
+          bold: bold,
+          serif: serif,
+          italic: italic,
+          rtl: rtl,
+          align: align,
+          order: order,
+          neighbours: neighbours,
+          words: [for (final w in words) w.shifted(d)],
+        );
+
+  /// This line with its paragraph [align]ment and [neighbours] (the last pass of recognition).
+  RecognizedLine placed(LineAlign align, List<Rect> neighbours) =>
+      RecognizedLine(text: text, box: box, baseline: baseline, size: size, argb: argb, paper: paper, bold: bold, serif: serif, italic: italic, rtl: rtl, align: align, order: order, neighbours: neighbours, words: words);
+}
+
+/// What an edit of a recognised line changes, in whole words (round 17: "Aciclovir opalia" → "Aciclovir opaliaa"
+/// retyped the whole line in one style, the big upright "Aciclovir" and the small italic "opalia" alike). [l]'s
+/// [RecognizedLine.words] [from] (inclusive) to [to] (exclusive) are redrawn as [text]; the words before stay as
+/// scanned, the words from [to] on stay as scanned too, shifted along the line by the change in width. An empty range
+/// is a pure insertion: [text] goes after word [from] - 1 (an added ending: that word keeps its scanned letters) or
+/// before word [from]. [x]: where [text] starts (view points) — the ink edge of word [from] when [pen] is false, else
+/// the pen position; [end]: where the replaced stretch ended (the words after it keep their distance to the new end).
+/// [style]: the word whose look [text] takes. Null when the line has no usable words (Arabic, words
+/// the line's text doesn't hold) — then the whole line is retyped.
+({int from, int to, String text, double x, double end, bool pen, int style})? editSpan(RecognizedLine l, String text) {
+  final words = l.words, old = l.text;
+  if (words.isEmpty || l.rtl || text == old) return null;
+  final starts = <int>[], ends = <int>[];
+  var cursor = 0;
+  for (final w in words) {
+    final i = old.indexOf(w.text, cursor);
+    if (i < 0 || w.text.isEmpty) return null;
+    starts.add(i);
+    ends.add(cursor = i + w.text.length);
+  }
+  var p = 0;
+  while (p < old.length && p < text.length && old.codeUnitAt(p) == text.codeUnitAt(p)) {
+    p++;
+  }
+  var s = 0;
+  while (s < old.length - p && s < text.length - p && old.codeUnitAt(old.length - 1 - s) == text.codeUnitAt(text.length - 1 - s)) {
+    s++;
+  }
+  final n = words.length;
+  String newText(int a, int b) => text.substring(a, text.length - (old.length - b));
+  // Words [from, to) redrawn from old offset [a, b): at word [from]'s ink edge, or after the word before when the
+  // change starts in the space between them (a word deleted with its space).
+  ({int from, int to, String text, double x, double end, bool pen, int style}) span(int from, int to, int a, int b) {
+    final atWord = a == starts[from];
+    final end = to < n && b == starts[to] ? words[to].box.left : words[to - 1].box.right;
+    return (from: from, to: to, text: newText(a, b), x: atWord || from == 0 ? words[from].box.left : words[from - 1].box.right, end: end, pen: !atWord, style: from);
+  }
+
+  final a = p, b = old.length - s;
+  if (a == b) {
+    // A pure insertion: inside a word (that word is redrawn), right after one (it keeps its letters), or before one.
+    for (var k = 0; k < n; k++) {
+      if (starts[k] < a && a < ends[k]) return span(k, k + 1, starts[k], ends[k]);
+    }
+    for (var k = 0; k < n; k++) {
+      if (ends[k] == a) return (from: k + 1, to: k + 1, text: newText(a, a), x: words[k].box.right, end: words[k].box.right, pen: true, style: k);
+    }
+    final k = starts.indexWhere((v) => v >= a);
+    if (k < 0) return (from: n, to: n, text: newText(a, a), x: words[n - 1].box.right, end: words[n - 1].box.right, pen: true, style: n - 1);
+    return (from: k, to: k, text: newText(a, a), x: words[k].box.left, end: words[k].box.left, pen: true, style: k);
+  }
+  var from = -1, to = -1;
+  for (var k = 0; k < n; k++) {
+    if (starts[k] < b && ends[k] > a) {
+      if (from < 0) from = k;
+      to = k + 1;
+    }
+  }
+  if (from < 0) {
+    // Only spaces between words removed (two words joined): both are redrawn.
+    final left = ends.lastIndexWhere((v) => v <= a), right = starts.indexWhere((v) => v >= b);
+    from = left >= 0 ? left : right;
+    to = (right >= 0 ? right : left) + 1;
+  }
+  return span(from, to, math.min(a, starts[from]), math.max(b, ends[to - 1]));
 }
 
 /// The pieces of an edit of a recognised line on a scan ([PdfiumPage.patchRecognized]), on the scan's own pixel grid:
@@ -232,11 +323,14 @@ class RecognizedLine {
 /// [letters] to draw over it ([glyphLayer]: the scanned letters for a move, the new words in the scan's style for an
 /// edit), laid at the line's original place, to be shifted by [delta] (view points, snapped to whole pixels: [dx] /
 /// [dy]). [target]: the box of the [words] afterwards (view points) for the search layer, in the face [resolution].
+/// [still]: for a change of words in place (round 17), the scan as it was but where the changed words are — what
+/// Save writes, so the letters left alone keep their exact pixels.
 class ScanPatch {
-  const ScanPatch({required this.region, required this.w, required this.h, required this.paper, required this.letters, required this.delta, required this.dx, required this.dy, required this.target, required this.words, required this.resolution, this.lines = 1});
+  const ScanPatch({required this.region, required this.w, required this.h, required this.paper, required this.letters, required this.delta, required this.dx, required this.dy, required this.target, required this.words, required this.resolution, this.lines = 1, this.still});
   final Rect region;
   final int w, h;
   final Uint8List paper, letters;
+  final Uint8List? still;
   final Offset delta;
   final int dx, dy;
   final Rect target;
@@ -246,6 +340,7 @@ class ScanPatch {
 
   /// What Save writes over the scan: the [paper] with the [letters] at their new place.
   Uint8List composed() {
+    if (still != null) return Uint8List.fromList(still!);
     final out = Uint8List.fromList(paper);
     blendLayer(out, w, h, letters, dx: dx, dy: dy);
     return out;
@@ -1238,10 +1333,17 @@ class PdfiumPage {
   /// Horizontal scale that makes the line's own words, in the face they are written in, as wide as the scan shows them
   /// (bounded to 0.8–1.25 so a poor face guess doesn't distort glyphs). Replacements keep it.
   double _recognizedScale(RecognizedLine l, PdfFontDescriptor st) {
-    final r = _recognizedFace(st, l.text, bold: l.bold, italic: false);
+    final r = _recognizedFace(st, l.text, bold: l.bold, italic: l.italic);
     if (r == null || r.$2 <= 0) return 1;
     return (l.box.width / r.$2).clamp(.8, 1.25).toDouble();
   }
+
+  /// Whether word [w] of [line] has a look of its own (round 17: the small italic "opalia" after the big upright
+  /// "Aciclovir"): another size, slant or weight, read from at least 3 letters. An edit of it then takes the word's
+  /// style; otherwise the line's, read from more letters and so steadier.
+  static bool _ownLook(RecognizedLine line, RecognizedLine w) =>
+      w.text.runes.where((r) => String.fromCharCode(r).toLowerCase() != String.fromCharCode(r).toUpperCase()).length >= 3 &&
+      ((w.size / line.size - 1).abs() > .15 || w.italic != line.italic || w.bold != line.bold);
 
   /// [measureText] for a recognised [line]: natural width of [newText] (view points) in the face [applyRecognized]
   /// would use, the line's box, and the free room to the page's edges.
@@ -1309,6 +1411,11 @@ class PdfiumPage {
     final dx = (delta.dx * scale).round(), dy = (delta.dy * sy).round();
     final words = text ?? line.text;
     final retype = !delete && ((text != null && text != line.text) || !ov.isEmpty);
+    // Round 17: a change of the words redraws only the words it changes ([editSpan]) in THEIR look; the others keep
+    // their scanned pixels — in place before the change, shifted along the line by the change in width after it.
+    final span = retype && ov.isEmpty && fit != TextFit.wrap ? editSpan(line, words) : null;
+    var shift = 0.0; // view points the words after the change move by
+    var ink = line.argb; // the new letters' colour
     var typeset = line.box; // where the words are laid at the line's original place (they move with the letters)
     var resolution = const FontResolution(FontMatch.exact, FontNotice.none, requested: '', familyUsed: '', psName: '', reason: 'the scanned letters themselves, moved');
     var lineCount = 1;
@@ -1316,7 +1423,53 @@ class PdfiumPage {
     PdfiumPage? scratch;
     final scratchIndex = lib.FPDF_GetPageCount(_e.doc);
     try {
-      if (retype) {
+      if (span != null) {
+        final sp = lib.FPDFPage_New(_e.doc, scratchIndex, viewW, viewH);
+        final page = scratch = PdfiumPage._(_e, sp, viewW, viewH, 0, Offset.zero);
+        final w = line.words[span.style];
+        final src = _ownLook(line, w) ? w : line;
+        final st = _recognizedStyle(src);
+        final hs = _recognizedScale(src, st);
+        ink = src.argb;
+        final after = span.pen && span.from > 0 && span.x == line.words[span.from - 1].box.right; // an added ending
+        final x = after ? span.x + .03 * src.size * hs : span.x;
+        var newRight = x;
+        Rect? drawn;
+        if (span.text.trim().isNotEmpty) {
+          final r = _recognizedFace(st, span.text, bold: src.bold, italic: src.italic);
+          if (r == null) return null;
+          final o = page._textObj(r.$1, st, span.text, Affine(hs, 0, 0, -1, x, src.baseline).then(page.viewToPage), 0xFF000000, null);
+          lib.FPDFPage_InsertObject(sp, o);
+          if (!page._verify([o], span.text, shaped: r.$1.shape)) return null;
+          var b = page.rectToView(_e._bounds(o));
+          var pen = x;
+          if (!span.pen) {
+            // Replacing whole words: the new ink starts where the old ink did.
+            final a = page.fromView(0, 0), c = page.fromView(span.x - b.left, 0);
+            lib.FPDFPageObj_Transform(o, 1, 0, 0, 1, c.dx - a.dx, c.dy - a.dy);
+            pen += span.x - b.left;
+            b = b.shift(Offset(span.x - b.left, 0));
+          }
+          newRight = span.text.trimRight().length < span.text.length ? pen + r.$2 * hs - .03 * src.size * hs : b.right;
+          drawn = b;
+          resolution = r.$1.resolution;
+        } else {
+          newRight = x + span.text.length * .28 * src.size * hs;
+        }
+        shift = newRight - span.end;
+        // The words afterwards (the search layer's box): across, the kept words, the new ones and the shifted ones; down,
+        // the letters' band, not the engine's box (which may reach into the line above).
+        final parts = [
+          for (final w in line.words.take(span.from)) w.box,
+          ?drawn,
+          for (final w in line.words.skip(span.to)) w.box.shift(Offset(shift, 0)),
+        ];
+        if (parts.isNotEmpty) {
+          final u = parts.reduce((a, b) => a.expandToInclude(b));
+          final top = math.max(line.box.top, line.baseline - line.size * .85), bottom = math.min(line.box.bottom, line.baseline + line.size * .25);
+          typeset = Rect.fromLTRB(u.left, math.min(top, drawn?.top ?? top), u.right, math.max(bottom, drawn?.bottom ?? bottom));
+        }
+      } else if (retype) {
         // The new words, typeset alone on a scratch page the size of the displayed page, in black: their coverage is what
         // is drawn.
         final sp = lib.FPDFPage_New(_e.doc, scratchIndex, viewW, viewH);
@@ -1324,7 +1477,7 @@ class PdfiumPage {
         final st = _recognizedStyle(line);
         final k = ov.size == null || line.size <= 0 ? 1.0 : ov.size! / line.size;
         final hs = _recognizedScale(line, st);
-        final r = _recognizedFace(st, words, bold: ov.bold ?? line.bold, italic: ov.italic ?? false);
+        final r = _recognizedFace(st, words, bold: ov.bold ?? line.bold, italic: ov.italic ?? line.italic);
         if (r == null) return null;
         final face = r.$1;
         final lines = fit == TextFit.wrap ? _wrap(face, st, words, line.box.width / (hs * k)) : [words];
@@ -1368,17 +1521,78 @@ class PdfiumPage {
       final keep = Uint8List(px.w * px.h);
       final alpha = inkAlpha(px.bgra, px.w, px.h, toPx(line.box), ink: line.argb, paper: line.paper, em: em * scale, hRun: line.rtl ? 6 : 2.2, others: [for (final o in line.neighbours) toPx(o)], keepOut: keep);
       final before = Uint8List.fromList(px.bgra);
-      inpaint(px.bgra, px.w, px.h, alpha, paper: line.paper, halo: math.max(2, (em * scale * .1).round()), keep: keep, em: em * scale);
+      final halo = math.max(2, (em * scale * .1).round());
+      inpaint(px.bgra, px.w, px.h, alpha, paper: line.paper, halo: halo, keep: keep, em: em * scale);
       final Uint8List letters;
+      Uint8List? still;
       if (delete) {
         letters = Uint8List(px.w * px.h * 4);
+      } else if (span != null) {
+        var fresh = span.text.trim().isEmpty
+            ? Uint8List(px.w * px.h * 4)
+            : () {
+                final t = scratch!.renderView(region, scale, scaleY: sy, exact: true);
+                return glyphLayer(matchSoftness(alphaOfRender(t.bgra, t.w, t.h), t.w, t.h, softness(alpha)), ink | 0xFF000000);
+              }();
+        // The line's letters by column: before the change (kept), the changed words (gone), after it (moved along).
+        final ws = line.words, n = ws.length;
+        double mid(int k) => (ws[k - 1].box.right + ws[k].box.left) / 2;
+        final cut1 = span.from == 0 ? double.negativeInfinity : (span.from < n ? mid(span.from) : ws[n - 1].box.right + em);
+        final cut2 = span.to >= n ? double.infinity : (span.to > span.from ? mid(span.to) : cut1);
+        // An added ending starts a letter gap after the word's real ink, not its OCR box (engines' boxes run loose): the
+        // closest approach row by row, so a slanted pair is spaced along its slant.
+        var nudge = 0;
+        if (span.pen && span.from > 0 && span.text.trim().isNotEmpty && span.x == ws[span.from - 1].box.right) {
+          final s = line.words[span.style], wsz = _ownLook(line, s) ? s.size : line.size;
+          final c1 = ((cut1.isFinite ? cut1 : ws[span.from - 1].box.right + em) - region.left) * scale;
+          var gap = 1 << 30;
+          for (var y = 0; y < px.h; y++) {
+            var right = -1, left = -1;
+            for (var x = 0; x < px.w; x++) {
+              final i = y * px.w + x;
+              if (x < c1 && alpha[i] >= .5) right = x;
+              if (left < 0 && fresh[i * 4 + 3] >= 128) left = x;
+            }
+            if (right >= 0 && left >= 0) gap = math.min(gap, left - right - 1);
+          }
+          if (gap < 1 << 30) {
+            nudge = (.06 * wsz * scale).round() - gap;
+            final moved = Uint8List(fresh.length);
+            overLayer(moved, px.w, fresh, dx: nudge);
+            fresh = moved;
+          }
+        }
+        final sx = (shift * scale).round() + nudge;
+        final kept = Float32List(alpha.length), gone = Float32List(alpha.length), moved = Float32List(alpha.length);
+        for (var i = 0; i < alpha.length; i++) {
+          if (alpha[i] == 0) continue;
+          final xv = region.left + (i % px.w + .5) / scale;
+          (xv < cut1 || (xv >= cut2 && sx == 0) ? kept : (xv < cut2 ? gone : moved))[i] = alpha[i];
+        }
+        final movedLayer = glyphLayer(moved, line.argb | 0xFF000000, src: before);
+        letters = glyphLayer(kept, line.argb | 0xFF000000, src: before);
+        overLayer(letters, px.w, movedLayer, dx: sx);
+        overLayer(letters, px.w, fresh);
+        if (dx == 0 && dy == 0) {
+          // Saved in place: the scan exactly as it was but where the changed words were (and the words after them,
+          // moved along) — never the unchanged letters re-laid.
+          final s = Uint8List.fromList(before), out = Float32List(alpha.length), stay = Uint8List.fromList(keep);
+          for (var i = 0; i < alpha.length; i++) {
+            out[i] = gone[i] + moved[i];
+            if (kept[i] > .02) stay[i] = 1;
+          }
+          inpaint(s, px.w, px.h, out, paper: line.paper, halo: halo, keep: stay, em: em * scale);
+          blendLayer(s, px.w, px.h, movedLayer, dx: sx);
+          blendLayer(s, px.w, px.h, fresh);
+          still = s;
+        }
       } else if (retype) {
         final t = scratch!.renderView(region, scale, scaleY: sy, exact: true);
         letters = glyphLayer(matchSoftness(alphaOfRender(t.bgra, t.w, t.h), t.w, t.h, softness(alpha)), (ov.argb ?? line.argb) | 0xFF000000);
       } else {
         letters = glyphLayer(alpha, line.argb | 0xFF000000, src: before);
       }
-      return ScanPatch(region: region, w: px.w, h: px.h, paper: px.bgra, letters: letters, delta: delta, dx: dx, dy: dy, target: target, words: words, resolution: resolution, lines: lineCount);
+      return ScanPatch(region: region, w: px.w, h: px.h, paper: px.bgra, letters: letters, delta: delta, dx: dx, dy: dy, target: target, words: words, resolution: resolution, lines: lineCount, still: still);
     } finally {
       if (scratch != null) {
         lib.FPDF_ClosePage(scratch.handle);

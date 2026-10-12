@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
-import 'dart:ui' show Rect;
+import 'dart:ui' show Offset, Rect;
 
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
@@ -10,6 +10,7 @@ import 'package:uuid/uuid.dart';
 import '../errors/pdf_nova_failure.dart';
 import '../pdf/pdf_ops.dart';
 import '../pdf/pdfium_edit.dart';
+import '../pdf/scan_patch.dart' show markNested;
 import 'ocr_service.dart';
 import 'searchable_pdf.dart' show ocrDpi;
 
@@ -148,6 +149,9 @@ const arabicBoxPerEm = 1.0;
 ///   face, it would reflow differently from the scan, so the line stays the editable unit.
 /// - order: the engine's reading order.
 /// Pure (no Flutter), so it runs on a background isolate.
+/// - words (round 17): each of the engine's words gets the same reading from its own pixels, so an edit can redraw only
+///   the words it changes, each in its own look (a line can mix sizes and faces).
+/// - italic (round 17): the slant at which the strokes stand most upright ([_inkStats]).
 List<RecognizedLine> recognizedLines(OcrPage ocr, double pxToPt, Uint8List bgra, int w, int h) {
   final pageW = w * pxToPt;
   final out = <RecognizedLine>[];
@@ -155,48 +159,58 @@ List<RecognizedLine> recognizedLines(OcrPage ocr, double pxToPt, Uint8List bgra,
     final text = line.text.trim();
     if (text.isEmpty || line.box.width < 2 || line.box.height < 2) continue;
     final rtl = line.rtl || isArabicText(text);
-    final letters = text.runes.map(String.fromCharCode).where((c) => c.toLowerCase() != c.toUpperCase()).toList();
-    final lower = letters.where((c) => c == c.toLowerCase()).length;
     final others = [
       for (final o in ocr.lines)
         if (!identical(o, line) && o.box.overlaps(line.box)) o.box,
     ];
-    final s = _inkStats(bgra, w, h, line.box, caps: !rtl && letters.isNotEmpty && lower * 2 < letters.length, others: others);
-    final box = Rect.fromLTRB(line.box.left * pxToPt, line.box.top * pxToPt, line.box.right * pxToPt, line.box.bottom * pxToPt);
-    var size = rtl ? box.height / arabicBoxPerEm : box.height;
-    var serif = false, bold = false;
-    if (s != null) {
-      if (!rtl && s.band >= 4) {
-        serif = s.hStroke > 0 && s.stem / s.hStroke >= 1.6;
-        final small = letters.isEmpty || lower * 2 >= letters.length;
-        // Bold is decided at the regular size first; the size then uses the bold face's metrics.
-        final est = s.band * pxToPt / (small ? _xHeight : _capHeight)[(serif, false)]!;
-        bold = s.stem * pxToPt / est >= .12;
-        size = s.band * pxToPt / (small ? _xHeight : _capHeight)[(serif, bold)]!;
-        // Never below the band itself: an engine's box can be twice as tall as its letters (round 16), so the box is no
-        // floor — the owner's "AMEN BANK" read as 17 pt for a 14 pt line, clamped to half its box.
-        size = size.clamp(s.band * pxToPt, box.height * 2.2).toDouble();
-      }
-    }
-    size = math.max(4, size);
-    final baseline = s == null || s.band < 2 ? box.bottom - (rtl ? box.height * .25 : 0) : s.baseline * pxToPt;
-    out.add(
-      RecognizedLine(
-        text: text,
-        box: box,
-        baseline: baseline.clamp(box.top, box.bottom).toDouble(),
-        size: size,
-        argb: s?.ink ?? 0xFF000000,
-        paper: s?.paper ?? 0xFFFFFFFF,
-        bold: bold,
-        serif: serif,
-        rtl: rtl,
-        align: rtl ? LineAlign.right : LineAlign.left,
-        order: out.length,
-      ),
-    );
+    final words = [
+      if (!rtl)
+        for (final wd in line.words)
+          if (wd.text.trim().isNotEmpty && wd.box.width >= 2 && wd.box.height >= 2) _styled(wd.text.trim(), wd.box, pxToPt, bgra, w, h, rtl: false, others: others, order: 0),
+    ];
+    out.add(_styled(text, line.box, pxToPt, bgra, w, h, rtl: rtl, others: others, order: out.length, words: words));
   }
   return _aligned(out, pageW);
+}
+
+/// One line (or word) [text] in [px] (image pixels) read as described at [recognizedLines].
+RecognizedLine _styled(String text, Rect px, double pxToPt, Uint8List bgra, int w, int h, {required bool rtl, required List<Rect> others, required int order, List<RecognizedLine> words = const []}) {
+  final letters = text.runes.map(String.fromCharCode).where((c) => c.toLowerCase() != c.toUpperCase()).toList();
+  final lower = letters.where((c) => c == c.toLowerCase()).length;
+  final s = _inkStats(bgra, w, h, px, caps: !rtl && letters.isNotEmpty && lower * 2 < letters.length, others: others);
+  final box = Rect.fromLTRB(px.left * pxToPt, px.top * pxToPt, px.right * pxToPt, px.bottom * pxToPt);
+  var size = rtl ? box.height / arabicBoxPerEm : box.height;
+  var serif = false, bold = false;
+  if (s != null) {
+    if (!rtl && s.band >= 4) {
+      serif = s.hStroke > 0 && s.stem / s.hStroke >= 1.6;
+      final small = letters.isEmpty || lower * 2 >= letters.length;
+      // Bold is decided at the regular size first; the size then uses the bold face's metrics.
+      final est = s.band * pxToPt / (small ? _xHeight : _capHeight)[(serif, false)]!;
+      bold = s.stem * pxToPt / est >= .12;
+      size = s.band * pxToPt / (small ? _xHeight : _capHeight)[(serif, bold)]!;
+      // Never below the band itself: an engine's box can be twice as tall as its letters (round 16), so the box is no
+      // floor — the owner's "AMEN BANK" read as 17 pt for a 14 pt line, clamped to half its box.
+      size = size.clamp(s.band * pxToPt, box.height * 2.2).toDouble();
+    }
+  }
+  size = math.max(4, size);
+  final baseline = s == null || s.band < 2 ? box.bottom - (rtl ? box.height * .25 : 0) : s.baseline * pxToPt;
+  return RecognizedLine(
+    text: text,
+    box: box,
+    baseline: baseline.clamp(box.top, box.bottom).toDouble(),
+    size: size,
+    argb: s?.ink ?? 0xFF000000,
+    paper: s?.paper ?? 0xFFFFFFFF,
+    bold: bold,
+    serif: serif,
+    italic: !rtl && (s?.italic ?? false),
+    rtl: rtl,
+    align: rtl ? LineAlign.right : LineAlign.left,
+    order: order,
+    words: words,
+  );
 }
 
 /// Each line's alignment from its paragraph (see [recognizedLines]), and the boxes of the other lines its box (with the
@@ -220,7 +234,7 @@ List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
   return [
     for (final para in paras)
       for (final l in para)
-        RecognizedLine(text: l.text, box: l.box, baseline: l.baseline, size: l.size, argb: l.argb, paper: l.paper, bold: l.bold, serif: l.serif, rtl: l.rtl, align: alignOf(para), order: l.order, neighbours: near(l)),
+        l.placed(alignOf(para), near(l)),
   ];
 }
 
@@ -232,7 +246,7 @@ List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
 /// the letters above or below (round 16: the owner's "AMEN BANK" box held the bottom of the title and the top of the
 /// agency, and read as 43 pt regular): ink inside another box that is connected to that box's ink outside this one is
 /// the other line's and counts as paper here. Null when the box holds no contrast.
-({int paper, int ink, double band, double baseline, double stem, double hStroke})? _inkStats(Uint8List bgra, int w, int h, Rect r, {bool caps = false, List<Rect> others = const []}) {
+({int paper, int ink, double band, double baseline, double stem, double hStroke, bool italic})? _inkStats(Uint8List bgra, int w, int h, Rect r, {bool caps = false, List<Rect> others = const []}) {
   final l = r.left.floor().clamp(0, w - 1), t = r.top.floor().clamp(0, h - 1);
   final rr = r.right.ceil().clamp(l + 1, w), b = r.bottom.ceil().clamp(t + 1, h);
   int lum(int o) => (bgra[o + 2] * 299 + bgra[o + 1] * 587 + bgra[o] * 114) ~/ 1000;
@@ -295,6 +309,8 @@ List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
       }
     }
   }
+  // A smaller line lying wholly inside this box (round 17: the owner's small "Aciclovir" under "Aciclovir opalia").
+  markNested(bw, bh, Rect.fromLTRB(r.left - l, r.top - t, r.right - l, r.bottom - t), [for (final o in others) o.shift(Offset(-l.toDouble(), -t.toDouble()))], (i) => lums[i] < thr, (i) => lums[i] = 255, faint: (i) => lums[i] < paperL - contrast * .15);
   final coreIdx = <int>[];
   final rows = List<int>.filled(bh, 0);
   for (var y = 0; y < bh; y++) {
@@ -382,7 +398,30 @@ List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
     scan(math.min(bestLen, bh - bestStart), (i) => lums[(bestStart + i) * bw + x], runsV, bestLen * .45);
   }
   double med(List<double> v) => v.isEmpty ? 0 : (v..sort())[v.length ~/ 2];
-  return (paper: paper, ink: ink, band: bestLen.toDouble(), baseline: (t + bestStart + bestLen).toDouble(), stem: med(runsH), hStroke: med(runsV));
+  // Slant: the shear that stands the strokes most upright — ink most concentrated in few columns (sum of squared column
+  // counts) once each row is pushed back by its height above the baseline. Italic faces lean 9–15°.
+  final base = bestStart + bestLen;
+  var slant = 0.0, upright = 0.0, best = -1.0;
+  for (var k = 0; k <= 8 && bestLen >= 4; k++) {
+    final tn = k * .045, off = (bh * tn).ceil() + 1;
+    final cols = List<int>.filled(bw + 2 * off + 1, 0);
+    for (var y = 0; y < bh; y++) {
+      final sh = ((y - base) * tn).round() + off;
+      for (var x = 0; x < bw; x++) {
+        if (lums[y * bw + x] < thr) cols[x + sh]++;
+      }
+    }
+    var score = 0.0;
+    for (final c in cols) {
+      score += c * c;
+    }
+    if (k == 0) upright = score;
+    if (score > best) {
+      best = score;
+      slant = tn;
+    }
+  }
+  return (paper: paper, ink: ink, band: bestLen.toDouble(), baseline: (t + bestStart + bestLen).toDouble(), stem: med(runsH), hStroke: med(runsV), italic: slant >= .12 && best > upright * 1.06);
 }
 
 int _lum(int argb) => (((argb >> 16) & 0xFF) * 299 + ((argb >> 8) & 0xFF) * 587 + (argb & 0xFF) * 114) ~/ 1000;
