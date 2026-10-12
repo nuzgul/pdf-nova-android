@@ -14410,3 +14410,9 @@ Full text (71 sections): docs/qa_device/OWNER_REQUEST.md — "I want a COMPLETE 
 EXISTING PDF NOVA app directly on my connected phone … TEST EVERY LITTLE THING … TEST → FIND BUG → … → RETEST THE SAME
 CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DEVICE_QA_REPORT.md.
 - (during the first build) "finish build then stop , i have to charge the phone , i will say proceed"
+- (same day) "lets proceed fixing onedrive and login mircrosoft , use my chrome" → Firebase blocked by mandatory 2-step
+  verification on mobilenweb.innova → "i have other mail which i wanna make my app drop firebase of
+  MobilenWeb.innova@gmail.com and use hanoonlabs@gmail.com is it possible and whats aftermath ?" → "well for hanoonlabs
+  2-step verification is active make the switch and do whatever takes" → new Firebase project pdf-nova-24819; Google
+  sign-in key conflict → owner: "Google Cloud Terms of Service ... yes", "A. New signing keys ... do it". Owner created
+  the Microsoft client secret and entered it in Firebase (Claude is not allowed to handle it).
