@@ -79,3 +79,7 @@ Rule: test → bug → root cause → fix → rebuild → reinstall → retest �
   known "Trombone" false positive), searchable scans EN / AR, QA-010 / 011, Read Aloud with OCR Text, Free build with
   Google sample units (slots, interstitials at safe transitions, 3 operations, rewarded reset, AI 2-ad unlock, Ask PDF /
   Study Pro-only), Translate cloud AI + QA-012. Stopped at the owner's 98 % cap.
+- Session 3 end: Header & footer ({page} {total} on 11 pages), Watermark (CONFIDENTIAL), Organize (rotate + delete),
+  PDF → Excel (typed table), Excel → PDF (formula without cache prints empty, known), Remove blank pages (faint real scan
+  flagged blank: owner decision). Full host suite: 1078 / 46 skipped / 19 failed, all pre-existing. The phone locked
+  itself ~16:35 (not unlocked); paused at 94 % weekly usage (owner cap 98 %).

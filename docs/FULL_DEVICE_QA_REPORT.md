@@ -25,7 +25,7 @@ row below says what was actually done; nothing untested is marked PASS. Working 
 | Feature rows in the matrix below | 78 |
 | PASS | 41 |
 | FIXED → PASS | 8 |
-| PARTIAL (tested sub-cases all passed) | 9 |
+| PARTIAL (tested sub-cases passed; 1 needs an owner decision) | 10 |
 | FAIL (open bug) | 0 |
 | BLOCKED (owner / external configuration) | 5 |
 | NOT TESTED yet | 13 |

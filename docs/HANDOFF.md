@@ -16,12 +16,16 @@ gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/his
    redirect `https://pdf-nova-24819.firebaseapp.com/__/auth/handler`; the button says "Configuration required" until then.
 0. **Open round: full device QA on the real phone** (owner request 2026-10-12, full text `docs/qa_device/OWNER_REQUEST.md`;
    working log `docs/qa_device/QA_LOG.md`; **report `docs/FULL_DEVICE_QA_REPORT.md`** — verdict NOT READY only because
-   parts are still untested, no open bug). Stopped at the owner's cap "stop at 98 % weekly usage" (2026-10-12 ~16:15).
+   parts are still untested, no open bug). Owner cap for this round: "stop at 98 % weekly usage"; paused at 94 % when the
+   phone locked itself (2026-10-12 ~16:35). Full host suite after the fixes: 1078 passed / 46 skipped / 19 failed = the
+   18 known scanner_planar goals + the flaky fps test (no regression). Owner decision open: Remove blank pages flags a
+   very faint real scan as blank (smart level treats < 60-level marks as bleed-through) — bias toward keeping?
    12 bugs found, all fixed, verified on the phone and committed (QA-001…012: TOC/Compress/Split on named-destination
    outlines, French zero plurals, viewer scrubber / search / double tap, page canvas vs system font scale, highlight on
    scans, pinch hint covering placed objects, scanner Done → fresh scanner, OCR'd scans stay in Scans, Translate result
    scrolled into view, Files label). Covered: §0–17, 23, 24, 27, 29/30 (Word), 33/36/39 (scanner import with the Desktop
-   images), 41, 43, 44 (Translate), 45/46 (Free ads with a QA_FREE + sample-ads build), 51, 52, 55, 56.
+   images), 18, 19, 25 (rotate/delete), 26, 29/30 (Excel), 41, 43, 44 (Translate), 45/46 (Free ads with a QA_FREE +
+   sample-ads build), 51, 52, 55, 56.
    QA APK with every fix (Pro QA flavor): `dist/PDF-NOVA-1.0.0-qa-arm64.apk`, installed on the phone.
    **The owner uses the phone during QA**: `docs/qa_device/tools/qa.py` refuses input unless PDF NOVA (or a picker /
    permission dialog it opened) has focus, never while an ad is in front, and closes the keyboard before swipes; never
