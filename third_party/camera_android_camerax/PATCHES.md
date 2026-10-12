@@ -11,4 +11,9 @@ differs from upstream:
    every frame. The patch adds `_analysisResolutionSelector` (`_getAnalysisResolutionSelector`): a 4:3 selector bounded
    at 1280x960, `closestLowerThenHigher` fallback, used only by `ImageAnalysis`. Preview and ImageCapture are unchanged.
 
+2. **ImageCapture bounded at 4096x3072 (4:3) for `ResolutionPreset.max`** (round 15). Upstream's max selector allows
+   CameraX's slow high-resolution sizes (`preferHigherResolutionOverCaptureRate`), so a 50 MP sensor could hand the
+   scanner 8160x6120 photos. `_captureResolutionSelector` (`_getCaptureResolutionSelector`) bounds the photo at about
+   12 MP, normal capture rate; used by both `ImageCapture` constructors. Preview keeps the preset selector.
+
 To re-apply on a newer upstream version: copy the package again, then port the three hunks marked `PDF NOVA patch`.

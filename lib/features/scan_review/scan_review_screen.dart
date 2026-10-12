@@ -20,7 +20,7 @@ import 'crop_editor.dart';
 final scanQualityProvider = FutureProvider.autoDispose.family<ScanQuality, (String pageId, String outlineKey)>((ref, a) async {
   final pg = ref.read(scanSessionProvider).pages.where((p) => p.id == a.$1).firstOrNull;
   if (pg == null) return ScanQuality.fine;
-  return assessScanPhoto(await File(pg.viewPath).readAsBytes(), pg.edit);
+  return assessScanFile(pg.viewPath, pg.edit);
 });
 
 /// Stitch "Scan Review & Enhancement".

@@ -4,6 +4,8 @@ import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
 
 import 'edge_detect.dart';
@@ -109,6 +111,21 @@ img.Image decodeUpright(Uint8List bytes) {
   return _upright(im);
 }
 
+/// Round 15: the photo at [path] decoded by Android (ScanImages.kt: native JPEG decode, DCT-scaled), upright, long edge
+/// ≤ [maxEdge] (0 = full size), also saved as a JPEG at [jpegOut] when given: about 10× faster than [decodeUpright],
+/// which took ~1 s for a 12 MP photo. Null off Android or when the native decoder fails (the caller decodes in Dart).
+Future<img.Image?> decodeScanNative(String path, {int maxEdge = 0, String? jpegOut, int quality = 90}) async {
+  if (kIsWeb || !Platform.isAndroid) return null;
+  try {
+    final r = await const MethodChannel('pdfnova/intent').invokeMapMethod<String, Object?>('scanDecode', {'path': path, 'maxEdge': maxEdge, 'jpegOut': jpegOut, 'quality': quality});
+    final rgb = r?['rgb'];
+    if (r == null || rgb is! Uint8List) return null;
+    return img.Image.fromBytes(width: r['width']! as int, height: r['height']! as int, bytes: rgb.buffer, bytesOffset: rgb.offsetInBytes, numChannels: 3);
+  } on Object {
+    return null;
+  }
+}
+
 /// EXIF orientation applied (bakeOrientation copies the whole image even when there is nothing to turn).
 img.Image _upright(img.Image im) => (im.exif.imageIfd.orientation ?? 1) == 1 ? im : img.bakeOrientation(im);
 
@@ -186,6 +203,11 @@ Future<PreparedPhoto> preparePhoto(
   String? debugDir,
 }) => Isolate.run(() => _prepare(bytes, options, hint, hintAspect, hintConfidence, workEdge, encode: true, debugDir: debugDir));
 
+/// [preparePhoto] for a working copy decoded natively ([decodeScanNative] at the working size, its JPEG already
+/// written): detection and refinement only (round 15). [workJpeg] of the result is empty.
+Future<PreparedPhoto> prepareDecoded(img.Image work, {DetectOptions options = DetectOptions.document, Quad? hint, double? hintAspect, double hintConfidence = 0}) =>
+    Isolate.run(() => _findPage(work, options, hint, hintAspect, hintConfidence, _Laps({}), source: 'native work'));
+
 /// Page corners on a photo (the crop screen's "Detect edges"): the same detection and refinement as [preparePhoto].
 Future<Detection?> detectOnStill(Uint8List bytes, {DetectOptions options = DetectOptions.document}) => Isolate.run(() => _prepare(bytes, options, null, null, 0, 2000, encode: false).detection);
 
@@ -200,7 +222,6 @@ Uint8List _luma(img.Image im) {
 }
 
 PreparedPhoto _prepare(Uint8List bytes, DetectOptions options, Quad? hint, double? hintAspect, double hintConfidence, int workEdge, {required bool encode, String? debugDir}) {
-  final sw = Stopwatch()..start();
   final ms = <String, int>{};
   final lap = _Laps(ms);
   final raw = img.decodeImage(bytes);
@@ -215,10 +236,42 @@ PreparedPhoto _prepare(Uint8List bytes, DetectOptions options, Quad? hint, doubl
       ? shrinkAverage(upright, width: workEdge)
       : shrinkAverage(upright, height: workEdge);
   work.exif = img.ExifData(); // orientation is baked in; location and camera metadata stay out of the copy
+  lap('resize');
+  final found = _findPage(
+    work,
+    options,
+    hint,
+    hintAspect,
+    hintConfidence,
+    lap,
+    debugDir: debugDir,
+    source: 'photo ${raw.width}×${raw.height} exif $exif → upright ${upright.width}×${upright.height},',
+    pxWidth: upright.width,
+    pxHeight: upright.height,
+  );
+  final jpeg = encode ? img.encodeJpg(work, quality: 90) : Uint8List(0);
+  lap('encode');
+  return PreparedPhoto(jpeg, found.detection, hint: found.hint, raw: found.raw, ranked: found.ranked, log: found.log, ms: ms);
+}
+
+/// The detection half of [_prepare] on the upright working copy [work]: the hint mapped onto it, detection on a 560-px
+/// copy, refinement at working size. [workJpeg] of the result is empty. Corners in the log are in [pxWidth] ×
+/// [pxHeight] pixels (the full photo when known, else the working copy).
+PreparedPhoto _findPage(
+  img.Image work,
+  DetectOptions options,
+  Quad? hint,
+  double? hintAspect,
+  double hintConfidence,
+  _Laps lap, {
+  String? debugDir,
+  required String source,
+  int? pxWidth,
+  int? pxHeight,
+}) {
+  final sw = Stopwatch()..start();
   final aspect = work.width / work.height;
   final mapped = hint == null ? null : mapBetweenStreams(Quad.ordered(hint.points), hintAspect ?? aspect, aspect);
-  lap('resize');
-  final tDecode = sw.elapsedMilliseconds;
   // Detection on a small copy (the detector is tuned for a few hundred pixels), refinement at working size.
   final small = work.width >= work.height ? shrinkAverage(work, width: 560) : shrinkAverage(work, height: 560);
   final gray = _luma(small);
@@ -228,7 +281,7 @@ PreparedPhoto _prepare(Uint8List bytes, DetectOptions options, Quad? hint, doubl
   final result = detectCandidates(gray, small.width, small.height, options: options, hint: mapped, hintConfidence: hintConfidence, chroma: chroma, chroma2: chroma2);
   final found = result.best;
   lap('detect');
-  final tDetect = sw.elapsedMilliseconds - tDecode;
+  final tDetect = sw.elapsedMilliseconds;
   final workRgb = found != null && work.numChannels >= 3 && !work.hasPalette && work.format == img.Format.uint8 ? work.getBytes(order: img.ChannelOrder.rgb) : null;
   final workChroma = workRgb == null ? null : chromaFromRgb(workRgb, work.width, work.height);
   final workChroma2 = workRgb == null ? null : chroma2FromRgb(workRgb, work.width, work.height);
@@ -236,21 +289,20 @@ PreparedPhoto _prepare(Uint8List bytes, DetectOptions options, Quad? hint, doubl
       ? null
       : refineOutline(_luma(work), work.width, work.height, Quad.ordered(found.quad.points), options: options, chroma: workChroma, chroma2: workChroma2);
   final refined = outline == null ? null : found!.withOutline(outline.quad, outline.bend);
-  final tRefine = sw.elapsedMilliseconds - tDecode - tDetect;
+  final tRefine = sw.elapsedMilliseconds - tDetect;
   lap('refine');
   if (debugDir != null) _writeDetectionDebug(debugDir, small, gray, chroma, chroma2, result, found, mapped);
-  String px(Quad? q) => q == null ? '-' : q.points.map((p) => '(${(p.x * (upright.width - 1)).round()},${(p.y * (upright.height - 1)).round()})').join(' ');
+  final pw = pxWidth ?? work.width, ph = pxHeight ?? work.height;
+  String px(Quad? q) => q == null ? '-' : q.points.map((p) => '(${(p.x * (pw - 1)).round()},${(p.y * (ph - 1)).round()})').join(' ');
   final log =
-      'photo ${raw.width}×${raw.height} exif $exif → upright ${upright.width}×${upright.height}, work ${work.width}×${work.height}, detect ${small.width}×${small.height}\n'
+      '$source work ${work.width}×${work.height}, detect ${small.width}×${small.height}\n'
       'live ${hint ?? '-'} conf ${hintConfidence.toStringAsFixed(2)} (frame aspect ${hintAspect?.toStringAsFixed(3) ?? '-'}) → photo $mapped\n'
       'candidates ${result.candidates}, ${result.timing}; top:\n'
       '${result.ranked.take(3).map((d) => '  ${d.source} ${d.confidence.toStringAsFixed(3)} ${d.quad} [${d.termsLine}]').join('\n')}\n'
       'detected ${found?.quad ?? '-'} score ${found?.confidence.toStringAsFixed(2) ?? '-'} (min ${options.minScore})\n'
       'refined ${refined?.quad ?? '-'} = full-res px ${px(refined?.quad)}, sides bend ${refined?.bend == null ? 'no' : 'max ${(refined!.bend!.map((v) => v.abs()).reduce(math.max) * 100).toStringAsFixed(1)} %'}\n'
-      'ms: decode $tDecode, detect $tDetect, refine $tRefine';
-  final jpeg = encode ? img.encodeJpg(work, quality: 90) : Uint8List(0);
-  lap('encode');
-  return PreparedPhoto(jpeg, refined, hint: mapped, raw: found?.quad, ranked: result.ranked, log: log, ms: ms);
+      'ms: detect $tDetect, refine $tRefine';
+  return PreparedPhoto(Uint8List(0), refined, hint: mapped, raw: found?.quad, ranked: result.ranked, log: log);
 }
 
 /// 03_segmentation.png (flattened luma | edges | paperness | Otsu, side by side) and 04_detected_quad.png (the
@@ -318,6 +370,27 @@ Future<double> findGutter(Uint8List photo, Quad quad, List<double>? bend) => Iso
 /// Full pipeline: four-point perspective warp → rotate → cleanup → filter → adjustments → JPEG.
 Future<({Uint8List jpeg, int width, int height})> processScan(Uint8List original, ScanEdit e, {int maxLongEdge = 2339, int quality = 85}) =>
     Isolate.run(() => _process(original, e, maxLongEdge, quality));
+
+/// [processScan] of the photo at [path], decoded natively when Android can ([decodeScanNative], long edge ≤
+/// [decodeEdge], 0 = full size), else in Dart as before (round 15).
+Future<({Uint8List jpeg, int width, int height})> processScanFile(String path, ScanEdit e, {int maxLongEdge = 2339, int quality = 85, int decodeEdge = 0}) async {
+  final native = await decodeScanNative(path, maxEdge: decodeEdge);
+  if (native == null) return processScan(await File(path).readAsBytes(), e, maxLongEdge: maxLongEdge, quality: quality);
+  return Isolate.run(() {
+    final im = finishPage(warpUpright(native, e, maxLongEdge), e);
+    return (jpeg: img.encodeJpg(im, quality: quality), width: im.width, height: im.height);
+  });
+}
+
+/// [processScanUnlessBlank] of the photo at [path], decoded as in [processScanFile].
+Future<({Uint8List jpeg, int width, int height})?> processScanFileUnlessBlank(String path, ScanEdit e, bool Function(img.Image page) blank, {int maxLongEdge = 2339, int quality = 85, int decodeEdge = 0}) async {
+  final native = await decodeScanNative(path, maxEdge: decodeEdge);
+  if (native == null) return processScanUnlessBlank(await File(path).readAsBytes(), e, blank, maxLongEdge: maxLongEdge, quality: quality);
+  return Isolate.run(() {
+    final im = finishPage(warpUpright(native, e, maxLongEdge), e);
+    return blank(im) ? null : (jpeg: img.encodeJpg(im, quality: quality), width: im.width, height: im.height);
+  });
+}
 
 /// [processScan] for an export that drops empty pages (batch and double-sided scans): null when [blank] says the
 /// processed page is empty, judged on the page in memory before it is encoded (the export used to encode it, then
@@ -394,10 +467,17 @@ Future<void> writeScanDebugImages(String dir, Uint8List original, Uint8List work
 /// [timings] (profiling, scan_perf_test) gets the ms of each stage.
 img.Image warpPage(Uint8List original, ScanEdit e, int maxLongEdge, {Map<String, int>? timings}) {
   final lap = _Laps(timings);
-  var im = decodeUpright(original);
+  final im = decodeUpright(original);
+  lap('decode');
+  return _warpUpright(im, e, maxLongEdge, lap);
+}
+
+/// [warpPage] of a photo already decoded and upright (round 15: [decodeScanNative]).
+img.Image warpUpright(img.Image upright, ScanEdit e, int maxLongEdge) => _warpUpright(upright, e, maxLongEdge, _Laps(null));
+
+img.Image _warpUpright(img.Image im, ScanEdit e, int maxLongEdge, _Laps lap) {
   // 8-bit RGB from here on (gallery PNGs can be RGBA, 16-bit or palette).
   if (im.numChannels == 4 || im.hasPalette || im.format != img.Format.uint8) im = im.convert(format: img.Format.uint8, numChannels: 3);
-  lap('decode');
   im = _warp(im, e.quad, e.bend, maxLongEdge, lap);
   if (e.erase != null) {
     _erase(im, e.erase!);

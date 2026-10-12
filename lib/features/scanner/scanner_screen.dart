@@ -331,7 +331,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     final liveAspect = f == null ? null : _uprightAspect(f.w, f.h);
     try {
       if (c.value.isStreamingImages) await c.stopImageStream();
+      final shutter = Stopwatch()..start();
       final shot = await c.takePicture();
+      if (kDebugMode || appFlavor == 'qa') debugPrint('[scan] takePicture ${shutter.elapsedMilliseconds} ms'); // round 15 timing (QA)
       if (kDebugMode) debugPrint('[scan] capture: frame ${f?.w}×${f?.h} (upright aspect ${liveAspect?.toStringAsFixed(3)}), live leader $live conf ${track.confidence.toStringAsFixed(2)}');
       if (mounted) setState(() => _detecting = true);
       final side = _nextSide;

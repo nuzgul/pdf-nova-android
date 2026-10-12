@@ -282,6 +282,10 @@ class AndroidCameraCameraX extends CameraPlatform {
   /// Null means "same as the preset" (low/medium/high/null).
   ResolutionSelector? _analysisResolutionSelector;
 
+  /// PDF NOVA patch 2 (see PATCHES.md): the selector for the [ImageCapture]
+  /// use case with the max preset. Null means "same as the preset".
+  ResolutionSelector? _captureResolutionSelector;
+
   /// The configured target FPS range for the camera.
   CameraIntegerRange? _targetFpsRange;
 
@@ -394,6 +398,7 @@ class AndroidCameraCameraX extends CameraPlatform {
     // resolutionPreset for camera UseCases.
     _presetResolutionSelector = _getResolutionSelectorFromPreset(mediaSettings?.resolutionPreset);
     _analysisResolutionSelector = _getAnalysisResolutionSelector(mediaSettings?.resolutionPreset);
+    _captureResolutionSelector = _getCaptureResolutionSelector(mediaSettings?.resolutionPreset);
 
     final int? targetFps = mediaSettings?.fps;
     if (targetFps != null) {
@@ -417,7 +422,7 @@ class AndroidCameraCameraX extends CameraPlatform {
 
     // Configure ImageCapture instance.
     imageCapture = ImageCapture(
-      resolutionSelector: _presetResolutionSelector,
+      resolutionSelector: _captureResolutionSelector ?? _presetResolutionSelector,
       /* use CameraX default target rotation */ targetRotation: await deviceOrientationManager
           .getDefaultDisplayRotation(),
     );
@@ -1108,7 +1113,7 @@ class AndroidCameraCameraX extends CameraPlatform {
     final int targetRotation =
         _lockedCaptureOrientation ?? await deviceOrientationManager.getDefaultDisplayRotation();
     imageCapture = ImageCapture(
-      resolutionSelector: _presetResolutionSelector,
+      resolutionSelector: _captureResolutionSelector ?? _presetResolutionSelector,
       targetRotation: targetRotation,
       jpegQuality: quality,
     );
@@ -1624,6 +1629,26 @@ class AndroidCameraCameraX extends CameraPlatform {
       case null:
         return null;
     }
+  }
+
+  /// PDF NOVA patch 2 (see PATCHES.md, round 15). With the max preset the
+  /// photo was "highest available" with high-resolution sizes allowed, so a
+  /// 50 MP sensor (Galaxy S24 FE) could deliver 8160x6120 photos: slower
+  /// capture, ~4x the decode work and memory of 12 MP, for no gain on a page
+  /// (300 DPI A4 = 3508 px). The photo is bounded at 4096x3072 (4:3), the
+  /// closest lower size taken when that is unavailable, normal capture rate.
+  ResolutionSelector? _getCaptureResolutionSelector(ResolutionPreset? preset) {
+    if (preset != ResolutionPreset.max) return null;
+    return ResolutionSelector(
+      resolutionStrategy: ResolutionStrategy(
+        boundSize: CameraSize(width: 4096, height: 3072),
+        fallbackRule: ResolutionStrategyFallbackRule.closestLowerThenHigher,
+      ),
+      aspectRatioStrategy: AspectRatioStrategy(
+        preferredAspectRatio: AspectRatio.ratio4To3,
+        fallbackRule: AspectRatioStrategyFallbackRule.auto,
+      ),
+    );
   }
 
   /// Returns the [QualitySelector] that maps to the specified resolution

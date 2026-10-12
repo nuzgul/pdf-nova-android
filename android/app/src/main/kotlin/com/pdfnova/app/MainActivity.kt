@@ -34,6 +34,7 @@ import java.util.concurrent.Executors
 class MainActivity : FlutterFragmentActivity() {
     private var channel: MethodChannel? = null
     private val ocrExecutor = Executors.newSingleThreadExecutor()
+    private val scanExecutor = Executors.newSingleThreadExecutor() // round 15: scan photo decoding, not behind OCR jobs
     private var pendingPath: String? = null
     private var pendingTool: String? = null // quick-actions notification tap that started the app (QuickActions.kt)
     private var pendingPick: MethodChannel.Result? = null
@@ -99,6 +100,22 @@ class MainActivity : FlutterFragmentActivity() {
                         val b = android.os.Build.FINGERPRINT + "|" + android.os.Build.HARDWARE + "|" + android.os.Build.PRODUCT
                         val emulator = listOf("generic", "goldfish", "ranchu", "sdk_gphone", "emulator").any { b.contains(it) }
                         result.success(mapOf("emulator" to emulator, "testId" to md5))
+                    }
+                    // Round 15: a scan photo decoded natively (ScanImages): upright RGB, long edge ≤ maxEdge (0 = full),
+                    // optionally saved as JPEG at jpegOut.
+                    "scanDecode" -> {
+                        val path = call.argument<String>("path") ?: return@setMethodCallHandler result.error("args", "missing", null)
+                        val maxEdge = call.argument<Int>("maxEdge") ?: 0
+                        val jpegOut = call.argument<String>("jpegOut")
+                        val quality = call.argument<Int>("quality") ?: 90
+                        scanExecutor.execute {
+                            try {
+                                val r = ScanImages.decodeRgb(path, maxEdge, jpegOut, quality)
+                                runOnUiThread { result.success(r) }
+                            } catch (e: Throwable) { // OutOfMemoryError included: Dart falls back to its own decoder
+                                runOnUiThread { result.error("decode", e.javaClass.simpleName, null) }
+                            }
+                        }
                     }
                     "powerSave" -> result.success((getSystemService(POWER_SERVICE) as android.os.PowerManager).isPowerSaveMode)
                     // Round 14: Google's document scanner (ML Kit, a Play services module) is installed and ready. The

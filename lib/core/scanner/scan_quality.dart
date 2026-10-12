@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -44,6 +45,13 @@ class ScanQuality {
 /// and an earlier removal) through [assessScan]. [confidence] is the detector's, when the outline came from detection.
 Future<ScanQuality> assessScanPhoto(Uint8List photo, ScanEdit edit, {double? confidence}) =>
     Isolate.run(() => assessScan(warpPage(photo, ScanEdit(quad: edit.quad, bend: edit.bend), 800), edit.quad, confidence: confidence));
+
+/// [assessScanPhoto] of the photo at [path], decoded natively when Android can (round 15, [decodeScanNative]).
+Future<ScanQuality> assessScanFile(String path, ScanEdit edit, {double? confidence}) async {
+  final native = await decodeScanNative(path);
+  if (native == null) return assessScanPhoto(await File(path).readAsBytes(), edit, confidence: confidence);
+  return Isolate.run(() => assessScan(warpUpright(native, ScanEdit(quad: edit.quad, bend: edit.bend), 800), edit.quad, confidence: confidence));
+}
 
 /// Quality signals on the warped, unenhanced page [page] (long edge ~800 px; larger pages are judged at that scale)
 /// and its outline [quad] (normalised to the photo), plus the foreign objects over it ([findForeignObjects]).

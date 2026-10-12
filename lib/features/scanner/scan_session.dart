@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show appFlavor;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
@@ -224,10 +225,17 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
   /// keeps the full frame (its edit's default quad) and the crop editor opens on the whole photo.
   Future<void> _detect(String id, String path, Quad? hint, double? hintAspect, double hintConfidence) async {
     try {
-      final bytes = await File(path).readAsBytes();
-      final r = await preparePhoto(bytes, options: detectOptionsFor(state.mode), hint: hint, hintAspect: hintAspect, hintConfidence: hintConfidence);
+      final sw = Stopwatch()..start();
       final work = '${p.withoutExtension(path)}_work.jpg';
-      await File(work).writeAsBytes(r.workJpeg);
+      final options = detectOptionsFor(state.mode);
+      // Round 15: Android decodes, turns, shrinks and saves the working copy natively; Dart only finds the page. The
+      // Dart decoder stays as the fallback (another platform, or the native decoder failed).
+      final decoded = await decodeScanNative(path, maxEdge: 2000, jpegOut: work);
+      final r = decoded != null
+          ? await prepareDecoded(decoded, options: options, hint: hint, hintAspect: hintAspect, hintConfidence: hintConfidence)
+          : await preparePhoto(await File(path).readAsBytes(), options: options, hint: hint, hintAspect: hintAspect, hintConfidence: hintConfidence);
+      if (decoded == null) await File(work).writeAsBytes(r.workJpeg);
+      if (kDebugMode || appFlavor == 'qa') debugPrint('[scan] prepared in ${sw.elapsedMilliseconds} ms (${decoded != null ? 'native' : 'Dart'} decode)');
       if (kDebugMode) debugPrint('[scan] ${r.log.replaceAll('\n', '\n[scan] ')}');
       final i = state.pages.indexWhere((e) => e.id == id);
       if (i < 0 || state.pages[i].photoPath != path) {
@@ -325,7 +333,7 @@ final scanPreviewProvider = FutureProvider.autoDispose.family<String, (String ph
   final work = await ref.read(documentRepositoryProvider).workDir();
   final out = File(p.join(work.path, 'scans', 'prev_${a.$2.hashCode.toUnsigned(32)}_${p.basenameWithoutExtension(a.$1)}.jpg'));
   if (await out.exists()) return out.path;
-  final r = await processScan(await File(a.$1).readAsBytes(), a.$3, maxLongEdge: 1200, quality: 80);
+  final r = await processScanFile(a.$1, a.$3, maxLongEdge: 1200, quality: 80);
   await out.writeAsBytes(r.jpeg);
   ref.onDispose(() => out.delete().ignore());
   return out.path;

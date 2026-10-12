@@ -83,9 +83,13 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
     final processed = <({Uint8List jpeg, int width, int height})>[];
     for (final pg in pages) {
       progress.report(step++, total);
-      final photo = await File(pg.photoPath).readAsBytes();
-      // Empty pages are judged on the processed page before it is encoded (no second decode, round 8 #33).
-      final r = _removeBlank && pages.length > 1 ? await processScanUnlessBlank(photo, pg.edit, isBlankImage, maxLongEdge: longEdge) : await processScan(photo, pg.edit, maxLongEdge: longEdge);
+      final sw = Stopwatch()..start();
+      // Empty pages are judged on the processed page before it is encoded (no second decode, round 8 #33). The photo
+      // is decoded natively when Android can (round 15), bounded at 4096 px (camera photos are ≤ 4096 × 3072).
+      final r = _removeBlank && pages.length > 1
+          ? await processScanFileUnlessBlank(pg.photoPath, pg.edit, isBlankImage, maxLongEdge: longEdge, decodeEdge: 4096)
+          : await processScanFile(pg.photoPath, pg.edit, maxLongEdge: longEdge, decodeEdge: 4096);
+      if (kDebugMode || appFlavor == 'qa') debugPrint('[scan] export page ${sw.elapsedMilliseconds} ms'); // round 15 timing (QA)
       if (r == null) continue;
       processed.add(r);
     }
