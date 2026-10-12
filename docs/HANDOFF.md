@@ -8,6 +8,12 @@ gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/his
 ## ▶ When the owner says "proceed" (any chat)
 1. Check weekly usage (`get_usage`, "Weekly · all models"); stop and save at the owner's cap (90 % for rounds 12–14).
    APKs (owner, 2026-10-12): don't build one for the owner unless asked; emulator builds for your own checks are fine.
+1b. Round 15 is **done** (`docs/round15/PROGRESS.md`): faster scanning — camera photo capped at ~12 MP (the S24 FE
+   could deliver 50 MP), photos decoded / turned / resized / saved natively by Android (`ScanImages.kt`, channel
+   `scanDecode`; the Dart decoder stays as fallback), camera frames the scanner drops no longer copied to Dart.
+   Emulator A/B, same 9 MP photo: shutter-to-corner-screen 9.0 s → 4.2 s; Java GC with the camera open 23 → 4 per
+   10 s. Clean-up audit: no unused dependency or dead file; APK size = features (ship an AAB). Open: check the
+   speed on the phone (QA builds log `[scan] takePicture / prepared / export page` timings to logcat).
 2. Round 14 is **done** (`docs/round14/PROGRESS.md`): the scanner hands over to Google's ML Kit scanner for objects —
    automatically (aimed coloured / dark object held ~0.75 s, Google's module ready) or with the "Google" button right
    of the shutter. Emulator: button shown, trigger fired on the owner's red-card photo; Google's own screens never
@@ -85,6 +91,11 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
   real change; new tools reuse `DocumentCanvas`, `ToolScaffold(dirty:)`, `PreviewFirstLayout`, `ObjectControls`), Edit
   PDF / Edit Text, scanner (6 modes), on-device OCR, Office↔PDF conversion, AI tools via the Worker, Vault Sync (E2EE,
   account-bound), cloud drives, optional accounts, Free/Pro with operation limits, ads. Per-tool status: `docs/TOOL_STATUS.md`.
+- Scan speed (round 15): photo ≤ 4096 × 3072 (vendored CameraX patch 2); native decode for capture, review previews,
+  the quality check and export (`decodeScanNative` / `prepareDecoded` / `processScanFile` / `assessScanFile`);
+  frame gate `AndroidCameraCameraX.wantsFrame` (patch 3). QA-only A/B switch: an empty file `qa_dart_decode` in
+  /sdcard/Android/data/com.pdfnova.app.qa/files forces the old Dart decoder. Remaining cost after the shutter:
+  detection + refinement (~2.5 s on the emulator); export stages unchanged.
 - Scanner (`docs/SCANNER_ARCHITECTURE.md`): multi-cue planar detector (lines, colour, segmentations, scored candidates)
   + full-resolution refinement; AUTO colour profile (paper / colour document / object) with Object override; live dashed
   outline until ready; QA diagnostics. Documents are good (light-desk page, owner notebook 3.3 %). Objects held over a

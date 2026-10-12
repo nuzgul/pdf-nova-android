@@ -11,8 +11,9 @@ here (owner rule 2026-10-11); evidence and older per-round detail: `docs/history
   over a busy desk still weak (10-photo real benchmark: 3/10 right on capture, 4/10 live — `docs/round11/progress_scan.md`).
   Round 14 (owner's choice): ours stays the scanner; Google's ML Kit scanner takes over for objects — automatically
   when the live outline is an aimed coloured / dark object held ~0.75 s (single-page modes), or from the "Google"
-  button right of the shutter; its pages go through our review + processing (`docs/round14/PROGRESS.md`). Not yet
-  re-tested on the phone.
+  button right of the shutter; its pages go through our review + processing (`docs/round14/PROGRESS.md`). Round 15:
+  scanning faster (photo ≤ 12 MP, native decode; emulator 9 MP photo 9.0 → 4.2 s after the shutter,
+  `docs/round15/PROGRESS.md`). Not yet re-tested on the phone.
 - Edit Text ✅ (host + emulator): style-preserving edits and a 40-family font library (round 11); phone re-test pending.
 - Physical phone (S24 FE) used since 2026-10-09: page tools layout 0 failures, flows pass (round 9/10).
 
