@@ -26,6 +26,10 @@ Rule: test → bug → root cause → fix → rebuild → reinstall → retest �
 | QA-008 | Annotate | MEDIUM | Highlighter on a scanned / text-less area with a straight swipe saved an invisible highlight (Rect height 0) | fallback used the raw drag rectangle | at least 14 pt (a body line) around the swipe | PASS (phone: visible, file Rect 14 pt) |
 | QA-009 | Sign / page tools | MEDIUM | "Pinch to zoom" hint stayed full-size mid-page when the page was never touched; Sign's date (placed from a button) landed under it | the hint only collapsed on a touch seen by the canvas recognizer | hint parks in its corner after 4 s untouched (one fix in `PinchZoomHint`, used by every canvas) | PASS (phone: centred at 1 s, corner at 5 s) |
 
+| QA-010 | Scanner completion | MEDIUM | Done after a scan export went to Files, not a fresh scanner | scan export's own onDone (2026-09-24) predated the "Done → same tool" rule (2026-10-08) | clear the session, relaunch the same scan mode (inserted scans still end in Files) | PASS (phone) |
+| QA-011 | Scanner / Files | MEDIUM | OCR'd scan saved in /PDF and counted under "Convertis" | OCR step set SourceType.ocr | a searchable scan stays SourceType.scan | PASS (phone: saved in Scans) |
+| QA-012 | Translate | MEDIUM | Result card far below the fold, nothing seemed to happen (Free: 2 more ads) | no scroll; lazy ListView had no context for the off-screen card | animate to the end, then ensureVisible on the card | PASS (phone) |
+
 ## Test progress
 - §0 setup: PASS. §4 startup (dark): cold start 722 ms to first frame; dark splash → intro ≈ 2.7 s → fade, no white
   flash, logo whole; onboarding 3 pages; notification permission denied (later retried from Settings).
@@ -67,3 +71,11 @@ Rule: test → bug → root cause → fix → rebuild → reinstall → retest �
   Settings order: Account & Plan, then Appearance. Rose poudré default background.
 - 14:24 the phone was in use again (WhatsApp chat in front when a cold-start recording began): recording deleted
   unseen beyond the first frames, input stopped. Interim report `docs/FULL_DEVICE_QA_REPORT.md` written at 90 % weekly usage.
+- Session 3 (after "contunie"): Word → PDF (5 s, metric fonts; LOW: no space glyphs), PDF → Word (valid docx), Merge
+  (drag reorder, order verified), Compress (honest "already optimised"; Recommended −39 %, pages as images), Split (every
+  page), Settings sections + descriptions, quick-action notification (ON by default once the permission exists; intents
+  → Scanner / Edit / Sign / Ask PDF; shade never opened again after it showed private notifications), camera permission
+  denial, scanner import of Desktop images (Nokia box good, Aciclovir in hand mis-detected → manual corners fix it,
+  known "Trombone" false positive), searchable scans EN / AR, QA-010 / 011, Read Aloud with OCR Text, Free build with
+  Google sample units (slots, interstitials at safe transitions, 3 operations, rewarded reset, AI 2-ad unlock, Ask PDF /
+  Study Pro-only), Translate cloud AI + QA-012. Stopped at the owner's 98 % cap.

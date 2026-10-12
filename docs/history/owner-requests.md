@@ -14416,3 +14416,7 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   2-step verification is active make the switch and do whatever takes" → new Firebase project pdf-nova-24819; Google
   sign-in key conflict → owner: "Google Cloud Terms of Service ... yes", "A. New signing keys ... do it". Owner created
   the Microsoft client secret and entered it in Firebase (Claude is not allowed to handle it).
+
+## 2026-10-12 — device QA follow-ups
+- "stop" (12:45) → paused after §0–10; "proceed" / "continue" (several times) → resumed; "stop at 98% weekly usage"
+  → usage cap for this round.

@@ -1,7 +1,9 @@
 # PDF NOVA Full Android Device QA
 
-Status of this report: **interim — the device pass is incomplete** (sections 0–17 + themes / startup / settings order
-done; scanner, conversions, AI, ads, accounts, cloud and most page-organising tools not yet run on the phone). Every
+Status of this report: **interim — the device pass is incomplete**, stopped at the owner's 98 % weekly-usage cap.
+Done on the phone: sections 0–17, themes, startup, Settings, quick-action notification, Office ↔ PDF, Merge, Split,
+Compress, scanner import flow (Desktop images), searchable scans (EN / AR), Read Aloud, Translate (cloud AI), Free-plan
+ads and limits. Not yet: accounts and cloud drives (owner-only), several page tools, real-camera paper tests. Every
 row below says what was actually done; nothing untested is marked PASS. Working log with every detail:
 `docs/qa_device/QA_LOG.md`.
 
@@ -11,7 +13,8 @@ row below says what was actually done; nothing untested is marked PASS. Working 
   system theme dark
 - App: QA flavor `com.pdfnova.app.qa` 1.0.0-qa (versionCode 1), release arm64, test AdMob ids, new upload key,
   Firebase project pdf-nova-24819. QA flavor = Pro unlocked (no ads).
-- APK tested: `dist/PDF-NOVA-1.0.0-qa-arm64.apk` (89.1 MB), last built from commit 1a87345 (all fixes below included)
+- APK tested: `dist/PDF-NOVA-1.0.0-qa-arm64.apk` (89.1 MB, QA flavor = Pro), built from commit 3b18baf (all 12 fixes);
+  Free-plan checks used a `PDFNOVA_QA_FREE=true` + `PDFNOVA_QA_SAMPLE_ADS=true` build (Google sample ad units)
 - Date: 2026-10-12
 - Fixtures: `/sdcard/Download/NovaQA/` (1/10/100/500-page PDFs, Word-made PDF with embedded subset fonts, scans EN/AR,
   blank-page test, damaged + fake PDF, docx/xlsx/pptx, owner Desktop photos, 3 object photos) — `docs/qa_device/tools/`
@@ -19,17 +22,17 @@ row below says what was actually done; nothing untested is marked PASS. Working 
 ## Executive Summary
 | | Count |
 |---|---|
-| Feature rows in the matrix below | 60 |
-| PASS | 21 |
-| FIXED → PASS (rows; they cover the 9 bugs) | 7 |
-| PARTIAL (some sub-cases tested, all of them passed) | 9 |
+| Feature rows in the matrix below | 74 |
+| PASS | 36 |
+| FIXED → PASS | 8 |
+| PARTIAL (tested sub-cases all passed) | 11 |
 | FAIL (open bug) | 0 |
-| BLOCKED (needs the owner or external configuration) | 5 |
+| BLOCKED (owner / external configuration) | 5 |
+| NOT TESTED yet | 13 |
 | N/A | 1 |
-| NOT TESTED yet (time / usage budget, phone in use) | 17 |
 
-- **9 bugs found, 9 fixed**, each reproduced, root-caused, fixed, rebuilt, reinstalled and re-tested on the phone,
-  then committed. Severity: 2 HIGH, 6 MEDIUM, 1 LOW.
+- **12 bugs found, 12 fixed**, each reproduced, root-caused, fixed, rebuilt, reinstalled and re-tested on the phone,
+  then committed. Severity: 2 HIGH, 9 MEDIUM, 1 LOW.
 - 3 documented limitations (by design, not changed during QA) and 4 low cosmetic observations logged.
 - Two pauses: owner "stop" (12:45), and the phone was used by a person during automated input (14:07 and 14:24) —
   input was stopped, the owner warned, and the QA helper now refuses to send input unless PDF NOVA has focus.
@@ -45,9 +48,12 @@ row below says what was actually done; nothing untested is marked PASS. Working 
 | QA-006 | Viewer | MEDIUM | Double tap did nothing | no handler (pdfrx has none by default) | double tap → 2.5× at the finger, again → width fit | PASS |
 | QA-008 | Annotate (highlight / underline) | MEDIUM | A straight highlighter swipe on a scanned page saved an invisible highlight (Rect height 0) | the text-less fallback used the raw drag rectangle | at least a body line (14 pt) around the swipe | PASS — visible; file Rect 14 pt |
 | QA-009 | Sign and every page canvas | MEDIUM | The "pinch to zoom" hint stayed full-size mid-page when the page was never touched; Sign's date (placed from a button) landed under it | the hint only collapsed on a touch seen by the canvas gesture recognizer | the hint parks in its corner after 4 s untouched (shared `PinchZoomHint`) | PASS — centred at 1 s, corner at 5 s |
+| QA-012 | Translate (cloud AI) | MEDIUM | After translating, nothing seemed to happen: the result card was far below the fold; on Free a user taps again and watches 2 more ads | no scroll to the result, and the lazily built list had no context for the off-screen card | animate to the end, then align the result card's top | PASS — result in view |
+| QA-010 | Scanner completion | MEDIUM | Done after a scan export went to Files instead of a fresh scanner | scan export overrode Done (2026-09-24), predating the owner's "Done → same tool" rule (2026-10-08) | clears the session and relaunches the same scan mode (scans inserted into a document still end in Files) | PASS |
+| QA-011 | Scanner / Files | MEDIUM | A scan exported with "make searchable (OCR)" was saved in /PDF and listed under "Convertis", not Scans | the OCR step relabelled the scan as an OCR conversion | a searchable scan stays a scan (Scans folder + filter) | PASS — saved in Scans |
 | QA-001 | Files | LOW | "STOCKAGE DE L'APPAREIL (7.2 …" cut off at 1.15× font: free space unreadable | label and "Local only" each got half the row | Wrap: "Local only" drops to its own line when needed | PASS |
 
-Commits: 778eda3, 6bb3f8f, 7f63d62, 4fe3d31, 4518a58, 1a87345 (plus docs). Automated checks after the fixes:
+Commits: 778eda3, 6bb3f8f, 7f63d62, 4fe3d31, 4518a58, 1a87345, 6df60f6, 9e7a586, 3b18baf (plus docs). Automated checks after the fixes:
 `flutter analyze` clean on every changed file; targeted suites pass (pdf_tools_sf, l10n_plural, files_controls,
 large_pdf_viewer, editor_e2e, font_picker, focused_edit, object_controls, hf_preview, edit_text_preview,
 round3, round9_editor_tools). Full suite not re-run (see Remaining work).
@@ -103,16 +109,30 @@ round3, round9_editor_tools). Full suite not re-run (see Remaining work).
 | 20 | Add image | NOT TESTED | routing only |
 | 21 | Add link | PARTIAL | no Apply on open; hint parking verified here |
 | 22 | Crop | PARTIAL | no Apply on open |
-| 23–26 | Organize / Merge / Split / Insert / Remove / Duplicate / Rotate / Remove blank | NOT TESTED | routing only |
-| 27 | Compress | NOT TESTED | (QA-003 fixed a failure path) |
+| 23 | Merge: 3 PDFs, drag-reorder, export | PASS | page order verified on the PC |
+| 24 | Split: every page | PASS | 5 files, "part N (pages)" names |
+| 25–26 | Organize / Insert / Remove / Duplicate / Rotate / Remove blank | NOT TESTED | routing only |
+| 27 | Compress | PASS | Light on an optimised file: honest "already optimised, kept" (LOW: shown as an error with Retry); Recommended 499 → 303 KB (−39 %), pages become 150 dpi images as the UI states |
 | 28 | Repair | NOT TESTED | routing only |
-| 29–30 | PDF ↔ Office | NOT TESTED | |
+| 29 | PDF → Word | PASS | valid .docx (29 paragraphs, bold / italic / colours, header + footer) in Documents/PDF NOVA/Word |
+| 29 | PDF → Excel / PowerPoint | NOT TESTED | |
+| 30 | Word → PDF | PASS | 5 s on-device, metric-compatible fonts (Carlito, Caladea, Gelasio); LOW: no real space glyphs (PDFium search still finds phrases) |
+| 30 | Excel / PowerPoint → PDF | NOT TESTED | |
 | 31–32 | PDF ↔ images | NOT TESTED | |
-| 33–39 | Scanner (Desktop images, Google scanner, real camera, filters, performance) | NOT TESTED | real-camera parts need the owner holding paper |
-| 40 | OCR languages | PARTIAL | English (automatic) only |
-| 41–43 | Read Aloud, MP3, searchable PDF | NOT TESTED | |
-| 44 | AI tools | PARTIAL | all open; on-device summary / tasks extraction shown; cloud AI not run |
-| 45–46 | Free AI ad flow, AdMob Free monetisation | NOT TESTED | needs a `PDFNOVA_QA_FREE=true` build |
+| 33 | Scanner with Desktop images (gallery import) | PASS (limitation) | 3 photos in ~6 s; Nokia box flattened, colours kept (left edge slightly tight); Aciclovir in hand mis-detected (known object weakness) but flagged; manual corners fixed it |
+| 34 | Scanner UI / camera | PARTIAL | camera opens, top row scrolls, flash cycles OFF / AUTO / ON (LOW: "Grille" clipped ~30 px next to the long label); Google scanner and real captures not done (owner) |
+| 36 | Manual corner correction | PASS | the flattening uses the corrected corners |
+| 37 | Foreign-object detection | PARTIAL | finger flagged; known false "Trombone" (paper clip) offer on a thumb |
+| 38 | Filters / searchable OCR default | PARTIAL | searchable OCR defaults OFF; filter visuals not compared |
+| 39 | Scanner performance | PASS | 3-photo import 6 s; 3-page export with OCR 5 s |
+| 56 | Camera permission denial | PASS | explanation + Open settings + Import photos instead |
+| 40 | OCR languages | PARTIAL | English and Arabic (automatic) recognised; Arabic-Indic digits misread; FR / ES / DE / IT not run |
+| 41 | Read Aloud | PASS | scanned PDF: OCR Text inside Read Aloud (~2 s), stays on the screen, readable at once; play / pause |
+| 42 | MP3 export | NOT TESTED | |
+| 43 | Searchable PDF from a scan | PASS | text layer verified on the PC (EN, AR) |
+| 44 | AI tools | FIXED → PASS (Translate) / PARTIAL | consent prompt before sending; cloud Translate works (good French); QA-012; on-device Summarize with page links; other cloud tools not run |
+| 45 | Free AI ad flow | PASS | "Ad 1 of 2" → "Ad 2 of 2" → "AI access unlocked" → the action runs; Ask PDF + AI Study Pro-only with an explanation |
+| 46 | Free monetisation | PASS | persistent native slot on Home / Files / Tools; interstitials only at safe transitions (tab switch, Done after the save); 3 free operations, only successes count; 4th gated; rewarded ad → "3 unlocked", export continues, counter 2. The test-only AdMob validator popup can cover taps (sample units only) |
 | 47 | Pro state (QA flavor) | PASS | "Pro actif — sans publicité", no ads |
 | 47 | Purchase / restore | BLOCKED | no Play Console products yet (owner item 5) |
 | 48 | Login (email, Google, Microsoft) | BLOCKED | creating accounts / signing in with the owner's identity must be done by the owner |
@@ -120,11 +140,11 @@ round3, round9_editor_tools). Full suite not re-run (see Remaining work).
 | 49 | Account management | BLOCKED | needs a signed-in account |
 | 50 | Cloud drives (Google Drive, Dropbox, OneDrive) | BLOCKED | OAuth with the owner's accounts must be done by the owner |
 | 51 | Settings: order (Account & Plan first, Appearance next) | PASS | |
-| 51 | Settings: every row / toggle / description length | NOT TESTED | |
+| 51 | Settings: all sections, descriptions ≤ 2 lines | PASS | Account → Appearance → Documents → Scan/OCR → Storage → Cloud → Processing/AI → Security → Notifications → Support → About; LOW: right-hand values cut at 1.15× font |
 | 52 | Appearance: themes, Rose poudré default, colour row, persistence after restart | PASS | light theme kept after a cold start |
 | 53 | Storage: exports where the UI says | PASS | Documents/PDF NOVA/PDF and /Signed |
 | 54 | Security (biometric lock, logs) | NOT TESTED | |
-| 55 | Quick-action notification | NOT TESTED | permission was denied at onboarding (denial path: no crash) |
+| 55 | Quick-action notification | PASS | posted ON by default once the permission exists (ongoing, local-only); denied state shows "notifications blocked" + Open settings; the Scan / Edit / Sign / Ask AI intents open Scanner / Edit PDF / Sign / Ask PDF. Visual check in the shade skipped (it shows the owner's private notifications) |
 | 56 | Android: back, rotation, background / resume, notification permission denial | PASS | |
 | 57 | Network offline / reconnect | NOT TESTED | |
 | 58 | Failure / cancel paths | PARTIAL | picker cancel OK; others not run |
@@ -133,9 +153,14 @@ round3, round9_editor_tools). Full suite not re-run (see Remaining work).
 | 61 | Clean-code audit | N/A | no dead code met during QA |
 
 ## Scanner Test Results
-Not run on the phone in this pass. Inputs are ready on the phone (`desk_*.jpg` Desktop photos, 3 object photos);
-real-camera paper / object tests need the owner to hold paper (ask once, batched). Performance logging exists in QA
-builds (`[scan] takePicture / prepared / export page`).
+- Desktop reference images (gallery import, multi-page): Nokia Lumia box held over the desk → corners found, flattened,
+  colours preserved (no wash-out), background removed, left edge slightly tight; Aciclovir box in hand → wrong quad
+  (table + fingers) but the review flags "a corner is cut" and "finger"; manual corner correction gives a correct flat,
+  colour-faithful page; English invoice photo → clean page.
+- Known weaknesses confirmed (unchanged, see HANDOFF scanner notes): objects held over a busy desk; false "Trombone"
+  (paper clip) offer.
+- Performance: 3-photo import ~6 s; export with OCR ~5 s.
+- Real camera: opens, controls fine; paper / object captures and the Google scanner hand-over still to do with the owner.
 
 ## PDF Editing Results
 - Add Text: library faces are embedded (Amiri → NvAmiriRegula 16 pt; Playfair Display); after QA-007 the preview
@@ -157,9 +182,12 @@ BLOCKED: Google Drive / Dropbox / OneDrive need the owner to authorise with thei
 Development status (only the owner can connect) until "Apply for production".
 
 ## Ad/Pro Results
-QA flavor is Pro: Pro badge and "Pro actif — sans publicité, opérations illimitées" shown, no ads anywhere tested.
-Free-plan ad flows (persistent slots, 3 successful operations, rewarded reset, AI 2-ad unlock) need a Free test build
-— not run. Real purchases: no Play products yet (BLOCKED).
+- Pro (QA flavor): Pro badge, "Pro actif — sans publicité", no ads.
+- Free (test build, Google sample units): persistent native slot on Home / Files / Tools (content scrolls clear of it);
+  interstitials only at safe transitions; 3 free operations, only successes consume; 4th → "watch an ad to unlock 3";
+  rewarded → "3 opérations débloquées", the export continues, counter 2; AI: consent, then "Ad 1 of 2" / "Ad 2 of 2",
+  then the action runs (QA-012 fixed the hidden result); Ask PDF / AI Study Pro-only.
+- Not verified: server-side SSV with real ad units (AdMob account not approved); real purchases (no Play products).
 
 ## Security Results
 Not run (biometric lock, secure storage, log audit). Release QA builds print no Flutter debug output to logcat in the
@@ -181,14 +209,16 @@ See `docs/HANDOFF.md` "What the owner must provide": AdMob approval / app-ads.tx
 `drive.readonly`, Facebook app, GROQ key rotation, Cloudflare budgets / App Check.
 
 ## Remaining work to finish this QA pass
-Sections still to run on the phone: 7 (categories / move / share), 8 (selection / print / share), 14, 18–32, 33–43
-(scanner, OCR languages, Read Aloud, MP3, searchable PDF), 44–46 (cloud AI, Free ad flows with a QA_FREE build),
-51 (every Settings row), 54, 55, 57, 58, 60 (500 pages); then the final clean build (§67: flutter clean, format,
-analyze, full test suite, QA APK + AAB) and the critical smoke suite. Resume steps: `docs/HANDOFF.md` item 0.
+On the phone: Files categories / move / share; viewer selection / print / share; Whiteout, Header & footer, Watermark,
+Add image, Add link, Crop apply flows; Organize / Insert / Remove / Duplicate / Rotate / Remove blank; Repair;
+PDF → Excel / PowerPoint, Excel / PowerPoint → PDF, PDF ↔ images; real-camera scanning + Google scanner (owner holds
+paper); OCR FR / ES / DE / IT; MP3 export; other cloud AI tools; security (biometric lock); network offline;
+500-page file. Owner-only: sign-ins and cloud drives. Then the final clean build (§67: flutter clean, format, analyze,
+full test suite, QA APK + AAB) and the critical smoke suite. Resume steps: `docs/HANDOFF.md` item 0.
 
 ## Final Release Readiness
-**NOT READY** — not because of a known open defect (all 9 bugs found are fixed and verified), but because:
-large parts of the product were not yet exercised on the device in this pass (scanner, conversions, AI, Free-plan
-ads, accounts, cloud drives), and launch prerequisites outside the code are still missing (AdMob approval, Play
+**NOT READY** — not because of a known open defect (all 12 bugs found are fixed and verified), but because:
+parts of the product were not yet exercised on the device (accounts, cloud drives, several page tools, real-camera
+scanning, Excel / PowerPoint conversions), and launch prerequisites outside the code are still missing (AdMob approval, Play
 products, owner sign-in checks). The editing core (Edit PDF, OCR edit, Annotate, Redact, Sign, Page numbers, viewer)
 is in good shape after the fixes.
