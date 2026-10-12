@@ -8,6 +8,11 @@ gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/his
 ## ▶ When the owner says "proceed" (any chat)
 1. Check weekly usage (`get_usage`, "Weekly · all models"); stop and save at the owner's cap (90 % for rounds 12–14).
    APKs (owner, 2026-10-12): don't build one for the owner unless asked; emulator builds for your own checks are fine.
+1a. Round 16 is **done** (`docs/round16/PROGRESS.md`): OCR edits on scans keep the scan's look in the editor too
+   (no paper box / app font: the canvas draws the same pieces Save writes, letters moving live with a drag), the
+   file keeps it on rotated pages (flat patch deleted), overlapping OCR boxes never damage a neighbour's letters,
+   the patch is pixel-exact, no ghost where words were. Host-tested on a fixture like the owner's form. Open: the
+   owner's own scanned form on the phone with the next QA APK (not built: owner).
 1b. Round 15 is **done** (`docs/round15/PROGRESS.md`): faster scanning — camera photo capped at ~12 MP (the S24 FE
    could deliver 50 MP), photos decoded / turned / resized / saved natively by Android (`ScanImages.kt`, channel
    `scanDecode`; the Dart decoder stays as fallback), camera frames the scanner drops no longer copied to Dart.
@@ -68,7 +73,8 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
 - Production: `flutter build apk|appbundle --release --flavor prod --target-platform android-arm64 --split-debug-info=build/symbols
   --dart-define=PDFNOVA_API_BASE_URL=https://pdf-nova-api.paperly-api-worker.workers.dev --dart-define=PDFNOVA_AI_MAX_CHARS=9000
   --dart-define-from-file=config/firebase_prod.json`.
-- Status (2026-10-11, round 13): `flutter analyze` clean; full host suite 1068 passed / 46 skipped / 18 failed — all 18
+- Status (2026-10-12, round 16): `flutter analyze` clean on the changed areas; OCR-edit, editor-preview and inspector
+  suites pass (`docs/round16/PROGRESS.md`). Full host suite last run 2026-10-11 (round 13): 1068 passed / 46 skipped / 18 failed — all 18
   are the strict scanner real-photo / synthetic-object goals in `scanner_planar_test` (progress_scan.md, not regressions).
   `edge_detect_robust` "fps budget" is flaky at its 100 ms limit on this PC. Last QA APK: 2026-10-12 rounds 14–15 (Google button +
   automatic switch, faster scanning), `dist/PDF-NOVA-1.0.0-qa-arm64.apk`, 89.2 MB; emulator-checked (x86_64 builds), not
@@ -118,7 +124,10 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
   OCR lines on scans (round 13, `scan_patch.dart`): the edit is written INTO the scan on its own pixel grid — a move
   pastes the scanned letters themselves, an edit draws the new words in the inferred style + sampled ink + scan
   softness; only the letters are inpainted (borders / rules kept, paper grain restored); invisible search layer
-  follows. Rotated pages keep the old flat paper patch.
+  follows. Round 16: rotated pages too (no flat patch any more); the editor draws the same pieces
+  (`PdfiumPage.patchRecognized` → paper with the letters taken out + letters layer, `TextEditPreview.letters`) —
+  never a paper box or an app font — and moves the scanned letters live while dragging; neighbouring OCR boxes
+  that overlap (`RecognizedLine.neighbours`) are protected by ink connectivity, in the patch and in the style read.
 - Appearance: background and tint as compact scrolling swatch rows + "More colours" picker (custom colours persisted);
   default background "Rose poudré" (blush); generated tints keep white text ≥ 4.5:1.
 - Accounts / cloud: Firebase Auth — email, Google, Microsoft (Firebase hosted flow, flag `PDFNOVA_MICROSOFT_SIGNIN`),
