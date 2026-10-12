@@ -187,20 +187,24 @@ void inpaint(Uint8List bgra, int w, int h, Float32List alpha, {required int pape
     }
   }
   final grain = n < 20 ? 0.0 : math.sqrt(math.max(0, sq / n - (sum / n) * (sum / n)));
-  // Clean paper: known pixels whose whole 5 × 5 neighbourhood is paper, summed in integral images so each hole pixel
-  // gets the mean of the clean paper in its window.
-  final tol = math.max(12.0, 3 * grain);
+  // Clean paper: known pixels in the paper's range — the grey haze a soft scan leaves around its words included — that
+  // are no letter ([alpha]), nothing [keep]s (a border, a neighbour's letters) and not touching the hole (the strokes'
+  // outer fringe: round 16, it carried a ghost of the words inwards). Summed in integral images so each hole pixel gets
+  // the mean of the clean paper in its window. (Round 17: asking for the paper's bright tone over a whole 5 × 5
+  // neighbourhood kept only the white between words, and a retyped word sat on a white box in a photocopy's haze.)
+  final tol = math.max(40.0, 3 * grain);
   final clean = Uint8List(w * h);
-  for (var y = 2; y < h - 2; y++) {
-    for (var x = 2; x < w - 2; x++) {
+  for (var y = 1; y < h - 1; y++) {
+    for (var x = 1; x < w - 1; x++) {
+      final i = y * w + x;
+      if (alpha[i] > threshold || (keep != null && keep[i] != 0) || (_px(bgra, i) - pl).abs() >= tol) continue;
       var ok = true;
-      for (var dy = -2; dy <= 2 && ok; dy++) {
-        for (var dx = -2; dx <= 2 && ok; dx++) {
-          final j = (y + dy) * w + x + dx;
-          if (todo[j] != 0 || (_px(bgra, j) - pl).abs() >= tol) ok = false;
+      for (var dy = -1; dy <= 1 && ok; dy++) {
+        for (var dx = -1; dx <= 1 && ok; dx++) {
+          if (todo[(y + dy) * w + x + dx] != 0) ok = false;
         }
       }
-      if (ok) clean[y * w + x] = 1;
+      if (ok) clean[i] = 1;
     }
   }
   final stride = w + 1;
@@ -433,11 +437,161 @@ double softness(Float32List a) {
   return ink == 0 ? 0 : mid / ink;
 }
 
-/// [a] blurred (1-2-1 binomial, 3 × 3) until it is about as soft as [target] (at most three passes), so new words don't
-/// look sharper than the scanned ones around them.
+/// Median stroke weight (px) of the letters in [a] (w wide): the ink coverage summed across each horizontal run of rows
+/// [y0]..[y1] (the middle of the letters' band) between columns [x0]..[x1] — blur spreads a stem but keeps its sum, so
+/// a soft scan and a crisp rendering of the same weight read alike. 0 when no stem is found.
+double stemWeight(Float32List a, int w, int y0, int y1, {int x0 = 0, int? x1}) {
+  final runs = <double>[];
+  final xe = x1 ?? w;
+  for (var y = math.max(0, y0); y < y1 && y * w < a.length; y++) {
+    var sum = 0.0;
+    var len = 0;
+    for (var x = math.max(0, x0); x <= xe; x++) {
+      final v = x < xe && x < w ? a[y * w + x] : 0.0;
+      if (v > .12) {
+        sum += v;
+        len++;
+      } else if (len > 0) {
+        if (sum >= .6) runs.add(sum);
+        sum = 0;
+        len = 0;
+      }
+    }
+  }
+  if (runs.length < 3) return 0;
+  runs.sort();
+  return runs[runs.length ~/ 2];
+}
+
+/// [a] (soft letters) lighter by [t] (a × (1 - t): every stroke kept, as a lighter toner draws it — cutting the soft
+/// edge back instead erased a Times A's thin leg and bar) or, when [thicker], filled in (a / (1 - t)).
+Float32List reweigh(Float32List a, double t, {bool thicker = false}) =>
+    Float32List.fromList([for (final v in a) (thicker ? v / (1 - t) : v * (1 - t)).clamp(0.0, 1.0).toDouble()]);
+
+/// The [reweigh] (t ≤ 0.7) that gives [a]'s letters the stroke weight [target] ([stemWeight] over rows [y0]..[y1]); null
+/// when they already have it. Round 17: on the owner's photocopied form a retyped word came out heavier and darker than
+/// the light grey words around it.
+({double t, bool thicker})? weightFit(Float32List a, int w, int y0, int y1, double target) {
+  final now = stemWeight(a, w, y0, y1);
+  if (target <= 0 || now <= 0 || (now - target).abs() < target * .08) return null;
+  final thicker = now < target;
+  ({double t, bool thicker})? best;
+  var err = (now - target).abs();
+  for (var t = .05; t < .72; t += .05) {
+    final e = (stemWeight(reweigh(a, t, thicker: thicker), w, y0, y1) - target).abs();
+    if (e >= err) break;
+    err = e;
+    best = (t: t, thicker: thicker);
+  }
+  return best;
+}
+
+/// The box of [a]'s ink (rows and columns holding at least two pixels ≥ [thr]) between columns [x0]..[x1]: left, top,
+/// right, bottom (inclusive) in pixels; null without ink.
+(int, int, int, int)? inkBox(Float32List a, int w, int h, double thr, {int x0 = 0, int? x1}) {
+  final xe = math.min(w, x1 ?? w);
+  final cols = List<int>.filled(w, 0), rows = List<int>.filled(h, 0);
+  for (var y = 0; y < h; y++) {
+    for (var x = math.max(0, x0); x < xe; x++) {
+      if (a[y * w + x] >= thr) {
+        cols[x]++;
+        rows[y]++;
+      }
+    }
+  }
+  final l = cols.indexWhere((c) => c >= 2), r = cols.lastIndexWhere((c) => c >= 2);
+  final t = rows.indexWhere((c) => c >= 2), b = rows.lastIndexWhere((c) => c >= 2);
+  return l < 0 || t < 0 || r <= l || b <= t ? null : (l, t, r, b);
+}
+
+/// The densest band of rows of [a] between columns [x0]..[x1]: rows holding at least 40 % of the fullest row's count of
+/// pixels ≥ [thr], one-row gaps bridged — the x-height of lowercase, the cap height of capitals. Rows [top, bottom]
+/// (inclusive); null without ink.
+(int, int)? inkBand(Float32List a, int w, int h, double thr, {int x0 = 0, int? x1}) {
+  final rows = List<int>.filled(h, 0);
+  for (var y = 0; y < h; y++) {
+    for (var x = math.max(0, x0); x < math.min(w, x1 ?? w); x++) {
+      if (a[y * w + x] >= thr) rows[y]++;
+    }
+  }
+  final most = rows.reduce(math.max);
+  if (most < 2) return null;
+  (int, int)? best;
+  var start = -1, gap = 0;
+  for (var y = 0; y <= h; y++) {
+    if (y < h && rows[y] >= most * .4) {
+      if (start < 0) start = y;
+      gap = 0;
+    } else if (start >= 0) {
+      if (y < h && ++gap <= 1) continue;
+      final end = y - gap - 1;
+      if (best == null || end - start > best.$2 - best.$1) best = (start, end);
+      start = -1;
+      gap = 0;
+    }
+  }
+  return best;
+}
+
+/// The letters' rows to map, from a rendering of a word to a scan of the same word (ink boxes [from] / [to] and densest
+/// bands [fromBand] / [toBand]): ascender top, x-height (or cap) line, baseline, descender bottom, as (from, to) pairs
+/// sorted down the page — a substitute face rarely shares the scan's proportions, so each zone maps on its own.
+List<(double, double)> rowPairs((int, int, int, int) from, (int, int, int, int) to, (int, int)? fromBand, (int, int)? toBand) {
+  final pairs = <(double, double)>[(from.$2.toDouble(), to.$2.toDouble())];
+  if (fromBand != null && toBand != null) {
+    pairs.add((fromBand.$1.toDouble(), toBand.$1.toDouble()));
+    pairs.add((fromBand.$2 + 1.0, toBand.$2 + 1.0));
+  }
+  pairs.add((from.$4 + 1.0, to.$4 + 1.0));
+  final out = <(double, double)>[];
+  for (final p in pairs) {
+    // Zones thinner than two rows are dropped, so no zone folds over.
+    if (out.isEmpty || (p.$1 - out.last.$1 >= 2 && p.$2 - out.last.$2 >= 2)) out.add(p);
+  }
+  // A zone stretched or squeezed beyond reason means the two bands are not the same line of the letters: top and
+  // bottom alone then.
+  for (var i = 1; i < out.length; i++) {
+    final k = (out[i].$2 - out[i - 1].$2) / (out[i].$1 - out[i - 1].$1);
+    if (k < .6 || k > 1.7) return [out.first, out.last];
+  }
+  return out;
+}
+
+/// [a] mapped (bilinear): across, the column [fromX] goes to [toX] and distances from it are scaled by [sx]; down, row
+/// by row along [rows] ((from, to) pairs sorted down the page, the end zones carried on) — new letters brought to the
+/// width, heights and baseline the scan draws its face at.
+Float32List mapLayer(Float32List a, int w, int h, {required double sx, required double fromX, required double toX, required List<(double, double)> rows}) {
+  final out = Float32List(w * h);
+  double source(double y) {
+    if (rows.length == 1) return rows.first.$1 + y - rows.first.$2;
+    var i = 0;
+    while (i < rows.length - 2 && y > rows[i + 1].$2) {
+      i++;
+    }
+    final (f0, t0) = rows[i];
+    final (f1, t1) = rows[i + 1];
+    return f0 + (y - t0) * (f1 - f0) / (t1 - t0);
+  }
+
+  for (var y = 0; y < h; y++) {
+    final fy0 = source(y.toDouble()), y0 = fy0.floor();
+    if (y0 < 0 || y0 + 1 >= h) continue;
+    final fy = fy0 - y0;
+    for (var x = 0; x < w; x++) {
+      final fx0 = fromX + (x - toX) / sx, x0 = fx0.floor();
+      if (x0 < 0 || x0 + 1 >= w) continue;
+      final fx = fx0 - x0, i = y0 * w + x0;
+      out[y * w + x] = (a[i] * (1 - fx) + a[i + 1] * fx) * (1 - fy) + (a[i + w] * (1 - fx) + a[i + w + 1] * fx) * fy;
+    }
+  }
+  return out;
+}
+
+/// [a] blurred (1-2-1 binomial, 3 × 3) until it is about as soft as [target] (at most eight passes: a photocopy can be
+/// blurred over several pixels), so new words don't look sharper than the scanned ones around them.
 Float32List matchSoftness(Float32List a, int w, int h, double target) {
   var out = a;
-  for (var pass = 0; pass < 3 && softness(out) < target * .85; pass++) {
+  for (var pass = 0; pass < 8 && softness(out) < target * .85; pass++) {
     final next = Float32List(w * h);
     for (var y = 0; y < h; y++) {
       for (var x = 0; x < w; x++) {

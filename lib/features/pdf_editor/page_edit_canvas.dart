@@ -933,7 +933,10 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
     Widget at(Rect r, Widget child) => Positioned(left: r.left, top: r.top, width: r.width, height: r.height, child: IgnorePointer(child: child));
     Rect px(Rect r) => Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
     return [
-      if (pv != null && changed) ...[
+      // Words changed in place (round 17): exactly what Save writes; moved (or being dragged): paper + letters.
+      if (pv != null && changed && pv.still != null && delta == Offset.zero && !deleted)
+        at(px(pv.rect), RawImage(image: pv.still, fit: BoxFit.fill, filterQuality: FilterQuality.medium))
+      else if (pv != null && changed) ...[
         at(px(pv.rect), RawImage(image: pv.image, fit: BoxFit.fill, filterQuality: FilterQuality.medium)),
         if (!deleted && pv.letters != null) at(px(pv.rect.shift(delta)), RawImage(image: pv.letters, fit: BoxFit.fill, filterQuality: FilterQuality.medium)),
       ],

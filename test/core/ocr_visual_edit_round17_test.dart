@@ -153,13 +153,16 @@ void main() {
   }
 
   /// Pixels (lum) that changed by more than 24 levels outside [allowed] (view points).
-  int changedOutside(img.Image a, img.Image b, List<Rect> allowed) {
+  int changedOutside(img.Image a, img.Image b, List<Rect> allowed, {String? report}) {
     var n = 0;
     for (var y = 0; y < scanH; y++) {
       for (var x = 0; x < scanW; x++) {
         final v = Offset((x + .5) / k, (y + .5) / k);
         if (allowed.any((r) => r.contains(v))) continue;
-        if ((lum(a.getPixel(x, y)) - lum(b.getPixel(x, y))).abs() > 24) n++;
+        if ((lum(a.getPixel(x, y)) - lum(b.getPixel(x, y))).abs() > 24) {
+          // ignore: avoid_print
+          if (n++ < 20 && report != null) print('$report: changed at (${(x / k).toStringAsFixed(1)}, ${(y / k).toStringAsFixed(1)}) pt: ${lum(a.getPixel(x, y)).round()} -> ${lum(b.getPixel(x, y)).round()}');
+        }
       }
     }
     return n;
@@ -196,16 +199,16 @@ void main() {
     }
   }
 
-  /// The editor's pieces composed as PageEditCanvas draws them, on the scan's grid.
-  Future<img.Image> preview(String path, TextObjectEdit e) async {
+  /// The editor's pieces composed as PageEditCanvas draws them over the page ([base]: its rendering), on the scan's grid.
+  Future<img.Image> preview(String path, TextObjectEdit e, {img.Image? base}) async {
     final pv = (await renderTextEditPreview(path, e))!;
     final rec = ui.PictureRecorder();
-    final canvas = ui.Canvas(rec)..drawImage(pv.image, Offset.zero, ui.Paint());
-    if (pv.letters != null) canvas.drawImage(pv.letters!, Offset.zero, ui.Paint());
+    final canvas = ui.Canvas(rec)..drawImage(pv.still ?? pv.image, Offset.zero, ui.Paint());
+    if (pv.still == null && pv.letters != null) canvas.drawImage(pv.letters!, Offset.zero, ui.Paint());
     final im = await rec.endRecording().toImage(pv.image.width, pv.image.height);
     final rgba = (await im.toByteData(format: ui.ImageByteFormat.rawRgba))!.buffer.asUint8List();
-    final page = img.Image(width: scanW, height: scanH);
-    final x0 = (pv.rect.left * scanW / _pageW).round(), y0 = (pv.rect.top * scanH / _pageH).round();
+    final page = base?.clone() ?? img.Image(width: scanW, height: scanH);
+    final x0 = (pv.rect.left * k).round(), y0 = (pv.rect.top * k).round();
     for (var y = 0; y < im.height; y++) {
       for (var x = 0; x < im.width; x++) {
         final o = (y * im.width + x) * 4;
@@ -342,5 +345,172 @@ void main() {
     inkKept(before, after, 'cream');
     final c = words['cream']!;
     expect(changedOutside(before, after, [Rect.fromLTRB(c.right - 2, c.top - 3, c.right + 18, c.bottom + 3)]), 0);
+  });
+
+  // The owner's own photo (test/fixtures/ocr17_owner_packaging.png: the packaging in screenshot 1, the app's OCR
+  // outlines and box tint taken out) with the OCR boxes where the app drew them: the real humanist bold face, the
+  // camera's blur and noise, the uneven grey board.
+  Future<(String, Uint8List, RecognizedPage)> ownerScan(String name) async {
+    final png = File('test/fixtures/ocr17_owner_packaging.png').readAsBytesSync();
+    final im = img.decodePng(png)!;
+    scanW = im.width;
+    scanH = im.height;
+    final doc = pw.Document()
+      ..addPage(pw.Page(pageFormat: PdfPageFormat(scanW / k, scanH / k), margin: pw.EdgeInsets.zero, build: (_) => pw.Image(pw.MemoryImage(png), fit: pw.BoxFit.fill)));
+    final bytes = await doc.save();
+    final path = '${tmp.path}/$name.pdf';
+    File(path).writeAsBytesSync(bytes);
+    Rect pt(double l, double t, double r, double b) => Rect.fromLTRB(l / k, t / k, r / k, b / k);
+    final fake = FakeOcrEngine(
+      [(text: 'Aciclovir opalia', box: pt(10, 51, 850, 242)), (text: 'Aciclovir', box: pt(10, 202, 142, 242)), (text: 'Dermic cream', box: pt(170, 359, 503, 426))],
+      dpi: 200,
+      language: 'en',
+    );
+    final page = (await recognizeForEdit(path, const [0], service: OcrService(latin: fake, arabic: fake), language: OcrLanguage.en, workDir: tmp, cache: EditableOcrCache(), dpi: 200))[0]!;
+    return (path, bytes, page);
+  }
+
+  Future<(img.Image, img.Image, String)> ownerExport(String name, String path, Uint8List bytes, List<TextObjectEdit> edits) async {
+    final out = '${tmp.path}/${name}_out.pdf';
+    File(out).writeAsBytesSync(await applyEdits(path, edits));
+    final before = await renderPx(bytes, scanW, scanH), after = await renderPx(File(out).readAsBytesSync(), scanW, scanH);
+    final all = Rect.fromLTWH(0, 0, scanW / k, scanH / k);
+    crop('${name}_before', before, all);
+    crop('${name}_after', after, all);
+    return (before, after, out);
+  }
+
+  test('owner photo: words and style read from the real packaging — "opalia" smaller and italic, the small line nested', () async {
+    final (_, _, page) = await ownerScan('owner_style');
+    final l = line(page, 'Aciclovir opalia');
+    for (final w in [l, ...l.words, ...page.lines.skip(1)]) {
+      // ignore: avoid_print
+      print('OCR17 owner "${w.text}" ${w.box} size ${w.size.toStringAsFixed(1)} bold ${w.bold} italic ${w.italic} serif ${w.serif} ink ${w.argb.toRadixString(16)}');
+    }
+    expect(l.words.map((w) => w.text), ['Aciclovir', 'opalia']);
+    expect(l.words[0].italic, isFalse);
+    expect(l.words[1].italic, isTrue, reason: 'opalia is italic on the box');
+    expect(l.words[1].size, lessThan(l.words[0].size * .85));
+    expect(l.neighbours, contains(line(page, 'Aciclovir').box));
+  });
+
+  test('owner photo, THE BUG: "opalia" → "opaliaa" — only the added letter\'s pixels change, in the box\'s blue', () async {
+    final (path, bytes, page) = await ownerScan('owner_append');
+    final l = line(page, 'Aciclovir opalia');
+    final o = l.words[1].box, size = l.words[1].size;
+    final e = edit(l, text: 'Aciclovir opaliaa');
+    final (before, after, out) = await ownerExport('owner_append', path, bytes, [e]);
+    final added = Rect.fromLTRB(o.right - 2, o.top, o.right + size * .8, o.bottom);
+    crop('owner_append_zoom_before', before, l.box.expandToInclude(added).inflate(4));
+    crop('owner_append_zoom_after', after, l.box.expandToInclude(added).inflate(4));
+    expect(changedOutside(before, after, [added]), 0, reason: 'nothing changed beyond the added letter (the small text, "Aciclovir", "opalia" included)');
+    final newInk = inkIn(after, Rect.fromLTRB(o.right + 1, o.top, added.right, o.bottom), k, below: 120);
+    expect(newInk.length, greaterThan(150), reason: 'the new letter is drawn');
+    final core = ([...newInk]..sort((p, q) => lum(p).compareTo(lum(q)))).take(newInk.length ~/ 3).toList();
+    final oldInk = inkIn(before, Rect.fromLTRB(o.right - size * .45, o.top, o.right, o.bottom), k, below: 120);
+    final oldCore = ([...oldInk]..sort((p, q) => lum(p).compareTo(lum(q)))).take(oldInk.length ~/ 3).toList();
+    double mean(List<img.Pixel> ps, num Function(img.Pixel) f) => ps.map(f).reduce((a, b) => a + b) / ps.length;
+    for (final (name, f) in [('r', (img.Pixel p) => p.r), ('g', (img.Pixel p) => p.g), ('b', (img.Pixel p) => p.b)]) {
+      expect(mean(core, f), closeTo(mean(oldCore, f), 22), reason: 'channel $name like the scanned "a" (${mean(core, f).round()} vs ${mean(oldCore, f).round()})');
+    }
+    // Rows holding the letter's ink (≥ 4 dark pixels: a speck of the photo's grain is no letter).
+    (int, int) rows(img.Image im, Rect r) {
+      var top = 1 << 30, bottom = -1;
+      for (var y = (r.top * k).floor(); y < (r.bottom * k).ceil(); y++) {
+        var n = 0;
+        for (var x = (r.left * k).floor(); x < (r.right * k).ceil(); x++) {
+          if (lum(im.getPixel(x, y)) < 120) n++;
+        }
+        if (n >= 4) {
+          top = top < y ? top : y;
+          bottom = bottom > y ? bottom : y;
+        }
+      }
+      return (top, bottom);
+    }
+
+    final was = rows(before, Rect.fromLTRB(o.right - size * .22, o.top, o.right, o.bottom)), now = rows(after, Rect.fromLTRB(o.right + 1, o.top, added.right, o.bottom));
+    expect((now.$1 - was.$1).abs(), lessThanOrEqualTo(3), reason: 'same x-height top ($was vs $now)');
+    expect((now.$2 - was.$2).abs(), lessThanOrEqualTo(3), reason: 'same baseline ($was vs $now)');
+    expect(await textOf(out), contains('opaliaa'));
+    final pv = await preview(path, e);
+    crop('owner_append_preview', pv, l.box.expandToInclude(added).inflate(4));
+    final (m, big) = diffIn(pv, after, l.box.expandToInclude(added), k);
+    expect(m, lessThan(3), reason: 'preview vs export (mean |Δ| ${m.toStringAsFixed(2)})');
+    expect(big / (l.box.expandToInclude(added).width * l.box.height * k * k), lessThan(.01));
+  });
+
+  // The owner's bank-transfer form (test/fixtures/ocr17_owner_form.png: the table in the second round-17 screenshot,
+  // overlays taken out): a soft photocopied serif, table borders hugging the cells, light grey haze on white. Boxes as
+  // the app drew them (crop px at 200 DPI). "BÖUHAIRAye" is the old build's crisp retype, kept as a neighbour.
+  Future<(String, Uint8List, RecognizedPage)> formScan(String name) async {
+    final png = File('test/fixtures/ocr17_owner_form.png').readAsBytesSync();
+    final im = img.decodePng(png)!;
+    scanW = im.width;
+    scanH = im.height;
+    final doc = pw.Document()
+      ..addPage(pw.Page(pageFormat: PdfPageFormat(scanW / k, scanH / k), margin: pw.EdgeInsets.zero, build: (_) => pw.Image(pw.MemoryImage(png), fit: pw.BoxFit.fill)));
+    final bytes = await doc.save();
+    final path = '${tmp.path}/$name.pdf';
+    File(path).writeAsBytesSync(bytes);
+    Rect pt(double l, double t, double r, double b) => Rect.fromLTRB(l / k, t / k, r / k, b / k);
+    final fake = FakeOcrEngine(
+      [
+        (text: 'Par le débit de notre compte indiqué ci-dessus, v', box: pt(60, 35, 1063, 127)),
+        (text: 'BENEFICIAIRE', box: pt(261, 211, 674, 274)),
+        (text: 'BANQ', box: pt(896, 248, 1063, 321)),
+        (text: 'RECETTE DES FINANCES AL.', box: pt(107, 447, 834, 519)),
+        (text: 'BÖUHAIRAye', box: pt(288, 521, 723, 617)),
+        (text: 'Montant (en toutes lettres) : Vingt deux mille', box: pt(62, 977, 1063, 1060)),
+      ],
+      dpi: 200,
+      language: 'fr',
+    );
+    final page = (await recognizeForEdit(path, const [0], service: OcrService(latin: fake, arabic: fake), language: OcrLanguage.fr, workDir: tmp, cache: EditableOcrCache(), dpi: 200))[0]!;
+    return (path, bytes, page);
+  }
+
+  test('owner form: appends and replaced words change only their own pixels — borders, other lines and kept words stay', () async {
+    final (path, bytes, page) = await formScan('form');
+    for (final l in page.lines) {
+      // ignore: avoid_print
+      print('OCR17 form "${l.text}" size ${l.size.toStringAsFixed(1)} bold ${l.bold} serif ${l.serif} italic ${l.italic} words ${[for (final w in l.words) '${w.text}@${w.box.left.toStringAsFixed(0)}-${w.box.right.toStringAsFixed(0)}']}');
+    }
+    final benef = line(page, 'BENEFICIAIRE'), recette = line(page, 'RECETTE DES FINANCES AL.');
+    final montant = line(page, 'Montant (en toutes lettres) : Vingt deux mille'), par = line(page, 'Par le débit de notre compte indiqué ci-dessus, v');
+    expect(montant.words.map((w) => w.text), montant.text.split(' '), reason: 'word boxes found');
+    expect(par.words.map((w) => w.text), par.text.split(' '));
+    for (final (name, l, text, allowed) in [
+      ('form_benef', benef, 'BENEFICIAIRES', Rect.fromLTRB(benef.words.last.box.right - 1, benef.box.top, benef.words.last.box.right + benef.size * 1.1, benef.box.bottom)),
+      ('form_recette', recette, 'RECETTE DES FINANCES ALI.', Rect.fromLTRB((recette.words[2].box.right + recette.words[3].box.left) / 2, recette.box.top - recette.size * .45, recette.words.last.box.right + recette.size * 1.4, recette.box.bottom + recette.size * .45)),
+      // A replaced word's area: to the middle of the gaps on either side, down the line's ink band and the eraser's
+      // halo around the letters (0.3 + 0.1 em).
+      ('form_montant', montant, 'Montant (en toutes lettres) : Vingt dix mille', Rect.fromLTRB((montant.words[5].box.right + montant.words[6].box.left) / 2, montant.box.top - montant.size * .45, montant.box.right + 2, montant.box.bottom + montant.size * .45)),
+      ('form_par', par, 'Par le débit de votre compte indiqué ci-dessus, v', Rect.fromLTRB((par.words[3].box.right + par.words[4].box.left) / 2, par.box.top - par.size * .45, (par.words[4].box.right + par.words[5].box.left) / 2, par.box.bottom + par.size * .45)),
+    ]) {
+      final e = edit(l, text: text);
+      final (before, after, out) = await ownerExport(name, path, bytes, [e]);
+      final view = l.box.expandToInclude(allowed).inflate(10).intersect(Rect.fromLTWH(0, 0, (scanW - 1) / k, (scanH - 1) / k));
+      crop('${name}_zoom_before', before, view);
+      crop('${name}_zoom_after', after, view);
+      expect(changedOutside(before, after, [allowed], report: name), 0, reason: '$name: nothing changed beyond the change $allowed');
+      expect(await textOf(out), contains(text.split(' ').where((w) => !l.text.split(' ').contains(w)).first), reason: '$name: search finds the new word');
+      final pv = await preview(path, e, base: before);
+      crop('${name}_preview', pv, view);
+      final (m, _) = diffIn(pv, after, view, k);
+      expect(m, lessThan(3), reason: '$name: preview vs export (mean |Δ| ${m.toStringAsFixed(2)})');
+    }
+  });
+
+  test('owner photo: "opalia" → "opalio" redraws that word only, still italic, the rest of the photo untouched', () async {
+    final (path, bytes, page) = await ownerScan('owner_replace');
+    final l = line(page, 'Aciclovir opalia');
+    final o = l.words[1].box;
+    final (before, after, _) = await ownerExport('owner_replace', path, bytes, [edit(l, text: 'Aciclovir opalio')]);
+    crop('owner_replace_zoom_after', after, l.box.inflate(4));
+    expect(changedOutside(before, after, [o.inflate(4)]), 0);
+    final read = recognizedLines(OcrPage([OcrLine('opalio', Rect.fromLTRB(o.left * k, o.top * k, o.right * k, o.bottom * k), const [])], engine: 'fake', language: 'en'), 1 / k, after.getBytes(order: img.ChannelOrder.bgra), after.width, after.height).single;
+    expect(read.italic, isTrue);
+    expect(read.size, closeTo(l.words[1].size, l.words[1].size * .15), reason: '${read.size} vs ${l.words[1].size}');
   });
 }

@@ -1072,7 +1072,7 @@ Future<TextEditPreview?> renderTextEditPreview(String path, TextObjectEdit e, {S
     return ed.withPage(o.page, (p) {
       if (o.ocr != null) {
         final s = p.patchRecognized(o.ocr!, text: o.text, delta: o.delta, delete: o.delete, fit: o.fit, overrides: o.ov);
-        return s == null ? null : (rect: s.region, bgra: s.paper, w: s.w, h: s.h, letters: s.letters);
+        return s == null ? null : (rect: s.region, bgra: s.paper, w: s.w, h: s.h, letters: s.letters, still: s.still);
       }
       if (p.rotation != 0) return null;
       var rect = from;
@@ -1081,7 +1081,7 @@ Future<TextEditPreview?> renderTextEditPreview(String path, TextObjectEdit e, {S
       }
       rect = rect.inflate(2);
       final px = p.renderView(rect, scale);
-      return (rect: rect, bgra: px.bgra, w: px.w, h: px.h, letters: null);
+      return (rect: rect, bgra: px.bgra, w: px.w, h: px.h, letters: null, still: null);
     });
   });
   if (r == null) return null;
@@ -1102,19 +1102,21 @@ Future<TextEditPreview?> renderTextEditPreview(String path, TextObjectEdit e, {S
       }
     }
   }
-  return TextEditPreview(e.previewKey, r.rect, await image(r.bgra), letters: letters == null ? null : await image(letters));
+  final still = r.still;
+  return TextEditPreview(e.previewKey, r.rect, await image(r.bgra), letters: letters == null ? null : await image(letters), still: still == null ? null : await image(still));
 }
 
 /// A PDFium rendering of one existing-text edit ([renderTextEditPreview]): [image] covers [rect] (view points); [key]
 /// is the [TextObjectEdit.previewKey] it shows, so a later change never displays a stale image. For a recognised line
 /// on a scan, [image] is the paper with the line's letters taken out and [letters] the letters at the line's original
-/// place in [rect], drawn shifted by the edit's delta (the key then only says which words / style they show).
+/// place in [rect], drawn shifted by the edit's delta (the key then only says which words / style they show); [still]
+/// (round 17) is exactly what Save writes for words changed in place — shown while the line is not moved.
 class TextEditPreview {
-  const TextEditPreview(this.key, this.rect, this.image, {this.letters});
+  const TextEditPreview(this.key, this.rect, this.image, {this.letters, this.still});
   final String key;
   final Rect rect;
   final Image image;
-  final Image? letters;
+  final Image? letters, still;
 }
 
 /// [multiplyMarkers]: marker strokes are written into the page with the Multiply blend mode (text beneath stays

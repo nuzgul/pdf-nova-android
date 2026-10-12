@@ -166,13 +166,13 @@ void main() {
     TextObjectEdit edit(RecognizedLine l, String? text, {Offset delta = Offset.zero, bool deleted = false}) =>
         TextObjectEdit(page: 0, index: -(l.order + 1), original: l.box, originalText: l.text, style: const SourceTextStyle(), ocr: l, text: text, delta: delta, deleted: deleted);
     final out = '${tmp.path}/edited.pdf';
-    File(out).writeAsBytesSync(await applyEdits(path, [edit(target, 'The payment is due within sixty days.'), edit(arabic, 'يرجى الاتصال بنا')]));
+    File(out).writeAsBytesSync(await applyEdits(path, [edit(target, 'The payment is due within 30 days.'), edit(arabic, 'يرجى الاتصال بنا')]));
     final objs = await readTextObjects(out, 0);
     // PDFium reads the yeh of shaped Arabic back as Farsi yeh (see PdfiumPage._canon).
     String yeh(String s) => s.trim().replaceAll(RegExp('[ىی]'), 'ي');
-    expect(objs.map((o) => yeh(o.text)).toList()..sort(), [yeh('The payment is due within sixty days.'), yeh('يرجى الاتصال بنا')]..sort(), reason: 'only the edited lines get a search layer');
+    expect(objs.map((o) => yeh(o.text)).toList()..sort(), [yeh('The payment is due within 30 days.'), yeh('يرجى الاتصال بنا')]..sort(), reason: 'only the edited lines get a search layer');
     expect(objs.every((o) => o.style.source?.renderMode == 3), isTrue, reason: 'the words shown are pixels; the text under them is invisible');
-    final neu = objs.firstWhere((o) => o.text.contains('sixty'));
+    final neu = objs.firstWhere((o) => o.text.contains('30 days'));
     expect(neu.viewRect.left, closeTo(target.box.left, 1.5));
     expect(neu.viewRect.center.dy, closeTo(target.box.center.dy, target.box.height * .35));
     final ar = objs.firstWhere((o) => isArabicText(o.text));
@@ -186,7 +186,8 @@ void main() {
       expect(r.height, lessThan(target.box.height * 4));
     }
     final at = await pixels(out);
-    // Inside the old line but past the shorter new words' ink: the scan's paper, not the old ink.
+    // Inside the old line but past the new end (round 17: only "thirty" is redrawn; "days." moves left as scanned):
+    // the scan's paper, not the old ink.
     final c = at(Offset(target.box.right - 3, target.box.center.dy));
     expect(((c >> 16) & 0xFF) - 0xF1, inInclusiveRange(-10, 10), reason: 'paper grown back ${c.toRadixString(16)}');
     expect((c & 0xFF) - 0xCF, inInclusiveRange(-10, 10));

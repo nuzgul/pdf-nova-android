@@ -191,7 +191,7 @@ void main() {
 
   Future<(img.Image, img.Image)> export(String name, String scanPath, Uint8List scanBytes, List<TextObjectEdit> edits, Rect view) async {
     final pdf = await applyEdits(scanPath, edits);
-    final out = '${tmp.path}/$name.pdf';
+    final out = '${tmp.path}/${name}_out.pdf'; // never over a scan of the same name (a later preview reads the scan)
     File(out).writeAsBytesSync(pdf);
     final before = await renderScan(scanBytes), after = await renderScan(File(out).readAsBytesSync());
     crop('${name}_before', before, view);
@@ -213,8 +213,13 @@ void main() {
     final rec = ui.PictureRecorder();
     final canvas = ui.Canvas(rec);
     final sx = pv.image.width / pv.rect.width, sy = pv.image.height / pv.rect.height;
-    canvas.drawImage(pv.image, Offset.zero, ui.Paint());
-    canvas.drawImage(pv.letters!, Offset(e.delta.dx * sx, e.delta.dy * sy), ui.Paint());
+    // Words changed in place show exactly what Save writes (round 17), as the canvas draws them.
+    if (pv.still != null && e.delta == Offset.zero) {
+      canvas.drawImage(pv.still!, Offset.zero, ui.Paint());
+    } else {
+      canvas.drawImage(pv.image, Offset.zero, ui.Paint());
+      canvas.drawImage(pv.letters!, Offset(e.delta.dx * sx, e.delta.dy * sy), ui.Paint());
+    }
     final im = await rec.endRecording().toImage(pv.image.width, pv.image.height);
     final rgba = (await im.toByteData(format: ui.ImageByteFormat.rawRgba))!.buffer.asUint8List();
     final page = img.Image(width: scanW, height: scanH);
@@ -274,7 +279,7 @@ void main() {
     untouched(before, after, 'ORDRE');
     untouched(before, after, 'AMEN');
     untouched(before, after, 'Veuillez');
-    final objs = await readTextObjects('${tmp.path}/agency.pdf', 0);
+    final objs = await readTextObjects('${tmp.path}/agency_out.pdf', 0);
     final neu = objs.singleWhere((o) => o.text.contains('TUNIS'));
     expect(objs.any((o) => o.text.contains('MOHAMED')), isFalse);
     final inkB = inkIn(before, tightBox('AGENCE'), k), inkA = inkIn(after, neu.viewRect, k);
@@ -299,7 +304,7 @@ void main() {
     final (before, after) = await export('amen_retyped', path, bytes, [e], titleBlock());
     untouched(before, after, 'ORDRE');
     untouched(before, after, 'AGENCE');
-    final neu = (await readTextObjects('${tmp.path}/amen_retyped.pdf', 0)).singleWhere((o) => o.text.contains('BANQUE'));
+    final neu = (await readTextObjects('${tmp.path}/amen_retyped_out.pdf', 0)).singleWhere((o) => o.text.contains('BANQUE'));
     expect(inkIn(after, neu.viewRect, k).length, greaterThan(150));
     await previewMatches('amen_retyped', path, e, after, l.box.inflate(4));
     // Moved down by two lines: the letters are the scanned ones, the old place is paper with grain.
@@ -338,7 +343,7 @@ void main() {
     expect(dm, lessThan(6), reason: 'the moved letters are the scanned pixels (mean |Δ| ${dm.toStringAsFixed(2)})');
     expect(inkIn(after, tightBox('AMEN'), k), hasLength(lessThan(8)));
     expect(grain(after, tightBox('AMEN'), k), greaterThan(grain(before, paperPatch(), k) * .4), reason: 'grain, not a flat box');
-    final text = await pdfiumRead('${tmp.path}/sideways_moved.pdf', (e) => e.withPage(0, (p) => [for (final o in p.textObjects()) (o.text, p.rectToView(o.bounds))]));
+    final text = await pdfiumRead('${tmp.path}/sideways_moved_out.pdf', (e) => e.withPage(0, (p) => [for (final o in p.textObjects()) (o.text, p.rectToView(o.bounds))]));
     final found = text.where((t) => t.$1.contains('AMEN')).single;
     expect(found.$2.left, closeTo(l.box.left + d.dx, 2));
     expect(found.$2.top, closeTo(l.box.top + d.dy, 2));

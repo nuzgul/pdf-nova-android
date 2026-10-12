@@ -140,15 +140,25 @@ class FakeOcrEngine implements OcrEngine {
     final k = dpi / 72;
     Rect px(Rect r) => Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
     final image = File(imagePath).existsSync() ? img.decodeImage(File(imagePath).readAsBytesSync()) : null;
-    // The words' ink runs across the middle third of the line box: columns with ink, split at the n - 1 widest gaps.
+    // The words' ink runs across the middle of the line box: columns with ink (darker than halfway from the box's ink
+    // to its paper, so a soft photocopy counts), split at the n - 1 widest gaps.
     List<Rect>? inkWords(Rect box, int n) {
       if (image == null) return null;
       final b = px(box);
       final x0 = b.left.floor().clamp(0, image.width - 1), x1 = b.right.ceil().clamp(x0 + 1, image.width);
-      final y0 = (b.top + b.height / 3).floor().clamp(0, image.height - 1), y1 = (b.bottom - b.height / 3).ceil().clamp(y0 + 1, image.height);
+      final y0 = (b.top + b.height * .3).floor().clamp(0, image.height - 1), y1 = (b.bottom - b.height * .3).ceil().clamp(y0 + 1, image.height);
+      double lumAt(int x, int y) {
+        final p = image.getPixel(x, y);
+        return .299 * p.r + .587 * p.g + .114 * p.b;
+      }
+
+      final all = [
+        for (var y = y0; y < y1; y++)
+          for (var x = x0; x < x1; x++) lumAt(x, y),
+      ]..sort();
+      final thr = (all[(all.length * .03).floor()] + all[(all.length * .8).floor()]) / 2;
       final ink = [
-        for (var x = x0; x < x1; x++)
-          [for (var y = y0; y < y1; y++) image.getPixel(x, y)].any((p) => .299 * p.r + .587 * p.g + .114 * p.b < 128),
+        for (var x = x0; x < x1; x++) [for (var y = y0; y < y1; y++) lumAt(x, y)].any((v) => v < thr),
       ];
       final runs = <(int, int)>[];
       for (var x = 0; x < ink.length; x++) {
@@ -161,7 +171,7 @@ class FakeOcrEngine implements OcrEngine {
       }
       if (runs.length < n) return null;
       final gaps = [for (var i = 1; i < runs.length; i++) (runs[i].$1 - runs[i - 1].$2, i)]..sort((a, c) => c.$1.compareTo(a.$1));
-      if (n > 1 && runs.length > n && gaps[n - 2].$1 <= gaps[n - 1].$1 * 1.3) return null; // no clear word gaps
+      if (n > 1 && runs.length > n && gaps[n - 2].$1 < gaps[n - 1].$1 + 2) return null; // no clear word gaps
       final cuts = ([for (final g in gaps.take(n - 1)) g.$2]..sort());
       final out = <Rect>[];
       var from = 0;
