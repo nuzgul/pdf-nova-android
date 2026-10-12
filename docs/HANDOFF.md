@@ -159,6 +159,9 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    (`drive.readonly` is restricted → Google verification/CASA for production; alternative `PDFNOVA_GOOGLE_DRIVE_SCOPE=file`).
 4. AdMob: account approval, link to the Play listing, GDPR message (Privacy & messaging); site pdf-nova.com with
    /privacy, /terms (linked by the app) and /app-ads.txt (line in `docs/ads/ADMOB.md`).
+   Checked 2026-10-12 (console, mobilenweb.innova@gmail.com): account still "en cours de validation" (not approved);
+   payment profile complete; app PDF NOVA = "Examen requis · diffusion d'annonces limitée" until it is linked to its
+   Play listing (needs the app on Google Play); 4 ad units active; app-ads.txt not set up.
 5. Play Console products `pdf_nova_pro_monthly / _yearly / _lifetime`; Worker secrets `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGE_NAME`.
 6. Rotate `GROQ_API_KEY` once (it was pasted in a chat); confirm 2-step verification on the Google account (Firebase).
 7. Cloudflare card (R2) + budget alerts (Cloudflare, Groq, Firebase) + a rate-limiting rule; enable App Check in Firebase.
