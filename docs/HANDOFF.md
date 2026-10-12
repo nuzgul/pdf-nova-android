@@ -6,9 +6,8 @@ configuration and test/build status — no micro UI changes. History: `docs/HIST
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
 
 ## ▶ When the owner says "proceed" (any chat)
-00. **Firebase moved to hanoonlabs@gmail.com; Microsoft sign-in, OneDrive, Dropbox configured (2026-10-12).** Only
-   left for the OWNER: `cd backend/worker && npx wrangler deploy` (wrangler.jsonc now says `pdf-nova-24819`; the
-   deployed Worker still checks tokens of the old project, so account / vault calls fail until deployed). Then a QA
+00. **Firebase moved to hanoonlabs@gmail.com; Microsoft sign-in, OneDrive, Dropbox configured (2026-10-12).** Worker
+   redeployed with FIREBASE_PROJECT_ID `pdf-nova-24819` (version de75463a). Next: a QA
    APK (uninstall the old-key app first) to try Email / Google / Microsoft sign-in and Google Drive / OneDrive / Dropbox
    on the phone. Microsoft work/school accounts may be refused (unverified multitenant publisher); personal ones work.
 0. **Open round: full device QA on the real phone** (owner request 2026-10-12, full text `docs/qa_device/OWNER_REQUEST.md`;
