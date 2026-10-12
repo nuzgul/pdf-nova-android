@@ -42,6 +42,10 @@ gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/his
    an old-key app first), then on the owner's packaging scan: OCR → "opalia" → "opaliaa" → Save as new PDF → reopen →
    crops before/after; the owner's definition of done needs this step. Not built: glyph-shape font matcher over the
    library, confidence score, QA diagnostics overlay, finer selection.
+   Second pass (same day, owner "make sure works perfectly", more screenshots): new letters calibrated on the scanned
+   word they replace (size / baseline / width / softness / weight / ink), paper fill keeps the photocopy haze (no white
+   box), editor shows the exact saved image; checked on fixtures built from the owner's own form and packaging scans
+   (`docs/round17/real_scans_before_after.png`). Paused at the 98 % weekly cap; phone test still the next step.
 1a. Round 16 is **done** (`docs/round16/PROGRESS.md`): OCR edits on scans keep the scan's look in the editor too
    (no paper box / app font: the canvas draws the same pieces Save writes, letters moving live with a drag), the
    file keeps it on rotated pages (flat patch deleted), overlapping OCR boxes never damage a neighbour's letters,

@@ -14425,3 +14425,5 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - Long request + 2 phone screenshots ("Aciclovir opalia" -> "opaliaa" restyled the whole line and erased the small
   text under it): full text in `docs/round17/OWNER_REQUEST.md`. Key rule: "EDIT THE CONTENT, NOT THE DOCUMENT'S VISUAL
   IDENTITY"; "DO NOT call this fixed unless the exact one-character scenario passes after export and reopen".
+- (same chat) "Make sure works perfectly"; then "Don't use that as only exp use other" + 4 screenshots (bank form,
+  beneficiary table, Gmail PDF in Annotate, invoice FACTURE_K…) → second pass on fixtures from the owner's own scans.

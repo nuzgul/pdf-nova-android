@@ -60,3 +60,24 @@ grey packaging, small 11 pt "Aciclovir" nested in the big line's OCR box, "Dermi
 - Tiny blurred text (11 pt at 200 DPI, blur 2) can read as serif → added words in Times.
 - Not built: a confidence score, QA-only diagnostics overlay, finer selection than the engine's line, re-grouping
   of the engine's lines. `dart format .` not run (project rule: never reformat whole existing files).
+
+## Second pass (owner: "Make sure works perfectly" / "Don't use that as only exp use other", 4 more screenshots)
+The owner's other screenshots (bank form "AGENCE DE MOHAMEDVj", table "BÖUHAIRAye" / "Objet du virement", invoice
+"…SOLUTIONbzjjz") all showed round-16 output: inpainted paper whiter than the photocopy's haze ("white box") and new
+text crisp, dark and in a fixed-size Times. Fixed on top of the minimal diff:
+- Real fixtures from the owner's screenshots (`test/fixtures/ocr17_owner_packaging.png`, `ocr17_owner_form.png`: crop,
+  app outlines + box tint removed; OCR boxes where the app drew them).
+- New letters calibrated on the scanned word they replace (or extend): those old words are typeset alike and set
+  against the scan → width, heights zone by zone (x-height / ascenders / descenders; capitals by full height),
+  baseline, softness, stroke weight (lighter by scaling coverage — eroding erased thin strokes); ink = the scanned
+  word's own core colour; serif/sans from the line. The owner's "AL." was 41 px tall where the line estimate gave 29.
+- Paper fill from the local tone incl. haze (`inpaint` clean pixels: paper range, not letters / kept, not touching
+  the hole) — no white box. Rest of the line moves only for a real length change (pen advance; narrower < 0.3 em or
+  wider < 0.1 em: stays).
+- Editor = export for in-place edits: `TextEditPreview.still` drawn when the line is not moved.
+- Evidence: `real_scans_before_after.png` (opaliaa on the photo; ALI., dix, votre on the form). Tests: round 17 file
+  10 cases (synthetic + owner photo + owner form: nothing outside the change differs; search, preview = export);
+  rounds 13/16, editable_ocr, editor widget/e2e suites: 65 passed. Round 16's test exported over its own scan file
+  (fixed); editable_ocr's edit changed to a real length change ("thirty" → "30").
+- Not done: phone (not connected); the invoice screenshot as a third fixture; glyph cloning (copying a scanned letter
+  for an added letter that already appears in the word).
