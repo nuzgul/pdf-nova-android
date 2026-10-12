@@ -6,8 +6,37 @@ configuration and test/build status — no micro UI changes. History: `docs/HIST
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
 
 ## ▶ When the owner says "proceed" (any chat)
+00. **In progress (2026-10-12, separate chat): Firebase move to hanoonlabs@gmail.com + Microsoft sign-in + OneDrive.**
+   Owner can't pass Google's mandatory 2-step verification on mobilenweb.innova, so a NEW Firebase project was made:
+   `pdf-nova-24819` (number 736557463417) in hanoonlabs@gmail.com = Chrome **u/3**. Done there: Android apps prod
+   `1:736557463417:android:be121887b302b7523361a8`, QA `1:736557463417:android:746b8ed6b26f05b93361a8`, 4 SHA
+   fingerprints each, Email/Password + Google providers on (Web client `736557463417-iu8a…` auto-created; Analytics,
+   Gemini off). Microsoft Entra app "PDF NOVA" (outlook.fr account, Default Directory, no Azure subscription = no
+   billing) client id `37cd7f62-5ff9-476b-8ced-de745f326af1`: any org + personal accounts, redirects Web
+   `https://pdf-nova-24819.firebaseapp.com/__/auth/handler` + `com.pdfnova.app[.qa].oauth://callback`, Graph delegated
+   User.Read / offline_access / Files.ReadWrite, "Allow public client flows" deliberately OFF (on → AADSTS700025 for
+   Firebase's secret flow), client secret "Firebase sign-in" created by the owner (expires 2027-10-12; renew then).
+   `PDFNOVA_MS_CLIENT_ID` (OneDrive) + `PDFNOVA_DROPBOX_APP_KEY` are in both `config/firebase_*.json`, which still
+   point at the OLD project on purpose (other chats build from them) until the switch is complete.
+   **Blocker:** Google sign-in / Drive in the new project fail — the old project's Android OAuth clients already own
+   (com.pdfnova.app[.qa] + upload SHA-1 D7:6B… and debug SHA-1 46:1F…). Options given to the owner: A new signing keys
+   (app not on Play yet; QA app must be reinstalled), B free the old clients (needs the old account), C skip Google.
+   **Remaining:** owner adds Microsoft in Firebase > Authentication (app id + secret); owner OK to accept Google Cloud
+   ToS for hanoonlabs (needed for the Android API key, Web client id, Drive API); owner's A/B/C; then replace the 5
+   Firebase values + `PDFNOVA_GOOGLE_SERVER_CLIENT_ID` in both configs, add `PDFNOVA_MICROSOFT_SIGNIN=true`, Worker
+   `wrangler.jsonc` FIREBASE_PROJECT_ID → `pdf-nova-24819` + `npx wrangler deploy` (wrangler is logged in), update
+   ACCOUNTS.md / CLOUD_STORAGE.md / this file. Old-project test accounts don't carry over.
 1. Check weekly usage (`get_usage`, "Weekly · all models"); stop and save at the owner's cap (90 % for rounds 12–14).
    APKs (owner, 2026-10-12): don't build one for the owner unless asked; emulator builds for your own checks are fine.
+0. **Open round: full device QA on the real phone** (owner request 2026-10-12, full text `docs/qa_device/OWNER_REQUEST.md`;
+   working log `docs/qa_device/QA_LOG.md`; final report due `docs/FULL_DEVICE_QA_REPORT.md`). Paused at the owner's
+   request ("finish build then stop, I have to charge the phone") right after step 0: phone detected, QA APK of HEAD
+   built (`dist/PDF-NOVA-1.0.0-qa-arm64.apk`), fixtures generated and pushed to `/sdcard/Download/NovaQA/` (helpers
+   `docs/qa_device/tools/qa.py` = taps / uiautomator dump / scaled screenshots, `make_fixtures.py`). **On "proceed":**
+   check usage; `adb devices`; wake + swipe up (no PIN); `adb install --user 0 -r dist/PDF-NOVA-1.0.0-qa-arm64.apk`
+   (not installed yet); `adb logcat -c`; then section 4 onward (startup → Home → Tools → Files → …), fixing each bug
+   before the next test (test → fix → rebuild → reinstall → retest). Free-plan sections need a `PDFNOVA_QA_FREE=true`
+   build (HANDOFF "Ads QA"). Real-camera paper tests need the owner to hold paper (ask once, batched).
 1a. Round 16 is **done** (`docs/round16/PROGRESS.md`): OCR edits on scans keep the scan's look in the editor too
    (no paper box / app font: the canvas draws the same pieces Save writes, letters moving live with a drag), the
    file keeps it on rotated pages (flat patch deleted), overlapping OCR boxes never damage a neighbour's letters,
