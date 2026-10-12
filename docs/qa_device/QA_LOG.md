@@ -23,6 +23,9 @@ Rule: test → bug → root cause → fix → rebuild → reinstall → retest �
 | QA-006 | Viewer | MEDIUM | Double tap did nothing | no double-tap handler (pdfrx has none by default) | double tap zooms 2.5× at the finger, again → width fit | PASS (phone) |
 | QA-007 | Edit / all page tools | HIGH | Add Text preview 15 % wider than its frame and than the exported text at the phone's 1.15× font size (WYSIWYG broken for every on-page text preview) | page-content `Text` widgets used the system text scaler | `DocumentCanvas` draws its page child with `MediaQuery.withNoTextScaling` (first attempt, registering the face before measuring, did not fix it and was reverted) | PASS (phone: frame = text) |
 
+| QA-008 | Annotate | MEDIUM | Highlighter on a scanned / text-less area with a straight swipe saved an invisible highlight (Rect height 0) | fallback used the raw drag rectangle | at least 14 pt (a body line) around the swipe | PASS (phone: visible, file Rect 14 pt) |
+| QA-009 | Sign / page tools | MEDIUM | "Pinch to zoom" hint stayed full-size mid-page when the page was never touched; Sign's date (placed from a button) landed under it | the hint only collapsed on a touch seen by the canvas recognizer | hint parks in its corner after 4 s untouched (one fix in `PinchZoomHint`, used by every canvas) | PASS (phone: centred at 1 s, corner at 5 s) |
+
 ## Test progress
 - §0 setup: PASS. §4 startup (dark): cold start 722 ms to first frame; dark splash → intro ≈ 2.7 s → fade, no white
   flash, logo whole; onboarding 3 pages; notification permission denied (later retried from Settings).
@@ -40,3 +43,23 @@ Rule: test → bug → root cause → fix → rebuild → reinstall → retest �
   same baseline 747.82, centre kept (297.6 → 297.7). Add Text with library fonts (Amiri, Playfair Display, downloaded on
   first use): export uses the chosen face (NvAmiriRegula 16 pt); move, rotate handle, undo/redo, X delete PASS; frame →
   QA-007. Done on the result screen returns to Edit PDF's document picker (§59).
+- §11 OCR edit (scan_en.pdf): OCR 7 s, 10 editable lines; move keeps the scanned letters (pixel-identical look), no
+  ghost / white box; one-word edit keeps neighbours and paper; export: new text searchable, old gone, moved line once.
+  LIMITATION (by design, round 13): an edited OCR line is redrawn in a generic serif / sans (Times here), so the scan's
+  Georgia old-style figures change shape.
+- §12 Annotate: palm rejection ON by default (green dot), pen → /Ink, text highlight character-precise, shapes (drawn
+  into the page), eraser, undo / redo, Save only after the first mark and gone when everything is erased; QA-008.
+  LOW (design): the palm chip floats over the page's top-left corner and can cover a title.
+- §13 Redact: no Apply before a mark, "Appliquer 1 caviardage" after, confirmation, export: text gone from the text layer
+  and the raw bytes. LIMITATION (by design): a redacted page is re-rendered as a 200 dpi image (its other text is no
+  longer searchable). LOW: mode tab labels truncated at 1.15× font.
+- §9 rule "no Save/Apply on open": PASS on Page numbers, Header & footer, Watermark, Whiteout, Sign, Add link, Crop,
+  Stamps, Letterhead, Resize (dirty_check.py).
+- §15 Sign: draw, save to vault, place, resize, rotate handle, date, one-line "image signature · no certificate" note;
+  export in Documents/PDF NOVA/Signed: signature image + date as real text, 20 pages kept; QA-009.
+- §17 Page numbers: Apply only after choosing a position (tapping any position counts, by design); bottom-right 1…20
+  exported correctly, text kept; reopening the output: "numbers added with PDF NOVA, edit them below", settings preloaded,
+  no Apply on open. Done returns to the tool (§59).
+- Incident 2026-10-12 14:07: someone used the phone (WhatsApp reply in the notification shade) while taps ran; QA paused,
+  owner warned. Since then qa.py only sends input when PDF NOVA (or a picker / permission dialog it opened) has focus,
+  and closes the keyboard before swipes (swipes over the keyboard had typed "6"s into search fields).

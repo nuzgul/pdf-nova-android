@@ -138,9 +138,13 @@ def main():
     elif c == "swipe":
         guard()
         # A swipe across an open keyboard glide-types (stray "6"s): close it first.
-        if "mInputShown=true" in subprocess.run([ADB, "-s", SER, "shell", "dumpsys", "input_method"], capture_output=True).stdout.decode("utf-8", "replace"):
-            adb("shell", "input", "keyevent", "KEYCODE_ESCAPE")
-            time.sleep(0.5)
+        ime = lambda: "mInputShown=true" in subprocess.run([ADB, "-s", SER, "shell", "dumpsys", "input_method"], capture_output=True).stdout.decode("utf-8", "replace")
+        if ime():
+            adb("shell", "input", "keyevent", "KEYCODE_BACK")  # with the keyboard up, back only hides it
+            time.sleep(0.6)
+            if ime():
+                print("BLOCKED: keyboard still open, swipe skipped")
+                sys.exit(3)
         adb("shell", "input", "swipe", *a[1:])
     elif c == "key":
         guard()
