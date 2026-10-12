@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' show Offset, Rect, Size;
 
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:pdfrx/pdfrx.dart' show PdfDocument, PdfOutlineNode;
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sf;
 // The document-information dictionary: Syncfusion has no public setter for a custom entry (owner, round 9 #7).
 // ignore: implementation_imports
@@ -11,6 +12,7 @@ import 'package:syncfusion_flutter_pdf/src/pdf/implementation/pdf_document/pdf_d
 import 'package:syncfusion_flutter_pdf/src/pdf/implementation/primitives/pdf_dictionary.dart' show PdfDictionary;
 
 import '../errors/pdf_nova_failure.dart';
+import 'pdf_ops.dart' show passwordOnce;
 
 /// Pure-Dart PDF operations (Syncfusion) — always executed in a background isolate on bytes.
 
@@ -599,27 +601,27 @@ class TocEntry {
   TocEntry copyWith({String? title, int? page, int? level}) => TocEntry(title ?? this.title, page ?? this.page, level ?? this.level);
 }
 
-/// The document's outline, flattened in reading order.
-Future<({List<TocEntry> entries, int pageCount})> readToc(Uint8List pdf, {String? password}) => Isolate.run(() {
-  final doc = _open(pdf, password);
+/// The document's outline, flattened in reading order. Read with PDFium: Syncfusion throws on common outlines whose
+/// targets are named destinations in a flat /Dests name tree (ReportLab and others; device QA-003), which emptied
+/// the TOC tool and broke Compress / Split by chapters on those files.
+Future<({List<TocEntry> entries, int pageCount})> readToc(Uint8List pdf, {String? password}) async {
+  final doc = await PdfDocument.openData(pdf, passwordProvider: passwordOnce(password), firstAttemptByEmptyPassword: password == null);
   try {
     final out = <TocEntry>[];
-    void walk(sf.PdfBookmarkBase parent, int level) {
-      for (var i = 0; i < parent.count; i++) {
-        final b = parent[i];
-        final dest = b.destination ?? b.namedDestination?.destination;
-        final page = dest == null ? 0 : doc.pages.indexOf(dest.page);
-        out.add(TocEntry(b.title, page < 0 ? 0 : page, level));
-        if (level < 6) walk(b, level + 1);
+    final last = doc.pages.length - 1;
+    void walk(List<PdfOutlineNode> nodes, int level) {
+      for (final n in nodes) {
+        out.add(TocEntry(n.title, ((n.dest?.pageNumber ?? 1) - 1).clamp(0, last), level));
+        if (level < 6) walk(n.children, level + 1);
       }
     }
 
-    walk(doc.bookmarks, 0);
-    return (entries: out, pageCount: doc.pages.count);
+    walk(await doc.loadOutline(), 0);
+    return (entries: out, pageCount: doc.pages.length);
   } finally {
-    doc.dispose();
+    await doc.dispose();
   }
-});
+}
 
 /// Replaces the outline with [entries] (levels nest under the nearest previous entry one level up).
 Future<Uint8List> writeToc(Uint8List pdf, List<TocEntry> entries, {String? password}) => Isolate.run(() {

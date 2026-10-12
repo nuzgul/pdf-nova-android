@@ -98,7 +98,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String commonPages(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages', one: '1 page');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages', one: '$count page');
     return '$_temp0';
   }
 
@@ -139,7 +139,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String commonFilesSelected(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count sélectionnés', one: '1 sélectionné');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count sélectionnés', one: '$count sélectionné');
     return '$_temp0';
   }
 
@@ -222,7 +222,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String filesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count fichiers', one: '1 fichier');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count fichiers', one: '$count fichier');
     return '$_temp0';
   }
 
@@ -529,7 +529,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String toolsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count OUTILS', one: '1 OUTIL');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count OUTILS', one: '$count OUTIL');
     return '$_temp0';
   }
 
@@ -1286,7 +1286,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String pickerUseSelected(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count documents', one: '1 document');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count documents', one: '$count document');
     return 'Utiliser $_temp0';
   }
 
@@ -1309,7 +1309,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String successFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count fichiers créés', one: '1 fichier créé');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count fichiers créés', one: '$count fichier créé');
     return '$_temp0';
   }
 
@@ -1615,13 +1615,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String splitPreview(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count fichiers seront créés', one: '1 fichier sera créé');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count fichiers seront créés', one: '$count fichier sera créé');
     return '$_temp0';
   }
 
   @override
   String splitAction(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Créer $count PDF', one: 'Créer 1 PDF');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Créer $count PDF', one: 'Créer $count PDF');
     return '$_temp0';
   }
 
@@ -1746,7 +1746,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String p2iExportCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Exporter $count images', one: 'Exporter 1 image');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Exporter $count images', one: 'Exporter $count image');
     return '$_temp0';
   }
 
@@ -2119,7 +2119,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String scanReview(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Vérifier ($count)', one: 'Vérifier (1)');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Vérifier ($count)', one: 'Vérifier ($count)');
     return '$_temp0';
   }
 
@@ -2156,7 +2156,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String scanDiscardBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages capturées seront supprimées.', one: '1 page capturée sera supprimée.');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages capturées seront supprimées.', one: '$count page capturée sera supprimée.');
     return '$_temp0';
   }
 
@@ -2313,7 +2313,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String ocrSummary(int recognized, int skipped) {
-    String _temp0 = intl.Intl.pluralLogic(recognized, locale: localeName, other: '$recognized pages reconnues', one: '1 page reconnue');
+    String _temp0 = intl.Intl.pluralLogic(recognized, locale: localeName, other: '$recognized pages reconnues', one: '$recognized page reconnue');
     return '$_temp0 • $skipped contenaient déjà du texte';
   }
 
@@ -2508,7 +2508,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String formsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count champs à remplir', one: '1 champ à remplir');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count champs à remplir', one: '$count champ à remplir');
     return '$_temp0';
   }
 
@@ -2678,7 +2678,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String compareChanges(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count modifications', one: '1 modification');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count modifications', one: '$count modification');
     return '$_temp0';
   }
 
@@ -3086,7 +3086,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String aiTasksCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count tâches trouvées', one: '1 tâche trouvée');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count tâches trouvées', one: '$count tâche trouvée');
     return '$_temp0';
   }
 
@@ -3492,7 +3492,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String insertBlankCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages blanches', one: '1 page blanche');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages blanches', one: '$count page blanche');
     return '$_temp0';
   }
 
@@ -3524,7 +3524,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count pages blanches trouvées. Touchez une page pour la garder.',
-      one: '1 page blanche trouvée. Touchez-la pour la garder.',
+      one: '$count page blanche trouvée. Touchez-la pour la garder.',
     );
     return '$_temp0';
   }
@@ -3652,8 +3652,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String findCount(int count, int pages) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count occurrences', one: '1 occurrence');
-    String _temp1 = intl.Intl.pluralLogic(pages, locale: localeName, other: '$pages pages', one: '1 page');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count occurrences', one: '$count occurrence');
+    String _temp1 = intl.Intl.pluralLogic(pages, locale: localeName, other: '$pages pages', one: '$pages page');
     return '$_temp0 sur $_temp1';
   }
 
@@ -3663,7 +3663,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count occurrences sont réparties sur plusieurs morceaux de texte et ne peuvent pas être remplacées.',
-      one: '1 occurrence est répartie sur plusieurs morceaux de texte et ne peut pas être remplacée.',
+      one: '$count occurrence est répartie sur plusieurs morceaux de texte et ne peut pas être remplacée.',
     );
     return '$_temp0';
   }
@@ -3676,7 +3676,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String formFieldsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count champs', one: '1 champ');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count champs', one: '$count champ');
     return '$_temp0';
   }
 
@@ -4226,7 +4226,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count pages ne contenaient pas de texte lisible et restent des images.',
-      one: '1 page ne contenait pas de texte lisible et reste une image.',
+      one: '$count page ne contenait pas de texte lisible et reste une image.',
     );
     return '$_temp0';
   }
@@ -4258,7 +4258,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String qaToolsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count outils', one: '1 outil');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count outils', one: '$count outil');
     return '$_temp0';
   }
 
@@ -4562,7 +4562,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count zones marquées. Vérifiez-les sur les pages avant d’appliquer.',
-      one: '1 zone marquée. Vérifiez-la sur la page avant d’appliquer.',
+      one: '$count zone marquée. Vérifiez-la sur la page avant d’appliquer.',
     );
     return '$_temp0';
   }
@@ -4613,7 +4613,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String organizeApply(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Appliquer et exporter ($count pages)', one: 'Appliquer et exporter (1 page)');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Appliquer et exporter ($count pages)', one: 'Appliquer et exporter ($count page)');
     return '$_temp0';
   }
 
@@ -4722,7 +4722,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String extractImagesAvailable(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count images', one: '1 image');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count images', one: '$count image');
     return '$_temp0';
   }
 
@@ -4743,7 +4743,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String extractImagesHidden(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count masquées', one: '1 masquée');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count masquées', one: '$count masquée');
     return '$_temp0';
   }
 
@@ -4850,7 +4850,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String comparePagesAnalyzed(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages analysées', one: '1 page analysée');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages analysées', one: '$count page analysée');
     return '$_temp0';
   }
 
@@ -5278,13 +5278,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String findPageMatches(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count résultats', one: '1 résultat');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count résultats', one: '$count résultat');
     return '$_temp0';
   }
 
   @override
   String replaceConfirmTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Remplacer $count occurrences ?', one: 'Remplacer 1 occurrence ?');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Remplacer $count occurrences ?', one: 'Remplacer $count occurrence ?');
     return '$_temp0';
   }
 
@@ -5294,7 +5294,7 @@ class AppLocalizationsFr extends AppLocalizations {
       pages,
       locale: localeName,
       other: 'Sur $pages pages d\'une nouvelle copie. L\'original reste inchangé.',
-      one: 'Sur 1 page d\'une nouvelle copie. L\'original reste inchangé.',
+      one: 'Sur $pages page d\'une nouvelle copie. L\'original reste inchangé.',
     );
     return '$_temp0';
   }
@@ -5343,7 +5343,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String insertImagesChosen(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count photos sélectionnées', one: '1 photo sélectionnée');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count photos sélectionnées', one: '$count photo sélectionnée');
     return '$_temp0';
   }
 
@@ -5559,7 +5559,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String cropConfirmTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Rogner $count pages ?', one: 'Rogner 1 page ?');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Rogner $count pages ?', one: 'Rogner $count page ?');
     return '$_temp0';
   }
 
@@ -5652,7 +5652,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String metaExifStrip(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Supprimer l’EXIF de $count photos', one: 'Supprimer l’EXIF de 1 photo');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Supprimer l’EXIF de $count photos', one: 'Supprimer l’EXIF de $count photo');
     return '$_temp0';
   }
 
@@ -5895,7 +5895,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String ocrPhotosPicked(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count photos sélectionnées. Touchez pour changer', one: '1 photo sélectionnée. Touchez pour changer');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count photos sélectionnées. Touchez pour changer', one: '$count photo sélectionnée. Touchez pour changer');
     return '$_temp0';
   }
 
@@ -5906,7 +5906,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String ocrTextStats(int words, int parts) {
-    String _temp0 = intl.Intl.pluralLogic(parts, locale: localeName, other: '$parts pages', one: '1 page');
+    String _temp0 = intl.Intl.pluralLogic(parts, locale: localeName, other: '$parts pages', one: '$parts page');
     return '$words mots sur $_temp0';
   }
 
@@ -6513,7 +6513,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String findCommentsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count occurrences dans les commentaires', one: '1 occurrence dans les commentaires');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count occurrences dans les commentaires', one: '$count occurrence dans les commentaires');
     return '$_temp0';
   }
 
@@ -7218,7 +7218,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String batchItems(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count éléments', one: '1 élément');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count éléments', one: '$count élément');
     return '$_temp0';
   }
 
@@ -7270,7 +7270,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String duplexStitched(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages assemblées', one: '1 page assemblée');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages assemblées', one: '$count page assemblée');
     return '$_temp0';
   }
 
@@ -7388,7 +7388,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String metaExposure(String level, int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count éléments', one: '1 élément');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count éléments', one: '$count élément');
     return '$level • $_temp0';
   }
 
@@ -7481,13 +7481,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String recolorAllPages(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Toutes les pages (1–$count)', one: 'Toutes les pages (1)');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Toutes les pages (1–$count)', one: 'Toutes les pages ($count)');
     return '$_temp0';
   }
 
   @override
   String recolorApply(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Convertir $count pages', one: 'Convertir 1 page');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Convertir $count pages', one: 'Convertir $count page');
     return '$_temp0';
   }
 
@@ -7670,7 +7670,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String aiDueIn(int days) {
-    String _temp0 = intl.Intl.pluralLogic(days, locale: localeName, other: 'Dans $days jours', one: 'Dans 1 jour');
+    String _temp0 = intl.Intl.pluralLogic(days, locale: localeName, other: 'Dans $days jours', one: 'Dans $days jour');
     return '$_temp0';
   }
 
@@ -7824,7 +7824,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String resizeApply(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Redimensionner $count pages', one: 'Redimensionner 1 page');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Redimensionner $count pages', one: 'Redimensionner $count page');
     return '$_temp0';
   }
 
@@ -7928,7 +7928,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String splitEveryPageSub(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count fichiers PDF', one: '1 fichier PDF');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count fichiers PDF', one: '$count fichier PDF');
     return '$_temp0';
   }
 
@@ -8122,7 +8122,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String tplRowsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count lignes', one: '1 ligne');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count lignes', one: '$count ligne');
     return '$_temp0';
   }
 
@@ -8146,7 +8146,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String tocDetected(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count titres ajoutés', one: '1 titre ajouté');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count titres ajoutés', one: '$count titre ajouté');
     return '$_temp0';
   }
 
@@ -8350,7 +8350,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count lignes détectées. Touchez une cellule pour la modifier.',
-      one: '1 ligne détectée. Touchez une cellule pour la modifier.',
+      one: '$count ligne détectée. Touchez une cellule pour la modifier.',
     );
     return '$_temp0';
   }
@@ -8467,7 +8467,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String translatePagesAction(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Traduire $count pages', one: 'Traduire 1 page');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Traduire $count pages', one: 'Traduire $count page');
     return '$_temp0';
   }
 
@@ -8544,7 +8544,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String translatePagesSelected(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages choisies', one: '1 page choisie');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages choisies', one: '$count page choisie');
     return '$_temp0';
   }
 
@@ -8582,7 +8582,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String translateWords(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count mots', one: '1 mot');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count mots', one: '$count mot');
     return '$_temp0';
   }
 
@@ -8632,7 +8632,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String extractImagesAssets(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count images', one: '1 image');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count images', one: '$count image');
     return '$_temp0';
   }
 
@@ -9008,7 +9008,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String studyTopicsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count sections', one: '1 section');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count sections', one: '$count section');
     return '$_temp0';
   }
 
@@ -9132,7 +9132,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String convertPagesDetected(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages', one: '1 page');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages', one: '$count page');
     return '$_temp0';
   }
 
@@ -9173,7 +9173,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String repairViabilityPages(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages récupérables', one: '1 page récupérable');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages récupérables', one: '$count page récupérable');
     return '$_temp0';
   }
 
@@ -9358,7 +9358,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String formsRemain(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count champs restants', one: '1 champ restant');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count champs restants', one: '$count champ restant');
     return '$_temp0';
   }
 
@@ -9913,7 +9913,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String vaultPending(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count modifications en attente d’envoi', one: '1 modification en attente d’envoi');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count modifications en attente d’envoi', one: '$count modification en attente d’envoi');
     return '$_temp0';
   }
 
@@ -9923,7 +9923,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count documents modifiés sur deux appareils : les deux versions sont conservées',
-      one: '1 document modifié sur deux appareils : les deux versions sont conservées',
+      one: '$count document modifié sur deux appareils : les deux versions sont conservées',
     );
     return '$_temp0';
   }
@@ -10479,7 +10479,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count lignes sont maintenant modifiables. Touchez-en une pour la modifier.',
-      one: '1 ligne est maintenant modifiable. Touchez-la pour la modifier.',
+      one: '$count ligne est maintenant modifiable. Touchez-la pour la modifier.',
     );
     return '$_temp0';
   }
@@ -10891,7 +10891,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String redactAreas(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count zones', one: '1 zone');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count zones', one: '$count zone');
     return '$_temp0';
   }
 

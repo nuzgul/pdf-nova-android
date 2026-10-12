@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:pdf/pdf.dart' show PdfPageFormat;
 import 'package:pdf/widgets.dart' as pw;
+import 'package:pdfrx/pdfrx.dart' show Pdfrx, pdfrxInitialize;
 import 'package:pdf_nova/core/pdf/sf_ops.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sf;
 
@@ -18,7 +19,42 @@ Future<Uint8List> threePages() async {
   return d.save();
 }
 
+/// Three pages whose outline targets named destinations in a flat /Dests name tree (ReportLab's layout).
+Uint8List namedDestOutline() {
+  final objs = <String>[
+    '<< /Type /Catalog /Pages 2 0 R /Outlines 6 0 R /Names << /Dests << /Names [(d2) [4 0 R /XYZ 0 800 0] (d3) [5 0 R /XYZ 0 800 0]] >> >> >>',
+    '<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 >>',
+    for (var i = 0; i < 3; i++) '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >>',
+    '<< /Type /Outlines /First 7 0 R /Last 8 0 R /Count 2 >>',
+    '<< /Title (Third) /Dest (d3) /Parent 6 0 R /Next 8 0 R >>',
+    '<< /Title (Second) /Dest (d2) /Parent 6 0 R /Prev 7 0 R >>',
+  ];
+  final b = StringBuffer('%PDF-1.4\n');
+  final offsets = <int>[];
+  for (var i = 0; i < objs.length; i++) {
+    offsets.add(b.length);
+    b.write('${i + 1} 0 obj\n${objs[i]}\nendobj\n');
+  }
+  final xref = b.length;
+  b.write('xref\n0 ${objs.length + 1}\n0000000000 65535 f \n');
+  for (final o in offsets) {
+    b.write('${o.toString().padLeft(10, '0')} 00000 n \n');
+  }
+  b.write('trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n$xref\n%%EOF\n');
+  return Uint8List.fromList(latin1.encode(b.toString()));
+}
+
 void main() {
+  setUpAll(() async {
+    Pdfrx.pdfiumModulePath = File('build/native_assets/windows/pdfium.dll').absolute.path;
+    await pdfrxInitialize();
+  });
+
+  test('table of contents: named destinations in a flat name tree resolve to their pages (device QA-003)', () async {
+    final toc = await readToc(namedDestOutline());
+    expect([for (final e in toc.entries) (e.title, e.page)], [('Third', 2), ('Second', 1)]);
+    expect(toc.pageCount, 3);
+  });
   test('table of contents: nested entries written, read back in order with their pages', () async {
     final pdf = await threePages();
     expect((await readToc(pdf)).entries, isEmpty);
