@@ -555,6 +555,12 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
               }
             : null,
         onGeneralTap: (ctx, controller, details) {
+          if (details.type == PdfViewerGeneralTapType.doubleTap) {
+            // Double tap: zoom in around the finger, again: back to the width fit (QA-006, pdfrx does nothing by default).
+            final fit = controller.coverScale;
+            controller.zoomOnLocalPosition(localPosition: details.localPosition, newZoom: controller.currentZoom > fit * 1.1 ? fit : fit * 2.5);
+            return true;
+          }
           if (_reading && details.type == PdfViewerGeneralTapType.tap) {
             setState(() => _chrome = !_chrome);
             _applyReadingMode();
