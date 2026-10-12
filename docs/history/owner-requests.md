@@ -14375,3 +14375,10 @@ Full text: docs/round13/OWNER_REQUEST.md (screenshot of an OCR-edited scanned Fr
 docs/round13/PLAN.md. Saved at the end of the round-12 chat (context 87 %), to continue in a new chat with "proceed".
 Owner answers (2026-10-11, round-13 chat): scanner — "Keep ours, clean dead code (Recommended)"; usage cap — "Stop at
 90 % (Recommended)"; "Proceed here" (work in the same chat); mid-round: "When u finish don't build the apk".
+
+## 2026-10-12 — round 14: switch to Google's scanner automatically + a manual switch button
+Full text + context: docs/round14/OWNER_REQUEST.md. Question (Image scan test chat): "google scan better for object and
+same files, how about switch automaticly, in where our scan fail google step in automaticly and with no adding extra
+time like if its object or doc on hand or busy desk (where our scan fail)? ... also important is no add time to scan".
+Answer (new chat): "a) Automatic: the app switches by itself, as you asked. plus add button right of take photo button,
+switch mode which can also switch manualy". Plan: docs/round14/PLAN.md.
