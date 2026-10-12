@@ -14387,3 +14387,10 @@ switch mode which can also switch manualy". Plan: docs/round14/PLAN.md.
 - (while the emulator APK was building) "dont build the apk" → then: "i mean dont build it for me if u wanna build for
   eumlator go ahhead" (= no APK delivered to the owner; emulator builds for checks are fine).
 - (after the previous session ended mid-build) "did u finish the task ?"
+
+## 2026-10-12 — cloud drives: OneDrive, then Dropbox
+- "i wanna activate onedrive on my app" → "do it urself" → "use chrome". Blocked: the owner's Microsoft account has no
+  Entra directory; a free Azure account (card verification) is needed first. Asked "does i have to pay now or pay
+  later ?" and "is it i have to add card ?".
+- "dropbox is open in ur browser so configure dropbox in my app" → Dropbox app created in the browser (owner ticked
+  the API terms), app key added to `config/firebase_*.json`; QA APK build stopped at the owner's request ("stop building the apk for now").

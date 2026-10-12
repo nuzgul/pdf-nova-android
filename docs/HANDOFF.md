@@ -114,7 +114,9 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
   `PDFNOVA_FACEBOOK_APP_ID` / `_CLIENT_TOKEN` decoded by Gradle into the manifest). Each provider says "Configuration
   required" until configured; linking never merges on an e-mail alone. Tested with fakes / the Auth emulator only; no
   real provider sign-in yet. Drives (Google Drive, Dropbox, OneDrive): real REST + PKCE + secure storage, "Configuration
-  required" until the owner's client ids exist.
+  required" until the owner's client ids exist. Dropbox configured 2026-10-12: Dropbox app "PDF NOVA" (Scoped, Full
+  Dropbox, Development status = owner only; 4 scopes + both redirects), key `PDFNOVA_DROPBOX_APP_KEY` in the gitignored
+  `config/firebase_qa.json` + `firebase_prod.json`; first real connect not yet confirmed by the owner.
 - Ads: AdMob app + 4 real units (`AdConfig`, gradle `realAdmobAppId`), SSV live on the Worker (`docs/ads/`). Real units
   serve nothing until AdMob approves the account and the app is linked to its Play listing; the end-to-end rewarded
   flow (D1 `ad_reward_transactions` row `verified`, claim granted) is still unproven. Set `REQUIRE_AI_UNLOCK="true"`
@@ -132,11 +134,15 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    Microsoft enabled with that client id + secret; build with `--dart-define=PDFNOVA_MICROSOFT_SIGNIN=true`. (b) OneDrive —
    public client, redirects `com.pdfnova.app.oauth://callback` and `com.pdfnova.app.qa.oauth://callback` →
    `PDFNOVA_MS_CLIENT_ID`, Graph delegated `offline_access User.Read Files.ReadWrite` (no `Sites.Read.All` on mobile).
+   Blocker (2026-10-12): the owner's Microsoft account has no Entra directory ("No directories found"; apps outside a
+   directory are deprecated) → needs a free Azure account first (card verification, no charge); the owner chose
+   Dropbox instead for now. Once a directory exists, the registration can be done in the browser.
 1b. Facebook: Meta app (Consumer, Facebook Login), Android platform with packages `com.pdfnova.app` +
    `com.pdfnova.app.qa`, class `com.pdfnova.app.MainActivity`, key hashes `12tsfJp3M5hIefFW6V5vuxfCPWs=` (upload / QA)
    + `Rh9GJYHqIZHh1U7b79xqW1jAdbw=` (debug) + Play App Signing's hash; permissions public_profile + email; Firebase >
    Authentication > Facebook with App ID + App secret; build with `PDFNOVA_FACEBOOK_APP_ID` + `PDFNOVA_FACEBOOK_CLIENT_TOKEN`.
-2. Dropbox app key → `PDFNOVA_DROPBOX_APP_KEY`, same two redirects (steps in `docs/round9/OWNER_CLOUD_AUTH.md`).
+2. ~~Dropbox app key~~ done 2026-10-12 (see Accounts / cloud). Before public release: Dropbox **Apply for production**
+   (Development status lets only the owner connect).
 3. Google Drive: Drive API, OAuth consent screen + test users, Android OAuth clients for both package names / SHA-1s
    (`drive.readonly` is restricted → Google verification/CASA for production; alternative `PDFNOVA_GOOGLE_DRIVE_SCOPE=file`).
 4. AdMob: account approval, link to the Play listing, GDPR message (Privacy & messaging); site pdf-nova.com with
