@@ -4,6 +4,7 @@
   qa.py shot NAME [scale]    screenshot -> shots/NAME.png (scaled, default 0.42)
   qa.py swipe X1 Y1 X2 Y2 [ms] | key KEYCODE | type TEXT | long X Y
   qa.py wait TEXT [secs]     wait until a node contains TEXT
+  qa.py home                 press back until the app's Home tab
 """
 import os, re, subprocess, sys, time, xml.etree.ElementTree as ET
 
@@ -98,6 +99,14 @@ def main():
             im = im.resize((int(im.width * sc), int(im.height * sc)), Image.LANCZOS)
         im.save(p)
         print(p)
+    elif c == "home":  # back until the app's Home tab (max 8 presses)
+        for _ in range(8):
+            if any("PDF NOVA, Accueil" in label(n) for n in nodes()):
+                print("home")
+                return
+            adb("shell", "input", "keyevent", "KEYCODE_BACK")
+            time.sleep(0.9)
+        print("NOT HOME")
     elif c == "swipe":
         adb("shell", "input", "swipe", *a[1:])
     elif c == "key":

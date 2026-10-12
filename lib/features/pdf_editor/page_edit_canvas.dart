@@ -696,8 +696,10 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
           CanvasTool.strikeout => MarkupKind.strikeout,
           _ => MarkupKind.highlight,
         };
-        // Scanned pages have no text boxes: fall back to the dragged area.
-        _add(MarkupItem(page: widget.pageIndex, kind: kind, viewRects: view.isEmpty ? [r] : view, pageRects: pageR.isEmpty ? [viewRectToPage(r, _page)] : pageR, color: s.color), select: false);
+        // Scanned pages have no text boxes: fall back to the dragged area, at least a body line tall (a straight swipe
+        // along a line is ~0 pt high and gave an invisible highlight, QA-008).
+        final area = r.height >= 14 ? r : Rect.fromCenter(center: r.center, width: r.width, height: 14);
+        _add(MarkupItem(page: widget.pageIndex, kind: kind, viewRects: view.isEmpty ? [area] : view, pageRects: pageR.isEmpty ? [viewRectToPage(area, _page)] : pageR, color: s.color), select: false);
       case CanvasTool.shape:
         final seg = s.shape == ShapeKind.line || s.shape == ShapeKind.arrow;
         _add(ShapeItem(page: widget.pageIndex, kind: s.shape, a: seg ? a : r.topLeft, b: seg ? b : r.bottomRight, color: s.color, fill: s.fill, width: s.width, opacity: s.opacity));
