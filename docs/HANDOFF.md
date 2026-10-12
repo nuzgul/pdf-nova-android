@@ -76,9 +76,11 @@ gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/his
 - Firebase project `pdf-nova-2e8ae` (number 129242290074) in mobilenweb.innova@gmail.com = Chrome profile **u/1**
   (u/0 is another person's account: never use it). Build values in git-ignored `config/firebase_{qa,prod}.json`
   (re-read from Firebase console > Project settings and Google Cloud > Credentials "Web client" if lost).
-- Signing: upload key `C:/Users/NazGouL/.paperly/keys/paperly-upload.jks` (alias `upload`, password in
-  `android/key.properties`). Release + QA SHA-1 `D7:6B:6C:7C:9A:77:33:98:48:79:F1:56:E9:5E:6F:BB:17:C2:3D:6B`; debug SHA-1
-  `46:1F:46:25:81:EA:21:91:E1:D5:4E:DB:EF:DC:6A:5B:58:C0:75:BC`.
+- Signing (new key 2026-10-12, owner's choice "A"): upload key `C:/Users/NazGouL/.paperly/keys/pdfnova-upload-2026.jks`
+  (alias `upload`, password in `android/key.properties`), SHA-1 `56:50:E2:D2:1B:18:00:7D:34:82:B9:02:EC:1F:73:33:4D:B0:55:BF`.
+  The old `paperly-upload.jks` (SHA-1 D7:6B…, properties in `.paperly/keys/paperly-upload.key.properties`) and the
+  machine debug key (46:1F…) are owned by the old Firebase project's OAuth clients → no Google sign-in with them. An
+  app signed with the old key must be UNINSTALLED before installing a new-key build (`install -r` fails: signature).
 - Devices: phone Samsung S24 FE SM-S721B, Android 16, adb serial `R5CX92TT0VB`; extra users 95 (Dual App) and 150 (Secure
   Folder) → `adb install --user 0 -r …`, `pm … --user 0`; never change the phone's settings without asking. Emulator
   `Paperly_API35` (x86_64, google_apis, PIN 1234; `adb shell svc power stayon true`).
@@ -188,8 +190,8 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    directory are deprecated) → needs a free Azure account first (card verification, no charge); the owner chose
    Dropbox instead for now. Once a directory exists, the registration can be done in the browser.
 1b. Facebook: Meta app (Consumer, Facebook Login), Android platform with packages `com.pdfnova.app` +
-   `com.pdfnova.app.qa`, class `com.pdfnova.app.MainActivity`, key hashes `12tsfJp3M5hIefFW6V5vuxfCPWs=` (upload / QA)
-   + `Rh9GJYHqIZHh1U7b79xqW1jAdbw=` (debug) + Play App Signing's hash; permissions public_profile + email; Firebase >
+   `com.pdfnova.app.qa`, class `com.pdfnova.app.MainActivity`, key hash `VlDi0hsYAH00grkC7B9zM02wVb8=` (upload / QA
+   key since 2026-10-12) + Play App Signing's hash; permissions public_profile + email; Firebase >
    Authentication > Facebook with App ID + App secret; build with `PDFNOVA_FACEBOOK_APP_ID` + `PDFNOVA_FACEBOOK_CLIENT_TOKEN`.
 2. ~~Dropbox app key~~ done 2026-10-12 (see Accounts / cloud). Before public release: Dropbox **Apply for production**
    (Development status lets only the owner connect).

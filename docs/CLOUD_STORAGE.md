@@ -82,10 +82,8 @@ Missing value → that drive shows **Configuration required** and never pretends
    **Test users** (up to 100). **Data access → Add scopes**: `.../auth/drive.readonly` (restricted) and
    `.../auth/drive.file` (non-sensitive).
 3. **Clients → Create client → Android**, one per app ID and signing key:
-   - `com.pdfnova.app` + upload key SHA-1 `D7:6B:6C:7C:9A:77:33:98:48:79:F1:56:E9:5E:6F:BB:17:C2:3D:6B`
-   - `com.pdfnova.app` + debug key SHA-1 `46:1F:46:25:81:EA:21:91:E1:D5:4E:DB:EF:DC:6A:5B:58:C0:75:BC`
-   - `com.pdfnova.app.qa` + upload key SHA-1 `D7:6B:6C:7C:9A:77:33:98:48:79:F1:56:E9:5E:6F:BB:17:C2:3D:6B`
-   - `com.pdfnova.app.qa` + debug key SHA-1 `46:1F:46:25:81:EA:21:91:E1:D5:4E:DB:EF:DC:6A:5B:58:C0:75:BC`
+   - `com.pdfnova.app` and `com.pdfnova.app.qa` + upload key SHA-1 `56:50:E2:D2:1B:18:00:7D:34:82:B9:02:EC:1F:73:33:4D:B0:55:BF` (Firebase creates both when the
+     fingerprint is added to its Android apps; done 2026-10-12 in `pdf-nova-24819`)
    - after the first Play upload: `com.pdfnova.app` + the **Play App Signing** key SHA-1 (Play Console → Test and
      release → App integrity).
 4. **Clients → Create client → Web application** (no redirect URI needed). Its client ID →

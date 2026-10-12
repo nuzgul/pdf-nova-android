@@ -113,10 +113,10 @@ re-authentication) erases the entitlement and prefs rows and every vault the acc
 2. Project settings → General → **Add app → Android** twice:
    * `com.pdfnova.app` (prod) and `com.pdfnova.app.qa` (QA flavor).
    * For **each** app add the SHA-1 (and SHA-256) fingerprints:
-     * upload / release + QA key: SHA-1 `D7:6B:6C:7C:9A:77:33:98:48:79:F1:56:E9:5E:6F:BB:17:C2:3D:6B`,
-       SHA-256 `1E:1B:BB:9F:5D:63:66:86:CC:70:2D:07:98:D6:57:B1:42:14:E4:76:A6:F5:E0:2F:D4:37:16:EB:AC:78:53:C4`
-     * debug key: SHA-1 `46:1F:46:25:81:EA:21:91:E1:D5:4E:DB:EF:DC:6A:5B:58:C0:75:BC`,
-       SHA-256 `09:62:5F:E6:91:BF:17:1C:0D:A2:F7:A9:61:64:A3:62:6D:E2:26:CA:8B:75:A5:59:DB:D0:AB:7B:FA:BA:4F:DD`
+     * upload / release + QA key (since 2026-10-12, `pdfnova-upload-2026.jks`): SHA-1 `56:50:E2:D2:1B:18:00:7D:34:82:B9:02:EC:1F:73:33:4D:B0:55:BF`,
+       SHA-256 `FD:92:B6:84:A4:1C:DF:6E:C9:A2:14:DB:ED:8A:55:ED:87:B8:93:44:52:8E:2D:9C:C3:8C:DC:2A:79:1D:16:04`
+     * not the machine's debug key: its SHA-1 (and the old upload key's) is owned by the old project
+       `pdf-nova-2e8ae`'s OAuth clients, so debug builds can't use Google sign-in / Drive.
      * after the first Play upload: Google's **app-signing key** SHA-1/SHA-256 (Play Console → Setup → App signing).
    * You do **not** need to add `google-services.json` to the project. From it (or from the app's settings page) copy:
      `api_key.current_key` → `PDFNOVA_FIREBASE_API_KEY`, `mobilesdk_app_id` → `PDFNOVA_FIREBASE_APP_ID`

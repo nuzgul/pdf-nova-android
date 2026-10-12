@@ -40,7 +40,7 @@ Nothing in the app's code, permissions or behaviour caused the block; Play Prote
 
 | Area | Before | Now |
 |---|---|---|
-| Release signing | silent fallback to the debug key | upload key required: `android/key.properties` → `C:/Users/NazGouL/.paperly/keys/paperly-upload.jks` (RSA 4096, alias `upload`, PKCS12). A release build without it **stops** with a message; `PDFNOVA_DEBUG_SIGNED_RELEASE=1` allows a local debug-signed test build only |
+| Release signing | silent fallback to the debug key | upload key required: `android/key.properties` → `C:/Users/NazGouL/.paperly/keys/pdfnova-upload-2026.jks` (RSA 4096, alias `upload`, PKCS12). A release build without it **stops** with a message; `PDFNOVA_DEBUG_SIGNED_RELEASE=1` allows a local debug-signed test build only |
 | targetSdk | `flutter.targetSdkVersion` (36 today, could drift) | **36** fixed (Android 16, required for Play submissions from 31 Aug 2026); compileSdk 37; minSdk 24 |
 | ABIs | phone APK also carried x86_64 copies of ML Kit / Tesseract / Leptonica (20.6 MB) | an APK carries only the ABIs it's built for; the AAB carries arm64-v8a + x86_64 and Play delivers one per device |
 | Dart symbols | inside `libapp.so` | `--split-debug-info=build/symbols` (upload the symbols to Play for crash stack traces; `build/symbols` is git-ignored) |
@@ -48,7 +48,7 @@ Nothing in the app's code, permissions or behaviour caused the block; Play Prote
 | "Open with PDF NOVA" | accepted `content://` and `file://` | `content://` only: a `file://` path from another app could point into PDF NOVA's private storage |
 | `.gitignore` | keystores, key.properties | also `.env*`, wrangler `.dev.vars`, `*.pem`, `*.p12`, `*.pfx`, `*service-account*.json`, `*-credentials.json` |
 
-**Back up now:** `C:\Users\NazGouL\.paperly\keys\paperly-upload.jks` and `android\key.properties` (it holds the
+**Back up now:** `C:\Users\NazGouL\.paperly\keys\pdfnova-upload-2026.jks` and `android\key.properties` (it holds the
 password). Put both in a password manager or an offline copy. They are outside the project and outside git on
 purpose (the F: drive dropped out once). If this upload key is ever lost, Play App Signing lets Google reset it
 (support request); nothing already published is affected. Prefer your own key? Replace the two files before the

@@ -1,7 +1,7 @@
 # Releasing to Google Play
 
 ## 1. Upload key (once)
-An upload key already exists: `C:/Users/NazGouL/.paperly/keys/paperly-upload.jks` (alias `upload`), referenced by
+An upload key already exists: `C:/Users/NazGouL/.paperly/keys/pdfnova-upload-2026.jks` (alias `upload`), referenced by
 `android/key.properties` (see docs/PLAY_STORE_READINESS.md; back both up). To use your own key instead, replace them
 before the first upload. Creating one:
 ```bash
