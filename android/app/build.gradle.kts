@@ -154,4 +154,8 @@ dependencies {
     implementation(files("libs/tesseract4android-release.aar"))
     // Biometric app lock (local_auth): its prompt needs an AppCompat window theme on Android 8 and older.
     implementation("androidx.appcompat:appcompat:1.7.1")
+    // Round 14: MainActivity asks Play services whether Google's document scanner module is ready (the plugin
+    // google_mlkit_document_scanner uses the same artifact; ModuleInstall comes from play-services-base).
+    implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0")
+    implementation("com.google.android.gms:play-services-base:18.5.0")
 }

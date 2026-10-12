@@ -18,6 +18,10 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import com.google.android.gms.common.moduleinstall.ModuleInstall
+import com.google.android.gms.common.moduleinstall.ModuleInstallRequest
+import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.googlecode.tesseract.android.TessBaseAPI
 import java.io.File
 import java.util.concurrent.Executors
@@ -97,6 +101,21 @@ class MainActivity : FlutterFragmentActivity() {
                         result.success(mapOf("emulator" to emulator, "testId" to md5))
                     }
                     "powerSave" -> result.success((getSystemService(POWER_SERVICE) as android.os.PowerManager).isPowerSaveMode)
+                    // Round 14: Google's document scanner (ML Kit, a Play services module) is installed and ready. The
+                    // scanner switches to it by itself only then; otherwise Play services fetches it in the background
+                    // (no UI) for a later visit. No Play services at all: false.
+                    "googleScannerReady" -> try {
+                        val api = GmsDocumentScanning.getClient(GmsDocumentScannerOptions.Builder().build())
+                        val modules = ModuleInstall.getClient(this@MainActivity)
+                        modules.areModulesAvailable(api)
+                            .addOnSuccessListener {
+                                if (!it.areModulesAvailable()) modules.installModules(ModuleInstallRequest.newBuilder().addApi(api).build())
+                                result.success(it.areModulesAvailable())
+                            }
+                            .addOnFailureListener { result.success(false) }
+                    } catch (e: Exception) {
+                        result.success(false)
+                    }
                     "appVersion" -> {
                         val p = packageManager.getPackageInfo(packageName, 0)
                         @Suppress("DEPRECATION")

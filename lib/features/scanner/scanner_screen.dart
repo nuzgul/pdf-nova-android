@@ -101,6 +101,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   bool _frameLogged = false;
   bool _google = false; // Google's scanner is up (round 14)
   bool _googleAuto = true; // the automatic switch, once per scanner visit (closing Google's screen = stay with ours)
+  bool _googleReady = false; // Google's scanner module is installed (asked once per visit): the automatic switch needs it
   int _objectFrames = 0; // consecutive frames whose live outline is an aimed-at object (box, card, foil), held still
   Quad? _objectQuad; // that outline on the last such frame
   static const _switchFrames = 5; // ≈ 0.75 s at the live analysis rate
@@ -133,6 +134,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(scanSessionProvider.notifier).start(widget.mode); // not during build: providers can't change then
+      // Round 14: never switch by itself into Play services' download or error screen (offline first use, no Play
+      // Store): only once the module is ready; Play services fetches it in the background otherwise.
+      const MethodChannel('pdfnova/intent').invokeMethod<bool>('googleScannerReady').then((v) => _googleReady = v ?? false, onError: (Object _) => false);
       if (widget.insertInto != null) ref.read(scanSessionProvider.notifier).setInsertTarget(widget.insertInto!, widget.insertAt);
       _requestAndStart();
     });
@@ -244,7 +248,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
           // Round 14 (owner): an object aimed at and held still for about a second hands over to Google's scanner before
           // the shutter, so nothing is shot twice; documents and bare desks never trigger it (docs/round14/PROGRESS.md).
           // A phone still moving over the desk restarts the count (the outline jumps more than 6 % between frames).
-          final held = r.object && raw != null && _googleAuto && _googleAutoHere;
+          final held = r.object && raw != null && _googleAuto && _googleReady && _googleAutoHere;
           _objectFrames = !held ? 0 : (_objectQuad != null && raw.maxCornerDistance(_objectQuad!) < .06 ? _objectFrames + 1 : 1);
           _objectQuad = held ? raw : null;
           setState(() {

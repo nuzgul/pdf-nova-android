@@ -9,7 +9,10 @@ here (owner rule 2026-10-11); evidence and older per-round detail: `docs/history
 - Scan (all modes) 🟡: detector + processing reworked for documents AND coloured planar objects (round 11: multi-cue
   detection, AUTO paper / colour document / object profiles, live outline, QA diagnostics). Documents good; objects held
   over a busy desk still weak (10-photo real benchmark: 3/10 right on capture, 4/10 live — `docs/round11/progress_scan.md`).
-  Google ML Kit side-by-side test in QA builds; decision pending. Not yet re-tested on the phone.
+  Round 14 (owner's choice): ours stays the scanner; Google's ML Kit scanner takes over for objects — automatically
+  when the live outline is an aimed coloured / dark object held ~0.75 s (single-page modes), or from the "Google"
+  button right of the shutter; its pages go through our review + processing (`docs/round14/PROGRESS.md`). Not yet
+  re-tested on the phone.
 - Edit Text ✅ (host + emulator): style-preserving edits and a 40-family font library (round 11); phone re-test pending.
 - Physical phone (S24 FE) used since 2026-10-09: page tools layout 0 failures, flows pass (round 9/10).
 

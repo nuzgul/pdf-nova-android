@@ -14382,3 +14382,8 @@ same files, how about switch automaticly, in where our scan fail google step in 
 time like if its object or doc on hand or busy desk (where our scan fail)? ... also important is no add time to scan".
 Answer (new chat): "a) Automatic: the app switches by itself, as you asked. plus add button right of take photo button,
 switch mode which can also switch manualy". Plan: docs/round14/PLAN.md.
+
+## 2026-10-12 — round 14, later messages (full text)
+- (while the emulator APK was building) "dont build the apk" → then: "i mean dont build it for me if u wanna build for
+  eumlator go ahhead" (= no APK delivered to the owner; emulator builds for checks are fine).
+- (after the previous session ended mid-build) "did u finish the task ?"

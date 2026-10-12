@@ -1,21 +1,25 @@
 # PDF NOVA — handoff (current state; principal changes only)
 
-Updated: 2026-10-11. Rule (CLAUDE.md "Docs"): this file keeps architecture, features, status, blockers, exact external
+Updated: 2026-10-12. Rule (CLAUDE.md "Docs"): this file keeps architecture, features, status, blockers, exact external
 configuration and test/build status — no micro UI changes. History: `docs/HISTORY.md` (timeline), round folders
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
 
 ## ▶ When the owner says "proceed" (any chat)
-1. Check weekly usage (`get_usage`, "Weekly · all models"); stop and save at the owner's cap (90 % for round 12 and
-   round 13).
-2. Round 13 is **done** (`docs/round13/PROGRESS.md`): OCR edits on scans keep the scan's look (host-tested on the
+1. Check weekly usage (`get_usage`, "Weekly · all models"); stop and save at the owner's cap (90 % for rounds 12–14).
+   APKs (owner, 2026-10-12): don't build one for the owner unless asked; emulator builds for your own checks are fine.
+2. Round 14 is **done** (`docs/round14/PROGRESS.md`): the scanner hands over to Google's ML Kit scanner for objects —
+   automatically (aimed coloured / dark object held ~0.75 s, Google's module ready) or with the "Google" button right
+   of the shutter. Emulator: button shown, trigger fired on the owner's red-card photo; Google's own screens never
+   opened there (its module can't download on this emulator). Open: try it on the phone (objects AND documents), then
+   decide whether the thresholds need tuning (numbers in PROGRESS.md).
+2b. Round 13 is **done** (`docs/round13/PROGRESS.md`): OCR edits on scans keep the scan's look (host-tested on the
    exported file); scanner audit found no proven-dead code (nothing removed). No APK was built (owner: "don't build
    the apk"). Open: try an OCR edit on a real scanned form on the phone / emulator with the next QA APK.
 3. Round 12 (`docs/round12/PROGRESS.md`): code done + host-tested; open: emulator / phone UI check of the scanner row,
    colour rows and sign-in buttons; real Facebook / Microsoft sign-in once the owner has created the apps (below).
-3. Scanner decision: the owner tries the Google-vs-ours side-by-side on the QA APK (see Scanner below) and chooses
-   switch / mix / keep ours. Then either integrate ML Kit properly (production entry, our scanner as fallback, Data
-   safety review) or remove it and continue tuning (ranked list in `docs/round11/progress_scan.md`, last section).
+3. Scanner decision: made (round 14, "mix"): ours stays, Google takes over for objects. Still open: Play Console Data
+   safety entry for ML Kit (below, owner item 9).
 4. With the phone on USB: phone QA of rounds 11–12 (scanner UI, Edit Text preview + export, colours, sign-in).
 5. Without the owner: launch-readiness TODO list (roadmap step 2).
 
@@ -88,10 +92,14 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
   → 3/10 right on capture, 4/10 live; the hand-tuned scorer cannot tell a rectangle printed on an object from the object,
   or a plain desk patch from paper (9 attempts measured and reverted). Also open: a false paper-clip removal offer
   ("Trombone") on a real desk scan (round 10, `scan_objects`). Tool: `PDFNOVA_REAL_DIAG=1 flutter test
-  test/core/scanner_real_diag_test.dart`. **Google ML Kit side-by-side (QA/debug builds only):** document-scanner icon in
-  the scanner top bar → Google's capture + crop (base mode) → our review + AUTO processing. If not adopted: remove
-  `google_mlkit_document_scanner` and the button. If adopted: production entry with our scanner as fallback (no Play
-  services), Data safety review (ML Kit may send usage metrics to Google).
+  test/core/scanner_real_diag_test.dart`. **Google hand-over (round 14, all builds):** Google's ML Kit scanner
+  (`google_mlkit_document_scanner`, base mode) → our review + AUTO processing. (a) "Google" button right of the shutter
+  (document, batch, receipt, business card, whiteboard; not ID / double-sided / book / retake); (b) automatic in the
+  single-page modes when the live leading outline is an aimed object (`lib/core/scanner/scene_check.dart`: AUTO's
+  object rule + centre within 20 %) held still for 5 frames, only if Play services reports the module ready
+  (MainActivity `googleScannerReady`, which also requests a background download), once per scanner visit. Measured
+  (`test/core/scanner_switch_test.dart`): 0 / 16 documents, 0 / 10 bare desks, 8 / 9 synthetic objects, 5 / 10 owner
+  object photos (white boxes / white tables stay ours → the button).
 - Edit Text: style-preserving edits (export keeps family / size / weight / colour / baseline; font resolver EXACT →
   MATCHED twin → FALLBACK) and, since round 12, a preview that IS the export: PDFium renders the edited line with the
   same code as Save (`renderTextEditPreview`). Font library 40 families / 309 faces (41 fonts from raw.githubusercontent.com).
@@ -138,10 +146,11 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
 7. Cloudflare card (R2) + budget alerts (Cloudflare, Groq, Firebase) + a rate-limiting rule; enable App Check in Firebase.
 8. 2–3 cheap low-memory Android phones (or Firebase Test Lab). Optional: Adobe PDF Services / Gotenberg; Kaspersky
    exclusions for the build folders.
-9. Open questions: delete the F: backups? Google scanner: switch / mix / keep ours?
+9. Play Console Data safety: declare Google's ML Kit document scanner (runs in Google Play services; may send usage
+   / diagnostics data to Google). Open question: delete the F: backups?
 
 ## ★ LAUNCH ROADMAP (owner's goal: 30 million+ users; agreed 2026-10-10) — include whenever the owner asks "what's left"
-1. Scanner: decide Google vs ours (side-by-side), finish object detection or integrate ML Kit; phone QA.
+1. Scanner: Google vs ours decided (round 14: ours + Google hand-over for objects); phone QA of both.
 2. Launch readiness (code): DONE — AI caps in the Worker, Office zip-bomb guard. TODO: Firebase Crashlytics; App Check /
    Play Integrity (app + Worker); Worker rate limits for account / vault routes; move the 41 library fonts to Cloudflare
    R2; Vault Sync blobs D1 → R2; ship an AAB; a MEASURED performance pass on a cheap low-memory phone (cold start, memory

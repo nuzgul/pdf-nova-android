@@ -22,10 +22,12 @@ Engineering notes and every past gotcha: `docs/history/engineering-notes.md`.
 | 10-07 → 10-08 | Rounds 7–8: auth + cloud providers app side, production UX / engine / scanner / monetization pass (70 items), AdMob production ids + SSV; project moved to the C: SSD. | `docs/round7/`, `docs/round8/`, `docs/ads/` |
 | 10-08 → 10-09 | **Round 9** (38 items): one page canvas for every tool (side page navigation, top-right full screen, "1 / 1"), Save/Apply only after a real change, editable PDF NOVA page numbers, Header & Footer auto-change fix, Redact toolbar colour + modal, object controls, palm rejection default, logo +30 %, intro 2.75 s, provider rows + email refresh, Dropbox/OneDrive PKCE audit, quick actions default on + new icon, Settings order + 2-line rule, richer background. Facebook SDK approved then parked. | `docs/round9/REPORT.md` |
 | 10-11 | **Round 13**: OCR edits on scanned pages keep the scan's look (letters moved as pixels, new words in the inferred style + ink + softness, borders kept, paper grain restored, search layer follows; patch on the scan's own pixel grid). Scanner legacy audit: no proven-dead code, nothing removed (owner: keep our scanner). No APK. | `docs/round13/` |
+| 10-12 | **Round 14**: Google's ML Kit scanner takes over for objects (owner's choice: automatic + a "Google" button right of the shutter); the live check (aimed object, AUTO's object rule) never fired on documents or bare desks in tests; automatic only when Play services has the module ready. No APK for the owner. | `docs/round14/` |
 
 ## Owner preferences learned in chat (keep following them)
 - Don't rebuild the app or remove working features; Stitch screens are the design truth — don't add your own design ideas.
-- Long tasks: no step-by-step progress messages; one final report + the APK.
+- Long tasks: no step-by-step progress messages; one final report. APK only when the owner asks (rounds 13–14:
+  "don't build the apk"; "dont build it for me if u wanna build for emulator go ahead", 2026-10-12).
 - Deliver APKs directly in chat (not Google Drive — changed 2026-09-25).
 - Free services over paid ones (Groq free chosen; Gemini free tier rejected for privacy terms).
 - "pause" = save progress in the repo + build APK; "proceed" = continue from HANDOFF.md.
