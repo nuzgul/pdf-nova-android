@@ -112,7 +112,7 @@ img.Image decodeUpright(Uint8List bytes) {
 }
 
 /// A photo decoded by Android ([decodeScanNative]): RGBA rows of [stride] bytes, and the native decode time.
-typedef NativePhoto = ({Uint8List rgba, int width, int height, int stride, int ms});
+typedef NativePhoto = ({Uint8List rgba, int width, int height, int stride, int ms, String parts});
 
 /// Round 15: the photo at [path] decoded by Android (ScanImages.kt: native JPEG decode, DCT-scaled), upright, long edge
 /// ≤ [maxEdge] (0 = full size), also saved as a JPEG at [jpegOut] when given, instead of [decodeUpright] (~1 s for a
@@ -124,7 +124,7 @@ Future<NativePhoto?> decodeScanNative(String path, {int maxEdge = 0, String? jpe
     final r = await const MethodChannel('pdfnova/intent').invokeMapMethod<String, Object?>('scanDecode', {'path': path, 'maxEdge': maxEdge, 'jpegOut': jpegOut, 'quality': quality});
     final rgba = r?['rgba'];
     if (r == null || rgba is! Uint8List) return null;
-    return (rgba: rgba, width: r['width']! as int, height: r['height']! as int, stride: r['stride']! as int, ms: r['ms']! as int);
+    return (rgba: rgba, width: r['width']! as int, height: r['height']! as int, stride: r['stride']! as int, ms: r['ms']! as int, parts: '${r['parts'] ?? ''}');
   } on Object {
     return null;
   }
@@ -320,7 +320,7 @@ PreparedPhoto _findPage(
       'detected ${found?.quad ?? '-'} score ${found?.confidence.toStringAsFixed(2) ?? '-'} (min ${options.minScore})\n'
       'refined ${refined?.quad ?? '-'} = full-res px ${px(refined?.quad)}, sides bend ${refined?.bend == null ? 'no' : 'max ${(refined!.bend!.map((v) => v.abs()).reduce(math.max) * 100).toStringAsFixed(1)} %'}\n'
       'ms: detect $tDetect, refine $tRefine';
-  return PreparedPhoto(Uint8List(0), refined, hint: mapped, raw: found?.quad, ranked: result.ranked, log: log);
+  return PreparedPhoto(Uint8List(0), refined, hint: mapped, raw: found?.quad, ranked: result.ranked, log: log, ms: lap.out ?? const {});
 }
 
 /// 03_segmentation.png (flattened luma | edges | paperness | Otsu, side by side) and 04_detected_quad.png (the

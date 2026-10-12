@@ -25,6 +25,7 @@ object ScanImages {
             inSampleSize = sample
             inPreferredConfig = Bitmap.Config.ARGB_8888
         }) ?: error("undecodable")
+        val t1 = SystemClock.elapsedRealtime()
         val orientation = try {
             ExifInterface(path).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
         } catch (e: Exception) {
@@ -44,12 +45,18 @@ object ScanImages {
         if (maxEdge in 1 until long) m.postScale(maxEdge.toFloat() / long, maxEdge.toFloat() / long)
         val bmp = if (m.isIdentity) src else Bitmap.createBitmap(src, 0, 0, src.width, src.height, m, true)
         if (bmp !== src) src.recycle()
+        val t2 = SystemClock.elapsedRealtime()
         try {
             if (jpegOut != null) FileOutputStream(jpegOut).use { bmp.compress(Bitmap.CompressFormat.JPEG, quality, it) }
+            val t3 = SystemClock.elapsedRealtime()
             // ARGB_8888 pixels lie in memory as R, G, B, A bytes (opaque photos: alpha 255, nothing premultiplied).
             val rgba = ByteArray(bmp.byteCount)
             bmp.copyPixelsToBuffer(ByteBuffer.wrap(rgba))
-            return mapOf("width" to bmp.width, "height" to bmp.height, "stride" to bmp.rowBytes, "rgba" to rgba, "ms" to (SystemClock.elapsedRealtime() - t0).toInt())
+            val t4 = SystemClock.elapsedRealtime()
+            return mapOf(
+                "width" to bmp.width, "height" to bmp.height, "stride" to bmp.rowBytes, "rgba" to rgba, "ms" to (t4 - t0).toInt(),
+                "parts" to "decode ${t1 - t0} (1/$sample), turn ${t2 - t1}, jpeg ${t3 - t2}, copy ${t4 - t3}",
+            )
         } finally {
             bmp.recycle()
         }

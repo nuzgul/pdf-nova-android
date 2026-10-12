@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show appFlavor;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/providers.dart';
@@ -230,13 +231,15 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
       final options = detectOptionsFor(state.mode);
       // Round 15: Android decodes, turns, shrinks and saves the working copy natively; Dart only finds the page. The
       // Dart decoder stays as the fallback (another platform, or the native decoder failed).
-      final decoded = await decodeScanNative(path, maxEdge: 2000, jpegOut: work);
+      final decoded = await _qaForceDartDecode() ? null : await decodeScanNative(path, maxEdge: 2000, jpegOut: work);
       final r = decoded != null
           ? await prepareDecoded(decoded, options: options, hint: hint, hintAspect: hintAspect, hintConfidence: hintConfidence)
           : await preparePhoto(await File(path).readAsBytes(), options: options, hint: hint, hintAspect: hintAspect, hintConfidence: hintConfidence);
       if (decoded == null) await File(work).writeAsBytes(r.workJpeg);
       // QA timing, numbers only (release builds silence debugPrint, bootstrap.dart quietReleaseLogs).
-      if (kDebugMode || appFlavor == 'qa') print('[scan] prepared in ${sw.elapsedMilliseconds} ms (${decoded != null ? 'native decode ${decoded.ms} ms' : 'Dart decode'})'); // ignore: avoid_print
+      if (kDebugMode || appFlavor == 'qa') {
+        print('[scan] prepared in ${sw.elapsedMilliseconds} ms: ${decoded != null ? 'native ${decoded.ms} ms (${decoded.parts})' : 'Dart'}, stages ${r.ms}'); // ignore: avoid_print
+      }
       if (kDebugMode) debugPrint('[scan] ${r.log.replaceAll('\n', '\n[scan] ')}');
       final i = state.pages.indexWhere((e) => e.id == id);
       if (i < 0 || state.pages[i].photoPath != path) {
@@ -252,6 +255,18 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
     } catch (e) {
       if (kDebugMode) debugPrint('[scan] prepare failed: $e');
       // the page keeps the full frame; the crop screen lets the user place the corners
+    }
+  }
+
+  /// QA builds only (round 15 A/B timing): the file `qa_dart_decode` in the app's external files folder
+  /// (`adb shell touch /sdcard/Android/data/com.pdfnova.app.qa/files/qa_dart_decode`) forces the old Dart decoder.
+  Future<bool> _qaForceDartDecode() async {
+    if (appFlavor != 'qa') return false;
+    try {
+      final dir = await getExternalStorageDirectory();
+      return dir != null && File(p.join(dir.path, 'qa_dart_decode')).existsSync();
+    } on Object {
+      return false;
     }
   }
 
