@@ -22,10 +22,10 @@ row below says what was actually done; nothing untested is marked PASS. Working 
 ## Executive Summary
 | | Count |
 |---|---|
-| Feature rows in the matrix below | 74 |
-| PASS | 36 |
+| Feature rows in the matrix below | 78 |
+| PASS | 41 |
 | FIXED → PASS | 8 |
-| PARTIAL (tested sub-cases all passed) | 11 |
+| PARTIAL (tested sub-cases all passed) | 9 |
 | FAIL (open bug) | 0 |
 | BLOCKED (owner / external configuration) | 5 |
 | NOT TESTED yet | 13 |
@@ -54,6 +54,9 @@ row below says what was actually done; nothing untested is marked PASS. Working 
 | QA-001 | Files | LOW | "STOCKAGE DE L'APPAREIL (7.2 …" cut off at 1.15× font: free space unreadable | label and "Local only" each got half the row | Wrap: "Local only" drops to its own line when needed | PASS |
 
 Commits: 778eda3, 6bb3f8f, 7f63d62, 4fe3d31, 4518a58, 1a87345, 6df60f6, 9e7a586, 3b18baf (plus docs). Automated checks after the fixes:
+- Full host suite (2026-10-12, after all fixes): 1078 passed, 46 skipped; failures = the 18 known strict scanner
+  real-photo / synthetic-object goals (scanner_planar_test) + the flaky fps-budget test (edge_detect_robust); a first run
+  showed 2 more failures that did not reproduce on the rerun. No failure in any area touched by the QA fixes.
 `flutter analyze` clean on every changed file; targeted suites pass (pdf_tools_sf, l10n_plural, files_controls,
 large_pdf_viewer, editor_e2e, font_picker, focused_edit, object_controls, hf_preview, edit_text_preview,
 round3, round9_editor_tools). Full suite not re-run (see Remaining work).
@@ -104,20 +107,24 @@ round3, round9_editor_tools). Full suite not re-run (see Remaining work).
 | 15 | Sign: type, import image | NOT TESTED | |
 | 16 | Shared object controls (move, X, resize, rotate) | PASS | text, signature, date, shape, redaction |
 | 17 | Page numbers: apply, reopen recognises PDF NOVA numbering | PASS | 1…20 bottom-right; preloaded on reopen |
-| 18 | Header & footer | PARTIAL | opening does not dirty (no Apply); apply not run |
-| 19 | Watermark | PARTIAL | no Apply on open; apply not run |
+| 18 | Header & footer | PASS | opening does not dirty; tabs under the page; footer centre {page} {total} → "1 11" … "11 11" on all 11 pages |
+| 19 | Watermark | PASS | no Apply on open; CONFIDENTIAL preset → Apply → 12 diagonal glyphs added, original text kept (LOW: presets are English in the French UI) |
 | 20 | Add image | NOT TESTED | routing only |
 | 21 | Add link | PARTIAL | no Apply on open; hint parking verified here |
 | 22 | Crop | PARTIAL | no Apply on open |
 | 23 | Merge: 3 PDFs, drag-reorder, export | PASS | page order verified on the PC |
 | 24 | Split: every page | PASS | 5 files, "part N (pages)" names |
-| 25–26 | Organize / Insert / Remove / Duplicate / Rotate / Remove blank | NOT TESTED | routing only |
+| 25 | Organize: rotate + delete | PASS | Save disabled until a change; p2 /Rotate 90, p3 removed, 10 pages |
+| 25 | Insert / Duplicate / Extract | NOT TESTED | |
+| 26 | Remove blank pages | PARTIAL — owner decision | truly blank and one-dot pages flagged correctly; a very faint real scan (darkest pixel 230/255) is also flagged "VIDE 0.00 %" and pre-selected for deletion: the smart level treats < 60-level marks as bleed-through by design. Nothing is deleted before Apply and pages can be kept, but the thumbnail looks white. Decide whether to bias toward keeping faint pages |
 | 27 | Compress | PASS | Light on an optimised file: honest "already optimised, kept" (LOW: shown as an error with Retry); Recommended 499 → 303 KB (−39 %), pages become 150 dpi images as the UI states |
 | 28 | Repair | NOT TESTED | routing only |
 | 29 | PDF → Word | PASS | valid .docx (29 paragraphs, bold / italic / colours, header + footer) in Documents/PDF NOVA/Word |
-| 29 | PDF → Excel / PowerPoint | NOT TESTED | |
+| 29 | PDF → Excel | PASS | real table: typed dates, numbers, discount fractions, total (Documents/PDF NOVA/Excel) |
+| 29 | PDF → PowerPoint | NOT TESTED | |
 | 30 | Word → PDF | PASS | 5 s on-device, metric-compatible fonts (Carlito, Caladea, Gelasio); LOW: no real space glyphs (PDFium search still finds phrases) |
-| 30 | Excel / PowerPoint → PDF | NOT TESTED | |
+| 30 | Excel → PDF | PASS (known limit) | layout, € amounts, percentages; a formula without a cached value prints empty (documented limit) |
+| 30 | PowerPoint → PDF | NOT TESTED | |
 | 31–32 | PDF ↔ images | NOT TESTED | |
 | 33 | Scanner with Desktop images (gallery import) | PASS (limitation) | 3 photos in ~6 s; Nokia box flattened, colours kept (left edge slightly tight); Aciclovir in hand mis-detected (known object weakness) but flagged; manual corners fixed it |
 | 34 | Scanner UI / camera | PARTIAL | camera opens, top row scrolls, flash cycles OFF / AUTO / ON (LOW: "Grille" clipped ~30 px next to the long label); Google scanner and real captures not done (owner) |
