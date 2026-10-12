@@ -14398,3 +14398,5 @@ switch mode which can also switch manualy". Plan: docs/round14/PLAN.md.
 ## 2026-10-12 — round 15: clean up + optimise the app, make scanning faster
 Full text: docs/round15/OWNER_REQUEST.md — "after u finish , do clean up and optimise the app , also optimise the scan
 process takes so mcuh time , make it less".
+- (after round 15) "build the apk i wanna test it" → QA arm64 APK built (dist/PDF-NOVA-1.0.0-qa-arm64.apk, 89.2 MB);
+  then "why fail ?" (nothing had failed: the build was running; earlier builds were stopped on purpose).

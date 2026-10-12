@@ -70,8 +70,9 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
   --dart-define-from-file=config/firebase_prod.json`.
 - Status (2026-10-11, round 13): `flutter analyze` clean; full host suite 1068 passed / 46 skipped / 18 failed — all 18
   are the strict scanner real-photo / synthetic-object goals in `scanner_planar_test` (progress_scan.md, not regressions).
-  `edge_detect_robust` "fps budget" is flaky at its 100 ms limit on this PC. Last QA APK: 2026-10-11 round 12 (Edit Text
-  PDFium preview, scanner row, colours, Facebook wiring), emulator-checked, not yet tried on the phone.
+  `edge_detect_robust` "fps budget" is flaky at its 100 ms limit on this PC. Last QA APK: 2026-10-12 rounds 14–15 (Google button +
+  automatic switch, faster scanning), `dist/PDF-NOVA-1.0.0-qa-arm64.apk`, 89.2 MB; emulator-checked (x86_64 builds), not
+  yet tried on the phone.
 - Device tests: select what to rerun with `python tool/affected_tests.py --ledger` / `--flows` (`docs/round8/qa/LEDGER.md`);
   runners `docs/round9/qa/run_r9_device.sh` (`OUT=<dir> [DARK=true] [NAME=<flow>]`, `DEVICE=R5CX92TT0VB` for the phone).
 
