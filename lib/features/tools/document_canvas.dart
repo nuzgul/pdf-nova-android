@@ -36,7 +36,9 @@ class DocumentCanvas extends StatelessWidget {
     return Stack(
       fit: expand ? StackFit.expand : StackFit.loose,
       children: [
-        child,
+        // The page is drawn in page points: text previews on it (Add Text, stamps, page numbers, headers…) must not grow
+        // with the system font size, or they stop matching the export (QA-007: 15 % wider at 1.15× font).
+        MediaQuery.withNoTextScaling(child: child),
         if (nav) ...[
           Positioned.fill(
             child: Align(
