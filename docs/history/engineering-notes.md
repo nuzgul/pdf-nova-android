@@ -91,3 +91,16 @@ Related: [[feedback-no-visual-changes]] does not apply here (different project).
   letter = bright streaks: require the whole 5 × 5 source neighbourhood to be paper. (4) For all-caps lines the densest
   ink rows are the E/F/T bars: size from the median column extent instead. (5) `python -` fed by a Bash heredoc mangles
   non-ASCII (×, —): write patch scripts with the Write tool.
+
+## 2026-10-12 — Firebase / Entra / Google OAuth setup gotchas
+- Google allows one Android OAuth client per (package, SHA-1) across ALL Cloud projects. A new Firebase project for the
+  same package + signing key gets "Un client OAuth identique existe déjà" and no Android client → Google sign-in /
+  Drive fail. Fix used: a new upload key (`pdfnova-upload-2026.jks`); the machine debug key stays bound to the old
+  project, so debug builds have no Google sign-in.
+- Entra app used by BOTH Firebase (Web redirect + client secret) and the app's PKCE flow (Mobile redirects): keep
+  "Allow public client flows" OFF, otherwise the secret flow can fail with AADSTS700025.
+- New multitenant Entra apps without a verified publisher: work/school users may be unable to consent; personal
+  Microsoft accounts are fine.
+- Personal Microsoft accounts can't register apps outside a directory any more; a "Default Directory" (free, no
+  subscription) is enough.
+- Firebase / Google Cloud consoles require 2-step verification on the Google account.

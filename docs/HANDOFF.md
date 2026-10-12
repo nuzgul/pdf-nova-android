@@ -6,26 +6,11 @@ configuration and test/build status — no micro UI changes. History: `docs/HIST
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
 
 ## ▶ When the owner says "proceed" (any chat)
-00. **In progress (2026-10-12, separate chat): Firebase move to hanoonlabs@gmail.com + Microsoft sign-in + OneDrive.**
-   Owner can't pass Google's mandatory 2-step verification on mobilenweb.innova, so a NEW Firebase project was made:
-   `pdf-nova-24819` (number 736557463417) in hanoonlabs@gmail.com = Chrome **u/3**. Done there: Android apps prod
-   `1:736557463417:android:be121887b302b7523361a8`, QA `1:736557463417:android:746b8ed6b26f05b93361a8`, 4 SHA
-   fingerprints each, Email/Password + Google providers on (Web client `736557463417-iu8a…` auto-created; Analytics,
-   Gemini off). Microsoft Entra app "PDF NOVA" (outlook.fr account, Default Directory, no Azure subscription = no
-   billing) client id `37cd7f62-5ff9-476b-8ced-de745f326af1`: any org + personal accounts, redirects Web
-   `https://pdf-nova-24819.firebaseapp.com/__/auth/handler` + `com.pdfnova.app[.qa].oauth://callback`, Graph delegated
-   User.Read / offline_access / Files.ReadWrite, "Allow public client flows" deliberately OFF (on → AADSTS700025 for
-   Firebase's secret flow), client secret "Firebase sign-in" created by the owner (expires 2027-10-12; renew then).
-   `PDFNOVA_MS_CLIENT_ID` (OneDrive) + `PDFNOVA_DROPBOX_APP_KEY` are in both `config/firebase_*.json`, which still
-   point at the OLD project on purpose (other chats build from them) until the switch is complete.
-   **Blocker:** Google sign-in / Drive in the new project fail — the old project's Android OAuth clients already own
-   (com.pdfnova.app[.qa] + upload SHA-1 D7:6B… and debug SHA-1 46:1F…). Options given to the owner: A new signing keys
-   (app not on Play yet; QA app must be reinstalled), B free the old clients (needs the old account), C skip Google.
-   **Remaining:** owner adds Microsoft in Firebase > Authentication (app id + secret); owner OK to accept Google Cloud
-   ToS for hanoonlabs (needed for the Android API key, Web client id, Drive API); owner's A/B/C; then replace the 5
-   Firebase values + `PDFNOVA_GOOGLE_SERVER_CLIENT_ID` in both configs, add `PDFNOVA_MICROSOFT_SIGNIN=true`, Worker
-   `wrangler.jsonc` FIREBASE_PROJECT_ID → `pdf-nova-24819` + `npx wrangler deploy` (wrangler is logged in), update
-   ACCOUNTS.md / CLOUD_STORAGE.md / this file. Old-project test accounts don't carry over.
+00. **Firebase moved to hanoonlabs@gmail.com; Microsoft sign-in, OneDrive, Dropbox configured (2026-10-12).** Only
+   left for the OWNER: `cd backend/worker && npx wrangler deploy` (wrangler.jsonc now says `pdf-nova-24819`; the
+   deployed Worker still checks tokens of the old project, so account / vault calls fail until deployed). Then a QA
+   APK (uninstall the old-key app first) to try Email / Google / Microsoft sign-in and Google Drive / OneDrive / Dropbox
+   on the phone. Microsoft work/school accounts may be refused (unverified multitenant publisher); personal ones work.
 0. **Open round: full device QA on the real phone** (owner request 2026-10-12, full text `docs/qa_device/OWNER_REQUEST.md`;
    working log `docs/qa_device/QA_LOG.md`; final report due `docs/FULL_DEVICE_QA_REPORT.md`). Paused at the owner's
    request ("finish build then stop, I have to charge the phone") right after step 0: phone detected, fixtures
@@ -77,9 +62,15 @@ gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/his
   the owner approves every deploy. AI = Groq (`GROQ_API_KEY` set), Workers AI fallback; hourly AI caps in D1 (30 per
   user, 3000 global; deployed version e3477ce8). In PowerShell use `npx.cmd`; paste secrets with right-click or
   Ctrl+Shift+V (Ctrl+V stores an invisible character).
-- Firebase project `pdf-nova-2e8ae` (number 129242290074) in mobilenweb.innova@gmail.com = Chrome profile **u/1**
-  (u/0 is another person's account: never use it). Build values in git-ignored `config/firebase_{qa,prod}.json`
-  (re-read from Firebase console > Project settings and Google Cloud > Credentials "Web client" if lost).
+- Firebase project `pdf-nova-24819` (number 736557463417) in **hanoonlabs@gmail.com** = Chrome profile **u/3** (since
+  2026-10-12; the old `pdf-nova-2e8ae` in mobilenweb.innova = u/1 is abandoned: that account can't pass Google's
+  mandatory 2-step verification; its users / data did not move). u/0 is another person's account: never use it.
+  Providers Email/Password, Google, Microsoft. Build values in git-ignored `config/firebase_{qa,prod}.json` (old ones in
+  `config/firebase_*.old-2e8ae.json`); re-read from Firebase > Project settings and Google Cloud > Credentials if lost.
+- Microsoft Entra app "PDF NOVA" (nazgoulmt@outlook.fr, Default Directory, no Azure subscription → nothing billable),
+  client id `37cd7f62-5ff9-476b-8ced-de745f326af1` = `PDFNOVA_MS_CLIENT_ID` (OneDrive) and Firebase's Microsoft
+  provider (client secret only in Firebase; renew before it expires 2027-10-12). Dropbox app "PDF NOVA" (Development
+  status: only the owner can connect until "Apply for production"), key `PDFNOVA_DROPBOX_APP_KEY`.
 - Signing (new key 2026-10-12, owner's choice "A"): upload key `C:/Users/NazGouL/.paperly/keys/pdfnova-upload-2026.jks`
   (alias `upload`, password in `android/key.properties`), SHA-1 `56:50:E2:D2:1B:18:00:7D:34:82:B9:02:EC:1F:73:33:4D:B0:55:BF`.
   The old `paperly-upload.jks` (SHA-1 D7:6B…, properties in `.paperly/keys/paperly-upload.key.properties`) and the

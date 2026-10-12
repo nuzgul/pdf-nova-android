@@ -10,7 +10,7 @@
     "GROQ_MODEL": "openai/gpt-oss-120b",
     "WORKERS_AI_MODEL": "@cf/openai/gpt-oss-120b",
     // Firebase project of the app (token audience for /v1/account and /v1/vault); = PDFNOVA_FIREBASE_PROJECT_ID
-    "FIREBASE_PROJECT_ID": "pdf-nova-2e8ae",
+    "FIREBASE_PROJECT_ID": "pdf-nova-24819",
     // Rewarded ads SSV (docs/ads/SSV_PROTOCOL.md, src/rewards.ts). Tables: rewards_schema.sql (same D1).
     // Secret (once): GUEST_TOKEN_SECRET (32 random bytes) via `npx wrangler secret put GUEST_TOKEN_SECRET`.
     // Numeric AdMob rewarded ad unit id (part after "/") -> reward kind; rewards must match the AdMob console.
