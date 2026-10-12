@@ -15,8 +15,8 @@ import 'searchable_pdf.dart' show ocrDpi;
 
 /// Editable OCR (Edit PDF → Edit Text → "Make text editable with OCR"): a scanned page's text recognised into
 /// [RecognizedLine]s the editor shows like existing text. Unlike the Searchable PDF tool (an invisible text layer added
-/// to every recognised page), nothing is written until a line is edited and saved; then only that line's box is
-/// covered with the sampled paper colour and the new words are written over it (see [PdfiumPage.applyRecognized]).
+/// to every recognised page), nothing is written until a line is edited and saved; then only that line's letters are
+/// taken out of the scan and its new words drawn in the scan's own style (see [PdfiumPage.applyRecognized]).
 
 /// The recognised lines of one page, and what read them.
 class RecognizedPage {
@@ -157,7 +157,11 @@ List<RecognizedLine> recognizedLines(OcrPage ocr, double pxToPt, Uint8List bgra,
     final rtl = line.rtl || isArabicText(text);
     final letters = text.runes.map(String.fromCharCode).where((c) => c.toLowerCase() != c.toUpperCase()).toList();
     final lower = letters.where((c) => c == c.toLowerCase()).length;
-    final s = _inkStats(bgra, w, h, line.box, caps: !rtl && letters.isNotEmpty && lower * 2 < letters.length);
+    final others = [
+      for (final o in ocr.lines)
+        if (!identical(o, line) && o.box.overlaps(line.box)) o.box,
+    ];
+    final s = _inkStats(bgra, w, h, line.box, caps: !rtl && letters.isNotEmpty && lower * 2 < letters.length, others: others);
     final box = Rect.fromLTRB(line.box.left * pxToPt, line.box.top * pxToPt, line.box.right * pxToPt, line.box.bottom * pxToPt);
     var size = rtl ? box.height / arabicBoxPerEm : box.height;
     var serif = false, bold = false;
@@ -169,7 +173,9 @@ List<RecognizedLine> recognizedLines(OcrPage ocr, double pxToPt, Uint8List bgra,
         final est = s.band * pxToPt / (small ? _xHeight : _capHeight)[(serif, false)]!;
         bold = s.stem * pxToPt / est >= .12;
         size = s.band * pxToPt / (small ? _xHeight : _capHeight)[(serif, bold)]!;
-        size = size.clamp(box.height * .5, box.height * 2.2).toDouble();
+        // Never below the band itself: an engine's box can be twice as tall as its letters (round 16), so the box is no
+        // floor — the owner's "AMEN BANK" read as 17 pt for a 14 pt line, clamped to half its box.
+        size = size.clamp(s.band * pxToPt, box.height * 2.2).toDouble();
       }
     }
     size = math.max(4, size);
@@ -193,7 +199,8 @@ List<RecognizedLine> recognizedLines(OcrPage ocr, double pxToPt, Uint8List bgra,
   return _aligned(out, pageW);
 }
 
-/// Each line's alignment from its paragraph (see [recognizedLines]).
+/// Each line's alignment from its paragraph (see [recognizedLines]), and the boxes of the other lines its box (with the
+/// band around it where its letters may stick out) touches ([RecognizedLine.neighbours]).
 List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
   final paras = <List<RecognizedLine>>[];
   for (final l in lines) {
@@ -202,11 +209,18 @@ List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
     same ? paras.last.add(l) : paras.add([l]);
   }
   LineAlign alignOf(List<RecognizedLine> para) => paragraphAlign([for (final l in para) l.box], para.first.size, pageW, rtl: para.first.rtl);
+  List<Rect> near(RecognizedLine l) {
+    final band = Rect.fromLTRB(l.box.left - l.size * .15, l.box.top - l.size * .3, l.box.right + l.size * .15, l.box.bottom + l.size * .3);
+    return [
+      for (final o in lines)
+        if (!identical(o, l) && o.box.overlaps(band)) o.box,
+    ];
+  }
 
   return [
     for (final para in paras)
       for (final l in para)
-        RecognizedLine(text: l.text, box: l.box, baseline: l.baseline, size: l.size, argb: l.argb, paper: l.paper, bold: l.bold, serif: l.serif, rtl: l.rtl, align: alignOf(para), order: l.order),
+        RecognizedLine(text: l.text, box: l.box, baseline: l.baseline, size: l.size, argb: l.argb, paper: l.paper, bold: l.bold, serif: l.serif, rtl: l.rtl, align: alignOf(para), order: l.order, neighbours: near(l)),
   ];
 }
 
@@ -214,8 +228,11 @@ List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
 /// bottom row [baseline] + 1 in image px), the median [stem] (horizontal run) and [hStroke] (vertical run) thickness.
 /// [caps]: a line in capitals, whose band is the letters' whole height (round 13: the bars of E / F / T made the
 /// densest rows the top or bottom bars only — "RECETTE DES FINANCES" read as 7.5 pt bold instead of 12 pt regular).
-/// Null when the box holds no contrast.
-({int paper, int ink, double band, double baseline, double stem, double hStroke})? _inkStats(Uint8List bgra, int w, int h, Rect r, {bool caps = false}) {
+/// [others]: the boxes of the other lines overlapping [r] (image px). On a tight scan an engine's line box reaches into
+/// the letters above or below (round 16: the owner's "AMEN BANK" box held the bottom of the title and the top of the
+/// agency, and read as 43 pt regular): ink inside another box that is connected to that box's ink outside this one is
+/// the other line's and counts as paper here. Null when the box holds no contrast.
+({int paper, int ink, double band, double baseline, double stem, double hStroke})? _inkStats(Uint8List bgra, int w, int h, Rect r, {bool caps = false, List<Rect> others = const []}) {
   final l = r.left.floor().clamp(0, w - 1), t = r.top.floor().clamp(0, h - 1);
   final rr = r.right.ceil().clamp(l + 1, w), b = r.bottom.ceil().clamp(t + 1, h);
   int lum(int o) => (bgra[o + 2] * 299 + bgra[o + 1] * 587 + bgra[o] * 114) ~/ 1000;
@@ -227,7 +244,6 @@ List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
     }
   }
   final sorted = Uint8List.fromList(lums)..sort();
-  final inkL = sorted[(sorted.length * .05).floor()];
   // Paper: the brightest half of a ring around the box (a neighbour's ink stays in the darker half).
   final m = 2, ring = math.max(3, (bh * .3).round());
   final ringPx = <int>[];
@@ -246,9 +262,39 @@ List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
   paperPx.sort((a, c) => lum(c).compareTo(lum(a)));
   final paper = _median(bgra, paperPx.sublist(0, math.max(1, paperPx.length ~/ 2)));
   final paperL = _lum(paper);
+  final inkL = sorted[(sorted.length * .05).floor()];
   final contrast = paperL - inkL;
   if (contrast < 30) return null;
   final thr = inkL + contrast * .5, core = inkL + contrast * .25;
+  // A neighbour's letters inside this box: dark pixels of another box connected to its dark pixels outside this one.
+  for (final o in others) {
+    final ol = o.left.floor().clamp(0, w), ot = o.top.floor().clamp(0, h), or = o.right.ceil().clamp(ol, w), ob = o.bottom.ceil().clamp(ot, h);
+    final ow = or - ol, oh = ob - ot;
+    final seen = Uint8List(ow * oh);
+    final queue = <int>[];
+    for (var y = ot; y < ob; y++) {
+      for (var x = ol; x < or; x++) {
+        if (x >= l && x < rr && y >= t && y < b) continue;
+        if (lum((y * w + x) * 4) >= thr) continue;
+        seen[(y - ot) * ow + x - ol] = 1;
+        queue.add(y * w + x);
+      }
+    }
+    while (queue.isNotEmpty) {
+      final i = queue.removeLast(), x = i % w, y = i ~/ w;
+      if (x >= l && x < rr && y >= t && y < b) lums[(y - t) * bw + x - l] = 255;
+      for (var dy = -1; dy <= 1; dy++) {
+        for (var dx = -1; dx <= 1; dx++) {
+          final xx = x + dx, yy = y + dy;
+          if (xx < ol || xx >= or || yy < ot || yy >= ob) continue;
+          final j = (yy - ot) * ow + xx - ol;
+          if (seen[j] == 1 || lum((yy * w + xx) * 4) >= thr) continue;
+          seen[j] = 1;
+          queue.add(yy * w + xx);
+        }
+      }
+    }
+  }
   final coreIdx = <int>[];
   final rows = List<int>.filled(bh, 0);
   for (var y = 0; y < bh; y++) {

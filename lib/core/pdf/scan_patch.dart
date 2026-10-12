@@ -4,9 +4,11 @@ import 'dart:ui' show Rect;
 
 /// Pixel work behind editing a recognised (OCR) line on a scanned page (round 13, [PdfiumPage.applyRecognized]): the
 /// scan stays the picture. Only the line's own letters are taken out ([inkAlpha]: ink against the line's sampled paper /
-/// ink, long straight runs — table borders, rules, underlines — left in place), the paper is grown back over them
-/// ([inpaint], with the paper's own grain), and the letters come back where they belong ([paintGlyphs]): the original
-/// pixels for a move, the new words in the sampled ink, as soft as the scan's ([matchSoftness]), for an edit.
+/// ink, long straight runs — table borders, rules, underlines — and the letters of neighbouring lines whose OCR boxes
+/// overlap left in place), the paper is grown back over them ([inpaint], with the paper's own grain), and the letters
+/// come back where they belong as a layer ([glyphLayer], drawn by [blendLayer]): the original pixels for a move, the new
+/// words in the sampled ink, as soft as the scan's ([matchSoftness]), for an edit. The editor draws the same two pieces
+/// (round 16), so what it shows is what Save writes.
 /// Pure (no Flutter, no PDFium): BGRA rows top to bottom, [w] × [h].
 
 double _lum(int argb) => .299 * ((argb >> 16) & 255) + .587 * ((argb >> 8) & 255) + .114 * (argb & 255);
@@ -17,7 +19,11 @@ double _px(Uint8List bgra, int i) => .299 * bgra[i * 4 + 2] + .587 * bgra[i * 4 
 /// straight dark runs are the form, not the line, and stay 0 (with their anti-aliased edge row): a horizontal run of at
 /// least [hRun] em, or one that carries on beyond the box's side (a table border, a rule under the line); a vertical
 /// run of at least 1.3 em, or one that crosses the box's top or bottom (a cell border). [em]: the line's size in pixels.
-Float32List inkAlpha(Uint8List bgra, int w, int h, Rect box, {required int ink, required int paper, required double em, double hRun = 2.2}) {
+/// [others]: the boxes of the other recognised lines around (pixels). OCR boxes overlap on tight scans (round 16, the
+/// owner's "AMEN BANK" box reached into the lines above and below): ink connected to a neighbour's letters outside this
+/// box is the neighbour's and stays 0, even inside this box. [keepOut] (w × h) receives 1 where the ink is the form's
+/// or a neighbour's, so [inpaint] leaves it alone.
+Float32List inkAlpha(Uint8List bgra, int w, int h, Rect box, {required int ink, required int paper, required double em, double hRun = 2.2, List<Rect> others = const [], Uint8List? keepOut}) {
   final a = Float32List(w * h);
   final pl = _lum(paper), span = math.max(24.0, pl - _lum(ink));
   double raw(int i) => ((pl - _px(bgra, i)) / span).clamp(0.0, 1.0).toDouble();
@@ -26,7 +32,7 @@ Float32List inkAlpha(Uint8List bgra, int w, int h, Rect box, {required int ink, 
   final x0 = (box.left - em * .15).floor().clamp(0, w), x1 = (box.right + em * .15).ceil().clamp(0, w);
   final y0 = (box.top - em * .3).floor().clamp(0, h), y1 = (box.bottom + em * .3).ceil().clamp(0, h);
   bool dark(int i) => _px(bgra, i) < pl - span * .5;
-  final keep = Uint8List(w * h); // 1 = form structure
+  final keep = keepOut ?? Uint8List(w * h); // 1 = form structure, a neighbour's letters
   final out = (em * .3).round();
   // Horizontal runs, over the whole region width: a border carries on past the box.
   for (var y = y0; y < y1; y++) {
@@ -70,14 +76,47 @@ Float32List inkAlpha(Uint8List bgra, int w, int h, Rect box, {required int ink, 
       }
     }
   }
-  // Inside the box every pixel's coverage; around it only ink connected to the box's letters (never the form).
+  // A neighbour's letters: ink inside another line's box (and the band around it) that is connected to ink of that box
+  // lying outside this one. Marked like the form, so it is neither taken out nor moved.
   final queue = <int>[];
+  for (final o in others) {
+    final ox0 = (o.left - em * .15).floor().clamp(0, w), ox1 = (o.right + em * .15).ceil().clamp(0, w);
+    final oy0 = (o.top - em * .3).floor().clamp(0, h), oy1 = (o.bottom + em * .3).ceil().clamp(0, h);
+    bool inBox(int x, int y) => x >= bx0 && x < bx1 && y >= by0 && y < by1;
+    final seen = Uint8List(w * h);
+    for (var y = oy0; y < oy1; y++) {
+      for (var x = ox0; x < ox1; x++) {
+        final i = y * w + x;
+        if (inBox(x, y) || keep[i] == 1 || raw(i) < .3) continue;
+        seen[i] = 1;
+        queue.add(i);
+      }
+    }
+    while (queue.isNotEmpty) {
+      final i = queue.removeLast(), x = i % w, y = i ~/ w;
+      keep[i] = 1;
+      for (var dy = -1; dy <= 1; dy++) {
+        for (var dx = -1; dx <= 1; dx++) {
+          final xx = x + dx, yy = y + dy;
+          if (xx < ox0 || xx >= ox1 || yy < oy0 || yy >= oy1) continue;
+          final j = yy * w + xx;
+          if (seen[j] == 1 || keep[j] == 1 || raw(j) <= .06) continue;
+          seen[j] = 1;
+          queue.add(j);
+        }
+      }
+    }
+  }
+  // The clear ink inside the box, then the soft edges connected to it, inside the box and in the band around it (never
+  // the form, nor a lone speck of grain: the scan's texture stays).
   for (var y = by0; y < by1; y++) {
     for (var x = bx0; x < bx1; x++) {
       final i = y * w + x;
       if (keep[i] == 1) continue;
-      a[i] = raw(i);
-      if (a[i] >= .3) queue.add(i);
+      final v = raw(i);
+      if (v < .3) continue;
+      a[i] = v;
+      queue.add(i);
     }
   }
   while (queue.isNotEmpty) {
@@ -87,7 +126,7 @@ Float32List inkAlpha(Uint8List bgra, int w, int h, Rect box, {required int ink, 
         final xx = x + dx, yy = y + dy;
         if (xx < x0 || xx >= x1 || yy < y0 || yy >= y1) continue;
         final j = yy * w + xx;
-        if (a[j] > 0 || keep[j] == 1 || (xx >= bx0 && xx < bx1 && yy >= by0 && yy < by1)) continue;
+        if (a[j] > 0 || keep[j] == 1) continue;
         final v = raw(j);
         if (v <= .06) continue;
         a[j] = v;
@@ -98,21 +137,25 @@ Float32List inkAlpha(Uint8List bgra, int w, int h, Rect box, {required int ink, 
   return a;
 }
 
-/// Grows the paper back over every pixel where [alpha] > [threshold] (and the two-pixel halo around clear ink), from the
-/// outside in: each round fills the pixels touching at least two known neighbours with their mean (onion peeling), so
-/// paper tone, gradients and the borders running through the box carry on. Then the [paper]'s own grain (the standard
-/// deviation of the paper pixels around) is put back with a fixed-seed noise, so the patch is not smoother than the scan.
-void inpaint(Uint8List bgra, int w, int h, Float32List alpha, {required int paper, double threshold = .06, int seed = 7}) {
+/// Grows the paper back over every pixel where [alpha] > [threshold] (and the [halo] of pixels around clear ink, never
+/// over [keep] pixels — the form, a neighbour's letters). Each pixel takes the tone of the clean paper around it (a
+/// window of about an [em], pixels whose whole 5 × 5 neighbourhood is paper within the grain's reach: not the strokes'
+/// blurred fringe, not a border, not a neighbour's letters — round 16: peeling inwards from the fringe left a faint
+/// ghost of the words); where no clean paper is near, the hole is peeled from the outside in instead, each round
+/// filling the pixels touching at least two known neighbours with their mean, so borders running through it carry on.
+/// Then the [paper]'s own grain (the standard deviation of the paper pixels around) is put back with a fixed-seed noise,
+/// so the patch is not smoother than the scan.
+void inpaint(Uint8List bgra, int w, int h, Float32List alpha, {required int paper, double threshold = .06, int seed = 7, int halo = 2, Uint8List? keep, double em = 0}) {
   final todo = Uint8List(w * h);
   var left = 0;
   for (var y = 0; y < h; y++) {
     for (var x = 0; x < w; x++) {
       final i = y * w + x;
-      // The letters and a two-pixel halo around clear ink (a scan blurs each stroke's edge into the paper).
+      // The letters and the halo around clear ink (a scan blurs each stroke's edge into the paper).
       var hit = alpha[i] > threshold;
-      if (!hit) {
-        for (var dy = -2; dy <= 2 && !hit; dy++) {
-          for (var dx = -2; dx <= 2 && !hit; dx++) {
+      if (!hit && (keep == null || keep[i] == 0)) {
+        for (var dy = -halo; dy <= halo && !hit; dy++) {
+          for (var dx = -halo; dx <= halo && !hit; dx++) {
             final xx = x + dx, yy = y + dy;
             if (xx >= 0 && yy >= 0 && xx < w && yy < h && alpha[yy * w + xx] > .3) hit = true;
           }
@@ -141,6 +184,50 @@ void inpaint(Uint8List bgra, int w, int h, Float32List alpha, {required int pape
     }
   }
   final grain = n < 20 ? 0.0 : math.sqrt(math.max(0, sq / n - (sum / n) * (sum / n)));
+  // Clean paper: known pixels whose whole 5 × 5 neighbourhood is paper, summed in integral images so each hole pixel
+  // gets the mean of the clean paper in its window.
+  final tol = math.max(12.0, 3 * grain);
+  final clean = Uint8List(w * h);
+  for (var y = 2; y < h - 2; y++) {
+    for (var x = 2; x < w - 2; x++) {
+      var ok = true;
+      for (var dy = -2; dy <= 2 && ok; dy++) {
+        for (var dx = -2; dx <= 2 && ok; dx++) {
+          final j = (y + dy) * w + x + dx;
+          if (todo[j] != 0 || (_px(bgra, j) - pl).abs() >= tol) ok = false;
+        }
+      }
+      if (ok) clean[y * w + x] = 1;
+    }
+  }
+  final stride = w + 1;
+  final cnt = Int32List(stride * (h + 1)), sums = [for (var c = 0; c < 3; c++) Int32List(stride * (h + 1))];
+  for (var y = 0; y < h; y++) {
+    for (var x = 0; x < w; x++) {
+      final i = y * w + x, o = (y + 1) * stride + x + 1, up = y * stride + x + 1, lf = (y + 1) * stride + x, ul = y * stride + x;
+      cnt[o] = cnt[up] + cnt[lf] - cnt[ul] + clean[i];
+      for (var c = 0; c < 3; c++) {
+        sums[c][o] = sums[c][up] + sums[c][lf] - sums[c][ul] + (clean[i] == 1 ? bgra[i * 4 + c] : 0);
+      }
+    }
+  }
+  int boxSum(Int32List s, int x0, int y0, int x1, int y1) => s[y1 * stride + x1] - s[y0 * stride + x1] - s[y1 * stride + x0] + s[y0 * stride + x0];
+  final reach = math.max(8, (em * .6).round());
+  for (var y = 0; y < h; y++) {
+    for (var x = 0; x < w; x++) {
+      final i = y * w + x;
+      if (todo[i] == 0) continue;
+      final x0 = math.max(0, x - reach), y0 = math.max(0, y - reach), x1 = math.min(w, x + reach + 1), y1 = math.min(h, y + reach + 1);
+      final k = boxSum(cnt, x0, y0, x1, y1);
+      if (k < 25) continue;
+      for (var c = 0; c < 3; c++) {
+        bgra[i * 4 + c] = (boxSum(sums[c], x0, y0, x1, y1) / k).round();
+      }
+      bgra[i * 4 + 3] = 255;
+      todo[i] = 0;
+      left--;
+    }
+  }
   for (var round = 0; round < 400 && left > 0; round++) {
     final next = <(int, int, int, int)>[];
     for (var need = 2; need >= 1 && next.isEmpty; need--) {
@@ -229,24 +316,37 @@ void inpaint(Uint8List bgra, int w, int h, Float32List alpha, {required int pape
   }
 }
 
-/// Draws letters of coverage [alpha] onto [dst] shifted by ([dx], [dy]) pixels, in [ink]; where [src] (the region before
-/// [inpaint]) is given and a pixel is solid ink (≥ 0.85), that pixel's own colour is used, so a moved line keeps its
-/// exact look, grain included.
-void paintGlyphs(Uint8List dst, int w, int h, Float32List alpha, int ink, {Uint8List? src, int dx = 0, int dy = 0}) {
+/// The letters as a layer: BGRA with straight alpha = their coverage [alpha], in [ink]; where [src] (the region before
+/// [inpaint]) is given and a pixel is solid ink (≥ 0.85), that pixel's own colour, so a moved line keeps its exact look,
+/// grain included. Clear where there is no ink.
+Uint8List glyphLayer(Float32List alpha, int ink, {Uint8List? src}) {
+  final out = Uint8List(alpha.length * 4);
   final ib = ink & 255, ig = (ink >> 8) & 255, ir = (ink >> 16) & 255;
+  for (var i = 0; i < alpha.length; i++) {
+    final a = alpha[i];
+    if (a <= .02) continue;
+    final solid = src != null && a >= .85;
+    out[i * 4] = solid ? src[i * 4] : ib;
+    out[i * 4 + 1] = solid ? src[i * 4 + 1] : ig;
+    out[i * 4 + 2] = solid ? src[i * 4 + 2] : ir;
+    out[i * 4 + 3] = (a * 255).round();
+  }
+  return out;
+}
+
+/// Draws [layer] (a [glyphLayer], [w] × [h]) onto [dst] shifted by ([dx], [dy]) pixels.
+void blendLayer(Uint8List dst, int w, int h, Uint8List layer, {int dx = 0, int dy = 0}) {
   for (var y = 0; y < h; y++) {
     final ty = y + dy;
     if (ty < 0 || ty >= h) continue;
     for (var x = 0; x < w; x++) {
-      final a = alpha[y * w + x];
+      final i = (y * w + x) * 4, a = layer[i + 3] / 255;
       final tx = x + dx;
-      if (a <= .02 || tx < 0 || tx >= w) continue;
-      final i = y * w + x, t = ty * w + tx;
-      final solid = src != null && a >= .85;
-      final b = solid ? src[i * 4] : ib, g = solid ? src[i * 4 + 1] : ig, r = solid ? src[i * 4 + 2] : ir;
-      dst[t * 4] = (dst[t * 4] * (1 - a) + b * a).round();
-      dst[t * 4 + 1] = (dst[t * 4 + 1] * (1 - a) + g * a).round();
-      dst[t * 4 + 2] = (dst[t * 4 + 2] * (1 - a) + r * a).round();
+      if (a == 0 || tx < 0 || tx >= w) continue;
+      final t = (ty * w + tx) * 4;
+      for (var c = 0; c < 3; c++) {
+        dst[t + c] = (dst[t + c] * (1 - a) + layer[i + c] * a).round();
+      }
     }
   }
 }
