@@ -6062,5 +6062,8 @@
  "colorCustom": "Custom",
  "colorHue": "Hue",
  "colorSaturation": "Saturation",
- "colorLightness": "Lightness"
+ "colorLightness": "Lightness",
+ "scanUseGoogle": "Switch to Google's scanner",
+ "scanSwitchingToGoogle": "Object detected · opening Google's scanner",
+ "scanGoogleUnavailable": "Google's scanner isn't available on this phone. Keep scanning with PDF NOVA."
 }

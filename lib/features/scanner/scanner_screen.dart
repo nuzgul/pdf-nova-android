@@ -16,11 +16,11 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/analytics/analytics.dart';
-import '../../core/config/app_config.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/providers.dart';
 import '../../core/scanner/edge_detect.dart';
 import '../../core/scanner/page_tracker.dart';
+import '../../core/scanner/scene_check.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../premium/profile_sheet.dart';
 import '../scan_review/crop_editor.dart';
@@ -99,6 +99,10 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   bool _sound = false; // batch: click per page
   final _shots = <DateTime>[]; // capture times (batch telemetry: seconds per sheet)
   bool _frameLogged = false;
+  bool _google = false; // Google's scanner is up (round 14)
+  bool _googleAuto = true; // the automatic switch, once per scanner visit (closing Google's screen = stay with ours)
+  int _objectFrames = 0; // consecutive frames whose live outline holds an object (box, card, foil)
+  static const _switchFrames = 5; // ≈ 0.75 s at the live analysis rate
 
   void _publishDebug() {
     if (kReleaseMode) return;
@@ -193,7 +197,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
 
   void _onFrame(CameraImage f) {
     final now = DateTime.now();
-    if (_analyzing || _capturing || now.difference(_lastFrame).inMilliseconds < 150) return;
+    if (_analyzing || _capturing || _google || now.difference(_lastFrame).inMilliseconds < 150) return;
     final analyzer = _analyzer;
     if (analyzer == null) {
       _analyzerStarting ??= LiveAnalyzer.start().then((a) {
@@ -236,6 +240,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
             visible: visible,
             at: Duration(milliseconds: now.millisecondsSinceEpoch),
           );
+          // Round 14 (owner): an object held for about a second hands over to Google's scanner before the shutter, so
+          // nothing is shot twice; documents never trigger it (docs/round14/PROGRESS.md).
+          _objectFrames = r.object && _googleAuto && _googleAutoHere ? _objectFrames + 1 : 0;
           setState(() {
             _det = track.quad == null ? null : Detection(track.quad!, track.confidence, null, null, null, track.realSides);
             _stable = track.ready;
@@ -245,7 +252,11 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
             debugPrint('[scan] analysis frame ${_frame?.w}×${_frame?.h}, preview ${_cam!.value.previewSize}, sensor ${_cam!.description.sensorOrientation}°');
           }
           _publishDebug();
-          if (_auto && _stable && _armed && !_capturing) _capture(auto: true);
+          if (_objectFrames >= _switchFrames) {
+            _scanWithGoogle(auto: true);
+          } else if (_auto && _stable && _armed && !_capturing && _objectFrames == 0) {
+            _capture(auto: true); // waits while an object streak builds: that outline is Google's to take
+          }
         })
         // A frame that could not be analysed (scanner closing) is skipped; the next one is analysed.
         .catchError((Object _) {})
@@ -299,7 +310,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
 
   Future<void> _capture({bool auto = false}) async {
     final c = _cam;
-    if (c == null || _capturing || !c.value.isInitialized) return;
+    if (c == null || _capturing || _google || !c.value.isInitialized) return;
     setState(() => _capturing = true);
     if (_haptics) HapticFeedback.mediumImpact();
     if (_sound) SystemSound.play(SystemSoundType.click);
@@ -378,22 +389,39 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     }
   }
 
-  /// QA builds only (owner's side-by-side test, 2026-10-11): Google's ML Kit document scanner, with its own capture,
-  /// edge detection and corner screens (base mode: no Google filters). Its cropped pages join this session as they
-  /// are (no detection of ours) and go to review, where our AUTO / Object processing applies. Our camera is released
-  /// while Google's screen is up (inactive → [didChangeAppLifecycleState]).
-  Future<void> _scanWithGoogle() async {
+  /// Modes Google's scanner can stand in for (round 14): not ID (front / back), double-sided (fronts, then backs),
+  /// book (spread split) or a retake (replaces one page).
+  bool get _googleHere => widget.replacePageId == null && const {ScanMode.document, ScanMode.batch, ScanMode.receipt, ScanMode.businessCard, ScanMode.whiteboard}.contains(_mode);
+
+  /// The automatic switch: single-page modes only (in batch it would break the page rhythm).
+  bool get _googleAutoHere => _googleHere && _mode != ScanMode.batch;
+
+  /// Google's ML Kit document scanner (round 14: the button right of the shutter, or [auto] when the live outline holds
+  /// an object), with its own capture, edge detection and corner screens (base mode: no Google filters). Its cropped
+  /// pages join this session as they are (no detection of ours) and go to review, where our AUTO / Object processing
+  /// applies. Our camera is released while Google's screen is up (inactive → [didChangeAppLifecycleState]). Closing it
+  /// returns to our camera, which then never switches by itself again in this visit.
+  Future<void> _scanWithGoogle({bool auto = false}) async {
+    if (_google || _capturing) return;
+    setState(() {
+      _google = true;
+      _googleAuto = false;
+      _objectFrames = 0;
+    });
     final scanner = DocumentScanner(options: DocumentScannerOptions(pageLimit: 20, mode: ScannerMode.base));
     try {
       final pages = (await scanner.scanDocument()).images ?? const <String>[];
       for (final path in pages) {
         await ref.read(scanSessionProvider.notifier).addPhoto(path, side: _nextSide, detect: false);
+        Analytics.log(AnalyticsEvent.scanCompleted);
       }
       if (mounted && pages.isNotEmpty) _review();
     } on PlatformException catch (e) {
-      if (mounted && e.message != 'Operation cancelled') showPdfNovaSnack(context, 'Google scanner: ${e.message}');
+      // Not available (no Google Play services, module not downloadable): ours stays; said only when the user asked.
+      if (mounted && !auto && e.message != 'Operation cancelled') showPdfNovaSnack(context, context.l10n.scanGoogleUnavailable);
     } finally {
       scanner.close().ignore();
+      if (mounted) setState(() => _google = false);
     }
   }
 
@@ -552,6 +580,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     final status = switch ((_det, _stable)) {
       _ when _detecting => l.scanDetectingPage,
       _ when _capturing => l.scanCapturing,
+      _ when _google || _objectFrames >= 2 => l.scanSwitchingToGoogle,
       (null, _) => _mode == ScanMode.id ? (_nextSide == 'back' ? l.scanIdBack : l.scanIdFront) : l.scanLookingForEdges,
       (_, true) => _auto ? l.scanHoldSteadyAuto(count + 1) : l.scanDocumentDetected(count + 1),
       _ => l.scanAlign,
@@ -610,7 +639,6 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                                       _GlassPill(label: l.scanAutoScan, dot: true, active: _auto, onTap: () => setState(() => _auto = !_auto)),
                                       if (_auto && (_mode == ScanMode.batch || _mode == ScanMode.duplex))
                                         _GlassPill(icon: Icons.speed_rounded, label: [l.scanSpeedCareful, l.scanSpeedBalanced, l.scanSpeedFast][_speed], onTap: _cycleSpeed),
-                                      if (AppConfig.qaDiagnostics) _GlassCircle(icon: Icons.document_scanner_outlined, tooltip: 'QA: scan with Google', onTap: _scanWithGoogle),
                                       _GlassCircle(icon: Icons.grid_on_rounded, tooltip: l.scanGrid, active: _grid, onTap: () => setState(() => _grid = !_grid)),
                                     ],
                                   ),
@@ -812,7 +840,14 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                     ),
                     SizedBox(
                       width: 92,
-                      child: count == 0
+                      // Round 14 (owner): the switch to Google's scanner, right of the shutter. The thumbnail on the
+                      // left (count badge) still opens review where the Review button stood.
+                      child: _googleHere
+                          ? Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: _GoogleSwitch(onTap: _scanWithGoogle),
+                            )
+                          : count == 0
                           ? const SizedBox()
                           : FilledButton(
                               onPressed: _review,
@@ -845,13 +880,14 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
 
 /// One analysed live frame: the top outlines (the caller keeps those that reach the minimum score; the tracker weighs
 /// them across frames), its sharpness, the detection time, and (debug recordings) the downsampled frame.
-typedef LiveFrame = ({List<Detection> ranked, double sharp, int ms, Uint8List? gray, int width, int height});
+typedef LiveFrame = ({List<Detection> ranked, double sharp, int ms, Uint8List? gray, int width, int height, bool object});
 
 /// The live detector's long-lived isolate (one per open scanner, not one spawned per frame). The UI isolate only
 /// copies the camera's Y plane, once, into a [TransferableTypedData] (the plugin reuses its buffer); the analysis
 /// isolate downsamples it to about 426x320, detects the frame's top-3 outlines (seeded with the tracker's leaders,
 /// sized against the part of the frame the user sees, read sideways when the sensor frame is turned) and measures
-/// sharpness. One frame at a time: the screen waits for a result before it sends the next frame.
+/// sharpness, and whether the leading outline is an aimed-at object ([isAimedObject], round 14). One frame at a time: the
+/// screen waits for a result before it sends the next frame.
 class LiveAnalyzer {
   LiveAnalyzer._(this._isolate, this._port);
   final Isolate _isolate;
@@ -926,12 +962,64 @@ void _liveWorker(SendPort reply) {
         uvPixelStride: uv?.$4 ?? 1,
       );
       final r = detectCandidates(s.gray, s.width, s.height, options: options, seeds: seeds, visible: visible, turned: turned, keep: 3, chroma: s.chroma, chroma2: s.chroma2);
-      final LiveFrame out = (ranked: r.ranked, sharp: sharpness(s.gray, s.width, s.height), ms: r.timing['total'] ?? 0, gray: withGray ? s.gray : null, width: s.width, height: s.height);
+      final lead = r.ranked.where((d) => d.confidence >= options.minScore).firstOrNull;
+      final object = lead != null && s.chroma != null && s.chroma2 != null && isAimedObject(s.gray, s.chroma!, s.chroma2!, s.width, s.height, lead.quad, visible);
+      final LiveFrame out = (
+        ranked: r.ranked,
+        sharp: sharpness(s.gray, s.width, s.height),
+        ms: r.timing['total'] ?? 0,
+        gray: withGray ? s.gray : null,
+        width: s.width,
+        height: s.height,
+        object: object,
+      );
       reply.send(out);
     } catch (e) {
       reply.send('live analysis failed: $e');
     }
   });
+}
+
+/// Round 14 (owner): the switch to Google's scanner, right of the shutter. [onCard]: the Stitch layouts' light card
+/// style; otherwise the full-screen camera's glass.
+class _GoogleSwitch extends StatelessWidget {
+  const _GoogleSwitch({required this.onTap, this.onCard = false});
+  final VoidCallback onTap;
+  final bool onCard;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.pc;
+    final label = context.l10n.scanUseGoogle;
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        onTap: onTap,
+        child: InkResponse(
+          key: const ValueKey('scan-google'),
+          onTap: onTap,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: onCard ? c.card : Colors.black.withValues(alpha: .45), boxShadow: onCard ? PShadow.md(c) : null),
+                child: Icon(Icons.document_scanner_outlined, color: onCard ? c.brandStrong : Colors.white, size: 22),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Google',
+                style: PType.labelSm.copyWith(color: onCard ? c.textSecondary : Colors.white70, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _GlassCircle extends StatelessWidget {

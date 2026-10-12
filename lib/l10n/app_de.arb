@@ -3382,5 +3382,8 @@
   "colorCustom": "Eigene",
   "colorHue": "Farbton",
   "colorSaturation": "Sättigung",
-  "colorLightness": "Helligkeit"
+  "colorLightness": "Helligkeit",
+  "scanUseGoogle": "Zum Google-Scanner wechseln",
+  "scanSwitchingToGoogle": "Objekt erkannt · Google-Scanner wird geöffnet",
+  "scanGoogleUnavailable": "Der Google-Scanner ist auf diesem Telefon nicht verfügbar. Scanne weiter mit PDF NOVA."
 }

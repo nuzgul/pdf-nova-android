@@ -20393,6 +20393,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lightness'**
   String get colorLightness;
+
+  /// No description provided for @scanUseGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to Google\'s scanner'**
+  String get scanUseGoogle;
+
+  /// No description provided for @scanSwitchingToGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Object detected · opening Google\'s scanner'**
+  String get scanSwitchingToGoogle;
+
+  /// No description provided for @scanGoogleUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Google\'s scanner isn\'t available on this phone. Keep scanning with PDF NOVA.'**
+  String get scanGoogleUnavailable;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

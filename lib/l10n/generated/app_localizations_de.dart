@@ -11264,4 +11264,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get colorLightness => 'Helligkeit';
+
+  @override
+  String get scanUseGoogle => 'Zum Google-Scanner wechseln';
+
+  @override
+  String get scanSwitchingToGoogle => 'Objekt erkannt · Google-Scanner wird geöffnet';
+
+  @override
+  String get scanGoogleUnavailable => 'Der Google-Scanner ist auf diesem Telefon nicht verfügbar. Scanne weiter mit PDF NOVA.';
 }

@@ -11479,4 +11479,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get colorLightness => 'السطوع';
+
+  @override
+  String get scanUseGoogle => 'التبديل إلى ماسح Google';
+
+  @override
+  String get scanSwitchingToGoogle => 'تم اكتشاف جسم · جارٍ فتح ماسح Google';
+
+  @override
+  String get scanGoogleUnavailable => 'ماسح Google غير متوفر على هذا الهاتف. تابع المسح باستخدام PDF NOVA.';
 }

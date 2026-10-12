@@ -91,7 +91,7 @@ extension _StitchScanner on _ScannerScreenState {
     ),
   );
 
-  /// Gallery · shutter · AUTO (Stitch capture row).
+  /// Gallery · shutter (+ the switch to Google's scanner, round 14) · AUTO (Stitch capture row).
   Widget _captureRow(BuildContext context, int count) {
     final l = context.l10n;
     final c = context.pc;
@@ -153,26 +153,36 @@ extension _StitchScanner on _ScannerScreenState {
           ),
           Expanded(
             child: Center(
-              child: Semantics(
-                button: true,
-                label: l.scanCapture,
-                child: GestureDetector(
-                  onTap: () => _capture(),
-                  child: Container(
-                    width: 76,
-                    height: 76,
-                    decoration: BoxDecoration(color: c.card, shape: BoxShape.circle, boxShadow: PShadow.md(c)),
-                    padding: const EdgeInsets.all(6),
-                    child: Container(
-                      decoration: BoxDecoration(color: c.brandStrong, shape: BoxShape.circle),
-                      child: _capturing
-                          ? const Padding(
-                              padding: EdgeInsets.all(20),
-                              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3),
-                            )
-                          : const Icon(Icons.photo_camera_outlined, color: Colors.white, size: 30),
+              // Shutter + Google side by side; scaled down rather than overflowing on very narrow phones.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Semantics(
+                      button: true,
+                      label: l.scanCapture,
+                      child: GestureDetector(
+                        onTap: () => _capture(),
+                        child: Container(
+                          width: 76,
+                          height: 76,
+                          decoration: BoxDecoration(color: c.card, shape: BoxShape.circle, boxShadow: PShadow.md(c)),
+                          padding: const EdgeInsets.all(6),
+                          child: Container(
+                            decoration: BoxDecoration(color: c.brandStrong, shape: BoxShape.circle),
+                            child: _capturing
+                                ? const Padding(
+                                    padding: EdgeInsets.all(20),
+                                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3),
+                                  )
+                                : const Icon(Icons.photo_camera_outlined, color: Colors.white, size: 30),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                    if (_googleHere) ...[const SizedBox(width: 12), _GoogleSwitch(onTap: _scanWithGoogle, onCard: true)],
+                  ],
                 ),
               ),
             ),
@@ -335,7 +345,6 @@ extension _StitchScanner on _ScannerScreenState {
           title: tool == null ? _modeLabel(_mode) : toolTitle(l, tool.id),
           overline: l.scanStudio,
           actions: [
-            if (AppConfig.qaDiagnostics) PdfNovaIconButton(icon: Icons.document_scanner_outlined, tooltip: 'QA: scan with Google', color: c.textSecondary, onPressed: _scanWithGoogle),
             PdfNovaIconButton(icon: Icons.grid_on_rounded, tooltip: l.scanGrid, tinted: _grid, color: _grid ? c.brandStrong : c.textSecondary, onPressed: () => _update(() => _grid = !_grid)),
             if (tool != null)
               PdfNovaIconButton(icon: Icons.info_outline_rounded, tooltip: l.toolInfoFor(toolTitle(l, tool.id)), color: c.textSecondary, onPressed: () => showToolInfo(context, ref, tool)),
