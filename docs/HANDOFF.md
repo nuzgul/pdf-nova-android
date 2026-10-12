@@ -34,6 +34,14 @@ gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/his
    command while an APK builds. Owner-only: sign-ins (email / Google / Microsoft), cloud-drive OAuth, real-camera paper.
 1. Check weekly usage (`get_usage`, "Weekly · all models"); stop and save at the owner's cap (90 % for rounds 12–14).
    APKs (owner, 2026-10-12): don't build one for the owner unless asked; emulator builds for your own checks are fine.
+0a. **Round 17 (OCR edit = only what changed) — code done + host-tested, phone test OPEN** (`docs/round17/PROGRESS.md`,
+   request `docs/round17/OWNER_REQUEST.md`). An edit of a recognised line now redraws only the words it changes, each in
+   its own look (per-word size / weight / italic / ink); an added ending keeps the word's scanned letters; the words
+   after shift as scanned pixels; a smaller line nested in the edited box is protected; Save leaves every other pixel
+   of the scan untouched. **On "proceed":** phone on USB (`adb devices`), build the QA APK (command below; uninstall
+   an old-key app first), then on the owner's packaging scan: OCR → "opalia" → "opaliaa" → Save as new PDF → reopen →
+   crops before/after; the owner's definition of done needs this step. Not built: glyph-shape font matcher over the
+   library, confidence score, QA diagnostics overlay, finer selection.
 1a. Round 16 is **done** (`docs/round16/PROGRESS.md`): OCR edits on scans keep the scan's look in the editor too
    (no paper box / app font: the canvas draws the same pieces Save writes, letters moving live with a drag), the
    file keeps it on rotated pages (flat patch deleted), overlapping OCR boxes never damage a neighbour's letters,
@@ -162,6 +170,10 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
   (`PdfiumPage.patchRecognized` → paper with the letters taken out + letters layer, `TextEditPreview.letters`) —
   never a paper box or an app font — and moves the scanned letters live while dragging; neighbouring OCR boxes
   that overlap (`RecognizedLine.neighbours`) are protected by ink connectivity, in the patch and in the style read.
+  Round 17: minimal edits — `editSpan` picks the words a text change touches; only those are inpainted and retyped
+  (in the word's own style when it differs from the line: `RecognizedLine.words`, italic from stroke slant); unchanged
+  words keep their pixels (`ScanPatch.still` for in-place saves), later words shift as scanned pixels; lines nested
+  inside the edited box are kept (`markNested`). Whole-line retype remains for Arabic, inspector style overrides, wrap.
 - Appearance: background and tint as compact scrolling swatch rows + "More colours" picker (custom colours persisted);
   default background "Rose poudré" (blush); generated tints keep white text ≥ 4.5:1.
 - Accounts / cloud: Firebase Auth — email, Google, Microsoft (Firebase hosted flow, flag `PDFNOVA_MICROSOFT_SIGNIN`),

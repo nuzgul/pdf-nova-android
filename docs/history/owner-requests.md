@@ -14420,3 +14420,8 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 ## 2026-10-12 — device QA follow-ups
 - "stop" (12:45) → paused after §0–10; "proceed" / "continue" (several times) → resumed; "stop at 98% weekly usage"
   → usage cap for this round.
+
+## 2026-10-12 — round 17 (OCR edit: change only what the user changed)
+- Long request + 2 phone screenshots ("Aciclovir opalia" -> "opaliaa" restyled the whole line and erased the small
+  text under it): full text in `docs/round17/OWNER_REQUEST.md`. Key rule: "EDIT THE CONTENT, NOT THE DOCUMENT'S VISUAL
+  IDENTITY"; "DO NOT call this fixed unless the exact one-character scenario passes after export and reopen".
