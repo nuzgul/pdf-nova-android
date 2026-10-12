@@ -23,7 +23,9 @@ gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/his
    `adb install --user 0 -r dist/PDF-NOVA-1.0.0-qa-arm64.apk`; `adb logcat -c`; then section 4 onward (startup →
    Home → Tools → Files → …), fixing each bug before the next test (test → fix → rebuild → reinstall → retest).
    Free-plan sections need a `PDFNOVA_QA_FREE=true` build (HANDOFF "Ads QA"). Real-camera paper tests need the owner
-   to hold paper (ask once, batched). Sign-in tests wait for item 00's Firebase switch (old-project accounts don't carry over).
+   to hold paper (ask once, batched). Sign-in tests: `config/firebase_*.json` now point at the new project pdf-nova-24819 (+ Microsoft, OneDrive,
+   Dropbox on), so only builds made after that switch test them; the 09:27 APK still has the old project. Account /
+   vault calls from new builds fail until the owner deploys the Worker (item 00): mark them BLOCKED until then.
 1. Check weekly usage (`get_usage`, "Weekly · all models"); stop and save at the owner's cap (90 % for rounds 12–14).
    APKs (owner, 2026-10-12): don't build one for the owner unless asked; emulator builds for your own checks are fine.
 1a. Round 16 is **done** (`docs/round16/PROGRESS.md`): OCR edits on scans keep the scan's look in the editor too
