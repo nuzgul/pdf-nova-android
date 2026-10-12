@@ -4,15 +4,18 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
+import android.os.SystemClock
 import java.io.FileOutputStream
+import java.nio.ByteBuffer
 
 /**
  * Round 15: the scanner's photos decoded natively (libjpeg-turbo, DCT-scaled by inSampleSize) instead of in Dart, where
  * a 12 MP decode took about a second: upright (EXIF orientation applied), long edge at most [maxEdge] (0 = full size),
- * optionally saved as a JPEG, returned as packed RGB rows for the Dart scan pipeline (scan_processing.dart).
+ * optionally saved as a JPEG, returned as RGBA bytes (one bulk copy; Dart drops the alpha off the UI thread).
  */
 object ScanImages {
-    fun decodeRgb(path: String, maxEdge: Int, jpegOut: String?, quality: Int): Map<String, Any> {
+    fun decodeRgba(path: String, maxEdge: Int, jpegOut: String?, quality: Int): Map<String, Any> {
+        val t0 = SystemClock.elapsedRealtime()
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(path, bounds)
         require(bounds.outWidth > 0 && bounds.outHeight > 0) { "undecodable" }
@@ -43,20 +46,10 @@ object ScanImages {
         if (bmp !== src) src.recycle()
         try {
             if (jpegOut != null) FileOutputStream(jpegOut).use { bmp.compress(Bitmap.CompressFormat.JPEG, quality, it) }
-            val w = bmp.width
-            val h = bmp.height
-            val rgb = ByteArray(w * h * 3)
-            val row = IntArray(w)
-            var o = 0
-            for (y in 0 until h) {
-                bmp.getPixels(row, 0, w, 0, y, w, 1)
-                for (c in row) {
-                    rgb[o++] = (c shr 16).toByte()
-                    rgb[o++] = (c shr 8).toByte()
-                    rgb[o++] = c.toByte()
-                }
-            }
-            return mapOf("width" to w, "height" to h, "rgb" to rgb)
+            // ARGB_8888 pixels lie in memory as R, G, B, A bytes (opaque photos: alpha 255, nothing premultiplied).
+            val rgba = ByteArray(bmp.byteCount)
+            bmp.copyPixelsToBuffer(ByteBuffer.wrap(rgba))
+            return mapOf("width" to bmp.width, "height" to bmp.height, "stride" to bmp.rowBytes, "rgba" to rgba, "ms" to (SystemClock.elapsedRealtime() - t0).toInt())
         } finally {
             bmp.recycle()
         }

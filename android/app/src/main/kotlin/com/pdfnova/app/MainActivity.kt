@@ -101,7 +101,7 @@ class MainActivity : FlutterFragmentActivity() {
                         val emulator = listOf("generic", "goldfish", "ranchu", "sdk_gphone", "emulator").any { b.contains(it) }
                         result.success(mapOf("emulator" to emulator, "testId" to md5))
                     }
-                    // Round 15: a scan photo decoded natively (ScanImages): upright RGB, long edge ≤ maxEdge (0 = full),
+                    // Round 15: a scan photo decoded natively (ScanImages): upright RGBA, long edge ≤ maxEdge (0 = full),
                     // optionally saved as JPEG at jpegOut.
                     "scanDecode" -> {
                         val path = call.argument<String>("path") ?: return@setMethodCallHandler result.error("args", "missing", null)
@@ -110,7 +110,7 @@ class MainActivity : FlutterFragmentActivity() {
                         val quality = call.argument<Int>("quality") ?: 90
                         scanExecutor.execute {
                             try {
-                                val r = ScanImages.decodeRgb(path, maxEdge, jpegOut, quality)
+                                val r = ScanImages.decodeRgba(path, maxEdge, jpegOut, quality)
                                 runOnUiThread { result.success(r) }
                             } catch (e: Throwable) { // OutOfMemoryError included: Dart falls back to its own decoder
                                 runOnUiThread { result.error("decode", e.javaClass.simpleName, null) }

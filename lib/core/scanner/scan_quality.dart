@@ -50,7 +50,7 @@ Future<ScanQuality> assessScanPhoto(Uint8List photo, ScanEdit edit, {double? con
 Future<ScanQuality> assessScanFile(String path, ScanEdit edit, {double? confidence}) async {
   final native = await decodeScanNative(path);
   if (native == null) return assessScanPhoto(await File(path).readAsBytes(), edit, confidence: confidence);
-  return Isolate.run(() => assessScan(warpUpright(native, ScanEdit(quad: edit.quad, bend: edit.bend), 800), edit.quad, confidence: confidence));
+  return Isolate.run(() => assessScan(warpUpright(rgbImageOf(native), ScanEdit(quad: edit.quad, bend: edit.bend), 800), edit.quad, confidence: confidence));
 }
 
 /// Quality signals on the warped, unenhanced page [page] (long edge ~800 px; larger pages are judged at that scale)

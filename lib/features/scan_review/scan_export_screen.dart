@@ -89,7 +89,7 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
       final r = _removeBlank && pages.length > 1
           ? await processScanFileUnlessBlank(pg.photoPath, pg.edit, isBlankImage, maxLongEdge: longEdge, decodeEdge: 4096)
           : await processScanFile(pg.photoPath, pg.edit, maxLongEdge: longEdge, decodeEdge: 4096);
-      if (kDebugMode || appFlavor == 'qa') debugPrint('[scan] export page ${sw.elapsedMilliseconds} ms'); // round 15 timing (QA)
+      if (kDebugMode || appFlavor == 'qa') print('[scan] export page ${sw.elapsedMilliseconds} ms'); // ignore: avoid_print
       if (r == null) continue;
       processed.add(r);
     }

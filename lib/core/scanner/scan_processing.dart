@@ -111,19 +111,37 @@ img.Image decodeUpright(Uint8List bytes) {
   return _upright(im);
 }
 
+/// A photo decoded by Android ([decodeScanNative]): RGBA rows of [stride] bytes, and the native decode time.
+typedef NativePhoto = ({Uint8List rgba, int width, int height, int stride, int ms});
+
 /// Round 15: the photo at [path] decoded by Android (ScanImages.kt: native JPEG decode, DCT-scaled), upright, long edge
-/// ≤ [maxEdge] (0 = full size), also saved as a JPEG at [jpegOut] when given: about 10× faster than [decodeUpright],
-/// which took ~1 s for a 12 MP photo. Null off Android or when the native decoder fails (the caller decodes in Dart).
-Future<img.Image?> decodeScanNative(String path, {int maxEdge = 0, String? jpegOut, int quality = 90}) async {
+/// ≤ [maxEdge] (0 = full size), also saved as a JPEG at [jpegOut] when given, instead of [decodeUpright] (~1 s for a
+/// 12 MP photo in Dart). Null off Android or when the native decoder fails (the caller decodes in Dart). Turn it into an
+/// image with [rgbImageOf] inside the processing isolate (the alpha is dropped there, off the UI thread).
+Future<NativePhoto?> decodeScanNative(String path, {int maxEdge = 0, String? jpegOut, int quality = 90}) async {
   if (kIsWeb || !Platform.isAndroid) return null;
   try {
     final r = await const MethodChannel('pdfnova/intent').invokeMapMethod<String, Object?>('scanDecode', {'path': path, 'maxEdge': maxEdge, 'jpegOut': jpegOut, 'quality': quality});
-    final rgb = r?['rgb'];
-    if (r == null || rgb is! Uint8List) return null;
-    return img.Image.fromBytes(width: r['width']! as int, height: r['height']! as int, bytes: rgb.buffer, bytesOffset: rgb.offsetInBytes, numChannels: 3);
+    final rgba = r?['rgba'];
+    if (r == null || rgba is! Uint8List) return null;
+    return (rgba: rgba, width: r['width']! as int, height: r['height']! as int, stride: r['stride']! as int, ms: r['ms']! as int);
   } on Object {
     return null;
   }
+}
+
+/// The 8-bit RGB image of a [NativePhoto].
+img.Image rgbImageOf(NativePhoto p) {
+  final w = p.width, h = p.height, src = p.rgba, rgb = Uint8List(w * h * 3);
+  var o = 0;
+  for (var y = 0; y < h; y++) {
+    for (var i = y * p.stride, end = i + w * 4; i < end; i += 4) {
+      rgb[o++] = src[i];
+      rgb[o++] = src[i + 1];
+      rgb[o++] = src[i + 2];
+    }
+  }
+  return img.Image.fromBytes(width: w, height: h, bytes: rgb.buffer, numChannels: 3);
 }
 
 /// EXIF orientation applied (bakeOrientation copies the whole image even when there is nothing to turn).
@@ -205,8 +223,8 @@ Future<PreparedPhoto> preparePhoto(
 
 /// [preparePhoto] for a working copy decoded natively ([decodeScanNative] at the working size, its JPEG already
 /// written): detection and refinement only (round 15). [workJpeg] of the result is empty.
-Future<PreparedPhoto> prepareDecoded(img.Image work, {DetectOptions options = DetectOptions.document, Quad? hint, double? hintAspect, double hintConfidence = 0}) =>
-    Isolate.run(() => _findPage(work, options, hint, hintAspect, hintConfidence, _Laps({}), source: 'native work'));
+Future<PreparedPhoto> prepareDecoded(NativePhoto work, {DetectOptions options = DetectOptions.document, Quad? hint, double? hintAspect, double hintConfidence = 0}) =>
+    Isolate.run(() => _findPage(rgbImageOf(work), options, hint, hintAspect, hintConfidence, _Laps({}), source: 'native work (${work.ms} ms)'));
 
 /// Page corners on a photo (the crop screen's "Detect edges"): the same detection and refinement as [preparePhoto].
 Future<Detection?> detectOnStill(Uint8List bytes, {DetectOptions options = DetectOptions.document}) => Isolate.run(() => _prepare(bytes, options, null, null, 0, 2000, encode: false).detection);
@@ -377,7 +395,7 @@ Future<({Uint8List jpeg, int width, int height})> processScanFile(String path, S
   final native = await decodeScanNative(path, maxEdge: decodeEdge);
   if (native == null) return processScan(await File(path).readAsBytes(), e, maxLongEdge: maxLongEdge, quality: quality);
   return Isolate.run(() {
-    final im = finishPage(warpUpright(native, e, maxLongEdge), e);
+    final im = finishPage(warpUpright(rgbImageOf(native), e, maxLongEdge), e);
     return (jpeg: img.encodeJpg(im, quality: quality), width: im.width, height: im.height);
   });
 }
@@ -387,7 +405,7 @@ Future<({Uint8List jpeg, int width, int height})?> processScanFileUnlessBlank(St
   final native = await decodeScanNative(path, maxEdge: decodeEdge);
   if (native == null) return processScanUnlessBlank(await File(path).readAsBytes(), e, blank, maxLongEdge: maxLongEdge, quality: quality);
   return Isolate.run(() {
-    final im = finishPage(warpUpright(native, e, maxLongEdge), e);
+    final im = finishPage(warpUpright(rgbImageOf(native), e, maxLongEdge), e);
     return blank(im) ? null : (jpeg: img.encodeJpg(im, quality: quality), width: im.width, height: im.height);
   });
 }

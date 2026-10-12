@@ -235,7 +235,8 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
           ? await prepareDecoded(decoded, options: options, hint: hint, hintAspect: hintAspect, hintConfidence: hintConfidence)
           : await preparePhoto(await File(path).readAsBytes(), options: options, hint: hint, hintAspect: hintAspect, hintConfidence: hintConfidence);
       if (decoded == null) await File(work).writeAsBytes(r.workJpeg);
-      if (kDebugMode || appFlavor == 'qa') debugPrint('[scan] prepared in ${sw.elapsedMilliseconds} ms (${decoded != null ? 'native' : 'Dart'} decode)');
+      // QA timing, numbers only (release builds silence debugPrint, bootstrap.dart quietReleaseLogs).
+      if (kDebugMode || appFlavor == 'qa') print('[scan] prepared in ${sw.elapsedMilliseconds} ms (${decoded != null ? 'native decode ${decoded.ms} ms' : 'Dart decode'})'); // ignore: avoid_print
       if (kDebugMode) debugPrint('[scan] ${r.log.replaceAll('\n', '\n[scan] ')}');
       final i = state.pages.indexWhere((e) => e.id == id);
       if (i < 0 || state.pages[i].photoPath != path) {
