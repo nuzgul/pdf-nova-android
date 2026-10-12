@@ -180,7 +180,12 @@ class PageEditCanvas extends StatefulWidget {
     this.group = const {},
     this.onLongPressItem,
     this.textPreviews = const {},
+    this.onDragExisting,
   });
+
+  /// A drag starting on a recognised (OCR) line that has no preview yet: the host renders its scanned letters as a
+  /// layer ([TextEditPreview.letters]) so they move with the finger from the first frame (round 16).
+  final void Function(TextObjectEdit)? onDragExisting;
 
   /// Multi-select: the other objects selected together with [selectedId]; dragging any of them moves them all.
   final Set<String> group;
@@ -188,8 +193,9 @@ class PageEditCanvas extends StatefulWidget {
   /// A long press on an added object (the host adds it to / removes it from the multi-selection).
   final void Function(String id)? onLongPressItem;
 
-  /// PDFium renderings of changed existing text by edit id ([renderTextEditPreview]); shown instead of the Flutter
-  /// approximation while their key matches the edit.
+  /// PDFium renderings of changed existing text by [TextObjectEdit.previewId] ([renderTextEditPreview]); shown instead
+  /// of the Flutter approximation while their key matches the edit (a recognised line's always: its letters are a
+  /// layer the canvas moves itself).
   final Map<String, TextEditPreview> textPreviews;
 
   /// Moving an object snaps its centre to the page's vertical / horizontal centre line (with guides).
@@ -585,6 +591,7 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
       final e = _hitExisting(p);
       if (e != null) {
         final edit = _objectEdits[e.index] ?? TextObjectEdit(page: widget.pageIndex, index: e.index, original: e.viewRect, originalText: e.text, style: e.style, ocr: e.ocr, members: e.members);
+        if (e.ocr != null && !widget.textPreviews.containsKey(edit.previewId)) widget.onDragExisting?.call(edit);
         drag = _Drag(_DragKind.existing, p, edit);
       }
     }
@@ -747,19 +754,22 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
       Positioned.fill(child: _renderedPage(c)),
       // existing text objects (Edit Text)
       if (widget.tool == CanvasTool.editText)
-        for (final e in widget.existingText) ...[
-          // A changed text hides the original where it was, as the save does (paper patch over a scan's words; the
-          // native object is removed): the preview never shows the old words under or beside the new ones (#42).
-          if (_changed(edits[e.index]))
-            Positioned(
-              left: ((e.ocr?.box ?? e.viewRect).left - 1) * k,
-              top: ((e.ocr?.box ?? e.viewRect).top - 1) * k,
-              width: ((e.ocr?.box ?? e.viewRect).width + 2) * k,
-              height: ((e.ocr?.box ?? e.viewRect).height + 2) * k,
-              child: IgnorePointer(child: ColoredBox(color: Color(e.ocr != null ? e.ocr!.paper | 0xFF000000 : 0xFFFFFFFF))),
-            ),
-          if (!(edits[e.index]?.deleted ?? false)) _existingOverlay(e, edits[e.index], k, c),
-        ],
+        for (final e in widget.existingText)
+          if (e.ocr != null)
+            ..._recognizedOverlay(e, edits[e.index], k, c)
+          else ...[
+            // A changed text hides the original where it was, as the save does (the native object is removed): the
+            // preview never shows the old words under or beside the new ones (#42).
+            if (_changed(edits[e.index]))
+              Positioned(
+                left: (e.viewRect.left - 1) * k,
+                top: (e.viewRect.top - 1) * k,
+                width: (e.viewRect.width + 2) * k,
+                height: (e.viewRect.height + 2) * k,
+                child: const IgnorePointer(child: ColoredBox(color: Color(0xFFFFFFFF))),
+              ),
+            if (!(edits[e.index]?.deleted ?? false)) _existingOverlay(e, edits[e.index], k, c),
+          ],
       // new content, in z-order (what the export writes)
       for (final i in items) _itemWidget(i, k, px),
       if (chrome) ...[
@@ -910,8 +920,37 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
   /// A recognised line that saving will rewrite (moved, restyled, retyped or deleted).
   static bool _changed(TextObjectEdit? ed) => ed?.changed ?? false;
 
+  /// A line recognised by OCR on a scan (round 16, owner: "keep changing text format and style"): the scan's own pixels
+  /// are its preview — nothing is ever drawn in an app font or as a flat box, over it or over a neighbour. Once its
+  /// PDFium patch is rendered (the same pieces Save composes), a changed line shows the paper with its letters taken out
+  /// where it was and the letters — scanned, or the new words in the scan's style — over it at the edit's current place,
+  /// so a drag moves them live; until then the scan stays as it is under the outline (a deleted line: the paper alone).
+  List<Widget> _recognizedOverlay(ExistingText e, TextObjectEdit? ed, double k, PdfNovaColors c) {
+    final pv = ed == null ? null : widget.textPreviews[ed.previewId];
+    final delta = ed?.delta ?? Offset.zero, deleted = ed?.deleted ?? false, changed = _changed(ed);
+    Widget at(Rect r, Widget child) => Positioned(left: r.left, top: r.top, width: r.width, height: r.height, child: IgnorePointer(child: child));
+    Rect px(Rect r) => Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
+    return [
+      if (pv != null && changed) ...[
+        at(px(pv.rect), RawImage(image: pv.image, fit: BoxFit.fill, filterQuality: FilterQuality.medium)),
+        if (!deleted && pv.letters != null) at(px(pv.rect.shift(delta)), RawImage(image: pv.letters, fit: BoxFit.fill, filterQuality: FilterQuality.medium)),
+      ],
+      if (!deleted)
+        at(
+          px(e.ocr!.box.shift(delta)).inflate(2),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: changed ? null : c.brand.withValues(alpha: .06),
+              border: Border.all(color: c.brand.withValues(alpha: ed != null ? .9 : .35), width: ed != null ? 2 : 1),
+              borderRadius: BorderRadius.circular(3),
+            ),
+          ),
+        ),
+    ];
+  }
+
   Widget _existingOverlay(ExistingText e, TextObjectEdit? ed, double k, PdfNovaColors c) {
-    final pv = ed == null ? null : widget.textPreviews[ed.id];
+    final pv = ed == null ? null : widget.textPreviews[ed.previewId];
     if (pv != null && pv.key == ed!.previewKey) {
       // What Save writes, drawn by PDFium (round 12): the PDF's own font, size, weight and baseline, no Flutter guess.
       return Positioned(
@@ -934,7 +973,7 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
     final shown = ed?.text ?? (_changed(ed) ? e.text : null);
     // A right-aligned or centred line keeps its right edge / centre, as the PDF edit writes it (#38): a longer
     // replacement grows to the left / both ways, a shorter one sits at that edge.
-    final align = e.ocr?.align ?? st.align;
+    final align = st.align;
     var left = r.left * k - 2;
     if (shown != null && align != LineAlign.left && ed!.fit != TextFit.wrap) {
       final extra = math.max(0.0, _previewWidth(ed, st, r.width * k, k, shown) - r.width * k);
@@ -953,7 +992,7 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
           },
           constraints: BoxConstraints(minWidth: r.width * k + 4, minHeight: r.height * k + 4),
           decoration: BoxDecoration(
-            color: shown != null ? (e.ocr != null ? Colors.transparent : Colors.white) : c.brand.withValues(alpha: .06),
+            color: shown != null ? Colors.white : c.brand.withValues(alpha: .06),
             border: Border.all(
               color: c.brand.withValues(alpha: ed != null ? .9 : .35),
               width: ed != null ? 2 : 1,
@@ -963,14 +1002,11 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
           padding: const EdgeInsets.all(2),
           // Replaced text previews in the face it resolves to (else the family class), weight, slant, colour and
           // effective size, fitted / wrapped to the original box like the PDF edit.
-          child: shown == null ? null : _replacementPreview(ed!, st, r.width * k, k, text: shown, rtl: e.ocr?.rtl ?? false),
+          child: shown == null ? null : _preview(ed!, st, r.width * k, k, shown),
         ),
       ),
     );
   }
-
-  static Widget _replacementPreview(TextObjectEdit ed, SourceTextStyle st, double boxWidth, double k, {required String text, bool rtl = false}) =>
-      Directionality(textDirection: rtl ? TextDirection.rtl : TextDirection.ltr, child: _preview(ed, st, boxWidth, k, text));
 
   static TextStyle _previewStyle(TextObjectEdit ed, SourceTextStyle st, double k) {
     final ov = ed.overrides; // inspector overrides win over the detected style

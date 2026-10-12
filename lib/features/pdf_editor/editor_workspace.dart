@@ -84,21 +84,27 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
     if (!textPreviewsEnabled) return;
     _previewTimer?.cancel();
     _previewTimer = Timer(const Duration(milliseconds: 150), () async {
-      final path = _docPath, password = _password;
-      if (path == null || !mounted) return;
+      if (!mounted) return;
       for (final e in _history.items.whereType<TextObjectEdit>()) {
-        final key = e.previewKey;
-        if (e.deleted || !e.changed || _textPreviews[e.id]?.key == key || !_previewsRendering.add(key)) continue;
-        try {
-          final p = await renderTextEditPreview(path, e, password: password);
-          if (p != null && mounted && path == _docPath) setState(() => _textPreviews[e.id] = p);
-        } catch (_) {
-          // the approximate preview stays; Save verifies the face anyway
-        } finally {
-          _previewsRendering.remove(key);
-        }
+        // A recognised line on a scan is rendered deleted too (the paper grown back) and unchanged (its scanned letters,
+        // ready to move live).
+        if (e.ocr == null && (e.deleted || !e.changed)) continue;
+        await _renderTextPreview(e);
       }
     });
+  }
+
+  Future<void> _renderTextPreview(TextObjectEdit e) async {
+    final path = _docPath, password = _password, key = e.previewKey;
+    if (!textPreviewsEnabled || path == null || !mounted || _textPreviews[e.previewId]?.key == key || !_previewsRendering.add(key)) return;
+    try {
+      final p = await renderTextEditPreview(path, e, password: password);
+      if (p != null && mounted && path == _docPath) setState(() => _textPreviews[e.previewId] = p);
+    } catch (_) {
+      // the approximate preview stays; Save verifies the face anyway
+    } finally {
+      _previewsRendering.remove(key);
+    }
   }
 
   @override
@@ -1063,6 +1069,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                                     onRequestText: ({String? initial, bool note = false}) => _askText(initial: initial, note: note),
                                     existingText: _existing[_page] ?? const [],
                                     onTapExisting: _editExisting,
+                                    onDragExisting: _renderTextPreview,
                                     viewport: _viewport,
                                     focusId: focus?.id,
                                     panOffObject: focused,

@@ -581,6 +581,10 @@ class TextObjectEdit extends EditItem {
   /// Everything that changes what Save draws for this edit ([TextEditPreview.key]).
   String get previewKey => '$page/$index|$text|$delta|$fit|${overrides.size},${overrides.argb},${overrides.bold},${overrides.italic}|$deleted';
 
+  /// What the editor keeps a [TextEditPreview] under: a recognised line's preview belongs to the line (every touch of
+  /// it makes a fresh edit object until a change lands in the history), an existing object's to the edit.
+  String get previewId => ocr == null ? id : 'ocr:$page/$index';
+
   @override
   Rect get bounds => original.shift(delta);
   @override
@@ -1047,13 +1051,16 @@ List<TextEdit> _applyExistingEdits(PdfiumPage p, List<_ObjectEdit> edits) {
 }
 
 /// What Save writes for the existing-text edit [e], drawn by PDFium — the renderer of the page view and of the exported
-/// file — from the same code as [applyEdits] ([_applyExistingEdits]; [PdfiumPage.applyRecognized] for OCR lines), so
-/// the editor shows the real result instead of approximating the PDF's font with a Flutter one (round 12: a Helvetica
-/// line was previewed in Inter, visibly larger and bolder than its neighbours). [scale]: pixels per view point. Null
-/// for rotated pages (the approximate preview stays).
+/// file — from the same code as [applyEdits] ([_applyExistingEdits]), so the editor shows the real result instead of
+/// approximating the PDF's font with a Flutter one (round 12: a Helvetica line was previewed in Inter, visibly larger
+/// and bolder than its neighbours). [scale]: pixels per view point. Null for rotated pages (the approximate preview
+/// stays). A recognised line on a scan (round 16) gets the pieces Save composes ([PdfiumPage.patchRecognized]) on the
+/// scan's own pixel grid: the paper with its letters taken out, and the [TextEditPreview.letters] the canvas lays over
+/// it at the edit's current place — even unchanged or deleted, so a drag shows the scanned letters moving from its
+/// first frame and a deletion the paper grown back.
 // ponytail: renders this edit alone; another pending edit overlapping the same box shows its original under it.
 Future<TextEditPreview?> renderTextEditPreview(String path, TextObjectEdit e, {String? password, double scale = 4}) async {
-  if (e.deleted || !e.changed) return null;
+  if (e.ocr == null && (e.deleted || !e.changed)) return null;
   final fonts = await PdfFontPack.ready();
   final (latin, latinBold, arabic) = await _fallbackFonts();
   final o = _objectEditOf(e), from = e.original.expandToInclude(e.original.shift(e.delta));
@@ -1063,34 +1070,51 @@ Future<TextEditPreview?> renderTextEditPreview(String path, TextObjectEdit e, {S
       ..latinBoldFontBytes = latinBold
       ..arabicFontBytes = arabic;
     return ed.withPage(o.page, (p) {
+      if (o.ocr != null) {
+        final s = p.patchRecognized(o.ocr!, text: o.text, delta: o.delta, delete: o.delete, fit: o.fit, overrides: o.ov);
+        return s == null ? null : (rect: s.region, bgra: s.paper, w: s.w, h: s.h, letters: s.letters);
+      }
       if (p.rotation != 0) return null;
       var rect = from;
-      if (o.ocr != null) {
-        final t = p.applyRecognized(o.ocr!, text: o.text, delta: o.delta, delete: o.delete, fit: o.fit, overrides: o.ov);
+      for (final t in _applyExistingEdits(p, [o])) {
         if (t.ok) rect = rect.expandToInclude(p.rectToView(t.bounds));
-      } else {
-        for (final t in _applyExistingEdits(p, [o])) {
-          if (t.ok) rect = rect.expandToInclude(p.rectToView(t.bounds));
-        }
       }
       rect = rect.inflate(2);
       final px = p.renderView(rect, scale);
-      return (rect: rect, bgra: px.bgra, w: px.w, h: px.h);
+      return (rect: rect, bgra: px.bgra, w: px.w, h: px.h, letters: null);
     });
   });
   if (r == null) return null;
-  final done = Completer<Image>();
-  decodeImageFromPixels(r.bgra, r.w, r.h, PixelFormat.bgra8888, done.complete);
-  return TextEditPreview(e.previewKey, r.rect, await done.future);
+  Future<Image> image(Uint8List bgra) {
+    final done = Completer<Image>();
+    decodeImageFromPixels(bgra, r.w, r.h, PixelFormat.bgra8888, done.complete);
+    return done.future;
+  }
+
+  final letters = r.letters;
+  if (letters != null) {
+    // Flutter takes raw pixels premultiplied; the layer's alpha is straight.
+    for (var i = 0; i < letters.length; i += 4) {
+      final a = letters[i + 3];
+      if (a == 255) continue;
+      for (var c = 0; c < 3; c++) {
+        letters[i + c] = (letters[i + c] * a + 127) ~/ 255;
+      }
+    }
+  }
+  return TextEditPreview(e.previewKey, r.rect, await image(r.bgra), letters: letters == null ? null : await image(letters));
 }
 
 /// A PDFium rendering of one existing-text edit ([renderTextEditPreview]): [image] covers [rect] (view points); [key]
-/// is the [TextObjectEdit.previewKey] it shows, so a later change never displays a stale image.
+/// is the [TextObjectEdit.previewKey] it shows, so a later change never displays a stale image. For a recognised line
+/// on a scan, [image] is the paper with the line's letters taken out and [letters] the letters at the line's original
+/// place in [rect], drawn shifted by the edit's delta (the key then only says which words / style they show).
 class TextEditPreview {
-  const TextEditPreview(this.key, this.rect, this.image);
+  const TextEditPreview(this.key, this.rect, this.image, {this.letters});
   final String key;
   final Rect rect;
   final Image image;
+  final Image? letters;
 }
 
 /// [multiplyMarkers]: marker strokes are written into the page with the Multiply blend mode (text beneath stays
