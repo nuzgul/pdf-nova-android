@@ -71,6 +71,10 @@ class PinchZoomHint extends StatefulWidget {
 class _PinchZoomHintState extends State<PinchZoomHint> with SingleTickerProviderStateMixin {
   bool? _show;
   bool _gone = false;
+  // Untouched for a few seconds, the hint parks in its corner anyway: tools that place objects from buttons (Sign's
+  // signature and date) dropped them under the full-size hint, which never moved (QA-009).
+  bool _parked = false;
+  Timer? _park;
   late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
 
   String get _key => 'zoom:${widget.tool ?? ToolIdScope.of(context) ?? 'canvas'}';
@@ -81,6 +85,11 @@ class _PinchZoomHintState extends State<PinchZoomHint> with SingleTickerProvider
     if (_show != null) return;
     _show = hintLearned(context, _key) == false;
     if (_show == true && !MediaQuery.disableAnimationsOf(context)) _pulse.repeat(reverse: true, count: 8);
+    if (_show == true) {
+      _park = Timer(const Duration(seconds: 4), () {
+        if (mounted && !widget.dismissed) setState(() => _parked = true);
+      });
+    }
   }
 
   Timer? _again; // the corner hand's next slow pulse (a timer between pulses: no frames while it rests)
@@ -114,6 +123,7 @@ class _PinchZoomHintState extends State<PinchZoomHint> with SingleTickerProvider
   @override
   void dispose() {
     _again?.cancel();
+    _park?.cancel();
     _pulse.dispose();
     super.dispose();
   }
@@ -123,7 +133,7 @@ class _PinchZoomHintState extends State<PinchZoomHint> with SingleTickerProvider
     if (_show != true || _gone) return const SizedBox.shrink();
     final l = context.l10n;
     final reduce = MediaQuery.disableAnimationsOf(context);
-    final small = widget.dismissed;
+    final small = widget.dismissed || _parked;
     final pill = AnimatedContainer(
       duration: const Duration(milliseconds: 350),
       padding: small ? const EdgeInsets.all(5) : const EdgeInsets.fromLTRB(10, 8, 14, 8),

@@ -10,6 +10,7 @@ import os, re, subprocess, sys, time, xml.etree.ElementTree as ET
 
 ADB = r"C:\dev\android-sdk\platform-tools\adb.exe"
 SER = os.environ.get("SER", "R5CX92TT0VB")
+PKG = "com.pdfnova.app.qa"
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHOTS = os.environ.get("SHOTS", os.path.join(os.environ.get("TEMP", HERE), "novaqa_shots"))  # keep only chosen evidence in docs/qa_device/shots
 
@@ -19,6 +20,25 @@ def adb(*a, out=False):
     if out:
         return subprocess.run(cmd, capture_output=True).stdout
     subprocess.run(cmd, capture_output=True)
+
+
+# Inputs go only to PDF NOVA or windows it opened (system file picker, permission dialogs, Google sign-in / share):
+# the owner may be using the phone (2026-10-12: a WhatsApp reply was being typed in the notification shade).
+ALLOWED = (PKG, "com.google.android.documentsui", "com.android.documentsui", "permissioncontroller", "com.google.android.gms",
+           "com.android.intentresolver", "com.android.camera", "com.sec.android.app.camera", "com.google.android.apps.photos")
+
+
+def focus():
+    out = subprocess.run([ADB, "-s", SER, "shell", "dumpsys", "window", "displays"], capture_output=True).stdout.decode("utf-8", "replace")
+    m = re.search(r"mCurrentFocus=Window\{\S+ \S+ ([^}\s]+)", out)
+    return m.group(1) if m else "?"
+
+
+def guard():
+    f = focus()
+    if not any(a in f for a in ALLOWED) or "NotificationShade" in f:
+        print("BLOCKED: focused window is", f)
+        sys.exit(3)
 
 
 def nodes():
@@ -64,8 +84,10 @@ def main():
                 continue
             print(f"{k:3} [{n['f']:3}] ({n['x']},{n['y']}) {n['b'][2]-n['b'][0]}x{n['b'][3]-n['b'][1]} {s[:160]}")
     elif c == "tap":
+        guard()
         adb("shell", "input", "tap", a[1], a[2])
     elif c == "long":
+        guard()
         adb("shell", "input", "swipe", a[1], a[2], a[1], a[2], a[3] if len(a) > 3 else "900")
     elif c == "tapt":
         want = a[1].lower()
@@ -75,6 +97,7 @@ def main():
             print("NOT FOUND:", a[1])
             sys.exit(1)
         n = m[idx]
+        guard()
         adb("shell", "input", "tap", str(n["x"]), str(n["y"]))
         print("tapped", label(n)[:80], (n["x"], n["y"]))
     elif c == "wait":
@@ -101,17 +124,29 @@ def main():
         print(p)
     elif c == "home":  # back until the app's Home tab (max 8 presses)
         for _ in range(8):
-            if any("PDF NOVA, Accueil" in label(n) for n in nodes()):
+            ns = nodes()
+            if any("PDF NOVA, Accueil" in label(n) for n in ns):
                 print("home")
                 return
+            if not any(n["pkg"] == PKG for n in ns):  # never press back outside the app: bring it to the front instead
+                adb("shell", "am", "start", "-n", PKG + "/com.pdfnova.app.MainActivity")
+                time.sleep(2)
+                continue
             adb("shell", "input", "keyevent", "KEYCODE_BACK")
             time.sleep(0.9)
         print("NOT HOME")
     elif c == "swipe":
+        guard()
+        # A swipe across an open keyboard glide-types (stray "6"s): close it first.
+        if "mInputShown=true" in subprocess.run([ADB, "-s", SER, "shell", "dumpsys", "input_method"], capture_output=True).stdout.decode("utf-8", "replace"):
+            adb("shell", "input", "keyevent", "KEYCODE_ESCAPE")
+            time.sleep(0.5)
         adb("shell", "input", "swipe", *a[1:])
     elif c == "key":
+        guard()
         adb("shell", "input", "keyevent", *a[1:])
     elif c == "type":
+        guard()
         adb("shell", "input", "text", a[1].replace(" ", "%s"))
     else:
         print(__doc__)
