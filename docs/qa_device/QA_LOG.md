@@ -63,3 +63,7 @@ Rule: test → bug → root cause → fix → rebuild → reinstall → retest �
 - Incident 2026-10-12 14:07: someone used the phone (WhatsApp reply in the notification shade) while taps ran; QA paused,
   owner warned. Since then qa.py only sends input when PDF NOVA (or a picker / permission dialog it opened) has focus,
   and closes the keyboard before swipes (swipes over the keyboard had typed "6"s into search fields).
+- Themes: light Home / Files / Settings good; light intro (white splash → light video ≈2.8 s); light kept after cold start.
+  Settings order: Account & Plan, then Appearance. Rose poudré default background.
+- 14:24 the phone was in use again (WhatsApp chat in front when a cold-start recording began): recording deleted
+  unseen beyond the first frames, input stopped. Interim report `docs/FULL_DEVICE_QA_REPORT.md` written at 90 % weekly usage.

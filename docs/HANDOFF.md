@@ -15,15 +15,17 @@ gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/his
    sign-up, then follow `docs/round9/OWNER_CLOUD_AUTH.md` §3 with key hash `VlDi0hsYAH00grkC7B9zM02wVb8=` and Firebase
    redirect `https://pdf-nova-24819.firebaseapp.com/__/auth/handler`; the button says "Configuration required" until then.
 0. **Open round: full device QA on the real phone** (owner request 2026-10-12, full text `docs/qa_device/OWNER_REQUEST.md`;
-   working log + bug table `docs/qa_device/QA_LOG.md`; final report due `docs/FULL_DEVICE_QA_REPORT.md`). **Stopped by
-   the owner ("stop", 2026-10-12 12:45)** after §0–§10: old-key QA app uninstalled (owner OK), new-key QA APK of HEAD
-   installed on the phone (`dist/PDF-NOVA-1.0.0-qa-arm64.apk`, build script pattern in QA_LOG). 7 bugs found and fixed,
-   each verified on the phone and committed (QA-001…007: TOC/Compress/Split on named-destination outlines, French zero
-   plurals, viewer scrubber / search / double tap, page canvas ignoring the system font scale, Files storage label).
-   **On "proceed":** check usage; `adb devices`; open the app; continue at §11 (OCR + edit on `scan_en.pdf`), then §12
-   onward, same rule (test → fix → rebuild → reinstall → retest). Never run any `flutter` command while an APK builds
-   (it regenerates GeneratedPluginRegistrant with integration_test and the build fails). Free-plan sections need a
-   `PDFNOVA_QA_FREE=true` build; real-camera paper tests need the owner (ask once, batched).
+   working log `docs/qa_device/QA_LOG.md`; **interim report written: `docs/FULL_DEVICE_QA_REPORT.md`** — verdict NOT READY
+   because much is still untested, not because of open bugs). Done on the phone: §0–17, themes, startup (dark + light),
+   Settings order. 9 bugs found, all fixed, verified on the phone and committed (QA-001…009: TOC/Compress/Split on
+   named-destination outlines, French zero plurals, viewer scrubber / search / double tap, page canvas ignoring the
+   system font scale, highlight on scans, pinch hint covering placed objects, Files label). QA APK with every fix:
+   `dist/PDF-NOVA-1.0.0-qa-arm64.apk` (installed on the phone). **The owner uses the phone during QA** (WhatsApp at
+   14:07 and 14:24): `docs/qa_device/tools/qa.py` refuses input unless PDF NOVA has focus; ask before resuming.
+   **On "proceed":** check usage; confirm the phone is free; continue with the report's "Remaining work" list (§18–32
+   tools, scanner §33–39 with the Desktop images, OCR languages, Read Aloud, AI, a `PDFNOVA_QA_FREE=true` build for
+   ads, Settings rows, notification, network), then the final clean build (§67) and update the report. Never run a
+   `flutter` command while an APK builds. Owner-only: sign-ins (email / Google / Microsoft), cloud-drive OAuth.
 1. Check weekly usage (`get_usage`, "Weekly · all models"); stop and save at the owner's cap (90 % for rounds 12–14).
    APKs (owner, 2026-10-12): don't build one for the owner unless asked; emulator builds for your own checks are fine.
 1a. Round 16 is **done** (`docs/round16/PROGRESS.md`): OCR edits on scans keep the scan's look in the editor too
