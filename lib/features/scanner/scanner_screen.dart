@@ -101,7 +101,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   bool _frameLogged = false;
   bool _google = false; // Google's scanner is up (round 14)
   bool _googleAuto = true; // the automatic switch, once per scanner visit (closing Google's screen = stay with ours)
-  int _objectFrames = 0; // consecutive frames whose live outline holds an object (box, card, foil)
+  int _objectFrames = 0; // consecutive frames whose live outline is an aimed-at object (box, card, foil), held still
+  Quad? _objectQuad; // that outline on the last such frame
   static const _switchFrames = 5; // ≈ 0.75 s at the live analysis rate
 
   void _publishDebug() {
@@ -240,9 +241,12 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
             visible: visible,
             at: Duration(milliseconds: now.millisecondsSinceEpoch),
           );
-          // Round 14 (owner): an object held for about a second hands over to Google's scanner before the shutter, so
-          // nothing is shot twice; documents never trigger it (docs/round14/PROGRESS.md).
-          _objectFrames = r.object && _googleAuto && _googleAutoHere ? _objectFrames + 1 : 0;
+          // Round 14 (owner): an object aimed at and held still for about a second hands over to Google's scanner before
+          // the shutter, so nothing is shot twice; documents and bare desks never trigger it (docs/round14/PROGRESS.md).
+          // A phone still moving over the desk restarts the count (the outline jumps more than 6 % between frames).
+          final held = r.object && raw != null && _googleAuto && _googleAutoHere;
+          _objectFrames = !held ? 0 : (_objectQuad != null && raw.maxCornerDistance(_objectQuad!) < .06 ? _objectFrames + 1 : 1);
+          _objectQuad = held ? raw : null;
           setState(() {
             _det = track.quad == null ? null : Detection(track.quad!, track.confidence, null, null, null, track.realSides);
             _stable = track.ready;

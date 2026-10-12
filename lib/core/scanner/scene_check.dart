@@ -47,12 +47,13 @@ import 'edge_detect.dart';
 // ponytail: colour only; a white box reads as paper and stays ours (the manual Google button covers it).
 bool isObjectSurface(({double paper, double coloured}) s) => s.paper < .4 || s.coloured >= .25;
 
-/// The outline is what the user aims at: its centre within 15 % (of the visible size) of the view's centre. A bare
-/// desk's mouse pad or keyboard leads too, but off-centre (≥ 22 % on the synthetic desks; aimed objects ≤ 13 %).
+/// The outline is what the user aims at: its centre within 20 % (of the visible size) of the view's centre. A bare
+/// desk's mouse pad or keyboard leads too, but off-centre (22–25 % on the synthetic desks; aimed objects ≤ 15 % on the
+/// owner's photos and the emulator).
 bool isAimedAt(Quad q, NRect visible) {
   final p = q.points;
   final cx = p.fold(0.0, (a, e) => a + e.x) / 4, cy = p.fold(0.0, (a, e) => a + e.y) / 4;
-  return ((cx - (visible.x0 + visible.x1) / 2) / (visible.x1 - visible.x0)).abs() <= .15 && ((cy - (visible.y0 + visible.y1) / 2) / (visible.y1 - visible.y0)).abs() <= .15;
+  return ((cx - (visible.x0 + visible.x1) / 2) / (visible.x1 - visible.x0)).abs() <= .2 && ((cy - (visible.y0 + visible.y1) / 2) / (visible.y1 - visible.y0)).abs() <= .2;
 }
 
 /// Round 14's automatic switch to Google's scanner, per live frame: the leading outline is aimed at and holds an
