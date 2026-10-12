@@ -87,6 +87,12 @@ class AndroidCameraCameraX extends CameraPlatform {
   );
 
   /// Stream that emits an event when the corresponding video recording is finalized.
+  /// PDF NOVA patch 3 (see PATCHES.md): when set, a streamed frame's planes are
+  /// copied to Dart only when this returns true; the other frames are closed at
+  /// once. The scanner analyses ~7 of the camera's ~30 frames a second, and
+  /// copying each 1280x960 YUV frame (~1.8 MB) cost CPU and garbage collection.
+  static bool Function()? wantsFrame;
+
   static final StreamController<VideoRecordEvent> videoRecordingEventStreamController =
       StreamController<VideoRecordEvent>.broadcast();
 
@@ -1325,6 +1331,11 @@ class AndroidCameraCameraX extends CameraPlatform {
     // Create and set Analyzer that can read image data for image streaming.
     final weakThis = WeakReference<AndroidCameraCameraX>(this);
     Future<void> analyze(ImageProxy imageProxy) async {
+      // PDF NOVA patch 3: a frame the app would drop is not copied.
+      if (!(wantsFrame?.call() ?? true)) {
+        await imageProxy.close();
+        return;
+      }
       final List<PlaneProxy> planes = await imageProxy.getPlanes();
       final cameraImagePlanes = <CameraImagePlane>[];
 

@@ -146,7 +146,7 @@ packages:
     source: hosted
     version: "0.12.1"
   camera_android_camerax:
-    dependency: "direct overridden"
+    dependency: "direct main"
     description:
       path: "third_party/camera_android_camerax"
       relative: true

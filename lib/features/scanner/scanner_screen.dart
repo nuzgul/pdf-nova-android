@@ -4,6 +4,7 @@ import 'dart:isolate';
 import 'dart:ui' as ui;
 
 import 'package:camera/camera.dart';
+import 'package:camera_android_camerax/camera_android_camerax.dart' show AndroidCameraCameraX;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -132,6 +133,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     // Portrait only, like the capture below: the live outline is mapped sensor → portrait, and a rotated screen
     // would put it 90° off the photo. Landscape documents are turned in review (Rotate).
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    AndroidCameraCameraX.wantsFrame = _wantsFrame; // round 15: frames we would drop are not copied to Dart at all
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(scanSessionProvider.notifier).start(widget.mode); // not during build: providers can't change then
       // Round 14: never switch by itself into Play services' download or error screen (offline first use, no Play
@@ -145,6 +147,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    if (AndroidCameraCameraX.wantsFrame == _wantsFrame) AndroidCameraCameraX.wantsFrame = null;
     _cam?.dispose();
     _analyzer?.close();
     _analyzerStarting?.then((a) => a.close()).ignore();
@@ -199,6 +202,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
       if (mounted) setState(() => _state = _CamState.error);
     }
   }
+
+  /// Whether [_onFrame] would analyse a frame now (the camera plugin skips copying the others, PATCHES.md #3).
+  bool _wantsFrame() => !_analyzing && !_capturing && !_google && DateTime.now().difference(_lastFrame).inMilliseconds >= 150;
 
   void _onFrame(CameraImage f) {
     final now = DateTime.now();

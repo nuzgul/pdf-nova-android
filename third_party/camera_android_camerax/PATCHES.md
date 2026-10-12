@@ -16,4 +16,9 @@ differs from upstream:
    scanner 8160x6120 photos. `_captureResolutionSelector` (`_getCaptureResolutionSelector`) bounds the photo at about
    12 MP, normal capture rate; used by both `ImageCapture` constructors. Preview keeps the preset selector.
 
+3. **Frame gate for the image stream** (round 15): `AndroidCameraCameraX.wantsFrame` (static, null = every frame).
+   When the app sets it, the analyzer closes the frames it does not want before `getPlanes()`, so their planes are
+   never copied to Dart. The scanner sets it while open (`_wantsFrame`: not analysing, not capturing, ≥ 150 ms since
+   the last analysed frame).
+
 To re-apply on a newer upstream version: copy the package again, then port the three hunks marked `PDF NOVA patch`.

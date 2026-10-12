@@ -55,6 +55,8 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   video_player: ^2.14.1
   google_mlkit_document_scanner: ^0.6.1
+  # The vendored CameraX implementation (dependency_overrides below); the scanner sets its frame gate (round 15).
+  camera_android_camerax: any
   # Continue with Facebook: the Facebook Android SDK login (Firebase refuses facebook.com in its browser flow on Android).
   flutter_facebook_auth: ^7.2.0
 
