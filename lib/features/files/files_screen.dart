@@ -299,29 +299,40 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: PSpace.margin, vertical: 12),
                     decoration: PdfNovaSurface.of(c),
-                    child: Row(
+                    // Wrap: at large font scales "Local only" moves to its own line instead of cutting the free space (QA-001).
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 12,
+                      runSpacing: 6,
                       children: [
-                        Container(
-                          width: 10,
-                          height: 10,
-                          decoration: BoxDecoration(color: c.success, shape: BoxShape.circle),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(color: c.success, shape: BoxShape.circle),
+                            ),
+                            const SizedBox(width: 12),
+                            Flexible(
+                              child: Text(
+                                (free == null ? l.commonOnDevice : l.filesDeviceStorage(formatBytes(free))).toUpperCase(),
+                                style: PType.labelMd.copyWith(color: c.textSecondary, letterSpacing: 1, fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: PdfNovaFitText(
-                            (free == null ? l.commonOnDevice : l.filesDeviceStorage(formatBytes(free))).toUpperCase(),
-                            maxLines: 2,
-                            minScale: .85,
-                            style: PType.labelMd.copyWith(color: c.textSecondary, letterSpacing: 1, fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                        Icon(Icons.phonelink_lock_outlined, size: 18, color: c.successOn),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: PdfNovaFitText(
-                            l.filesLocalOnly,
-                            style: PType.labelLg.copyWith(color: c.successOn, fontWeight: FontWeight.w600),
-                          ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.phonelink_lock_outlined, size: 18, color: c.successOn),
+                            const SizedBox(width: 6),
+                            Text(
+                              l.filesLocalOnly,
+                              style: PType.labelLg.copyWith(color: c.successOn, fontWeight: FontWeight.w600),
+                            ),
+                          ],
                         ),
                       ],
                     ),

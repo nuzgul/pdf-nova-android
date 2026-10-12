@@ -69,6 +69,9 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
   List<({String title, int page, int level})>? _headings; // detected once for reading mode
   late ViewerMode _mode = ref.read(settingsProvider).viewerMode;
   Timer? _saveDebounce;
+  // The right-edge scrubber covers the page's right edge: shown while scrolling, faded out after 2.5 s idle (QA-004).
+  final _scrubberShown = ValueNotifier<bool>(true);
+  Timer? _scrubberHide;
   late final DocumentRepository _repo; // read in initState so dispose() never touches ref
 
   @override
@@ -113,8 +116,17 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     SystemChrome.setEnabledSystemUIMode(_reading && !_chrome ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge);
   }
 
+  void _pokeScrubber() {
+    _scrubberShown.value = true;
+    _scrubberHide?.cancel();
+    _scrubberHide = Timer(const Duration(milliseconds: 2500), () {
+      if (mounted) _scrubberShown.value = false;
+    });
+  }
+
   void _onPageChanged(int? page) {
     if (page == null || page == _page || !mounted) return;
+    _pokeScrubber();
     _pageN.value = page;
     _saveDebounce?.cancel();
     _saveDebounce = Timer(const Duration(milliseconds: 600), () => _repo.saveLastPage(widget.docId, page));
@@ -123,8 +135,10 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
   @override
   void dispose() {
     _saveDebounce?.cancel();
+    _scrubberHide?.cancel();
     if (_page > 0) _repo.saveLastPage(widget.docId, _page);
     _pageN.dispose();
+    _scrubberShown.dispose();
     _searcher?.dispose();
     _searchCtrl.dispose();
     _searchFocus.dispose();
@@ -526,8 +540,11 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
         matchTextColor: const Color(0x66FDE047),
         activeMatchTextColor: const Color(0x99F59E0B),
         onPageChanged: _onPageChanged,
+        onInteractionStart: (_) => _pokeScrubber(),
+        onInteractionUpdate: (_) => _pokeScrubber(),
         onViewerReady: (document, controller) {
-          _searcher ??= PdfTextSearcher(_controller);
+          _pokeScrubber();
+          _searcher ??= _CenteringSearcher(_controller);
           setState(() => _pageCount = document.pages.length);
           if (d.pageCount != document.pages.length) ref.read(documentRepositoryProvider).refreshFileInfo(d.id);
         },
@@ -654,9 +671,24 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
             end: 6,
             top: 24,
             bottom: 120,
-            child: ValueListenableBuilder<int>(
-              valueListenable: _pageN,
-              builder: (_, page, _) => _PageScrubber(page: page, count: _pageCount, onJump: _goTo),
+            child: ValueListenableBuilder<bool>(
+              valueListenable: _scrubberShown,
+              builder: (_, shown, child) => AnimatedOpacity(
+                opacity: shown ? 1 : 0,
+                duration: const Duration(milliseconds: 250),
+                child: IgnorePointer(ignoring: !shown, child: child),
+              ),
+              child: ValueListenableBuilder<int>(
+                valueListenable: _pageN,
+                builder: (_, page, _) => _PageScrubber(
+                  page: page,
+                  count: _pageCount,
+                  onJump: (p) {
+                    _pokeScrubber();
+                    _goTo(p);
+                  },
+                ),
+              ),
             ),
           ),
         if (showChrome && !(_reading && _reflow)) // the reflow view has its own reading bar
@@ -1004,6 +1036,21 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
 }
 
 final _bookmarksProvider = StreamProvider.autoDispose.family<Set<int>, String>((ref, id) => ref.watch(documentRepositoryProvider).watchBookmarks(id).map((l) => {for (final b in l) b.page}));
+
+/// pdfrx stops scrolling once a match is 50 px inside the view, i.e. under the floating action dock or the app bar
+/// (QA-005): centre the match instead.
+class _CenteringSearcher extends PdfTextSearcher {
+  _CenteringSearcher(super.controller);
+
+  @override
+  Future<void> goToMatch(PdfPageTextRange match) async {
+    await super.goToMatch(match);
+    final c = controller;
+    if (c == null) return;
+    final r = c.calcRectForRectInsidePage(pageNumber: match.pageNumber, rect: match.bounds);
+    await c.goTo(c.calcMatrixForClampedToNearestBoundary(c.calcMatrixFor(r.center), viewSize: c.viewSize));
+  }
+}
 
 /// Right-edge page scrubber ("P. 12 … 48") from the Stitch viewer.
 class _PageScrubber extends StatelessWidget {
