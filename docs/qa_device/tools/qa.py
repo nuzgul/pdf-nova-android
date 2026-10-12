@@ -36,7 +36,7 @@ def focus():
 
 def guard():
     f = focus()
-    if not any(a in f for a in ALLOWED) or "NotificationShade" in f:
+    if not any(a in f for a in ALLOWED) or "NotificationShade" in f or "AdActivity" in f:  # never interact with ads
         print("BLOCKED: focused window is", f)
         sys.exit(3)
 
@@ -122,6 +122,12 @@ def main():
             im = im.resize((int(im.width * sc), int(im.height * sc)), Image.LANCZOS)
         im.save(p)
         print(p)
+    elif c == "closead":  # the test interstitial's X (top-right), only when an ad has focus
+        if "AdActivity" in focus():
+            time.sleep(3)
+            adb("shell", "input", "tap", "1016", "157")
+            time.sleep(2)
+        print(focus())
     elif c == "home":  # back until the app's Home tab (max 8 presses)
         for _ in range(8):
             ns = nodes()

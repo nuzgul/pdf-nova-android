@@ -66,6 +66,8 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
   bool _bilingual = false;
   bool _busy = false;
   String? _result;
+  final _resultKey = GlobalKey(); // the result lands far below the button: scrolled into view (QA-012)
+  final _scroll = ScrollController();
   String? _resultSource; // what was translated, for the side-by-side view and the bilingual PDF
   bool _sideBySide = false;
   Object? _error;
@@ -192,6 +194,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
     _text.dispose();
     _range.dispose();
     _glossary.dispose();
+    _scroll.dispose();
     _tts?.stop();
     super.dispose();
   }
@@ -269,6 +272,13 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
         setState(() {
           _result = out;
           _resultSource = source;
+        });
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          if (!_scroll.hasClients) return;
+          // The list builds lazily: go to the end first so the result card exists, then show its top.
+          await _scroll.animateTo(_scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 350), curve: Curves.easeOut);
+          final ctx = _resultKey.currentContext;
+          if (ctx != null && ctx.mounted) await Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 250), alignment: .05);
         });
       }
     } on _Cancelled {
@@ -476,6 +486,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
         child: MoreBelowHint(
           hintKey: 'translate',
           child: ListView(
+            controller: _scroll,
             padding: const EdgeInsets.all(PSpace.margin),
             children: [
               PdfNovaSegmented<bool>(
@@ -733,7 +744,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
                 const LinearProgressIndicator(),
               ],
               if (_error != null) ...[const SizedBox(height: PSpace.md), Text(failureMessage(l, _error!), style: PType.bodyMd.copyWith(color: c.error))],
-              if (_result != null) ...[const SizedBox(height: PSpace.md), _resultCard(detected)],
+              if (_result != null) ...[const SizedBox(height: PSpace.md), KeyedSubtree(key: _resultKey, child: _resultCard(detected))],
               const SizedBox(height: PSpace.md),
               _acrossCard(),
             ],
