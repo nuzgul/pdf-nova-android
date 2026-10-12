@@ -1,8 +1,9 @@
 # PDF NOVA Full Android Device QA
 
-Status of this report: **interim — the device pass is incomplete**, stopped at the owner's 98 % weekly-usage cap.
-Done on the phone: sections 0–17, themes, startup, Settings, quick-action notification, Office ↔ PDF, Merge, Split,
-Compress, scanner import flow (Desktop images), searchable scans (EN / AR), Read Aloud, Translate (cloud AI), Free-plan
+Status of this report: **interim — the device pass is incomplete**; paused at 94 % weekly usage (owner cap 98 %) when
+the phone locked itself.
+Done on the phone: sections 0–19, themes, startup, Settings, quick-action notification, Word / Excel ↔ PDF, Merge,
+Split, Organize, Compress, Remove blank pages, scanner import flow (Desktop images), searchable scans (EN / AR), Read Aloud, Translate (cloud AI), Free-plan
 ads and limits. Not yet: accounts and cloud drives (owner-only), several page tools, real-camera paper tests. Every
 row below says what was actually done; nothing untested is marked PASS. Working log with every detail:
 `docs/qa_device/QA_LOG.md`.
@@ -34,8 +35,9 @@ row below says what was actually done; nothing untested is marked PASS. Working 
 - **12 bugs found, 12 fixed**, each reproduced, root-caused, fixed, rebuilt, reinstalled and re-tested on the phone,
   then committed. Severity: 2 HIGH, 9 MEDIUM, 1 LOW.
 - 3 documented limitations (by design, not changed during QA) and 4 low cosmetic observations logged.
-- Two pauses: owner "stop" (12:45), and the phone was used by a person during automated input (14:07 and 14:24) —
-  input was stopped, the owner warned, and the QA helper now refuses to send input unless PDF NOVA has focus.
+- Pauses: owner "stop" (12:45); the phone was used by a person during automated input (14:07, 14:24) — input was
+  stopped, the owner warned, and the QA helper now refuses input unless PDF NOVA has focus; the phone locked itself
+  (~16:35) and was not unlocked.
 
 ## Bugs Found and Fixed
 | ID | Feature | Severity | Symptoms | Root cause | Fix | Retest |
@@ -59,7 +61,7 @@ Commits: 778eda3, 6bb3f8f, 7f63d62, 4fe3d31, 4518a58, 1a87345, 6df60f6, 9e7a586,
   showed 2 more failures that did not reproduce on the rerun. No failure in any area touched by the QA fixes.
 `flutter analyze` clean on every changed file; targeted suites pass (pdf_tools_sf, l10n_plural, files_controls,
 large_pdf_viewer, editor_e2e, font_picker, focused_edit, object_controls, hf_preview, edit_text_preview,
-round3, round9_editor_tools). Full suite not re-run (see Remaining work).
+round3, round9_editor_tools).
 
 ## Documented limitations (by design, not changed)
 - OCR edit on scans: an edited line is redrawn in a generic serif / sans + inferred size, weight, ink (round 13 design);
@@ -216,16 +218,17 @@ See `docs/HANDOFF.md` "What the owner must provide": AdMob approval / app-ads.tx
 `drive.readonly`, Facebook app, GROQ key rotation, Cloudflare budgets / App Check.
 
 ## Remaining work to finish this QA pass
-On the phone: Files categories / move / share; viewer selection / print / share; Whiteout, Header & footer, Watermark,
-Add image, Add link, Crop apply flows; Organize / Insert / Remove / Duplicate / Rotate / Remove blank; Repair;
-PDF → Excel / PowerPoint, Excel / PowerPoint → PDF, PDF ↔ images; real-camera scanning + Google scanner (owner holds
-paper); OCR FR / ES / DE / IT; MP3 export; other cloud AI tools; security (biometric lock); network offline;
-500-page file. Owner-only: sign-ins and cloud drives. Then the final clean build (§67: flutter clean, format, analyze,
-full test suite, QA APK + AAB) and the critical smoke suite. Resume steps: `docs/HANDOFF.md` item 0.
+On the phone: Files categories / move / share; viewer selection / print / share; Redact move / colour / whole page /
+PII search; Whiteout, Add image, Add link, Crop apply flows; Sign type / import image; Insert / Duplicate / Extract
+pages; Repair; PDF → PowerPoint, PowerPoint → PDF, PDF ↔ images; real-camera scanning + Google scanner (owner holds
+paper); OCR FR / ES / DE / IT; MP3 export; other cloud AI tools; security (biometric lock); network offline (needs
+the owner's OK to toggle Wi-Fi); 500-page file. Owner-only: sign-ins and cloud drives. Owner decision: Remove blank
+pages and very faint scans. Then the final clean build (§67: flutter clean, format, analyze, full suite, QA APK + AAB)
+and the critical smoke suite. Resume steps: `docs/HANDOFF.md` item 0.
 
 ## Final Release Readiness
 **NOT READY** — not because of a known open defect (all 12 bugs found are fixed and verified), but because:
 parts of the product were not yet exercised on the device (accounts, cloud drives, several page tools, real-camera
-scanning, Excel / PowerPoint conversions), and launch prerequisites outside the code are still missing (AdMob approval, Play
+scanning, PowerPoint conversions, security, offline), and launch prerequisites outside the code are still missing (AdMob approval, Play
 products, owner sign-in checks). The editing core (Edit PDF, OCR edit, Annotate, Redact, Sign, Page numbers, viewer)
 is in good shape after the fixes.
