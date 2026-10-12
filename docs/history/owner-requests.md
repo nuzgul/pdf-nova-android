@@ -14400,3 +14400,7 @@ Full text: docs/round15/OWNER_REQUEST.md — "after u finish , do clean up and o
 process takes so mcuh time , make it less".
 - (after round 15) "build the apk i wanna test it" → QA arm64 APK built (dist/PDF-NOVA-1.0.0-qa-arm64.apk, 89.2 MB);
   then "why fail ?" (nothing had failed: the build was running; earlier builds were stopped on purpose).
+
+## 2026-10-12 — round 16: OCR edits on scans must keep the scan's format and style ("make it perfect")
+Full text + screenshot: docs/round16/OWNER_REQUEST.md — "for now fix the edit OCR file, cuz not good keep changing text
+format and style on file. if u have to, use fable agent whats important make it perfect". Also: "stop using my pc".
