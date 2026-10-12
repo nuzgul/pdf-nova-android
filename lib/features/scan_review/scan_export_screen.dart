@@ -146,7 +146,7 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
             for (final r in results)
               if (!r.ocr.isEmpty && !layer.pages.any((p) => p.pageIndex == r.pageIndex)) r.pageIndex + 1,
           ];
-          sourceType = SourceType.ocr;
+          // Still a scan with a text layer: Scans folder and Files' Scans filter, not "Converted" (QA-011).
           ocr = unsearchable.isEmpty ? _OcrOutcome.searchable : _OcrOutcome.partial;
           Analytics.log(AnalyticsEvent.ocrCompleted);
         } catch (e) {
