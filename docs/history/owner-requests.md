@@ -14427,3 +14427,9 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   IDENTITY"; "DO NOT call this fixed unless the exact one-character scenario passes after export and reopen".
 - (same chat) "Make sure works perfectly"; then "Don't use that as only exp use other" + 4 screenshots (bank form,
   beneficiary table, Gmail PDF in Annotate, invoice FACTURE_K…) → second pass on fixtures from the owner's own scans.
+
+## 2026-10-13 — round 18 (OCR once; rotated and light-on-dark scans)
+- "whats the apk hold ? i man what fixed" → answered (round 17 contents).
+- Long request + 3 screenshots (OCR asked again after leaving / after scanning with OCR; edits not appearing; rotated
+  text gets horizontal letters; Lumia 610 packaging destroyed): full text `docs/round18/OWNER_REQUEST.md`. Paused at
+  the 98 % weekly cap before coding; root causes + plan in `docs/round18/PLAN.md`.

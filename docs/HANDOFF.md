@@ -34,6 +34,12 @@ gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/his
    command while an APK builds. Owner-only: sign-ins (email / Google / Microsoft), cloud-drive OAuth, real-camera paper.
 1. Check weekly usage (`get_usage`, "Weekly · all models"); stop and save at the owner's cap (90 % for rounds 12–14).
    APKs (owner, 2026-10-12): don't build one for the owner unless asked; emulator builds for your own checks are fine.
+00a. **Round 18 OPEN — OCR once + rotated / light-on-dark scans** (owner 2026-10-13: OCR asked again on reopen and
+   after scanning with OCR; edits not showing; rotated text gets horizontal letters; the Lumia 610 box destroyed).
+   Paused at the 98 % weekly cap BEFORE any code (resets 2026-10-14 ~14:00). **On "proceed":** read
+   `docs/round18/PLAN.md` (root causes found: in-memory-only OCR caches never consulted on open; invisible OCR layer
+   ignored by Edit Text; dark-ink-on-paper assumption ⇒ white-on-blue text destroyed; horizontal-only geometry) and
+   do its steps in order; request `docs/round18/OWNER_REQUEST.md`; test on the phone at the end.
 0a. **Round 17 (OCR edit = only what changed) — code done + host-tested, phone test OPEN** (`docs/round17/PROGRESS.md`,
    request `docs/round17/OWNER_REQUEST.md`). An edit of a recognised line now redraws only the words it changes, each in
    its own look (per-word size / weight / italic / ink); an added ending keeps the word's scanned letters; the words
