@@ -63,7 +63,8 @@
   normalised correlation of the scanned word with both renderings — on the owner's photocopied form it preferred
   Helvetica-Bold over Times-Bold for a serif word (weight and blur dominate the score), so it would have broken lines
   read right today. OPEN: a real face classifier (features: serifs at stem ends, stroke contrast after deblurring, or a
-  small on-device model). The edit sheet has no serif/sans switch yet (size, bold, italic, colour only) — add one.
+  small on-device model). DONE meanwhile (d31f479): a Serif chip in the edit sheet of an OCR line
+  (`TextOverrides.serif`, applied to the line and its words; the edit stays minimal). Test in round 17 file.
 
 ## Open / next
 1. ~~New letters lighter than the scanned ones from a tiny reference~~ fixed 74b1195 (no weight change under 3
