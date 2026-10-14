@@ -56,7 +56,8 @@ class EditableOcrCache {
 /// read by [service] in [language], and its lines turned into [RecognizedLine]s with their style estimated from the
 /// pixels ([recognizedLines]). Pages that already carry visible text are skipped (their text is edited directly), and
 /// pages in [cache] are not read again. [onProgress] gets (pages done, pages to read, page being read). Throws
-/// [FailureKind.cancelled] when [isCancelled] says so between pages; nothing else changes then.
+/// [FailureKind.cancelled] when [isCancelled] says so between pages; nothing else changes then. [force]: read again
+/// even when a reading is kept ("Run OCR again", round 18 — e.g. a layer written before sideways lines were known).
 Future<Map<int, RecognizedPage>> recognizeForEdit(
   String path,
   List<int> pages, {
@@ -68,6 +69,7 @@ Future<Map<int, RecognizedPage>> recognizeForEdit(
   double dpi = ocrDpi,
   void Function(int done, int total, int page)? onProgress,
   bool Function()? isCancelled,
+  bool force = false,
 }) async {
   final withText = await pdfiumRead(
     path,
@@ -88,7 +90,7 @@ Future<Map<int, RecognizedPage>> recognizeForEdit(
     for (final (n, i) in todo.indexed) {
       if (isCancelled?.call() ?? false) throw const PdfNovaFailure(FailureKind.cancelled);
       onProgress?.call(n, todo.length, i);
-      final hit = cache.get(path, i, dpi, language);
+      final hit = force ? null : cache.get(path, i, dpi, language);
       if (hit != null) {
         cache.hits++;
         out[i] = hit;
@@ -99,7 +101,7 @@ Future<Map<int, RecognizedPage>> recognizeForEdit(
       final r = await renderPageBgra(page, at); // the style is estimated from these pixels, even for a cached reading
       final k = page.width / r.width;
       // A reading made by another tool (Searchable PDF, OCR Text, AI…) is reused, its boxes moved to this rendering.
-      final cached = service.cache.get(hash, i, language, dpi: dpi);
+      final cached = force ? null : service.cache.get(hash, i, language, dpi: dpi);
       final OcrPage ocr;
       if (cached != null) {
         ocr = cached.ocr.scaled(cached.pxToPt / k);

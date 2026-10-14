@@ -144,6 +144,7 @@ Future<Map<int, RecognizedPage>?> runOcrEdit(
   required List<int> pages,
   required OcrLanguage language,
   required int pageCount,
+  bool force = false,
 }) async {
   final l = context.l10n;
   final progress = ValueNotifier((0, pages.length, pages.first));
@@ -197,6 +198,7 @@ Future<Map<int, RecognizedPage>?> runOcrEdit(
       password: password,
       onProgress: (d, t, p) => progress.value = (d, t, p < 0 ? progress.value.$3 : p),
       isCancelled: () => cancelled,
+      force: force,
     );
     final res = await Future.any([work, cancel.future]);
     if (cancelled) throw const PdfNovaFailure(FailureKind.cancelled);

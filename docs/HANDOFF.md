@@ -134,7 +134,7 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
   to round 17's second pass: OCR edits redraw only changed words, calibrated on the scan), `dist/PDF-NOVA-1.0.0-qa-arm64.apk`,
   89.2 MB, given to the owner (desktop app; over the 30 MB phone-relay limit); not yet tried on the phone. Build gotchas:
   `flutter build` once failed with "'pwsh' n'est pas reconnu / Unable to determine engine version" (transient; the retry
-  built); the build rewrites `lib/l10n/generated` with CRLF line endings only — `git checkout -- lib/l10n/generated`.
+  built); the build rewrites `lib/l10n/generated` with LF line endings (committed: CRLF) — `git checkout -- lib/l10n/generated`.
 - Device tests: select what to rerun with `python tool/affected_tests.py --ledger` / `--flows` (`docs/round8/qa/LEDGER.md`);
   runners `docs/round9/qa/run_r9_device.sh` (`OUT=<dir> [DARK=true] [NAME=<flow>]`, `DEVICE=R5CX92TT0VB` for the phone).
 

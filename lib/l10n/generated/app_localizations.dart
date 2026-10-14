@@ -18858,6 +18858,12 @@ abstract class AppLocalizations {
   /// **'Make text editable with OCR'**
   String get ocrEditAction;
 
+  /// No description provided for @ocrEditRerun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run OCR again'**
+  String get ocrEditRerun;
+
   /// No description provided for @ocrEditSheetTitle.
   ///
   /// In en, this message translates to:

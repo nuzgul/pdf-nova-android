@@ -3127,6 +3127,7 @@
   "ocrEditNoTextTitle": "No se detectó texto editable",
   "ocrEditNoTextBody": "Esta página parece un escaneo o una imagen. El OCR puede convertir sus palabras en líneas editables; el original queda debajo.",
   "ocrEditAction": "Hacer el texto editable con OCR",
+  "ocrEditRerun": "Volver a ejecutar el OCR",
   "ocrEditSheetTitle": "Hacer el texto editable",
   "ocrEditSheetBody": "El texto se reconoce en este dispositivo. El escaneo queda debajo y nada cambia en tu archivo hasta que guardes.",
   "ocrEditLanguage": "Idioma",

@@ -10438,6 +10438,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get ocrEditAction => 'Text mit OCR bearbeitbar machen';
 
   @override
+  String get ocrEditRerun => 'OCR erneut ausführen';
+
+  @override
   String get ocrEditSheetTitle => 'Text bearbeitbar machen';
 
   @override

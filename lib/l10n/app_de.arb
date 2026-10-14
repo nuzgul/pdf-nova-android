@@ -3127,6 +3127,7 @@
   "ocrEditNoTextTitle": "Kein bearbeitbarer Text erkannt",
   "ocrEditNoTextBody": "Diese Seite scheint ein Scan oder Bild zu sein. OCR kann ihre Wörter in bearbeitbare Zeilen umwandeln; das Original bleibt darunter.",
   "ocrEditAction": "Text mit OCR bearbeitbar machen",
+  "ocrEditRerun": "OCR erneut ausführen",
   "ocrEditSheetTitle": "Text bearbeitbar machen",
   "ocrEditSheetBody": "Der Text wird auf diesem Gerät erkannt. Der Scan bleibt darunter, und an Ihrer Datei ändert sich nichts, bis Sie speichern.",
   "ocrEditLanguage": "Sprache",

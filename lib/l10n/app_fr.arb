@@ -3127,6 +3127,7 @@
   "ocrEditNoTextTitle": "Aucun texte modifiable détecté",
   "ocrEditNoTextBody": "Cette page semble être un scan ou une image. L’OCR peut transformer ses mots en lignes modifiables ; l’original reste dessous.",
   "ocrEditAction": "Rendre le texte modifiable (OCR)",
+  "ocrEditRerun": "Relancer l’OCR",
   "ocrEditSheetTitle": "Rendre le texte modifiable",
   "ocrEditSheetBody": "Le texte est reconnu sur cet appareil. Le scan reste dessous et rien ne change dans votre fichier avant l’enregistrement.",
   "ocrEditLanguage": "Langue",

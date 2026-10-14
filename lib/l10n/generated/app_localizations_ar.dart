@@ -10656,6 +10656,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ocrEditAction => 'اجعل النص قابلًا للتعديل بالتعرّف الضوئي';
 
   @override
+  String get ocrEditRerun => 'إعادة التعرّف الضوئي على النص';
+
+  @override
   String get ocrEditSheetTitle => 'اجعل النص قابلًا للتعديل';
 
   @override

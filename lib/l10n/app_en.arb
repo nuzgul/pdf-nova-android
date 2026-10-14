@@ -5608,6 +5608,7 @@
  "ocrEditNoTextTitle": "No editable text detected",
  "ocrEditNoTextBody": "This page looks like a scan or an image. OCR can turn its words into editable lines; the original stays underneath.",
  "ocrEditAction": "Make text editable with OCR",
+ "ocrEditRerun": "Run OCR again",
  "ocrEditSheetTitle": "Make text editable",
  "ocrEditSheetBody": "Text is recognized on this device. The scan stays underneath, and nothing changes in your file until you save.",
  "ocrEditLanguage": "Language",

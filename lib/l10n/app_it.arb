@@ -3127,6 +3127,7 @@
   "ocrEditNoTextTitle": "Nessun testo modificabile rilevato",
   "ocrEditNoTextBody": "Questa pagina sembra una scansione o un’immagine. L’OCR può trasformarne le parole in righe modificabili; l’originale resta sotto.",
   "ocrEditAction": "Rendi il testo modificabile con OCR",
+  "ocrEditRerun": "Esegui di nuovo l’OCR",
   "ocrEditSheetTitle": "Rendi il testo modificabile",
   "ocrEditSheetBody": "Il testo viene riconosciuto su questo dispositivo. La scansione resta sotto e nel file non cambia nulla finché non salvi.",
   "ocrEditLanguage": "Lingua",

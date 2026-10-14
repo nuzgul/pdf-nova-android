@@ -210,12 +210,12 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   /// Edit Text → "Make text editable with OCR" (SPEC 14–18): language and pages, recognition with progress and Cancel,
   /// then the recognised lines are outlined on their pages like existing text. Nothing is written to the document
   /// until a line is edited and the document saved.
-  Future<void> _makeEditable(String path, String? password, int count) async {
+  Future<void> _makeEditable(String path, String? password, int count, {bool force = false}) async {
     final l = context.l10n;
     final cache = ref.read(editableOcrCacheProvider);
     final req = await showOcrEditSheet(context, pageCount: count, page: _page, language: cache.languageOf(path) ?? ocrLanguageFromSetting(ref.read(settingsProvider).ocrLanguage));
     if (req == null || !mounted) return;
-    final res = await runOcrEdit(context, ref, path: path, password: password, pages: req.pages, language: req.language, pageCount: count);
+    final res = await runOcrEdit(context, ref, path: path, password: password, pages: req.pages, language: req.language, pageCount: count, force: force);
     if (res == null || !mounted) return;
     final found = {
       for (final e in res.entries)
@@ -1007,6 +1007,9 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
             // No "document • Page x of y" line: the page counter is on the canvas (owner, round 9 #3 / #4).
             actions: [
               if (!focused) PdfNovaIconButton(icon: Icons.layers_outlined, tooltip: l.editPageItemsTip, onPressed: _showItems),
+              // A page read before opens editable at once (round 18); reading it again stays one tap away.
+              if (!focused && _tool == CanvasTool.editText && (existing?.any((e) => e.ocr != null) ?? false))
+                PdfNovaIconButton(icon: Icons.document_scanner_outlined, tooltip: l.ocrEditRerun, onPressed: () => _makeEditable(doc.path, password, pdf.pages.length, force: true)),
               PdfNovaIconButton(icon: Icons.undo_rounded, tooltip: l.commonUndo, onPressed: _history.canUndo ? () => setState(_history.undo) : null),
               PdfNovaIconButton(icon: Icons.redo_rounded, tooltip: l.commonRedo, onPressed: _history.canRedo ? () => setState(_history.redo) : null),
             ],
