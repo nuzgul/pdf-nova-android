@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/config/app_config.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/utilities/l10n_x.dart';
+import '../../core/utilities/support_mail.dart';
 
 class HelpScreen extends StatelessWidget {
   const HelpScreen({super.key});
@@ -35,7 +36,7 @@ class HelpScreen extends StatelessWidget {
           PdfNovaSecondaryButton(
             label: l.helpContact,
             icon: Icons.mail_outline_rounded,
-            onPressed: () => launchUrl(Uri(scheme: 'mailto', path: AppConfig.supportEmail, query: 'subject=PDF%20NOVA%20support')),
+            onPressed: () => mailSupport(context, 'Support'),
           ),
         ],
       ),

@@ -49,7 +49,7 @@ abstract final class AppConfig {
 
   static const privacyPolicyUrl = String.fromEnvironment('PDFNOVA_PRIVACY_URL', defaultValue: 'https://pdf-nova.com/privacy');
   static const termsUrl = String.fromEnvironment('PDFNOVA_TERMS_URL', defaultValue: 'https://pdf-nova.com/terms');
-  static const supportEmail = String.fromEnvironment('PDFNOVA_SUPPORT_EMAIL', defaultValue: 'support@pdfnova.app');
+  static const supportEmail = String.fromEnvironment('PDFNOVA_SUPPORT_EMAIL', defaultValue: 'support@pdf-nova.com');
 
   static const freeCreditsOnInstall = 3;
   /// A rewarded ad resets the free allowance to this many successful saves / exports (owner, round 8 #65).

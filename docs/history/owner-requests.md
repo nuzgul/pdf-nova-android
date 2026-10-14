@@ -14437,3 +14437,7 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - "https://pdf-nova.com/  so contunie working on all the legal pages of the app" (2026-10-14) → asked publisher /
   contact / pages / deploy; built Privacy (app + web), Terms, Delete account, app-ads.txt on the web repo branch
   `legal-pages`; deploy waits for the owner (HANDOFF "Owner steps" 4).
+- 2026-10-14: "Text is fine. Merge legal-pages and deploy it" → deployed (live code + legal pages only); merge branch
+  `legal-pages-i18n` for the web lead. Owner: contact@ and support@pdf-nova.com exist; app emails must say they come
+  from the mobile app → app support mails now "[PDF NOVA Android] …" + app/Android/device/language footer.
+  Owner policy pasted: minimal communication + final report format → CLAUDE.md section.

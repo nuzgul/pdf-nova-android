@@ -137,13 +137,13 @@ class PlatformBridge {
     }
   }
 
-  /// The installed build as Android reports it (versionName, versionCode); null off Android.
-  Future<({String name, int code})?> appVersion() async {
+  /// The installed build as Android reports it (versionName, versionCode) and the device model; null off Android.
+  Future<({String name, int code, String device})?> appVersion() async {
     if (!_android) return null;
     try {
       final m = await _ch.invokeMapMethod<String, Object>('appVersion');
       if (m == null) return null;
-      return (name: '${m['name'] ?? ''}', code: (m['code'] as num?)?.toInt() ?? 0);
+      return (name: '${m['name'] ?? ''}', code: (m['code'] as num?)?.toInt() ?? 0, device: '${m['device'] ?? ''}');
     } on PlatformException {
       return null;
     }

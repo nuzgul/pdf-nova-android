@@ -137,7 +137,7 @@ class MainActivity : FlutterFragmentActivity() {
                         val p = packageManager.getPackageInfo(packageName, 0)
                         @Suppress("DEPRECATION")
                         val code = if (android.os.Build.VERSION.SDK_INT >= 28) p.longVersionCode else p.versionCode.toLong()
-                        result.success(mapOf("name" to (p.versionName ?: ""), "code" to code))
+                        result.success(mapOf("name" to (p.versionName ?: ""), "code" to code, "device" to "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"))
                     }
                     // User-visible copies (PublicStorage.kt): Documents/<folder>/<sub> or a folder the user picked.
                     "publish" -> {

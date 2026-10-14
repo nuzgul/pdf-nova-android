@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/config/app_config.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
+import '../../core/utilities/support_mail.dart';
 import '../files/document_actions.dart';
 import '../premium/main_top_bar.dart';
 import 'tool_info_sheet.dart';
@@ -428,7 +427,7 @@ class _SuggestCard extends StatelessWidget {
           const SizedBox(width: 8),
           StitchSmallButton(
             label: l.toolsSuggest,
-            onPressed: () => launchUrl(Uri(scheme: 'mailto', path: AppConfig.supportEmail, query: 'subject=${Uri.encodeComponent('${AppConfig.appName} tool suggestion')}')),
+            onPressed: () => mailSupport(context, 'Tool suggestion'),
           ),
         ],
       ),

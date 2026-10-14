@@ -13,6 +13,19 @@ Other docs (`docs/TOOL_STATUS.md`, `design_reference/v2/PROGRESS.md`, `docs/*_AR
 - Keep enough context for another chat to continue safely; never drop critical technical decisions to save space.
   Superseded text goes to `docs/history/` (e.g. `handoff_until_2026-10-11.md`), not deleted.
 
+## Communication & Context Efficiency Policy (owner rule, 2026-10-14)
+- Work silently. No narration of actions, commands, tool calls, tests, edits or steps; no "Running tests…" messages.
+- Speak only when: input/authorization is needed, a critical blocker stops progress, a major decision needs approval,
+  or the task is complete. Never repeat what the conversation or project files already say.
+- Final response per task, < 150 words, only:
+  `Status: SUCCESS / PARTIAL / FAILED` · `Changes:` (max 3 bullets) · `Tests: PASS / FAIL / NOT RUN` ·
+  `Blockers:` (if any) · `Next steps:` (if required).
+- Context: targeted reads/searches; filtered command output; no full logs, builds, diffs or file dumps unless essential;
+  don't re-read unchanged files; don't explain obvious decisions.
+- Never trade quality for tokens: keep full testing, validation, security and code quality; never hide failures or
+  skip necessary work.
+- Read `docs/HANDOFF.md` when resuming; update it only on meaningful state changes.
+
 ## Commands (Git Bash)
 - `export PATH="/c/dev/flutter/bin:/c/dev/android-sdk/platform-tools:$PATH"`
 - Check: `flutter analyze` · `flutter test <path>` for the area you changed; full suite only before a release APK.
