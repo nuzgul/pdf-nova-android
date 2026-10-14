@@ -251,11 +251,19 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
 9. Play Console Data safety: declare Google's ML Kit document scanner (runs in Google Play services; may send usage
    / diagnostics data to Google). Open question: delete the F: backups?
 
+Play bundle (2026-10-15): `dist/PDF-NOVA-1.0.0-prod.aab` (version 1.0.0+1, prod flavor, arm64 + x86_64, signed with the
+upload key SHA-1 56:50:E2…55:BF; production command in "Builds and test status"). Estimated Play download on an arm64
+phone ≈ 46 MB (the 138 MB file includes 53 MB of debug symbols Play keeps). `flutter build appbundle` ends with
+"failed to strip debug symbols" although the bundle is stripped (symbols present in BUNDLE-METADATA; apkanalyzer run by
+hand lists them): a false alarm of the tool check on this PC, the .aab is complete. Dart symbols: `build/symbols`.
+
 ## ★ LAUNCH ROADMAP (owner's goal: 30 million+ users; agreed 2026-10-10) — include whenever the owner asks "what's left"
 1. Scanner: Google vs ours decided (round 14: ours + Google hand-over for objects); phone QA of both.
-2. Launch readiness (code): DONE — AI caps in the Worker, Office zip-bomb guard. TODO: Firebase Crashlytics; App Check /
-   Play Integrity (app + Worker); Worker rate limits for account / vault routes; move the 41 library fonts to Cloudflare
-   R2; Vault Sync blobs D1 → R2; ship an AAB; a MEASURED performance pass on a cheap low-memory phone (cold start, memory
+2. Launch readiness (code): DONE — AI caps in the Worker, Office zip-bomb guard, per-IP rate limits on account / vault
+   routes (Cloudflare Rate Limiting bindings, 2026-10-15, Worker version 3aa4f4c2). Crashlytics deferred: Play Console
+   Android vitals gives the crash-free rate for the staged rollout, and the privacy policy promises no crash SDK.
+   TODO: App Check / Play Integrity (app + Worker; needs the app on Play first); move the 41 library fonts to
+   Cloudflare R2; Vault Sync blobs D1 → R2 (both need the owner's R2 card); a MEASURED performance pass on a cheap low-memory phone (cold start, memory
    peaks when scanning / opening big PDFs; capture ≈ 2.2 s and export ≈ 3.3 s on the PC; 88 MB APK) — fix only what
    the measurements show.
 3. Owner steps: list above (R2, budgets, App Check, rate limiting, AdMob approval + Play link, test phones).
