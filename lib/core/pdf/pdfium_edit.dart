@@ -1823,7 +1823,10 @@ class PdfiumPage {
                 final mapped = mapLayer(typed, tr.w, tr.h, sx: kx, fromX: br.$1.toDouble(), toX: bs.$1.toDouble(), rows: rows);
                 final band = bandS ?? (bs.$2, bs.$4), bh = band.$2 - band.$1;
                 final y0 = band.$1 + (bh * .25).round(), y1 = band.$1 + (bh * .75).round() + 1;
-                final fit = weightFit(mapped, px.w, y0, y1, stemWeight(scan, px.w, y0, y1));
+                // Stroke weight needs a few letters to measure: from one or two ("ia" on the owner's photo) the stems are
+                // too few and the new letters came out lighter than the scanned ones — the face's own weight stays.
+                final few = refText.runes.where((r) => String.fromCharCode(r).toLowerCase() != String.fromCharCode(r).toUpperCase()).length < 3;
+                final fit = few ? null : weightFit(mapped, px.w, y0, y1, stemWeight(scan, px.w, y0, y1));
                 return glyphLayer(fit == null ? a : reweigh(a, fit.t, thicker: fit.thicker), ink | 0xFF000000);
               }();
         // The line's letters by column: before the change (kept), the changed words (gone), after it (moved along).
