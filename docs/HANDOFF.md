@@ -233,7 +233,7 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    **Legal pages LIVE 2026-10-14** on https://pdf-nova.com: /privacy (one policy for app + web), /terms,
    /delete-account (Play's account-deletion URL), /app-ads.txt. Publisher "PDF NOVA, individual developer based in
    Tunisia"; contact `contact@pdf-nova.com`, help `support@pdf-nova.com` (both mailboxes exist). Web repo branches:
-   `deploy-legal` (what is live) and `legal-pages-i18n` (for the web lead to merge); details at the top of
+   `deploy-legal` (what is live: f8ad499, also website mail links tagged "[PDF NOVA website]") and `legal-pages-i18n` (for the web lead to merge); details at the top of
    `C:\Users\NazGouL\dev\wt\legal\docs\HANDOFF.md`. App: Help "Contact" and "Suggest a tool" mail support@ with
    subject "[PDF NOVA Android] ..." + app/Android/device/language footer (`lib/core/utilities/support_mail.dart`).
    Owner next: Play Console privacy URL + account-deletion URL `https://pdf-nova.com/delete-account` + Data safety;
