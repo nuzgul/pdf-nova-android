@@ -44,9 +44,24 @@
   down the line like the scanned letters, same size and purple; saved as new PDF and reopened: the S is in the file,
   the page opens editable. Found there: the reopened outlines were the file's OLD horizontal layer (save kept it) →
   fixed (commit 0b4b783: the editor's reading replaces the page's layer); re-test pending with the next APK.
-- Seen: a tap on a line recorded an undoable no-op (undo enabled, nothing changed; no Save button).
+- Seen: a tap on a line recorded an undoable no-op (undo enabled, nothing changed; no Save button) → fixed 2e8a41e.
+- APK 17:34 (all of the above): the original wipes scan reopens straight into vertical outlines (the r7 reading kept
+  on disk — no OCR); "INGREDIENTS"+"S" → saved "… edited (2).pdf" → reopened: S in the file, outlines along the lines
+  (old horizontal layer replaced) — `phone_ingredientss_reopened.png`. The owner's screenshot-1 case on page 2 of
+  "Scan 2026-10-12 14.48 edited.pdf": Relancer l'OCR → outlines follow the sideways text (upside-down label boxed
+  too); "ia" → "iaff": the ff run down the package like the scanned ia, same blue-grey and softness
+  (`phone_iaff_sideways.png`; left unsaved). Test files created on the phone: "Scan 2026-10-13 11.09 edited.pdf" and
+  "… edited (2).pdf" (owner may delete).
+- Not yet on the phone: a white-on-blue edit (Lumia) — the only Lumia file there is the old damaged "edited" copy;
+  covered by host tests (ocr_inverted_test).
 
-## Next (in order)
+## Open / next
+1. New letters on a very soft photo come out a little lighter than the scanned ones (iaff); the calibration
+   reference is tiny there ("ia") — consider using the whole line as reference when the word is under 3 letters.
+2. Arbitrary tilt (5–40°): handled as the nearest quarter turn; real deskew of the frame not done.
+3. Searchable / Read Aloud / AI already read through the same OcrPageCache (now on disk) — verify on the phone.
+
+## (superseded) Next list from the start of the day
 0. Phone (QA APK already installed): flow 1 OCR a scan → Home → reopen → Edit Text: no OCR card; flow 2 scan with OCR →
    Edit PDF: editable; flow 5 Lumia box white-on-blue edit; save → reopen editable. Use `docs/qa_device/tools/qa.py`
    (input only when PDF NOVA has focus).

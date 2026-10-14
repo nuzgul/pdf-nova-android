@@ -14433,3 +14433,4 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - Long request + 3 screenshots (OCR asked again after leaving / after scanning with OCR; edits not appearing; rotated
   text gets horizontal letters; Lumia 610 packaging destroyed): full text `docs/round18/OWNER_REQUEST.md`. Paused at
   the 98 % weekly cap before coding; root causes + plan in `docs/round18/PLAN.md`.
+- "contunie until hit 100%" (stopped at 100 %), then after the reset "keep going and phone is pluged in if u wanna use it".
