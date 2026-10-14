@@ -25,6 +25,19 @@
   (adb install --user 0 -r). Not yet exercised on the phone: the owner was using it (Facebook in front) and the weekly
   usage reached 100 %.
 
+## Done (2026-10-14, commits 112549d, dee3cfc, efc42b7) — step 6 rotation (quarter turns)
+- `OcrLine.turns` from ML Kit corner points (cached, engine r7). A sideways line is read in the page image turned so
+  it reads left to right (`recognizedLines`: style, words, baseline) and keeps view rects (`RecognizedLine.turns`,
+  `framed()`); `patchRecognized` runs in `PdfiumPage.turned(q)` (every view coordinate, PDFium render matrix and drawing
+  in that frame) and turns the pieces back pixel for pixel (`ScanPatch.unturned`, no resampling).
+- Layers: `addInvisibleTextTurned` writes words along their line (Searchable PDF / scanner, Save as new PDF);
+  restore reads each word's direction (`turnsOfText`) and groups per direction, words about as tall only.
+- "Run OCR again" (scanner icon beside the layers button, Edit Text, page with OCR lines): `force` skips kept readings
+  — for sideways pages whose layer an older build wrote across the lines. l10n `ocrEditRerun`.
+- Tests `test/core/ocr_turned_test.dart` (4): read in frame; "opaliaa" / "opalio" sideways = only the changed
+  letters, same x-height and baseline once turned back; sideways searchable page reopened with turns, no engine call.
+- Limit: only quarter turns; a line tilted 5–40° is handled as its nearest quarter turn (residual tilt not corrected).
+
 ## Next (in order)
 0. Phone (QA APK already installed): flow 1 OCR a scan → Home → reopen → Edit Text: no OCR card; flow 2 scan with OCR →
    Edit PDF: editable; flow 5 Lumia box white-on-blue edit; save → reopen editable. Use `docs/qa_device/tools/qa.py`
