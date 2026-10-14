@@ -59,8 +59,11 @@
 - Scanner → import from gallery → export with OCR (French) → Edit PDF: opens "Texte reconnu" at once (flow 2 ✓).
 - "15/12/2026" → "15/12/2027": only the date redrawn, rest of the line kept; BUT the date came out sans while the card
   prints serif (`phone_ooredoo_date_sans_bug.png`): the style read said "Helvetica · Normal · 23 pt" — the stroke-
-  contrast serif test fails on a blurred phone photo of small serif print. Fix in progress: choose serif / sans by
-  visual similarity of the scanned word to both renderings (calibration reference), not by stroke contrast.
+  contrast serif test fails on a blurred phone photo of small serif print. Tried (reverted): choosing serif / sans by
+  normalised correlation of the scanned word with both renderings — on the owner's photocopied form it preferred
+  Helvetica-Bold over Times-Bold for a serif word (weight and blur dominate the score), so it would have broken lines
+  read right today. OPEN: a real face classifier (features: serifs at stem ends, stroke contrast after deblurring, or a
+  small on-device model); until then the inspector's font choice is the manual fix.
 
 ## Open / next
 1. ~~New letters lighter than the scanned ones from a tiny reference~~ fixed 74b1195 (no weight change under 3
