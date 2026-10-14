@@ -56,8 +56,9 @@
   covered by host tests (ocr_inverted_test).
 
 ## Open / next
-1. New letters on a very soft photo come out a little lighter than the scanned ones (iaff); the calibration
-   reference is tiny there ("ia") — consider using the whole line as reference when the word is under 3 letters.
+1. ~~New letters lighter than the scanned ones from a tiny reference~~ fixed 74b1195 (no weight change under 3
+   reference letters); phone re-check with APK 18:0x: the ff now as dark as the scanned ia
+   (`phone_iaff_before_after_weightfix.png`).
 2. Arbitrary tilt (5–40°): handled as the nearest quarter turn; real deskew of the frame not done.
 3. Searchable / Read Aloud / AI already read through the same OcrPageCache (now on disk) — verify on the phone.
 
