@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../core/auth/firebase_setup.dart';
@@ -11,12 +14,15 @@ import '../core/credits/credit_repository.dart';
 import '../core/database/database.dart';
 import '../core/files/document_repository.dart';
 import '../core/files/temporary_file_manager.dart';
+import '../core/ocr/ocr_service.dart' show OcrPageCache;
 import '../core/providers.dart';
 import '../core/settings/app_settings.dart';
 import 'app.dart';
 
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // OCR readings kept across sessions (round 18): a page read once is never read again.
+  OcrPageCache.diskDir = Directory(p.join((await getApplicationSupportDirectory()).path, 'ocr_cache'));
 
   // Independent start-up work runs side by side (PDFium, the database isolate, Firebase), not one after the other.
   final db = PdfNovaDatabase();

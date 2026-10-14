@@ -15,14 +15,16 @@ import '../../core/design_system/design_system.dart';
 import '../../core/files/document_repository.dart';
 import '../../core/fonts/font_library.dart';
 import '../../core/pdf/pdf_fonts.dart' show FontMatch, FontNotice, FontResolution;
+import '../../core/ocr/editable_ocr.dart' show restoreRecognized;
 import '../../core/ocr/ocr_service.dart' show ocrLanguageFromSetting;
 import '../../core/pdf/pdfium_edit.dart' show RecognizedLine, TextFit, TextMeasure, TextOverrides, measureRecognized, measureText;
-import '../../core/providers.dart' show settingsProvider;
+import '../../core/providers.dart' show documentRepositoryProvider, settingsProvider;
 import '../../core/pdf/sf_ops.dart' show flattenPdf;
 import '../../core/utilities/l10n_x.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../image_to_pdf/image_to_pdf_screen.dart';
 import '../page_organizer/page_grid.dart';
+import '../scan_review/scan_export_screen.dart' show ocrServiceProvider;
 import '../tools/document_canvas.dart';
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
@@ -149,15 +151,35 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
       final list = await readTextObjects(path, page, password: password);
       if (!mounted) return;
       // Only visible text (a Searchable PDF's OCR layer leaves the page a scan), twins once, words joined into lines,
-      // each line's paragraph alignment and line distance.
-      setState(
-        () => _existing[page] = [for (final o in editableTextUnits(list, pageWidth: pageWidth)) ExistingText(o.index, o.text, o.viewRect, o.style, members: o.members)],
-      );
+      // each line's paragraph alignment and line distance. A page without any: its earlier OCR, if there is one.
+      final units = editableTextUnits(list, pageWidth: pageWidth);
+      final restored = units.isEmpty ? await _restoredOcr(path, password, page) : null;
+      if (!mounted) return;
+      setState(() => _existing[page] = restored ?? [for (final o in units) ExistingText(o.index, o.text, o.viewRect, o.style, members: o.members)]);
     } catch (e) {
       _existing[page] = const []; // no retry loop; the info bar then offers "Add text"
       if (mounted) showPdfNovaSnack(context, failureMessage(context.l10n, e));
     } finally {
       if (mounted) setState(() => _loadingExisting = false);
+    }
+  }
+
+  /// A page without visible text that was read before (round 18, owner: "OCR once"): its recognised lines come back
+  /// without asking ([restoreRecognized]). Null: never read — the "Make text editable" card stays.
+  Future<List<ExistingText>?> _restoredOcr(String path, String? password, int page) async {
+    try {
+      final r = await restoreRecognized(
+        path,
+        page,
+        service: ref.read(ocrServiceProvider),
+        cache: ref.read(editableOcrCacheProvider),
+        workDir: await ref.read(documentRepositoryProvider).workDir(),
+        fallback: ocrLanguageFromSetting(ref.read(settingsProvider).ocrLanguage),
+        password: password,
+      );
+      return r == null ? null : [for (final ln in r.lines) ExistingText(-(ln.order + 1), ln.text, ln.box, _recognizedStyle(ln), ocr: ln)];
+    } catch (_) {
+      return null; // the card offers OCR as before
     }
   }
 
@@ -1003,7 +1025,17 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
             run: (progress) async {
               progress.indeterminate(l.processingSaving);
               final flatten = widget.mode == EditorMode.annotate && _flatten;
-              var bytes = await applyEdits(doc.path, _history.items, password: password, multiplyMarkers: _multiply, inkAsContent: flatten);
+              // Recognised lines left as they were go into the saved file as its OCR layer (round 18: reopens editable).
+              final edited = {for (final e in _history.items.whereType<TextObjectEdit>()) (e.page, e.index)};
+              final ocrLayer = {
+                for (final MapEntry(key: pg, value: list) in _existing.entries)
+                  if (list.any((t) => t.ocr != null))
+                    pg: [
+                      for (final t in list)
+                        if (t.ocr != null && !edited.contains((pg, t.index))) t.ocr!,
+                    ],
+              };
+              var bytes = await applyEdits(doc.path, _history.items, password: password, multiplyMarkers: _multiply, inkAsContent: flatten, ocrLayer: ocrLayer);
               if (flatten) bytes = await flattenPdf(bytes);
               final base = p.basenameWithoutExtension(doc.displayName);
               return ToolOutput([ToolResultFile(name: '$base ${widget.mode == EditorMode.editor ? 'edited' : 'annotated'}.pdf', sourceType: SourceType.edited, bytes: bytes)]);

@@ -1123,7 +1123,10 @@ class TextEditPreview {
 /// crisp) instead of as semi-transparent ink annotations.
 /// [inkAsContent]: pen and marker strokes become page content instead of ink annotations (Annotate → Flatten on save:
 /// Syncfusion's flattening, which burns in the markups and notes, has no ink annotation type).
-Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? password, bool multiplyMarkers = false, bool inkAsContent = false}) async {
+/// [ocrLayer]: per page, recognised (OCR) lines the user did not change — written as the invisible text layer of a page
+/// that has none yet, one object per word, so the saved PDF reopens searchable and editable without OCR (round 18,
+/// owner: "the new exported PDF should immediately remain editable").
+Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? password, bool multiplyMarkers = false, bool inkAsContent = false, Map<int, List<RecognizedLine>> ocrLayer = const {}}) async {
   // Decode images up front (off the UI isolate); PDFium work then runs synchronously.
   final images = <String, ({Uint8List bgra, int w, int h})>{};
   for (final i in items.whereType<ImageItem>()) {
@@ -1147,7 +1150,7 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
   final (latin, latinBold, arabic) = await _fallbackFonts();
   final objectEdits = [for (final e in items.whereType<TextObjectEdit>()) _objectEditOf(e)];
   final newItems = items.where((i) => i is! TextObjectEdit).toList();
-  final pages = {...newItems.map((i) => i.page), ...objectEdits.map((e) => e.page)};
+  final pages = {...newItems.map((i) => i.page), ...objectEdits.map((e) => e.page), ...ocrLayer.keys};
 
   return pdfiumEdit(path, password: password, (e) {
     e
@@ -1161,6 +1164,15 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
         // 1b. Lines recognised by OCR on a scan: the scan's letters taken out / moved / replaced in its own style.
         for (final o in objectEdits.where((o) => o.page == pageIndex && o.ocr != null)) {
           p.applyRecognized(o.ocr!, text: o.text, delta: o.delta, delete: o.delete, fit: o.fit, overrides: o.ov);
+        }
+        // 1c. The page's other recognised lines as its invisible OCR layer, unless the file already has one.
+        final layer = ocrLayer[pageIndex] ?? const <RecognizedLine>[];
+        if (layer.isNotEmpty && !p.textObjects().any((o) => o.style.renderMode == 3 && !objectEdits.any((e) => e.page == pageIndex && e.ocr != null && e.ocr!.box.contains(p.rectToView(o.bounds).center)))) {
+          for (final l in layer) {
+            for (final w in l.words.isEmpty ? [l] : l.words) {
+              p.addInvisibleText(w.text, p.rectFromView(w.box), arabic: l.rtl);
+            }
+          }
         }
         // 2. New content, in z-order.
         for (final item in newItems.where((i) => i.page == pageIndex)) {

@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
@@ -236,13 +238,21 @@ const ocrEngineVersion = 'mlkit-latin-0.17|tess4-ara+eng-fast|r6';
 /// view points, and how the page was rendered for it.
 typedef CachedOcr = ({OcrPage ocr, double pxToPt, double dpi, bool enhance});
 
-/// Recognition results for this app session, per document content (SHA-1 of the file), page, language and
-/// [ocrEngineVersion]: a page is read once and reused by Searchable PDF, OCR Text, Edit Text (OCR fallback), AI,
-/// Read Aloud and conversions. An edited or replaced file has another hash, so a stale reading is never reused.
+/// Recognition results per document content (SHA-1 of the file), page, language and [ocrEngineVersion]: a page is
+/// read once and reused by Searchable PDF, OCR Text, Edit Text, AI, Read Aloud and conversions. An edited or replaced
+/// file has another hash, so a stale reading is never reused. Kept in memory and, once [diskDir] is set (start-up),
+/// on disk too — one small JSON per page reading — so leaving the editor or restarting the app never asks for the same
+/// OCR again (round 18, owner: "OCR once").
 class OcrPageCache {
-  OcrPageCache({this.maxPages = 400});
-  final int maxPages; // ponytail: session-only LRU; persist to disk when cross-session reuse matters
+  OcrPageCache({this.maxPages = 400, Directory? dir}) : _dir = dir;
+  final int maxPages;
+  final Directory? _dir;
   final _pages = <String, CachedOcr>{}; // insertion-ordered: least recently used first
+
+  /// The app's reading store (app support dir), set by bootstrap; null in tests unless a cache is given its own.
+  static Directory? diskDir;
+  Directory? get _disk => _dir ?? diskDir;
+  int _writes = 0;
   final _hashes = <String, Future<String>>{};
   int hits = 0, misses = 0;
 
@@ -256,6 +266,86 @@ class OcrPageCache {
 
   static String _key(String hash, int page, OcrLanguage lang, bool enhance) => '$hash|$page|${lang.name}|$ocrEngineVersion|${enhance ? 'e' : 'p'}';
 
+  File? _file(String key) {
+    final d = _disk;
+    return d == null ? null : File(p.join(d.path, '${sha1.convert(utf8.encode(key))}.json'));
+  }
+
+  /// The language some reading of [page] was made in (memory, then disk), so a reopened page is restored in it.
+  OcrLanguage? languageOf(String hash, int page) {
+    for (final lang in OcrLanguage.values) {
+      for (final e in [false, true]) {
+        final key = _key(hash, page, lang, e);
+        if (_pages.containsKey(key) || (_file(key)?.existsSync() ?? false)) return lang;
+      }
+    }
+    return null;
+  }
+
+  CachedOcr? _load(String key) {
+    try {
+      final f = _file(key);
+      if (f == null || !f.existsSync()) return null;
+      final j = jsonDecode(f.readAsStringSync()) as Map<String, dynamic>;
+      Rect r(List<dynamic> v) => Rect.fromLTRB((v[0] as num).toDouble(), (v[1] as num).toDouble(), (v[2] as num).toDouble(), (v[3] as num).toDouble());
+      final lines = [
+        for (final l in j['lines'] as List<dynamic>)
+          OcrLine(
+            l['t'] as String,
+            r(l['b'] as List<dynamic>),
+            [for (final w in l['w'] as List<dynamic>) OcrWord(w[0] as String, r((w as List<dynamic>).sublist(1)))],
+            rtl: l['r'] == true,
+            confidence: (l['c'] as num?)?.toDouble(),
+          ),
+      ];
+      final reading = (ocr: OcrPage(lines, engine: j['engine'] as String, language: j['language'] as String), pxToPt: (j['pxToPt'] as num).toDouble(), dpi: (j['dpi'] as num).toDouble(), enhance: j['enhance'] == true);
+      _pages[key] = reading;
+      return reading;
+    } catch (_) {
+      return null; // a damaged entry is a miss
+    }
+  }
+
+  Future<void> _save(String key, CachedOcr c) async {
+    final f = _file(key);
+    if (f == null) return;
+    try {
+      List<double> r(Rect b) => [b.left, b.top, b.right, b.bottom];
+      await f.parent.create(recursive: true);
+      await f.writeAsString(
+        jsonEncode({
+          'engine': c.ocr.engine,
+          'language': c.ocr.language,
+          'pxToPt': c.pxToPt,
+          'dpi': c.dpi,
+          'enhance': c.enhance,
+          'lines': [
+            for (final l in c.ocr.lines)
+              {
+                't': l.text,
+                'b': r(l.box),
+                'r': l.rtl,
+                'c': l.confidence,
+                'w': [for (final w in l.words) [w.text, ...r(w.box)]],
+              },
+          ],
+        }),
+      );
+      // ponytail: bounded by count (a reading is a few KB); oldest third dropped past 3000 files.
+      if (++_writes % 50 == 0) {
+        final all = f.parent.listSync().whereType<File>().toList();
+        if (all.length > 3000) {
+          all.sort((a, b) => a.statSync().modified.compareTo(b.statSync().modified));
+          for (final old in all.take(1000)) {
+            old.deleteSync();
+          }
+        }
+      }
+    } catch (_) {
+      // Storage full or gone: the reading stays in memory for this session.
+    }
+  }
+
   /// A reading of [page] made at [dpi] or more; [enhance] null = with or without the contrast clean-up.
   CachedOcr? get(String hash, int page, OcrLanguage lang, {required double dpi, bool? enhance}) {
     for (final e in [
@@ -263,8 +353,9 @@ class OcrPageCache {
       if (enhance == null) ...[false, true],
     ]) {
       final key = _key(hash, page, lang, e);
-      final hit = _pages.remove(key);
+      final hit = _pages.remove(key) ?? _load(key);
       if (hit == null) continue;
+      _pages.remove(key);
       _pages[key] = hit; // most recently used last
       if (hit.dpi >= dpi) {
         hits++;
@@ -276,7 +367,9 @@ class OcrPageCache {
   }
 
   void put(String hash, int page, OcrLanguage lang, CachedOcr reading) {
-    _pages[_key(hash, page, lang, reading.enhance)] = reading;
+    final key = _key(hash, page, lang, reading.enhance);
+    _pages[key] = reading;
+    unawaited(_save(key, reading));
     while (_pages.length > maxPages) {
       _pages.remove(_pages.keys.first);
     }

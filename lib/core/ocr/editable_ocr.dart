@@ -125,6 +125,71 @@ Future<Map<int, RecognizedPage>> recognizeForEdit(
   }
 }
 
+/// A page read before, restored without recognition (round 18, owner: "OCR once"): from an earlier reading of this
+/// same file ([OcrPageCache] keeps them on disk, by content hash, in whatever language it was read), else from the
+/// invisible OCR layer the scanner, a Searchable PDF or a saved Edit Text wrote into the file ([ocrFromTextLayer],
+/// filed under [fallback]). Only the style is read again, from the page's pixels ([recognizeForEdit] finds the reading
+/// in the cache and does not call the engine). Null when the page was never read.
+Future<RecognizedPage?> restoreRecognized(
+  String path,
+  int page, {
+  required OcrService service,
+  required EditableOcrCache cache,
+  required Directory workDir,
+  required OcrLanguage fallback,
+  String? password,
+}) async {
+  final hash = await service.cache.docHash(path);
+  var lang = service.cache.languageOf(hash, page);
+  if (lang == null) {
+    final words = await pdfiumRead(
+      path,
+      password: password,
+      (e) => e.withPage(page, (p) => [
+        for (final o in p.textObjects())
+          if (o.style.renderMode == 3) (text: o.text, box: p.rectToView(o.bounds)),
+      ]),
+    );
+    final layer = ocrFromTextLayer(words);
+    if (layer == null) return null;
+    lang = fallback;
+    // Exact positions from the file: good at any rendering resolution.
+    service.cache.put(hash, page, lang, (ocr: layer, pxToPt: 1, dpi: 1e6, enhance: false));
+  }
+  final r = (await recognizeForEdit(path, [page], service: service, language: lang, workDir: workDir, cache: cache, password: password))[page];
+  return r == null || r.lines.isEmpty ? null : r;
+}
+
+/// The OCR a file already carries (round 18, owner: "OCR once"): the invisible text layer a Searchable PDF, the scanner
+/// or a saved Edit Text writes (one object per word; view points) grouped back into lines — words whose heights overlap
+/// by half and that follow at most two heights apart — as a reading of the page in points (`pxToPt` 1). Null when the
+/// page has none.
+OcrPage? ocrFromTextLayer(List<({String text, Rect box})> words, {String language = 'auto'}) {
+  final ws = [
+    for (final w in words)
+      if (w.text.trim().isNotEmpty && w.box.height > 0 && w.box.width > 0) w,
+  ]..sort((a, b) => a.box.top.compareTo(b.box.top));
+  if (ws.isEmpty) return null;
+  final lines = <List<({String text, Rect box})>>[];
+  for (final w in ws) {
+    final line = lines.where((l) {
+      final u = l.map((x) => x.box).reduce((a, b) => a.expandToInclude(b));
+      final overlap = math.min(u.bottom, w.box.bottom) - math.max(u.top, w.box.top);
+      final gap = math.max(w.box.left - u.right, u.left - w.box.right);
+      return overlap >= .5 * math.min(u.height, w.box.height) && gap <= 2 * math.max(u.height, w.box.height);
+    }).firstOrNull;
+    line == null ? lines.add([w]) : line.add(w);
+  }
+  final out = <OcrLine>[];
+  for (final l in lines) {
+    final rtl = l.any((w) => isArabicText(w.text));
+    l.sort((a, b) => rtl ? b.box.right.compareTo(a.box.right) : a.box.left.compareTo(b.box.left));
+    out.add(OcrLine(l.map((w) => w.text.trim()).join(' '), l.map((w) => w.box).reduce((a, b) => a.expandToInclude(b)), [for (final w in l) OcrWord(w.text.trim(), w.box)], rtl: rtl));
+  }
+  out.sort((a, b) => (a.box.top - b.box.top).abs() < math.min(a.box.height, b.box.height) * .5 ? a.box.left.compareTo(b.box.left) : a.box.top.compareTo(b.box.top));
+  return OcrPage(out, engine: 'pdf-text-layer', language: language);
+}
+
 // x-height and cap height of the faces lines are written in (Adobe AFM / Noto metrics, per em).
 const _xHeight = {(false, false): .523, (false, true): .532, (true, false): .450, (true, true): .461};
 const _capHeight = {(false, false): .718, (false, true): .718, (true, false): .662, (true, true): .676};
