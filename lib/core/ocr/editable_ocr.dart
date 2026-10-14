@@ -217,26 +217,53 @@ const arabicBoxPerEm = 1.0;
 /// - words (round 17): each of the engine's words gets the same reading from its own pixels, so an edit can redraw only
 ///   the words it changes, each in its own look (a line can mix sizes and faces).
 /// - italic (round 17): the slant at which the strokes stand most upright ([_inkStats]).
+/// - sideways lines (round 18, [OcrLine.turns]): read in the page image turned so they read left to right; their rects
+///   come back as view rects, their baseline and size stay the line's own ([RecognizedLine.turns]).
 List<RecognizedLine> recognizedLines(OcrPage ocr, double pxToPt, Uint8List bgra, int w, int h) {
   final pageW = w * pxToPt;
   final out = <RecognizedLine>[];
+  final turnedImages = <int, Uint8List>{};
   for (final line in ocr.lines) {
     final text = line.text.trim();
     if (text.isEmpty || line.box.width < 2 || line.box.height < 2) continue;
     final rtl = line.rtl || isArabicText(text);
+    final q = rtl ? 0 : line.turns % 4;
+    // The frame the line reads left to right in: the image turned q quarter turns (px rects turned with it).
+    final img = q == 0 ? bgra : (turnedImages[q] ??= turnPixels(bgra, w, h, q));
+    final fw = q.isOdd ? h : w, fh = q.isOdd ? w : h;
+    Rect f(Rect r) => turnRect(q, r, w.toDouble(), h.toDouble());
     final others = [
       for (final o in ocr.lines)
-        if (!identical(o, line) && o.box.overlaps(line.box)) o.box,
+        if (!identical(o, line) && o.box.overlaps(line.box)) f(o.box),
     ];
     final words = [
       if (!rtl)
         for (final wd in line.words)
-          if (wd.text.trim().isNotEmpty && wd.box.width >= 2 && wd.box.height >= 2) _styled(wd.text.trim(), wd.box, pxToPt, bgra, w, h, rtl: false, others: others, order: 0),
+          if (wd.text.trim().isNotEmpty && wd.box.width >= 2 && wd.box.height >= 2) _styled(wd.text.trim(), f(wd.box), pxToPt, img, fw, fh, rtl: false, others: others, order: 0),
     ];
-    out.add(_styled(text, line.box, pxToPt, bgra, w, h, rtl: rtl, others: others, order: out.length, words: words));
+    final l = _styled(text, f(line.box), pxToPt, img, fw, fh, rtl: rtl, others: others, order: out.length, words: words);
+    out.add(q == 0 ? l : _unturned(l, q, pageW, h * pxToPt));
   }
   return _aligned(out, pageW);
 }
+
+/// [l], read in a frame turned [q] quarter turns from a view [vw] × [vh] (points), with view rects again.
+RecognizedLine _unturned(RecognizedLine l, int q, double vw, double vh) => RecognizedLine(
+  text: l.text,
+  box: unturnRect(q, l.box, vw, vh),
+  baseline: l.baseline,
+  size: l.size,
+  argb: l.argb,
+  paper: l.paper,
+  bold: l.bold,
+  serif: l.serif,
+  italic: l.italic,
+  inverted: l.inverted,
+  rtl: l.rtl,
+  order: l.order,
+  words: [for (final w in l.words) _unturned(w, q, vw, vh)],
+  turns: q,
+);
 
 /// One line (or word) [text] in [px] (image pixels) read as described at [recognizedLines].
 RecognizedLine _styled(String text, Rect px, double pxToPt, Uint8List bgra, int w, int h, {required bool rtl, required List<Rect> others, required int order, List<RecognizedLine> words = const []}) {
@@ -285,7 +312,7 @@ List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
   final paras = <List<RecognizedLine>>[];
   for (final l in lines) {
     final prev = paras.isEmpty ? null : paras.last.last;
-    final same = prev != null && prev.rtl == l.rtl && continuesParagraph(prev.box, prev.size, l.box, l.size);
+    final same = prev != null && prev.rtl == l.rtl && prev.turns == 0 && l.turns == 0 && continuesParagraph(prev.box, prev.size, l.box, l.size);
     same ? paras.last.add(l) : paras.add([l]);
   }
   LineAlign alignOf(List<RecognizedLine> para) => paragraphAlign([for (final l in para) l.box], para.first.size, pageW, rtl: para.first.rtl);
@@ -300,7 +327,7 @@ List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
   return [
     for (final para in paras)
       for (final l in para)
-        l.placed(alignOf(para), near(l)),
+        l.placed(l.turns == 0 ? alignOf(para) : LineAlign.left, near(l)),
   ];
 }
 

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math' show Point;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
@@ -18,17 +19,29 @@ class OcrWord {
 }
 
 class OcrLine {
-  const OcrLine(this.text, this.box, this.words, {this.rtl = false, this.confidence});
+  const OcrLine(this.text, this.box, this.words, {this.rtl = false, this.confidence, this.turns = 0});
   final String text;
   final Rect box;
   final List<OcrWord> words;
   final bool rtl;
   final double? confidence; // 0..1 when the engine reports it (ML Kit)
 
+  /// Quarter turns the image must be turned counter-clockwise for the line to read left to right (round 18: packaging
+  /// photographed sideways): 1 = it reads downwards, 3 = upwards, 2 = upside down. [box] / word boxes stay the image's.
+  final int turns;
+
   OcrLine scaled(double k) {
     Rect s(Rect r) => Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
-    return k == 1 ? this : OcrLine(text, s(box), [for (final w in words) OcrWord(w.text, s(w.box))], rtl: rtl, confidence: confidence);
+    return k == 1 ? this : OcrLine(text, s(box), [for (final w in words) OcrWord(w.text, s(w.box))], rtl: rtl, confidence: confidence, turns: turns);
   }
+}
+
+/// [OcrLine.turns] from an engine's corner points (its text's top-left, top-right, …): which way the line reads.
+int turnsOf(List<Point<int>> corners) {
+  if (corners.length < 2) return 0;
+  final dx = corners[1].x - corners[0].x, dy = corners[1].y - corners[0].y;
+  if (dx.abs() >= dy.abs()) return dx >= 0 ? 0 : 2;
+  return dy > 0 ? 1 : 3;
 }
 
 class OcrPage {
@@ -77,7 +90,7 @@ class MlKitLatinEngine implements OcrEngine {
       final result = await r.processImage(InputImage.fromFilePath(imagePath));
       final lines = <OcrLine>[
         for (final b in result.blocks)
-          for (final l in b.lines) OcrLine(l.text, l.boundingBox, [for (final e in l.elements) OcrWord(e.text, e.boundingBox)], confidence: l.confidence),
+          for (final l in b.lines) OcrLine(l.text, l.boundingBox, [for (final e in l.elements) OcrWord(e.text, e.boundingBox)], confidence: l.confidence, turns: turnsOf(l.cornerPoints)),
       ];
       final langs = {for (final b in result.blocks) ...b.recognizedLanguages};
       return OcrPage(
@@ -232,7 +245,7 @@ OcrPage mergeAuto(OcrPage latin, OcrPage arabic) {
 OcrLanguage ocrLanguageFromSetting(String code) => OcrLanguage.values.where((e) => e.name == code).firstOrNull ?? OcrLanguage.auto;
 
 /// Bump when an engine, its model or the page pre-processing changes: readings of an older engine are not reused.
-const ocrEngineVersion = 'mlkit-latin-0.17|tess4-ara+eng-fast|r6';
+const ocrEngineVersion = 'mlkit-latin-0.17|tess4-ara+eng-fast|r7'; // r7: lines keep their turns (round 18)
 
 /// A cached reading of one PDF page: [ocr] in the pixels of the image that was read, [pxToPt] from those pixels to
 /// view points, and how the page was rendered for it.
@@ -296,6 +309,7 @@ class OcrPageCache {
             [for (final w in l['w'] as List<dynamic>) OcrWord(w[0] as String, r((w as List<dynamic>).sublist(1)))],
             rtl: l['r'] == true,
             confidence: (l['c'] as num?)?.toDouble(),
+            turns: (l['q'] as num?)?.toInt() ?? 0,
           ),
       ];
       final reading = (ocr: OcrPage(lines, engine: j['engine'] as String, language: j['language'] as String), pxToPt: (j['pxToPt'] as num).toDouble(), dpi: (j['dpi'] as num).toDouble(), enhance: j['enhance'] == true);
@@ -326,6 +340,7 @@ class OcrPageCache {
                 'b': r(l.box),
                 'r': l.rtl,
                 'c': l.confidence,
+                'q': l.turns,
                 'w': [for (final w in l.words) [w.text, ...r(w.box)]],
               },
           ],

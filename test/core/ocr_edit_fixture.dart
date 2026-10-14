@@ -125,9 +125,10 @@ Future<Uint8List> imageOnlyPdf(Uint8List pdf, {double dpi = 200, int paper = 0xF
 /// widest gaps (round 17: an edit redraws only the words it changes, so even splits would cut letters); boxes split
 /// evenly only when the ink doesn't show the words. Counts its calls.
 class FakeOcrEngine implements OcrEngine {
-  FakeOcrEngine(this.lines, {this.dpi = 150, this.language = 'en', this.delay = Duration.zero, this.words = const {}});
+  FakeOcrEngine(this.lines, {this.dpi = 150, this.language = 'en', this.delay = Duration.zero, this.words = const {}, this.turns = const {}});
   final List<({String text, Rect box})> lines;
   final Map<String, List<Rect>> words;
+  final Map<String, int> turns; // lines printed sideways (OcrLine.turns)
   final double dpi;
   final String language;
   Duration delay;
@@ -198,6 +199,7 @@ class FakeOcrEngine implements OcrEngine {
               [for (final (i, t) in words.indexed) OcrWord(t, px(boxes[i]))],
               rtl: isArabicText(l.text),
               confidence: .95,
+              turns: turns[l.text] ?? 0,
             );
           }(),
       ],

@@ -214,6 +214,7 @@ class RecognizedLine {
     this.order = 0,
     this.neighbours = const [],
     this.words = const [],
+    this.turns = 0,
   });
   final String text;
   final Rect box;
@@ -224,6 +225,11 @@ class RecognizedLine {
   /// Light letters on a darker ground (round 18: the owner's white "Lumia 610" on blue packaging): [argb] is the light
   /// ink, [paper] the dark ground; the patch is worked out on inverted pixels.
   final bool inverted;
+
+  /// A line printed sideways or upside down (round 18): quarter turns the view must turn counter-clockwise for it to
+  /// read left to right. [box], [words] and [neighbours] stay view rects; [baseline] and [size] are the line's own, in
+  /// that turned frame ([framed]).
+  final int turns;
   final LineAlign align;
   final int order;
   final List<Rect> neighbours;
@@ -237,7 +243,7 @@ class RecognizedLine {
       : RecognizedLine(
           text: text,
           box: box.shift(d),
-          baseline: baseline + d.dy,
+          baseline: baseline + turnVector(turns, d).dy, // a frame coordinate: the view move turned
           size: size,
           argb: argb,
           paper: paper,
@@ -250,6 +256,7 @@ class RecognizedLine {
           order: order,
           neighbours: neighbours,
           words: [for (final w in words) w.shifted(d)],
+          turns: turns,
         );
 
   /// This line as seen on inverted pixels (each channel 255 - c): its ink and paper swapped into dark-on-light.
@@ -270,12 +277,34 @@ class RecognizedLine {
       order: order,
       neighbours: neighbours,
       words: [for (final w in words) w.negative],
+      turns: turns,
     );
   }
 
+  /// This line in its own frame (the view [vw] × [vh] turned [turns] quarter turns, where it reads left to right): its
+  /// rects turned there, nothing turned any more.
+  RecognizedLine framed(double vw, double vh) => turns % 4 == 0
+      ? this
+      : RecognizedLine(
+          text: text,
+          box: turnRect(turns, box, vw, vh),
+          baseline: baseline,
+          size: size,
+          argb: argb,
+          paper: paper,
+          bold: bold,
+          serif: serif,
+          italic: italic,
+          inverted: inverted,
+          rtl: rtl,
+          order: order,
+          neighbours: [for (final n in neighbours) turnRect(turns, n, vw, vh)],
+          words: [for (final w in words) w.framed(vw, vh)],
+        );
+
   /// This line with its paragraph [align]ment and [neighbours] (the last pass of recognition).
   RecognizedLine placed(LineAlign align, List<Rect> neighbours) =>
-      RecognizedLine(text: text, box: box, baseline: baseline, size: size, argb: argb, paper: paper, bold: bold, serif: serif, italic: italic, inverted: inverted, rtl: rtl, align: align, order: order, neighbours: neighbours, words: words);
+      RecognizedLine(text: text, box: box, baseline: baseline, size: size, argb: argb, paper: paper, bold: bold, serif: serif, italic: italic, inverted: inverted, rtl: rtl, align: align, order: order, neighbours: neighbours, words: words, turns: turns);
 }
 
 /// What an edit of a recognised line changes, in whole words (round 17: "Aciclovir opalia" → "Aciclovir opaliaa"
@@ -345,6 +374,63 @@ class RecognizedLine {
   return span(from, to, math.min(a, starts[from]), math.max(b, ends[to - 1]));
 }
 
+/// A view [vw] × [vh] turned [q] quarter turns counter-clockwise (round 18, sideways text: [PdfiumPage.turned]): where
+/// a view point lands in that frame, and back.
+Offset turnPoint(int q, Offset p, double vw, double vh) => switch (q % 4) {
+  1 => Offset(p.dy, vw - p.dx),
+  2 => Offset(vw - p.dx, vh - p.dy),
+  3 => Offset(vh - p.dy, p.dx),
+  _ => p,
+};
+Offset unturnPoint(int q, Offset f, double vw, double vh) => switch (q % 4) {
+  1 => Offset(vw - f.dy, f.dx),
+  2 => Offset(vw - f.dx, vh - f.dy),
+  3 => Offset(f.dy, vh - f.dx),
+  _ => f,
+};
+Rect turnRect(int q, Rect r, double vw, double vh) => Rect.fromPoints(turnPoint(q, r.topLeft, vw, vh), turnPoint(q, r.bottomRight, vw, vh));
+Rect unturnRect(int q, Rect r, double vw, double vh) => Rect.fromPoints(unturnPoint(q, r.topLeft, vw, vh), unturnPoint(q, r.bottomRight, vw, vh));
+Offset turnVector(int q, Offset d) => turnPoint(q, d, 0, 0);
+Offset unturnVector(int q, Offset d) => unturnPoint(q, d, 0, 0);
+
+/// BGRA pixels of a view [vw] × [vh] as the frame turned [q] quarter turns counter-clockwise shows them ([turnPoint]),
+/// and back ([unturnPixels], from the frame's [fw] × [fh]): quarter turns move whole pixels, nothing is resampled.
+Uint8List turnPixels(Uint8List src, int vw, int vh, int q) {
+  q %= 4;
+  if (q == 0) return src;
+  final fw = q.isOdd ? vh : vw, fh = q.isOdd ? vw : vh;
+  final out = Uint8List(src.length);
+  for (var fy = 0; fy < fh; fy++) {
+    for (var fx = 0; fx < fw; fx++) {
+      final (vx, vy) = switch (q) {
+        1 => (vw - 1 - fy, fx),
+        2 => (vw - 1 - fx, vh - 1 - fy),
+        _ => (fy, vh - 1 - fx),
+      };
+      out.setRange((fy * fw + fx) * 4, (fy * fw + fx) * 4 + 4, src, (vy * vw + vx) * 4);
+    }
+  }
+  return out;
+}
+
+Uint8List unturnPixels(Uint8List src, int fw, int fh, int q) {
+  q %= 4;
+  if (q == 0) return src;
+  final vw = q.isOdd ? fh : fw, vh = q.isOdd ? fw : fh;
+  final out = Uint8List(src.length);
+  for (var vy = 0; vy < vh; vy++) {
+    for (var vx = 0; vx < vw; vx++) {
+      final (fx, fy) = switch (q) {
+        1 => (vy, vw - 1 - vx),
+        2 => (vw - 1 - vx, vh - 1 - vy),
+        _ => (vh - 1 - vy, vx),
+      };
+      out.setRange((vy * vw + vx) * 4, (vy * vw + vx) * 4 + 4, src, (fy * fw + fx) * 4);
+    }
+  }
+  return out;
+}
+
 /// The pieces of an edit of a recognised line on a scan ([PdfiumPage.patchRecognized]), on the scan's own pixel grid:
 /// [region] (view points) and its [w] × [h] pixels as [paper] — the scan with the line's letters taken out — and the
 /// [letters] to draw over it ([glyphLayer]: the scanned letters for a move, the new words in the scan's style for an
@@ -364,6 +450,27 @@ class ScanPatch {
   final String words;
   final FontResolution resolution;
   final int lines;
+
+  /// This patch, made in a frame turned [q] quarter turns from a view [vw] × [vh], as the view shows it.
+  ScanPatch unturned(int q, double vw, double vh) {
+    if (q % 4 == 0) return this;
+    final px = unturnVector(q, Offset(dx.toDouble(), dy.toDouble()));
+    return ScanPatch(
+      region: unturnRect(q, region, vw, vh),
+      w: q.isOdd ? h : w,
+      h: q.isOdd ? w : h,
+      paper: unturnPixels(paper, w, h, q),
+      letters: unturnPixels(letters, w, h, q),
+      still: still == null ? null : unturnPixels(still!, w, h, q),
+      delta: unturnVector(q, delta),
+      dx: px.dx.round(),
+      dy: px.dy.round(),
+      target: unturnRect(q, target, vw, vh),
+      words: words,
+      resolution: resolution,
+      lines: lines,
+    );
+  }
 
   /// What Save writes over the scan: the [paper] with the [letters] at their new place.
   Uint8List composed() {
@@ -423,12 +530,20 @@ bool jpegHasExif(Uint8List data) {
 
 /// Page-space geometry: PDF user space, origin bottom-left, points, *unrotated* page.
 class PdfiumPage {
-  PdfiumPage._(this._e, this.handle, this.width, this.height, this.rotation, this.origin);
+  PdfiumPage._(this._e, this.handle, this.width, this.height, this.rotation, this.origin, [int? pdfRotation]) : pdfRotation = pdfRotation ?? rotation;
   final PdfiumEditor _e;
   final pd.FPDF_PAGE handle;
   final double width; // unrotated
   final double height;
-  final int rotation; // 0..3 quarter turns clockwise (/Rotate)
+  final int rotation; // 0..3 quarter turns clockwise (/Rotate), as this view shows the page
+
+  /// The page's own /Rotate: how PDFium displays it. Differs from [rotation] in a [turned] view.
+  final int pdfRotation;
+
+  /// This page seen turned [q] quarter turns counter-clockwise from its display (round 18: a line printed sideways
+  /// reads left to right there): every view coordinate, rendering and drawing of this object is in that frame, so the
+  /// whole patch pipeline runs on sideways text unchanged — exactly, a quarter turn moves no pixel off the grid.
+  PdfiumPage turned(int q) => q % 4 == 0 ? this : PdfiumPage._(_e, handle, width, height, (rotation - q) % 4, origin, pdfRotation);
   /// Lower-left corner of the visible box (CropBox, else MediaBox) in user space. Many scanned/cropped PDFs
   /// don't start at (0,0); view coordinates are relative to this corner.
   final Offset origin;
@@ -472,18 +587,38 @@ class PdfiumPage {
     final lib = _e._lib;
     final sy = scaleY ?? scale;
     final w = math.max(1, (view.width * scale - 1e-3).ceil()), h = math.max(1, (view.height * sy - 1e-3).ceil());
+    // A [turned] view: PDFium draws the page as displayed, this frame is that turned q quarter turns counter-clockwise
+    // (frame x = fa·x + fc·y + fe, frame y = fb·x + fd·y + ff of the displayed point).
+    final q = (pdfRotation - rotation) % 4;
+    final dw = pdfRotation.isOdd ? height : width, dh = pdfRotation.isOdd ? width : height;
+    final (fa, fb, fc, fd, fe, ff) = switch (q) {
+      1 => (0.0, -1.0, 1.0, 0.0, 0.0, dw),
+      2 => (-1.0, 0.0, 0.0, -1.0, dw, dh),
+      3 => (0.0, 1.0, -1.0, 0.0, dh, 0.0),
+      _ => (1.0, 0.0, 0.0, 1.0, 0.0, 0.0),
+    };
     final bmp = lib.FPDFBitmap_Create(w, h, 1);
     try {
       lib.FPDFBitmap_FillRect(bmp, 0, 0, w, h, 0xFFFFFFFF);
       // 0x01 = FPDF_ANNOT: annotations drawn, as in the page view.
       final m = _e._arenaAlloc<pd.FS_MATRIX>(1);
-      m.ref
-        ..a = exact ? scale : (width * scale).round() / width
-        ..b = 0
-        ..c = 0
-        ..d = exact ? sy : (height * sy).round() / height
-        ..e = exact ? -view.left * scale : -(view.left * scale).roundToDouble()
-        ..f = exact ? -view.top * sy : -(view.top * sy).roundToDouble();
+      if (q != 0) {
+        m.ref
+          ..a = scale * fa
+          ..b = sy * fb
+          ..c = scale * fc
+          ..d = sy * fd
+          ..e = scale * (fe - view.left)
+          ..f = sy * (ff - view.top);
+      } else {
+        m.ref
+          ..a = exact ? scale : (width * scale).round() / width
+          ..b = 0
+          ..c = 0
+          ..d = exact ? sy : (height * sy).round() / height
+          ..e = exact ? -view.left * scale : -(view.left * scale).roundToDouble()
+          ..f = exact ? -view.top * sy : -(view.top * sy).roundToDouble();
+      }
       final clip = _e._arenaAlloc<pd.FS_RECTF>(1);
       clip.ref
         ..left = 0
@@ -1423,7 +1558,13 @@ class PdfiumPage {
     final ex = .02 * s.region.width / s.w, ey = .02 * s.region.height / s.h;
     addViewImage(s.composed(), s.w, s.h, Rect.fromLTRB(s.region.left + ex, s.region.top + ey, s.region.right - ex, s.region.bottom - ey));
     if (delete) return TextEdit.failed;
-    addInvisibleText(s.words, rectFromView(s.target), arabic: line.rtl);
+    if (line.turns % 4 != 0) {
+      // The search layer reads along the line, sideways too.
+      final q = line.turns % 4, t = turned(q);
+      t.addInvisibleText(s.words, t.rectFromView(turnRect(q, s.target, rotation.isOdd ? height : width, rotation.isOdd ? width : height)), arabic: line.rtl);
+    } else {
+      addInvisibleText(s.words, rectFromView(s.target), arabic: line.rtl);
+    }
     return TextEdit(true, s.resolution, rectFromView(s.target), lines: s.lines);
   }
 
@@ -1438,6 +1579,11 @@ class PdfiumPage {
   /// scan's width per em; anchored as the line was aligned) in the sampled ink, blurred to the scan's softness. Works
   /// on rotated pages too (everything is in view points). Null when no face writes the words.
   ScanPatch? patchRecognized(RecognizedLine line, {String? text, Offset delta = Offset.zero, bool delete = false, TextFit fit = TextFit.fit, TextOverrides? overrides}) {
+    // A line printed sideways (round 18): worked out in the frame where it reads left to right, then turned back.
+    if (line.turns % 4 != 0) {
+      final q = line.turns % 4, vw = rotation.isOdd ? height : width, vh = rotation.isOdd ? width : height;
+      return turned(q).patchRecognized(line.framed(vw, vh), text: text, delta: turnVector(q, delta), delete: delete, fit: fit, overrides: overrides)?.unturned(q, vw, vh);
+    }
     final ov = overrides ?? const TextOverrides();
     // Light letters on a dark ground (round 18): worked out on inverted pixels, where they are dark ink on light paper,
     // and turned back at the end — a white "Lumia 610" on blue keeps its blue and gets white letters.
