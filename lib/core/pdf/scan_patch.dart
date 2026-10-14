@@ -405,6 +405,16 @@ void overLayer(Uint8List dst, int w, Uint8List src, {int dx = 0}) {
   }
 }
 
+/// [bgra]'s colours inverted in place (255 - c per channel, alpha kept): light letters on a dark ground become dark
+/// ink on light paper for the patch's work, and back (round 18).
+void negate(Uint8List bgra) {
+  for (var i = 0; i < bgra.length; i += 4) {
+    bgra[i] = 255 - bgra[i];
+    bgra[i + 1] = 255 - bgra[i + 1];
+    bgra[i + 2] = 255 - bgra[i + 2];
+  }
+}
+
 /// Draws [layer] (a [glyphLayer], [w] × [h]) onto [dst] shifted by ([dx], [dy]) pixels.
 void blendLayer(Uint8List dst, int w, int h, Uint8List layer, {int dx = 0, int dy = 0}) {
   for (var y = 0; y < h; y++) {

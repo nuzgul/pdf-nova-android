@@ -156,9 +156,12 @@ class FakeOcrEngine implements OcrEngine {
         for (var y = y0; y < y1; y++)
           for (var x = x0; x < x1; x++) lumAt(x, y),
       ]..sort();
-      final thr = (all[(all.length * .03).floor()] + all[(all.length * .8).floor()]) / 2;
+      // Light letters on a dark ground (most of the band dark): ink is what is lighter.
+      final lo = all[(all.length * .03).floor()], hi = all[(all.length * .97).floor()];
+      final inverted = all[all.length ~/ 2] < (lo + hi) / 2;
+      final thr = inverted ? (all[(all.length * .2).floor()] + hi) / 2 : (lo + all[(all.length * .8).floor()]) / 2;
       final ink = [
-        for (var x = x0; x < x1; x++) [for (var y = y0; y < y1; y++) lumAt(x, y)].any((v) => v < thr),
+        for (var x = x0; x < x1; x++) [for (var y = y0; y < y1; y++) lumAt(x, y)].any((v) => inverted ? v > thr : v < thr),
       ];
       final runs = <(int, int)>[];
       for (var x = 0; x < ink.length; x++) {

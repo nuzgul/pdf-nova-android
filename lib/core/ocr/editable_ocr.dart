@@ -271,6 +271,7 @@ RecognizedLine _styled(String text, Rect px, double pxToPt, Uint8List bgra, int 
     bold: bold,
     serif: serif,
     italic: !rtl && (s?.italic ?? false),
+    inverted: s?.inverted ?? false,
     rtl: rtl,
     align: rtl ? LineAlign.right : LineAlign.left,
     order: order,
@@ -311,19 +312,11 @@ List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
 /// the letters above or below (round 16: the owner's "AMEN BANK" box held the bottom of the title and the top of the
 /// agency, and read as 43 pt regular): ink inside another box that is connected to that box's ink outside this one is
 /// the other line's and counts as paper here. Null when the box holds no contrast.
-({int paper, int ink, double band, double baseline, double stem, double hStroke, bool italic})? _inkStats(Uint8List bgra, int w, int h, Rect r, {bool caps = false, List<Rect> others = const []}) {
+({int paper, int ink, double band, double baseline, double stem, double hStroke, bool italic, bool inverted})? _inkStats(Uint8List bgra, int w, int h, Rect r, {bool caps = false, List<Rect> others = const []}) {
   final l = r.left.floor().clamp(0, w - 1), t = r.top.floor().clamp(0, h - 1);
   final rr = r.right.ceil().clamp(l + 1, w), b = r.bottom.ceil().clamp(t + 1, h);
-  int lum(int o) => (bgra[o + 2] * 299 + bgra[o + 1] * 587 + bgra[o] * 114) ~/ 1000;
+  int raw(int o) => (bgra[o + 2] * 299 + bgra[o + 1] * 587 + bgra[o] * 114) ~/ 1000;
   final bw = rr - l, bh = b - t;
-  final lums = Uint8List(bw * bh);
-  for (var y = 0; y < bh; y++) {
-    for (var x = 0; x < bw; x++) {
-      lums[y * bw + x] = lum(((t + y) * w + l + x) * 4);
-    }
-  }
-  final sorted = Uint8List.fromList(lums)..sort();
-  // Paper: the brightest half of a ring around the box (a neighbour's ink stays in the darker half).
   final m = 2, ring = math.max(3, (bh * .3).round());
   final ringPx = <int>[];
   for (var y = math.max(0, t - m - ring); y < math.min(h, b + m + ring); y++) {
@@ -332,6 +325,27 @@ List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
       ringPx.add((y * w + x) * 4);
     }
   }
+  // Polarity (round 18, the owner's Lumia 610 box: white letters on blue): when the letters stand out lighter than the
+  // ground around them, everything below reads inverted luminance — dark ink on light paper again.
+  final inverted = () {
+    if (ringPx.isEmpty) return false;
+    final ground = ([for (final o in ringPx) raw(o)]..sort())[ringPx.length ~/ 2];
+    final inBox = [
+      for (var y = t; y < b; y++)
+        for (var x = l; x < rr; x++) raw((y * w + x) * 4),
+    ]..sort();
+    final lo = inBox[(inBox.length * .05).floor()], hi = inBox[math.min(inBox.length - 1, (inBox.length * .95).floor())];
+    return hi - ground >= 40 && hi - ground > (ground - lo) * 1.2;
+  }();
+  int lum(int o) => inverted ? 255 - raw(o) : raw(o);
+  final lums = Uint8List(bw * bh);
+  for (var y = 0; y < bh; y++) {
+    for (var x = 0; x < bw; x++) {
+      lums[y * bw + x] = lum(((t + y) * w + l + x) * 4);
+    }
+  }
+  final sorted = Uint8List.fromList(lums)..sort();
+  // Paper: the brightest half of a ring around the box (a neighbour's ink stays in the darker half).
   final paperPx = ringPx.isEmpty
       ? [
           for (var y = t; y < b; y++)
@@ -340,7 +354,7 @@ List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
       : ringPx;
   paperPx.sort((a, c) => lum(c).compareTo(lum(a)));
   final paper = _median(bgra, paperPx.sublist(0, math.max(1, paperPx.length ~/ 2)));
-  final paperL = _lum(paper);
+  final paperL = inverted ? 255 - _lum(paper) : _lum(paper);
   final inkL = sorted[(sorted.length * .05).floor()];
   final contrast = paperL - inkL;
   if (contrast < 30) return null;
@@ -486,7 +500,7 @@ List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
       slant = tn;
     }
   }
-  return (paper: paper, ink: ink, band: bestLen.toDouble(), baseline: (t + bestStart + bestLen).toDouble(), stem: med(runsH), hStroke: med(runsV), italic: slant >= .12 && best > upright * 1.06);
+  return (paper: paper, ink: ink, band: bestLen.toDouble(), baseline: (t + bestStart + bestLen).toDouble(), stem: med(runsH), hStroke: med(runsV), italic: slant >= .12 && best > upright * 1.06, inverted: inverted);
 }
 
 int _lum(int argb) => (((argb >> 16) & 0xFF) * 299 + ((argb >> 8) & 0xFF) * 587 + (argb & 0xFF) * 114) ~/ 1000;

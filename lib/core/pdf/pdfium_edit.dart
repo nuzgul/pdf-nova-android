@@ -208,6 +208,7 @@ class RecognizedLine {
     this.bold = false,
     this.serif = false,
     this.italic = false,
+    this.inverted = false,
     this.rtl = false,
     this.align = LineAlign.left,
     this.order = 0,
@@ -219,6 +220,10 @@ class RecognizedLine {
   final double baseline, size;
   final int argb, paper;
   final bool bold, serif, italic, rtl;
+
+  /// Light letters on a darker ground (round 18: the owner's white "Lumia 610" on blue packaging): [argb] is the light
+  /// ink, [paper] the dark ground; the patch is worked out on inverted pixels.
+  final bool inverted;
   final LineAlign align;
   final int order;
   final List<Rect> neighbours;
@@ -239,6 +244,7 @@ class RecognizedLine {
           bold: bold,
           serif: serif,
           italic: italic,
+          inverted: inverted,
           rtl: rtl,
           align: align,
           order: order,
@@ -246,9 +252,30 @@ class RecognizedLine {
           words: [for (final w in words) w.shifted(d)],
         );
 
+  /// This line as seen on inverted pixels (each channel 255 - c): its ink and paper swapped into dark-on-light.
+  RecognizedLine get negative {
+    int inv(int c) => (c & 0xFF000000) | (~c & 0x00FFFFFF);
+    return RecognizedLine(
+      text: text,
+      box: box,
+      baseline: baseline,
+      size: size,
+      argb: inv(argb),
+      paper: inv(paper),
+      bold: bold,
+      serif: serif,
+      italic: italic,
+      rtl: rtl,
+      align: align,
+      order: order,
+      neighbours: neighbours,
+      words: [for (final w in words) w.negative],
+    );
+  }
+
   /// This line with its paragraph [align]ment and [neighbours] (the last pass of recognition).
   RecognizedLine placed(LineAlign align, List<Rect> neighbours) =>
-      RecognizedLine(text: text, box: box, baseline: baseline, size: size, argb: argb, paper: paper, bold: bold, serif: serif, italic: italic, rtl: rtl, align: align, order: order, neighbours: neighbours, words: words);
+      RecognizedLine(text: text, box: box, baseline: baseline, size: size, argb: argb, paper: paper, bold: bold, serif: serif, italic: italic, inverted: inverted, rtl: rtl, align: align, order: order, neighbours: neighbours, words: words);
 }
 
 /// What an edit of a recognised line changes, in whole words (round 17: "Aciclovir opalia" → "Aciclovir opaliaa"
@@ -1412,6 +1439,10 @@ class PdfiumPage {
   /// on rotated pages too (everything is in view points). Null when no face writes the words.
   ScanPatch? patchRecognized(RecognizedLine line, {String? text, Offset delta = Offset.zero, bool delete = false, TextFit fit = TextFit.fit, TextOverrides? overrides}) {
     final ov = overrides ?? const TextOverrides();
+    // Light letters on a dark ground (round 18): worked out on inverted pixels, where they are dark ink on light paper,
+    // and turned back at the end — a white "Lumia 610" on blue keeps its blue and gets white letters.
+    final neg = line.inverted;
+    if (neg) line = line.negative;
     final lib = _e._lib;
     final g = _scanUnder(line.box);
     final step = g == null ? 1 : math.max(1, (g.kx * 72 / 400).ceil());
@@ -1551,6 +1582,7 @@ class PdfiumPage {
       }
       if (region.isEmpty) return null;
       final px = renderView(region, scale, scaleY: sy, exact: true);
+      if (neg) negate(px.bgra);
       Rect toPx(Rect r) => Rect.fromLTRB((r.left - region.left) * scale, (r.top - region.top) * sy, (r.right - region.left) * scale, (r.bottom - region.top) * sy);
       final keep = Uint8List(px.w * px.h);
       final alpha = inkAlpha(px.bgra, px.w, px.h, toPx(line.box), ink: line.argb, paper: line.paper, em: em * scale, hRun: line.rtl ? 6 : 2.2, others: [for (final o in line.neighbours) toPx(o)], keepOut: keep);
@@ -1687,9 +1719,14 @@ class PdfiumPage {
         }
       } else if (retype) {
         final t = scratch!.renderView(region, scale, scaleY: sy, exact: true);
-        letters = glyphLayer(matchSoftness(alphaOfRender(t.bgra, t.w, t.h), t.w, t.h, softness(alpha)), (ov.argb ?? line.argb) | 0xFF000000);
+        letters = glyphLayer(matchSoftness(alphaOfRender(t.bgra, t.w, t.h), t.w, t.h, softness(alpha)), (ov.argb == null ? line.argb : (neg ? ~ov.argb! & 0x00FFFFFF : ov.argb!)) | 0xFF000000);
       } else {
         letters = glyphLayer(alpha, line.argb | 0xFF000000, src: before);
+      }
+      if (neg) {
+        negate(px.bgra);
+        negate(letters);
+        if (still != null) negate(still);
       }
       return ScanPatch(region: region, w: px.w, h: px.h, paper: px.bgra, letters: letters, delta: delta, dx: dx, dy: dy, target: target, words: words, resolution: resolution, lines: lineCount, still: still);
     } finally {
