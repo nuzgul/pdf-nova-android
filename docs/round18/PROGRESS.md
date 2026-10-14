@@ -38,6 +38,14 @@
   letters, same x-height and baseline once turned back; sideways searchable page reopened with turns, no engine call.
 - Limit: only quarter turns; a line tilted 5–40° is handled as its nearest quarter turn (residual tilt not corrected).
 
+## Phone (S24 FE, QA APKs of 2026-10-14)
+- Restore on open: the wipes scan (scanner layer) and the Lumia "edited" scan open as "Texte reconnu", no OCR card.
+- "Relancer l'OCR" on the sideways wipes scan → outlines along the vertical lines; "INGREDIENTS" + "S": the new S runs
+  down the line like the scanned letters, same size and purple; saved as new PDF and reopened: the S is in the file,
+  the page opens editable. Found there: the reopened outlines were the file's OLD horizontal layer (save kept it) →
+  fixed (commit 0b4b783: the editor's reading replaces the page's layer); re-test pending with the next APK.
+- Seen: a tap on a line recorded an undoable no-op (undo enabled, nothing changed; no Save button).
+
 ## Next (in order)
 0. Phone (QA APK already installed): flow 1 OCR a scan → Home → reopen → Edit Text: no OCR card; flow 2 scan with OCR →
    Edit PDF: editable; flow 5 Lumia box white-on-blue edit; save → reopen editable. Use `docs/qa_device/tools/qa.py`

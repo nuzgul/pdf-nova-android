@@ -664,7 +664,13 @@ class EditHistory with ChangeNotifier {
   void endGesture() {
     final base = _gestureBase;
     _gestureBase = null;
-    if (base != null && !identical(base, items)) _commit(base);
+    // A tap on a line of the page records nothing (round 18, phone: undo lit up after a tap): an existing-text edit the
+    // gesture made that changes nothing is dropped.
+    items = [
+      for (final x in items)
+        if (x is! TextObjectEdit || x.changed || (base?.any((b) => b.id == x.id) ?? false)) x,
+    ];
+    if (base != null && !(base.length == items.length && [for (var i = 0; i < base.length; i++) identical(base[i], items[i])].every((s) => s))) _commit(base);
   }
 
   void undo() {
