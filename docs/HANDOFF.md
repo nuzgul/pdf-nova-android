@@ -36,7 +36,8 @@ gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/his
    APKs (owner, 2026-10-12): don't build one for the owner unless asked; emulator builds for your own checks are fine.
 00a. **Round 18 OPEN — OCR once + rotated / light-on-dark scans** (owner 2026-10-13: OCR asked again on reopen and
    after scanning with OCR; edits not showing; rotated text gets horizontal letters; the Lumia 610 box destroyed).
-   Paused at the 98 % weekly cap BEFORE any code (resets 2026-10-14 ~14:00). **On "proceed":** read
+   Steps 1–3 DONE 2026-10-14 (OCR kept on disk, restored on open from the cache or the file's invisible layer, saved
+   PDFs carry the layer; `docs/round18/PROGRESS.md`). **On "proceed":** continue PROGRESS.md "Next"; plan in
    `docs/round18/PLAN.md` (root causes found: in-memory-only OCR caches never consulted on open; invisible OCR layer
    ignored by Edit Text; dark-ink-on-paper assumption ⇒ white-on-blue text destroyed; horizontal-only geometry) and
    do its steps in order; request `docs/round18/OWNER_REQUEST.md`; test on the phone at the end.
