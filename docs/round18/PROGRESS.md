@@ -55,6 +55,13 @@
 - Not yet on the phone: a white-on-blue edit (Lumia) — the only Lumia file there is the old damaged "edited" copy;
   covered by host tests (ocr_inverted_test).
 
+## Phone, owner's gallery photo (Ooredoo recharge card, 2026-10-14)
+- Scanner → import from gallery → export with OCR (French) → Edit PDF: opens "Texte reconnu" at once (flow 2 ✓).
+- "15/12/2026" → "15/12/2027": only the date redrawn, rest of the line kept; BUT the date came out sans while the card
+  prints serif (`phone_ooredoo_date_sans_bug.png`): the style read said "Helvetica · Normal · 23 pt" — the stroke-
+  contrast serif test fails on a blurred phone photo of small serif print. Fix in progress: choose serif / sans by
+  visual similarity of the scanned word to both renderings (calibration reference), not by stroke contrast.
+
 ## Open / next
 1. ~~New letters lighter than the scanned ones from a tiny reference~~ fixed 74b1195 (no weight change under 3
    reference letters); phone re-check with APK 18:0x: the ff now as dark as the scanned ia
