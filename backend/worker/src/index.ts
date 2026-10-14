@@ -15,8 +15,9 @@ import contract from "../../prompts.json" with { type: "json" };
 import { vault, type VaultEnv } from "./vault.ts";
 import { handleAccount, proOf, type AccountEnv } from "./account.ts";
 import { handleRewards, aiUnlockRequired, aiBudget, consumeAiUnlock, refundAiUnlock, type RewardsEnv } from "./rewards.ts";
+import { allow, routeLimit, type LimitsEnv } from "./limits.ts";
 
-interface Env extends VaultEnv, AccountEnv, RewardsEnv {
+interface Env extends VaultEnv, AccountEnv, RewardsEnv, LimitsEnv {
   AI: { run(model: string, input: unknown): Promise<unknown> };
   GROQ_API_KEY?: string;
   GROQ_MODEL?: string; // default openai/gpt-oss-120b
@@ -267,17 +268,6 @@ async function convert(req: Request, env: Env, url: URL): Promise<Response> {
   }
 }
 
-// Best-effort per-isolate limiter (Workers don't share memory between isolates; Groq/Workers AI enforce their own quotas).
-const hits = new Map<string, number[]>();
-function allow(ip: string, perMinute = 20): boolean {
-  const now = Date.now();
-  const list = (hits.get(ip) ?? []).filter((t) => now - t < 60_000);
-  if (list.length >= perMinute) return false;
-  list.push(now);
-  hits.set(ip, list);
-  return true;
-}
-
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
@@ -289,6 +279,9 @@ export default {
       if (req.method === "GET" && url.pathname === "/v1/convert/capabilities") {
         return (status = 200), json(200, { toPdf: toPdfFormats(env), fromPdf: fromPdfFormats(env), engine: [gotenbergConfigured(env) && "gotenberg-libreoffice", adobeConfigured(env) && "adobe-pdf-services"].filter(Boolean).join("+") });
       }
+      // Per-IP limits for the account and vault routes (src/limits.ts); AI / convert have their own below.
+      const limited = await routeLimit(req, env, url.pathname);
+      if (limited) return (status = 429), limited;
       // Vault Sync (end-to-end encrypted; its own device authentication): src/vault.ts
       const vr = await vault(req, env, url);
       if (vr) return (status = vr.status), vr;

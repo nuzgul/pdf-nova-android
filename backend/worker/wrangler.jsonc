@@ -6,6 +6,11 @@
   "compatibility_date": "2026-09-01",
   "ai": { "binding": "AI" },
   "observability": { "enabled": true },
+  // Per-IP limits of /v1/account and /v1/vault (src/limits.ts; same numbers as its fallback). Generous: carrier NAT.
+  "ratelimits": [
+    { "name": "ACCOUNT_LIMITER", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } },
+    { "name": "VAULT_LIMITER", "namespace_id": "1002", "simple": { "limit": 600, "period": 60 } }
+  ],
   "vars": {
     "GROQ_MODEL": "openai/gpt-oss-120b",
     "WORKERS_AI_MODEL": "@cf/openai/gpt-oss-120b",
