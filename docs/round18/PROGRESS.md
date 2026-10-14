@@ -15,7 +15,20 @@
   file changed ⇒ nothing restored; Searchable-PDF layer ⇒ editable without OCR; saved PDF ⇒ every line back, the edited
   one with its new words; never-read page ⇒ card. OCR suites (editable_ocr, ocr_cache, ocr_edit widget, round 17): pass.
 
+## Done (2026-10-14, commit 82165fc) — step 5 polarity
+- Light letters on a dark ground (the owner's white "Lumia 610" on blue): `_inkStats` decides polarity (letters
+  lighter than the ring around them) and reads inverted luminance; `RecognizedLine.inverted`; `patchRecognized` works on
+  inverted pixels (`RecognizedLine.negative`, `negate()`) and turns paper / letters / saved image back. Tests
+  `test/core/ocr_inverted_test.dart` (3): read as inverted with white ink on blue; "610" → "620" and "610s": ground
+  stays blue, new letters white, nothing outside the change. Fake OCR engine finds words of light-on-dark text.
+- QA APK built 2026-10-14 14:16 with steps 1–3 + 5 (`dist/PDF-NOVA-1.0.0-qa-arm64.apk`) and INSTALLED on the phone
+  (adb install --user 0 -r). Not yet exercised on the phone: the owner was using it (Facebook in front) and the weekly
+  usage reached 100 %.
+
 ## Next (in order)
+0. Phone (QA APK already installed): flow 1 OCR a scan → Home → reopen → Edit Text: no OCR card; flow 2 scan with OCR →
+   Edit PDF: editable; flow 5 Lumia box white-on-blue edit; save → reopen editable. Use `docs/qa_device/tools/qa.py`
+   (input only when PDF NOVA has focus).
 1. Step 4 of PLAN: check the scanner path writes the layer (it uses `applyTextLayer` / Searchable — restore covers it)
    and that "Re-run OCR" stays reachable (overflow) now that the card no longer shows for read pages.
 2. Step 5 polarity (Lumia white-on-blue), step 6 rotation, step 7 owner's file from the phone, tests, phone QA.
