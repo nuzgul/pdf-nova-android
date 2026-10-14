@@ -228,6 +228,12 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    (`drive.readonly` is restricted → Google verification/CASA for production; alternative `PDFNOVA_GOOGLE_DRIVE_SCOPE=file`).
 4. AdMob: account approval, link to the Play listing, GDPR message (Privacy & messaging); site pdf-nova.com with
    /privacy, /terms (linked by the app) and /app-ads.txt (line in `docs/ads/ADMOB.md`).
+   **Legal pages built 2026-10-14, NOT deployed** (web repo `C:\Users\NazGouL\dev\pdf-nova`, branch `legal-pages`,
+   worktree `C:\Users\NazGouL\dev\wt\legal`, commit 3c42341; details at the top of that repo's `docs/HANDOFF.md`):
+   one Privacy Policy for app + web at /privacy, /terms, /delete-account (Play's account-deletion URL), /app-ads.txt.
+   Publisher "PDF NOVA, individual developer based in Tunisia"; contact `contact@pdf-nova.com` (owner must create
+   that mailbox in OVH mail). Next: owner reviews the text → merge + deploy (owner's OK first) → Play Console privacy
+   URL + account-deletion URL `https://pdf-nova.com/delete-account` + Data safety; AdMob GDPR message.
    Checked 2026-10-12 (console, mobilenweb.innova@gmail.com): account still "en cours de validation" (not approved);
    payment profile complete; app PDF NOVA = "Examen requis · diffusion d'annonces limitée" until it is linked to its
    Play listing (needs the app on Google Play); 4 ad units active; app-ads.txt not set up.

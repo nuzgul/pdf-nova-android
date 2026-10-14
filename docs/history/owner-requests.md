@@ -14434,3 +14434,6 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   text gets horizontal letters; Lumia 610 packaging destroyed): full text `docs/round18/OWNER_REQUEST.md`. Paused at
   the 98 % weekly cap before coding; root causes + plan in `docs/round18/PLAN.md`.
 - "contunie until hit 100%" (stopped at 100 %), then after the reset "keep going and phone is pluged in if u wanna use it".
+- "https://pdf-nova.com/  so contunie working on all the legal pages of the app" (2026-10-14) → asked publisher /
+  contact / pages / deploy; built Privacy (app + web), Terms, Delete account, app-ads.txt on the web repo branch
+  `legal-pages`; deploy waits for the owner (HANDOFF "Owner steps" 4).
