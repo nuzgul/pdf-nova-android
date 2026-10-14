@@ -5,6 +5,8 @@ configuration and test/build status — no micro UI changes. History: `docs/HIST
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
 
+Communication: follow CLAUDE.md "Communication & Context Efficiency Policy" (silent work, one short final report).
+
 ## ▶ When the owner says "proceed" (any chat)
 00. **Firebase moved to hanoonlabs@gmail.com; Microsoft sign-in, OneDrive, Dropbox configured (2026-10-12).** Worker
    redeployed with FIREBASE_PROJECT_ID `pdf-nova-24819` (version de75463a). Next: a QA
@@ -228,12 +230,14 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    (`drive.readonly` is restricted → Google verification/CASA for production; alternative `PDFNOVA_GOOGLE_DRIVE_SCOPE=file`).
 4. AdMob: account approval, link to the Play listing, GDPR message (Privacy & messaging); site pdf-nova.com with
    /privacy, /terms (linked by the app) and /app-ads.txt (line in `docs/ads/ADMOB.md`).
-   **Legal pages built 2026-10-14, NOT deployed** (web repo `C:\Users\NazGouL\dev\pdf-nova`, branch `legal-pages`,
-   worktree `C:\Users\NazGouL\dev\wt\legal`, commit 3c42341; details at the top of that repo's `docs/HANDOFF.md`):
-   one Privacy Policy for app + web at /privacy, /terms, /delete-account (Play's account-deletion URL), /app-ads.txt.
-   Publisher "PDF NOVA, individual developer based in Tunisia"; contact `contact@pdf-nova.com` (owner must create
-   that mailbox in OVH mail). Next: owner reviews the text → merge + deploy (owner's OK first) → Play Console privacy
-   URL + account-deletion URL `https://pdf-nova.com/delete-account` + Data safety; AdMob GDPR message.
+   **Legal pages LIVE 2026-10-14** on https://pdf-nova.com: /privacy (one policy for app + web), /terms,
+   /delete-account (Play's account-deletion URL), /app-ads.txt. Publisher "PDF NOVA, individual developer based in
+   Tunisia"; contact `contact@pdf-nova.com`, help `support@pdf-nova.com` (both mailboxes exist). Web repo branches:
+   `deploy-legal` (what is live) and `legal-pages-i18n` (for the web lead to merge); details at the top of
+   `C:\Users\NazGouL\dev\wt\legal\docs\HANDOFF.md`. App: Help "Contact" and "Suggest a tool" mail support@ with
+   subject "[PDF NOVA Android] ..." + app/Android/device/language footer (`lib/core/utilities/support_mail.dart`).
+   Owner next: Play Console privacy URL + account-deletion URL `https://pdf-nova.com/delete-account` + Data safety;
+   AdMob GDPR message.
    Checked 2026-10-12 (console, mobilenweb.innova@gmail.com): account still "en cours de validation" (not approved);
    payment profile complete; app PDF NOVA = "Examen requis · diffusion d'annonces limitée" until it is linked to its
    Play listing (needs the app on Google Play); 4 ad units active; app-ads.txt not set up.
