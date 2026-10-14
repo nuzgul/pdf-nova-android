@@ -502,6 +502,14 @@ void main() {
     }
   });
 
+  test('serif set by hand on a line read as sans (owner recharge card): only the changed word redrawn, in a serif', () async {
+    final (path, _, page) = await formScan('form_serif_hand');
+    final par = line(page, 'Par le débit de notre compte indiqué ci-dessus, v').withSerif(false);
+    final s = (await pdfiumRead(path, (e) => e.withPage(0, (p) => p.patchRecognized(par, text: 'Par le débit de votre compte indiqué ci-dessus, v', overrides: const TextOverrides(serif: true)))))!;
+    expect('${s.resolution.familyUsed} ${s.resolution.psName}', matches(RegExp('Times|Serif|Tinos', caseSensitive: false)));
+    expect(s.still, isNotNull, reason: 'still a minimal edit (only "votre" redrawn)');
+  });
+
   test('owner photo: "opalia" → "opalio" redraws that word only, still italic, the rest of the photo untouched', () async {
     final (path, bytes, page) = await ownerScan('owner_replace');
     final l = line(page, 'Aciclovir opalia');

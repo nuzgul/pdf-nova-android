@@ -2474,6 +2474,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get editItalic => 'Italique';
 
   @override
+  String get editSerif => 'Empattements';
+
+  @override
   String get editSmaller => 'Plus petit';
 
   @override

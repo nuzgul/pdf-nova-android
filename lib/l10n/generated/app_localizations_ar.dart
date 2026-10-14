@@ -2500,6 +2500,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editItalic => 'مائل';
 
   @override
+  String get editSerif => 'بزوائد';
+
+  @override
   String get editSmaller => 'أصغر';
 
   @override

@@ -4794,6 +4794,12 @@ abstract class AppLocalizations {
   /// **'Italic'**
   String get editItalic;
 
+  /// No description provided for @editSerif.
+  ///
+  /// In en, this message translates to:
+  /// **'Serif'**
+  String get editSerif;
+
   /// No description provided for @editSmaller.
   ///
   /// In en, this message translates to:

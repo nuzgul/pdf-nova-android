@@ -264,8 +264,16 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
     var size = cur.overrides.size ?? det.size;
     var argb = cur.overrides.argb ?? detArgb;
     var bold = cur.overrides.bold ?? detBold, italic = cur.overrides.italic ?? det.italic;
-    TextOverrides overrides() =>
-        TextOverrides(size: (size - det.size).abs() < 1e-6 ? null : size, argb: argb == detArgb ? null : argb, bold: bold == detBold ? null : bold, italic: italic == det.italic ? null : italic);
+    // Recognised lines: serif or sans by hand (round 18: a blurred photo of serif print can read as sans).
+    final detSerif = det.font == FontKind.serif;
+    var serif = cur.overrides.serif ?? detSerif;
+    TextOverrides overrides() => TextOverrides(
+      size: (size - det.size).abs() < 1e-6 ? null : size,
+      argb: argb == detArgb ? null : argb,
+      bold: bold == detBold ? null : bold,
+      italic: italic == det.italic ? null : italic,
+      serif: ocr == null || serif == detSerif ? null : serif,
+    );
     final palette = [
       detArgb,
       for (final col in _styleColours)
@@ -411,6 +419,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                     ),
                     FilterChip(key: const Key('boldToggle'), label: Text(l.editBold), selected: bold, showCheckmark: false, onSelected: (v) => restyle(() => bold = v)),
                     FilterChip(key: const Key('italicToggle'), label: Text(l.editItalic), selected: italic, showCheckmark: false, onSelected: (v) => restyle(() => italic = v)),
+                    if (ocr != null) FilterChip(key: const Key('serifToggle'), label: Text(l.editSerif), selected: serif, showCheckmark: false, onSelected: (v) => restyle(() => serif = v)),
                   ],
                 ),
                 Row(

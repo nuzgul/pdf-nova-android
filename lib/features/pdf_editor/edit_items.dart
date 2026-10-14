@@ -579,7 +579,7 @@ class TextObjectEdit extends EditItem {
   bool get changed => text != null || delta != Offset.zero || deleted || !overrides.isEmpty;
 
   /// Everything that changes what Save draws for this edit ([TextEditPreview.key]).
-  String get previewKey => '$page/$index|$text|$delta|$fit|${overrides.size},${overrides.argb},${overrides.bold},${overrides.italic}|$deleted';
+  String get previewKey => '$page/$index|$text|$delta|$fit|${overrides.size},${overrides.argb},${overrides.bold},${overrides.italic},${overrides.serif}|$deleted';
 
   /// What the editor keeps a [TextEditPreview] under: a recognised line's preview belongs to the line (every touch of
   /// it makes a fresh edit object until a change lands in the history), an existing object's to the edit.

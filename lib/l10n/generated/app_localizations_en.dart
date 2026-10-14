@@ -2469,6 +2469,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editItalic => 'Italic';
 
   @override
+  String get editSerif => 'Serif';
+
+  @override
   String get editSmaller => 'Smaller';
 
   @override

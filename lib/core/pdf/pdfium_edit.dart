@@ -109,11 +109,15 @@ enum TextFit { expand, fit, wrap }
 /// Inspector overrides for a replacement. [size] is the effective size wanted (points as displayed), [argb] the fill
 /// colour; [bold] / [italic] ask for another face of the family (which rules out reusing the original font program).
 class TextOverrides {
-  const TextOverrides({this.size, this.argb, this.bold, this.italic});
+  const TextOverrides({this.size, this.argb, this.bold, this.italic, this.serif});
   final double? size;
   final int? argb;
   final bool? bold, italic;
-  bool get isEmpty => size == null && argb == null && bold == null && italic == null;
+
+  /// The typeface class of a recognised (OCR) line, set by hand (round 18: a blurred photo of serif print can read as
+  /// sans): it changes only the class of the letters drawn, the minimal edit stays.
+  final bool? serif;
+  bool get isEmpty => size == null && argb == null && bold == null && italic == null && serif == null;
 }
 
 /// Outcome of [PdfiumPage.editText]: [appended] when the replacement was written as new object(s) at the end of the
@@ -280,6 +284,26 @@ class RecognizedLine {
       turns: turns,
     );
   }
+
+  /// This line (and its words) in the typeface class [serif].
+  RecognizedLine withSerif(bool serif) => RecognizedLine(
+    text: text,
+    box: box,
+    baseline: baseline,
+    size: size,
+    argb: argb,
+    paper: paper,
+    bold: bold,
+    serif: serif,
+    italic: italic,
+    inverted: inverted,
+    rtl: rtl,
+    align: align,
+    order: order,
+    neighbours: neighbours,
+    words: [for (final w in words) w.withSerif(serif)],
+    turns: turns,
+  );
 
   /// This line in its own frame (the view [vw] × [vh] turned [turns] quarter turns, where it reads left to right): its
   /// rects turned there, nothing turned any more.
@@ -1608,6 +1632,7 @@ class PdfiumPage {
     // and turned back at the end — a white "Lumia 610" on blue keeps its blue and gets white letters.
     final neg = line.inverted;
     if (neg) line = line.negative;
+    if (ov.serif != null && ov.serif != line.serif) line = line.withSerif(ov.serif!); // the class set by hand
     final lib = _e._lib;
     final g = _scanUnder(line.box);
     final step = g == null ? 1 : math.max(1, (g.kx * 72 / 400).ceil());
@@ -1618,7 +1643,7 @@ class PdfiumPage {
     final retype = !delete && ((text != null && text != line.text) || !ov.isEmpty);
     // Round 17: a change of the words redraws only the words it changes ([editSpan]) in THEIR look; the others keep
     // their scanned pixels — in place before the change, shifted along the line by the change in width after it.
-    final span = retype && ov.isEmpty && fit != TextFit.wrap ? editSpan(line, words) : null;
+    final span = retype && ov.size == null && ov.argb == null && ov.bold == null && ov.italic == null && fit != TextFit.wrap ? editSpan(line, words) : null;
     var shift = 0.0; // view points the words after the change move by
     var ink = line.argb; // the new letters' colour
     // The words of the scanned letters the new ones stand for (their look is matched).
