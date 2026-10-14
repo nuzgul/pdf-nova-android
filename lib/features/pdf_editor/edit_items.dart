@@ -1123,9 +1123,9 @@ class TextEditPreview {
 /// crisp) instead of as semi-transparent ink annotations.
 /// [inkAsContent]: pen and marker strokes become page content instead of ink annotations (Annotate → Flatten on save:
 /// Syncfusion's flattening, which burns in the markups and notes, has no ink annotation type).
-/// [ocrLayer]: per page, recognised (OCR) lines the user did not change — written as the invisible text layer of a page
-/// that has none yet, one object per word, so the saved PDF reopens searchable and editable without OCR (round 18,
-/// owner: "the new exported PDF should immediately remain editable").
+/// [ocrLayer]: per page Edit Text read, the recognised (OCR) lines the user did not change — written as the page's
+/// invisible text layer (replacing the one it had), one object per word along its line, so the saved PDF reopens
+/// searchable and editable without OCR (round 18, owner: "the new exported PDF should immediately remain editable").
 Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? password, bool multiplyMarkers = false, bool inkAsContent = false, Map<int, List<RecognizedLine>> ocrLayer = const {}}) async {
   // Decode images up front (off the UI isolate); PDFium work then runs synchronously.
   final images = <String, ({Uint8List bgra, int w, int h})>{};
@@ -1159,19 +1159,24 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
       ..arabicFontBytes = arabic;
     for (final pageIndex in pages) {
       e.withPage(pageIndex, (p) {
+        // 0. A page Edit Text read (its lines in [ocrLayer]): its old invisible layer goes; the editor's reading — the
+        //    newest, e.g. after "Run OCR again" on a sideways scan whose layer an older build wrote across the lines —
+        //    is written again below (round 18, phone: the old layer came back on reopening).
+        if (ocrLayer.containsKey(pageIndex)) {
+          for (final o in p.textObjects().where((o) => o.style.renderMode == 3).toList().reversed) {
+            p.removeObject(o.index);
+          }
+        }
         // 1. Existing objects: move, then replace, removals last.
         _applyExistingEdits(p, objectEdits.where((o) => o.page == pageIndex && o.ocr == null).toList());
         // 1b. Lines recognised by OCR on a scan: the scan's letters taken out / moved / replaced in its own style.
         for (final o in objectEdits.where((o) => o.page == pageIndex && o.ocr != null)) {
           p.applyRecognized(o.ocr!, text: o.text, delta: o.delta, delete: o.delete, fit: o.fit, overrides: o.ov);
         }
-        // 1c. The page's other recognised lines as its invisible OCR layer, unless the file already has one.
-        final layer = ocrLayer[pageIndex] ?? const <RecognizedLine>[];
-        if (layer.isNotEmpty && !p.textObjects().any((o) => o.style.renderMode == 3 && !objectEdits.any((e) => e.page == pageIndex && e.ocr != null && e.ocr!.box.contains(p.rectToView(o.bounds).center)))) {
-          for (final l in layer) {
-            for (final w in l.words.isEmpty ? [l] : l.words) {
-              p.addInvisibleTextTurned(w.text, w.box, arabic: l.rtl, turns: l.turns);
-            }
+        // 1c. The page's other recognised lines as its invisible OCR layer.
+        for (final l in ocrLayer[pageIndex] ?? const <RecognizedLine>[]) {
+          for (final w in l.words.isEmpty ? [l] : l.words) {
+            p.addInvisibleTextTurned(w.text, w.box, arabic: l.rtl, turns: l.turns);
           }
         }
         // 2. New content, in z-order.

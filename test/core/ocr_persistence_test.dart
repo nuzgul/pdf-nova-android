@@ -104,6 +104,24 @@ void main() {
     expect(latin(texts), hasLength(latin(page.lines.map((l) => l.text)).length), reason: 'no line twice');
   });
 
+  test('saving after "Run OCR again" replaces the old OCR layer of the file (phone: the old layer came back)', () async {
+    final path = await scan('relayer');
+    // The file carries an old, wrong reading as its layer (an older build's, say).
+    final stale = OcrPage([for (final l in (await FakeOcrEngine(boxes, dpi: 200).recognize('')).lines) OcrLine('OLD ${l.text}', l.box, [OcrWord('OLD', l.box)])], engine: 'old', language: 'en');
+    final layered = '${tmp.path}/relayer_old.pdf';
+    File(layered).writeAsBytesSync(await applyTextLayer(path, [PageOcr(0, stale, 72 / 200)]));
+    // The editor's newer reading of the page, saved with no visible change.
+    final fresh = (await recognizeForEdit(layered, const [0], service: service(FakeOcrEngine(boxes, dpi: ocrDpi)), language: OcrLanguage.en, workDir: tmp, cache: EditableOcrCache(), force: true))[0]!;
+    final out = '${tmp.path}/relayer_out.pdf';
+    File(out).writeAsBytesSync(await applyEdits(layered, const [], ocrLayer: {0: fresh.lines}));
+    final engine = FakeOcrEngine(const [], dpi: ocrDpi);
+    final back = await restore(out, engine);
+    expect(engine.calls, 0);
+    final texts = back!.lines.map((l) => l.text).toList();
+    expect(texts.where((t) => t.contains('OLD')), isEmpty, reason: 'the old layer is gone');
+    expect(latin(texts), latin(fresh.lines.map((l) => l.text)));
+  });
+
   test('a page never read restores nothing (the OCR card stays)', () async {
     final path = await scan('never');
     final engine = FakeOcrEngine(boxes, dpi: ocrDpi);
