@@ -1170,7 +1170,7 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
         if (layer.isNotEmpty && !p.textObjects().any((o) => o.style.renderMode == 3 && !objectEdits.any((e) => e.page == pageIndex && e.ocr != null && e.ocr!.box.contains(p.rectToView(o.bounds).center)))) {
           for (final l in layer) {
             for (final w in l.words.isEmpty ? [l] : l.words) {
-              p.addInvisibleText(w.text, p.rectFromView(w.box), arabic: l.rtl);
+              p.addInvisibleTextTurned(w.text, w.box, arabic: l.rtl, turns: l.turns);
             }
           }
         }

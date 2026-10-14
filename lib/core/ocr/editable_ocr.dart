@@ -142,15 +142,19 @@ Future<RecognizedPage?> restoreRecognized(
   final hash = await service.cache.docHash(path);
   var lang = service.cache.languageOf(hash, page);
   if (lang == null) {
-    final words = await pdfiumRead(
+    final read = await pdfiumRead(
       path,
       password: password,
-      (e) => e.withPage(page, (p) => [
-        for (final o in p.textObjects())
-          if (o.style.renderMode == 3) (text: o.text, box: p.rectToView(o.bounds)),
-      ]),
+      (e) => e.withPage(page, (p) => (
+        words: [
+          for (final o in p.textObjects())
+            if (o.style.renderMode == 3) (text: o.text, box: p.rectToView(o.bounds), turns: p.turnsOfText(o.style)),
+        ],
+        w: p.viewWidth,
+        h: p.viewHeight,
+      )),
     );
-    final layer = ocrFromTextLayer(words);
+    final layer = ocrFromTextLayer(read.words, viewW: read.w, viewH: read.h);
     if (layer == null) return null;
     lang = fallback;
     // Exact positions from the file: good at any rendering resolution.
@@ -161,30 +165,35 @@ Future<RecognizedPage?> restoreRecognized(
 }
 
 /// The OCR a file already carries (round 18, owner: "OCR once"): the invisible text layer a Searchable PDF, the scanner
-/// or a saved Edit Text writes (one object per word; view points) grouped back into lines — words whose heights overlap
-/// by half and that follow at most two heights apart — as a reading of the page in points (`pxToPt` 1). Null when the
+/// or a saved Edit Text writes (one object per word; view points) grouped back into lines — words about as tall, whose
+/// heights overlap by half and that follow at most two heights apart — as a reading of the page in points (`pxToPt` 1). Null when the
 /// page has none.
-OcrPage? ocrFromTextLayer(List<({String text, Rect box})> words, {String language = 'auto'}) {
+OcrPage? ocrFromTextLayer(List<({String text, Rect box, int turns})> words, {String language = 'auto', double viewW = 0, double viewH = 0}) {
+  // Words are grouped in the frame they read left to right in (sideways layers, round 18), boxes turned back after.
   final ws = [
     for (final w in words)
-      if (w.text.trim().isNotEmpty && w.box.height > 0 && w.box.width > 0) w,
+      if (w.text.trim().isNotEmpty && w.box.height > 0 && w.box.width > 0) (text: w.text, box: turnRect(w.turns, w.box, viewW, viewH), turns: w.turns % 4),
   ]..sort((a, b) => a.box.top.compareTo(b.box.top));
   if (ws.isEmpty) return null;
-  final lines = <List<({String text, Rect box})>>[];
+  final lines = <List<({String text, Rect box, int turns})>>[];
   for (final w in ws) {
     final line = lines.where((l) {
+      if (l.first.turns != w.turns) return false;
       final u = l.map((x) => x.box).reduce((a, b) => a.expandToInclude(b));
       final overlap = math.min(u.bottom, w.box.bottom) - math.max(u.top, w.box.top);
       final gap = math.max(w.box.left - u.right, u.left - w.box.right);
-      return overlap >= .5 * math.min(u.height, w.box.height) && gap <= 2 * math.max(u.height, w.box.height);
+      // Words of one line are about as tall: a small line printed inside a big one's box stays its own.
+      final alike = math.min(u.height, w.box.height) >= .5 * math.max(u.height, w.box.height);
+      return alike && overlap >= .5 * math.min(u.height, w.box.height) && gap <= 2 * math.max(u.height, w.box.height);
     }).firstOrNull;
     line == null ? lines.add([w]) : line.add(w);
   }
   final out = <OcrLine>[];
   for (final l in lines) {
-    final rtl = l.any((w) => isArabicText(w.text));
+    final rtl = l.any((w) => isArabicText(w.text)), q = l.first.turns;
+    Rect v(Rect r) => unturnRect(q, r, viewW, viewH);
     l.sort((a, b) => rtl ? b.box.right.compareTo(a.box.right) : a.box.left.compareTo(b.box.left));
-    out.add(OcrLine(l.map((w) => w.text.trim()).join(' '), l.map((w) => w.box).reduce((a, b) => a.expandToInclude(b)), [for (final w in l) OcrWord(w.text.trim(), w.box)], rtl: rtl));
+    out.add(OcrLine(l.map((w) => w.text.trim()).join(' '), v(l.map((w) => w.box).reduce((a, b) => a.expandToInclude(b))), [for (final w in l) OcrWord(w.text.trim(), v(w.box))], rtl: rtl, turns: q));
   }
   out.sort((a, b) => (a.box.top - b.box.top).abs() < math.min(a.box.height, b.box.height) * .5 ? a.box.left.compareTo(b.box.left) : a.box.top.compareTo(b.box.top));
   return OcrPage(out, engine: 'pdf-text-layer', language: language);

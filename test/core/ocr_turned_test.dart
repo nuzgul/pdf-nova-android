@@ -13,6 +13,7 @@ import 'package:pdf/pdf.dart' show PdfPageFormat;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf_nova/core/ocr/editable_ocr.dart';
 import 'package:pdf_nova/core/ocr/ocr_service.dart';
+import 'package:pdf_nova/core/ocr/searchable_pdf.dart';
 import 'package:pdf_nova/core/pdf/pdf_fonts.dart' show PdfFontPack;
 import 'package:pdf_nova/core/pdf/pdfium_edit.dart';
 import 'package:pdf_nova/features/pdf_editor/edit_items.dart';
@@ -72,12 +73,10 @@ void main() {
     turnedPdf = await doc.save();
   });
 
-  Future<(String, RecognizedPage)> scan(String name) async {
-    final path = '${tmp.path}/$name.pdf';
-    File(path).writeAsBytesSync(turnedPdf);
+  FakeOcrEngine engine() {
     final a = upright['Aciclovir']!, o = upright['opalia']!, sm = upright['small']!;
     final big = Rect.fromLTRB(a.left - 2, a.top - 2, o.right + 2, sm.bottom + 1);
-    final fake = FakeOcrEngine(
+    return FakeOcrEngine(
       [(text: 'Aciclovir opalia', box: turn(big)), (text: 'Aciclovir', box: turn(sm.inflate(1)))],
       dpi: 200,
       words: {
@@ -85,6 +84,12 @@ void main() {
       },
       turns: const {'Aciclovir opalia': 1, 'Aciclovir': 1},
     );
+  }
+
+  Future<(String, RecognizedPage)> scan(String name) async {
+    final path = '${tmp.path}/$name.pdf';
+    File(path).writeAsBytesSync(turnedPdf);
+    final fake = engine();
     final page = (await recognizeForEdit(path, const [0], service: OcrService(latin: fake, arabic: fake), language: OcrLanguage.en, workDir: tmp, cache: EditableOcrCache(), dpi: 200))[0]!;
     return (path, page);
   }
@@ -113,6 +118,20 @@ void main() {
     expect(l.words[0].size, closeTo(48, 7));
     expect(l.words[1].italic, isTrue);
     expect(l.words[1].size, lessThan(l.words[0].size * .85));
+  });
+
+  test('scanner / Searchable PDF of a sideways page: reopened, its lines are sideways again, without OCR', () async {
+    final path = '${tmp.path}/layer.pdf';
+    File(path).writeAsBytesSync(turnedPdf);
+    final out = '${tmp.path}/layer_out.pdf';
+    File(out).writeAsBytesSync(await applyTextLayer(path, [PageOcr(0, await engine().recognize(''), 72 / 200)]));
+    final counting = FakeOcrEngine(const [], dpi: 200);
+    final back = await restoreRecognized(out, 0, service: OcrService(latin: counting, arabic: counting), cache: EditableOcrCache(), workDir: tmp, fallback: OcrLanguage.en);
+    expect(counting.calls, 0);
+    final l = back!.lines.firstWhere((l) => l.text == 'Aciclovir opalia', orElse: () => throw StateError('${back.lines.map((l) => '${l.text}/${l.turns}')}'));
+    expect(l.turns, 1, reason: 'the layer reads down the page, so does the line');
+    expect(l.words.map((w) => w.text), ['Aciclovir', 'opalia']);
+    expect(l.words[1].italic, isTrue, reason: 'style read in the frame of the line');
   });
 
   for (final (name, text) in [('append', 'Aciclovir opaliaa'), ('replace', 'Aciclovir opalio')]) {

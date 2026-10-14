@@ -544,6 +544,24 @@ class PdfiumPage {
   /// reads left to right there): every view coordinate, rendering and drawing of this object is in that frame, so the
   /// whole patch pipeline runs on sideways text unchanged — exactly, a quarter turn moves no pixel off the grid.
   PdfiumPage turned(int q) => q % 4 == 0 ? this : PdfiumPage._(_e, handle, width, height, (rotation - q) % 4, origin, pdfRotation);
+
+  /// The displayed page's width and height (points).
+  double get viewWidth => rotation.isOdd ? height : width;
+  double get viewHeight => rotation.isOdd ? width : height;
+
+  /// Which way a text object reads in this view: quarter turns ([RecognizedLine.turns]) from its matrix's baseline.
+  int turnsOfText(PdfFontDescriptor st) {
+    final o = toView(origin.dx, origin.dy), d = toView(origin.dx + st.a, origin.dy + st.b) - o;
+    if (d.dx.abs() >= d.dy.abs()) return d.dx >= 0 ? 0 : 2;
+    return d.dy > 0 ? 1 : 3;
+  }
+
+  /// [text] written invisibly over the view rect [box], reading along a line turned [turns] (search layer, round 18).
+  void addInvisibleTextTurned(String text, Rect box, {required bool arabic, int turns = 0}) {
+    final t = turned(turns);
+    t.addInvisibleText(text, t.rectFromView(turnRect(turns, box, viewWidth, viewHeight)), arabic: arabic);
+    if (t.dirty) dirty = true; // the page's content is written from this object
+  }
   /// Lower-left corner of the visible box (CropBox, else MediaBox) in user space. Many scanned/cropped PDFs
   /// don't start at (0,0); view coordinates are relative to this corner.
   final Offset origin;
@@ -1562,6 +1580,7 @@ class PdfiumPage {
       // The search layer reads along the line, sideways too.
       final q = line.turns % 4, t = turned(q);
       t.addInvisibleText(s.words, t.rectFromView(turnRect(q, s.target, rotation.isOdd ? height : width, rotation.isOdd ? width : height)), arabic: line.rtl);
+      if (t.dirty) dirty = true;
     } else {
       addInvisibleText(s.words, rectFromView(s.target), arabic: line.rtl);
     }
