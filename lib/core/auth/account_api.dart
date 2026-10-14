@@ -73,8 +73,6 @@ class AccountApi {
 
   Future<Map<String, dynamic>> prefs() async => ((await _send('GET', '/v1/account/prefs'))['prefs'] as Map).cast<String, dynamic>();
 
-  Future<void> putPrefs(Map<String, dynamic> prefs) => _send('PUT', '/v1/account/prefs', {'prefs': prefs});
-
   /// Erases the account's server data (entitlement, prefs, vaults). The server only accepts it right after a
   /// sign-in / re-authentication (403 `recent_login_required` otherwise).
   Future<void> deleteServerData() => _send('DELETE', '/v1/account/me', null, true);

@@ -7,7 +7,6 @@ formatter:
 analyzer:
   exclude:
     - build/**
-    - scratch_tests/** # throw-away probes, not part of the app
     - third_party/**
     - lib/**/*.g.dart
     - lib/l10n/generated/**

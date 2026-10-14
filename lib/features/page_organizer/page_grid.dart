@@ -120,8 +120,6 @@ class PageTile extends StatelessWidget {
   }
 }
 
-const pageGridDelegate = SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 120, childAspectRatio: .66, mainAxisSpacing: 14, crossAxisSpacing: 12);
-
 /// Page thumbnails in a sheet; returns the tapped page (0-based).
 Future<int?> pickPageSheet(BuildContext context, PdfDocument pdf, int current) {
   final l = context.l10n;

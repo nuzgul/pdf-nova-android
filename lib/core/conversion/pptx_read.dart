@@ -218,7 +218,6 @@ class _SlideCtx {
   late final Map<String, String> fonts = themeFonts(theme);
   late final XmlDocument? layout = p.part(layoutPath);
   late final XmlDocument? master = p.part(masterPath);
-  final autoCounters = <int, int>{};
 
   String fontName(String? typeface) {
     if (typeface == null || typeface.isEmpty) return fonts['minor'] ?? 'Calibri';

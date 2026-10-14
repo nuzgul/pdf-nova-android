@@ -56,4 +56,4 @@ flutter test integration_test/engine_test.dart -d <device>
 [ARCHITECTURE](docs/ARCHITECTURE.md) · [BUILDING](docs/BUILDING.md) · [RELEASING](docs/RELEASING.md) ·
 [DEPENDENCIES](docs/DEPENDENCIES.md) · [PRIVACY](docs/PRIVACY.md) · [ADS](docs/ADS.md) · [BILLING](docs/BILLING.md) ·
 [AI_ARCHITECTURE](docs/AI_ARCHITECTURE.md) · [PDF_ENGINE](docs/PDF_ENGINE.md) ·
-[STITCH_IMPLEMENTATION](docs/STITCH_IMPLEMENTATION.md) · [VISUAL_QA](docs/VISUAL_QA.md) · [TASKS](TASKS.md)
+[STITCH_IMPLEMENTATION](docs/STITCH_IMPLEMENTATION.md) · [VISUAL_QA](docs/VISUAL_QA.md) · [TASKS (old)](docs/history/TASKS_until_2026-10-05.md)

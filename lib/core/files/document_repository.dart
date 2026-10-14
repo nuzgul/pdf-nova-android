@@ -205,8 +205,6 @@ class DocumentRepository {
 
   Future<Document?> byId(String id) => (_db.select(_db.documents)..where((t) => t.id.equals(id))).getSingleOrNull();
 
-  Future<Document?> byPath(String path) => (_db.select(_db.documents)..where((t) => t.path.equals(path))).getSingleOrNull();
-
   Stream<List<Document>> watch({DocFilter filter = DocFilter.all, DocSort sort = DocSort.recent, String query = '', String? folderId, String? category}) {
     final q = _db.select(_db.documents);
     q.where((t) {

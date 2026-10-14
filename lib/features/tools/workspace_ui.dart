@@ -731,21 +731,6 @@ Future<UnsavedChoice> askUnsavedChanges(BuildContext context) async {
   return r ?? UnsavedChoice.cancel;
 }
 
-/// Pops the route after asking about unsaved changes. [save] returns true when the changes were saved.
-/// Used by screens that are not a [ToolScaffold] (the guard of ToolScaffold works the same way).
-Future<void> leaveWithUnsavedChanges(BuildContext context, Future<bool> Function() save) async {
-  final choice = await askUnsavedChanges(context);
-  if (!context.mounted) return;
-  switch (choice) {
-    case UnsavedChoice.cancel:
-      return;
-    case UnsavedChoice.discard:
-      Navigator.of(context).pop();
-    case UnsavedChoice.save:
-      if (await save() && context.mounted) Navigator.of(context).pop();
-  }
-}
-
 /// "✓ Saved successfully  [Share] [View file]": a small card anchored above the button it points to, shown
 /// right after a successful save.
 class SavedActionsPopup extends StatefulWidget {

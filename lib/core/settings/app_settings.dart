@@ -268,11 +268,4 @@ class SettingsRepository {
   Future<void> save(AppSettings s) => _db.batch((b) {
     b.insertAllOnConflictUpdate(_db.settings, [for (final e in s.toMap().entries) SettingsCompanion.insert(key: e.key, value: e.value)]);
   });
-
-  Future<void> wipeAllLocalData() => _db.transaction(() async {
-    for (final t in _db.allTables) {
-      if (t.actualTableName == 'credit_state' || t.actualTableName == 'reward_grants') continue; // credits survive a reset
-      await _db.delete(t).go();
-    }
-  });
 }

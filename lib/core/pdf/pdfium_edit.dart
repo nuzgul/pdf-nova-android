@@ -1183,9 +1183,6 @@ class PdfiumPage {
     dirty = true;
   }
 
-  /// BGRA image drawn into [r] (page space).
-  void addImage(Uint8List bgra, int w, int h, Rect r) => _insertImage(bgra, w, h, Affine(r.width, 0, 0, r.height, r.left, r.top));
-
   /// Ink annotation (freehand) with page-space strokes.
   void addInk(List<List<Offset>> strokes, int argb, double width) {
     final lib = _e._lib;

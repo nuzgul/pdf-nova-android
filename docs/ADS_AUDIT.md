@@ -25,7 +25,7 @@ No interstitial could appear more than once per install (policy), and even that 
 left the success screen any way other than *Done*, or exported during the session in which they finished
 onboarding (SDK never initialized that session). With no logs, none of this was visible.
 
-## Fix (implemented 2026-09-25; rules in docs/ADS.md, status in AUDIT_FIXES.md #38–45)
+## Fix (implemented 2026-09-25; rules in docs/ADS.md, status in history/AUDIT_FIXES_until_2026-10-05.md #38–45)
 - `MonetizationCoordinator` owns every ad decision (premium, config flags, consent, cooldowns).
 - SDK initialization runs whenever onboarding completes **or** at launch, then interstitials are **preloaded**.
 - New schedule: 30-second session rule (shown only at a safe transition) + document-count rule 3, 5, 7, 9…

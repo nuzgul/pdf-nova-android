@@ -763,9 +763,6 @@ enum Handle {
 /// Handle position in view space for a frame rotated by [degrees].
 Offset handlePoint(Rect box, double degrees, Handle h) => rotateAround(box.center + Offset(h.x * box.width / 2, h.y * box.height / 2), box.center, degrees);
 
-/// The rotation handle sits [gap] above the top edge (in the item's own frame).
-Offset rotateHandlePoint(Rect box, double degrees, double gap) => rotateAround(Offset(box.center.dx, box.top - gap), box.center, degrees);
-
 /// New frame after dragging [h] to [p]. The opposite handle stays put on screen, even when rotated.
 /// Corner drags keep the aspect ratio when [keepAspect]; edges always stretch one dimension.
 Rect resizeFrame(Rect box, double degrees, Handle h, Offset p, {bool keepAspect = false, double min = 8}) {

@@ -1,8 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show MethodChannel, appFlavor;
 
-import '../ai/ai_transports.dart';
-
 /// Build-time configuration via --dart-define. Nothing secret lives in the APK:
 /// the AI provider key stays on the PDF NOVA backend (see docs/AI_ARCHITECTURE.md).
 abstract final class AppConfig {
@@ -207,14 +205,6 @@ class MonetizationConfig {
 
 /// Centralized feature flags. A flag that is off hides/disables the entry point; nothing pretends to work.
 abstract final class FeatureFlags {
-  static bool get enableAi => AppConfig.aiBaseUrl.isNotEmpty || DevAiConfig.enabled; // generative features need a cloud model
-  static const enableLocalPassageFinder = true; // on-device retrieval, always honest about being non-AI
   static bool get enableCloudConversion => AppConfig.aiBaseUrl.isNotEmpty;
-  static const enableComparePdf = true;
-  static const enableTableExtraction = true;
-  static const enableSmartCleanup = false; // needs a cloud model; not shipped
   static bool get enablePremium => AppConfig.proMonthlyId.isNotEmpty || AppConfig.proYearlyId.isNotEmpty || AppConfig.proLifetimeId.isNotEmpty;
-  static const enableInterstitialAds = true;
-  static const enableRewardedAds = true;
-  static const enableWebToPdf = true;
 }

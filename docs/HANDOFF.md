@@ -7,6 +7,8 @@ gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/his
 
 Communication: follow CLAUDE.md "Communication & Context Efficiency Policy" (silent work, one short final report).
 
+Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB methods), moved the old root trackers (TASKS.md, AUDIT_FIXES.md) to docs/history/, deleted local scratch probes and superseded APKs (dist/ keeps the current QA APK). APK size drivers, all in use: ML Kit translation (15.6 MB) + ML Kit OCR (10.6 MB) + Tesseract (~12.7 MB with data) — trimming them would be a product decision.
+
 ## ▶ When the owner says "proceed" (any chat)
 00. **Firebase moved to hanoonlabs@gmail.com; Microsoft sign-in, OneDrive, Dropbox configured (2026-10-12).** Worker
    redeployed with FIREBASE_PROJECT_ID `pdf-nova-24819` (version de75463a). Next: a QA

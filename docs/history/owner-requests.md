@@ -14441,3 +14441,5 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   `legal-pages-i18n` for the web lead. Owner: contact@ and support@pdf-nova.com exist; app emails must say they come
   from the mobile app → app support mails now "[PDF NOVA Android] …" + app/Android/device/language footer.
   Owner policy pasted: minimal communication + final report format → CLAUDE.md section.
+- 2026-10-14: "do cleanup and optimise, remove the dead code and traces" → clarified: Android app only (not the website);
+  Docker only if it helps the app (it does not: the app backend is the Cloudflare Worker).

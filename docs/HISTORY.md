@@ -8,7 +8,7 @@ Engineering notes and every past gotcha: `docs/history/engineering-notes.md`.
 | Date | Work | Where it is documented |
 |---|---|---|
 | 09-24 | Built the app from the owner's spec (sections 1–111) and Stitch project 3398896760604376403: viewer, scanner, OCR, all PDF tools, editor, sign, forms, redaction, read aloud, compare, AI, credits/ads/premium. 6 languages. | engineering-notes.md |
-| 09-24/25 | Audit + fix pass, 95 items in 10 phases. | `AUDIT_FIXES.md` |
+| 09-24/25 | Audit + fix pass, 95 items in 10 phases. | `history/AUDIT_FIXES_until_2026-10-05.md` |
 | 09-25 | Free cloud AI (Cloudflare Worker → Groq, Workers AI fallback). Auto-OCR when a PDF has no text layer. CamScanner-style scanner (auto corners, movable corners, flat result). Premium screen + Google Play Billing, animated upgrade button, new logo. "ads" trigger saved (Play/AdMob go-live checklist). | docs/BILLING.md, docs/SCANNER_FIX_AUDIT.md |
 | 09-25 | 11 offline PDF tools (insert, remove blank, gray/B&W, resize, extract images, TOC, letterhead, PDF/A, find & replace, create form, links), duplex scan. | engineering-notes.md |
 | 09-25/26 | Focused UX + feature-quality pass (30 items): tool info sheets, animated splash name, visible storage folders, sign pad, 3-zone header/footer, PDF→Word/PowerPoint with layout, AI Study. | docs/STORAGE.md |
