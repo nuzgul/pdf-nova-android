@@ -82,6 +82,7 @@ class _ReceiptBodyState extends ConsumerState<_ReceiptBody> {
     var text = b.toString();
     var ocr = false;
     if (text.trim().length < 20) {
+      await ref.read(monetizationCoordinatorProvider).beforeOcr('receipt_ocr');
       final r = await ocrPdf(
         widget.path,
         service: ref.read(ocrServiceProvider),

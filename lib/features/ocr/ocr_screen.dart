@@ -86,6 +86,7 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
       _testError = null;
     });
     try {
+      await ref.read(monetizationCoordinatorProvider).beforeOcr('ocr_test_page');
       final r = await ocrPdf(
         path,
         service: ref.read(ocrServiceProvider),
@@ -205,6 +206,7 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
             focusable: true,
             secondaryAction: photos ? null : (label: l.ocrTestPage(_page + 1), icon: Icons.science_outlined, onPressed: _testing ? null : () => _testPage(doc.path, password)),
             run: (progress) async {
+              await ref.read(monetizationCoordinatorProvider).beforeOcr(_searchable ? 'searchable_pdf' : 'ocr');
               if (photos) {
                 final sections = <(String, String)>[];
                 for (final (i, path) in _images.indexed) {

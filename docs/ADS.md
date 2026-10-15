@@ -26,6 +26,14 @@ watermark/page numbers/header-footer/stamps, sign, fill forms, edit/annotate, OC
 
 Never during processing, never before the result is saved, never inside the camera, an editor or a sheet.
 
+**Before every OCR (owner 2026-10-15):** each OCR the user starts first shows an interstitial, outside the two rules
+above and the 30 s gap (`MonetizationCoordinator.beforeOcr`): Edit Text → "Make text editable with OCR" / re-run
+OCR (`runOcrEdit`), the OCR and Searchable PDF tools (run and "Test page"), scan export with OCR on (just before
+recognition), and the receipt reader when the PDF has no text layer. Skipped for Premium, `interstitialEnabled`
+false, an ad already on screen, or within 90 s of a rewarded ad; only a preloaded ad is shown, so OCR never waits
+on the network. It counts as the session's interstitial, so the tool's "Done" transition shows no second one.
+Background OCR fallbacks (read aloud, conversions, text extraction) show no ad.
+
 **Never shown:**
 - to Premium users (and anything due is dropped when Premium starts mid-session);
 - when `interstitialEnabled` is false;

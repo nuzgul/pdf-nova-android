@@ -124,6 +124,22 @@ void main() {
     expect(await m.atSafeTransition('tab'), isTrue);
   });
 
+  test('every OCR shows an interstitial first, whatever is due; never for premium or right after a rewarded ad', () async {
+    final m = make();
+    expect(await m.beforeOcr('ocr'), isTrue, reason: 'nothing due, still shown');
+    expect(await m.beforeOcr('ocr'), isTrue, reason: 'no minimum gap between OCR ads');
+    expect(await m.atSafeTransition('tool_done'), isFalse, reason: 'no second ad when the OCR finishes');
+    ads.interstitialLoaded = false;
+    expect(await m.beforeOcr('ocr'), isFalse, reason: 'not loaded: OCR is never held up');
+    ads.interstitialLoaded = true;
+    m.onRewardedShown();
+    expect(await m.beforeOcr('ocr'), isFalse);
+    wait(91);
+    premium = true;
+    expect(await m.beforeOcr('ocr'), isFalse);
+    expect(ads.interstitialShows, 2);
+  });
+
   group('compact panel ad (Free plan)', () {
     test('becomes eligible after 3 minutes of foreground use, then 3 minutes after each one', () {
       final m = make();

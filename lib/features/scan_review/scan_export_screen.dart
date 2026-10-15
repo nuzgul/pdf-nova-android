@@ -115,6 +115,7 @@ class _ScanExportScreenState extends ConsumerState<ScanExportScreen> {
     var ocr = _ocr && !idCompose ? _OcrOutcome.noText : _OcrOutcome.off;
     var unsearchable = <int>[]; // 1-based pages whose text could not be added (partly searchable scan)
     if (_ocr && !idCompose) {
+      await ref.read(monetizationCoordinatorProvider).beforeOcr('scan_ocr');
       final work = await ref.read(documentRepositoryProvider).workDir();
       final service = ref.read(ocrServiceProvider);
       final results = <PageOcr>[];

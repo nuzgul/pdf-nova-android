@@ -147,6 +147,8 @@ Future<Map<int, RecognizedPage>?> runOcrEdit(
   bool force = false,
 }) async {
   final l = context.l10n;
+  await ref.read(monetizationCoordinatorProvider).beforeOcr('ocr_edit');
+  if (!context.mounted) return null;
   final progress = ValueNotifier((0, pages.length, pages.first));
   var cancelled = false;
   final cancel = Completer<Map<int, RecognizedPage>?>(); // Cancel answers at once; the page being read is dropped

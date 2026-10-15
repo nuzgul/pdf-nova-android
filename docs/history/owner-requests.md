@@ -14443,3 +14443,5 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   Owner policy pasted: minimal communication + final report format → CLAUDE.md section.
 - 2026-10-14: "do cleanup and optimise, remove the dead code and traces" → clarified: Android app only (not the website);
   Docker only if it helps the app (it does not: the app backend is the Cloudflare Worker).
+- 2026-10-15: "before edit file not editable usally ask for OCR , so when ask for OCR and user press do it , run ad before
+  do the OCR on the image, and for evry OCR always run ad" → interstitial before every user-started OCR (`beforeOcr`).

@@ -143,4 +143,39 @@ class MonetizationCoordinator {
       _showing = false;
     }
   }
+
+  /// The user started an OCR (owner 2026-10-15: every OCR run shows an interstitial first). No due / gap rules; only
+  /// Premium, the config switch, an ad already on screen or a rewarded ad just watched skip it. Never waits on the
+  /// network: no preloaded ad → the OCR starts at once. Counts as this session's interstitial.
+  Future<bool> beforeOcr(String where) async {
+    final c = config();
+    final String? blocked = isPremium()
+        ? 'premium'
+        : !c.interstitialEnabled
+        ? 'disabled by config'
+        : _showing
+        ? 'another ad is showing'
+        : _lastRewarded != null && _now().difference(_lastRewarded!) < c.rewardedCooldown
+        ? 'rewarded cooldown'
+        : null;
+    if (blocked != null) {
+      adsLog('$where: no OCR interstitial ($blocked)');
+      return false;
+    }
+    _showing = true;
+    try {
+      final shown = await ads.showInterstitial();
+      ads.preload().ignore();
+      if (!shown) {
+        adsLog('$where: no OCR interstitial loaded yet — OCR starts now, preloading');
+        return false;
+      }
+      _lastInterstitial = _now();
+      _sessionAdDone = true;
+      adsLog('$where: interstitial shown before OCR');
+      return true;
+    } finally {
+      _showing = false;
+    }
+  }
 }
