@@ -345,7 +345,7 @@ void main() {
     expect(grain(after, tightBox('AMEN'), k), greaterThan(grain(before, paperPatch(), k) * .4), reason: 'grain, not a flat box');
     final text = await pdfiumRead('${tmp.path}/sideways_moved_out.pdf', (e) => e.withPage(0, (p) => [for (final o in p.textObjects()) (o.text, p.rectToView(o.bounds))]));
     final found = text.where((t) => t.$1.contains('AMEN')).single;
-    expect(found.$2.left, closeTo(l.box.left + d.dx, 2));
+    expect(found.$2.left, closeTo(l.words.first.box.left + d.dx, 2), reason: 'its word, where it went');
     expect(found.$2.top, closeTo(l.box.top + d.dy, 2));
     final e = edit(l, text: 'AMEN BANQUE');
     final (_, retyped) = await export('sideways_retyped', path, bytes, [e], titleBlock());

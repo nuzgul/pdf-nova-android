@@ -171,6 +171,12 @@ void main() {
       expect((now.$2 - was.$2).abs(), lessThanOrEqualTo(3), reason: 'baseline ($was vs $now)');
       final texts = await pdfiumRead(out, (e) => e.withPage(0, (p) => [for (final t in p.textObjects()) t.text]));
       expect(texts.join(' '), contains(text.split(' ').last), reason: 'search layer');
+      final counting = FakeOcrEngine(const [], dpi: 200);
+      final back = await restoreRecognized(out, 0, service: OcrService(latin: counting, arabic: counting), cache: EditableOcrCache(), workDir: tmp, fallback: OcrLanguage.en);
+      expect(counting.calls, 0);
+      final r = back!.lines.firstWhere((x) => x.text == text, orElse: () => throw StateError('${back.lines.map((x) => '${x.text}/${x.turns}')}'));
+      expect(r.turns, 1);
+      expect(r.words.map((w) => w.text), text.split(' '), reason: 'reopened, the edited line keeps its words');
     });
   }
 }

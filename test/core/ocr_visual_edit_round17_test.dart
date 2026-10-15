@@ -286,6 +286,29 @@ void main() {
     expect(big / (l.box.width * l.box.height * k * k), lessThan(.01));
   });
 
+  test('saved and reopened without OCR, the edited line keeps its words: a second edit redraws only its own word', () async {
+    final (path, _, page) = await scan('reopen');
+    final l = line(page, 'Aciclovir opalia');
+    final out = '${tmp.path}/reopen_out.pdf';
+    File(out).writeAsBytesSync(await applyEdits(path, [edit(l, text: 'Aciclovir opaliaa')], ocrLayer: {0: page.lines.where((x) => !identical(x, l)).toList()}));
+    expect(await textOf(out), contains('opaliaa'), reason: 'search finds the new word');
+    final counting = FakeOcrEngine(const [], dpi: 200);
+    final back = await restoreRecognized(out, 0, service: OcrService(latin: counting, arabic: counting), cache: EditableOcrCache(), workDir: tmp, fallback: OcrLanguage.en);
+    expect(counting.calls, 0);
+    final r = line(back!, 'Aciclovir opaliaa');
+    expect(r.words.map((w) => w.text), ['Aciclovir', 'opaliaa'], reason: 'one search object per word, not one for the line');
+    final a = words['Aciclovir']!, o = words['opalia']!;
+    expect(r.words[0].box.left, closeTo(a.left, 2));
+    expect(r.words[0].box.right, closeTo(a.right, 2));
+    expect(r.words[1].box.left, closeTo(o.left, 2));
+    expect(r.words[1].box.right, greaterThan(o.right + 34 * .3), reason: 'the added "a" is in the word');
+    // Round 17's minimal edit after reopening: "Aciclovir" changed, "opaliaa" keeps its pixels.
+    final again = '${tmp.path}/reopen_again.pdf';
+    File(again).writeAsBytesSync(await applyEdits(out, [edit(r, text: 'Aciclavir opaliaa')]));
+    final first = await renderPx(File(out).readAsBytesSync(), scanW, scanH), second = await renderPx(File(again).readAsBytesSync(), scanW, scanH);
+    expect(changedOutside(first, second, [a.inflate(8)]), 0, reason: 'only "Aciclovir" redrawn (its soft edges reach a few points below it), "opaliaa" as saved');
+  });
+
   test('replace / delete one letter of "opalia": only that word redrawn, in its own small bold italic look', () async {
     final (_, _, page) = await scan('replace');
     final l = line(page, 'Aciclovir opalia');

@@ -54,8 +54,19 @@
   italic word, outline box); "opaliaa" / "opalio": 0 page pixels differ outside the changed word, band and baseline
   within 1 px once turned back, the added "a" matches the scanned "a" (IoU 0.94 vs 0.42–0.80 for a level control);
   saved PDF and Searchable PDF reopen tilted without an OCR call. OCR suites + editor widget tests pass; analyze clean.
-- Known limit (all lines, not tilt-specific): an edited line's search layer is one object for the whole line, so after
-  reopening, that line is one "word" (a second edit redraws the whole line).
+- ~~Known limit: an edited line's search layer is one object for the whole line~~ fixed below.
+
+## Done (2026-10-15) — edited line's search layer word by word, host-tested
+- `patchRecognized` returns `ScanPatch.layer` (each word of the new text with its box): kept words at their OCR boxes,
+  words after the change moved by the pixels the letters moved, new words where their ink was drawn (typeset
+  positions carried onto the drawn ink's extent; down: the letters' band); a word made of kept + new letters (an added
+  ending) is their union. Retyped lines (style overrides, wrap, Arabic) split per word by advance (Arabic from the
+  right); a move keeps the OCR word boxes. Sideways (`unturned`) and tilted (upright frame) carry it along;
+  `applyRecognized` writes one invisible object per word (`addInvisibleTextTurned`). `editSpan` also gives `at`.
+- Tests: round 17 file "saved and reopened…" ("Aciclovir opalia" → "opaliaa" saved, reopened without OCR = words
+  ['Aciclovir', 'opaliaa'] at their boxes; then "Aciclavir" changes nothing outside that word); sideways and tilted
+  append/replace reopen with their words; search still finds the new word. Old tests that expected one object per
+  line now expect words. OCR suites (76) + `ocr_edit` widget: pass; analyze clean.
 
 ## Phone (S24 FE, QA APKs of 2026-10-14)
 - Restore on open: the wipes scan (scanner layer) and the Lumia "edited" scan open as "Texte reconnu", no OCR card.

@@ -355,10 +355,10 @@ class RecognizedLine {
 /// scanned, the words from [to] on stay as scanned too, shifted along the line by the change in width. An empty range
 /// is a pure insertion: [text] goes after word [from] - 1 (an added ending: that word keeps its scanned letters) or
 /// before word [from]. [x]: where [text] starts (view points) — the ink edge of word [from] when [pen] is false, else
-/// the pen position; [end]: where the replaced stretch ended (the words after it keep their distance to the new end).
+/// the pen position; [at]: where [text] starts in the new line's text; [end]: where the replaced stretch ended (the words after it keep their distance to the new end).
 /// [style]: the word whose look [text] takes. Null when the line has no usable words (Arabic, words
 /// the line's text doesn't hold) — then the whole line is retyped.
-({int from, int to, String text, double x, double end, bool pen, int style})? editSpan(RecognizedLine l, String text) {
+({int from, int to, String text, int at, double x, double end, bool pen, int style})? editSpan(RecognizedLine l, String text) {
   final words = l.words, old = l.text;
   if (words.isEmpty || l.rtl || text == old) return null;
   final starts = <int>[], ends = <int>[];
@@ -381,10 +381,10 @@ class RecognizedLine {
   String newText(int a, int b) => text.substring(a, text.length - (old.length - b));
   // Words [from, to) redrawn from old offset [a, b): at word [from]'s ink edge, or after the word before when the
   // change starts in the space between them (a word deleted with its space).
-  ({int from, int to, String text, double x, double end, bool pen, int style}) span(int from, int to, int a, int b) {
+  ({int from, int to, String text, int at, double x, double end, bool pen, int style}) span(int from, int to, int a, int b) {
     final atWord = a == starts[from];
     final end = to < n && b == starts[to] ? words[to].box.left : words[to - 1].box.right;
-    return (from: from, to: to, text: newText(a, b), x: atWord || from == 0 ? words[from].box.left : words[from - 1].box.right, end: end, pen: !atWord, style: from);
+    return (from: from, to: to, text: newText(a, b), at: a, x: atWord || from == 0 ? words[from].box.left : words[from - 1].box.right, end: end, pen: !atWord, style: from);
   }
 
   final a = p, b = old.length - s;
@@ -394,11 +394,11 @@ class RecognizedLine {
       if (starts[k] < a && a < ends[k]) return span(k, k + 1, starts[k], ends[k]);
     }
     for (var k = 0; k < n; k++) {
-      if (ends[k] == a) return (from: k + 1, to: k + 1, text: newText(a, a), x: words[k].box.right, end: words[k].box.right, pen: true, style: k);
+      if (ends[k] == a) return (from: k + 1, to: k + 1, text: newText(a, a), at: a, x: words[k].box.right, end: words[k].box.right, pen: true, style: k);
     }
     final k = starts.indexWhere((v) => v >= a);
-    if (k < 0) return (from: n, to: n, text: newText(a, a), x: words[n - 1].box.right, end: words[n - 1].box.right, pen: true, style: n - 1);
-    return (from: k, to: k, text: newText(a, a), x: words[k].box.left, end: words[k].box.left, pen: true, style: k);
+    if (k < 0) return (from: n, to: n, text: newText(a, a), at: a, x: words[n - 1].box.right, end: words[n - 1].box.right, pen: true, style: n - 1);
+    return (from: k, to: k, text: newText(a, a), at: a, x: words[k].box.left, end: words[k].box.left, pen: true, style: k);
   }
   var from = -1, to = -1;
   for (var k = 0; k < n; k++) {
@@ -479,9 +479,10 @@ Uint8List unturnPixels(Uint8List src, int fw, int fh, int q) {
 /// edit), laid at the line's original place, to be shifted by [delta] (view points, snapped to whole pixels: [dx] /
 /// [dy]). [target]: the box of the [words] afterwards (view points) for the search layer, in the face [resolution].
 /// [still]: for a change of words in place (round 17), the scan as it was but where the changed words are — what
-/// Save writes, so the letters left alone keep their exact pixels.
+/// Save writes, so the letters left alone keep their exact pixels. [layer]: the [words] one by one with their boxes
+/// afterwards (view points; in the upright frame when [uprightTarget] is set), so a saved line reopens word by word.
 class ScanPatch {
-  const ScanPatch({required this.region, required this.w, required this.h, required this.paper, required this.letters, required this.delta, required this.dx, required this.dy, required this.target, required this.words, required this.resolution, this.lines = 1, this.still, this.uprightTarget});
+  const ScanPatch({required this.region, required this.w, required this.h, required this.paper, required this.letters, required this.delta, required this.dx, required this.dy, required this.target, required this.words, required this.resolution, this.lines = 1, this.still, this.uprightTarget, this.layer = const []});
   final Rect region;
   final int w, h;
   final Uint8List paper, letters;
@@ -495,6 +496,7 @@ class ScanPatch {
 
   /// A tilted line's words afterwards in its upright frame ([RecognizedLine.angle]; [target] is the view box around).
   final Rect? uprightTarget;
+  final List<(String, Rect)> layer;
 
   /// This patch, made in a frame turned [q] quarter turns from a view [vw] × [vh], as the view shows it.
   ScanPatch unturned(int q, double vw, double vh) {
@@ -514,6 +516,7 @@ class ScanPatch {
       words: words,
       resolution: resolution,
       lines: lines,
+      layer: [for (final (t, b) in layer) (t, unturnRect(q, b, vw, vh))],
     );
   }
 
@@ -1656,15 +1659,11 @@ class PdfiumPage {
     final ex = .02 * s.region.width / s.w, ey = .02 * s.region.height / s.h;
     addViewImage(s.composed(), s.w, s.h, Rect.fromLTRB(s.region.left + ex, s.region.top + ey, s.region.right - ex, s.region.bottom - ey));
     if (delete) return TextEdit.failed;
-    if (s.uprightTarget != null) {
-      addInvisibleTextTurned(s.words, s.uprightTarget!, arabic: line.rtl, angle: line.angle);
-    } else if (line.turns % 4 != 0) {
-      // The search layer reads along the line, sideways too.
-      final q = line.turns % 4, t = turned(q);
-      t.addInvisibleText(s.words, t.rectFromView(turnRect(q, s.target, rotation.isOdd ? height : width, rotation.isOdd ? width : height)), arabic: line.rtl);
-      if (t.dirty) dirty = true;
-    } else {
-      addInvisibleText(s.words, rectFromView(s.target), arabic: line.rtl);
+    // The search layer, along the line (sideways and tilted too), one object per word as the scanner writes it: the
+    // saved file reopens with the line's words, and a second edit again redraws only the word it changes.
+    final tilted = s.uprightTarget != null;
+    for (final (t, b) in s.layer.isEmpty ? [(s.words, s.uprightTarget ?? s.target)] : s.layer) {
+      addInvisibleTextTurned(t, b, arabic: line.rtl, turns: tilted ? 0 : line.turns % 4, angle: tilted ? line.angle : null);
     }
     return TextEdit(true, s.resolution, rectFromView(s.target), lines: s.lines);
   }
@@ -1710,6 +1709,10 @@ class PdfiumPage {
     var refPlaced = false;
     var refText = line.text;
     double? drawnWidth; // the new words' width as typeset (view points)
+    Rect? drawn; // the new words as typeset (view points)
+    final newWords = <(int, int, double, double)>[]; // their words: offsets in the new text, typeset left and right
+    // The search layer's words with their boxes, at the line's original place ([ScanPatch.layer]).
+    var layer = !retype && !delete ? [for (final w in line.words) (w.text, w.box)] : <(String, Rect)>[];
     var grow = 0.0; // what bringing the new letters to the scanned height adds to their width (view points)
     var typeset = line.box; // where the words are laid at the line's original place (they move with the letters)
     var resolution = const FontResolution(FontMatch.exact, FontNotice.none, requested: '', familyUsed: '', psName: '', reason: 'the scanned letters themselves, moved');
@@ -1739,7 +1742,6 @@ class PdfiumPage {
         final after = span.pen && span.from > 0 && span.x == line.words[span.from - 1].box.right; // an added ending
         final x = after ? span.x + .03 * src.size * hs : span.x;
         var newRight = x;
-        Rect? drawn;
         double? proportional;
         if (span.text.trim().isNotEmpty) {
           final r = _recognizedFace(st, span.text, bold: src.bold, italic: src.italic);
@@ -1761,6 +1763,9 @@ class PdfiumPage {
             b = b.shift(Offset(span.x - b.left, 0));
           }
           newRight = span.text.trimRight().length < span.text.length ? pen + r.$2 * hs - .03 * src.size * hs : b.right;
+          for (final m in RegExp(r'\S+').allMatches(span.text)) {
+            newWords.add((span.at + m.start, span.at + m.end, pen + _advance(r.$1, st, span.text.substring(0, m.start)) * hs, pen + _advance(r.$1, st, span.text.substring(0, m.end)) * hs));
+          }
           drawn = b;
           drawnWidth = b.width;
           resolution = r.$1.resolution;
@@ -1801,6 +1806,7 @@ class PdfiumPage {
           if (w > line.box.width + .5) f = math.max(.85, line.box.width / w);
         }
         final made = <pd.FPDF_PAGEOBJECT>[];
+        final across = <(String, int, double, double)>[]; // each word: its row, left and right
         for (final (n, s) in lines.indexed) {
           final w = _advance(face, st, s) * hs * k * f;
           final x = switch (line.align) {
@@ -1811,8 +1817,14 @@ class PdfiumPage {
           final o = page._textObj(face, st, s, Affine(hs * k * f, 0, 0, -k * f, x, line.baseline + n * line.size * k * 1.2).then(page.viewToPage), 0xFF000000, null);
           lib.FPDFPage_InsertObject(sp, o);
           made.add(o);
+          for (final m in RegExp(r'\S+').allMatches(s)) {
+            final a = _advance(face, st, s.substring(0, m.start)) * hs * k * f, b = _advance(face, st, s.substring(0, m.end)) * hs * k * f;
+            across.add(line.rtl ? (m[0]!, n, x + w - b, x + w - a) : (m[0]!, n, x + a, x + b));
+          }
         }
         if (!page._verify(made, lines.join(), shaped: face.shape)) return null;
+        final rows = [for (final o in made) page.rectToView(_e._bounds(o))];
+        layer = [for (final (t, n, l, r) in across) (t, Rect.fromLTRB(l, rows[n].top, r, rows[n].bottom))];
         typeset = page.rectToView(made.map(_e._bounds).reduce((a, b) => a.expandToInclude(b)));
         resolution = face.resolution;
         lineCount = lines.length;
@@ -1940,7 +1952,29 @@ class PdfiumPage {
         var move = shift + grow;
         if ((move < 0 ? -move < .3 * em : move < .1 * em) || (move * scale).abs() < 1.5) move = 0;
         final sx = (move * scale).round() + nudge;
-        final kept = Float32List(alpha.length), gone = Float32List(alpha.length), moved = Float32List(alpha.length);
+        // The search layer word by word: the kept words where they are, the moved ones where they went, the new ones
+        // where their letters were drawn (as typeset, carried onto the drawn ink's extent); one word may be all three.
+        var i0 = px.w, i1 = -1;
+        for (var i = 0; i < alpha.length; i++) {
+          if (fresh[i * 4 + 3] < 128) continue;
+          i0 = math.min(i0, i % px.w);
+          i1 = math.max(i1, i % px.w);
+        }
+        final dr = drawn;
+        double onInk(double x) => dr == null || dr.width <= 0 || i1 < i0 ? x : region.left + (i0 + (x - dr.left) / dr.width * (i1 + 1 - i0)) / scale;
+        final d = words.length - line.text.length, pieces = <(int, int, Rect)>[];
+        var c = 0;
+        for (final (k, w) in ws.indexed) {
+          final i = line.text.indexOf(w.text, c);
+          c = i + w.text.length;
+          if (k < span.from) pieces.add((i, c, w.box));
+          if (k >= span.to) pieces.add((i + d, c + d, w.box.shift(Offset(sx / scale, 0))));
+        }
+        for (final (a, b, l, r) in newWords) {
+          pieces.add((a, b, Rect.fromLTRB(onInk(l), typeset.top, onInk(r), typeset.bottom))); // down: the letters' band
+        }
+        layer = _wordsOf(words, pieces);
+        final kept =Float32List(alpha.length), gone = Float32List(alpha.length), moved = Float32List(alpha.length);
         for (var i = 0; i < alpha.length; i++) {
           if (alpha[i] == 0) continue;
           final xv = region.left + (i % px.w + .5) / scale;
@@ -1974,7 +2008,7 @@ class PdfiumPage {
         negate(letters);
         if (still != null) negate(still);
       }
-      return ScanPatch(region: region, w: px.w, h: px.h, paper: px.bgra, letters: letters, delta: delta, dx: dx, dy: dy, target: target, words: words, resolution: resolution, lines: lineCount, still: still);
+      return ScanPatch(region: region, w: px.w, h: px.h, paper: px.bgra, letters: letters, delta: delta, dx: dx, dy: dy, target: target, words: words, resolution: resolution, lines: lineCount, still: still, layer: [for (final (t, b) in layer) (t, b.shift(delta))]);
     } finally {
       if (refObj != null && !refPlaced) lib.FPDFPageObj_Destroy(refObj);
       if (scratch != null) {
@@ -1982,6 +2016,21 @@ class PdfiumPage {
         lib.FPDFPage_Delete(_e.doc, scratchIndex);
       }
     }
+  }
+
+  /// The words of [text] with their boxes, each the union of the [pieces] (offsets in [text], box) it overlaps; empty
+  /// when a word has none.
+  static List<(String, Rect)> _wordsOf(String text, List<(int, int, Rect)> pieces) {
+    final out = <(String, Rect)>[];
+    for (final m in RegExp(r'\S+').allMatches(text)) {
+      Rect? box;
+      for (final (a, b, r) in pieces) {
+        if (a < m.end && b > m.start) box = box?.expandToInclude(r) ?? r;
+      }
+      if (box == null) return const [];
+      out.add((m[0]!, box));
+    }
+    return out;
   }
 
   /// [region] grown to whole pixels of the scan [g] (at [scale] × [sy] pixels per point), within it.
@@ -2117,6 +2166,7 @@ class PdfiumPage {
         resolution: f.resolution,
         lines: f.lines,
         uprightTarget: ut,
+        layer: [for (final (t, b) in f.layer) (t, b.shift(o))],
       );
     } finally {
       lib.FPDF_ClosePage(sp);

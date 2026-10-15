@@ -302,6 +302,8 @@ void main() {
           expect(counting.calls, 0);
           final r = reopened!.lines.firstWhere((x) => x.text == text, orElse: () => throw StateError('${reopened.lines.map((x) => '${x.text}/${x.angle}')}'));
           expect(r.angle, closeTo(deg, .2), reason: 'outlines along the slanted line');
+          expect(r.words.map((w) => w.text), text.split(' '), reason: 'the edited line keeps its words');
+          expect(r.words[0].upright!.left, closeTo(l.words[0].upright!.left, 2));
           final dc = reopened.lines.firstWhere((x) => x.text == 'Dermic cream');
           expect(dc.angle, closeTo(deg, .2));
           expect(dc.covers(f.place(upright['Dermic']!.center)), isTrue);

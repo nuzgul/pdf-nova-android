@@ -161,9 +161,9 @@ void main() {
         File(out).deleteSync();
       }
     }))!;
-    expect(after.$1.single.text.trim(), 'The payment is due within sixty days.');
-    expect(after.$1.single.viewRect.left, closeTo(lines[1].viewRect.left, 1));
-    expect(after.$1.single.style.source?.renderMode, 3);
+    expect(after.$1.map((o) => o.text.trim()).join(' '), 'The payment is due within sixty days.', reason: 'one search object per word');
+    expect(after.$1.first.viewRect.left, closeTo(lines[1].viewRect.left, 1));
+    expect(after.$1.every((o) => o.style.source?.renderMode == 3), isTrue);
     expect(after.$2.where((r) => r.width > 590), hasLength(1), reason: 'the scan image is still there');
     expect(after.$2, hasLength(2), reason: 'plus one patch for the edited line');
 

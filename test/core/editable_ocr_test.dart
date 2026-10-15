@@ -170,13 +170,13 @@ void main() {
     final objs = await readTextObjects(out, 0);
     // PDFium reads the yeh of shaped Arabic back as Farsi yeh (see PdfiumPage._canon).
     String yeh(String s) => s.trim().replaceAll(RegExp('[ىی]'), 'ي');
-    expect(objs.map((o) => yeh(o.text)).toList()..sort(), [yeh('The payment is due within 30 days.'), yeh('يرجى الاتصال بنا')]..sort(), reason: 'only the edited lines get a search layer');
+    expect(objs.map((o) => yeh(o.text)).toList()..sort(), [for (final t in ['The payment is due within 30 days.', 'يرجى الاتصال بنا']) ...t.split(' ').map(yeh)]..sort(), reason: 'only the edited lines get a search layer, word by word');
     expect(objs.every((o) => o.style.source?.renderMode == 3), isTrue, reason: 'the words shown are pixels; the text under them is invisible');
-    final neu = objs.firstWhere((o) => o.text.contains('30 days'));
+    final neu = objs.firstWhere((o) => o.text.trim() == 'The');
     expect(neu.viewRect.left, closeTo(target.box.left, 1.5));
     expect(neu.viewRect.center.dy, closeTo(target.box.center.dy, target.box.height * .35));
-    final ar = objs.firstWhere((o) => isArabicText(o.text));
-    expect(ar.viewRect.right, closeTo(arabic.box.right, 2), reason: 'Arabic anchored right');
+    final ar = objs.firstWhere((o) => yeh(o.text) == yeh('يرجى'));
+    expect(ar.viewRect.right, closeTo(arabic.box.right, 2), reason: 'Arabic anchored right, its first word rightmost');
     // The scan is still the page's picture; each edited line is one patch over it, about the line's size.
     final images = await pdfiumRead(out, (e) => e.withPage(0, (p) => p.imageBounds()));
     expect(images.where((r) => r.width > 590), hasLength(1));
@@ -209,8 +209,8 @@ void main() {
     final f = '${tmp.path}/moved.pdf';
     File(f).writeAsBytesSync(out.pdf);
     final objs = await readTextObjects(f, 0);
-    expect(objs.single.text.trim(), 'Quarterly Report', reason: 'the moved line is searchable at its new place; the deleted one is gone');
-    expect(objs.single.viewRect.top, closeTo(l.box.top + 300, 6));
+    expect(objs.map((o) => o.text.trim()).join(' '), 'Quarterly Report', reason: 'the moved line is searchable at its new place, word by word; the deleted one is gone');
+    expect(objs.first.viewRect.top, closeTo(l.box.top + 300, 6));
     final at = await pixels(f);
     expect(inkIn(at, l.box), isEmpty, reason: 'paper where the heading was');
     expect(inkIn(at, gone.box), isEmpty, reason: 'the deleted line is taken out');
