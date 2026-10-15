@@ -45,7 +45,7 @@ Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB meth
    turns) incl. layers; "Relancer l'OCR" button; tap no-op fixed. 2026-10-15: lines tilted off a quarter turn (≥ 2°)
    read, patched and layered in their own upright frame (resampling only the changed pixels); host-tested at 8/20/35°;
    an edited line's search layer is now written word by word (level, sideways, tilted), so a saved PDF reopens with
-   that line's words and a second edit stays minimal (host-tested; not yet in a QA APK);
+   that line's words and a second edit stays minimal (host-tested; in the QA APK of 2026-10-15 13:55, not yet tried on the phone);
    QA APK built (`dist/`), phone test on a tilted packaging photo still open (phone was not on USB). Open items: `docs/round18/PROGRESS.md` "Open / next". **On "proceed":** continue PROGRESS.md "Next"; plan in
    `docs/round18/PLAN.md` (root causes found: in-memory-only OCR caches never consulted on open; invisible OCR layer
    ignored by Edit Text; dark-ink-on-paper assumption ⇒ white-on-blue text destroyed; horizontal-only geometry) and
