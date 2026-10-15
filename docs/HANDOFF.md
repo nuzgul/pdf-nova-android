@@ -104,7 +104,7 @@ Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB meth
 5. Without the owner: launch-readiness TODO list (roadmap step 2).
 
 ## Where things are
-- Project `C:\claude\paperly` (SSD). `F:\claude\paperly` and `F:\dev\*` are old backups on a failing disk — never work
+- Project `C:\claude\app-pdf-nova` (SSD; renamed from `C:\claude\paperly` 2026-10-15, older docs still say paperly). `F:\claude\paperly` and `F:\dev\*` are old backups on a failing disk — never work
   there; deleting them (~59 GB) still needs the owner's OK. Package `pdf_nova`; app id `com.pdfnova.app`, QA flavor
   `com.pdfnova.app.qa` (Pro unlocked only there).
 - Toolchain: `export PATH="/c/dev/flutter/bin:/c/dev/android-sdk/platform-tools:$PATH"` (Git Bash); `dart format` width 200.

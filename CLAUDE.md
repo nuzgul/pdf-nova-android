@@ -1,7 +1,7 @@
 # PDF NOVA mobile (Flutter, Android) — working notes for Claude Code
 
 Read `docs/HANDOFF.md` first: current state, owner's standing rules, QA APK command, open round. Update it before ending a task.
-Folder keeps the old name `paperly`; package `pdf_nova`, app id `com.pdfnova.app` (QA flavor `com.pdfnova.app.qa`).
+Folder `C:\claude\app-pdf-nova` (was `paperly` until 2026-10-15); package `pdf_nova`, app id `com.pdfnova.app` (QA flavor `com.pdfnova.app.qa`).
 Then `docs/HISTORY.md`: timeline of all past work + owner preferences. Every original owner request (full text): `docs/history/owner-requests.md`; every past gotcha: `docs/history/engineering-notes.md` — search these, don't read whole.
 Other docs (`docs/TOOL_STATUS.md`, `design_reference/v2/PROGRESS.md`, `docs/*_ARCHITECTURE.md`): open only when the task touches them; grep, don't read whole.
 
@@ -38,6 +38,6 @@ Other docs (`docs/TOOL_STATUS.md`, `design_reference/v2/PROGRESS.md`, `docs/*_AR
 - Write patch scripts to a file (Python `newline=''`); no Bash heredocs (drop backslashes), no PowerShell Get-Content|Set-Content (mojibake).
 - PDFium calls via `PdfrxEntryFunctions.instance.compute`; closures passed to pdfium helpers built in top-level functions.
 - If `GeneratedPluginRegistrant.java` mentions integration_test, delete it before `flutter build apk`.
-- Emulator Paperly_API35 PIN 1234. Project + Flutter/Android SDKs live on C: (SSD) since 2026-10-08: work in C:\claude\paperly;
+- Emulator Paperly_API35 PIN 1234. Project + Flutter/Android SDKs live on C: (SSD) since 2026-10-08: work in C:\claude\app-pdf-nova (renamed from C:\claude\paperly on 2026-10-15);
   the F: copy is the old HDD backup (F: has bad sectors), never edit it.
 - Multi-agent workflows only for big rounds; normal fixes in the main session.

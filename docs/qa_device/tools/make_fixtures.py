@@ -4,7 +4,7 @@ from PIL import Image, ImageDraw, ImageEnhance
 import pypdf
 from pypdf.generic import DecodedStreamObject, NameObject
 
-REPO = r"C:\claude\paperly"
+REPO = r"C:\claude\app-pdf-nova"
 OUT = os.environ.get("QA_FIXTURES", os.path.join(os.environ.get("TEMP", "."), "novaqa_fixtures"))  # push to /sdcard/Download/NovaQA/
 os.makedirs(OUT, exist_ok=True)
 TA = os.path.join(REPO, "test_assets")
