@@ -8,6 +8,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/design_system/design_system.dart';
 import '../../core/pdf/pdfium_edit.dart' show LineAlign, PathVerb, PathOp, RecognizedLine, TextFit;
+import '../../core/pdf/scan_patch.dart' show unuprightPoint;
 import '../../core/utilities/l10n_x.dart';
 import '../tools/workspace_ui.dart';
 import 'edit_items.dart';
@@ -414,7 +415,11 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
   }
 
   ExistingText? _hitExisting(Offset p) => widget.tool == CanvasTool.editText
-      ? widget.existingText.where((e) => !(_objectEdits[e.index]?.deleted ?? false) && e.viewRect.shift(_objectEdits[e.index]?.delta ?? Offset.zero).inflate(4).contains(p)).lastOrNull
+      ? widget.existingText.where((e) {
+          if (_objectEdits[e.index]?.deleted ?? false) return false;
+          final d = _objectEdits[e.index]?.delta ?? Offset.zero;
+          return e.ocr?.angle != null ? e.ocr!.covers(p - d, slack: 4) : e.viewRect.shift(d).inflate(4).contains(p);
+        }).lastOrNull
       : null;
 
   void _add(EditItem item, {bool select = true}) {
@@ -932,6 +937,13 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
     final delta = ed?.delta ?? Offset.zero, deleted = ed?.deleted ?? false, changed = _changed(ed);
     Widget at(Rect r, Widget child) => Positioned(left: r.left, top: r.top, width: r.width, height: r.height, child: IgnorePointer(child: child));
     Rect px(Rect r) => Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
+    final outline = DecoratedBox(
+      decoration: BoxDecoration(
+        color: changed ? null : c.brand.withValues(alpha: .06),
+        border: Border.all(color: c.brand.withValues(alpha: ed != null ? .9 : .35), width: ed != null ? 2 : 1),
+        borderRadius: BorderRadius.circular(3),
+      ),
+    );
     return [
       // Words changed in place (round 17): exactly what Save writes; moved (or being dragged): paper + letters.
       if (pv != null && changed && pv.still != null && delta == Offset.zero && !deleted)
@@ -941,16 +953,14 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
         if (!deleted && pv.letters != null) at(px(pv.rect.shift(delta)), RawImage(image: pv.letters, fit: BoxFit.fill, filterQuality: FilterQuality.medium)),
       ],
       if (!deleted)
-        at(
-          px(e.ocr!.box.shift(delta)).inflate(2),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: changed ? null : c.brand.withValues(alpha: .06),
-              border: Border.all(color: c.brand.withValues(alpha: ed != null ? .9 : .35), width: ed != null ? 2 : 1),
-              borderRadius: BorderRadius.circular(3),
-            ),
-          ),
-        ),
+        if (e.ocr!.angle != null && e.ocr!.upright != null)
+          // A tilted line (round 18): its outline runs along the line.
+          at(
+            Rect.fromCenter(center: (unuprightPoint(e.ocr!.upright!.center, e.ocr!.angle!) + delta) * k, width: e.ocr!.upright!.width * k + 4, height: e.ocr!.upright!.height * k + 4),
+            Transform.rotate(angle: e.ocr!.angle! * math.pi / 180, child: outline),
+          )
+        else
+          at(px(e.ocr!.box.shift(delta)).inflate(2), outline),
     ];
   }
 

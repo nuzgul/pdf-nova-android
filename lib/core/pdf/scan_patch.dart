@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
-import 'dart:ui' show Rect;
+import 'dart:ui' show Offset, Rect;
 
 /// Pixel work behind editing a recognised (OCR) line on a scanned page (round 13, [PdfiumPage.applyRecognized]): the
 /// scan stays the picture. Only the line's own letters are taken out ([inkAlpha]: ink against the line's sampled paper /
@@ -619,6 +619,60 @@ Float32List matchSoftness(Float32List a, int w, int h, double target) {
       }
     }
     out = next;
+  }
+  return out;
+}
+
+/// Lines further than this off their quarter turn are worked out in their own upright frame ([OcrLine.angle]); closer
+/// ones stay on the scan's pixel grid (a quarter turn moves no pixel off it).
+const minTilt = 2.0;
+
+/// [p] in the upright frame of a line reading at [angle] degrees: turned by -[angle] about the origin; and back.
+Offset uprightPoint(Offset p, double angle) {
+  final r = -angle * math.pi / 180, c = math.cos(r), s = math.sin(r);
+  return Offset(p.dx * c - p.dy * s, p.dx * s + p.dy * c);
+}
+
+Offset unuprightPoint(Offset u, double angle) => uprightPoint(u, -angle);
+
+/// The box, in the upright frame of [angle], around [points] (e.g. a word's corners).
+Rect uprightBox(Iterable<Offset> points, double angle) {
+  final u = [for (final p in points) uprightPoint(p, angle)];
+  return Rect.fromLTRB(u.map((p) => p.dx).reduce(math.min), u.map((p) => p.dy).reduce(math.min), u.map((p) => p.dx).reduce(math.max), u.map((p) => p.dy).reduce(math.max));
+}
+
+/// The corners (image / view coordinates) of the upright-frame rect [u] of [angle], and their bounding box.
+List<Offset> unuprightCorners(Rect u, double angle) => [for (final c in [u.topLeft, u.topRight, u.bottomRight, u.bottomLeft]) unuprightPoint(c, angle)];
+Rect unuprightBox(Rect u, double angle) => uprightBox(unuprightCorners(u, angle), 0);
+
+/// [src] ([sw] × [sh] BGRA) resampled onto a [dw] × [dh] grid: the destination pixel centred at (x + .5, y + .5) reads
+/// [src] bilinearly at [at] of that centre (source pixel units, pixel k centred at k + .5; edges clamped). [layer]: a
+/// straight-alpha [glyphLayer], its colour averaged by alpha, so the clear pixels around a letter do not darken it.
+Uint8List warpPixels(Uint8List src, int sw, int sh, int dw, int dh, Offset Function(double x, double y) at, {bool layer = false}) {
+  final out = Uint8List(dw * dh * 4);
+  for (var y = 0; y < dh; y++) {
+    for (var x = 0; x < dw; x++) {
+      final p = at(x + .5, y + .5);
+      final fx = (p.dx - .5).clamp(0.0, sw - 1.0), fy = (p.dy - .5).clamp(0.0, sh - 1.0);
+      final x0 = fx.floor(), y0 = fy.floor(), x1 = math.min(x0 + 1, sw - 1), y1 = math.min(y0 + 1, sh - 1);
+      final ax = fx - x0, ay = fy - y0;
+      final o = (y * dw + x) * 4;
+      final i00 = (y0 * sw + x0) * 4, i10 = (y0 * sw + x1) * 4, i01 = (y1 * sw + x0) * 4, i11 = (y1 * sw + x1) * 4;
+      final w00 = (1 - ax) * (1 - ay), w10 = ax * (1 - ay), w01 = (1 - ax) * ay, w11 = ax * ay;
+      if (!layer) {
+        for (var c = 0; c < 4; c++) {
+          out[o + c] = (src[i00 + c] * w00 + src[i10 + c] * w10 + src[i01 + c] * w01 + src[i11 + c] * w11).round().clamp(0, 255);
+        }
+        continue;
+      }
+      final a00 = src[i00 + 3] * w00, a10 = src[i10 + 3] * w10, a01 = src[i01 + 3] * w01, a11 = src[i11 + 3] * w11;
+      final a = a00 + a10 + a01 + a11;
+      if (a < 1) continue;
+      for (var c = 0; c < 3; c++) {
+        out[o + c] = ((src[i00 + c] * a00 + src[i10 + c] * a10 + src[i01 + c] * a01 + src[i11 + c] * a11) / a).round().clamp(0, 255);
+      }
+      out[o + 3] = a.round().clamp(0, 255);
+    }
   }
   return out;
 }

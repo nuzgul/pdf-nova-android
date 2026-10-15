@@ -1179,7 +1179,7 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
         // 1c. The page's other recognised lines as its invisible OCR layer.
         for (final l in ocrLayer[pageIndex] ?? const <RecognizedLine>[]) {
           for (final w in l.words.isEmpty ? [l] : l.words) {
-            p.addInvisibleTextTurned(w.text, w.box, arabic: l.rtl, turns: l.turns);
+            p.addInvisibleTextTurned(w.text, w.upright ?? w.box, arabic: l.rtl, turns: l.turns, angle: w.upright == null ? null : l.angle);
           }
         }
         // 2. New content, in z-order.

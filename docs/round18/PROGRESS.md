@@ -38,6 +38,25 @@
   letters, same x-height and baseline once turned back; sideways searchable page reopened with turns, no engine call.
 - Limit: only quarter turns; a line tilted 5–40° is handled as its nearest quarter turn (residual tilt not corrected).
 
+## Done (2026-10-15) — tilted lines (open item 2), host-tested
+- `OcrLine.angle` + `upright` boxes (line and words) from ML Kit corner points when a line reads ≥ 2° (`minTilt`) off
+  its quarter turn; upright frame = the view turned by -angle about its origin (`uprightPoint`, scan_patch.dart).
+  Kept on disk (cache keys `a`, `u`, word entries 9 long). Old readings (no angle) stay quarter turns until "Relancer l'OCR".
+- `recognizedLines` reads a tilted line's style in an upright resampled crop (`_tilted`); `RecognizedLine.angle /
+  upright` (box = view box around it; baseline, size, neighbours in the upright frame); `covers()` for hit tests and
+  stale layer words; the editor outline is the upright box turned by the angle.
+- `patchRecognized` → `_patchTilted`: the scan around the line resampled upright onto a scratch page (one picture),
+  the normal pipeline runs there, then ONLY the pixels the edit changed (dilated 1 px) are resampled back onto the
+  scan's grid (`warpPixels`, bilinear, mask-blended) — every other pixel of the patch is the scan's own.
+- Text layer along the real angle (`addInvisibleTextTurned(angle:)`: Searchable PDF, Save's layer, edited line);
+  read back with `angleOfText` + `viewQuad` (FPDFPageObj_GetRotatedBounds), grouped per angle in the upright frame.
+- Tests `test/core/ocr_tilted_test.dart` (10): packaging fixture turned 8°, 20°, 35°: read upright (angle, sizes,
+  italic word, outline box); "opaliaa" / "opalio": 0 page pixels differ outside the changed word, band and baseline
+  within 1 px once turned back, the added "a" matches the scanned "a" (IoU 0.94 vs 0.42–0.80 for a level control);
+  saved PDF and Searchable PDF reopen tilted without an OCR call. OCR suites + editor widget tests pass; analyze clean.
+- Known limit (all lines, not tilt-specific): an edited line's search layer is one object for the whole line, so after
+  reopening, that line is one "word" (a second edit redraws the whole line).
+
 ## Phone (S24 FE, QA APKs of 2026-10-14)
 - Restore on open: the wipes scan (scanner layer) and the Lumia "edited" scan open as "Texte reconnu", no OCR card.
 - "Relancer l'OCR" on the sideways wipes scan → outlines along the vertical lines; "INGREDIENTS" + "S": the new S runs
@@ -70,7 +89,7 @@
 1. ~~New letters lighter than the scanned ones from a tiny reference~~ fixed 74b1195 (no weight change under 3
    reference letters); phone re-check with APK 18:0x: the ff now as dark as the scanned ia
    (`phone_iaff_before_after_weightfix.png`).
-2. Arbitrary tilt (5–40°): handled as the nearest quarter turn; real deskew of the frame not done.
+2. ~~Arbitrary tilt (5–40°)~~ done 2026-10-15 (above); phone test on a tilted packaging photo pending (needs USB).
 3. Searchable / Read Aloud / AI already read through the same OcrPageCache (now on disk) — verify on the phone.
 
 ## (superseded) Next list from the start of the day

@@ -42,7 +42,9 @@ Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB meth
    after scanning with OCR; edits not showing; rotated text gets horizontal letters; the Lumia 610 box destroyed).
    DONE 2026-10-14 and verified on the phone (QA APK 17:34 installed): OCR kept on disk + restored on open (cache or the
    file's invisible layer; saved PDFs carry the layer, replacing an old one); light-on-dark text; sideways text (quarter
-   turns) incl. layers; "Relancer l'OCR" button; tap no-op fixed. Open items: `docs/round18/PROGRESS.md` "Open / next". **On "proceed":** continue PROGRESS.md "Next"; plan in
+   turns) incl. layers; "Relancer l'OCR" button; tap no-op fixed. 2026-10-15: lines tilted off a quarter turn (≥ 2°)
+   read, patched and layered in their own upright frame (resampling only the changed pixels); host-tested at 8/20/35°;
+   QA APK built (`dist/`), phone test on a tilted packaging photo still open (phone was not on USB). Open items: `docs/round18/PROGRESS.md` "Open / next". **On "proceed":** continue PROGRESS.md "Next"; plan in
    `docs/round18/PLAN.md` (root causes found: in-memory-only OCR caches never consulted on open; invisible OCR layer
    ignored by Edit Text; dark-ink-on-paper assumption ⇒ white-on-blue text destroyed; horizontal-only geometry) and
    do its steps in order; request `docs/round18/OWNER_REQUEST.md`; test on the phone at the end.

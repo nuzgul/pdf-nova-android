@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
-import 'dart:math' show Point;
+import 'dart:math' as math;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
@@ -11,15 +11,19 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../errors/pdf_nova_failure.dart';
+import '../pdf/scan_patch.dart' show minTilt, uprightBox;
+
+export '../pdf/scan_patch.dart' show minTilt, unuprightBox, unuprightCorners, unuprightPoint, uprightBox, uprightPoint;
 
 class OcrWord {
-  const OcrWord(this.text, this.box);
+  const OcrWord(this.text, this.box, {this.upright});
   final String text;
   final Rect box; // image pixels, top-left origin
+  final Rect? upright; // in its line's upright frame ([OcrLine.angle])
 }
 
 class OcrLine {
-  const OcrLine(this.text, this.box, this.words, {this.rtl = false, this.confidence, this.turns = 0});
+  const OcrLine(this.text, this.box, this.words, {this.rtl = false, this.confidence, this.turns = 0, this.angle, this.upright});
   final String text;
   final Rect box;
   final List<OcrWord> words;
@@ -30,18 +34,34 @@ class OcrLine {
   /// photographed sideways): 1 = it reads downwards, 3 = upwards, 2 = upside down. [box] / word boxes stay the image's.
   final int turns;
 
+  /// A line tilted off its quarter turn (round 18: packaging photographed at a slant): the direction it reads in
+  /// (degrees, clockwise from the image's x axis, y down), and its box in its upright frame — the image turned by
+  /// -[angle] about its origin ([uprightPoint]), where the line reads left to right; word boxes have theirs too.
+  final double? angle;
+  final Rect? upright;
+
   OcrLine scaled(double k) {
     Rect s(Rect r) => Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
-    return k == 1 ? this : OcrLine(text, s(box), [for (final w in words) OcrWord(w.text, s(w.box))], rtl: rtl, confidence: confidence, turns: turns);
+    Rect? su(Rect? r) => r == null ? null : s(r);
+    return k == 1
+        ? this
+        : OcrLine(text, s(box), [for (final w in words) OcrWord(w.text, s(w.box), upright: su(w.upright))], rtl: rtl, confidence: confidence, turns: turns, angle: angle, upright: su(upright));
   }
 }
 
 /// [OcrLine.turns] from an engine's corner points (its text's top-left, top-right, …): which way the line reads.
-int turnsOf(List<Point<int>> corners) {
+int turnsOf(List<math.Point<int>> corners) {
   if (corners.length < 2) return 0;
   final dx = corners[1].x - corners[0].x, dy = corners[1].y - corners[0].y;
   if (dx.abs() >= dy.abs()) return dx >= 0 ? 0 : 2;
   return dy > 0 ? 1 : 3;
+}
+
+/// [OcrLine.angle] from an engine's corner points: null when the line reads within [minTilt] of a quarter turn.
+double? tiltOf(List<math.Point<int>> corners) {
+  if (corners.length < 2) return null;
+  final a = math.atan2((corners[1].y - corners[0].y).toDouble(), (corners[1].x - corners[0].x).toDouble()) * 180 / math.pi;
+  return ((a / 90).round() * 90 - a).abs() < minTilt ? null : a;
 }
 
 class OcrPage {
@@ -90,7 +110,20 @@ class MlKitLatinEngine implements OcrEngine {
       final result = await r.processImage(InputImage.fromFilePath(imagePath));
       final lines = <OcrLine>[
         for (final b in result.blocks)
-          for (final l in b.lines) OcrLine(l.text, l.boundingBox, [for (final e in l.elements) OcrWord(e.text, e.boundingBox)], confidence: l.confidence, turns: turnsOf(l.cornerPoints)),
+          for (final l in b.lines)
+            () {
+              final a = tiltOf(l.cornerPoints);
+              Rect? up(List<math.Point<int>> c) => a == null || c.length < 4 ? null : uprightBox([for (final p in c) Offset(p.x.toDouble(), p.y.toDouble())], a);
+              return OcrLine(
+                l.text,
+                l.boundingBox,
+                [for (final e in l.elements) OcrWord(e.text, e.boundingBox, upright: up(e.cornerPoints))],
+                confidence: l.confidence,
+                turns: turnsOf(l.cornerPoints),
+                angle: a == null || up(l.cornerPoints) == null ? null : a,
+                upright: up(l.cornerPoints),
+              );
+            }(),
       ];
       final langs = {for (final b in result.blocks) ...b.recognizedLanguages};
       return OcrPage(
@@ -306,10 +339,12 @@ class OcrPageCache {
           OcrLine(
             l['t'] as String,
             r(l['b'] as List<dynamic>),
-            [for (final w in l['w'] as List<dynamic>) OcrWord(w[0] as String, r((w as List<dynamic>).sublist(1)))],
+            [for (final w in l['w'] as List<dynamic>) OcrWord(w[0] as String, r((w as List<dynamic>).sublist(1)), upright: w.length >= 9 ? r(w.sublist(5)) : null)],
             rtl: l['r'] == true,
             confidence: (l['c'] as num?)?.toDouble(),
             turns: (l['q'] as num?)?.toInt() ?? 0,
+            angle: (l['a'] as num?)?.toDouble(),
+            upright: l['u'] == null ? null : r(l['u'] as List<dynamic>),
           ),
       ];
       final reading = (ocr: OcrPage(lines, engine: j['engine'] as String, language: j['language'] as String), pxToPt: (j['pxToPt'] as num).toDouble(), dpi: (j['dpi'] as num).toDouble(), enhance: j['enhance'] == true);
@@ -341,7 +376,11 @@ class OcrPageCache {
                 'r': l.rtl,
                 'c': l.confidence,
                 'q': l.turns,
-                'w': [for (final w in l.words) [w.text, ...r(w.box)]],
+                'a': ?l.angle,
+                'u': ?(l.upright == null ? null : r(l.upright!)),
+                'w': [
+                  for (final w in l.words) [w.text, ...r(w.box), ...?(w.upright == null ? null : r(w.upright!))],
+                ],
               },
           ],
         }),

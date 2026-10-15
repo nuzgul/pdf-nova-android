@@ -219,6 +219,8 @@ class RecognizedLine {
     this.neighbours = const [],
     this.words = const [],
     this.turns = 0,
+    this.angle,
+    this.upright,
   });
   final String text;
   final Rect box;
@@ -234,6 +236,13 @@ class RecognizedLine {
   /// read left to right. [box], [words] and [neighbours] stay view rects; [baseline] and [size] are the line's own, in
   /// that turned frame ([framed]).
   final int turns;
+
+  /// A line tilted off its quarter turn (round 18: packaging photographed at a slant, [OcrLine.angle]): the direction
+  /// it reads in (degrees, clockwise, view y down) and its box in its upright frame — the view turned by -[angle] about
+  /// its origin ([uprightPoint]); [box] is then the view box around it, each word has its [upright] box too, and
+  /// [baseline], [size] and [neighbours] are upright-frame values. Null for a line on its quarter turn ([turns]).
+  final double? angle;
+  final Rect? upright;
   final LineAlign align;
   final int order;
   final List<Rect> neighbours;
@@ -247,7 +256,7 @@ class RecognizedLine {
       : RecognizedLine(
           text: text,
           box: box.shift(d),
-          baseline: baseline + turnVector(turns, d).dy, // a frame coordinate: the view move turned
+          baseline: baseline + (angle != null ? uprightPoint(d, angle!) : turnVector(turns, d)).dy, // a frame coordinate: the view move turned
           size: size,
           argb: argb,
           paper: paper,
@@ -261,6 +270,8 @@ class RecognizedLine {
           neighbours: neighbours,
           words: [for (final w in words) w.shifted(d)],
           turns: turns,
+          angle: angle,
+          upright: upright?.shift(uprightPoint(d, angle ?? 0)),
         );
 
   /// This line as seen on inverted pixels (each channel 255 - c): its ink and paper swapped into dark-on-light.
@@ -282,6 +293,8 @@ class RecognizedLine {
       neighbours: neighbours,
       words: [for (final w in words) w.negative],
       turns: turns,
+      angle: angle,
+      upright: upright,
     );
   }
 
@@ -303,6 +316,8 @@ class RecognizedLine {
     neighbours: neighbours,
     words: [for (final w in words) w.withSerif(serif)],
     turns: turns,
+    angle: angle,
+    upright: upright,
   );
 
   /// This line in its own frame (the view [vw] × [vh] turned [turns] quarter turns, where it reads left to right): its
@@ -328,7 +343,10 @@ class RecognizedLine {
 
   /// This line with its paragraph [align]ment and [neighbours] (the last pass of recognition).
   RecognizedLine placed(LineAlign align, List<Rect> neighbours) =>
-      RecognizedLine(text: text, box: box, baseline: baseline, size: size, argb: argb, paper: paper, bold: bold, serif: serif, italic: italic, inverted: inverted, rtl: rtl, align: align, order: order, neighbours: neighbours, words: words, turns: turns);
+      RecognizedLine(text: text, box: box, baseline: baseline, size: size, argb: argb, paper: paper, bold: bold, serif: serif, italic: italic, inverted: inverted, rtl: rtl, align: align, order: order, neighbours: neighbours, words: words, turns: turns, angle: angle, upright: upright);
+
+  /// Whether the view point [p] lies on this line (within [slack]): in its box, or for a tilted line in its upright box.
+  bool covers(Offset p, {double slack = 0}) => angle == null || upright == null ? box.inflate(slack).contains(p) : upright!.inflate(slack).contains(uprightPoint(p, angle!));
 }
 
 /// What an edit of a recognised line changes, in whole words (round 17: "Aciclovir opalia" → "Aciclovir opaliaa"
@@ -463,7 +481,7 @@ Uint8List unturnPixels(Uint8List src, int fw, int fh, int q) {
 /// [still]: for a change of words in place (round 17), the scan as it was but where the changed words are — what
 /// Save writes, so the letters left alone keep their exact pixels.
 class ScanPatch {
-  const ScanPatch({required this.region, required this.w, required this.h, required this.paper, required this.letters, required this.delta, required this.dx, required this.dy, required this.target, required this.words, required this.resolution, this.lines = 1, this.still});
+  const ScanPatch({required this.region, required this.w, required this.h, required this.paper, required this.letters, required this.delta, required this.dx, required this.dy, required this.target, required this.words, required this.resolution, this.lines = 1, this.still, this.uprightTarget});
   final Rect region;
   final int w, h;
   final Uint8List paper, letters;
@@ -474,6 +492,9 @@ class ScanPatch {
   final String words;
   final FontResolution resolution;
   final int lines;
+
+  /// A tilted line's words afterwards in its upright frame ([RecognizedLine.angle]; [target] is the view box around).
+  final Rect? uprightTarget;
 
   /// This patch, made in a frame turned [q] quarter turns from a view [vw] × [vh], as the view shows it.
   ScanPatch unturned(int q, double vw, double vh) {
@@ -580,8 +601,36 @@ class PdfiumPage {
     return d.dy > 0 ? 1 : 3;
   }
 
+  /// Which way a text object reads in this view, in degrees (clockwise, y down; [RecognizedLine.angle]).
+  double angleOfText(PdfFontDescriptor st) {
+    final o = toView(origin.dx, origin.dy), d = toView(origin.dx + st.a, origin.dy + st.b) - o;
+    return math.atan2(d.dy, d.dx) * 180 / math.pi;
+  }
+
+  /// The corners of page object [index] as drawn (view points), turned with it; null when PDFium can't tell.
+  List<Offset>? viewQuad(int index) {
+    final lib = _e._lib;
+    final q = _e._arenaAlloc<pd.FS_QUADPOINTSF>(1);
+    if (lib.FPDFPageObj_GetRotatedBounds(lib.FPDFPage_GetObject(handle, index), q) == 0) return null;
+    final r = q.ref;
+    return [toView(r.x1, r.y1), toView(r.x2, r.y2), toView(r.x3, r.y3), toView(r.x4, r.y4)];
+  }
+
   /// [text] written invisibly over the view rect [box], reading along a line turned [turns] (search layer, round 18).
-  void addInvisibleTextTurned(String text, Rect box, {required bool arabic, int turns = 0}) {
+  /// [angle]: a tilted line's ([RecognizedLine.angle]); [box] is then the text's rect in that line's upright frame.
+  void addInvisibleTextTurned(String text, Rect box, {required bool arabic, int turns = 0, double? angle}) {
+    if (angle != null) {
+      if (box.width <= 0 || box.height <= 0) return;
+      final t = _invisibleText(text, arabic: arabic);
+      if (t == null) return;
+      final lib = _e._lib;
+      final (obj, w, h) = t;
+      final m = Affine(box.width / w, 0, 0, -box.height / h, box.left, box.bottom).then(Affine.rotationAbout(Offset.zero, angle)).then(viewToPage);
+      lib.FPDFPageObj_Transform(obj, m.a, m.b, m.c, m.d, m.e, m.f);
+      lib.FPDFPage_InsertObject(handle, obj);
+      dirty = true;
+      return;
+    }
     final t = turned(turns);
     t.addInvisibleText(text, t.rectFromView(turnRect(turns, box, viewWidth, viewHeight)), arabic: arabic);
     if (t.dirty) dirty = true; // the page's content is written from this object
@@ -1121,26 +1170,14 @@ class PdfiumPage {
 
   /// Invisible text stretched to exactly cover [box] (page space). Used for OCR text layers.
   void addInvisibleText(String text, Rect box, {required bool arabic}) {
-    if (text.trim().isEmpty || box.width <= 0 || box.height <= 0) return;
+    if (box.width <= 0 || box.height <= 0) return;
+    final t = _invisibleText(text, arabic: arabic);
+    if (t == null) return;
     final lib = _e._lib;
-    // PDF text is stored in visual order; readers (PDFium, Acrobat) turn right-to-left runs back into reading order
-    // when extracting. Written in reading order, an Arabic word comes back reversed and can't be found by search.
-    if (arabic) text = visualOrder(text);
-    final font = arabic ? _e._arabicFont : _e._helvetica;
-    if (font == ffi.nullptr) return;
-    final obj = lib.FPDFPageObj_CreateTextObj(_e.doc, font, 10);
-    if (obj == ffi.nullptr) return;
-    if (lib.FPDFText_SetText(obj, _e._wide(text)) == 0) {
-      lib.FPDFPageObj_Destroy(obj);
-      return;
-    }
-    lib.FPDFTextObj_SetTextRenderMode(obj, pd.FPDF_TEXT_RENDERMODE.FPDF_TEXTRENDERMODE_INVISIBLE);
-    final b = _e._bounds(obj);
-    final w = b.width <= 0 ? 1.0 : b.width, h = b.height <= 0 ? 1.0 : b.height;
-    // Normalise the object's natural bounds to the origin, then map its reading direction onto the
-    // page so the word reads left-to-right in the *displayed* (rotated) page and exactly covers [box].
-    // PDFium transform: x' = a*x + c*y + e, y' = b*x + d*y + f.  (box.top = min y, box.bottom = max y)
-    lib.FPDFPageObj_Transform(obj, 1, 0, 0, 1, -b.left, -b.top);
+    final (obj, w, h) = t;
+    // Map the object's reading direction onto the page so the word reads left-to-right in the *displayed* (rotated)
+    // page and exactly covers [box]. PDFium transform: x' = a*x + c*y + e, y' = b*x + d*y + f.  (box.top = min y,
+    // box.bottom = max y)
     switch (rotation) {
       case 1: // reading along +Y, text "up" along -X
         lib.FPDFPageObj_Transform(obj, 0, box.height / w, -box.width / h, 0, box.right, box.top);
@@ -1153,6 +1190,28 @@ class PdfiumPage {
     }
     lib.FPDFPage_InsertObject(handle, obj);
     dirty = true;
+  }
+
+  /// An invisible text object of [text] (not on the page yet), its natural bounds moved to the origin, with their width
+  /// and height; null when no font writes it.
+  (pd.FPDF_PAGEOBJECT, double, double)? _invisibleText(String text, {required bool arabic}) {
+    if (text.trim().isEmpty) return null;
+    final lib = _e._lib;
+    // PDF text is stored in visual order; readers (PDFium, Acrobat) turn right-to-left runs back into reading order
+    // when extracting. Written in reading order, an Arabic word comes back reversed and can't be found by search.
+    if (arabic) text = visualOrder(text);
+    final font = arabic ? _e._arabicFont : _e._helvetica;
+    if (font == ffi.nullptr) return null;
+    final obj = lib.FPDFPageObj_CreateTextObj(_e.doc, font, 10);
+    if (obj == ffi.nullptr) return null;
+    if (lib.FPDFText_SetText(obj, _e._wide(text)) == 0) {
+      lib.FPDFPageObj_Destroy(obj);
+      return null;
+    }
+    lib.FPDFTextObj_SetTextRenderMode(obj, pd.FPDF_TEXT_RENDERMODE.FPDF_TEXTRENDERMODE_INVISIBLE);
+    final b = _e._bounds(obj);
+    lib.FPDFPageObj_Transform(obj, 1, 0, 0, 1, -b.left, -b.top);
+    return (obj, b.width <= 0 ? 1.0 : b.width, b.height <= 0 ? 1.0 : b.height);
   }
 
   /// Opaque filled rectangle (page space). Used for whiteout and redaction masks.
@@ -1584,7 +1643,7 @@ class PdfiumPage {
     if (text == null && delta == Offset.zero && !delete && ov.isEmpty) return TextEdit.failed;
     final stale = [
       for (final o in textObjects())
-        if (o.style.renderMode == 3 && line.box.contains(rectToView(o.bounds).center)) o.index,
+        if (o.style.renderMode == 3 && line.covers(rectToView(o.bounds).center)) o.index,
     ];
     final s = patchRecognized(line, text: text, delta: delta, delete: delete, fit: fit, overrides: ov);
     if (s == null) return TextEdit.failed;
@@ -1597,7 +1656,9 @@ class PdfiumPage {
     final ex = .02 * s.region.width / s.w, ey = .02 * s.region.height / s.h;
     addViewImage(s.composed(), s.w, s.h, Rect.fromLTRB(s.region.left + ex, s.region.top + ey, s.region.right - ex, s.region.bottom - ey));
     if (delete) return TextEdit.failed;
-    if (line.turns % 4 != 0) {
+    if (s.uprightTarget != null) {
+      addInvisibleTextTurned(s.words, s.uprightTarget!, arabic: line.rtl, angle: line.angle);
+    } else if (line.turns % 4 != 0) {
       // The search layer reads along the line, sideways too.
       final q = line.turns % 4, t = turned(q);
       t.addInvisibleText(s.words, t.rectFromView(turnRect(q, s.target, rotation.isOdd ? height : width, rotation.isOdd ? width : height)), arabic: line.rtl);
@@ -1619,6 +1680,7 @@ class PdfiumPage {
   /// scan's width per em; anchored as the line was aligned) in the sampled ink, blurred to the scan's softness. Works
   /// on rotated pages too (everything is in view points). Null when no face writes the words.
   ScanPatch? patchRecognized(RecognizedLine line, {String? text, Offset delta = Offset.zero, bool delete = false, TextFit fit = TextFit.fit, TextOverrides? overrides}) {
+    if (line.angle != null && line.upright != null) return _patchTilted(line, text: text, delta: delta, delete: delete, fit: fit, overrides: overrides);
     // A line printed sideways (round 18): worked out in the frame where it reads left to right, then turned back.
     if (line.turns % 4 != 0) {
       final q = line.turns % 4, vw = rotation.isOdd ? height : width, vh = rotation.isOdd ? width : height;
@@ -1760,13 +1822,7 @@ class PdfiumPage {
       // by what carries on).
       final em = line.size;
       var region = Rect.fromLTRB(0, 0, viewW, viewH).intersect((delete ? line.box : line.box.expandToInclude(typeset).expandToInclude(target)).inflate(math.max(4, em * .6)));
-      if (g != null) {
-        double snap(double v, double o, double k, bool up) {
-          final t = (v - o) * k;
-          return o + (up ? (t - 1e-6).ceil() : (t + 1e-6).floor()) / k;
-        }
-        region = Rect.fromLTRB(snap(region.left, g.box.left, scale, false), snap(region.top, g.box.top, sy, false), snap(region.right, g.box.left, scale, true), snap(region.bottom, g.box.top, sy, true)).intersect(g.box);
-      }
+      region = _onScanGrid(region, g, scale, sy);
       if (region.isEmpty) return null;
       final px = renderView(region, scale, scaleY: sy, exact: true);
       if (neg) negate(px.bgra);
@@ -1925,6 +1981,146 @@ class PdfiumPage {
         lib.FPDF_ClosePage(scratch.handle);
         lib.FPDFPage_Delete(_e.doc, scratchIndex);
       }
+    }
+  }
+
+  /// [region] grown to whole pixels of the scan [g] (at [scale] × [sy] pixels per point), within it.
+  static Rect _onScanGrid(Rect region, ({Rect box, double kx, double ky})? g, double scale, double sy) {
+    if (g == null) return region;
+    double snap(double v, double o, double k, bool up) {
+      final t = (v - o) * k;
+      return o + (up ? (t - 1e-6).ceil() : (t + 1e-6).floor()) / k;
+    }
+
+    return Rect.fromLTRB(snap(region.left, g.box.left, scale, false), snap(region.top, g.box.top, sy, false), snap(region.right, g.box.left, scale, true), snap(region.bottom, g.box.top, sy, true)).intersect(g.box);
+  }
+
+  /// [patchRecognized] for a line tilted off its quarter turn (round 18, [RecognizedLine.angle]): the scan around it is
+  /// resampled upright onto a scratch page (one picture, as a scan is), the edit is worked out there as on a level
+  /// line, and only the pixels the edit changes are resampled back onto the scan's grid — every other pixel of the
+  /// patch is the scan's own, exactly.
+  ScanPatch? _patchTilted(RecognizedLine line, {String? text, required Offset delta, required bool delete, required TextFit fit, TextOverrides? overrides}) {
+    final lib = _e._lib;
+    final a = line.angle!, up = line.upright!, em = line.size;
+    final viewW = rotation.isOdd ? height : width, viewH = rotation.isOdd ? width : height;
+    final g = _scanUnder(line.box);
+    final step = g == null ? 1 : math.max(1, (g.kx * 72 / 400).ceil());
+    final scale = g == null ? 300 / 72 : g.kx / step, sy = g == null ? scale : g.ky / step;
+    final sc = (scale + sy) / 2; // pixels per point of the upright frame
+    if (g != null) delta = Offset((delta.dx * scale).round() / scale, (delta.dy * sy).round() / sy);
+    final du = uprightPoint(delta, a);
+    // The upright crop: the line, its new place, room for longer words and the half em the region takes around.
+    final c0 = up.expandToInclude(up.shift(du)).inflate(em * 1.5);
+    final cw = ((c0.width + math.max(4 * em, up.width * .6)) * sc).ceil(), ch = (c0.height * sc).ceil();
+    final o = c0.topLeft, crop = Rect.fromLTWH(o.dx, o.dy, cw / sc, ch / sc);
+    final src = _onScanGrid(Rect.fromLTRB(0, 0, viewW, viewH).intersect(unuprightBox(crop, a).inflate(2 / sc)), g, scale, sy);
+    if (src.isEmpty) return null;
+    final s0 = renderView(src, scale, scaleY: sy, exact: true);
+    final upPx = warpPixels(s0.bgra, s0.w, s0.h, cw, ch, (x, y) {
+      final v = unuprightPoint(Offset(o.dx + x / sc, o.dy + y / sc), a);
+      return Offset((v.dx - src.left) * scale, (v.dy - src.top) * sy);
+    });
+    Rect flatRect(Rect view) => uprightBox([view.topLeft, view.topRight, view.bottomRight, view.bottomLeft], a).shift(-o);
+    RecognizedLine flat(RecognizedLine l) => RecognizedLine(
+      text: l.text,
+      box: l.upright == null ? flatRect(l.box) : l.upright!.shift(-o),
+      baseline: l.baseline - o.dy,
+      size: l.size,
+      argb: l.argb,
+      paper: l.paper,
+      bold: l.bold,
+      serif: l.serif,
+      italic: l.italic,
+      inverted: l.inverted,
+      rtl: l.rtl,
+      order: l.order,
+      neighbours: [for (final n in l.neighbours) n.shift(-o)],
+      words: [for (final w in l.words) flat(w)],
+    );
+    final index = lib.FPDF_GetPageCount(_e.doc);
+    final sp = lib.FPDFPage_New(_e.doc, index, crop.width, crop.height);
+    try {
+      final flatPage = PdfiumPage._(_e, sp, crop.width, crop.height, 0, Offset.zero);
+      final ex = .02 / sc;
+      flatPage.addViewImage(upPx, cw, ch, Rect.fromLTRB(ex, ex, crop.width - ex, crop.height - ex));
+      final fl = flat(line);
+      final f = flatPage.patchRecognized(fl, text: text, delta: du, delete: delete, fit: fit, overrides: overrides);
+      if (f == null) return null;
+      // The scratch page's scan grid, as the edit there used it.
+      final fg = flatPage._scanUnder(fl.box);
+      final fstep = fg == null ? 1 : math.max(1, (fg.kx * 72 / 400).ceil());
+      final fs = fg == null ? 300 / 72 : fg.kx / fstep, fsy = fg == null ? fs : fg.ky / fstep;
+      final was = flatPage.renderView(f.region, fs, scaleY: fsy, exact: true).bgra; // what the edit started from
+      // Back on the scan's grid: the scan as it is, but where the edit changed pixels (and a pixel around them).
+      final region = _onScanGrid(Rect.fromLTRB(0, 0, viewW, viewH).intersect(unuprightBox(f.region.shift(o), a).inflate(1 / sc)), g, scale, sy);
+      if (region.isEmpty) return null;
+      final scan = renderView(region, scale, scaleY: sy, exact: true);
+      final w = scan.w, h = scan.h;
+      Offset at(double x, double y) {
+        final u = uprightPoint(Offset(region.left + x / scale, region.top + y / sy), a) - o;
+        return Offset((u.dx - f.region.left) * fs, (u.dy - f.region.top) * fsy);
+      }
+
+      final inside = Uint8List(w * h);
+      for (var y = 0; y < h; y++) {
+        for (var x = 0; x < w; x++) {
+          final p = at(x + .5, y + .5);
+          if (p.dx >= 0 && p.dy >= 0 && p.dx <= f.w && p.dy <= f.h) inside[y * w + x] = 1;
+        }
+      }
+      Uint8List changed(Uint8List now) {
+        final m = Uint8List(f.w * f.h * 4);
+        for (var y = 0; y < f.h; y++) {
+          for (var x = 0; x < f.w; x++) {
+            final i = (y * f.w + x) * 4;
+            if (now[i] == was[i] && now[i + 1] == was[i + 1] && now[i + 2] == was[i + 2]) continue;
+            for (var yy = math.max(0, y - 1); yy <= math.min(f.h - 1, y + 1); yy++) {
+              for (var xx = math.max(0, x - 1); xx <= math.min(f.w - 1, x + 1); xx++) {
+                m[(yy * f.w + xx) * 4 + 3] = 255;
+              }
+            }
+          }
+        }
+        return m;
+      }
+
+      Uint8List back(Uint8List now) {
+        final px = warpPixels(now, f.w, f.h, w, h, at), m = warpPixels(changed(now), f.w, f.h, w, h, at);
+        final out = Uint8List.fromList(scan.bgra);
+        for (var i = 0; i < w * h; i++) {
+          final k = inside[i] == 0 ? 0.0 : m[i * 4 + 3] / 255;
+          if (k == 0) continue;
+          for (var c = 0; c < 3; c++) {
+            out[i * 4 + c] = (out[i * 4 + c] * (1 - k) + px[i * 4 + c] * k).round();
+          }
+        }
+        return out;
+      }
+
+      final letters = warpPixels(f.letters, f.w, f.h, w, h, at, layer: true);
+      for (var i = 0; i < w * h; i++) {
+        if (inside[i] == 0) letters[i * 4 + 3] = 0;
+      }
+      final ut = f.target.shift(o);
+      return ScanPatch(
+        region: region,
+        w: w,
+        h: h,
+        paper: back(f.paper),
+        letters: letters,
+        still: f.still == null ? null : back(f.still!),
+        delta: delta,
+        dx: (delta.dx * scale).round(),
+        dy: (delta.dy * sy).round(),
+        target: unuprightBox(ut, a),
+        words: f.words,
+        resolution: f.resolution,
+        lines: f.lines,
+        uprightTarget: ut,
+      );
+    } finally {
+      lib.FPDF_ClosePage(sp);
+      lib.FPDFPage_Delete(_e.doc, index);
     }
   }
 

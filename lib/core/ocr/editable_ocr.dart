@@ -10,7 +10,7 @@ import 'package:uuid/uuid.dart';
 import '../errors/pdf_nova_failure.dart';
 import '../pdf/pdf_ops.dart';
 import '../pdf/pdfium_edit.dart';
-import '../pdf/scan_patch.dart' show markNested;
+import '../pdf/scan_patch.dart' show markNested, warpPixels;
 import 'ocr_service.dart';
 import 'searchable_pdf.dart' show ocrDpi;
 
@@ -150,7 +150,7 @@ Future<RecognizedPage?> restoreRecognized(
       (e) => e.withPage(page, (p) => (
         words: [
           for (final o in p.textObjects())
-            if (o.style.renderMode == 3) (text: o.text, box: p.rectToView(o.bounds), turns: p.turnsOfText(o.style)),
+            if (o.style.renderMode == 3) (text: o.text, box: p.rectToView(o.bounds), turns: p.turnsOfText(o.style), angle: p.angleOfText(o.style), quad: p.viewQuad(o.index)),
         ],
         w: p.viewWidth,
         h: p.viewHeight,
@@ -169,18 +169,23 @@ Future<RecognizedPage?> restoreRecognized(
 /// The OCR a file already carries (round 18, owner: "OCR once"): the invisible text layer a Searchable PDF, the scanner
 /// or a saved Edit Text writes (one object per word; view points) grouped back into lines — words about as tall, whose
 /// heights overlap by half and that follow at most two heights apart — as a reading of the page in points (`pxToPt` 1). Null when the
-/// page has none.
-OcrPage? ocrFromTextLayer(List<({String text, Rect box, int turns})> words, {String language = 'auto', double viewW = 0, double viewH = 0}) {
-  // Words are grouped in the frame they read left to right in (sideways layers, round 18), boxes turned back after.
+/// page has none. Words are grouped in the frame they read left to right in: turned for sideways layers, upright along
+/// their [angle] for tilted ones ([quad]: the word's corners; a tilted line's words are all written at its angle).
+OcrPage? ocrFromTextLayer(List<({String text, Rect box, int turns, double angle, List<Offset>? quad})> words, {String language = 'auto', double viewW = 0, double viewH = 0}) {
+  double? tilt(double a, List<Offset>? quad) => quad == null || ((a / 90).round() * 90 - a).abs() < minTilt ? null : (a * 10).round() / 10;
   final ws = [
     for (final w in words)
-      if (w.text.trim().isNotEmpty && w.box.height > 0 && w.box.width > 0) (text: w.text, box: turnRect(w.turns, w.box, viewW, viewH), turns: w.turns % 4),
+      if (w.text.trim().isNotEmpty && w.box.height > 0 && w.box.width > 0)
+        () {
+          final a = tilt(w.angle, w.quad);
+          return (text: w.text, box: a == null ? turnRect(w.turns, w.box, viewW, viewH) : uprightBox(w.quad!, a), turns: w.turns % 4, angle: a, view: w.box);
+        }(),
   ]..sort((a, b) => a.box.top.compareTo(b.box.top));
   if (ws.isEmpty) return null;
-  final lines = <List<({String text, Rect box, int turns})>>[];
+  final lines = <List<({String text, Rect box, int turns, double? angle, Rect view})>>[];
   for (final w in ws) {
     final line = lines.where((l) {
-      if (l.first.turns != w.turns) return false;
+      if (l.first.turns != w.turns || l.first.angle != w.angle) return false;
       final u = l.map((x) => x.box).reduce((a, b) => a.expandToInclude(b));
       final overlap = math.min(u.bottom, w.box.bottom) - math.max(u.top, w.box.top);
       final gap = math.max(w.box.left - u.right, u.left - w.box.right);
@@ -192,10 +197,16 @@ OcrPage? ocrFromTextLayer(List<({String text, Rect box, int turns})> words, {Str
   }
   final out = <OcrLine>[];
   for (final l in lines) {
-    final rtl = l.any((w) => isArabicText(w.text)), q = l.first.turns;
-    Rect v(Rect r) => unturnRect(q, r, viewW, viewH);
+    final rtl = l.any((w) => isArabicText(w.text)), q = l.first.turns, a = l.first.angle;
     l.sort((a, b) => rtl ? b.box.right.compareTo(a.box.right) : a.box.left.compareTo(b.box.left));
-    out.add(OcrLine(l.map((w) => w.text.trim()).join(' '), v(l.map((w) => w.box).reduce((a, b) => a.expandToInclude(b))), [for (final w in l) OcrWord(w.text.trim(), v(w.box))], rtl: rtl, turns: q));
+    Rect union(Iterable<Rect> r) => r.reduce((a, b) => a.expandToInclude(b));
+    final text = l.map((w) => w.text.trim()).join(' ');
+    if (a != null) {
+      out.add(OcrLine(text, union(l.map((w) => w.view)), [for (final w in l) OcrWord(w.text.trim(), w.view, upright: w.box)], rtl: rtl, turns: q, angle: a, upright: union(l.map((w) => w.box))));
+      continue;
+    }
+    Rect v(Rect r) => unturnRect(q, r, viewW, viewH);
+    out.add(OcrLine(text, v(union(l.map((w) => w.box))), [for (final w in l) OcrWord(w.text.trim(), v(w.box))], rtl: rtl, turns: q));
   }
   out.sort((a, b) => (a.box.top - b.box.top).abs() < math.min(a.box.height, b.box.height) * .5 ? a.box.left.compareTo(b.box.left) : a.box.top.compareTo(b.box.top));
   return OcrPage(out, engine: 'pdf-text-layer', language: language);
@@ -230,6 +241,8 @@ const arabicBoxPerEm = 1.0;
 /// - italic (round 17): the slant at which the strokes stand most upright ([_inkStats]).
 /// - sideways lines (round 18, [OcrLine.turns]): read in the page image turned so they read left to right; their rects
 ///   come back as view rects, their baseline and size stay the line's own ([RecognizedLine.turns]).
+/// - tilted lines (round 18, [OcrLine.angle]): read in their upright frame, the image around them resampled upright
+///   ([RecognizedLine.angle] / [RecognizedLine.upright]).
 List<RecognizedLine> recognizedLines(OcrPage ocr, double pxToPt, Uint8List bgra, int w, int h) {
   final pageW = w * pxToPt;
   final out = <RecognizedLine>[];
@@ -238,6 +251,10 @@ List<RecognizedLine> recognizedLines(OcrPage ocr, double pxToPt, Uint8List bgra,
     final text = line.text.trim();
     if (text.isEmpty || line.box.width < 2 || line.box.height < 2) continue;
     final rtl = line.rtl || isArabicText(text);
+    if (!rtl && line.angle != null && line.upright != null) {
+      out.add(_tilted(line, text, pxToPt, bgra, w, h, ocr.lines, out.length));
+      continue;
+    }
     final q = rtl ? 0 : line.turns % 4;
     // The frame the line reads left to right in: the image turned q quarter turns (px rects turned with it).
     final img = q == 0 ? bgra : (turnedImages[q] ??= turnPixels(bgra, w, h, q));
@@ -275,6 +292,52 @@ RecognizedLine _unturned(RecognizedLine l, int q, double vw, double vh) => Recog
   words: [for (final w in l.words) _unturned(w, q, vw, vh)],
   turns: q,
 );
+
+/// [line], tilted off its quarter turn: read in its upright frame — the image around it resampled upright (style only:
+/// the scan itself is never resampled here) — and given back with its upright boxes in view points and the view
+/// boxes around them.
+RecognizedLine _tilted(OcrLine line, String text, double pxToPt, Uint8List bgra, int w, int h, List<OcrLine> all, int order) {
+  final a = line.angle!, up = line.upright!;
+  // Room for the ring of paper [_inkStats] reads around the box.
+  final crop = up.inflate(math.max(8, up.height * .6));
+  final o = Offset(crop.left.floorToDouble(), crop.top.floorToDouble());
+  final cw = (crop.right - o.dx).ceil(), ch = (crop.bottom - o.dy).ceil();
+  final img = warpPixels(bgra, w, h, cw, ch, (x, y) => unuprightPoint(Offset(o.dx + x, o.dy + y), a));
+  Rect corners(Rect r) => uprightBox([r.topLeft, r.topRight, r.bottomRight, r.bottomLeft], a);
+  final others = [
+    for (final l in all)
+      if (!identical(l, line) && l.box.overlaps(line.box)) (l.upright != null && (l.angle! - a).abs() < 1 ? l.upright! : corners(l.box)).shift(-o),
+  ];
+  final words = [
+    for (final wd in line.words)
+      if (wd.text.trim().isNotEmpty && wd.box.width >= 2 && wd.box.height >= 2) _styled(wd.text.trim(), (wd.upright ?? corners(wd.box)).shift(-o), pxToPt, img, cw, ch, rtl: false, others: others, order: 0),
+  ];
+  final l = _styled(text, up.shift(-o), pxToPt, img, cw, ch, rtl: false, others: others, order: order, words: words);
+  final d = o * pxToPt;
+  RecognizedLine back(RecognizedLine r) {
+    final u = r.box.shift(d);
+    return RecognizedLine(
+      text: r.text,
+      box: unuprightBox(u, a),
+      baseline: r.baseline + d.dy,
+      size: r.size,
+      argb: r.argb,
+      paper: r.paper,
+      bold: r.bold,
+      serif: r.serif,
+      italic: r.italic,
+      inverted: r.inverted,
+      rtl: r.rtl,
+      order: r.order,
+      words: [for (final x in r.words) back(x)],
+      turns: line.turns,
+      angle: a,
+      upright: u,
+    );
+  }
+
+  return back(l);
+}
 
 /// One line (or word) [text] in [px] (image pixels) read as described at [recognizedLines].
 RecognizedLine _styled(String text, Rect px, double pxToPt, Uint8List bgra, int w, int h, {required bool rtl, required List<Rect> others, required int order, List<RecognizedLine> words = const []}) {
@@ -323,22 +386,25 @@ List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
   final paras = <List<RecognizedLine>>[];
   for (final l in lines) {
     final prev = paras.isEmpty ? null : paras.last.last;
-    final same = prev != null && prev.rtl == l.rtl && prev.turns == 0 && l.turns == 0 && continuesParagraph(prev.box, prev.size, l.box, l.size);
+    final same = prev != null && prev.rtl == l.rtl && prev.turns == 0 && l.turns == 0 && prev.angle == null && l.angle == null && continuesParagraph(prev.box, prev.size, l.box, l.size);
     same ? paras.last.add(l) : paras.add([l]);
   }
   LineAlign alignOf(List<RecognizedLine> para) => paragraphAlign([for (final l in para) l.box], para.first.size, pageW, rtl: para.first.rtl);
   List<Rect> near(RecognizedLine l) {
-    final band = Rect.fromLTRB(l.box.left - l.size * .15, l.box.top - l.size * .3, l.box.right + l.size * .15, l.box.bottom + l.size * .3);
+    // A tilted line's, in its upright frame: the view box around a slanted line holds lines that are nowhere near it.
+    final a = l.angle, b = a == null ? l.box : l.upright!;
+    Rect of(RecognizedLine o) => a == null ? o.box : (o.angle != null && (o.angle! - a).abs() < 1 ? o.upright! : uprightBox([o.box.topLeft, o.box.topRight, o.box.bottomRight, o.box.bottomLeft], a));
+    final band = Rect.fromLTRB(b.left - l.size * .15, b.top - l.size * .3, b.right + l.size * .15, b.bottom + l.size * .3);
     return [
       for (final o in lines)
-        if (!identical(o, l) && o.box.overlaps(band)) o.box,
+        if (!identical(o, l) && of(o).overlaps(band)) of(o),
     ];
   }
 
   return [
     for (final para in paras)
       for (final l in para)
-        l.placed(l.turns == 0 ? alignOf(para) : LineAlign.left, near(l)),
+        l.placed(l.turns == 0 && l.angle == null ? alignOf(para) : LineAlign.left, near(l)),
   ];
 }
 

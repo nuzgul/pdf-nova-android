@@ -174,7 +174,8 @@ Future<Uint8List> applyTextLayer(String path, List<PageOcr> pages, {String? pass
             // The box is still the word's own: a text object's bounds end at its last glyph, so the letters fill
             // the word's box and the space falls just after it (before it, in a right-to-left run).
             final text = searchableForm(w.text) + (i + 1 < l.words.length ? ' ' : '');
-            page.addInvisibleTextTurned(text, pt(w.box), arabic: isArabicText(w.text), turns: l.turns); // along the line, sideways too
+            // Along the line: sideways, and tilted at its own angle too.
+            page.addInvisibleTextTurned(text, pt(w.upright ?? w.box), arabic: isArabicText(w.text), turns: l.turns, angle: w.upright == null ? null : l.angle);
           }
         }
       });
