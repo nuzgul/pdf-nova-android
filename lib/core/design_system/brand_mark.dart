@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
 import '../config/app_config.dart';
@@ -72,7 +73,9 @@ Path sparklePath(double r) {
 }
 
 /// Cold-start intro over the first screen: the light or dark intro video (the resolved app theme, read once), muted,
-/// no controls, letterboxed on its own edge colour (= the native splash colour, so no flash before or around it).
+/// no controls, covering the whole physical screen edge to edge (status bar, cutout and navigation area included;
+/// transparent system bars while it plays): scaled like BoxFit.cover around the centre, so a tall phone crops only
+/// the decorative sides, never the logo ([introLogoSafe]); its edge colour = the native splash colour.
 /// The assets are already cut to 00:00-00:02.75 with no audio track (owner, round 9 #19); at the end the last frame
 /// holds while a short crossfade reveals the app, so the app is reached at 2.75 s + 280 ms at the very latest. If the
 /// video can't start, the plain background fades straight into the app. Tapping skips it. It plays once per cold
@@ -90,6 +93,10 @@ class PdfNovaVideoIntro extends StatefulWidget {
   /// The videos' edge colours (also the native splash colours in pubspec.yaml).
   static const lightBackground = Color(0xFFDEE0E6);
   static const darkBackground = Color(0xFF01040D);
+
+  /// The final logo's horizontal extent in the 720 × 1280 videos, as a fraction of their width (x 80…640 px).
+  /// BoxFit.cover keeps it whole up to a 20:9 screen (only ~9 % of each side is cropped there).
+  static const introLogoSafe = (left: 80 / 720, right: 640 / 720);
 
   @override
   State<PdfNovaVideoIntro> createState() => _PdfNovaVideoIntroState();
@@ -162,19 +169,32 @@ class _PdfNovaVideoIntroState extends State<PdfNovaVideoIntro> with SingleTicker
   @override
   Widget build(BuildContext context) {
     final video = _video;
-    return GestureDetector(
-      onTap: _finish,
-      behavior: HitTestBehavior.opaque,
-      child: FadeTransition(
-        opacity: ReverseAnimation(_out),
-        child: ColoredBox(
-          color: _dark ? PdfNovaVideoIntro.darkBackground : PdfNovaVideoIntro.lightBackground,
-          child: SizedBox.expand(
-            child: video == null || !_showing
-                ? null
-                : Center(
-                    child: AspectRatio(aspectRatio: video.value.aspectRatio, child: VideoPlayer(video)),
-                  ),
+    final size = video?.value.size ?? Size.zero;
+    // Only while the intro is on screen; the app's own screens set their system-bar style again afterwards.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: (_dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarDividerColor: Colors.transparent,
+        systemNavigationBarContrastEnforced: false,
+        systemStatusBarContrastEnforced: false,
+      ),
+      child: GestureDetector(
+        onTap: _finish,
+        behavior: HitTestBehavior.opaque,
+        child: FadeTransition(
+          opacity: ReverseAnimation(_out),
+          child: ColoredBox(
+            color: _dark ? PdfNovaVideoIntro.darkBackground : PdfNovaVideoIntro.lightBackground,
+            child: SizedBox.expand(
+              child: video == null || !_showing || size.isEmpty
+                  ? null
+                  : FittedBox(
+                      fit: BoxFit.cover,
+                      clipBehavior: Clip.hardEdge,
+                      child: SizedBox(width: size.width, height: size.height, child: VideoPlayer(video)),
+                    ),
+            ),
           ),
         ),
       ),

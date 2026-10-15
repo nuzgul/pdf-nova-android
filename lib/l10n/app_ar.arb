@@ -441,6 +441,7 @@
   "viewerPrevMatch": "النتيجة السابقة",
   "viewerNextMatch": "النتيجة التالية",
   "viewerAnnotate": "تعليق",
+  "viewerEditPdf": "تعديل",
   "viewerAskAi": "اسأل الذكاء الاصطناعي",
   "passwordTitle": "كلمة المرور مطلوبة",
   "passwordBody": "ملف PDF هذا محمي. أدخل كلمة المرور لفتحه. لا يحتفظ PDF NOVA بها أبدًا.",

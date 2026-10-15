@@ -1915,7 +1915,8 @@ class PdfiumPage {
                 final y0 = band.$1 + (bh * .25).round(), y1 = band.$1 + (bh * .75).round() + 1;
                 // Stroke weight needs a few letters to measure: from one or two ("ia" on the owner's photo) the stems are
                 // too few and the new letters came out lighter than the scanned ones — the face's own weight stays.
-                final few = refText.runes.where((r) => String.fromCharCode(r).toLowerCase() != String.fromCharCode(r).toUpperCase()).length < 3;
+                // Digits are stems too (round 19: "610" → "6100" drew a regular 0 beside the bold scanned digits).
+                final few = RegExp(r'[\p{L}\p{N}]', unicode: true).allMatches(refText).length < 3;
                 final fit = few ? null : weightFit(mapped, px.w, y0, y1, stemWeight(scan, px.w, y0, y1));
                 return glyphLayer(fit == null ? a : reweigh(a, fit.t, thicker: fit.thicker), ink | 0xFF000000);
               }();
@@ -1984,6 +1985,9 @@ class PdfiumPage {
         letters = glyphLayer(kept, line.argb | 0xFF000000, src: before);
         overLayer(letters, px.w, movedLayer, dx: sx);
         overLayer(letters, px.w, fresh);
+        // New letters past the line's own ground (a white sticker after white digits on blue) carry that ground along.
+        final inkNow = line.argb | 0xFF000000;
+        groundUnder(px.bgra, px.w, px.h, fresh, paper: line.paper, ink: inkNow, halo: halo, own: alpha);
         if (dx == 0 && dy == 0) {
           // Saved in place: the scan exactly as it was but where the changed words were (and the words after them,
           // moved along) — never the unchanged letters re-laid.
@@ -1994,12 +1998,15 @@ class PdfiumPage {
           }
           inpaint(s, px.w, px.h, out, paper: line.paper, halo: halo, keep: stay, em: em * scale);
           blendLayer(s, px.w, px.h, movedLayer, dx: sx);
+          groundUnder(s, px.w, px.h, fresh, paper: line.paper, ink: inkNow, halo: halo, own: alpha);
           blendLayer(s, px.w, px.h, fresh);
           still = s;
         }
       } else if (retype) {
         final t = scratch!.renderView(region, scale, scaleY: sy, exact: true);
-        letters = glyphLayer(matchSoftness(alphaOfRender(t.bgra, t.w, t.h), t.w, t.h, softness(alpha)), (ov.argb == null ? line.argb : (neg ? ~ov.argb! & 0x00FFFFFF : ov.argb!)) | 0xFF000000);
+        final ink = (ov.argb == null ? line.argb : (neg ? ~ov.argb! & 0x00FFFFFF : ov.argb!)) | 0xFF000000;
+        letters = glyphLayer(matchSoftness(alphaOfRender(t.bgra, t.w, t.h), t.w, t.h, softness(alpha)), ink);
+        groundUnder(px.bgra, px.w, px.h, letters, paper: line.paper, ink: ink, halo: halo, own: alpha);
       } else {
         letters = glyphLayer(alpha, line.argb | 0xFF000000, src: before);
       }

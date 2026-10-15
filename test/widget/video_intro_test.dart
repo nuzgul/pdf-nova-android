@@ -17,6 +17,7 @@ import 'package:pdf_nova/core/database/database.dart';
 import 'package:pdf_nova/core/design_system/design_system.dart';
 import 'package:pdf_nova/core/providers.dart';
 import 'package:pdf_nova/core/settings/app_settings.dart';
+import 'package:video_player/video_player.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 import 'screen_harness.dart';
@@ -142,6 +143,31 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
     expect(done, isTrue);
   });
+
+  // Round 19 P0: no band above or below the intro on any phone shape; the logo is never cropped.
+  for (final (name, w, h) in [('16:9', 360.0, 640.0), ('18:9', 360.0, 720.0), ('19.5:9', 360.0, 780.0), ('20:9', 360.0, 800.0), ('S24 FE 1080x2340', 1080 / 2.625, 2340 / 2.625)]) {
+    testWidgets('$name: the video covers the whole screen edge to edge, logo whole, transparent system bars', (t) async {
+      _install();
+      await t.binding.setSurfaceSize(Size(w, h));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      await t.pumpWidget(_app(PdfNovaVideoIntro(onDone: () {}), Brightness.light));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 1));
+      final r = t.getRect(find.byType(VideoPlayer));
+      expect(r.left, lessThanOrEqualTo(0));
+      expect(r.top, lessThanOrEqualTo(0));
+      expect(r.right, greaterThanOrEqualTo(w - 1e-6));
+      expect(r.bottom, greaterThanOrEqualTo(h - 1e-6));
+      expect(r.width / r.height, closeTo(720 / 1280, 1e-6), reason: 'never stretched');
+      const safe = PdfNovaVideoIntro.introLogoSafe;
+      expect(r.left + safe.left * r.width, greaterThanOrEqualTo(0), reason: 'logo cropped on the left');
+      expect(r.left + safe.right * r.width, lessThanOrEqualTo(w), reason: 'logo cropped on the right');
+      final style = t.widget<AnnotatedRegion<SystemUiOverlayStyle>>(find.descendant(of: find.byType(PdfNovaVideoIntro), matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>))).value;
+      expect(style.statusBarColor, Colors.transparent);
+      expect(style.systemNavigationBarColor, Colors.transparent);
+      await t.pump(const Duration(seconds: 4));
+    });
+  }
 
   testWidgets('if playback stalls, the wall-clock backstop still starts the crossfade at 2.75 s (not 3.5 + 0.5)', (t) async {
     _install(stall: true);

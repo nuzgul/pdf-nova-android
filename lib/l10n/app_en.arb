@@ -580,6 +580,7 @@
  "viewerPrevMatch": "Previous match",
  "viewerNextMatch": "Next match",
  "viewerAnnotate": "Annotate",
+ "viewerEditPdf": "Edit PDF",
  "viewerAskAi": "Ask AI",
  "passwordTitle": "Password required",
  "passwordBody": "This PDF is protected. Enter its password to open it. PDF NOVA never stores it.",

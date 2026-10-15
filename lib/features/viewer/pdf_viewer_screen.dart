@@ -424,6 +424,10 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              item(Icons.edit_note_rounded, l.viewerAnnotate, () {
+                Navigator.pop(ctx);
+                launchTool(context, ref, toolById('annotate'), docId: d.id);
+              }),
               item(Icons.low_priority_rounded, l.viewerGoToPage, () {
                 Navigator.pop(ctx);
                 _jumpToPageDialog();
@@ -706,7 +710,8 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
               top: false,
               child: _ActionDock(
                 onPages: _showThumbnails,
-                onAnnotate: () => launchTool(context, ref, toolById('annotate'), docId: d.id),
+                // Owner round 19: Edit PDF is the main action, on the page being read; Annotate moved to More.
+                onEdit: () => launchTool(context, ref, toolById('edit_text').withQuery({'page': '$_page'}), docId: d.id),
                 onSign: () => launchTool(context, ref, toolById('sign'), docId: d.id),
                 onAsk: () => launchTool(context, ref, toolById('ask_pdf'), docId: d.id),
                 onShare: () => shareFiles(context, [d.path]),
@@ -1099,9 +1104,9 @@ class _PageScrubber extends StatelessWidget {
 }
 
 class _ActionDock extends StatelessWidget {
-  const _ActionDock({required this.onPages, required this.onAnnotate, required this.onSign, required this.onAsk, required this.onShare});
+  const _ActionDock({required this.onPages, required this.onEdit, required this.onSign, required this.onAsk, required this.onShare});
   final VoidCallback onPages;
-  final VoidCallback onAnnotate;
+  final VoidCallback onEdit;
   final VoidCallback onSign;
   final VoidCallback onAsk;
   final VoidCallback onShare;
@@ -1154,11 +1159,12 @@ class _ActionDock extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Semantics(
                   button: true,
-                  label: l.viewerAnnotate,
+                  label: l.viewerEditPdf,
                   excludeSemantics: true,
-                  onTap: onAnnotate,
+                  onTap: onEdit,
                   child: Pressable(
-                    onTap: onAnnotate,
+                    key: const Key('viewerEditPdf'),
+                    onTap: onEdit,
                     borderRadius: BorderRadius.circular(PRadius.pill),
                     child: Container(
                       height: 52,
@@ -1166,9 +1172,9 @@ class _ActionDock extends StatelessWidget {
                       decoration: BoxDecoration(color: c.brandStrong, borderRadius: BorderRadius.circular(PRadius.pill), boxShadow: PShadow.bloom(c)),
                       child: Row(
                         children: [
-                          const Icon(Icons.edit_note_rounded, color: Colors.white),
+                          const Icon(Icons.edit_document, color: Colors.white),
                           const SizedBox(width: 8),
-                          Text(l.viewerAnnotate, style: PType.titleMd.copyWith(color: Colors.white)),
+                          Text(l.viewerEditPdf, style: PType.titleMd.copyWith(color: Colors.white)),
                         ],
                       ),
                     ),

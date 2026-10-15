@@ -14445,3 +14445,6 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   Docker only if it helps the app (it does not: the app backend is the Cloudflare Worker).
 - 2026-10-15: "before edit file not editable usally ask for OCR , so when ask for OCR and user press do it , run ad before
   do the OCR on the image, and for evry OCR always run ad" → interstitial before every user-started OCR (`beforeOcr`).
+- 2026-10-15: round 19 (5 screenshots): fullscreen intro, rotated OCR "610" → "6100", viewer main action Edit PDF,
+  Restore Purchases for signed-in only, Night reading under Keep screen awake, legal pages in the app language
+  → full text `docs/round19/OWNER_REQUEST.md`.

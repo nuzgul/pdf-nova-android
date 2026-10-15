@@ -432,6 +432,41 @@ void blendLayer(Uint8List dst, int w, int h, Uint8List layer, {int dx = 0, int d
   }
 }
 
+/// The line's own ground carried on under new letters that leave it (round 19: "610" → "6100" on the owner's box, the
+/// added white 0 ran onto the white sticker after the blue band and vanished). Where letters of [layer] (a
+/// [glyphLayer], [w] × [h]) stand on pixels of [bgra] the [ink] would not stand out on (under half the contrast it has on
+/// [paper]), the band goes on under them: across those letters' columns and down the new letters' rows, [halo] px around,
+/// such pixels become [paper] — a straight-edged continuation of the printed band, not a halo per letter. Ground the
+/// letters already read on stays as scanned, and so do the line's own scanned letters ([own] coverage). Returns the
+/// pixels painted.
+int groundUnder(Uint8List bgra, int w, int h, Uint8List layer, {required int paper, required int ink, int halo = 2, Float32List? own}) {
+  final il = _lum(ink), need = (_lum(paper) - il).abs() * .5;
+  if (need < 8) return 0;
+  bool dim(int i) => (_px(bgra, i) - il).abs() < need;
+  var x0 = w, x1 = -1, y0 = h, y1 = -1;
+  for (var i = 0; i < w * h; i++) {
+    if (layer[i * 4 + 3] < 24) continue;
+    y0 = math.min(y0, i ~/ w);
+    y1 = math.max(y1, i ~/ w);
+    if (!dim(i)) continue;
+    x0 = math.min(x0, i % w);
+    x1 = math.max(x1, i % w);
+  }
+  if (x1 < 0) return 0;
+  var n = 0;
+  for (var y = math.max(0, y0 - halo); y <= math.min(h - 1, y1 + halo); y++) {
+    for (var x = math.max(0, x0 - halo); x <= math.min(w - 1, x1 + halo); x++) {
+      final i = y * w + x;
+      if ((own != null && own[i] > .05) || !dim(i)) continue;
+      bgra[i * 4] = paper & 255;
+      bgra[i * 4 + 1] = (paper >> 8) & 255;
+      bgra[i * 4 + 2] = (paper >> 16) & 255;
+      n++;
+    }
+  }
+  return n;
+}
+
 /// Coverage of black text drawn on white (a scratch rendering of the new words).
 Float32List alphaOfRender(Uint8List bgra, int w, int h) => Float32List.fromList([for (var i = 0; i < w * h; i++) ((255 - _px(bgra, i)) / 255).clamp(0.0, 1.0)]);
 

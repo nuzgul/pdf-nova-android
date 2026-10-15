@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/config/app_config.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../../core/utilities/support_mail.dart';
+import '../../core/utilities/legal_links.dart';
 
 class HelpScreen extends StatelessWidget {
   const HelpScreen({super.key});
@@ -82,7 +81,7 @@ class AboutScreen extends StatelessWidget {
               PdfNovaSettingsTile(
                 icon: Icons.gavel_outlined,
                 title: l.settingsTerms,
-                onTap: () => launchUrl(Uri.parse(AppConfig.termsUrl), mode: LaunchMode.externalApplication),
+                onTap: () => openLegalPage(context, LegalPage.terms),
               ),
             ],
           ),
@@ -134,7 +133,7 @@ class PrivacyScreen extends StatelessWidget {
           PdfNovaSecondaryButton(
             label: l.settingsPrivacyPolicy,
             icon: Icons.open_in_new_rounded,
-            onPressed: () => launchUrl(Uri.parse(AppConfig.privacyPolicyUrl), mode: LaunchMode.externalApplication),
+            onPressed: () => openLegalPage(context, LegalPage.privacy),
           ),
         ],
       ),

@@ -441,6 +441,7 @@
   "viewerPrevMatch": "Risultato precedente",
   "viewerNextMatch": "Risultato successivo",
   "viewerAnnotate": "Annota",
+  "viewerEditPdf": "Modifica",
   "viewerAskAi": "Chiedi all’IA",
   "passwordTitle": "Password richiesta",
   "passwordBody": "Questo PDF è protetto. Inserisci la password per aprirlo. PDF NOVA non la memorizza mai.",

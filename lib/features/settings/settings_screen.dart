@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:permission_handler/permission_handler.dart' show openAppSettings;
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/app_lock_gate.dart';
 import '../../core/ai/ai_transports.dart';
@@ -25,6 +24,7 @@ import '../../core/settings/app_settings.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../../core/vault/vault_library.dart';
 import '../../core/vault/vault_sync.dart';
+import '../../core/utilities/legal_links.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../files/document_thumbnail.dart';
 import '../files/save_location.dart';
@@ -137,7 +137,7 @@ class SettingsScreen extends ConsumerWidget {
           children: [
             // Order (owner, round 9 #27): Account & Plan, Appearance, Documents & Viewer, Scan & OCR, Storage, Cloud Drives & Sync,
             // Processing / AI, Security & Privacy, Notifications / Quick Actions, Support, About. Rows only moved.
-            // 1 · Account & Plan: Pro status, sign in / profile, manage account, connected account, restore purchases
+            // 1 · Account & Plan: Pro status, sign in / profile; signed in: manage account, connected account, restore purchases
             StitchSectionLabel(l.settingsSecAccount),
             _MembershipCard(premium: premium, credits: credits?.credits ?? AppConfig.freeCreditsOnInstall, docCount: docCount, exports: credits?.lifetimeExports ?? 0, offline: s.offlineMode),
             const SizedBox(height: 8),
@@ -178,8 +178,8 @@ class SettingsScreen extends ConsumerWidget {
                     title: l.settingsConnectedAccount,
                     trailing: StitchValue(_providerNames(l, auth.user), icon: null),
                   ),
+                  const _RestorePurchasesRow(),
                 ],
-                const _RestorePurchasesRow(),
               ],
             ),
             gap,
@@ -258,16 +258,6 @@ class SettingsScreen extends ConsumerWidget {
                     for (final code in AppLocalizations.supportedLocales.map((e) => e.languageCode)) (code, languageName(l, code)),
                   ], (s, v) => s.copyWith(localeCode: () => v.isEmpty ? null : v)),
                 ),
-                StitchRow(
-                  icon: Icons.nightlight_outlined,
-                  title: l.settingsNightReading,
-                  subtitle: l.settingsNightReadingSub,
-                  trailing: StitchToggle(
-                    value: s.nightReading,
-                    semanticLabel: l.settingsNightReading,
-                    onChanged: (v) => ctl.update((s) => s.copyWith(nightReading: v)),
-                  ),
-                ),
               ],
             ),
             gap,
@@ -298,6 +288,16 @@ class SettingsScreen extends ConsumerWidget {
                     value: s.keepScreenAwake,
                     semanticLabel: l.settingsKeepAwake,
                     onChanged: (v) => ctl.update((s) => s.copyWith(keepScreenAwake: v)),
+                  ),
+                ),
+                StitchRow(
+                  icon: Icons.nightlight_outlined,
+                  title: l.settingsNightReading,
+                  subtitle: l.settingsNightReadingSub,
+                  trailing: StitchToggle(
+                    value: s.nightReading,
+                    semanticLabel: l.settingsNightReading,
+                    onChanged: (v) => ctl.update((s) => s.copyWith(nightReading: v)),
                   ),
                 ),
                 StitchRow(
@@ -532,7 +532,7 @@ class SettingsScreen extends ConsumerWidget {
                   iconColor: c.textSecondary,
                   title: l.settingsTerms,
                   trailing: const StitchValue(''),
-                  onTap: () => launchUrl(Uri.parse(AppConfig.termsUrl), mode: LaunchMode.externalApplication),
+                  onTap: () => openLegalPage(context, LegalPage.terms),
                 ),
               ],
             ),

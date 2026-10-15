@@ -2742,6 +2742,12 @@ abstract class AppLocalizations {
   /// **'Annotate'**
   String get viewerAnnotate;
 
+  /// No description provided for @viewerEditPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit PDF'**
+  String get viewerEditPdf;
+
   /// No description provided for @viewerAskAi.
   ///
   /// In en, this message translates to:

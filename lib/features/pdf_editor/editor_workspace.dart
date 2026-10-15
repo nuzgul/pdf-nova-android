@@ -46,11 +46,12 @@ const coverPalette = [0xFFFFFFFF, 0xFFFAF7F0, 0xFFE5E7EB, 0xFF000000];
 
 /// Stitch "Edit PDF (Add & Modify Text)" and the Annotation Studio share this workspace.
 class EditorWorkspace extends ConsumerStatefulWidget {
-  const EditorWorkspace({super.key, required this.docId, required this.mode, this.initialTool, this.pickImage = false});
+  const EditorWorkspace({super.key, required this.docId, required this.mode, this.initialTool, this.pickImage = false, this.initialPage = 0});
   final String docId;
   final EditorMode mode;
   final CanvasTool? initialTool;
   final bool pickImage; // "Add image" tool entry
+  final int initialPage; // 0-based; the viewer's "Edit PDF" opens on the page being read
   @override
   ConsumerState<EditorWorkspace> createState() => _EditorWorkspaceState();
 }
@@ -59,7 +60,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   final _history = EditHistory();
   late CanvasTool _tool = widget.initialTool ?? (widget.mode == EditorMode.editor ? CanvasTool.editText : CanvasTool.highlight);
   ToolStyle _style = const ToolStyle(fontFamily: 'Inter'); // Add Text writes in a font-library face (round 11)
-  int _page = 0;
+  late int _page = math.max(0, widget.initialPage);
   String? _selected;
   final _group = <String>{}; // multi-select: objects selected together with _selected (long press)
   // Edit-existing-text state
@@ -990,6 +991,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
         path: doc.path,
         password: password,
         builder: (context, pdf) {
+          if (_page >= pdf.pages.length) _page = pdf.pages.length - 1;
           if (_tool == CanvasTool.editText) WidgetsBinding.instance.addPostFrameCallback((_) => _loadExisting(doc.path, password, pdf.pages[_page].width));
           final focus = _focusItem;
           final focused = focus != null;

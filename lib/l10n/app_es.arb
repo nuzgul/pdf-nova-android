@@ -441,6 +441,7 @@
   "viewerPrevMatch": "Coincidencia anterior",
   "viewerNextMatch": "Coincidencia siguiente",
   "viewerAnnotate": "Anotar",
+  "viewerEditPdf": "Editar",
   "viewerAskAi": "Preguntar a la IA",
   "passwordTitle": "Se requiere contraseña",
   "passwordBody": "Este PDF está protegido. Introduce su contraseña para abrirlo. PDF NOVA nunca la guarda.",

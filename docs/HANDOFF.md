@@ -1,14 +1,13 @@
 # PDF NOVA — handoff (current state; principal changes only)
 
-Updated: 2026-10-12. Rule (CLAUDE.md "Docs"): this file keeps architecture, features, status, blockers, exact external
+Updated: 2026-10-15. Rule (CLAUDE.md "Docs"): this file keeps architecture, features, status, blockers, exact external
 configuration and test/build status — no micro UI changes. History: `docs/HISTORY.md` (timeline), round folders
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
 
 Ads 2026-10-15: every user-started OCR (editor "make editable", OCR / Searchable PDF tools, scan export with OCR,
 receipt reader) shows a preloaded interstitial first (`MonetizationCoordinator.beforeOcr`, rules in `docs/ADS.md`).
-Unit-tested; not yet checked on the phone (next QA APK). Pre-existing failure, unrelated: `test/e2e/editor_e2e_test.dart`
-"OCR fallback path" (Bad state: Too many elements, fails on the previous commit too).
+Unit-tested; not yet checked on the phone (next QA APK).
 
 Communication: follow CLAUDE.md "Communication & Context Efficiency Policy" (silent work, one short final report).
 
@@ -43,6 +42,17 @@ Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB meth
    command while an APK builds. Owner-only: sign-ins (email / Google / Microsoft), cloud-drive OAuth, real-camera paper.
 1. Check weekly usage (`get_usage`, "Weekly · all models"); stop and save at the owner's cap (90 % for rounds 12–14).
    APKs (owner, 2026-10-12): don't build one for the owner unless asked; emulator builds for your own checks are fine.
+000. **Round 19 — code done + host-tested, phone test OPEN** (owner 2026-10-15; request `docs/round19/OWNER_REQUEST.md`,
+   log `docs/round19/PROGRESS.md`). Fixed rotated OCR-text editing ("610" → "6100" white on blue reading up the page:
+   digits sized as capitals, weight matched on digits, the line's ground carried under new letters that leave it), a
+   true full-screen intro (BoxFit.cover, edge to edge), viewer main action Edit PDF (Annotate under More), Restore
+   Purchases for signed-in accounts only, Night reading under Keep screen awake, and legal links in the app's language
+   (`lib/core/utilities/legal_links.dart`, routes `/{fr,ar,es,de,it}/privacy|terms` verified live). Full suite
+   2026-10-15: 1129 passed / 46 skipped / 21 failed = 18 known scanner_planar goals + pre-existing editor e2e "OCR
+   fallback path" + settings_order_test (old layout; updated, passes) + round8 #46 (passes alone, load-flaky).
+   Web blocker: the localized legal routes exist but their legal body text is English on the live site (web branch
+   `legal-pages-i18n` not deployed). **On "proceed":** phone on USB → QA APK → check PROGRESS.md "Open / next" (intro
+   from a cold start, viewer Edit PDF, Restore Purchases signed out/in, legal pages ar/fr/en, the owner's Lumia 610 → 6100).
 00a. **Round 18 OPEN — OCR once + rotated / light-on-dark scans** (owner 2026-10-13: OCR asked again on reopen and
    after scanning with OCR; edits not showing; rotated text gets horizontal letters; the Lumia 610 box destroyed).
    DONE 2026-10-14 and verified on the phone (QA APK 17:34 installed): OCR kept on disk + restored on open (cache or the

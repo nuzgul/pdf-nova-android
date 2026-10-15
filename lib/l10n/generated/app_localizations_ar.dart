@@ -1388,6 +1388,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get viewerAnnotate => 'تعليق';
 
   @override
+  String get viewerEditPdf => 'تعديل';
+
+  @override
   String get viewerAskAi => 'اسأل الذكاء الاصطناعي';
 
   @override

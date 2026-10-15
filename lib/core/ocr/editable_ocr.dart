@@ -341,8 +341,10 @@ RecognizedLine _tilted(OcrLine line, String text, double pxToPt, Uint8List bgra,
 
 /// One line (or word) [text] in [px] (image pixels) read as described at [recognizedLines].
 RecognizedLine _styled(String text, Rect px, double pxToPt, Uint8List bgra, int w, int h, {required bool rtl, required List<Rect> others, required int order, List<RecognizedLine> words = const []}) {
-  final letters = text.runes.map(String.fromCharCode).where((c) => c.toLowerCase() != c.toUpperCase()).toList();
-  final lower = letters.where((c) => c == c.toLowerCase()).length;
+  // Digits stand as tall as capitals (round 19: "610" was sized from an x-height it doesn't have: 69 pt for 52 pt).
+  bool cased(String c) => c.toLowerCase() != c.toUpperCase();
+  final letters = text.runes.map(String.fromCharCode).where((c) => cased(c) || RegExp(r'\p{Nd}', unicode: true).hasMatch(c)).toList();
+  final lower = letters.where((c) => cased(c) && c == c.toLowerCase()).length;
   final s = _inkStats(bgra, w, h, px, caps: !rtl && letters.isNotEmpty && lower * 2 < letters.length, others: others);
   final box = Rect.fromLTRB(px.left * pxToPt, px.top * pxToPt, px.right * pxToPt, px.bottom * pxToPt);
   var size = rtl ? box.height / arabicBoxPerEm : box.height;

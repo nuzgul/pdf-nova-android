@@ -1380,6 +1380,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get viewerAnnotate => 'Anotar';
 
   @override
+  String get viewerEditPdf => 'Editar';
+
+  @override
   String get viewerAskAi => 'Preguntar a la IA';
 
   @override

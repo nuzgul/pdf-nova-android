@@ -441,6 +441,7 @@
   "viewerPrevMatch": "Vorheriger Treffer",
   "viewerNextMatch": "Nächster Treffer",
   "viewerAnnotate": "Kommentieren",
+  "viewerEditPdf": "Bearbeiten",
   "viewerAskAi": "KI fragen",
   "passwordTitle": "Passwort erforderlich",
   "passwordBody": "Dieses PDF ist geschützt. Gib das Passwort ein, um es zu öffnen. PDF NOVA speichert es nie.",

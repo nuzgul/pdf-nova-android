@@ -47,7 +47,7 @@ void main() {
       ('Interface theme', 'APPEARANCE', 'DOCUMENTS & VIEWER'),
       ('Accent tint', 'APPEARANCE', 'DOCUMENTS & VIEWER'),
       ('Language', 'APPEARANCE', 'DOCUMENTS & VIEWER'),
-      ('Night reading', 'APPEARANCE', 'DOCUMENTS & VIEWER'),
+      ('Night reading', 'DOCUMENTS & VIEWER', 'SCAN & OCR'), // round 19: under Keep screen awake
       ('Default viewer', 'DOCUMENTS & VIEWER', 'SCAN & OCR'),
       ('Smart categories', 'DOCUMENTS & VIEWER', 'SCAN & OCR'),
       ('Scan quality', 'SCAN & OCR', 'STORAGE'),
@@ -62,7 +62,7 @@ void main() {
       ('Cryptographic', 'SECURITY & PRIVACY', 'NOTIFICATIONS & QUICK ACTIONS'),
       ('Quick actions', 'NOTIFICATIONS & QUICK ACTIONS', 'SUPPORT'),
       ('Help & support', 'SUPPORT', 'ABOUT'),
-      ('Restore Purchases', 'ACCOUNT & PLAN', 'APPEARANCE'),
+      // Restore Purchases: signed-in accounts only (round 19, test/widget/round19_test.dart); this screen is a guest's.
     ];
     expect([for (final (row, _, _) in rows) if (at(row).evaluate().isEmpty) row], isEmpty, reason: 'every row is still on the screen');
     for (final (row, from, to) in rows) {

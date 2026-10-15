@@ -11,6 +11,7 @@ import '../../core/config/app_config.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
+import '../../core/utilities/legal_links.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 /// Pro products as Google Play sells them (localized prices). Empty until the app is on Play with these products.
@@ -211,11 +212,11 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                     children: [
                       TextButton(onPressed: _flow == PurchaseFlowState.pending ? null : () => ref.read(entitlementServiceProvider).restore(), child: Text(l.premiumRestore)),
                       TextButton(
-                        onPressed: () => launchUrl(Uri.parse(AppConfig.termsUrl), mode: LaunchMode.externalApplication),
+                        onPressed: () => openLegalPage(context, LegalPage.terms),
                         child: Text(l.settingsTerms),
                       ),
                       TextButton(
-                        onPressed: () => launchUrl(Uri.parse(AppConfig.privacyPolicyUrl), mode: LaunchMode.externalApplication),
+                        onPressed: () => openLegalPage(context, LegalPage.privacy),
                         child: Text(l.settingsPrivacyPolicy),
                       ),
                     ],
