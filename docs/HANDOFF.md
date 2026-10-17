@@ -9,6 +9,9 @@ Ads 2026-10-15: every user-started OCR (editor "make editable", OCR / Searchable
 receipt reader) shows a preloaded interstitial first (`MonetizationCoordinator.beforeOcr`, rules in `docs/ADS.md`).
 Unit-tested; not yet checked on the phone (next QA APK).
 
+Feature research 2026-10-17: ranked gaps vs. Acrobat / CamScanner / WPS / Simple Design readers etc. in
+`docs/research/feature-gap-2026-10.md` (nothing implemented; owner picks first).
+
 Communication: follow CLAUDE.md "Communication & Context Efficiency Policy" (silent work, one short final report).
 
 Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB methods), moved the old root trackers (TASKS.md, AUDIT_FIXES.md) to docs/history/, deleted local scratch probes and superseded APKs (dist/ keeps the current QA APK). APK size drivers, all in use: ML Kit translation (15.6 MB) + ML Kit OCR (10.6 MB) + Tesseract (~12.7 MB with data) — trimming them would be a product decision.
