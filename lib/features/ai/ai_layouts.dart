@@ -653,7 +653,7 @@ extension _AiLayouts on _AiAssistantScreenState {
             borderRadius: BorderRadius.circular(PRadius.sm),
             child: InkWell(
               borderRadius: BorderRadius.circular(PRadius.sm),
-              onTap: () => _openPage(ci.doc, ci.page),
+              onTap: () => _openPage(ci.doc, ci.page, quote: ci.quote),
               child: Padding(
                 padding: const EdgeInsets.all(8),
                 child: Column(
@@ -924,6 +924,15 @@ extension _AiLayouts on _AiAssistantScreenState {
                 const SizedBox(width: 8),
                 tile(Icons.share_outlined, l.commonShare, done.isEmpty ? null : () => SharePlus.instance.share(ShareParams(text: all))),
               ],
+            ),
+            const SizedBox(height: 8),
+            Center(
+              child: TextButton.icon(
+                key: const Key('ai-brief-mp3'),
+                onPressed: done.isEmpty || _exporting ? null : () => _saveExport(() => _speechMp3(all), l.aiSummaryFileName, 'mp3'),
+                icon: const Icon(Icons.audio_file_outlined, size: 18),
+                label: Text(l.aiSaveAsMp3),
+              ),
             ),
           ],
         ],

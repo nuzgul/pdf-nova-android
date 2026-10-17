@@ -1,10 +1,12 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:go_router/go_router.dart';
+import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/ai/ai_models.dart';
@@ -19,6 +21,8 @@ import '../../core/files/document_repository.dart';
 import '../../core/ocr/receipt_parser.dart' show csvEscape;
 import '../../core/pdf/sf_ops.dart' show Fonts;
 import '../../core/providers.dart';
+import '../../core/tts/audio_export.dart' show DeviceTtsAudioProvider, exportSpeechMp3;
+import '../../core/tts/sentences.dart' show speechLanguageFor;
 import '../../core/utilities/l10n_x.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../conversion/simple_tools.dart' show textToPdf;
@@ -335,7 +339,27 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
     if (mounted) setState(() => _speaking = false);
   }
 
-  void _openPage(int doc, int page) => context.push('/viewer?doc=${_docs[doc].id}&page=${page + 1}');
+  /// "Listen to this PDF": the summary spoken by the phone's own voice engine into an MP3 (nothing uploaded), saved
+  /// like the other exports (library + public folder).
+  Future<List<int>> _speechMp3(String text) async {
+    showPdfNovaSnack(context, context.l10n.aiMakingAudio);
+    final lang = Localizations.localeOf(context).languageCode;
+    final rate = ref.read(settingsProvider).ttsRate;
+    final out = File(p.join((await ref.read(documentRepositoryProvider).workDir()).path, 'summary_${DateTime.now().millisecondsSinceEpoch}.mp3'));
+    try {
+      await exportSpeechMp3(parts: [text.replaceAll('• ', '')], out: out, provider: DeviceTtsAudioProvider(), languageFor: (t) => speechLanguageFor(t, lang), rate: rate);
+      return await out.readAsBytes();
+    } finally {
+      if (await out.exists()) await out.delete();
+    }
+  }
+
+  /// [quote]: the cited passage; its first words are highlighted in the viewer (a whole quote rarely matches the
+  /// page text exactly: line breaks, hyphens).
+  void _openPage(int doc, int page, {String? quote}) {
+    final words = (quote ?? '').trim().split(RegExp(r'\s+')).take(6).join(' ');
+    context.push('/viewer?doc=${_docs[doc].id}&page=${page + 1}${words.isEmpty ? '' : '&find=${Uri.encodeQueryComponent(words)}'}');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -433,6 +457,12 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
           onPressed: _exporting ? null : () => _saveExport(() async => textToPdf(summaryAsText(l, s), await Fonts.load()), l.aiSummaryFileName, 'pdf'),
           icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
           label: Text(l.aiSaveAsPdf),
+        ),
+        TextButton.icon(
+          key: const Key('ai-summary-mp3'),
+          onPressed: _exporting ? null : () => _saveExport(() => _speechMp3(summaryAsText(l, s)), l.aiSummaryFileName, 'mp3'),
+          icon: const Icon(Icons.audio_file_outlined, size: 18),
+          label: Text(l.aiSaveAsMp3),
         ),
       ],
     );

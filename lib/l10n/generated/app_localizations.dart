@@ -5742,6 +5742,30 @@ abstract class AppLocalizations {
   /// **'Contact details'**
   String get scanContactTitle;
 
+  /// No description provided for @aiSaveAsMp3.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as audio (MP3)'**
+  String get aiSaveAsMp3;
+
+  /// No description provided for @aiMakingAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Making the audio with your phone\'s voice…'**
+  String get aiMakingAudio;
+
+  /// No description provided for @scanAddContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to contacts'**
+  String get scanAddContact;
+
+  /// No description provided for @scanNoContactsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'No contacts app found. Use Copy contact instead.'**
+  String get scanNoContactsApp;
+
   /// No description provided for @scanCopyContact.
   ///
   /// In en, this message translates to:

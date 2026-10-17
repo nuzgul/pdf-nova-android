@@ -70,6 +70,45 @@ class MainActivity : FlutterFragmentActivity() {
                         result.success(mapOf("free" to s.availableBytes, "total" to s.totalBytes))
                     }
                     "sdkInt" -> result.success(android.os.Build.VERSION.SDK_INT)
+                    // Business card → the contacts app's "new contact" form, filled in; the user saves it there (no
+                    // contacts permission). False: no contacts app.
+                    "addContact" -> {
+                        val a = call.arguments as? Map<*, *> ?: return@setMethodCallHandler result.error("args", "missing", null)
+                        fun list(k: String) = (a[k] as? List<*>)?.mapNotNull { it as? String }.orEmpty()
+                        val i = Intent(android.provider.ContactsContract.Intents.Insert.ACTION)
+                            .setType(android.provider.ContactsContract.RawContacts.CONTENT_TYPE)
+                            .putExtra("finishActivityOnSaveCompleted", true)
+                        val one = mapOf(
+                            "name" to android.provider.ContactsContract.Intents.Insert.NAME,
+                            "company" to android.provider.ContactsContract.Intents.Insert.COMPANY,
+                            "title" to android.provider.ContactsContract.Intents.Insert.JOB_TITLE,
+                            "address" to android.provider.ContactsContract.Intents.Insert.POSTAL,
+                        )
+                        for ((key, extra) in one) (a[key] as? String)?.let { i.putExtra(extra, it) }
+                        listOf(
+                            android.provider.ContactsContract.Intents.Insert.PHONE,
+                            android.provider.ContactsContract.Intents.Insert.SECONDARY_PHONE,
+                            android.provider.ContactsContract.Intents.Insert.TERTIARY_PHONE,
+                        ).zip(list("phones")).forEach { (extra, v) -> i.putExtra(extra, v) }
+                        listOf(
+                            android.provider.ContactsContract.Intents.Insert.EMAIL,
+                            android.provider.ContactsContract.Intents.Insert.SECONDARY_EMAIL,
+                            android.provider.ContactsContract.Intents.Insert.TERTIARY_EMAIL,
+                        ).zip(list("emails")).forEach { (extra, v) -> i.putExtra(extra, v) }
+                        val sites = list("websites").map { url ->
+                            android.content.ContentValues().apply {
+                                put(android.provider.ContactsContract.Data.MIMETYPE, android.provider.ContactsContract.CommonDataKinds.Website.CONTENT_ITEM_TYPE)
+                                put(android.provider.ContactsContract.CommonDataKinds.Website.URL, url)
+                            }
+                        }
+                        if (sites.isNotEmpty()) i.putParcelableArrayListExtra(android.provider.ContactsContract.Intents.Insert.DATA, ArrayList(sites))
+                        try {
+                            startActivity(i)
+                            result.success(true)
+                        } catch (e: android.content.ActivityNotFoundException) {
+                            result.success(false)
+                        }
+                    }
                     // App lock on: no snapshot of PDF NOVA in the recent-apps screen (Android 13+; older versions rely
                     // on the lock gate's cover, drawn when the app stops being in front).
                     "hideInRecents" -> {
@@ -321,7 +360,7 @@ class MainActivity : FlutterFragmentActivity() {
         if (uri == null || uri.scheme != "content" || isOwnProvider(uri)) return null
         return try {
             val dir = File(cacheDir, "incoming").apply { mkdirs() }
-            val out = File(dir, safeName(displayName(uri)))
+            val out = File(dir, safeName(displayName(uri), contentResolver.getType(uri) ?: intent.type))
             contentResolver.openInputStream(uri)?.use { input ->
                 out.outputStream().use { input.copyTo(it) }
             } ?: return null
@@ -344,12 +383,25 @@ class MainActivity : FlutterFragmentActivity() {
         return uri.lastPathSegment ?: "document.pdf"
     }
 
-    /** Strips path separators and control chars so a hostile name cannot escape the cache dir. */
-    private fun safeName(raw: String): String {
+    /** Strips path separators and control chars so a hostile name cannot escape the cache dir. The extension is one
+     *  Flutter opens (PDF, or Word / Excel / PowerPoint / text converted to PDF on the phone), else taken from [mime]. */
+    private fun safeName(raw: String, mime: String?): String {
         val base = raw.substringAfterLast('/').substringAfterLast('\\')
             .replace(Regex("[\\u0000-\\u001f<>:\"|?*]"), "_").trim().trimStart('.')
             .take(120).ifEmpty { "document" }
-        return if (base.lowercase().endsWith(".pdf")) base else "$base.pdf"
+        val ext = base.substringAfterLast('.', "").lowercase()
+        if (ext in OPENABLE.values) return base
+        return "$base.${OPENABLE[mime] ?: "pdf"}"
+    }
+
+    private companion object {
+        val OPENABLE = mapOf(
+            "application/pdf" to "pdf",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document" to "docx",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" to "xlsx",
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation" to "pptx",
+            "text/plain" to "txt",
+        )
     }
 
     /** [src] scaled by [k] < 1 in halving steps, so each bilinear pass averages its pixels (one big bilinear step

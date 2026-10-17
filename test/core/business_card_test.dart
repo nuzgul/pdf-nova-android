@@ -1,5 +1,7 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf_nova/core/scanner/business_card.dart';
+import 'package:pdf_nova/core/services/platform_bridge.dart';
 
 void main() {
   test('reads the usual card fields', () {
@@ -41,5 +43,29 @@ www.nimbuslabs.tn
     expect(v, contains(r'ORG:Foo\, Bar\; Baz'));
     expect(v, contains('TEL;TYPE=VOICE:+34 600 000 000'));
     expect(v, endsWith('END:VCARD'));
+  });
+
+  test('"Add to contacts" fields: only what was read, at most 3 phones / e-mails', () {
+    final f = const ContactCard(name: 'Ana', phones: ['1', '2', '3', '4'], emails: ['a@b.c']).toContactFields();
+    expect(f, {'name': 'Ana', 'phones': ['1', '2', '3'], 'emails': ['a@b.c']});
+  });
+
+  test('"Add to contacts" hands the fields to Android; no contacts app = false', () async {
+    final messenger = TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+    PlatformBridge.debugAndroid = true;
+    addTearDown(() => PlatformBridge.debugAndroid = null);
+    const ch = MethodChannel('pdfnova/intent');
+    Object? sent;
+    var answer = true;
+    messenger.setMockMethodCallHandler(ch, (call) async {
+      if (call.method == 'addContact') sent = call.arguments;
+      return answer;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(ch, null));
+    final fields = const ContactCard(name: 'Ana', emails: ['a@b.c']).toContactFields();
+    expect(await PlatformBridge.instance.addContact(fields), isTrue);
+    expect(sent, {'name': 'Ana', 'emails': ['a@b.c']});
+    answer = false;
+    expect(await PlatformBridge.instance.addContact(fields), isFalse);
   });
 }

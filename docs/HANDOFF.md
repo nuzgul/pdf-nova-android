@@ -14,6 +14,13 @@ Communication: follow CLAUDE.md "Communication & Context Efficiency Policy" (sil
 Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB methods), moved the old root trackers (TASKS.md, AUDIT_FIXES.md) to docs/history/, deleted local scratch probes and superseded APKs (dist/ keeps the current QA APK). APK size drivers, all in use: ML Kit translation (15.6 MB) + ML Kit OCR (10.6 MB) + Tesseract (~12.7 MB with data) — trimming them would be a product decision.
 
 ## ▶ When the owner says "proceed" (any chat)
+000. **Round 20 (2026-10-17): feature-gap quick wins** — log `docs/round20/PROGRESS.md`. New: "Open with" for Word /
+   Excel / PowerPoint / text (converted to PDF on the phone), business card "Add to contacts" (no permission), summary
+   "Save as audio (MP3)", AI citations open the page with the quote highlighted. Host-tested; phone QA next. Research
+   with the full ranked list (10 features): `docs/research/feature-gap-2026-10.md` on branch
+   `claude/bold-mirzakhani-86f077` (not merged). Owner decisions: no All-files access; share-link and request-signatures
+   wait for the R2 card + an e-mail service. **On "proceed":** phone QA of round 20, then the next features from the
+   research (layout-preserving translation, magic eraser, form-field detection, voice questions, handwriting OCR).
 00. **Firebase moved to hanoonlabs@gmail.com; Microsoft sign-in, OneDrive, Dropbox configured (2026-10-12).** Worker
    redeployed with FIREBASE_PROJECT_ID `pdf-nova-24819` (version de75463a). Next: a QA
    APK (uninstall the old-key app first) to try Email / Google / Microsoft sign-in and Google Drive / OneDrive / Dropbox

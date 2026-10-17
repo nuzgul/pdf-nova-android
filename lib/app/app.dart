@@ -4,11 +4,14 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 
 import '../core/ads/monetization_coordinator.dart' show adsLog;
 import '../core/design_system/design_system.dart';
 import '../core/files/temporary_file_manager.dart';
 import '../core/billing/entitlement_service.dart' show Entitlement;
+import '../core/files/document_repository.dart' show SourceType;
+import '../features/conversion/open_any.dart';
 import '../core/providers.dart';
 import '../core/services/platform_bridge.dart';
 import '../core/utilities/l10n_x.dart';
@@ -150,11 +153,17 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
     unawaited(ref.read(consentServiceProvider).gatherAndInitialize().then((_) => ref.read(adProviderProvider).preload()).catchError((Object e) => adsLog('init failed: ${e.runtimeType}')));
   }
 
-  /// "Open with PDF NOVA": import into the library (dedup by being a fresh copy) and open in the viewer.
+  /// "Open with PDF NOVA": import into the library (dedup by being a fresh copy) and open in the viewer. Word / Excel /
+  /// PowerPoint / text files are converted to PDF on the phone first.
   Future<void> _openIncoming(String path) async {
     final ctx = rootNavigatorKey.currentContext;
     try {
-      final doc = await ref.read(documentRepositoryProvider).importFile(File(path));
+      final repo = ref.read(documentRepositoryProvider);
+      final isPdf = p.extension(path).toLowerCase() == '.pdf';
+      if (!isPdf && ctx != null && ctx.mounted) showPdfNovaSnack(ctx, ctx.l10n.convertConverting);
+      final doc = isPdf
+          ? await repo.importFile(File(path))
+          : await repo.saveBytes(await incomingAsPdf(File(path)), '${p.basenameWithoutExtension(path)}.pdf', sourceType: SourceType.converted);
       try {
         await File(path).delete(); // the library copy is authoritative now
       } on FileSystemException {

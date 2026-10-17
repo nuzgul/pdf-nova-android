@@ -14448,3 +14448,8 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - 2026-10-15: round 19 (5 screenshots): fullscreen intro, rotated OCR "610" → "6100", viewer main action Edit PDF,
   Restore Purchases for signed-in only, Night reading under Keep screen awake, legal pages in the app language
   → full text `docs/round19/OWNER_REQUEST.md`.
+- 2026-10-17: AdMob "account not approved" check in Chrome (payment profile address / phone fixed by the owner, back
+  under review); Play Console: Hanoon LABS account pending identity validation.
+- 2026-10-17: "what u recommand add another feauture or tool to the app ? search most used fautures will attrackt users
+  that our app doesnt have" → research `docs/research/feature-gap-2026-10.md`; then "Do all of that" → owner chose quick
+  wins now (usage 70 %), no All-files access, share-link / signatures later → round 20 (`docs/round20/PROGRESS.md`).

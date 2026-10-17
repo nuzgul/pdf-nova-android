@@ -1,11 +1,24 @@
 /// Contact fields read from a business-card OCR text. Only what is actually printed is filled in; nothing is
-/// guessed, and nothing is saved anywhere: the UI offers "Copy contact" (vCard text on the clipboard).
+/// guessed, and nothing is saved by PDF NOVA: the UI offers "Add to contacts" (the contacts app's own form, filled in)
+/// and "Copy contact" (vCard text on the clipboard).
 class ContactCard {
   const ContactCard({this.name, this.title, this.company, this.phones = const [], this.emails = const [], this.websites = const [], this.address});
   final String? name, title, company, address;
   final List<String> phones, emails, websites;
 
   bool get isEmpty => name == null && title == null && company == null && address == null && phones.isEmpty && emails.isEmpty && websites.isEmpty;
+
+  /// The fields for Android's "new contact" form (PlatformBridge.addContact): only what was read, at most 3 phones /
+  /// e-mails (what the form takes).
+  Map<String, Object> toContactFields() => {
+    'name': ?name,
+    'company': ?company,
+    'title': ?title,
+    'address': ?address,
+    if (phones.isNotEmpty) 'phones': phones.take(3).toList(),
+    if (emails.isNotEmpty) 'emails': emails.take(3).toList(),
+    if (websites.isNotEmpty) 'websites': websites,
+  };
 
   /// vCard 3.0, understood by Android/iOS contacts apps when pasted or shared.
   String toVCard() {

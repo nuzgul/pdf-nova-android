@@ -31,10 +31,13 @@ final _docProvider = StreamProvider.autoDispose.family<Document?, String>((ref, 
 });
 
 class PdfViewerScreen extends ConsumerStatefulWidget {
-  const PdfViewerScreen({super.key, required this.docId, this.readingMode = false, this.initialPage});
+  const PdfViewerScreen({super.key, required this.docId, this.readingMode = false, this.initialPage, this.find});
   final String docId;
   final bool readingMode;
   final int? initialPage;
+
+  /// An AI answer's cited words: searched and highlighted on open (the view stays on [initialPage]).
+  final String? find;
 
   @override
   ConsumerState<PdfViewerScreen> createState() => _PdfViewerScreenState();
@@ -548,8 +551,15 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
         onInteractionUpdate: (_) => _pokeScrubber(),
         onViewerReady: (document, controller) {
           _pokeScrubber();
+          final first = _searcher == null;
           _searcher ??= _CenteringSearcher(_controller);
           setState(() => _pageCount = document.pages.length);
+          final find = widget.find?.trim() ?? '';
+          if (first && find.isNotEmpty) {
+            setState(() => _searching = true);
+            _searchCtrl.text = find;
+            _searcher!.startTextSearch(find, caseInsensitive: true, goToFirstMatch: false);
+          }
           if (d.pageCount != document.pages.length) ref.read(documentRepositoryProvider).refreshFileInfo(d.id);
         },
         onInteractionEnd: _mode == ViewerMode.single

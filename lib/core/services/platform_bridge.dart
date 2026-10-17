@@ -61,6 +61,17 @@ class PlatformBridge {
     }
   }
 
+  /// Business card → the contacts app's "new contact" form, filled in from [contact] (ContactCard.toContactFields);
+  /// the user reviews and saves it there, so no contacts permission is needed. False: no contacts app answered.
+  Future<bool> addContact(Map<String, Object> contact) async {
+    if (!_android) return false;
+    try {
+      return await _ch.invokeMethod<bool>('addContact', contact) ?? false;
+    } on Exception {
+      return false;
+    }
+  }
+
   /// App lock on: Android 13+ keeps PDF NOVA's snapshot out of the recent-apps screen (the lock gate's own cover may
   /// be drawn after the system took it); off: the normal snapshot again.
   Future<void> hideInRecents(bool on) async {
