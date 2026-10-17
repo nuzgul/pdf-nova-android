@@ -267,6 +267,9 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    no phone; AdMob Settings › Personnel has no contact name / phone. Also conflicts with the legal pages ("individual
    developer based in Tunisia"); payment country cannot be changed in place. Owner decides: fix street + phone
    (if France/organisation is real) or close and recreate as Individual / Tunisia, then "Renvoyer".
+   Owner confirmed France / organisation is real; same day added street address (Plaisir 78370), phone and contact
+   name. Account back to "en cours de validation" (≤ 24 h+). Recheck AdMob Accueil; if rejected again, the address
+   must match the Kbis word for word.
    Play Console: NO developer account on mobilenweb.innova@gmail.com yet; signup blocked until the owner turns on
    2-step verification, then pays the fee and verifies identity (owner-only steps).
 5. Play Console products `pdf_nova_pro_monthly / _yearly / _lifetime`; Worker secrets `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGE_NAME`.
