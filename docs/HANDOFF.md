@@ -272,6 +272,11 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    must match the Kbis word for word.
    Play Console: NO developer account on mobilenweb.innova@gmail.com yet; signup blocked until the owner turns on
    2-step verification, then pays the fee and verifies identity (owner-only steps).
+   Existing Play developer account found instead: **Hanoon LABS** (hanoonlabs@gmail.com, Compte personnel, ID
+   7787377970175235963, Chrome profile u/3). 2026-10-17: identity documents uploaded, Google validation in progress
+   (days); then phone verification. "Créer une application" locked until verified. Personal account → closed test
+   with 12 testers for 14 days before production. Next once verified: create app `com.pdfnova.app`, privacy URL,
+   delete-account URL, Data safety, upload `dist/PDF-NOVA-1.0.0-prod.aab`, products, link in AdMob.
 5. Play Console products `pdf_nova_pro_monthly / _yearly / _lifetime`; Worker secrets `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGE_NAME`.
 6. Rotate `GROQ_API_KEY` once (it was pasted in a chat); confirm 2-step verification on the Google account (Firebase).
 7. Cloudflare card (R2) + budget alerts (Cloudflare, Groq, Firebase) + a rate-limiting rule; enable App Check in Firebase.
