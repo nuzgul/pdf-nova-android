@@ -33,7 +33,7 @@ Request: `OWNER_REQUEST.md`. Branch `claude/bold-mirzakhani-86f077`.
   button "Magic eraser" (active when the page has an erase mask), "Reset" in the eraser restores the page.
   Tests `test/core/magic_eraser_test.dart` (turn mapping, continuity, merge, pipeline fill, widget) + review row.
 - Regression: editor suites 46 pass / 1 known (editor e2e "OCR fallback path", pre-existing); scan review /
-  processing 28 pass; `flutter analyze` clean.
+  processing 28 pass; `flutter analyze` clean; Android debug build (qa, arm64) compiles with the new manifest / Kotlin.
 
 ## Open / next
 - Phone test with a QA APK: open a .docx / .xlsx / .pptx / .txt from Files and from a mail attachment ("Open with" and
