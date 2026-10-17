@@ -10,7 +10,15 @@ receipt reader) shows a preloaded interstitial first (`MonetizationCoordinator.b
 Unit-tested; not yet checked on the phone (next QA APK).
 
 Feature research 2026-10-17: ranked gaps vs. Acrobat / CamScanner / WPS / Simple Design readers etc. in
-`docs/research/feature-gap-2026-10.md` (nothing implemented; owner picks first).
+`docs/research/feature-gap-2026-10.md`.
+
+**Round 20 (2026-10-17/18) — the top 3 gaps built, host-tested, phone test OPEN** (request `docs/round20/OWNER_REQUEST.md`,
+log `docs/round20/PROGRESS.md`): (A) "Open with" / "Share to" PDF NOVA for Word, Excel, PowerPoint (and "Open with"
+for .txt): converted on the phone, saved to the library, opened in the viewer; (B) Translate "Preserve exact layout":
+a document translated on the phone (ML Kit) and written back in place with the Edit Text engine (fonts, colours,
+positions kept; scans kept as they are); (C) Magic eraser in scan review: paint over fingers / stains / handwriting,
+filled with the paper around. All three free (no new gate). Not built: "find all documents on the phone" (needs
+All-files access + Play declaration: owner decision). **On "proceed":** QA APK on the phone → PROGRESS.md "Open / next".
 
 Communication: follow CLAUDE.md "Communication & Context Efficiency Policy" (silent work, one short final report).
 
@@ -176,6 +184,8 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
 - Intro: muted, at most 2.75 s. Never claim something works unless it was tested end to end.
 
 ## Current state (principal)
+- Round 20: opens DOCX / XLSX / PPTX / TXT from other apps (converted on the phone); Translate can keep the PDF's
+  layout (on-device); scan review has a magic eraser (`docs/round20/PROGRESS.md`).
 - Product: PDF suite — reader, 17 page tools on one shared canvas with side page navigation (Save/Apply only after a
   real change; new tools reuse `DocumentCanvas`, `ToolScaffold(dirty:)`, `PreviewFirstLayout`, `ObjectControls`), Edit
   PDF / Edit Text, scanner (6 modes), on-device OCR, Office↔PDF conversion, AI tools via the Worker, Vault Sync (E2EE,

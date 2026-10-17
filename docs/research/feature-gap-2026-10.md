@@ -1,6 +1,6 @@
 # Feature gap vs. market leaders — 2026-10-17
 
-Research only. Nothing is implemented; the owner picks what comes first. Goal: the features that bring the most installs
+Research only. Update 2026-10-18: round 20 built #1(a), #2 and #3 (`docs/round20/PROGRESS.md`); the rest is open. Goal: the features that bring the most installs
 and keep users (owner target 30M+), compared with what PDF NOVA already ships.
 
 ## 1. What PDF NOVA already has (inventory)

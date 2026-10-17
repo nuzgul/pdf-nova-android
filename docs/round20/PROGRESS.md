@@ -21,3 +21,26 @@ Request: `OWNER_REQUEST.md`. Branch `claude/bold-mirzakhani-86f077`.
 
 ## Log
 - 2026-10-17: research + plan.
+- A done (515cf2b): manifest VIEW (docx/xlsx/pptx/txt) + SEND (pdf/docx/xlsx/pptx); `MainActivity.extensionOf` names
+  the cached copy by its type; `lib/features/files/incoming_files.dart` (`incomingToPdf`); `_openIncoming` converts
+  behind a "Converting…" dialog, saves as `SourceType.converted`, opens the viewer. Test `test/core/incoming_files_test.dart`.
+- B done (fca1b48): `lib/features/ai/translate_layout.dart` (`readLayoutBlocks` → `OfflineTranslation.translateAll` →
+  `writeTranslatedLayout`), edit_items refactor (`pageTextObjects`, `paragraphsOf`), Translate screen switch enabled
+  for a document + on-device engine (bilingual off in that mode), 5 strings × 6 languages. Tests
+  `test/core/translate_layout_test.dart` (English → French in place, → Arabic right-aligned, blank kept, fitScale) +
+  widget check in `ai_not_configured_test.dart`.
+- C done (73da62c): `lib/features/scan_review/magic_eraser.dart` (`paintedMask`, `MagicEraserScreen`), review tool
+  button "Magic eraser" (active when the page has an erase mask), "Reset" in the eraser restores the page.
+  Tests `test/core/magic_eraser_test.dart` (turn mapping, continuity, merge, pipeline fill, widget) + review row.
+- Regression: editor suites 46 pass / 1 known (editor e2e "OCR fallback path", pre-existing); scan review /
+  processing 28 pass; `flutter analyze` clean.
+
+## Open / next
+- Phone test with a QA APK: open a .docx / .xlsx / .pptx / .txt from Files and from a mail attachment ("Open with" and
+  "Share"); translate a real multi-column PDF EN → FR and → AR with "Preserve exact layout" (ML Kit models download);
+  magic eraser on a real finger / handwriting photo.
+- Owner decisions: (1) "Find all documents on the phone" needs All-files access (`MANAGE_EXTERNAL_STORAGE` + Play
+  declaration) — not built; (2) monetisation: all three are free today (opening = reading; on-device translation is
+  free AI; the scan export already counts as an operation) — gate any of them behind Pro / rewarded ads?
+- Known limits: layout translation skips text inside form XObjects / annotations and scanned pages; a translation
+  that can't fit even at 75 % size runs below its paragraph; no zoom while painting in the eraser.

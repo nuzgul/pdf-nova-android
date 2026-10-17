@@ -1,6 +1,5 @@
 // Round 20: the magic eraser's strokes become the page's EraseMask, which the scan pipeline fills with paper.
 import 'dart:io';
-import 'dart:ui' show Offset;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
