@@ -262,6 +262,13 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    Checked 2026-10-12 (console, mobilenweb.innova@gmail.com): account still "en cours de validation" (not approved);
    payment profile complete; app PDF NOVA = "Examen requis · diffusion d'annonces limitée" until it is linked to its
    Play listing (needs the app on Google Play); 4 ad units active; app-ads.txt not set up.
+   Checked 2026-10-17: account **NOT APPROVED** ("informations inexactes ou incomplètes"). Likely cause: payment profile
+   (AdSense France, type Organisation "Innova Mobile & Web") has address "paris / 75003 paris / France" with no street,
+   no phone; AdMob Settings › Personnel has no contact name / phone. Also conflicts with the legal pages ("individual
+   developer based in Tunisia"); payment country cannot be changed in place. Owner decides: fix street + phone
+   (if France/organisation is real) or close and recreate as Individual / Tunisia, then "Renvoyer".
+   Play Console: NO developer account on mobilenweb.innova@gmail.com yet; signup blocked until the owner turns on
+   2-step verification, then pays the fee and verifies identity (owner-only steps).
 5. Play Console products `pdf_nova_pro_monthly / _yearly / _lifetime`; Worker secrets `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGE_NAME`.
 6. Rotate `GROQ_API_KEY` once (it was pasted in a chat); confirm 2-step verification on the Google account (Firebase).
 7. Cloudflare card (R2) + budget alerts (Cloudflare, Groq, Firebase) + a rate-limiting rule; enable App Check in Firebase.
