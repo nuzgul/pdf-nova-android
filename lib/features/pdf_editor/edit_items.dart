@@ -1339,14 +1339,8 @@ List<TextUnit> editableTextUnits(List<TextObj> objs, {double? pageWidth}) => wit
 /// edge its lines share ([paragraphAlign], as for recognised lines; a lone line only with [pageWidth]: centred on the
 /// page or at the right margin) and its line pitch the median baseline distance. Other text stays left / unknown.
 List<TextUnit> withParagraphStyle(List<TextUnit> units, {double? pageWidth}) {
-  final lines = [for (final u in units) if (u.style.baseline != null) u]..sort((a, b) => a.viewRect.top.compareTo(b.viewRect.top));
-  final paras = <List<TextUnit>>[];
-  for (final u in lines) {
-    final para = paras.lastWhere((p) => continuesParagraph(p.last.viewRect, p.last.style.size, u.viewRect, u.style.size), orElse: () => <TextUnit>[]);
-    para.isEmpty ? paras.add([u]) : para.add(u);
-  }
   final styles = <int, SourceTextStyle>{};
-  for (final p in paras) {
+  for (final p in paragraphsOf(units)) {
     final rtl = _rtlText.hasMatch(p.first.text); // a right-to-left line hangs from its right edge (owner, round 11)
     final align = p.length == 1 && pageWidth == null ? (rtl ? LineAlign.right : LineAlign.left) : paragraphAlign([for (final u in p) u.viewRect], p.first.style.size, pageWidth ?? 0, rtl: rtl);
     final steps = [for (var i = 1; i < p.length; i++) p[i].style.baseline!.dy - p[i - 1].style.baseline!.dy]..sort();
@@ -1366,6 +1360,18 @@ List<TextUnit> withParagraphStyle(List<TextUnit> units, {double? pageWidth}) {
       else
         u,
   ];
+}
+
+/// The paragraphs of [withParagraphStyle]: lines running left to right ([TextUnit] with a view baseline), top to
+/// bottom, each following the last line of a paragraph it [continuesParagraph]. Other units are in none.
+List<List<TextUnit>> paragraphsOf(List<TextUnit> units) {
+  final lines = [for (final u in units) if (u.style.baseline != null) u]..sort((a, b) => a.viewRect.top.compareTo(b.viewRect.top));
+  final paras = <List<TextUnit>>[];
+  for (final u in lines) {
+    final para = paras.lastWhere((p) => continuesParagraph(p.last.viewRect, p.last.style.size, u.viewRect, u.style.size), orElse: () => <TextUnit>[]);
+    para.isEmpty ? paras.add([u]) : para.add(u);
+  }
+  return paras;
 }
 
 final _whitespace = RegExp(r'\s'), _rtlText = RegExp('[֐-ࣿיִ-﷿ﹰ-﻿]');
@@ -1432,32 +1438,28 @@ Offset? _viewBaseline(PdfiumPage p, PdfFontDescriptor s) {
   return d.dx > 0 && d.dy.abs() <= d.dx * .01 ? o : null;
 }
 
-Future<List<TextObj>> readTextObjects(String path, int page, {String? password}) async {
-  final list = await pdfiumRead(
-    path,
-    password: password,
-    (e) => e.withPage(
-      page,
-      (p) => [
-        for (final o in p.textObjects())
-          (
-            index: o.index,
-            text: o.text,
-            viewRect: p.rectToView(o.bounds),
-            style: SourceTextStyle(
-              size: o.effectiveSize,
-              color: o.argb,
-              font: FontKind.values.byName(o.traits.family),
-              bold: o.traits.bold,
-              italic: o.traits.italic,
-              fontName: o.fontName,
-              source: o.style,
-              baseline: _viewBaseline(p, o.style),
-            ),
-          ),
-      ],
+/// The text objects of page [p] as Edit Text reads them (view points).
+List<TextObj> pageTextObjects(PdfiumPage p) => [
+  for (final o in p.textObjects())
+    (
+      index: o.index,
+      text: o.text,
+      viewRect: p.rectToView(o.bounds),
+      style: SourceTextStyle(
+        size: o.effectiveSize,
+        color: o.argb,
+        font: FontKind.values.byName(o.traits.family),
+        bold: o.traits.bold,
+        italic: o.traits.italic,
+        fontName: o.fontName,
+        source: o.style,
+        baseline: _viewBaseline(p, o.style),
+      ),
     ),
-  );
+];
+
+Future<List<TextObj>> readTextObjects(String path, int page, {String? password}) async {
+  final list = await pdfiumRead(path, password: password, (e) => e.withPage(page, pageTextObjects));
   // The bundled faces these families resolve to are loaded now, so applying an edit does not wait for them.
   PdfFontPack.warm([for (final o in list) o.style.source!]);
   return list;

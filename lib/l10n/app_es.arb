@@ -3388,5 +3388,17 @@
   "colorLightness": "Luminosidad",
   "scanUseGoogle": "Cambiar al escáner de Google",
   "scanSwitchingToGoogle": "Objeto detectado · abriendo el escáner de Google",
-  "scanGoogleUnavailable": "El escáner de Google no está disponible en este teléfono. Sigue escaneando con PDF NOVA."
+  "scanGoogleUnavailable": "El escáner de Google no está disponible en este teléfono. Sigue escaneando con PDF NOVA.",
+  "translateLayoutOnSub": "Una copia de este PDF con la traducción en lugar del texto: mismas fuentes, colores y posiciones. En este teléfono; las páginas escaneadas quedan como están.",
+  "translateLayoutNeeds": "Para un PDF traducido en este teléfono: elige En el dispositivo y un rango de páginas o todo el documento.",
+  "translateLayoutNoText": "Nada que traducir en su sitio: estas páginas son escaneos. Desactiva «Conservar el diseño exacto» para traducir su texto reconocido.",
+  "translateLayoutScansKept": "{count, plural, =1{1 página escaneada se mantiene igual} other{{count} páginas escaneadas se mantienen igual}}",
+  "translateLayoutKeptOriginal": "{count, plural, =1{1 pasaje no se pudo escribir y queda en el idioma original} other{{count} pasajes no se pudieron escribir y quedan en el idioma original}}",
+  "scanEraser": "Borrador mágico",
+  "scanEraserHint": "Pinta sobre un dedo, una mancha, un sello o escritura a mano: lo sustituye el papel de alrededor.",
+  "scanEraserBrush": "Tamaño del pincel",
+  "scanEraserUndo": "Deshacer",
+  "scanEraserClear": "Borrar todo",
+  "scanEraserApply": "Borrar",
+  "scanEraserNothing": "Primero pinta sobre lo que quieres quitar."
 }

@@ -20429,6 +20429,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Google\'s scanner isn\'t available on this phone. Keep scanning with PDF NOVA.'**
   String get scanGoogleUnavailable;
+
+  /// No description provided for @translateLayoutOnSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A copy of this PDF with the translation in place of the text: same fonts, colours and positions. On this phone; scanned pages stay as they are.'**
+  String get translateLayoutOnSub;
+
+  /// No description provided for @translateLayoutNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'For a PDF translated on this phone: choose On-device and a page range or the whole document.'**
+  String get translateLayoutNeeds;
+
+  /// No description provided for @translateLayoutNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to translate in place: these pages are scans. Turn off “Preserve exact layout” to translate their recognised text.'**
+  String get translateLayoutNoText;
+
+  /// No description provided for @translateLayoutScansKept.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 scanned page kept as it is} other{{count} scanned pages kept as they are}}'**
+  String translateLayoutScansKept(int count);
+
+  /// No description provided for @translateLayoutKeptOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 passage could not be written and stays in the original language} other{{count} passages could not be written and stay in the original language}}'**
+  String translateLayoutKeptOriginal(int count);
+
+  /// No description provided for @scanEraser.
+  ///
+  /// In en, this message translates to:
+  /// **'Magic eraser'**
+  String get scanEraser;
+
+  /// No description provided for @scanEraserHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paint over a finger, stain, stamp or handwriting: it is replaced by the paper around it.'**
+  String get scanEraserHint;
+
+  /// No description provided for @scanEraserBrush.
+  ///
+  /// In en, this message translates to:
+  /// **'Brush size'**
+  String get scanEraserBrush;
+
+  /// No description provided for @scanEraserUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get scanEraserUndo;
+
+  /// No description provided for @scanEraserClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get scanEraserClear;
+
+  /// No description provided for @scanEraserApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase'**
+  String get scanEraserApply;
+
+  /// No description provided for @scanEraserNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Paint over what you want to remove first.'**
+  String get scanEraserNothing;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -11265,4 +11265,51 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get scanGoogleUnavailable => 'El escáner de Google no está disponible en este teléfono. Sigue escaneando con PDF NOVA.';
+
+  @override
+  String get translateLayoutOnSub => 'Una copia de este PDF con la traducción en lugar del texto: mismas fuentes, colores y posiciones. En este teléfono; las páginas escaneadas quedan como están.';
+
+  @override
+  String get translateLayoutNeeds => 'Para un PDF traducido en este teléfono: elige En el dispositivo y un rango de páginas o todo el documento.';
+
+  @override
+  String get translateLayoutNoText => 'Nada que traducir en su sitio: estas páginas son escaneos. Desactiva «Conservar el diseño exacto» para traducir su texto reconocido.';
+
+  @override
+  String translateLayoutScansKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count páginas escaneadas se mantienen igual', one: '1 página escaneada se mantiene igual');
+    return '$_temp0';
+  }
+
+  @override
+  String translateLayoutKeptOriginal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pasajes no se pudieron escribir y quedan en el idioma original',
+      one: '1 pasaje no se pudo escribir y queda en el idioma original',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scanEraser => 'Borrador mágico';
+
+  @override
+  String get scanEraserHint => 'Pinta sobre un dedo, una mancha, un sello o escritura a mano: lo sustituye el papel de alrededor.';
+
+  @override
+  String get scanEraserBrush => 'Tamaño del pincel';
+
+  @override
+  String get scanEraserUndo => 'Deshacer';
+
+  @override
+  String get scanEraserClear => 'Borrar todo';
+
+  @override
+  String get scanEraserApply => 'Borrar';
+
+  @override
+  String get scanEraserNothing => 'Primero pinta sobre lo que quieres quitar.';
 }

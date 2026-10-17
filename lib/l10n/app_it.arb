@@ -3388,5 +3388,17 @@
   "colorLightness": "Luminosità",
   "scanUseGoogle": "Passa allo scanner di Google",
   "scanSwitchingToGoogle": "Oggetto rilevato · apertura dello scanner di Google",
-  "scanGoogleUnavailable": "Lo scanner di Google non è disponibile su questo telefono. Continua a scansionare con PDF NOVA."
+  "scanGoogleUnavailable": "Lo scanner di Google non è disponibile su questo telefono. Continua a scansionare con PDF NOVA.",
+  "translateLayoutOnSub": "Una copia di questo PDF con la traduzione al posto del testo: stessi caratteri, colori e posizioni. Su questo telefono; le pagine scansionate restano come sono.",
+  "translateLayoutNeeds": "Per un PDF tradotto su questo telefono: scegli Sul dispositivo e un intervallo di pagine o l’intero documento.",
+  "translateLayoutNoText": "Niente da tradurre sul posto: queste pagine sono scansioni. Disattiva «Mantieni il layout esatto» per tradurre il testo riconosciuto.",
+  "translateLayoutScansKept": "{count, plural, =1{1 pagina scansionata resta com’è} other{{count} pagine scansionate restano come sono}}",
+  "translateLayoutKeptOriginal": "{count, plural, =1{1 passaggio non è stato scritto e resta nella lingua originale} other{{count} passaggi non sono stati scritti e restano nella lingua originale}}",
+  "scanEraser": "Gomma magica",
+  "scanEraserHint": "Dipingi sopra un dito, una macchia, un timbro o una scrittura a mano: lo sostituisce la carta intorno.",
+  "scanEraserBrush": "Dimensione pennello",
+  "scanEraserUndo": "Annulla",
+  "scanEraserClear": "Cancella tutto",
+  "scanEraserApply": "Cancella",
+  "scanEraserNothing": "Prima dipingi sopra ciò che vuoi rimuovere."
 }

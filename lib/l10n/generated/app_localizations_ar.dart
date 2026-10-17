@@ -11497,4 +11497,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get scanGoogleUnavailable => 'ماسح Google غير متوفر على هذا الهاتف. تابع المسح باستخدام PDF NOVA.';
+
+  @override
+  String get translateLayoutOnSub => 'نسخة من ملف PDF هذا تحلّ فيها الترجمة محل النص: نفس الخطوط والألوان والمواضع. على هذا الهاتف؛ تبقى الصفحات الممسوحة كما هي.';
+
+  @override
+  String get translateLayoutNeeds => 'لترجمة ملف PDF على هذا الهاتف: اختر «على الجهاز» ونطاق صفحات أو المستند كله.';
+
+  @override
+  String get translateLayoutNoText => 'لا يوجد ما يُترجم في مكانه: هذه الصفحات ممسوحة ضوئيًا. أوقف «الحفاظ على التخطيط الدقيق» لترجمة نصها المتعرَّف عليه.';
+
+  @override
+  String translateLayoutScansKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'بقيت $count صفحات ممسوحة كما هي', one: 'بقيت صفحة ممسوحة واحدة كما هي');
+    return '$_temp0';
+  }
+
+  @override
+  String translateLayoutKeptOriginal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'تعذّرت كتابة $count مقاطع فبقيت باللغة الأصلية', one: 'تعذّرت كتابة مقطع واحد فبقي باللغة الأصلية');
+    return '$_temp0';
+  }
+
+  @override
+  String get scanEraser => 'الممحاة السحرية';
+
+  @override
+  String get scanEraserHint => 'لوّن فوق إصبع أو بقعة أو ختم أو كتابة يدوية: يحلّ محلها الورق المحيط بها.';
+
+  @override
+  String get scanEraserBrush => 'حجم الفرشاة';
+
+  @override
+  String get scanEraserUndo => 'تراجع';
+
+  @override
+  String get scanEraserClear => 'مسح الكل';
+
+  @override
+  String get scanEraserApply => 'امسح';
+
+  @override
+  String get scanEraserNothing => 'لوّن أولًا فوق ما تريد إزالته.';
 }

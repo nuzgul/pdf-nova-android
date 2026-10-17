@@ -6068,5 +6068,31 @@
  "colorLightness": "Lightness",
  "scanUseGoogle": "Switch to Google's scanner",
  "scanSwitchingToGoogle": "Object detected · opening Google's scanner",
- "scanGoogleUnavailable": "Google's scanner isn't available on this phone. Keep scanning with PDF NOVA."
+ "scanGoogleUnavailable": "Google's scanner isn't available on this phone. Keep scanning with PDF NOVA.",
+ "translateLayoutOnSub": "A copy of this PDF with the translation in place of the text: same fonts, colours and positions. On this phone; scanned pages stay as they are.",
+ "translateLayoutNeeds": "For a PDF translated on this phone: choose On-device and a page range or the whole document.",
+ "translateLayoutNoText": "Nothing to translate in place: these pages are scans. Turn off “Preserve exact layout” to translate their recognised text.",
+ "translateLayoutScansKept": "{count, plural, =1{1 scanned page kept as it is} other{{count} scanned pages kept as they are}}",
+ "@translateLayoutScansKept": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "translateLayoutKeptOriginal": "{count, plural, =1{1 passage could not be written and stays in the original language} other{{count} passages could not be written and stay in the original language}}",
+ "@translateLayoutKeptOriginal": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "scanEraser": "Magic eraser",
+ "scanEraserHint": "Paint over a finger, stain, stamp or handwriting: it is replaced by the paper around it.",
+ "scanEraserBrush": "Brush size",
+ "scanEraserUndo": "Undo",
+ "scanEraserClear": "Clear all",
+ "scanEraserApply": "Erase",
+ "scanEraserNothing": "Paint over what you want to remove first."
 }

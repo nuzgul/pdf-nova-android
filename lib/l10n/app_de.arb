@@ -3388,5 +3388,17 @@
   "colorLightness": "Helligkeit",
   "scanUseGoogle": "Zum Google-Scanner wechseln",
   "scanSwitchingToGoogle": "Objekt erkannt · Google-Scanner wird geöffnet",
-  "scanGoogleUnavailable": "Der Google-Scanner ist auf diesem Telefon nicht verfügbar. Scanne weiter mit PDF NOVA."
+  "scanGoogleUnavailable": "Der Google-Scanner ist auf diesem Telefon nicht verfügbar. Scanne weiter mit PDF NOVA.",
+  "translateLayoutOnSub": "Eine Kopie dieses PDFs mit der Übersetzung anstelle des Textes: gleiche Schriften, Farben und Positionen. Auf diesem Telefon; gescannte Seiten bleiben, wie sie sind.",
+  "translateLayoutNeeds": "Für ein auf diesem Telefon übersetztes PDF: Wählen Sie Auf dem Gerät und einen Seitenbereich oder das ganze Dokument.",
+  "translateLayoutNoText": "Nichts an Ort und Stelle zu übersetzen: Diese Seiten sind Scans. Schalten Sie „Layout exakt beibehalten“ aus, um ihren erkannten Text zu übersetzen.",
+  "translateLayoutScansKept": "{count, plural, =1{1 gescannte Seite bleibt unverändert} other{{count} gescannte Seiten bleiben unverändert}}",
+  "translateLayoutKeptOriginal": "{count, plural, =1{1 Abschnitt konnte nicht geschrieben werden und bleibt in der Originalsprache} other{{count} Abschnitte konnten nicht geschrieben werden und bleiben in der Originalsprache}}",
+  "scanEraser": "Zauberradierer",
+  "scanEraserHint": "Malen Sie über einen Finger, Fleck, Stempel oder Handschrift: Das Papier ringsum ersetzt es.",
+  "scanEraserBrush": "Pinselgröße",
+  "scanEraserUndo": "Rückgängig",
+  "scanEraserClear": "Alles löschen",
+  "scanEraserApply": "Radieren",
+  "scanEraserNothing": "Malen Sie zuerst über das, was Sie entfernen möchten."
 }

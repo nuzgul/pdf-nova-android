@@ -25,6 +25,8 @@ import '../tools/tool_registry.dart';
 import 'ai_assistant_screen.dart' show cloudAiProvider;
 import 'cloud_gate.dart';
 import '../tools/workspace_ui.dart';
+import '../viewer/password_sheet.dart' show askPdfPassword;
+import 'translate_layout.dart';
 
 enum _Scope { text, range, document }
 
@@ -64,6 +66,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
   String? _register; // null: general
   bool _lock = true;
   bool _bilingual = false;
+  bool _keepLayout = false; // "Preserve exact layout" (round 20): the PDF itself, translated in place
   bool _busy = false;
   String? _result;
   final _resultKey = GlobalKey(); // the result lands far below the button: scrolled into view (QA-012)
@@ -290,6 +293,67 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
     }
   }
 
+  /// "Preserve exact layout" (round 20): the document's paragraphs translated on this phone and written back in place
+  /// ([readLayoutBlocks] / [writeTranslatedLayout]), saved as a new PDF. Scanned pages stay as they are.
+  Future<void> _translateLayout() async {
+    final l = context.l10n;
+    final d = _doc;
+    final from = _detected;
+    if (d == null) return;
+    if (from == null) {
+      showPdfNovaSnack(context, l.translateNeedSource);
+      return;
+    }
+    final total = _pageTexts.isNotEmpty ? _pageTexts.length : (d.pageCount ?? 0);
+    final pages = _scope == _Scope.range ? [for (final n in _rangePages ?? const <int>[]) n - 1] : [for (var i = 0; i < total; i++) i];
+    if (pages.isEmpty) return;
+    String? password;
+    if (d.encrypted) {
+      password = await askPdfPassword(context, d.path);
+      if (password == null || !mounted) return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final missing = await _offline.missing(from, _target);
+      if (missing.isNotEmpty && !await _download(missing)) return;
+      final read = await readLayoutBlocks(d.path, pages, password: password);
+      if (read.blocks.isEmpty) {
+        if (mounted) showPdfNovaSnack(context, l.translateLayoutNoText);
+        return;
+      }
+      final terms = _glossary.text.split(',');
+      final locked = [for (final b in read.blocks) _lock ? lockTerms(b.text, terms) : (text: b.text, locked: const <String>[])];
+      final out = await _offline.translateAll([for (final x in locked) x.text], from: from, to: _target, onProgress: (n, t) => mounted ? setState(() => _deviceProgress = (n, t)) : null);
+      final texts = [for (var i = 0; i < out.length; i++) unlockTerms(out[i], locked[i].locked)];
+      final written = await writeTranslatedLayout(d.path, read.blocks, texts, rtl: _target == 'ar', password: password);
+      final base = d.displayName.replaceFirst(RegExp(r'\.pdf$', caseSensitive: false), '');
+      final doc = await ref.read(documentRepositoryProvider).saveBytes(written.pdf, '$base (${_target.toUpperCase()}).pdf', sourceType: SourceType.converted);
+      if (!mounted) return;
+      final savedTo = await publishSaved(context, ref, [doc]);
+      if (!mounted) return;
+      final notes = [
+        savedTo == null ? l.savedOk : l.successSavedTo(savedTo.shown),
+        if (read.textless > 0) l.translateLayoutScansKept(read.textless),
+        if (written.written < texts.length) l.translateLayoutKeptOriginal(texts.length - written.written),
+      ];
+      showPdfNovaSnack(context, notes.join(' · '), actionLabel: l.viewFile, onAction: () => openDocument(context, doc));
+    } on _Cancelled {
+      // the model download said why
+    } catch (e) {
+      if (mounted) setState(() => _error = e);
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _deviceProgress = null;
+        });
+      }
+    }
+  }
+
   Future<void> _translatePreview() async {
     final source = (_pageTexts.elementAtOrNull(_previewPage) ?? '').trim();
     if (source.isEmpty) {
@@ -436,6 +500,8 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
     final pages = _pageTexts.length;
     final detected = _detected;
     final tool = allTools.where((t) => t.id == 'translate').firstOrNull;
+    final layoutOk = _doc != null && _scope != _Scope.text && device; // in place: a document, on this phone
+    final layout = _keepLayout && layoutOk;
     final count = switch (_scope) {
       _Scope.document => pages,
       _Scope.range => _rangePages?.length ?? 0,
@@ -473,7 +539,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
                     label: _scope == _Scope.text || count == 0 ? l.translateAction : l.translatePagesAction(count),
                     icon: Icons.bolt_rounded,
                     loading: _busy,
-                    onPressed: _busy || !ready ? null : _translate,
+                    onPressed: _busy || !ready ? null : (layout ? _translateLayout : _translate),
                   ),
                 ),
               ],
@@ -727,8 +793,15 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
                     decoration: InputDecoration(labelText: l.splitRangesLabel, hintText: '1-3, 5', errorText: _range.text.trim().isNotEmpty && _rangePages == null ? l.rangeSyntax : null),
                   ),
                 const SizedBox(height: 4),
-                PdfNovaSwitchRow(title: l.translateKeepLayout, subtitle: l.translateLayoutNote, value: false, onChanged: null, tinted: false),
-                PdfNovaSwitchRow(title: l.translateBilingual, subtitle: l.translateBilingualSub, value: _bilingual, onChanged: (v) => setState(() => _bilingual = v), tinted: false),
+                PdfNovaSwitchRow(
+                  key: const Key('translateKeepLayout'),
+                  title: l.translateKeepLayout,
+                  subtitle: !layoutOk ? l.translateLayoutNeeds : (layout ? l.translateLayoutOnSub : l.translateLayoutNote),
+                  value: layout,
+                  onChanged: layoutOk ? (v) => setState(() => _keepLayout = v) : null,
+                  tinted: false,
+                ),
+                PdfNovaSwitchRow(title: l.translateBilingual, subtitle: l.translateBilingualSub, value: _bilingual && !layout, onChanged: layout ? null : (v) => setState(() => _bilingual = v), tinted: false),
                 PdfNovaSwitchRow(title: l.translateLock, subtitle: l.translateLockSub, value: _lock, onChanged: (v) => setState(() => _lock = v), tinted: false),
                 if (_lock)
                   TextField(
@@ -739,7 +812,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
               if (_doc != null && pages > 0) ...[const SizedBox(height: PSpace.md), _previewCard(pages, detected)],
               if (_busy) ...[
                 const SizedBox(height: PSpace.md),
-                Text(l.translateWorking, style: PType.labelMd.copyWith(color: c.textSecondary)),
+                Text(layout && _deviceProgress != null ? l.translateDeviceProgress(_deviceProgress!.$1, _deviceProgress!.$2) : l.translateWorking, style: PType.labelMd.copyWith(color: c.textSecondary)),
                 const SizedBox(height: 6),
                 const LinearProgressIndicator(),
               ],

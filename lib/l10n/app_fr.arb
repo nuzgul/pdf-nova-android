@@ -3388,5 +3388,17 @@
   "colorLightness": "Luminosité",
   "scanUseGoogle": "Passer au scanner de Google",
   "scanSwitchingToGoogle": "Objet détecté · ouverture du scanner de Google",
-  "scanGoogleUnavailable": "Le scanner de Google n’est pas disponible sur ce téléphone. Continuez avec PDF NOVA."
+  "scanGoogleUnavailable": "Le scanner de Google n’est pas disponible sur ce téléphone. Continuez avec PDF NOVA.",
+  "translateLayoutOnSub": "Une copie de ce PDF avec la traduction à la place du texte : mêmes polices, couleurs et positions. Sur ce téléphone ; les pages numérisées restent telles quelles.",
+  "translateLayoutNeeds": "Pour un PDF traduit sur ce téléphone : choisissez Sur l’appareil et une plage de pages ou tout le document.",
+  "translateLayoutNoText": "Rien à traduire sur place : ces pages sont des numérisations. Désactivez « Conserver la mise en page exacte » pour traduire leur texte reconnu.",
+  "translateLayoutScansKept": "{count, plural, =1{1 page numérisée conservée telle quelle} other{{count} pages numérisées conservées telles quelles}}",
+  "translateLayoutKeptOriginal": "{count, plural, =1{1 passage n’a pas pu être écrit et reste dans la langue d’origine} other{{count} passages n’ont pas pu être écrits et restent dans la langue d’origine}}",
+  "scanEraser": "Gomme magique",
+  "scanEraserHint": "Peignez sur un doigt, une tache, un tampon ou une écriture manuscrite : le papier autour le remplace.",
+  "scanEraserBrush": "Taille du pinceau",
+  "scanEraserUndo": "Annuler",
+  "scanEraserClear": "Tout effacer",
+  "scanEraserApply": "Effacer",
+  "scanEraserNothing": "Peignez d’abord sur ce que vous voulez retirer."
 }
