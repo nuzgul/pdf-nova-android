@@ -71,7 +71,7 @@ void main() {
     expect(row[0].right <= row[1].left + .5 && row[1].right <= row[2].left + .5, isTrue, reason: 'Retake · count · Done, in that order: $row');
 
     // #23 icon-only tools: the name is the tooltip and the screen-reader label, never a permanent text label.
-    for (final name in ['Crop', 'Rotate', 'Clean Up', 'Delete']) {
+    for (final name in ['Crop', 'Rotate', 'Clean Up', 'Magic eraser', 'Delete']) {
       final tip = find.byTooltip(name);
       expect(tip, findsOneWidget, reason: '$name has a tooltip');
       expect(find.descendant(of: tip, matching: find.text(name)), findsNothing, reason: '$name: no text label under the icon');
