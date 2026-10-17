@@ -1,0 +1,35 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:path/path.dart' as p;
+
+import '../../core/config/app_config.dart';
+import '../../core/conversion/conversion_provider.dart';
+import '../../core/errors/pdf_nova_failure.dart';
+import '../../core/pdf/sf_ops.dart' show Fonts;
+import '../conversion/simple_tools.dart' show textToPdf;
+
+/// Files "Open with PDF NOVA" / "Share to PDF NOVA" accept besides PDFs (round 20; MainActivity names them by their
+/// type): converted on the phone to a PDF, which the library keeps and the viewer opens.
+const incomingConvertible = {'.docx', '.xlsx', '.pptx', '.txt'};
+
+/// [file] (one of [incomingConvertible]) as a PDF, on the phone: Word / Excel / PowerPoint through the on-device Office
+/// engine (what the Office → PDF tool's layout conversion does), plain text as a text PDF.
+Future<Uint8List> incomingToPdf(File file) async {
+  if (await file.length() > AppConfig.maxImportBytes) throw const PdfNovaFailure(FailureKind.fileTooLarge);
+  if (p.extension(file.path).toLowerCase() == '.txt') {
+    final text = utf8.decode(await file.readAsBytes(), allowMalformed: true);
+    if (text.trim().isEmpty) throw const PdfNovaFailure(FailureKind.noTextFound);
+    return textToPdf(text, await Fonts.load());
+  }
+  final from = formatOf(file.path);
+  if (from == null) throw const PdfNovaFailure(FailureKind.unsupportedFile);
+  try {
+    return await const LocalOfficeConversionProvider().convert(file, from, DocFormat.pdf);
+  } on PdfNovaFailure {
+    rethrow;
+  } catch (e) {
+    throw PdfNovaFailure(FailureKind.conversionFailed, detail: e.runtimeType.toString());
+  }
+}

@@ -321,7 +321,7 @@ class MainActivity : FlutterFragmentActivity() {
         if (uri == null || uri.scheme != "content" || isOwnProvider(uri)) return null
         return try {
             val dir = File(cacheDir, "incoming").apply { mkdirs() }
-            val out = File(dir, safeName(displayName(uri)))
+            val out = File(dir, safeName(displayName(uri), extensionOf(intent.type ?: contentResolver.getType(uri))))
             contentResolver.openInputStream(uri)?.use { input ->
                 out.outputStream().use { input.copyTo(it) }
             } ?: return null
@@ -344,12 +344,21 @@ class MainActivity : FlutterFragmentActivity() {
         return uri.lastPathSegment ?: "document.pdf"
     }
 
-    /** Strips path separators and control chars so a hostile name cannot escape the cache dir. */
-    private fun safeName(raw: String): String {
+    /** The file extension Flutter converts from (round 20: Office and text files open too); PDF otherwise. */
+    private fun extensionOf(mime: String?): String = when (mime) {
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document" -> "docx"
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" -> "xlsx"
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation" -> "pptx"
+        "text/plain" -> "txt"
+        else -> "pdf"
+    }
+
+    /** Strips path separators and control chars so a hostile name cannot escape the cache dir; ends in [ext]. */
+    private fun safeName(raw: String, ext: String): String {
         val base = raw.substringAfterLast('/').substringAfterLast('\\')
             .replace(Regex("[\\u0000-\\u001f<>:\"|?*]"), "_").trim().trimStart('.')
             .take(120).ifEmpty { "document" }
-        return if (base.lowercase().endsWith(".pdf")) base else "$base.pdf"
+        return if (base.lowercase().endsWith(".$ext")) base else "$base.$ext"
     }
 
     /** [src] scaled by [k] < 1 in halving steps, so each bilinear pass averages its pixels (one big bilinear step
