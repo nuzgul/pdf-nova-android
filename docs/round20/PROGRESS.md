@@ -42,7 +42,7 @@ Request: `OWNER_REQUEST.md`. Branch `claude/bold-mirzakhani-86f077`.
   translation shows a result card (first page, notes, Open / Share) instead of a snack. Layout engine closer to the
   original: pieces of a line in another look (bold word, link colour) join their line and paragraph instead of being
   translated alone on top; written in the paragraph's main look; size reduced only as much as the real wrap needs
-  (3 % steps, floor 72 %); repeated texts (headers / footers) translated once. Tests: translate_layout 6, widget (i).
+  (3 % steps, floor 72 %); repeated texts (headers / footers) translated once. Tests: translate_layout 6, widget (i). QA APK rebuilt 03:18 from 8c115db (same dist path), given to the owner; phone test open.
 
 ## Open / next
 - Phone test with a QA APK: open a .docx / .xlsx / .pptx / .txt from Files and from a mail attachment ("Open with" and
