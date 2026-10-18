@@ -8739,13 +8739,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get translateOnDevice => 'نموذج على الجهاز';
 
   @override
-  String get translateOnDeviceSub => 'تُترجم على هذا الهاتف: لا يُرسل شيء. تستخدم نماذج اللغات (نحو 30 م.ب لكل منها، تُنزّل مرة واحدة).';
+  String get translateOnDeviceSub => 'خاص ودون اتصال: يُترجم على هذا الهاتف.';
 
   @override
   String get translateCloud => 'الذكاء الاصطناعي السحابي';
 
   @override
-  String get translateCloudSub => 'يُرسل النص المحدد إلى خدمة الذكاء الاصطناعي في PDF NOVA ويُترجم ويُعاد؛ لا يُحتفظ بشيء.';
+  String get translateCloudSub => 'أدق: يُترجم عبر الإنترنت بالذكاء الاصطناعي لـ PDF NOVA.';
 
   @override
   String get translateHighPrecision => 'دقة عالية';
@@ -11539,4 +11539,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get scanEraserNothing => 'لوّن أولًا فوق ما تريد إزالته.';
+
+  @override
+  String get translateOnDeviceAbout =>
+      'يُترجم على هذا الهاتف: لا يُرسل شيء، ويعمل دون اتصال. تحتاج كل لغة إلى نموذجها (نحو 30 ميغابايت، يُنزَّل مرة واحدة ويمكن حذفه من «إدارة النماذج»). مطلوب لـ«الحفاظ على التخطيط الدقيق».';
+
+  @override
+  String get translateCloudAbout =>
+      'يُرسل النص المحدد إلى خدمة الذكاء الاصطناعي في PDF NOVA ليُترجم ويُعاد؛ ولا يُحتفظ بشيء. أفضل للنصوص الطويلة أو القانونية أو التقنية، مع الأساليب (قانوني، أعمال، أكاديمي، تقني) وقفل المسرد. يتطلب اتصالًا بالإنترنت.';
 }

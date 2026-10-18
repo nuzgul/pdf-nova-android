@@ -10,5 +10,7 @@
  "scanEraserUndo": "Deshacer",
  "scanEraserClear": "Borrar todo",
  "scanEraserApply": "Borrar",
- "scanEraserNothing": "Primero pinta sobre lo que quieres quitar."
+ "scanEraserNothing": "Primero pinta sobre lo que quieres quitar.",
+ "translateOnDeviceAbout": "Se traduce en este teléfono: no se envía nada y funciona sin conexión. Cada idioma necesita su modelo (unos 30 MB, se descarga una vez y se puede borrar en Gestionar modelos). Necesario para «Conservar el diseño exacto».",
+ "translateCloudAbout": "El texto elegido se envía al servicio de IA de PDF NOVA, se traduce y se devuelve; no se guarda nada. Mejor para textos largos, legales o técnicos, con registros (legal, negocios, académico, técnico) y bloqueo de glosario. Necesita conexión a Internet."
 }

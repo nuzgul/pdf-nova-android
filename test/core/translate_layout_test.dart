@@ -36,6 +36,21 @@ void main() {
             pw.Positioned(left: 60, top: 40, child: pw.Text('Annual report', style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold))),
             pw.Positioned(left: 60, top: 100, child: pw.SizedBox(width: 300, child: pw.Text(_para, style: const pw.TextStyle(fontSize: 11)))),
             pw.Positioned(left: 60, top: 400, child: pw.Text('2026', style: const pw.TextStyle(fontSize: 11))),
+            // A line with a bold word inside: one sentence, translated as one.
+            pw.Positioned(
+              left: 60,
+              top: 500,
+              child: pw.RichText(
+                text: pw.TextSpan(
+                  style: const pw.TextStyle(fontSize: 11),
+                  children: [
+                    const pw.TextSpan(text: 'Please sign '),
+                    pw.TextSpan(text: 'before', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                    const pw.TextSpan(text: ' the end of the month.'),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -50,7 +65,8 @@ void main() {
   test('blocks: the title alone, the paragraph as one text, numbers left as they are', () async {
     final read = await readLayoutBlocks(src, [0]);
     expect(read.textless, 0);
-    expect(read.blocks.map((b) => b.text), ['Annual report', _para]);
+    expect(read.blocks.map((b) => b.text), ['Annual report', _para, 'Please sign before the end of the month.']);
+    expect(read.blocks[2].look.bold, isNull, reason: 'the line is mostly regular: written regular');
     final para = read.blocks[1];
     expect(para.wrap, isTrue);
     expect(para.lines, greaterThanOrEqualTo(3)); // its own lines (plus the free room below)
@@ -61,14 +77,15 @@ void main() {
 
   test('written back in place: translated words where the originals were, inside the page', () async {
     final read = await readLayoutBlocks(src, [0]);
-    final out = await writeTranslatedLayout(src, read.blocks, ['Rapport annuel de la société', _paraFr]);
-    expect(out.written, 2);
+    final out = await writeTranslatedLayout(src, read.blocks, ['Rapport annuel de la société', _paraFr, 'Veuillez signer avant la fin du mois.']);
+    expect(out.written, 3);
     final path = '${tmp.path}/fr.pdf';
     File(path).writeAsBytesSync(out.pdf);
     final after = await runs(path);
     final all = after.map((r) => r.$1).join(' ');
     expect(all, allOf(contains('Rapport annuel'), contains('fournisseur'), contains('2026')));
-    expect(all, isNot(anyOf(contains('Annual'), contains('supplier'), contains('Payment'))));
+    expect(all, isNot(anyOf(contains('Annual'), contains('supplier'), contains('Payment'), contains('before'), contains('Please'))));
+    expect(all, contains('Veuillez signer avant la fin du mois.'));
     for (final (t, r) in after) {
       expect(r.right, lessThanOrEqualTo(PdfPageFormat.a4.width - 10), reason: '"$t" runs off the page');
     }
@@ -83,7 +100,7 @@ void main() {
 
   test('into Arabic: written in an Arabic face, the paragraph hanging from its right edge', () async {
     final read = await readLayoutBlocks(src, [0]);
-    final out = await writeTranslatedLayout(src, read.blocks, ['التقرير السنوي', 'يسلم المورد البضائع الموصوفة في الجدول ويصدر فواتيرها كل شهر. يستحق الدفع خلال ثلاثين يوما من تاريخ الفاتورة.'], rtl: true);
+    final out = await writeTranslatedLayout(src, read.blocks.take(2).toList(), ['التقرير السنوي', 'يسلم المورد البضائع الموصوفة في الجدول ويصدر فواتيرها كل شهر. يستحق الدفع خلال ثلاثين يوما من تاريخ الفاتورة.'], rtl: true);
     expect(out.written, 2);
     final path = '${tmp.path}/ar.pdf';
     File(path).writeAsBytesSync(out.pdf);
@@ -101,6 +118,24 @@ void main() {
     expect(ends.values.first, greaterThan(320));
   }, skip: skip);
 
+  test('a much longer translation stays in its lines and room, made just small enough', () async {
+    final read = await readLayoutBlocks(src, [0]);
+    final para = read.blocks[1];
+    final out = await writeTranslatedLayout(src, [para], ['$_paraFr $_paraFr']);
+    expect(out.written, 1);
+    final path = '${tmp.path}/long.pdf';
+    File(path).writeAsBytesSync(out.pdf);
+    final sizes = await pdfiumRead(path, (e) => e.withPage(0, (p) => [for (final r in p.textRuns()) if (r.text.contains('fournisseur') || r.text.contains('facture')) (p.rectToView(r.bounds), r.effectiveSize)]));
+    expect(sizes, isNotEmpty);
+    final lines = {for (final (r, _) in sizes) r.top.round()}.length;
+    expect(lines, lessThanOrEqualTo(para.lines));
+    for (final (r, size) in sizes) {
+      expect(size, inInclusiveRange(11 * .72 - .05, 11 * .97), reason: 'smaller, not tiny');
+      expect(r.right, lessThanOrEqualTo(60 + 300 + 4));
+      expect(r.bottom, lessThan(400), reason: 'never over the text below');
+    }
+  }, skip: skip);
+
   test('a blank translation keeps the original text', () async {
     final read = await readLayoutBlocks(src, [0]);
     final out = await writeTranslatedLayout(src, read.blocks, ['', _paraFr]);
@@ -110,12 +145,12 @@ void main() {
     expect((await runs(path)).map((r) => r.$1).join(' '), contains('Annual report'));
   }, skip: skip);
 
-  test('fitScale: a paragraph shrinks only as far as it must, never under 75 %', () {
+  test('fitScale: a paragraph shrinks only as far as it must, never under 72 %', () {
     expect(fitScale(800, 300, 3, wrap: true), 1.0); // 2.8 lines
-    expect(fitScale(1000, 300, 3, wrap: true), .86); // 3.5 at 1, 3.2 at .93, 2.98 at .86
-    expect(fitScale(3000, 300, 3, wrap: true), .75); // can't fit: smallest allowed
+    expect(fitScale(1000, 300, 3, wrap: true), closeTo(.865, .001)); // 900 / 1040
+    expect(fitScale(3000, 300, 3, wrap: true), .72); // can't fit: smallest allowed
     expect(fitScale(200, 300, 1, wrap: false), 1.0);
     expect(fitScale(330, 300, 1, wrap: false), closeTo(.909, .001));
-    expect(fitScale(900, 300, 1, wrap: false), .75);
+    expect(fitScale(900, 300, 1, wrap: false), .72);
   });
 }

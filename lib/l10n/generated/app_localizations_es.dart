@@ -8495,13 +8495,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get translateOnDevice => 'Modelo en el dispositivo';
 
   @override
-  String get translateOnDeviceSub => 'Se traduce en este teléfono: no se envía nada. Usa los modelos de idioma (unos 30 MB cada uno, se descargan una vez).';
+  String get translateOnDeviceSub => 'Privado y sin conexión: se traduce en este teléfono.';
 
   @override
   String get translateCloud => 'IA en la nube';
 
   @override
-  String get translateCloudSub => 'El texto elegido se envía al servicio de IA de PDF NOVA, se traduce y se devuelve; no se guarda nada.';
+  String get translateCloudSub => 'Más preciso: lo traduce en línea la IA de PDF NOVA.';
 
   @override
   String get translateHighPrecision => 'Alta precisión';
@@ -11312,4 +11312,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get scanEraserNothing => 'Primero pinta sobre lo que quieres quitar.';
+
+  @override
+  String get translateOnDeviceAbout =>
+      'Se traduce en este teléfono: no se envía nada y funciona sin conexión. Cada idioma necesita su modelo (unos 30 MB, se descarga una vez y se puede borrar en Gestionar modelos). Necesario para «Conservar el diseño exacto».';
+
+  @override
+  String get translateCloudAbout =>
+      'El texto elegido se envía al servicio de IA de PDF NOVA, se traduce y se devuelve; no se guarda nada. Mejor para textos largos, legales o técnicos, con registros (legal, negocios, académico, técnico) y bloqueo de glosario. Necesita conexión a Internet.';
 }

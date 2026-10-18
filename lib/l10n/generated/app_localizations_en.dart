@@ -8468,13 +8468,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get translateOnDevice => 'On-device model';
 
   @override
-  String get translateOnDeviceSub => 'Translated on this phone: nothing is sent. Uses the language models (about 30 MB each, downloaded once).';
+  String get translateOnDeviceSub => 'Private and offline: translated on this phone.';
 
   @override
   String get translateCloud => 'Cloud AI';
 
   @override
-  String get translateCloudSub => 'The selected text is sent to PDF NOVA’s AI service, translated and returned; nothing is kept.';
+  String get translateCloudSub => 'More precise: translated by PDF NOVA\'s AI online.';
 
   @override
   String get translateHighPrecision => 'High precision';
@@ -11282,4 +11282,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanEraserNothing => 'Paint over what you want to remove first.';
+
+  @override
+  String get translateOnDeviceAbout =>
+      'Translated on this phone: nothing is sent anywhere, and it works offline. Each language needs its model (about 30 MB, downloaded once, deletable in Manage models). Needed for “Preserve exact layout”.';
+
+  @override
+  String get translateCloudAbout =>
+      'The selected text is sent to PDF NOVA’s AI service, translated and returned; nothing is kept. Better for long, legal or technical texts, with registers (legal, business, academic, technical) and the glossary lock. Needs an internet connection.';
 }

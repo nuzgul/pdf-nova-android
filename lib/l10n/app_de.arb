@@ -2548,9 +2548,9 @@
   "translateTargetLanguage": "Zielsprache",
   "translateArchitecture": "Verarbeitung",
   "translateOnDevice": "Modell auf dem Gerät",
-  "translateOnDeviceSub": "Auf diesem Smartphone übersetzt: Es wird nichts gesendet. Nutzt die Sprachmodelle (je etwa 30 MB, einmal heruntergeladen).",
+  "translateOnDeviceSub": "Privat und offline: auf diesem Telefon übersetzt.",
   "translateCloud": "Cloud-KI",
-  "translateCloudSub": "Der gewählte Text wird an den KI-Dienst von PDF NOVA gesendet, übersetzt und zurückgegeben; nichts wird gespeichert.",
+  "translateCloudSub": "Genauer: online von der KI von PDF NOVA übersetzt.",
   "translateHighPrecision": "Hohe Präzision",
   "translateRegister": "Fachgebiet & Stil",
   "translateRegisterGeneral": "Allgemein",
@@ -3400,5 +3400,7 @@
   "scanEraserUndo": "Rückgängig",
   "scanEraserClear": "Alles löschen",
   "scanEraserApply": "Radieren",
-  "scanEraserNothing": "Malen Sie zuerst über das, was Sie entfernen möchten."
+  "scanEraserNothing": "Malen Sie zuerst über das, was Sie entfernen möchten.",
+  "translateOnDeviceAbout": "Auf diesem Telefon übersetzt: Nichts wird gesendet, und es funktioniert offline. Jede Sprache braucht ihr Modell (etwa 30 MB, einmal geladen, unter Modelle verwalten löschbar). Nötig für „Layout exakt beibehalten“.",
+  "translateCloudAbout": "Der gewählte Text wird an den KI-Dienst von PDF NOVA gesendet, übersetzt und zurückgegeben; nichts wird gespeichert. Besser für lange, juristische oder technische Texte, mit Stilebenen (Recht, Geschäft, Wissenschaft, Technik) und Glossarsperre. Braucht eine Internetverbindung."
 }

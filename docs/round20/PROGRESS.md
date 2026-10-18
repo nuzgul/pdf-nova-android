@@ -37,6 +37,13 @@ Request: `OWNER_REQUEST.md`. Branch `claude/bold-mirzakhani-86f077`.
 
 - 2026-10-18 02:30: QA APK (release, qa flavor, arm64, 89.4 MB) built from ec3b78c → worktree `dist/PDF-NOVA-1.0.0-qa-arm64-round20.apk`, given to the owner; not yet tried on the phone.
 
+- 2026-10-18 (owner, after the first APK): Translate screen — engine cards one sentence + (i) sheet with the details
+  (`PdfNovaChoiceCard.onInfo`); order now: language / engine → result → live preview → scope & output; a layout
+  translation shows a result card (first page, notes, Open / Share) instead of a snack. Layout engine closer to the
+  original: pieces of a line in another look (bold word, link colour) join their line and paragraph instead of being
+  translated alone on top; written in the paragraph's main look; size reduced only as much as the real wrap needs
+  (3 % steps, floor 72 %); repeated texts (headers / footers) translated once. Tests: translate_layout 6, widget (i).
+
 ## Open / next
 - Phone test with a QA APK: open a .docx / .xlsx / .pptx / .txt from Files and from a mail attachment ("Open with" and
   "Share"); translate a real multi-column PDF EN → FR and → AR with "Preserve exact layout" (ML Kit models download);

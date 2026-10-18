@@ -10,5 +10,7 @@
  "scanEraserUndo": "Annuler",
  "scanEraserClear": "Tout effacer",
  "scanEraserApply": "Effacer",
- "scanEraserNothing": "Peignez d’abord sur ce que vous voulez retirer."
+ "scanEraserNothing": "Peignez d’abord sur ce que vous voulez retirer.",
+ "translateOnDeviceAbout": "Traduit sur ce téléphone : rien n’est envoyé, et cela fonctionne hors ligne. Chaque langue a besoin de son modèle (environ 30 Mo, téléchargé une fois, supprimable dans Gérer les modèles). Nécessaire pour « Conserver la mise en page exacte ».",
+ "translateCloudAbout": "Le texte choisi est envoyé au service d’IA de PDF NOVA, traduit puis renvoyé ; rien n’est conservé. Meilleur pour les textes longs, juridiques ou techniques, avec les registres (juridique, affaires, académique, technique) et le verrouillage du glossaire. Nécessite une connexion Internet."
 }

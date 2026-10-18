@@ -8,23 +8,27 @@ import '../../core/pdf/pdf_fonts.dart' show FontMatch;
 import '../../core/pdf/pdfium_edit.dart';
 import '../pdf_editor/edit_items.dart';
 
-/// "Preserve exact layout" (round 20): a PDF translated in place. Each paragraph is read as Edit Text sees it (visible
-/// text, words drawn one by one joined into their line, lines into paragraphs: [editableTextUnits] + [paragraphsOf]),
-/// translated as a whole, and written back where it was with the Edit Text engine ([PdfiumPage.editText]: the original
-/// face or its closest bundled twin, size, colour, alignment), wrapped in the paragraph's width. A longer translation
-/// takes the free room below the paragraph (at most 3 lines) and is then made up to 25 % smaller; a single line takes
-/// the free room on its line. Pictures, drawings, links and form fields stay. Scanned pages (no text objects) and text
-/// that can't be written in any face stay as they were.
-// ponytail: text inside form XObjects and annotations is not translated; add when a real file needs it.
+/// "Preserve exact layout" (round 20): a PDF translated in place. The page is read as Edit Text sees it (visible text,
+/// words drawn one by one joined into their line: [editableTextUnits]); pieces of one line in another look (a bold
+/// word, a link's colour) join that line ([_visualLines]), lines join paragraphs ([paragraphsOf]). Each paragraph is
+/// translated as a whole and written back where it was with the Edit Text engine ([PdfiumPage.editText]: the original
+/// face or its closest bundled twin, in the paragraph's main look — size, colour, weight, slant — its alignment and line
+/// distance), wrapped in the paragraph's width. A longer translation takes the free room below the paragraph (at most
+/// 3 lines), then is made just as much smaller as it must (checked on the real wrap, at most 28 % smaller); a single
+/// line takes the free room on its line. Pictures, drawings, links and form fields stay. Scanned pages (no text
+/// objects) and text that can't be written in any face stay as they were.
+// ponytail: justified paragraphs come back left-aligned (PDFium drops word spacing on save); text inside form XObjects
+// and annotations is not translated. Add when a real file needs it.
 
 /// One block written as a whole: a paragraph, or a single line.
 typedef LayoutBlock = ({
   int page,
   int lead, // the object the translation is written at (its first line's lead)
-  List<int> members, // the other objects of that first line (words drawn one by one)
-  List<int> rest, // every object of the following lines, removed once the translation is written
+  List<int> members, // the other objects of the lead's own line unit (words drawn one by one)
+  List<int> rest, // every other object of the block, removed once the translation is written
   String text,
-  double size, // effective size of the first line (points)
+  double size, // effective size of the lead (points)
+  TextOverrides look, // the block's main look where it differs from the lead's (size, colour, weight, slant)
   double width, // width the text may take (view points)
   int lines, // lines it may take
   double? pitch, // the paragraph's line distance
@@ -35,10 +39,79 @@ typedef LayoutBlock = ({
 final _letter = RegExp(r'\p{L}', unicode: true);
 final _lower = RegExp(r'^\p{Ll}', unicode: true);
 
+int _letters(String t) => _letter.allMatches(t).length;
+
+/// A visual line: its unit (led by the leftmost piece with letters, text and box of the whole line), the objects of
+/// its other pieces, and each piece's look with its number of letters.
+typedef _Line = ({TextUnit unit, List<int> extra, List<(SourceTextStyle, int)> looks});
+
+/// Pieces on one baseline next to each other (at most 1.2 em apart) become one line: a bold word or a link inside a
+/// sentence is translated with it, not alone on top of it. Pieces without letters before the first word (a bullet,
+/// "1.") stay apart, untouched. Text not running left to right stays as it is.
+List<_Line> _visualLines(List<TextUnit> units) {
+  final flowing = [for (final u in units) if (u.style.baseline != null) u]..sort((a, b) => a.viewRect.left.compareTo(b.viewRect.left));
+  final rows = <List<TextUnit>>[];
+  for (final u in flowing) {
+    final row = rows.where((r) {
+      final last = r.last, s = math.max(last.style.size, u.style.size), gap = u.viewRect.left - last.viewRect.right;
+      return (last.style.baseline!.dy - u.style.baseline!.dy).abs() <= s * .25 && gap >= -s * .3 && gap <= s * 1.2;
+    }).firstOrNull;
+    row == null ? rows.add([u]) : row.add(u);
+  }
+  _Line single(TextUnit u) => (unit: u, extra: const <int>[], looks: [(u.style, _letters(u.text))]);
+  final out = <_Line>[for (final u in units) if (u.style.baseline == null) single(u)];
+  for (final row in rows) {
+    final start = row.indexWhere((u) => _letter.hasMatch(u.text));
+    for (final u in row.take(start < 0 ? row.length : start)) {
+      out.add(single(u));
+    }
+    if (start < 0) continue;
+    final pieces = row.sublist(start);
+    if (pieces.length == 1) {
+      out.add(single(pieces.first));
+      continue;
+    }
+    final lead = pieces.first;
+    final text = StringBuffer(lead.text.trim());
+    for (var i = 1; i < pieces.length; i++) {
+      // A space where the pieces are a word apart; none before punctuation set tight against the word.
+      if (pieces[i].viewRect.left - pieces[i - 1].viewRect.right > pieces[i].style.size * .12) text.write(' ');
+      text.write(pieces[i].text.trim());
+    }
+    out.add((
+      unit: (index: lead.index, members: lead.members, text: text.toString(), viewRect: pieces.map((u) => u.viewRect).reduce((a, b) => a.expandToInclude(b)), style: lead.style),
+      extra: [for (final u in pieces.skip(1)) ...[u.index, ...u.members]],
+      looks: [for (final u in pieces) (u.style, _letters(u.text))],
+    ));
+  }
+  return out;
+}
+
+/// The look most of [looks]' letters have, as overrides of [lead] (null fields: the lead's own).
+TextOverrides _mainLook(SourceTextStyle lead, Iterable<(SourceTextStyle, int)> looks) {
+  final count = <String, int>{};
+  final byKey = <String, SourceTextStyle>{};
+  for (final (st, n) in looks) {
+    final k = '${st.size.toStringAsFixed(1)}|${st.color}|${st.bold}|${st.italic}';
+    count[k] = (count[k] ?? 0) + n;
+    byKey[k] = st;
+  }
+  final main = byKey[count.entries.reduce((a, b) => b.value > a.value ? b : a).key]!;
+  return TextOverrides(
+    size: (main.size - lead.size).abs() > lead.size * .03 ? main.size : null,
+    argb: main.color != lead.color ? main.color : null,
+    bold: main.bold != lead.bold ? main.bold : null,
+    italic: main.italic != lead.italic ? main.italic : null,
+  );
+}
+
 /// The blocks of one page ([objs] as [pageTextObjects] reads them, page [viewW] × [viewH] view points), top to bottom.
 /// Text without a letter (numbers, bullets, rules drawn as text) is left as it is.
 List<LayoutBlock> layoutBlocks(int page, List<TextObj> objs, double viewW, double viewH) {
-  final units = editableTextUnits(objs, pageWidth: viewW);
+  final lines = _visualLines(editableTextUnits(objs, pageWidth: viewW));
+  final byLead = {for (final l in lines) l.unit.index: l};
+  // Alignment and line distance of each line's paragraph, on the joined lines.
+  final units = withParagraphStyle([for (final l in lines) l.unit], pageWidth: viewW);
   final paras = paragraphsOf(units);
   final inPara = {for (final p in paras) for (final u in p) u.index};
   final groups = [...paras, for (final u in units) if (!inPara.contains(u.index)) [u]]..sort((a, b) => a.first.viewRect.top.compareTo(b.first.viewRect.top));
@@ -51,27 +124,30 @@ List<LayoutBlock> layoutBlocks(int page, List<TextObj> objs, double viewW, doubl
     final own = {for (final u in g) u.viewRect};
     final others = [for (final r in boxes) if (!own.contains(r)) r];
     final size = first.style.size, pitch = first.style.linePitch;
+    final look = _mainLook(first.style, [for (final u in g) ...byLead[u.index]!.looks]);
+    final rest = [...byLead[first.index]!.extra, for (final u in g.skip(1)) ...[u.index, ...u.members, ...byLead[u.index]!.extra]];
     if (g.length > 1) {
       // Free room below the paragraph, down to the next text it overlaps or the page's bottom margin.
       final below = [for (final r in others) if (r.top >= box.bottom - 1 && r.left < box.right && r.right > box.left) r.top];
       final floor = math.min(below.isEmpty ? viewH - 36 : below.reduce(math.min), viewH - 36);
       final step = pitch ?? size * 1.2;
       final extra = step <= 0 ? 0 : ((floor - box.bottom - 2) / step).floor().clamp(0, 3);
+      out.add((page: page, lead: first.index, members: first.members, rest: rest, text: text, size: size, look: look, width: box.width, lines: g.length + extra, pitch: pitch, align: first.style.align, wrap: true));
+    } else {
       out.add((
         page: page,
         lead: first.index,
         members: first.members,
-        rest: [for (final u in g.skip(1)) ...[u.index, ...u.members]],
+        rest: rest,
         text: text,
         size: size,
-        width: box.width,
-        lines: g.length + extra,
+        look: look,
+        width: _lineRoom(box, first.style.align, others, viewW),
+        lines: 1,
         pitch: pitch,
         align: first.style.align,
-        wrap: true,
+        wrap: false,
       ));
-    } else {
-      out.add((page: page, lead: first.index, members: first.members, rest: const [], text: text, size: size, width: _lineRoom(box, first.style.align, others, viewW), lines: 1, pitch: pitch, align: first.style.align, wrap: false));
     }
   }
   return out;
@@ -164,21 +240,8 @@ int Function(PdfiumEditor) _writer(Map<int, List<(LayoutBlock, String)>> byPage,
 
       final remove = <int>{};
       for (final (b, text) in list) {
-        final natural = p.measureText(b.lead, text, members: b.members);
-        if (natural.resolution.match == FontMatch.failed) continue;
-        final k = fitScale(natural.width, b.width, b.lines, wrap: b.wrap);
-        final align = rtl && b.wrap && b.align == LineAlign.left ? LineAlign.right : b.align;
-        final edit = p.editText(
-          b.lead,
-          text,
-          fit: b.wrap ? TextFit.wrap : TextFit.expand,
-          overrides: k < 1 ? TextOverrides(size: b.size * k) : null,
-          maxWidth: b.wrap ? b.width : null,
-          linePitch: b.pitch == null ? null : b.pitch! * k,
-          members: b.members,
-          align: align,
-        );
-        if (!edit.ok) continue;
+        final edit = _write(p, b, text, rtl);
+        if (edit == null) continue;
         written++;
         remove.addAll([...b.members, ...b.rest, for (final i in [b.lead, ...b.members, ...b.rest]) ...twinsOf(i), if (edit.appended) b.lead]);
       }
@@ -190,13 +253,42 @@ int Function(PdfiumEditor) _writer(Map<int, List<(LayoutBlock, String)>> byPage,
   return written;
 };
 
-/// Size factor (0.75–1) for a text [natural] view points wide on one line, to fit [lines] lines of [width] (a
-/// paragraph, wrapped word by word: 4 % slack for the line ends) or one line of [width].
+/// Writes [text] for block [b] on page [p] in the block's main look, as large as fits: a paragraph is wrapped for real
+/// at the estimated size ([fitScale]) and, while it takes more than its lines, undone and written 3 % smaller (down to
+/// 72 %). Null when no face can write it (the page is unchanged).
+TextEdit? _write(PdfiumPage p, LayoutBlock b, String text, bool rtl) {
+  final base = b.look.size ?? b.size;
+  TextOverrides at(double k) => TextOverrides(size: k == 1 && b.look.size == null ? null : base * k, argb: b.look.argb, bold: b.look.bold, italic: b.look.italic);
+  final natural = p.measureText(b.lead, text, members: b.members, overrides: at(1));
+  if (natural.resolution.match == FontMatch.failed) return null;
+  final align = rtl && b.wrap && b.align == LineAlign.left ? LineAlign.right : b.align;
+  final pitch = b.pitch == null ? null : b.pitch! * base / b.size;
+  var k = fitScale(natural.width, b.width, b.lines, wrap: b.wrap);
+  while (true) {
+    final before = p.objectCount;
+    final edit = p.editText(
+      b.lead,
+      text,
+      fit: b.wrap ? TextFit.wrap : TextFit.expand,
+      overrides: at(k),
+      maxWidth: b.wrap ? b.width : null,
+      linePitch: pitch == null ? null : pitch * k,
+      members: b.members,
+      align: align,
+    );
+    if (!edit.ok) return null;
+    if (!b.wrap || !edit.appended || edit.lines <= b.lines || k <= .72) return edit;
+    for (var i = p.objectCount - 1; i >= before; i--) {
+      p.removeObject(i); // one more step smaller
+    }
+    k = math.max(.72, k - .03);
+  }
+}
+
+/// Size factor (0.72–1) for a text [natural] view points wide on one line, to fit [lines] lines of [width] (a
+/// paragraph, wrapped word by word: 4 % slack for the line ends; [_write] checks the real wrap) or one line of [width].
 double fitScale(double natural, double width, int lines, {required bool wrap}) {
   if (natural <= 0 || width <= 0) return 1;
-  if (!wrap) return (width / natural).clamp(.75, 1.0).toDouble();
-  for (final k in const [1.0, .93, .86, .8, .75]) {
-    if ((natural * k * 1.04 / width).ceil() <= lines) return k;
-  }
-  return .75;
+  final room = wrap ? lines * width / (natural * 1.04) : width / natural;
+  return room.clamp(.72, 1.0).toDouble();
 }

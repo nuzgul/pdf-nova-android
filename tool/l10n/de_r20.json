@@ -10,5 +10,7 @@
  "scanEraserUndo": "Rückgängig",
  "scanEraserClear": "Alles löschen",
  "scanEraserApply": "Radieren",
- "scanEraserNothing": "Malen Sie zuerst über das, was Sie entfernen möchten."
+ "scanEraserNothing": "Malen Sie zuerst über das, was Sie entfernen möchten.",
+ "translateOnDeviceAbout": "Auf diesem Telefon übersetzt: Nichts wird gesendet, und es funktioniert offline. Jede Sprache braucht ihr Modell (etwa 30 MB, einmal geladen, unter Modelle verwalten löschbar). Nötig für „Layout exakt beibehalten“.",
+ "translateCloudAbout": "Der gewählte Text wird an den KI-Dienst von PDF NOVA gesendet, übersetzt und zurückgegeben; nichts wird gespeichert. Besser für lange, juristische oder technische Texte, mit Stilebenen (Recht, Geschäft, Wissenschaft, Technik) und Glossarsperre. Braucht eine Internetverbindung."
 }

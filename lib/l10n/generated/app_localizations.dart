@@ -15387,7 +15387,7 @@ abstract class AppLocalizations {
   /// No description provided for @translateOnDeviceSub.
   ///
   /// In en, this message translates to:
-  /// **'Translated on this phone: nothing is sent. Uses the language models (about 30 MB each, downloaded once).'**
+  /// **'Private and offline: translated on this phone.'**
   String get translateOnDeviceSub;
 
   /// No description provided for @translateCloud.
@@ -15399,7 +15399,7 @@ abstract class AppLocalizations {
   /// No description provided for @translateCloudSub.
   ///
   /// In en, this message translates to:
-  /// **'The selected text is sent to PDF NOVA’s AI service, translated and returned; nothing is kept.'**
+  /// **'More precise: translated by PDF NOVA\'s AI online.'**
   String get translateCloudSub;
 
   /// No description provided for @translateHighPrecision.
@@ -20501,6 +20501,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paint over what you want to remove first.'**
   String get scanEraserNothing;
+
+  /// No description provided for @translateOnDeviceAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Translated on this phone: nothing is sent anywhere, and it works offline. Each language needs its model (about 30 MB, downloaded once, deletable in Manage models). Needed for “Preserve exact layout”.'**
+  String get translateOnDeviceAbout;
+
+  /// No description provided for @translateCloudAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected text is sent to PDF NOVA’s AI service, translated and returned; nothing is kept. Better for long, legal or technical texts, with registers (legal, business, academic, technical) and the glossary lock. Needs an internet connection.'**
+  String get translateCloudAbout;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
