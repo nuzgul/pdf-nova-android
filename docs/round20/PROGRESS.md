@@ -35,6 +35,8 @@ Request: `OWNER_REQUEST.md`. Branch `claude/bold-mirzakhani-86f077`.
 - Regression: editor suites 46 pass / 1 known (editor e2e "OCR fallback path", pre-existing); scan review /
   processing 28 pass; `flutter analyze` clean; Android debug build (qa, arm64) compiles with the new manifest / Kotlin.
 
+- 2026-10-18 02:30: QA APK (release, qa flavor, arm64, 89.4 MB) built from ec3b78c → worktree `dist/PDF-NOVA-1.0.0-qa-arm64-round20.apk`, given to the owner; not yet tried on the phone.
+
 ## Open / next
 - Phone test with a QA APK: open a .docx / .xlsx / .pptx / .txt from Files and from a mail attachment ("Open with" and
   "Share"); translate a real multi-column PDF EN → FR and → AR with "Preserve exact layout" (ML Kit models download);
