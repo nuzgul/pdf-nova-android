@@ -4030,6 +4030,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Convertito sul telefono: una diapositiva per pagina, nel formato della pagina. Rettangoli, linee e immagini diventano forme modificabili sopra un\'immagine della restante grafica della pagina (curve, grafici); tutto il testo diventa caselle di testo modificabili al loro posto, con caratteri, dimensioni, peso e colori. Le pagine scansionate vengono lette con l\'OCR se è attivo.';
 
   @override
+  String get convertFidelityLayoutPdf =>
+      'Convertito sul tuo telefono in PDF: formato pagina, margini, testo con famiglia di carattere, dimensione, peso e colore, tabelle, immagini, forme e grafici sono impaginati come nell\'originale. Un carattere non disponibile viene sostituito da uno con metriche compatibili.';
+
+  @override
   String get studyConcepts => 'Concetti chiave';
 
   @override

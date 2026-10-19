@@ -7278,6 +7278,12 @@ abstract class AppLocalizations {
   /// **'Converted on your phone: one slide per page, at the page\'s size. Rectangles, lines and pictures become editable shapes over a picture of the page\'s other graphics (curves, charts); all text becomes editable text boxes in place, with its fonts, sizes, weight and colours. Scanned pages are read with OCR when it\'s on.'**
   String get convertFidelityLayoutPptx;
 
+  /// No description provided for @convertFidelityLayoutPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Converted on your phone into a PDF: page size, margins, text with its font family, size, weight and colour, tables, pictures, shapes and charts are laid out like the original. A font that isn\'t available is replaced by a metric-compatible one.'**
+  String get convertFidelityLayoutPdf;
+
   /// No description provided for @studyConcepts.
   ///
   /// In en, this message translates to:

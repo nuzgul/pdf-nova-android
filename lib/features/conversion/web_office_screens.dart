@@ -548,6 +548,15 @@ class OfficeConvertScreen extends ConsumerStatefulWidget {
   final String? docId;
   @override
   ConsumerState<OfficeConvertScreen> createState() => _OfficeConvertScreenState();
+
+  static String fidelityNote(AppLocalizations l, Fidelity f, DocFormat to) => switch (f) {
+    Fidelity.basic when to == DocFormat.xlsx => l.convertFidelityTables,
+    Fidelity.basic => l.convertFidelityBasic,
+    Fidelity.layout when to == DocFormat.pptx => l.convertFidelityLayoutPptx,
+    Fidelity.layout when to == DocFormat.pdf => l.convertFidelityLayoutPdf,
+    Fidelity.layout => l.convertFidelityLayoutDocx,
+    Fidelity.high => l.convertFidelityHigh,
+  };
 }
 
 class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
@@ -633,14 +642,6 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
     if (ok) ref.read(settingsProvider.notifier).update((s) => s.copyWith(cloudConversionConsent: true));
     return ok;
   }
-
-  static String fidelityNote(AppLocalizations l, Fidelity f, DocFormat to) => switch (f) {
-    Fidelity.basic when to == DocFormat.xlsx => l.convertFidelityTables,
-    Fidelity.basic => l.convertFidelityBasic,
-    Fidelity.layout when to == DocFormat.pptx => l.convertFidelityLayoutPptx,
-    Fidelity.layout => l.convertFidelityLayoutDocx,
-    Fidelity.high => l.convertFidelityHigh,
-  };
 
   /// "%PDF-1.7" → "1.7" (read from the file header; null if it isn't one).
   Future<void> _readVersion() async {
@@ -1142,7 +1143,7 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
           else if (handover == null && from != null && fidelity == null)
             EditorInfoBar(icon: Icons.block_rounded, text: l.convertUnsupported, warning: true)
           else if (handover == null && fidelity != null)
-            PdfNovaNoteCard(title: cloud ? l.convertCloudHigh : l.convertOnDeviceTitle, body: fidelityNote(l, fidelity, to), icon: cloud ? Icons.cloud_outlined : Icons.shield_outlined),
+            PdfNovaNoteCard(title: cloud ? l.convertCloudHigh : l.convertOnDeviceTitle, body: OfficeConvertScreen.fidelityNote(l, fidelity, to), icon: cloud ? Icons.cloud_outlined : Icons.shield_outlined),
           if (cloud) ...[const SizedBox(height: PSpace.sm), EditorInfoBar(icon: Icons.shield_outlined, text: l.convertPrivacy)],
           if (!widget.fromPdf) ...[
             PdfNovaCapsLabel(l.convertOtherTools),

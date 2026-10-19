@@ -1197,6 +1197,7 @@
   "hfMirrorBody": "Links und rechts auf geraden Seiten tauschen, für gedruckte Broschüren",
   "convertFidelityLayoutDocx": "Auf dem Telefon in ein bearbeitbares Word-Dokument umgewandelt: Seitenformat, Text mit seiner Schriftfamilie (Word ersetzt nicht installierte Schriften), Größe, Stärke, Kursiv, Farbe, Ausrichtung, Zeilenabstand und Position; Listen, Textspalten, Tabellen (Zellfüllungen, Rahmen, verbundene Überschriften), Farbflächen, Linien, Bilder (mit Transparenz) und Kopf-/Fußzeile. Zeichenabstand, Diagramme, Kurven und gezeichnete Logos werden nicht nachgebildet.",
   "convertFidelityLayoutPptx": "Auf dem Telefon umgewandelt: eine Folie pro Seite in Seitengröße. Rechtecke, Linien und Bilder werden zu bearbeitbaren Formen über einem Bild der übrigen Seitengrafik (Kurven, Diagramme); der gesamte Text wird zu bearbeitbaren Textfeldern an Ort und Stelle, mit Schrift, Größe, Stärke und Farben. Gescannte Seiten werden per OCR gelesen, wenn es aktiv ist.",
+  "convertFidelityLayoutPdf": "Auf deinem Telefon in ein PDF umgewandelt: Seitengröße, Ränder, Text mit Schriftfamilie, Größe, Stärke und Farbe, Tabellen, Bilder, Formen und Diagramme werden wie im Original gesetzt. Eine nicht verfügbare Schrift wird durch eine metrisch kompatible ersetzt.",
   "studyConcepts": "Schlüsselbegriffe",
   "studySummary": "Abschnittszusammenfassung",
   "studyOutline": "Lerngliederung",

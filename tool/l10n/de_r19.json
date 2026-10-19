@@ -1,4 +1,5 @@
 {
  "viewerEditPdf": "Bearbeiten",
- "viewerDockAi": "KI"
+ "viewerDockAi": "KI",
+ "convertFidelityLayoutPdf": "Auf deinem Telefon in ein PDF umgewandelt: Seitengröße, Ränder, Text mit Schriftfamilie, Größe, Stärke und Farbe, Tabellen, Bilder, Formen und Diagramme werden wie im Original gesetzt. Eine nicht verfügbare Schrift wird durch eine metrisch kompatible ersetzt."
 }

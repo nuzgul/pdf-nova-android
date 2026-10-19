@@ -7,8 +7,10 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf_nova/core/auth/auth_service.dart';
+import 'package:pdf_nova/core/conversion/conversion_provider.dart';
 import 'package:pdf_nova/core/files/document_repository.dart';
 import 'package:pdf_nova/core/utilities/legal_links.dart';
+import 'package:pdf_nova/features/conversion/web_office_screens.dart';
 import 'package:pdf_nova/features/settings/settings_screen.dart';
 import 'package:pdf_nova/features/viewer/pdf_viewer_screen.dart';
 import 'package:pdf_nova/l10n/generated/app_localizations.dart';
@@ -32,6 +34,12 @@ Future<void> waitFor(WidgetTester t, bool Function() done, {int tries = 100}) as
 }
 
 void main() {
+  test('Office → PDF on device: the note describes a PDF, not the PDF → Word output (Xiaomi QA 2026-10-19)', () {
+    final l = lookupAppLocalizations(const Locale('en'));
+    expect(OfficeConvertScreen.fidelityNote(l, Fidelity.layout, DocFormat.pdf), l.convertFidelityLayoutPdf);
+    expect(OfficeConvertScreen.fidelityNote(l, Fidelity.layout, DocFormat.docx), l.convertFidelityLayoutDocx);
+  });
+
   group('legal pages follow the app language', () {
     test('every app language maps to the site\'s real route; English and unknown codes open the unprefixed page', () {
       for (final page in LegalPage.values) {

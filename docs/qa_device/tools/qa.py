@@ -35,6 +35,7 @@ def focus():
 
 
 def guard():
+    time.sleep(0.5)  # HyperOS (Xiaomi) drops a tap sent right after a uiautomator dump
     f = focus()
     if not any(a in f for a in ALLOWED) or "NotificationShade" in f or "AdActivity" in f:  # never interact with ads
         print("BLOCKED: focused window is", f)

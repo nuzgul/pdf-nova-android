@@ -4039,6 +4039,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Auf dem Telefon umgewandelt: eine Folie pro Seite in Seitengröße. Rechtecke, Linien und Bilder werden zu bearbeitbaren Formen über einem Bild der übrigen Seitengrafik (Kurven, Diagramme); der gesamte Text wird zu bearbeitbaren Textfeldern an Ort und Stelle, mit Schrift, Größe, Stärke und Farben. Gescannte Seiten werden per OCR gelesen, wenn es aktiv ist.';
 
   @override
+  String get convertFidelityLayoutPdf =>
+      'Auf deinem Telefon in ein PDF umgewandelt: Seitengröße, Ränder, Text mit Schriftfamilie, Größe, Stärke und Farbe, Tabellen, Bilder, Formen und Diagramme werden wie im Original gesetzt. Eine nicht verfügbare Schrift wird durch eine metrisch kompatible ersetzt.';
+
+  @override
   String get studyConcepts => 'Schlüsselbegriffe';
 
   @override

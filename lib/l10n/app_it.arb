@@ -1197,6 +1197,7 @@
   "hfMirrorBody": "Scambia sinistra e destra sulle pagine pari, per opuscoli stampati",
   "convertFidelityLayoutDocx": "Convertito sul telefono in un documento Word modificabile: formato pagina, testo con il suo carattere (Word sostituisce un carattere non installato), dimensione, peso, corsivo, colore, allineamento, interlinea e posizione; elenchi, colonne di testo, tabelle (riempimenti, bordi, intestazioni unite), aree colorate, linee, immagini (con trasparenza) e intestazione/piè di pagina. Spaziatura dei caratteri, grafici, curve e loghi disegnati non sono riprodotti.",
   "convertFidelityLayoutPptx": "Convertito sul telefono: una diapositiva per pagina, nel formato della pagina. Rettangoli, linee e immagini diventano forme modificabili sopra un'immagine della restante grafica della pagina (curve, grafici); tutto il testo diventa caselle di testo modificabili al loro posto, con caratteri, dimensioni, peso e colori. Le pagine scansionate vengono lette con l'OCR se è attivo.",
+  "convertFidelityLayoutPdf": "Convertito sul tuo telefono in PDF: formato pagina, margini, testo con famiglia di carattere, dimensione, peso e colore, tabelle, immagini, forme e grafici sono impaginati come nell'originale. Un carattere non disponibile viene sostituito da uno con metriche compatibili.",
   "studyConcepts": "Concetti chiave",
   "studySummary": "Riassunto della sezione",
   "studyOutline": "Schema di studio",

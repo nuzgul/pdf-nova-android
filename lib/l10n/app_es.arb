@@ -1197,6 +1197,7 @@
   "hfMirrorBody": "Intercambia izquierda y derecha en las páginas pares, para folletos impresos",
   "convertFidelityLayoutDocx": "Convertido en tu teléfono en un documento Word editable: tamaño de página, texto con su fuente (Word sustituye una fuente no instalada), tamaño, grosor, cursiva, color, alineación, interlineado y posición; listas, columnas de texto, tablas (rellenos, bordes, encabezados combinados), áreas de color, líneas, imágenes (con transparencia) y encabezado/pie. El espaciado entre caracteres, los gráficos, las curvas y los logotipos dibujados no se reproducen.",
   "convertFidelityLayoutPptx": "Convertido en tu teléfono: una diapositiva por página, al tamaño de la página. Rectángulos, líneas e imágenes se convierten en formas editables sobre una imagen del resto de gráficos de la página (curvas, diagramas); todo el texto se convierte en cuadros de texto editables en su sitio, con fuentes, tamaños, grosor y colores. Las páginas escaneadas se leen con OCR si está activado.",
+  "convertFidelityLayoutPdf": "Convertido en tu teléfono a PDF: tamaño de página, márgenes, texto con su familia tipográfica, tamaño, grosor y color, tablas, imágenes, formas y gráficos se maquetan como en el original. Una fuente no disponible se sustituye por otra de métricas compatibles.",
   "studyConcepts": "Conceptos clave",
   "studySummary": "Resumen de sección",
   "studyOutline": "Esquema de estudio",
