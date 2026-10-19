@@ -42,7 +42,9 @@ Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB meth
    command while an APK builds. Owner-only: sign-ins (email / Google / Microsoft), cloud-drive OAuth, real-camera paper.
 1. Check weekly usage (`get_usage`, "Weekly · all models"); stop and save at the owner's cap (90 % for rounds 12–14).
    APKs (owner, 2026-10-12): don't build one for the owner unless asked; emulator builds for your own checks are fine.
-000. **Round 19 — code done + host-tested, phone test OPEN** (owner 2026-10-15; request `docs/round19/OWNER_REQUEST.md`,
+000. **Round 19 — code done + host-tested; phone-tested 2026-10-19 on a Xiaomi Redmi Note 13 (all 5 items PASS, 5 findings
+   open — `docs/round19/PROGRESS.md` "Phone test"; next: bottom-inset fix for 3-button nav, intro mid-zoom clip decision,
+   Restore Purchases signed in, web English-legal redirect)** (owner 2026-10-15; request `docs/round19/OWNER_REQUEST.md`,
    log `docs/round19/PROGRESS.md`). Fixed rotated OCR-text editing ("610" → "6100" white on blue reading up the page:
    digits sized as capitals, weight matched on digits, the line's ground carried under new letters that leave it), a
    true full-screen intro (BoxFit.cover, edge to edge), viewer main action Edit PDF (Annotate under More), Restore
@@ -130,6 +132,9 @@ Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB meth
 - Devices: phone Samsung S24 FE SM-S721B, Android 16, adb serial `R5CX92TT0VB`; extra users 95 (Dual App) and 150 (Secure
   Folder) → `adb install --user 0 -r …`, `pm … --user 0`; never change the phone's settings without asking. Emulator
   `Paperly_API35` (x86_64, google_apis, PIN 1234; `adb shell svc power stayon true`).
+- Second phone (2026-10-19): Xiaomi Redmi Note 13 `23124RA7EO`, adb `9dabaeae`, HyperOS/Android 15, 3-button nav, French,
+  font 1.1. HyperOS refuses `adb install` (install the APK from Files) and adb taps unless "USB debugging (Security
+  settings)" is on — needs a SIM + Mi account. `qa.py`: `SER=9dabaeae`; set `MSYS_NO_PATHCONV=1` in Git Bash.
 
 ## Builds and test status
 QA APK (deliver with SendUserFile):

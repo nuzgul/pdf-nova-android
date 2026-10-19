@@ -33,8 +33,26 @@ guests, Settings order, intro not full screen; plus legal links in the app langu
 ## Tests
 - `flutter analyze`: clean. OCR/edit suites (13 files, 77 tests) pass; round19 widget tests pass; full suite: see HANDOFF.
 
+## Phone test 2026-10-19 (Xiaomi Redmi Note 13, 23124RA7EO, HyperOS / Android 15, adb `9dabaeae`)
+QA APK built from 2af577c, installed by hand (HyperOS refuses `adb install`; taps need a SIM + Mi account for
+"USB debugging (Security settings)"). French system language, font scale 1.1, 3-button navigation. Evidence `phone/`.
+- PASS intro: cold start fills the screen edge to edge, no bars, no stretch, final logo whole. Finding: for ~0.3 s while
+  the logo zooms in, the video's own logo is wider than the 20:9 crop → "NOVA" clipped (`1_intro_logo_clipped_mid_zoom.png`;
+  source frame t≈1.4 s of `intro_light.mp4` already exceeds `introLogoSafe`). Only fix = thin bars again (owner's call).
+- PASS viewer: main action Edit PDF / Modifier; Annotate in the ⋮ sheet (code). Finding: at font scale 1.1 in French
+  the bar labels truncate ("Dem…", "Part…").
+- PASS Restore Purchases signed out (no row). Signed-in check still open (needs a Google sign-in on the phone).
+- PASS legal links: fr → /fr/privacy, ar → /ar/privacy (RTL); legal BODY text now translated on the live site.
+  Findings: (1) app in English on a French phone opens /terms, but the website 307-redirects by Accept-Language to
+  /fr/terms (web side: honour an explicit English URL); (2) site header logo image broken on /fr/privacy (Chrome);
+  (3) bottom buttons drawn under the 3-button navigation bar (nav bar 2270–2400 px): in-app Privacy page "Politique de
+  confidentialité" button (centre tap hits Home) and the OCR sheet "Recognize text" button — bottom inset not applied.
+- PASS OCR 610 → 6100 on a synthetic Lumia box (white bold on blue, reading up, white sticker after): detected Bold
+  #FEFEFE 67.7 pt; the new 0 matches the scanned 0, not lost on the sticker, "Lumia 610" untouched; saved PDF reads
+  "Lumia 6100", reopen restores OCR without re-running, line still sideways, search "6100" = 1 match. Minor: the
+  line's outline box isn't re-fitted to the longer text in the editor preview. The owner's real photo is on the S24 FE.
+
 ## Open / next
-- Phone (S24 FE) not on USB during this round: build the QA APK and check on the phone — intro edge to edge from a cold
-  start, viewer Edit PDF, Restore Purchases signed out/in, legal pages ar/fr/en, and the owner's Lumia box 610 → 6100.
-- Website: the localized legal routes exist, but their legal BODY text is still English on the live site (site chrome
-  is translated). Translated legal pages = web branch `legal-pages-i18n` (web lead to merge/deploy).
+- Fix the bottom-inset bug (3-button nav) and decide the intro mid-zoom clip; viewer labels at font scale > 1.
+- Restore Purchases signed in; the owner's real Lumia photo on the S24 FE.
+- Web: English legal URL must not redirect to the browser language; broken header logo on /fr pages.
