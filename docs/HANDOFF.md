@@ -43,8 +43,7 @@ Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB meth
 1. Check weekly usage (`get_usage`, "Weekly · all models"); stop and save at the owner's cap (90 % for rounds 12–14).
    APKs (owner, 2026-10-12): don't build one for the owner unless asked; emulator builds for your own checks are fine.
 000. **Round 19 — code done + host-tested; phone-tested 2026-10-19 on a Xiaomi Redmi Note 13 (all 5 items PASS); the 3
-   app-side findings fixed 2026-10-19 (merged to master d15e84c; QA APK built, pushed to the Xiaomi as
-   Download/PDF-NOVA-qa-r19fix.apk, owner installs from Files — not yet re-checked) — sheets and the Help / About / Privacy pages keep
+   app-side findings fixed and re-checked on the Xiaomi 2026-10-19 (master 0f82ee0, QA APK installed; all PASS) — sheets and the Help / About / Privacy pages keep
    their buttons above a 3-button navigation bar, viewer dock labels fit at font scale 1.1, an edited OCR line's outline
    fits the new words; still open: intro mid-zoom clip (owner's call), web English-legal redirect + /fr header logo)** (owner 2026-10-15; request `docs/round19/OWNER_REQUEST.md`,
    log `docs/round19/PROGRESS.md`). Fixed rotated OCR-text editing ("610" → "6100" white on blue reading up the page:

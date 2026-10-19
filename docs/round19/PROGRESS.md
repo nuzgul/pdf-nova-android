@@ -53,7 +53,7 @@ QA APK built from 2af577c, installed by hand (HyperOS refuses `adb install`; tap
   "Lumia 6100", reopen restores OCR without re-running, line still sideways, search "6100" = 1 match. Minor: the
   line's outline box isn't re-fitted to the longer text in the editor preview. The owner's real photo is on the S24 FE.
 
-## Phone-test fixes 2026-10-19 (host-tested; re-check on the Xiaomi with the next QA APK)
+## Phone-test fixes 2026-10-19 (host-tested; re-checked on the Xiaomi, see below)
 - Bottom inset (3-button nav): `showPdfNovaSheet` wraps every sheet in `SafeArea(top: false)` (`useSafeArea` only
   covers the top) — fixes the OCR "Recognize text" sheet and every other PDF NOVA sheet; Help / About / Privacy lists add
   the bottom inset to their padding. Other full-screen lists with an explicit padding may still end under the bar
@@ -64,7 +64,16 @@ QA APK built from 2af577c, installed by hand (HyperOS refuses `adb install`; tap
 - OCR outline: `TextEditPreview.target` / `upright` (from `ScanPatch`) — a changed line's outline fits the new words;
   checked in `ocr_lumia_sideways_test.dart` ("6100" box grows upward past "610").
 
+Re-check on the Xiaomi 2026-10-19 (QA APK from 0f82ee0, `adb install -r` worked this time; app set to French, font
+scale 1.1, 3-button nav; app language put back to English after). Evidence `phone/7_fix_*.png`.
+- PASS Privacy page (fr): the full-policy button ends at 2226 px, above the nav bar (2270).
+- PASS OCR sheet: "Reconnaître le texte" ends at 2204 px.
+- PASS viewer dock (fr): Pages · Modifier · Signer · IA · Partager, all whole (Partager slightly smaller).
+- PASS outline after "Lumia 6100" → "Lumia 61000": grows over the new 0. Found on the phone: on a reopened line the
+  re-typeset word boxes were narrower than the scan (outline lost the "L") → the outline now grows the scanned box
+  instead of replacing it (0f82ee0). Pre-existing: that reopened line's box stops just short of the "L" foot.
+
 ## Open / next
-- Decide the intro mid-zoom clip (owner). Re-check the inset / dock / outline fixes on the Xiaomi.
+- Decide the intro mid-zoom clip (owner).
 - The owner's real Lumia photo on the S24 FE (optional).
 - Web: English legal URL must not redirect to the browser language; broken header logo on /fr pages.
