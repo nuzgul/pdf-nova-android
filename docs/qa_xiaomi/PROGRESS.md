@@ -23,6 +23,13 @@ Order: rows NOT TESTED / PARTIAL in `docs/FULL_DEVICE_QA_REPORT.md` first, then 
 | Image → PDF | PASS | 2 picked, one removed in the tray → 1-page A4 PDF |
 | Read Aloud → MP3 | PASS | this page → "MP3 ready 0:26" → Save → Documents/PDF NOVA/Audio, valid MPEG frames. FIXED X-02 |
 | Redact: whole page | PASS | page all black, no text layer, metadata stripped. Note: a vertical swipe that starts on the page (to scroll the panel) leaves a thin 4 pt mark (box editor keeps narrow strokes by design) |
+| Viewer: 500-page file | PASS | 501 pages open; Go to page 400; search "INV-1450" → 1 match, lands on p. 450 |
+| Viewer: print / selection | PASS | ⋮ Print → system print dialog (A4); long-press offers Select all |
+| Offline (no Wi-Fi / no SIM on this phone) | PASS | AI Study → consent → "No internet connection." |
+| OCR French | PASS | scan_fr (1.2° tilt): accents, €, "1 248,50" read; LOW: the line with an em dash came out split and after the next line |
+| Biometric app lock | PASS | switch → system "Unlock PDF NOVA" prompt; Back cancels and the switch stays off (owner's pattern not entered) |
+| Files: Signed filter, Move to folder | PASS | Signed (1) lists the signed file; New folder "QAfolder" → 1 file |
+| Failure: invalid PDF from the picker | FIXED X-03 | fake.pdf refused silently (error snackbar hidden under the sheet) |
 
 ## Bugs found
 - X-01 LOW (FIXED, host-tested): Office → PDF on device showed the PDF → Word note ("into an editable Word document").
@@ -31,8 +38,15 @@ Order: rows NOT TESTED / PARTIAL in `docs/FULL_DEVICE_QA_REPORT.md` first, then 
 - X-02 MEDIUM (FIXED, host-tested): a snackbar with an action ("Saved … · Share" after MP3, "Saved · View file" after a
   tool save, `showPdfNovaSnack` with an action) never closed: Flutter 3.47 defaults `persist` to true when an action is
   set; it stayed over every later screen. `persist: false` in the 3 places; test `test/widget/snackbar_persist_test.dart`.
+- X-03 MEDIUM (FIXED, host-tested): importing an invalid PDF from the document picker sheet failed silently — the error
+  snackbar was drawn under the sheet. New `showPdfNovaError` (feedback.dart): inside a bottom sheet the message comes as a
+  sheet on top, elsewhere a snackbar; used by `importFromDevice`. Test `test/widget/sheet_error_test.dart`.
 - Tooling: HyperOS drops a tap sent right after a uiautomator dump → `qa.py guard()` waits 0.5 s, and a tap is a 110 ms press (`input tap` is often dropped on HyperOS: it looked like dead buttons). `open_tool.py` opens
   any tool through the app search + document sheet.
 
 
 ## Next
+- QA APK with X-01..X-03 building (commit 831dbc2+); install, re-check X-01 (Office → PDF note), X-02 (snackbar closes),
+  X-03 (fake.pdf from the picker shows an error).
+- Needs Wi-Fi on the phone (owner): cloud AI (Ask PDF, Study, Summarize cloud), Web page → PDF, cloud drives.
+- Not re-run on this phone (passed on the S24 FE 2026-10-12): the other ~45 rows of FULL_DEVICE_QA_REPORT.md.
