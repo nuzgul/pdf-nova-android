@@ -86,7 +86,7 @@ def main():
             print(f"{k:3} [{n['f']:3}] ({n['x']},{n['y']}) {n['b'][2]-n['b'][0]}x{n['b'][3]-n['b'][1]} {s[:160]}")
     elif c == "tap":
         guard()
-        adb("shell", "input", "tap", a[1], a[2])
+        adb("shell", "input", "swipe", a[1], a[2], a[1], a[2], "110")  # a 0 ms tap is often dropped on HyperOS
     elif c == "long":
         guard()
         adb("shell", "input", "swipe", a[1], a[2], a[1], a[2], a[3] if len(a) > 3 else "900")
@@ -99,7 +99,7 @@ def main():
             sys.exit(1)
         n = m[idx]
         guard()
-        adb("shell", "input", "tap", str(n["x"]), str(n["y"]))
+        adb("shell", "input", "swipe", str(n["x"]), str(n["y"]), str(n["x"]), str(n["y"]), "110")
         print("tapped", label(n)[:80], (n["x"], n["y"]))
     elif c == "wait":
         want = a[1].lower()

@@ -6,7 +6,7 @@ from qa import nodes, label, adb, guard
 
 def tap(n):
     guard()
-    adb("shell", "input", "tap", str(n["x"]), str(n["y"]))
+    adb("shell", "input", "swipe", str(n["x"]), str(n["y"]), str(n["x"]), str(n["y"]), "110")
 
 
 def find(want, tries=8, exact_start=False):

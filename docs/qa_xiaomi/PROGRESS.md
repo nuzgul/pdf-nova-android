@@ -20,12 +20,18 @@ Order: rows NOT TESTED / PARTIAL in `docs/FULL_DEVICE_QA_REPORT.md` first, then 
 | PDF → PNG | PASS | 11 PNG 1240×1754 (150 dpi) in Documents/PDF NOVA/Images; Done → same tool fresh |
 | PowerPoint → PDF | PASS | pptx_launch 2 p.; pptx_charts line chart drawn right. FIXED X-01 (note text) |
 | Word → PDF | PASS | re-run, file created |
+| Image → PDF | PASS | 2 picked, one removed in the tray → 1-page A4 PDF |
+| Read Aloud → MP3 | PASS | this page → "MP3 ready 0:26" → Save → Documents/PDF NOVA/Audio, valid MPEG frames. FIXED X-02 |
+| Redact: whole page | PASS | page all black, no text layer, metadata stripped. Note: a vertical swipe that starts on the page (to scroll the panel) leaves a thin 4 pt mark (box editor keeps narrow strokes by design) |
 
 ## Bugs found
 - X-01 LOW (FIXED, host-tested): Office → PDF on device showed the PDF → Word note ("into an editable Word document").
   `OfficeConvertScreen.fidelityNote` now has a `to == pdf` case → new key `convertFidelityLayoutPdf` (6 languages);
   test in `test/widget/round19_test.dart`. Needs a QA APK to see on the phone.
-- Tooling: HyperOS drops a tap sent right after a uiautomator dump → `qa.py guard()` waits 0.5 s. `open_tool.py` opens
+- X-02 MEDIUM (FIXED, host-tested): a snackbar with an action ("Saved … · Share" after MP3, "Saved · View file" after a
+  tool save, `showPdfNovaSnack` with an action) never closed: Flutter 3.47 defaults `persist` to true when an action is
+  set; it stayed over every later screen. `persist: false` in the 3 places; test `test/widget/snackbar_persist_test.dart`.
+- Tooling: HyperOS drops a tap sent right after a uiautomator dump → `qa.py guard()` waits 0.5 s, and a tap is a 110 ms press (`input tap` is often dropped on HyperOS: it looked like dead buttons). `open_tool.py` opens
   any tool through the app search + document sheet.
 
 
