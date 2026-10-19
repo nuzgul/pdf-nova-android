@@ -14448,3 +14448,7 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - 2026-10-15: round 19 (5 screenshots): fullscreen intro, rotated OCR "610" → "6100", viewer main action Edit PDF,
   Restore Purchases for signed-in only, Night reading under Keep screen awake, legal pages in the app language
   → full text `docs/round19/OWNER_REQUEST.md`.
+
+## 2026-10-19 — Round 19 phone-test follow-up
+- "do it" (merge the fixes, QA APK, re-check on the Xiaomi); "do ur next step" → intro decision: "Keep full screen"
+  (the ~0.3 s mid-zoom clip of NOVA on 20:9 phones is accepted).

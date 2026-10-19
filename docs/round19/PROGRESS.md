@@ -74,6 +74,6 @@ scale 1.1, 3-button nav; app language put back to English after). Evidence `phon
   instead of replacing it (0f82ee0). Pre-existing: that reopened line's box stops just short of the "L" foot.
 
 ## Open / next
-- Decide the intro mid-zoom clip (owner).
+- Intro: DECIDED 2026-10-19 (owner) — keep full screen; the ~0.3 s mid-zoom clip of "NOVA" is accepted, no bars.
 - The owner's real Lumia photo on the S24 FE (optional).
 - Web: English legal URL must not redirect to the browser language; broken header logo on /fr pages.
