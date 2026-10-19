@@ -47,7 +47,14 @@ if fname:
     if not n:
         tap(find("Import from device"))
         time.sleep(2.5)
-        n = find(fname, 6, True)
+        n = find(fname, 4, True)
+        if not n:  # not in Recents: search the picker
+            tap(find("Rechercher") or find("Search"))
+            time.sleep(1)
+            adb("shell", "input", "text", fname.rsplit(".", 1)[0].replace(" ", "%s"))
+            adb("shell", "input", "keyevent", "66")
+            time.sleep(3)
+            n = find(fname, 4, True)
     if not n:
         print("FILE NOT FOUND", fname)
         sys.exit(1)
