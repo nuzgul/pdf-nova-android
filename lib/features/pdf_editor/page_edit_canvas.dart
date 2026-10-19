@@ -935,8 +935,11 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
   List<Widget> _recognizedOverlay(ExistingText e, TextObjectEdit? ed, double k, PdfNovaColors c) {
     final pv = ed == null ? null : widget.textPreviews[ed.previewId];
     final delta = ed?.delta ?? Offset.zero, deleted = ed?.deleted ?? false, changed = _changed(ed);
-    // Changed words: the outline fits them as Save typesets them, not the scanned ones.
-    final box = (changed ? pv?.target : null) ?? e.ocr!.box, upright = (changed ? pv?.upright : null) ?? e.ocr!.upright;
+    // Changed words: the outline grows to the words as Save typesets them. Grown, not replaced: on a reopened line the
+    // typeset word boxes can be narrower than the scanned letters (phone: "L" of "Lumia" left out).
+    // ponytail: a shorter edit keeps the scanned box; shrink to target when that matters.
+    Rect? grow(Rect? a, Rect? t) => a == null || t == null ? a : a.expandToInclude(t);
+    final box = grow(e.ocr!.box, changed ? pv?.target : null)!, upright = grow(e.ocr!.upright, changed ? pv?.upright : null);
     Widget at(Rect r, Widget child) => Positioned(left: r.left, top: r.top, width: r.width, height: r.height, child: IgnorePointer(child: child));
     Rect px(Rect r) => Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
     final outline = DecoratedBox(
