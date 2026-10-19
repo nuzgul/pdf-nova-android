@@ -1255,6 +1255,7 @@ class _ReaderState extends ConsumerState<_Reader> {
                           SnackBar(
                             content: Text(savedTo == null ? l.savedOk : l.successSavedTo(savedTo.shown)),
                             action: SnackBarAction(label: l.commonShare, onPressed: () => shareFiles(context, [doc.path])),
+                            persist: false, // closes on its own despite the action
                           ),
                         );
                       },

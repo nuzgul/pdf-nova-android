@@ -294,6 +294,7 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
           SnackBar(
             content: Text(l.savedOk),
             action: first == null ? null : SnackBarAction(label: l.viewFile, onPressed: () => openDocument(router.context, first)),
+            persist: false, // closes on its own despite the action
           ),
         );
         return;

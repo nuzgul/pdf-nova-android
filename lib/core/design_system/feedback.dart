@@ -293,6 +293,7 @@ void showPdfNovaSnack(BuildContext context, String message, {String? actionLabel
       SnackBar(
         content: Text(message),
         action: actionLabel == null ? null : SnackBarAction(label: actionLabel, onPressed: onAction ?? () {}),
+        persist: false, // Flutter keeps a snackbar with an action on screen forever otherwise (Xiaomi QA 2026-10-19)
       ),
     );
 }
