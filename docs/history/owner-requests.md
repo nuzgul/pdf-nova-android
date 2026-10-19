@@ -14450,3 +14450,5 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   → full text `docs/round19/OWNER_REQUEST.md`.
 - 2026-10-19: "do it" (merge the round 19 phone-test fixes, QA APK, re-check on the Xiaomi); "do ur next step"
   → intro: "Keep full screen" (the ~0.3 s mid-zoom clip of NOVA on 20:9 phones is accepted).
+- 2026-10-19: "did u test evry tool ?" → "test evrytool" → "Start testing every tool now; at 99% weekly usage, pause
+  cleanly and save progress so another chat can continue." → `docs/qa_xiaomi/PROGRESS.md`.

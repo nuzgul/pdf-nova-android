@@ -29,7 +29,11 @@ Order: rows NOT TESTED / PARTIAL in `docs/FULL_DEVICE_QA_REPORT.md` first, then 
 | OCR French | PASS | scan_fr (1.2° tilt): accents, €, "1 248,50" read; LOW: the line with an em dash came out split and after the next line |
 | Biometric app lock | PASS | switch → system "Unlock PDF NOVA" prompt; Back cancels and the switch stays off (owner's pattern not entered) |
 | Files: Signed filter, Move to folder | PASS | Signed (1) lists the signed file; New folder "QAfolder" → 1 file |
-| Failure: invalid PDF from the picker | FIXED X-03 | fake.pdf refused silently (error snackbar hidden under the sheet) |
+| Failure: invalid PDF from the picker | FIXED X-03 → PASS | now "Something went wrong · fake.pdf: This PDF appears to be damaged…" above the picker |
+| Compress | PASS | optimised file → "already well optimized… kept as is" |
+| Merge | PASS | 3 files picked in the sheet → 5 pages in order |
+| Page numbers | PASS | Bottom right → 1…5 on mixed page sizes (Apply appears after the first change) |
+| Re-check on QA APK 831dbc2 (installed 17:47) | PASS | X-01 note reads "Converted on your phone into a PDF…"; X-02 MP3 save → no snackbar left after 10 s; X-03 as above |
 
 ## Bugs found
 - X-01 LOW (FIXED, host-tested): Office → PDF on device showed the PDF → Word note ("into an editable Word document").
@@ -45,8 +49,9 @@ Order: rows NOT TESTED / PARTIAL in `docs/FULL_DEVICE_QA_REPORT.md` first, then 
   any tool through the app search + document sheet.
 
 
+Low observations (not fixed): Office → PDF button reads "Choose Word document" although PPTX / XLSX are accepted;
+Watermark presets row sits under the "More options below" pill (tap needed a scroll first).
+
 ## Next
-- QA APK with X-01..X-03 building (commit 831dbc2+); install, re-check X-01 (Office → PDF note), X-02 (snackbar closes),
-  X-03 (fake.pdf from the picker shows an error).
 - Needs Wi-Fi on the phone (owner): cloud AI (Ask PDF, Study, Summarize cloud), Web page → PDF, cloud drives.
 - Not re-run on this phone (passed on the S24 FE 2026-10-12): the other ~45 rows of FULL_DEVICE_QA_REPORT.md.
