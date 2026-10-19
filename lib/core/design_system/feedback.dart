@@ -215,7 +215,8 @@ Future<T?> showPdfNovaSheet<T>(BuildContext context, {required WidgetBuilder bui
     constraints: const BoxConstraints(maxWidth: 640),
     builder: (ctx) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
-      child: builder(ctx),
+      // useSafeArea only covers the top: keep actions above a 3-button navigation bar.
+      child: SafeArea(top: false, child: builder(ctx)),
     ),
   );
 }

@@ -3,6 +3,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf_nova/core/auth/auth_service.dart';
@@ -10,6 +11,7 @@ import 'package:pdf_nova/core/files/document_repository.dart';
 import 'package:pdf_nova/core/utilities/legal_links.dart';
 import 'package:pdf_nova/features/settings/settings_screen.dart';
 import 'package:pdf_nova/features/viewer/pdf_viewer_screen.dart';
+import 'package:pdf_nova/l10n/generated/app_localizations.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import 'screen_harness.dart';
@@ -103,6 +105,31 @@ void main() {
           await t.tap(find.byTooltip('More options'));
           await t.pump(const Duration(milliseconds: 400));
           expect(find.text('Annotate'), findsOneWidget);
+        }
+        await closeScreen(t);
+      });
+    }
+
+    // Phone test 2026-10-19 (Xiaomi 393 dp, font scale 1.1, French): "Demander à l'IA" → "Dem…", "Partager" → "Part…".
+    for (final lang in ['fr', 'de', 'es', 'it', 'ar', 'en']) {
+      testWidgets('$lang, font scale 1.1 on a 393 dp phone: every dock label shows whole', (t) async {
+        await loadRealFonts();
+        final doc = pw.Document()..addPage(pw.Page(build: (_) => pw.Text('Hello')));
+        final bytes = await doc.save();
+        late String id;
+        await pumpScreen(
+          t,
+          Builder(builder: (_) => PdfViewerScreen(docId: id)),
+          size: const Size(393, 873),
+          textScale: 1.1,
+          locale: Locale(lang),
+          seed: (db, repo) async => id = (await repo.saveBytes(bytes, 'One.pdf', sourceType: SourceType.imported)).id,
+        );
+        await waitFor(t, () => find.byKey(const Key('viewerEditPdf')).evaluate().isNotEmpty);
+        final l = lookupAppLocalizations(Locale(lang));
+        for (final label in [l.viewerPages, l.qaSign, l.viewerDockAi, l.commonShare]) {
+          final p = t.renderObject<RenderParagraph>(find.text(label).last);
+          expect(p.didExceedMaxLines, isFalse, reason: '"$label" truncated');
         }
         await closeScreen(t);
       });

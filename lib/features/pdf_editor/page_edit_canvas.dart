@@ -935,6 +935,8 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
   List<Widget> _recognizedOverlay(ExistingText e, TextObjectEdit? ed, double k, PdfNovaColors c) {
     final pv = ed == null ? null : widget.textPreviews[ed.previewId];
     final delta = ed?.delta ?? Offset.zero, deleted = ed?.deleted ?? false, changed = _changed(ed);
+    // Changed words: the outline fits them as Save typesets them, not the scanned ones.
+    final box = (changed ? pv?.target : null) ?? e.ocr!.box, upright = (changed ? pv?.upright : null) ?? e.ocr!.upright;
     Widget at(Rect r, Widget child) => Positioned(left: r.left, top: r.top, width: r.width, height: r.height, child: IgnorePointer(child: child));
     Rect px(Rect r) => Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
     final outline = DecoratedBox(
@@ -953,14 +955,14 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
         if (!deleted && pv.letters != null) at(px(pv.rect.shift(delta)), RawImage(image: pv.letters, fit: BoxFit.fill, filterQuality: FilterQuality.medium)),
       ],
       if (!deleted)
-        if (e.ocr!.angle != null && e.ocr!.upright != null)
+        if (e.ocr!.angle != null && upright != null)
           // A tilted line (round 18): its outline runs along the line.
           at(
-            Rect.fromCenter(center: (unuprightPoint(e.ocr!.upright!.center, e.ocr!.angle!) + delta) * k, width: e.ocr!.upright!.width * k + 4, height: e.ocr!.upright!.height * k + 4),
+            Rect.fromCenter(center: (unuprightPoint(upright.center, e.ocr!.angle!) + delta) * k, width: upright.width * k + 4, height: upright.height * k + 4),
             Transform.rotate(angle: e.ocr!.angle! * math.pi / 180, child: outline),
           )
         else
-          at(px(e.ocr!.box.shift(delta)).inflate(2), outline),
+          at(px(box.shift(delta)).inflate(2), outline),
     ];
   }
 

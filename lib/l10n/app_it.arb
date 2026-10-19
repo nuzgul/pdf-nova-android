@@ -443,6 +443,7 @@
   "viewerAnnotate": "Annota",
   "viewerEditPdf": "Modifica",
   "viewerAskAi": "Chiedi all’IA",
+  "viewerDockAi": "IA",
   "passwordTitle": "Password richiesta",
   "passwordBody": "Questo PDF è protetto. Inserisci la password per aprirlo. PDF NOVA non la memorizza mai.",
   "passwordHint": "Password",

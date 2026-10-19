@@ -1115,10 +1115,10 @@ class _ActionDock extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.pc;
-    Widget btn(IconData i, String label, VoidCallback f) => Expanded(
+    Widget btn(IconData i, String label, VoidCallback f, {String? semantics}) => Expanded(
       child: Semantics(
         button: true,
-        label: label,
+        label: semantics ?? label,
         excludeSemantics: true,
         onTap: f,
         child: InkResponse(
@@ -1129,12 +1129,8 @@ class _ActionDock extends StatelessWidget {
             children: [
               Icon(i, color: c.textPrimary),
               const SizedBox(height: 2),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: PType.labelMd.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600),
-              ),
+              // Shrinks before it truncates: "Partager" at font scale 1.1 on a 393 dp phone.
+              PdfNovaFitText(label, minScale: .7, style: PType.labelMd.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600)),
             ],
           ),
         ),
@@ -1145,7 +1141,7 @@ class _ActionDock extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 560),
         child: Container(
           height: 72,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 4),
           decoration: BoxDecoration(
             color: c.glass,
             borderRadius: BorderRadius.circular(PRadius.pill),
@@ -1168,7 +1164,7 @@ class _ActionDock extends StatelessWidget {
                     borderRadius: BorderRadius.circular(PRadius.pill),
                     child: Container(
                       height: 52,
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(color: c.brandStrong, borderRadius: BorderRadius.circular(PRadius.pill), boxShadow: PShadow.bloom(c)),
                       child: Row(
                         children: [
@@ -1182,7 +1178,7 @@ class _ActionDock extends StatelessWidget {
                 ),
               ),
               btn(Icons.draw_outlined, l.qaSign, onSign),
-              btn(Icons.smart_toy_outlined, l.viewerAskAi, onAsk),
+              btn(Icons.smart_toy_outlined, l.viewerDockAi, onAsk, semantics: l.viewerAskAi),
               btn(Icons.ios_share_rounded, l.commonShare, onShare),
             ],
           ),

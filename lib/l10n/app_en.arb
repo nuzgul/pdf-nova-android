@@ -582,6 +582,8 @@
  "viewerAnnotate": "Annotate",
  "viewerEditPdf": "Edit PDF",
  "viewerAskAi": "Ask AI",
+ "viewerDockAi": "Ask AI",
+ "@viewerDockAi": {"description": "Short label under the robot icon in the viewer's bottom dock (about 8 characters; viewerAskAi is the full name)."},
  "passwordTitle": "Password required",
  "passwordBody": "This PDF is protected. Enter its password to open it. PDF NOVA never stores it.",
  "passwordHint": "Password",

@@ -443,6 +443,7 @@
   "viewerAnnotate": "تعليق",
   "viewerEditPdf": "تعديل",
   "viewerAskAi": "اسأل الذكاء الاصطناعي",
+  "viewerDockAi": "اسأل",
   "passwordTitle": "كلمة المرور مطلوبة",
   "passwordBody": "ملف PDF هذا محمي. أدخل كلمة المرور لفتحه. لا يحتفظ PDF NOVA بها أبدًا.",
   "passwordHint": "كلمة المرور",

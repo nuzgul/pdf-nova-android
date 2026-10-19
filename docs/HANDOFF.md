@@ -42,9 +42,10 @@ Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB meth
    command while an APK builds. Owner-only: sign-ins (email / Google / Microsoft), cloud-drive OAuth, real-camera paper.
 1. Check weekly usage (`get_usage`, "Weekly · all models"); stop and save at the owner's cap (90 % for rounds 12–14).
    APKs (owner, 2026-10-12): don't build one for the owner unless asked; emulator builds for your own checks are fine.
-000. **Round 19 — code done + host-tested; phone-tested 2026-10-19 on a Xiaomi Redmi Note 13 (all 5 items PASS, 5 findings
-   open — `docs/round19/PROGRESS.md` "Phone test"; next: bottom-inset fix for 3-button nav, intro mid-zoom clip decision,
-   viewer labels at font scale > 1, web English-legal redirect)** (owner 2026-10-15; request `docs/round19/OWNER_REQUEST.md`,
+000. **Round 19 — code done + host-tested; phone-tested 2026-10-19 on a Xiaomi Redmi Note 13 (all 5 items PASS); the 3
+   app-side findings fixed 2026-10-19 (not yet re-checked on the phone) — sheets and the Help / About / Privacy pages keep
+   their buttons above a 3-button navigation bar, viewer dock labels fit at font scale 1.1, an edited OCR line's outline
+   fits the new words; still open: intro mid-zoom clip (owner's call), web English-legal redirect + /fr header logo)** (owner 2026-10-15; request `docs/round19/OWNER_REQUEST.md`,
    log `docs/round19/PROGRESS.md`). Fixed rotated OCR-text editing ("610" → "6100" white on blue reading up the page:
    digits sized as capitals, weight matched on digits, the line's ground carried under new letters that leave it), a
    true full-screen intro (BoxFit.cover, edge to edge), viewer main action Edit PDF (Annotate under More), Restore

@@ -15,7 +15,7 @@ class HelpScreen extends StatelessWidget {
     return Scaffold(
       appBar: PdfNovaFlowHeader(title: l.helpTitle),
       body: ListView(
-        padding: const EdgeInsets.all(PSpace.margin),
+        padding: EdgeInsets.fromLTRB(PSpace.margin, PSpace.margin, PSpace.margin, PSpace.margin + MediaQuery.paddingOf(context).bottom),
         children: [
           for (final (q, a) in faqs)
             Padding(
@@ -52,7 +52,7 @@ class AboutScreen extends StatelessWidget {
     return Scaffold(
       appBar: PdfNovaFlowHeader(title: l.aboutTitle),
       body: ListView(
-        padding: const EdgeInsets.all(PSpace.margin),
+        padding: EdgeInsets.fromLTRB(PSpace.margin, PSpace.margin, PSpace.margin, PSpace.margin + MediaQuery.paddingOf(context).bottom),
         children: [
           const SizedBox(height: PSpace.lg),
           const Center(child: PdfNovaLogo(height: 72)),
@@ -123,7 +123,7 @@ class PrivacyScreen extends StatelessWidget {
     return Scaffold(
       appBar: PdfNovaFlowHeader(title: l.settingsPrivacyPolicy),
       body: ListView(
-        padding: const EdgeInsets.all(PSpace.margin),
+        padding: EdgeInsets.fromLTRB(PSpace.margin, PSpace.margin, PSpace.margin, PSpace.margin + MediaQuery.paddingOf(context).bottom),
         children: [
           point(Icons.phonelink_lock_outlined, l.onbPrivacyTitle, l.onbPrivacyBody),
           point(Icons.cloud_off_outlined, l.settingsCloudProcessing, l.settingsCloudNote),

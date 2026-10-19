@@ -2754,6 +2754,12 @@ abstract class AppLocalizations {
   /// **'Ask AI'**
   String get viewerAskAi;
 
+  /// Short label under the robot icon in the viewer's bottom dock (about 8 characters; viewerAskAi is the full name).
+  ///
+  /// In en, this message translates to:
+  /// **'Ask AI'**
+  String get viewerDockAi;
+
   /// No description provided for @passwordTitle.
   ///
   /// In en, this message translates to:

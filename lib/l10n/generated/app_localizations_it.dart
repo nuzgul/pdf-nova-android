@@ -1386,6 +1386,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get viewerAskAi => 'Chiedi all’IA';
 
   @override
+  String get viewerDockAi => 'IA';
+
+  @override
   String get passwordTitle => 'Password richiesta';
 
   @override

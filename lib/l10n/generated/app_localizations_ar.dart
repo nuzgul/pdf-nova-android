@@ -1394,6 +1394,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get viewerAskAi => 'اسأل الذكاء الاصطناعي';
 
   @override
+  String get viewerDockAi => 'اسأل';
+
+  @override
   String get passwordTitle => 'كلمة المرور مطلوبة';
 
   @override

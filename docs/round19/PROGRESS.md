@@ -53,7 +53,18 @@ QA APK built from 2af577c, installed by hand (HyperOS refuses `adb install`; tap
   "Lumia 6100", reopen restores OCR without re-running, line still sideways, search "6100" = 1 match. Minor: the
   line's outline box isn't re-fitted to the longer text in the editor preview. The owner's real photo is on the S24 FE.
 
+## Phone-test fixes 2026-10-19 (host-tested; re-check on the Xiaomi with the next QA APK)
+- Bottom inset (3-button nav): `showPdfNovaSheet` wraps every sheet in `SafeArea(top: false)` (`useSafeArea` only
+  covers the top) — fixes the OCR "Recognize text" sheet and every other PDF NOVA sheet; Help / About / Privacy lists add
+  the bottom inset to their padding. Other full-screen lists with an explicit padding may still end under the bar
+  (tool screens use ToolScaffold's bottom bar, which already handles it). Test `test/widget/nav_bar_inset_test.dart`.
+- Viewer dock: labels shrink before they truncate (`PdfNovaFitText`, min 70 %), tighter dock padding, and a short dock
+  key `viewerDockAi` (IA / KI / اسأل; the full "Ask AI" stays the accessibility label). Test in `round19_test.dart`:
+  6 locales at 393 dp, font scale 1.1. German "Signieren" fits only at the 70 % floor.
+- OCR outline: `TextEditPreview.target` / `upright` (from `ScanPatch`) — a changed line's outline fits the new words;
+  checked in `ocr_lumia_sideways_test.dart` ("6100" box grows upward past "610").
+
 ## Open / next
-- Fix the bottom-inset bug (3-button nav) and decide the intro mid-zoom clip; viewer labels at font scale > 1.
+- Decide the intro mid-zoom clip (owner). Re-check the inset / dock / outline fixes on the Xiaomi.
 - The owner's real Lumia photo on the S24 FE (optional).
 - Web: English legal URL must not redirect to the browser language; broken header logo on /fr pages.

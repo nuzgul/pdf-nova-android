@@ -163,6 +163,10 @@ void main() {
       }
       // The scanned last 0 of "610" and where the new 0 should be: right after it on the same baseline.
       final digit = six10.width / 3, adv = digit * 1.0;
+      // The editor's outline is re-fitted to the longer words (round 19 phone test): reading up, the box grows upward.
+      final pv = (await renderTextEditPreview(path, e))!;
+      expect(pv.target!.height, greaterThan(l.box.height + digit * .6), reason: 'outline ${pv.target} vs scanned ${l.box}');
+      expect(pv.target!.top, lessThan(l.box.top - digit * .6));
       final old0 = Rect.fromLTRB(six10.right - digit, six10.top - 1, six10.right + 1, six10.bottom + 1);
       final want = old0.shift(Offset(adv + 1, 0));
       double best = -1;
