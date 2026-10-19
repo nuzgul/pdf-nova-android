@@ -41,7 +41,8 @@ QA APK built from 2af577c, installed by hand (HyperOS refuses `adb install`; tap
   source frame t≈1.4 s of `intro_light.mp4` already exceeds `introLogoSafe`). Only fix = thin bars again (owner's call).
 - PASS viewer: main action Edit PDF / Modifier; Annotate in the ⋮ sheet (code). Finding: at font scale 1.1 in French
   the bar labels truncate ("Dem…", "Part…").
-- PASS Restore Purchases signed out (no row). Signed-in check still open (needs a Google sign-in on the phone).
+- PASS Restore Purchases: signed out = no row; signed in (Google) = row shown, spinner, then "No previous purchase was
+  found for this Google account." (`3_restore_signed_in.png`).
 - PASS legal links: fr → /fr/privacy, ar → /ar/privacy (RTL); legal BODY text now translated on the live site.
   Findings: (1) app in English on a French phone opens /terms, but the website 307-redirects by Accept-Language to
   /fr/terms (web side: honour an explicit English URL); (2) site header logo image broken on /fr/privacy (Chrome);
@@ -54,5 +55,5 @@ QA APK built from 2af577c, installed by hand (HyperOS refuses `adb install`; tap
 
 ## Open / next
 - Fix the bottom-inset bug (3-button nav) and decide the intro mid-zoom clip; viewer labels at font scale > 1.
-- Restore Purchases signed in; the owner's real Lumia photo on the S24 FE.
+- The owner's real Lumia photo on the S24 FE (optional).
 - Web: English legal URL must not redirect to the browser language; broken header logo on /fr pages.
