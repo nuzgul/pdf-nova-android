@@ -45,7 +45,7 @@ Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB meth
 000. **Round 19 — code done + host-tested; phone-tested 2026-10-19 on a Xiaomi Redmi Note 13 (all 5 items PASS); the 3
    app-side findings fixed and re-checked on the Xiaomi 2026-10-19 (master 0f82ee0, QA APK installed; all PASS) — sheets and the Help / About / Privacy pages keep
    their buttons above a 3-button navigation bar, viewer dock labels fit at font scale 1.1, an edited OCR line's outline
-   fits the new words; intro stays full screen (owner 2026-10-19: the ~0.3 s mid-zoom clip of "NOVA" is accepted); still open: web English-legal redirect + /fr header logo)** (owner 2026-10-15; request `docs/round19/OWNER_REQUEST.md`,
+   fits the new words; intro stays full screen (owner 2026-10-19: the ~0.3 s mid-zoom clip of "NOVA" is accepted); web: English legal URLs stay English, live 2026-10-19; /fr header logo not reproducible)** (owner 2026-10-15; request `docs/round19/OWNER_REQUEST.md`,
    log `docs/round19/PROGRESS.md`). Fixed rotated OCR-text editing ("610" → "6100" white on blue reading up the page:
    digits sized as capitals, weight matched on digits, the line's ground carried under new letters that leave it), a
    true full-screen intro (BoxFit.cover, edge to edge), viewer main action Edit PDF (Annotate under More), Restore
