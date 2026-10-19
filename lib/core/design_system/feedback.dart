@@ -297,3 +297,19 @@ void showPdfNovaSnack(BuildContext context, String message, {String? actionLabel
       ),
     );
 }
+
+/// A failure message the user must see. From inside a bottom sheet (the document picker) a snackbar would be drawn
+/// under the sheet, so there it comes as a sheet of its own (Xiaomi QA 2026-10-19: an invalid PDF was refused silently).
+Future<void> showPdfNovaError(BuildContext context, String title, String message) async {
+  if (ModalRoute.of(context) is! ModalBottomSheetRoute) return showPdfNovaSnack(context, message);
+  await showPdfNovaSheet<void>(
+    context,
+    builder: (ctx) => PdfNovaSheetBody(
+      icon: Icons.error_outline_rounded,
+      iconColor: ctx.pc.error,
+      title: title,
+      message: message,
+      primary: PdfNovaPrimaryButton(label: MaterialLocalizations.of(ctx).okButtonLabel, onPressed: () => Navigator.pop(ctx)),
+    ),
+  );
+}

@@ -33,7 +33,7 @@ Future<List<Document>> importFromDevice(BuildContext context, WidgetRef ref, {bo
     try {
       out.add(await repo.importStream(f.readAsByteStream(), f.name, knownSize: f.lengthSync()));
     } catch (e) {
-      if (context.mounted) showPdfNovaSnack(context, '${f.name}: ${failureMessage(l, e)}');
+      if (context.mounted) await showPdfNovaError(context, l.errTitle, '${f.name}: ${failureMessage(l, e)}');
     }
   }
   await repo.discardTemp(picked.map((f) => f.path));
