@@ -14450,3 +14450,5 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   → full text `docs/round19/OWNER_REQUEST.md`.
 - 2026-10-19: "do it" (merge the round 19 phone-test fixes, QA APK, re-check on the Xiaomi); "do ur next step"
   → intro: "Keep full screen" (the ~0.3 s mid-zoom clip of NOVA on 20:9 phones is accepted).
+- 2026-10-19: "Yes, merge claude/legal-en-redirect-logo into the main web branch and deploy to pdf-nova.com with the usual
+  backups" (web: English legal URLs stay English); scope "Legal fix only" — went live inside the browser-test deploy 7e09669.
