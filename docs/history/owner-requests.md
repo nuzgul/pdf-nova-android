@@ -14452,3 +14452,5 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   → intro: "Keep full screen" (the ~0.3 s mid-zoom clip of NOVA on 20:9 phones is accepted).
 - 2026-10-19: "did u test evry tool ?" → "test evrytool" → "Start testing every tool now; at 99% weekly usage, pause
   cleanly and save progress so another chat can continue." → `docs/qa_xiaomi/PROGRESS.md`.
+- 2026-10-19: "Yes, merge claude/legal-en-redirect-logo into the main web branch and deploy to pdf-nova.com with the usual
+  backups" (web: English legal URLs stay English); scope "Legal fix only" — went live inside the browser-test deploy 7e09669.

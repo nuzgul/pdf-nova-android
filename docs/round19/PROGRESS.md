@@ -76,4 +76,6 @@ scale 1.1, 3-button nav; app language put back to English after). Evidence `phon
 ## Open / next
 - Intro: DECIDED 2026-10-19 (owner) — keep full screen; the ~0.3 s mid-zoom clip of "NOVA" is accepted, no bars.
 - The owner's real Lumia photo on the S24 FE (optional).
-- Web: English legal URL must not redirect to the browser language; broken header logo on /fr pages.
+- Web: DONE 2026-10-19 — English /privacy, /terms, /delete-account no longer redirect to the browser language (web
+  `src/proxy.ts`, commit 7c1bccc, live in 7e09669; fr browser → 200 English). The /fr header logo did not reproduce
+  (assets 200, logo renders on live /fr/privacy at phone and desktop widths): no change; re-check on the next phone test.
