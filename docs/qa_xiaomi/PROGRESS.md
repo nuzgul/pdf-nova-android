@@ -48,10 +48,14 @@ Order: rows NOT TESTED / PARTIAL in `docs/FULL_DEVICE_QA_REPORT.md` first, then 
 - Tooling: HyperOS drops a tap sent right after a uiautomator dump → `qa.py guard()` waits 0.5 s, and a tap is a 110 ms press (`input tap` is often dropped on HyperOS: it looked like dead buttons). `open_tool.py` opens
   any tool through the app search + document sheet.
 
+| AI Study (cloud, Wi-Fi 2026-10-20) | PASS | pptx_launch → 10 flashcards, "From page 1" links |
+| Ask PDF (cloud) | PASS | "When is the launch" → "2025" with Open Page 1 |
+| Summarize (cloud) | PASS | PDF NOVA AI in 1.3 s, key points with page links |
+| Web page → PDF | PASS | https://example.com → "Example Domain.pdf", 2 pages; LOW: the page served to the phone carried several language versions and Clean reader printed it as a narrow centred column |
 
 Low observations (not fixed): Office → PDF button reads "Choose Word document" although PPTX / XLSX are accepted;
 Watermark presets row sits under the "More options below" pill (tap needed a scroll first).
 
 ## Next
-- Needs Wi-Fi on the phone (owner): cloud AI (Ask PDF, Study, Summarize cloud), Web page → PDF, cloud drives.
+- Cloud drives (Google Drive / Dropbox / OneDrive sign-in) still to try with the owner.
 - Not re-run on this phone (passed on the S24 FE 2026-10-12): the other ~45 rows of FULL_DEVICE_QA_REPORT.md.

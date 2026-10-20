@@ -14,12 +14,12 @@ Communication: follow CLAUDE.md "Communication & Context Efficiency Policy" (sil
 Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB methods), moved the old root trackers (TASKS.md, AUDIT_FIXES.md) to docs/history/, deleted local scratch probes and superseded APKs (dist/ keeps the current QA APK). APK size drivers, all in use: ML Kit translation (15.6 MB) + ML Kit OCR (10.6 MB) + Tesseract (~12.7 MB with data) — trimming them would be a product decision.
 
 ## ▶ When the owner says "proceed" (any chat)
-0000. **Every-tool phone QA on the Xiaomi — PAUSED, open** (owner 2026-10-19 "test evrytool"; owner rule: pause at 99 % weekly usage).
-   Log `docs/qa_xiaomi/PROGRESS.md`. 25 rows tested (all the rows never tested on the S24 FE that need no network + core tools);
-   3 bugs fixed, host-tested and re-checked on the phone (QA APK 831dbc2): Office → PDF note, snackbars with an action never
-   closed (Flutter 3.47 `persist`), invalid PDF refused silently in the document picker. **On "proceed":** the phone has no
-   network — ask the owner for Wi-Fi, then cloud AI (Ask PDF, Study, cloud Summarize), Web page → PDF, cloud drives; then
-   PROGRESS.md "Next". Helpers: `docs/qa_device/tools/open_tool.py "<tool>" <file>`; taps are 110 ms presses (HyperOS drops `input tap`).
+0000. **Every-tool phone QA on the Xiaomi — done for everything except cloud drives** (owner 2026-10-19 "test evrytool").
+   Log `docs/qa_xiaomi/PROGRESS.md`: 29 rows PASS (the never-tested rows + core tools + cloud AI / Web → PDF on Wi-Fi);
+   3 bugs fixed, host-tested, re-checked on the phone and merged to master 2026-10-20 (Office → PDF note, snackbars with an
+   action never closed — Flutter 3.47 `persist`, invalid PDF refused silently in the document picker). Open: cloud-drive
+   sign-ins with the owner; the ~45 rows that passed on the S24 FE were not re-run on the Xiaomi. Helpers:
+   `docs/qa_device/tools/open_tool.py "<tool>" <file>`; HyperOS drops some taps (retry; 110 ms presses help).
 00. **Firebase moved to hanoonlabs@gmail.com; Microsoft sign-in, OneDrive, Dropbox configured (2026-10-12).** Worker
    redeployed with FIREBASE_PROJECT_ID `pdf-nova-24819` (version de75463a). Next: a QA
    APK (uninstall the old-key app first) to try Email / Google / Microsoft sign-in and Google Drive / OneDrive / Dropbox
