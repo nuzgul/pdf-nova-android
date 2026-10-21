@@ -274,6 +274,9 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    Checked 2026-10-12 (console, mobilenweb.innova@gmail.com): account still "en cours de validation" (not approved);
    payment profile complete; app PDF NOVA = "Examen requis · diffusion d'annonces limitée" until it is linked to its
    Play listing (needs the app on Google Play); 4 ad units active; app-ads.txt not set up.
+   Re-checked 2026-10-22: unchanged (account still "en cours de validation", app "Examen requis", no store linked);
+   pdf-nova.com/app-ads.txt is live with the right line. In the owner's Chrome the default Google account is a
+   different one (no AdMob → signup page); open AdMob with `?authuser=1` for mobilenweb.innova@gmail.com.
 5. Play Console products `pdf_nova_pro_monthly / _yearly / _lifetime`; Worker secrets `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGE_NAME`.
 6. Rotate `GROQ_API_KEY` once (it was pasted in a chat); confirm 2-step verification on the Google account (Firebase).
 7. Cloudflare card (R2) + budget alerts (Cloudflare, Groq, Firebase) + a rate-limiting rule; enable App Check in Firebase.
