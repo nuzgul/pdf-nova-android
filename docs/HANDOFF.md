@@ -274,9 +274,15 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    Checked 2026-10-12 (console, mobilenweb.innova@gmail.com): account still "en cours de validation" (not approved);
    payment profile complete; app PDF NOVA = "Examen requis · diffusion d'annonces limitée" until it is linked to its
    Play listing (needs the app on Google Play); 4 ad units active; app-ads.txt not set up.
-   Re-checked 2026-10-22: unchanged (account still "en cours de validation", app "Examen requis", no store linked);
-   pdf-nova.com/app-ads.txt is live with the right line. In the owner's Chrome the default Google account is a
-   different one (no AdMob → signup page); open AdMob with `?authuser=1` for mobilenweb.innova@gmail.com.
+   **2026-10-22: the AdMob account application was REJECTED** — e-mail "État de votre demande d'inscription à AdMob"
+   (admob-noreply@google.com, 2026-10-15) to mobilenweb.innova@gmail.com: "ne répondait pas aux critères … nous ne
+   pouvons pas accepter votre demande", no reason given. The console home still says "en cours de validation" (stale);
+   Policy center: no issues; payments: AdSense (France) profile "Innova Mobile & Web", +33 phone, no identity check
+   pending; account signed up 2026-09-25. Likely causes (Google gives none): no published app to review, and/or
+   profile details that don't line up (France payment profile / phone vs. legal pages "individual developer based in
+   Tunisia"). Fix before reapplying: publish on Play and link the app, make name / country / address match official
+   documents and the legal pages, then resubmit (support.google.com/admob/answer/9905175). In the owner's Chrome the
+   default Google account is another one (no AdMob); open AdMob with `?authuser=1`.
 5. Play Console products `pdf_nova_pro_monthly / _yearly / _lifetime`; Worker secrets `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGE_NAME`.
 6. Rotate `GROQ_API_KEY` once (it was pasted in a chat); confirm 2-step verification on the Google account (Firebase).
 7. Cloudflare card (R2) + budget alerts (Cloudflare, Groq, Firebase) + a rate-limiting rule; enable App Check in Firebase.
