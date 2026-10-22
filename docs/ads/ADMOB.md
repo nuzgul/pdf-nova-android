@@ -13,8 +13,13 @@ Policy center: no issues. These ids are public (they ship inside the APK); no cr
 
 SSV callback (both rewarded units): `https://pdf-nova-api.paperly-api-worker.workers.dev/v1/admob/ssv` — contract in `SSV_PROTOCOL.md`.
 
+> **2026-10-22: this account (mobilenweb, pub-3889070640803851, Organisation) was REJECTED; AdMob moved to
+> hanoonlabs@gmail.com (pub-5253905403745879, individual — same publisher as the website AdSense). The ids above are
+> dead; new app + unit ids will replace them once the app is on Play. See HANDOFF "What the owner must provide" §4.**
+
 ## app-ads.txt
-Line for the developer website's root: `google.com, pub-3889070640803851, DIRECT, f08c47fec0942fa0`
+Line for the developer website's root (live since 2026-10-22): `google.com, pub-5253905403745879, DIRECT, f08c47fec0942fa0`
+(was pub-3889070640803851).
 It goes at `https://pdf-nova.com/app-ads.txt`: the owner will create the site pdf-nova.com (not live on 2026-10-08) and
 enter it as "Website" in the Play listing. AdMob then crawls it.
 

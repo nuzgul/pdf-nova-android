@@ -294,7 +294,7 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    kamar.benarbia@gmail.com (Chrome u/0) pub-8634838226515874 — a duplicate if it is the same payee (owner to check).
    Owner next: complete address/phone; add the app in AdMob ONLY once it is live on Play and link it to the store at
    creation. Code then: new app id + 4 units in `AdConfig` / gradle `realAdmobAppId`, SSV URL on the new rewarded
-   units, Worker `ADMOB_REWARDED_UNITS`; website `public/app-ads.txt` → pub-5253905403745879 (owner OK needed: web deploy).
+   units, Worker `ADMOB_REWARDED_UNITS`. Done 2026-10-22: pdf-nova.com/app-ads.txt → pub-5253905403745879 (web `7c8fb7d`).
    In the owner's Chrome the default Google account is another one (no AdMob); open AdMob with `?authuser=1`.
 5. Play Console products `pdf_nova_pro_monthly / _yearly / _lifetime`; Worker secrets `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGE_NAME`.
 6. Rotate `GROQ_API_KEY` once (it was pasted in a chat); confirm 2-step verification on the Google account (Firebase).
