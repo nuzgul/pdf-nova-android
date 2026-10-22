@@ -24,6 +24,12 @@ SSV callback (both rewarded units): `https://pdf-nova-api.paperly-api-worker.wor
 > hanoonlabs@gmail.com (pub-5253905403745879, individual — same publisher as the website AdSense). The ids above are
 > dead; new app + unit ids will replace them once the app is on Play. See HANDOFF "What the owner must provide" §4.**
 
+GDPR consent message (hanoonlabs, Privacy & messaging → European regulations): "PDF NOVA GDPR", **published
+2026-10-22**, app PDF NOVA only (privacy URL https://pdf-nova.com/privacy set on the PDF NOVA app), languages en + fr de
+es it (Arabic not offered), buttons Consent / Manage options / **Do not consent** (on for every country, CNIL).
+The app's privacy-options entry point already exists (Settings → `ConsentService`). The Chrome on this PC gets 503 on
+the editor's gstatic scripts when Kaspersky / the ad blocker filters it (blank page) — owner turned it off for AdMob.
+
 ## app-ads.txt
 Line for the developer website's root (live since 2026-10-22): `google.com, pub-5253905403745879, DIRECT, f08c47fec0942fa0`
 (was pub-3889070640803851).

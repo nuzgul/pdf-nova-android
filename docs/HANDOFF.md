@@ -299,7 +299,7 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    (+ its test); pdf-nova.com/app-ads.txt → pub-5253905403745879 (web `7c8fb7d`). Worker deployed 2026-10-22 (owner OK),
    version 63b7c5ea, `npm test` 56/56; live vars list the new rewarded units. End-to-end SSV with a real ad still
    unproven (units serve nothing until the account + app are approved).
-   AdMob payments phone set 2026-10-22 (+33 6 40 75 41 60, from Play Console contact; re-added after the owner's
+   GDPR message "PDF NOVA GDPR" published 2026-10-22 (docs/ads/ADMOB.md). AdMob payments phone set 2026-10-22 (+33 6 40 75 41 60, from Play Console contact; re-added after the owner's
    address edit cleared it). AdMob address now "Plaisir 8 RUE MICHEL ANGE, 78370 Plaisir" (owner); its editor would not
    open for Claude (3 tries); owner decided to keep it (harmless). The same address now shows in Play Console (shared
    payment profile). Open owner check (parked 2026-10-22): payee name "SABER BENARBIA" must match the ID letter for
