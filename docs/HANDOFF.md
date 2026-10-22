@@ -295,8 +295,9 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    Done 2026-10-22 (owner request "move the pdf nova from old admob account to new one"): app PDF NOVA + 4 units
    created in hanoonlabs (ids in `docs/ads/ADMOB.md`; rewarded units with the SSV URL, validated by AdMob's test
    callback), ids switched in `AdConfig`, gradle `realAdmobAppId`, Worker `wrangler.jsonc` `ADMOB_REWARDED_UNITS`
-   (+ its test); pdf-nova.com/app-ads.txt → pub-5253905403745879 (web `7c8fb7d`). **Worker NOT redeployed yet** (live
-   Worker still lists the old rewarded unit ids → rewards from the new units would be refused until `wrangler deploy`).
+   (+ its test); pdf-nova.com/app-ads.txt → pub-5253905403745879 (web `7c8fb7d`). Worker deployed 2026-10-22 (owner OK),
+   version 63b7c5ea, `npm test` 56/56; live vars list the new rewarded units. End-to-end SSV with a real ad still
+   unproven (units serve nothing until the account + app are approved).
    Owner next: complete address/phone in AdMob payments; when the app is live on Play, AdMob → Apps → PDF NOVA →
    App settings → link the store listing. The next release AAB must be built from this code (new app id).
    In the owner's Chrome: mobilenweb = `?authuser=1`, hanoonlabs = `?authuser=2`, u/0 = kamar.benarbia.
