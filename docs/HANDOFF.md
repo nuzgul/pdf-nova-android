@@ -299,7 +299,10 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    (+ its test); pdf-nova.com/app-ads.txt → pub-5253905403745879 (web `7c8fb7d`). Worker deployed 2026-10-22 (owner OK),
    version 63b7c5ea, `npm test` 56/56; live vars list the new rewarded units. End-to-end SSV with a real ad still
    unproven (units serve nothing until the account + app are approved).
-   Owner next: complete address/phone in AdMob payments; when the app is live on Play, AdMob → Apps → PDF NOVA →
+   AdMob payments phone set 2026-10-22 (+33 6 40 75 41 60, from Play Console contact). Play Console (Hanoon LABS,
+   personal, id 7787377970175235963): legal address also lacks the street, and "Valider votre identité" is still
+   "Action requise" (no ID uploaded → verification has NOT started). Owner next: street address in AdMob payments
+   AND Play legal address (same as on the ID), then upload the ID in Play; when the app is live on Play, AdMob → Apps → PDF NOVA →
    App settings → link the store listing. The next release AAB must be built from this code (new app id).
    In the owner's Chrome: mobilenweb = `?authuser=1`, hanoonlabs = `?authuser=2`, u/0 = kamar.benarbia.
 5. Play Console products `pdf_nova_pro_monthly / _yearly / _lifetime`; Worker secrets `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGE_NAME`.
