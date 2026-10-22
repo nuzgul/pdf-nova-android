@@ -301,7 +301,10 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    unproven (units serve nothing until the account + app are approved).
    AdMob payments phone set 2026-10-22 (+33 6 40 75 41 60, from Play Console contact; re-added after the owner's
    address edit cleared it). AdMob address now "Plaisir 8 RUE MICHEL ANGE, 78370 Plaisir" (owner); its editor would not
-   open for Claude (3 tries) → owner to remove the leading "Plaisir" from the street line. Play Console (Hanoon LABS,
+   open for Claude (3 tries); owner decided to keep it (harmless). The same address now shows in Play Console (shared
+   payment profile). Open owner check (parked 2026-10-22): payee name "SABER BENARBIA" must match the ID letter for
+   letter (old account / Play contact use "Sabeur"). If AdMob refuses again: fix, then resubmit the SAME hanoonlabs
+   account — never open another publisher account. Play Console (Hanoon LABS,
    personal, id 7787377970175235963): legal address also lacks the street, and "Valider votre identité" is still
    "Action requise" (no ID uploaded → verification has NOT started). Owner next: street address in AdMob payments
    AND Play legal address (same as on the ID), then upload the ID in Play; when the app is live on Play, AdMob → Apps → PDF NOVA →
