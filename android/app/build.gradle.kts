@@ -27,9 +27,9 @@ val targetAbis = (project.findProperty("target-platform") as String?)
 
 // Google's official AdMob *test* app id: used only while realAdmobAppId is still empty.
 val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
-// ADMOB_REAL_IDS: the PDF NOVA app id from the AdMob console (account pub-3889070640803851), used by
+// ADMOB_REAL_IDS: the PDF NOVA app id from the AdMob console (account pub-5253905403745879, hanoonlabs), used by
 // both flavors (Google's sample ad units work under any app id). -PadmobAppId=… still overrides it.
-val realAdmobAppId = "ca-app-pub-3889070640803851~9939072292"
+val realAdmobAppId = "ca-app-pub-5253905403745879~1499686366"
 
 // The build's --dart-define values (Flutter hands them to Gradle base64-encoded): the Facebook app id / client token
 // reach the manifest from the same defines the Dart side reads (FirebaseSetup.facebookConfigured), one source of truth.
