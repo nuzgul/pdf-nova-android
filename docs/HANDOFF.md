@@ -305,8 +305,8 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    payment profile). Open owner check (parked 2026-10-22): payee name "SABER BENARBIA" must match the ID letter for
    letter (old account / Play contact use "Sabeur"). If AdMob refuses again: fix, then resubmit the SAME hanoonlabs
    account — never open another publisher account. Play Console (Hanoon LABS,
-   personal, id 7787377970175235963): legal address also lacks the street, and "Valider votre identité" is still
-   "Action requise" (no ID uploaded → verification has NOT started). Owner next: street address in AdMob payments
+   personal, id 7787377970175235963): legal address also lacks the street, and identity documents uploaded by the owner
+   2026-10-22 → "Google valide votre identité" (a few days, e-mail when done); the contact-phone check unlocks after it. Owner next: street address in AdMob payments
    AND Play legal address (same as on the ID), then upload the ID in Play; when the app is live on Play, AdMob → Apps → PDF NOVA →
    App settings → link the store listing. The next release AAB must be built from this code (new app id).
    In the owner's Chrome: mobilenweb = `?authuser=1`, hanoonlabs = `?authuser=2`, u/0 = kamar.benarbia.
