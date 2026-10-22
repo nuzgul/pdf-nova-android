@@ -13,8 +13,8 @@ import worker from '../src/index.ts';
 
 const PROJECT = 'demo-pdfnova';
 const SECRET = 'test-guest-secret';
-const DOCS_UNIT = '5750661254';
-const AI_UNIT = '6189644950';
+const DOCS_UNIT = '8866381352';
+const AI_UNIT = '5048049137';
 
 // ---------------------------------------------------------------- Firebase ID tokens
 const rsa = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);

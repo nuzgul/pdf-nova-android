@@ -19,7 +19,7 @@
     // Rewarded ads SSV (docs/ads/SSV_PROTOCOL.md, src/rewards.ts). Tables: rewards_schema.sql (same D1).
     // Secret (once): GUEST_TOKEN_SECRET (32 random bytes) via `npx wrangler secret put GUEST_TOKEN_SECRET`.
     // Numeric AdMob rewarded ad unit id (part after "/") -> reward kind; rewards must match the AdMob console.
-    "ADMOB_REWARDED_UNITS": "{\"5750661254\":\"documents\",\"6189644950\":\"ai\"}",
+    "ADMOB_REWARDED_UNITS": "{\"8866381352\":\"documents\",\"5048049137\":\"ai\"}",
     "ADMOB_REWARDS": "{\"documents\":{\"item\":\"documents\",\"amount\":3},\"ai\":{\"item\":\"ai_step\",\"amount\":1}}",
     // "true" = Free users need an AI unlock for /v1/ai; only takes effect once PLAY_SERVICE_ACCOUNT_JSON + PLAY_PACKAGE_NAME are set.
     "REQUIRE_AI_UNLOCK": "false"

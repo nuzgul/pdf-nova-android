@@ -81,15 +81,15 @@ class AdIds {
 
 /// Every AdMob id in one place: widgets and providers never hold an id.
 abstract final class AdConfig {
-  // ADMOB_REAL_IDS ─ AdMob console, account pub-3889070640803851 (format ca-app-pub-XXXXXXXXXXXXXXXX/NNNNNNNNNN). An empty id turns that
+  // ADMOB_REAL_IDS ─ AdMob console, account pub-5253905403745879, hanoonlabs (format ca-app-pub-XXXXXXXXXXXXXXXX/NNNNNNNNNN). An empty id turns that
   // ad type off in qa / production (never a sample id instead). A --dart-define still overrides each unit.
   /// The AdMob app id. The manifest takes it from android/app/build.gradle.kts `realAdmobAppId` (same marker); a test
   /// keeps the two equal.
-  static const appId = 'ca-app-pub-3889070640803851~9939072292'; // ADMOB_REAL_IDS app id
-  static const _realSlot = String.fromEnvironment('PDFNOVA_ADMOB_NATIVE_ID', defaultValue: 'ca-app-pub-3889070640803851/2735458983'); // ADMOB_REAL_IDS native slot (PDFNOVA_ANDROID_NATIVE_MAIN)
-  static const _realDocumentRewarded = String.fromEnvironment('PDFNOVA_ADMOB_REWARDED_ID', defaultValue: 'ca-app-pub-3889070640803851/5750661254'); // ADMOB_REAL_IDS rewarded: documents (item "documents" x3)
-  static const _realAiRewarded = String.fromEnvironment('PDFNOVA_ADMOB_REWARDED_AI_ID', defaultValue: 'ca-app-pub-3889070640803851/6189644950'); // ADMOB_REAL_IDS rewarded: AI (item "ai_step" x1)
-  static const _realInterstitial = String.fromEnvironment('PDFNOVA_ADMOB_INTERSTITIAL_ID', defaultValue: 'ca-app-pub-3889070640803851/3124497916'); // ADMOB_REAL_IDS interstitial (PDFNOVA_ANDROID_INTERSTITIAL)
+  static const appId = 'ca-app-pub-5253905403745879~1499686366'; // ADMOB_REAL_IDS app id
+  static const _realSlot = String.fromEnvironment('PDFNOVA_ADMOB_NATIVE_ID', defaultValue: 'ca-app-pub-5253905403745879/4251726809'); // ADMOB_REAL_IDS native slot (PDFNOVA_ANDROID_NATIVE_MAIN)
+  static const _realDocumentRewarded = String.fromEnvironment('PDFNOVA_ADMOB_REWARDED_ID', defaultValue: 'ca-app-pub-5253905403745879/8866381352'); // ADMOB_REAL_IDS rewarded: documents (item "documents" x3)
+  static const _realAiRewarded = String.fromEnvironment('PDFNOVA_ADMOB_REWARDED_AI_ID', defaultValue: 'ca-app-pub-5253905403745879/5048049137'); // ADMOB_REAL_IDS rewarded: AI (item "ai_step" x1)
+  static const _realInterstitial = String.fromEnvironment('PDFNOVA_ADMOB_INTERSTITIAL_ID', defaultValue: 'ca-app-pub-5253905403745879/5487032836'); // ADMOB_REAL_IDS interstitial (PDFNOVA_ANDROID_INTERSTITIAL)
   // ─ end ADMOB_REAL_IDS
 
   /// Google's official sample units (dev, and qa on an unregistered phone).

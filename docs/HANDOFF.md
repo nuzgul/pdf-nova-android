@@ -264,8 +264,8 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
 4. AdMob: account approval, link to the Play listing, GDPR message (Privacy & messaging); site pdf-nova.com with
    /privacy, /terms (linked by the app) and /app-ads.txt (line in `docs/ads/ADMOB.md`).
    **Legal pages LIVE 2026-10-14** on https://pdf-nova.com: /privacy (one policy for app + web), /terms,
-   /delete-account (Play's account-deletion URL), /app-ads.txt. Publisher "PDF NOVA, individual developer based in
-   Tunisia"; contact `contact@pdf-nova.com`, help `support@pdf-nova.com` (both mailboxes exist). Web repo branches:
+   /delete-account (Play's account-deletion URL), /app-ads.txt. Publisher "individual developer based in France"
+   (briefly "Innova Mobile & Web" on 2026-10-22, undone at the owner's request); contact `contact@pdf-nova.com`, help `support@pdf-nova.com` (both mailboxes exist). Web repo branches:
    `deploy-legal` (what is live: f8ad499, also website mail links tagged "[PDF NOVA website]") and `legal-pages-i18n` (for the web lead to merge); details at the top of
    `C:\Users\NazGouL\dev\wt\legal\docs\HANDOFF.md`. App: Help "Contact" and "Suggest a tool" mail support@ with
    subject "[PDF NOVA Android] ..." + app/Android/device/language footer (`lib/core/utilities/support_mail.dart`).
@@ -274,6 +274,33 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    Checked 2026-10-12 (console, mobilenweb.innova@gmail.com): account still "en cours de validation" (not approved);
    payment profile complete; app PDF NOVA = "Examen requis · diffusion d'annonces limitée" until it is linked to its
    Play listing (needs the app on Google Play); 4 ad units active; app-ads.txt not set up.
+   **2026-10-22: the AdMob account application was REJECTED** — e-mail "État de votre demande d'inscription à AdMob"
+   (admob-noreply@google.com, 2026-10-15) to mobilenweb.innova@gmail.com: "ne répondait pas aux critères … nous ne
+   pouvons pas accepter votre demande", no reason given. The console home still says "en cours de validation" (stale);
+   Policy center: no issues; payment profile: France, account type **Organisation**, name "Innova Mobile & Web",
+   address as entered looks incomplete ("plaisir 12 rue LS, 78370 PLAISIR"); no identity check pending; signed up
+   2026-09-25. Likely causes (Google gives none): no published app to review; an Organisation profile that must match
+   a registered business; the incomplete address; and two Google publisher accounts for one owner (AdMob/AdSense
+   pub-3889070640803851 in mobilenweb.innova = Organisation, website AdSense pub-5253905403745879 in hanoonlabs =
+   personal; Google allows one per publisher; the Play developer identity verification also runs in hanoonlabs). An Organisation
+   profile needs a registered company (Kbis + representative's ID, name/address matching exactly) at identity
+   verification, and the account type can't be changed — without a company, close it and use ONE individual account
+   for app + website. Owner 2026-10-22: Innova Mobile & Web is NOT a registered company → AdMob moves to
+   **hanoonlabs@gmail.com** (Chrome `?authuser=2`). State 2026-10-22: AdMob account created there (same AdSense
+   pub-5253905403745879 as the website = one publisher id), "pas encore approuvé", no app yet; payment profile France,
+   **Particulier**, name SABER BENARBIA "en cours d'examen", address only "Plaisir, 78370 Plaisir" (NO street — owner
+   must complete it, must match the ID), phone empty. Website AdSense site pdf-nova.com "En préparation", ads.txt
+   "Introuvable" as of its 10-17 crawl (file is live and correct now). Third AdSense account seen:
+   kamar.benarbia@gmail.com (Chrome u/0) pub-8634838226515874 — a duplicate if it is the same payee (owner to check).
+   Done 2026-10-22 (owner request "move the pdf nova from old admob account to new one"): app PDF NOVA + 4 units
+   created in hanoonlabs (ids in `docs/ads/ADMOB.md`; rewarded units with the SSV URL, validated by AdMob's test
+   callback), ids switched in `AdConfig`, gradle `realAdmobAppId`, Worker `wrangler.jsonc` `ADMOB_REWARDED_UNITS`
+   (+ its test); pdf-nova.com/app-ads.txt → pub-5253905403745879 (web `7c8fb7d`). Worker deployed 2026-10-22 (owner OK),
+   version 63b7c5ea, `npm test` 56/56; live vars list the new rewarded units. End-to-end SSV with a real ad still
+   unproven (units serve nothing until the account + app are approved).
+   Owner next: complete address/phone in AdMob payments; when the app is live on Play, AdMob → Apps → PDF NOVA →
+   App settings → link the store listing. The next release AAB must be built from this code (new app id).
+   In the owner's Chrome: mobilenweb = `?authuser=1`, hanoonlabs = `?authuser=2`, u/0 = kamar.benarbia.
 5. Play Console products `pdf_nova_pro_monthly / _yearly / _lifetime`; Worker secrets `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGE_NAME`.
 6. Rotate `GROQ_API_KEY` once (it was pasted in a chat); confirm 2-step verification on the Google account (Firebase).
 7. Cloudflare card (R2) + budget alerts (Cloudflare, Groq, Firebase) + a rate-limiting rule; enable App Check in Firebase.

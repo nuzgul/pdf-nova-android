@@ -111,8 +111,8 @@ interstitial and never covers the app: while it shows, the page ends above it in
 
 - **Every id lives in `AdConfig`** (`lib/core/config/app_config.dart`, block marked `ADMOB_REAL_IDS`; the app id is
   `realAdmobAppId` in `android/app/build.gradle.kts`, same marker, `-PadmobAppId=…` still overrides it). Account
-  pub-3889070640803851: native slot `…/2735458983`, rewarded documents `…/5750661254` (item `documents` ×3),
-  rewarded AI `…/6189644950` (item `ai_step` ×1), interstitial `…/3124497916`. A `--dart-define` overrides each one.
+  pub-5253905403745879 (hanoonlabs): native slot `…/4251726809`, rewarded documents `…/8866381352` (item `documents` ×3),
+  rewarded AI `…/5048049137` (item `ai_step` ×1), interstitial `…/5487032836`. A `--dart-define` overrides each one.
 - Environments: **dev** = debug / profile build → Google's sample units (the only place a reward may be granted on the client
   callback). **qa** = qa flavor release → the real units, always in AdMob test mode: an emulator gets test ads by
   itself, and every QA phone registers its own test id (the SDK's MD5 of ANDROID_ID, read natively) plus any
