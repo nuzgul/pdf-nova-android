@@ -1,6 +1,7 @@
 # PDF NOVA — handoff (current state; principal changes only)
 
-Updated: 2026-10-15. Rule (CLAUDE.md "Docs"): this file keeps architecture, features, status, blockers, exact external
+Updated: 2026-10-22. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
+branch `master`; push after each merge). Rule (CLAUDE.md "Docs"): this file keeps architecture, features, status, blockers, exact external
 configuration and test/build status — no micro UI changes. History: `docs/HISTORY.md` (timeline), round folders
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
@@ -309,8 +310,11 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
 9. Play Console Data safety: declare Google's ML Kit document scanner (runs in Google Play services; may send usage
    / diagnostics data to Google). Open question: delete the F: backups?
 
-Play bundle (2026-10-15): `dist/PDF-NOVA-1.0.0-prod.aab` (version 1.0.0+1, prod flavor, arm64 + x86_64, signed with the
-upload key SHA-1 56:50:E2…55:BF; production command in "Builds and test status"). Estimated Play download on an arm64
+Play bundle (rebuilt 2026-10-22 from master 5e9da1f with the hanoonlabs AdMob app id
+`ca-app-pub-5253905403745879~1499686366`; the 10-15 one carried the dead mobilenweb id): `dist/PDF-NOVA-1.0.0-prod.aab`
+(version 1.0.0+1, prod flavor, arm64 + x86_64 via `--target-platform android-arm64,android-x64`, signed with the
+upload key SHA-1 56:50:E2…55:BF; production command in "Builds and test status"). The build rewrites
+`lib/l10n/generated/*` with other line endings only (content equal): `git checkout -- lib/l10n/generated` after it. Estimated Play download on an arm64
 phone ≈ 46 MB (the 138 MB file includes 53 MB of debug symbols Play keeps). `flutter build appbundle` ends with
 "failed to strip debug symbols" although the bundle is stripped (symbols present in BUNDLE-METADATA; apkanalyzer run by
 hand lists them): a false alarm of the tool check on this PC, the .aab is complete. Dart symbols: `build/symbols`.
