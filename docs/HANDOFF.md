@@ -264,8 +264,8 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
 4. AdMob: account approval, link to the Play listing, GDPR message (Privacy & messaging); site pdf-nova.com with
    /privacy, /terms (linked by the app) and /app-ads.txt (line in `docs/ads/ADMOB.md`).
    **Legal pages LIVE 2026-10-14** on https://pdf-nova.com: /privacy (one policy for app + web), /terms,
-   /delete-account (Play's account-deletion URL), /app-ads.txt. Publisher "PDF NOVA, individual developer based in
-   Tunisia"; contact `contact@pdf-nova.com`, help `support@pdf-nova.com` (both mailboxes exist). Web repo branches:
+   /delete-account (Play's account-deletion URL), /app-ads.txt. Publisher "individual developer based in France"
+   (briefly "Innova Mobile & Web" on 2026-10-22, undone at the owner's request); contact `contact@pdf-nova.com`, help `support@pdf-nova.com` (both mailboxes exist). Web repo branches:
    `deploy-legal` (what is live: f8ad499, also website mail links tagged "[PDF NOVA website]") and `legal-pages-i18n` (for the web lead to merge); details at the top of
    `C:\Users\NazGouL\dev\wt\legal\docs\HANDOFF.md`. App: Help "Contact" and "Suggest a tool" mail support@ with
    subject "[PDF NOVA Android] ..." + app/Android/device/language footer (`lib/core/utilities/support_mail.dart`).
@@ -277,12 +277,17 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    **2026-10-22: the AdMob account application was REJECTED** — e-mail "État de votre demande d'inscription à AdMob"
    (admob-noreply@google.com, 2026-10-15) to mobilenweb.innova@gmail.com: "ne répondait pas aux critères … nous ne
    pouvons pas accepter votre demande", no reason given. The console home still says "en cours de validation" (stale);
-   Policy center: no issues; payments: AdSense (France) profile "Innova Mobile & Web", +33 phone, no identity check
-   pending; account signed up 2026-09-25. Likely causes (Google gives none): no published app to review, and/or
-   profile details that don't line up (France payment profile / phone vs. legal pages "individual developer based in
-   Tunisia"). Fix before reapplying: publish on Play and link the app, make name / country / address match official
-   documents and the legal pages, then resubmit (support.google.com/admob/answer/9905175). In the owner's Chrome the
-   default Google account is another one (no AdMob); open AdMob with `?authuser=1`.
+   Policy center: no issues; payment profile: France, account type **Organisation**, name "Innova Mobile & Web",
+   address as entered looks incomplete ("plaisir 12 rue LS, 78370 PLAISIR"); no identity check pending; signed up
+   2026-09-25. Likely causes (Google gives none): no published app to review; an Organisation profile that must match
+   a registered business; the incomplete address; and two Google publisher accounts for one owner (AdMob/AdSense
+   pub-3889070640803851 in mobilenweb.innova = Organisation, website AdSense pub-5253905403745879 in hanoonlabs =
+   personal; Google allows one per publisher; the Play developer identity verification also runs in hanoonlabs). An Organisation
+   profile needs a registered company (Kbis + representative's ID, name/address matching exactly) at identity
+   verification, and the account type can't be changed — without a company, close it and use ONE individual account
+   for app + website. Owner decision open (asked 2026-10-22: is Innova Mobile & Web a registered company?). Then:
+   publish on Play, link the app, resubmit (support.google.com/admob/answer/9905175).
+   In the owner's Chrome the default Google account is another one (no AdMob); open AdMob with `?authuser=1`.
 5. Play Console products `pdf_nova_pro_monthly / _yearly / _lifetime`; Worker secrets `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGE_NAME`.
 6. Rotate `GROQ_API_KEY` once (it was pasted in a chat); confirm 2-step verification on the Google account (Firebase).
 7. Cloudflare card (R2) + budget alerts (Cloudflare, Groq, Firebase) + a rate-limiting rule; enable App Check in Firebase.
