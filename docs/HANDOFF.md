@@ -285,11 +285,16 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    personal; Google allows one per publisher; the Play developer identity verification also runs in hanoonlabs). An Organisation
    profile needs a registered company (Kbis + representative's ID, name/address matching exactly) at identity
    verification, and the account type can't be changed — without a company, close it and use ONE individual account
-   for app + website. Owner 2026-10-22: Innova Mobile & Web is NOT a registered company → plan: drop the mobilenweb
-   AdMob (rejected anyway), sign up for AdMob in hanoonlabs@gmail.com reusing its personal AdSense pub-5253905403745879
-   (one publisher id for app + site; Play + Firebase already there), after the app is on Play. Code then: new app id +
-   4 units in `AdConfig` / gradle `realAdmobAppId`, app-ads.txt line → pub-5253905403745879, SSV URL on the new
-   rewarded units, Worker `ADMOB_REWARDED_UNITS`.
+   for app + website. Owner 2026-10-22: Innova Mobile & Web is NOT a registered company → AdMob moves to
+   **hanoonlabs@gmail.com** (Chrome `?authuser=2`). State 2026-10-22: AdMob account created there (same AdSense
+   pub-5253905403745879 as the website = one publisher id), "pas encore approuvé", no app yet; payment profile France,
+   **Particulier**, name SABER BENARBIA "en cours d'examen", address only "Plaisir, 78370 Plaisir" (NO street — owner
+   must complete it, must match the ID), phone empty. Website AdSense site pdf-nova.com "En préparation", ads.txt
+   "Introuvable" as of its 10-17 crawl (file is live and correct now). Third AdSense account seen:
+   kamar.benarbia@gmail.com (Chrome u/0) pub-8634838226515874 — a duplicate if it is the same payee (owner to check).
+   Owner next: complete address/phone; add the app in AdMob ONLY once it is live on Play and link it to the store at
+   creation. Code then: new app id + 4 units in `AdConfig` / gradle `realAdmobAppId`, SSV URL on the new rewarded
+   units, Worker `ADMOB_REWARDED_UNITS`; website `public/app-ads.txt` → pub-5253905403745879 (owner OK needed: web deploy).
    In the owner's Chrome the default Google account is another one (no AdMob); open AdMob with `?authuser=1`.
 5. Play Console products `pdf_nova_pro_monthly / _yearly / _lifetime`; Worker secrets `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGE_NAME`.
 6. Rotate `GROQ_API_KEY` once (it was pasted in a chat); confirm 2-step verification on the Google account (Firebase).
