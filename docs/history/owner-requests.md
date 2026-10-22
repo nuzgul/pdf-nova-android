@@ -14454,3 +14454,8 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   cleanly and save progress so another chat can continue." → `docs/qa_xiaomi/PROGRESS.md`.
 - 2026-10-19: "Yes, merge claude/legal-en-redirect-logo into the main web branch and deploy to pdf-nova.com with the usual
   backups" (web: English legal URLs stay English); scope "Legal fix only" — went live inside the browser-test deploy 7e09669.
+- 2026-10-22: "chek status of admob and why still not aproved ?" → account application REJECTED 2026-10-15 (e-mail);
+  "make it line up then with details pf payment, fix it" (website wording changed, then "undo it from website");
+  "Innova Mobile & Web is not a registered company" → "switch as u recommand to hanoonlabs@gmail.com, the goal is
+  admob wont get refuse"; "change pdf-nova.com/app-ads.txt to pub-5253905403745879 and deploy it"; "move the pdf nova
+  from old admob acount to new one" → app + 4 units in hanoonlabs, ids switched in the code.
