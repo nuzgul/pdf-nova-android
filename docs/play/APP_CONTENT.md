@@ -50,6 +50,15 @@ Data safety answers (they match `docs/PRIVACY.md` "Play Data safety answers"):
    `docs/PRIVACY.md` says "App interactions — no": that was about PDF NOVA's own code; the ads SDK does collect them,
    so declare them here and update the privacy page wording if Google flags a mismatch.
 
+## Testing (2026-10-23)
+- Tester list "PDF NOVA testers" (account-wide, 9 Google accounts) on Internal testing and Closed testing - Alpha.
+- Internal testing: release 1 (1.0.0) live; opt-in https://play.google.com/apps/internaltest/4701613575939440659
+- Closed testing - Alpha: all 177 countries + rest of world, feedback support@pdf-nova.com, release 1 (1.0.0) promoted;
+  sent for review with the listing and app content (Publishing overview → "Modifications en cours d'examen").
+  Opt-in https://play.google.com/apps/testing/com.pdfnova.android (Android: Play Store link once approved).
+- Play app-signing key: SHA-1 52:F5:E2:48:1C:6B:25:2C:42:1A:5D:FB:7B:31:67:60:6B:FF:2F:A7, SHA-256
+  83:32:A9:7D:23:F5:8A:99:83:67:21:94:F5:94:F3:0D:53:97:80:6B:69:A5:0C:D6:32:E6:F9:60:6B:1F:F7:C3 (in Firebase).
+
 ## Release (owner)
 - **Internal testing**: Test and release → Testing → Internal testing → Create release → upload
   `C:\claude\app-pdf-nova\dist\PDF-NOVA-1.0.0-prod.aab` (138 MB, too big for Claude's browser upload; built 2026-10-23
