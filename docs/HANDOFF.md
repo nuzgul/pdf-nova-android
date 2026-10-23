@@ -310,8 +310,9 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    (`com.pdfnova.app` was taken on Play; prod flavor id changed, QA keeps `com.pdfnova.app.qa`; Firebase app + SHA
    added, prod config updated; AAB rebuilt in `dist/`). Store listing EN + FR saved as draft (text
    `docs/play/STORE_LISTING.md`, graphics `C:\claude\app-pdf-nova\dist\play\`, scripts `tool/play/`). App content:
-   privacy, ads, ad ID, government saved; the rest + internal-testing upload are owner clicks, exact answers in
-   **`docs/play/APP_CONTENT.md`**. Then the mandatory closed test (12+ testers, 14 days) before production. When the app is live on Play, AdMob → Apps → PDF NOVA →
+   8 of 10 done (content rating applied: Everyone / PEGI 3; Data safety fully drafted). Waiting on the owner's
+   reviewer **demo account** for App access, which unlocks Target audience (18+) and the Data safety save; then the
+   internal-testing AAB upload (owner, 138 MB). Exact steps: **`docs/play/APP_CONTENT.md`**. Then the mandatory closed test (12+ testers, 14 days) before production. When the app is live on Play, AdMob → Apps → PDF NOVA →
    App settings → link the store listing. The next release AAB must be built from this code (new app id).
    In the owner's Chrome: mobilenweb = `?authuser=1`, hanoonlabs = `?authuser=2`, u/0 = kamar.benarbia.
 5. Play Console products `pdf_nova_pro_monthly / _yearly / _lifetime`; Worker secrets `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGE_NAME`.
