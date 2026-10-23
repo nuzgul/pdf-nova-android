@@ -14465,3 +14465,5 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - 2026-10-23: "number been berified, do the rest" + "in chrome" → app created in Play Console (package
   com.pdfnova.android, com.pdfnova.app taken; owner chose it and OK'd the 3 declarations), Firebase app added, AAB
   rebuilt, listing EN + FR saved, 4 App content declarations saved; rest in `docs/play/APP_CONTENT.md`.
+- 2026-10-23: "i wanna evry thing app config in play console, like Notes de version to be in all 6 languages the app have"
+  → listing (text + feature graphic) and release notes in en, fr, ar, de, es (es-ES + es-419), it; app-signing SHAs to Firebase.

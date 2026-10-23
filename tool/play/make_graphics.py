@@ -13,8 +13,12 @@ CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 REPO = Path(__file__).resolve().parents[2]
 STATUS_BAR, NAV_BAR = 110, 140  # px cut from the 1080x2400 screenshots (clock / notification icons, gesture bar)
 
-TAGLINE = {"en": "Edit, scan, sign and convert PDFs", "fr": "Modifiez, scannez, signez et convertissez vos PDF"}
-CHIPS = {"en": ["Edit", "Scan", "Sign", "Convert", "OCR"], "fr": ["Modifier", "Scanner", "Signer", "Convertir", "OCR"]}
+TAGLINE = {"en": "Edit, scan, sign and convert PDFs", "fr": "Modifiez, scannez, signez et convertissez vos PDF",
+           "es": "Edita, escanea, firma y convierte PDF", "de": "PDFs bearbeiten, scannen, unterschreiben, umwandeln",
+           "it": "Modifica, scansiona, firma e converti PDF", "ar": "عدّل ملفات PDF وامسحها ووقّعها وحوّلها"}
+CHIPS = {"en": ["Edit", "Scan", "Sign", "Convert", "OCR"], "fr": ["Modifier", "Scanner", "Signer", "Convertir", "OCR"],
+         "es": ["Editar", "Escanear", "Firmar", "Convertir", "OCR"], "de": ["Bearbeiten", "Scannen", "Signieren", "Umwandeln", "OCR"],
+         "it": ["Modifica", "Scansiona", "Firma", "Converti", "OCR"], "ar": ["تعديل", "مسح", "توقيع", "تحويل", "OCR"]}
 # key: (EN headline, EN line, FR headline, FR line) — order = order on the listing
 CAPTIONS = {
     "home": ("All your PDF tools in one app", "Most of them work offline",
@@ -69,18 +73,19 @@ def render(html: str, size: tuple[int, int], out: Path) -> None:
 
 
 def feature(lang: str, play: Path, tmp: Path) -> None:
-    shot = crop(play / "raw" / lang / "home.png", tmp / f"home_{lang}.png")
+    raw = play / "raw" / lang / "home.png"  # languages without their own phone shots reuse the English home screen
+    shot = crop(raw if raw.exists() else play / "raw" / "en" / "home.png", tmp / f"home_{lang}.png")
     chips = "".join(f"<span>{c}</span>" for c in CHIPS[lang])
     render(f"""<!doctype html><meta charset="utf-8"><style>{BASE_CSS}
       .logo {{ position: absolute; left: 64px; top: 120px; width: 470px; }}
       .txt {{ position: absolute; left: 70px; top: 290px; width: 600px; }}
-      h1 {{ font-size: 32px; font-weight: 600; line-height: 1.25; }}
+      h1 {{ font-size: 32px; font-weight: 600; line-height: 1.25; text-wrap: balance; }}
       .chips {{ margin-top: 26px; display: flex; gap: 10px; }}
       .chips span {{ font-size: 18px; font-weight: 600; padding: 7px 14px; border-radius: 999px;
         background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); }}
       .phone {{ left: 690px; top: 42px; width: 270px; transform: rotate(6deg); border-width: 8px; border-radius: 38px; }}
     </style><body><img class="logo" src="{(REPO / 'assets/branding/logo_dark.png').as_uri()}">
-      <div class="txt"><h1>{TAGLINE[lang]}</h1><div class="chips">{chips}</div></div>
+      <div class="txt" dir="auto"><h1>{TAGLINE[lang]}</h1><div class="chips">{chips}</div></div>
       <div class="phone"><img src="{shot.as_uri()}"></div></body>""", (1024, 500), play / f"feature_graphic_{lang}.png")
 
 
@@ -99,9 +104,8 @@ def screen(lang: str, n: int, key: str, play: Path, tmp: Path) -> None:
 if __name__ == "__main__":
     play = Path(sys.argv[1])
     with tempfile.TemporaryDirectory() as t:
-        for lang in ("en", "fr"):
-            if (play / "raw" / lang / "home.png").exists():
-                feature(lang, play, Path(t))
+        for lang in TAGLINE:
+            feature(lang, play, Path(t))
             for n, key in enumerate((k for k in CAPTIONS if (play / "raw" / lang / f"{k}.png").exists()), 1):
                 screen(lang, n, key, play, Path(t))
     for p in sorted(play.rglob("*.png")):

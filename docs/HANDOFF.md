@@ -311,8 +311,10 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    added, prod config updated; AAB rebuilt in `dist/`). Store listing EN + FR saved as draft (text
    `docs/play/STORE_LISTING.md`, graphics `C:\claude\app-pdf-nova\dist\play\`, scripts `tool/play/`). App content:
    **all setup tasks complete 2026-10-23** (10/10 App content, store settings, listing EN + FR; reviewer login
-   kamar.benarbia@finacorp.net). Next: owner uploads the AAB to Internal testing (138 MB), then the closed test
-   (12+ testers, 14 days; Emna Abbesi is one, full address pending). Exact steps: **`docs/play/APP_CONTENT.md`**. Then the mandatory closed test (12+ testers, 14 days) before production. When the app is live on Play, AdMob → Apps → PDF NOVA →
+   kamar.benarbia@finacorp.net). Listing + release notes in all 6 app languages (es-ES and es-419). AAB 1 (1.0.0)
+   uploaded by the owner; internal-testing release drafted with notes, NOT rolled out (no testers yet); Play
+   app-signing SHA-1 52:F5:E2:…:2F:A7 / SHA-256 83:32:A9:…:F7:C3 added to Firebase. Next: tester e-mails →
+   roll out internal test → closed test (12+ testers, 14 days; Emna Abbesi is one, full address pending). Exact steps: **`docs/play/APP_CONTENT.md`**. Then the mandatory closed test (12+ testers, 14 days) before production. When the app is live on Play, AdMob → Apps → PDF NOVA →
    App settings → link the store listing. The next release AAB must be built from this code (new app id).
    In the owner's Chrome: mobilenweb = `?authuser=1`, hanoonlabs = `?authuser=2`, u/0 = kamar.benarbia.
 5. Play Console products `pdf_nova_pro_monthly / _yearly / _lifetime`; Worker secrets `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGE_NAME`.
