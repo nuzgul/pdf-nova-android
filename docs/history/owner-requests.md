@@ -14459,3 +14459,6 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   "Innova Mobile & Web is not a registered company" → "switch as u recommand to hanoonlabs@gmail.com, the goal is
   admob wont get refuse"; "change pdf-nova.com/app-ads.txt to pub-5253905403745879 and deploy it"; "move the pdf nova
   from old admob acount to new one" → app + 4 units in hanoonlabs, ids switched in the code.
+- 2026-10-23: "the play console is approuved, whats next step" → identity verification recorded; "Yes, prepare the Play
+  store listing: EN + FR short/long descriptions, the 1024x500 feature graphic, and phone screenshots." →
+  `docs/play/STORE_LISTING.md`, graphics in `dist/play/` (scripts `tool/play/`).
