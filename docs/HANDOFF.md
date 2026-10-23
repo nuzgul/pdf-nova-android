@@ -306,11 +306,12 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    letter (old account / Play contact use "Sabeur"). If AdMob refuses again: fix, then resubmit the SAME hanoonlabs
    account — never open another publisher account. Play Console (Hanoon LABS,
    personal, id 7787377970175235963): identity documents uploaded 2026-10-22, **identity verification APPROVED
-   2026-10-23** (owner). Store listing READY 2026-10-23: EN + FR text `docs/play/STORE_LISTING.md`, feature graphics +
-   8 captioned screenshots per language in `C:\claude\app-pdf-nova\dist\play\` (scripts `tool/play/`). Next in Play:
-   contact-phone check (unlocked now), create the app `com.pdfnova.app`, paste the listing, App content
-   (`docs/PLAY_STORE_READINESS.md` §7; its Data safety text predates accounts / Vault Sync — redo it),
-   AAB to Internal testing, then the mandatory closed test (12+ testers, 14 days) before production access. When the app is live on Play, AdMob → Apps → PDF NOVA →
+   2026-10-23** (owner), contact phone verified. **App created 2026-10-23 with package `com.pdfnova.android`**
+   (`com.pdfnova.app` was taken on Play; prod flavor id changed, QA keeps `com.pdfnova.app.qa`; Firebase app + SHA
+   added, prod config updated; AAB rebuilt in `dist/`). Store listing EN + FR saved as draft (text
+   `docs/play/STORE_LISTING.md`, graphics `C:\claude\app-pdf-nova\dist\play\`, scripts `tool/play/`). App content:
+   privacy, ads, ad ID, government saved; the rest + internal-testing upload are owner clicks, exact answers in
+   **`docs/play/APP_CONTENT.md`**. Then the mandatory closed test (12+ testers, 14 days) before production. When the app is live on Play, AdMob → Apps → PDF NOVA →
    App settings → link the store listing. The next release AAB must be built from this code (new app id).
    In the owner's Chrome: mobilenweb = `?authuser=1`, hanoonlabs = `?authuser=2`, u/0 = kamar.benarbia.
 5. Play Console products `pdf_nova_pro_monthly / _yearly / _lifetime`; Worker secrets `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGE_NAME`.
