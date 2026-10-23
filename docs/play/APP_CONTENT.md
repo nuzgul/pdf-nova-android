@@ -20,24 +20,16 @@ Nothing below is sent to Google until "Send for review" in Publishing overview.
 | Data safety | **Fully answered, saved as draft** (table below). Play only accepts it after Target audience is set |
 | Firebase | Android app `com.pdfnova.android` added to project pdf-nova-24819 with the upload key SHA-1 / SHA-256; Google created its Android OAuth client; prod config `PDFNOVA_FIREBASE_APP_ID` = `1:736557463417:android:ee316b5f4acec16d3361a8` (old id backed up in `config/firebase_prod.pre-android-id.json`) |
 
-## To finish (in this order; App access gates Target audience, which gates Data safety)
-1. **App access ("Informations de connexion")** — Google: reviewers can't create accounts or buy, and the form counts
-   any sign-in or payment as restricted. Owner (decided 2026-10-23): create a **demo account** in the app (profile icon
-   → Sign in → Create account, e-mail + password, then verify the e-mail; use a mailbox you control, e.g. on
-   pdf-nova.com). In Play answer **Yes, some features are restricted** and add one instruction:
-   - Name: `PDF NOVA account (optional)`; username: the demo e-mail; password: typed by the owner.
-   - Instructions: "Every PDF tool works without an account. To test account features (Vault Sync, Pro restore across
-     devices), tap the profile icon (top right) → Sign in, and use these credentials. PDF NOVA Pro (no ads, unlimited
-     operations, Ask PDF, AI Study) is a paid Google Play subscription; the free plan shows ads and uses operation
-     credits that a short rewarded video refills."
-2. **Target audience and content**: ages **18 and over** (a document tool; keeps it out of the Families programme and
-   its ad rules). Not designed to appeal to children. If students should be targeted later, add 16–17 (13+ stays
-   outside Families).
-3. **Data safety**: open it → Next to the last step → **Save** (all answers are already in the draft).
-4. **Store listing, step 2 "Avis"**: AI-generated content question — answer for the logo/icon (owner knows how it was
-   made); the screenshots are real app screens, the text was written with Claude.
+## App setup: COMPLETE (2026-10-23)
+| Item | Answer |
+|---|---|
+| App access | Some features restricted; login "PDF NOVA account (optional)" = `kamar.benarbia@finacorp.net` (e-mail + password account, verified; password typed by the owner, not stored here); "full access incl. premium" left **unticked** (no Pro on it) |
+| Target audience | 18 and over only (outside Families). Play warns 18+ can add availability limits in some regions; widen to 13–17 later if students should get it |
+| Data safety | Saved (answers below) |
+| Store settings | Category Productivity; contact `support@pdf-nova.com`, website `https://pdf-nova.com` |
+| Store listing AI label | Icon + both feature graphics labelled "created or edited with AI" (owner: logo made with an AI tool); screenshots not labelled |
 
-Data safety answers saved in the draft (they match `docs/PRIVACY.md` "Play Data safety answers"):
+Data safety answers (they match `docs/PRIVACY.md` "Play Data safety answers"):
    - Collects or shares required user data: **Yes**. Encrypted in transit: **Yes**. Users can request deletion:
      **Yes** — in the app (Account → Security → Delete account) and `https://pdf-nova.com/delete-account`.
    - Account creation: optional, via Google / Microsoft / e-mail+password (Firebase Authentication); account deletion
