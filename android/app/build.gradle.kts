@@ -77,7 +77,8 @@ android {
         }
     }
 
-    // prod: the Play Store app (real Google Play Billing entitlement).
+    // prod: the Play Store app (real Google Play Billing entitlement), id com.pdfnova.android (com.pdfnova.app was
+    // already taken on Play, 2026-10-23).
     // qa: internal testing only. Its own application id (com.pdfnova.app.qa, installs beside prod and can never be
     // uploaded as the store app) and the only build where the Dart side unlocks Pro (AppConfig.qaPro checks appFlavor).
     // Flavor-specific app names (resValue) need the feature switched on explicitly since AGP 8.
@@ -92,6 +93,7 @@ android {
         // both URIs are registered with Dropbox and Microsoft).
         create("prod") {
             dimension = "channel"
+            applicationId = "com.pdfnova.android"
             resValue("string", "app_name", "PDF NOVA")
             manifestPlaceholders["appAuthRedirectScheme"] = "com.pdfnova.app.oauth"
         }
