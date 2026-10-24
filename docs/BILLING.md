@@ -62,7 +62,11 @@ signature or setting is touched.** Nothing in the code deletes content based on 
 
 ## What you need to create in Google Play Console
 
-1. **Developer account** ($25 once) → **Create app** with package name **`com.pdfnova.app`**.
+**Status 2026-10-24: steps 1-6 done, all three products ACTIVE** (base plan ids `monthly` / `yearly`; the lifetime
+product is a new-style one-time product, purchase option `lifetime`, backward compatible. The legacy `inappproducts`
+API refuses it: "Please migrate to the new publishing API").
+
+1. **Developer account** ($25 once) → **Create app** with package name **`com.pdfnova.android`** (`com.pdfnova.app` was taken on Play).
 2. **Payments profile** (Setup → Payments profile), required to sell anything. Also set up a merchant account.
 3. **Upload a build first:** Play only lets you create products once an APK/AAB with the billing permission is
    uploaded (Testing → Internal testing → create release → upload the `.aab`). `in_app_purchase` adds
@@ -81,7 +85,7 @@ signature or setting is touched.** Nothing in the code deletes content based on 
    Developer API (`backend/worker/src/play.ts`): account linking (`/v1/account/entitlement`) and AI Study
    (`study`, `study_assess` answer 402 unless this device's Play purchase or the signed-in account is verified
    Pro; `account.ts proOf`). It needs the Worker secret `PLAY_SERVICE_ACCOUNT_JSON` (a service account with
-   "View financial data" in Play Console) and the var `PLAY_PACKAGE_NAME=com.pdfnova.app`; without them the server
+   "View financial data" in Play Console) and the var `PLAY_PACKAGE_NAME=com.pdfnova.android`; without them the server
    cannot ask Play and AI Study stays gated in the app only. Ask PDF shares the `ask` task with the free follow-up
    questions, so it stays gated in the app. Still recommended at scale: Real-time developer notifications (Pub/Sub).
 

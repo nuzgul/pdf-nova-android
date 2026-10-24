@@ -319,9 +319,14 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    (opt-in https://play.google.com/apps/internaltest/4701613575939440659). **Closed test (Alpha, all countries,
    feedback support@pdf-nova.com) + listing + app content APPROVED and LIVE 2026-10-23 17:38** (review took hours; opt-in https://play.google.com/apps/testing/com.pdfnova.android).
    **2026-10-24 ads + purchases don't work in the test** (owner): AdMob account still unapproved, and AdMob can't link
-   a test-only app (its Play search finds nothing until the app is public), so ads can't fill; Play subscriptions need
-   a **Google Payments merchant account** first (owner: Play Console → Monétiser → Configurer un compte marchand),
-   then the 3 Pro products + license testers. Done: no rewarded ad to show = free pass (tools + AI, build 1.0.0 (2));
+   a test-only app (its Play search finds nothing until the app is public), so ads can't fill. **Purchases set up
+   2026-10-24:** merchant account (business Hanoon LABS, statement name PDF NOVA, support@pdf-nova.com), products ACTIVE
+   and read back via the API: `pdf_nova_pro_monthly` base plan `monthly` P1M $2.99, `pdf_nova_pro_yearly` base plan
+   `yearly` P1Y $19.99, one-time `pdf_nova_pro_lifetime` purchase option `lifetime` (backward compatible) $39.99, local
+   prices auto-converted; license testers = the "PDF NOVA testers" list, RESPOND_NORMALLY (test purchases are free).
+   Owner still: add a payout bank account (Profil de paiement → Mode de paiement) to receive revenue; optionally enrol
+   in the 15 % service-fee programme (notification in Play Console, needs the owner to accept its terms).
+   Done: no rewarded ad to show = free pass (tools + AI, build 1.0.0 (2));
    service account play-publisher@pdf-nova-24819.iam.gserviceaccount.com (key in the `.paperly\keys` folder as
    play-publisher.json; Play perms: testing tracks, financial data, orders/subscriptions) → Worker secrets
    PLAY_SERVICE_ACCOUNT_JSON + PLAY_PACKAGE_NAME (REQUIRE_AI_UNLOCK stays "false": the AI free pass is client-side);

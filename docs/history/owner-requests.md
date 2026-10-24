@@ -14472,3 +14472,5 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - 2026-10-24: "is test, ads doesnt work and purchase also doesnt work !!" → causes: AdMob unapproved + no store link possible before
   public release; no Google Payments merchant account (no Pro products). Owner chose: free pass when no ad + Play API service
   account. Build 1.0.0 (2) uploaded by API to internal (live) and closed (in review); Worker Play secrets set.
+- 2026-10-24: "do it for me" (merchant account) → Google Payments merchant account created; Pro products created and
+  activated (monthly $2.99, yearly $19.99, lifetime $39.99); testers list set as license testers.

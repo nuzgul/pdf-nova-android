@@ -66,5 +66,6 @@ Data safety answers (they match `docs/PRIVACY.md` "Play Data safety answers"):
   an e-mail list with your own Gmail. Then copy the **app-signing key SHA-1 / SHA-256** (Test and release → App
   integrity) into Firebase → app `com.pdfnova.android` (Google sign-in fails in Play builds without it).
 - **Closed testing**: at least 12 testers opted in for 14 days in a row, then apply for production.
-- Later: Worker secret `PLAY_PACKAGE_NAME=com.pdfnova.android` (with `PLAY_SERVICE_ACCOUNT_JSON`) and the three Pro
-  products (`docs/BILLING.md`) once the first AAB is uploaded.
+- Done 2026-10-24: Worker secrets `PLAY_PACKAGE_NAME` + `PLAY_SERVICE_ACCOUNT_JSON`; merchant account; the three Pro
+  products ACTIVE (`docs/BILLING.md`: base plans `monthly` / `yearly`, one-time purchase option `lifetime`); license
+  testers = "PDF NOVA testers" list. Owner: payout bank account (Profil de paiement → Mode de paiement).
