@@ -2,7 +2,7 @@
 
 Request: `OWNER_REQUEST.md` (full text). Method: verified backup → 5 parallel read-only audits (billing, ads, security,
 Play/release, architecture) → fixes in 5 committed stages → targeted tests per stage → full regression + release build.
-Nothing was deployed, published or changed in a console: the Worker deploy and every console step need the owner.
+Nothing was published or changed in a console. The Worker was deployed after the owner's OK (2026-10-24, version 0e50e8e6).
 
 ## A. Executive summary
 - **Before:** a mature, well-layered Flutter app (200 files / 96k lines, analyze clean, ~1130 host tests) whose server
@@ -12,10 +12,10 @@ Nothing was deployed, published or changed in a console: the Worker deploy and e
   privacy policy / Data safety do not disclose.
 - **After (code):** all High/Medium code findings fixed except the ones listed as open below; Worker 65/65 tests,
   app targeted suites green (results in §G). **Release readiness:** code-side ready for the next closed-test build
-  once the Worker is deployed; production is blocked by owner items (12+ testers × 14 days, AdMob approval, the
+  (Worker fixes are live); production is blocked by owner items (12+ testers × 14 days, AdMob approval, the
   Facebook decision, a real test purchase).
-- **Architecture:** appropriate; no rewrite or framework migration justified. **Security:** Highs fixed in code, not yet
-  live (deploy). **Monetization:** ads earn $0 today (AdMob account unapproved, app not public); billing works in code
+- **Architecture:** appropriate; no rewrite or framework migration justified. **Security:** Highs fixed and live (Worker
+  0e50e8e6). **Monetization:** ads earn $0 today (AdMob account unapproved, app not public); billing works in code
   but no real purchase has been made yet.
 
 ## B. Architecture verdict
@@ -152,7 +152,7 @@ Baseline today: 0 installs outside testers, $0 ad revenue, 0 purchases — every
 - Backup: `C:\Users\NazGouL\backups\pdf-nova\2026-10-24-audit\` — `pdf-nova-all-refs.bundle` (all refs, verified),
   `private-config\` (git-ignored build values; private), `RESTORE.txt` (commands). Rollback of this branch:
   `git reset --hard f9f45f6`.
-- Deploy the Worker (owner OK needed): `cd backend/worker && npm test && npx wrangler deploy` — adds the daily cron.
+- Worker: deployed 2026-10-24 (0e50e8e6). Roll back if needed: `npx wrangler rollback` in `backend/worker`.
 - Next closed-test build: bump `version:` in pubspec to `1.0.0+3`, production command in `docs/HANDOFF.md`, then
   `python tool/play/upload_bundle.py dist/<aab> alpha docs/play/release_notes/<notes>.json`.
 
