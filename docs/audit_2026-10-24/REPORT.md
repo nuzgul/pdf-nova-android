@@ -34,10 +34,10 @@ IDs: BILL billing · ADS ads · SEC security · PLAY Play/release · ARCH archit
 | SEC-1 | Bearer token with a non-base64 signature threw a DOMException past `TokenError`; `aiBudget` failed open → per-user and global AI caps skipped (Groq bill) | High | `b64urlBytes` throws `TokenError`; `aiBudget` treats an unreadable token as anonymous, fails open only on D1 errors | Worker test "unreadable token counts as anonymous" | Fixed, deployed |
 | SEC-2 | Vault quota ignored staged (never-committed) uploads; 1 GiB/vault × 3 > D1 free-plan 500 MB; a full D1 breaks accounts, rewards, purchases for everyone | High | Quota counts all stored chunks; uploads refused when D1 `size_after` ≥ `VAULT_DB_MAX_BYTES` (400 MB); default vault quota 100 MB; daily cron purges abandoned uploads | Worker test (quota, DB guard, purge) | Fixed, deployed |
 | BILL-1 / SEC-4 | Account entitlement written once at link time: a refunded Lifetime / revoked sub stayed Pro on every device; renewals not picked up | High | `freshEntitlement`: re-asks Play when the answer is > 24 h old or the period ended; Play outage keeps the row | Worker tests (refund → rejected, outage → kept, renewal → extended) | Fixed, deployed |
-| PLAY-1 | Prod AAB 1.0.0 (2) carries the Facebook app id + client token (from `config/firebase_prod.json`) → "Continue with Facebook" visible, but privacy policy, Data safety and HANDOFF say Facebook is parked / not used | High (policy) | None (owner decision) | AAB manifest inspected | **Open — owner** |
+| PLAY-1 | Prod AAB 1.0.0 (2) carries the Facebook app id + client token (from `config/firebase_prod.json`) → "Continue with Facebook" visible, but privacy policy, Data safety and HANDOFF say Facebook is parked / not used | High (policy) | Owner "do all of that": the two Facebook keys moved out of `config/firebase_prod.json` into the git-ignored `config/firebase_prod.facebook-parked.json` (restore when the Meta app is live and disclosed) | 1.0.0 (3) manifest: ApplicationId `fb`, ClientToken empty (placeholders) | Fixed (1.0.0 (3)) |
 | ADS-1 | Consent form inside a 15 s timeout → EEA/UK users reading longer got no ads all session | Med | Only the info request is time-boxed; the form is awaited; concurrent runs share one | Ads widget/unit suites | Fixed |
 | ADS-2 | Test devices registered after `MobileAds.initialize`; requests allowed before init (QA phone could request a real unit untagged) | Med | Request configuration before init; `canRequestAds` requires init | Ads suites | Fixed |
-| ADS-3 | "No ad → free pass" (owner choice 2026-10-24) also triggers for ad-blocker / DNS-blocking users: unlimited free operations | Med (revenue) | None: owner rule while AdMob cannot fill. Proposal: cap passes (e.g. 3 docs + 1 AI per day) once ads fill | — | **Open — owner decision** |
+| ADS-3 | "No ad → free pass" (owner choice 2026-10-24) also triggers for ad-blocker / DNS-blocking users: unlimited free operations | Med (revenue) | Owner "do all of that": a load that fails with a network error (device blocks Google's ad servers) gets 3 document + 1 AI passes a rolling day; AdMob with nothing to serve stays unlimited; busy = no pass | `rewards_flow_test` (2 new tests) | Fixed |
 | ADS-4 | Preloaded ads never expired (Google: 1 h) → stale ad fails to show → free pass / lost impression | Med | 55 min TTL on rewarded + interstitial, reload | analyze; SDK path not unit-testable | Fixed (device check pending) |
 | ADS-5 | Interstitial opens instantly under the finger after a tab tap / Done | Med (policy) | None (needs UX decision + device check) | — | Open |
 | ADS-7 | No backoff after a failed interstitial load; late loads leaked | Low | 1 min backoff; late loads disposed | analyze | Fixed |
@@ -56,7 +56,7 @@ IDs: BILL billing · ADS ads · SEC security · PLAY Play/release · ARCH archit
 | BILL-8 | Lifetime subject to the 14-day offline grace | Low | Declined: the existing anti-tamper test requires it | — | Won't fix (by design) |
 | BILL-9 | Paywall showed Restore to guests (owner rule round 19: signed-in only) | Low | Hidden for guests | `premium_screen_test` | Fixed |
 | BILL-10 | A Play 5xx fell through to the products check → "rejected"; a failed re-link downgraded a verified row | Low | 5xx/429 = error; error never downgrades | Worker test | Fixed, deployed |
-| BILL-11 | `PLAY_PACKAGE_NAME` secret value cannot be read back (docs disagreed) | ? | Docs fixed | Needs a license-tester purchase | **Open — owner check** |
+| BILL-11 | `PLAY_PACKAGE_NAME` secret value cannot be read back (docs disagreed) | ? | Docs fixed; re-setting the secret was refused by this session's permission policy | Needs the owner's `wrangler secret put` or a license-tester purchase | **Open — owner (1 command)** |
 | BILL-12 | `completePurchase` attempted on pending purchases | Info | Skipped | `entitlement_state_test` | Fixed |
 | BILL-13 | Local Pro gates are client-side (offline app, by design); no in-app monthly → yearly/lifetime upgrade | Info | None | — | Open (product) |
 | SEC-3 | AI caps per subject only: fresh guest tokens (10/h/IP) and IPv6 /64 rotation multiplied them | Med | Extra per-network cap (120/h); IPv6 keyed by /64 everywhere | Worker tests | Fixed, deployed; `REQUIRE_AI_UNLOCK` + App Check still open |
@@ -156,13 +156,24 @@ Baseline today: 0 installs outside testers, $0 ad revenue, 0 purchases — every
 - Next closed-test build: bump `version:` in pubspec to `1.0.0+3`, production command in `docs/HANDOFF.md`, then
   `python tool/play/upload_bundle.py dist/<aab> alpha docs/play/release_notes/<notes>.json`.
 
+## Follow-up the same day (owner: "REMAINING WORK and Your decisions do all of that")
+- Worker deployed (0e50e8e6) and checked live. Branch fast-forwarded into master and pushed (`7b56e17`, then the docs).
+- Facebook out of the prod build (PLAY-1); blocked-ad free passes capped (ADS-3).
+- Version 1.0.0+3: `dist/PDF-NOVA-1.0.0-3-prod.aab` (versionCode 3, upload-key signature), uploaded with
+  `tool/play/upload_bundle.py` to internal (live) and alpha (closed test, Google review); notes in 6 languages
+  (`docs/play/release_notes/1.0.0-3.json`). Emulator smoke test of the QA build passed.
+- AdMob (hanoonlabs, checked in Chrome): account "pas encore approuvé", payment profile complete, store link waits
+  for the public app — nothing more can be done until Google approves.
+- Not possible from here: license-tester purchases (no phone connected; the emulator has no Play Store), a 12th tester
+  (needs a real person's e-mail), re-setting `PLAY_PACKAGE_NAME` (secret writes refused by the permission policy).
+
 ## K. Final status
 | Workstream | Status | Why |
 |---|---|---|
 | Architecture | PASS | Assessed; analyze clean; no migration justified; ARCH-1/2 fixed; ARCH-4/5/6/7 open (maintainability, not defects) |
 | Security | PASS | Both Highs + the refund hole fixed, Worker tests 65/65, deployed 2026-10-24 (0e50e8e6) and the token fix checked live; SEC-7/8/10/11 open (Low/Info) |
-| Core functionality | PASS (host) / NOT TESTED (device) | Full suite: only the 19 known failures; no device run this round |
+| Core functionality | PASS (host + emulator smoke) | Full suite: only the 19 known failures; QA 1.0.0 (3) on the emulator: cold start, onboarding, Home, profile sheet, no app error in logcat; no phone run |
 | Advertising | BLOCKED | Integration fixes host-tested; real ads cannot fill until AdMob approves the account and the app is public |
 | Pro billing | BLOCKED | Purchase / restore / refund logic host-tested and server re-check in place; no real license-tester purchase yet |
-| Google Play configuration | FAIL | Verified via API: listings, tracks, products OK; open: Facebook in the prod build undisclosed (PLAY-1), 11 / 12 testers (PLAY-6) |
+| Google Play configuration | BLOCKED | Verified via API: listings, products OK; 1.0.0 (3) uploaded to internal (live) and closed testing (Google review); Facebook removed from the prod build; still needs a 12th tester (PLAY-6) |
 | Release build | PASS | Signed prod AAB built and inspected (§G) |

@@ -24,7 +24,16 @@ Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB meth
    consent form no longer cut at 15 s, test devices set before ads init, expired ads replaced, start-failure page, Report
    on AI answers (Play AI policy), camera optional in the manifest, staged rollout in `tool/play/upload_bundle.py`.
    **Worker DEPLOYED 2026-10-24** (owner OK): version 0e50e8e6, cron `23 3 * * *`, `npm test` 65/65; live checks:
-   /healthz ok, a junk-signature token now gets 401 (was a skipped AI cap). **On "proceed":** (1) done; (2) owner
+   /healthz ok, a junk-signature token now gets 401 (was a skipped AI cap). **Same day, owner "do all of that":**
+   merged to master + pushed; Facebook keys moved out of the prod config (`config/firebase_prod.facebook-parked.json`,
+   git-ignored); blocked-ad free passes capped (3 docs + 1 AI / day, network error only); **1.0.0 (3) uploaded to
+   internal (live) + alpha (closed test, in Google review)**, AAB `dist/PDF-NOVA-1.0.0-3-prod.aab`; emulator smoke PASS;
+   AdMob still "pas encore approuvé". **On "proceed" now:** (a) owner runs in PowerShell, in
+   `C:\claude\app-pdf-nova\backend\worker`: `npx.cmd wrangler secret put PLAY_PACKAGE_NAME` and type
+   com.pdfnova.android at the prompt (never pipe it: PowerShell 5.1 adds a newline; secret writes are refused to Claude); (b) owner gives 1-3 more tester e-mails (12+ needed for 14 days), add them to
+   the "PDF NOVA testers" list; (c) with a license-tester phone on USB: install 1.0.0 (3) from the closed test, buy
+   each product with "Test card, always approves", check Pro, Restore, Manage subscription; (d) when AdMob approves and
+   the app is public: link the store listing. Earlier list, for reference: (1) done; (2) owner
    decision PLAY-1: the prod build shows "Continue with Facebook" (ids in `config/firebase_prod.json`) while the privacy
    policy / Data safety don't mention Meta — drop the two PDFNOVA_FACEBOOK_* keys from the prod config, or disclose;
    (3) owner decision ADS-3: cap the "no ad = free pass" once AdMob fills; (4) merge the branch to master, build 1.0.0+3,
