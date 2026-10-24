@@ -27,3 +27,16 @@ test('without a binding: 60 account calls per minute per IP, other IPs unaffecte
   // The vault budget is separate (and larger).
   assert.equal(await routeLimit(req('5.5.5.5'), {}, '/v1/vault/feed'), null);
 });
+
+test('IPv6 callers are keyed by their /64, IPv4 by address', async () => {
+  const { ipKey } = await import('../src/limits.ts');
+  assert.equal(ipKey(req('2001:db8:1:2::1')), '2001:db8:1:2::/64');
+  assert.equal(ipKey(req('2001:0DB8:0001:0002:aaaa:bbbb:cccc:dddd')), '2001:db8:1:2::/64');
+  assert.equal(ipKey(req('2001:db8::5')), '2001:db8:0:0::/64');
+  assert.equal(ipKey(req('::ffff:1.2.3.4')), '1.2.3.4');
+  assert.equal(ipKey(req('1.2.3.4')), '1.2.3.4');
+  const keys: string[] = [];
+  const deny: RateLimiter = { limit: async ({ key }) => (keys.push(key), { success: false }) };
+  await routeLimit(req('2001:db8:1:2::9'), { VAULT_LIMITER: deny }, '/v1/vault/feed');
+  assert.deepEqual(keys, ['2001:db8:1:2::/64']);
+});

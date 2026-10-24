@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { generateKeyPairSync, sign, type KeyObject } from 'node:crypto';
-import { handleRewards, resetAdmobKeyCache, admobUserId, derToP1363, ADMOB_KEYS_URL } from '../src/rewards.ts';
+import { handleRewards, resetAdmobKeyCache, admobUserId, derToP1363, purgeRewardRows, ADMOB_KEYS_URL } from '../src/rewards.ts';
 import { resetJwksCache, SECURETOKEN_JWKS_URL } from '../src/firebase_auth.ts';
 import worker from '../src/index.ts';
 
@@ -353,4 +353,44 @@ test('AI hourly caps: per user, then for the whole service; nothing is spent onc
   assert.equal(busy.status, 429);
   assert.equal(((await busy.json()) as { error: string }).error, 'ai_busy');
   raw.prepare("DELETE FROM rate_limits WHERE key LIKE 'ai:%'").run();
+});
+
+test('AI caps cannot be dodged: fresh guest tokens share one network cap, an unreadable token counts as anonymous (audit SEC-1, SEC-3)', async () => {
+  const AI = { run: async () => ({ response: '{"summary":"ok"}' }) };
+  const ai = (auth: string, ip: string, caps: Record<string, string>) =>
+    worker.fetch(new Request(`${BASE}/v1/ai/summarize`, { method: 'POST', headers: { authorization: auth, 'cf-connecting-ip': ip }, body: JSON.stringify({ chunks: ['x'] }) }), { ...env, AI, ...caps } as never);
+  raw.prepare("DELETE FROM rate_limits WHERE key LIKE 'ai:%'").run();
+  const perNet = { AI_HOURLY_PER_USER: '5', AI_HOURLY_PER_IP: '2', AI_HOURLY_GLOBAL: '100' };
+  assert.equal((await ai(`Guest ${await guest()}`, '2001:db8:7:7::1', perNet)).status, 200);
+  assert.equal((await ai(`Guest ${await guest()}`, '2001:db8:7:7::2', perNet)).status, 200);
+  assert.equal((await ai(`Guest ${await guest()}`, '2001:db8:7:7::3', perNet)).status, 429, 'a third fresh guest on the same /64');
+  assert.equal((await ai(`Guest ${await guest()}`, '2001:db8:7:8::1', perNet)).status, 200, 'another network is unaffected');
+  // A real kid and claims with a junk signature used to throw past the TokenError handling: caps skipped.
+  const [h, pl] = (await idToken('forger')).split('.');
+  const forged = `Bearer ${h}.${pl}.A`;
+  const perUser = { AI_HOURLY_PER_USER: '1', AI_HOURLY_GLOBAL: '100' };
+  assert.equal((await ai(forged, '198.51.100.7', perUser)).status, 200);
+  assert.equal((await ai(forged, '198.51.100.7', perUser)).status, 429, 'counted under its network, not uncapped');
+  raw.prepare("DELETE FROM rate_limits WHERE key LIKE 'ai:%'").run();
+});
+
+test('guest tokens expire after 30 days (audit SEC-6)', async () => {
+  const body = Buffer.from(JSON.stringify({ g: 'BBBBBBBBBBBBBBBBBBBBBB', iat: Math.floor(Date.now() / 1000) - 31 * 24 * 3600 })).toString('base64url');
+  const { createHmac } = await import('node:crypto');
+  const old = `${body}.${createHmac('sha256', SECRET).update(body).digest('base64url')}`;
+  assert.equal((await call('/v1/rewards/intent', { guest: old }, { kind: 'documents' })).status, 401);
+  const fresh = Buffer.from(JSON.stringify({ g: 'BBBBBBBBBBBBBBBBBBBBBB', iat: Math.floor(Date.now() / 1000) })).toString('base64url');
+  const ok = `${fresh}.${createHmac('sha256', SECRET).update(fresh).digest('base64url')}`;
+  assert.equal((await call('/v1/rewards/intent', { guest: ok }, { kind: 'documents' })).status, 200, 'same id, fresh token: accepted');
+});
+
+test('daily purge drops finished intents, past rate-limit windows and spent unlocks, keeps live ones', async () => {
+  const now = Date.now(), H = 3600_000;
+  raw.prepare("INSERT INTO reward_intents (nonce, subject, user_id, kind, status, created_at, expires_at) VALUES ('old-n', 's', 'u', 'ai', 'claimed', 0, ?), ('live-n', 's', 'u', 'ai', 'pending', 0, ?)").run(now - 2 * 24 * H, now + H);
+  raw.prepare(`INSERT INTO rate_limits (key, "window", count) VALUES ('old-k', ?, 1), ('live-k', ?, 1)`).run(Math.floor(now / H) - 30, Math.floor(now / H));
+  raw.prepare("INSERT INTO ai_unlocks (id, subject, uses_left, expires_at) VALUES ('old-u', 's', 0, ?), ('live-u', 's', 1, ?)").run(now - 2 * 24 * H, now + H);
+  await purgeRewardRows(VAULT_DB, now);
+  assert.deepEqual(raw.prepare("SELECT nonce FROM reward_intents WHERE nonce IN ('old-n', 'live-n')").all().map((r: any) => r.nonce), ['live-n']);
+  assert.deepEqual(raw.prepare("SELECT key FROM rate_limits WHERE key IN ('old-k', 'live-k')").all().map((r: any) => r.key), ['live-k']);
+  assert.deepEqual(raw.prepare("SELECT id FROM ai_unlocks WHERE id IN ('old-u', 'live-u')").all().map((r: any) => r.id), ['live-u']);
 });

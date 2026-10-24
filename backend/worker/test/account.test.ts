@@ -35,6 +35,7 @@ function d1() {
   const db = new DatabaseSync(':memory:');
   db.exec(readFileSync(new URL('../vault_schema.sql', import.meta.url), 'utf8')); // same D1 database
   db.exec(readFileSync(new URL('../account_schema.sql', import.meta.url), 'utf8'));
+  db.exec(readFileSync(new URL('../rewards_schema.sql', import.meta.url), 'utf8'));
   const prep = (sql: string) => ({
     bind: (...args: unknown[]) => ({
       first: async () => db.prepare(sql).get(...(args as never[])) ?? null,
@@ -93,12 +94,24 @@ test('prefs round trip, validation and size limit', async () => {
   assert.deepEqual((await call('GET', '/v1/account/prefs', 'dave')).body.prefs, {}); // other users see nothing
 });
 
-test('DELETE me erases the rows', async () => {
+test('DELETE me erases the rows, rewarded-ad rows included (audit SEC-5)', async () => {
   await call('PUT', '/v1/account/prefs', 'erin', { prefs: { a: 1 } });
-  await call('POST', '/v1/account/entitlement', 'erin', { productId: 'p', purchaseToken: 'tok-erin' });
+  await call('POST', '/v1/account/entitlement', 'erin', { productId: 'pdf_nova_pro_yearly', purchaseToken: 'tok-erin' });
+  const db = env.VAULT_DB;
+  await db.prepare("INSERT INTO reward_intents (nonce, subject, user_id, kind, status, created_at, expires_at) VALUES ('n-erin', 'u:erin', 'x', 'ai', 'claimed', 1, 2)").bind().run();
+  await db.prepare("INSERT INTO ai_unlocks (id, subject, uses_left, expires_at) VALUES ('ul-erin', 'u:erin', 1, 9)").bind().run();
+  await db.prepare("INSERT INTO rate_limits (key, \"window\", count) VALUES ('ai:u:erin', 1, 1)").bind().run();
   assert.equal((await call('DELETE', '/v1/account/me', 'erin')).status, 200);
   assert.deepEqual((await call('GET', '/v1/account/prefs', 'erin')).body.prefs, {});
   assert.equal((await call('GET', '/v1/account/me', 'erin')).body.entitlement.status, 'none');
+  for (const [table, col] of [['reward_intents', 'subject'], ['ai_unlocks', 'subject']]) {
+    assert.equal(((await db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ${col} = 'u:erin'`).bind().first()) as { n: number }).n, 0, table);
+  }
+  assert.equal(((await db.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE key = 'ai:u:erin'").bind().first()) as { n: number }).n, 0);
+});
+
+test('only the Pro products can be linked', async () => {
+  assert.equal((await call('POST', '/v1/account/entitlement', 'alice', { productId: 'coins_100', purchaseToken: 'tok-x' })).status, 400);
 });
 
 test('DELETE me needs a recent sign-in (re-authentication): an hour-old session is refused, nothing erased', async () => {

@@ -157,7 +157,7 @@ cd backend/worker
 npx wrangler d1 execute pdfnova-vault --remote --file account_schema.sql   # creates account_entitlements / account_prefs
 # FIREBASE_PROJECT_ID is not secret: add  "FIREBASE_PROJECT_ID": "pdf-nova"  to "vars" in wrangler.jsonc
 npx wrangler secret put PLAY_SERVICE_ACCOUNT_JSON                 # whole JSON key, see below
-npx wrangler secret put PLAY_PACKAGE_NAME                         # com.pdfnova.app
+npx wrangler secret put PLAY_PACKAGE_NAME                         # com.pdfnova.android (the Play app id since 2026-10-23)
 npx wrangler deploy
 ```
 

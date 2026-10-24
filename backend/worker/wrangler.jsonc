@@ -6,6 +6,8 @@
   "compatibility_date": "2026-09-01",
   "ai": { "binding": "AI" },
   "observability": { "enabled": true },
+  // Daily clean-up of abandoned vault uploads and finished reward / rate-limit rows (src/index.ts scheduled).
+  "triggers": { "crons": ["23 3 * * *"] },
   // Per-IP limits of /v1/account and /v1/vault (src/limits.ts; same numbers as its fallback). Generous: carrier NAT.
   "ratelimits": [
     { "name": "ACCOUNT_LIMITER", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } },

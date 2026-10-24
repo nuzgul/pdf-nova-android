@@ -78,6 +78,8 @@ rejects('a forged signature', () => sign(claims(), { key: other.privateKey }), /
 rejects('an unknown kid', () => sign(claims(), { kid: 'nope' }), /kid/);
 rejects('alg none (emulator style unsigned token)', async () => `${enc({ alg: 'none', kid: 'k1' })}.${enc(claims())}.`, /alg/);
 rejects('garbage', async () => 'not.a.jwt', /malformed/);
+// A TokenError, not a DOMException: anything else escaped claimsOf and turned the AI caps off (audit SEC-1).
+rejects('a signature that is not base64', async () => (await sign(claims())).replace(/[^.]+$/, 'A'), /malformed/);
 
 test('tampered payload fails the signature', async () => {
   const t = await sign(claims());

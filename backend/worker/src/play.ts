@@ -52,6 +52,8 @@ export async function verifyPlayPurchase(saJson: string, pkg: string, productId:
   try {
     const auth = { authorization: `Bearer ${await accessToken(saJson)}` };
     const sub = await fetch(`${API}/${encodeURIComponent(pkg)}/purchases/subscriptionsv2/tokens/${encodeURIComponent(purchaseToken)}`, { headers: auth });
+    // Google failing is not "not owned": a 5xx / 429 must not fall through to the products check and read as rejected.
+    if (sub.status >= 500 || sub.status === 429) return { status: 'error', expiresAt: null };
     if (sub.ok) {
       const s = (await sub.json()) as { subscriptionState?: string; lineItems?: { productId?: string; expiryTime?: string }[] };
       // The token must be for the claimed product: a token of another subscription in the same app proves nothing.

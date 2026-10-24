@@ -10,6 +10,7 @@
 // Idempotency is in D1 (primary keys + conditional UPDATEs). Logs: transaction id prefix only.
 
 import { claimsOf, type AccountEnv } from './account.ts';
+import { ipKey } from './limits.ts';
 
 export interface RewardsEnv extends AccountEnv {
   /** HMAC key for guest tokens and the opaque AdMob user ids (wrangler secret). */
@@ -22,6 +23,8 @@ export interface RewardsEnv extends AccountEnv {
   REQUIRE_AI_UNLOCK?: string;
   /** /v1/ai requests per hour per account / guest (else per hashed IP); default 30. */
   AI_HOURLY_PER_USER?: string;
+  /** /v1/ai requests per hour per network (IPv4 address / IPv6 /64), whatever the token; default 120 (carrier NAT). */
+  AI_HOURLY_PER_IP?: string;
   /** /v1/ai requests per hour for the whole service (the bill's ceiling); default 3000. */
   AI_HOURLY_GLOBAL?: string;
 }
@@ -34,6 +37,8 @@ const HOUR = 60 * MIN;
 const INTENT_TTL = 30 * MIN;
 const AI_WINDOW = HOUR;
 const AI_UNLOCK_TTL = HOUR;
+/** Guest tokens older than this are refused (the app fetches a new one on 401). */
+const GUEST_TTL_S = 30 * 24 * 3600;
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const enc = new TextEncoder();
@@ -57,7 +62,8 @@ async function guestOf(token: string, secret: string): Promise<string | null> {
   if (!body || !sig || extra !== undefined) return null;
   try {
     if (!(await crypto.subtle.verify('HMAC', await hmacKey(secret), fromB64(sig), enc.encode(body)))) return null;
-    const { g } = JSON.parse(new TextDecoder().decode(fromB64(body))) as { g?: unknown };
+    const { g, iat } = JSON.parse(new TextDecoder().decode(fromB64(body))) as { g?: unknown; iat?: unknown };
+    if (typeof iat !== 'number' || Date.now() / 1000 - iat > GUEST_TTL_S) return null;
     return typeof g === 'string' && /^[A-Za-z0-9_-]{22}$/.test(g) ? g : null;
   } catch {
     return null;
@@ -165,8 +171,9 @@ async function verifiedQuery(rawUrl: string): Promise<URLSearchParams | null> {
   const q = rawUrl.slice(rawUrl.indexOf('?') + 1).split('#')[0];
   const at = q.indexOf('&signature=');
   if (!rawUrl.includes('?') || at < 0) return null;
-  const params = new URLSearchParams(q);
-  const keyId = params.get('key_id');
+  // Only the signed part is data; after the signature AdMob appends key_id and nothing else is read.
+  const params = new URLSearchParams(q.slice(0, at));
+  const keyId = new URLSearchParams(q.slice(at + 1)).get('key_id');
   const sigRaw = /&signature=([^&]*)/.exec(q)![1];
   if (!keyId || !sigRaw) return null;
   try {
@@ -306,23 +313,45 @@ export async function consumeAiUnlock(req: Request, env: RewardsEnv): Promise<st
 }
 
 /** Hourly AI caps in D1, shared by every isolate (launch roadmap: cost and abuse control at scale): per subject
- *  (account / guest token, else the HMAC of the IP) and one budget for the whole service. 'user' / 'global' when over.
- *  Fails open on a database error (logged): an outage of the counters must not take AI down, and Groq / Workers AI
- *  keep their own account limits. */
+ *  (account / guest token, else the HMAC of the network), per network whatever the token (new guest tokens must not
+ *  multiply the budget) and one budget for the whole service. 'user' / 'global' when over. A token that cannot be read
+ *  counts as anonymous, never as uncapped. Fails open only on a database error (logged): an outage of the counters
+ *  must not take AI down, and Groq / Workers AI keep their own account limits. */
 // ponytail: 'ai:*' is one hot row; move the global budget to a Durable Object if AI traffic outgrows a D1 row.
 export async function aiBudget(req: Request, env: RewardsEnv): Promise<'ok' | 'user' | 'global'> {
   const db = env.VAULT_DB, secret = env.GUEST_TOKEN_SECRET;
   if (!db || !secret) return 'ok';
+  const net = `ip:${await hmac(secret, `ip:${ipKey(req)}`)}`;
+  let who = net;
+  if (req.headers.has('authorization')) {
+    try {
+      const s = await subjectOf(req, env, secret);
+      if (typeof s === 'string') who = s;
+    } catch {
+      // unreadable token (or JWKS unreachable): anonymous
+    }
+  }
   try {
-    let who: string | Response = req.headers.has('authorization') ? await subjectOf(req, env, secret) : '';
-    if (typeof who !== 'string' || !who) who = `ip:${await hmac(secret, `ip:${req.headers.get('cf-connecting-ip') ?? '?'}`)}`;
     if (!(await allow(db, `ai:${who}`, Number(env.AI_HOURLY_PER_USER || 30)))) return 'user';
+    if (who !== net && !(await allow(db, `ai:${net}`, Number(env.AI_HOURLY_PER_IP || 120)))) return 'user';
     if (!(await allow(db, 'ai:*', Number(env.AI_HOURLY_GLOBAL || 3000)))) return 'global';
     return 'ok';
   } catch (e) {
     console.log(`[pdf-nova] ai budget check failed: ${(e as Error).name}`);
     return 'ok';
   }
+}
+
+/** Daily (scheduled): rows nobody reads any more — finished or expired intents, past rate-limit windows, spent AI
+ *  unlocks and progress. ad_reward_transactions stay (the record of every verified reward). */
+export async function purgeRewardRows(db: D1Database, now = Date.now()): Promise<void> {
+  const day = 24 * HOUR;
+  await db.batch([
+    db.prepare('DELETE FROM reward_intents WHERE expires_at < ?').bind(now - day),
+    db.prepare('DELETE FROM rate_limits WHERE "window" < ?').bind(Math.floor(now / HOUR) - 24),
+    db.prepare('DELETE FROM ai_unlocks WHERE expires_at < ?').bind(now - day),
+    db.prepare('DELETE FROM ai_progress WHERE window_start < ?').bind(now - day),
+  ]);
 }
 
 /** Gives the use back when the AI request failed upstream. */
@@ -343,7 +372,7 @@ export async function handleRewards(req: Request, env: RewardsEnv, url: URL): Pr
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
 
   if (path === '/v1/rewards/guest') {
-    if (!(await allow(db, `guest:${await hmac(secret, `ip:${req.headers.get('cf-connecting-ip') ?? '?'}`)}`, 10))) return json({ error: 'rate_limited' }, 429);
+    if (!(await allow(db, `guest:${await hmac(secret, `ip:${ipKey(req)}`)}`, 10))) return json({ error: 'rate_limited' }, 429);
     const body = b64url(enc.encode(JSON.stringify({ g: randomId(), iat: Math.floor(Date.now() / 1000) })));
     return json({ guestToken: `${body}.${await hmac(secret, body)}` });
   }

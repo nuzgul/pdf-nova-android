@@ -68,9 +68,16 @@ async function keyFor(kid: string, nowS: number, fetcher: JwksFetcher): Promise<
   throw new TokenError('unknown kid');
 }
 
+/** Throws [TokenError] on bad base64: any other error would escape the callers' TokenError handling (and skip the
+ *  AI caps, which treat an unexpected error as an outage). */
 function b64urlBytes(s: string): Uint8Array {
   const b64 = s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4);
-  const bin = atob(b64);
+  let bin: string;
+  try {
+    bin = atob(b64);
+  } catch {
+    throw new TokenError('malformed token');
+  }
   const out = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
   return out;

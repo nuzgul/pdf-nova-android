@@ -12,10 +12,10 @@
 // stores only ciphertext encrypted on the user's devices, in D1 (binding VAULT_DB). Account routes (src/account.ts,
 // docs/ACCOUNTS.md) verify Firebase ID tokens and keep only the Play entitlement + small prefs per uid in the same D1.
 import contract from "../../prompts.json" with { type: "json" };
-import { vault, type VaultEnv } from "./vault.ts";
+import { vault, purgeStaleChunks, type VaultEnv } from "./vault.ts";
 import { handleAccount, proOf, type AccountEnv } from "./account.ts";
-import { handleRewards, aiUnlockRequired, aiBudget, consumeAiUnlock, refundAiUnlock, type RewardsEnv } from "./rewards.ts";
-import { allow, routeLimit, type LimitsEnv } from "./limits.ts";
+import { handleRewards, aiUnlockRequired, aiBudget, consumeAiUnlock, refundAiUnlock, purgeRewardRows, type RewardsEnv } from "./rewards.ts";
+import { allow, ipKey, routeLimit, type LimitsEnv } from "./limits.ts";
 
 interface Env extends VaultEnv, AccountEnv, RewardsEnv, LimitsEnv {
   AI: { run(model: string, input: unknown): Promise<unknown> };
@@ -269,6 +269,12 @@ async function convert(req: Request, env: Env, url: URL): Promise<Response> {
 }
 
 export default {
+  /** Daily housekeeping (wrangler.jsonc "triggers"): D1 holds every table, nothing else ever deletes these rows. */
+  async scheduled(_event: unknown, env: Env): Promise<void> {
+    if (!env.VAULT_DB) return;
+    await purgeStaleChunks(env.VAULT_DB);
+    await purgeRewardRows(env.VAULT_DB);
+  },
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     const started = Date.now();
@@ -293,7 +299,7 @@ export default {
       if (rr) return (status = rr.status), rr;
       if (req.method !== "POST") return (status = 405), json(405, { error: "method not allowed" });
       if (env.PDFNOVA_APP_TOKEN && req.headers.get("x-pdfnova-app-token") !== env.PDFNOVA_APP_TOKEN) return (status = 401), json(401, { error: "unauthorized" });
-      if (!allow(req.headers.get("cf-connecting-ip") ?? "?")) return (status = 429), json(429, { error: "rate limited" });
+      if (!allow(ipKey(req))) return (status = 429), json(429, { error: "rate limited" });
       if (url.pathname === "/v1/convert") {
         const res = await convert(req, env, url);
         status = res.status;

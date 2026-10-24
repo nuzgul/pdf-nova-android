@@ -17,6 +17,18 @@ const VAULT_PER_MINUTE = 600; // a sync uploads / downloads one request per encr
 
 const hits = new Map<string, number[]>();
 
+/** The caller as a rate-limit key: an IPv4 address as is, an IPv6 address by its /64 (one subscriber gets a whole
+ *  /64, so per-address keys would give unlimited buckets). */
+export function ipKey(req: Request): string {
+  const ip = req.headers.get("cf-connecting-ip") ?? "?";
+  if (!ip.includes(":") || ip.includes(".")) return ip.slice(ip.lastIndexOf(":") + 1); // IPv4 (also ::ffff:a.b.c.d)
+  const [head, tail] = ip.toLowerCase().split("::");
+  const h = head ? head.split(":") : [];
+  const t = tail ? tail.split(":") : [];
+  const full = tail === undefined ? h : [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill("0"), ...t];
+  return `${full.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, "")).join(":")}::/64`;
+}
+
 /** Sliding one-minute window per key, in this isolate only. */
 export function allow(key: string, perMinute = 20): boolean {
   const now = Date.now();
@@ -31,7 +43,7 @@ export function allow(key: string, perMinute = 20): boolean {
 export async function routeLimit(req: Request, env: LimitsEnv, path: string): Promise<Response | null> {
   const group = path.startsWith("/v1/vault") ? "vault" : path.startsWith("/v1/account") ? "account" : null;
   if (!group) return null;
-  const ip = req.headers.get("cf-connecting-ip") ?? "?";
+  const ip = ipKey(req);
   const limiter = group === "vault" ? env.VAULT_LIMITER : env.ACCOUNT_LIMITER;
   const ok = limiter
     ? (await limiter.limit({ key: ip })).success

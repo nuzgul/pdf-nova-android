@@ -2,7 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { verifyPlayPurchase } from '../src/play.ts';
-import { proOf } from '../src/account.ts';
+import { proOf, freshEntitlement } from '../src/account.ts';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 
 const kp = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
 const pkcs8 = Buffer.from(await crypto.subtle.exportKey('pkcs8', kp.privateKey)).toString('base64');
@@ -68,4 +70,43 @@ test('Pro-only AI: Play purchase headers are checked with Google (cached), never
   assert.equal(await proOf(req('some_other_product', 'good'), env), false, 'not a Pro product');
   assert.equal(await proOf(new Request('https://w/v1/ai/study', { method: 'POST' }), env), false, 'no proof');
   assert.equal(await proOf(req('pdf_nova_pro_monthly', 'good2'), {}), false, 'no Play credentials: nothing verified');
+});
+
+test('Google failing on subscriptionsv2 is an error, never "not owned" (audit BILL-10)', async () => {
+  play = (u) => new Response('', { status: u.includes('subscriptionsv2') ? 503 : 404 });
+  assert.equal((await verifyPlayPurchase(SA, 'com.pdfnova.android', 'pdf_nova_pro_yearly', 'tok')).status, 'error');
+});
+
+test('a linked purchase is asked to Play again once a day / after its period: refunds end Pro, renewals extend it (audit BILL-1)', async () => {
+  const raw = new DatabaseSync(':memory:');
+  raw.exec(readFileSync(new URL('../account_schema.sql', import.meta.url), 'utf8'));
+  const db = {
+    prepare: (sql: string) => ({
+      bind: (...a: unknown[]) => ({ first: async () => raw.prepare(sql).get(...(a as never[])) ?? null, run: async () => raw.prepare(sql).run(...(a as never[])) }),
+    }),
+  } as unknown as D1Database;
+  const env = { PLAY_SERVICE_ACCOUNT_JSON: SA, PLAY_PACKAGE_NAME: 'com.pdfnova.android' };
+  const now = Date.now();
+  const put = (uid: string, product: string, expiresAt: number | null, checkedAt: number) =>
+    raw.prepare("INSERT INTO account_entitlements (uid, product_id, purchase_token, status, expires_at, checked_at) VALUES (?, ?, ?, 'verified', ?, ?)").run(uid, product, `t-${uid}`, expiresAt, checkedAt);
+  let calls = 0;
+  put('fresh', 'pdf_nova_pro_lifetime', null, now - 3600e3);
+  play = () => (calls++, new Response('', { status: 500 }));
+  assert.equal((await freshEntitlement(db, env, 'fresh', now))!.status, 'verified');
+  assert.equal(calls, 0, 'checked an hour ago: Play is not asked');
+
+  put('refunded', 'pdf_nova_pro_lifetime', null, now - 2 * 86400e3);
+  play = (u) => (u.includes('/purchases/products/') ? new Response(JSON.stringify({ purchaseState: 1 })) : new Response('', { status: 404 }));
+  assert.equal((await freshEntitlement(db, env, 'refunded', now))!.status, 'rejected');
+  assert.equal((raw.prepare("SELECT status FROM account_entitlements WHERE uid = 'refunded'").get() as { status: string }).status, 'rejected', 'stored');
+
+  put('outage', 'pdf_nova_pro_lifetime', null, now - 2 * 86400e3);
+  play = () => new Response('', { status: 503 });
+  assert.equal((await freshEntitlement(db, env, 'outage', now))!.status, 'verified', 'Play down: the row is kept');
+
+  put('renewed', 'pdf_nova_pro_monthly', now - 1000, now - 3600e3);
+  play = (u) => (u.includes('subscriptionsv2') ? new Response(JSON.stringify({ subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE', lineItems: [{ productId: 'pdf_nova_pro_monthly', expiryTime: future }] })) : new Response('', { status: 404 }));
+  const r = (await freshEntitlement(db, env, 'renewed', now))!;
+  assert.equal(r.status, 'verified');
+  assert.equal(r.expires_at, Date.parse(future), 'period ended: asked again, renewal extends it');
 });

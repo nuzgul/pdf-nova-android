@@ -9,6 +9,7 @@
 
 import { verifyFirebaseIdToken, emulatorAllowed, TokenError, type FirebaseClaims } from './firebase_auth.ts';
 import { verifyPlayPurchase, type PlayCheck } from './play.ts';
+import { admobUserId } from './rewards.ts';
 
 export interface AccountEnv {
   VAULT_DB?: D1Database;
@@ -20,6 +21,8 @@ export interface AccountEnv {
   PLAY_PACKAGE_NAME?: string;
   /** Local development only (`wrangler dev --var FIREBASE_AUTH_EMULATOR_HOST:127.0.0.1:9099`): see emulatorAllowed. */
   FIREBASE_AUTH_EMULATOR_HOST?: string;
+  /** Rewards HMAC key (rewards.ts): account deletion also erases the uid's rewarded-ad rows. */
+  GUEST_TOKEN_SECRET?: string;
 }
 
 const MAX_PREFS = 16 * 1024;
@@ -43,6 +46,7 @@ export async function claimsOf(req: Request, env: AccountEnv): Promise<FirebaseC
 
 interface EntRow {
   product_id: string;
+  purchase_token: string;
   status: string;
   expires_at: number | null;
   checked_at: number;
@@ -57,6 +61,25 @@ function entitlementOf(row: EntRow | null, nowMs: number) {
 
 /** The app's Pro products (lib/core/config/app_config.dart). */
 const PRO_PRODUCTS = new Set(['pdf_nova_pro_monthly', 'pdf_nova_pro_yearly', 'pdf_nova_pro_lifetime']);
+/** A linked purchase is asked to Google Play again when its last answer is this old. */
+const RECHECK_MS = 24 * 3600_000;
+
+/** The account's entitlement row, asked to Google Play again when Play's last answer is a day old or the paid period
+ *  has ended: renewals extend it, refunds / revocations / lapses end it (link time alone is not proof forever; a
+ *  refunded Lifetime used to stay Pro). A failed check (Play unreachable) keeps the row as it was. */
+// ponytail: polled re-check on read; Real-time developer notifications (Pub/Sub) + Voided Purchases API if refunds must end Pro within the day.
+export async function freshEntitlement(db: D1Database, env: AccountEnv, uid: string, now = Date.now()): Promise<EntRow | null> {
+  const row = await db.prepare('SELECT product_id, purchase_token, status, expires_at, checked_at FROM account_entitlements WHERE uid = ?').bind(uid).first<EntRow>();
+  if (!row || row.status === 'rejected' || !env.PLAY_SERVICE_ACCOUNT_JSON || !env.PLAY_PACKAGE_NAME) return row;
+  if (now - row.checked_at < RECHECK_MS && (row.expires_at == null || row.expires_at > now)) return row;
+  const check = await verifyPlayPurchase(env.PLAY_SERVICE_ACCOUNT_JSON, env.PLAY_PACKAGE_NAME, row.product_id, row.purchase_token);
+  if (check.status === 'error') return row;
+  await db
+    .prepare('UPDATE account_entitlements SET status = ?1, expires_at = ?2, checked_at = ?3 WHERE uid = ?4 AND purchase_token = ?5')
+    .bind(check.status, check.expiresAt, now, uid, row.purchase_token)
+    .run();
+  return { ...row, status: check.status, expires_at: check.expiresAt, checked_at: now };
+}
 // ponytail: per-isolate cache of Play's answer (10 min), so a study session asks Google once, not per request.
 const playAnswers = new Map<string, { pro: boolean; until: number }>();
 
@@ -83,8 +106,7 @@ export async function proOf(req: Request, env: AccountEnv): Promise<boolean> {
   if (!req.headers.has('authorization') || !env.VAULT_DB) return false;
   const c = await claimsOf(req, env);
   if (c instanceof Response) return false;
-  const row = await env.VAULT_DB.prepare('SELECT product_id, status, expires_at, checked_at FROM account_entitlements WHERE uid = ?').bind(c.uid).first<EntRow>();
-  return entitlementOf(row, now).pro;
+  return entitlementOf(await freshEntitlement(env.VAULT_DB, env, c.uid, now), now).pro;
 }
 
 export async function handleAccount(req: Request, env: AccountEnv, path: string): Promise<Response | null> {
@@ -96,7 +118,7 @@ export async function handleAccount(req: Request, env: AccountEnv, path: string)
   const now = Date.now();
 
   if (path === '/v1/account/me' && req.method === 'GET') {
-    const row = await db.prepare('SELECT product_id, status, expires_at, checked_at FROM account_entitlements WHERE uid = ?').bind(c.uid).first<EntRow>();
+    const row = await freshEntitlement(db, env, c.uid, now);
     return json({ uid: c.uid, email: c.email ?? null, emailVerified: c.emailVerified, name: c.name ?? null, provider: c.signInProvider ?? null, entitlement: entitlementOf(row, now) });
   }
 
@@ -104,9 +126,17 @@ export async function handleAccount(req: Request, env: AccountEnv, path: string)
     // Destructive: only right after the user proved it is them (the app re-authenticates first; auth_time is the
     // time of that sign-in, a token refresh does not change it).
     if (Math.floor(now / 1000) - c.authTime > RECENT_LOGIN_S) return json({ error: 'recent_login_required' }, 403);
-    // Everything the server keeps for this uid: entitlement, prefs and the Vault Sync vaults it owns (ciphertext).
+    // Everything the server keeps for this uid: entitlement, prefs, the Vault Sync vaults it owns (ciphertext) and its
+    // rewarded-ad rows (subject u:<uid>; AdMob saw only the HMAC user id).
     const owned = '(SELECT id FROM vaults WHERE owner_uid = ?)';
+    const subject = `u:${c.uid}`;
+    const admobId = env.GUEST_TOKEN_SECRET ? await admobUserId(env.GUEST_TOKEN_SECRET, subject) : null;
     await db.batch([
+      db.prepare('DELETE FROM reward_intents WHERE subject = ?').bind(subject),
+      db.prepare('DELETE FROM ai_progress WHERE subject = ?').bind(subject),
+      db.prepare('DELETE FROM ai_unlocks WHERE subject = ?').bind(subject),
+      db.prepare('DELETE FROM rate_limits WHERE key IN (?1, ?2)').bind(`ai:${subject}`, `intent:${subject}`),
+      ...(admobId ? [db.prepare('DELETE FROM ad_reward_transactions WHERE user_id = ?').bind(admobId)] : []),
       db.prepare('DELETE FROM account_entitlements WHERE uid = ?').bind(c.uid),
       db.prepare('DELETE FROM account_prefs WHERE uid = ?').bind(c.uid),
       db.prepare(`DELETE FROM chunks WHERE vault_id IN ${owned}`).bind(c.uid),
@@ -121,7 +151,7 @@ export async function handleAccount(req: Request, env: AccountEnv, path: string)
     const body = (await req.json().catch(() => null)) as { productId?: unknown; purchaseToken?: unknown } | null;
     const productId = body?.productId;
     const token = body?.purchaseToken;
-    if (typeof productId !== 'string' || typeof token !== 'string' || !productId || !token || productId.length > 200 || token.length > 4096) return json({ error: 'bad_request' }, 400);
+    if (typeof productId !== 'string' || typeof token !== 'string' || !PRO_PRODUCTS.has(productId) || !token || token.length > 4096) return json({ error: 'bad_request' }, 400);
     // A purchase token belongs to one account: re-linking it elsewhere is refused.
     const owner = await db.prepare('SELECT uid FROM account_entitlements WHERE purchase_token = ?').bind(token).first<{ uid: string }>();
     if (owner && owner.uid !== c.uid) return json({ error: 'purchase_linked_to_another_account' }, 409);
@@ -130,14 +160,18 @@ export async function handleAccount(req: Request, env: AccountEnv, path: string)
     if (env.PLAY_SERVICE_ACCOUNT_JSON && env.PLAY_PACKAGE_NAME) {
       check = await verifyPlayPurchase(env.PLAY_SERVICE_ACCOUNT_JSON, env.PLAY_PACKAGE_NAME, productId, token);
     }
-    await db
-      .prepare(
-        `INSERT INTO account_entitlements (uid, product_id, purchase_token, status, expires_at, checked_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
-         ON CONFLICT(uid) DO UPDATE SET product_id = ?2, purchase_token = ?3, status = ?4, expires_at = ?5, checked_at = ?6`,
-      )
-      .bind(c.uid, productId, token, check.status, check.expiresAt, now)
-      .run();
-    const row = await db.prepare('SELECT product_id, status, expires_at, checked_at FROM account_entitlements WHERE uid = ?').bind(c.uid).first<EntRow>();
+    // Play unreachable: a confirmed entitlement is not downgraded by a failed check (it is re-asked later).
+    const current = check.status === 'error' ? await db.prepare('SELECT status FROM account_entitlements WHERE uid = ?').bind(c.uid).first<{ status: string }>() : null;
+    if (current?.status !== 'verified') {
+      await db
+        .prepare(
+          `INSERT INTO account_entitlements (uid, product_id, purchase_token, status, expires_at, checked_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+           ON CONFLICT(uid) DO UPDATE SET product_id = ?2, purchase_token = ?3, status = ?4, expires_at = ?5, checked_at = ?6`,
+        )
+        .bind(c.uid, productId, token, check.status, check.expiresAt, now)
+        .run();
+    }
+    const row = await db.prepare('SELECT product_id, purchase_token, status, expires_at, checked_at FROM account_entitlements WHERE uid = ?').bind(c.uid).first<EntRow>();
     return json({ entitlement: entitlementOf(row, now) });
   }
 

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { vault } from '../src/vault.ts';
+import { vault, purgeStaleChunks } from '../src/vault.ts';
 import { handleAccount } from '../src/account.ts';
 import { resetJwksCache, SECURETOKEN_JWKS_URL } from '../src/firebase_auth.ts';
 
@@ -39,6 +39,7 @@ function d1() {
   const db = new DatabaseSync(':memory:');
   db.exec(readFileSync(new URL('../vault_schema.sql', import.meta.url), 'utf8'));
   db.exec(readFileSync(new URL('../account_schema.sql', import.meta.url), 'utf8'));
+  db.exec(readFileSync(new URL('../rewards_schema.sql', import.meta.url), 'utf8')); // same D1: account deletion erases reward rows too
   const prep = (sql: string) => ({
     bind: (...args: unknown[]) => ({
       first: async () => db.prepare(sql).get(...(args as never[])) ?? null,
@@ -153,4 +154,30 @@ test('Auth emulator tokens: only with FIREBASE_AUTH_EMULATOR_HOST AND a local ad
   assert.equal((await call('POST', '/v1/vault/create', { token: t, body: body(), env: emuEnv })).status, 401, 'public hostname');
   const forged = `${enc({ alg: 'none' })}.${enc({ ...claims('x'), aud: 'other-project' })}.`;
   assert.equal((await call('POST', '/v1/vault/create', { token: forged, body: body(), base: 'http://127.0.0.1:8787', env: emuEnv })).status, 401, 'claims still checked');
+});
+
+test('staged uploads count against the vault quota; the database size limit stops uploads; stale uploads are purged (audit SEC-2)', async () => {
+  const id = vaultId();
+  const dev = (await call('POST', '/v1/vault/create', { uid: 'quota', body: { vault_id: id, auth: authKey(6) } })).body.token;
+  const small = { ...env, VAULT_MAX_BYTES: '10000' };
+  const put = (upload: string, e: Record<string, unknown> = small) => call('PUT', `/v1/vault/items/item0009/uploads/${upload}/chunks/0`, { uid: 'quota', device: dev, bytes: rnd(4000), env: e });
+  assert.equal((await put('upload0a1')).status, 204);
+  assert.equal((await put('upload0b2')).status, 204);
+  const full = await put('upload0c3');
+  assert.equal(full.status, 413, 'never-committed uploads used to be free: 3 × 4000 > 10000');
+  assert.equal(full.body.error, 'vault full');
+  // The whole D1 near its limit (D1 reports size_after on every query): no new chunk, whatever the vault quota.
+  const near = { ...env, VAULT_DB_MAX_BYTES: '1000000', VAULT_DB: { ...store.d1, prepare: (sql: string) => {
+    const st = store.d1.prepare(sql);
+    return { bind: (...a: unknown[]) => { const b = st.bind(...a); return { ...b, all: async () => ({ ...(await b.all()), meta: { size_after: 999_000 } }) }; } };
+  } } };
+  const refused = await put('upload0d4', near);
+  assert.equal(refused.status, 413);
+  assert.equal(refused.body.error, 'storage full');
+  // A day later the never-committed chunks are gone; committed content stays.
+  assert.equal((await call('PUT', '/v1/vault/items/item0010/uploads/upload0e5/chunks/0', { uid: 'quota', device: dev, bytes: rnd(100) })).status, 204);
+  assert.equal((await call('POST', '/v1/vault/items/item0010/commit', { uid: 'quota', device: dev, body: { base_version: 0, meta: 'm', upload_id: 'upload0e5', chunks: 1 } })).status, 200);
+  await purgeStaleChunks(store.d1, Date.now() + 25 * 3600_000);
+  const left = store.raw.prepare('SELECT upload_id FROM chunks WHERE vault_id = ? ORDER BY upload_id').all(id).map((r: any) => r.upload_id);
+  assert.deepEqual(left, ['upload0e5']);
 });
