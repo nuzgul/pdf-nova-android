@@ -80,6 +80,7 @@ class AdMobProvider implements AdProvider {
   bool _busy = false;
   final _rewarded = <RewardKind, Future<RewardedAd?>>{}; // loaded or loading, one per kind
   final _rewardedAt = <RewardKind, DateTime>{};
+  final _rewardedError = <RewardKind, int>{}; // last load error code (2 = network: Google's ad servers unreachable)
   InterstitialAd? _cachedInterstitial;
   DateTime? _interstitialAt, _interstitialRetryAt;
   bool _loadingInterstitial = false;
@@ -112,6 +113,7 @@ class AdMobProvider implements AdProvider {
         onAdFailedToLoad: (e) {
           adsLog('rewarded (${kind.name}) failed to load (code ${e.code})');
           Analytics.log(AnalyticsEvent.adFailed);
+          _rewardedError[kind] = e.code;
           c.complete(null);
         },
       ),
@@ -204,7 +206,9 @@ class AdMobProvider implements AdProvider {
       final ad = await _rewardedFor(kind);
       _rewarded.remove(kind); // one show per loaded ad
       _rewardedAt.remove(kind);
-      if (ad == null) return const RewardUnavailable('no_fill');
+      // Network error = the device cannot reach Google's ad servers (typically a DNS / hosts ad blocker; truly offline
+      // never gets here, the reward intent needs the server first). Anything else: AdMob had nothing to serve.
+      if (ad == null) return RewardUnavailable(_rewardedError.remove(kind) == 2 ? 'network' : 'no_fill');
       if (ssv != null) await ad.setServerSideOptions(ServerSideVerificationOptions(userId: ssv.userId, customData: ssv.customData));
 
       final done = Completer<RewardOutcome>();

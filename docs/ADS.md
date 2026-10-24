@@ -64,7 +64,9 @@ already loaded; if none is ready, nothing is shown, the ad stays due, and a new 
   - verified → "3 document operations unlocked", then Continue runs the export;
   - closed early → nothing granted, retry offered;
   - no ad to show (no fill, load / show error, no consent, no unit) → **free pass** (owner, 2026-10-24): granted as if
-    the ad was watched (documents: allowance reset to 3; AI: unlocked), so AdMob gaps never block a user;
+    the ad was watched (documents: allowance reset to 3; AI: unlocked), so AdMob gaps never block a user; ads the
+    device itself blocks (load error 2 = network: an ad blocker) get 3 document passes + 1 AI pass a rolling day,
+    then the Pro offer (audit 2026-10-24, ADS-3); another ad already on screen is no pass;
   - offline / server unreachable → "Internet connection is required to unlock this operation.", nothing granted;
   - rejected or already claimed → nothing granted; still pending after 30 s → "Check again" re-polls the same ad.
   - Dev builds (debug / profile, Google sample units, no SSV possible) grant on the SDK callback instead.

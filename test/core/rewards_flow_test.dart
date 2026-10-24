@@ -229,6 +229,31 @@ void main() {
       expect(server.claimCalls, 0, reason: 'no ad was earned, so there is nothing to verify');
     });
 
+    test('ads blocked on the device (network error): 3 document passes and 1 AI pass a day, then the Pro offer (audit ADS-3)', () async {
+      ads.next = const RewardUnavailable('network');
+      final f = flow(withApi: api()); // one secure store for the whole day
+      for (var i = 0; i < RewardedFlow.blockedPassesPerDay; i++) {
+        clock = clock.add(const Duration(minutes: 1));
+        expect((await f.run(RewardKind.documents)).status, RewardStatus.granted, reason: 'pass ${i + 1}');
+      }
+      expect((await f.run(RewardKind.documents)).status, RewardStatus.unavailable, reason: 'no unlimited operations behind an ad blocker');
+      expect((await f.run(RewardKind.ai)).unlocked, isTrue);
+      expect((await f.run(RewardKind.ai)).status, RewardStatus.unavailable);
+      clock = clock.add(const Duration(hours: 24));
+      expect((await f.run(RewardKind.documents)).status, RewardStatus.granted, reason: 'a day later: passes again');
+      ads.next = const RewardUnavailable('no_fill');
+      for (var i = 0; i < 5; i++) {
+        clock = clock.add(const Duration(seconds: 1));
+        expect((await f.run(RewardKind.documents)).status, RewardStatus.granted, reason: 'AdMob with nothing to serve stays a free pass');
+      }
+    });
+
+    test('another ad on screen (busy) is not a pass', () async {
+      ads.next = const RewardBusy();
+      expect((await flow().run(RewardKind.documents)).status, RewardStatus.unavailable);
+      expect((await credits.read()).credits, 0);
+    });
+
     test('offline before the ad: still nothing granted (the pass needs the server intent first)', () async {
       ads.next = const RewardUnavailable('no_fill');
       server.offline = true;

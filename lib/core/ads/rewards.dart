@@ -152,7 +152,9 @@ class RewardResult {
 /// One rewarded ad, end to end (docs/ads/SSV_PROTOCOL.md): intent → ad with SSV options → poll the claim → grant only
 /// on "granted". Dev builds ([clientGrant], sample units, no SSV possible) grant on the SDK callback instead.
 /// No ad to show (no fill, load / show error, no consent, no unit) is a free pass: the user is never blocked by ads
-/// AdMob can't serve (owner, 2026-10-24). Offline still unlocks nothing: the intent needs the server first.
+/// AdMob can't serve (owner, 2026-10-24). Offline still unlocks nothing: the intent needs the server first. Ads this
+/// device blocks (network error: an ad blocker) get [blockedPassesPerDay] / [blockedAiPassesPerDay] passes a day, not
+/// unlimited operations (audit ADS-3, owner 2026-10-24 "do all of that").
 class RewardedFlow {
   RewardedFlow({
     required this.ads,
@@ -178,6 +180,9 @@ class RewardedFlow {
   final Duration pollEvery, pollFor;
   final Future<void> Function(Duration) _wait;
   final DateTime Function() _now;
+
+  /// Free passes a rolling day when the device itself blocks ads (documents: 3 operations each; AI: one use each).
+  static const blockedPassesPerDay = 3, blockedAiPassesPerDay = 1;
 
   final _pending = <RewardKind, String>{}; // an earned ad whose callback hasn't been seen yet: re-checked, not re-watched
   bool _running = false;
@@ -230,11 +235,26 @@ class RewardedFlow {
 
   Future<RewardResult> _notEarned(RewardKind kind, RewardOutcome outcome) async {
     if (outcome is RewardDismissed) return const RewardResult(RewardStatus.dismissed);
+    if (outcome is RewardBusy) return const RewardResult(RewardStatus.unavailable); // an ad is already on screen: no pass
+    if (outcome is RewardUnavailable && outcome.reason == 'network' && !await _blockedPassLeft(kind)) {
+      adsLog('rewarded ad blocked on this device: today\'s free passes are used');
+      return const RewardResult(RewardStatus.unavailable);
+    }
     // ponytail: a client-side pass; if the Worker ever enforces AI unlocks (REQUIRE_AI_UNLOCK), it needs a matching
     // server rule (intent with no SSV callback = pass) or AI calls after a pass will be refused.
     adsLog('no rewarded ad (${outcome is RewardUnavailable ? outcome.reason : outcome}): free pass');
     final pass = 'nofill:${_now().microsecondsSinceEpoch}:${_passes++}'; // unique: grantReward is idempotent per token
     return _grant(kind, pass, RewardClaim('granted', credits: AppConfig.creditsPerReward, step: 2, unlocked: true));
+  }
+
+  /// Counts one blocked-ad pass of [kind] in the last 24 h (kept in secure storage); false when none is left.
+  Future<bool> _blockedPassLeft(RewardKind kind) async {
+    final key = 'rewards.blockedPasses.${kind.name}';
+    final now = _now().millisecondsSinceEpoch;
+    final recent = ((await api.store.read(key)) ?? '').split(',').map(int.tryParse).whereType<int>().where((t) => now - t < Duration.millisecondsPerDay).toList();
+    if (recent.length >= (kind == RewardKind.ai ? blockedAiPassesPerDay : blockedPassesPerDay)) return false;
+    await api.store.write(key, [...recent, now].join(','));
+    return true;
   }
 
   /// Polls the claim every [pollEvery] for at most [pollFor]; grants only on "granted".
