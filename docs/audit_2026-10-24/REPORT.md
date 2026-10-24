@@ -31,9 +31,9 @@ IDs: BILL billing · ADS ads · SEC security · PLAY Play/release · ARCH archit
 
 | ID | Finding | Sev | Action taken | Verification | Status |
 |---|---|---|---|---|---|
-| SEC-1 | Bearer token with a non-base64 signature threw a DOMException past `TokenError`; `aiBudget` failed open → per-user and global AI caps skipped (Groq bill) | High | `b64urlBytes` throws `TokenError`; `aiBudget` treats an unreadable token as anonymous, fails open only on D1 errors | Worker test "unreadable token counts as anonymous" | Fixed, not deployed |
-| SEC-2 | Vault quota ignored staged (never-committed) uploads; 1 GiB/vault × 3 > D1 free-plan 500 MB; a full D1 breaks accounts, rewards, purchases for everyone | High | Quota counts all stored chunks; uploads refused when D1 `size_after` ≥ `VAULT_DB_MAX_BYTES` (400 MB); default vault quota 100 MB; daily cron purges abandoned uploads | Worker test (quota, DB guard, purge) | Fixed, not deployed |
-| BILL-1 / SEC-4 | Account entitlement written once at link time: a refunded Lifetime / revoked sub stayed Pro on every device; renewals not picked up | High | `freshEntitlement`: re-asks Play when the answer is > 24 h old or the period ended; Play outage keeps the row | Worker tests (refund → rejected, outage → kept, renewal → extended) | Fixed, not deployed |
+| SEC-1 | Bearer token with a non-base64 signature threw a DOMException past `TokenError`; `aiBudget` failed open → per-user and global AI caps skipped (Groq bill) | High | `b64urlBytes` throws `TokenError`; `aiBudget` treats an unreadable token as anonymous, fails open only on D1 errors | Worker test "unreadable token counts as anonymous" | Fixed, deployed |
+| SEC-2 | Vault quota ignored staged (never-committed) uploads; 1 GiB/vault × 3 > D1 free-plan 500 MB; a full D1 breaks accounts, rewards, purchases for everyone | High | Quota counts all stored chunks; uploads refused when D1 `size_after` ≥ `VAULT_DB_MAX_BYTES` (400 MB); default vault quota 100 MB; daily cron purges abandoned uploads | Worker test (quota, DB guard, purge) | Fixed, deployed |
+| BILL-1 / SEC-4 | Account entitlement written once at link time: a refunded Lifetime / revoked sub stayed Pro on every device; renewals not picked up | High | `freshEntitlement`: re-asks Play when the answer is > 24 h old or the period ended; Play outage keeps the row | Worker tests (refund → rejected, outage → kept, renewal → extended) | Fixed, deployed |
 | PLAY-1 | Prod AAB 1.0.0 (2) carries the Facebook app id + client token (from `config/firebase_prod.json`) → "Continue with Facebook" visible, but privacy policy, Data safety and HANDOFF say Facebook is parked / not used | High (policy) | None (owner decision) | AAB manifest inspected | **Open — owner** |
 | ADS-1 | Consent form inside a 15 s timeout → EEA/UK users reading longer got no ads all session | Med | Only the info request is time-boxed; the form is awaited; concurrent runs share one | Ads widget/unit suites | Fixed |
 | ADS-2 | Test devices registered after `MobileAds.initialize`; requests allowed before init (QA phone could request a real unit untagged) | Med | Request configuration before init; `canRequestAds` requires init | Ads suites | Fixed |
@@ -55,16 +55,16 @@ IDs: BILL billing · ADS ads · SEC security · PLAY Play/release · ARCH archit
 | BILL-7 | Purchases not bound to the account (`obfuscatedAccountId`) | Low | None | — | Open |
 | BILL-8 | Lifetime subject to the 14-day offline grace | Low | Declined: the existing anti-tamper test requires it | — | Won't fix (by design) |
 | BILL-9 | Paywall showed Restore to guests (owner rule round 19: signed-in only) | Low | Hidden for guests | `premium_screen_test` | Fixed |
-| BILL-10 | A Play 5xx fell through to the products check → "rejected"; a failed re-link downgraded a verified row | Low | 5xx/429 = error; error never downgrades | Worker test | Fixed, not deployed |
+| BILL-10 | A Play 5xx fell through to the products check → "rejected"; a failed re-link downgraded a verified row | Low | 5xx/429 = error; error never downgrades | Worker test | Fixed, deployed |
 | BILL-11 | `PLAY_PACKAGE_NAME` secret value cannot be read back (docs disagreed) | ? | Docs fixed | Needs a license-tester purchase | **Open — owner check** |
 | BILL-12 | `completePurchase` attempted on pending purchases | Info | Skipped | `entitlement_state_test` | Fixed |
 | BILL-13 | Local Pro gates are client-side (offline app, by design); no in-app monthly → yearly/lifetime upgrade | Info | None | — | Open (product) |
-| SEC-3 | AI caps per subject only: fresh guest tokens (10/h/IP) and IPv6 /64 rotation multiplied them | Med | Extra per-network cap (120/h); IPv6 keyed by /64 everywhere | Worker tests | Fixed, not deployed; `REQUIRE_AI_UNLOCK` + App Check still open |
-| SEC-5 | Account deletion left rewarded-ad rows keyed by the uid | Low | Deleted too | Worker test | Fixed, not deployed |
-| SEC-6 | Guest tokens never expired | Low | 30 days (app renews on 401) | Worker test | Fixed, not deployed |
+| SEC-3 | AI caps per subject only: fresh guest tokens (10/h/IP) and IPv6 /64 rotation multiplied them | Med | Extra per-network cap (120/h); IPv6 keyed by /64 everywhere | Worker tests | Fixed, deployed; `REQUIRE_AI_UNLOCK` + App Check still open |
+| SEC-5 | Account deletion left rewarded-ad rows keyed by the uid | Low | Deleted too | Worker test | Fixed, deployed |
+| SEC-6 | Guest tokens never expired | Low | 30 days (app renews on 401) | Worker test | Fixed, deployed |
 | SEC-7 | Vault code copied to the clipboard as plain text | Low | None (needs native `EXTRA_IS_SENSITIVE`) | — | Open |
 | SEC-8 | No pixel-count guard before decoding user images (OOM crash, local only) | Low | None | — | Open |
-| SEC-9 | SSV read parameters after the signature | Info | Fixed with ADS-13 | Worker suite | Fixed, not deployed |
+| SEC-9 | SSV read parameters after the signature | Info | Fixed with ADS-13 | Worker suite | Fixed, deployed |
 | SEC-10 | Prod OAuth redirect scheme still `com.pdfnova.app.oauth` (PKCE makes it safe) | Info | None (needs Entra/Dropbox redirect changes) | — | Open |
 | SEC-11 | Workers logs may keep request headers (tokens) | Info | None | Check one log entry in Cloudflare | Open — owner check |
 | SEC-12 | `npm audit`: 4 high in dev tooling (wrangler's sharp / undici) | Low | `npm audit fix` → 1 high + 2 moderate left (undici inside miniflare); production deps: 0 | `npm audit` | Partly fixed |
@@ -112,7 +112,9 @@ purchase** — that test also proves the `PLAY_PACKAGE_NAME` secret.
 |---|---|---|
 | Static analysis (baseline + final) | `flutter analyze` | PASS — "No issues found!" both times |
 | Worker tests | `cd backend/worker && npm test` | PASS — 65/65 (56 before; 9 new regression tests) |
-| Worker bundle | `npx wrangler deploy --dry-run` | PASS — 78 KiB (nothing deployed) |
+| Worker bundle | `npx wrangler deploy --dry-run` | PASS — 78 KiB |
+| Worker deploy (owner OK) | `npm test && npx wrangler deploy` | PASS — 65/65, version 0e50e8e6, cron `23 3 * * *` |
+| Live checks | `GET /healthz`; `GET /v1/account/me` with a real-kid token and signature "A" | PASS — `{"ok":true,…}`; 401 invalid_token (before the fix: 502 / AI caps skipped) |
 | Worker dependencies | `npm audit --omit=dev` / `npm audit` | PASS — 0 prod; dev 4 high → 1 high + 2 moderate (undici in miniflare) |
 | Billing suites | `flutter test test/core/entitlement_state_test.dart test/widget/premium_screen_test.dart test/core/billing_test.dart test/widget/round19_test.dart` | PASS — 41 |
 | Ads suites | `flutter test test/widget/app_start_ads_test.dart test/widget/ad_slot_test.dart test/widget/ai_ad_gate_test.dart test/widget/tool_monetization_test.dart test/widget/ad_privacy_row_test.dart test/core/monetization_coordinator_test.dart test/core/rewards_flow_test.dart` | PASS — 56 |
@@ -158,7 +160,7 @@ Baseline today: 0 installs outside testers, $0 ad revenue, 0 purchases — every
 | Workstream | Status | Why |
 |---|---|---|
 | Architecture | PASS | Assessed; analyze clean; no migration justified; ARCH-1/2 fixed; ARCH-4/5/6/7 open (maintainability, not defects) |
-| Security | BLOCKED | Both Highs + the refund hole fixed and covered by Worker tests (65/65), but live only after the owner OKs `wrangler deploy`; SEC-7/8/10/11 open (Low/Info) |
+| Security | PASS | Both Highs + the refund hole fixed, Worker tests 65/65, deployed 2026-10-24 (0e50e8e6) and the token fix checked live; SEC-7/8/10/11 open (Low/Info) |
 | Core functionality | PASS (host) / NOT TESTED (device) | Full suite: only the 19 known failures; no device run this round |
 | Advertising | BLOCKED | Integration fixes host-tested; real ads cannot fill until AdMob approves the account and the app is public |
 | Pro billing | BLOCKED | Purchase / restore / refund logic host-tested and server re-check in place; no real license-tester purchase yet |

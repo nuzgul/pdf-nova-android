@@ -23,7 +23,8 @@ Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB meth
    an unpaid order), paywall respects account Pro, Restore only when signed in, Manage subscription → com.pdfnova.android,
    consent form no longer cut at 15 s, test devices set before ads init, expired ads replaced, start-failure page, Report
    on AI answers (Play AI policy), camera optional in the manifest, staged rollout in `tool/play/upload_bundle.py`.
-   **On "proceed":** (1) owner OK → deploy the Worker (`npm test && npx wrangler deploy`; adds the cron); (2) owner
+   **Worker DEPLOYED 2026-10-24** (owner OK): version 0e50e8e6, cron `23 3 * * *`, `npm test` 65/65; live checks:
+   /healthz ok, a junk-signature token now gets 401 (was a skipped AI cap). **On "proceed":** (1) done; (2) owner
    decision PLAY-1: the prod build shows "Continue with Facebook" (ids in `config/firebase_prod.json`) while the privacy
    policy / Data safety don't mention Meta — drop the two PDFNOVA_FACEBOOK_* keys from the prod config, or disclose;
    (3) owner decision ADS-3: cap the "no ad = free pass" once AdMob fills; (4) merge the branch to master, build 1.0.0+3,
