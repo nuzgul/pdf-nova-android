@@ -1,0 +1,5 @@
+{
+ "aiReportAnswer": "Signaler",
+ "startFailedTitle": "PDF NOVA n'a pas pu démarrer",
+ "startFailedBody": "Vos documents sont intacts. Libérez de l'espace de stockage, puis réessayez. Si le problème persiste, écrivez à {email}."
+}

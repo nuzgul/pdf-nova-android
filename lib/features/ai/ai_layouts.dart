@@ -627,6 +627,11 @@ extension _AiLayouts on _AiAssistantScreenState {
               icon: const Icon(Icons.ios_share_rounded, size: 15),
               label: Text(l.commonShare),
             ),
+            TextButton.icon(
+              onPressed: () => mailSupport(context, 'AI answer report', details: 'Reported AI answer:\n$plain'),
+              icon: const Icon(Icons.flag_outlined, size: 15),
+              label: Text(l.aiReportAnswer),
+            ),
           ],
         ),
       ],

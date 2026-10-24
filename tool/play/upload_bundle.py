@@ -1,8 +1,11 @@
 """Upload an .aab to a Play track with the play-publisher service account (Android Publisher API v3).
-Usage: python tool/play/upload_bundle.py BUNDLE.aab|VERSION_CODE TRACK NOTES.json [--key PATH] [--draft]
+Usage: python tool/play/upload_bundle.py BUNDLE.aab|VERSION_CODE TRACK NOTES.json [--key PATH] [--draft | --fraction F [--halt]]
   TRACK: internal | alpha (closed testing) | beta | production.  NOTES.json: {"en-US": "...", "fr-FR": "...", ...}
   --draft keeps the release as a draft (nothing reaches testers). Default: completed rollout on that track
-  (internal: live at once; alpha/beta/production: sent to Google for review)."""
+  (internal: live at once; alpha/beta/production: sent to Google for review).
+  --fraction 0.01 = staged rollout to 1 % (raise it later with the version code and a bigger fraction; 1.0 = complete).
+  --halt (with the version code and its current --fraction) stops a staged rollout; Play Console can resume it.
+  Staged rollout / halt have not been run against production yet: check the track in Play Console after the first use."""
 import argparse
 import base64
 import json
@@ -49,7 +52,13 @@ def main() -> None:
     ap.add_argument("notes", type=Path)
     ap.add_argument("--key", type=Path, default=Path.home() / ".paperly/keys/play-publisher.json")
     ap.add_argument("--draft", action="store_true")
+    ap.add_argument("--fraction", type=float, help="staged rollout share, 0 < F < 1 (production)")
+    ap.add_argument("--halt", action="store_true", help="halt the staged rollout of VERSION_CODE")
     a = ap.parse_args()
+    if a.fraction is not None and not 0 < a.fraction <= 1:
+        raise SystemExit("--fraction must be in (0, 1]")
+    if a.halt and (a.fraction is None or not str(a.bundle).isdigit()):
+        raise SystemExit("--halt needs the version code and its current --fraction")
     notes = json.loads(a.notes.read_text(encoding="utf-8"))
 
     token = access_token(a.key)
@@ -62,11 +71,15 @@ def main() -> None:
                           headers={"Content-Type": "application/octet-stream"}, timeout=1800)
         code = bundle["versionCode"]
         print(f"uploaded versionCode {code} ({a.bundle.stat().st_size // 1_000_000} MB)")
-    release = {"versionCodes": [str(code)], "status": "draft" if a.draft else "completed",
+    staged = a.fraction is not None and a.fraction < 1
+    status = "draft" if a.draft else "halted" if a.halt else "inProgress" if staged else "completed"
+    release = {"versionCodes": [str(code)], "status": status,
                "releaseNotes": [{"language": k, "text": v} for k, v in notes.items()]}
+    if staged:
+        release["userFraction"] = a.fraction
     call("PUT", f"{API}/edits/{edit}/tracks/{a.track}", token, json={"track": a.track, "releases": [release]})
     call("POST", f"{API}/edits/{edit}:commit", token)
-    print(f"committed: track {a.track}, release {'draft' if a.draft else 'completed'}")
+    print(f"committed: track {a.track}, release {status}" + (f" ({a.fraction:.0%})" if staged else ""))
 
 
 if __name__ == "__main__":

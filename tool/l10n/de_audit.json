@@ -1,0 +1,5 @@
+{
+ "aiReportAnswer": "Melden",
+ "startFailedTitle": "PDF NOVA konnte nicht starten",
+ "startFailedBody": "Deine Dokumente sind sicher. Gib etwas Speicherplatz frei und versuche es erneut. Wenn das weiter passiert, schreib an {email}."
+}

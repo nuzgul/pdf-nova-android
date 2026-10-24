@@ -3390,5 +3390,8 @@
   "colorLightness": "السطوع",
   "scanUseGoogle": "التبديل إلى ماسح Google",
   "scanSwitchingToGoogle": "تم اكتشاف جسم · جارٍ فتح ماسح Google",
-  "scanGoogleUnavailable": "ماسح Google غير متوفر على هذا الهاتف. تابع المسح باستخدام PDF NOVA."
+  "scanGoogleUnavailable": "ماسح Google غير متوفر على هذا الهاتف. تابع المسح باستخدام PDF NOVA.",
+  "aiReportAnswer": "إبلاغ",
+  "startFailedTitle": "تعذّر تشغيل PDF NOVA",
+  "startFailedBody": "مستنداتك سليمة. حرّر بعض مساحة التخزين ثم أعد المحاولة. إذا تكرر ذلك، راسلنا على {email}."
 }

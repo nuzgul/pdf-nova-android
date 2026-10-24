@@ -18,6 +18,7 @@ import '../../core/pdf/pdf_tools.dart' show detectHeadings;
 import '../../core/pdf/sf_ops.dart' show Fonts;
 import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
+import '../../core/utilities/support_mail.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../conversion/simple_tools.dart' show textToPdf;
 import '../files/document_actions.dart';
@@ -669,6 +670,16 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
                     TextButton.icon(onPressed: canGenerate ? _generate : null, icon: const Icon(Icons.refresh_rounded, size: 18), label: Text(l.studyRegenerate)),
                     TextButton.icon(onPressed: _save, icon: const Icon(Icons.bookmark_add_outlined, size: 18), label: Text(l.studySave)),
                     TextButton.icon(onPressed: () => setState(() => _result = null), icon: const Icon(Icons.tune_rounded, size: 18), label: Text(l.studyNewSet)),
+                    TextButton.icon(
+                      onPressed: () => mailSupport(context, 'AI answer report', details: 'Reported AI study set:\n${studyAsText(l, result.kind, result.items)}'),
+                      icon: const Icon(Icons.flag_outlined, size: 18),
+                      label: Text(l.aiReportAnswer),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => mailSupport(context, 'AI answer report', details: 'Reported AI study set:\n${studyAsText(l, result.kind, result.items)}'),
+                      icon: const Icon(Icons.flag_outlined, size: 18),
+                      label: Text(l.aiReportAnswer),
+                    ),
                   ],
                 ),
               ] else

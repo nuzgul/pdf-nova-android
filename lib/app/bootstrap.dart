@@ -10,28 +10,41 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../core/auth/firebase_setup.dart';
+import '../core/config/app_config.dart';
 import '../core/credits/credit_repository.dart';
 import '../core/database/database.dart';
+import '../core/design_system/design_system.dart';
 import '../core/files/document_repository.dart';
 import '../core/files/temporary_file_manager.dart';
 import '../core/ocr/ocr_service.dart' show OcrPageCache;
 import '../core/providers.dart';
 import '../core/settings/app_settings.dart';
+import '../l10n/generated/app_localizations.dart';
 import 'app.dart';
 
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // OCR readings kept across sessions (round 18): a page read once is never read again.
-  OcrPageCache.diskDir = Directory(p.join((await getApplicationSupportDirectory()).path, 'ocr_cache'));
+  final PdfNovaDatabase db;
+  final AppSettings settings;
+  try {
+    // OCR readings kept across sessions (round 18): a page read once is never read again.
+    OcrPageCache.diskDir = Directory(p.join((await getApplicationSupportDirectory()).path, 'ocr_cache'));
 
-  // Independent start-up work runs side by side (PDFium, the database isolate, Firebase), not one after the other.
-  final db = PdfNovaDatabase();
-  final (_, settings, _, _) = await (
-    pdfrxFlutterInitialize(),
-    SettingsRepository(db).load(),
-    CreditRepository(db).ensureInitialized(),
-    FirebaseSetup.init(), // optional account; no-op (→ "Configuration required") without the PDFNOVA_FIREBASE_* defines
-  ).wait;
+    // Independent start-up work runs side by side (PDFium, the database isolate, Firebase), not one after the other.
+    db = PdfNovaDatabase();
+    final started = await (
+      pdfrxFlutterInitialize(),
+      SettingsRepository(db).load(),
+      CreditRepository(db).ensureInitialized(),
+      FirebaseSetup.init(), // optional account; no-op (→ "Configuration required") without the PDFNOVA_FIREBASE_* defines
+    ).wait;
+    settings = started.$2;
+  } catch (e) {
+    // Storage or the database unusable (e.g. a full disk): say so with a way out, instead of hanging on the splash.
+    print('[error] start failed ${e.runtimeType}'); // ignore: avoid_print
+    runApp(const _StartFailedApp());
+    return;
+  }
   if (settings.autoPurgeTemp) {
     unawaited(DocumentRepository(db).clearTemporaryFiles(olderThan: TemporaryFileManager.retention).catchError((_) => 0));
   }
@@ -56,8 +69,12 @@ Future<void> bootstrap() async {
     );
   });
 
-  // Release builds: report errors without document content (FlutterError details never include file data).
-  FlutterError.onError = (details) => FlutterError.presentError(details);
+  // Release builds: report errors without document content (FlutterError details never include file data); with
+  // debugPrint silenced the error type is all that reaches logcat.
+  FlutterError.onError = (details) {
+    if (kReleaseMode) print('[error] flutter ${details.exception.runtimeType}'); // ignore: avoid_print
+    FlutterError.presentError(details);
+  };
   if (kReleaseMode) {
     quietReleaseLogs();
     // A widget that fails to build shows a quiet placeholder instead of Flutter's grey error box.
@@ -65,6 +82,35 @@ Future<void> bootstrap() async {
   }
 
   runApp(ProviderScope(overrides: [databaseProvider.overrideWithValue(db), initialSettingsProvider.overrideWithValue(settings)], child: const PdfNovaApp()));
+}
+
+/// Start-up failed before the app could exist (no database, no settings): a plain localized page with Try again,
+/// which runs the whole start again.
+class _StartFailedApp extends StatelessWidget {
+  const _StartFailedApp();
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: buildPdfNovaTheme(Brightness.light),
+    darkTheme: buildPdfNovaTheme(Brightness.dark),
+    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    home: Builder(
+      builder: (context) {
+        final l = AppLocalizations.of(context);
+        return Scaffold(
+          body: SafeArea(
+            child: PdfNovaErrorState(
+              title: l.startFailedTitle,
+              message: l.startFailedBody(AppConfig.supportEmail),
+              actions: [PdfNovaPrimaryButton(label: l.commonRetry, onPressed: bootstrap)],
+            ),
+          ),
+        );
+      },
+    ),
+  );
 }
 
 /// Release builds: nothing reaches logcat through debugPrint (PDF NOVA's own logs, the plugins' and FlutterError's

@@ -20,6 +20,7 @@ import '../../core/ocr/receipt_parser.dart' show csvEscape;
 import '../../core/pdf/sf_ops.dart' show Fonts;
 import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
+import '../../core/utilities/support_mail.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../conversion/simple_tools.dart' show textToPdf;
 import '../files/document_actions.dart';
@@ -676,6 +677,11 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
           onPressed: () => SharePlus.instance.share(ShareParams(text: text)),
           icon: const Icon(Icons.ios_share_rounded, size: 18),
           label: Text(l.commonShare),
+        ),
+        TextButton.icon(
+          onPressed: () => mailSupport(context, 'AI answer report', details: 'Reported AI answer:\n$text'),
+          icon: const Icon(Icons.flag_outlined, size: 18),
+          label: Text(l.aiReportAnswer),
         ),
       ],
     );

@@ -20441,6 +20441,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Google\'s scanner isn\'t available on this phone. Keep scanning with PDF NOVA.'**
   String get scanGoogleUnavailable;
+
+  /// AI answer action: e-mails support about an offensive or harmful AI answer (Google Play AI-content policy).
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get aiReportAnswer;
+
+  /// Shown instead of the app when start-up fails (database / storage unusable).
+  ///
+  /// In en, this message translates to:
+  /// **'PDF NOVA couldn\'t start'**
+  String get startFailedTitle;
+
+  /// No description provided for @startFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your documents are safe. Free some storage space, then try again. If this keeps happening, write to {email}.'**
+  String startFailedBody(String email);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -12,4 +12,10 @@ void main() {
     expect(m.body, contains('Device: Samsung SM-A155F'));
     expect(AppConfig.supportEmail, 'support@pdf-nova.com');
   });
+
+  test('a reported AI answer goes in the body, above the footer (Google Play AI-content reporting)', () {
+    final m = supportMailContent('AI answer report', version: '1.0.0 (2)', sdk: 36, device: 'Pixel', language: 'en', details: 'Reported AI answer:\nhello');
+    expect(m.subject, '[PDF NOVA Android] AI answer report');
+    expect(m.body.indexOf('Reported AI answer:\nhello'), lessThan(m.body.indexOf('Sent from the PDF NOVA Android app')));
+  });
 }

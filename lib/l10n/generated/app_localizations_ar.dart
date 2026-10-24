@@ -11504,4 +11504,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get scanGoogleUnavailable => 'ماسح Google غير متوفر على هذا الهاتف. تابع المسح باستخدام PDF NOVA.';
+
+  @override
+  String get aiReportAnswer => 'إبلاغ';
+
+  @override
+  String get startFailedTitle => 'تعذّر تشغيل PDF NOVA';
+
+  @override
+  String startFailedBody(String email) {
+    return 'مستنداتك سليمة. حرّر بعض مساحة التخزين ثم أعد المحاولة. إذا تكرر ذلك، راسلنا على $email.';
+  }
 }

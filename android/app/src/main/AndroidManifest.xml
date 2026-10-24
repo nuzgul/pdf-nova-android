@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <!-- CameraX (third_party/camera_android_camerax) declares camera.any as required: scanning is one feature, not the app. -->
+    <uses-feature android:name="android.hardware.camera.any" android:required="false"/>
     <!-- No MANAGE_EXTERNAL_STORAGE / READ_EXTERNAL_STORAGE: files come in through the
          Storage Access Framework picker and go out through SAF "save as" or share. -->
     <!-- Not used by PDF NOVA; stripped if a plugin merges it in. -->

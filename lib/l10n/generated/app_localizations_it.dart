@@ -11290,4 +11290,15 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get scanGoogleUnavailable => 'Lo scanner di Google non è disponibile su questo telefono. Continua a scansionare con PDF NOVA.';
+
+  @override
+  String get aiReportAnswer => 'Segnala';
+
+  @override
+  String get startFailedTitle => 'Impossibile avviare PDF NOVA';
+
+  @override
+  String startFailedBody(String email) {
+    return 'I tuoi documenti sono al sicuro. Libera spazio di archiviazione e riprova. Se continua a succedere, scrivi a $email.';
+  }
 }

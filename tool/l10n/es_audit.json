@@ -1,0 +1,5 @@
+{
+ "aiReportAnswer": "Denunciar",
+ "startFailedTitle": "PDF NOVA no se pudo iniciar",
+ "startFailedBody": "Tus documentos están a salvo. Libera espacio de almacenamiento e inténtalo de nuevo. Si vuelve a ocurrir, escribe a {email}."
+}

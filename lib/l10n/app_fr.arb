@@ -3390,5 +3390,8 @@
   "colorLightness": "Luminosité",
   "scanUseGoogle": "Passer au scanner de Google",
   "scanSwitchingToGoogle": "Objet détecté · ouverture du scanner de Google",
-  "scanGoogleUnavailable": "Le scanner de Google n’est pas disponible sur ce téléphone. Continuez avec PDF NOVA."
+  "scanGoogleUnavailable": "Le scanner de Google n’est pas disponible sur ce téléphone. Continuez avec PDF NOVA.",
+  "aiReportAnswer": "Signaler",
+  "startFailedTitle": "PDF NOVA n'a pas pu démarrer",
+  "startFailedBody": "Vos documents sont intacts. Libérez de l'espace de stockage, puis réessayez. Si le problème persiste, écrivez à {email}."
 }
