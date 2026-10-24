@@ -14469,3 +14469,6 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   → listing (text + feature graphic) and release notes in en, fr, ar, de, es (es-ES + es-419), it; app-signing SHAs to Firebase.
 - 2026-10-23: tester e-mails (9 valid) → internal test published; closed test (Alpha) + listing + app content sent for Google review.
 - 2026-10-24: added sabeur.bartouli@gmail.com and aroua.benarbia@gmail.com as testers (11); closed test found approved and live.
+- 2026-10-24: "is test, ads doesnt work and purchase also doesnt work !!" → causes: AdMob unapproved + no store link possible before
+  public release; no Google Payments merchant account (no Pro products). Owner chose: free pass when no ad + Play API service
+  account. Build 1.0.0 (2) uploaded by API to internal (live) and closed (in review); Worker Play secrets set.

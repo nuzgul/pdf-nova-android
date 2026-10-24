@@ -317,8 +317,16 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    (11: emnaabbes29, kamar.benarbia, balrogmt, mobilenweb.innova, sabeur.benarbia, trabelsihaithem172, nazgoultv,
    importationmohamed106, zamen.nazgoul, sabeur.bartouli, aroua.benarbia @gmail.com; nazgoulmt@gmail.com does not exist). **Internal test LIVE 2026-10-23**
    (opt-in https://play.google.com/apps/internaltest/4701613575939440659). **Closed test (Alpha, all countries,
-   feedback support@pdf-nova.com) + listing + app content APPROVED and LIVE 2026-10-23 17:38** (review took hours; opt-in https://play.google.com/apps/testing/com.pdfnova.android). Production needs 12+ testers opted in to the
-   CLOSED test for 14 days in a row: add 1+ more (aim 14-15), every tester opens the opt-in link and installs. Exact steps: **`docs/play/APP_CONTENT.md`**. Then the mandatory closed test (12+ testers, 14 days) before production. When the app is live on Play, AdMob → Apps → PDF NOVA →
+   feedback support@pdf-nova.com) + listing + app content APPROVED and LIVE 2026-10-23 17:38** (review took hours; opt-in https://play.google.com/apps/testing/com.pdfnova.android).
+   **2026-10-24 ads + purchases don't work in the test** (owner): AdMob account still unapproved, and AdMob can't link
+   a test-only app (its Play search finds nothing until the app is public), so ads can't fill; Play subscriptions need
+   a **Google Payments merchant account** first (owner: Play Console → Monétiser → Configurer un compte marchand),
+   then the 3 Pro products + license testers. Done: no rewarded ad to show = free pass (tools + AI, build 1.0.0 (2));
+   service account play-publisher@pdf-nova-24819.iam.gserviceaccount.com (key in the `.paperly\keys` folder as
+   play-publisher.json; Play perms: testing tracks, financial data, orders/subscriptions) → Worker secrets
+   PLAY_SERVICE_ACCOUNT_JSON + PLAY_PACKAGE_NAME (REQUIRE_AI_UNLOCK stays "false": the AI free pass is client-side);
+   `tool/play/upload_bundle.py` uploads builds (notes in `docs/play/release_notes/`). Production needs 12+ testers
+   opted in to the CLOSED test for 14 days in a row: add 1+ more (aim 14-15), every tester opens the opt-in link and installs. Exact steps: **`docs/play/APP_CONTENT.md`**. Then the mandatory closed test (12+ testers, 14 days) before production. When the app is live on Play, AdMob → Apps → PDF NOVA →
    App settings → link the store listing. The next release AAB must be built from this code (new app id).
    In the owner's Chrome: mobilenweb = `?authuser=1`, hanoonlabs = `?authuser=2`, u/0 = kamar.benarbia.
 5. Play Console products `pdf_nova_pro_monthly / _yearly / _lifetime`; Worker secrets `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGE_NAME`.
