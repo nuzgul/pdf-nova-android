@@ -1,6 +1,6 @@
 # PDF NOVA — handoff (current state; principal changes only)
 
-Updated: 2026-10-23. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
+Updated: 2026-10-24. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
 branch `master`; push after each merge). Rule (CLAUDE.md "Docs"): this file keeps architecture, features, status, blockers, exact external
 configuration and test/build status — no micro UI changes. History: `docs/HISTORY.md` (timeline), round folders
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
@@ -15,6 +15,20 @@ Communication: follow CLAUDE.md "Communication & Context Efficiency Policy" (sil
 Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB methods), moved the old root trackers (TASKS.md, AUDIT_FIXES.md) to docs/history/, deleted local scratch probes and superseded APKs (dist/ keeps the current QA APK). APK size drivers, all in use: ML Kit translation (15.6 MB) + ML Kit OCR (10.6 MB) + Tesseract (~12.7 MB with data) — trimming them would be a product decision.
 
 ## ▶ When the owner says "proceed" (any chat)
+00000. **Full audit 2026-10-24 (branch `claude/app-audit-optimization-df8878`, 5 commits; report
+   `docs/audit_2026-10-24/REPORT.md`, request `OWNER_REQUEST.md` there; backup `C:\Users\NazGouL\backups\pdf-nova\2026-10-24-audit`).**
+   Fixed in code: Worker — junk-signature tokens no longer skip the AI caps, per-network AI cap + IPv6 /64 keys, linked
+   Play purchases re-checked daily (refunds end account Pro), vault quota counts staged uploads + D1 size guard (default
+   100 MB/vault), daily cron purge, account deletion erases reward rows; app — Restore reads settled purchases (no Pro for
+   an unpaid order), paywall respects account Pro, Restore only when signed in, Manage subscription → com.pdfnova.android,
+   consent form no longer cut at 15 s, test devices set before ads init, expired ads replaced, start-failure page, Report
+   on AI answers (Play AI policy), camera optional in the manifest, staged rollout in `tool/play/upload_bundle.py`.
+   **On "proceed":** (1) owner OK → deploy the Worker (`npm test && npx wrangler deploy`; adds the cron); (2) owner
+   decision PLAY-1: the prod build shows "Continue with Facebook" (ids in `config/firebase_prod.json`) while the privacy
+   policy / Data safety don't mention Meta — drop the two PDFNOVA_FACEBOOK_* keys from the prod config, or disclose;
+   (3) owner decision ADS-3: cap the "no ad = free pass" once AdMob fills; (4) merge the branch to master, build 1.0.0+3,
+   QA on the phone (Report button, start page, consent), upload to alpha; (5) a license-tester purchase of each product
+   (proves billing + the PLAY_PACKAGE_NAME secret). Open items with IDs: REPORT.md §C.
 0000. **Every-tool phone QA on the Xiaomi — done for everything except cloud drives** (owner 2026-10-19 "test evrytool").
    Log `docs/qa_xiaomi/PROGRESS.md`: 29 rows PASS (the never-tested rows + core tools + cloud AI / Web → PDF on Wi-Fi);
    3 bugs fixed, host-tested, re-checked on the phone and merged to master 2026-10-20 (Office → PDF note, snackbars with an
