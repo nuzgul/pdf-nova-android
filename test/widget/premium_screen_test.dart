@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:intl/intl.dart';
+import 'package:pdf_nova/core/auth/account_sync.dart';
+import 'package:pdf_nova/core/auth/auth_service.dart';
 import 'package:pdf_nova/core/billing/entitlement_service.dart';
 import 'package:pdf_nova/core/config/app_config.dart';
 import 'package:pdf_nova/core/database/database.dart';
@@ -37,6 +39,15 @@ class _Play implements InAppPurchase {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _Auth extends AuthService {
+  _Auth(this.initial);
+  final AuthState initial;
+  @override
+  AuthState build() => initial;
+}
+
+const _signedIn = AuthSignedIn(AccountUser(uid: 'u1', email: 'a@b.c'));
+
 PurchaseDetails _event(PurchaseStatus status) => PurchaseDetails(
   productID: AppConfig.proYearlyId,
   verificationData: PurchaseVerificationData(localVerificationData: '{}', serverVerificationData: 'tok', source: 'google_play'),
@@ -44,7 +55,15 @@ PurchaseDetails _event(PurchaseStatus status) => PurchaseDetails(
   status: status,
 );
 
-Future<void> _pump(WidgetTester t, Entitlement? fixed, {EntitlementService? service, Stream<Entitlement>? entitlement, List<ProductDetails> products = const []}) async {
+Future<void> _pump(
+  WidgetTester t,
+  Entitlement? fixed, {
+  EntitlementService? service,
+  Stream<Entitlement>? entitlement,
+  List<ProductDetails> products = const [],
+  AuthState auth = const AuthSignedOut(),
+  bool accountPro = false,
+}) async {
   final db = PdfNovaDatabase(NativeDatabase.memory());
   addTearDown(db.close);
   await t.binding.setSurfaceSize(const Size(420, 2400));
@@ -56,6 +75,8 @@ Future<void> _pump(WidgetTester t, Entitlement? fixed, {EntitlementService? serv
         entitlementServiceProvider.overrideWithValue(service ?? EntitlementService(db, iap: _NoPlay())),
         entitlementProvider.overrideWith((ref) => entitlement ?? Stream.value(fixed!)),
         premiumProductsProvider.overrideWith((ref) async => products),
+        authServiceProvider.overrideWith(() => _Auth(auth)),
+        accountProProvider.overrideWithValue(accountPro),
       ],
       child: MaterialApp(
         theme: buildPdfNovaTheme(Brightness.light),
@@ -88,13 +109,26 @@ void main() {
     expect(find.text('LAUNCH OFFER'), findsOneWidget);
     expect(find.textContaining('SAVE 44%'), findsOneWidget, reason: r'19.99 vs 12 × 2.99');
     expect(t.getTopLeft(find.text('Yearly')).dy, lessThan(t.getTopLeft(find.text('Monthly')).dy), reason: 'Yearly listed first');
-    expect(find.textContaining('Purchases open as soon as PDF NOVA is on Google Play'), findsOneWidget);
+    expect(find.byKey(const Key('premium-store-unavailable')), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget, reason: 'Play not answering: a retry, not a dead end');
     final buy = t.widget<PdfNovaPrimaryButton>(find.widgetWithText(PdfNovaPrimaryButton, 'Get PDF NOVA Pro'));
     expect(buy.onPressed, isNull, reason: 'no fake purchase without Google Play');
     expect(find.text('Free vs Pro'), findsOneWidget);
     expect(find.text('2 ads each'), findsOneWidget, reason: 'free AI: two rewarded ads per use, shown honestly');
     expect(find.text('Ask PDF & AI Study'), findsOneWidget, reason: 'Pro-only AI tools listed');
+    expect(find.text('Restore Purchases'), findsNothing, reason: 'owner rule (round 19): guests never see Restore');
+  });
+
+  testWidgets('signed in: Restore Purchases shown (audit BILL-9)', (t) async {
+    await _pump(t, Entitlement.free, auth: _signedIn);
     expect(find.text('Restore Purchases'), findsWidgets);
+  });
+
+  testWidgets('Pro through the signed-in account (bought on another device): active card, no plans to pay twice (audit BILL-5)', (t) async {
+    await _pump(t, Entitlement.free, auth: _signedIn, accountPro: true);
+    expect(find.text("You're Pro"), findsOneWidget);
+    expect(find.text('Get PDF NOVA Pro'), findsNothing);
+    expect(find.text(r'$2.99 / month'), findsNothing);
   });
 
   testWidgets('Pro (yearly): active card with Manage subscription, no plans or buy button', (t) async {
@@ -135,7 +169,7 @@ void main() {
     final play = _Play();
     final svc = EntitlementService(db, iap: play);
     final yearly = ProductDetails(id: AppConfig.proYearlyId, title: 'Pro', description: '', price: '€19.99', rawPrice: 19.99, currencyCode: 'EUR');
-    await _pump(t, Entitlement.free, service: svc, products: [yearly]);
+    await _pump(t, Entitlement.free, service: svc, products: [yearly], auth: _signedIn);
     PdfNovaPrimaryButton buy() => t.widget<PdfNovaPrimaryButton>(find.byType(PdfNovaPrimaryButton));
 
     await t.tap(find.text('Get PDF NOVA Pro'));

@@ -1508,7 +1508,7 @@
   }
  },
  "proGet": "Get PDF NOVA Pro",
- "proStoreSoon": "Purchases open as soon as PDF NOVA is on Google Play. Everything else works for free.",
+ "proStoreSoon": "Google Play isn't answering right now, so Pro can't be bought yet. Check your connection and try again. Everything else works for free.",
  "proUsdNote": "Prices in US dollars; Google Play shows the price in your currency before you pay.",
  "proRenewal": "Monthly and yearly plans renew automatically until you cancel in Google Play. Lifetime is a single payment.",
  "proCompareTitle": "Free vs Pro",

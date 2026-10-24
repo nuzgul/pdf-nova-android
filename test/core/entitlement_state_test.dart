@@ -168,6 +168,37 @@ void main() {
     expect(await svc.isPremium(), isTrue, reason: 'Play answered again');
   });
 
+  test('restore asks Play itself: an unpaid pending purchase is not Pro, Play failing reports failed (audit BILL-3, BILL-4)', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    try {
+      play.addition.answer = QueryPurchaseDetailsResponse(pastPurchases: [_owned(_lifetime)..status = PurchaseStatus.pending]);
+      await svc.restore();
+      await pumpEventQueue();
+      expect(flow, [PurchaseFlowState.pending, PurchaseFlowState.nothingToRestore]);
+      expect(await svc.isPremium(), isFalse, reason: 'the plugin restore used to mark it restored = Pro');
+
+      flow.clear();
+      play.addition.answer = QueryPurchaseDetailsResponse(pastPurchases: const [], error: IAPError(source: 'google_play', code: 'service_unavailable', message: 'x'));
+      await svc.restore();
+      await pumpEventQueue();
+      expect(flow, [PurchaseFlowState.pending, PurchaseFlowState.failed], reason: 'never left on "Processing…"');
+
+      flow.clear();
+      play.addition.answer = QueryPurchaseDetailsResponse(pastPurchases: [_owned(_lifetime)]);
+      await svc.restore();
+      await pumpEventQueue();
+      expect(flow, [PurchaseFlowState.pending, PurchaseFlowState.restored]);
+      expect((await svc.read()).plan, ProPlan.lifetime);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+
+  test('a pending payment is not acknowledged (Play delivers it again once paid)', () async {
+    await svc.onPurchases([_event(_yearly, PurchaseStatus.pending)..pendingCompletePurchase = true]);
+    expect(play.completed, isEmpty);
+  });
+
   group('no Pro gate can be bypassed by local state', () {
     Future<ProviderContainer> container() async {
       final c = ProviderContainer(

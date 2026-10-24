@@ -1018,7 +1018,7 @@
   "proOneTime": "{price} pago único",
   "proPerMonthEquivalent": "≈ {price} / mes",
   "proGet": "Obtener PDF NOVA Pro",
-  "proStoreSoon": "Las compras se abrirán en cuanto PDF NOVA esté en Google Play. Todo lo demás funciona gratis.",
+  "proStoreSoon": "Google Play no responde en este momento, así que todavía no se puede comprar Pro. Comprueba tu conexión e inténtalo de nuevo. Todo lo demás funciona gratis.",
   "proUsdNote": "Precios en dólares estadounidenses; Google Play muestra el precio en tu moneda antes de pagar.",
   "proRenewal": "Los planes mensual y anual se renuevan automáticamente hasta que los canceles en Google Play. De por vida es un pago único.",
   "proCompareTitle": "Gratis o Pro",

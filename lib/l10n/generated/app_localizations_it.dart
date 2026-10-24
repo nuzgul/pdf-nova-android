@@ -3293,7 +3293,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get proGet => 'Ottieni PDF NOVA Pro';
 
   @override
-  String get proStoreSoon => 'Gli acquisti saranno disponibili appena PDF NOVA sarà su Google Play. Tutto il resto funziona gratis.';
+  String get proStoreSoon => 'Google Play non risponde al momento, quindi Pro non si può ancora acquistare. Controlla la connessione e riprova. Tutto il resto funziona gratis.';
 
   @override
   String get proUsdNote => 'Prezzi in dollari USA; Google Play mostra il prezzo nella tua valuta prima del pagamento.';

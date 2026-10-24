@@ -85,8 +85,6 @@ class EntitlementService {
   StreamSubscription<List<PurchaseDetails>>? _sub;
   final _flow = StreamController<PurchaseFlowState>.broadcast();
   Stream<PurchaseFlowState> get flow => _flow.stream;
-  bool _restoring = false;
-  bool _restoredSomething = false;
   ({String productId, String token})? _proof;
 
   Set<String> get productIds => [AppConfig.proMonthlyId, AppConfig.proYearlyId, AppConfig.proLifetimeId].where((e) => e.isNotEmpty).toSet();
@@ -131,10 +129,11 @@ class EntitlementService {
   /// Re-checks ownership with Google Play: active subscriptions (grace period included) and the lifetime product
   /// keep Pro; nothing owned turns it off. Unacknowledged purchases are acknowledged (Play refunds them after
   /// 3 days otherwise). Offline, without Play, or on error the cached state is kept, for [offlineGrace] at most.
-  Future<void> refresh() async {
-    if (defaultTargetPlatform != TargetPlatform.android || !configured || !await _iap.isAvailable()) return;
+  /// Only settled purchases count: a pending payment is not Pro. false when Play could not be asked.
+  Future<bool> refresh() async {
+    if (defaultTargetPlatform != TargetPlatform.android || !configured || !await _iap.isAvailable()) return false;
     final r = await _iap.getPlatformAddition<InAppPurchaseAndroidPlatformAddition>().queryPastPurchases();
-    if (r.error != null) return;
+    if (r.error != null) return false;
     final owned = <String, String>{};
     for (final p in r.pastPurchases) {
       if (!productIds.contains(p.productID) || (p.status != PurchaseStatus.purchased && p.status != PurchaseStatus.restored)) continue;
@@ -144,6 +143,7 @@ class EntitlementService {
     await applyOwnership(owned.keys.toSet());
     final best = bestProduct(owned.keys);
     _proof = best == null ? null : (productId: best, token: owned[best]!);
+    return true;
   }
 
   /// Sets Pro from the products Google Play says are owned right now (the strongest wins; none = Free). Every
@@ -179,20 +179,21 @@ class EntitlementService {
     }
   }
 
+  /// Asks Google Play what this account owns right now ([refresh]) and reports it: [PurchaseFlowState.restored],
+  /// [PurchaseFlowState.nothingToRestore], or [PurchaseFlowState.failed] when Play could not be asked. Not the
+  /// plugin's restorePurchases: it reports every purchase as restored, an unpaid pending one included.
   Future<void> restore() async {
     if (!configured || !await _iap.isAvailable()) {
       _flow.add(PurchaseFlowState.nothingToRestore);
       return;
     }
-    _restoring = true;
-    _restoredSomething = false;
     _flow.add(PurchaseFlowState.pending);
-    await _iap.restorePurchases();
-    // Play delivers restored purchases on the stream; if none arrive shortly, report nothing found.
-    Future.delayed(const Duration(seconds: 6), () {
-      if (_restoring && !_restoredSomething) _flow.add(PurchaseFlowState.nothingToRestore);
-      _restoring = false;
-    });
+    try {
+      if (!await refresh()) return _flow.add(PurchaseFlowState.failed);
+      _flow.add((await read()).isPremium ? PurchaseFlowState.restored : PurchaseFlowState.nothingToRestore);
+    } catch (_) {
+      _flow.add(PurchaseFlowState.failed);
+    }
   }
 
   @visibleForTesting
@@ -209,15 +210,15 @@ class EntitlementService {
           final best = bestProduct([p.productID, if (current.isPremium) current.productId])!;
           await _setPremium(true, productId: best);
           if (best == p.productID) _proof = (productId: p.productID, token: p.verificationData.serverVerificationData);
-          if (p.status == PurchaseStatus.restored) _restoredSomething = true;
           _flow.add(p.status == PurchaseStatus.restored ? PurchaseFlowState.restored : PurchaseFlowState.success);
         case PurchaseStatus.error:
           _flow.add(PurchaseFlowState.failed);
-          unawaited(refresh().catchError((_) {})); // "already owned" and similar: Play knows best
+          unawaited(refresh().catchError((_) => false)); // "already owned" and similar: Play knows best
         case PurchaseStatus.canceled:
           _flow.add(PurchaseFlowState.cancelled);
       }
-      if (p.pendingCompletePurchase) await _iap.completePurchase(p);
+      // A pending payment cannot be acknowledged yet: Play delivers it again once paid.
+      if (p.pendingCompletePurchase && p.status != PurchaseStatus.pending) await _iap.completePurchase(p);
     }
   }
 

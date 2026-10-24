@@ -6207,7 +6207,7 @@ abstract class AppLocalizations {
   /// No description provided for @proStoreSoon.
   ///
   /// In en, this message translates to:
-  /// **'Purchases open as soon as PDF NOVA is on Google Play. Everything else works for free.'**
+  /// **'Google Play isn\'t answering right now, so Pro can\'t be bought yet. Check your connection and try again. Everything else works for free.'**
   String get proStoreSoon;
 
   /// No description provided for @proUsdNote.

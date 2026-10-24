@@ -6,6 +6,7 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/auth/auth_service.dart';
 import '../../core/billing/entitlement_service.dart';
 import '../../core/config/app_config.dart';
 import '../../core/design_system/design_system.dart';
@@ -79,6 +80,10 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
     final l = context.l10n;
     final c = context.pc;
     final entitlement = ref.watch(entitlementProvider).value ?? Entitlement.free;
+    // Pro may also come from the signed-in account (bought on another device): never offer plans to pay twice.
+    final pro = entitlement.isPremium || ref.watch(isPremiumProvider);
+    // Owner rule (round 19): Restore Purchases only for a signed-in account.
+    final canRestore = ref.watch(authServiceProvider) is AuthSignedIn;
     final products = ref.watch(premiumProductsProvider);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final offers = PlanOffer.build(products.value ?? const [], locale);
@@ -115,13 +120,14 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                 children: [
                   PdfNovaIconButton(icon: Icons.close_rounded, tooltip: l.commonClose, color: c.textPrimary, onPressed: () => Navigator.of(context).maybePop()),
                   const Spacer(),
-                  Flexible(
-                    flex: 4,
-                    child: TextButton(
-                      onPressed: _flow == PurchaseFlowState.pending ? null : () => ref.read(entitlementServiceProvider).restore(),
-                      child: PdfNovaFitText(l.premiumRestore, style: PType.labelLg.copyWith(fontWeight: FontWeight.w600)),
+                  if (canRestore)
+                    Flexible(
+                      flex: 4,
+                      child: TextButton(
+                        onPressed: _flow == PurchaseFlowState.pending ? null : () => ref.read(entitlementServiceProvider).restore(),
+                        child: PdfNovaFitText(l.premiumRestore, style: PType.labelLg.copyWith(fontWeight: FontWeight.w600)),
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -145,8 +151,8 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                   const SizedBox(height: PSpace.lg),
                   _Benefits(items: [l.proBenefitNoAds, l.proBenefitOperations, l.proBenefitSigning, l.proBenefitOcr, l.proBenefitAi, l.proBenefitTools]),
                   const SizedBox(height: PSpace.lg),
-                  if (entitlement.isPremium)
-                    _ProActiveCard(entitlement: entitlement)
+                  if (pro)
+                    _ProActiveCard(entitlement: entitlement.isPremium ? entitlement : const Entitlement(true))
                   else ...[
                     // Pro turned off by Google Play's answer (or its silence beyond the offline grace).
                     if (entitlement.lapse case final lapse?) ...[
@@ -173,7 +179,10 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                         ),
                         const SizedBox(height: PSpace.gutterSm),
                       ],
-                    if (!products.isLoading && !storeReady) _Note(icon: Icons.info_outline_rounded, text: '${l.proStoreSoon} ${l.proUsdNote}'),
+                    if (!products.isLoading && !storeReady) ...[
+                      _Note(key: const Key('premium-store-unavailable'), icon: Icons.info_outline_rounded, text: '${l.proStoreSoon} ${l.proUsdNote}'),
+                      Center(child: TextButton(onPressed: () => ref.invalidate(premiumProductsProvider), child: Text(l.commonRetry))),
+                    ],
                     const SizedBox(height: PSpace.md),
                     PdfNovaPrimaryButton(
                       label: _flow == PurchaseFlowState.pending ? l.premiumProcessing : l.proGet,
@@ -210,7 +219,7 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                   Wrap(
                     alignment: WrapAlignment.center,
                     children: [
-                      TextButton(onPressed: _flow == PurchaseFlowState.pending ? null : () => ref.read(entitlementServiceProvider).restore(), child: Text(l.premiumRestore)),
+                      if (canRestore) TextButton(onPressed: _flow == PurchaseFlowState.pending ? null : () => ref.read(entitlementServiceProvider).restore(), child: Text(l.premiumRestore)),
                       TextButton(
                         onPressed: () => openLegalPage(context, LegalPage.terms),
                         child: Text(l.settingsTerms),
@@ -221,7 +230,7 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                       ),
                     ],
                   ),
-                  if (!entitlement.isPremium)
+                  if (!pro)
                     TextButton(
                       onPressed: () => Navigator.of(context).maybePop(),
                       child: Text(l.premiumContinueFree, style: PType.labelLg.copyWith(color: c.textPrimary)),
@@ -467,7 +476,7 @@ class _ProActiveCard extends StatelessWidget {
               child: PdfNovaSecondaryButton(
                 label: l.proManage,
                 icon: Icons.open_in_new_rounded,
-                onPressed: () => launchUrl(Uri.parse('https://play.google.com/store/account/subscriptions?sku=${entitlement.productId}&package=com.pdfnova.app'), mode: LaunchMode.externalApplication),
+                onPressed: () => launchUrl(Uri.parse('https://play.google.com/store/account/subscriptions?sku=${entitlement.productId}&package=com.pdfnova.android'), mode: LaunchMode.externalApplication),
               ),
             ),
         ],
