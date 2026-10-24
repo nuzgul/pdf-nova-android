@@ -28,7 +28,8 @@ Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB meth
    merged to master + pushed; Facebook keys moved out of the prod config (`config/firebase_prod.facebook-parked.json`,
    git-ignored); blocked-ad free passes capped (3 docs + 1 AI / day, network error only); **1.0.0 (3) uploaded to
    internal (live) + alpha (closed test, in Google review)**, AAB `dist/PDF-NOVA-1.0.0-3-prod.aab`; emulator smoke PASS;
-   AdMob still "pas encore approuvé". **On "proceed" now:** (a) DONE 2026-10-24 (owner set it; live Pro gate answers 402 to a fake token) — owner ran in PowerShell, in
+   AdMob still "pas encore approuvé"; 2 more AdMob units created (native panel `/8499086823`, interstitial before OCR
+   `/3522218621`) and wired (next build), so each placement has its own unit in AdMob reports. **On "proceed" now:** (a) DONE 2026-10-24 (owner set it; live Pro gate answers 402 to a fake token) — owner ran in PowerShell, in
    `C:\claude\app-pdf-nova\backend\worker`: `npx.cmd wrangler secret put PLAY_PACKAGE_NAME` and type
    com.pdfnova.android at the prompt (never pipe it: PowerShell 5.1 adds a newline; secret writes are refused to Claude); (b) owner gives 1-3 more tester e-mails (12+ needed for 14 days), add them to
    the "PDF NOVA testers" list; (c) with a license-tester phone on USB: install 1.0.0 (3) from the closed test, buy
@@ -178,12 +179,14 @@ flutter build apk --release --flavor qa --target-platform android-arm64 --split-
   --dart-define=PDFNOVA_ADMOB_REWARDED_ID=ca-app-pub-3940256099942544/5224354917 \
   --dart-define=PDFNOVA_ADMOB_INTERSTITIAL_ID=ca-app-pub-3940256099942544/1033173712 \
   --dart-define=PDFNOVA_ADMOB_NATIVE_ID=ca-app-pub-3940256099942544/2247696110 \
+  --dart-define=PDFNOVA_ADMOB_NATIVE_PANEL_ID=ca-app-pub-3940256099942544/2247696110 \
+  --dart-define=PDFNOVA_ADMOB_INTERSTITIAL_OCR_ID=ca-app-pub-3940256099942544/1033173712 \
   --dart-define-from-file=config/firebase_qa.json
 ```
 Copy `build/app/outputs/flutter-apk/app-qa-release.apk` → `dist/PDF-NOVA-1.0.0-qa-arm64.apk`. First delete
 `android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java` if it mentions integration_test; never build
 while `flutter test` runs; `--split-per-abi` fails (build each `--target-platform` separately); test ad ids only in test builds.
-- Ads QA: drop the three `PDFNOVA_ADMOB_*_ID` defines, add `--dart-define=PDFNOVA_QA_FREE=true` (real units in test mode;
+- Ads QA: drop the five `PDFNOVA_ADMOB_*_ID` defines, add `--dart-define=PDFNOVA_QA_FREE=true` (real units in test mode;
   QA phones are registered test devices in `AdConfig.requestTestDeviceIds`). While real units have no fill:
   `--dart-define=PDFNOVA_QA_SAMPLE_ADS=true` (qa only: Google sample units).
 - Production: `flutter build apk|appbundle --release --flavor prod --target-platform android-arm64 --split-debug-info=build/symbols

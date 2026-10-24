@@ -14,6 +14,8 @@ Policy center: no issues. These ids are public (they ship inside the APK); no cr
 | Rewarded — documents | `ca-app-pub-5253905403745879/8866381352` | `PDFNOVA_ANDROID_REWARDED_DOCUMENTS`, reward item `documents`, amount 3, SSV URL validated |
 | Rewarded — AI | `ca-app-pub-5253905403745879/5048049137` | `PDFNOVA_ANDROID_REWARDED_AI`, reward item `ai_step`, amount 1, SSV URL validated |
 | Interstitial | `ca-app-pub-5253905403745879/5487032836` | `PDFNOVA_ANDROID_INTERSTITIAL` (first ad after 15 s active use, safe transitions only) |
+| Native compact panel (Settings) | `ca-app-pub-5253905403745879/8499086823` | `PDFNOVA_ANDROID_NATIVE_PANEL`, created 2026-10-24 so AdMob reports the panel apart from the slot |
+| Interstitial before OCR | `ca-app-pub-5253905403745879/3522218621` | `PDFNOVA_ANDROID_INTERSTITIAL_OCR`, created 2026-10-24 (`beforeOcr`), reported apart from the transition interstitial |
 
 Old (rejected, dead) mobilenweb ids: app `~9939072292`, native `/2735458983`, rewarded `/5750661254` + `/6189644950`,
 interstitial `/3124497916` (all `ca-app-pub-3889070640803851`).

@@ -164,7 +164,7 @@ class MonetizationCoordinator {
     }
     _showing = true;
     try {
-      final shown = await ads.showInterstitial();
+      final shown = await ads.showInterstitial(ocr: true);
       ads.preload().ignore();
       if (!shown) {
         adsLog('$where: no OCR interstitial loaded yet — OCR starts now, preloading');

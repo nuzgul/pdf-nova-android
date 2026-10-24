@@ -138,6 +138,7 @@ void main() {
     premium = true;
     expect(await m.beforeOcr('ocr'), isFalse);
     expect(ads.interstitialShows, 2);
+    expect(ads.ocrInterstitialShows, 2, reason: 'OCR interstitials use their own unit, so AdMob reports them apart');
   });
 
   group('compact panel ad (Free plan)', () {

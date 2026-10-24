@@ -34,8 +34,8 @@ class _ConsentAds extends TestAdProvider {
   _ConsentAds(this.consent) : super(slotFill: true);
   final ConsentService consent;
   @override
-  Future<SlotAd?> loadSlotAd(NativeTemplateStyle style) async {
-    if (consent.canRequestAds) return super.loadSlotAd(style);
+  Future<SlotAd?> loadSlotAd(NativeTemplateStyle style, {bool panel = false}) async {
+    if (consent.canRequestAds) return super.loadSlotAd(style, panel: panel);
     slotLoads++;
     return null;
   }

@@ -68,7 +68,7 @@ class _CompactAdPanelState extends ConsumerState<CompactAdPanel> {
     if (blocked != null) return;
     _loading = true;
     // The same native unit, consent and Pro rules as the reserved slot (AdProvider; ids only in AdConfig).
-    final ad = await ref.read(adProviderProvider).loadSlotAd(nativeAdStyle(context.pc));
+    final ad = await ref.read(adProviderProvider).loadSlotAd(nativeAdStyle(context.pc), panel: true);
     _loading = false;
     if (ad == null) {
       adsLog('panel ad unavailable');

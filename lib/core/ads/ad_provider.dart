@@ -54,16 +54,16 @@ abstract class AdProvider {
   /// used, AI gate opened). Safe to ignore failures.
   Future<void> preloadRewarded(RewardKind kind) async {}
 
-  /// Shows an already-loaded interstitial. Returns true if one was actually shown; never waits on the network
-  /// (callers are at a transition the user is waiting on).
-  Future<bool> showInterstitial();
+  /// Shows an already-loaded interstitial ([ocr]: the one before an OCR, its own unit). Returns true if one was
+  /// actually shown; never waits on the network (callers are at a transition the user is waiting on).
+  Future<bool> showInterstitial({bool ocr = false});
 
   /// Warm the interstitial cache without showing; safe to ignore failures.
   Future<void> preload() async {}
 
   /// Loads one native ad for the reserved ad slot (Home, Files, Tools) or the compact panel; null = none to show
   /// (no fill, consent, no unit id, Pro), and the slot then takes no space.
-  Future<SlotAd?> loadSlotAd(NativeTemplateStyle style);
+  Future<SlotAd?> loadSlotAd(NativeTemplateStyle style, {bool panel = false});
 }
 
 /// Google Mobile Ads implementation. Every unit id comes from [AdConfig.ids] (sample units in dev builds).
@@ -81,9 +81,10 @@ class AdMobProvider implements AdProvider {
   final _rewarded = <RewardKind, Future<RewardedAd?>>{}; // loaded or loading, one per kind
   final _rewardedAt = <RewardKind, DateTime>{};
   final _rewardedError = <RewardKind, int>{}; // last load error code (2 = network: Google's ad servers unreachable)
-  InterstitialAd? _cachedInterstitial;
-  DateTime? _interstitialAt, _interstitialRetryAt;
-  bool _loadingInterstitial = false;
+  // Interstitials by unit id (transitions and OCR have their own units; equal ids share one ad).
+  final _interstitials = <String, ({InterstitialAd ad, DateTime at})>{};
+  final _loadingInterstitials = <String>{};
+  final _interstitialRetryAt = <String, DateTime>{};
 
   /// Google: a loaded ad expires after an hour (it then fails to show); an older one is dropped and loaded again.
   static const _adTtl = Duration(minutes: 55);
@@ -151,11 +152,12 @@ class AdMobProvider implements AdProvider {
     await _rewardedFor(kind);
   }
 
-  Future<void> _loadInterstitial() async {
-    final id = _ids().interstitialId;
-    if (id == null || _cachedInterstitial != null || _loadingInterstitial || !_mayRequest) return;
-    if (_interstitialRetryAt?.isAfter(DateTime.now()) ?? false) return; // a load just failed: not again at every transition
-    _loadingInterstitial = true;
+  String? _interstitialId({required bool ocr}) => ocr ? (_ids().ocrInterstitialId ?? _ids().interstitialId) : _ids().interstitialId;
+
+  Future<void> _loadInterstitial(String? id) async {
+    if (id == null || _interstitials.containsKey(id) || _loadingInterstitials.contains(id) || !_mayRequest) return;
+    if (_interstitialRetryAt[id]?.isAfter(DateTime.now()) ?? false) return; // a load just failed: not again at every transition
+    _loadingInterstitials.add(id);
     final c = Completer<InterstitialAd?>();
     Analytics.log(AnalyticsEvent.adRequest);
     InterstitialAd.load(
@@ -174,16 +176,20 @@ class AdMobProvider implements AdProvider {
         },
       ),
     );
-    _cachedInterstitial = await c.future.timeout(
+    final ad = await c.future.timeout(
       const Duration(seconds: 30),
       onTimeout: () {
         c.future.then((late) => late?.dispose()); // loaded after we gave up: never shown, freed
         return null;
       },
     );
-    _interstitialAt = DateTime.now();
-    _interstitialRetryAt = _cachedInterstitial == null ? DateTime.now().add(const Duration(minutes: 1)) : null;
-    _loadingInterstitial = false;
+    if (ad != null) {
+      _interstitials[id] = (ad: ad, at: DateTime.now());
+      _interstitialRetryAt.remove(id);
+    } else {
+      _interstitialRetryAt[id] = DateTime.now().add(const Duration(minutes: 1));
+    }
+    _loadingInterstitials.remove(id);
   }
 
   @override
@@ -192,7 +198,9 @@ class AdMobProvider implements AdProvider {
       adsLog('preload skipped (Pro, or consent does not allow ad requests)');
       return;
     }
-    await _loadInterstitial();
+    for (final id in {_interstitialId(ocr: false), _interstitialId(ocr: true)}) {
+      await _loadInterstitial(id);
+    }
   }
 
   @override
@@ -233,8 +241,8 @@ class AdMobProvider implements AdProvider {
   }
 
   @override
-  Future<SlotAd?> loadSlotAd(NativeTemplateStyle style) {
-    final id = _ids().slotId;
+  Future<SlotAd?> loadSlotAd(NativeTemplateStyle style, {bool panel = false}) {
+    final id = panel ? (_ids().panelId ?? _ids().slotId) : _ids().slotId;
     if (id == null || !_mayRequest) return Future.value(null);
     final c = Completer<SlotAd?>();
     Analytics.log(AnalyticsEvent.adRequest);
@@ -262,11 +270,13 @@ class AdMobProvider implements AdProvider {
   }
 
   @override
-  Future<bool> showInterstitial() async {
-    final ad = _cachedInterstitial;
-    if (_busy || ad == null || !_mayRequest) return false;
-    _cachedInterstitial = null;
-    if (DateTime.now().difference(_interstitialAt!) > _adTtl) {
+  Future<bool> showInterstitial({bool ocr = false}) async {
+    final id = _interstitialId(ocr: ocr);
+    final cached = id == null ? null : _interstitials[id];
+    if (_busy || cached == null || !_mayRequest) return false;
+    _interstitials.remove(id);
+    final ad = cached.ad;
+    if (DateTime.now().difference(cached.at) > _adTtl) {
       ad.dispose(); // expired: the caller preloads a fresh one
       return false;
     }
@@ -302,6 +312,8 @@ class TestAdProvider implements AdProvider {
   int slotLoads = 0;
   int rewardedShows = 0;
   int interstitialShows = 0;
+  int ocrInterstitialShows = 0;
+  int panelLoads = 0;
   int preloads = 0;
   final rewardedPreloads = <RewardKind>[];
   RewardKind? lastKind;
@@ -318,9 +330,10 @@ class TestAdProvider implements AdProvider {
   }
 
   @override
-  Future<bool> showInterstitial() async {
+  Future<bool> showInterstitial({bool ocr = false}) async {
     if (!interstitialLoaded) return false;
     interstitialShows++;
+    if (ocr) ocrInterstitialShows++;
     return true;
   }
 
@@ -331,8 +344,9 @@ class TestAdProvider implements AdProvider {
   Future<void> preloadRewarded(RewardKind kind) async => rewardedPreloads.add(kind);
 
   @override
-  Future<SlotAd?> loadSlotAd(NativeTemplateStyle style) async {
+  Future<SlotAd?> loadSlotAd(NativeTemplateStyle style, {bool panel = false}) async {
     slotLoads++;
+    if (panel) panelLoads++;
     return slotFill ? SlotAd(const SizedBox.expand(key: Key('test-slot-ad')), () {}) : null;
   }
 }

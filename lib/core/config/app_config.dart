@@ -68,15 +68,30 @@ enum AdEnvironment { dev, qa, production }
 
 /// The ad unit ids of one build.
 class AdIds {
-  const AdIds({required this.slotId, required this.documentRewardedId, required this.aiRewardedId, required this.interstitialId});
+  const AdIds({
+    required this.slotId,
+    required this.panelId,
+    required this.documentRewardedId,
+    required this.aiRewardedId,
+    required this.interstitialId,
+    required this.ocrInterstitialId,
+  });
 
-  /// Native unit of the reserved slot (Home, Files, Tools) and the compact panel (Settings).
+  /// Native unit of the reserved slot (Home, Files, Tools).
   final String? slotId;
+
+  /// Native unit of the compact panel (Settings): its own unit so AdMob reports each placement apart.
+  final String? panelId;
   final String? documentRewardedId;
   final String? aiRewardedId;
+
+  /// Interstitial at safe transitions (session and count rules).
   final String? interstitialId;
 
-  List<String?> get all => [slotId, documentRewardedId, aiRewardedId, interstitialId];
+  /// Interstitial before a user-started OCR (MonetizationCoordinator.beforeOcr): its own unit, reported apart.
+  final String? ocrInterstitialId;
+
+  List<String?> get all => [slotId, panelId, documentRewardedId, aiRewardedId, interstitialId, ocrInterstitialId];
 }
 
 /// Every AdMob id in one place: widgets and providers never hold an id.
@@ -90,20 +105,26 @@ abstract final class AdConfig {
   static const _realDocumentRewarded = String.fromEnvironment('PDFNOVA_ADMOB_REWARDED_ID', defaultValue: 'ca-app-pub-5253905403745879/8866381352'); // ADMOB_REAL_IDS rewarded: documents (item "documents" x3)
   static const _realAiRewarded = String.fromEnvironment('PDFNOVA_ADMOB_REWARDED_AI_ID', defaultValue: 'ca-app-pub-5253905403745879/5048049137'); // ADMOB_REAL_IDS rewarded: AI (item "ai_step" x1)
   static const _realInterstitial = String.fromEnvironment('PDFNOVA_ADMOB_INTERSTITIAL_ID', defaultValue: 'ca-app-pub-5253905403745879/5487032836'); // ADMOB_REAL_IDS interstitial (PDFNOVA_ANDROID_INTERSTITIAL)
+  static const _realPanel = String.fromEnvironment('PDFNOVA_ADMOB_NATIVE_PANEL_ID', defaultValue: 'ca-app-pub-5253905403745879/8499086823'); // ADMOB_REAL_IDS native panel (PDFNOVA_ANDROID_NATIVE_PANEL)
+  static const _realOcrInterstitial = String.fromEnvironment('PDFNOVA_ADMOB_INTERSTITIAL_OCR_ID', defaultValue: 'ca-app-pub-5253905403745879/3522218621'); // ADMOB_REAL_IDS interstitial before OCR (PDFNOVA_ANDROID_INTERSTITIAL_OCR)
   // ─ end ADMOB_REAL_IDS
 
   /// Google's official sample units (dev, and qa on an unregistered phone).
   static const sample = AdIds(
     slotId: 'ca-app-pub-3940256099942544/2247696110',
+    panelId: 'ca-app-pub-3940256099942544/2247696110',
     documentRewardedId: 'ca-app-pub-3940256099942544/5224354917',
     aiRewardedId: 'ca-app-pub-3940256099942544/5224354917',
     interstitialId: 'ca-app-pub-3940256099942544/1033173712',
+    ocrInterstitialId: 'ca-app-pub-3940256099942544/1033173712',
   );
   static const real = AdIds(
     slotId: _realSlot == '' ? null : _realSlot,
+    panelId: _realPanel == '' ? null : _realPanel,
     documentRewardedId: _realDocumentRewarded == '' ? null : _realDocumentRewarded,
     aiRewardedId: _realAiRewarded == '' ? null : _realAiRewarded,
     interstitialId: _realInterstitial == '' ? null : _realInterstitial,
+    ocrInterstitialId: _realOcrInterstitial == '' ? null : _realOcrInterstitial,
   );
 
   /// qa only, `--dart-define=PDFNOVA_QA_SAMPLE_ADS=true`: Google's sample units and the reward granted on the SDK
@@ -148,9 +169,11 @@ abstract final class AdConfig {
       // Even a sample id passed by mistake through a --dart-define is dropped (that ad type is then off).
       AdEnvironment.production => AdIds(
         slotId: _noSample(realIds.slotId),
+        panelId: _noSample(realIds.panelId),
         documentRewardedId: _noSample(realIds.documentRewardedId),
         aiRewardedId: _noSample(realIds.aiRewardedId),
         interstitialId: _noSample(realIds.interstitialId),
+        ocrInterstitialId: _noSample(realIds.ocrInterstitialId),
       ),
     };
     return ids;

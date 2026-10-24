@@ -46,9 +46,11 @@ class DiagnosticsScreen extends StatelessWidget {
       // Never the raw ids, only whether each one is set: an id shown as selectable text could be sent to the browser.
       for (final (name, id, define) in [
         ('Native slot unit', AdConfig.ids.slotId, 'PDFNOVA_ADMOB_NATIVE_ID'),
+        ('Native panel unit', AdConfig.ids.panelId, 'PDFNOVA_ADMOB_NATIVE_PANEL_ID'),
         ('Rewarded unit (documents)', AdConfig.ids.documentRewardedId, 'PDFNOVA_ADMOB_REWARDED_ID'),
         ('Rewarded unit (AI)', AdConfig.ids.aiRewardedId, 'PDFNOVA_ADMOB_REWARDED_AI_ID'),
         ('Interstitial unit', AdConfig.ids.interstitialId, 'PDFNOVA_ADMOB_INTERSTITIAL_ID'),
+        ('Interstitial unit (before OCR)', AdConfig.ids.ocrInterstitialId, 'PDFNOVA_ADMOB_INTERSTITIAL_OCR_ID'),
       ])
         (
           name,
