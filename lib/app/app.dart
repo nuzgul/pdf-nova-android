@@ -6,6 +6,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/ads/monetization_coordinator.dart' show adsLog;
+import '../core/auth/account_sync.dart' show accountSyncProvider;
+import '../core/auth/auth_service.dart' show AuthSignedIn, authServiceProvider;
 import '../core/design_system/design_system.dart';
 import '../core/files/temporary_file_manager.dart';
 import '../core/billing/entitlement_service.dart' show Entitlement;
@@ -65,7 +67,7 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
   void _refreshEntitlement() {
     _lastEntitlementCheck = DateTime.now();
     final svc = ref.read(entitlementServiceProvider);
-    unawaited(svc.start().then((_) => svc.refresh()).catchError((_) {}));
+    unawaited(svc.start().then((_) => svc.refresh()).catchError((_) => false));
   }
 
   @override
@@ -141,6 +143,16 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
       await ref.read(entitlementProvider.future).catchError((_) => Entitlement.free);
     } finally {
       entitlement.close();
+    }
+    // Pro can also come from the signed-in account (a server check, not cached): wait for it a little, so such a
+    // user on a new device never sees the consent form or an ad first.
+    if (ref.read(authServiceProvider) is AuthSignedIn) {
+      final account = ref.listenManual(accountSyncProvider, (_, _) {});
+      try {
+        await ref.read(accountSyncProvider.future).timeout(const Duration(seconds: 5)).catchError((_) => null);
+      } finally {
+        account.close();
+      }
     }
     if (ref.read(isPremiumProvider)) {
       _adsStarted = false;

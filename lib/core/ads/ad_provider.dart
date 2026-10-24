@@ -79,8 +79,13 @@ class AdMobProvider implements AdProvider {
   final _uuid = const Uuid();
   bool _busy = false;
   final _rewarded = <RewardKind, Future<RewardedAd?>>{}; // loaded or loading, one per kind
+  final _rewardedAt = <RewardKind, DateTime>{};
   InterstitialAd? _cachedInterstitial;
+  DateTime? _interstitialAt, _interstitialRetryAt;
   bool _loadingInterstitial = false;
+
+  /// Google: a loaded ad expires after an hour (it then fails to show); an older one is dropped and loaded again.
+  static const _adTtl = Duration(minutes: 55);
 
   /// Ads may be requested: Free plan and consent allows it.
   bool get _mayRequest => !isPremium() && canRequestAds();
@@ -111,14 +116,32 @@ class AdMobProvider implements AdProvider {
         },
       ),
     );
-    return c.future.timeout(const Duration(seconds: 20), onTimeout: () => null);
+    return c.future.timeout(
+      const Duration(seconds: 20),
+      onTimeout: () {
+        c.future.then((late) => late?.dispose()); // loaded after we gave up: never shown, freed
+        return null;
+      },
+    );
   }
 
-  /// The cached (or loading) rewarded ad of [kind]; a failed load is forgotten so a later call asks again.
-  Future<RewardedAd?> _rewardedFor(RewardKind kind) => _rewarded[kind] ??= _loadRewarded(kind).then((ad) {
-    if (ad == null) _rewarded.remove(kind);
-    return ad;
-  });
+  /// The cached (or loading) rewarded ad of [kind]; a failed load is forgotten so a later call asks again, and an
+  /// ad older than [_adTtl] is replaced.
+  Future<RewardedAd?> _rewardedFor(RewardKind kind) {
+    final at = _rewardedAt[kind];
+    if (at != null && DateTime.now().difference(at) > _adTtl) {
+      _rewarded.remove(kind)?.then((old) => old?.dispose());
+      _rewardedAt.remove(kind);
+    }
+    return _rewarded[kind] ??= _loadRewarded(kind).then((ad) {
+      if (ad == null) {
+        _rewarded.remove(kind);
+      } else {
+        _rewardedAt[kind] = DateTime.now();
+      }
+      return ad;
+    });
+  }
 
   @override
   Future<void> preloadRewarded(RewardKind kind) async {
@@ -129,6 +152,7 @@ class AdMobProvider implements AdProvider {
   Future<void> _loadInterstitial() async {
     final id = _ids().interstitialId;
     if (id == null || _cachedInterstitial != null || _loadingInterstitial || !_mayRequest) return;
+    if (_interstitialRetryAt?.isAfter(DateTime.now()) ?? false) return; // a load just failed: not again at every transition
     _loadingInterstitial = true;
     final c = Completer<InterstitialAd?>();
     Analytics.log(AnalyticsEvent.adRequest);
@@ -148,7 +172,15 @@ class AdMobProvider implements AdProvider {
         },
       ),
     );
-    _cachedInterstitial = await c.future.timeout(const Duration(seconds: 30), onTimeout: () => null);
+    _cachedInterstitial = await c.future.timeout(
+      const Duration(seconds: 30),
+      onTimeout: () {
+        c.future.then((late) => late?.dispose()); // loaded after we gave up: never shown, freed
+        return null;
+      },
+    );
+    _interstitialAt = DateTime.now();
+    _interstitialRetryAt = _cachedInterstitial == null ? DateTime.now().add(const Duration(minutes: 1)) : null;
     _loadingInterstitial = false;
   }
 
@@ -171,6 +203,7 @@ class AdMobProvider implements AdProvider {
     try {
       final ad = await _rewardedFor(kind);
       _rewarded.remove(kind); // one show per loaded ad
+      _rewardedAt.remove(kind);
       if (ad == null) return const RewardUnavailable('no_fill');
       if (ssv != null) await ad.setServerSideOptions(ServerSideVerificationOptions(userId: ssv.userId, customData: ssv.customData));
 
@@ -229,6 +262,10 @@ class AdMobProvider implements AdProvider {
     final ad = _cachedInterstitial;
     if (_busy || ad == null || !_mayRequest) return false;
     _cachedInterstitial = null;
+    if (DateTime.now().difference(_interstitialAt!) > _adTtl) {
+      ad.dispose(); // expired: the caller preloads a fresh one
+      return false;
+    }
     _busy = true;
     try {
       final closed = Completer<bool>();
