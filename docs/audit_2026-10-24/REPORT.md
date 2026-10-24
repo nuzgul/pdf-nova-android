@@ -70,7 +70,7 @@ IDs: BILL billing · ADS ads · SEC security · PLAY Play/release · ARCH archit
 | SEC-12 | `npm audit`: 4 high in dev tooling (wrangler's sharp / undici) | Low | `npm audit fix` → 1 high + 2 moderate left (undici inside miniflare); production deps: 0 | `npm audit` | Partly fixed |
 | PLAY-2 | Privacy policy §1 names package `com.pdfnova.app` | Med | None (web repo) | — | Open — web |
 | PLAY-3 | No in-app reporting of AI output (Play AI-generated content policy) | Med | "Report" on AI answers / summaries / study sets → e-mail to support with the answer | analyze + `support_mail_test` | Fixed (device check pending) |
-| PLAY-4 | CameraX declares `android.hardware.camera.any` required → camera-less devices excluded | Med | Declared not required in the app manifest | Merged manifest of the new build (§G) | Fixed |
+| PLAY-4 | CameraX declares `android.hardware.camera.any` required → camera-less devices excluded | Med | Declared not required with `tools:replace` (a plain `required="false"` lost the merge — caught by inspecting the first build) | Packaged prodRelease manifest: `required="false"` | Fixed |
 | PLAY-5 | Upload script cannot stage a rollout or halt it | Med | `--fraction`, `--halt` | Argument checks run; not run against production | Fixed (unexercised) |
 | PLAY-6 | Production access needs ≥ 12 testers opted in 14 days in a row; 11 today | Med | None | — | Open — owner |
 | PLAY-7 | Zero-tap sign-in restoration (Restore Credentials) required from April 2027 | Med (future) | None | — | Open (plan before 2027-04) |
@@ -120,7 +120,8 @@ purchase** — that test also proves the `PLAY_PACKAGE_NAME` secret.
 | Failing files rerun with those fixtures | `flutter test` on the 10 files | 99 passed / 19 failed = the 18 known `scanner_planar_test` goals + the known editor e2e "OCR fallback path" (both listed in HANDOFF before this round). **No failure in a changed area** |
 | Play configuration | `python tool/play/console_snapshot.py` | PASS (read-only); vitals BLOCKED (service account lacks the reporting scope) |
 | Live D1 size / tables | `npx wrangler d1 info pdfnova-vault` | BLOCKED — production read refused by the session's permission policy; owner can run it |
-| Release bundle | see below | see below |
+| Release bundle | production command in `docs/HANDOFF.md` (`flutter build appbundle --release --flavor prod --target-platform android-arm64,android-x64 …`) | PASS — `build/app/outputs/bundle/prodRelease/app-prod-release.aab` (132 MB, from ae5fa5c): package com.pdfnova.android, 1.0.0 (2), min 24 / target 36, signed CN=PDF NOVA SHA-1 56:50:E2…55:BF (upload key), 28 native libs (arm64 + x86_64), camera.any optional. Validation only: versionCode 2 is already on Play, the next upload needs +3 |
+| Manifest security test | `flutter test test/**/android_security_test.dart` | PASS — 5 |
 | Device / emulator | — | NOT TESTED this round (Report button, start-failure page, consent timing, ad expiry need the next QA APK on the phone) |
 | Real purchase / real ad | — | BLOCKED — needs a license tester on a phone / AdMob approval |
 
@@ -143,6 +144,7 @@ Baseline today: 0 installs outside testers, $0 ad revenue, 0 purchases — every
 - `lib/app/bootstrap.dart`, `lib/core/utilities/support_mail.dart`, `lib/features/ai/{ai_assistant_screen,ai_layouts,study_screen}.dart`,
   3 new strings × 6 languages (`tool/l10n/*_audit.json`), `AndroidManifest.xml` — ARCH-1/2, PLAY-3/4.
 - `tool/play/upload_bundle.py` (staged rollout / halt), `tool/play/console_snapshot.py` (new, read-only snapshot), `docs/ACCOUNTS.md`.
+- `android/app/src/main/AndroidManifest.xml` second commit: `tools:replace` for camera.any. Docs: this folder, HANDOFF, owner-requests.
 
 ## J. Recovery and deployment
 - Backup: `C:\Users\NazGouL\backups\pdf-nova\2026-10-24-audit\` — `pdf-nova-all-refs.bundle` (all refs, verified),
@@ -153,4 +155,12 @@ Baseline today: 0 installs outside testers, $0 ad revenue, 0 purchases — every
   `python tool/play/upload_bundle.py dist/<aab> alpha docs/play/release_notes/<notes>.json`.
 
 ## K. Final status
-Filled in at the end of the round — see below.
+| Workstream | Status | Why |
+|---|---|---|
+| Architecture | PASS | Assessed; analyze clean; no migration justified; ARCH-1/2 fixed; ARCH-4/5/6/7 open (maintainability, not defects) |
+| Security | BLOCKED | Both Highs + the refund hole fixed and covered by Worker tests (65/65), but live only after the owner OKs `wrangler deploy`; SEC-7/8/10/11 open (Low/Info) |
+| Core functionality | PASS (host) / NOT TESTED (device) | Full suite: only the 19 known failures; no device run this round |
+| Advertising | BLOCKED | Integration fixes host-tested; real ads cannot fill until AdMob approves the account and the app is public |
+| Pro billing | BLOCKED | Purchase / restore / refund logic host-tested and server re-check in place; no real license-tester purchase yet |
+| Google Play configuration | FAIL | Verified via API: listings, tracks, products OK; open: Facebook in the prod build undisclosed (PLAY-1), 11 / 12 testers (PLAY-6) |
+| Release build | PASS | Signed prod AAB built and inspected (§G) |

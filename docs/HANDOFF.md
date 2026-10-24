@@ -28,7 +28,9 @@ Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB meth
    policy / Data safety don't mention Meta — drop the two PDFNOVA_FACEBOOK_* keys from the prod config, or disclose;
    (3) owner decision ADS-3: cap the "no ad = free pass" once AdMob fills; (4) merge the branch to master, build 1.0.0+3,
    QA on the phone (Report button, start page, consent), upload to alpha; (5) a license-tester purchase of each product
-   (proves billing + the PLAY_PACKAGE_NAME secret). Open items with IDs: REPORT.md §C.
+   (proves billing + the PLAY_PACKAGE_NAME secret). Open items with IDs: REPORT.md §C. Tests: Worker 65/65; full host
+   suite = only the 19 known failures (needs the git-ignored test_assets/ + test/fixtures/*.p12 copied into a worktree);
+   prod AAB from ae5fa5c builds and is signed with the upload key (versionCode 2: validation only).
 0000. **Every-tool phone QA on the Xiaomi — done for everything except cloud drives** (owner 2026-10-19 "test evrytool").
    Log `docs/qa_xiaomi/PROGRESS.md`: 29 rows PASS (the never-tested rows + core tools + cloud AI / Web → PDF on Wi-Fi);
    3 bugs fixed, host-tested, re-checked on the phone and merged to master 2026-10-20 (Office → PDF note, snackbars with an
