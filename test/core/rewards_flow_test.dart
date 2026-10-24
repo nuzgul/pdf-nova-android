@@ -214,22 +214,27 @@ void main() {
       expect(await credits.grantReward(ads.lastSsv!.customData), isFalse);
     });
 
-    test('no fill: "not available" + Retry with backoff, no request spam', () async {
+    test('no ad to show (no fill, consent, show error): a free pass, no claim, never blocked', () async {
+      for (final reason in ['no_fill', 'consent', 'show_failed']) {
+        clock = clock.add(const Duration(seconds: 1)); // a later moment: a new pass token
+        ads.next = RewardUnavailable(reason);
+        final f = flow();
+        final docs = await f.run(RewardKind.documents);
+        expect(docs.status, RewardStatus.granted, reason: reason);
+        expect((await credits.read()).credits, AppConfig.creditsPerReward, reason: reason);
+        final ai = await f.run(RewardKind.ai);
+        expect((ai.status, ai.unlocked), (RewardStatus.granted, true), reason: '$reason: AI unlocks at once');
+        await credits.recordSuccessfulExport(premium: false);
+      }
+      expect(server.claimCalls, 0, reason: 'no ad was earned, so there is nothing to verify');
+    });
+
+    test('offline before the ad: still nothing granted (the pass needs the server intent first)', () async {
       ads.next = const RewardUnavailable('no_fill');
-      final f = flow();
-      expect((await f.run(RewardKind.documents)).status, RewardStatus.unavailable);
-      expect(f.retryIn(RewardKind.documents), const Duration(seconds: 5));
-      expect((await f.run(RewardKind.documents)).status, RewardStatus.unavailable);
-      expect(ads.rewardedShows, 1, reason: 'a retry inside the backoff makes no ad request');
-      clock = clock.add(const Duration(seconds: 6));
-      await f.run(RewardKind.documents);
-      expect(ads.rewardedShows, 2);
-      expect(f.retryIn(RewardKind.documents), const Duration(seconds: 10), reason: 'backoff doubles');
-      ads.next = const RewardEarned('t');
-      server.claims.add({'status': 'granted', 'kind': 'documents', 'credits': 3});
-      clock = clock.add(const Duration(seconds: 11));
-      expect((await f.run(RewardKind.documents)).status, RewardStatus.granted);
-      expect(f.retryIn(RewardKind.documents), Duration.zero);
+      server.offline = true;
+      expect((await flow().run(RewardKind.documents)).status, RewardStatus.offline);
+      expect((await credits.read()).credits, 0);
+      expect(ads.rewardedShows, 0);
     });
 
     test('closed early: nothing granted, no claim', () async {

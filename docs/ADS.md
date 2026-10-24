@@ -63,8 +63,8 @@ already loaded; if none is ready, nothing is shown, the ad stays due, and a new 
   Auth: the Firebase ID token when signed in, else a Worker guest token kept in secure storage. The outcomes:
   - verified → "3 document operations unlocked", then Continue runs the export;
   - closed early → nothing granted, retry offered;
-  - no fill / load error → "Ad isn't available right now." + Retry, with a backoff (5 s, 10 s, 20 s… 2 min) during
-    which Retry is disabled and no request is made;
+  - no ad to show (no fill, load / show error, no consent, no unit) → **free pass** (owner, 2026-10-24): granted as if
+    the ad was watched (documents: allowance reset to 3; AI: unlocked), so AdMob gaps never block a user;
   - offline / server unreachable → "Internet connection is required to unlock this operation.", nothing granted;
   - rejected or already claimed → nothing granted; still pending after 30 s → "Check again" re-polls the same ad.
   - Dev builds (debug / profile, Google sample units, no SSV possible) grant on the SDK callback instead.
@@ -141,14 +141,14 @@ interstitial and never covers the app: while it shows, the page ends above it in
 - `test/core/credit_repository_test.dart`: 3 on install, consume after success only, idempotent reward grants.
 - `test/widget/tool_monetization_test.dart`: through the real tool flow:
   - credits consumed only after success;
-  - a reward resets the allowance to 3 (dev: SDK callback), closed early grants nothing, no fill is handled honestly;
+  - a reward resets the allowance to 3 (dev: SDK callback), closed early grants nothing, no fill is a free pass;
   - qa/production offline: "Internet connection is required…", no ad, nothing granted;
   - the 3rd export's interstitial appears only after the document is saved and the user taps Done;
   - failed runs don't count;
   - Premium sees no ads.
 - `test/core/rewards_flow_test.dart`: production never returns a sample id (dev = sample, qa = real only on a test
   device); guest / Firebase auth; SSV options set; reset to 3 only after "granted" and persisted across a restart;
-  AI Ad 1 of 2 → 2 of 2 → unlock (credits untouched); offline; rejected; duplicate claim; no fill + backoff without
-  request spam; closed early; 30 s "verifying" then re-poll of the same ad; dev client grant; Pro makes no ad
+  AI Ad 1 of 2 → 2 of 2 → unlock (credits untouched); offline; rejected; duplicate claim; no ad to show = free pass
+  (offline still grants nothing); closed early; 30 s "verifying" then re-poll of the same ad; dev client grant; Pro makes no ad
   request; first interstitial after 15 s of active use (lock time excluded), only at a safe transition.
-- `test/widget/ai_ad_gate_test.dart`: Ad 1 of 2 / 2 of 2, closed early and no fill send nothing, Pro-only tools.
+- `test/widget/ai_ad_gate_test.dart`: Ad 1 of 2 / 2 of 2, closed early sends nothing, no fill unlocks, Pro-only tools.

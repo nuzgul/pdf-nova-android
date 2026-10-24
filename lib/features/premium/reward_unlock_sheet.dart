@@ -29,14 +29,6 @@ class _RewardUnlockSheet extends ConsumerStatefulWidget {
 class _RewardUnlockSheetState extends ConsumerState<_RewardUnlockSheet> {
   RewardStatus? _result; // null = the offer
   bool _loading = false;
-  bool _retryWait = false; // after a no-fill: Retry waits out the backoff (no request spam)
-  Timer? _retryTimer;
-
-  @override
-  void dispose() {
-    _retryTimer?.cancel();
-    super.dispose();
-  }
 
   Future<void> _watch() async {
     if (_loading) return; // one ad request at a time
@@ -50,14 +42,10 @@ class _RewardUnlockSheetState extends ConsumerState<_RewardUnlockSheet> {
     final flow = ref.read(rewardedFlowProvider);
     final r = await flow.run(RewardKind.documents);
     if (!mounted) return;
-    final wait = flow.retryIn(RewardKind.documents);
     setState(() {
       _loading = false;
       _result = r.status;
-      _retryWait = wait > Duration.zero;
     });
-    _retryTimer?.cancel();
-    if (_retryWait) _retryTimer = Timer(wait, () => mounted ? setState(() => _retryWait = false) : null);
   }
 
   void _premium() {
@@ -132,7 +120,7 @@ class _RewardUnlockSheetState extends ConsumerState<_RewardUnlockSheet> {
       iconColor: result == RewardStatus.dismissed ? null : c.warning,
       title: title,
       message: message,
-      primary: PdfNovaPrimaryButton(label: result == RewardStatus.verifying ? l.rewardCheckAgain : l.commonRetry, onPressed: _retryWait ? null : _watch),
+      primary: PdfNovaPrimaryButton(label: result == RewardStatus.verifying ? l.rewardCheckAgain : l.commonRetry, onPressed: _watch),
       secondary: cancelRow,
     );
   }

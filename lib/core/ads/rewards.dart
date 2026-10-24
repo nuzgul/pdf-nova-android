@@ -125,7 +125,8 @@ enum RewardStatus {
   /// Closed before the reward: nothing.
   dismissed,
 
-  /// No fill / load error / consent: "Ad isn't available right now." + Retry (after [RewardedFlow.retryIn]).
+  /// Another ad is already running, or the server refused the intent: "Ad isn't available right now." + Retry.
+  /// (No fill / load error / consent is a free pass instead: [RewardedFlow] grants as if the ad was watched.)
   unavailable,
 
   /// Server unreachable: "Internet connection is required to unlock this operation."
@@ -150,6 +151,8 @@ class RewardResult {
 
 /// One rewarded ad, end to end (docs/ads/SSV_PROTOCOL.md): intent → ad with SSV options → poll the claim → grant only
 /// on "granted". Dev builds ([clientGrant], sample units, no SSV possible) grant on the SDK callback instead.
+/// No ad to show (no fill, load / show error, no consent, no unit) is a free pass: the user is never blocked by ads
+/// AdMob can't serve (owner, 2026-10-24). Offline still unlocks nothing: the intent needs the server first.
 class RewardedFlow {
   RewardedFlow({
     required this.ads,
@@ -177,20 +180,11 @@ class RewardedFlow {
   final DateTime Function() _now;
 
   final _pending = <RewardKind, String>{}; // an earned ad whose callback hasn't been seen yet: re-checked, not re-watched
-  final _failures = <RewardKind, int>{};
-  final _retryAt = <RewardKind, DateTime>{};
   bool _running = false;
+  int _passes = 0;
 
   /// AI ads verified towards the next unlock in this session (the AI sheet resumes at "Ad 2 of 2").
   int aiStep = 0;
-
-  /// How long before another ad request of [kind] is allowed after a no-fill (backoff 5 s, 10 s, 20 s… 2 min).
-  Duration retryIn(RewardKind kind) {
-    final at = _retryAt[kind];
-    if (at == null) return Duration.zero;
-    final d = at.difference(_now());
-    return d.isNegative ? Duration.zero : d;
-  }
 
   Future<RewardResult> run(RewardKind kind) async {
     if (_running) return const RewardResult(RewardStatus.unavailable);
@@ -205,7 +199,6 @@ class RewardedFlow {
   Future<RewardResult> _run(RewardKind kind) async {
     final pending = _pending[kind];
     if (pending != null) return _poll(kind, pending); // "Check again": the same ad, never a new one
-    if (retryIn(kind) > Duration.zero) return const RewardResult(RewardStatus.unavailable); // no request spam
     if (clientGrant) {
       final outcome = await _show(kind, null);
       if (outcome is! RewardEarned) return _notEarned(kind, outcome);
@@ -231,21 +224,17 @@ class RewardedFlow {
 
   Future<RewardOutcome> _show(RewardKind kind, SsvOptions? ssv) async {
     final outcome = await ads.showRewarded(kind: kind, ssv: ssv);
-    if (outcome is RewardEarned || outcome is RewardDismissed) {
-      onRewardedShown?.call();
-      _failures.remove(kind);
-      _retryAt.remove(kind);
-    }
+    if (outcome is RewardEarned || outcome is RewardDismissed) onRewardedShown?.call();
     return outcome;
   }
 
-  RewardResult _notEarned(RewardKind kind, RewardOutcome outcome) {
+  Future<RewardResult> _notEarned(RewardKind kind, RewardOutcome outcome) async {
     if (outcome is RewardDismissed) return const RewardResult(RewardStatus.dismissed);
-    if (outcome is RewardUnavailable && outcome.reason == 'no_fill') {
-      final n = _failures[kind] = (_failures[kind] ?? 0) + 1;
-      _retryAt[kind] = _now().add(Duration(seconds: (5 << (n - 1)).clamp(5, 120)));
-    }
-    return const RewardResult(RewardStatus.unavailable);
+    // ponytail: a client-side pass; if the Worker ever enforces AI unlocks (REQUIRE_AI_UNLOCK), it needs a matching
+    // server rule (intent with no SSV callback = pass) or AI calls after a pass will be refused.
+    adsLog('no rewarded ad (${outcome is RewardUnavailable ? outcome.reason : outcome}): free pass');
+    final pass = 'nofill:${_now().microsecondsSinceEpoch}:${_passes++}'; // unique: grantReward is idempotent per token
+    return _grant(kind, pass, RewardClaim('granted', credits: AppConfig.creditsPerReward, step: 2, unlocked: true));
   }
 
   /// Polls the claim every [pollEvery] for at most [pollFor]; grants only on "granted".

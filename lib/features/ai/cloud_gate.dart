@@ -113,20 +113,12 @@ class _AiAdGateSheetState extends ConsumerState<_AiAdGateSheet> {
   static const _ads = 2;
   late int _earned = ref.read(rewardedFlowProvider).aiStep; // an ad verified earlier this session still counts
   bool _loading = false;
-  bool _retryWait = false; // after a no-fill: Retry waits out the backoff (no request spam)
   RewardStatus? _failed; // why the last ad did not count
-  Timer? _retryTimer;
 
   @override
   void initState() {
     super.initState();
     ref.read(adProviderProvider).preloadRewarded(RewardKind.ai).ignore(); // the user is about to watch one
-  }
-
-  @override
-  void dispose() {
-    _retryTimer?.cancel();
-    super.dispose();
   }
 
   Future<void> _watch() async {
@@ -150,7 +142,6 @@ class _AiAdGateSheetState extends ConsumerState<_AiAdGateSheet> {
       Navigator.pop(context, true);
       return;
     }
-    final wait = flow.retryIn(RewardKind.ai);
     setState(() {
       _loading = false;
       if (r.status == RewardStatus.granted) {
@@ -158,10 +149,7 @@ class _AiAdGateSheetState extends ConsumerState<_AiAdGateSheet> {
       } else {
         _failed = r.status;
       }
-      _retryWait = wait > Duration.zero;
     });
-    _retryTimer?.cancel();
-    if (_retryWait) _retryTimer = Timer(wait, () => mounted ? setState(() => _retryWait = false) : null);
   }
 
   void _premium() {
@@ -210,7 +198,7 @@ class _AiAdGateSheetState extends ConsumerState<_AiAdGateSheet> {
           _ => l.commonRetry,
         },
         icon: Icons.play_circle_outline_rounded,
-        onPressed: _retryWait ? null : _watch,
+        onPressed: _watch,
       ),
       secondary: Row(
         children: [

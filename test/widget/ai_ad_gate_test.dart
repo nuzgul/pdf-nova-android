@@ -171,11 +171,9 @@ void main() {
       expect(find.text('Ad 2 of 2'), findsOneWidget, reason: 'the earned first ad still counts in this sheet');
       ads.next = const RewardUnavailable('no_fill');
       await _tap(t, 'Try again');
-      expect(find.text("Ad isn't available right now."), findsOneWidget);
-      await _tap(t, 'Cancel');
-      expect(find.text('Ad 2 of 2'), findsNothing);
+      expect(find.text('Ad 2 of 2'), findsNothing, reason: 'no ad to show is a free pass: the sheet closed');
       expect(ads.rewardedShows, 3);
-      expect(cloud.calls, isEmpty);
+      expect(cloud.calls, ['translate']);
     });
 
     testWidgets('Free: a Pro-only tool shows the Pro offer, no ads, nothing sent', (t) async {

@@ -165,17 +165,17 @@ void main() {
     await _end(t, h);
   });
 
-  testWidgets('no ad available: honest message, no grant, no export', (t) async {
+  testWidgets('no ad available: a free pass, the export goes on', (t) async {
     final h = await _pump(t, credits: 0, ad: const RewardUnavailable('no_fill'));
     await t.tap(find.text('Export'));
     await _settle(t);
     await t.tap(find.textContaining('Watch ad'));
     await _settle(t);
-    expect(find.text("Ad isn't available right now."), findsOneWidget);
-    await t.tap(find.text('Cancel'));
+    expect(find.text("Ad isn't available right now."), findsNothing);
+    await t.tap(find.text('Continue'));
     await _settle(t);
-    expect(h.runs, 0);
-    expect(await _credits(t, h), 0);
+    expect(h.runs, 1);
+    expect(await _credits(t, h), 2, reason: 'the pass grants like an ad (3), the export used one');
     await _end(t, h);
   });
 
