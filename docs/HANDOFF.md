@@ -314,12 +314,11 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    kamar.benarbia@finacorp.net). Listing + release notes in all 6 app languages (es-ES and es-419). AAB 1 (1.0.0)
    uploaded by the owner; internal-testing release drafted with notes, NOT rolled out (no testers yet); Play
    app-signing SHA-1 52:F5:E2:…:2F:A7 / SHA-256 83:32:A9:…:F7:C3 added to Firebase. Testers: e-mail list "PDF NOVA testers"
-   (9: emnaabbes29, kamar.benarbia, balrogmt, mobilenweb.innova, sabeur.benarbia, trabelsihaithem172, nazgoultv,
-   importationmohamed106, zamen.nazgoul @gmail.com; nazgoulmt@gmail.com does not exist). **Internal test LIVE 2026-10-23**
-   (opt-in https://play.google.com/apps/internaltest/4701613575939440659). **Closed test (Alpha, all 177 countries,
-   feedback support@pdf-nova.com) + listing + app content SENT FOR GOOGLE REVIEW 2026-10-23** (21 changes, ~up to 7
-   days; opt-in https://play.google.com/apps/testing/com.pdfnova.android). Production needs 12+ testers opted in for 14
-   days in a row: add 3+ more to the list, every tester must open the opt-in link and install. Exact steps: **`docs/play/APP_CONTENT.md`**. Then the mandatory closed test (12+ testers, 14 days) before production. When the app is live on Play, AdMob → Apps → PDF NOVA →
+   (11: emnaabbes29, kamar.benarbia, balrogmt, mobilenweb.innova, sabeur.benarbia, trabelsihaithem172, nazgoultv,
+   importationmohamed106, zamen.nazgoul, sabeur.bartouli, aroua.benarbia @gmail.com; nazgoulmt@gmail.com does not exist). **Internal test LIVE 2026-10-23**
+   (opt-in https://play.google.com/apps/internaltest/4701613575939440659). **Closed test (Alpha, all countries,
+   feedback support@pdf-nova.com) + listing + app content APPROVED and LIVE 2026-10-23 17:38** (review took hours; opt-in https://play.google.com/apps/testing/com.pdfnova.android). Production needs 12+ testers opted in to the
+   CLOSED test for 14 days in a row: add 1+ more (aim 14-15), every tester opens the opt-in link and installs. Exact steps: **`docs/play/APP_CONTENT.md`**. Then the mandatory closed test (12+ testers, 14 days) before production. When the app is live on Play, AdMob → Apps → PDF NOVA →
    App settings → link the store listing. The next release AAB must be built from this code (new app id).
    In the owner's Chrome: mobilenweb = `?authuser=1`, hanoonlabs = `?authuser=2`, u/0 = kamar.benarbia.
 5. Play Console products `pdf_nova_pro_monthly / _yearly / _lifetime`; Worker secrets `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGE_NAME`.
