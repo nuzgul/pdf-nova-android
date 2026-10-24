@@ -28,7 +28,7 @@ Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB meth
    merged to master + pushed; Facebook keys moved out of the prod config (`config/firebase_prod.facebook-parked.json`,
    git-ignored); blocked-ad free passes capped (3 docs + 1 AI / day, network error only); **1.0.0 (3) uploaded to
    internal (live) + alpha (closed test, in Google review)**, AAB `dist/PDF-NOVA-1.0.0-3-prod.aab`; emulator smoke PASS;
-   AdMob still "pas encore approuvé". **On "proceed" now:** (a) owner runs in PowerShell, in
+   AdMob still "pas encore approuvé". **On "proceed" now:** (a) DONE 2026-10-24 (owner set it; live Pro gate answers 402 to a fake token) — owner ran in PowerShell, in
    `C:\claude\app-pdf-nova\backend\worker`: `npx.cmd wrangler secret put PLAY_PACKAGE_NAME` and type
    com.pdfnova.android at the prompt (never pipe it: PowerShell 5.1 adds a newline; secret writes are refused to Claude); (b) owner gives 1-3 more tester e-mails (12+ needed for 14 days), add them to
    the "PDF NOVA testers" list; (c) with a license-tester phone on USB: install 1.0.0 (3) from the closed test, buy
