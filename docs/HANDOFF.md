@@ -1,6 +1,6 @@
 # PDF NOVA — handoff (current state; principal changes only)
 
-Updated: 2026-10-24. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
+Updated: 2026-10-25. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
 branch `master`; push after each merge). Rule (CLAUDE.md "Docs"): this file keeps architecture, features, status, blockers, exact external
 configuration and test/build status — no micro UI changes. History: `docs/HISTORY.md` (timeline), round folders
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
@@ -15,6 +15,15 @@ Communication: follow CLAUDE.md "Communication & Context Efficiency Policy" (sil
 Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB methods), moved the old root trackers (TASKS.md, AUDIT_FIXES.md) to docs/history/, deleted local scratch probes and superseded APKs (dist/ keeps the current QA APK). APK size drivers, all in use: ML Kit translation (15.6 MB) + ML Kit OCR (10.6 MB) + Tesseract (~12.7 MB with data) — trimming them would be a product decision.
 
 ## ▶ When the owner says "proceed" (any chat)
+000000. **Full app audit 2026-10-25 (master; report `docs/APP_AUDIT_REPORT.md`, request `docs/audit_2026-10-25/`).**
+   Verdict: well engineered, no rewrite; production blocked only by owner/external items. Fixed + verified: analyze was
+   broken by 0f5aa7f (integration_test `CountingAds` overrides), files opened from other apps are copied off the UI
+   thread with a 512 MiB cap (emulator: warm + cold "Open with" PASS), app-lock grace can't be skipped by setting the
+   clock back, failed vault downloads leave no decrypted temp file, PDF links open only http/https/mailto/tel.
+   **New owner item LIC-1:** register a Syncfusion Community licence (syncfusion_flutter_pdf; free < USD 1M revenue,
+   < 5 devs) before production. **On "proceed":** report §14 roadmap — P1: license-tester purchases, LIC-1, drift schema
+   dumps + migration test (before any schema v3), per-account vault byte cap (SEC2-2, Worker deploy needs OK), minimal
+   CI; owner decisions: TEST-1 (tag the 19 known failures + fix 2 load-flaky round2 tests so `flutter test` is green; full suite 2026-10-25: 1149 passed / 46 skipped / 21 failed, no regression), SEC2-5 FLAG_SECURE.
 00000. **Full audit 2026-10-24 (branch `claude/app-audit-optimization-df8878`, 5 commits; report
    `docs/audit_2026-10-24/REPORT.md`, request `OWNER_REQUEST.md` there; backup `C:\Users\NazGouL\backups\pdf-nova\2026-10-24-audit`).**
    Fixed in code: Worker — junk-signature tokens no longer skip the AI caps, per-network AI cap + IPv6 /64 keys, linked

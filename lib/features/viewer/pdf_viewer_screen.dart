@@ -582,7 +582,8 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
           onLinkTap: (link) async {
             if (link.dest != null) {
               await _controller.goToDest(link.dest);
-            } else if (link.url != null) {
+            } else if (link.url != null && const {'http', 'https', 'mailto', 'tel'}.contains(link.url!.scheme.toLowerCase())) {
+              // A PDF's links are untrusted: no file:, content:, intent: or other app hand-offs.
               final ok = await showPdfNovaConfirm(context, title: l.viewerOpenLink, message: link.url.toString(), confirmLabel: l.commonOpen, icon: Icons.link_rounded);
               if (ok) await launchUrl(link.url!, mode: LaunchMode.externalApplication);
             }

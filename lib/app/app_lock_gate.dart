@@ -27,6 +27,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate> with WidgetsBindingOb
   bool _covered = false; // in the background: hidden, not (yet) locked
   bool _asking = false;
   DateTime? _leftAt;
+  final _away = Stopwatch(); // monotonic: setting the clock back can't shorten the time away
 
   @override
   void initState() {
@@ -51,12 +52,17 @@ class _AppLockGateState extends ConsumerState<AppLockGate> with WidgetsBindingOb
       case AppLifecycleState.inactive:
         if (!_covered) setState(() => _covered = true);
       case AppLifecycleState.hidden || AppLifecycleState.paused:
-        _leftAt ??= DateTime.now(); // only real time away counts towards the grace period
+        if (_leftAt == null) {
+          _leftAt = DateTime.now(); // only real time away counts towards the grace period
+          _away..reset()..start();
+        }
         if (!_covered) setState(() => _covered = true);
       case AppLifecycleState.resumed:
-        final away = _leftAt == null ? Duration.zero : DateTime.now().difference(_leftAt!);
+        final wall = _leftAt == null ? Duration.zero : DateTime.now().difference(_leftAt!);
+        final away = wall > _away.elapsed ? wall : _away.elapsed; // the stopwatch stops in deep sleep, the wall clock doesn't
         _leftAt = null;
-        final relock = away >= widget.grace;
+        _away.stop();
+        final relock = wall.isNegative || away >= widget.grace;
         setState(() {
           _covered = false;
           if (relock) _locked = true;

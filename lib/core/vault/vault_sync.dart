@@ -501,6 +501,10 @@ class VaultSync {
         _done += plain.length;
         _progress(meta['n'] as String?);
       }
+    } catch (_) {
+      await sink.close();
+      await out.delete(); // never leave decrypted half content behind (network / auth error mid-download)
+      rethrow;
     } finally {
       await sink.close();
       hasher.close();

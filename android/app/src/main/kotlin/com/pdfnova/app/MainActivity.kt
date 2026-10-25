@@ -35,7 +35,10 @@ class MainActivity : FlutterFragmentActivity() {
     private var channel: MethodChannel? = null
     private val ocrExecutor = Executors.newSingleThreadExecutor()
     private val scanExecutor = Executors.newSingleThreadExecutor() // round 15: scan photo decoding, not behind OCR jobs
-    private var pendingPath: String? = null
+    // Incoming files are copied here, never on the UI thread (a slow or endless provider stream would freeze the app);
+    // single thread, so consumeInitialFile runs after the start-up copy.
+    private val importExecutor = Executors.newSingleThreadExecutor()
+    @Volatile private var pendingPath: String? = null
     private var pendingTool: String? = null // quick-actions notification tap that started the app (QuickActions.kt)
     private var pendingPick: MethodChannel.Result? = null
 
@@ -58,7 +61,11 @@ class MainActivity : FlutterFragmentActivity() {
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "pdfnova/intent").apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "consumeInitialFile" -> { result.success(pendingPath); pendingPath = null }
+                    "consumeInitialFile" -> importExecutor.execute {
+                        val path = pendingPath
+                        pendingPath = null
+                        runOnUiThread { result.success(path) }
+                    }
                     "consumeQuickAction" -> { result.success(pendingTool); pendingTool = null }
                     // Quick-actions notification: the labels show it, null removes it (Settings switch).
                     "quickActions" -> {
@@ -191,7 +198,8 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
         }
-        pendingPath = importFrom(intent)
+        val startIntent = intent
+        importExecutor.execute { pendingPath = importFrom(startIntent) }
         pendingTool = QuickActions.toolOf(intent)
 
         // On-device Tesseract OCR (hOCR with word boxes). Runs off the main thread; data never leaves the app.
@@ -305,8 +313,10 @@ class MainActivity : FlutterFragmentActivity() {
             channel?.invokeMethod("toolOpened", it)
             return
         }
-        val path = importFrom(intent) ?: return
-        channel?.invokeMethod("fileOpened", path)
+        importExecutor.execute {
+            val path = importFrom(intent) ?: return@execute
+            runOnUiThread { channel?.invokeMethod("fileOpened", path) }
+        }
     }
 
     private fun importFrom(intent: Intent?): String? {
@@ -319,15 +329,30 @@ class MainActivity : FlutterFragmentActivity() {
         // Only content:// from other apps: a file:// path could name PDF NOVA's own private files, and a content:// URI
         // of PDF NOVA's own (non-exported) providers would make it read its own files on the sender's behalf.
         if (uri == null || uri.scheme != "content" || isOwnProvider(uri)) return null
+        var out: File? = null
         return try {
             val dir = File(cacheDir, "incoming").apply { mkdirs() }
-            val out = File(dir, safeName(displayName(uri)))
+            out = File(dir, safeName(displayName(uri)))
             contentResolver.openInputStream(uri)?.use { input ->
-                out.outputStream().use { input.copyTo(it) }
+                out.outputStream().use { copyCapped(input, it) }
             } ?: return null
             out.absolutePath
         } catch (e: Exception) {
+            out?.delete() // no half copy left in cache/incoming
             null // Surfaced in Flutter as "could not open file"; never log the URI/path.
+        }
+    }
+
+    /** Same cap as the Dart import (AppConfig.maxImportBytes): a stream past it is refused, not copied to the end. */
+    private fun copyCapped(input: java.io.InputStream, output: java.io.OutputStream) {
+        val buf = ByteArray(64 * 1024)
+        var total = 0L
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) return
+            total += n
+            if (total > MAX_IMPORT_BYTES) throw java.io.IOException("too large")
+            output.write(buf, 0, n)
         }
     }
 
@@ -402,5 +427,9 @@ class MainActivity : FlutterFragmentActivity() {
         if (bands.isEmpty()) return null
         bands.sort()
         return bands[bands.size / 2]
+    }
+
+    private companion object {
+        const val MAX_IMPORT_BYTES = 512L * 1024 * 1024
     }
 }

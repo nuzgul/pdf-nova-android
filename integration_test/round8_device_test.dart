@@ -423,10 +423,10 @@ class CountingAds implements AdProvider {
   }
 
   @override
-  Future<bool> showInterstitial() async {
+  Future<bool> showInterstitial({bool ocr = false}) async {
     open++;
     try {
-      final shown = await real.showInterstitial();
+      final shown = await real.showInterstitial(ocr: ocr);
       if (shown) interstitials++;
       log('interstitial at a safe transition: ${shown ? 'shown' : 'none ready'}');
       return shown;
@@ -442,9 +442,9 @@ class CountingAds implements AdProvider {
   Future<void> preloadRewarded(RewardKind kind) => real.preloadRewarded(kind);
 
   @override
-  Future<SlotAd?> loadSlotAd(NativeTemplateStyle style) {
+  Future<SlotAd?> loadSlotAd(NativeTemplateStyle style, {bool panel = false}) {
     slotLoads++;
-    return real.loadSlotAd(style);
+    return real.loadSlotAd(style, panel: panel);
   }
 }
 
