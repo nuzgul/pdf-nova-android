@@ -14,6 +14,36 @@ Communication: follow CLAUDE.md "Communication & Context Efficiency Policy" (sil
 
 Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB methods), moved the old root trackers (TASKS.md, AUDIT_FIXES.md) to docs/history/, deleted local scratch probes and superseded APKs (dist/ keeps the current QA APK). APK size drivers, all in use: ML Kit translation (15.6 MB) + ML Kit OCR (10.6 MB) + Tesseract (~12.7 MB with data) — trimming them would be a product decision.
 
+**ACCOUNT SWITCH 2026-10-26 (until the weekly reset 2026-10-28 14:00 UTC).** The owner continues in this same folder
+(`C:\claudepp-pdf-nova`) from ANOTHER Claude account. The new chat has none of this chat's memory; this file is the whole
+context. Rules for the switch:
+- One account works at a time: the old chat is idle. Never run `flutter` in two chats at once (shared `build/`, `.dart_tool/`).
+- Start with `git pull` (master pushed to origin at the last commit), `git status` clean, `git log --oneline -5`.
+- Everything local is shared, because it is the same Windows user: `android/key.properties` + upload keystore, `config/*.json`
+  dart-defines, the Play service-account JSON used by `tool/play/*.py`, Wrangler login for `backend/worker`, both
+  phones on USB. Never print or commit them.
+- Usage caps are per account. Check `get_usage` at the start and stop and save (this file + commit + push) before the
+  other account's cap.
+- On return to the first account (after the reset): read this file, `git pull`, continue from the first open item below.
+
+**NEXT TASK (owner: the other account does the upload): build 1.0.0 (4) and upload it to internal + closed testing.**
+Play has 1.0.0 (3) (built 2026-10-24) on internal + alpha; production is empty (checked by API 2026-10-26). Not in any
+upload yet: own AdMob units (0f5aa7f) and both audit rounds (file import cap, app lock, vault, PDF links, error log,
+l10n, Facebook hidden, licences). The Worker needs no upload (5367a078 is live).
+1. `pubspec.yaml` `version: 1.0.0+4`. Write `docs/play/release_notes/1.0.0-4.json` in the 6 languages, same shape as
+   `1.0.0-3.json`: short user-facing notes such as stability and security fixes, better translations, faster file opening.
+2. QA APK (command under "Builds and test status"; it now has `--obfuscate`). Install it on a phone and test **Pro first**
+   (default QA build), then a Free pass (`PDFNOVA_QA_FREE=true PDFNOVA_QA_SAMPLE_ADS=true`). At minimum check: cold start,
+   open a PDF with "Open with", each main tab, Premium screen, one tool, Settings → Licences. Plan:
+   `docs/retest_2026-10-26/PLAN.md`.
+3. Prod AAB with the Production command (`--obfuscate`). Copy it to `dist/PDF-NOVA-1.0.0-4-prod.aab` and copy
+   `build/symbols/` to `dist/symbols/4/`. Check that versionCode is 4 and it is signed with the upload key.
+4. `python tool/play/upload_bundle.py dist/PDF-NOVA-1.0.0-4-prod.aab internal docs/play/release_notes/1.0.0-4.json`, then
+   `python tool/play/upload_bundle.py 4 alpha docs/play/release_notes/1.0.0-4.json`. A VERSION_CODE in place of the .aab
+   reuses the uploaded bundle. Use `PYTHONUTF8=1` on Windows; `console_snapshot.py` fails with cp1252 without it. Verify with
+   `PYTHONUTF8=1 python tool/play/console_snapshot.py` (tracks internal + alpha = versionCode 4).
+5. Update this file and commit + push.
+
 **State 2026-10-26 (master b4557d9, pushed):** app 1.0.0 (3) live on the internal + closed tracks; Worker 5367a078
 deployed; `flutter analyze` clean; host suite green apart from load flakes (19 quality goals skipped, tag `goal`); CI
 workflow added (first run not yet checked in GitHub Actions). Audit report `docs/APP_AUDIT_REPORT.md`. Owner-only items:
