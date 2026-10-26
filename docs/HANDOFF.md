@@ -15,7 +15,7 @@ Communication: follow CLAUDE.md "Communication & Context Efficiency Policy" (sil
 Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB methods), moved the old root trackers (TASKS.md, AUDIT_FIXES.md) to docs/history/, deleted local scratch probes and superseded APKs (dist/ keeps the current QA APK). APK size drivers, all in use: ML Kit translation (15.6 MB) + ML Kit OCR (10.6 MB) + Tesseract (~12.7 MB with data) — trimming them would be a product decision.
 
 **ACCOUNT SWITCH 2026-10-26 (until the weekly reset 2026-10-28 14:00 UTC).** The owner continues in this same folder
-(`C:\claudepp-pdf-nova`) from ANOTHER Claude account. The new chat has none of this chat's memory; this file is the whole
+(`C:\claude\app-pdf-nova`) from ANOTHER Claude account. The new chat has none of this chat's memory; this file is the whole
 context. Rules for the switch:
 - One account works at a time: the old chat is idle. Never run `flutter` in two chats at once (shared `build/`, `.dart_tool/`).
 - Start with `git pull` (master pushed to origin at the last commit), `git status` clean, `git log --oneline -5`.
