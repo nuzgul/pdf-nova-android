@@ -33,9 +33,22 @@ Android backup and device-transfer are disabled (`allowBackup=false`, data-extra
 so documents and signatures never land in Google Drive backups.
 
 ## Logging and analytics
-`Analytics.log` is a debug-only `debugPrint` of event names (e.g. `exportCompleted tool=merge`). No analytics SDK is
-bundled. Never logged: document contents, OCR text, file names/paths, passwords, signatures, search queries,
-AI prompts/answers. `PdfNovaFailure.detail` carries only exception types / status codes.
+`Analytics.log` counts event names in memory (e.g. `exportCompleted:merge` → 2). No analytics SDK is bundled. Never
+logged: document contents, OCR text, file names/paths, passwords, signatures, search queries, AI prompts/answers.
+`PdfNovaFailure.detail` carries only exception types / status codes.
+
+**Anonymous usage counters (2026-10-27, off in builds until the owner turns them on).** When the build sets
+`PDFNOVA_ANALYTICS=true`, the counts are sent to the PDF NOVA Worker (`POST /v1/events`) when the app goes to the
+background, and the Worker keeps only event name, tool id / plan, count and app version in Cloudflare Workers Analytics
+Engine (dataset `pdfnova_events`, ~3 months). No user, install, device or advertising id, no IP, no per-event time.
+Off when Settings → "Share anonymous usage statistics" is off (default on) or Offline mode is on. Before enabling it
+in a release: (1) add a paragraph to https://pdf-nova.com/privacy, e.g. *"Usage statistics: unless you turn it off in
+Settings, the app sends anonymous counts of which features were used (for example "merge used 2 times") with the app
+version. They contain no identifier, document, file name or text, and cannot be linked to you."*; (2) Play Data
+safety: App activity → App interactions = collected, not shared, Analytics, optional (users can turn it off), not
+linked to identity; (3) add `"PDFNOVA_ANALYTICS": "true"` to `config/firebase_prod.json`; (4) Worker deployed with
+the `EVENTS` binding. Read the counts: Cloudflare dashboard → Workers & Pages → Analytics Engine, or the SQL API
+query in `backend/worker/src/events.ts`.
 
 ## Ads
 Ad requests carry no document data (`AdRequest()` with no keywords or content URLs). Personalisation follows the

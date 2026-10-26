@@ -3167,5 +3167,13 @@
   "startFailedTitle": "PDF NOVA n'a pas pu démarrer",
   "startFailedBody": "Vos documents sont intacts. Libérez de l'espace de stockage, puis réessayez. Si le problème persiste, écrivez à {email}.",
   "pageShort": "p. {page}",
-  "routeNotFound": "Cette page n'existe pas."
+  "routeNotFound": "Cette page n'existe pas.",
+  "proIntroTrial": "Essai gratuit de {days} jours",
+  "proIntroFirstYear": "{price} la première année",
+  "proIntroThen": "puis {price}",
+  "proSwitchYearly": "Passer à l’annuel",
+  "settingsUsageStats": "Partager des statistiques d’utilisation anonymes",
+  "settingsUsageStatsSub": "Le nombre d’utilisations de chaque fonction, pour améliorer PDF NOVA. Jamais vos documents, noms de fichiers ni aucun identifiant.",
+  "updateReady": "Une mise à jour de PDF NOVA est prête.",
+  "updateRestart": "Redémarrer"
 }

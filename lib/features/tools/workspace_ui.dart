@@ -136,7 +136,7 @@ class _PinchZoomHintState extends State<PinchZoomHint> with SingleTickerProvider
     final small = widget.dismissed || _parked;
     final pill = AnimatedContainer(
       duration: const Duration(milliseconds: 350),
-      padding: small ? const EdgeInsets.all(5) : const EdgeInsets.fromLTRB(10, 8, 14, 8),
+      padding: small ? const EdgeInsets.all(5) : const EdgeInsetsDirectional.fromSTEB(10, 8, 14, 8),
       decoration: BoxDecoration(
         // A dark scrim in both themes (textPrimary is near-white in dark mode: white text on it was unreadable).
         color: const Color(0xFF1B1E26).withValues(alpha: small ? .55 : .82),
@@ -771,7 +771,7 @@ class _SavedActionsPopupState extends State<SavedActionsPopup> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
+                padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 6, 8),
                 decoration: BoxDecoration(
                   color: c.card,
                   borderRadius: BorderRadius.circular(PRadius.card),

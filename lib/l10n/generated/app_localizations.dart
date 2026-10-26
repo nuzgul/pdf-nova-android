@@ -19103,6 +19103,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This page doesn\'t exist.'**
   String get routeNotFound;
+
+  /// Premium plan card: Google Play introductory free trial.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}-day free trial'**
+  String proIntroTrial(int days);
+
+  /// Premium plan card: discounted first year (introductory offer).
+  ///
+  /// In en, this message translates to:
+  /// **'{price} for the first year'**
+  String proIntroFirstYear(String price);
+
+  /// Regular price after the introductory offer; price is e.g. '$19.99 / year'.
+  ///
+  /// In en, this message translates to:
+  /// **'then {price}'**
+  String proIntroThen(String price);
+
+  /// No description provided for @proSwitchYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to Yearly'**
+  String get proSwitchYearly;
+
+  /// No description provided for @settingsUsageStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Share anonymous usage statistics'**
+  String get settingsUsageStats;
+
+  /// No description provided for @settingsUsageStatsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts of which features are used, to improve PDF NOVA. Never your documents, file names or any ID.'**
+  String get settingsUsageStatsSub;
+
+  /// No description provided for @updateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'An update of PDF NOVA is ready.'**
+  String get updateReady;
+
+  /// No description provided for @updateRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get updateRestart;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

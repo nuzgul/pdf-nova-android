@@ -563,7 +563,7 @@ class _MetadataScreenState extends ConsumerState<MetadataScreen> {
                   final value = exifRow ? l.metaExifCount(exif) : before!.fields[k]!;
                   return Container(
                     margin: const EdgeInsets.only(top: 6),
-                    padding: const EdgeInsets.fromLTRB(8, 6, 4, 6),
+                    padding: const EdgeInsetsDirectional.fromSTEB(8, 6, 4, 6),
                     decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .5), borderRadius: BorderRadius.circular(PRadius.sm)),
                     child: Row(
                       children: [

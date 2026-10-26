@@ -1012,7 +1012,7 @@ extension _AiLayouts on _AiAssistantScreenState {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(top: 7, right: 8),
+                  padding: const EdgeInsetsDirectional.only(top: 7, end: 8),
                   child: Container(
                     width: 6,
                     height: 6,
@@ -1451,7 +1451,7 @@ extension _AiLayouts on _AiAssistantScreenState {
           color: c.card,
           border: BorderDirectional(start: BorderSide(color: bar, width: 5)),
         ),
-        padding: const EdgeInsets.fromLTRB(8, 10, 10, 10),
+        padding: const EdgeInsetsDirectional.fromSTEB(8, 10, 10, 10),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -54,6 +54,8 @@ def main() -> None:
     ap.add_argument("--draft", action="store_true")
     ap.add_argument("--fraction", type=float, help="staged rollout share, 0 < F < 1 (production)")
     ap.add_argument("--halt", action="store_true", help="halt the staged rollout of VERSION_CODE")
+    ap.add_argument("--priority", type=int, default=0, choices=range(6),
+                    help="in-app update priority 0-5; >= 4 makes the app install this update at once (critical fix)")
     a = ap.parse_args()
     if a.fraction is not None and not 0 < a.fraction <= 1:
         raise SystemExit("--fraction must be in (0, 1]")
@@ -77,6 +79,8 @@ def main() -> None:
                "releaseNotes": [{"language": k, "text": v} for k, v in notes.items()]}
     if staged:
         release["userFraction"] = a.fraction
+    if a.priority:
+        release["inAppUpdatePriority"] = a.priority  # read by lib/core/services/play_store.dart
     call("PUT", f"{API}/edits/{edit}/tracks/{a.track}", token, json={"track": a.track, "releases": [release]})
     call("POST", f"{API}/edits/{edit}:commit", token)
     print(f"committed: track {a.track}, release {status}" + (f" ({a.fraction:.0%})" if staged else ""))

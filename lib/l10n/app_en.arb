@@ -5631,5 +5631,16 @@
  "@startFailedBody": {"placeholders": {"email": {"type": "String"}}},
  "pageShort": "P. {page}",
  "@pageShort": {"description": "Short page label on thumbnails, chips and the viewer scrubber.", "placeholders": {"page": {"type": "String"}}},
- "routeNotFound": "This page doesn't exist."
+ "routeNotFound": "This page doesn't exist.",
+ "proIntroTrial": "{days}-day free trial",
+ "@proIntroTrial": {"description": "Premium plan card: Google Play introductory free trial.", "placeholders": {"days": {"type": "int"}}},
+ "proIntroFirstYear": "{price} for the first year",
+ "@proIntroFirstYear": {"description": "Premium plan card: discounted first year (introductory offer).", "placeholders": {"price": {"type": "String"}}},
+ "proIntroThen": "then {price}",
+ "@proIntroThen": {"description": "Regular price after the introductory offer; price is e.g. '$19.99 / year'.", "placeholders": {"price": {"type": "String"}}},
+ "proSwitchYearly": "Switch to Yearly",
+ "settingsUsageStats": "Share anonymous usage statistics",
+ "settingsUsageStatsSub": "Counts of which features are used, to improve PDF NOVA. Never your documents, file names or any ID.",
+ "updateReady": "An update of PDF NOVA is ready.",
+ "updateRestart": "Restart"
 }

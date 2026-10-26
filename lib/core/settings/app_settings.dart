@@ -58,6 +58,7 @@ class AppSettings {
     this.saveFolderLabel,
     this.publishedFolder,
     this.learnedHints = const {},
+    this.usageStats = true,
   });
 
   final ThemeMode themeMode;
@@ -96,6 +97,7 @@ class AppSettings {
   final String? saveFolderLabel; // what the user sees for it, e.g. "Documents/Work"
   final String? publishedFolder; // the Documents/<name> folder last written to (moves files when the name changes)
   final Set<String> learnedHints; // one-time hints already taught: 'zoom:<tool>', 'more:<tool>', 'liveText'
+  final bool usageStats; // Settings → Share anonymous usage statistics (core/analytics/analytics.dart)
 
   Map<String, String> toMap() => {
     'themeMode': themeMode.name,
@@ -134,6 +136,7 @@ class AppSettings {
     'saveFolderLabel': saveFolderLabel ?? '',
     'publishedFolder': publishedFolder ?? '',
     'learnedHints': learnedHints.join(','),
+    'usageStats': '$usageStats',
   };
 
   static AppSettings fromMap(Map<String, String> m) {
@@ -175,6 +178,7 @@ class AppSettings {
       saveFolderLabel: (m['saveFolderLabel'] ?? '').isEmpty ? null : m['saveFolderLabel'],
       publishedFolder: (m['publishedFolder'] ?? '').isEmpty ? null : m['publishedFolder'],
       learnedHints: {...?m['learnedHints']?.split(',').where((k) => k.isNotEmpty)},
+      usageStats: b('usageStats', true),
     );
   }
 
@@ -213,6 +217,7 @@ class AppSettings {
     String? Function()? saveFolderLabel,
     String? publishedFolder,
     Set<String>? learnedHints,
+    bool? usageStats,
   }) => AppSettings(
     themeMode: themeMode ?? this.themeMode,
     accent: accent ?? this.accent,
@@ -248,6 +253,7 @@ class AppSettings {
     saveFolderLabel: saveFolderLabel == null ? this.saveFolderLabel : saveFolderLabel(),
     publishedFolder: publishedFolder ?? this.publishedFolder,
     learnedHints: learnedHints ?? this.learnedHints,
+    usageStats: usageStats ?? this.usageStats,
   );
 }
 

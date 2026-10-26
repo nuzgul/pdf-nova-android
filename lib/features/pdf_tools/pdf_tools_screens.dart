@@ -3238,7 +3238,7 @@ class _TocScreenState extends ConsumerState<TocScreen> {
     final row = rows[i];
     final e = row.e;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 8, 10),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 8, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -3454,7 +3454,7 @@ class _TocScreenState extends ConsumerState<TocScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: PdfNovaCard(
-              padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 4, 4, 4),
               child: Row(
                 children: [
                   Icon(Icons.bookmark_rounded, color: c.brand, size: 20),
@@ -4679,7 +4679,7 @@ class _FindReplaceScreenState extends ConsumerState<FindReplaceScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Container(
-                              padding: const EdgeInsets.fromLTRB(12, 2, 4, 2),
+                              padding: const EdgeInsetsDirectional.fromSTEB(12, 2, 4, 2),
                               decoration: BoxDecoration(color: c.card.withValues(alpha: .9), borderRadius: BorderRadius.circular(PRadius.input), boxShadow: PShadow.card(c)),
                               child: Row(
                                 children: [

@@ -554,7 +554,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                 width: 132,
                 height: cardHeight,
                 child: PdfNovaCard(
-                  padding: const EdgeInsets.fromLTRB(10, 6, 2, 8),
+                  padding: const EdgeInsetsDirectional.fromSTEB(10, 6, 2, 8),
                   selected: s.id == defaultId,
                   semanticLabel: '${s.kind == 'initials' ? l.signKindInitials : l.signKindSignature}${s.id == defaultId ? ', ${l.signDefault}' : ''}',
                   onTap: () => _place(s.path, initials: s.kind == 'initials', pageSize: pageSize),
@@ -596,7 +596,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                       ),
                       Expanded(
                         child: Padding(
-                          padding: const EdgeInsets.only(right: 8),
+                          padding: const EdgeInsetsDirectional.only(end: 8),
                           child: _OnPaper(
                             builder: (context) => DecoratedBox(
                               decoration: BoxDecoration(color: context.pc.card, borderRadius: BorderRadius.circular(PRadius.sm)),

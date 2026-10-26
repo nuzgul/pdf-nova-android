@@ -150,7 +150,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
             // header
             Padding(
               // Compact header (owner, round 8 #22): [‹ Retake] [1 / 1] [Done · 1], page count on one line.
-              padding: const EdgeInsets.fromLTRB(PSpace.sm, 4, PSpace.md, 4),
+              padding: const EdgeInsetsDirectional.fromSTEB(PSpace.sm, 4, PSpace.md, 4),
               child: Row(
                 children: [
                   TextButton.icon(
@@ -199,7 +199,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
                         ? Padding(
                             padding: const EdgeInsets.fromLTRB(PSpace.md, 0, PSpace.md, 4),
                             child: Container(
-                              padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+                              padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6),
                               decoration: BoxDecoration(color: c.warningTint, borderRadius: BorderRadius.circular(PRadius.card)),
                               child: Row(
                                 children: [
@@ -225,7 +225,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
                   padding: const EdgeInsets.fromLTRB(PSpace.md, 0, PSpace.md, 4),
                   child: Container(
                     key: const Key('scan-objects'),
-                    padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+                    padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6),
                     decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.card)),
                     child: Row(
                       children: [
@@ -286,7 +286,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
                       onTap: () => _pager.animateToPage(n, duration: PMotion.base, curve: PMotion.curve),
                       child: Container(
                         width: 44,
-                        margin: const EdgeInsets.only(right: 8),
+                        margin: const EdgeInsetsDirectional.only(end: 8),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(color: n == i ? c.brand : c.border, width: n == i ? 2.5 : 1),
@@ -303,7 +303,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
               ),
             // filters
             Padding(
-              padding: const EdgeInsets.fromLTRB(PSpace.margin, PSpace.sm, PSpace.sm, PSpace.sm),
+              padding: const EdgeInsetsDirectional.fromSTEB(PSpace.margin, PSpace.sm, PSpace.sm, PSpace.sm),
               child: Row(
                 children: [
                   Expanded(

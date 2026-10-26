@@ -76,8 +76,12 @@ API refuses it: "Please migrate to the new publishing API").
      period **1 month**, price **$2.99** (Play converts it to other countries; adjust if you like) → **Activate**.
    - Product id `pdf_nova_pro_yearly`, name "PDF NOVA Pro Yearly" → base plan: auto-renewing, **1 year**,
      **$19.99** → **Activate**.
-   - Optional: a free-trial *offer* on either. The app shows the base-plan price, and Play shows the trial at
-     checkout.
+   - Optional (2026-10-27): an introductory *offer* on the yearly base plan, eligibility "new customer
+     acquisition": a free trial (N days or weeks) or one discounted year. The plan card then shows "7-day free trial
+     / then €19.99 / year" (or "€9.99 for the first year") and the buy button sells that offer; users Play doesn't
+     list it for (returning subscribers) see the base plan. Other offer shapes are ignored (`introOffers`).
+   - Monthly → Yearly: a Monthly subscriber sees "Switch to Yearly" on the Pro card; Play replaces the subscription
+     (`withTimeProration`: the unused month becomes extra time), never a second subscription.
 5. **Monetize → Products → In-app products → Create product**: product id `pdf_nova_pro_lifetime`, name
    "PDF NOVA Pro Lifetime", price **$39.99** → **Activate**. Leave it out if you don't want Lifetime now.
 6. The ids must match **exactly** (they can never be reused or renamed once created).

@@ -275,7 +275,7 @@ class _CropScreenState extends State<CropScreen> {
           );
 
           Widget marginCell(String key, String label) => Container(
-            padding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
+            padding: const EdgeInsetsDirectional.fromSTEB(10, 6, 6, 6),
             decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.sm)),
             child: Row(
               children: [

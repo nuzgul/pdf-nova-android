@@ -116,7 +116,7 @@ class _CompactAdPanelState extends ConsumerState<CompactAdPanel> {
           : Padding(
               padding: const EdgeInsets.fromLTRB(PSpace.gutterSm, 0, PSpace.gutterSm, PSpace.sm),
               child: Container(
-                padding: const EdgeInsets.fromLTRB(10, 2, 4, 8),
+                padding: const EdgeInsetsDirectional.fromSTEB(10, 2, 4, 8),
                 decoration: BoxDecoration(
                   color: c.card,
                   borderRadius: BorderRadius.circular(PRadius.card),
@@ -149,7 +149,7 @@ class _CompactAdPanelState extends ConsumerState<CompactAdPanel> {
                       ],
                     ),
                     Padding(
-                      padding: const EdgeInsets.only(right: 6),
+                      padding: const EdgeInsetsDirectional.only(end: 6),
                       child: SizedBox(height: 104, child: ad.view),
                     ),
                   ],

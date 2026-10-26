@@ -243,7 +243,7 @@ class PdfNovaSheetBody extends StatelessWidget {
         children: [
           if (icon != null) ...[
             Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: PdfNovaIconTile(icon: icon!, color: iconColor ?? c.brand, size: 52),
             ),
             const SizedBox(height: PSpace.md),

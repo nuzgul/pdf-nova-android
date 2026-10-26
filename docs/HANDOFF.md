@@ -26,6 +26,25 @@ context. Rules for the switch:
   other account's cap.
 - On return to the first account (after the reset): read this file, `git pull`, continue from the first open item below.
 
+**Growth round 2026-10-27 (owner: "add items 1-7"; branch `claude/recap-next-steps-d11cea`).** Code done + host-tested,
+device steps waiting for the phone:
+1. Anonymous usage counters: `lib/core/analytics/analytics.dart` → Worker `POST /v1/events` (`src/events.ts`, Workers
+   Analytics Engine binding `EVENTS`, dataset `pdfnova_events`); Settings toggle. **Off in every build** until
+   `PDFNOVA_ANALYTICS=true` — first update the privacy policy + Play Data safety (exact text and steps: `docs/PRIVACY.md`
+   "Logging and analytics"). Worker change NOT deployed (needs owner OK; `npm test` 70/70).
+2. Play in-app review after the 3rd / 12th / 40th saved document, never when an interstitial is due
+   (`lib/core/services/play_store.dart`, `in_app_review`).
+3. Play in-app updates (prod flavor): flexible download + "Restart" snackbar; priority ≥ 4 = immediate update
+   (`tool/play/upload_bundle.py --priority N`).
+4. Billing: Monthly → Yearly in place (`ReplacementMode.withTimeProration`, refuses if the running purchase can't be
+   found, so never two subscriptions); introductory offers (free trial of N days/weeks or one discounted year) shown and
+   sold when Play lists one for the user. **No offer exists in Play Console yet** (owner decision: trial length / price).
+5. RTL: ~60 reading-relative paddings / alignments in 31 files made directional; geometry (page canvas, scanner, crop,
+   gradients) left absolute; badges over thumbnails left as is.
+6./7. `integration_test/perf_budget_test.dart`: open / first render / merge of the 150-page fixture with budgets + peak
+   RSS — **run on the Xiaomi** (command in the file), then record the numbers in this file.
+Tests: analytics, billing, premium widget tests 21/21; Worker 70/70.
+
 **NEXT TASK (owner: the other account does the upload): build 1.0.0 (4) and upload it to internal + closed testing.**
 Play has 1.0.0 (3) (built 2026-10-24) on internal + alpha; production is empty (checked by API 2026-10-26). Not in any
 upload yet: own AdMob units (0f5aa7f) and both audit rounds (file import cap, app lock, vault, PDF links, error log,

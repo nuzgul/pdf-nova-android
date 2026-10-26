@@ -514,7 +514,7 @@ class PdfNovaDocumentRow extends StatelessWidget {
       onLongPress: onLongPress,
       selected: selected,
       semanticLabel: '$title. $meta',
-      padding: const EdgeInsets.fromLTRB(PSpace.md, 14, 4, 14),
+      padding: const EdgeInsetsDirectional.fromSTEB(PSpace.md, 14, 4, 14),
       child: Row(
         children: [
           ClipRRect(
@@ -671,7 +671,7 @@ class PdfNovaToolRow extends StatelessWidget {
         onTap: onTap,
         onLongPress: onInfo,
         semanticLabel: enabled ? '$title. $subtitle' : '$title. ${disabledReason ?? ''}',
-        padding: EdgeInsets.fromLTRB(PSpace.md, 14, onInfo != null ? 4 : PSpace.md, 14),
+        padding: EdgeInsetsDirectional.fromSTEB(PSpace.md, 14, onInfo != null ? 4 : PSpace.md, 14),
         child: Row(
           children: [
             PdfNovaIconTile(icon: icon, color: color, size: 48),
@@ -705,7 +705,7 @@ class PdfNovaToolRow extends StatelessWidget {
             ),
             if (!enabled)
               Padding(
-                padding: const EdgeInsets.only(left: 8),
+                padding: const EdgeInsetsDirectional.only(start: 8),
                 child: Icon(Icons.lock_outline_rounded, color: c.disabled),
               )
             else if (onInfo != null)
@@ -838,7 +838,7 @@ class PdfNovaActionCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(PRadius.card + 2),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 12, 14),
           decoration: BoxDecoration(
             color: primary ? null : c.card,
             gradient: primary ? LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c.brandStrong, Color.lerp(c.brandStrong, c.brandDeep, .6)!]) : null,

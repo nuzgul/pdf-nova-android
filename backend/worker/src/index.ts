@@ -16,8 +16,9 @@ import { vault, purgeStaleChunks, type VaultEnv } from "./vault.ts";
 import { handleAccount, proOf, type AccountEnv } from "./account.ts";
 import { handleRewards, aiUnlockRequired, aiBudget, convertBudget, consumeAiUnlock, refundAiUnlock, purgeRewardRows, type RewardsEnv } from "./rewards.ts";
 import { allow, ipKey, routeLimit, type LimitsEnv } from "./limits.ts";
+import { handleEvents, type EventsEnv } from "./events.ts";
 
-interface Env extends VaultEnv, AccountEnv, RewardsEnv, LimitsEnv {
+interface Env extends VaultEnv, AccountEnv, RewardsEnv, LimitsEnv, EventsEnv {
   AI: { run(model: string, input: unknown): Promise<unknown> };
   GROQ_API_KEY?: string;
   GROQ_MODEL?: string; // default openai/gpt-oss-120b
@@ -304,6 +305,12 @@ export default {
       if (rr) return (status = rr.status), rr;
       if (req.method !== "POST") return (status = 405), json(405, { error: "method not allowed" });
       if (env.PDFNOVA_APP_TOKEN && req.headers.get("x-pdfnova-app-token") !== env.PDFNOVA_APP_TOKEN) return (status = 401), json(401, { error: "unauthorized" });
+      // Anonymous usage counters (src/events.ts): their own per-IP budget, so they never eat into AI calls.
+      if (url.pathname === "/v1/events") {
+        if (!allow(`events:${ipKey(req)}`, 30)) return (status = 429), json(429, { error: "rate limited" });
+        const res = await handleEvents(req, env);
+        return (status = res.status), res;
+      }
       if (!allow(ipKey(req))) return (status = 429), json(429, { error: "rate limited" });
       if (url.pathname === "/v1/convert") {
         const res = await convert(req, env, url);

@@ -3167,5 +3167,13 @@
   "startFailedTitle": "PDF NOVA konnte nicht starten",
   "startFailedBody": "Deine Dokumente sind sicher. Gib etwas Speicherplatz frei und versuche es erneut. Wenn das weiter passiert, schreib an {email}.",
   "pageShort": "S. {page}",
-  "routeNotFound": "Diese Seite gibt es nicht."
+  "routeNotFound": "Diese Seite gibt es nicht.",
+  "proIntroTrial": "{days} Tage kostenlos testen",
+  "proIntroFirstYear": "{price} im ersten Jahr",
+  "proIntroThen": "danach {price}",
+  "proSwitchYearly": "Zu jährlich wechseln",
+  "settingsUsageStats": "Anonyme Nutzungsstatistiken teilen",
+  "settingsUsageStatsSub": "Wie oft jede Funktion genutzt wird, um PDF NOVA zu verbessern. Niemals deine Dokumente, Dateinamen oder eine Kennung.",
+  "updateReady": "Ein Update von PDF NOVA ist bereit.",
+  "updateRestart": "Neu starten"
 }

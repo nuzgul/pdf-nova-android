@@ -325,7 +325,7 @@ class _ReceiptBodyState extends ConsumerState<_ReceiptBody> {
     final c = context.pc;
     final ratio = found / ReceiptFields.headers.length;
     Widget tile(String label, TextEditingController ctrl, {bool accent = false, FocusNode? focus, Widget? trailing, TextInputType? keyboard}) => Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 8, 10),
       decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.input)),
       child: Row(
         children: [

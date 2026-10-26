@@ -14486,3 +14486,7 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   `docs/APP_AUDIT_REPORT.md` §15 "round 2"): every locally doable roadmap item, Worker fixes not deployed, l10n cleanup.
 - 2026-10-26: "retste full app while analyse it for bugs" → paused before starting (weekly usage 98 %);
   plan `docs/retest_2026-10-26/PLAN.md`, HANDOFF proceed item.
+- 2026-10-26: "whats ur recommandation for enhance or optimise or add missing feautures ?" then "add items from 1-7 if thats ur
+  recommandation" (1 privacy-safe analytics, 2 in-app review, 3 Play in-app updates, 4 yearly intro offer + monthly→yearly
+  upgrade, 5 measured performance pass on a cheap phone, 6 RTL pass, 7 performance budgets); "for any web config use
+  chrome and u have my full permission"; "device not connected for now, finish everything else" → HANDOFF "Growth round".

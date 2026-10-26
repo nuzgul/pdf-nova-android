@@ -1192,7 +1192,7 @@ class _StudyResultViewState extends State<StudyResultView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.only(top: 6, right: 8),
+                        padding: const EdgeInsetsDirectional.only(top: 6, end: 8),
                         child: Icon(i.level == 0 ? Icons.circle : (i.level == 1 ? Icons.circle_outlined : Icons.remove_rounded), size: i.level == 0 ? 10 : 8, color: c.brand),
                       ),
                       Expanded(

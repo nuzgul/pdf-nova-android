@@ -14,6 +14,7 @@ import '../../core/design_system/design_system.dart';
 import '../../core/errors/pdf_nova_failure.dart';
 import '../../core/files/document_repository.dart';
 import '../../core/providers.dart';
+import '../../core/services/play_store.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../files/document_actions.dart';
 import '../files/save_location.dart';
@@ -270,6 +271,7 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
         final pro = ref.read(isPremiumProvider);
         final snap = await ref.read(creditRepositoryProvider).recordSuccessfulExport(premium: pro);
         ref.read(monetizationCoordinatorProvider).onModificationCommitted(snap.lifetimeExports);
+        unawaited(maybeAskForReview(ref.read(monetizationCoordinatorProvider), snap.lifetimeExports));
         if (!pro) {
           Analytics.log(AnalyticsEvent.documentCreditUsed);
           // The last free operation is used: load the rewarded ad now, so the offer plays at once next time.

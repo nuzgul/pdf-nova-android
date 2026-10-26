@@ -118,7 +118,7 @@ class _MergeScreenState extends ConsumerState<MergeScreen> {
                   key: ValueKey(d.id),
                   padding: const EdgeInsets.only(bottom: PSpace.gutterSm),
                   child: PdfNovaCard(
-                    padding: const EdgeInsets.fromLTRB(4, 10, 8, 10),
+                    padding: const EdgeInsetsDirectional.fromSTEB(4, 10, 8, 10),
                     child: Row(
                       children: [
                         ReorderableDragStartListener(

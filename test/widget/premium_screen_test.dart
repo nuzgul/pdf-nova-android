@@ -6,6 +6,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/billing_client_wrappers.dart';
+import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf_nova/core/auth/account_sync.dart';
 import 'package:pdf_nova/core/auth/auth_service.dart';
@@ -33,8 +35,9 @@ class _Play implements InAppPurchase {
   Future<bool> isAvailable() async => available;
   @override
   Stream<List<PurchaseDetails>> get purchaseStream => const Stream.empty();
+  PurchaseParam? last;
   @override
-  Future<bool> buyNonConsumable({required PurchaseParam purchaseParam}) async => (++sheets, true).$2;
+  Future<bool> buyNonConsumable({required PurchaseParam purchaseParam}) async => (last = purchaseParam, ++sheets, true).$3;
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -210,5 +213,43 @@ void main() {
     await t.pump();
     await t.pump();
     expect(find.text('Welcome to PDF NOVA Pro'), findsOneWidget);
+  });
+
+  testWidgets('introductory offer (Play lists it only for eligible users): shown on the card and sold by the buy button', (t) async {
+    final db = PdfNovaDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final play = _Play();
+    final svc = EntitlementService(db, iap: play);
+    PricingPhaseWrapper phase(String price, int micros, String period) =>
+        PricingPhaseWrapper(billingCycleCount: 1, billingPeriod: period, formattedPrice: price, priceAmountMicros: micros, priceCurrencyCode: 'EUR', recurrenceMode: RecurrenceMode.infiniteRecurring);
+    final products = GooglePlayProductDetails.fromProductDetails(
+      ProductDetailsWrapper(
+        description: '',
+        name: 'Pro',
+        productId: AppConfig.proYearlyId,
+        productType: ProductType.subs,
+        title: 'Pro',
+        subscriptionOfferDetails: [
+          SubscriptionOfferDetailsWrapper(basePlanId: 'yearly', offerTags: const [], offerIdToken: 'base', pricingPhases: [phase('€19.99', 19990000, 'P1Y')]),
+          SubscriptionOfferDetailsWrapper(basePlanId: 'yearly', offerId: 'trial', offerTags: const [], offerIdToken: 'trial', pricingPhases: [phase('Free', 0, 'P1W'), phase('€19.99', 19990000, 'P1Y')]),
+        ],
+      ),
+    );
+    await _pump(t, Entitlement.free, service: svc, products: products);
+    expect(find.text('7-day free trial'), findsOneWidget);
+    expect(find.text('then €19.99 / year'), findsOneWidget, reason: 'the regular price, never "Free / year"');
+    await t.tap(find.text('Get PDF NOVA Pro'));
+    await t.pump();
+    expect((play.last!.productDetails as GooglePlayProductDetails).offerToken, 'trial');
+  });
+
+  testWidgets('Pro (monthly): Switch to Yearly offered with the saving; Yearly and Lifetime users never see it', (t) async {
+    final monthly = ProductDetails(id: AppConfig.proMonthlyId, title: 'Pro', description: '', price: '€2.99', rawPrice: 2.99, currencyCode: 'EUR');
+    final yearly = ProductDetails(id: AppConfig.proYearlyId, title: 'Pro', description: '', price: '€19.99', rawPrice: 19.99, currencyCode: 'EUR');
+    await _pump(t, const Entitlement(true, 'pdf_nova_pro_monthly'), products: [monthly, yearly]);
+    expect(find.byKey(const Key('premium-switch-yearly')), findsOneWidget);
+    expect(find.text('Switch to Yearly • SAVE 44%'), findsOneWidget);
+    await _pump(t, const Entitlement(true, 'pdf_nova_pro_yearly'), products: [monthly, yearly]);
+    expect(find.byKey(const Key('premium-switch-yearly')), findsNothing);
   });
 }

@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/ads/monetization_coordinator.dart' show adsLog;
+import '../core/analytics/analytics.dart';
 import '../core/auth/account_sync.dart' show accountSyncProvider;
 import '../core/auth/auth_service.dart' show AuthSignedIn, authServiceProvider;
 import '../core/design_system/design_system.dart';
@@ -13,6 +14,7 @@ import '../core/files/temporary_file_manager.dart';
 import '../core/billing/entitlement_service.dart' show Entitlement;
 import '../core/providers.dart';
 import '../core/services/platform_bridge.dart';
+import '../core/services/play_store.dart';
 import '../core/utilities/l10n_x.dart';
 import '../features/files/document_actions.dart' show launchTool;
 import '../features/files/save_location.dart';
@@ -73,6 +75,7 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     ref.read(monetizationCoordinatorProvider).onLifecycle(state); // the 30 s session clock only runs in the foreground
+    if (state == AppLifecycleState.paused) unawaited(_flushAnalytics());
     if (state != AppLifecycleState.resumed) return;
     ref.read(vaultSyncProvider).schedule(const Duration(seconds: 1)); // Vault Sync: other devices' changes
     // (E-mail verified in the browser while away: AuthService re-reads the user on resume itself.)
@@ -92,6 +95,9 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
     // The ad session clock (first interstitial after ~15 s of use, #65) starts with the app, not at the first ad
     // decision (a tool's Done right after the first export saw "active 0s").
     ref.read(monetizationCoordinatorProvider);
+    // Anonymous usage counters: only while the build, the user's setting and the processing mode allow them.
+    ref.listenManual(settingsProvider.select((s) => s.usageStats && !s.offlineMode), (_, on) => Analytics.enabled = Analytics.buildAllows && on, fireImmediately: true);
+    Analytics.log(AnalyticsEvent.appOpen);
     _incoming = PlatformBridge.instance.incomingFiles.listen(_openIncoming);
     _quickActionTaps = PlatformBridge.instance.quickActionTaps.listen((id) => unawaited(openQuickAction(ref, id)));
     // The quick-actions notification speaks the app's language.
@@ -109,6 +115,7 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
       _refreshEntitlement();
       ref.read(vaultSyncProvider); // loads this device's vault (if set up) and starts syncing
       unawaited(migrateStorageFolder(ref).catchError((_) {})); // storage folder renamed → move saved files
+      unawaited(checkForPlayUpdate(onDownloaded: _offerRestart));
     });
     // Pro ended (expired, refunded, cancelled): the Free experience comes back, ads included.
     ref.listenManual(isPremiumProvider, (was, now) {
@@ -179,6 +186,17 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
   }
 
   Future<void> _syncQuickActions() => syncQuickActions(ref);
+
+  /// A Play update finished downloading in the background: the user picks the moment to restart into it.
+  void _offerRestart(Future<void> Function() install) {
+    final ctx = rootNavigatorKey.currentContext;
+    if (ctx != null && ctx.mounted) showPdfNovaSnack(ctx, ctx.l10n.updateReady, actionLabel: ctx.l10n.updateRestart, onAction: () => unawaited(install().catchError((_) {})));
+  }
+
+  Future<void> _flushAnalytics() async {
+    final v = await PlatformBridge.instance.appVersion().catchError((_) => null);
+    await Analytics.flush(version: v == null ? 'unknown' : '${v.name}+${v.code}');
+  }
 
   @override
   void dispose() {

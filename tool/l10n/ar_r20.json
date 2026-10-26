@@ -1,0 +1,10 @@
+{
+ "proIntroTrial": "تجربة مجانية لمدة {days} يومًا",
+ "proIntroFirstYear": "{price} للسنة الأولى",
+ "proIntroThen": "ثم {price}",
+ "proSwitchYearly": "التحويل إلى الاشتراك السنوي",
+ "settingsUsageStats": "مشاركة إحصاءات استخدام مجهولة الهوية",
+ "settingsUsageStatsSub": "عدد مرات استخدام كل ميزة، لتحسين PDF NOVA. لا تُرسل أبدًا مستنداتك أو أسماء ملفاتك أو أي معرّف.",
+ "updateReady": "تحديث PDF NOVA جاهز.",
+ "updateRestart": "إعادة التشغيل"
+}

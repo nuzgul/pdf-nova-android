@@ -579,7 +579,7 @@ class _RedactScreenState extends State<RedactScreen> {
                     Visibility(
                       visible: !focus,
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(PSpace.margin, 4, 8, 0),
+                        padding: const EdgeInsetsDirectional.fromSTEB(PSpace.margin, 4, 8, 0),
                         child: Row(
                           children: [
                             Expanded(

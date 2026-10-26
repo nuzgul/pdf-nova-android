@@ -59,6 +59,8 @@ dependencies:
   camera_android_camerax: any
   # Continue with Facebook: the Facebook Android SDK login (Firebase refuses facebook.com in its browser flow on Android).
   flutter_facebook_auth: ^7.2.0
+  in_app_review: ^2.0.12
+  in_app_update: ^5.0.0
 
 
 # Vendored CameraX implementation (third_party/camera_android_camerax/PATCHES.md): ResolutionPreset.max no longer

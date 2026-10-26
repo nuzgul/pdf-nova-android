@@ -489,7 +489,7 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
               settings: [
                 Container(
                   key: const ValueKey('wo-warning'),
-                  padding: const EdgeInsets.fromLTRB(4, 4, 8, 4), // 48 dp tall: the info icon's whole target
+                  padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 8, 4), // 48 dp tall: the info icon's whole target
                   decoration: BoxDecoration(color: c.containerHigh, borderRadius: BorderRadius.circular(PRadius.card)),
                   child: Row(
                     children: [
@@ -672,7 +672,7 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
                           borderRadius: BorderRadius.circular(PRadius.card),
                           onTap: () => setState(() => _selected = on ? null : m.id),
                           child: Container(
-                            padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+                            padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 4, 8),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(PRadius.card),
                               border: Border.all(color: on ? c.brandStrong.withValues(alpha: .4) : c.border),

@@ -17,6 +17,7 @@ import '../../core/design_system/design_system.dart';
 import '../../core/config/app_config.dart';
 import '../../core/pdf/pdf_ops.dart' show pageText;
 import '../../core/pdf/pdf_tools.dart' show detectHeadings;
+import '../../core/analytics/analytics.dart';
 import '../../core/providers.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/utilities/l10n_x.dart';
@@ -91,6 +92,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     }
     _doc = d;
     _pageN.value = widget.initialPage ?? d.lastPage;
+    Analytics.log(AnalyticsEvent.pdfOpened);
     await repo.markOpened(d.id);
     if (!mounted) return;
     if (d.encrypted) {
@@ -1953,7 +1955,7 @@ class _DropCapParagraph extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.only(top: 4, right: 8),
+                padding: const EdgeInsetsDirectional.only(top: 4, end: 8),
                 child: Text(text[0], style: capStyle),
               ),
               Expanded(

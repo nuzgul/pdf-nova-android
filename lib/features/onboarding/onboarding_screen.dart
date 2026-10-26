@@ -42,7 +42,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(PSpace.margin, PSpace.sm, PSpace.sm, 0),
+              padding: const EdgeInsetsDirectional.fromSTEB(PSpace.margin, PSpace.sm, PSpace.sm, 0),
               child: Row(
                 children: [
                   const PdfNovaLogo(height: 34),

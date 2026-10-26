@@ -10535,4 +10535,34 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get routeNotFound => 'Questa pagina non esiste.';
+
+  @override
+  String proIntroTrial(int days) {
+    return 'Prova gratuita di $days giorni';
+  }
+
+  @override
+  String proIntroFirstYear(String price) {
+    return '$price il primo anno';
+  }
+
+  @override
+  String proIntroThen(String price) {
+    return 'poi $price';
+  }
+
+  @override
+  String get proSwitchYearly => 'Passa all’annuale';
+
+  @override
+  String get settingsUsageStats => 'Condividi statistiche di utilizzo anonime';
+
+  @override
+  String get settingsUsageStatsSub => 'Quante volte viene usata ogni funzione, per migliorare PDF NOVA. Mai i tuoi documenti, i nomi dei file o un identificativo.';
+
+  @override
+  String get updateReady => 'Un aggiornamento di PDF NOVA è pronto.';
+
+  @override
+  String get updateRestart => 'Riavvia';
 }

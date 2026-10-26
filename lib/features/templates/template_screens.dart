@@ -787,7 +787,7 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
           for (final (i, r) in rows.indexed)
             Container(
               margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.fromLTRB(10, 4, 4, 8),
+              padding: const EdgeInsetsDirectional.fromSTEB(10, 4, 4, 8),
               decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.card)),
               child: Column(
                 children: [

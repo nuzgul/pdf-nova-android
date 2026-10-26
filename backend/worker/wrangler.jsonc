@@ -6,6 +6,8 @@
   "compatibility_date": "2026-09-01",
   "ai": { "binding": "AI" },
   "observability": { "enabled": true },
+  // Anonymous usage counters from the app (src/events.ts, POST /v1/events): Workers Analytics Engine, 3 months.
+  "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "pdfnova_events" }],
   // Daily clean-up of abandoned vault uploads and finished reward / rate-limit rows (src/index.ts scheduled).
   "triggers": { "crons": ["23 3 * * *"] },
   // Per-IP limits of /v1/account and /v1/vault (src/limits.ts; same numbers as its fallback). Generous: carrier NAT.

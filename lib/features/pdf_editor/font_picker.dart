@@ -151,7 +151,7 @@ class _FontPickerState extends State<FontPicker> {
         children: [
           for (final w in weights)
             Padding(
-              padding: const EdgeInsets.only(right: 6, bottom: 6),
+              padding: const EdgeInsetsDirectional.only(end: 6, bottom: 6),
               child: PdfNovaFilterChip(
                 label: fontWeightLabel(l, w),
                 selected: _choice!.weight == w,
@@ -160,7 +160,7 @@ class _FontPickerState extends State<FontPicker> {
             ),
           if (fam.hasItalic)
             Padding(
-              padding: const EdgeInsets.only(right: 6, bottom: 6),
+              padding: const EdgeInsetsDirectional.only(end: 6, bottom: 6),
               child: PdfNovaFilterChip(
                 label: l.editItalic,
                 icon: Icons.format_italic_rounded,

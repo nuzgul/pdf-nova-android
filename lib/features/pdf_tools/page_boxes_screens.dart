@@ -882,7 +882,7 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
                     borderRadius: BorderRadius.circular(PRadius.card),
                     onTap: () => _select(k.id),
                     child: Container(
-                      padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),
+                      padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 4, 8),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(PRadius.card),
                         border: Border.all(color: _selected == k.id ? c.brandStrong.withValues(alpha: .4) : c.border),

@@ -672,7 +672,7 @@ class _TextToPdfScreenState extends ConsumerState<TextToPdfScreen> {
             decoration: InputDecoration(hintText: l.textToPdfHint, alignLabelWithHint: true),
           ),
           Align(
-            alignment: Alignment.centerRight,
+            alignment: AlignmentDirectional.centerEnd,
             child: TextButton.icon(
               icon: const Icon(Icons.content_paste_rounded),
               label: Text(l.textToPdfPaste),

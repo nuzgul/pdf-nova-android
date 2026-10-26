@@ -331,14 +331,14 @@ class _WebToPdfScreenState extends ConsumerState<WebToPdfScreen> {
                     children: [
                       Container(
                         color: c.container,
-                        padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+                        padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6),
                         child: Row(
                           children: [
                             for (final col in const [Color(0xFFFF5F57), Color(0xFFFEBC2E), Color(0xFF28C840)])
                               Container(
                                 width: 8,
                                 height: 8,
-                                margin: const EdgeInsets.only(right: 4),
+                                margin: const EdgeInsetsDirectional.only(end: 4),
                                 decoration: BoxDecoration(color: col, shape: BoxShape.circle),
                               ),
                             const SizedBox(width: 6),
@@ -505,7 +505,7 @@ class _WebToPdfScreenState extends ConsumerState<WebToPdfScreen> {
                 borderRadius: BorderRadius.circular(PRadius.card),
                 onTap: () => setState(() => _stampSource = !_stampSource),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 6, 12, 6),
+                  padding: const EdgeInsetsDirectional.fromSTEB(4, 6, 12, 6),
                   child: Row(
                     children: [
                       Checkbox(value: _stampSource, onChanged: (v) => setState(() => _stampSource = v ?? false)),

@@ -633,7 +633,7 @@ class StitchTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(PRadius.input),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 10, 10),
             child: Row(
               children: [
                 if (icon != null) ...[Icon(icon, size: 20, color: c.brandStrong), const SizedBox(width: 12)],

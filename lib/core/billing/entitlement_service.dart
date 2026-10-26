@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/billing_client_wrappers.dart' show ReplacementMode;
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
+import '../analytics/analytics.dart';
 import '../config/app_config.dart';
 import '../database/database.dart';
 
@@ -58,6 +60,37 @@ List<ProductDetails> basePlans(List<ProductDetails> all) {
     out[p.id] = isBase ? p : (out[p.id] ?? p);
   }
   return out.values.toList();
+}
+
+/// An introductory offer the card can describe: a free trial of [trialDays], or a first year at [firstYear].
+typedef IntroTerms = ({int? trialDays, ProductDetails offer, String? firstYear});
+
+/// The introductory offer of each subscription (Play Console: an offer on the base plan, e.g. a free trial or a
+/// discounted first year). Google Play only lists offers this user is eligible for, so a returning subscriber gets
+/// none. Of several, the cheapest first phase wins. Shapes other than "N days / weeks free" or "one discounted
+/// year" are ignored (the base plan is sold instead).
+Map<String, IntroTerms> introOffers(List<ProductDetails> all) {
+  final out = <String, IntroTerms>{};
+  for (final p in all) {
+    if (p is! GooglePlayProductDetails || p.subscriptionIndex == null) continue;
+    final offer = p.productDetails.subscriptionOfferDetails?[p.subscriptionIndex!];
+    if (offer?.offerId == null || offer!.pricingPhases.length < 2) continue;
+    final first = offer.pricingPhases.first;
+    final m = RegExp(r'^P(\d+)([DWY])$').firstMatch(first.billingPeriod);
+    if (m == null) continue;
+    final n = int.parse(m[1]!) * (first.billingCycleCount > 0 ? first.billingCycleCount : 1);
+    final IntroTerms terms;
+    if (first.priceAmountMicros == 0 && m[2] != 'Y') {
+      terms = (trialDays: m[2] == 'W' ? n * 7 : n, offer: p, firstYear: null);
+    } else if (first.priceAmountMicros > 0 && m[2] == 'Y' && n == 1) {
+      terms = (trialDays: null, offer: p, firstYear: first.formattedPrice);
+    } else {
+      continue;
+    }
+    final had = out[p.id];
+    if (had == null || p.rawPrice < had.offer.rawPrice) out[p.id] = terms;
+  }
+  return out;
 }
 
 /// Free vs Pro. Source of truth is Google Play; the PremiumState row only caches Play's last answer so the app knows
@@ -160,23 +193,37 @@ class EntitlementService {
     }
   }
 
-  /// The Pro products as Google Play sells them (localized prices), base plans only. Empty when Play isn't
-  /// reachable or the products don't exist yet.
+  /// The Pro products as Google Play sells them (localized prices): one entry per base plan and per offer this user
+  /// is eligible for ([basePlans], [introOffers]). Empty when Play isn't reachable or the products don't exist yet.
   Future<List<ProductDetails>> loadProducts() async {
     if (!configured || !await _iap.isAvailable()) return const [];
-    final r = await _iap.queryProductDetails(productIds);
-    return basePlans(r.productDetails);
+    return (await _iap.queryProductDetails(productIds)).productDetails;
   }
 
-  /// Subscriptions and the one-time Lifetime product are both non-consumable purchases in Play Billing.
+  /// Subscriptions and the one-time Lifetime product are both non-consumable purchases in Play Billing. Monthly →
+  /// Yearly replaces the running subscription (the unused month is credited as extra time), so nobody pays twice.
   Future<void> buy(ProductDetails product) async {
     _flow.add(PurchaseFlowState.pending);
     try {
-      final ok = await _iap.buyNonConsumable(purchaseParam: PurchaseParam(productDetails: product));
+      final current = await read();
+      final upgrade = current.isPremium && current.plan == ProPlan.monthly && planOf(product.id) == ProPlan.yearly;
+      final old = upgrade ? await _ownedPurchase(current.productId!) : null;
+      if (upgrade && old == null) return _flow.add(PurchaseFlowState.failed); // never a second subscription beside the first
+      final param = old == null
+          ? PurchaseParam(productDetails: product)
+          : GooglePlayPurchaseParam(productDetails: product, changeSubscriptionParam: ChangeSubscriptionParam(oldPurchaseDetails: old, replacementMode: ReplacementMode.withTimeProration));
+      Analytics.log(AnalyticsEvent.purchaseStarted, toolId: upgrade ? 'upgrade_yearly' : planOf(product.id)?.name);
+      final ok = await _iap.buyNonConsumable(purchaseParam: param);
       if (!ok) _flow.add(PurchaseFlowState.failed);
     } catch (_) {
       _flow.add(PurchaseFlowState.failed);
     }
+  }
+
+  Future<GooglePlayPurchaseDetails?> _ownedPurchase(String productId) async {
+    if (defaultTargetPlatform != TargetPlatform.android) return null;
+    final r = await _iap.getPlatformAddition<InAppPurchaseAndroidPlatformAddition>().queryPastPurchases();
+    return r.pastPurchases.where((p) => p.productID == productId).firstOrNull;
   }
 
   /// Asks Google Play what this account owns right now ([refresh]) and reports it: [PurchaseFlowState.restored],
@@ -210,6 +257,7 @@ class EntitlementService {
           final best = bestProduct([p.productID, if (current.isPremium) current.productId])!;
           await _setPremium(true, productId: best);
           if (best == p.productID) _proof = (productId: p.productID, token: p.verificationData.serverVerificationData);
+          if (p.status == PurchaseStatus.purchased) Analytics.log(AnalyticsEvent.purchaseCompleted, toolId: planOf(p.productID)?.name);
           _flow.add(p.status == PurchaseStatus.restored ? PurchaseFlowState.restored : PurchaseFlowState.success);
         case PurchaseStatus.error:
           _flow.add(PurchaseFlowState.failed);

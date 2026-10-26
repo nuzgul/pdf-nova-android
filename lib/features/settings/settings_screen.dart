@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:permission_handler/permission_handler.dart' show openAppSettings;
 
 import '../../app/app_lock_gate.dart';
+import '../../core/analytics/analytics.dart';
 import '../../core/ai/ai_transports.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/billing/entitlement_service.dart' show PurchaseFlowState;
@@ -514,6 +515,14 @@ class SettingsScreen extends ConsumerWidget {
                   },
                 ),
                 if (adPrivacy && !premium) StitchRow(icon: Icons.privacy_tip_outlined, title: l.settingsAdPrivacy, trailing: const StitchValue(''), onTap: () => ref.read(consentServiceProvider).showPrivacyOptions()),
+                if (Analytics.buildAllows)
+                  StitchRow(
+                    key: const Key('usageStatsRow'),
+                    icon: Icons.insights_outlined,
+                    title: l.settingsUsageStats,
+                    subtitle: l.settingsUsageStatsSub,
+                    trailing: StitchToggle(value: s.usageStats, semanticLabel: l.settingsUsageStats, onChanged: (v) => ctl.update((s) => s.copyWith(usageStats: v))),
+                  ),
               ],
             ),
             gap,

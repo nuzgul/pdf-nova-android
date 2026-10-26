@@ -217,7 +217,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, PSpace.margin, 8),
+              padding: const EdgeInsetsDirectional.fromSTEB(8, 8, PSpace.margin, 8),
               child: Row(
                 children: [
                   PdfNovaIconButton(icon: Icons.arrow_back_rounded, tooltip: MaterialLocalizations.of(context).backButtonTooltip, onPressed: () => Navigator.pop(context), color: c.textPrimary),

@@ -869,7 +869,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
             child: Container(
               height: 40,
               constraints: const BoxConstraints(maxWidth: 156),
-              padding: const EdgeInsets.only(left: 12, right: 4),
+              padding: const EdgeInsetsDirectional.only(start: 12, end: 4),
               decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.pill)),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -1712,7 +1712,7 @@ class _StylePanel extends StatelessWidget {
                     children: [
                       for (final k in ShapeKind.values)
                         Padding(
-                          padding: const EdgeInsets.only(right: 8),
+                          padding: const EdgeInsetsDirectional.only(end: 8),
                           child: PdfNovaFilterChip(
                             label: shapeLabel(l, k),
                             icon: shapeIcon(k),
@@ -1785,7 +1785,7 @@ class _StylePanel extends StatelessWidget {
                           onTap: onFont,
                           child: Container(
                             height: 36,
-                            padding: const EdgeInsets.only(left: 10, right: 2),
+                            padding: const EdgeInsetsDirectional.only(start: 10, end: 2),
                             decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.pill)),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -1834,7 +1834,7 @@ class _StylePanel extends StatelessWidget {
                     children: [
                       for (final s in const ['APPROVED', 'REJECTED', 'DRAFT', 'CONFIDENTIAL', 'REVIEWED', 'PAID'])
                         Padding(
-                          padding: const EdgeInsets.only(right: 8),
+                          padding: const EdgeInsetsDirectional.only(end: 8),
                           child: PdfNovaFilterChip(
                             label: s,
                             selected: style.stampText == s,

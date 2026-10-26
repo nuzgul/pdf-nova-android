@@ -819,7 +819,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
             ),
             Container(
               color: c.card,
-              padding: const EdgeInsets.fromLTRB(12, 12, 4, 4),
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 4, 4),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -837,7 +837,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
             ),
             Container(
               color: c.brandTint.withValues(alpha: .35),
-              padding: const EdgeInsets.fromLTRB(12, 12, 4, 4),
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 4, 4),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

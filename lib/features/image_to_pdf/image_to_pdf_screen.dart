@@ -135,7 +135,7 @@ class _ImageToPdfScreenState extends ConsumerState<ImageToPdfScreen> {
                   itemCount: _images.length,
                   onReorderItem: (a, b) => setState(() => _images.insert(b, _images.removeAt(a))),
                   footer: Padding(
-                    padding: const EdgeInsets.only(left: 4),
+                    padding: const EdgeInsetsDirectional.only(start: 4),
                     child: SizedBox(
                       width: 96,
                       child: PdfNovaCard(
@@ -151,7 +151,7 @@ class _ImageToPdfScreenState extends ConsumerState<ImageToPdfScreen> {
                       key: ValueKey(im),
                       index: i,
                       child: Padding(
-                        padding: const EdgeInsets.only(right: 10),
+                        padding: const EdgeInsetsDirectional.only(end: 10),
                         child: SizedBox(
                           width: 110,
                           child: Column(

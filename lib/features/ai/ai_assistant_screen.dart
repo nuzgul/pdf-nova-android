@@ -415,7 +415,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SelectableText('• ${k.text}', style: PType.bodyMd.copyWith(height: 1.45)),
-                  if (k.source != null) Padding(padding: const EdgeInsets.only(top: 3, left: 10), child: _pageChip(context, k.source!.doc, k.source!.page)),
+                  if (k.source != null) Padding(padding: const EdgeInsetsDirectional.only(top: 3, start: 10), child: _pageChip(context, k.source!.doc, k.source!.page)),
                 ],
               ),
             ),

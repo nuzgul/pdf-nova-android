@@ -1,0 +1,10 @@
+{
+ "proIntroTrial": "{days} Tage kostenlos testen",
+ "proIntroFirstYear": "{price} im ersten Jahr",
+ "proIntroThen": "danach {price}",
+ "proSwitchYearly": "Zu jährlich wechseln",
+ "settingsUsageStats": "Anonyme Nutzungsstatistiken teilen",
+ "settingsUsageStatsSub": "Wie oft jede Funktion genutzt wird, um PDF NOVA zu verbessern. Niemals deine Dokumente, Dateinamen oder eine Kennung.",
+ "updateReady": "Ein Update von PDF NOVA ist bereit.",
+ "updateRestart": "Neu starten"
+}

@@ -6,6 +6,7 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/analytics/analytics.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/billing/entitlement_service.dart';
 import '../../core/config/app_config.dart';
@@ -27,21 +28,26 @@ final premiumProductsProvider = FutureProvider.autoDispose<List<ProductDetails>>
 /// One plan card: Google Play's product and localized price when available, else the list price in USD (shown
 /// only until Play answers; nothing can be bought without Play).
 class PlanOffer {
-  const PlanOffer(this.plan, this.id, this.product, this.rawPrice, this.currency, this.price);
+  const PlanOffer(this.plan, this.id, this.product, this.rawPrice, this.currency, this.price, [this.intro]);
   final ProPlan plan;
   final String id;
   final ProductDetails? product;
   final double rawPrice;
   final String currency;
-  final String price;
+  final String price; // the regular price (base plan), also when an introductory offer is sold first
+  final IntroTerms? intro;
+
+  /// What the buy button sells: the introductory offer when this user is eligible, else the base plan.
+  ProductDetails? get toBuy => intro?.offer ?? product;
 
   static List<PlanOffer> build(List<ProductDetails> store, String locale) {
-    final byId = {for (final p in store) p.id: p};
+    final byId = {for (final p in basePlans(store)) p.id: p};
+    final intros = introOffers(store);
     final fromStore = store.isNotEmpty;
     return [
       for (final (plan, id) in [(ProPlan.yearly, AppConfig.proYearlyId), (ProPlan.monthly, AppConfig.proMonthlyId), if (AppConfig.offerLifetime) (ProPlan.lifetime, AppConfig.proLifetimeId)])
         if (byId[id] case final p?)
-          PlanOffer(plan, id, p, p.rawPrice, p.currencyCode, p.price)
+          PlanOffer(plan, id, p, p.rawPrice, p.currencyCode, p.price, intros[id])
         else if (!fromStore) // Play not reachable yet: list price; once Play answers, a product it doesn't return isn't offered
           PlanOffer(plan, id, null, AppConfig.listPricesUsd[id]!, 'USD', NumberFormat.simpleCurrency(name: 'USD', locale: locale).format(AppConfig.listPricesUsd[id])),
     ];
@@ -66,6 +72,7 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
     super.initState();
     final svc = ref.read(entitlementServiceProvider);
     svc.start();
+    Analytics.log(AnalyticsEvent.premiumScreenOpened);
     _sub = svc.flow.listen((s) => setState(() => _flow = s));
   }
 
@@ -115,7 +122,7 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
           children: [
             // Close and Restore stay put in their own bar; the page scrolls under nothing.
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 4, PSpace.md, 0),
+              padding: const EdgeInsetsDirectional.fromSTEB(8, 4, PSpace.md, 0),
               child: Row(
                 children: [
                   PdfNovaIconButton(icon: Icons.close_rounded, tooltip: l.commonClose, color: c.textPrimary, onPressed: () => Navigator.of(context).maybePop()),
@@ -152,7 +159,15 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                   _Benefits(items: [l.proBenefitNoAds, l.proBenefitOperations, l.proBenefitSigning, l.proBenefitOcr, l.proBenefitAi, l.proBenefitTools]),
                   const SizedBox(height: PSpace.lg),
                   if (pro)
-                    _ProActiveCard(entitlement: entitlement.isPremium ? entitlement : const Entitlement(true))
+                    _ProActiveCard(
+                      entitlement: entitlement.isPremium ? entitlement : const Entitlement(true),
+                      // Monthly → Yearly in place (Play credits the unused month); only for a plan bought on this Play account.
+                      upgradeLabel: entitlement.isPremium && entitlement.plan == ProPlan.monthly && yearly?.product != null
+                          ? [l.proSwitchYearly, if (savePercent != null) l.premiumSave(savePercent)].join(' • ')
+                          : null,
+                      busy: _flow == PurchaseFlowState.pending,
+                      onUpgrade: () => ref.read(entitlementServiceProvider).buy(yearly!.product!),
+                    )
                   else ...[
                     // Pro turned off by Google Play's answer (or its silence beyond the offline grace).
                     if (entitlement.lapse case final lapse?) ...[
@@ -190,7 +205,7 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                       trailing: const Icon(Icons.arrow_forward_rounded, color: Colors.white),
                       onPressed: chosen?.product == null || _flow == PurchaseFlowState.pending || _flow == PurchaseFlowState.awaitingPayment
                           ? null
-                          : () => ref.read(entitlementServiceProvider).buy(chosen!.product!),
+                          : () => ref.read(entitlementServiceProvider).buy(chosen!.toBuy!),
                     ),
                     if (_flow == PurchaseFlowState.awaitingPayment) _Note(key: const Key('premium-awaiting-payment'), icon: Icons.hourglass_top_rounded, text: l.premiumAwaitingPayment),
                     if (_flow == PurchaseFlowState.failed || _flow == PurchaseFlowState.cancelled || _flow == PurchaseFlowState.nothingToRestore)
@@ -410,7 +425,15 @@ class _PlanCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(price, style: PType.titleMd.copyWith(color: yearly ? c.brand : c.textPrimary, fontSize: 17)),
+                if (offer.intro case final intro?) ...[
+                  Text(
+                    intro.trialDays != null ? l.proIntroTrial(intro.trialDays!) : l.proIntroFirstYear(intro.firstYear!),
+                    key: const Key('premium-intro-offer'),
+                    style: PType.titleMd.copyWith(color: c.success, fontSize: 17),
+                  ),
+                  const SizedBox(height: 2),
+                ],
+                Text(offer.intro == null ? price : l.proIntroThen(price), style: PType.titleMd.copyWith(color: yearly ? c.brand : c.textPrimary, fontSize: offer.intro == null ? 17 : 15)),
                 if (detail != null) ...[const SizedBox(height: 2), Text(detail, style: PType.labelMd.copyWith(color: c.textSecondary))],
               ],
             ),
@@ -435,8 +458,11 @@ class _PlanCard extends StatelessWidget {
 }
 
 class _ProActiveCard extends StatelessWidget {
-  const _ProActiveCard({required this.entitlement});
+  const _ProActiveCard({required this.entitlement, this.upgradeLabel, this.busy = false, required this.onUpgrade});
   final Entitlement entitlement;
+  final String? upgradeLabel; // null = no upgrade offered
+  final bool busy;
+  final VoidCallback onUpgrade;
 
   @override
   Widget build(BuildContext context) {
@@ -468,6 +494,11 @@ class _ProActiveCard extends StatelessWidget {
                 DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(at),
                 DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(at.add(EntitlementService.offlineGrace)),
               ),
+            ),
+          if (upgradeLabel != null)
+            Padding(
+              padding: const EdgeInsets.only(top: PSpace.sm),
+              child: PdfNovaPrimaryButton(key: const Key('premium-switch-yearly'), label: upgradeLabel!, loading: busy, onPressed: busy ? null : onUpgrade),
             ),
           // Subscriptions are managed (cancelled, switched) in Google Play.
           if (plan == ProPlan.monthly || plan == ProPlan.yearly)
@@ -604,7 +635,7 @@ class _Comparison extends StatelessWidget {
                       ),
                       children: [
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(0, 10, 6, 10),
+                          padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 6, 10),
                           child: PdfNovaFitText(label, maxLines: 4, minScale: .72, style: PType.bodyMd.copyWith(color: c.textPrimary)),
                         ),
                         cell(free, pro: false, better: better),
