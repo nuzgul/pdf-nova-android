@@ -27,6 +27,10 @@ export interface RewardsEnv extends AccountEnv {
   AI_HOURLY_PER_IP?: string;
   /** /v1/ai requests per hour for the whole service (the bill's ceiling); default 3000. */
   AI_HOURLY_GLOBAL?: string;
+  /** /v1/convert requests per hour per account / guest (else per hashed IP); default 10. */
+  CONVERT_HOURLY_PER_USER?: string;
+  /** /v1/convert requests per 30-day window for the whole service (Adobe free tier: 500); default 400. */
+  CONVERT_MONTHLY_MAX?: string;
 }
 
 export const ADMOB_KEYS_URL = 'https://www.gstatic.com/admob/reward/verifier-keys.json';
@@ -83,9 +87,9 @@ async function subjectOf(req: Request, env: RewardsEnv, secret: string): Promise
 
 // --------------------------------------------------------------------------------------------- rate limits (D1)
 
-/** Fixed one-hour window per key; true while under `limit`. */
-async function allow(db: D1Database, key: string, limit: number): Promise<boolean> {
-  const w = Math.floor(Date.now() / HOUR);
+/** Fixed window (one hour unless `windowMs`) per key; true while under `limit`. */
+async function allow(db: D1Database, key: string, limit: number, windowMs = HOUR): Promise<boolean> {
+  const w = Math.floor(Date.now() / windowMs);
   const row = await db
     .prepare('INSERT INTO rate_limits (key, "window", count) VALUES (?1, ?2, 1) ON CONFLICT(key) DO UPDATE SET count = CASE WHEN "window" = ?2 THEN count + 1 ELSE 1 END, "window" = ?2 RETURNING count')
     .bind(key, w)
@@ -312,15 +316,9 @@ export async function consumeAiUnlock(req: Request, env: RewardsEnv): Promise<st
   return row?.id ?? null;
 }
 
-/** Hourly AI caps in D1, shared by every isolate (launch roadmap: cost and abuse control at scale): per subject
- *  (account / guest token, else the HMAC of the network), per network whatever the token (new guest tokens must not
- *  multiply the budget) and one budget for the whole service. 'user' / 'global' when over. A token that cannot be read
- *  counts as anonymous, never as uncapped. Fails open only on a database error (logged): an outage of the counters
- *  must not take AI down, and Groq / Workers AI keep their own account limits. */
-// ponytail: 'ai:*' is one hot row; move the global budget to a Durable Object if AI traffic outgrows a D1 row.
-export async function aiBudget(req: Request, env: RewardsEnv): Promise<'ok' | 'user' | 'global'> {
-  const db = env.VAULT_DB, secret = env.GUEST_TOKEN_SECRET;
-  if (!db || !secret) return 'ok';
+/** The caller's budget keys: its network (HMAC of IPv4 / IPv6 /64) and its subject (account / guest token, else the
+ *  network). A token that cannot be read counts as anonymous. */
+async function budgetSubject(req: Request, env: RewardsEnv, secret: string): Promise<{ net: string; who: string }> {
   const net = `ip:${await hmac(secret, `ip:${ipKey(req)}`)}`;
   let who = net;
   if (req.headers.has('authorization')) {
@@ -331,6 +329,19 @@ export async function aiBudget(req: Request, env: RewardsEnv): Promise<'ok' | 'u
       // unreadable token (or JWKS unreachable): anonymous
     }
   }
+  return { net, who };
+}
+
+/** Hourly AI caps in D1, shared by every isolate (launch roadmap: cost and abuse control at scale): per subject
+ *  (account / guest token, else the HMAC of the network), per network whatever the token (new guest tokens must not
+ *  multiply the budget) and one budget for the whole service. 'user' / 'global' when over. A token that cannot be read
+ *  counts as anonymous, never as uncapped. Fails open only on a database error (logged): an outage of the counters
+ *  must not take AI down, and Groq / Workers AI keep their own account limits. */
+// ponytail: 'ai:*' is one hot row; move the global budget to a Durable Object if AI traffic outgrows a D1 row.
+export async function aiBudget(req: Request, env: RewardsEnv): Promise<'ok' | 'user' | 'global'> {
+  const db = env.VAULT_DB, secret = env.GUEST_TOKEN_SECRET;
+  if (!db || !secret) return 'ok';
+  const { net, who } = await budgetSubject(req, env, secret);
   try {
     if (!(await allow(db, `ai:${who}`, Number(env.AI_HOURLY_PER_USER || 30)))) return 'user';
     if (who !== net && !(await allow(db, `ai:${net}`, Number(env.AI_HOURLY_PER_IP || 120)))) return 'user';
@@ -342,13 +353,30 @@ export async function aiBudget(req: Request, env: RewardsEnv): Promise<'ok' | 'u
   }
 }
 
+/** /v1/convert caps in D1 (each conversion spends Adobe's 500/month): per subject per hour and one 30-day budget for
+ *  the whole service. 'user' / 'global' when over. Fails open only on a database error, like aiBudget. */
+export async function convertBudget(req: Request, env: RewardsEnv): Promise<'ok' | 'user' | 'global'> {
+  const db = env.VAULT_DB, secret = env.GUEST_TOKEN_SECRET;
+  if (!db || !secret) return 'ok';
+  const { who } = await budgetSubject(req, env, secret);
+  try {
+    if (!(await allow(db, `convert:${who}`, Number(env.CONVERT_HOURLY_PER_USER || 10)))) return 'user';
+    // Its window is a 30-day number, so purgeRewardRows keeps this one row.
+    if (!(await allow(db, 'convert:month', Number(env.CONVERT_MONTHLY_MAX || 400), 30 * 24 * HOUR))) return 'global';
+    return 'ok';
+  } catch (e) {
+    console.log(`[pdf-nova] convert budget check failed: ${(e as Error).name}`);
+    return 'ok';
+  }
+}
+
 /** Daily (scheduled): rows nobody reads any more — finished or expired intents, past rate-limit windows, spent AI
  *  unlocks and progress. ad_reward_transactions stay (the record of every verified reward). */
 export async function purgeRewardRows(db: D1Database, now = Date.now()): Promise<void> {
   const day = 24 * HOUR;
   await db.batch([
     db.prepare('DELETE FROM reward_intents WHERE expires_at < ?').bind(now - day),
-    db.prepare('DELETE FROM rate_limits WHERE "window" < ?').bind(Math.floor(now / HOUR) - 24),
+    db.prepare(`DELETE FROM rate_limits WHERE "window" < ? AND key != 'convert:month'`).bind(Math.floor(now / HOUR) - 24),
     db.prepare('DELETE FROM ai_unlocks WHERE expires_at < ?').bind(now - day),
     db.prepare('DELETE FROM ai_progress WHERE window_start < ?').bind(now - day),
   ]);

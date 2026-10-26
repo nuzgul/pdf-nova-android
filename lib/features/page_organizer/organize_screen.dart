@@ -483,7 +483,7 @@ class _ReorderGrid extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(color: on || blank ? c.brandStrong : c.card, borderRadius: BorderRadius.circular(6)),
                           child: Text(
-                            'P. ${index + 1}',
+                            context.l10n.pageShort('${index + 1}'),
                             style: PType.labelSm.copyWith(color: on || blank ? Colors.white : c.textPrimary, fontWeight: FontWeight.w700),
                           ),
                         ),

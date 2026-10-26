@@ -181,3 +181,19 @@ test('staged uploads count against the vault quota; the database size limit stop
   const left = store.raw.prepare('SELECT upload_id FROM chunks WHERE vault_id = ? ORDER BY upload_id').all(id).map((r: any) => r.upload_id);
   assert.deepEqual(left, ['upload0e5']);
 });
+
+test('an account\'s vaults share one byte cap; other accounts are unaffected (audit SEC2-2)', async () => {
+  const mk = async (uid: string, seed: number) => {
+    const id = vaultId();
+    const dev = (await call('POST', '/v1/vault/create', { uid, body: { vault_id: id, auth: authKey(seed) } })).body.token;
+    return dev as string;
+  };
+  const capped = { ...env, VAULT_MAX_BYTES: '10000', ACCOUNT_VAULT_MAX_BYTES: '6000' };
+  const put = (uid: string, dev: string, upload: string) => call('PUT', `/v1/vault/items/item0020/uploads/${upload}/chunks/0`, { uid, device: dev, bytes: rnd(4000), env: capped });
+  const a1 = await mk('capA', 11), a2 = await mk('capA', 12), b1 = await mk('capB', 13);
+  assert.equal((await put('capA', a1, 'upload1a1')).status, 204);
+  const over = await put('capA', a2, 'upload2a2'); // 2nd vault: under its own 10000 quota, over the account's 6000
+  assert.equal(over.status, 413);
+  assert.equal(over.body.error, 'vault full');
+  assert.equal((await put('capB', b1, 'upload3b3')).status, 204);
+});

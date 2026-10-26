@@ -13,9 +13,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'PDF NOVA';
 
   @override
-  String get tagline => 'Everything you need to work with documents.';
-
-  @override
   String get navHome => 'Home';
 
   @override
@@ -46,9 +43,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonDelete => 'Delete';
 
   @override
-  String get commonRename => 'Rename';
-
-  @override
   String get commonRetry => 'Try again';
 
   @override
@@ -70,16 +64,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonSeeAll => 'See all';
 
   @override
-  String get commonManage => 'Manage';
-
-  @override
   String get commonSearch => 'Search';
 
   @override
   String get commonNext => 'Next';
-
-  @override
-  String get commonBack => 'Back';
 
   @override
   String get commonUndo => 'Undo';
@@ -108,28 +96,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get commonNotAvailable => 'Not available yet';
-
-  @override
-  String get commonRequiresNetwork => 'Requires internet';
-
-  @override
   String get commonOnDevice => 'On-device';
 
   @override
-  String get commonLearnMore => 'Learn more';
-
-  @override
   String get commonYes => 'Yes';
-
-  @override
-  String get commonNo => 'No';
-
-  @override
-  String get commonOptional => 'Optional';
-
-  @override
-  String get commonSelectDocument => 'Choose a document';
 
   @override
   String get commonImportFromDevice => 'Import from device';
@@ -192,9 +162,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeAskBody => 'Summarize complex files, extract clauses, or ask questions about any document.';
 
   @override
-  String get homeAskActions => 'Find action items';
-
-  @override
   String get homeRecent => 'Recent Documents';
 
   @override
@@ -239,9 +206,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filterAll => 'All';
-
-  @override
-  String get filterPdfs => 'PDFs';
 
   @override
   String get filterScans => 'Scans';
@@ -514,17 +478,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sourceProtected => 'Protected';
 
   @override
-  String get toolsTitle => 'All Tools';
-
-  @override
-  String toolsSubtitle(int count) {
-    return '$count document tools, offline first';
-  }
-
-  @override
-  String get toolsProFree => 'PRO & FREE';
-
-  @override
   String get toolsSearchHint => 'Search tools (e.g. compress, sign, ocr)';
 
   @override
@@ -535,9 +488,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toolsNoResults => 'No tool matches your search';
-
-  @override
-  String get toolsRecent => 'Recently used';
 
   @override
   String get toolDisabledNeedsBackend => 'Needs the PDF NOVA cloud service (not configured)';
@@ -897,22 +847,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get badgeAi => 'AI Copilot';
 
   @override
-  String get badgeCloud => 'Cloud';
-
-  @override
   String get badgeNew => 'NEW';
-
-  @override
-  String get settingsTitle => 'Settings';
-
-  @override
-  String get settingsSubtitle => 'Preferences, privacy and on-device processing';
-
-  @override
-  String get settingsPlanFree => 'Free';
-
-  @override
-  String get settingsPlanPro => 'Pro Member';
 
   @override
   String get settingsStatDocs => 'Documents';
@@ -921,22 +856,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsStatExports => 'Exports';
 
   @override
-  String get settingsStatCloud => 'Cloud uploads';
-
-  @override
-  String get settingsStatCloudValue => 'Off';
-
-  @override
-  String get settingsStatCloudOn => 'Opt-in';
-
-  @override
   String get settingsUpgrade => 'Upgrade';
 
   @override
   String get settingsManage => 'Manage';
-
-  @override
-  String get settingsAppearance => 'Appearance';
 
   @override
   String get settingsTheme => 'Interface theme';
@@ -949,9 +872,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeDark => 'Dark';
-
-  @override
-  String get settingsDocuments => 'Documents & conversion';
 
   @override
   String get settingsViewerMode => 'Default viewer mode';
@@ -1017,9 +937,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get langItalian => 'Italian';
 
   @override
-  String get settingsPrivacy => 'Privacy & processing';
-
-  @override
   String get settingsLocalFirst => 'Local-first';
 
   @override
@@ -1038,15 +955,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAutoPurgeSub => 'Clears temporary files after 24 hours';
 
   @override
-  String get settingsStorage => 'Storage footprint';
-
-  @override
   String settingsStorageSub(String size) {
     return '$size of temporary files';
   }
-
-  @override
-  String get settingsClear => 'Clear';
 
   @override
   String settingsCleared(String size) {
@@ -1063,18 +974,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAdPrivacy => 'Ad privacy choices';
 
   @override
-  String get settingsAi => 'AI copilot preferences';
-
-  @override
-  String get settingsAiEngine => 'AI engine';
-
-  @override
-  String get settingsAiEngineCloud => 'PDF NOVA cloud (asks before sending)';
-
-  @override
-  String get settingsAiEngineOff => 'Not configured — on-device passage finder only';
-
-  @override
   String get settingsAiRetention => 'Data retention policy';
 
   @override
@@ -1082,9 +981,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAiConsentReset => 'Reset AI consent';
-
-  @override
-  String get settingsGeneral => 'General & legal';
 
   @override
   String get settingsLanguage => 'Language';
@@ -1105,9 +1001,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAbout => 'About PDF NOVA';
 
   @override
-  String get settingsReading => 'Reading';
-
-  @override
   String get settingsKeepAwake => 'Keep screen awake while reading';
 
   @override
@@ -1123,9 +1016,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsFooter => 'Local-first architecture • Your documents stay on your device';
-
-  @override
-  String get settingsPremiumState => 'Ads & Premium';
 
   @override
   String get settingsPremiumActive => 'Pro active — no ads, unlimited operations';
@@ -1172,9 +1062,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpContact => 'Contact support';
-
-  @override
-  String get splashLoading => 'Preparing your workspace';
 
   @override
   String get onbSkip => 'Skip';
@@ -1273,16 +1160,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permOpenSettings => 'Open settings';
 
   @override
-  String get permDeniedTitle => 'Permission denied';
-
-  @override
   String get pickerTitle => 'Choose a document';
 
   @override
   String get pickerTitleMulti => 'Choose documents';
-
-  @override
-  String get pickerLibrary => 'From your library';
 
   @override
   String pickerUseSelected(int count) {
@@ -1404,45 +1285,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordHide => 'Hide password';
 
   @override
-  String get premiumAccess => 'PDFNOVA PRO ACCESS';
-
-  @override
-  String get premiumHeadline => 'Do more with your documents.';
-
-  @override
-  String get premiumSub => 'Unlimited document operations, no ads, and AI copilot access.';
-
-  @override
-  String get premiumBenefitNoAds => 'No ads, ever';
-
-  @override
-  String get premiumBenefitNoAdsBody => 'No rewarded unlocks and no interstitials — just your work.';
-
-  @override
-  String get premiumBenefitUnlimited => 'Unlimited operations';
-
-  @override
-  String get premiumBenefitUnlimitedBody => 'Scan, merge, compress, sign, convert and export as often as you like.';
-
-  @override
-  String get premiumBenefitAi => 'AI Copilot';
-
-  @override
-  String get premiumBenefitAiBody => 'Summaries, Q&A with page citations, study tools and multi-PDF questions (fair-use limits apply).';
-
-  @override
-  String get premiumBenefitOcr => 'OCR & searchable PDFs';
-
-  @override
-  String get premiumBenefitOcrBody => 'Turn scans into searchable, selectable documents on-device.';
-
-  @override
-  String get premiumBenefitSign => 'Unlimited signing';
-
-  @override
-  String get premiumBenefitSignBody => 'Sign, initial and date as many documents as you need.';
-
-  @override
   String get premiumYearly => 'Yearly';
 
   @override
@@ -1464,12 +1306,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get premiumCancelAnytime => 'Cancel anytime in Google Play.';
-
-  @override
-  String get premiumSubscribe => 'Subscribe';
-
-  @override
   String get premiumProcessing => 'Processing…';
 
   @override
@@ -1477,9 +1313,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumRestore => 'Restore Purchases';
-
-  @override
-  String get premiumUnavailable => 'Subscriptions aren\'t available yet on this build or device. PDF NOVA stays fully usable for free.';
 
   @override
   String get premiumWelcome => 'Welcome to PDF NOVA Pro';
@@ -1619,12 +1452,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splitTapPages => 'Tap pages to select them';
 
   @override
-  String splitPreview(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count files will be created', one: '1 file will be created');
-    return '$_temp0';
-  }
-
-  @override
   String splitAction(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Create $count PDFs', one: 'Create 1 PDF');
     return '$_temp0';
@@ -1645,16 +1472,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get organizeHint => 'Tap to select • long-press and drag to reorder. New pages go after the selection.';
 
   @override
-  String get organizeSave => 'Save organized PDF';
-
-  @override
   String organizeExtract(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Extract $count pages', one: 'Extract 1 page', zero: 'Select pages to extract');
     return '$_temp0';
   }
-
-  @override
-  String get organizeExtractOnly => 'Export only the selected pages';
 
   @override
   String get organizeKeepOne => 'A PDF needs at least one page.';
@@ -1748,12 +1569,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get p2iExport => 'Export images';
-
-  @override
-  String p2iExportCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Export $count images', one: 'Export 1 image');
-    return '$_temp0';
-  }
 
   @override
   String get p2iFormat => 'Format';
@@ -1891,9 +1706,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get protectAllowPrint => 'Allow printing';
 
   @override
-  String get protectAllowCopy => 'Allow copying text';
-
-  @override
   String get protectNoRecovery => 'PDF NOVA never stores this password and can\'t recover it. Keep it somewhere safe.';
 
   @override
@@ -1909,20 +1721,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unlockNotProtectedBody => 'There\'s nothing to unlock.';
 
   @override
-  String get metaAction => 'Remove metadata';
-
-  @override
-  String get metaBefore => 'Current properties';
-
-  @override
   String get metaAfter => 'Properties after cleaning';
 
   @override
   String get metaNone => 'No identifying properties found.';
-
-  @override
-  String get metaInfo =>
-      'The clean copy is read again and the result screen lists every property still in it. The original is untouched. Hidden text, comments and form data are not metadata: use Redact or Flatten for those.';
 
   @override
   String get metaTitle => 'Title';
@@ -1949,19 +1751,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get metaModified => 'Modified';
 
   @override
-  String get designApply => 'Apply & save copy';
-
-  @override
   String get designPageWord => 'Page';
 
   @override
-  String get designPreset => 'Preset';
-
-  @override
   String get designCustomText => 'Custom text';
-
-  @override
-  String get designAddDate => 'Add today\'s date';
 
   @override
   String get designColor => 'Color';
@@ -1977,15 +1770,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get designFontSize => 'Size';
-
-  @override
-  String get designFormat => 'Format';
-
-  @override
-  String get designStartPage => 'Start on page';
-
-  @override
-  String get designStartNumber => 'First number';
 
   @override
   String get designHeader => 'Header';
@@ -2049,10 +1833,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repairAction => 'Repair & save copy';
-
-  @override
-  String get repairInfo =>
-      'PDF NOVA re-reads the file with a tolerant PDF engine and writes a clean new structure. This fixes many damaged files (broken cross-reference tables, truncated saves). Files that can\'t be opened at all can\'t be repaired on-device.';
 
   @override
   String get pdfToTextAction => 'Export text';
@@ -2197,9 +1977,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterOriginal => 'Original';
 
   @override
-  String get filterEnhanced => 'Enhanced';
-
-  @override
   String get filterBw => 'B&W Doc';
 
   @override
@@ -2292,9 +2069,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ocrCreateSearchable => 'Create searchable PDF';
 
   @override
-  String get ocrExtractText => 'Extract text';
-
-  @override
   String get ocrModeText => 'Extract text';
 
   @override
@@ -2326,9 +2100,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receiptReading => 'Reading the receipt…';
-
-  @override
-  String get receiptReview => 'Check the extracted fields and correct anything that\'s off. They\'re suggestions, not verified data.';
 
   @override
   String get receiptNothingFound => 'PDF NOVA couldn\'t find receipt fields. You can type them in and export anyway.';
@@ -2421,9 +2192,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editTabShape => 'Shape';
 
   @override
-  String get editTabSelect => 'Move';
-
-  @override
   String get editAddTextTitle => 'Add text';
 
   @override
@@ -2436,12 +2204,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editNoteHint => 'Write a comment';
 
   @override
-  String get editExistingTitle => 'Edit text';
-
-  @override
-  String get editExistingBody => 'Your text replaces this one in the PDF, in the same font, size and colour.';
-
-  @override
   String get editDeleteText => 'Delete this text';
 
   @override
@@ -2451,22 +2213,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editLoadingText => 'Finding editable text…';
 
   @override
-  String get editNoTextObjects => 'No editable text on this page (it may be a scan). Use Add text instead.';
-
-  @override
   String get editWhiteoutWarning => 'Whiteout only covers content visually. To remove it for good, use Redact.';
 
   @override
   String get editSave => 'Save as new PDF';
-
-  @override
-  String get editSelectionHint => 'Drag to move. Handles resize and rotate.';
-
-  @override
-  String get editTypography => 'Typography';
-
-  @override
-  String get editEditText => 'Edit';
 
   @override
   String get editBold => 'Bold';
@@ -2496,9 +2246,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formsFlatten => 'Flatten after filling';
 
   @override
-  String get formsFlattenBody => 'Fields become part of the page and can no longer be edited.';
-
-  @override
   String get formsNoneTitle => 'No fillable fields';
 
   @override
@@ -2522,9 +2269,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get redactInfo => 'Marked areas are removed for good. Pages with marks are rebuilt as images, so their text is no longer selectable.';
-
-  @override
   String get redactSearchHint => 'Find text to redact (name, number…)';
 
   @override
@@ -2532,9 +2276,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get redactClearAll => 'Clear all marks';
-
-  @override
-  String get redactHint => 'Drag on the page to add a box. Tap a box to move, resize or delete it.';
 
   @override
   String get redactProcessing => 'Redacting pages…';
@@ -2611,12 +2352,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signNotDigital => 'Image signature — not a certificate-based digital signature.';
 
   @override
-  String get editDiscardTitle => 'Discard your changes?';
-
-  @override
-  String get editDiscardBody => 'Your edits haven\'t been saved. The original PDF is never changed.';
-
-  @override
   String get readPlay => 'Play';
 
   @override
@@ -2655,12 +2390,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comparePagesChanged => 'Pages changed';
-
-  @override
-  String get compareWordsAdded => 'Words added';
-
-  @override
-  String get compareWordsRemoved => 'Words removed';
 
   @override
   String get compareIdentical => 'No text differences';
@@ -2711,9 +2440,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get tablesHint => 'Tables are detected from text alignment. Check the preview; tap a table to include or exclude it.';
-
-  @override
   String get tablesNoneTitle => 'No tables found';
 
   @override
@@ -2729,9 +2455,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiTitle => 'Ask your PDF';
 
   @override
-  String get aiSubtitle => 'Search, cite and summarise';
-
-  @override
   String get aiName => 'PDF NOVA Intelligence';
 
   @override
@@ -2744,22 +2467,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String aiIndexing(int n, int total) {
     return 'Reading pages… $n of $total';
   }
-
-  @override
-  String get aiModeLocal => 'Private on-device search';
-
-  @override
-  String get aiModeLocalBody => 'Nothing leaves your phone. Answers are passages quoted from the document with their page numbers — not AI-generated text.';
-
-  @override
-  String get aiModeLocalBodyCanEnable => 'Nothing leaves your phone. Answers are quoted passages with page numbers. Turn on PDF NOVA AI for written answers.';
-
-  @override
-  String get aiModeCloud => 'PDF NOVA AI is on';
-
-  @override
-  String get aiModeCloudBody =>
-      'Only the passages relevant to your question are sent to PDF NOVA\'s server to write a cited answer. They are not stored or used for training. Turn off anytime in Settings.';
 
   @override
   String get aiEnableCloud => 'Turn on PDF NOVA AI';
@@ -2778,19 +2485,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiConsentNotNow => 'Not now';
 
   @override
-  String get aiInsights => 'Document insights';
-
-  @override
   String get aiSummarize => 'Summarize';
 
   @override
   String get aiKeyRisks => 'Key risks';
-
-  @override
-  String get aiStudyCards => 'Study cards';
-
-  @override
-  String get aiTranslate => 'Translate';
 
   @override
   String get aiKeySentences => 'Key sentences';
@@ -2805,16 +2503,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiFindNone => 'Nothing found.';
 
   @override
-  String get aiPromptSummary => 'Summarize this document in a few short paragraphs.';
-
-  @override
   String get aiPromptRisks => 'What are the key risks, obligations and deadlines in this document?';
-
-  @override
-  String get aiPromptStudy => 'Create study flashcards (question and answer) from this document.';
-
-  @override
-  String get aiPromptTranslate => 'Translate the key content of this document.';
 
   @override
   String get aiInputHint => 'Ask anything about this document';
@@ -2853,9 +2542,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String aiOpenPage(String label) {
     return 'Open $label';
   }
-
-  @override
-  String get webConvert => 'Save page as PDF';
 
   @override
   String get webDownloading => 'Downloading and rendering the page…';
@@ -3129,9 +2815,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get translateScopeText => 'Text';
-
-  @override
-  String get translateScopePage => 'Page';
 
   @override
   String get translateScopeDocument => 'Whole document';
@@ -3471,27 +3154,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insertScanAction => 'Open the scanner';
 
   @override
-  String get insertPosition => 'Position';
-
-  @override
   String get insertAtStart => 'At the beginning';
 
   @override
-  String insertAfterPage(int page) {
-    return 'After page $page';
-  }
-
-  @override
   String get insertWhat => 'What to insert';
-
-  @override
-  String get insertBlank => 'Blank';
-
-  @override
-  String get insertFromPdf => 'PDF';
-
-  @override
-  String get insertScan => 'Scan';
 
   @override
   String insertBlankCount(int count) {
@@ -3521,15 +3187,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blankNone => 'No blank pages found';
 
   @override
-  String blankFound(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count blank pages found. Tap a page to keep it.', one: '1 blank page found. Tap it to keep it.');
-    return '$_temp0';
-  }
-
-  @override
-  String get recolorAction => 'Convert';
-
-  @override
   String get recolorGray => 'Grayscale';
 
   @override
@@ -3540,9 +3197,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resizeAction => 'Resize';
-
-  @override
-  String get resizeSize => 'Page size';
 
   @override
   String get resizeMargin => 'Margin';
@@ -3558,9 +3212,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resizeInfo => 'Each page gets the new size and its content is moved and scaled. Comments, links and form fields keep their original position.';
-
-  @override
-  String get extractImagesAction => 'Extract images';
 
   @override
   String get extractImagesInfo =>
@@ -3623,9 +3274,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pdfaInfo => 'Makes a PDF/A-2b archive copy: each page is stored as an image with invisible, searchable text. Links, forms and layers are not kept.';
 
   @override
-  String get replaceAction => 'Replace all';
-
-  @override
   String replaceDone(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Replaced $count matches', one: 'Replaced 1 match', zero: 'Nothing was replaced');
     return '$_temp0';
@@ -3639,9 +3287,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matchCase => 'Match case';
-
-  @override
-  String get findCountAction => 'Count matches';
 
   @override
   String get findNone => 'No matches found';
@@ -3709,12 +3354,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String linkToPage(int page) {
     return 'Page $page';
-  }
-
-  @override
-  String linksAction(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Add $count links', one: 'Add 1 link', zero: 'Add links');
-    return '$_temp0';
   }
 
   @override
@@ -3935,15 +3574,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get linkAddLink => 'Add link';
 
   @override
-  String linksSaveChanges(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Save $count changes', one: 'Save 1 change', zero: 'Save');
-    return '$_temp0';
-  }
-
-  @override
-  String get redactPreviewBanner => 'Preview: nothing is removed yet. Adjust the boxes, then tap Apply redactions to remove the content for good.';
-
-  @override
   String get redactPreviewLabel => 'Preview';
 
   @override
@@ -3954,9 +3584,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signPlacingHint => 'Drag to move · drag a corner to resize · top handle rotates';
-
-  @override
-  String get hfContent => 'Content';
 
   @override
   String get hfBlank => 'Blank';
@@ -3988,9 +3615,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get hfTextHint => 'e.g. CONFIDENTIAL or a project name';
-
-  @override
   String get hfChooseImage => 'Choose image';
 
   @override
@@ -4001,9 +3625,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hfFont => 'Font';
-
-  @override
-  String get hfMargin => 'Margin';
 
   @override
   String get hfSkipFirst => 'Different first page';
@@ -4346,18 +3967,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signChooseImage => 'Choose image';
 
   @override
-  String get signAutoSave => 'Auto-save to vault';
-
-  @override
-  String get signAutoSaveBody => 'New signatures are kept for one-tap reuse';
-
-  @override
-  String get signDateStamp => 'Include date stamp';
-
-  @override
-  String get signDateStampBody => 'Today\'s date under the signature';
-
-  @override
   String get signVaultTitle => 'Saved signatures';
 
   @override
@@ -4371,9 +3980,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adPanelNote => 'Ads keep PDF NOVA free';
-
-  @override
-  String get settingsCloudStorage => 'Cloud & storage';
 
   @override
   String get settingsVaultSync => 'PDF NOVA Vault Sync';
@@ -4396,13 +4002,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsNothingToClean => 'Nothing to clean';
 
   @override
-  String get settingsSecurityBiometrics => 'Document security & biometrics';
-
-  @override
   String get settingsCryptoSignatures => 'Cryptographic signatures';
-
-  @override
-  String get settingsScanner => 'Scanner';
 
   @override
   String get settingsAutoRectify => 'Auto-rectify & perspective';
@@ -4467,11 +4067,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get protectOpenPasswordSub => 'Needed every time the document is opened.';
 
   @override
-  String protectStrengthDetail(int count, int bits) {
-    return '$count characters • about $bits bits';
-  }
-
-  @override
   String get protectRestrict => 'Restrict editing & copying';
 
   @override
@@ -4521,12 +4116,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get redactTabSanitize => 'Sanitize';
-
-  @override
-  String redactOnPage(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items marked on this page', one: '1 item marked on this page', zero: 'Nothing marked on this page');
-    return '$_temp0';
-  }
 
   @override
   String get redactWholePage => 'Redact whole page';
@@ -4597,12 +4186,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redactSanitizePagesSub => 'Pages with marks are rebuilt as images: their text, vector content, annotations and form fields are gone. Other pages are copied unchanged.';
 
   @override
-  String get redactSanitizeVerify => 'Result verified';
-
-  @override
-  String get redactSanitizeVerifySub => 'The new file is reopened and checked: redacted pages carry no text and searched terms are gone. Nothing is saved if a check fails.';
-
-  @override
   String organizeApply(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Apply changes & export ($count pages)', one: 'Apply changes & export (1 page)');
     return '$_temp0';
@@ -4647,11 +4230,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tocNoMatch => 'No entry matches your search.';
 
   @override
-  String tocPageChip(int page) {
-    return 'P. $page';
-  }
-
-  @override
   String get tocBookmarkPage => 'Bookmark this page in PDF NOVA';
 
   @override
@@ -4659,12 +4237,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tocAddToOutline => 'Add to outline';
-
-  @override
-  String tocEntries(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count entries', one: '1 entry', zero: 'No entries');
-    return '$_temp0';
-  }
 
   @override
   String get tocAddShort => 'Entry';
@@ -4700,12 +4272,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get extractImagesScanning => 'Looking for images…';
-
-  @override
-  String extractImagesFound(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count images found', one: '1 image found', zero: 'No images');
-    return '$_temp0';
-  }
 
   @override
   String get extractImagesNoneBody => 'Its pages are made of text and vector drawings only. To get pictures of the pages, convert them to JPG or PNG.';
@@ -4750,12 +4316,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get designCustomRange => 'Custom range';
 
   @override
-  String get designType => 'Type';
-
-  @override
-  String get designTypeText => 'Text';
-
-  @override
   String get designTypeLogo => 'Logo';
 
   @override
@@ -4765,34 +4325,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get designPickLogoSub => 'PNG with transparency works best';
 
   @override
-  String get designStampPresets => 'Stamps';
-
-  @override
   String get designNewStamp => 'New stamp text';
 
   @override
-  String get designLayout => 'Layout';
-
-  @override
-  String get designSingle => 'Single';
-
-  @override
-  String get designTiled => 'Tiled';
-
-  @override
   String get designOrientation => 'Orientation';
-
-  @override
-  String get designDiagonal => 'Diagonal';
-
-  @override
-  String get designHorizontal => 'Horizontal';
-
-  @override
-  String get designTilt => 'Tilt';
-
-  @override
-  String get letterheadSource => 'Letterhead or background';
 
   @override
   String get letterheadPdfSub => 'First page of a PDF, placed behind every page';
@@ -4816,9 +4352,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get compareListView => 'List View';
-
-  @override
-  String get comparePageMap => 'Page map';
 
   @override
   String get compareFilterAll => 'All changes';
@@ -4899,12 +4432,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get repairChecking => 'Checking…';
-
-  @override
-  String get repairUnreadable => 'Unreadable';
-
-  @override
   String get repairHealthy => 'No damage found';
 
   @override
@@ -4978,9 +4505,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repairVerifying => 'Checking the repaired file…';
 
   @override
-  String get repairLocal => 'Repaired on this device; the file is never uploaded. The original stays untouched.';
-
-  @override
   String get webAddress => 'Web address';
 
   @override
@@ -4994,12 +4518,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get webLandscape => 'Landscape';
-
-  @override
-  String get webMargins => 'Margins';
-
-  @override
-  String get webMarginsSub => 'About 1.3 cm around the page; off for edge-to-edge';
 
   @override
   String get webStampSource => 'Add source address & date';
@@ -5049,31 +4567,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get convertOtherTools => 'More conversions';
 
   @override
-  String get convertImages => 'Images (JPG / PNG)';
-
-  @override
-  String get convertImagesSub => 'Each page as a picture';
-
-  @override
   String get convertCsv => 'Tables to CSV / Excel';
 
   @override
   String get convertCsvSub => 'Detected tables, editable before export';
 
   @override
-  String get convertPickFirst => 'Choose a PDF first';
-
-  @override
   String get readPlaying => 'Playing';
 
   @override
   String get readPaused => 'Paused';
-
-  @override
-  String readMinutesLeft(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'About $count min left on this page', one: 'About 1 min left on this page', zero: 'Less than a minute left on this page');
-    return '$_temp0';
-  }
 
   @override
   String readSleepAt(String time) {
@@ -5113,14 +4616,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formsTabBuild => 'Form builder';
 
   @override
-  String formsCompleted(int done, int total) {
-    return '$done of $total fields completed';
-  }
-
-  @override
-  String get formsJumpEmpty => 'Next empty';
-
-  @override
   String get formsSignTitle => 'Sign this document';
 
   @override
@@ -5140,9 +4635,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studyReading => 'Reading…';
-
-  @override
-  String get studyTextReady => 'Text ready';
 
   @override
   String get studyHowMany => 'How many';
@@ -5182,12 +4674,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get translateAcross => 'Across documents';
 
   @override
-  String get translateWhat => 'What to translate';
-
-  @override
-  String get translateFromAuto => 'Source: detected';
-
-  @override
   String get translateOnly => 'Translation';
 
   @override
@@ -5216,9 +4702,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get replaceCaseTitle => 'Title Case';
-
-  @override
-  String get findOptions => 'Search parameters';
 
   @override
   String get findPagePreview => 'Page preview';
@@ -5300,9 +4783,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get insertNew => 'New';
-
-  @override
   String insertResult(int count, int total) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages inserted • $total pages in total', one: '1 page inserted • $total pages in total');
     return '$_temp0';
@@ -5316,9 +4796,6 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Insert $count pages', one: 'Insert 1 page', zero: 'Insert pages');
     return '$_temp0';
   }
-
-  @override
-  String get insertImages => 'Photos';
 
   @override
   String get insertChooseImages => 'Choose photos';
@@ -5349,9 +4826,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insertAtEnd => 'At the end';
-
-  @override
-  String get insertOrder => 'Resulting order';
 
   @override
   String blankFoundShort(int count) {
@@ -5398,18 +4872,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blankKeepAll => 'Keep all';
 
   @override
-  String get blankRemoveAll => 'Remove all';
-
-  @override
   String get blankReviewHint => 'Nothing is deleted until you apply. Tap a page to keep or remove it.';
 
   @override
   String get blankImpact => 'Result';
-
-  @override
-  String blankImpactBody(int removed, int total, int left) {
-    return '$removed of $total pages removed • $left pages left';
-  }
 
   @override
   String get blankSaveRemoved => 'Also save the removed pages';
@@ -5463,16 +4929,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recolorBalanced => 'Balanced';
 
   @override
-  String get recolorNoteTitle => 'Searchable and print-ready';
-
-  @override
   String get resizeOriginal => 'Original size';
-
-  @override
-  String get resizeFrom => 'From';
-
-  @override
-  String get resizeTo => 'To';
 
   @override
   String get resizeCustom => 'Custom';
@@ -5549,9 +5006,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cropNoContent => 'No content found on this page.';
 
   @override
-  String get cropAspect => 'Aspect';
-
-  @override
   String get cropFreeform => 'Freeform';
 
   @override
@@ -5597,46 +5051,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String metaActionN(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Remove $count items', one: 'Remove 1 item', zero: 'Nothing selected');
-    return '$_temp0';
-  }
-
-  @override
-  String metaFound(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items found', one: '1 item found', zero: 'Nothing found');
-    return '$_temp0';
-  }
-
-  @override
-  String get metaPresets => 'Presets';
-
-  @override
-  String get metaPresetAll => 'Remove everything';
-
-  @override
-  String get metaPresetKeepTitle => 'Keep title & author';
-
-  @override
   String get metaCreatedNote => 'A PDF\'s creation date can\'t be deleted; when selected it is reset to 1 January 1970.';
 
   @override
-  String get metaExif => 'Photo EXIF data';
-
-  @override
-  String get metaExifNone => 'No embedded photo carries EXIF data.';
-
-  @override
-  String metaExifStrip(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Remove EXIF from $count photos', one: 'Remove EXIF from 1 photo');
-    return '$_temp0';
-  }
-
-  @override
   String get metaExifStripSub => 'Camera model, GPS position and capture time. The photos are re-embedded without it; the file may grow.';
-
-  @override
-  String get metaVerifyTitle => 'Checked after cleaning';
 
   @override
   String editPageItems(int count) {
@@ -5681,15 +5099,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkCantOpen => 'This link can\'t be opened on this phone.';
-
-  @override
-  String linkPageLinks(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count links on this page', one: '1 link on this page', zero: 'No links on this page');
-    return '$_temp0';
-  }
-
-  @override
-  String get linkVisibleFrame => 'Visible frame';
 
   @override
   String get linkNew => 'New';
@@ -5810,9 +5219,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pnTypeface => 'Typeface';
 
   @override
-  String get pnMargin => 'Distance from edge';
-
-  @override
   String get p2iJpgSub => 'Smaller files, best for photos and sharing';
 
   @override
@@ -5828,12 +5234,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get p2iPrintSub => 'Print quality, large files';
 
   @override
-  String get p2iGray => 'Grayscale';
-
-  @override
-  String get p2iGraySub => 'Black and white images, smaller files';
-
-  @override
   String get p2iTapHint => 'Or tap the pages below';
 
   @override
@@ -5844,9 +5244,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get convertPageScope => 'Pages to convert';
-
-  @override
-  String get convertEngine => 'Conversion engine';
 
   @override
   String get convertEngineLocalSub => 'On this phone, nothing is uploaded. Scanned pages go through on-device OCR';
@@ -5977,9 +5374,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readingNoText => 'No text on this page (it may be a scan). Turn off reflow to see the original page.';
-
-  @override
-  String get translateScopePages => 'Pages';
 
   @override
   String get translateOutputText => 'This is translated text, not a translated copy of the PDF.';
@@ -6185,18 +5579,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cloudSubSharePoint => 'Team libraries';
 
   @override
-  String get cloudProTitle => 'Cloud drives are Pro';
-
-  @override
-  String get cloudProBody => 'Open and save PDFs in Google Drive, Dropbox, OneDrive and SharePoint with PDF NOVA Pro. Your local library stays free.';
-
-  @override
   String get cloudNotConfigured => 'Configuration required';
-
-  @override
-  String cloudNotConfiguredBody(String drive) {
-    return 'This build of PDF NOVA has no $drive sign-in set up, so it can’t connect. Nothing was sent anywhere; your files stay on this device.';
-  }
 
   @override
   String cloudConnected(String drive, String account) {
@@ -6799,9 +6182,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get linkAppearance => 'Visual appearance in export';
 
   @override
-  String get linkCanvas => 'Hotspot canvas & placement';
-
-  @override
   String get linkConfig => 'Link configuration';
 
   @override
@@ -6830,9 +6210,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkHttps => 'HTTPS';
-
-  @override
-  String get linkInteractive => 'Interactive mode';
 
   @override
   String get linkInternalPage => 'Internal page';
@@ -6893,12 +6270,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkWebSub => 'External site';
-
-  @override
-  String linkActiveCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count hyperlinks', one: '1 hyperlink', zero: 'No hyperlinks');
-    return '$_temp0';
-  }
 
   @override
   String linkJumpTo(int page) {
@@ -7661,12 +7032,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get cropAutoSnap => 'Auto-Snap';
-
-  @override
-  String get cropWorkspace => 'Workspace';
-
-  @override
   String get cropPresets => 'Crop aspect presets';
 
   @override
@@ -8407,24 +7772,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get redactFlattenSub => 'Comments and fillable fields on the other pages become part of the page and can no longer be edited';
 
   @override
-  String redactMarksTotal(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count areas marked', one: '1 area marked', zero: 'nothing marked');
-    return '$_temp0';
-  }
-
-  @override
-  String get redactPermanent => 'Permanent removal';
-
-  @override
-  String get redactMode => 'Mode:';
-
-  @override
-  String get redactBlackout => 'Blackout';
-
-  @override
-  String get redactWhiteout => 'Whiteout';
-
-  @override
   String get translateAcrossNeedTwo => 'Add at least one more PDF to compare documents.';
 
   @override
@@ -8693,9 +8040,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get designRangeExample => 'e.g. 1-4, 8, 12-18';
 
   @override
-  String get designWatermarkType => 'Watermark type';
-
-  @override
   String get designTextStamp => 'Text stamp';
 
   @override
@@ -8747,12 +8091,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get designVectorBody => 'The watermark is drawn into the PDF as text, so it stays sharp at any zoom and print size. The original content is not modified.';
 
   @override
-  String get designLandscape => 'Landscape';
-
-  @override
-  String get designPortrait => 'Portrait';
-
-  @override
   String get posMiddleLeft => 'Middle left';
 
   @override
@@ -8763,9 +8101,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonIncrease => 'Increase';
-
-  @override
-  String get designActive => 'Active';
 
   @override
   String get designReset => 'Reset numbering settings';
@@ -8833,9 +8168,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get designInk => 'Ink color & tint';
 
   @override
-  String get designLiveSample => 'Live sheet sample';
-
-  @override
   String get designNumbersSafeTitle => 'Your text stays searchable';
 
   @override
@@ -8849,12 +8181,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get designForeignNumbers => 'This PDF already seems to have page numbers. They stay as they are.';
-
-  @override
-  String get designChoosePage => 'Choose the page';
-
-  @override
-  String get designDragStamp => 'Drag the stamp on the page to place it';
 
   @override
   String get designAuditStamps => 'Audit stamps';
@@ -9490,22 +8816,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hfReset => 'Reset';
 
   @override
-  String hfPreviewing(int page, int total) {
-    return 'Previewing page $page of $total';
-  }
-
-  @override
-  String hfPg(int page) {
-    return 'Pg $page';
-  }
-
-  @override
-  String get hfLiveRender => 'Live render';
-
-  @override
-  String get hfMirrorsCaption => 'Changes show at once on every selected page';
-
-  @override
   String get hfHeaderSetup => 'Header setup';
 
   @override
@@ -9513,18 +8823,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hfTokensRules => 'Tokens & rules';
-
-  @override
-  String get hfHeaderSlots => '3-zone header slots';
-
-  @override
-  String get hfFooterSlots => '3-zone footer slots';
-
-  @override
-  String get hfSlotsSub => 'Text and live values, left to right';
-
-  @override
-  String get hfAutoAlign => 'Auto-align';
 
   @override
   String get hfLeftSlot => 'Left slot';
@@ -9542,12 +8840,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String hfValue(String value) {
     return 'Value: $value';
   }
-
-  @override
-  String get hfDynamic => 'Dynamic';
-
-  @override
-  String get hfLocalized => 'Localized';
 
   @override
   String get hfTypography => 'Typography & styling';
@@ -9623,9 +8915,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ocrOnDeviceEngine => '100% on-device engine';
-
-  @override
-  String get ocrNoUpload => 'Nothing is uploaded: recognition runs on this phone';
 
   @override
   String get ocrProfile => 'Recognition profile';
@@ -9759,11 +9048,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String p2iShowAll(int count) {
     return 'Show all $count pages';
-  }
-
-  @override
-  String readingMinutesLeft(int minutes) {
-    return '~$minutes min left';
   }
 
   @override
@@ -10000,9 +9284,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultErrorFull => 'The vault is full.';
 
   @override
-  String get vaultSetupTitle => 'Set up Vault Sync';
-
-  @override
   String get infoWhat => 'What it does';
 
   @override
@@ -10051,11 +9332,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get certPasswordWrong => 'Wrong password, or this file isn’t a certificate.';
 
   @override
-  String certIssuedTo(String name) {
-    return 'Issued to $name';
-  }
-
-  @override
   String certIssuedBy(String name) {
     return 'Issued by $name';
   }
@@ -10088,11 +9364,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get certChoose => 'Certificate';
-
-  @override
-  String certSignedBy(String name) {
-    return 'Digitally signed by $name';
-  }
 
   @override
   String get certWhat1 => 'Proves who signed the PDF and shows whether it was changed afterwards (PAdES/CAdES, SHA-256).';
@@ -10143,9 +9414,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get translateModelDownloaded => 'Downloaded';
 
   @override
-  String get translateModelNotDownloaded => 'Not downloaded';
-
-  @override
   String get translateModelBuiltIn => 'Built in';
 
   @override
@@ -10192,11 +9460,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String readExportReading(int done, int total) {
     return 'Reading the text… $done/$total';
-  }
-
-  @override
-  String readExportProgress(int done, int total) {
-    return 'Creating audio… part $done of $total';
   }
 
   @override
@@ -10328,9 +9591,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanQualityBorder => 'the outline may include the desk';
 
   @override
-  String get scanAlignPage => 'Align the page';
-
-  @override
   String editFontDetected(String family, String style, String size) {
     return 'Detected: $family · $style · $size pt';
   }
@@ -10456,9 +9716,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ocrEditRecognized => 'Recognized with OCR · style estimated from the scan';
-
-  @override
-  String get ocrEditBody => 'The scan stays underneath: this line is covered with matching paper and your text is written over it.';
 
   @override
   String get cloudConnecting => 'Connecting…';
@@ -10621,9 +9878,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountConfigRequiredBody => 'Accounts aren’t set up in this build of PDF NOVA. Every local tool keeps working without one.';
-
-  @override
-  String get accountProfile => 'Profile';
 
   @override
   String get accountEmailUnverified => 'E-mail not verified';
@@ -10851,22 +10105,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filesShowMore => 'Show more';
 
   @override
-  String redactAreas(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count areas', one: '1 area');
-    return '$_temp0';
-  }
-
-  @override
   String get redactHowTo => 'Drag to mark content. Tap a box to move, resize or delete.';
-
-  @override
-  String get redactConfirmTitle => 'Permanently remove marked content?';
-
-  @override
-  String get redactConfirmBody => 'This cannot be undone after the new PDF is saved.';
-
-  @override
-  String get redactConfirmAction => 'Permanently redact';
 
   @override
   String get redactColor => 'Redaction colour';
@@ -11253,4 +10492,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String startFailedBody(String email) {
     return 'Your documents are safe. Free some storage space, then try again. If this keeps happening, write to $email.';
   }
+
+  @override
+  String pageShort(String page) {
+    return 'P. $page';
+  }
+
+  @override
+  String get routeNotFound => 'This page doesn\'t exist.';
 }

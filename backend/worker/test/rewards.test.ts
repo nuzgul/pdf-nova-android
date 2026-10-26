@@ -394,3 +394,23 @@ test('daily purge drops finished intents, past rate-limit windows and spent unlo
   assert.deepEqual(raw.prepare("SELECT key FROM rate_limits WHERE key IN ('old-k', 'live-k')").all().map((r: any) => r.key), ['live-k']);
   assert.deepEqual(raw.prepare("SELECT id FROM ai_unlocks WHERE id IN ('old-u', 'live-u')").all().map((r: any) => r.id), ['live-u']);
 });
+
+test('/v1/convert: oversize content-length is refused before parsing; per-subject hourly and global monthly caps (audit SEC2-3)', async () => {
+  const adobe = { ...env, ADOBE_CLIENT_ID: 'id', ADOBE_CLIENT_SECRET: 's', MAX_CONVERT_BYTES: '1000' };
+  const conv = (auth: string, e: Record<string, unknown>, headers: Record<string, string> = {}) =>
+    worker.fetch(new Request(`${BASE}/v1/convert?to=pdf`, { method: 'POST', headers: { authorization: auth, 'cf-connecting-ip': '203.0.113.50', ...headers }, body: 'not multipart' }), e as never);
+  raw.prepare("DELETE FROM rate_limits WHERE key LIKE 'convert:%'").run();
+  const a = `Guest ${await guest()}`;
+  assert.equal((await conv(a, adobe, { 'content-length': '5000' })).status, 413, 'declared size over the max: no formData()');
+  assert.equal(raw.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE key LIKE 'convert:%'").get()!.n, 0, 'refused before the budget');
+  // Past the size check the (invalid) body fails parsing, not the budget: 2 allowed per hour, the 3rd is 429.
+  const cap = { ...adobe, CONVERT_HOURLY_PER_USER: '2' };
+  for (let i = 0; i < 2; i++) assert.notEqual((await conv(a, cap)).status, 429);
+  assert.equal((await conv(a, cap)).status, 429);
+  // Global monthly budget.
+  const b = `Guest ${await guest()}`;
+  const month = { ...adobe, CONVERT_MONTHLY_MAX: '2' };
+  const r = await conv(b, month);
+  assert.equal(r.status === 429, true, 'the month row already counts the 2 requests above');
+  assert.equal(((await r.json()) as { error: string }).error, 'conversion quota reached');
+});

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/app_config.dart';
+import '../errors/error_log.dart';
 import '../services/platform_bridge.dart';
 
 /// Subject + footer that tell the support inbox the message comes from the Android app (English: for the team).
@@ -19,12 +20,13 @@ import '../services/platform_bridge.dart';
 Future<void> mailSupport(BuildContext context, String topic, {String? details}) async {
   final language = Localizations.localeOf(context).toLanguageTag();
   final v = await PlatformBridge.instance.appVersion();
+  final errors = await ErrorLog.recent();
   final m = supportMailContent(topic,
       version: v == null ? 'unknown' : '${v.name} (${v.code})',
       sdk: await PlatformBridge.instance.sdkInt(),
       device: v?.device ?? 'unknown',
       language: language,
-      details: details);
+      details: errors == null ? details : '${details ?? ''}\n\nRecent app errors (no document content):\n$errors'.trim());
   final q = 'subject=${Uri.encodeComponent(m.subject)}&body=${Uri.encodeComponent(m.body)}';
   await launchUrl(Uri.parse('mailto:${AppConfig.supportEmail}?$q'));
 }

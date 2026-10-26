@@ -142,7 +142,7 @@ extension _AiLayouts on _AiAssistantScreenState {
   Widget _ref(BuildContext context, int doc, int page) {
     final l = context.l10n;
     final c = context.pc;
-    final label = _docs.length > 1 ? '${doc + 1} · P. ${page + 1}' : 'P. ${page + 1}';
+    final label = _docs.length > 1 ? '${doc + 1} · ${l.pageShort('${page + 1}')}' : l.pageShort('${page + 1}');
     return Semantics(
       button: true,
       label: l.aiOpenPage(_docs.length > 1 ? '${_docs[doc].displayName} · ${l.commonPageN(page + 1)}' : l.commonPageN(page + 1)),
@@ -680,7 +680,7 @@ extension _AiLayouts on _AiAssistantScreenState {
                             style: PType.labelMd.copyWith(color: c.textPrimary, fontWeight: FontWeight.w600),
                           ),
                         ),
-                        Text('P. ${ci.page + 1}', style: PType.labelSm.copyWith(color: c.textSecondary)),
+                        Text(context.l10n.pageShort('${ci.page + 1}'), style: PType.labelSm.copyWith(color: c.textSecondary)),
                       ],
                     ),
                     const SizedBox(height: 4),

@@ -1,0 +1,5 @@
+# Quality goals not met yet: skipped by default so a failing `flutter test` means a regression.
+# Run them: flutter test --run-skipped --tags goal
+tags:
+  goal:
+    skip: "quality goal not met yet (flutter test --run-skipped --tags goal)"

@@ -12,7 +12,7 @@ Versions are the resolved ones in `pubspec.lock`. "Why" states the job no smalle
 | printing | 5.15.1 | Apache-2.0 | System print dialog; its `android.print.PdfConvert` helper is reused for web→PDF |
 | image | 4.10.1 | MIT | Scan processing, JPEG/PNG encode, signature photo cleanup |
 | google_mlkit_text_recognition | 0.17.1 | MIT (ML Kit: Google APIs ToS) | On-device Latin OCR with word boxes |
-| Tesseract4Android AAR (vendored) | 4.x | Apache-2.0 | On-device Arabic OCR (ML Kit has no Arabic model); tessdata_fast `ara` + `eng` (Apache-2.0) |
+| Tesseract4Android AAR (vendored) | 4.x | Apache-2.0 | On-device Arabic OCR (ML Kit has no Arabic model); tessdata_fast `ara` + `eng` (Apache-2.0) (recorded 2026-10-25: `tesseract4android-release.aar` sha256 `831c363204e3e3cd…`; `tessdata\ara.traineddata` sha256 `e3206d3dc87fd50c…`; `tessdata\eng.traineddata` sha256 `7d4322bd2a774972…`; full hashes: `sha256sum` these files) |
 | camera | 0.12.1 | BSD-3 | Scanner preview/capture + image stream for edge detection |
 | flutter_tts | 4.2.5 | MIT | Read Aloud / answer "Listen" via the device TTS engine |
 | wakelock_plus | 1.8.0 | BSD-3 | Keep screen on while reading / listening |

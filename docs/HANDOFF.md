@@ -1,6 +1,6 @@
 # PDF NOVA — handoff (current state; principal changes only)
 
-Updated: 2026-10-25. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
+Updated: 2026-10-26. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
 branch `master`; push after each merge). Rule (CLAUDE.md "Docs"): this file keeps architecture, features, status, blockers, exact external
 configuration and test/build status — no micro UI changes. History: `docs/HISTORY.md` (timeline), round folders
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
@@ -15,6 +15,17 @@ Communication: follow CLAUDE.md "Communication & Context Efficiency Policy" (sil
 Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB methods), moved the old root trackers (TASKS.md, AUDIT_FIXES.md) to docs/history/, deleted local scratch probes and superseded APKs (dist/ keeps the current QA APK). APK size drivers, all in use: ML Kit translation (15.6 MB) + ML Kit OCR (10.6 MB) + Tesseract (~12.7 MB with data) — trimming them would be a product decision.
 
 ## ▶ When the owner says "proceed" (any chat)
+0000000. **Audit round 2 2026-10-26 (owner "do what u can from G and H, then one last clean up"; log: report §15 "round 2").**
+   Done + tested: drift schema snapshots + migration test, known quality goals tagged `goal` (skipped by default), CI
+   workflow (analyze + migration test + Worker tests), on-device error log appended to support e-mails, vault code copied
+   as a sensitive clip, `pageShort` / not-found / image-error strings in 6 languages, Facebook button hidden in release
+   while parked, licence notices (PDFium, ML Kit, Facebook SDK), `--obfuscate` + symbol archiving in the build commands,
+   229 unused l10n keys removed. Worker: per-account vault cap (150 MB) + /v1/convert budgets, `npm test` 67/67,
+   **NOT deployed — needs the owner's OK** (`cd backend/worker && npm test && npx wrangler deploy`). Full host suite
+   2026-10-26: 1147 passed / 65 skipped / 7 failed; all 7 pass when their files run alone (load flakes: conversion_ui_stall,
+   error_log (made lighter), cloud_processing_mode, my_designs, round2, round8_gaps #46, round9_editor_tools). Open: owner items
+   (testers, license-tester purchases, AdMob, Syncfusion licence, FLAG_SECURE decision), SEC2-4, UX-2 RTL pass, the flaky
+   widget tests under full-suite load, first `--obfuscate` QA APK check.
 000000. **Full app audit 2026-10-25 (master; report `docs/APP_AUDIT_REPORT.md`, request `docs/audit_2026-10-25/`).**
    Verdict: well engineered, no rewrite; production blocked only by owner/external items. Fixed + verified: analyze was
    broken by 0f5aa7f (integration_test `CountingAds` overrides), files opened from other apps are copied off the UI
@@ -183,7 +194,7 @@ Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB meth
 ## Builds and test status
 QA APK (deliver with SendUserFile):
 ```
-flutter build apk --release --flavor qa --target-platform android-arm64 --split-debug-info=build/symbols \
+flutter build apk --release --flavor qa --target-platform android-arm64 --obfuscate --split-debug-info=build/symbols \
   --dart-define=PDFNOVA_API_BASE_URL=https://pdf-nova-api.paperly-api-worker.workers.dev --dart-define=PDFNOVA_AI_MAX_CHARS=9000 \
   --dart-define=PDFNOVA_ADMOB_REWARDED_ID=ca-app-pub-3940256099942544/5224354917 \
   --dart-define=PDFNOVA_ADMOB_INTERSTITIAL_ID=ca-app-pub-3940256099942544/1033173712 \
@@ -198,9 +209,15 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
 - Ads QA: drop the five `PDFNOVA_ADMOB_*_ID` defines, add `--dart-define=PDFNOVA_QA_FREE=true` (real units in test mode;
   QA phones are registered test devices in `AdConfig.requestTestDeviceIds`). While real units have no fill:
   `--dart-define=PDFNOVA_QA_SAMPLE_ADS=true` (qa only: Google sample units).
-- Production: `flutter build apk|appbundle --release --flavor prod --target-platform android-arm64 --split-debug-info=build/symbols
+- Production: `flutter build apk|appbundle --release --flavor prod --target-platform android-arm64 --obfuscate --split-debug-info=build/symbols
   --dart-define=PDFNOVA_API_BASE_URL=https://pdf-nova-api.paperly-api-worker.workers.dev --dart-define=PDFNOVA_AI_MAX_CHARS=9000
   --dart-define-from-file=config/firebase_prod.json`.
+  `--obfuscate` since 2026-10-26 (audit SEC2-11; first used on the next QA APK — check it there before a prod upload). After
+  every Play upload copy `build/symbols/` to `dist/symbols/<versionCode>/` (git-ignored, back it up): without the
+  matching symbols Dart crash traces from Play / the support-mail error log can't be read (`flutter symbolize`).
+- Status 2026-10-26: `flutter test` skips the 19 known quality goals (tag `goal`, `dart_test.yaml`; run them with
+  `flutter test --run-skipped --tags goal`), so a red suite is a regression. CI (`.github/workflows/ci.yml`): analyze +
+  migration test + Worker tests on every push.
 - Status (2026-10-12, round 16): `flutter analyze` clean on the changed areas; OCR-edit, editor-preview and inspector
   suites pass (`docs/round16/PROGRESS.md`). Full host suite last run 2026-10-11 (round 13): 1068 passed / 46 skipped / 18 failed — all 18
   are the strict scanner real-photo / synthetic-object goals in `scanner_planar_test` (progress_scan.md, not regressions).

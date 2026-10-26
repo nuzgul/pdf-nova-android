@@ -399,7 +399,7 @@ class _PdfToImageScreenState extends ConsumerState<PdfToImageScreen> {
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 130, childAspectRatio: .66, mainAxisSpacing: 12, crossAxisSpacing: 10),
                   itemCount: shown,
                   itemBuilder: (_, i) =>
-                      PageTile(doc: pdf, page: i + 1, label: 'P. ${(i + 1).toString().padLeft(2, '0')}', selected: chosen.contains(i + 1), onTap: () => _toggle(i + 1, count, chosen)),
+                      PageTile(doc: pdf, page: i + 1, label: context.l10n.pageShort((i + 1).toString().padLeft(2, '0')), selected: chosen.contains(i + 1), onTap: () => _toggle(i + 1, count, chosen)),
                 ),
                 if (shown < count) TextButton(onPressed: () => setState(() => _showAll = true), child: Text(l.p2iShowAll(count))),
                 PdfNovaCapsLabel(l.p2iDestination),

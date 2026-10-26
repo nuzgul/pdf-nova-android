@@ -47,7 +47,7 @@ dependencies:
   google_mlkit_translation: ^0.15.1
   cryptography: ^2.9.0
   glint_audio_pure: ^0.6.2
-  barcode: 2.2.9
+  barcode: ^2.2.9 # vault QR code; the exact pin had no recorded reason (pubspec.lock still holds 2.2.9)
   firebase_core: ^4.15.0
   firebase_auth: ^6.7.0
   google_sign_in: ^7.2.0

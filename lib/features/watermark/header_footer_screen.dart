@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -189,9 +190,13 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
     var bytes = await File(paths.first).readAsBytes();
     final ext = p.extension(paths.first).toLowerCase();
     if (ext != '.png' && ext != '.jpg' && ext != '.jpeg') {
-      final decoded = img.decodeImage(bytes); // WEBP → PNG (PDF pictures are JPEG or PNG)
-      if (decoded == null) return;
-      bytes = img.encodePng(decoded);
+      final src = bytes; // WEBP → PNG (PDF pictures are JPEG or PNG), off the UI isolate (a 12 MP photo takes seconds)
+      final png = await Isolate.run(() {
+        final decoded = img.decodeImage(src);
+        return decoded == null ? null : img.encodePng(decoded);
+      });
+      if (png == null || !mounted) return;
+      bytes = png;
     }
     ref.read(documentRepositoryProvider).discardTemp(paths).ignore();
     _setZone(zone, _zones[zone].copyWith(content: HfContent.image, image: () => bytes));

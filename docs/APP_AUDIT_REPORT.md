@@ -259,6 +259,7 @@ OCR and Tesseract (product features).
 | Worker deps | `npm audit --omit=dev` / `npm audit` | **PASS:** 0 production vulnerabilities; dev only: 1 high, 2 moderate (wrangler/miniflare, SEC-12) |
 | Full host suite, baseline (before fixes) | `flutter test` | 1145 passed, 46 skipped, **25 failed**. HANDOFF knew of 19 (18 `scanner_planar` goals + editor e2e OCR fallback); the final run below lists every failure by name. |
 | Full host suite, after fixes | `flutter test --reporter=expanded` | 1149 passed, 46 skipped, **21 failed**: the 18 `scanner_planar_test` goals, the editor e2e "OCR fallback path", and 2 in `test/widget/round2_test.dart` (saved-success sheet, Vault Sync screen). **No regression:** the `round2_test.dart` file passes alone (10/10), so those 2 are load-flaky under the full suite. The baseline's 25 included more load flakes. |
+| Full host suite, round 2 (2026-10-26) | `flutter analyze` + `flutter test --reporter=expanded` | analyze **PASS**. 1147 passed, 65 skipped (46 host-PDFium + 19 `goal`), **7 failed**. All 7 files pass when run alone (conversion_ui_stall, error_log, cloud_processing_mode, my_designs, round2, round8_gaps, round9_editor_tools), so they are load flakes, not regressions; `error_log_test` was made lighter afterwards. |
 | Targeted suite after fixes | `flutter test test/widget/app_lock_test.dart` | **PASS:** 5/5 (grace period, relock, recents) |
 | QA debug build (Kotlin compile) | `flutter build apk --debug --flavor qa --target-platform android-x64 --dart-define-from-file=config/firebase_qa.json` | **PASS:** `app-qa-debug.apk` |
 | Emulator smoke test (Paperly_API35) | install; cold start; `am start -a VIEW -d content://media/external/file/<id> --grant-read-uri-permission` while running and from a cold start; VIEW with an unreadable URI | **PASS:** onboarding shows; the PDF opens in the viewer both ways; the unreadable URI is ignored with no crash; no FATAL or ANR in logcat; `cache/incoming` is empty afterwards. Not exercised: the 512 MiB cap (needs a >512 MB stream). |
@@ -442,8 +443,34 @@ Checkpoint: clean master at `0f5aa7f` (git is the rollback point). Each change i
 | SEC2-10: PDF links open only for http, https, mailto and tel | Untrusted PDFs could hand `file:`/`intent:` URIs to other apps | `lib/features/viewer/pdf_viewer_screen.dart` | analyze; full suite |
 | FEAT-1: tried `onTap: null`; reverted | `PdfNovaChoiceCard.onTap` is required, and the card is a deliberate static "current" choice | — | — |
 
-Not changed (needs a decision or more work): SEC2-2/3/4 (Worker deploy), SEC2-5 (product), SEC2-13 (needs a device
+Not changed in round 1 (needs a decision or more work): SEC2-2/3/4 (Worker deploy), SEC2-5 (product), SEC2-13 (needs a device
 check of browser downloads), TEST-1 (owner), LIC-1 (owner), ARCH2-5, TEST-2, UX-1/2/3.
+
+### Implementation log, round 2 (2026-10-26; owner: "do what u can from G and H, then one last clean up")
+
+| Item | Change | Verification |
+|---|---|---|
+| SEC2-2 | Worker: total cap across an account's vaults (`ACCOUNT_VAULT_MAX_BYTES`, default 150 MB, under half of the 400 MB DB guard) | Worker `npm test` 67/67 (new test: account A capped, B unaffected). **Not deployed** (needs the owner's OK) |
+| SEC2-3 | Worker `/v1/convert`: 413 from `content-length` before parsing; D1 budget per subject (`CONVERT_HOURLY_PER_USER`, 10/h) plus 30-day global (`CONVERT_MONTHLY_MAX`, 400) | Same suite (new tests: 413 unparsed, per-subject 429, monthly 429). Not deployed |
+| ARCH2-5 | `drift_schemas/` v1 + v2 snapshots, `test/generated_migrations/`, `test/core/database_migration_test.dart`. v1 was derived from v2 minus `documents.content_hash`, the only v1→v2 change. | 2/2 pass |
+| TEST-1 | The 19 known goals are tagged `goal` and skipped by default (`dart_test.yaml`); run them with `flutter test --run-skipped --tags goal` | Both files: 13 pass, 19 skipped |
+| TEST-2 | `.github/workflows/ci.yml`: analyze, migration test, Worker tests. Host suite not included: 11 files need the git-ignored `test_assets/`. | Runs on the next push |
+| ARCH2-4 | `ErrorLog`: release builds keep the last uncaught error types and top stack lines in `app_support/errors.log` (≤ 32 KB; no message, path or document text). Support e-mails append them, visible to the user before sending. | `error_log_test` + `release_logs_test` + `support_mail_test` pass |
+| SEC-7 | Vault code copied with Android's sensitive-clip flag (hidden in the Android 13+ copy preview) | analyze; device check pending |
+| SEC2-5 | **Not done**: FLAG_SECURE on the vault-code sheet would stop users from screenshotting the code, which is a natural way to save it. Product decision for the owner. | — |
+| SEC2-11 / BUILD-1 | `--obfuscate` added to the QA and production commands in HANDOFF, plus a step to archive `build/symbols` per versionCode. The symbols for 1.0.0 (3) are **not** recoverable: `build/symbols` predates that build. | Next QA APK exercises it |
+| PERF-1 | Header/footer WEBP logo decoded in `Isolate.run` | analyze |
+| LIC-2 | Licences page: PDFium, ML Kit terms, Facebook Android SDK | analyze |
+| DEP-4 / DEP-5 | `barcode: ^2.2.9` (lock unchanged at 2.2.9); SHA-256 of the Tesseract AAR and tessdata recorded in `docs/DEPENDENCIES.md` | `pubspec.lock` unchanged |
+| FEAT-3 | Release builds hide the parked "Continue with Facebook" button until the Meta app exists | `account_facebook_test` |
+| FEAT-4 / UX-5 | Unknown route says "This page doesn't exist."; the image viewer shows an error instead of a blank black screen for a missing or broken image | analyze |
+| UX-3 | Hard-coded `'P. n'` page labels (10 sites) now use `pageShort` in the 6 languages (fr "p.", de "S.", es "Pág.", it "Pag.", ar "ص") | `l10n_check` OK |
+| UX-1 | **False positive**: the 11 hits were `IconButton.styleFrom(...)` style calls; every real `IconButton` has a tooltip | re-scan |
+| Cleanup | 229 l10n keys referenced by no code or test removed from en + the 5 translations (about 1,400 strings, 6,000 generated lines). No unreferenced Dart file was found. The unreferenced-looking assets are the font-library previews, loaded through the manifest. | `l10n_check` 0 missing / 0 extra; analyze; full suite |
+
+Still open: SEC2-4 (purchase-token binding, with BILL-7), SEC2-7, SEC2-8 (lower zip limits could refuse decks with
+large embedded videos, so it was left as is), SEC2-13, UX-2 RTL pass, ARCH2-1/2 refactors, PERF-4, the Worker deploy, and every owner
+item in §13.9.
 
 ## 16. Limitations and unverified items
 

@@ -130,7 +130,7 @@ class _InsertPagesScreenState extends ConsumerState<InsertPagesScreen> {
             ),
           ),
           const SizedBox(height: 2),
-          Text('P. $n', style: PType.labelSm.copyWith(color: c.textSecondary)),
+          Text(context.l10n.pageShort('$n'), style: PType.labelSm.copyWith(color: c.textSecondary)),
         ],
       ),
     );
@@ -480,7 +480,7 @@ class _InsertPagesScreenState extends ConsumerState<InsertPagesScreen> {
                                               ),
                                             ),
                                             const SizedBox(height: 4),
-                                            Text('P. $n', style: PType.labelSm.copyWith(color: on ? c.textPrimary : c.textSecondary)),
+                                            Text(context.l10n.pageShort('$n'), style: PType.labelSm.copyWith(color: on ? c.textPrimary : c.textSecondary)),
                                           ],
                                         ),
                                       ),
@@ -3376,7 +3376,7 @@ class _TocScreenState extends ConsumerState<TocScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(color: c.surfaceContainer, borderRadius: BorderRadius.circular(4)),
                     child: Text(
-                      'P. ${r.e.page + 1}',
+                      context.l10n.pageShort('${r.e.page + 1}'),
                       style: PType.labelSm.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600),
                     ),
                   ),

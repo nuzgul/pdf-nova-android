@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -103,7 +104,9 @@ class _AccountAuthScreenState extends ConsumerState<AccountAuthScreen> {
     );
     final social = [
       provider('google', l.accountContinueGoogle, BrandMark.google, auth.googleAvailable ? auth.signInWithGoogle : null),
-      provider('facebook', l.accountContinueFacebook, BrandMark.facebook, auth.facebookAvailable ? auth.signInWithFacebook : null),
+      // Facebook is parked (no Meta app yet): release builds show no button that can only say "Configuration required".
+      if (auth.facebookAvailable || !kReleaseMode)
+        provider('facebook', l.accountContinueFacebook, BrandMark.facebook, auth.facebookAvailable ? auth.signInWithFacebook : null),
       provider('microsoft', l.accountContinueMicrosoft, BrandMark.microsoft, auth.microsoftAvailable ? auth.signInWithMicrosoft : null),
     ];
     // Providers first, then OR, then e-mail behind its own "Continue with Email" (no provider mark beside the form).

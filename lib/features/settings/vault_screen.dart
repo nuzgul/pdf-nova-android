@@ -1,6 +1,5 @@
 import 'package:barcode/barcode.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -9,6 +8,7 @@ import '../../app/app_lock_gate.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/security/app_lock.dart';
+import '../../core/services/platform_bridge.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../../core/vault/vault_api.dart';
 import '../../core/vault/vault_library.dart';
@@ -172,7 +172,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
                   const SizedBox(height: 6),
                   TextButton.icon(
                     onPressed: () async {
-                      await Clipboard.setData(ClipboardData(text: code));
+                      await PlatformBridge.instance.copySensitive(code);
                       if (ctx.mounted) showPdfNovaSnack(ctx, l.commonCopied);
                     },
                     icon: const Icon(Icons.copy_rounded, size: 18),

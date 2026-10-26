@@ -79,6 +79,16 @@ class MainActivity : FlutterFragmentActivity() {
                     "sdkInt" -> result.success(android.os.Build.VERSION.SDK_INT)
                     // App lock on: no snapshot of PDF NOVA in the recent-apps screen (Android 13+; older versions rely
                     // on the lock gate's cover, drawn when the app stops being in front).
+                    // A secret (the vault code) on the clipboard: Android 13+ hides it in the copy preview and keyboard
+                    // suggestions (ClipDescription.EXTRA_IS_SENSITIVE).
+                    "copySensitive" -> {
+                        val clip = android.content.ClipData.newPlainText("", call.arguments as String)
+                        clip.description.extras = android.os.PersistableBundle().apply {
+                            putBoolean("android.content.extra.IS_SENSITIVE", true)
+                        }
+                        (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(clip)
+                        result.success(null)
+                    }
                     "hideInRecents" -> {
                         if (android.os.Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(call.arguments != true)
                         result.success(null)

@@ -1081,7 +1081,7 @@ class _PageScrubber extends StatelessWidget {
       child: Column(
         children: [
           Icon(Icons.unfold_more_rounded, size: 18, color: c.textSecondary),
-          Text('P. $page', style: PType.labelSm.copyWith(color: c.brand)),
+          Text(context.l10n.pageShort('$page'), style: PType.labelSm.copyWith(color: c.brand)),
           Expanded(
             child: RotatedBox(
               quarterTurns: 1,

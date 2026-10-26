@@ -14482,3 +14482,5 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   (evidence-based audit of architecture, features, APIs, security, build/release, performance, tests, UX, monetization,
   dependencies; prioritized roadmap; safe reversible fixes only after a checkpoint; no production change or release)
   → full text `docs/audit_2026-10-25/OWNER_REQUEST.md`, report `docs/APP_AUDIT_REPORT.md`.
+- 2026-10-26: "do what u can from G and H / aftere that do one last clean up for the app" → audit round 2 (report
+  `docs/APP_AUDIT_REPORT.md` §15 "round 2"): every locally doable roadmap item, Worker fixes not deployed, l10n cleanup.

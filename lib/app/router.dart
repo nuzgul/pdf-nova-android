@@ -223,7 +223,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
     errorBuilder: (context, state) => Scaffold(
       appBar: PdfNovaFlowHeader(title: context.l10n.appName),
-      body: PdfNovaErrorState(title: context.l10n.errTitle, message: context.l10n.toolDisabledNotReady),
+      body: PdfNovaErrorState(title: context.l10n.errTitle, message: context.l10n.routeNotFound),
     ),
   );
 });
@@ -240,9 +240,14 @@ class _ImageViewer extends ConsumerWidget {
         return Scaffold(
           backgroundColor: Colors.black,
           appBar: PdfNovaFlowHeader(title: d?.displayName ?? ''),
-          body: d == null ? const SizedBox() : InteractiveViewer(maxScale: 8, child: Center(child: Image.file(File(d.path)))),
+          body: d == null
+              ? (snap.connectionState == ConnectionState.done ? _missing(context) : const SizedBox())
+              : InteractiveViewer(maxScale: 8, child: Center(child: Image.file(File(d.path), errorBuilder: (ctx, _, _) => _missing(ctx)))),
         );
       },
     );
   }
+
+  /// The image was deleted or can't be decoded: say so instead of a blank black screen.
+  Widget _missing(BuildContext context) => PdfNovaErrorState(title: context.l10n.errTitle, message: context.l10n.errFileNotFound);
 }

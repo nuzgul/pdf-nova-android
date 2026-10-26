@@ -13,7 +13,7 @@
 // token, and deleting the account deletes its vaults (account.ts).
 //
 // Storage: D1 (binding VAULT_DB). Chunks are at most 2 MB each (D1 row limit); a vault holds at most VAULT_MAX_BYTES
-// counting staged uploads, an account owns at most MAX_VAULTS_PER_ACCOUNT vaults, and uploads stop when the whole
+// counting staged uploads, an account owns at most MAX_VAULTS_PER_ACCOUNT vaults holding ACCOUNT_VAULT_MAX_BYTES together, and uploads stop when the whole
 // database reaches VAULT_DB_MAX_BYTES (the same D1 holds accounts and rewards: a full D1 would break every write).
 // Abandoned uploads are purged daily (purgeStaleChunks). Schema: ../vault_schema.sql (+ vault_account_migration.sql).
 
@@ -23,6 +23,7 @@ export interface VaultEnv extends AccountEnv {
   VAULT_DB?: D1Database;
   VAULT_MAX_BYTES?: string; // default 100 MB per vault (D1 free plan: 500 MB per database)
   VAULT_DB_MAX_BYTES?: string; // default 400 MB: no new chunk once the database is this big
+  ACCOUNT_VAULT_MAX_BYTES?: string; // default 150 MB over all of an account's vaults (< half of the database limit: two accounts cannot fill it)
 }
 
 const MAX_VAULTS_PER_ACCOUNT = 3;
@@ -200,6 +201,10 @@ export async function vault(req: Request, env: VaultEnv, url: URL): Promise<Resp
     // ponytail: sums the vault's chunk rows per PUT (D1 rows read); keep a running total if vaults get large.
     const s = await db.prepare("SELECT COALESCE(SUM(LENGTH(data)), 0) AS bytes FROM chunks WHERE vault_id = ?").bind(v).all<{ bytes: number }>();
     if ((s.results[0]?.bytes ?? 0) + data.length > maxBytes) return json(413, { error: "vault full" });
+    // All vaults of the owning account. ponytail: SUM-then-INSERT is not atomic; parallel chunk uploads can overshoot
+    // by up to (parallel PUTs) x 2 MB. Exact accounting would need a counter row updated in the same batch.
+    const a = await db.prepare("SELECT COALESCE(SUM(LENGTH(c.data)), 0) AS bytes FROM chunks c JOIN vaults o ON o.id = c.vault_id WHERE o.owner_uid = ?").bind(uid).first<{ bytes: number }>();
+    if ((a?.bytes ?? 0) + data.length > Number(env.ACCOUNT_VAULT_MAX_BYTES || 150_000_000)) return json(413, { error: "vault full" });
     if ((s.meta?.size_after ?? 0) + data.length > Number(env.VAULT_DB_MAX_BYTES || 400_000_000)) {
       console.log("[pdf-nova] vault upload refused: database near its size limit");
       return json(413, { error: "storage full" });

@@ -14,6 +14,7 @@ import '../core/config/app_config.dart';
 import '../core/credits/credit_repository.dart';
 import '../core/database/database.dart';
 import '../core/design_system/design_system.dart';
+import '../core/errors/error_log.dart';
 import '../core/files/document_repository.dart';
 import '../core/files/temporary_file_manager.dart';
 import '../core/ocr/ocr_service.dart' show OcrPageCache;
@@ -28,7 +29,9 @@ Future<void> bootstrap() async {
   final AppSettings settings;
   try {
     // OCR readings kept across sessions (round 18): a page read once is never read again.
-    OcrPageCache.diskDir = Directory(p.join((await getApplicationSupportDirectory()).path, 'ocr_cache'));
+    final support = (await getApplicationSupportDirectory()).path;
+    OcrPageCache.diskDir = Directory(p.join(support, 'ocr_cache'));
+    if (kReleaseMode) ErrorLog.file = File(p.join(support, 'errors.log'));
 
     // Independent start-up work runs side by side (PDFium, the database isolate, Firebase), not one after the other.
     db = PdfNovaDatabase();
@@ -63,6 +66,19 @@ Future<void> bootstrap() async {
     yield LicenseEntryWithLineBreaks(const [
       'Font library: Inter, Roboto, Open Sans, Lato, Montserrat, Poppins, Nunito, Source Sans 3, Work Sans, Noto, Ubuntu, Raleway, Lora, Merriweather … (fonts)',
     ], await rootBundle.loadString('assets/fonts/library/LICENSES.txt'));
+    // Native SDKs in the APK that the Dart package notices don't cover.
+    yield const LicenseEntryWithLineBreaks(
+      ['PDFium'],
+      'Copyright 2014 The PDFium Authors. Licensed under the BSD 3-Clause License, with third-party parts under their own licences (Apache-2.0, FreeType, libjpeg, zlib, …): https://pdfium.googlesource.com/pdfium/+/main/LICENSE',
+    );
+    yield const LicenseEntryWithLineBreaks(
+      ['Google ML Kit (text recognition, translation, document scanner)'],
+      'Use of ML Kit is subject to the Google APIs Terms of Service and the ML Kit Terms: https://developers.google.com/ml-kit/terms',
+    );
+    yield const LicenseEntryWithLineBreaks(
+      ['Facebook Android SDK (login)'],
+      'Copyright (c) Meta Platforms, Inc. and affiliates. Facebook Platform License: https://github.com/facebook/facebook-android-sdk/blob/main/LICENSE.txt',
+    );
     yield const LicenseEntryWithLineBreaks(
       ['Tesseract OCR, Tesseract4Android, tessdata_fast'],
       'Copyright Google Inc., Robert Theis and contributors.\n\nLicensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.',
@@ -72,7 +88,10 @@ Future<void> bootstrap() async {
   // Release builds: report errors without document content (FlutterError details never include file data); with
   // debugPrint silenced the error type is all that reaches logcat.
   FlutterError.onError = (details) {
-    if (kReleaseMode) print('[error] flutter ${details.exception.runtimeType}'); // ignore: avoid_print
+    if (kReleaseMode) {
+      print('[error] flutter ${details.exception.runtimeType}'); // ignore: avoid_print
+      ErrorLog.record(details.exception, details.stack);
+    }
     FlutterError.presentError(details);
   };
   if (kReleaseMode) {
@@ -119,8 +138,9 @@ class _StartFailedApp extends StatelessWidget {
 @visibleForTesting
 void quietReleaseLogs() {
   debugPrint = (String? message, {int? wrapWidth}) {};
-  PlatformDispatcher.instance.onError = (error, _) {
+  PlatformDispatcher.instance.onError = (error, stack) {
     print('[error] uncaught ${error.runtimeType}'); // ignore: avoid_print
+    ErrorLog.record(error, stack);
     return true;
   };
 }

@@ -1051,7 +1051,7 @@ extension _StitchScanner on _ScannerScreenState {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'P. ${i + 1}',
+                              context.l10n.pageShort('${i + 1}'),
                               style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w700),
                             ),
                           ],

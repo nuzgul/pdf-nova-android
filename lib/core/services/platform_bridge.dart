@@ -61,6 +61,19 @@ class PlatformBridge {
     }
   }
 
+  /// Copies a secret (the vault code) marked sensitive, so Android 13+ doesn't show it in the copy preview; plain
+  /// clipboard elsewhere.
+  Future<void> copySensitive(String text) async {
+    if (_android) {
+      try {
+        return await _ch.invokeMethod<void>('copySensitive', text);
+      } on Exception {
+        // no handler (tests, older host): plain copy below
+      }
+    }
+    await Clipboard.setData(ClipboardData(text: text));
+  }
+
   /// App lock on: Android 13+ keeps PDF NOVA's snapshot out of the recent-apps screen (the lock gate's own cover may
   /// be drawn after the system took it); off: the normal snapshot again.
   Future<void> hideInRecents(bool on) async {

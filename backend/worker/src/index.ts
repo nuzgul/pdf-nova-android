@@ -14,7 +14,7 @@
 import contract from "../../prompts.json" with { type: "json" };
 import { vault, purgeStaleChunks, type VaultEnv } from "./vault.ts";
 import { handleAccount, proOf, type AccountEnv } from "./account.ts";
-import { handleRewards, aiUnlockRequired, aiBudget, consumeAiUnlock, refundAiUnlock, purgeRewardRows, type RewardsEnv } from "./rewards.ts";
+import { handleRewards, aiUnlockRequired, aiBudget, convertBudget, consumeAiUnlock, refundAiUnlock, purgeRewardRows, type RewardsEnv } from "./rewards.ts";
 import { allow, ipKey, routeLimit, type LimitsEnv } from "./limits.ts";
 
 interface Env extends VaultEnv, AccountEnv, RewardsEnv, LimitsEnv {
@@ -246,13 +246,18 @@ async function adobeConvert(env: Env, bytes: ArrayBuffer, from: string, to: stri
 async function convert(req: Request, env: Env, url: URL): Promise<Response> {
   if (!adobeConfigured(env) && !gotenbergConfigured(env)) return json(501, { error: "conversion not configured on this server" });
   const to = (url.searchParams.get("to") ?? "").toLowerCase();
+  // Refuse a declared oversize body before parsing it into memory (the post-parse check below covers a missing header).
+  const maxBytes = Number(env.MAX_CONVERT_BYTES || 50_000_000);
+  if (Number(req.headers.get("content-length") ?? 0) > maxBytes) return json(413, { error: "file too large" });
+  const budget = await convertBudget(req, env);
+  if (budget !== "ok") return json(429, { error: budget === "user" ? "rate limited" : "conversion quota reached" });
   const form = await req.formData();
   const file = form.get("files");
   if (!file || typeof file === "string") return json(400, { error: "file required" });
   const from = (file.name.split(".").pop() ?? "").toLowerCase();
   const ok = (to === "pdf" && toPdfFormats(env).includes(from)) || (from === "pdf" && fromPdfFormats(env).includes(to));
   if (!ok) return json(415, { error: "unsupported conversion" });
-  if (file.size > Number(env.MAX_CONVERT_BYTES || 50_000_000)) return json(413, { error: "file too large" });
+  if (file.size > maxBytes) return json(413, { error: "file too large" });
   const engine = to === "pdf" && gotenbergConfigured(env) ? "libreoffice" : "adobe";
   try {
     const out = engine === "libreoffice" ? await gotenbergConvert(env, file) : await adobeConvert(env, await file.arrayBuffer(), from, to);

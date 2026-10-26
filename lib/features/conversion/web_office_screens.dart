@@ -698,7 +698,7 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                'P. ${i + 1}',
+                                context.l10n.pageShort('${i + 1}'),
                                 style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w700),
                               ),
                             ),
