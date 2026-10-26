@@ -14484,3 +14484,5 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   → full text `docs/audit_2026-10-25/OWNER_REQUEST.md`, report `docs/APP_AUDIT_REPORT.md`.
 - 2026-10-26: "do what u can from G and H / aftere that do one last clean up for the app" → audit round 2 (report
   `docs/APP_AUDIT_REPORT.md` §15 "round 2"): every locally doable roadmap item, Worker fixes not deployed, l10n cleanup.
+- 2026-10-26: "retste full app while analyse it for bugs" → paused before starting (weekly usage 98 %);
+  plan `docs/retest_2026-10-26/PLAN.md`, HANDOFF proceed item.
