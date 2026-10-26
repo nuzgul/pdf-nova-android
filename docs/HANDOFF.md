@@ -14,6 +14,12 @@ Communication: follow CLAUDE.md "Communication & Context Efficiency Policy" (sil
 
 Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB methods), moved the old root trackers (TASKS.md, AUDIT_FIXES.md) to docs/history/, deleted local scratch probes and superseded APKs (dist/ keeps the current QA APK). APK size drivers, all in use: ML Kit translation (15.6 MB) + ML Kit OCR (10.6 MB) + Tesseract (~12.7 MB with data) — trimming them would be a product decision.
 
+**State 2026-10-26 (master b4557d9, pushed):** app 1.0.0 (3) live on the internal + closed tracks; Worker 5367a078
+deployed; `flutter analyze` clean; host suite green apart from load flakes (19 quality goals skipped, tag `goal`); CI
+workflow added (first run not yet checked in GitHub Actions). Audit report `docs/APP_AUDIT_REPORT.md`. Owner-only items:
+12+ testers × 14 days, one license-tester purchase per product, AdMob approval + store link, Syncfusion Community
+licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
+
 ## ▶ When the owner says "proceed" (any chat)
 00000000. **Full retest + bug hunt (owner 2026-10-26) — NOT STARTED, paused at 98 % weekly usage.** On "proceed" (after
    the 2026-10-28 14:00 UTC reset, in a fresh chat): follow `docs/retest_2026-10-26/PLAN.md` steps 1–6. Both phones were
