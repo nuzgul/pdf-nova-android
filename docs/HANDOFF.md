@@ -17,7 +17,7 @@ Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB meth
 ## ▶ When the owner says "proceed" (any chat)
 00000000. **Full retest + bug hunt (owner 2026-10-26) — NOT STARTED, paused at 98 % weekly usage.** On "proceed" (after
    the 2026-10-28 14:00 UTC reset, in a fresh chat): follow `docs/retest_2026-10-26/PLAN.md` steps 1–6. Both phones were
-   on USB (Xiaomi AB3S6R5527011586, S24 FE R5CX92TT0VB).
+   on USB (Xiaomi AB3S6R5527011586, S24 FE R5CX92TT0VB). Test as Pro first (owner: "make it pro to test pro options"), then one Free pass.
 0000000. **Audit round 2 2026-10-26 (owner "do what u can from G and H, then one last clean up"; log: report §15 "round 2").**
    Done + tested: drift schema snapshots + migration test, known quality goals tagged `goal` (skipped by default), CI
    workflow (analyze + migration test + Worker tests), on-device error log appended to support e-mails, vault code copied

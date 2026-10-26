@@ -10,7 +10,16 @@ the notification shade).
 ## Steps (in order; log results in `docs/retest_2026-10-26/PROGRESS.md`)
 1. **Host baseline.** `flutter analyze` (clean on 4e721e9) and `flutter test`. Goals are skipped. Last run: 1147
    passed / 65 skipped / 7 load flakes; every one of those files passes alone. Any new failure is a bug.
-2. **QA APK with `--obfuscate`.** This is the first obfuscated build. Use the command in HANDOFF "Builds", then archive
+2. **Pro first (owner 2026-10-26: "make it pro to test pro options also").** The default QA build is Pro (QA Pro
+   unlock); `--dart-define=PDFNOVA_QA_FREE=true` makes it Free. Test every Pro option on the Pro build:
+   - no ads anywhere;
+   - unlimited operations and no reward sheets;
+   - Pro-only tools and settings;
+   - server AI study (needs a real Pro token, so expect a 402 without one);
+   - the Premium screen's "active" card;
+   - Manage subscription.
+   Then run one Free pass with `PDFNOVA_QA_FREE=true` + `PDFNOVA_QA_SAMPLE_ADS=true` for the gates, ads and rewards.
+   **QA APK with `--obfuscate`.** This is the first obfuscated build. Use the command in HANDOFF "Builds", then archive
    `build/symbols` into `dist/symbols/qa-<date>/`. Uninstall an old-key QA app first if the signatures differ.
 3. **Device integration suites, one phone at a time:** `flutter test integration_test/<file> -d <id>`. Order:
    `ui_screens_test`, `round2_device_test`, `round3_device_test`, `round8_device_test` (ads), `round9_device_test`,
