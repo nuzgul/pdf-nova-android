@@ -26,12 +26,13 @@ context. Rules for the switch:
   other account's cap.
 - On return to the first account (after the reset): read this file, `git pull`, continue from the first open item below.
 
-**Growth round 2026-10-27 (owner: "add items 1-7"; branch `claude/recap-next-steps-d11cea`).** Code done + host-tested,
+**Growth round 2026-10-27 (owner: "add items 1-7"; merged to master af80502, pushed).** Code done + host-tested,
 device steps waiting for the phone:
 1. Anonymous usage counters: `lib/core/analytics/analytics.dart` → Worker `POST /v1/events` (`src/events.ts`, Workers
    Analytics Engine binding `EVENTS`, dataset `pdfnova_events`); Settings toggle. **Off in every build** until
    `PDFNOVA_ANALYTICS=true` — first update the privacy policy + Play Data safety (exact text and steps: `docs/PRIVACY.md`
-   "Logging and analytics"). Worker change NOT deployed (needs owner OK; `npm test` 70/70).
+   "Logging and analytics"). Worker **DEPLOYED 2026-10-27** (owner OK): version b73e577d, Analytics Engine enabled in the dashboard; live
+   `/v1/events` answers 204 to a valid count and 400 to free text (`npm test` 70/70; one test point `v=qa-check` was written).
 2. Play in-app review after the 3rd / 12th / 40th saved document, never when an interstitial is due
    (`lib/core/services/play_store.dart`, `in_app_review`).
 3. Play in-app updates (prod flavor): flexible download + "Restart" snackbar; priority ≥ 4 = immediate update
