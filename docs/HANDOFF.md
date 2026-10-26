@@ -46,6 +46,12 @@ device steps waiting for the phone:
    RSS — **run on the Xiaomi** (command in the file), then record the numbers in this file.
 Tests: analytics, billing, premium widget tests 21/21; Worker 70/70.
 
+**PAUSED 2026-10-27 (usage limit).** Done: `pubspec.yaml` 1.0.0+4 and `docs/play/release_notes/1.0.0-4.json` (6 languages,
+   committed). Next on "proceed": (a) full host suite + prod AAB — run them in the MAIN checkout `C:\claudepp-pdf-nova`
+   (`git pull` first; the worktree lacks the git-ignored `test_assets/`, `test/fixtures/*.p12`, `config/*.json`,
+   `android/key.properties`); never both at once; (b) phone on USB: `integration_test/perf_budget_test.dart`, then the QA
+   APK checks below; (c) upload. Steps 1 below is done.
+
 **NEXT TASK (owner: the other account does the upload): build 1.0.0 (4) and upload it to internal + closed testing.**
 Play has 1.0.0 (3) (built 2026-10-24) on internal + alpha; production is empty (checked by API 2026-10-26). Not in any
 upload yet: own AdMob units (0f5aa7f) and both audit rounds (file import cap, app lock, vault, PDF links, error log,
