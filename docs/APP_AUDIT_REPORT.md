@@ -450,8 +450,8 @@ check of browser downloads), TEST-1 (owner), LIC-1 (owner), ARCH2-5, TEST-2, UX-
 
 | Item | Change | Verification |
 |---|---|---|
-| SEC2-2 | Worker: total cap across an account's vaults (`ACCOUNT_VAULT_MAX_BYTES`, default 150 MB, under half of the 400 MB DB guard) | Worker `npm test` 67/67 (new test: account A capped, B unaffected). **Not deployed** (needs the owner's OK) |
-| SEC2-3 | Worker `/v1/convert`: 413 from `content-length` before parsing; D1 budget per subject (`CONVERT_HOURLY_PER_USER`, 10/h) plus 30-day global (`CONVERT_MONTHLY_MAX`, 400) | Same suite (new tests: 413 unparsed, per-subject 429, monthly 429). Not deployed |
+| SEC2-2 | Worker: total cap across an account's vaults (`ACCOUNT_VAULT_MAX_BYTES`, default 150 MB, under half of the 400 MB DB guard) | Worker `npm test` 67/67 (new test: account A capped, B unaffected). **Deployed 2026-10-26** (owner OK), version 5367a078; live `/healthz` ok |
+| SEC2-3 | Worker `/v1/convert`: 413 from `content-length` before parsing; D1 budget per subject (`CONVERT_HOURLY_PER_USER`, 10/h) plus 30-day global (`CONVERT_MONTHLY_MAX`, 400) | Same suite (new tests: 413 unparsed, per-subject 429, monthly 429). Deployed with SEC2-2; inactive while no conversion engine is configured (`/healthz`: convert none) |
 | ARCH2-5 | `drift_schemas/` v1 + v2 snapshots, `test/generated_migrations/`, `test/core/database_migration_test.dart`. v1 was derived from v2 minus `documents.content_hash`, the only v1→v2 change. | 2/2 pass |
 | TEST-1 | The 19 known goals are tagged `goal` and skipped by default (`dart_test.yaml`); run them with `flutter test --run-skipped --tags goal` | Both files: 13 pass, 19 skipped |
 | TEST-2 | `.github/workflows/ci.yml`: analyze, migration test, Worker tests. Host suite not included: 11 files need the git-ignored `test_assets/`. | Runs on the next push |

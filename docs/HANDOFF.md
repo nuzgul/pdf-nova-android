@@ -21,7 +21,7 @@ Cleanup 2026-10-14: removed unused app code (feature flags, helpers, API/DB meth
    as a sensitive clip, `pageShort` / not-found / image-error strings in 6 languages, Facebook button hidden in release
    while parked, licence notices (PDFium, ML Kit, Facebook SDK), `--obfuscate` + symbol archiving in the build commands,
    229 unused l10n keys removed. Worker: per-account vault cap (150 MB) + /v1/convert budgets, `npm test` 67/67,
-   **NOT deployed — needs the owner's OK** (`cd backend/worker && npm test && npx wrangler deploy`). Full host suite
+   **DEPLOYED 2026-10-26** (owner OK): version 5367a078, cron `23 3 * * *`, live /healthz ok (convert engine: none). Full host suite
    2026-10-26: 1147 passed / 65 skipped / 7 failed; all 7 pass when their files run alone (load flakes: conversion_ui_stall,
    error_log (made lighter), cloud_processing_mode, my_designs, round2, round8_gaps #46, round9_editor_tools). Open: owner items
    (testers, license-tester purchases, AdMob, Syncfusion licence, FLAG_SECURE decision), SEC2-4, UX-2 RTL pass, the flaky
