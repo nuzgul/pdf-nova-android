@@ -42,19 +42,23 @@ device steps waiting for the phone:
    sold when Play lists one for the user. **No offer exists in Play Console yet** (owner decision: trial length / price).
 5. RTL: ~60 reading-relative paddings / alignments in 31 files made directional; geometry (page canvas, scanner, crop,
    gradients) left absolute; badges over thumbnails left as is.
-6./7. `integration_test/perf_budget_test.dart`: open / first render / merge of the 150-page fixture with budgets + peak
-   RSS — **run on the Xiaomi** (command in the file), then record the numbers in this file.
+6./7. `integration_test/perf_budget_test.dart` (open / first render / merge of the 150-page fixture, budgets + peak RSS;
+   `flutter drive --profile --flavor qa`): **PASS 2026-10-27 on the Honor BRP-NX1 (Android 16, 11 GB)**: open 131 ms, render
+   p1 @150 dpi 37 ms, merge 2×150 p 554 ms, peak RSS 313 MB. Still to measure: a cheap 2–4 GB phone (none available).
 Tests: analytics, billing, premium widget tests 21/21; Worker 70/70.
 
-**1.0.0 (4) READY TO UPLOAD (2026-10-27).** Done: version 1.0.0+4, release notes `docs/play/release_notes/1.0.0-4.json`;
-   full host suite 1160 passed / 65 skipped / 2 failed, both pass alone (load flakes conversion_ui_stall, round2);
-   prod AAB `dist/PDF-NOVA-1.0.0-4-prod.aab` (77 MB, versionCode 4, signed with the UPLOAD key, `--obfuscate`).
-   Symbols: Flutter wrote no `build/symbols/` this time; the Dart debug info is the bundle's
-   `BUNDLE-METADATA/.../libapp.so.sym`, saved as `dist/symbols/4/app.android-arm64.symbols` (use with `flutter symbolize -d`).
-   Next on "proceed" (phone on USB): `integration_test/perf_budget_test.dart`, then a QA APK with the same commit and the
-   step-2 checks below (Pro first, then Free), then step 4 upload (internal, then alpha). Steps 1 and 3 below are done.
+**1.0.0 (4) UPLOADED 2026-10-27: internal + alpha (closed) = versionCode 4** (checked with console_snapshot.py; production
+   empty). AAB `dist/PDF-NOVA-1.0.0-4-prod.aab`, symbols `dist/symbols/4/app.android-arm64.symbols` (Flutter wrote no
+   `build/symbols/`; the Dart debug info is the bundle's `libapp.so.sym`). Full host suite 1160 passed / 65 skipped / 2
+   load flakes (pass alone). Phone QA on the Honor BRP-NX1 (serial AB3S6R5527011586 — older notes call it "the Xiaomi"),
+   QA APK Pro `dist/PDF-NOVA-1.0.0-qa-arm64.apk`: cold start 975 ms, "Open with" a 101-page PDF, every tab, Premium
+   (Pro active), Compress (correctly keeps an already-small text PDF), About = build 4, Licences, Arabic RTL on Home /
+   Tools / Settings: all PASS, no crash in logcat. **Open:** the Free pass (`PDFNOVA_QA_FREE=true
+   PDFNOVA_QA_SAMPLE_ADS=true`: ads, review prompt after the 3rd save, plan cards); Play upload retries: the Google API
+   gave transient SSL EOF errors, a retry worked. Observation: Compress "Recommended" rasterises all pages (~80 s for 101
+   pages) before finding the result is bigger — a quick size estimate first would save the wait (not a regression).
 
-**NEXT TASK (owner: the other account does the upload): build 1.0.0 (4) and upload it to internal + closed testing.**
+**DONE 2026-10-27 (kept for reference): build 1.0.0 (4) and upload it to internal + closed testing.**
 Play has 1.0.0 (3) (built 2026-10-24) on internal + alpha; production is empty (checked by API 2026-10-26). Not in any
 upload yet: own AdMob units (0f5aa7f) and both audit rounds (file import cap, app lock, vault, PDF links, error log,
 l10n, Facebook hidden, licences). The Worker needs no upload (5367a078 is live).
