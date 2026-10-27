@@ -46,11 +46,13 @@ device steps waiting for the phone:
    RSS — **run on the Xiaomi** (command in the file), then record the numbers in this file.
 Tests: analytics, billing, premium widget tests 21/21; Worker 70/70.
 
-**PAUSED 2026-10-27 (usage limit).** Done: `pubspec.yaml` 1.0.0+4 and `docs/play/release_notes/1.0.0-4.json` (6 languages,
-   committed). Next on "proceed": (a) full host suite + prod AAB — run them in the MAIN checkout `C:\claudepp-pdf-nova`
-   (`git pull` first; the worktree lacks the git-ignored `test_assets/`, `test/fixtures/*.p12`, `config/*.json`,
-   `android/key.properties`); never both at once; (b) phone on USB: `integration_test/perf_budget_test.dart`, then the QA
-   APK checks below; (c) upload. Steps 1 below is done.
+**1.0.0 (4) READY TO UPLOAD (2026-10-27).** Done: version 1.0.0+4, release notes `docs/play/release_notes/1.0.0-4.json`;
+   full host suite 1160 passed / 65 skipped / 2 failed, both pass alone (load flakes conversion_ui_stall, round2);
+   prod AAB `dist/PDF-NOVA-1.0.0-4-prod.aab` (77 MB, versionCode 4, signed with the UPLOAD key, `--obfuscate`).
+   Symbols: Flutter wrote no `build/symbols/` this time; the Dart debug info is the bundle's
+   `BUNDLE-METADATA/.../libapp.so.sym`, saved as `dist/symbols/4/app.android-arm64.symbols` (use with `flutter symbolize -d`).
+   Next on "proceed" (phone on USB): `integration_test/perf_budget_test.dart`, then a QA APK with the same commit and the
+   step-2 checks below (Pro first, then Free), then step 4 upload (internal, then alpha). Steps 1 and 3 below are done.
 
 **NEXT TASK (owner: the other account does the upload): build 1.0.0 (4) and upload it to internal + closed testing.**
 Play has 1.0.0 (3) (built 2026-10-24) on internal + alpha; production is empty (checked by API 2026-10-26). Not in any
