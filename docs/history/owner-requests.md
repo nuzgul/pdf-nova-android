@@ -14509,3 +14509,5 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - 2026-10-28: "Approve both" (the Yearly 7-day trial, then the privacy page + Data safety and analytics on) → offer
   `trial-7d` active (Play Console UI), privacy page live via a website-project session, Data safety already covered,
   `PDFNOVA_ANALYTICS=true` in the prod config (HANDOFF "Resumed 2026-10-28").
+- 2026-10-28: "gh is logged in on chrome / start The next prod release (build 5)" → 1.0.0 (5) built and uploaded to
+  internal + alpha (HANDOFF "1.0.0 (5) UPLOADED"); CI not checked: Claude in Chrome refuses github.com.

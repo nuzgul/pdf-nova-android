@@ -70,8 +70,9 @@ context. Rules for the switch:
   d9313a5, done by the website session in `C:\claude\pdf-nova`); Play Data safety already declared App activity → App
   interactions (collected + shared, required, Analytics among the purposes: the ads SDK) → no change needed;
   `"PDFNOVA_ANALYTICS": "true"` added to `config/firebase_prod.json` (git-ignored; main checkout and this worktree).
-  Takes effect with the next prod AAB (1.0.0 (4) on Play was built without it).
-- This account: `gh` is not logged in → CI's first run is still unchecked (Claude in Chrome works since 2026-10-28 evening).
+  Shipped in 1.0.0 (5) (below).
+- CI's first run still unchecked: `gh` is not logged in here, and Claude in Chrome refuses github.com (every navigation
+  falls back to a blank tab; the owner is signed in to GitHub in Chrome) → allow github.com for the extension, or `gh auth login`.
 
 **Growth round 2026-10-27 (owner: "add items 1-7"; merged to master af80502, pushed).** Code done + host-tested,
 device steps waiting for the phone:
@@ -93,6 +94,14 @@ device steps waiting for the phone:
    `flutter drive --profile --flavor qa`): **PASS 2026-10-27 on the Honor BRP-NX1 (Android 16, 11 GB)**: open 131 ms, render
    p1 @150 dpi 37 ms, merge 2×150 p 554 ms, peak RSS 313 MB. Still to measure: a cheap 2–4 GB phone (none available).
 Tests: analytics, billing, premium widget tests 21/21; Worker 70/70.
+
+**1.0.0 (5) UPLOADED 2026-10-28 (owner: "start the next prod release (build 5)"): internal + alpha (closed) =
+versionCode 5** (console_snapshot.py; production empty). Contents vs build 4: Round 20 (A–D), Compress early stop,
+analytics ON (`PDFNOVA_ANALYTICS=true` in the prod config), Yearly `trial-7d` sellable. AAB
+`dist/PDF-NOVA-1.0.0-5-prod.aab` (main checkout), symbols `dist/symbols/5/`, notes `docs/play/release_notes/1.0.0-5.json`.
+Same upload certificate as build 4 (CN=PDF NOVA). Host suite on this code: 1182 passed / 65 skipped after the
+`android_security_test` fix. **Not phone-tested before upload** (no phone on USB): Round 20 and the Free pass items left
+open are checked on the Play-installed build.
 
 **1.0.0 (4) UPLOADED 2026-10-27: internal + alpha (closed) = versionCode 4** (checked with console_snapshot.py; production
    empty). AAB `dist/PDF-NOVA-1.0.0-4-prod.aab`, symbols `dist/symbols/4/app.android-arm64.symbols` (Flutter wrote no
@@ -130,8 +139,9 @@ workflow added (first run not yet checked in GitHub Actions). Audit report `docs
 licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
-000000000. **2026-10-28 next:** (1) next prod release (build 5) ships analytics (flag set) and is the first where the
-   trial can be bought: check the Premium card shows "7-day free trial" for a license tester; (2) with a
+000000000. **2026-10-28 next:** (1) install build 5 from the internal test link on a phone (Play-installed): Premium
+   card shows "7-day free trial" (license tester), Play review prompt after the 3rd save, usage counts reach the Worker
+   (Analytics Engine `pdfnova_events`, app version 1.0.0); (2) with a
    phone on USB and unlocked: install `dist/PDF-NOVA-1.0.0-qa-arm64-r20.apk` and test Round 20 (open a .docx / .xlsx / .pptx / .txt with PDF NOVA, Translate
    "Preserve exact layout", magic eraser, Add to contacts, summary MP3, citation highlight), Settings ad panel (Free),
    then retest steps 3–6 (`docs/retest_2026-10-26/PLAN.md`, results in `PROGRESS.md` there), incl. Compress
