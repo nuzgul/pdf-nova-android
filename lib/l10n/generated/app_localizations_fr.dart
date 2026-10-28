@@ -7858,13 +7858,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get translateOnDevice => 'Modèle sur l’appareil';
 
   @override
-  String get translateOnDeviceSub => 'Traduit sur ce téléphone : rien n’est envoyé. Utilise les modèles de langue (environ 30 Mo chacun, téléchargés une fois).';
+  String get translateOnDeviceSub => 'Privé et hors ligne : traduit sur ce téléphone.';
 
   @override
   String get translateCloud => 'IA cloud';
 
   @override
-  String get translateCloudSub => 'Le texte choisi est envoyé au service IA de PDF NOVA, traduit puis renvoyé ; rien n’est conservé.';
+  String get translateCloudSub => 'Plus précis : traduit en ligne par l’IA de PDF NOVA.';
 
   @override
   String get translateHighPrecision => 'Haute précision';
@@ -10575,4 +10575,60 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get updateRestart => 'Redémarrer';
+
+  @override
+  String get translateLayoutOnSub =>
+      'Une copie de ce PDF avec la traduction à la place du texte : mêmes polices, couleurs et positions. Sur ce téléphone ; les pages numérisées restent telles quelles.';
+
+  @override
+  String get translateLayoutNeeds => 'Pour un PDF traduit sur ce téléphone : choisissez Sur l’appareil et une plage de pages ou tout le document.';
+
+  @override
+  String get translateLayoutNoText => 'Rien à traduire sur place : ces pages sont des numérisations. Désactivez « Conserver la mise en page exacte » pour traduire leur texte reconnu.';
+
+  @override
+  String translateLayoutScansKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages numérisées conservées telles quelles', one: '1 page numérisée conservée telle quelle');
+    return '$_temp0';
+  }
+
+  @override
+  String translateLayoutKeptOriginal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count passages n’ont pas pu être écrits et restent dans la langue d’origine',
+      one: '1 passage n’a pas pu être écrit et reste dans la langue d’origine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scanEraser => 'Gomme magique';
+
+  @override
+  String get scanEraserHint => 'Peignez sur un doigt, une tache, un tampon ou une écriture manuscrite : le papier autour le remplace.';
+
+  @override
+  String get scanEraserBrush => 'Taille du pinceau';
+
+  @override
+  String get scanEraserUndo => 'Annuler';
+
+  @override
+  String get scanEraserClear => 'Tout effacer';
+
+  @override
+  String get scanEraserApply => 'Effacer';
+
+  @override
+  String get scanEraserNothing => 'Peignez d’abord sur ce que vous voulez retirer.';
+
+  @override
+  String get translateOnDeviceAbout =>
+      'Traduit sur ce téléphone : rien n’est envoyé, et cela fonctionne hors ligne. Chaque langue a besoin de son modèle (environ 30 Mo, téléchargé une fois, supprimable dans Gérer les modèles). Nécessaire pour « Conserver la mise en page exacte ».';
+
+  @override
+  String get translateCloudAbout =>
+      'Le texte choisi est envoyé au service d’IA de PDF NOVA, traduit puis renvoyé ; rien n’est conservé. Meilleur pour les textes longs, juridiques ou techniques, avec les registres (juridique, affaires, académique, technique) et le verrouillage du glossaire. Nécessite une connexion Internet.';
 }

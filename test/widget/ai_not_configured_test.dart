@@ -26,6 +26,16 @@ void main() {
     expect(t.widget<PdfNovaChoiceCard>(find.byKey(const Key('engineDevice'))).selected, isTrue, reason: 'translation stays on the phone');
     expect(t.widget<PdfNovaChoiceCard>(find.byKey(const Key('engineCloud'))).enabled, isFalse);
     expect(find.text('Cloud translation off'), findsOneWidget);
+    // Round 20: "Preserve exact layout" needs a document (pasted text has no layout): off, and says why.
+    expect(t.widget<PdfNovaSwitchRow>(find.byKey(const Key('translateKeepLayout'))).onChanged, isNull);
+    expect(find.text('For a PDF translated on this phone: choose On-device and a page range or the whole document.'), findsOneWidget);
+    // Engine cards: one sentence; the details behind (i), also on the disabled cloud card.
+    expect(find.text('Private and offline: translated on this phone.'), findsOneWidget);
+    await t.tap(find.descendant(of: find.byKey(const Key('engineCloud')), matching: find.byIcon(Icons.info_outline_rounded)));
+    await t.pumpAndSettle();
+    expect(find.textContaining('nothing is kept. Better for long, legal or technical texts'), findsOneWidget);
+    await t.tap(find.text('Close'));
+    await t.pumpAndSettle();
     // Target language: a menu with the six languages (Stitch language-direction card).
     await t.tap(find.byTooltip('Translate to'));
     await t.pumpAndSettle();

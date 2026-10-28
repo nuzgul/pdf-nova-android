@@ -14448,6 +14448,10 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - 2026-10-15: round 19 (5 screenshots): fullscreen intro, rotated OCR "610" → "6100", viewer main action Edit PDF,
   Restore Purchases for signed-in only, Night reading under Keep screen awake, legal pages in the app language
   → full text `docs/round19/OWNER_REQUEST.md`.
+- 2026-10-17: "Research which features and tools of popular PDF / document-scanner apps attract the most users …"
+  (asked through a side session) → `docs/research/feature-gap-2026-10.md`. Then "so create What PDF NOVA lacks most:
+  all 3" → round 20: open Office / text files, Translate keeping the layout, scan magic eraser
+  (`docs/round20/OWNER_REQUEST.md`).
 - 2026-10-19: "do it" (merge the round 19 phone-test fixes, QA APK, re-check on the Xiaomi); "do ur next step"
   → intro: "Keep full screen" (the ~0.3 s mid-zoom clip of NOVA on 20:9 phones is accepted).
 - 2026-10-19: "did u test evry tool ?" → "test evrytool" → "Start testing every tool now; at 99% weekly usage, pause

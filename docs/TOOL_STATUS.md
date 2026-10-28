@@ -15,6 +15,10 @@ here (owner rule 2026-10-11); evidence and older per-round detail: `docs/history
   scanning faster (photo ≤ 12 MP, native decode; emulator 9 MP photo 9.0 → 4.2 s after the shutter,
   `docs/round15/PROGRESS.md`). Not yet re-tested on the phone.
 - Edit Text ✅ (host + emulator): style-preserving edits and a 40-family font library (round 11); phone re-test pending.
+- Round 20 (2026-10-18), host-tested, no phone run yet: "Open with" / "Share to" for DOCX / XLSX / PPTX (+ TXT open)
+  🟡 (same Office engine limits); Translate "Preserve exact layout" 🟡 (on-device engine only; native-text pages; text
+  in form XObjects / annotations and scanned pages stay untranslated); scan Magic eraser 🟡 (fills with the paper
+  around; what it hid is not recovered). `docs/round20/PROGRESS.md`.
 - Physical phone (S24 FE) used since 2026-10-09: page tools layout 0 failures, flows pass (round 9/10).
 
 ## Round 8 final audit (2026-10-08, code at 60bd9d1, docs on top) — every tool in the registry

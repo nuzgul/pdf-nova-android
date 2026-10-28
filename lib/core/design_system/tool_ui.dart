@@ -206,6 +206,8 @@ class PdfNovaChoiceCard extends StatelessWidget {
     this.trailingIcon,
     this.multi = false,
     this.enabled = true,
+    this.onInfo,
+    this.infoTooltip,
   });
   final String title;
   final String? subtitle;
@@ -217,8 +219,27 @@ class PdfNovaChoiceCard extends StatelessWidget {
   final bool enabled;
   final VoidCallback onTap;
 
+  /// An (i) at the card's top right, outside its tap target (also when disabled): the details in a sheet, as on tool cards.
+  final VoidCallback? onInfo;
+  final String? infoTooltip;
+
   @override
   Widget build(BuildContext context) {
+    final card = _card(context);
+    if (onInfo == null) return card;
+    return Stack(
+      children: [
+        card,
+        Positioned(
+          top: 0,
+          right: 0,
+          child: PdfNovaIconButton(icon: Icons.info_outline_rounded, tooltip: infoTooltip ?? title, onPressed: onInfo, color: context.pc.textTertiary, size: 40),
+        ),
+      ],
+    );
+  }
+
+  Widget _card(BuildContext context) {
     final c = context.pc;
     final dot = AnimatedContainer(
       duration: PMotion.fast,
@@ -248,7 +269,7 @@ class PdfNovaChoiceCard extends StatelessWidget {
           child: AnimatedContainer(
             duration: PMotion.base,
             // Stitch option card: white, rounded-xl; the chosen one on a primary tint with a 2 px primary ring.
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.fromLTRB(12, 12, onInfo == null ? 12 : 40, 12),
             decoration: BoxDecoration(
               color: selected ? c.brandTint.withValues(alpha: .4) : c.card,
               borderRadius: BorderRadius.circular(PRadius.card),

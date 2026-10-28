@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 
 import '../core/ads/monetization_coordinator.dart' show adsLog;
 import '../core/analytics/analytics.dart';
@@ -17,6 +18,8 @@ import '../core/services/platform_bridge.dart';
 import '../core/services/play_store.dart';
 import '../core/utilities/l10n_x.dart';
 import '../features/files/document_actions.dart' show launchTool;
+import '../features/files/incoming_files.dart';
+import '../core/files/document_repository.dart' show SourceType;
 import '../features/files/save_location.dart';
 import '../features/tools/tool_registry.dart' show toolById;
 import '../l10n/generated/app_localizations.dart';
@@ -169,11 +172,17 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
     unawaited(ref.read(consentServiceProvider).gatherAndInitialize().then((_) => ref.read(adProviderProvider).preload()).catchError((Object e) => adsLog('init failed: ${e.runtimeType}')));
   }
 
-  /// "Open with PDF NOVA": import into the library (dedup by being a fresh copy) and open in the viewer.
+  /// "Open with PDF NOVA": import into the library (dedup by being a fresh copy) and open in the viewer. A Word / Excel /
+  /// PowerPoint / text file (round 20) is converted on the phone first, behind a progress dialog; opening a file is
+  /// reading, so no Free operation is used.
   Future<void> _openIncoming(String path) async {
     final ctx = rootNavigatorKey.currentContext;
     try {
-      final doc = await ref.read(documentRepositoryProvider).importFile(File(path));
+      final repo = ref.read(documentRepositoryProvider);
+      final name = p.basename(path);
+      final doc = incomingConvertible.contains(p.extension(path).toLowerCase())
+          ? await repo.saveBytes(await _converting(name, incomingToPdf(File(path))), '${p.basenameWithoutExtension(name)}.pdf', sourceType: SourceType.converted)
+          : await repo.importFile(File(path));
       try {
         await File(path).delete(); // the library copy is authoritative now
       } on FileSystemException {
@@ -182,6 +191,42 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
       ref.read(routerProvider).push('/viewer?doc=${doc.id}');
     } catch (e) {
       if (ctx != null && ctx.mounted) showPdfNovaSnack(ctx, failureMessage(ctx.l10n, e));
+    }
+  }
+
+  /// [work] behind a "Converting…" dialog naming the file, that can't be dismissed (an Office file takes a few seconds).
+  Future<T> _converting<T>(String name, Future<T> work) async {
+    final ctx = rootNavigatorKey.currentContext;
+    if (ctx == null || !ctx.mounted) return work;
+    final nav = Navigator.of(ctx, rootNavigator: true);
+    var open = true;
+    unawaited(
+      showDialog<void>(
+        context: ctx,
+        barrierDismissible: false,
+        useRootNavigator: true,
+        builder: (d) => PopScope(
+          canPop: false,
+          child: AlertDialog(
+            key: const Key('incomingConverting'),
+            title: Text(d.l10n.convertConverting, style: PType.titleMd),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: PType.bodyMd),
+                const SizedBox(height: 12),
+                const LinearProgressIndicator(),
+              ],
+            ),
+          ),
+        ),
+      ).whenComplete(() => open = false),
+    );
+    try {
+      return await work;
+    } finally {
+      if (open) nav.pop();
     }
   }
 

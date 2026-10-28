@@ -7822,13 +7822,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get translateOnDevice => 'On-device model';
 
   @override
-  String get translateOnDeviceSub => 'Translated on this phone: nothing is sent. Uses the language models (about 30 MB each, downloaded once).';
+  String get translateOnDeviceSub => 'Private and offline: translated on this phone.';
 
   @override
   String get translateCloud => 'Cloud AI';
 
   @override
-  String get translateCloudSub => 'The selected text is sent to PDF NOVA’s AI service, translated and returned; nothing is kept.';
+  String get translateCloudSub => 'More precise: translated by PDF NOVA\'s AI online.';
 
   @override
   String get translateHighPrecision => 'High precision';
@@ -10530,4 +10530,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateRestart => 'Restart';
+
+  @override
+  String get translateLayoutOnSub => 'A copy of this PDF with the translation in place of the text: same fonts, colours and positions. On this phone; scanned pages stay as they are.';
+
+  @override
+  String get translateLayoutNeeds => 'For a PDF translated on this phone: choose On-device and a page range or the whole document.';
+
+  @override
+  String get translateLayoutNoText => 'Nothing to translate in place: these pages are scans. Turn off “Preserve exact layout” to translate their recognised text.';
+
+  @override
+  String translateLayoutScansKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count scanned pages kept as they are', one: '1 scanned page kept as it is');
+    return '$_temp0';
+  }
+
+  @override
+  String translateLayoutKeptOriginal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count passages could not be written and stay in the original language',
+      one: '1 passage could not be written and stays in the original language',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scanEraser => 'Magic eraser';
+
+  @override
+  String get scanEraserHint => 'Paint over a finger, stain, stamp or handwriting: it is replaced by the paper around it.';
+
+  @override
+  String get scanEraserBrush => 'Brush size';
+
+  @override
+  String get scanEraserUndo => 'Undo';
+
+  @override
+  String get scanEraserClear => 'Clear all';
+
+  @override
+  String get scanEraserApply => 'Erase';
+
+  @override
+  String get scanEraserNothing => 'Paint over what you want to remove first.';
+
+  @override
+  String get translateOnDeviceAbout =>
+      'Translated on this phone: nothing is sent anywhere, and it works offline. Each language needs its model (about 30 MB, downloaded once, deletable in Manage models). Needed for “Preserve exact layout”.';
+
+  @override
+  String get translateCloudAbout =>
+      'The selected text is sent to PDF NOVA’s AI service, translated and returned; nothing is kept. Better for long, legal or technical texts, with registers (legal, business, academic, technical) and the glossary lock. Needs an internet connection.';
 }

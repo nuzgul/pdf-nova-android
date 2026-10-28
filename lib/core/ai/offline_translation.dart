@@ -43,6 +43,29 @@ class OfflineTranslation {
       await t.close();
     }
   }
+
+  /// Each of [texts] translated on the device with one engine (round 20, the paragraphs of "Preserve exact layout"),
+  /// in order; a long one in pieces ([splitForTranslation]). Progress per text.
+  Future<List<String>> translateAll(List<String> texts, {required String from, required String to, void Function(int done, int total)? onProgress}) async {
+    if (from == to) return texts;
+    final t = OnDeviceTranslator(sourceLanguage: language(from), targetLanguage: language(to));
+    try {
+      final out = <String>[];
+      for (var i = 0; i < texts.length; i++) {
+        final b = StringBuffer();
+        for (final (piece, sep) in splitForTranslation(texts[i])) {
+          b
+            ..write(piece.trim().isEmpty ? piece : await t.translateText(piece))
+            ..write(sep);
+        }
+        out.add(b.toString());
+        onProgress?.call(i + 1, texts.length);
+      }
+      return out;
+    } finally {
+      await t.close();
+    }
+  }
 }
 
 /// [text] cut at paragraph breaks into pieces of at most [max] characters (long paragraphs at sentence ends),

@@ -14,6 +14,7 @@ import '../../core/utilities/l10n_x.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../scanner/scan_session.dart';
 import 'crop_editor.dart';
+import 'magic_eraser.dart';
 
 /// Quality signals (blur, exposure, cut-off corner, steep angle, desk inside the outline) of a page's photo with its
 /// current outline, off the UI thread; keyed by the page id and its outline so a corner edit re-checks.
@@ -52,6 +53,20 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
       ),
     );
     if (o != null) ref.read(scanSessionProvider.notifier).updateEdit(page.id, (e) => e.withOutline(o.quad, o.bend));
+  }
+
+  /// Magic eraser (round 20) over the page as processed; what is painted becomes the page's erase mask.
+  Future<void> _eraser(ScanPage page) async {
+    final base = page.edit.untoned;
+    final String path;
+    try {
+      path = await ref.read(scanPreviewProvider((page.viewPath, base.cacheKey, base)).future);
+    } catch (_) {
+      return; // the page failed to process: the preview says so
+    }
+    if (!mounted) return;
+    final r = await showMagicEraser(context, imagePath: path, turns: page.edit.turns, base: page.edit.erase);
+    if (r != null) ref.read(scanSessionProvider.notifier).updateEdit(page.id, (e) => e.withErase(r.mask));
   }
 
   Future<void> _delete(ScanPage page) async {
@@ -373,6 +388,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
                     active: page.edit.cleanup && page.edit.filter != ScanFilter.original,
                     onTap: () => ref.read(scanSessionProvider.notifier).updateEdit(page.id, (e) => e.copyWith(cleanup: !e.cleanup)),
                   ),
+                  _ToolButton(key: const Key('scanEraserTool'), icon: Icons.auto_fix_high_outlined, label: l.scanEraser, active: page.edit.erase != null, onTap: () => _eraser(page)),
                   _ToolButton(icon: Icons.delete_outline_rounded, label: l.commonDelete, destructive: true, onTap: () => _delete(page)),
                 ],
               ),
@@ -595,7 +611,7 @@ class _FilterTile extends StatelessWidget {
 }
 
 class _ToolButton extends StatelessWidget {
-  const _ToolButton({required this.icon, required this.label, required this.onTap, this.destructive = false, this.active = false});
+  const _ToolButton({super.key, required this.icon, required this.label, required this.onTap, this.destructive = false, this.active = false});
   final IconData icon;
   final String label;
   final VoidCallback onTap;

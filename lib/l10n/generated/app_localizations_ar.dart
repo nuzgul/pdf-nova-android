@@ -8026,13 +8026,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get translateOnDevice => 'نموذج على الجهاز';
 
   @override
-  String get translateOnDeviceSub => 'تُترجم على هذا الهاتف: لا يُرسل شيء. تستخدم نماذج اللغات (نحو 30 م.ب لكل منها، تُنزّل مرة واحدة).';
+  String get translateOnDeviceSub => 'خاص ودون اتصال: يُترجم على هذا الهاتف.';
 
   @override
   String get translateCloud => 'الذكاء الاصطناعي السحابي';
 
   @override
-  String get translateCloudSub => 'يُرسل النص المحدد إلى خدمة الذكاء الاصطناعي في PDF NOVA ويُترجم ويُعاد؛ لا يُحتفظ بشيء.';
+  String get translateCloudSub => 'أدق: يُترجم عبر الإنترنت بالذكاء الاصطناعي لـ PDF NOVA.';
 
   @override
   String get translateHighPrecision => 'دقة عالية';
@@ -10725,4 +10725,54 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updateRestart => 'إعادة التشغيل';
+
+  @override
+  String get translateLayoutOnSub => 'نسخة من ملف PDF هذا تحلّ فيها الترجمة محل النص: نفس الخطوط والألوان والمواضع. على هذا الهاتف؛ تبقى الصفحات الممسوحة كما هي.';
+
+  @override
+  String get translateLayoutNeeds => 'لترجمة ملف PDF على هذا الهاتف: اختر «على الجهاز» ونطاق صفحات أو المستند كله.';
+
+  @override
+  String get translateLayoutNoText => 'لا يوجد ما يُترجم في مكانه: هذه الصفحات ممسوحة ضوئيًا. أوقف «الحفاظ على التخطيط الدقيق» لترجمة نصها المتعرَّف عليه.';
+
+  @override
+  String translateLayoutScansKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'بقيت $count صفحات ممسوحة كما هي', one: 'بقيت صفحة ممسوحة واحدة كما هي');
+    return '$_temp0';
+  }
+
+  @override
+  String translateLayoutKeptOriginal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'تعذّرت كتابة $count مقاطع فبقيت باللغة الأصلية', one: 'تعذّرت كتابة مقطع واحد فبقي باللغة الأصلية');
+    return '$_temp0';
+  }
+
+  @override
+  String get scanEraser => 'الممحاة السحرية';
+
+  @override
+  String get scanEraserHint => 'لوّن فوق إصبع أو بقعة أو ختم أو كتابة يدوية: يحلّ محلها الورق المحيط بها.';
+
+  @override
+  String get scanEraserBrush => 'حجم الفرشاة';
+
+  @override
+  String get scanEraserUndo => 'تراجع';
+
+  @override
+  String get scanEraserClear => 'مسح الكل';
+
+  @override
+  String get scanEraserApply => 'امسح';
+
+  @override
+  String get scanEraserNothing => 'لوّن أولًا فوق ما تريد إزالته.';
+
+  @override
+  String get translateOnDeviceAbout =>
+      'يُترجم على هذا الهاتف: لا يُرسل شيء، ويعمل دون اتصال. تحتاج كل لغة إلى نموذجها (نحو 30 ميغابايت، يُنزَّل مرة واحدة ويمكن حذفه من «إدارة النماذج»). مطلوب لـ«الحفاظ على التخطيط الدقيق».';
+
+  @override
+  String get translateCloudAbout =>
+      'يُرسل النص المحدد إلى خدمة الذكاء الاصطناعي في PDF NOVA ليُترجم ويُعاد؛ ولا يُحتفظ بشيء. أفضل للنصوص الطويلة أو القانونية أو التقنية، مع الأساليب (قانوني، أعمال، أكاديمي، تقني) وقفل المسرد. يتطلب اتصالًا بالإنترنت.';
 }
