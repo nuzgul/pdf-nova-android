@@ -33,7 +33,7 @@ void main() {
     }
   });
 
-  test('only the launcher activity (and the Facebook login return) is exported; it opens content:// PDFs only and has its own task', () {
+  test('only the launcher activity (and the Facebook login return) is exported; it opens content:// PDFs / Office / text only and has its own task', () {
     // tools:node="remove" takes a library's component OUT of the merged manifest (the Facebook SDK's init provider).
     bool removed(XmlElement e) => e.getAttribute('node', namespaceUri: 'http://schemas.android.com/tools') == 'remove';
     final components = app.childElements.where((e) => const {'activity', 'activity-alias', 'service', 'receiver', 'provider'}.contains(e.localName) && !removed(e));
@@ -56,7 +56,16 @@ void main() {
       final data = filter.findElements('data').toList();
       if (actions.contains('android.intent.action.MAIN')) continue;
       expect(actions, anyOf(equals(['android.intent.action.VIEW']), equals(['android.intent.action.SEND'])));
-      expect(data.map((d) => _attr(d, 'mimeType')).whereType<String>(), ['application/pdf']);
+      // Round 20: Word / Excel / PowerPoint (and text, "Open with" only) are converted to a PDF on the phone.
+      const office = {
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      };
+      final allowed = {'application/pdf', ...office, if (actions.first == 'android.intent.action.VIEW') 'text/plain'};
+      final mimes = data.map((d) => _attr(d, 'mimeType')).whereType<String>();
+      expect(mimes, isNotEmpty);
+      expect(mimes.where((m) => !allowed.contains(m)), isEmpty, reason: 'no wildcard or other types');
       expect(data.map((d) => _attr(d, 'host')).whereType<String>(), isEmpty, reason: 'no web deep links');
       final schemes = data.map((d) => _attr(d, 'scheme')).whereType<String>().toList();
       expect(schemes, actions.first == 'android.intent.action.VIEW' ? ['content'] : isEmpty, reason: 'no file:// or http(s)://');
