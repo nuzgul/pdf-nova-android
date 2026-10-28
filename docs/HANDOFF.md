@@ -1,6 +1,6 @@
 # PDF NOVA — handoff (current state; principal changes only)
 
-Updated: 2026-10-26. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
+Updated: 2026-10-28. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
 branch `master`; push after each merge). Rule (CLAUDE.md "Docs"): this file keeps architecture, features, status, blockers, exact external
 configuration and test/build status — no micro UI changes. History: `docs/HISTORY.md` (timeline), round folders
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
@@ -25,6 +25,23 @@ context. Rules for the switch:
 - Usage caps are per account. Check `get_usage` at the start and stop and save (this file + commit + push) before the
   other account's cap.
 - On return to the first account (after the reset): read this file, `git pull`, continue from the first open item below.
+
+**Resumed 2026-10-28 from the other Claude account** (branch `claude/recover-project-handoff-ac9119` from master
+136dce5, worktree `.claude/worktrees/recover-project-handoff-ac9119`; **not merged to master yet**). Log:
+`docs/retest_2026-10-26/PROGRESS.md`.
+- Retest step 1: `flutter analyze` clean; Worker 70/70; full host suite 1159 passed / 65 skipped / 3 flaky (new flaky:
+  `cloud_flow_test`, 7/8 alone). Step 2 Free pass on the S24 FE (Free QA APK of 2026-10-27): native ads, interstitials
+  (session rule, after the 3rd save, before OCR), free-operation counter, reward gate, rewarded unlock → export: all
+  PASS, no app crash. Not verifiable on the QA package: Play review prompt. Not checked: Settings ad panel (phone left USB).
+- Compress raster levels now stop as soon as the result can't be smaller (was ~80 s on a 101-page text PDF);
+  host-tested, not yet on a phone.
+- **Discrepancy found: Round 20 (2026-10-17/18) never reached master and this file never mentioned it.** Branches
+  `claude/bold-mirzakhani-86f077` (open docx/xlsx/pptx/txt with PDF NOVA, layout-keeping Translate, magic eraser for
+  scans, research `docs/research/feature-gap-2026-10.md`) and `claude/sleepy-nash-f06973` (open Office/text files,
+  business card → Add to contacts, summary as MP3, highlighted AI citations). Host-tested only; both implement "open
+  Office files" differently; both conflict with master (MainActivity, platform_bridge, l10n, `tool/l10n/*_r20.json`,
+  a name the growth round reused). **Owner decision:** merge (one "open Office" version), or drop.
+- This account: `gh` is not logged in and Claude in Chrome is not connected → CI's first run is still unchecked.
 
 **Growth round 2026-10-27 (owner: "add items 1-7"; merged to master af80502, pushed).** Code done + host-tested,
 device steps waiting for the phone:
@@ -83,8 +100,12 @@ workflow added (first run not yet checked in GitHub Actions). Audit report `docs
 licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
-00000000. **Full retest + bug hunt (owner 2026-10-26) — NOT STARTED, paused at 98 % weekly usage.** On "proceed" (after
-   the 2026-10-28 14:00 UTC reset, in a fresh chat): follow `docs/retest_2026-10-26/PLAN.md` steps 1–6. Both phones were
+000000000. **2026-10-28 next:** (1) owner: Round 20 merge-or-drop decision (above); (2) merge
+   `claude/recover-project-handoff-ac9119` into master + push; (3) with a phone on USB and unlocked: Settings ad panel
+   (Free), then retest steps 3–6 (`docs/retest_2026-10-26/PLAN.md`, results in `PROGRESS.md` there), incl. Compress
+   "Recommended" on a long text PDF (should now say "not smaller" within seconds).
+00000000. **Full retest + bug hunt (owner 2026-10-26) — IN PROGRESS (steps 1–2 done 2026-10-28).** Follow
+   `docs/retest_2026-10-26/PLAN.md` steps 3–6. Both phones were
    on USB (Xiaomi AB3S6R5527011586, S24 FE R5CX92TT0VB). Test as Pro first (owner: "make it pro to test pro options"), then one Free pass.
 0000000. **Audit round 2 2026-10-26 (owner "do what u can from G and H, then one last clean up"; log: report §15 "round 2").**
    Done + tested: drift schema snapshots + migration test, known quality goals tagged `goal` (skipped by default), CI

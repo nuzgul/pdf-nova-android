@@ -14490,3 +14490,7 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   recommandation" (1 privacy-safe analytics, 2 in-app review, 3 Play in-app updates, 4 yearly intro offer + monthly→yearly
   upgrade, 5 measured performance pass on a cheap phone, 6 RTL pass, 7 performance budgets); "for any web config use
   chrome and u have my full permission"; "device not connected for now, finish everything else" → HANDOFF "Growth round".
+- 2026-10-28 (from another Claude account): pasted "EXPERT PROMPT — RECOVER PROJECT HANDOFF, RESUME DEVELOPMENT &
+  IDENTIFY REMAINING TASKS" (recover + verify the handoff, report status / remaining work / discrepancies, then continue
+  the next task, test, update the handoff); later "its unlock" (the phone) → full text
+  `docs/retest_2026-10-26/RESUME_REQUEST_2026-10-28.md`, results HANDOFF "Resumed 2026-10-28".

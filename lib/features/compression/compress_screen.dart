@@ -33,11 +33,16 @@ Future<Uint8List> compressPdf(String path, CompressionLevel level, {String? pass
     final src = await openForProcessing(path, password: password);
     try {
       final n = src.pages.length;
+      var jpegBytes = 0;
       out = await jpegPagesToPdf(n, (i) async {
         onProgress?.call(i, n);
         final page = src.pages[i];
         final r = await renderPageBgra(page, dpi);
-        return (jpeg: await encodeBgra(r.bgra, r.width, r.height, quality: q), widthPt: page.width, heightPt: page.height);
+        final jpeg = await encodeBgra(r.bgra, r.width, r.height, quality: q);
+        // The file holds every JPEG, so once they outweigh the original it can't end up smaller: stop now instead of
+        // rasterising the rest (a 101-page text PDF took ~80 s on the phone to learn that).
+        if ((jpegBytes += jpeg.length) >= original) throw const PdfNovaFailure(FailureKind.notSmaller);
+        return (jpeg: jpeg, widthPt: page.width, heightPt: page.height);
       }, onProgress: onProgress);
     } finally {
       await src.dispose();

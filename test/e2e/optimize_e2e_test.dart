@@ -73,6 +73,16 @@ void main() {
     await expectLater(compressPdf(report, CompressionLevel.balanced), throwsA(isA<PdfNovaFailure>().having((f) => f.kind, 'kind', FailureKind.notSmaller)));
   });
 
+  test('compress Balanced on a long text document: "not smaller" is known before every page is rasterised', () async {
+    final long = save('long_report.pdf', await reportPdf(pages: 30));
+    var last = 0;
+    await expectLater(
+      compressPdf(long, CompressionLevel.balanced, onProgress: (d, t) => last = d),
+      throwsA(isA<PdfNovaFailure>().having((f) => f.kind, 'kind', FailureKind.notSmaller)),
+    );
+    expect(last, lessThan(15), reason: 'stopped at page $last of 30');
+  });
+
   test('compress: cancel between pages stops the work', () async {
     var calls = 0;
     await expectLater(
