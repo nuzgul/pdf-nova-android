@@ -77,6 +77,45 @@ class MainActivity : FlutterFragmentActivity() {
                         result.success(mapOf("free" to s.availableBytes, "total" to s.totalBytes))
                     }
                     "sdkInt" -> result.success(android.os.Build.VERSION.SDK_INT)
+                    // Business card → the contacts app's "new contact" form, filled in; the user saves it there (no
+                    // contacts permission). False: no contacts app.
+                    "addContact" -> {
+                        val a = call.arguments as? Map<*, *> ?: return@setMethodCallHandler result.error("args", "missing", null)
+                        fun list(k: String) = (a[k] as? List<*>)?.mapNotNull { it as? String }.orEmpty()
+                        val i = Intent(android.provider.ContactsContract.Intents.Insert.ACTION)
+                            .setType(android.provider.ContactsContract.RawContacts.CONTENT_TYPE)
+                            .putExtra("finishActivityOnSaveCompleted", true)
+                        val one = mapOf(
+                            "name" to android.provider.ContactsContract.Intents.Insert.NAME,
+                            "company" to android.provider.ContactsContract.Intents.Insert.COMPANY,
+                            "title" to android.provider.ContactsContract.Intents.Insert.JOB_TITLE,
+                            "address" to android.provider.ContactsContract.Intents.Insert.POSTAL,
+                        )
+                        for ((key, extra) in one) (a[key] as? String)?.let { i.putExtra(extra, it) }
+                        listOf(
+                            android.provider.ContactsContract.Intents.Insert.PHONE,
+                            android.provider.ContactsContract.Intents.Insert.SECONDARY_PHONE,
+                            android.provider.ContactsContract.Intents.Insert.TERTIARY_PHONE,
+                        ).zip(list("phones")).forEach { (extra, v) -> i.putExtra(extra, v) }
+                        listOf(
+                            android.provider.ContactsContract.Intents.Insert.EMAIL,
+                            android.provider.ContactsContract.Intents.Insert.SECONDARY_EMAIL,
+                            android.provider.ContactsContract.Intents.Insert.TERTIARY_EMAIL,
+                        ).zip(list("emails")).forEach { (extra, v) -> i.putExtra(extra, v) }
+                        val sites = list("websites").map { url ->
+                            android.content.ContentValues().apply {
+                                put(android.provider.ContactsContract.Data.MIMETYPE, android.provider.ContactsContract.CommonDataKinds.Website.CONTENT_ITEM_TYPE)
+                                put(android.provider.ContactsContract.CommonDataKinds.Website.URL, url)
+                            }
+                        }
+                        if (sites.isNotEmpty()) i.putParcelableArrayListExtra(android.provider.ContactsContract.Intents.Insert.DATA, ArrayList(sites))
+                        try {
+                            startActivity(i)
+                            result.success(true)
+                        } catch (e: android.content.ActivityNotFoundException) {
+                            result.success(false)
+                        }
+                    }
                     // App lock on: no snapshot of PDF NOVA in the recent-apps screen (Android 13+; older versions rely
                     // on the lock gate's cover, drawn when the app stops being in front).
                     // A secret (the vault code) on the clipboard: Android 13+ hides it in the copy preview and keyboard

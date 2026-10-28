@@ -2715,6 +2715,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get scanContactTitle => 'بيانات الاتصال';
 
   @override
+  String get aiSaveAsMp3 => 'حفظ كملف صوتي (MP3)';
+
+  @override
+  String get aiMakingAudio => 'جارٍ إنشاء الصوت بصوت هاتفك…';
+
+  @override
+  String get scanAddContact => 'إضافة إلى جهات الاتصال';
+
+  @override
+  String get scanNoContactsApp => 'لم يتم العثور على تطبيق جهات اتصال. استخدم نسخ جهة الاتصال.';
+
+  @override
   String get scanCopyContact => 'نسخ جهة الاتصال';
 
   @override

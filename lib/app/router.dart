@@ -122,7 +122,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/viewer',
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, s) => PdfViewerScreen(docId: _doc(s) ?? '', readingMode: s.uri.queryParameters['reading'] == '1', initialPage: int.tryParse(s.uri.queryParameters['page'] ?? '')),
+        builder: (_, s) => PdfViewerScreen(docId: _doc(s) ?? '', readingMode: s.uri.queryParameters['reading'] == '1', initialPage: int.tryParse(s.uri.queryParameters['page'] ?? ''), find: s.uri.queryParameters['find']),
       ),
       GoRoute(
         path: '/image',

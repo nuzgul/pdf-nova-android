@@ -22,6 +22,7 @@ import '../../core/pdf/pdf_tools.dart' show InsertPdf, insertPages, isBlankImage
 import '../../core/providers.dart';
 import '../../core/scanner/business_card.dart';
 import '../../core/scanner/scan_processing.dart';
+import '../../core/services/platform_bridge.dart';
 import '../../core/settings/app_settings.dart' show ScanQuality;
 import '../../core/utilities/l10n_x.dart';
 import '../files/document_actions.dart' show launchTool;
@@ -444,8 +445,8 @@ class _AfterScan extends StatelessWidget {
   }
 }
 
-/// Business card fields read on-device. "Copy contact" puts a vCard on the clipboard; nothing is saved to the
-/// address book (no contacts permission is requested).
+/// Business card fields read on-device. "Add to contacts" opens the contacts app's own form, filled in (the user saves
+/// it there); "Copy contact" puts a vCard on the clipboard. No contacts permission is requested.
 class _ContactCardView extends StatelessWidget {
   const _ContactCardView({required this.contact});
   final ContactCard contact;
@@ -485,6 +486,16 @@ class _ContactCardView extends StatelessWidget {
                 ),
               ),
             if (rows.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              PdfNovaPrimaryButton(
+                key: const Key('scan-add-contact'),
+                label: l.scanAddContact,
+                icon: Icons.person_add_alt_1_outlined,
+                onPressed: () async {
+                  final ok = await PlatformBridge.instance.addContact(k.toContactFields());
+                  if (!ok && context.mounted) showPdfNovaSnack(context, l.scanNoContactsApp);
+                },
+              ),
               const SizedBox(height: 8),
               PdfNovaSecondaryButton(
                 label: l.scanCopyContact,

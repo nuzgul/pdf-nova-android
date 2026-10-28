@@ -2674,6 +2674,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get scanContactTitle => 'Coordonnées';
 
   @override
+  String get aiSaveAsMp3 => 'Enregistrer en audio (MP3)';
+
+  @override
+  String get aiMakingAudio => 'Création de l\'audio avec la voix du téléphone…';
+
+  @override
+  String get scanAddContact => 'Ajouter aux contacts';
+
+  @override
+  String get scanNoContactsApp => 'Aucune appli Contacts trouvée. Utilisez Copier le contact.';
+
+  @override
   String get scanCopyContact => 'Copier le contact';
 
   @override

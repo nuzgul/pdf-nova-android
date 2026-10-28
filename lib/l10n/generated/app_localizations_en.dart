@@ -2669,6 +2669,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanContactTitle => 'Contact details';
 
   @override
+  String get aiSaveAsMp3 => 'Save as audio (MP3)';
+
+  @override
+  String get aiMakingAudio => 'Making the audio with your phone\'s voice…';
+
+  @override
+  String get scanAddContact => 'Add to contacts';
+
+  @override
+  String get scanNoContactsApp => 'No contacts app found. Use Copy contact instead.';
+
+  @override
   String get scanCopyContact => 'Copy contact';
 
   @override
