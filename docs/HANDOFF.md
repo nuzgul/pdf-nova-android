@@ -59,23 +59,25 @@ context. Rules for the switch:
   types into the PDF filter too; fixed: PDF filter is PDF-only again, the test now allows exactly PDF + 3 OOXML types +
   text for VIEW; 5/5 pass). QA APK (Pro QA flavor) built 2026-10-28 20:34 = Kotlin + manifest compile:
   `dist/PDF-NOVA-1.0.0-qa-arm64-r20.apk` — not yet installed on a phone.
-- **Intro offer NOT created.** Planned: Yearly base plan offer `trial-7d` = 7 days free, new subscribers who never had
-  any PDF NOVA subscription, tag `intro` (the app already shows and sells it). The API call (Play Developer API
-  `monetization.subscriptions.basePlans.offers.create` + `:activate`, service account) was refused by Claude Code's
-  auto-mode guard as a production change → needs the owner's explicit go (or the owner creates it: Play Console →
-  Monetise → Subscriptions → PDF NOVA Pro Yearly → Add offer).
-- **Analytics still OFF.** The live https://pdf-nova.com/privacy still says "The Android app contains no analytics or
-  crash-reporting SDK" and has no paragraph on the app's usage counts. Order before `"PDFNOVA_ANALYTICS": "true"` in
-  `config/firebase_prod.json`: (1) website (separate project `C:\claude\pdf-nova`, deployed to its VPS): add the
-  paragraph from `docs/PRIVACY.md` "Logging and analytics"; (2) Play Data safety: App activity → App interactions;
-  (3) then the config flag + a release. Each is a production change → owner go needed.
-- This account: `gh` is not logged in and Claude in Chrome is not connected → CI's first run is still unchecked.
+- **Intro offer LIVE (owner "Approve both", 2026-10-28):** Play Console → PDF NOVA Pro Yearly → base plan `yearly` →
+  offer `trial-7d` = 7 days free, New customer acquisition, "never had any subscription in this app", tag `intro`, 175
+  countries, state ACTIVE (checked with the Play API). Created in the console UI (Claude in Chrome, account
+  hanoonlabs = `/console/u/2/`): the upload service account may read subscriptions but not create offers
+  (PERMISSION_DENIED; left as is). Monthly has no offer. Not yet seen in the app (needs a Play-installed build + a
+  license tester).
+- **Analytics ON for the next prod release (owner "Approve both", 2026-10-28):** privacy paragraph "Android app usage
+  statistics" + "Android app usage counts: up to 3 months" live on https://pdf-nova.com/privacy (website deploy
+  d9313a5, done by the website session in `C:\claude\pdf-nova`); Play Data safety already declared App activity → App
+  interactions (collected + shared, required, Analytics among the purposes: the ads SDK) → no change needed;
+  `"PDFNOVA_ANALYTICS": "true"` added to `config/firebase_prod.json` (git-ignored; main checkout and this worktree).
+  Takes effect with the next prod AAB (1.0.0 (4) on Play was built without it).
+- This account: `gh` is not logged in → CI's first run is still unchecked (Claude in Chrome works since 2026-10-28 evening).
 
 **Growth round 2026-10-27 (owner: "add items 1-7"; merged to master af80502, pushed).** Code done + host-tested,
 device steps waiting for the phone:
 1. Anonymous usage counters: `lib/core/analytics/analytics.dart` → Worker `POST /v1/events` (`src/events.ts`, Workers
-   Analytics Engine binding `EVENTS`, dataset `pdfnova_events`); Settings toggle. **Off in every build** until
-   `PDFNOVA_ANALYTICS=true` — first update the privacy policy + Play Data safety (exact text and steps: `docs/PRIVACY.md`
+   Analytics Engine binding `EVENTS`, dataset `pdfnova_events`); Settings toggle. Off unless the build sets
+   `PDFNOVA_ANALYTICS=true` — **set in the prod config 2026-10-28** after the privacy page went live (`docs/PRIVACY.md`
    "Logging and analytics"). Worker **DEPLOYED 2026-10-27** (owner OK): version b73e577d, Analytics Engine enabled in the dashboard; live
    `/v1/events` answers 204 to a valid count and 400 to free text (`npm test` 70/70; one test point `v=qa-check` was written).
 2. Play in-app review after the 3rd / 12th / 40th saved document, never when an interstitial is due
@@ -84,7 +86,7 @@ device steps waiting for the phone:
    (`tool/play/upload_bundle.py --priority N`).
 4. Billing: Monthly → Yearly in place (`ReplacementMode.withTimeProration`, refuses if the running purchase can't be
    found, so never two subscriptions); introductory offers (free trial of N days/weeks or one discounted year) shown and
-   sold when Play lists one for the user. **No offer exists in Play Console yet** (owner decision: trial length / price).
+   sold when Play lists one for the user. Yearly offer `trial-7d` (7 days free, new customers) **ACTIVE since 2026-10-28**.
 5. RTL: ~60 reading-relative paddings / alignments in 31 files made directional; geometry (page canvas, scanner, crop,
    gradients) left absolute; badges over thumbnails left as is.
 6./7. `integration_test/perf_budget_test.dart` (open / first render / merge of the 150-page fixture, budgets + peak RSS;
@@ -128,8 +130,8 @@ workflow added (first run not yet checked in GitHub Actions). Audit report `docs
 licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
-000000000. **2026-10-28 next:** (1) owner go → create the Yearly `trial-7d` intro offer (above); (2) owner go →
-   privacy paragraph on pdf-nova.com + Play Data safety, then `PDFNOVA_ANALYTICS=true` in the prod config; (3) with a
+000000000. **2026-10-28 next:** (1) next prod release (build 5) ships analytics (flag set) and is the first where the
+   trial can be bought: check the Premium card shows "7-day free trial" for a license tester; (2) with a
    phone on USB and unlocked: install `dist/PDF-NOVA-1.0.0-qa-arm64-r20.apk` and test Round 20 (open a .docx / .xlsx / .pptx / .txt with PDF NOVA, Translate
    "Preserve exact layout", magic eraser, Add to contacts, summary MP3, citation highlight), Settings ad panel (Free),
    then retest steps 3–6 (`docs/retest_2026-10-26/PLAN.md`, results in `PROGRESS.md` there), incl. Compress

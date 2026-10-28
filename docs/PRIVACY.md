@@ -37,7 +37,8 @@ so documents and signatures never land in Google Drive backups.
 logged: document contents, OCR text, file names/paths, passwords, signatures, search queries, AI prompts/answers.
 `PdfNovaFailure.detail` carries only exception types / status codes.
 
-**Anonymous usage counters (2026-10-27, off in builds until the owner turns them on).** When the build sets
+**Anonymous usage counters (2026-10-27; ON in the prod config since 2026-10-28, owner approved: privacy page live,
+Data safety already covered, flag set — ships with the next prod release).** When the build sets
 `PDFNOVA_ANALYTICS=true`, the counts are sent to the PDF NOVA Worker (`POST /v1/events`) when the app goes to the
 background, and the Worker keeps only event name, tool id / plan, count and app version in Cloudflare Workers Analytics
 Engine (dataset `pdfnova_events`, ~3 months). No user, install, device or advertising id, no IP, no per-event time.
@@ -71,7 +72,9 @@ E-mail, name and provider come from the verified ID token on each request and ar
 keeps the account itself).
 
 ## Play Data safety answers
-- **Data collected**: *App activity / In-app interactions* — no. *Files and docs* — only when the user starts a
+- **Data collected**: *App activity / App interactions* — as in Play Console on 2026-10-28: collected and shared, not
+  ephemeral, required (the ads SDK; PDF NOVA's own usage counts can be turned off, but the stricter answer covers both),
+  purposes Analytics + Advertising + Fraud prevention. *Files and docs* — only when the user starts a
   cloud feature: AI / conversion processed ephemerally, not stored; Vault Sync stores end-to-end encrypted copies the
   server cannot read; encrypted in transit; user-initiated. *Personal info → Email address, User IDs* — only with the
   optional account (account management, app functionality); deletable in the app (Account → Security → Delete account).
