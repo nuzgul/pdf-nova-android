@@ -55,3 +55,11 @@ Not started (need the phone).
 - Main checkout `C:\claude\app-pdf-nova` (master) has one unstaged deletion: `docs/round10/phone/a1_pn_run.log` (left as is).
 - CI first run (`.github/workflows/ci.yml`) still unchecked: `gh` is not logged in and Claude in Chrome is not
   connected on this account.
+
+## 2026-10-28 evening — Round 20 merged (owner "do all … then merge and push")
+- Both Round 20 branches merged; full host suite on the merged code: 1182 passed / 65 skipped / 1 failed
+  (`android_security_test`: Office types had leaked into the PDF "Open with" filter in the merge; fixed, 5/5).
+- QA APK with Round 20 built 20:34 (`dist/PDF-NOVA-1.0.0-qa-arm64-r20.apk`, Pro QA flavor); merged manifest checked
+  with aapt: Office / text types only on MainActivity's VIEW / SEND filters, `*/*` only in `<queries>`.
+- Not done: Yearly intro offer (auto-mode guard refused the Play API call as a production change) and analytics
+  (privacy page on pdf-nova.com + Play Data safety first); both wait for the owner's go (HANDOFF).

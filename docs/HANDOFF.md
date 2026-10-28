@@ -54,7 +54,11 @@ context. Rules for the switch:
   business card → Add to contacts, summary as MP3, highlighted AI citations). Host-tested only; both implement "open
   Office files" differently; both conflict with master (MainActivity, platform_bridge, l10n, `tool/l10n/*_r20.json`,
   a name the growth round reused). **Owner 2026-10-28: "do all" → both merged** (bold-mirzakhani's `incoming_files.dart`
-  kept; sleepy-nash's duplicate `open_any.dart` dropped); see "Round 20" above.
+  kept; sleepy-nash's duplicate `open_any.dart` dropped); see "Round 20" above. After the merge: `flutter analyze`
+  clean; full host suite 1182 passed / 65 skipped / 1 failed → `android_security_test` (the merge had put the Office
+  types into the PDF filter too; fixed: PDF filter is PDF-only again, the test now allows exactly PDF + 3 OOXML types +
+  text for VIEW; 5/5 pass). QA APK (Pro QA flavor) built 2026-10-28 20:34 = Kotlin + manifest compile:
+  `dist/PDF-NOVA-1.0.0-qa-arm64-r20.apk` — not yet installed on a phone.
 - **Intro offer NOT created.** Planned: Yearly base plan offer `trial-7d` = 7 days free, new subscribers who never had
   any PDF NOVA subscription, tag `intro` (the app already shows and sells it). The API call (Play Developer API
   `monetization.subscriptions.basePlans.offers.create` + `:activate`, service account) was refused by Claude Code's
@@ -126,7 +130,7 @@ licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 ## ▶ When the owner says "proceed" (any chat)
 000000000. **2026-10-28 next:** (1) owner go → create the Yearly `trial-7d` intro offer (above); (2) owner go →
    privacy paragraph on pdf-nova.com + Play Data safety, then `PDFNOVA_ANALYTICS=true` in the prod config; (3) with a
-   phone on USB and unlocked: a QA APK with Round 20 (open a .docx / .xlsx / .pptx / .txt with PDF NOVA, Translate
+   phone on USB and unlocked: install `dist/PDF-NOVA-1.0.0-qa-arm64-r20.apk` and test Round 20 (open a .docx / .xlsx / .pptx / .txt with PDF NOVA, Translate
    "Preserve exact layout", magic eraser, Add to contacts, summary MP3, citation highlight), Settings ad panel (Free),
    then retest steps 3–6 (`docs/retest_2026-10-26/PLAN.md`, results in `PROGRESS.md` there), incl. Compress
    "Recommended" on a long text PDF (should now say "not smaller" within seconds).
