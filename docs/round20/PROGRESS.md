@@ -78,3 +78,9 @@ request-signatures later (they need the R2 card and an e-mail service).
   "find all documents" list (owner: no All-files access).
 - Phone QA of items 1–4 (open a .docx from Files / WhatsApp, Add to contacts on a card scan, MP3 of a summary,
   tap a citation).
+
+## Merged 2026-10-28 (owner: "do all … then merge and push")
+Both branches merged into master through `claude/recover-project-handoff-ac9119`. Item 1 above (`open_any.dart`,
+`open_any_test.dart`) was dropped: the other branch's `lib/features/files/incoming_files.dart` (progress dialog, empty
+text and error mapping, `test/core/incoming_files_test.dart`) does the same. Items 2–4 kept; layout-preserving
+translation and the magic eraser come from the other branch. Phone QA of everything still open.

@@ -14503,3 +14503,6 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   IDENTIFY REMAINING TASKS" (recover + verify the handoff, report status / remaining work / discrepancies, then continue
   the next task, test, update the handoff); later "its unlock" (the phone) → full text
   `docs/retest_2026-10-26/RESUME_REQUEST_2026-10-28.md`, results HANDOFF "Resumed 2026-10-28".
+- 2026-10-28: "do alll for 2 Incomplete features: then merge and push" (report group 2: Round 20, Play intro offers,
+  analytics) → both Round 20 branches merged (one "open Office" version kept); intro offer and analytics need the
+  owner's explicit go for the production changes (HANDOFF "Resumed 2026-10-28"); merged to master + pushed.

@@ -13,13 +13,15 @@ Unit-tested; not yet checked on the phone (next QA APK).
 Feature research 2026-10-17: ranked gaps vs. Acrobat / CamScanner / WPS / Simple Design readers etc. in
 `docs/research/feature-gap-2026-10.md`.
 
-**Round 20 (2026-10-17/18) — the top 3 gaps built, host-tested, phone test OPEN** (request `docs/round20/OWNER_REQUEST.md`,
-log `docs/round20/PROGRESS.md`): (A) "Open with" / "Share to" PDF NOVA for Word, Excel, PowerPoint (and "Open with"
-for .txt): converted on the phone, saved to the library, opened in the viewer; (B) Translate "Preserve exact layout":
-a document translated on the phone (ML Kit) and written back in place with the Edit Text engine (fonts, colours,
-positions kept; scans kept as they are); (C) Magic eraser in scan review: paint over fingers / stains / handwriting,
-filled with the paper around. All three free (no new gate). Not built: "find all documents on the phone" (needs
-All-files access + Play declaration: owner decision). **On "proceed":** QA APK on the phone → PROGRESS.md "Open / next".
+**Round 20 (2026-10-17/18; merged to master 2026-10-28) — host-tested, phone test OPEN** (request
+`docs/round20/OWNER_REQUEST.md`, log `docs/round20/PROGRESS.md`): (A) "Open with" / "Share to" PDF NOVA for Word, Excel,
+PowerPoint (and "Open with" for .txt): converted on the phone, saved to the library, opened in the viewer
+(`lib/features/files/incoming_files.dart`); (B) Translate "Preserve exact layout": a document translated on the phone
+(ML Kit) and written back in place with the Edit Text engine (fonts, colours, positions kept; scans kept as they are);
+(C) Magic eraser in scan review: paint over fingers / stains / handwriting, filled with the paper around; (D) business
+card → "Add to contacts" (contacts app form, no permission), AI summary "Save as audio (MP3)", AI citations open the
+page with the quote highlighted. All free (no new gate). Strings: `tool/l10n/<loc>_r20b.json` (A–C) and `_r20c.json`
+(D). Not built: "find all documents on the phone" (needs All-files access + Play declaration: owner decision).
 
 Communication: follow CLAUDE.md "Communication & Context Efficiency Policy" (silent work, one short final report).
 
@@ -38,7 +40,7 @@ context. Rules for the switch:
 - On return to the first account (after the reset): read this file, `git pull`, continue from the first open item below.
 
 **Resumed 2026-10-28 from the other Claude account** (branch `claude/recover-project-handoff-ac9119` from master
-136dce5, worktree `.claude/worktrees/recover-project-handoff-ac9119`; **not merged to master yet**). Log:
+136dce5, worktree `.claude/worktrees/recover-project-handoff-ac9119`; merged to master and pushed 2026-10-28). Log:
 `docs/retest_2026-10-26/PROGRESS.md`.
 - Retest step 1: `flutter analyze` clean; Worker 70/70; full host suite 1159 passed / 65 skipped / 3 flaky (new flaky:
   `cloud_flow_test`, 7/8 alone). Step 2 Free pass on the S24 FE (Free QA APK of 2026-10-27): native ads, interstitials
@@ -51,7 +53,18 @@ context. Rules for the switch:
   scans, research `docs/research/feature-gap-2026-10.md`) and `claude/sleepy-nash-f06973` (open Office/text files,
   business card → Add to contacts, summary as MP3, highlighted AI citations). Host-tested only; both implement "open
   Office files" differently; both conflict with master (MainActivity, platform_bridge, l10n, `tool/l10n/*_r20.json`,
-  a name the growth round reused). **Owner decision:** merge (one "open Office" version), or drop.
+  a name the growth round reused). **Owner 2026-10-28: "do all" → both merged** (bold-mirzakhani's `incoming_files.dart`
+  kept; sleepy-nash's duplicate `open_any.dart` dropped); see "Round 20" above.
+- **Intro offer NOT created.** Planned: Yearly base plan offer `trial-7d` = 7 days free, new subscribers who never had
+  any PDF NOVA subscription, tag `intro` (the app already shows and sells it). The API call (Play Developer API
+  `monetization.subscriptions.basePlans.offers.create` + `:activate`, service account) was refused by Claude Code's
+  auto-mode guard as a production change → needs the owner's explicit go (or the owner creates it: Play Console →
+  Monetise → Subscriptions → PDF NOVA Pro Yearly → Add offer).
+- **Analytics still OFF.** The live https://pdf-nova.com/privacy still says "The Android app contains no analytics or
+  crash-reporting SDK" and has no paragraph on the app's usage counts. Order before `"PDFNOVA_ANALYTICS": "true"` in
+  `config/firebase_prod.json`: (1) website (separate project `C:\claude\pdf-nova`, deployed to its VPS): add the
+  paragraph from `docs/PRIVACY.md` "Logging and analytics"; (2) Play Data safety: App activity → App interactions;
+  (3) then the config flag + a release. Each is a production change → owner go needed.
 - This account: `gh` is not logged in and Claude in Chrome is not connected → CI's first run is still unchecked.
 
 **Growth round 2026-10-27 (owner: "add items 1-7"; merged to master af80502, pushed).** Code done + host-tested,
@@ -111,9 +124,11 @@ workflow added (first run not yet checked in GitHub Actions). Audit report `docs
 licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
-000000000. **2026-10-28 next:** (1) owner: Round 20 merge-or-drop decision (above); (2) merge
-   `claude/recover-project-handoff-ac9119` into master + push; (3) with a phone on USB and unlocked: Settings ad panel
-   (Free), then retest steps 3–6 (`docs/retest_2026-10-26/PLAN.md`, results in `PROGRESS.md` there), incl. Compress
+000000000. **2026-10-28 next:** (1) owner go → create the Yearly `trial-7d` intro offer (above); (2) owner go →
+   privacy paragraph on pdf-nova.com + Play Data safety, then `PDFNOVA_ANALYTICS=true` in the prod config; (3) with a
+   phone on USB and unlocked: a QA APK with Round 20 (open a .docx / .xlsx / .pptx / .txt with PDF NOVA, Translate
+   "Preserve exact layout", magic eraser, Add to contacts, summary MP3, citation highlight), Settings ad panel (Free),
+   then retest steps 3–6 (`docs/retest_2026-10-26/PLAN.md`, results in `PROGRESS.md` there), incl. Compress
    "Recommended" on a long text PDF (should now say "not smaller" within seconds).
 00000000. **Full retest + bug hunt (owner 2026-10-26) — IN PROGRESS (steps 1–2 done 2026-10-28).** Follow
    `docs/retest_2026-10-26/PLAN.md` steps 3–6. Both phones were
