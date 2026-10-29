@@ -1203,7 +1203,7 @@ class PdfiumPage {
     // PDF text is stored in visual order; readers (PDFium, Acrobat) turn right-to-left runs back into reading order
     // when extracting. Written in reading order, an Arabic word comes back reversed and can't be found by search.
     if (arabic) text = visualOrder(text);
-    final font = arabic ? _e._arabicFont : _e._helvetica;
+    final font = arabic ? _e._arabicLayerFont : _e._helvetica;
     if (font == ffi.nullptr) return null;
     final obj = lib.FPDFPageObj_CreateTextObj(_e.doc, font, 10);
     if (obj == ffi.nullptr) return null;
@@ -2654,13 +2654,16 @@ class PdfiumEditor {
   Uint8List? latinFontBytes;
   Uint8List? latinBoldFontBytes;
   Uint8List? arabicFontBytes;
+  /// The invisible text layers' Arabic face (assets/fonts/ArabicTextLayer.ttf); null: [arabicFontBytes]. The full Noto
+  /// Naskh shares glyphs between letters and their presentation forms, and PDFium then extracts no و or م from them.
+  Uint8List? arabicLayerFontBytes;
 
   /// Bundled faces for [PdfiumPage.editText]; null leaves the standard-14 faces and the bytes above.
   PdfFontPack? fonts;
   BundledFonts? _reg;
   BundledFonts? get _registry => fonts == null ? null : (_reg ??= fonts!.registry);
 
-  pd.FPDF_FONT? _latin, _latinBold, _arabicF, _helv;
+  pd.FPDF_FONT? _latin, _latinBold, _arabicF, _arabicLayer, _helv;
   final _std = <String, pd.FPDF_FONT>{};
   final _loaded = <String, pd.FPDF_FONT>{}; // pack asset → face loaded under its Nova PostScript name
   final _psNames = <int, String>{}; // loaded font handle → PostScript name written to the PDF
@@ -2953,13 +2956,14 @@ class PdfiumEditor {
   pd.FPDF_FONT get _latinFont => _latin ??= _loadTtf(fonts?.bytes[PdfFontPack.interRegular] ?? latinFontBytes);
   pd.FPDF_FONT get _latinBoldFont => _latinBold ??= _loadTtf(fonts?.bytes[PdfFontPack.interBold] ?? latinBoldFontBytes ?? latinFontBytes);
   pd.FPDF_FONT get _arabicFont => _arabicF ??= _loadTtf(arabicFontBytes ?? fonts?.bytes[PdfFontPack.notoNaskh]);
+  pd.FPDF_FONT get _arabicLayerFont => _arabicLayer ??= arabicLayerFontBytes == null ? _arabicFont : _loadTtf(arabicLayerFontBytes);
   pd.FPDF_FONT get _helvetica => _helv ??= _standard('Helvetica');
 
   void _closeFonts() {
     // A handle can sit in two caches (Helvetica is both _helv and _std['Helvetica']): close each one once, or PDFium
     // frees it twice and the process crashes.
     final seen = <int>{};
-    for (final f in [_latin, _latinBold, _arabicF, _helv, ..._std.values, ..._loaded.values]) {
+    for (final f in [_latin, _latinBold, _arabicF, _arabicLayer, _helv, ..._std.values, ..._loaded.values]) {
       if (f != null && f != ffi.nullptr && seen.add(f.address)) _lib.FPDFFont_Close(f);
     }
     for (final x in _templates) {

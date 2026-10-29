@@ -1005,11 +1005,16 @@ _ObjectEdit _objectEditOf(TextObjectEdit e) => (
   pitch: e.style.linePitch == null || e.style.size <= 0 ? null : e.style.linePitch! * (e.overrides.size ?? e.style.size) / e.style.size,
 );
 
-/// The faces new text falls back to (Inter regular / bold, Noto Naskh), loaded once.
-Future<(Uint8List, Uint8List, Uint8List)>? _fallbackFontsLoaded;
-Future<(Uint8List, Uint8List, Uint8List)> _fallbackFonts() => _fallbackFontsLoaded ??= () async {
+/// The faces new text falls back to (Inter regular / bold, Noto Naskh) and the Arabic search layer's, loaded once.
+Future<(Uint8List, Uint8List, Uint8List, Uint8List)>? _fallbackFontsLoaded;
+Future<(Uint8List, Uint8List, Uint8List, Uint8List)> _fallbackFonts() => _fallbackFontsLoaded ??= () async {
   Future<Uint8List> load(String a) async => (await rootBundle.load(a)).buffer.asUint8List();
-  return (await load('assets/fonts/Inter-Regular.ttf'), await load('assets/fonts/Inter-Bold.ttf'), await load('assets/fonts/NotoNaskhArabic-Regular.ttf'));
+  return (
+    await load('assets/fonts/Inter-Regular.ttf'),
+    await load('assets/fonts/Inter-Bold.ttf'),
+    await load('assets/fonts/NotoNaskhArabic-Regular.ttf'),
+    await load('assets/fonts/ArabicTextLayer.ttf'),
+  );
 }();
 
 /// Existing true-text edits of one page ([applyEdits] step 1, and the editor's preview): move, then replace (new
@@ -1065,7 +1070,7 @@ List<TextEdit> _applyExistingEdits(PdfiumPage p, List<_ObjectEdit> edits) {
 Future<TextEditPreview?> renderTextEditPreview(String path, TextObjectEdit e, {String? password, double scale = 4}) async {
   if (e.ocr == null && (e.deleted || !e.changed)) return null;
   final fonts = await PdfFontPack.ready();
-  final (latin, latinBold, arabic) = await _fallbackFonts();
+  final (latin, latinBold, arabic, _) = await _fallbackFonts();
   final o = _objectEditOf(e), from = e.original.expandToInclude(e.original.shift(e.delta));
   final r = await pdfiumRead(path, password: password, fonts: fonts, (ed) {
     ed
@@ -1153,7 +1158,7 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
   final faces = {
     for (final t in items.whereType<TextItem>().where((t) => t.family != null)) t.id: await libraryFaceBytes(t),
   };
-  final (latin, latinBold, arabic) = await _fallbackFonts();
+  final (latin, latinBold, arabic, arabicLayer) = await _fallbackFonts();
   final objectEdits = [for (final e in items.whereType<TextObjectEdit>()) _objectEditOf(e)];
   final newItems = items.where((i) => i is! TextObjectEdit).toList();
   final pages = {...newItems.map((i) => i.page), ...objectEdits.map((e) => e.page), ...ocrLayer.keys};
@@ -1162,7 +1167,8 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
     e
       ..latinFontBytes = latin
       ..latinBoldFontBytes = latinBold
-      ..arabicFontBytes = arabic;
+      ..arabicFontBytes = arabic
+      ..arabicLayerFontBytes = arabicLayer;
     for (final pageIndex in pages) {
       e.withPage(pageIndex, (p) {
         // 0. A page Edit Text read (its lines in [ocrLayer]): its old invisible layer goes; the editor's reading — the
