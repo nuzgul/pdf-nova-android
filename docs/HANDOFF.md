@@ -1,6 +1,6 @@
 # PDF NOVA — handoff (current state; principal changes only)
 
-Updated: 2026-10-28. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
+Updated: 2026-10-29. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
 branch `master`; push after each merge). Rule (CLAUDE.md "Docs"): this file keeps architecture, features, status, blockers, exact external
 configuration and test/build status — no micro UI changes. History: `docs/HISTORY.md` (timeline), round folders
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
@@ -95,6 +95,19 @@ device steps waiting for the phone:
    p1 @150 dpi 37 ms, merge 2×150 p 554 ms, peak RSS 313 MB. Still to measure: a cheap 2–4 GB phone (none available).
 Tests: analytics, billing, premium widget tests 21/21; Worker 70/70.
 
+**Build 5 phone test 2026-10-29 (Honor BRP-NX1, installed from Play internal, Free account; log
+`docs/retest_2026-10-26/PROGRESS.md` "2026-10-29"):** PASS: Play install (versionCode 5), cold start 1.05 s, Yearly
+card "Essai gratuit de 7 jours / puis 19,99 $US / an", usage counts (`POST /v1/events` → 204 when the app goes to the
+background, seen with `wrangler tail`), "Open with" .docx / .xlsx / .pptx / .txt → PDF in the viewer, Translate "Preserve
+exact layout" (on-device EN→FR, saved `… (FR).pdf`), summary "Save as audio (MP3)" (valid MP3 in Documents/PDF NOVA/Audio).
+**3 bugs found, fixed on this branch (not in build 5, need build 6):** (1) closing the Play purchase sheet left Premium on
+"Processing…" (the plugin reports the cancel under productID ''); (2) the review prompt never reached Free users (save #3
+always has an interstitial due; ads are now held while the sheet is open); (3) layout Translate merged a white table
+header with the black cell under it (blocks now split where colour/weight changes). Not tested: cloud AI citation
+highlight (Ask PDF is Pro: needs a license-tester purchase, owner's OK), magic eraser, Add to contacts, retest steps 3–6.
+**Stopped early:** another Claude session drove the same phone over adb at the same time (taps I did not send opened a
+real business card from the gallery; discarded, nothing saved). One session per phone.
+
 **1.0.0 (5) UPLOADED 2026-10-28 (owner: "start the next prod release (build 5)"): internal + alpha (closed) =
 versionCode 5** (console_snapshot.py; production empty). Contents vs build 4: Round 20 (A–D), Compress early stop,
 analytics ON (`PDFNOVA_ANALYTICS=true` in the prod config), Yearly `trial-7d` sellable. AAB
@@ -139,13 +152,12 @@ workflow added (first run not yet checked in GitHub Actions). Audit report `docs
 licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
-000000000. **2026-10-28 next:** (1) install build 5 from the internal test link on a phone (Play-installed): Premium
-   card shows "7-day free trial" (license tester), Play review prompt after the 3rd save, usage counts reach the Worker
-   (Analytics Engine `pdfnova_events`, app version 1.0.0); (2) with a
-   phone on USB and unlocked: install `dist/PDF-NOVA-1.0.0-qa-arm64-r20.apk` and test Round 20 (open a .docx / .xlsx / .pptx / .txt with PDF NOVA, Translate
-   "Preserve exact layout", magic eraser, Add to contacts, summary MP3, citation highlight), Settings ad panel (Free),
-   then retest steps 3–6 (`docs/retest_2026-10-26/PLAN.md`, results in `PROGRESS.md` there), incl. Compress
-   "Recommended" on a long text PDF (should now say "not smaller" within seconds).
+000000000. **2026-10-29 next:** (1) merge this branch's 3 phone fixes (purchase-cancel, review prompt, layout Translate)
+   to master, then build 6 when the owner asks; (2) on a phone no other session is using: magic eraser + Add to contacts
+   (scanner → "Carte de visite" → import a SAMPLE card image, never a gallery photo of a real person), Settings ad panel
+   (Free), Play review prompt after the 3rd save (needs build 6), retest steps 3–6 (`docs/retest_2026-10-26/PLAN.md`),
+   incl. Compress "Recommended" on a long text PDF; (3) owner OK → one license-tester purchase to test Pro (cloud Ask PDF
+   citation highlight, trial purchase flow). Test files pushed to the Honor: `Download/pdfnova_b5/`.
 00000000. **Full retest + bug hunt (owner 2026-10-26) — IN PROGRESS (steps 1–2 done 2026-10-28).** Follow
    `docs/retest_2026-10-26/PLAN.md` steps 3–6. Both phones were
    on USB (Xiaomi AB3S6R5527011586, S24 FE R5CX92TT0VB). Test as Pro first (owner: "make it pro to test pro options"), then one Free pass.

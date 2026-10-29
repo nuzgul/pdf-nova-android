@@ -63,3 +63,20 @@ Not started (need the phone).
   with aapt: Office / text types only on MainActivity's VIEW / SEND filters, `*/*` only in `<queries>`.
 - Not done: Yearly intro offer (auto-mode guard refused the Play API call as a production change) and analytics
   (privacy page on pdf-nova.com + Play Data safety first); both wait for the owner's go (HANDOFF).
+
+## 2026-10-29 — build 5 from Play on the Honor (Free account)
+Helper: `SER=AB3S6R5527011586 PKG=com.pdfnova.android python docs/qa_device/tools/qa.py …` (Git Bash: no
+`MSYS_NO_PATHCONV=1` on the qa.py call, but needed for `adb shell` paths). Test files: `Download/pdfnova_b5/`.
+| Check | Result |
+|---|---|
+| Install from Play internal ("accès anticipé") | PASS versionCode 5, installer com.android.vending; `market://` opens Honor App Market: use `-p com.android.vending` |
+| Cold start | 1051 ms |
+| Premium plan cards | PASS Yearly "Essai gratuit de 7 jours / puis 19,99 $US / an"; Monthly 2,99; Lifetime 39,99 |
+| Close the Play purchase sheet | **BUG, fixed** (8ceb792): button stuck on "Traitement…" (cancel arrives with productID '') |
+| Usage counts | PASS `POST /v1/events` 204 on backgrounding (`npx wrangler tail pdf-nova-api --format json`) |
+| Review prompt after 3rd save | **BUG, fixed** (8ceb792): never for Free users (interstitial always due at save #3) |
+| Open with .docx / .xlsx / .pptx / .txt | PASS (pptx off-slide content clipped as in the source) |
+| Translate "Preserve exact layout" EN→FR on-device | PASS with a **BUG, fixed** (58c79d2): white table header merged with the cell below; short text needs the source language picked by hand (by design) |
+| Summary → MP3 | PASS 497 KB MPEG audio in Documents/PDF NOVA/Audio |
+| Citation highlight | On-device passage chips open the page without highlight (by design: only cloud answers carry a quote); cloud Ask PDF is Pro → not tested |
+| Magic eraser, Add to contacts, steps 3–6 | NOT RUN: another session's adb taps hit the phone (opened a real business card photo; discarded, nothing saved) |

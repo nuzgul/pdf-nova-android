@@ -14511,3 +14511,6 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   `PDFNOVA_ANALYTICS=true` in the prod config (HANDOFF "Resumed 2026-10-28").
 - 2026-10-28: "gh is logged in on chrome / start The next prod release (build 5)" → 1.0.0 (5) built and uploaded to
   internal + alpha (HANDOFF "1.0.0 (5) UPLOADED"); CI not checked: Claude in Chrome refuses github.com.
+- 2026-10-29: "Phone plugged in" (to test build 5 from Play) → Honor tested from Play internal: trial card, usage counts,
+  Round 20 Open-with / layout Translate / MP3 pass; 3 bugs fixed on the branch (purchase cancel, review prompt, layout
+  Translate); stopped early: another session was driving the same phone (HANDOFF "Build 5 phone test 2026-10-29").
