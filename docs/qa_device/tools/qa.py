@@ -10,7 +10,7 @@ import os, re, subprocess, sys, time, xml.etree.ElementTree as ET
 
 ADB = r"C:\dev\android-sdk\platform-tools\adb.exe"
 SER = os.environ.get("SER", "R5CX92TT0VB")
-PKG = "com.pdfnova.app.qa"
+PKG = os.environ.get("PKG", "com.pdfnova.app.qa")  # com.pdfnova.android for the Play-installed prod build
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHOTS = os.environ.get("SHOTS", os.path.join(os.environ.get("TEMP", HERE), "novaqa_shots"))  # keep only chosen evidence in docs/qa_device/shots
 

@@ -70,6 +70,17 @@ void main() {
     expect(shownAfter, [3, 5, 7]);
   });
 
+  test("the review sheet holds ads: the 3rd save's interstitial shows after it, not over it", () async {
+    final m = make();
+    wait(30);
+    m.onModificationCommitted(3);
+    bool? duringSheet;
+    await m.withAdsHeld(() async => duringSheet = await m.atSafeTransition('tab'));
+    expect(duringSheet, isFalse);
+    expect(ads.interstitialShows, 0);
+    expect(await m.atSafeTransition('tool_done'), isTrue, reason: 'still due once the sheet is closed');
+  });
+
   test('premium and disabled config: never, and nothing stays due', () async {
     premium = true;
     final m = make();

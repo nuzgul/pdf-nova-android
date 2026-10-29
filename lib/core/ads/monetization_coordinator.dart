@@ -116,6 +116,18 @@ class MonetizationCoordinator {
     adsLog('panel ad unavailable; next try after 1 min of use');
   }
 
+  /// Runs [flow] (Play's review sheet) with ads held: a due interstitial waits for the next safe transition after it.
+  /// Skipped while an ad is on screen.
+  Future<void> withAdsHeld(Future<void> Function() flow) async {
+    if (_showing) return;
+    _showing = true;
+    try {
+      await flow();
+    } finally {
+      _showing = false;
+    }
+  }
+
   /// Called at a safe transition ([where] is for logs). Shows a preloaded interstitial if one is due and allowed.
   Future<bool> atSafeTransition(String where) async {
     final blocked = blockedReason();

@@ -8,13 +8,15 @@ import '../ads/monetization_coordinator.dart';
 /// Saved documents after which Google Play's review sheet is requested: a moment that just worked.
 const reviewMilestones = {3, 12, 40};
 
-/// Google Play's in-app review sheet after the [reviewMilestones]-th saved document, never when an interstitial is
-/// due (it would land on top of the sheet). Play decides whether the sheet really appears (a few times a year at most).
+/// Google Play's in-app review sheet after the [reviewMilestones]-th saved document. Ads are held while it is open (a
+/// due interstitial shows at the next safe transition): skipping the sheet whenever one was due meant a Free user was
+/// never asked (the 3rd save always makes one due). Play decides whether the sheet really appears (a few times a year).
 Future<void> maybeAskForReview(MonetizationCoordinator ads, int lifetimeExports) async {
   if (!reviewMilestones.contains(lifetimeExports)) return;
-  if (!ads.isPremium() && (ads.countAdDue || ads.sessionAdDue)) return;
   try {
-    if (await InAppReview.instance.isAvailable()) await InAppReview.instance.requestReview();
+    await ads.withAdsHeld(() async {
+      if (await InAppReview.instance.isAvailable()) await InAppReview.instance.requestReview();
+    });
   } catch (_) {
     // no Play Store on the device: nothing to ask
   }

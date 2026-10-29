@@ -106,10 +106,13 @@ void main() {
   });
 
   test('cancelled sheet and errors keep Free; restore finds the purchase -> Pro (restored)', () async {
+    // in_app_purchase_android sends a closed sheet / failed order with no purchase under productID '' (build 5 on a
+    // phone: ignoring it left the button on "Processing…").
+    await svc.onPurchases([_event('', PurchaseStatus.canceled)]);
+    await svc.onPurchases([_event('', PurchaseStatus.error)]);
     await svc.onPurchases([_event(_monthly, PurchaseStatus.canceled)]);
-    await svc.onPurchases([_event(_monthly, PurchaseStatus.error)]);
     await pumpEventQueue();
-    expect(flow.take(2), [PurchaseFlowState.cancelled, PurchaseFlowState.failed]);
+    expect(flow.take(3), [PurchaseFlowState.cancelled, PurchaseFlowState.failed, PurchaseFlowState.cancelled]);
     expect(await svc.isPremium(), isFalse);
 
     await svc.onPurchases([_event(_lifetime, PurchaseStatus.restored)]);
@@ -123,6 +126,8 @@ void main() {
 
   test('products of other apps / unknown ids are ignored', () async {
     await svc.onPurchases([_event('free_coins', PurchaseStatus.purchased)]);
+    await svc.onPurchases([_event('free_coins', PurchaseStatus.canceled)]);
+    await svc.onPurchases([_event('', PurchaseStatus.purchased)]);
     await pumpEventQueue();
     expect(flow, isEmpty);
     expect(await svc.isPremium(), isFalse);

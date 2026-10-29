@@ -248,7 +248,9 @@ class EntitlementService {
 
   Future<void> _onPurchases(List<PurchaseDetails> list) async {
     for (final p in list) {
-      if (!productIds.contains(p.productID)) continue;
+      // Play reports a closed sheet or a failed order with no purchase in it under an empty product id.
+      final noPurchase = p.productID.isEmpty && (p.status == PurchaseStatus.canceled || p.status == PurchaseStatus.error);
+      if (!productIds.contains(p.productID) && !noPurchase) continue;
       switch (p.status) {
         case PurchaseStatus.pending:
           _flow.add(PurchaseFlowState.awaitingPayment); // e.g. cash payment: Pro starts when Play confirms it

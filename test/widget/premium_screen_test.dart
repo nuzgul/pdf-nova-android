@@ -51,8 +51,8 @@ class _Auth extends AuthService {
 
 const _signedIn = AuthSignedIn(AccountUser(uid: 'u1', email: 'a@b.c'));
 
-PurchaseDetails _event(PurchaseStatus status) => PurchaseDetails(
-  productID: AppConfig.proYearlyId,
+PurchaseDetails _event(PurchaseStatus status, {String? id}) => PurchaseDetails(
+  productID: id ?? AppConfig.proYearlyId,
   verificationData: PurchaseVerificationData(localVerificationData: '{}', serverVerificationData: 'tok', source: 'google_play'),
   transactionDate: '0',
   status: status,
@@ -186,7 +186,7 @@ void main() {
     expect(find.byKey(const Key('premium-awaiting-payment')), findsOneWidget);
     expect(buy().onPressed, isNull, reason: 'the order exists; Pro starts when Play confirms the payment');
 
-    await svc.onPurchases([_event(PurchaseStatus.canceled)]);
+    await svc.onPurchases([_event(PurchaseStatus.canceled, id: '')]); // as the Play plugin sends a closed sheet
     await t.pump();
     expect(find.text('Purchase cancelled.'), findsOneWidget);
     expect(buy().onPressed, isNotNull, reason: 'can try again');
