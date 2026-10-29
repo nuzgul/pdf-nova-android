@@ -14520,3 +14520,7 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - 2026-10-29: "Honor plugged in" → build 6 from Play: all 4 fixes pass; a 5th bug (layout Translate table column) fixed
   for build 7; device suites re-run (round2 3/3, stale tests fixed); Arabic OCR-edit search-layer lead logged; phone
   left USB again at ~13:45.
+- 2026-10-29: "Build 7 now" → 1.0.0 (7) on internal + alpha. "then do everything in section Not done / full permission /
+  gh is connected on chrome" → CI green, license-tester Pro purchase, Compress, 63-tool sweep, device suites (large PDF,
+  conversion, OCR edit pass), citation prompt fix (Worker deploy blocked here: owner). "add document button not visible
+  on the Honor … fix it" → fixed (button and tab ends follow the dock height), not in a build yet.

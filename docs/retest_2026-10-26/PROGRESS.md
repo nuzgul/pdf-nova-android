@@ -146,3 +146,15 @@ Device suites, second pass (QA flavor, after the test fixes):
 | Compress "Recommended", 101-page text PDF (Pro) | **PASS** "Ce PDF est déjà bien optimisé…" in 8 s (was ~80 s on build 4) |
 | Tool sweep (step 5), Play build 6 Pro, all 63 tools from Tools → Tous on a sample PDF, nothing applied | 55 open cleanly; 8 hand off to Android as expected (2 image pickers, 6 camera-permission prompts); **0 crashes, 0 error screens** |
 | Contacts default storage | not set: a system setting (owner) |
+Device suites, third pass (Honor, QA flavor; Firebase Auth emulator on this PC for the account suite):
+| Suite | Result |
+|---|---|
+| round8 coverage runner (Honor copy) | camera scan PASS; open with PASS; ads 4 checks failed (stale vs today's ad/AI rules: AI is on-device or Pro, panel ad every 3 min; the same behaviours passed by hand on 2026-10-28); 150 pages fails on the removed floating navigator (stale); edit OCR "12 objects" (stale, one object per word since round 18); Read Aloud OCR "0 % of the words": the test waits for `read-view`, which exists before OCR ends — not confirmed as an app bug |
+| large_pdf_test (profile, after `localeCode: 'en'`) | **PASS 2/2**: open 106 ms, scroll jank 0.2 %, jump to p. 150 220 ms, thumbnails jank 0 %, search first hit 1.8 s / all 3.3 s, reading-mode page text 234 ms, Edit PDF 68 ms, Page Numbers on 150 pages 2.5 s, peak RSS 443 MB |
+| convert_acceptance_test | **PASS**: .docx 3.3 KB in 441 ms (17 blocks), .pptx 9.8 KB in 1.5 s |
+| ocr_edit_device_test (after merging the Arabic search-layer fix 9ce1a8a) | **PASS 3/3** (English, Arabic, FR/ES/DE/IT) |
+| account_device_test (after `localeCode: 'en'` + opening the e-mail form) | FAIL: sign-up returns `AuthErrorKind.network` — the app's Firebase SDK did not reach the emulator through `adb reverse tcp:9099` (Dart `http` from the test did). Open |
+**Owner bug 2026-10-29 (Honor): Files "Ajouter un document" hidden behind the dock — FIXED (32f7b22).** The dock is
+68 dp + the navigation area (~48 dp with 3 buttons); the button was lifted a fixed 76 dp and the tab lists ended a fixed
+120–160 dp from the bottom. Both now follow the page's bottom padding. New `test/widget/dock_clearance_test.dart`
+(3-button / gesture / none) failed on the old code (button 25 dp under the dock's top) and passes now.

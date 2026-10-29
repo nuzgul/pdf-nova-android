@@ -95,6 +95,20 @@ device steps waiting for the phone:
    p1 @150 dpi 37 ms, merge 2×150 p 554 ms, peak RSS 313 MB. Still to measure: a cheap 2–4 GB phone (none available).
 Tests: analytics, billing, premium widget tests 21/21; Worker 70/70.
 
+**1.0.0 (7) UPLOADED 2026-10-29 (owner: "Build 7 now"): internal + alpha (closed) = versionCode 7** (production
+empty). Contents vs build 6: layout Translate keeps table rows (daccec8). AAB `dist/PDF-NOVA-1.0.0-7-prod.aab`, symbols
+`dist/symbols/7/`, notes `docs/play/release_notes/1.0.0-7.json`, same upload cert. Host suite before it: 1183 passed / 65
+skipped / 2 flakes (pass alone). **On master after build 7 (need build 8):** (1) Files "Add Document" hidden behind the
+dock on 3-button phones (owner, Honor) + tab lists' ends follow the dock height (32f7b22); (2) Arabic OCR edit search
+layer keeps و / م (9ce1a8a, from the linked session, verified on the Honor: ocr_edit 3/3); (3) device-test fixes.
+**Server change waiting for a deploy:** cloud Ask PDF citations now require a word-for-word quote (4a6a562,
+`backend/prompts.json`) so the viewer can highlight it — this session's permission check blocked `npx wrangler deploy`;
+the owner runs it from `backend/worker` (`npm test` 70/70 first). License-tester Pro purchase done on the Honor (test
+card); CI: all 18 runs green (checked in Chrome). Tool sweep: 63/63 tools open, 0 crashes. Compress "Recommended" on a
+101-page text PDF: "already optimised" in 8 s. Device suites: large_pdf 2/2 (open 106 ms, peak RSS 443 MB),
+convert_acceptance PASS, round2 3/3, round9 5/5; stale tests listed in `docs/retest_2026-10-26/PROGRESS.md`; account
+suite: Firebase SDK → emulator "network" error, open.
+
 **1.0.0 (6) UPLOADED 2026-10-29 (owner: "go all remaining work"): internal + alpha (closed) = versionCode 6**
 (console_snapshot.py; production empty). Contents vs build 5: the 4 phone fixes below (purchase-sheet cancel, review
 prompt for Free users, layout Translate table headers, "Open with" a file > 512 MB now says why). AAB
@@ -169,18 +183,17 @@ workflow added (first run not yet checked in GitHub Actions). Audit report `docs
 licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
-000000000. **2026-10-29 next (build 6 verified on the Honor; master has one more fix):** (1) build 7 when the owner
-   asks (table-column fix daccec8; ~35 min to build on this PC, then internal + alpha like build 6), then on the Honor:
-   layout Translate of `docx_table_image.pdf` keeps "Nord / Sud / Est" on their rows. (2) Arabic OCR edit lead: the
-   written search layer of an edited Arabic line reads back without و / م (`ocr_edit_device_test`, Arabic) — reproduce on
-   the host, find whether the face's ToUnicode or the shaping drops them, fix with a test. (3) Honor on USB (one session
-   per phone; QA flavor only, never `--flavor prod` on the Play phone): round8 coverage through the Honor copy of
-   `run_r8_coverage.sh` (`cd` this repo, `-d AB3S6R5527011586`), scanner with a sheet of paper under the camera, round3's
-   editor part rewritten (no page arrows in the editor any more). Not yet run: large_pdf_test (profile),
-   convert_acceptance, account_device_test (Firebase Auth emulator), step 5 tool sweep, Settings ad panel (Free
-   sample-ads QA build), Compress "Recommended" on a long text PDF. (4) Owner: OK for one license-tester purchase (Pro:
-   cloud Ask PDF citation highlight); `gh auth login` for the CI check; on the Honor, choose a default contacts storage
-   once to see the "Add to contacts" form. Test files on the Honor: `Download/pdfnova_b5/`.
+000000000. **2026-10-29 next (build 7 on Play; master has 3 more fixes):** (1) owner: deploy the Worker for the
+   citation prompt (`cd backend/worker; npm test; npx wrangler deploy`), then on the Honor (Pro, license tester) ask the
+   invoice "What are the payment terms?" → a quoted-source card → tap → "Pay within 30 days." highlighted on p. 2.
+   (2) build 8 when the owner asks (Files button over the dock, Arabic search layer), then on the Honor from Play:
+   "Ajouter un document" fully above the dock; layout Translate of `docx_table_image.pdf` keeps "Nord / Sud / Est" on
+   their rows (build 7). (3) Settings ad panel: install `dist/PDF-NOVA-1.0.0-qa-arm64-free-sampleads-b7.apk` (QA app only)
+   and wait 3 min on Settings. (4) Stale device tests to update (details in `docs/retest_2026-10-26/PROGRESS.md`):
+   round3 editor part, round8 ads / 150-page / edit-OCR flows, Read Aloud OCR wait; account suite: Firebase SDK can't
+   reach the emulator through `adb reverse` ("network"). (5) Owner: on the Honor, choose a default contacts storage once
+   to see the "Add to contacts" form. QA flavor only on the Play phone, never `--flavor prod`; one session per phone.
+   Test files on the Honor: `Download/pdfnova_b5/`.
 00000000. **Full retest + bug hunt (owner 2026-10-26) — IN PROGRESS (steps 1–2 done 2026-10-28).** Follow
    `docs/retest_2026-10-26/PLAN.md` steps 3–6. Both phones were
    on USB (Xiaomi AB3S6R5527011586, S24 FE R5CX92TT0VB). Test as Pro first (owner: "make it pro to test pro options"), then one Free pass.
