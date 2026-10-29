@@ -18,7 +18,8 @@ import '../pdf_editor/edit_items.dart';
 /// line takes the free room on its line. Pictures, drawings, links and form fields stay. Scanned pages (no text
 /// objects) and text that can't be written in any face stay as they were.
 // ponytail: justified paragraphs come back left-aligned (PDFium drops word spacing on save); text inside form XObjects
-// and annotations is not translated. Add when a real file needs it.
+// and annotations is not translated; a table column's cells in one look join into one paragraph (rows aren't detected;
+// the writer usually can't fit it and keeps the original). Add when a real file needs it.
 
 /// One block written as a whole: a paragraph, or a single line.
 typedef LayoutBlock = ({
@@ -112,7 +113,23 @@ List<LayoutBlock> layoutBlocks(int page, List<TextObj> objs, double viewW, doubl
   final byLead = {for (final l in lines) l.unit.index: l};
   // Alignment and line distance of each line's paragraph, on the joined lines.
   final units = withParagraphStyle([for (final l in lines) l.unit], pageWidth: viewW);
-  final paras = paragraphsOf(units);
+  // A line in another colour or weight starts a new block (a table's white header band over a cell, a bold heading
+  // over its text): the translation is written in one look.
+  String lookOf(TextUnit u) {
+    final (st, _) = byLead[u.index]!.looks.reduce((a, b) => b.$2 > a.$2 ? b : a);
+    return '${st.color}|${st.bold}';
+  }
+
+  final paras = <List<TextUnit>>[];
+  for (final p in paragraphsOf(units)) {
+    var start = 0;
+    for (var i = 1; i <= p.length; i++) {
+      if (i == p.length || lookOf(p[i - 1]) != lookOf(p[i])) {
+        paras.add(p.sublist(start, i));
+        start = i;
+      }
+    }
+  }
   final inPara = {for (final p in paras) for (final u in p) u.index};
   final groups = [...paras, for (final u in units) if (!inPara.contains(u.index)) [u]]..sort((a, b) => a.first.viewRect.top.compareTo(b.first.viewRect.top));
   final boxes = [for (final u in units) u.viewRect];
