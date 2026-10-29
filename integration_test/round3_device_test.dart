@@ -98,7 +98,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         databaseProvider.overrideWithValue(db),
-        initialSettingsProvider.overrideWithValue(AppSettings(onboardingDone: true, themeMode: _dark ? ThemeMode.dark : ThemeMode.light)),
+        initialSettingsProvider.overrideWithValue(AppSettings(onboardingDone: true, localeCode: 'en', themeMode: _dark ? ThemeMode.dark : ThemeMode.light)),
         isPremiumProvider.overrideWithValue(false),
       ],
     );

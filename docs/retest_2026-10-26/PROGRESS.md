@@ -80,3 +80,39 @@ Helper: `SER=AB3S6R5527011586 PKG=com.pdfnova.android python docs/qa_device/tool
 | Summary → MP3 | PASS 497 KB MPEG audio in Documents/PDF NOVA/Audio |
 | Citation highlight | On-device passage chips open the page without highlight (by design: only cloud answers carry a quote); cloud Ask PDF is Pro → not tested |
 | Magic eraser, Add to contacts, steps 3–6 | NOT RUN: another session's adb taps hit the phone (opened a real business card photo; discarded, nothing saved) |
+
+### 2026-10-29 late morning — remaining work (owner: "go all remaining work", "for test use honor")
+Honor only (`AB3S6R5527011586`). Before driving it: 45 s with no foreign `InputManager: inject` lines (the earlier
+foreign taps came from another process; qa.py keeps its focus guard).
+| Check (build 5 from Play unless noted) | Result |
+|---|---|
+| Leftover scanner page from the foreign taps (real business card) | removed from the scan session ("Supprimer cette page"); nothing was ever saved |
+| Magic eraser (sample card, "www.example.com" painted) | PASS: line removed, filled with the card's white |
+| Business card → OCR export → contact fields | PASS: name, title, company, phone, e-mail read |
+| "Ajouter aux contacts" | PASS up to the system: the Honor first asks for the default contacts storage (system setting, cancelled, not chosen); the filled form itself not seen |
+| Licences page | PASS PDFium, Google ML Kit, Facebook Android SDK listed |
+| Sign-in providers in release | PASS Google, Microsoft, e-mail; no Facebook |
+| PDF links (hand-made PDF) | PASS https asks "Ouvrir le lien externe ?"; `file:` and `intent:` do nothing |
+| Cold-start "Open with" PDF | PASS 603 ms |
+| "p. n" labels (fr, Organize pages) | PASS "p. 1", "p. 2" |
+| "Open with" a 520 MB PDF | **BUG, fixed**: refused silently (no message); now "!tooLarge" / "!failed" reach Flutter → errFileTooLarge / errFileNotFound |
+| Settings | "Traitement cloud" ON by default = not offline (each cloud feature still asks first); usage stats ON by default (documented); About = Build 5 |
+| App lock, vault code copy, support e-mail error block | NOT RUN: need the owner's device credential / an account / would leave a Gmail draft |
+| Host suite on this branch | 1183 passed / 65 skipped / 1 timing flake (edge_detect budget 118 ms > 100 under load; passes alone) |
+
+### 2026-10-29 midday — build 6 + device suites (Honor, QA flavor `com.pdfnova.app.qa`, `--no-uninstall`)
+Build 1.0.0 (6) uploaded to internal + alpha (versionCode 6). Runner: scratchpad script = `flutter test
+integration_test/<suite>.dart -d AB3S6R5527011586 --flavor qa --no-uninstall` after `pm grant` CAMERA +
+POST_NOTIFICATIONS. Never `--flavor prod` on a phone with the Play build: a debug-signed install would replace it.
+The PC had ~1 GB free RAM (several Gradle daemons): the first build took 33 min, later ones 3–10 min.
+| Suite | Result | Cause / action |
+|---|---|---|
+| ui_screens_test | PASS 1/1 | |
+| round2_device_test (Vault upload test skipped: live server) | 0/3 | translation test hit its 15-min timeout downloading 6 ML Kit models on this network (en/fr/ar/es translated fine); the other two then failed on "Reentrant runAsync" (cascade). Rerun with models cached |
+| round3_device_test | FAIL 0/1 | test looked for English "Explore Tools" on a French phone → test now forces `localeCode: 'en'` like rounds 8/9 |
+| round9_device_test | PASS 5/5 | |
+| scanner_device_test | FAIL 0/1 | English "Capture page" on a French phone → `localeCode: 'en'` added; the live camera saw no document (needs a page in front of it) |
+| ocr_edit_device_test | 1/3 | stale assertion: since round 18 (59a6807) an edited OCR line is written one object per word; test now checks the words read the new text where the line was |
+| round8_device_test (plain, no runner) | 5/18 | needs `docs/round8/qa/run_r8_coverage.sh` (fixtures in files/qa_in, sample ads closed, open-with intents, notification tap); its flutter line is hard-wired to `-d emulator-5554` |
+Phone left USB at ~12:05 (both phones gone from `adb devices`) while Play was updating it to build 6: build-6 checks
+not done.

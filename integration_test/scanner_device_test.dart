@@ -123,7 +123,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         databaseProvider.overrideWithValue(PdfNovaDatabase(NativeDatabase.memory())),
-        initialSettingsProvider.overrideWithValue(const AppSettings(onboardingDone: true, themeMode: dark ? ThemeMode.dark : ThemeMode.light)),
+        initialSettingsProvider.overrideWithValue(const AppSettings(onboardingDone: true, localeCode: 'en', themeMode: dark ? ThemeMode.dark : ThemeMode.light)),
         isPremiumProvider.overrideWithValue(false),
       ],
     );
