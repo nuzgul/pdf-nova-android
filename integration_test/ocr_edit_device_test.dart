@@ -118,7 +118,7 @@ void main() {
     final line = saved.$2.map((o) => o.viewRect).reduce((a, b) => a.expandToInclude(b));
     expect(canon(saved.$2.map((o) => o.text).join()), canon(newText));
     expect((line.center - target.viewRect.center).distance, lessThan(target.viewRect.height), reason: 'written where the line was');
-    expect(saved.$3, hasLength(1), reason: 'the scan image stays underneath');
+    expect(saved.$3, hasLength(2), reason: 'the scan stays underneath, the edited region patch over it (round 17, ScanPatch.composed)');
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 2));
   }

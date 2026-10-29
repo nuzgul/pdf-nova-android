@@ -116,3 +116,22 @@ The PC had ~1 GB free RAM (several Gradle daemons): the first build took 33 min,
 | round8_device_test (plain, no runner) | 5/18 | needs `docs/round8/qa/run_r8_coverage.sh` (fixtures in files/qa_in, sample ads closed, open-with intents, notification tap); its flutter line is hard-wired to `-d emulator-5554` |
 Phone left USB at ~12:05 (both phones gone from `adb devices`) while Play was updating it to build 6: build-6 checks
 not done.
+
+### 2026-10-29 afternoon — build 6 installed from Play on the Honor (owner: "Honor plugged in")
+| Check | Result |
+|---|---|
+| Play update | versionCode 6, installer com.android.vending |
+| Premium → buy Yearly → Play sheet | sheet shows the trial (license tester cadence "3 minutes d'essai gratuit", "Carte test, toujours approuvée") |
+| Close the Play sheet (X) | **FIXED**: "Achat annulé.", buy button usable again |
+| "Open with" a 520 MB PDF | **FIXED**: "Ce fichier est trop volumineux pour être traité sur cet appareil." (test file deleted) |
+| Translate "Preserve exact layout" EN→FR, table | **FIXED**: "Année fiscale 2025" readable, "Q2" intact; **new bug** (fixed in daccec8, needs build 7): the "North / South / East" column became one "Nord-Sud-Est" on the first row |
+| Play review sheet after the 3rd save (Free, Organize pages) | **FIXED**: Play's in-app review sheet over "Terminé !"; dismissed ("Pas maintenant") |
+| Crashes (`logcat -b crash`) | none |
+Device suites, second pass (QA flavor, after the test fixes):
+| Suite | Result | Notes |
+|---|---|---|
+| round2_device_test (no Vault upload) | **PASS 3/3** | translation in the 6 languages (models cached), Read Aloud → MP3, AES .p12 signature |
+| ocr_edit_device_test | English **PASS**; Arabic: see note | stale assertions fixed (one object per word since round 18; 2 images: scan + the edited region's patch since round 17, `ScanPatch.composed`). **Lead to investigate:** the edited Arabic line reads back "فاترة رق 7777" instead of "فاتورة رقم 7777" (و and م missing from the written search layer, Noto Naskh Arabic substitute) → search / copy of an edited Arabic OCR line may miss words. Second run cut off: the Honor left USB at ~13:45 |
+| round3_device_test | FAIL (stale test) | its editor part taps "Next page", but the editor has no page arrows any more (`EditorPageBar` is only used by Study) |
+| scanner_device_test | FAIL (setup) | gets past capture now; crop check 0.081 > 0.06 because no paper was in front of the camera |
+| round8 coverage runner | NOT RUN | Honor copy of `run_r8_coverage.sh` ready (scratchpad: `cd` to this worktree, `-d AB3S6R5527011586`, `/sdcard/r8_ui.xml` removed after); phone left |
