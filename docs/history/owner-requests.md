@@ -14524,3 +14524,6 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   gh is connected on chrome" → CI green, license-tester Pro purchase, Compress, 63-tool sweep, device suites (large PDF,
   conversion, OCR edit pass), citation prompt fix (Worker deploy blocked here: owner). "add document button not visible
   on the Honor … fix it" → fixed (button and tab ends follow the dock height), not in a build yet.
+- 2026-10-29: "Build 8 now" → 1.0.0 (8) on internal + alpha (Files button over the dock, Arabic OCR search text).
+  "dont forget … finish whats not done" / "run the cmd urself" → Worker deployed (e042134c, citation quotes); OCR
+  search-layer space fix (b3d19b3); round 3 / round 8 device checks updated; phone checks wait for the Honor.
