@@ -14514,3 +14514,6 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - 2026-10-29: "Phone plugged in" (to test build 5 from Play) → Honor tested from Play internal: trial card, usage counts,
   Round 20 Open-with / layout Translate / MP3 pass; 3 bugs fixed on the branch (purchase cancel, review prompt, layout
   Translate); stopped early: another session was driving the same phone (HANDOFF "Build 5 phone test 2026-10-29").
+- 2026-10-29: "REMAINING WORK / and for test use honor", "go all remaining work" → build 6 (4 fixes) uploaded to internal +
+  alpha; phone checks (magic eraser, card fields, licences, links, labels) pass; a 4th bug fixed (silent > 512 MB "Open
+  with"); device suites run on the Honor (stale tests fixed); phone left USB mid build-6 update (HANDOFF proceed item).

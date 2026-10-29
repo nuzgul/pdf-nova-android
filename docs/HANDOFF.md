@@ -95,6 +95,16 @@ device steps waiting for the phone:
    p1 @150 dpi 37 ms, merge 2×150 p 554 ms, peak RSS 313 MB. Still to measure: a cheap 2–4 GB phone (none available).
 Tests: analytics, billing, premium widget tests 21/21; Worker 70/70.
 
+**1.0.0 (6) UPLOADED 2026-10-29 (owner: "go all remaining work"): internal + alpha (closed) = versionCode 6**
+(console_snapshot.py; production empty). Contents vs build 5: the 4 phone fixes below (purchase-sheet cancel, review
+prompt for Free users, layout Translate table headers, "Open with" a file > 512 MB now says why). AAB
+`dist/PDF-NOVA-1.0.0-6-prod.aab` (main checkout), symbols `dist/symbols/6/`, notes `docs/play/release_notes/1.0.0-6.json`;
+same upload certificate (CN=PDF NOVA, SHA-256 FD:92:B6:…:1D:16:04). Host suite before the build: 1183 passed / 65
+skipped / 1 timing flake (passes alone). Alpha commit needed 3 tries (transient SSL EOF from the Google API).
+Remaining-work round 2026-10-29 (Honor): magic eraser, business card → contact fields, Licences, no Facebook sign-in,
+PDF links (http asks, file:/intent: inert), cold-start Open with, "p. n" labels: PASS (table in
+`docs/retest_2026-10-26/PROGRESS.md`). Device suite `ui_screens_test` (QA flavor) PASS.
+
 **Build 5 phone test 2026-10-29 (Honor BRP-NX1, installed from Play internal, Free account; log
 `docs/retest_2026-10-26/PROGRESS.md` "2026-10-29"):** PASS: Play install (versionCode 5), cold start 1.05 s, Yearly
 card "Essai gratuit de 7 jours / puis 19,99 $US / an", usage counts (`POST /v1/events` → 204 when the app goes to the
@@ -152,12 +162,18 @@ workflow added (first run not yet checked in GitHub Actions). Audit report `docs
 licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
-000000000. **2026-10-29 next:** (1) merge this branch's 3 phone fixes (purchase-cancel, review prompt, layout Translate)
-   to master, then build 6 when the owner asks; (2) on a phone no other session is using: magic eraser + Add to contacts
-   (scanner → "Carte de visite" → import a SAMPLE card image, never a gallery photo of a real person), Settings ad panel
-   (Free), Play review prompt after the 3rd save (needs build 6), retest steps 3–6 (`docs/retest_2026-10-26/PLAN.md`),
-   incl. Compress "Recommended" on a long text PDF; (3) owner OK → one license-tester purchase to test Pro (cloud Ask PDF
-   citation highlight, trial purchase flow). Test files pushed to the Honor: `Download/pdfnova_b5/`.
+000000000. **2026-10-29 next (build 6 is on Play; the Honor left USB mid-update):** (1) Honor on USB (owner: "for test
+   use honor"; one session per phone), build 6 installed from Play (versionCode 6): Premium → buy → close the Play sheet
+   → button usable again; Free: Play review sheet after the 3rd saved document; "Open with" a > 512 MB file → "too
+   large" message (`dd` a 520 MB file into `Download/pdfnova_b5/`, delete it after); Translate "Preserve exact layout" on
+   `docx_table_image.pdf` → "Fiscal year 2025" header readable, "Q2" intact. (2) Re-run device suites, QA flavor only
+   (never `--flavor prod` on the Play phone): round2 (models now cached), round3, scanner (a page in front of the camera),
+   ocr_edit, and round8 through `docs/round8/qa/run_r8_coverage.sh` with `FLAVOR=qa` and its `-d emulator-5554` changed to
+   the Honor. Not yet run: large_pdf_test (profile), convert_acceptance, account_device_test (Firebase Auth emulator),
+   step 5 tool sweep, Settings ad panel (needs a Free sample-ads QA build), Compress "Recommended" on a long text PDF.
+   (3) Owner: OK for one license-tester purchase (Pro: cloud Ask PDF citation highlight, trial flow); `gh auth login`
+   for the CI check; on the Honor, choose a default contacts storage once to see the "Add to contacts" form.
+   Test files on the Honor: `Download/pdfnova_b5/`.
 00000000. **Full retest + bug hunt (owner 2026-10-26) — IN PROGRESS (steps 1–2 done 2026-10-28).** Follow
    `docs/retest_2026-10-26/PLAN.md` steps 3–6. Both phones were
    on USB (Xiaomi AB3S6R5527011586, S24 FE R5CX92TT0VB). Test as Pro first (owner: "make it pro to test pro options"), then one Free pass.
