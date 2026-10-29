@@ -135,3 +135,14 @@ Device suites, second pass (QA flavor, after the test fixes):
 | round3_device_test | FAIL (stale test) | its editor part taps "Next page", but the editor has no page arrows any more (`EditorPageBar` is only used by Study) |
 | scanner_device_test | FAIL (setup) | gets past capture now; crop check 0.081 > 0.06 because no paper was in front of the camera |
 | round8 coverage runner | NOT RUN | Honor copy of `run_r8_coverage.sh` ready (scratchpad: `cd` to this worktree, `-d AB3S6R5527011586`, `/sdcard/r8_ui.xml` removed after); phone left |
+
+### 2026-10-29 late afternoon — "do everything in Not done" (owner: full permission; gh via Chrome)
+| Item | Result |
+|---|---|
+| CI (GitHub Actions, via Chrome) | **PASS** all 18 `ci` runs green, #1 f9a483e … #18 f7db9fc |
+| Build 1.0.0 (7) | full host suite 1183 passed / 65 skipped / 2 flakes (edge_detect timing, font_picker weight tap; both pass alone); AAB built (602 s), same upload cert, `dist/PDF-NOVA-1.0.0-7-prod.aab`, symbols `dist/symbols/7/`; **internal + alpha = versionCode 7** |
+| License-tester purchase (owner OK) | Pro Yearly bought with "Carte test, toujours approuvée" (trial: license-tester cadence) → "Bienvenue dans PDF NOVA Pro", Premium button gone |
+| Cloud Ask PDF (Pro) | answer in 988 ms with "Références directes : p. 2"; tapping it opens page 2 **without** a highlight: the answer carried no quote (prompt said "when useful"; non-verbatim quotes are dropped by `refFor`), so no quoted-source card. **Fix 4a6a562**: ask / ask_across prompts require a word-for-word quote in the chunk's language; `backend/prompts.json` regenerated, Worker tests 70/70. **Worker deploy blocked by this session's permission check (production deploy): owner runs it** |
+| Compress "Recommended", 101-page text PDF (Pro) | **PASS** "Ce PDF est déjà bien optimisé…" in 8 s (was ~80 s on build 4) |
+| Tool sweep (step 5), Play build 6 Pro, all 63 tools from Tools → Tous on a sample PDF, nothing applied | 55 open cleanly; 8 hand off to Android as expected (2 image pickers, 6 camera-permission prompts); **0 crashes, 0 error screens** |
+| Contacts default storage | not set: a system setting (owner) |

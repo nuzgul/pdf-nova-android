@@ -162,7 +162,7 @@ void main() {
     final pdf = pw.Document()..addPage(pw.Page(build: (_) => pw.Text('Local tool, no account')));
     final doc = (await t.runAsync(() async => repo.saveBytes(await pdf.save(), 'Local.pdf', sourceType: SourceType.imported)))!;
     final container = ProviderContainer(
-      overrides: [databaseProvider.overrideWithValue(db), initialSettingsProvider.overrideWithValue(const AppSettings(onboardingDone: true)), isPremiumProvider.overrideWithValue(false)],
+      overrides: [databaseProvider.overrideWithValue(db), initialSettingsProvider.overrideWithValue(const AppSettings(onboardingDone: true, localeCode: 'en')), isPremiumProvider.overrideWithValue(false)],
     );
     await t.pumpWidget(UncontrolledProviderScope(container: container, child: const PdfNovaApp()));
     await settle(t, 2500);
@@ -187,6 +187,8 @@ void main() {
     await t.tap(find.byKey(const Key('account-create')));
     await settle(t, 1200);
     expect(find.byType(AccountAuthScreen), findsOneWidget);
+    await t.tap(find.byKey(const Key('account-continue-email'))); // the e-mail form opens behind its button
+    await settle(t, 800);
     await t.enterText(find.byKey(const Key('account-name')), 'Ada Lovelace');
     await t.enterText(find.byKey(const Key('account-email')), email);
     await t.enterText(find.byKey(const Key('account-password')), password);
@@ -224,6 +226,8 @@ void main() {
     // 4. Sign in: wrong password first, then the right one.
     router.push('/account/sign-in');
     await settle(t, 1200);
+    await t.tap(find.byKey(const Key('account-continue-email'))); // the e-mail form opens behind its button
+    await settle(t, 800);
     await t.enterText(find.byKey(const Key('account-email')), email);
     await t.enterText(find.byKey(const Key('account-password')), 'wrong-password');
     await t.tap(find.byKey(const Key('account-submit')));
@@ -420,7 +424,7 @@ void main() {
     expect(FirebaseSetup.usesEmulator, isTrue);
     final db = PdfNovaDatabase(NativeDatabase.memory());
     final container = ProviderContainer(
-      overrides: [databaseProvider.overrideWithValue(db), initialSettingsProvider.overrideWithValue(const AppSettings(onboardingDone: true)), isPremiumProvider.overrideWithValue(false)],
+      overrides: [databaseProvider.overrideWithValue(db), initialSettingsProvider.overrideWithValue(const AppSettings(onboardingDone: true, localeCode: 'en')), isPremiumProvider.overrideWithValue(false)],
     );
     await t.pumpWidget(UncontrolledProviderScope(container: container, child: const PdfNovaApp()));
     AuthState state() => container.read(authServiceProvider);
