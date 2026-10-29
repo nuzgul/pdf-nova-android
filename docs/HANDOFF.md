@@ -511,7 +511,10 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    approuvé / Vous devez résoudre certains problèmes" screen is the OLD mobilenweb.innova AdMob (`?authuser=1`), asking
    to close the duplicate; don't resubmit it. The real hanoonlabs account (`?authuser=2`) shows no problem: "en cours de
    validation", payment profile complete, units set up; only open step is linking PDF NOVA to its Play listing (needs
-   the app public). Play Console (Hanoon LABS,
+   the app public). Owner asked to close the old account (2026-10-29): NOT possible from the UI — the rejected
+   mobilenweb AdSense pub-3889070640803851 (€0) opens only Accueil/Rapports/Paiements; "Informations sur le compte"
+   (where "Fermer le compte" lives) redirects to home, and its AdMob shows only the duplicate screen (no Paramètres).
+   kamar.benarbia's AdSense pub-8634838226515874 (€0) shows the same limited menu. Play Console (Hanoon LABS,
    personal, id 7787377970175235963): identity documents uploaded 2026-10-22, **identity verification APPROVED
    2026-10-23** (owner), contact phone verified. **App created 2026-10-23 with package `com.pdfnova.android`**
    (`com.pdfnova.app` was taken on Play; prod flavor id changed, QA keeps `com.pdfnova.app.qa`; Firebase app + SHA
