@@ -134,7 +134,7 @@ class SettingsScreen extends ConsumerWidget {
       body: PdfNovaBackdrop(
         style: DecorStyle.settings,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(PSpace.margin, 12, PSpace.margin, 140),
+          padding: EdgeInsets.fromLTRB(PSpace.margin, 12, PSpace.margin, MediaQuery.paddingOf(context).bottom + 48), // ends above the dock
           children: [
             // Order (owner, round 9 #27): Account & Plan, Appearance, Documents & Viewer, Scan & OCR, Storage, Cloud Drives & Sync,
             // Processing / AI, Security & Privacy, Notifications / Quick Actions, Support, About. Rows only moved.

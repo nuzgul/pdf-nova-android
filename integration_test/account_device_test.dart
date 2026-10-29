@@ -195,6 +195,7 @@ void main() {
     await shot(t, '2_create_form');
     await t.tap(find.byKey(const Key('account-submit')));
     await until(t, () => state() is AuthSignedIn && find.byType(AccountAuthScreen).evaluate().isEmpty);
+    if (state() case AuthError(:final kind)) log('CREATE failed: $kind');
     expect(state(), isA<AuthSignedIn>());
     final created = (state() as AuthSignedIn).user;
     log('CREATED uid=${created.uid} email=${created.email} name=${created.displayName} providers=${created.providers}');

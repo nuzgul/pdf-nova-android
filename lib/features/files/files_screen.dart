@@ -235,7 +235,6 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
     final folderCounts = ref.watch(_folderCountsProvider).value ?? const {};
     final all = ref.watch(_allDocsProvider).value ?? const <Document>[];
     final free = ref.watch(_freeSpaceProvider).value?.free;
-    final width = MediaQuery.sizeOf(context).width;
 
     final List<(DocFilter, String, IconData?)> filters = [
       (DocFilter.all, l.filterAll, null),
@@ -248,8 +247,9 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
     return Scaffold(
       appBar: MainTopBar(section: l.navFiles),
       floatingActionButton: Padding(
-        // Lifted over the glass dock only while the page runs under it (not while an ad slot sits above the dock).
-        padding: EdgeInsets.only(bottom: width >= 840 || MediaQuery.paddingOf(context).bottom == 0 ? 0 : 76),
+        // Over the glass dock while the page runs under it: the page's bottom padding is the dock's real height (68 dp
+        // plus the phone's navigation area, ~48 dp with 3 buttons), 0 while an ad slot sits above the dock.
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         child: FloatingActionButton.extended(
           onPressed: _addDocument,
           backgroundColor: c.brandStrong,
@@ -472,7 +472,7 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
                     : null;
                 if (q.grid) {
                   return SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, 160),
+                    padding: EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, MediaQuery.paddingOf(context).bottom + 88),
                     sliver: SliverMainAxisGroup(
                       slivers: [
                         SliverGrid.builder(
@@ -494,7 +494,7 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
                   );
                 }
                 return SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, 160),
+                  padding: EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, MediaQuery.paddingOf(context).bottom + 88),
                   sliver: SliverMainAxisGroup(
                     slivers: [
                       SliverList.separated(

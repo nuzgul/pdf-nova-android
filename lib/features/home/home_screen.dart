@@ -192,9 +192,9 @@ class HomeScreen extends ConsumerWidget {
                   ]),
                 ),
               ),
-              const SliverPadding(
-                padding: EdgeInsets.fromLTRB(PSpace.margin, PSpace.xl, PSpace.margin, 120),
-                sliver: SliverToBoxAdapter(child: _StorageCard()),
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(PSpace.margin, PSpace.xl, PSpace.margin, MediaQuery.paddingOf(context).bottom + 28),
+                sliver: const SliverToBoxAdapter(child: _StorageCard()),
               ),
             ],
           ),
