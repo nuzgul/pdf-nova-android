@@ -70,7 +70,7 @@ Future<List<({String text, Rect box})>> sourceBoxes(Uint8List pdf, {List<SourceL
         // PDFium hands Arabic back in its own order and forms: take the characters of the Arabic line's row.
         for (var i = 0; i < t.charRects.length; i++) {
           final ch = t.fullText[i];
-          if (isArabicText(ch)) rects.add(t.charRects[i].toRect(page: p));
+          if (isArabicText(ch) || RegExp('[0-9]').hasMatch(ch)) rects.add(t.charRects[i].toRect(page: p)); // its numbers too
         }
       } else {
         final at = t.fullText.indexOf(l.text, from);

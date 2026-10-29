@@ -196,6 +196,20 @@ void main() {
     expect(inkIn(at, page.lines[2].box).length, greaterThan(40), reason: 'untouched recognised lines are left as scanned');
   });
 
+  test('an edited Arabic line reads back whole from its search layer (phone, 2026-10-29: و and م were lost)', () async {
+    const lines = <SourceLine>[(text: 'فاتورة رقم 4821', size: 18, bold: false, serif: false, argb: 0xFF111111, arabic: true)];
+    final pdf = await sourcePdf(lines: lines);
+    final path = await scan('invoice_ar', from: pdf);
+    final l = (await recognise(path, FakeOcrEngine(await sourceBoxes(pdf, lines: lines)), EditableOcrCache()))[0]!.lines.single;
+    final out = '${tmp.path}/invoice_ar_out.pdf';
+    const typed = 'فاتورة رقم 7777';
+    File(out).writeAsBytesSync(
+      await applyEdits(path, [TextObjectEdit(page: 0, index: -(l.order + 1), original: l.box, originalText: l.text, style: const SourceTextStyle(), ocr: l, text: typed)]),
+    );
+    final objs = await readTextObjects(out, 0);
+    expect(objs.map((o) => o.text.trim()).toSet(), typed.split(' ').toSet(), reason: 'one invisible object per word, every letter extracted');
+  });
+
   test('moving and deleting a recognised line; nothing changed writes nothing', () async {
     final path = await scan('move');
     final page = (await recognise(path, FakeOcrEngine(boxes), EditableOcrCache()))[0]!;
