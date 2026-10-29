@@ -132,7 +132,7 @@ void main() {
     expect(find.text('1 / 2'), findsOneWidget);
     expect(find.text(hint), findsOneWidget, reason: 'Edit teaches pinch the first time');
     await shot(t, 'editor');
-    await t.tap(find.byTooltip('Next page'));
+    await t.tap(find.byKey(const ValueKey('page-nav-next'))); // the shared page canvas's side arrow (DocumentCanvas)
     await settle(t, 1000);
     expect(find.text('2 / 2'), findsOneWidget);
     final editorPage = t.getRect(find.byType(PageEditCanvas));

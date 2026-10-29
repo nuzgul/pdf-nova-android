@@ -117,16 +117,16 @@ void main() {
       final path = '${dir.path}/blank.pdf';
       await File(path).writeAsBytes(await doc.save());
       // Pixel boxes at 300 DPI that touch or overlap, like ML Kit's for the emulator's Italian page ("dellariunione").
-      OcrLine ltr(String text, double top, {double gap = -2}) {
+      OcrLine ltr(String text, double top, {double gap = -2, double x0 = 300}) {
         final parts = text.split(' ');
-        var x = 300.0;
+        var x = x0;
         final words = <OcrWord>[];
         for (final w in parts) {
           final width = w.length * 24.0;
           words.add(OcrWord(w, Rect.fromLTWH(x, top, width, 50)));
           x += width + gap; // -2: the next box starts inside this one; > 0: a gap between the words
         }
-        return OcrLine(text, Rect.fromLTRB(300, top, x, top + 50), words);
+        return OcrLine(text, Rect.fromLTRB(x0, top, x, top + 50), words);
       }
 
       OcrLine rtl(String text, double top) {
@@ -144,7 +144,10 @@ void main() {
       const it = 'Verbale della riunione di condominio';
       const fr = 'Le budget a été approuvé à l’unanimité';
       const ar = 'يرجى الاتصال بقسم المحاسبة';
-      final ocr = OcrPage([ltr(it, 300), ltr(fr, 450, gap: 14), rtl(ar, 600)], engine: 'test', language: 'it');
+      // One printed line that OCR cut in two pieces whose ends touch ("withinthirty", build 6 on a phone).
+      final cut = ltr('payment is due within', 750);
+      final rest = ltr('thirty days of delivery', 750, x0: cut.box.right - 2);
+      final ocr = OcrPage([ltr(it, 300), ltr(fr, 450, gap: 14), rtl(ar, 600), cut, rest], engine: 'test', language: 'it');
       final po = PageOcr(0, ocr, 72 / 300);
       final out = await applyTextLayer(path, [po]);
       await verifySearchable(out, [po]);
@@ -153,6 +156,7 @@ void main() {
       final t = (await page.loadText())!;
       expect(t.fullText, contains(it), reason: 'copy keeps the spaces: ${t.fullText}');
       expect(t.fullText, contains(fr));
+      expect(t.fullText, contains('within thirty'), reason: 'a line cut in two keeps the space at the cut: ${t.fullText}');
       for (final w in ar.split(' ')) {
         expect(t.fullText.replaceAll('ی', 'ي'), contains(w));
       }
