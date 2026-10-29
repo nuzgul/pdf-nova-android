@@ -507,7 +507,11 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    open for Claude (3 tries); owner decided to keep it (harmless). The same address now shows in Play Console (shared
    payment profile). Open owner check (parked 2026-10-22): payee name "SABER BENARBIA" must match the ID letter for
    letter (old account / Play contact use "Sabeur"). If AdMob refuses again: fix, then resubmit the SAME hanoonlabs
-   account — never open another publisher account. Play Console (Hanoon LABS,
+   account — never open another publisher account. Checked 2026-10-29: the owner's repeated "Votre compte n'a pas été
+   approuvé / Vous devez résoudre certains problèmes" screen is the OLD mobilenweb.innova AdMob (`?authuser=1`), asking
+   to close the duplicate; don't resubmit it. The real hanoonlabs account (`?authuser=2`) shows no problem: "en cours de
+   validation", payment profile complete, units set up; only open step is linking PDF NOVA to its Play listing (needs
+   the app public). Play Console (Hanoon LABS,
    personal, id 7787377970175235963): identity documents uploaded 2026-10-22, **identity verification APPROVED
    2026-10-23** (owner), contact phone verified. **App created 2026-10-23 with package `com.pdfnova.android`**
    (`com.pdfnova.app` was taken on Play; prod flavor id changed, QA keeps `com.pdfnova.app.qa`; Firebase app + SHA
