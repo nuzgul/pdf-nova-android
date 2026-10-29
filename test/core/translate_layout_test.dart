@@ -46,6 +46,11 @@ void main() {
               ),
             ),
             pw.Positioned(left: 64, top: 614, child: pw.Text('Quarter', style: const pw.TextStyle(fontSize: 11))),
+            // A table column (build 6 on a phone: "North / South / East" became one "Nord-Sud-Est" on the first row).
+            for (final (i, (name, n)) in const [('North', '1,200'), ('South', '980'), ('East', '1,430')].indexed) ...[
+              pw.Positioned(left: 60, top: 660 + 16.0 * i, child: pw.Text(name, style: const pw.TextStyle(fontSize: 11))),
+              pw.Positioned(left: 200, top: 660 + 16.0 * i, child: pw.Text(n, style: const pw.TextStyle(fontSize: 11))),
+            ],
             // A line with a bold word inside: one sentence, translated as one.
             pw.Positioned(
               left: 60,
@@ -75,7 +80,7 @@ void main() {
   test('blocks: the title alone, the paragraph as one text, numbers left as they are', () async {
     final read = await readLayoutBlocks(src, [0]);
     expect(read.textless, 0);
-    expect(read.blocks.map((b) => b.text), ['Annual report', _para, 'Please sign before the end of the month.', 'Fiscal year', 'Quarter']);
+    expect(read.blocks.map((b) => b.text), ['Annual report', _para, 'Please sign before the end of the month.', 'Fiscal year', 'Quarter', 'North', 'South', 'East']);
     expect(read.blocks[2].look.bold, isNull, reason: 'the line is mostly regular: written regular');
     final para = read.blocks[1];
     expect(para.wrap, isTrue);

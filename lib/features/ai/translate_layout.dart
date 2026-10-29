@@ -18,8 +18,8 @@ import '../pdf_editor/edit_items.dart';
 /// line takes the free room on its line. Pictures, drawings, links and form fields stay. Scanned pages (no text
 /// objects) and text that can't be written in any face stay as they were.
 // ponytail: justified paragraphs come back left-aligned (PDFium drops word spacing on save); text inside form XObjects
-// and annotations is not translated; a table column's cells in one look join into one paragraph (rows aren't detected;
-// the writer usually can't fit it and keeps the original). Add when a real file needs it.
+// and annotations is not translated; table cells of more than 3 words stacked in a column can still join (rows are
+// found only from short cells with text beside them, not from the table's rules). Add when a real file needs it.
 
 /// One block written as a whole: a paragraph, or a single line.
 typedef LayoutBlock = ({
@@ -120,11 +120,20 @@ List<LayoutBlock> layoutBlocks(int page, List<TextObj> objs, double viewW, doubl
     return '${st.color}|${st.bold}';
   }
 
+  // A short line with other text on its row (at most 3 words) is a table cell: cells stacked in a column are rows, not
+  // a wrapped paragraph ("North / South / East" must not become one "Nord-Sud-Est" on the first row).
+  final all = [for (final u in units) u.viewRect];
+  bool cell(TextUnit u) {
+    final r = u.viewRect;
+    return u.text.trim().split(RegExp(r'\s+')).length <= 3 &&
+        all.any((o) => (o.center.dy - r.center.dy).abs() < r.height / 2 && (o.left >= r.right || o.right <= r.left));
+  }
+
   final paras = <List<TextUnit>>[];
   for (final p in paragraphsOf(units)) {
     var start = 0;
     for (var i = 1; i <= p.length; i++) {
-      if (i == p.length || lookOf(p[i - 1]) != lookOf(p[i])) {
+      if (i == p.length || lookOf(p[i - 1]) != lookOf(p[i]) || (cell(p[i - 1]) && cell(p[i]))) {
         paras.add(p.sublist(start, i));
         start = i;
       }
