@@ -104,6 +104,13 @@ skipped / 1 timing flake (passes alone). Alpha commit needed 3 tries (transient 
 Remaining-work round 2026-10-29 (Honor): magic eraser, business card → contact fields, Licences, no Facebook sign-in,
 PDF links (http asks, file:/intent: inert), cold-start Open with, "p. n" labels: PASS (table in
 `docs/retest_2026-10-26/PROGRESS.md`). Device suite `ui_screens_test` (QA flavor) PASS.
+**Build 6 checked from Play on the Honor (2026-10-29 afternoon): all 4 fixes PASS** (purchase sheet closed → "Achat
+annulé." and buy usable; Play review sheet after the 3rd save on Free; "too large" message for a 520 MB file; table
+header readable in layout Translate); the Play sheet shows the trial (license-tester cadence). **New bug, fixed on master
+(daccec8), not in build 6 → needs build 7:** layout Translate joined a table column ("North / South / East") into one
+"Nord-Sud-Est" on the first row. Device suites (QA flavor): round2 3/3, round9 5/5, ui_screens 1/1, OCR edit English PASS;
+round3 / scanner / OCR-edit assertions were stale (fixed or logged); **lead:** an edited Arabic OCR line's search layer
+reads back without و / م (search may miss it). round8 coverage runner not run (phone left USB at ~13:45).
 
 **Build 5 phone test 2026-10-29 (Honor BRP-NX1, installed from Play internal, Free account; log
 `docs/retest_2026-10-26/PROGRESS.md` "2026-10-29"):** PASS: Play install (versionCode 5), cold start 1.05 s, Yearly
@@ -162,18 +169,18 @@ workflow added (first run not yet checked in GitHub Actions). Audit report `docs
 licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
-000000000. **2026-10-29 next (build 6 is on Play; the Honor left USB mid-update):** (1) Honor on USB (owner: "for test
-   use honor"; one session per phone), build 6 installed from Play (versionCode 6): Premium → buy → close the Play sheet
-   → button usable again; Free: Play review sheet after the 3rd saved document; "Open with" a > 512 MB file → "too
-   large" message (`dd` a 520 MB file into `Download/pdfnova_b5/`, delete it after); Translate "Preserve exact layout" on
-   `docx_table_image.pdf` → "Fiscal year 2025" header readable, "Q2" intact. (2) Re-run device suites, QA flavor only
-   (never `--flavor prod` on the Play phone): round2 (models now cached), round3, scanner (a page in front of the camera),
-   ocr_edit, and round8 through `docs/round8/qa/run_r8_coverage.sh` with `FLAVOR=qa` and its `-d emulator-5554` changed to
-   the Honor. Not yet run: large_pdf_test (profile), convert_acceptance, account_device_test (Firebase Auth emulator),
-   step 5 tool sweep, Settings ad panel (needs a Free sample-ads QA build), Compress "Recommended" on a long text PDF.
-   (3) Owner: OK for one license-tester purchase (Pro: cloud Ask PDF citation highlight, trial flow); `gh auth login`
-   for the CI check; on the Honor, choose a default contacts storage once to see the "Add to contacts" form.
-   Test files on the Honor: `Download/pdfnova_b5/`.
+000000000. **2026-10-29 next (build 6 verified on the Honor; master has one more fix):** (1) build 7 when the owner
+   asks (table-column fix daccec8; ~35 min to build on this PC, then internal + alpha like build 6), then on the Honor:
+   layout Translate of `docx_table_image.pdf` keeps "Nord / Sud / Est" on their rows. (2) Arabic OCR edit lead: the
+   written search layer of an edited Arabic line reads back without و / م (`ocr_edit_device_test`, Arabic) — reproduce on
+   the host, find whether the face's ToUnicode or the shaping drops them, fix with a test. (3) Honor on USB (one session
+   per phone; QA flavor only, never `--flavor prod` on the Play phone): round8 coverage through the Honor copy of
+   `run_r8_coverage.sh` (`cd` this repo, `-d AB3S6R5527011586`), scanner with a sheet of paper under the camera, round3's
+   editor part rewritten (no page arrows in the editor any more). Not yet run: large_pdf_test (profile),
+   convert_acceptance, account_device_test (Firebase Auth emulator), step 5 tool sweep, Settings ad panel (Free
+   sample-ads QA build), Compress "Recommended" on a long text PDF. (4) Owner: OK for one license-tester purchase (Pro:
+   cloud Ask PDF citation highlight); `gh auth login` for the CI check; on the Honor, choose a default contacts storage
+   once to see the "Add to contacts" form. Test files on the Honor: `Download/pdfnova_b5/`.
 00000000. **Full retest + bug hunt (owner 2026-10-26) — IN PROGRESS (steps 1–2 done 2026-10-28).** Follow
    `docs/retest_2026-10-26/PLAN.md` steps 3–6. Both phones were
    on USB (Xiaomi AB3S6R5527011586, S24 FE R5CX92TT0VB). Test as Pro first (owner: "make it pro to test pro options"), then one Free pass.

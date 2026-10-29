@@ -14517,3 +14517,6 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - 2026-10-29: "REMAINING WORK / and for test use honor", "go all remaining work" → build 6 (4 fixes) uploaded to internal +
   alpha; phone checks (magic eraser, card fields, licences, links, labels) pass; a 4th bug fixed (silent > 512 MB "Open
   with"); device suites run on the Honor (stale tests fixed); phone left USB mid build-6 update (HANDOFF proceed item).
+- 2026-10-29: "Honor plugged in" → build 6 from Play: all 4 fixes pass; a 5th bug (layout Translate table column) fixed
+  for build 7; device suites re-run (round2 3/3, stale tests fixed); Arabic OCR-edit search-layer lead logged; phone
+  left USB again at ~13:45.
