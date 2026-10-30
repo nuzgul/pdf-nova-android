@@ -226,7 +226,7 @@ void main() {
     expect(find.text('LIVE TEXT VIEW', skipOffstage: false), findsOneWidget);
     expect(learned(), contains('liveText'));
     final readList = find.ancestor(of: find.byKey(const Key('read-view')), matching: find.byType(Scrollable)).first; // Read Aloud's list
-    await t.scrollUntilVisible(find.text('Change'), 200, scrollable: readList, maxScrolls: 30); // the list builds lazily
+    await t.scrollUntilVisible(find.text('Change').first, 200, scrollable: readList, maxScrolls: 30); // the list builds lazily; two "Change" buttons
     await t.ensureVisible(find.text('Change').first);
     await t.tap(find.text('Change').first);
     await settle(t, 1500);
