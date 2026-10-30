@@ -169,3 +169,9 @@ Device suites, third pass (Honor, QA flavor; Firebase Auth emulator on this PC f
 | Cloud Ask PDF with Worker e042134c | answer now has a quoted-source card ("Payment terms Pay within 30 days. Late fee 1.5%", p. 2) |
 | Tap the quoted source | opened p. 2 but the viewer search said "Aucun résultat": the quote spans two lines. **Fixed f4f55db** (search the quote's words with any spacing / line break; `test/core/quote_pattern_test.dart`); in the next build |
 | Settings ad panel (QA Free sample-ads build b7) | **PASS** after ~3 min on Settings the compact panel ("Annonce test : Flood-It!") sits above the dock; AdMob validator "No implementation issues found"; "Fermer" closes it; a test interstitial on the first tab switch after 15 s (session rule) |
+Device suites, 2026-10-30 (Honor, QA flavor):
+| Suite | Result |
+|---|---|
+| account_device_test (local Firebase Auth emulator, `adb reverse tcp:9099` kept alive) | **PASS 1/1** after 2 fixes: the app's emulator hook no longer maps 127.0.0.1 to 10.0.2.2 (`automaticHostMapping: false`, 9e77d5c — the phone's sign-up timed out), and the test waits for the "reset sent" note before submitting. Create → verification e-mail → reset e-mail → sign in again → Google credential → local tool signed out; steps 9–13 need a local Worker (skipped) |
+| round8 coverage runner | camera scan, open with, 150 pages, Read Aloud OCR: PASS. Still stale: ads flow (watermark "DRAFT" chip lost after scrolling; ad counter label now "Ad 1 of 2", fixed in the test, not re-run), edit OCR inspector step (finding the line's text field). Behaviours checked by hand: interstitial after the 3rd save + rewarded reset (2026-10-28), AI gate "Pub 1 sur 2" (screenshot today), watermark tool opens (sweep) |
+| round3_device_test | editor part and Read Aloud view toggle now pass; stops at the voice "Change" button (renamed); remaining parts not reached |

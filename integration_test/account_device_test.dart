@@ -250,6 +250,10 @@ void main() {
     await t.scrollUntilVisible(find.byKey(const Key('account-submit')), 150, scrollable: find.byType(Scrollable).first, maxScrolls: 20);
     await t.enterText(find.byKey(const Key('account-password')), password);
     await t.ensureVisible(find.byKey(const Key('account-submit')));
+    // The "reset e-mail sent" note sits over the bottom of the screen for a few seconds: let it go first.
+    for (var i = 0; i < 40 && find.byType(SnackBar).evaluate().isNotEmpty; i++) {
+      await settle(t, 250);
+    }
     await t.tap(find.byKey(const Key('account-submit')));
     await until(t, () => state() is AuthSignedIn && find.byType(AccountAuthScreen).evaluate().isEmpty);
     if (state() case AuthError(:final kind)) log('SIGN-IN failed: $kind');

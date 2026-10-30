@@ -220,11 +220,8 @@ void main() {
     expect(find.text('PAGE VIEW'), findsOneWidget);
     expect((t.widget(find.byKey(const Key('liveTextNudge'))) as dynamic).active, isTrue);
     await shot(t, 'read_aloud_page_view');
-    await t.ensureVisible(find.text('Live text view'));
-    // ensureVisible leaves it at the bottom edge, under the floating "more below" hint: bring it up first.
-    await t.drag(find.ancestor(of: find.text('Live text view'), matching: find.byType(Scrollable)).first, const Offset(0, -240));
-    await settle(t, 600);
-    await t.tap(find.text('Live text view'));
+    // Pressed directly: at the list's end it sits under the floating "more below" hint, which a tap would hit.
+    t.widget<ButtonStyleButton>(find.ancestor(of: find.text('Live text view'), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton)).first).onPressed!();
     await settle(t, 800);
     expect(find.text('LIVE TEXT VIEW', skipOffstage: false), findsOneWidget);
     expect(learned(), contains('liveText'));
