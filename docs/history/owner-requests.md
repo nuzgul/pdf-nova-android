@@ -14543,3 +14543,7 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - 2026-10-30: "retry" / "Yes, accept and finish" → App Check console done in Chrome: Play Integrity linked to Cloud
   project 736557463417 in Play Console, Android apps registered with Play Integrity in Firebase App Check (terms accepted
   on the owner's OK). Worker deploy still the owner's.
+- 2026-10-30: "do whatever u think is best" (after build 9 checked) → free AI unlock checked by hand on the Honor
+  (2 ads → cloud summary PASS); the gate sheet could close during an ad and lose an earned unlock → fixed (unlock
+  kept for the next AI action, no Back while an ad runs) + 2 host tests; Round 8 runner sends BACK only while the ad
+  is in front; Round 3 "Change" fix committed. "explain what u r doing and whats play integrity ?" → answered in chat.
