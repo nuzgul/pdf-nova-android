@@ -35,7 +35,8 @@ MONITOR: the outcome is appended to the request log line (`appcheck=ok|missing|i
    (expect 74 pass; the deploy lists `FIREBASE_PROJECT_NUMBER` and `APP_CHECK_ENFORCE`). Check: `curl.exe -s
    https://pdf-nova-api.paperly-api-worker.workers.dev/v1/convert/capabilities` still answers 200 (monitor). Merge this
    branch before any later Worker deploy from master, or that deploy drops the check (harmless while it only logs).
-5. Ship a build with this code; for 1–2 weeks read Cloudflare → Workers → pdf-nova-api → Logs, filter "appcheck=".
+5. Shipped in 1.0.0 (10) (internal + alpha, 2026-10-30). Once the Worker is deployed, for 1–2 weeks read Cloudflare →
+   Workers → pdf-nova-api → Logs, filter "appcheck=".
    Enforce (`APP_CHECK_ENFORCE` "true" + deploy) only once builds ≤ 9 (no token) are rare and invalid ≈ 0.
 6. Before a wide rollout: Play Integrity's default quota is 10,000 requests/day per app (App Check asks about once
    per TTL per active device) → Play Console → Protégé avec Play → API Play Integrity → request a higher tier.
@@ -131,6 +132,18 @@ device steps waiting for the phone:
    `flutter drive --profile --flavor qa`): **PASS 2026-10-27 on the Honor BRP-NX1 (Android 16, 11 GB)**: open 131 ms, render
    p1 @150 dpi 37 ms, merge 2×150 p 554 ms, peak RSS 313 MB. Still to measure: a cheap 2–4 GB phone (none available).
 Tests: analytics, billing, premium widget tests 21/21; Worker 70/70.
+
+**1.0.0 (10) UPLOADED 2026-10-30 (owner: "do all of that"): internal + alpha (closed) = versionCode 10** (production
+empty). Contents vs build 9: Firebase App Check / Play Integrity token on every Worker call (top of this file) + the
+free-AI ad gate keeps an earned unlock when the sheet closes during an ad (32b01c9). Built from afb6e10 (branch
+`claude/clever-moser-4c5256` = master fa8a42b + App Check + version bump); AAB `dist/PDF-NOVA-1.0.0-10-prod.aab` (80.8 MB),
+symbols `dist/symbols/10/`, notes `docs/play/release_notes/1.0.0-10.json`, same upload cert (SHA-1 56:50:E2…55:BF).
+Host suite before it (in the new worktree): 1103 passed / 62 skipped / 49 failed → 45 were git-ignored test data missing
+in the worktree (`test_assets/`, `test/fixtures/*.p12`; 159/163 pass once copied) + 4 known load-flakes
+(conversion_ui_stall ×2, my_designs, round2; each file passes alone); text_wrap_audit's teardown hung under full load
+(the run hit its 60-min limit), it passes in the re-run. Targeted after the merge: ai_ad_gate + rewards_flow + app_check
+32/32. **Worker NOT deployed** (this session's permission check refuses production deploys): the app sends the token,
+the live Worker e042134c ignores it until the owner runs step 4 above. Not yet checked on a phone.
 
 **1.0.0 (9) UPLOADED 2026-10-30 (owner: "Build 9 now"): internal + alpha (closed) = versionCode 9** (production
 empty). Contents vs build 8: AI citation quote found across lines (f4f55db) + OCR search-layer spaces (b3d19b3). AAB
@@ -243,7 +256,9 @@ workflow added (first run not yet checked in GitHub Actions). Audit report `docs
 licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
-000000000. **2026-10-30 next (build 9 on Play, checked on the Honor):** (1) Stale device tests to finish when the
+0000000000. **2026-10-30 next (build 10 on Play):** owner deploys the Worker (App Check step 4, PowerShell command);
+   then check build 10 from Play on the Honor (AI, conversion, vault still work; Worker logs show `appcheck=ok`).
+000000000. **2026-10-30 (build 9 on Play, checked on the Honor):** (1) Stale device tests to finish when the
    Honor is on a steady USB link (QA flavor only, never `--flavor prod` on the Play phone; one session per phone):
    round8 ads flow and edit-OCR inspector step, round3 from the voice "Change" button on (fixes committed, not run: the
    last runs died on Gradle / app start, not on the tests). (2) Owner: choose a default contacts storage once on the

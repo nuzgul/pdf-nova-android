@@ -14547,3 +14547,6 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   (2 ads → cloud summary PASS); the gate sheet could close during an ad and lose an earned unlock → fixed (unlock
   kept for the next AI action, no Back while an ad runs) + 2 host tests; Round 8 runner sends BACK only while the ad
   is in front; Round 3 "Change" fix committed. "explain what u r doing and whats play integrity ?" → answered in chat.
+- 2026-10-30: "do all of that and tell me what else still open ?" → App Check merged to master + pushed; build
+  1.0.0 (10) (App Check + free-AI unlock fix) uploaded to internal + alpha; Worker deploy refused twice by the
+  session's permission check → owner runs it; open items listed in chat.
