@@ -14532,3 +14532,5 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   (emulator host-mapping fix); stale round 3 / round 8 tests partly updated.
 - 2026-10-30: "Build 9 now" → 1.0.0 (9) on internal + alpha (citation highlight across lines, OCR search spaces);
   "round 8 is already up 1h9min" → the Honor had dropped off USB and adb froze; run stopped, phone checks pending.
+- 2026-10-30: "Reconnected, check" → build 9 from Play on the Honor: citation highlight across lines PASS, layout
+  Translate table rows PASS (screenshots sent).

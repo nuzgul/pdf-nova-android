@@ -188,3 +188,11 @@ Midday 2026-10-30 (owner: "honor is connected, check it now"): Play still served
 11:50 and 12:01 (build 9 uploaded 10:47; earlier builds took ~1.5 h to reach the phone). Device re-runs failed for
 reasons outside the tests: round3 "Gradle build daemon disappeared unexpectedly" (PC memory), round8 "Unable to start the
 app on the device". The Honor left USB again at 12:13. Build 9's citation highlight is still to be seen on the phone.
+
+### 2026-10-30 12:53 — build 9 from Play on the Honor (owner: "Reconnected, check")
+| Check | Result |
+|---|---|
+| Play update | "Mettre à jour" offered at 12:53 (~2 h after upload); versionCode 9 installed 12:54 |
+| License-tester Pro | bought again with the test card (the morning's test subscription had lapsed) |
+| Cloud Ask PDF → tap the quoted source | **PASS** page 2 opens with "Payment terms / Pay within 30 days." highlighted across both lines, search "1 / 1" (build 8: "Aucun résultat"); screenshot sent to the owner |
+| Layout Translate EN→FR of `docx_table_image.pdf` (build 7 fix) | **PASS** "Région / Nord / Sud / Est" each on its row, "Année fiscale 2025" header readable, Q1 / Q2 / Total and the numbers unchanged; the app notes 3 passages kept in the original |
