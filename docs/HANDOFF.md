@@ -26,8 +26,13 @@ MONITOR: the outcome is appended to the request log line (`appcheck=ok|missing|i
    (app signing) + FD:92:B6… (upload), TTL 1 h, saved; Firebase shows all three Android apps (`com.pdfnova.app`,
    `.android`, `.app.qa`) "Registered" with Play Integrity. APIs tab: Authentication "Non appliqué" — keep it so (the
    SDK also sends App Check to Firebase Auth; enforcing there would lock out builds ≤ 9).
-3. Before enforcing only: App Check → Apps → `com.pdfnova.app.qa` → ⋮ → Manage debug tokens → Add a new UUID; put the
-   same UUID in `config/firebase_qa.json` as `PDFNOVA_APPCHECK_DEBUG_TOKEN`; rebuild the QA APK.
+3. DONE 2026-10-30 — debug token "QA builds (fixed)" generated in App Check → Apps → `com.pdfnova.app.qa` → ⋮ →
+   Manage debug tokens, saved as `PDFNOVA_APPCHECK_DEBUG_TOKEN` in `config/firebase_qa.json` (git-ignored; worktree +
+   main checkout); QA APKs built from now on carry it. Enforce mode tested on a local Worker (`wrangler dev --var
+   APP_CHECK_ENFORCE:true`) with a real App Check token minted from it (`exchangeDebugToken`): no token 401, fake
+   token 401, real token 200 `appcheck=ok`. Emulator (Paperly_API35, QA x86_64 APK with the token,
+   `dist/PDF-NOVA-1.0.0-qa-x64-appcheck.apk`): cloud AI from Ask PDF → live Worker `POST /v1/ai/ask 200 appcheck=ok`.
+   The emulator's old debug-signed QA app was replaced (signature mismatch).
 4. DONE 2026-10-30 (owner: "Yes, deploy it") — Worker deployed from master a27619a (the only Worker change since
    e042134c was App Check): `npm test` 74/74; version 82757e0b lists `FIREBASE_PROJECT_NUMBER` 736557463417 and
    `APP_CHECK_ENFORCE` "false". Live: /healthz 200, /v1/convert/capabilities 200; `wrangler tail` shows

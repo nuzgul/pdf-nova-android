@@ -14553,3 +14553,7 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - 2026-10-30: "Build 10 now" → the App Check session rebuilt build 10 with the free-AI unlock fix; 1.0.0 (10) on
   internal + alpha (versionCode 10, checked in Play). "Yes, deploy it" → App Check Worker deployed in monitor mode
   (82757e0b, 74/74 tests, live logs show `appcheck=` outcomes, nothing refused).
+- 2026-10-30: "do Switch to enforcing only once few people still use builds 9 or older … and test on emulator now" →
+  owner chose "prepare + test, enforce later": QA debug token registered (Firebase) + in config/firebase_qa.json;
+  enforce mode tested on a local Worker with a real App Check token (none 401, fake 401, real 200); emulator QA APK →
+  live Worker `appcheck=ok`. Production stays in monitor until the logs show few `appcheck=missing`.
