@@ -17,17 +17,15 @@ with the ID-token code), iss / aud = project number 736557463417, exp, sub (app 
 AdMob's `/v1/admob/ssv`. `wrangler.jsonc`: `FIREBASE_PROJECT_NUMBER` (turns it on) + `APP_CHECK_ENFORCE` "false" =
 MONITOR: the outcome is appended to the request log line (`appcheck=ok|missing|invalid:<reason>`), nothing is refused;
 "true" = 401 `{"error":"app_check"}` for missing / invalid tokens (a JWKS outage then fails closed). Tests: Worker
-74/74, `flutter analyze` clean, `test/core/app_check_test.dart` 3/3 + the callers' tests. Console work NOT done: on
-2026-10-30 Claude in Chrome sent every console.firebase.google.com and play.google.com navigation back to a blank tab
-(3 tries, retried once more after the owner's "do whatever u recommend": same; as with github.com before) → allow
-those sites for the extension, or the owner clicks:
-1. Play Console (hanoonlabs, `/console/u/2/`) → PDF NOVA → Test and release → App integrity → Play Integrity API →
-   "Link Cloud project" → `pdf-nova-24819` (needs the Owner role on that Google Cloud project). This also enables the
-   Play Integrity API there.
-2. Firebase console (hanoonlabs, `/u/3/`) → pdf-nova-24819 → Security → App Check → Apps → `com.pdfnova.android` →
-   Play Integrity → Register: SHA-256 = Play App signing key (Play Console → App integrity → App signing → "App
-   signing key certificate", 83:32:A9:…:F7:C3, already in Firebase project settings); TTL 1 h → Save. Do NOT enforce
-   any Firebase product (APIs tab: Authentication stays "Unenforced"): the SDK also sends App Check to Firebase Auth.
+74/74, `flutter analyze` clean, `test/core/app_check_test.dart` 3/3 + the callers' tests. **Console DONE 2026-10-30**
+(Claude in Chrome, after the owner unblocked the sites; owner accepted the Google API + Play Integrity API terms):
+1. DONE — Play Console (hanoonlabs `/console/u/2/`) → PDF NOVA → Protégé avec Play → API Play Integrity → Paramètres:
+   Cloud project PDF NOVA 736557463417 linked; daily limit 10,000; responses on: app licence, app integrity
+   (PLAY_RECOGNIZED…), device integrity (MEETS_DEVICE_INTEGRITY). ("App integrity" settings moved to "Protégé avec Play".)
+2. DONE — Firebase (hanoonlabs `/u/2/`) → App Check → Apps → `com.pdfnova.android` → Play Integrity, SHA-256 83:32:A9…
+   (app signing) + FD:92:B6… (upload), TTL 1 h, saved; Firebase shows all three Android apps (`com.pdfnova.app`,
+   `.android`, `.app.qa`) "Registered" with Play Integrity. APIs tab: Authentication "Non appliqué" — keep it so (the
+   SDK also sends App Check to Firebase Auth; enforcing there would lock out builds ≤ 9).
 3. Before enforcing only: App Check → Apps → `com.pdfnova.app.qa` → ⋮ → Manage debug tokens → Add a new UUID; put the
    same UUID in `config/firebase_qa.json` as `PDFNOVA_APPCHECK_DEBUG_TOKEN`; rebuild the QA APK.
 4. Deploy the Worker in monitor mode (owner said "do whatever u recommend" 2026-10-30, but this session's permission
@@ -40,7 +38,7 @@ those sites for the extension, or the owner clicks:
 5. Ship a build with this code; for 1–2 weeks read Cloudflare → Workers → pdf-nova-api → Logs, filter "appcheck=".
    Enforce (`APP_CHECK_ENFORCE` "true" + deploy) only once builds ≤ 9 (no token) are rare and invalid ≈ 0.
 6. Before a wide rollout: Play Integrity's default quota is 10,000 requests/day per app (App Check asks about once
-   per TTL per active device) → Play Console → App integrity → Play Integrity API → request a higher tier.
+   per TTL per active device) → Play Console → Protégé avec Play → API Play Integrity → request a higher tier.
 7. Data story (`docs/PRIVACY.md` "App Check"): add the suggested paragraph to https://pdf-nova.com/privacy (website
    repo `C:\claude\pdf-nova`) and, in Play Data safety, "Fraud prevention, security, and compliance" as a purpose
    of Device or other IDs — owner decision, both before the first build with App Check reaches users.
@@ -409,9 +407,10 @@ licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
   the owner approves every deploy. AI = Groq (`GROQ_API_KEY` set), Workers AI fallback; hourly AI caps in D1 (30 per
   user, 3000 global; deployed version e3477ce8). In PowerShell use `npx.cmd`; paste secrets with right-click or
   Ctrl+Shift+V (Ctrl+V stores an invisible character).
-- Firebase project `pdf-nova-24819` (number 736557463417) in **hanoonlabs@gmail.com** = Chrome profile **u/3** (since
-  2026-10-12; the old `pdf-nova-2e8ae` in mobilenweb.innova = u/1 is abandoned: that account can't pass Google's
-  mandatory 2-step verification; its users / data did not move). u/0 is another person's account: never use it.
+- Firebase project `pdf-nova-24819` (number 736557463417) in **hanoonlabs@gmail.com** = Chrome **`/u/2/`** since
+  2026-10-30 (was u/3; u/3 is now another person's account, mahdi bejaoui — never use it). The old `pdf-nova-2e8ae` in
+  mobilenweb.innova = u/1 is abandoned: that account can't pass Google's mandatory 2-step verification; its users /
+  data did not move. u/0 (kamar.benarbia) is another person's account: never use it.
   Providers Email/Password, Google, Microsoft. Build values in git-ignored `config/firebase_{qa,prod}.json` (old ones in
   `config/firebase_*.old-2e8ae.json`); re-read from Firebase > Project settings and Google Cloud > Credentials if lost.
 - Microsoft Entra app "PDF NOVA" (nazgoulmt@outlook.fr, Default Directory, no Azure subscription → nothing billable),
@@ -632,7 +631,7 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    In the owner's Chrome: mobilenweb = `?authuser=1`, hanoonlabs = `?authuser=2`, u/0 = kamar.benarbia.
 5. Play Console products `pdf_nova_pro_monthly / _yearly / _lifetime`; Worker secrets `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGE_NAME`.
 6. Rotate `GROQ_API_KEY` once (it was pasted in a chat); confirm 2-step verification on the Google account (Firebase).
-7. Cloudflare card (R2) + budget alerts (Cloudflare, Groq, Firebase) + a rate-limiting rule; App Check console steps
+7. Cloudflare card (R2) + budget alerts (Cloudflare, Groq, Firebase) + a rate-limiting rule; App Check: Worker deploy
    ("App Check / Play Integrity" at the top).
 8. 2–3 cheap low-memory Android phones (or Firebase Test Lab). Optional: Adobe PDF Services / Gotenberg; Kaspersky
    exclusions for the build folders.
@@ -654,7 +653,7 @@ hand lists them): a false alarm of the tool check on this PC, the .aab is comple
    routes (Cloudflare Rate Limiting bindings, 2026-10-15, Worker version 3aa4f4c2). Crashlytics deferred: Play Console
    Android vitals gives the crash-free rate for the staged rollout, and the privacy policy promises no crash SDK.
    App Check / Play Integrity: code + Worker monitor mode done 2026-10-30 (branch `claude/clever-moser-4c5256`);
-   console registration, deploy, then enforce = owner steps (top of this file). TODO: move the 41 library fonts to
+   console registration done 2026-10-30; Worker deploy, then enforce = owner steps (top of this file). TODO: move the 41 library fonts to
    Cloudflare R2; Vault Sync blobs D1 → R2 (both need the owner's R2 card); a MEASURED performance pass on a cheap low-memory phone (cold start, memory
    peaks when scanning / opening big PDFs; capture ≈ 2.2 s and export ≈ 3.3 s on the PC; 88 MB APK) — fix only what
    the measurements show.

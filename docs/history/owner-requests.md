@@ -14540,3 +14540,6 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - 2026-10-30: "do whatever u recommand and think is best option" (after App Check) → console retried in Chrome (still
   blocked); monitor-mode Worker deploy refused by this session's permission check → exact PowerShell command in
   HANDOFF "App Check / Play Integrity" step 4.
+- 2026-10-30: "retry" / "Yes, accept and finish" → App Check console done in Chrome: Play Integrity linked to Cloud
+  project 736557463417 in Play Console, Android apps registered with Play Integrity in Firebase App Check (terms accepted
+  on the owner's OK). Worker deploy still the owner's.
