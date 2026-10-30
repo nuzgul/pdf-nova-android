@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../auth/app_check.dart';
 import '../config/app_config.dart';
 
 /// Privacy-safe product events only: an event name and a tool id or plan, never a document name, path, text, OCR
@@ -47,7 +48,7 @@ abstract final class Analytics {
     final body = jsonEncode({'v': version, 'c': _counts});
     _counts.clear();
     if (!enabled || baseUrl.isEmpty) return;
-    final c = client ?? http.Client();
+    final c = client ?? WorkerClient();
     try {
       await c
           .post(Uri.parse('$baseUrl/v1/events'), headers: {'content-type': 'application/json', if (AppConfig.appToken.isNotEmpty) 'x-pdfnova-app-token': AppConfig.appToken}, body: body)

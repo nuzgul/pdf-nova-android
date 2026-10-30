@@ -8,7 +8,7 @@
 export const SECURETOKEN_JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 
 /** Clock skew tolerated on exp / iat / auth_time, in seconds. */
-const SKEW_S = 60;
+export const SKEW_S = 60;
 
 export interface FirebaseClaims {
   uid: string;
@@ -24,34 +24,36 @@ export interface FirebaseClaims {
 export class TokenError extends Error {}
 
 type Jwk = JsonWebKey & { kid?: string };
-type JwksFetcher = () => Promise<{ keys: Jwk[]; maxAgeS: number }>;
+export type JwksFetcher = () => Promise<{ keys: Jwk[]; maxAgeS: number }>;
 
-let cache: { keys: Map<string, CryptoKey>; until: number } | null = null;
-let lastForcedS = 0;
+// One key set per JWKS URL (Firebase Auth ID tokens here, App Check tokens in app_check.ts).
+const caches = new Map<string, { keys: Map<string, CryptoKey>; until: number }>();
+const lastForced = new Map<string, number>();
 
 /** Test hook: forget the cached keys. */
 export function resetJwksCache(): void {
-  cache = null;
-  lastForcedS = 0;
+  caches.clear();
+  lastForced.clear();
 }
 
-async function fetchGoogleJwks(): Promise<{ keys: Jwk[]; maxAgeS: number }> {
-  const res = await fetch(SECURETOKEN_JWKS_URL);
+export async function fetchJwks(url: string): Promise<{ keys: Jwk[]; maxAgeS: number }> {
+  const res = await fetch(url);
   if (!res.ok) throw new TokenError(`jwks fetch ${res.status}`);
   const maxAge = /max-age=(\d+)/.exec(res.headers.get('cache-control') ?? '');
   const body = (await res.json()) as { keys: Jwk[] };
   return { keys: body.keys, maxAgeS: maxAge ? Number(maxAge[1]) : 3600 };
 }
 
-async function keyFor(kid: string, nowS: number, fetcher: JwksFetcher): Promise<CryptoKey> {
+export async function keyFor(url: string, kid: string, nowS: number, fetcher: JwksFetcher): Promise<CryptoKey> {
   // Refetch when expired, or once when an unknown kid shows up (Google rotated keys early) —
   // at most once a minute so junk kids cannot turn every request into a JWKS fetch.
   for (let attempt = 0; attempt < 2; attempt++) {
     const forced = attempt === 1;
     if (forced) {
-      if (nowS - lastForcedS < 60) break;
-      lastForcedS = nowS;
+      if (nowS - (lastForced.get(url) ?? 0) < 60) break;
+      lastForced.set(url, nowS);
     }
+    let cache = caches.get(url);
     if (!cache || cache.until <= nowS || forced) {
       const { keys, maxAgeS } = await fetcher();
       const map = new Map<string, CryptoKey>();
@@ -61,6 +63,7 @@ async function keyFor(kid: string, nowS: number, fetcher: JwksFetcher): Promise<
         map.set(id, await crypto.subtle.importKey('jwk', { ...rest, alg: 'RS256', ext: true }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']));
       }
       cache = { keys: map, until: nowS + maxAgeS };
+      caches.set(url, cache);
     }
     const key = cache.keys.get(kid);
     if (key) return key;
@@ -70,7 +73,7 @@ async function keyFor(kid: string, nowS: number, fetcher: JwksFetcher): Promise<
 
 /** Throws [TokenError] on bad base64: any other error would escape the callers' TokenError handling (and skip the
  *  AI caps, which treat an unexpected error as an outage). */
-function b64urlBytes(s: string): Uint8Array {
+export function b64urlBytes(s: string): Uint8Array {
   const b64 = s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4);
   let bin: string;
   try {
@@ -83,7 +86,7 @@ function b64urlBytes(s: string): Uint8Array {
   return out;
 }
 
-function b64urlJson(s: string): Record<string, unknown> {
+export function b64urlJson(s: string): Record<string, unknown> {
   try {
     return JSON.parse(new TextDecoder().decode(b64urlBytes(s)));
   } catch {
@@ -125,7 +128,7 @@ export async function verifyFirebaseIdToken(token: string, projectId: string, op
   if (typeof p.auth_time !== 'number' || p.auth_time - SKEW_S > now) throw new TokenError('bad auth_time');
 
   if (!unsigned) {
-    const key = await keyFor(header.kid as string, now, opts.fetcher ?? fetchGoogleJwks);
+    const key = await keyFor(SECURETOKEN_JWKS_URL, header.kid as string, now, opts.fetcher ?? (() => fetchJwks(SECURETOKEN_JWKS_URL)));
     const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64urlBytes(parts[2]), new TextEncoder().encode(`${parts[0]}.${parts[1]}`));
     if (!ok) throw new TokenError('bad signature');
   }

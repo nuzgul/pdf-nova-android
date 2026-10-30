@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
+import '../auth/app_check.dart';
 import '../config/app_config.dart';
 import '../errors/pdf_nova_failure.dart';
 import '../ocr/searchable_pdf.dart';
@@ -115,7 +116,7 @@ class LocalOfficeConversionProvider implements OfficeConversionProvider {
 /// converted, returned and deleted server-side. Callers must hold the user's cloud-conversion consent.
 /// Only offers what the server says it can do ([connectCloudConversion]); see docs/CONVERSION_ARCHITECTURE.md.
 class CloudOfficeConversionProvider implements OfficeConversionProvider {
-  CloudOfficeConversionProvider(this.baseUrl, {this.toPdf = const {}, this.fromPdf = const {}, http.Client? client}) : _client = client ?? http.Client();
+  CloudOfficeConversionProvider(this.baseUrl, {this.toPdf = const {}, this.fromPdf = const {}, http.Client? client}) : _client = client ?? WorkerClient();
   final String baseUrl;
   final Set<DocFormat> toPdf; // formats the server turns into PDF
   final Set<DocFormat> fromPdf; // formats the server makes from a PDF
@@ -157,7 +158,7 @@ class CloudOfficeConversionProvider implements OfficeConversionProvider {
 /// in this build, is unreachable, or converts nothing: the app then only offers on-device conversions.
 Future<CloudOfficeConversionProvider?> connectCloudConversion({http.Client? client}) async {
   if (!FeatureFlags.enableCloudConversion) return null;
-  final c = client ?? http.Client();
+  final c = client ?? WorkerClient();
   try {
     final res = await c
         .get(Uri.parse('${AppConfig.aiBaseUrl}/v1/convert/capabilities'), headers: {if (AppConfig.appToken.isNotEmpty) 'x-pdfnova-app-token': AppConfig.appToken})

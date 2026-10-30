@@ -14534,3 +14534,12 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   "round 8 is already up 1h9min" → the Honor had dropped off USB and adb froze; run stopped, phone checks pending.
 - 2026-10-30: "Reconnected, check" → build 9 from Play on the Honor: citation highlight across lines PASS, layout
   Translate table rows PASS (screenshots sent).
+- 2026-10-30 (side session, roadmap step 2): "Add Firebase App Check backed by Play Integrity … verify its tokens in
+  the Cloudflare Worker … start in MONITOR mode" → app + Worker done on `claude/clever-moser-4c5256` (not
+  deployed); console steps left to the owner (Chrome extension refused the consoles).
+- 2026-10-30: "do whatever u recommand and think is best option" (after App Check) → console retried in Chrome (still
+  blocked); monitor-mode Worker deploy refused by this session's permission check → exact PowerShell command in
+  HANDOFF "App Check / Play Integrity" step 4.
+- 2026-10-30: "retry" / "Yes, accept and finish" → App Check console done in Chrome: Play Integrity linked to Cloud
+  project 736557463417 in Play Console, Android apps registered with Play Integrity in Firebase App Check (terms accepted
+  on the owner's OK). Worker deploy still the owner's.
