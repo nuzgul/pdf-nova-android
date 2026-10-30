@@ -225,6 +225,8 @@ void main() {
     await settle(t, 800);
     expect(find.text('LIVE TEXT VIEW', skipOffstage: false), findsOneWidget);
     expect(learned(), contains('liveText'));
+    final readList = find.ancestor(of: find.byKey(const Key('read-view')), matching: find.byType(Scrollable)).first; // Read Aloud's list
+    await t.scrollUntilVisible(find.text('Change'), 200, scrollable: readList, maxScrolls: 30); // the list builds lazily
     await t.ensureVisible(find.text('Change').first);
     await t.tap(find.text('Change').first);
     await settle(t, 1500);
@@ -233,6 +235,7 @@ void main() {
     await t.tapAt(const Offset(20, 60));
     await settle(t, 800);
 
+    await t.scrollUntilVisible(find.byKey(const Key('exportMp3')), 200, scrollable: readList, maxScrolls: 30);
     await t.ensureVisible(find.byKey(const Key('exportMp3')));
     await t.tap(find.byKey(const Key('exportMp3')));
     await settle(t, 1000);

@@ -130,16 +130,12 @@ Future<Document> runAndSave(WidgetTester t, ProviderContainer c, Finder action, 
 
 /// Since round 9 a design tool's apply button shows only after a real change (owner #6 / #34): make one.
 Future<void> pickDesignChange(WidgetTester t, Finder change, {int seconds = 20}) async {
-  await until(t, change, seconds: seconds);
-  if (change.evaluate().isEmpty) {
-    // The settings list under the preview builds lazily: scroll it until the control exists.
-    final lists = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
-    await t.scrollUntilVisible(change, 200, scrollable: lists.last, maxScrolls: 40);
-  }
-  await until(t, change, seconds: seconds);
-  await t.ensureVisible(change.first);
-  await t.pump();
-  await t.tap(change.first);
+  await until(t, change, seconds: seconds); // the tool's screen is up (the 150-page document takes a while)
+  // Built is not enough: in the lazily built settings list the control may sit below the fold. Scroll until it can
+  // really be touched, then tap it at once (a further ensureVisible re-laid the panel out and the chip went offstage).
+  final lists = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+  await t.scrollUntilVisible(change.hitTestable(), 150, scrollable: lists.last, maxScrolls: 40);
+  await t.tap(change.hitTestable().first);
   await settle(t, 600);
 }
 
@@ -1200,9 +1196,12 @@ void main() {
       await until(t, find.byKey(const Key('textInspector')), seconds: 10);
       expect(find.byKey(const Key('textInspector')), findsOneWidget);
       s.check(find.byKey(const Key('ocrDetected')).evaluate().isNotEmpty, 'the inspector says the line was recognised');
-      await t.enterText(find.byWidgetPredicate((w) => w is TextField && w.controller?.text == target.text).first, target.text.replaceAll('4821', '9930'));
+      // The inspector opens before its fields are built: wait for its text field.
+      final field = find.descendant(of: find.byKey(const Key('textInspector')), matching: find.byType(TextField));
+      await until(t, field, seconds: 15);
+      await t.enterText(field.first, target.text.replaceAll('4821', '9930'));
       await settle(t, 800);
-      final apply = find.text('Apply').last;
+      final apply = find.descendant(of: find.byKey(const Key('textInspector')), matching: find.text('Apply'));
       await t.ensureVisible(apply);
       await t.pump();
       await t.tap(apply);

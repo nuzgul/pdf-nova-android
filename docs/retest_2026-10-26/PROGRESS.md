@@ -175,3 +175,12 @@ Device suites, 2026-10-30 (Honor, QA flavor):
 | account_device_test (local Firebase Auth emulator, `adb reverse tcp:9099` kept alive) | **PASS 1/1** after 2 fixes: the app's emulator hook no longer maps 127.0.0.1 to 10.0.2.2 (`automaticHostMapping: false`, 9e77d5c — the phone's sign-up timed out), and the test waits for the "reset sent" note before submitting. Create → verification e-mail → reset e-mail → sign in again → Google credential → local tool signed out; steps 9–13 need a local Worker (skipped) |
 | round8 coverage runner | camera scan, open with, 150 pages, Read Aloud OCR: PASS. Still stale: ads flow (watermark "DRAFT" chip lost after scrolling; ad counter label now "Ad 1 of 2", fixed in the test, not re-run), edit OCR inspector step (finding the line's text field). Behaviours checked by hand: interstitial after the 3rd save + rewarded reset (2026-10-28), AI gate "Pub 1 sur 2" (screenshot today), watermark tool opens (sweep) |
 | round3_device_test | editor part and Read Aloud view toggle now pass; stops at the voice "Change" button (renamed); remaining parts not reached |
+
+### 2026-10-30 late morning — build 9
+1.0.0 (9) uploaded to internal + alpha (versionCode 9): citation quote found across lines (f4f55db), OCR search-layer
+spaces (b3d19b3). Host suite before it: 1189 passed / 65 skipped / 1 flake (font_picker, 1/1 alone); same upload cert.
+Device runs on the Honor stalled: round3 failed to start ("Failed to start Dart Development Service"), round8 hung
+because the Honor dropped off USB (adb froze; the phone left the device list at ~11:15). Not yet checked on build 9: the
+citation highlight. Test updates waiting for a stable USB link: round8 design changes tapped once really touchable
+(`hitTestable`), the inspector's text field awaited, Read Aloud lists scrolled where they build lazily (round 3 "Change",
+"exportMp3").
