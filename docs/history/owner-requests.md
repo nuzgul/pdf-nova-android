@@ -14527,3 +14527,6 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - 2026-10-29: "Build 8 now" → 1.0.0 (8) on internal + alpha (Files button over the dock, Arabic OCR search text).
   "dont forget … finish whats not done" / "run the cmd urself" → Worker deployed (e042134c, citation quotes); OCR
   search-layer space fix (b3d19b3); round 3 / round 8 device checks updated; phone checks wait for the Honor.
+- 2026-10-30: "Honor plugged in" → build 8 from Play: Files button above the dock PASS (screenshot sent), ad panel PASS,
+  citation quote now returned but missed across lines → fixed (next build); account suite passes on the phone
+  (emulator host-mapping fix); stale round 3 / round 8 tests partly updated.

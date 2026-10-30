@@ -1,6 +1,6 @@
 # PDF NOVA — handoff (current state; principal changes only)
 
-Updated: 2026-10-29. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
+Updated: 2026-10-30. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
 branch `master`; push after each merge). Rule (CLAUDE.md "Docs"): this file keeps architecture, features, status, blockers, exact external
 configuration and test/build status — no micro UI changes. History: `docs/HISTORY.md` (timeline), round folders
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
@@ -94,6 +94,13 @@ device steps waiting for the phone:
    `flutter drive --profile --flavor qa`): **PASS 2026-10-27 on the Honor BRP-NX1 (Android 16, 11 GB)**: open 131 ms, render
    p1 @150 dpi 37 ms, merge 2×150 p 554 ms, peak RSS 313 MB. Still to measure: a cheap 2–4 GB phone (none available).
 Tests: analytics, billing, premium widget tests 21/21; Worker 70/70.
+
+**Build 8 checked on the Honor 2026-10-30 (owner: "Honor plugged in"):** Play update to versionCode 8; Files "Ajouter
+un document" fully above the dock on 3-button navigation and the tab lists end above it (PASS, screenshot to the owner);
+Settings compact ad panel (QA Free sample-ads build): appears after ~3 min, AdMob validator "No implementation issues",
+"Fermer" closes it (PASS); cloud Ask PDF with Worker e042134c now returns a quoted source, but the viewer search missed a
+quote spanning two lines → fixed on master (f4f55db), next build. Account device suite PASS on the phone after the
+emulator host-mapping fix (9e77d5c). Tool sweep and device-suite details: `docs/retest_2026-10-26/PROGRESS.md`.
 
 **1.0.0 (8) UPLOADED 2026-10-29 (owner: "Build 8 now"): internal + alpha (closed) = versionCode 8** (production
 empty). Contents vs build 7: Files "Add Document" and the tab lists' ends follow the dock's real height (hidden behind
@@ -192,17 +199,16 @@ workflow added (first run not yet checked in GitHub Actions). Audit report `docs
 licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
-000000000. **2026-10-29 next (build 8 on Play, Worker deployed; the Honor is off USB):** with the Honor on USB:
-   (1) update PDF NOVA from Play (versionCode 8): Files tab → "Ajouter un document" fully above the dock; layout
-   Translate of `docx_table_image.pdf` keeps "Nord / Sud / Est" on their rows. (2) Pro (license tester, already bought):
-   Ask PDF on `xlsx_invoice.pdf` "What are the payment terms?" → a quoted-source card → tap → "Pay within 30 days."
-   highlighted on p. 2 (Worker e042134c). (3) Settings ad panel: install `dist/PDF-NOVA-1.0.0-qa-arm64-free-sampleads-b7.apk`
-   (QA app only; uninstall the debug QA app first) and wait 3 min on Settings. (4) Re-run the updated device tests (QA
-   flavor): round3, round8 coverage via the Honor copy of `run_r8_coverage.sh`, then fix what still fails (round8 "free
-   AI" step: on Free a cloud summary needs cloud AI on + two rewarded ads; not changed yet). (5) Account suite: run with
-   `adb logcat` to see why the Firebase SDK reports "network" to the emulator (`adb reverse tcp:9099`; Dart http works).
-   (6) Next build carries b3d19b3 (OCR search-layer spaces). (7) Owner: choose a default contacts storage once on the
-   Honor. QA flavor only on the Play phone, never `--flavor prod`; one session per phone. Test files: `Download/pdfnova_b5/`.
+000000000. **2026-10-30 next (build 8 verified on the Honor; master has 2 fixes for build 9):** (1) build 9 when the
+   owner asks: OCR search-layer spaces (b3d19b3) + AI citation quote found across lines (f4f55db); then on the Honor
+   (Pro license tester) Ask PDF `xlsx_invoice.pdf` "What are the payment terms?" → tap the quoted source → "Payment
+   terms / Pay within 30 days." highlighted on p. 2 (with build 8 the viewer said "Aucun résultat"); layout Translate of
+   `docx_table_image.pdf` keeps "Nord / Sud / Est" on their rows (build 7 fix, not re-checked yet). (2) Stale device tests
+   still to finish (not app bugs, details in `docs/retest_2026-10-26/PROGRESS.md`): round8 ads flow (watermark "DRAFT"
+   chip lost after scrolling; "Ad 1 of 2" label fixed, not re-run) and edit-OCR inspector step; round3 from the voice
+   "Change" button on. Each run ~5–10 min on the Honor (QA flavor only, never `--flavor prod` on the Play phone; one
+   session per phone). (3) Owner: choose a default contacts storage once on the Honor to see the "Add to contacts" form.
+   Test files on the Honor: `Download/pdfnova_b5/`.
 00000000. **Full retest + bug hunt (owner 2026-10-26) — IN PROGRESS (steps 1–2 done 2026-10-28).** Follow
    `docs/retest_2026-10-26/PLAN.md` steps 3–6. Both phones were
    on USB (Xiaomi AB3S6R5527011586, S24 FE R5CX92TT0VB). Test as Pro first (owner: "make it pro to test pro options"), then one Free pass.
