@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../analytics/analytics.dart';
+import '../auth/app_check.dart';
 import '../cloud/cloud_client_base.dart' show SecureStore;
 import '../config/app_config.dart';
 import '../credits/credit_repository.dart';
@@ -39,7 +40,7 @@ class RewardClaim {
 /// Client for /v1/rewards/* (docs/ads/SSV_PROTOCOL.md). Signed in: the Firebase ID token; otherwise a guest token the
 /// Worker issued, kept in secure storage. The server is the authority: the app never sends a user id of its own.
 class RewardsApi {
-  RewardsApi({required this.idToken, required this.store, http.Client? client, String base = AppConfig.aiBaseUrl}) : _client = client ?? http.Client(), _base = base;
+  RewardsApi({required this.idToken, required this.store, http.Client? client, String base = AppConfig.aiBaseUrl}) : _client = client ?? WorkerClient(), _base = base;
 
   /// The signed-in user's Firebase ID token, or null for a guest.
   final Future<String?> Function({bool forceRefresh}) idToken;

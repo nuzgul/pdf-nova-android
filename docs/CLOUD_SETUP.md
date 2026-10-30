@@ -138,6 +138,7 @@ is written to disk. PDF → Office is **not** offered by the cloud path; see `CO
 
 1. TLS in front of the backend (the app refuses cleartext in release builds).
 2. Real client attestation: Google Play Integrity or Firebase App Check tokens, verified on the backend.
+   Done in the Worker: `backend/worker/src/app_check.ts` (monitor mode until `APP_CHECK_ENFORCE` is "true").
    `PDFNOVA_APP_TOKEN` is not enough on its own.
 3. Spend control: per-install quotas and provider-side spending limits; alerts on 429/5xx rates.
 4. Shared rate limiting (Redis or similar) when running more than one instance.

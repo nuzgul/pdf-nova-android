@@ -71,6 +71,18 @@ legacy storage permissions pulled in by plugins are stripped in the manifest.
 E-mail, name and provider come from the verified ID token on each request and are not stored by PDF NOVA (Firebase
 keeps the account itself).
 
+## App Check (anti-abuse, 2026-10-30; in the app from the first build after versionCode 9)
+To keep scripts off the PDF NOVA server, the Play build asks Google Play's Integrity API (through Firebase App Check)
+whether the request comes from a genuine PDF NOVA on a genuine device, and sends the short-lived App Check token it
+gets with every server call (`X-Firebase-AppCheck`). Google Play services collect app information (package, version,
+signing certificate, licence status) and a device attestation for this, encrypted, not shared, deleted after a fixed
+period (Google's Play Integrity data-safety text). The token carries only the Firebase project and app id; the Worker
+checks it and logs only the outcome (`ok` / `missing` / `invalid`) with the path and status, never the token. No
+user, install or advertising id is added. Suggested privacy-page paragraph: *"Abuse protection. To protect our
+servers, the app asks Google Play to confirm that requests come from a genuine copy of PDF NOVA on a genuine device
+(Google Play Integrity, through Firebase App Check). Google processes information about the app and the device for
+this check; our server receives only a short-lived pass and keeps nothing from it."*
+
 ## Play Data safety answers
 - **Data collected**: *App activity / App interactions* — as in Play Console on 2026-10-28: collected and shared, not
   ephemeral, required (the ads SDK; PDF NOVA's own usage counts can be turned off, but the stricter answer covers both),
@@ -79,7 +91,8 @@ keeps the account itself).
   server cannot read; encrypted in transit; user-initiated. *Personal info → Email address, User IDs* — only with the
   optional account (account management, app functionality); deletable in the app (Account → Security → Delete account).
 - **Device or other IDs**: collected by the Google Mobile Ads SDK for advertising (per Google's SDK disclosure);
-  consent via UMP.
+  consent via UMP. With App Check (Play Integrity), add the purpose "Fraud prevention, security, and compliance"
+  (owner decision, see "App Check").
 - **Purchase history**: handled by Google Play Billing.
 - **Data shared with third parties**: advertising IDs with Google (ads). Document content is never shared with ad
   networks.
