@@ -87,7 +87,7 @@ Future<AiProvider?> requireCloud(BuildContext context, WidgetRef ref, {bool proO
     if (!ok) return null;
     ref.read(settingsProvider.notifier).update((s) => s.copyWith(aiConsent: true));
   }
-  if (!pro && (!context.mounted || !await showAiAdGate(context))) return null;
+  if (!pro && (!context.mounted || !await showAiAdGate(context, ref))) return null;
   return provider;
 }
 
@@ -101,7 +101,14 @@ Future<void> showAiProOffer(BuildContext context) async {
 /// Free plan: one AI action unlocks after two rewarded ads, each started by the user ("Ad 1 of 2", then "Ad 2 of 2").
 /// Each ad counts only once the server verified its AdMob callback (SSV); an ad closed early, not available or not
 /// verified unlocks nothing, and the caller keeps what the user typed. True when the server says unlocked.
-Future<bool> showAiAdGate(BuildContext context) async => await showPdfNovaSheet<bool>(context, builder: (_) => const _AiAdGateSheet()) ?? false;
+// The answer is the earned unlock, not the sheet's result: a sheet dragged or backed away while the second ad ran
+// (stray input as the ad closes, or the device runner's BACK) must not throw away two watched ads.
+Future<bool> showAiAdGate(BuildContext context, WidgetRef ref) async {
+  final flow = ref.read(rewardedFlowProvider);
+  if (flow.takeAiUnlock()) return true; // earned earlier, its sheet was gone before it could be used
+  await showPdfNovaSheet<bool>(context, builder: (_) => const _AiAdGateSheet());
+  return flow.takeAiUnlock();
+}
 
 class _AiAdGateSheet extends ConsumerStatefulWidget {
   const _AiAdGateSheet();
@@ -136,7 +143,7 @@ class _AiAdGateSheetState extends ConsumerState<_AiAdGateSheet> {
     // The server verifies each ad (SSV) and says which step it was and when the unlock exists.
     final flow = ref.read(rewardedFlowProvider);
     final r = await flow.run(RewardKind.ai);
-    if (!mounted) return;
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return; // closed meanwhile: an unlock waits in flow
     if (r.status == RewardStatus.granted && r.unlocked) {
       showPdfNovaSnack(context, context.l10n.aiAdsUnlocked); // "AI access unlocked", and the AI action goes on
       Navigator.pop(context, true);
@@ -163,7 +170,8 @@ class _AiAdGateSheetState extends ConsumerState<_AiAdGateSheet> {
     final c = context.pc;
     final step = l.aiAdsStep((_earned + 1).clamp(1, _ads), _ads);
     if (_loading) {
-      return SingleChildScrollView(child: PdfNovaProgressView(title: step, detail: l.rewardLoadingBody)); // no fixed height: large text fits
+      // No Back / barrier tap while the ad runs or is verified (no fixed height: large text fits).
+      return PopScope(canPop: false, child: SingleChildScrollView(child: PdfNovaProgressView(title: step, detail: l.rewardLoadingBody)));
     }
     final failed = _failed;
     return PdfNovaSheetBody(

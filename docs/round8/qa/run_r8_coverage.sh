@@ -60,14 +60,17 @@ for m in re.finditer(r'<node [^>]*>', x):
   echo "ad: tapped close at $at"
 }
 
+ad_on_top() { adb shell dumpsys activity activities 2>/dev/null | grep -E "mResumedActivity|topResumedActivity" | grep -q "AdActivity"; }
+
 ad_closer() {
   local seen=0
   while true; do
-    if adb shell dumpsys activity activities 2>/dev/null | grep -E "mResumedActivity|topResumedActivity" | grep -q "AdActivity"; then
+    if ad_on_top; then
       seen=$((seen + 1))
       [ $seen -eq 1 ] && echo "ad: full-screen ad on screen"
       if [ $seen -ge 12 ]; then
-        tap_close || { adb shell input keyevent KEYCODE_BACK; echo "ad: BACK after $((seen * 3)) s"; }
+        # BACK only while the ad is still in front: a late one lands on the app (it closed the AI ad sheet, 2026-10-30)
+        tap_close || { ad_on_top && adb shell input keyevent KEYCODE_BACK && echo "ad: BACK after $((seen * 3)) s"; }
       fi
     elif [ $seen -gt 0 ]; then
       echo "ad: gone after $((seen * 3)) s"

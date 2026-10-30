@@ -249,6 +249,9 @@ licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
    last runs died on Gradle / app start, not on the tests). (2) Owner: choose a default contacts storage once on the
    Honor. (3) Production stays empty until the owner decides (12+ testers × 14 days on the closed test first).
    Test files on the Honor: `Download/pdfnova_b5/`.
+   2026-10-30 afternoon: free AI unlock checked by hand on the Honor (2 ads → cloud summary PASS); fixed the gate
+   sheet being closable while an ad runs, which could throw away an earned unlock (now kept for the next AI action;
+   host tests added; not in a Play build yet, ships with build 10). Round 3 "Change" fix committed.
 00000000. **Full retest + bug hunt (owner 2026-10-26) — IN PROGRESS (steps 1–2 done 2026-10-28).** Follow
    `docs/retest_2026-10-26/PLAN.md` steps 3–6. Both phones were
    on USB (Xiaomi AB3S6R5527011586, S24 FE R5CX92TT0VB). Test as Pro first (owner: "make it pro to test pro options"), then one Free pass.
