@@ -158,3 +158,14 @@ Device suites, third pass (Honor, QA flavor; Firebase Auth emulator on this PC f
 68 dp + the navigation area (~48 dp with 3 buttons); the button was lifted a fixed 76 dp and the tab lists ended a fixed
 120–160 dp from the bottom. Both now follow the page's bottom padding. New `test/widget/dock_clearance_test.dart`
 (3-button / gesture / none) failed on the old code (button 25 dp under the dock's top) and passes now.
+
+### 2026-10-30 morning — build 8 from Play on the Honor (owner: "Honor plugged in")
+| Check | Result |
+|---|---|
+| Play auto-update | versionCode 8 (installer com.android.vending) |
+| Files "Ajouter un document" (Free, 3-button navigation) | **PASS** button bottom 2294 px, dock top 2348 px (~20 dp of air); screenshot sent to the owner |
+| End of the Home / Tools / Settings lists | **PASS** last items end at 2174–2190 px, above the dock |
+| License-tester Pro again (yesterday's test subscription had lapsed) | bought with the test card; the Yearly card showed no trial (already used: correct eligibility) |
+| Cloud Ask PDF with Worker e042134c | answer now has a quoted-source card ("Payment terms Pay within 30 days. Late fee 1.5%", p. 2) |
+| Tap the quoted source | opened p. 2 but the viewer search said "Aucun résultat": the quote spans two lines. **Fixed f4f55db** (search the quote's words with any spacing / line break; `test/core/quote_pattern_test.dart`); in the next build |
+| Settings ad panel (QA Free sample-ads build b7) | **PASS** after ~3 min on Settings the compact panel ("Annonce test : Flood-It!") sits above the dock; AdMob validator "No implementation issues found"; "Fermer" closes it; a test interstitial on the first tab switch after 15 s (session rule) |

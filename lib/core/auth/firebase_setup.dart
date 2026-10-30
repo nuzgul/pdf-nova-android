@@ -44,7 +44,9 @@ abstract final class FirebaseSetup {
       }
       if (authEmulator.isNotEmpty && !kReleaseMode) {
         final i = authEmulator.lastIndexOf(':');
-        await FirebaseAuth.instance.useAuthEmulator(authEmulator.substring(0, i), int.parse(authEmulator.substring(i + 1)));
+        // The host as given: 10.0.2.2 on the Android emulator, 127.0.0.1 with `adb reverse` on a phone. FlutterFire's
+        // default mapping turned 127.0.0.1 into 10.0.2.2, which a real phone can't reach (sign-up timed out).
+        await FirebaseAuth.instance.useAuthEmulator(authEmulator.substring(0, i), int.parse(authEmulator.substring(i + 1)), automaticHostMapping: false);
       }
       _ready = true;
     } catch (e) {

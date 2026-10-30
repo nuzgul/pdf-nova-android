@@ -221,6 +221,9 @@ void main() {
     expect((t.widget(find.byKey(const Key('liveTextNudge'))) as dynamic).active, isTrue);
     await shot(t, 'read_aloud_page_view');
     await t.ensureVisible(find.text('Live text view'));
+    // ensureVisible leaves it at the bottom edge, under the floating "more below" hint: bring it up first.
+    await t.drag(find.ancestor(of: find.text('Live text view'), matching: find.byType(Scrollable)).first, const Offset(0, -240));
+    await settle(t, 600);
     await t.tap(find.text('Live text view'));
     await settle(t, 800);
     expect(find.text('LIVE TEXT VIEW', skipOffstage: false), findsOneWidget);

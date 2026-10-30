@@ -246,9 +246,13 @@ void main() {
     expect(resets, resetsBefore + 1);
     await shot(t, '5_reset_sent');
 
+    // The error and the reset note push the form down: scroll the lazily built list to the button first.
+    await t.scrollUntilVisible(find.byKey(const Key('account-submit')), 150, scrollable: find.byType(Scrollable).first, maxScrolls: 20);
     await t.enterText(find.byKey(const Key('account-password')), password);
+    await t.ensureVisible(find.byKey(const Key('account-submit')));
     await t.tap(find.byKey(const Key('account-submit')));
     await until(t, () => state() is AuthSignedIn && find.byType(AccountAuthScreen).evaluate().isEmpty);
+    if (state() case AuthError(:final kind)) log('SIGN-IN failed: $kind');
     expect(state(), isA<AuthSignedIn>());
     expect((state() as AuthSignedIn).user.uid, created.uid);
     log('SIGNED_IN again uid=${created.uid}');

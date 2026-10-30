@@ -130,6 +130,13 @@ Future<Document> runAndSave(WidgetTester t, ProviderContainer c, Finder action, 
 
 /// Since round 9 a design tool's apply button shows only after a real change (owner #6 / #34): make one.
 Future<void> pickDesignChange(WidgetTester t, Finder change, {int seconds = 20}) async {
+  await until(t, find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down), seconds: seconds);
+  await settle(t, 800);
+  if (change.evaluate().isEmpty) {
+    // The settings list under the preview builds lazily: scroll it until the control exists.
+    final lists = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+    await t.scrollUntilVisible(change, 200, scrollable: lists.last, maxScrolls: 40);
+  }
   await until(t, change, seconds: seconds);
   await t.ensureVisible(change.first);
   await t.pump();
@@ -983,24 +990,14 @@ void main() {
       router.go('/home');
       await settle(t, 1500);
     });
-    await s.step('free AI: Ad 1 / 2 and Ad 2 / 2 (real rewarded test ads), then exactly one request (#66)', () async {
+    await s.step('free AI without cloud AI on: Summarize runs on the phone, no ad and no request', () async {
+      final rewardedBefore = ads.rewarded.length;
       router.push('/ai/summary?doc=${doc.id}');
-      await until(t, find.text('Ad 1 / 2'), seconds: 30);
-      expect(find.text('Ad 1 / 2'), findsOneWidget, reason: 'opening Summarize asks for the first ad');
-      // The sheet slides in: tap "Watch ad" once it is where a finger can reach it (it was tapped off screen).
-      final watch = find.text('Watch ad').hitTestable();
-      await until(t, watch, seconds: 10);
-      await shot(t, 'ads_ai_gate');
-      await t.tap(watch);
-      await until(t, find.text('Ad 2 / 2'), seconds: 150);
-      expect(find.text('Ad 2 / 2'), findsOneWidget, reason: 'the first ad was earned (${ads.rewarded})');
-      expect(ai.calls, isEmpty, reason: 'nothing sent after one ad');
-      await until(t, watch, seconds: 10);
-      await t.tap(watch);
-      await until(t, find.text('R8 recorded summary.'), seconds: 150);
-      s.check(find.text('R8 recorded summary.').evaluate().isNotEmpty, 'the summary after the second ad (${ads.rewarded})');
-      s.check(ai.calls.length == 1 && ai.calls.single == 'summarize', 'exactly one AI request (${ai.calls})');
-      await shot(t, 'ads_ai_done');
+      await until(t, find.textContaining('On-device'), seconds: 30);
+      s.check(find.textContaining('On-device').evaluate().isNotEmpty, 'an on-device summary');
+      s.check(ads.rewarded.length == rewardedBefore, 'no rewarded ad (${ads.rewarded.skip(rewardedBefore).toList()})');
+      s.check(ai.calls.isEmpty, 'nothing sent (${ai.calls})');
+      await shot(t, 'ads_ai_free_local');
       router.go('/home');
       await settle(t, 1500);
     });
@@ -1137,12 +1134,16 @@ void main() {
     final read = await s.step('OCR Text recognises the page on the phone', () async {
       await t.tap(find.byKey(const Key('read-ocr-here')));
       // read-view is there in page mode before OCR ends: wait for the OCR offer to give way to the text.
-      for (var i = 0; i < 480 && find.byKey(const Key('read-ocr-here')).evaluate().isNotEmpty; i++) {
+      for (var i = 0; i < 480 && (find.byKey(const Key('read-ocr-here')).evaluate().isNotEmpty || find.byKey(const Key('read-view')).evaluate().isEmpty); i++) {
         await settle(t, 250);
       }
       expect(find.byKey(const Key('read-view')), findsOneWidget, reason: 'the text joined the session');
     }, needs: offered);
     await s.step('Live text view shows the recognised words; still in Read Aloud; nothing saved', () async {
+      await t.ensureVisible(find.text('Live text view'));
+      // At the list's bottom edge it sits under the floating "more below" hint: bring it up first.
+      await t.drag(find.ancestor(of: find.text('Live text view'), matching: find.byType(Scrollable)).first, const Offset(0, -240));
+      await settle(t, 600);
       await t.tap(find.text('Live text view'));
       await settle(t, 1500);
       final shown = find.descendant(of: find.byKey(const Key('read-view')), matching: find.byType(RichText)).evaluate().map((e) => (e.widget as RichText).text.toPlainText()).join(' ');
@@ -1191,9 +1192,9 @@ void main() {
       await until(t, find.byKey(const Key('textInspector')), seconds: 10);
       expect(find.byKey(const Key('textInspector')), findsOneWidget);
       s.check(find.byKey(const Key('ocrDetected')).evaluate().isNotEmpty, 'the inspector says the line was recognised');
-      await t.enterText(find.descendant(of: find.byKey(const Key('textInspector')), matching: find.byType(TextField)).first, target.text.replaceAll('4821', '9930'));
+      await t.enterText(find.byType(TextField).first, target.text.replaceAll('4821', '9930'));
       await settle(t, 800);
-      final apply = find.descendant(of: find.byKey(const Key('textInspector')), matching: find.text('Apply'));
+      final apply = find.text('Apply').last;
       await t.ensureVisible(apply);
       await t.pump();
       await t.tap(apply);
