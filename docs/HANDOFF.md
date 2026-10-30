@@ -6,8 +6,8 @@ configuration and test/build status — no micro UI changes. History: `docs/HIST
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
 
-**App Check / Play Integrity (2026-10-30; roadmap step 2; branch `claude/clever-moser-4c5256`, NOT merged, Worker NOT
-deployed).** App: `firebase_app_check` 0.4.9, `lib/core/auth/app_check.dart`, activated in `FirebaseSetup.init`: the
+**App Check / Play Integrity (2026-10-30; roadmap step 2; merged in master; Worker DEPLOYED in monitor mode
+2026-10-30, version 82757e0b).** App: `firebase_app_check` 0.4.9, `lib/core/auth/app_check.dart`, activated in `FirebaseSetup.init`: the
 prod release build attests with Play Integrity, QA and debug builds use the debug provider (optional fixed token
 `PDFNOVA_APPCHECK_DEBUG_TOKEN` in `config/firebase_qa.json`; without it the SDK prints a per-install token to logcat).
 Every Worker call (AI, convert, vault, account, rewards, events) goes through `WorkerClient`, which adds
@@ -28,14 +28,11 @@ MONITOR: the outcome is appended to the request log line (`appcheck=ok|missing|i
    SDK also sends App Check to Firebase Auth; enforcing there would lock out builds ≤ 9).
 3. Before enforcing only: App Check → Apps → `com.pdfnova.app.qa` → ⋮ → Manage debug tokens → Add a new UUID; put the
    same UUID in `config/firebase_qa.json` as `PDFNOVA_APPCHECK_DEBUG_TOKEN`; rebuild the QA APK.
-4. Deploy the Worker in monitor mode (owner said "do whatever u recommend" 2026-10-30, but this session's permission
-   check refused the production deploy → the owner runs it). The branch is master 6c2734b + App Check only, and the
-   live Worker e042134c = master's Worker code, so the deploy adds only the monitor. PowerShell:
-   `cd C:\claude\app-pdf-nova\.claude\worktrees\clever-moser-4c5256\backend\worker; npm.cmd test; if ($?) { C:\claude\app-pdf-nova\backend\worker\node_modules\.bin\wrangler.cmd deploy }`
-   (expect 74 pass; the deploy lists `FIREBASE_PROJECT_NUMBER` and `APP_CHECK_ENFORCE`). Check: `curl.exe -s
-   https://pdf-nova-api.paperly-api-worker.workers.dev/v1/convert/capabilities` still answers 200 (monitor). Merge this
-   branch before any later Worker deploy from master, or that deploy drops the check (harmless while it only logs).
-5. Shipped in 1.0.0 (10) (internal + alpha, 2026-10-30). Once the Worker is deployed, for 1–2 weeks read Cloudflare →
+4. DONE 2026-10-30 (owner: "Yes, deploy it") — Worker deployed from master a27619a (the only Worker change since
+   e042134c was App Check): `npm test` 74/74; version 82757e0b lists `FIREBASE_PROJECT_NUMBER` 736557463417 and
+   `APP_CHECK_ENFORCE` "false". Live: /healthz 200, /v1/convert/capabilities 200; `wrangler tail` shows
+   `appcheck=missing` (no token) and `appcheck=invalid:malformed_token` (fake token), nothing refused (monitor).
+5. Shipped in 1.0.0 (10) (internal + alpha, 2026-10-30). For 1–2 weeks read Cloudflare →
    Workers → pdf-nova-api → Logs, filter "appcheck=".
    Enforce (`APP_CHECK_ENFORCE` "true" + deploy) only once builds ≤ 9 (no token) are rare and invalid ≈ 0.
 6. Before a wide rollout: Play Integrity's default quota is 10,000 requests/day per app (App Check asks about once
@@ -142,8 +139,7 @@ Host suite before it (in the new worktree): 1103 passed / 62 skipped / 49 failed
 in the worktree (`test_assets/`, `test/fixtures/*.p12`; 159/163 pass once copied) + 4 known load-flakes
 (conversion_ui_stall ×2, my_designs, round2; each file passes alone); text_wrap_audit's teardown hung under full load
 (the run hit its 60-min limit), it passes in the re-run. Targeted after the merge: ai_ad_gate + rewards_flow + app_check
-32/32. **Worker NOT deployed** (this session's permission check refuses production deploys): the app sends the token,
-the live Worker e042134c ignores it until the owner runs step 4 above. Not yet checked on a phone.
+32/32. Worker deployed in monitor mode the same day (82757e0b, step 4 above). Not yet checked on a phone.
 
 **1.0.0 (9) UPLOADED 2026-10-30 (owner: "Build 9 now"): internal + alpha (closed) = versionCode 9** (production
 empty). Contents vs build 8: AI citation quote found across lines (f4f55db) + OCR search-layer spaces (b3d19b3). AAB
@@ -256,8 +252,7 @@ workflow added (first run not yet checked in GitHub Actions). Audit report `docs
 licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
-0000000000. **2026-10-30 next (build 10 on Play):** owner deploys the Worker (App Check step 4, PowerShell command);
-   then check build 10 from Play on the Honor (AI, conversion, vault still work; Worker logs show `appcheck=ok`).
+0000000000. **2026-10-30 next (build 10 on Play; App Check Worker deployed, monitor):** check build 10 from Play on the Honor (AI, conversion, vault still work; Worker logs show `appcheck=ok`).
 000000000. **2026-10-30 (build 9 on Play, checked on the Honor):** (1) Stale device tests to finish when the
    Honor is on a steady USB link (QA flavor only, never `--flavor prod` on the Play phone; one session per phone):
    round8 ads flow and edit-OCR inspector step, round3 from the voice "Change" button on (fixes committed, not run: the

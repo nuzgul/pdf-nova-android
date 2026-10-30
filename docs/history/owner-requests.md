@@ -14550,3 +14550,6 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - 2026-10-30: "do all of that and tell me what else still open ?" → App Check merged to master + pushed; build
   1.0.0 (10) (App Check + free-AI unlock fix) uploaded to internal + alpha; Worker deploy refused twice by the
   session's permission check → owner runs it; open items listed in chat.
+- 2026-10-30: "Build 10 now" → the App Check session rebuilt build 10 with the free-AI unlock fix; 1.0.0 (10) on
+  internal + alpha (versionCode 10, checked in Play). "Yes, deploy it" → App Check Worker deployed in monitor mode
+  (82757e0b, 74/74 tests, live logs show `appcheck=` outcomes, nothing refused).
