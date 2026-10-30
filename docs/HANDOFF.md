@@ -19,7 +19,8 @@ MONITOR: the outcome is appended to the request log line (`appcheck=ok|missing|i
 "true" = 401 `{"error":"app_check"}` for missing / invalid tokens (a JWKS outage then fails closed). Tests: Worker
 74/74, `flutter analyze` clean, `test/core/app_check_test.dart` 3/3 + the callers' tests. Console work NOT done: on
 2026-10-30 Claude in Chrome sent every console.firebase.google.com and play.google.com navigation back to a blank tab
-(3 tries; same as github.com before) → allow those sites for the extension, or the owner clicks:
+(3 tries, retried once more after the owner's "do whatever u recommend": same; as with github.com before) → allow
+those sites for the extension, or the owner clicks:
 1. Play Console (hanoonlabs, `/console/u/2/`) → PDF NOVA → Test and release → App integrity → Play Integrity API →
    "Link Cloud project" → `pdf-nova-24819` (needs the Owner role on that Google Cloud project). This also enables the
    Play Integrity API there.
@@ -29,7 +30,13 @@ MONITOR: the outcome is appended to the request log line (`appcheck=ok|missing|i
    any Firebase product (APIs tab: Authentication stays "Unenforced"): the SDK also sends App Check to Firebase Auth.
 3. Before enforcing only: App Check → Apps → `com.pdfnova.app.qa` → ⋮ → Manage debug tokens → Add a new UUID; put the
    same UUID in `config/firebase_qa.json` as `PDFNOVA_APPCHECK_DEBUG_TOKEN`; rebuild the QA APK.
-4. Owner's OK → deploy the Worker in monitor mode: `cd backend/worker && npm test && npx wrangler deploy`.
+4. Deploy the Worker in monitor mode (owner said "do whatever u recommend" 2026-10-30, but this session's permission
+   check refused the production deploy → the owner runs it). The branch is master 6c2734b + App Check only, and the
+   live Worker e042134c = master's Worker code, so the deploy adds only the monitor. PowerShell:
+   `cd C:\claude\app-pdf-nova\.claude\worktrees\clever-moser-4c5256\backend\worker; npm.cmd test; if ($?) { C:\claude\app-pdf-nova\backend\worker\node_modules\.bin\wrangler.cmd deploy }`
+   (expect 74 pass; the deploy lists `FIREBASE_PROJECT_NUMBER` and `APP_CHECK_ENFORCE`). Check: `curl.exe -s
+   https://pdf-nova-api.paperly-api-worker.workers.dev/v1/convert/capabilities` still answers 200 (monitor). Merge this
+   branch before any later Worker deploy from master, or that deploy drops the check (harmless while it only logs).
 5. Ship a build with this code; for 1–2 weeks read Cloudflare → Workers → pdf-nova-api → Logs, filter "appcheck=".
    Enforce (`APP_CHECK_ENFORCE` "true" + deploy) only once builds ≤ 9 (no token) are rare and invalid ≈ 0.
 6. Before a wide rollout: Play Integrity's default quota is 10,000 requests/day per app (App Check asks about once
