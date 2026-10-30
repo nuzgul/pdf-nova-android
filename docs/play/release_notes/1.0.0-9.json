@@ -1,0 +1,9 @@
+{
+  "en-US": "Tapping a source in an AI answer now highlights the quoted passage on the page, even across lines. Search and copy keep the spaces between words in scanned documents. Stability improvements.",
+  "fr-FR": "Toucher une source dans une réponse IA surligne maintenant le passage cité dans la page, même sur plusieurs lignes. La recherche et la copie gardent les espaces entre les mots dans les documents numérisés. Améliorations de stabilité.",
+  "ar": "عند لمس مصدر في إجابة الذكاء الاصطناعي، يتم الآن تظليل المقطع المقتبس في الصفحة حتى لو امتد على عدة أسطر. يحافظ البحث والنسخ على المسافات بين الكلمات في المستندات الممسوحة. تحسينات في الثبات.",
+  "de-DE": "Ein Tipp auf eine Quelle in einer KI-Antwort markiert jetzt die zitierte Stelle auf der Seite, auch über mehrere Zeilen. Suchen und Kopieren behalten die Leerzeichen zwischen Wörtern in gescannten Dokumenten. Stabilitätsverbesserungen.",
+  "es-ES": "Al tocar una fuente en una respuesta de la IA ahora se resalta el pasaje citado en la página, incluso en varias líneas. La búsqueda y la copia mantienen los espacios entre palabras en los documentos escaneados. Mejoras de estabilidad.",
+  "es-419": "Al tocar una fuente en una respuesta de la IA ahora se resalta el pasaje citado en la página, incluso en varias líneas. La búsqueda y la copia mantienen los espacios entre palabras en los documentos escaneados. Mejoras de estabilidad.",
+  "it-IT": "Toccando una fonte in una risposta dell'IA ora il passaggio citato viene evidenziato nella pagina, anche su più righe. Ricerca e copia mantengono gli spazi tra le parole nei documenti scansionati. Miglioramenti di stabilità."
+}
