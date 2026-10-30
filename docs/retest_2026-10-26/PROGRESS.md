@@ -196,3 +196,20 @@ app on the device". The Honor left USB again at 12:13. Build 9's citation highli
 | License-tester Pro | bought again with the test card (the morning's test subscription had lapsed) |
 | Cloud Ask PDF → tap the quoted source | **PASS** page 2 opens with "Payment terms / Pay within 30 days." highlighted across both lines, search "1 / 1" (build 8: "Aucun résultat"); screenshot sent to the owner |
 | Layout Translate EN→FR of `docx_table_image.pdf` (build 7 fix) | **PASS** "Région / Nord / Sud / Est" each on its row, "Année fiscale 2025" header readable, Q1 / Q2 / Total and the numbers unchanged; the app notes 3 passages kept in the original |
+
+### 2026-10-30 afternoon — Free AI unlock by hand (owner: "do whatever u think is best")
+Round 8's ads step had failed: both rewarded ads earned, then no summary and no AI request. Checked by hand on the
+Honor with the QA Free sample-ads build (b7), closing each ad with its own X (no runner BACK presses):
+| Check | Result |
+|---|---|
+| Summarize → "Activer PDF NOVA AI" → Autoriser → Régénérer | gate "Débloquer cette action IA · Pub 1 sur 2" |
+| Ad 1 → Ad 2 | **PASS** after ad 2 the cloud summary appears ("RÉSUMÉ IA · 2558 ms · PDF NOVA AI", French, page refs) |
+| Gate after ad 1 (3 tries) | **intermittent bug** once of three, the gate sheet was gone after ad 1 (the ad still counted: reopening showed "Pub 2 sur 2"). Same symptom as the Round 8 failure after ad 2, where it wastes both ads |
+
+Cause (hard-debugger, from the code and the runner's evidence `docs/round8/qa/evidence/D13_ads_90d65a1.txt`): the
+sheet stays dismissible while the ad runs (Back, barrier tap, drag); stray input as the ad closes, or the runner's
+repeated BACK, pops it; `_watch` then stops at `!mounted` and an unlock earned meanwhile was thrown away. Fixed:
+no Back / barrier tap while an ad runs or is verified (`PopScope`); an earned unlock waits in `RewardedFlow`
+(`takeAiUnlock`, 55 min, under the server's 60 min / 1 use) and the next AI action uses it without new ads; the
+runner's ad closer sends BACK only while the ad is still in front. Host tests: `test/widget/ai_ad_gate_test.dart`
++2 (Back during the second ad; an unlock earned after the sheet was dragged away serves the next action).

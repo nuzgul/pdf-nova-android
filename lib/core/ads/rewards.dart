@@ -191,6 +191,18 @@ class RewardedFlow {
   /// AI ads verified towards the next unlock in this session (the AI sheet resumes at "Ad 2 of 2").
   int aiStep = 0;
 
+  /// An AI unlock no AI action used yet (its sheet was closed while the ad ran): the next gate takes it, no ads
+  /// again. Shorter-lived than the server's unlock (60 min, 1 use: SSV_PROTOCOL.md §4-5), which the AI call consumes.
+  DateTime? _aiUnlockAt;
+  static const aiUnlockLifetime = Duration(minutes: 55);
+
+  /// True once per earned AI unlock.
+  bool takeAiUnlock() {
+    final at = _aiUnlockAt;
+    _aiUnlockAt = null;
+    return at != null && _now().difference(at) < aiUnlockLifetime;
+  }
+
   Future<RewardResult> run(RewardKind kind) async {
     if (_running) return const RewardResult(RewardStatus.unavailable);
     _running = true;
@@ -302,6 +314,7 @@ class RewardedFlow {
       case RewardKind.ai:
         Analytics.log(AnalyticsEvent.aiRewardProgress);
         aiStep = c.unlocked ? 0 : c.step;
+        if (c.unlocked) _aiUnlockAt = _now();
         return RewardResult(RewardStatus.granted, step: c.step, unlocked: c.unlocked);
     }
   }

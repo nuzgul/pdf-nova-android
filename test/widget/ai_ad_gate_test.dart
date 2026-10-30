@@ -1,5 +1,6 @@
 // Round 8 #66 / #19: free AI = two rewarded ads per use ("Ad 1 / 2", "Ad 2 / 2"; only the SDK's reward counts),
 // except Ask PDF and AI Study (Pro offer, nothing sent). Pro: every AI tool, no ads.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf_nova/core/ads/ad_provider.dart';
 import 'package:pdf_nova/core/ads/consent_service.dart';
+import 'package:pdf_nova/core/ads/rewards.dart';
 import 'package:pdf_nova/core/ai/ai_models.dart';
 import 'package:pdf_nova/core/ai/ai_service.dart';
 import 'package:pdf_nova/core/ai/doc_index.dart';
@@ -61,8 +63,8 @@ class _Consent extends ConsentService {
 const _consented = AppSettings(onboardingDone: true, aiConsent: true);
 
 /// A button that asks [requireCloud] for one action and, when allowed, sends it (a translation).
-Future<(_FakeCloud, TestAdProvider)> _probe(WidgetTester t, {bool premium = false, bool proOnly = false}) async {
-  final cloud = _FakeCloud(), ads = TestAdProvider();
+Future<(_FakeCloud, TestAdProvider)> _probe(WidgetTester t, {bool premium = false, bool proOnly = false, TestAdProvider? adProvider}) async {
+  final cloud = _FakeCloud(), ads = adProvider ?? TestAdProvider();
   await t.binding.setSurfaceSize(const Size(412, 900));
   addTearDown(() => t.binding.setSurfaceSize(null));
   await t.pumpWidget(
@@ -95,6 +97,17 @@ Future<(_FakeCloud, TestAdProvider)> _probe(WidgetTester t, {bool premium = fals
     ),
   );
   return (cloud, ads);
+}
+
+/// A rewarded ad that stays on screen (the full-screen ad Activity) until [close] completes.
+class _HeldAds extends TestAdProvider {
+  Completer<void>? close;
+  @override
+  Future<RewardOutcome> showRewarded({RewardKind kind = RewardKind.documents, SsvOptions? ssv}) async {
+    final r = await super.showRewarded(kind: kind, ssv: ssv);
+    await close?.future;
+    return r;
+  }
 }
 
 Future<void> _tap(WidgetTester t, String text) async {
@@ -157,6 +170,42 @@ void main() {
       await _tap(t, 'Watch ad');
       expect(find.text('Ad 2 of 2'), findsNothing, reason: 'the sheet closed');
       expect(ads.rewardedShows, 2);
+      expect(cloud.calls, ['translate']);
+    });
+
+    // Honor 2026-10-30: the sheet was sometimes gone after an ad (stray input as the ad closes; the device runner's
+    // repeated BACK), and an unlock earned then was thrown away with its two ads.
+    testWidgets('Free: Back while the second ad is on screen does not lose the unlock', (t) async {
+      final held = _HeldAds();
+      final (cloud, _) = await _probe(t, adProvider: held);
+      await _tap(t, 'Go');
+      await _tap(t, 'Watch ad');
+      held.close = Completer();
+      await t.tap(find.text('Watch ad'));
+      await t.pump();
+      await t.binding.handlePopRoute(); // stray BACK as the ad closes
+      await t.pump(const Duration(seconds: 1));
+      held.close!.complete();
+      await t.pump(const Duration(seconds: 1));
+      expect(cloud.calls, ['translate'], reason: 'the earned unlock is used');
+    });
+
+    testWidgets('Free: an unlock earned after its sheet was closed serves the next action, no new ads', (t) async {
+      final held = _HeldAds();
+      final (cloud, _) = await _probe(t, adProvider: held);
+      await _tap(t, 'Go');
+      await _tap(t, 'Watch ad');
+      held.close = Completer();
+      await t.tap(find.text('Watch ad'));
+      await t.pump();
+      Navigator.of(t.element(find.byType(PdfNovaProgressView)), rootNavigator: true).pop(); // dragged away
+      await t.pump(const Duration(seconds: 1));
+      held.close!.complete();
+      await t.pump(const Duration(seconds: 1));
+      expect(cloud.calls, isEmpty);
+      await _tap(t, 'Go');
+      expect(find.text('Ad 1 of 2'), findsNothing);
+      expect(held.rewardedShows, 2);
       expect(cloud.calls, ['translate']);
     });
 
