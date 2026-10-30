@@ -184,3 +184,7 @@ because the Honor dropped off USB (adb froze; the phone left the device list at 
 citation highlight. Test updates waiting for a stable USB link: round8 design changes tapped once really touchable
 (`hitTestable`), the inspector's text field awaited, Read Aloud lists scrolled where they build lazily (round 3 "Change",
 "exportMp3").
+Midday 2026-10-30 (owner: "honor is connected, check it now"): Play still served versionCode 8 to the Honor at 11:32,
+11:50 and 12:01 (build 9 uploaded 10:47; earlier builds took ~1.5 h to reach the phone). Device re-runs failed for
+reasons outside the tests: round3 "Gradle build daemon disappeared unexpectedly" (PC memory), round8 "Unable to start the
+app on the device". The Honor left USB again at 12:13. Build 9's citation highlight is still to be seen on the phone.
