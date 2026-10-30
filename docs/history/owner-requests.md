@@ -14530,3 +14530,5 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - 2026-10-30: "Honor plugged in" → build 8 from Play: Files button above the dock PASS (screenshot sent), ad panel PASS,
   citation quote now returned but missed across lines → fixed (next build); account suite passes on the phone
   (emulator host-mapping fix); stale round 3 / round 8 tests partly updated.
+- 2026-10-30: "Build 9 now" → 1.0.0 (9) on internal + alpha (citation highlight across lines, OCR search spaces);
+  "round 8 is already up 1h9min" → the Honor had dropped off USB and adb froze; run stopped, phone checks pending.

@@ -95,6 +95,12 @@ device steps waiting for the phone:
    p1 @150 dpi 37 ms, merge 2×150 p 554 ms, peak RSS 313 MB. Still to measure: a cheap 2–4 GB phone (none available).
 Tests: analytics, billing, premium widget tests 21/21; Worker 70/70.
 
+**1.0.0 (9) UPLOADED 2026-10-30 (owner: "Build 9 now"): internal + alpha (closed) = versionCode 9** (production
+empty). Contents vs build 8: AI citation quote found across lines (f4f55db) + OCR search-layer spaces (b3d19b3). AAB
+`dist/PDF-NOVA-1.0.0-9-prod.aab`, symbols `dist/symbols/9/`, notes `docs/play/release_notes/1.0.0-9.json`, same upload
+cert. Host suite before it: 1189 passed / 65 skipped / 1 flake (font_picker, passes alone). Not yet checked on a phone:
+the Honor dropped off USB again (adb froze, round8 hung) — the USB link to the Honor is unreliable (cable / port).
+
 **Build 8 checked on the Honor 2026-10-30 (owner: "Honor plugged in"):** Play update to versionCode 8; Files "Ajouter
 un document" fully above the dock on 3-button navigation and the tab lists end above it (PASS, screenshot to the owner);
 Settings compact ad panel (QA Free sample-ads build): appears after ~3 min, AdMob validator "No implementation issues",
@@ -199,16 +205,13 @@ workflow added (first run not yet checked in GitHub Actions). Audit report `docs
 licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
-000000000. **2026-10-30 next (build 8 verified on the Honor; master has 2 fixes for build 9):** (1) build 9 when the
-   owner asks: OCR search-layer spaces (b3d19b3) + AI citation quote found across lines (f4f55db); then on the Honor
-   (Pro license tester) Ask PDF `xlsx_invoice.pdf` "What are the payment terms?" → tap the quoted source → "Payment
-   terms / Pay within 30 days." highlighted on p. 2 (with build 8 the viewer said "Aucun résultat"); layout Translate of
-   `docx_table_image.pdf` keeps "Nord / Sud / Est" on their rows (build 7 fix, not re-checked yet). (2) Stale device tests
-   still to finish (not app bugs, details in `docs/retest_2026-10-26/PROGRESS.md`): round8 ads flow (watermark "DRAFT"
-   chip lost after scrolling; "Ad 1 of 2" label fixed, not re-run) and edit-OCR inspector step; round3 from the voice
-   "Change" button on. Each run ~5–10 min on the Honor (QA flavor only, never `--flavor prod` on the Play phone; one
-   session per phone). (3) Owner: choose a default contacts storage once on the Honor to see the "Add to contacts" form.
-   Test files on the Honor: `Download/pdfnova_b5/`.
+000000000. **2026-10-30 next (build 9 on Play; not phone-checked yet — the Honor's USB link keeps dropping):** (1) Honor
+   on a stable cable / port: update from Play to versionCode 9; as Pro (license tester) Ask PDF `xlsx_invoice.pdf` "What
+   are the payment terms?" → tap the quoted source → "Payment terms / Pay within 30 days." highlighted on p. 2; layout
+   Translate of `docx_table_image.pdf` keeps "Nord / Sud / Est" on their rows. (2) Re-run the updated device tests (QA
+   flavor): round3 and round8 via the Honor copy of `run_r8_coverage.sh`; if `adb devices` hangs, the phone left USB —
+   restart adb (`adb kill-server`) and replug. (3) Owner: choose a default contacts storage once on the Honor.
+   QA flavor only on the Play phone, never `--flavor prod`; one session per phone. Test files: `Download/pdfnova_b5/`.
 00000000. **Full retest + bug hunt (owner 2026-10-26) — IN PROGRESS (steps 1–2 done 2026-10-28).** Follow
    `docs/retest_2026-10-26/PLAN.md` steps 3–6. Both phones were
    on USB (Xiaomi AB3S6R5527011586, S24 FE R5CX92TT0VB). Test as Pro first (owner: "make it pro to test pro options"), then one Free pass.
