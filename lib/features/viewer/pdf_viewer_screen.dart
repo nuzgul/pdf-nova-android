@@ -560,7 +560,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
           if (first && find.isNotEmpty) {
             setState(() => _searching = true);
             _searchCtrl.text = find;
-            _searcher!.startTextSearch(find, caseInsensitive: true, goToFirstMatch: false);
+            _searcher!.startTextSearch(quotePattern(find), goToFirstMatch: false);
           }
           if (d.pageCount != document.pages.length) ref.read(documentRepositoryProvider).refreshFileInfo(d.id);
         },
@@ -1979,3 +1979,8 @@ class _DropCapParagraph extends StatelessWidget {
     },
   );
 }
+
+/// A cited quote as the page text has it: its words with any spacing or line break between them (an AI quote
+/// often spans lines: "Payment terms Pay within 30 days."), case-insensitive.
+RegExp quotePattern(String quote) =>
+    RegExp(quote.trim().split(RegExp(r'\s+')).map(RegExp.escape).join(r'\s*'), caseSensitive: false);
