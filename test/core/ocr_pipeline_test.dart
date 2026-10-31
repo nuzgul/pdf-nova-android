@@ -33,6 +33,10 @@ void main() {
     expect(visualOrder('مرحبا'), 'ابحرم');
     expect(visualOrder('عام2024'), '2024ماع', reason: 'digits keep their order');
     expect(visualOrder('سَّلا'), 'الَّس', reason: 'fatha and shadda travel with their letter, in order');
+    expect(visualOrder('فهد 3 7'), '7 3 دهف', reason: 'after Arabic, a space does not join two numbers (bidi W2: Arabic numbers)');
+    expect(visualOrder('رقم 1,500.00'), '1,500.00 مقر', reason: 'a number separator does');
+    expect(visualOrder('رقم 2026-0147'), '2026-0147 مقر', reason: 'and a hyphen (what PDFium reads back as written)');
+    expect(visualOrder('من PDF NOVA'), 'PDF NOVA نم', reason: 'Latin words keep their space');
   });
 
   test('ligatures are split so typed searches match', () {
