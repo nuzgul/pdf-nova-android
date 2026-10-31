@@ -14566,7 +14566,7 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   "also meant ploading the new graphics in Play Console (your call) and the Arabic text-editing fix" → Arabic Edit Text
   fix for glyph-by-glyph Arabic; owner chose "Grant API permission" → service account got Manage store presence, new
   graphics uploaded and committed to all 7 listings.
-- 2026-10-31: "there 2 fultters folders in my pc which i wanna keep only one folder c/fultter so remove C:\devlutter and
+- 2026-10-31: "there 2 fultters folders in my pc which i wanna keep only one folder c/fultter so remove C:\dev\flutter and
   switch this app to c/fultter" + "do whatever takes i just wanna keep the c/flutter folder" + "delete it after u finish"
-  → project switched to C:lutter (3.47.7; was C:\devlutter 3.47.5): local.properties of every checkout, CLAUDE.md,
-  BUILDING/HANDOFF/VISUAL_QA, tool scripts, two snapshot tests (font path from FLUTTER_ROOT); C:\devlutter deleted.
+  → project switched to C:\flutter (3.47.7; was C:\dev\flutter 3.47.5): local.properties of every checkout, CLAUDE.md,
+  BUILDING/HANDOFF/VISUAL_QA, tool scripts, two snapshot tests (font path from FLUTTER_ROOT); C:\dev\flutter deleted.
