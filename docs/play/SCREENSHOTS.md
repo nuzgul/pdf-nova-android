@@ -16,8 +16,9 @@ ads), app language switched in Settings. Sample documents: `tool/play/sample_doc
 all six languages). Screen states: Edit = invoice "Bill to" line in the text sheet; Scan = scanner gallery import of a
 tilted photo of the contract's page 1 → Crop; Sign = contract page 3, signature above the Client line; Convert = report,
 Word selected; Summary = report, real cloud result (Executive brief, Balanced); Protect = contract, scrolled to the
-top, AES-256, both password fields filled. Arabic has no Edit slide: the text sheet shows no Arabic text for Arabic
-PDFs (app bug found 2026-10-31, `SKIP` in the generator). ES summary is titled "Contrato" by the AI (regenerating
+top, AES-256, both password fields filled. Arabic has no Edit slide (`SKIP` in the generator): the text sheet showed no
+Arabic text for Arabic PDFs printed by Chrome — fixed in code 2026-10-31; after the release that ships it, retake
+`raw/ar/edit.png`, drop `SKIP`, regenerate and upload. ES summary is titled "Contrato" by the AI (regenerating
 did not change it).
 A slide is rendered for a language only when all its captures exist in that language (no mixed-language UI).
 The system status bar and gesture bar of each capture (`BARS`, emulator values) are replaced by a neutral bar (9:30, signal,
@@ -37,6 +38,12 @@ when a capture is retaken or a language lays a screen out differently).
   lift the UI detail that proves the headline (edited text, Detect edges, placed signature, Office formats, key
   points, AES-256, tool tiles); at most two small icon badges per slide.
 - Rendered at 2× in headless Chrome and downsampled (Lanczos) for crisp text.
+
+## Upload
+`python tool/play/upload_graphics.py dist/play-store-assets` validates a full replacement of
+every listing's phone screenshots + feature graphic (en-US, fr-FR, es-ES, es-419, de-DE, it-IT, ar) and discards it;
+`--commit` publishes it (listing review by Google). Needs the `play-publisher` service account's "Manage store
+presence" permission on PDF NOVA (granted 2026-10-31). First upload committed 2026-10-31.
 
 ## Story (order on the listing)
 1 hero — all tools in one app (Home + scanner) · 2 edit text · 3 scan · 4 sign · 5 PDF → Word/Excel/PowerPoint ·

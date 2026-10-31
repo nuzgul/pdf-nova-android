@@ -2,7 +2,7 @@
 
 Entered in Play Console 2026-10-23 for en-US (default), fr-FR, ar, de-DE, es-ES, es-419 (same text as es-ES), it-IT:
 text + feature graphic per language. Since 2026-10-31 every language has its own phone screenshots (AR: 7, no Edit
-slide, see `SCREENSHOTS.md`); the Console still shows the old ones until the owner uploads the new set. Release notes: the `notes:*` blocks, pasted into each release with
+slide, see `SCREENSHOTS.md`), uploaded to every listing 2026-10-31 with `tool/play/upload_graphics.py`. Release notes: the `notes:*` blocks, pasted into each release with
 `<lang>` tags. Limits: title 30, short description 80, full description 4000 characters
 (`python tool/play/check_listing.py` checks them).
 
