@@ -1,10 +1,23 @@
 # PDF NOVA — handoff (current state; principal changes only)
 
-Updated: 2026-10-30. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
+Updated: 2026-10-31. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
 branch `master`; push after each merge). Rule (CLAUDE.md "Docs"): this file keeps architecture, features, status, blockers, exact external
 configuration and test/build status — no micro UI changes. History: `docs/HISTORY.md` (timeline), round folders
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
+
+**Play Store graphics redesigned (2026-10-31; logo unchanged by owner request).** New screenshot campaign + feature
+graphics for all six listing languages (EN/FR/ES/DE/IT: 8 screenshots, AR: 7) from REAL app captures taken on the
+Paperly_API35 emulator (QA build, fictional sample PDFs now in all six languages via `tool/play/sample_docs.py`).
+Generator rewritten: `python tool/play/make_graphics.py dist/play/raw dist/play-store-assets` (headless Chrome, 2x
+render, CSS phones, callouts cropped from the same captures). Output (git-ignored, main checkout):
+`dist/play-store-assets/{screenshots/<lang>,feature-graphic,previews,source,logo}`; old graphics + Xiaomi captures in
+`dist/play/_superseded_2026-10-23/`. Design system, specs and capture states: `docs/play/SCREENSHOTS.md`. All 53 files
+checked: 1080×1920 / 1024×500, 24-bit RGB, ≤ 1.2 MB. **NOT uploaded** — owner uploads in Play Console (or authorizes
+it). Found while capturing: **Arabic text editing shows no Arabic text** in the Edit-text sheet for Arabic PDFs (empty
+field / lone letter, currency unit lost, ghosted text) → no Arabic Edit slide until fixed; ES AI summary titles the
+quarterly report "Contrato"; truncations: es "Todas las he…", de "Alle Werkze…", "PDF zusammenfas…", it "Tutti gli
+stru…", "Scansione documento d'i…".
 
 **App Check / Play Integrity (2026-10-30; roadmap step 2; merged in master; Worker DEPLOYED in monitor mode
 2026-10-30, version 82757e0b).** App: `firebase_app_check` 0.4.9, `lib/core/auth/app_check.dart`, activated in `FirebaseSetup.init`: the
