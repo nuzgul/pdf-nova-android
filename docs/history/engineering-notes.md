@@ -116,3 +116,6 @@ Related: [[feedback-no-visual-changes]] does not apply here (different project).
 - Personal Microsoft accounts can't register apps outside a directory any more; a "Default Directory" (free, no
   subscription) is enough.
 - Firebase / Google Cloud consoles require 2-step verification on the Google account.
+- 2026-10-31 (Play graphics): headless Chrome `--screenshot` sometimes exits without writing the file when it shares
+  the default profile with a running Chrome — pass a temp `--user-data-dir` (done in `tool/play/make_graphics.py`).
+  Emulator Paperly_API35 system bars: status 0–136 px, gesture bar from 2337 px (`adb shell dumpsys window`).

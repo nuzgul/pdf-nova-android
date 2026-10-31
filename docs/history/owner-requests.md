@@ -14557,3 +14557,8 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   owner chose "prepare + test, enforce later": QA debug token registered (Firebase) + in config/firebase_qa.json;
   enforce mode tested on a local Worker with a real App Check token (none 401, fake 401, real 200); emulator QA APK →
   live Worker `appcheck=ok`. Production stays in monitor until the logs show few `appcheck=missing`.
+- 2026-10-31: "ANDROID APP — PREMIUM GOOGLE PLAY SCREENSHOTS & BRAND IDENTITY REDESIGN" (two reference store sets:
+  clean white/pastel floating phones + mint/turquoise gradient campaign; ≥ 8 real-UI screenshots 1080×1920, feature
+  graphic 1024×500, localized sets, reproducible pipeline, contact sheet, rationale; no Play publishing without OK)
+  + "no logo changing" + "use emulator if u need to not phone" → redesigned set for EN/FR/ES/DE/IT/AR from emulator
+  captures, logo untouched, nothing uploaded (`docs/play/SCREENSHOTS.md`).
