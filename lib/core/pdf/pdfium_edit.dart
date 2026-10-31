@@ -533,11 +533,15 @@ final _rtlChar = RegExp(r'[֐-ࣿיִ-﷿ﹰ-﻿]');
 
 /// [text] (reading order) in the visual order a PDF stores right-to-left script: the runs swap places and each
 /// right-to-left run is reversed; digits and Latin inside keep their left-to-right order (Unicode bidi, simplified
-/// to one level, which is what a single OCR word needs).
+/// to one level, which is what a single OCR word needs). After Arabic, a space ends a number: two numbers a space
+/// apart are two runs ("فهد 3 7" shows "7 3 …", as bidi has it; such a line could not be written before, 2026-10-31).
+/// A hyphen still joins ("2026-0147" stays one run): PDFium reads the bidi-exact "0147-2026" back as another text.
 String visualOrder(String text) {
   final runs = <(bool, String)>[];
   for (final ch in text.runes.map(String.fromCharCode)) {
-    final rtl = _rtlChar.hasMatch(ch) || (runs.isNotEmpty && runs.last.$1 && !RegExp(r'[0-9A-Za-z]').hasMatch(ch));
+    final alnum = RegExp(r'[0-9A-Za-z]').hasMatch(ch);
+    final endsNumber = ch.trim().isEmpty && runs.any((r) => r.$1) && RegExp(r'^[0-9,.:/]+$').hasMatch(runs.last.$2);
+    final rtl = _rtlChar.hasMatch(ch) || endsNumber || (runs.isNotEmpty && runs.last.$1 && !alnum);
     if (runs.isNotEmpty && runs.last.$1 == rtl) {
       runs.last = (rtl, runs.last.$2 + ch);
     } else {
@@ -2368,8 +2372,12 @@ class PdfiumPage {
   /// Yeh, alef maksura and Farsi yeh are one letter here: Noto Naskh draws their joined forms with shared glyphs, and
   /// PDFium extracts the yeh of a shaped word as Farsi yeh (ی), so "يرجى" reads back as "یرجی".
   /// A lam-alef ligature comes back from PDFium decomposed, and bidi may hand the pair back either way round (round 11).
-  static String _canon(String s) =>
-      unshapeArabic(s).replaceAll(RegExp('[ىی]'), 'ي').replaceAllMapped(RegExp('ل([آأإا])|([آأإا])ل'), (m) => 'ﻻ${m[1] ?? m[2]}').replaceAll(RegExp(r'\s'), '');
+  /// Arabic punctuation next to a number comes back on its other side ("9،" reads "،9"): it is drawn, so it is left
+  /// out of the order check (2026-10-31: an Arabic address "فهد 3، الرياض" could not be retyped).
+  static String _canon(String s) => unshapeArabic(s)
+      .replaceAll(RegExp('[ىی]'), 'ي')
+      .replaceAllMapped(RegExp('ل([آأإا])|([آأإا])ل'), (m) => 'ﻻ${m[1] ?? m[2]}')
+      .replaceAll(RegExp('[\\s،؛؟]'), '');
 
   /// [got] is a subsequence of [want] holding at least 60 % of its characters (order kept).
   static bool _mostly(String got, String want) {

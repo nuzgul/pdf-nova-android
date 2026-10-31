@@ -13,10 +13,18 @@ Generator rewritten: `python tool/play/make_graphics.py dist/play/raw dist/play-
 render, CSS phones, callouts cropped from the same captures). Output (git-ignored, main checkout):
 `dist/play-store-assets/{screenshots/<lang>,feature-graphic,previews,source,logo}`; old graphics + Xiaomi captures in
 `dist/play/_superseded_2026-10-23/`. Design system, specs and capture states: `docs/play/SCREENSHOTS.md`. All 53 files
-checked: 1080×1920 / 1024×500, 24-bit RGB, ≤ 1.2 MB. **NOT uploaded** — owner uploads in Play Console (or authorizes
-it). Found while capturing: **Arabic text editing shows no Arabic text** in the Edit-text sheet for Arabic PDFs (empty
-field / lone letter, currency unit lost, ghosted text) → no Arabic Edit slide until fixed; ES AI summary titles the
-quarterly report "Contrato"; truncations: es "Todas las he…", de "Alle Werkze…", "PDF zusammenfas…", it "Tutti gli
+checked: 1080×1920 / 1024×500, 24-bit RGB, ≤ 1.2 MB. **UPLOADED + committed 2026-10-31** (owner OK) to all 7
+listings with `tool/play/upload_graphics.py` (the `play-publisher` service account got "Manage store presence" on PDF
+NOVA in Play Console, owner OK); read back: 8 screenshots (AR 7) + feature graphic each; Google reviews listing changes.
+**Arabic Edit Text fixed 2026-10-31 (code; ships with the next release):** Chrome / Skia "Save as PDF" draws Arabic one
+object per glyph in visual order, which the editor left as one box per letter (empty field / lone "ل", "2,520.00 د.إ"
+missing its unit, ghosted overlay). `groupTextLines` now joins right-to-left glyph objects (fallback fonts, overlapping
+lam-alef halves) and `logicalOrder` rebuilds reading order (simplified bidi, Arabic numbers); PDFium's mark-first /
+alef-first glyph text is put back in order; the Arabic writer accepts Arabic punctuation next to digits and two numbers
+a space apart (`_canon`, `visualOrder`). Host test `test/e2e/edit_text_arabic_glyphs_test.dart` (fixture: the Chrome-
+printed Arabic sample invoice) + `ocr_pipeline_test`; emulator: the sheet shows the whole line. After that release:
+retake `raw/ar/edit.png`, drop `SKIP` in `make_graphics.py`, regenerate + upload. Still open from capture: ES AI summary
+titles the quarterly report "Contrato"; truncations: es "Todas las he…", de "Alle Werkze…", "PDF zusammenfas…", it "Tutti gli
 stru…", "Scansione documento d'i…".
 
 **App Check / Play Integrity (2026-10-30; roadmap step 2; merged in master; Worker DEPLOYED in monitor mode
@@ -432,7 +440,7 @@ licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 - Project `C:\claude\app-pdf-nova` (SSD; renamed from `C:\claude\paperly` 2026-10-15, older docs still say paperly). `F:\claude\paperly` and `F:\dev\*` are old backups on a failing disk — never work
   there; deleting them (~59 GB) still needs the owner's OK. Package `pdf_nova`; app id `com.pdfnova.app`, QA flavor
   `com.pdfnova.app.qa` (Pro unlocked only there).
-- Toolchain: `export PATH="/c/dev/flutter/bin:/c/dev/android-sdk/platform-tools:$PATH"` (Git Bash); `dart format` width 200.
+- Toolchain: `export PATH="/c/flutter/bin:/c/dev/android-sdk/platform-tools:$PATH"` (Git Bash); `dart format` width 200.
 - Backend: Cloudflare Worker `pdf-nova-api` (`backend/worker`, D1 `pdfnova-vault`) at
   `https://pdf-nova-api.paperly-api-worker.workers.dev`. Deploy `cd backend/worker && npm test && npx wrangler deploy` —
   the owner approves every deploy. AI = Groq (`GROQ_API_KEY` set), Workers AI fallback; hourly AI caps in D1 (30 per

@@ -236,7 +236,8 @@ BOXES_LANG = {
            "convert.ppt": (22, 1350, 1038, 1534), "summary.points": (40, 1395, 1040, 1870),
            "protect.aes": (40, 712, 1040, 904)},
 }
-# The Arabic text editor shows no Arabic text for Arabic PDFs (app bug, 2026-10-31): no Arabic "edit" slide until fixed.
+# The Arabic Edit-text sheet showed no text for Arabic PDFs printed by Chrome (fixed in code 2026-10-31, not yet in a
+# release): no Arabic "edit" slide until a release has the fix; then retake raw/ar/edit.png and drop this.
 SKIP = {"ar": {"edit"}}
 
 P3 = "perspective(2600px)"
