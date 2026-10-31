@@ -1,7 +1,7 @@
 # Building PDF NOVA
 
 ## Toolchain (verified)
-- Flutter 3.47.5 stable, Dart 3.x — `F:\dev\flutter`
+- Flutter 3.47.7 stable, Dart 3.x — `C:\flutter` (the only SDK on this PC since 2026-10-31; `android/local.properties` `flutter.sdk`)
 - Android SDK platforms 36/37, build-tools, platform-tools, emulator — `F:\dev\android-sdk`
 - NDK: `flutter.ndkVersion` (r28c on the build machine)
 - JDK 17 (Android Studio JBR)
