@@ -27,6 +27,19 @@ retake `raw/ar/edit.png`, drop `SKIP` in `make_graphics.py`, regenerate + upload
 titles the quarterly report "Contrato"; truncations: es "Todas las he…", de "Alle Werkze…", "PDF zusammenfas…", it "Tutti gli
 stru…", "Scansione documento d'i…".
 
+**OCR Edit Text cut at the scanned glyphs (2026-11-04, round 21; branch `claude/wonderful-murdock-08003d`, NOT merged,
+ships with the next release on the owner's OK).** Owner's USB-stick label photo: OCR read "X5TECH" as "XSTEE." and
+"WIRELESS USB" as one word "WIRELESSJSB"; adding one letter redrew the whole OCR word from that text (misreads and all)
+in a substitute face. Root cause: round 17's minimal edit was word-granular. Now `patchRecognized` reads the line's
+glyphs from the scan (`inkGlyphs`: ink cores, soft edges grown to the nearest core), `glyphSplit` cuts the touched
+word into sub-words at the glyph gaps around the change (exact when the glyph count matches the letters, else the gap
+nearest the letter's share), so `editSpan` redraws only the changed letters; `clonePlan` writes new letters the line
+already shows as COPIES of the scanned glyphs (a doubled letter copies its neighbour; same size, ink, slant, baseline,
+spacing of the gap it goes into); other letters are still typeset in the scan's style. Kept / removed / moved pixels
+are split per glyph, not per column (an oblique letter is never sliced). Test `test/core/ocr_label_glyph_edit_test.dart`
+(label fixture with the owner's misreads). Known limit: a longer line can run into a neighbouring line to its right.
+The editor's coloured outline around an edited OCR line is editor chrome only (never saved).
+
 **App Check / Play Integrity (2026-10-30; roadmap step 2; merged in master; Worker DEPLOYED in monitor mode
 2026-10-30, version 82757e0b).** App: `firebase_app_check` 0.4.9, `lib/core/auth/app_check.dart`, activated in `FirebaseSetup.init`: the
 prod release build attests with Play Integrity, QA and debug builds use the debug provider (optional fixed token

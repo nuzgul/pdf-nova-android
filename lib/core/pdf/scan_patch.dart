@@ -391,6 +391,85 @@ void markNested(int w, int h, Rect box, List<Rect> others, bool Function(int i) 
   }
 }
 
+/// The glyphs of a line's [alpha] ([w] × [h]; round 21): its ink cores (alpha ≥ [core], 8-connected, at least three
+/// pixels), so letters a soft scan blurs into each other at their edges stay apart while a letter's own strokes (an
+/// H's bar) hold together. [label]: each inked pixel's glyph, 1-based — a core's own, a soft edge's the core it hangs
+/// on to by the strongest ink; 0 = none. [spans]: each glyph's core columns [x0, x1) (a speck's empty);
+/// [reach]: the columns of all its ink (alpha ≥ .3: a faint L's foot the core misses).
+({Int32List label, List<(int, int)> spans, List<(int, int)> reach}) inkGlyphs(Float32List alpha, int w, int h, {double core = .65}) {
+  final label = Int32List(w * h);
+  final spans = <(int, int)>[];
+  final queue = <int>[];
+  for (var s = 0; s < w * h; s++) {
+    if (label[s] != 0 || alpha[s] < core) continue;
+    final id = spans.length + 1, stack = [s], mine = <int>[];
+    label[s] = id;
+    var x0 = s % w, x1 = x0;
+    while (stack.isNotEmpty) {
+      final i = stack.removeLast(), x = i % w, y = i ~/ w;
+      mine.add(i);
+      x0 = math.min(x0, x);
+      x1 = math.max(x1, x);
+      for (var dy = -1; dy <= 1; dy++) {
+        for (var dx = -1; dx <= 1; dx++) {
+          final xx = x + dx, yy = y + dy;
+          if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+          final j = yy * w + xx;
+          if (label[j] == 0 && alpha[j] >= core) {
+            label[j] = id;
+            stack.add(j);
+          }
+        }
+      }
+    }
+    if (mine.length < 3) {
+      for (final i in mine) {
+        label[i] = -1; // a speck: no glyph (cleared below)
+      }
+    } else {
+      queue.addAll(mine);
+    }
+    spans.add(mine.length < 3 ? (x0, x0) : (x0, x1 + 1)); // a speck spans nothing
+  }
+  // The soft edges, each to the core it hangs on to by the strongest ink (a priority flood, darkest first): a faint L
+  // foot stays with its stem, not with the full stop just past its end (round 21, the owner's "AL.").
+  final buckets = List.generate(101, (_) => <int>[]);
+  var top = 0;
+  void grow(int i) {
+    final x = i % w, y = i ~/ w;
+    for (final j in [if (x > 0) i - 1, if (x < w - 1) i + 1, if (y > 0) i - w, if (y < h - 1) i + w]) {
+      if (label[j] != 0 || alpha[j] <= .02) continue;
+      final b = (alpha[j] * 100).floor().clamp(0, 100);
+      buckets[b]
+        ..add(j)
+        ..add(label[i]);
+      top = math.max(top, b);
+    }
+  }
+
+  queue.forEach(grow);
+  while (true) {
+    while (top > 0 && buckets[top].isEmpty) {
+      top--;
+    }
+    final bk = buckets[top];
+    if (bk.isEmpty) break;
+    final l = bk.removeLast(), j = bk.removeLast();
+    if (label[j] != 0) continue;
+    label[j] = l;
+    grow(j);
+  }
+  final reach = [for (final s in spans) s];
+  for (var i = 0; i < label.length; i++) {
+    if (label[i] < 0) label[i] = 0;
+    final l = label[i];
+    if (l <= 0 || alpha[i] < .3 || spans[l - 1].$2 <= spans[l - 1].$1) continue;
+    final x = i % w, r = reach[l - 1];
+    if (x < r.$1 || x >= r.$2) reach[l - 1] = (math.min(r.$1, x), math.max(r.$2, x + 1));
+  }
+  return (label: label, spans: spans, reach: reach);
+}
+
 /// [src] (a [glyphLayer]) laid over the layer [dst] (both straight alpha, [w] wide) shifted by [dx] pixels.
 void overLayer(Uint8List dst, int w, Uint8List src, {int dx = 0}) {
   for (var i = 0; i < src.length; i += 4) {

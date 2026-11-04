@@ -369,14 +369,8 @@ class RecognizedLine {
     starts.add(i);
     ends.add(cursor = i + w.text.length);
   }
-  var p = 0;
-  while (p < old.length && p < text.length && old.codeUnitAt(p) == text.codeUnitAt(p)) {
-    p++;
-  }
-  var s = 0;
-  while (s < old.length - p && s < text.length - p && old.codeUnitAt(old.length - 1 - s) == text.codeUnitAt(text.length - 1 - s)) {
-    s++;
-  }
+  final (p, b0) = changeRange(old, text);
+  final s = old.length - b0;
   final n = words.length;
   String newText(int a, int b) => text.substring(a, text.length - (old.length - b));
   // Words [from, to) redrawn from old offset [a, b): at word [from]'s ink edge, or after the word before when the
@@ -414,6 +408,168 @@ class RecognizedLine {
     to = (right >= 0 ? right : left) + 1;
   }
   return span(from, to, math.min(a, starts[from]), math.max(b, ends[to - 1]));
+}
+
+/// The stretch [old] offsets [a] to [b] that becomes something else in [text] (longest common start, then end).
+(int, int) changeRange(String old, String text) {
+  var p = 0;
+  while (p < old.length && p < text.length && old.codeUnitAt(p) == text.codeUnitAt(p)) {
+    p++;
+  }
+  var s = 0;
+  while (s < old.length - p && s < text.length - p && old.codeUnitAt(old.length - 1 - s) == text.codeUnitAt(text.length - 1 - s)) {
+    s++;
+  }
+  return (p, old.length - s);
+}
+
+/// A scanned glyph: its ink core's columns [x0, x1) (view x) and the size of the word it belongs to.
+typedef ScanGlyph = ({double x0, double x1, double size});
+
+/// Round 21 (owner's USB-stick label: "X5TECH" read "XSTEE.", "WIRELESS USB" read "WIRELESSJSB"; one letter added
+/// redrew the whole word from the OCR text, misreads and all, in a substitute face): an edit is cut at the scanned
+/// GLYPHS. [runs]: per word of [l], its ink column runs (view x, left to right) as the scan shows them. When the change
+/// [text] makes falls inside one word, that word is split into sub-words at the glyph gaps around the change, so
+/// [editSpan] redraws only the changed letters and the others keep their pixels. A word whose runs match its letters
+/// one to one maps each letter; otherwise a cut goes to the gap nearest its share of the word, and only the first and
+/// last letters (and those beside a cut) are taken as known glyphs. [glyphs]: old-text offsets → scanned glyph (the
+/// source of [clonePlan]); [gap]: the space a new glyph keeps (view points): the gap it goes into, else the word's usual;
+/// [whole]: the word that was cut and where its [n] pieces start (new letters are typeset calibrated on all of it).
+({RecognizedLine line, Map<int, ScanGlyph> glyphs, double gap, ({int at, int n, RecognizedLine word})? whole}) glyphSplit(RecognizedLine l, String text, List<List<(double, double)>> runs) {
+  final ws = l.words, old = l.text;
+  final glyphs = <int, ScanGlyph>{};
+  final none = (line: l, glyphs: glyphs, gap: .1 * l.size, whole: null);
+  if (ws.isEmpty || runs.length != ws.length || l.rtl) return none;
+  final starts = <int>[];
+  var cursor = 0;
+  for (final w in ws) {
+    final i = old.indexOf(w.text, cursor);
+    if (i < 0 || w.text.isEmpty) return none;
+    starts.add(i);
+    cursor = i + w.text.length;
+  }
+  final (a, b) = changeRange(old, text);
+  final k = [for (var j = 0; j < ws.length; j++) j].where((j) => starts[j] <= a && b <= starts[j] + ws[j].text.length).firstOrNull;
+  final size = k == null ? null : ws[k].size;
+  for (final (j, w) in ws.indexed) {
+    final r = runs[j], n = w.text.length;
+    if (size != null && (w.size / size - 1).abs() > .15) continue; // another size: its letters don't stand in
+    ScanGlyph gl(int i) => (x0: r[i].$1, x1: r[i].$2, size: w.size);
+    if (r.length == n) {
+      for (var i = 0; i < n; i++) {
+        glyphs[starts[j] + i] = gl(i);
+      }
+    } else if (r.length >= 2) {
+      glyphs[starts[j]] = gl(0);
+      glyphs[starts[j] + n - 1] = gl(r.length - 1);
+    }
+  }
+  double median(List<double> v) => (v..sort())[v.length ~/ 2];
+  List<double> gapsOf(List<(double, double)> r) => [for (var i = 1; i < r.length; i++) r[i].$1 - r[i - 1].$2];
+  final all = [for (final r in runs) ...gapsOf(r)], own = k == null ? <double>[] : gapsOf(runs[k]);
+  final gap = own.isNotEmpty ? median(own) : (all.isNotEmpty ? median(all) : .1 * l.size);
+  if (k == null) return (line: l, glyphs: glyphs, gap: gap, whole: null);
+  final w = ws[k], r = runs[k], n = w.text.length, la = a - starts[k], lb = b - starts[k];
+  // Nothing to cut: the whole word changes, or letters go before / after it ([editSpan] keeps it whole then).
+  if ((la == 0 && lb == n) || (la == lb && (la == 0 || la == n))) return (line: l, glyphs: glyphs, gap: gap, whole: null);
+  // The gap (index of the run after it) a cut before letter [c] falls in.
+  int? cut(int c) {
+    if (r.length < 2) return null;
+    if (r.length == n) return c;
+    final est = r.first.$1 + c / n * (r.last.$2 - r.first.$1);
+    var best = 1;
+    for (var i = 2; i < r.length; i++) {
+      if (((r[i - 1].$2 + r[i].$1) / 2 - est).abs() < ((r[best - 1].$2 + r[best].$1) / 2 - est).abs()) best = i;
+    }
+    return best;
+  }
+
+  final ca = la > 0 ? cut(la) : 0, cb = lb < n ? (lb == la ? ca : cut(lb)) : r.length;
+  if (ca == null || cb == null || cb < ca || (lb > la && cb == ca)) return (line: l, glyphs: glyphs, gap: gap, whole: null);
+  // The glyphs beside a cut stand for the letters beside it.
+  if (la > 0) {
+    glyphs[a - 1] = (x0: r[ca - 1].$1, x1: r[ca - 1].$2, size: w.size);
+    if (la == lb) glyphs[a] = (x0: r[ca].$1, x1: r[ca].$2, size: w.size);
+  }
+  if (lb < n && lb > la) glyphs[b] = (x0: r[cb].$1, x1: r[cb].$2, size: w.size);
+  final bounds = <(int, double, double)>[
+    // (letter offset in the word, ink left of the piece starting there, ink right of the piece ending there)
+    (0, math.min(w.box.left, r.first.$1), 0.0), // (an engine's word box can miss a full stop)
+    if (la > 0) (la, r[ca].$1, r[ca - 1].$2),
+    if (lb < n && lb > la) (lb, r[cb].$1, r[cb - 1].$2),
+    (n, 0.0, math.max(w.box.right, r.last.$2)),
+  ];
+  RecognizedLine sub(int from, int to, double left, double right) => RecognizedLine(
+    text: w.text.substring(from, to),
+    box: Rect.fromLTRB(left, w.box.top, right, w.box.bottom),
+    baseline: w.baseline,
+    size: w.size,
+    argb: w.argb,
+    paper: w.paper,
+    bold: w.bold,
+    serif: w.serif,
+    italic: w.italic,
+    inverted: w.inverted,
+  );
+  final pieces = [for (var i = 1; i < bounds.length; i++) sub(bounds[i - 1].$1, bounds[i].$1, bounds[i - 1].$2, bounds[i].$3)];
+  return (
+    line: RecognizedLine(
+      text: l.text,
+      box: l.box,
+      baseline: l.baseline,
+      size: l.size,
+      argb: l.argb,
+      paper: l.paper,
+      bold: l.bold,
+      serif: l.serif,
+      italic: l.italic,
+      inverted: l.inverted,
+      rtl: l.rtl,
+      align: l.align,
+      order: l.order,
+      neighbours: l.neighbours,
+      words: [...ws.take(k), ...pieces, ...ws.skip(k + 1)],
+      turns: l.turns,
+      angle: l.angle,
+      upright: l.upright,
+    ),
+    glyphs: glyphs,
+    gap: la == lb ? r[ca].$1 - r[ca - 1].$2 : gap, // a letter set in a gap: that gap's spacing (a tight pair stays tight)
+    whole: (at: k, n: pieces.length, word: w),
+  );
+}
+
+/// The new letters of [span] (an [editSpan] of [l]) as copies of scanned glyphs of the same line (round 21, owner:
+/// "if I want to add another X it is added next to the original X, same line and same style"): for each letter, the
+/// glyph beside the change when it is that letter (a doubled letter copies its neighbour), else the nearest known
+/// glyph of it ([glyphSplit]). [parts]: the glyphs copied (source core left, right, destination left), view x, a
+/// gap apart; [right]: the copies'
+/// ink right; [after]: room kept after them (a letter set before a word keeps a glyph gap to it). Null when a letter
+/// has no scanned glyph (the edit is typeset then) or the new text holds a space.
+({List<(double, double, double)> parts, double right, double after})? clonePlan(RecognizedLine l, ({int from, int to, String text, int at, double x, double end, bool pen, int style}) span, Map<int, ScanGlyph> glyphs, double gap) {
+  final t = span.text, old = l.text;
+  if (t.isEmpty || t.contains(RegExp(r'\s')) || glyphs.isEmpty) return null;
+  final insert = span.from == span.to, a = span.at;
+  final parts = <(double, double, double)>[];
+  final lead = span.pen && span.from > 0 && span.x == l.words[span.from - 1].box.right; // after a word's ink
+  var x = lead ? (glyphs[a - 1]?.x1 ?? span.x) + gap : span.x; // a glyph gap after the scanned ink
+  for (final ch in t.split('')) {
+    ScanGlyph? g;
+    if (insert && a > 0 && old[a - 1] == ch) g = glyphs[a - 1];
+    if (g == null && insert && a < old.length && old[a] == ch) g = glyphs[a];
+    if (g == null) {
+      var best = -1;
+      for (final j in glyphs.keys) {
+        if (old[j] == ch && (best < 0 || (j - a).abs() < (best - a).abs())) best = j;
+      }
+      if (best >= 0) g = glyphs[best];
+    }
+    if (g == null) return null;
+    parts.add((g.x0, g.x1, x));
+    x += g.x1 - g.x0 + gap;
+  }
+  final before = insert && span.pen && !lead && span.from < l.words.length; // set before word [from]
+  return (parts: parts, right: x - gap, after: before ? gap : 0);
 }
 
 /// A view [vw] × [vh] turned [q] quarter turns counter-clockwise (round 18, sideways text: [PdfiumPage.turned]): where
@@ -1705,7 +1861,15 @@ class PdfiumPage {
     final retype = !delete && ((text != null && text != line.text) || !ov.isEmpty);
     // Round 17: a change of the words redraws only the words it changes ([editSpan]) in THEIR look; the others keep
     // their scanned pixels — in place before the change, shifted along the line by the change in width after it.
-    final span = retype && ov.size == null && ov.argb == null && ov.bold == null && ov.italic == null && fit != TextFit.wrap ? editSpan(line, words) : null;
+    // Round 21: and only the letters it changes, cut at the scanned glyphs; new letters the line already shows are
+    // copies of those glyphs.
+    final byWords = retype && ov.size == null && ov.argb == null && ov.bold == null && ov.italic == null && fit != TextFit.wrap && line.words.isNotEmpty && !line.rtl;
+    final cut = byWords ? glyphSplit(line, words, _glyphRuns(line, g, scale, sy, neg)) : null;
+    if (cut != null) line = cut.line;
+    final span = byWords ? editSpan(line, words) : null;
+    final clone = span == null || cut == null || !ov.isEmpty ? null : clonePlan(line, span, cut.glyphs, cut.gap); // a face set by hand is typeset
+    // A word cut at its glyphs: new letters typeset take the look of the whole word, calibrated on all its letters.
+    final whole = cut?.whole, part = whole != null && span != null && span.style >= whole.at && span.style < whole.at + whole.n;
     var shift = 0.0; // view points the words after the change move by
     var ink = line.argb; // the new letters' colour
     // The words of the scanned letters the new ones stand for (their look is matched).
@@ -1728,7 +1892,7 @@ class PdfiumPage {
       if (span != null) {
         final sp = lib.FPDFPage_New(_e.doc, scratchIndex, viewW, viewH);
         final page = scratch = PdfiumPage._(_e, sp, viewW, viewH, 0, Offset.zero);
-        final w = line.words[span.style];
+        final w = part ? whole.word : line.words[span.style];
         // The word's own size, weight, slant and ink when it has a look of its own; the typeface class stays the line's
         // (read from more letters: a short blurred word of a serif line can pass for sans — round 17, the owner's form).
         final src = _ownLook(line, w)
@@ -1737,7 +1901,7 @@ class PdfiumPage {
         final st = _recognizedStyle(src);
         // Width per em from the words being replaced (or the word an ending is added to) in this face: a word swapped for
         // one as wide takes the same room, and the rest of the line stays where it is.
-        final old = span.to > span.from ? line.words.sublist(span.from, span.to) : [w];
+        final old = part || span.to == span.from ? [w] : line.words.sublist(span.from, span.to);
         final oldFace = _recognizedFace(st, old.map((o) => o.text).join(' '), bold: src.bold, italic: src.italic);
         final oldBox = old.map((o) => o.box).reduce((a, b) => a.expandToInclude(b));
         final hs = oldFace == null || oldFace.$2 <= 0 ? _recognizedScale(src, st) : (oldBox.width / oldFace.$2).clamp(.8, 1.25).toDouble();
@@ -1747,10 +1911,15 @@ class PdfiumPage {
         final x = after ? span.x + .03 * src.size * hs : span.x;
         var newRight = x;
         double? proportional;
-        if (span.text.trim().isNotEmpty) {
+        if (clone != null) {
+          // Copies of scanned glyphs: their own width and the word's glyph gap, exactly.
+          newRight = clone.right + clone.after;
+          drawn = Rect.fromLTRB(clone.parts.first.$3, w.box.top, clone.right, w.box.bottom);
+          newWords.add((span.at, span.at + span.text.length, drawn.left, drawn.right));
+        } else if (span.text.trim().isNotEmpty) {
           final r = _recognizedFace(st, span.text, bold: src.bold, italic: src.italic);
           if (r == null) return null;
-          if (!span.pen && oldFace != null) proportional = (r.$2 - oldFace.$2) * hs;
+          if (!span.pen && oldFace != null) proportional = (r.$2 - (part ? _advance(r.$1, st, line.words.sublist(span.from, span.to).map((o) => o.text).join()) : oldFace.$2)) * hs;
           final o = newObj = page._textObj(r.$1, st, span.text, Affine(hs, 0, 0, -1, x, src.baseline).then(page.viewToPage), 0xFF000000, null);
           lib.FPDFPage_InsertObject(sp, o);
           if (!page._verify([o], span.text, shaped: r.$1.shape)) return null;
@@ -1853,7 +2022,31 @@ class PdfiumPage {
       if (delete) {
         letters = Uint8List(px.w * px.h * 4);
       } else if (span != null) {
-        var fresh = span.text.trim().isEmpty
+        // Each inked pixel's glyph, by the middle of its core (view x): a slanted letter reaching over its neighbour's
+        // columns goes, stays or moves whole (round 21: the oblique "5" lost a sliver to the X before it).
+        final gl = inkGlyphs(alpha, px.w, px.h);
+        double? glyphX(int i) {
+          final l = gl.label[i];
+          if (l <= 0) return null;
+          final (a, b) = gl.spans[l - 1];
+          return region.left + (a + b) / 2 / scale;
+        }
+
+        var fresh = clone != null
+            ? () {
+                // The scanned glyphs copied, pixels and all (their soft edges too, a neighbour's not), to their new place.
+                final out = Uint8List(px.w * px.h * 4);
+                for (final (s0, s1, d) in clone.parts) {
+                  final m = Float32List(alpha.length);
+                  for (var i = 0; i < alpha.length; i++) {
+                    final c = glyphX(i);
+                    if (c != null && c >= s0 && c < s1) m[i] = alpha[i];
+                  }
+                  overLayer(out, px.w, glyphLayer(m, line.argb | 0xFF000000, src: before), dx: ((d - s0) * scale).round());
+                }
+                return out;
+              }()
+            : span.text.trim().isEmpty
             ? Uint8List(px.w * px.h * 4)
             : () {
                 final t = scratch!.renderView(region, scale, scaleY: sy, exact: true);
@@ -1864,7 +2057,8 @@ class PdfiumPage {
                 // darker and crisper than the scanned ones beside it).
                 // Those letters whole: the line's ink between the middles of the gaps around them (an engine's word box
                 // can miss an L's foot or a full stop).
-                final ws = line.words, rf = span.to > span.from ? span.from : span.style, rt = span.to > span.from ? span.to : span.style + 1;
+                final ws = line.words;
+                final rf = part ? whole.at : (span.to > span.from ? span.from : span.style), rt = part ? whole.at + whole.n : (span.to > span.from ? span.to : span.style + 1);
                 final zl = rf > 0 ? (((ws[rf - 1].box.right + ws[rf].box.left) / 2 - region.left) * scale).round() : 0;
                 final zr = rt < ws.length ? (((ws[rt - 1].box.right + ws[rt].box.left) / 2 - region.left) * scale).round() : px.w;
                 final ref = Float32List(alpha.length);
@@ -1909,7 +2103,8 @@ class PdfiumPage {
                 final lower = !_capitals(refText);
                 final rows = rowPairs(br, bs, lower ? inkBand(typed, tr.w, tr.h, .35) : null, lower ? inkBand(scan, px.w, px.h, .35) : null);
                 final bandS = lower ? inkBand(scan, px.w, px.h, .35) : null;
-                a = mapLayer(a, t.w, t.h, sx: kx, fromX: bn.$1.toDouble(), toX: (span.pen ? bn.$1 : bs.$1).toDouble(), rows: rows);
+                // (Letters replaced inside a word: their ink starts where the replaced letters' did.)
+                a = mapLayer(a, t.w, t.h, sx: kx, fromX: bn.$1.toDouble(), toX: span.pen ? bn.$1.toDouble() : (part ? (span.x - region.left) * scale : bs.$1.toDouble()), rows: rows);
                 // The words after the change move by what the new words add in this face, at the scan's width: by pen
                 // advance, as type sets them (ink edges carry side bearings — "notre" → "votre" moved the rest of the
                 // line by 2 px).
@@ -1932,7 +2127,7 @@ class PdfiumPage {
         // An added ending starts a letter gap after the word's real ink, not its OCR box (engines' boxes run loose): the
         // closest approach row by row, so a slanted pair is spaced along its slant.
         var nudge = 0;
-        if (span.pen && span.from > 0 && span.text.trim().isNotEmpty && span.x == ws[span.from - 1].box.right) {
+        if (clone == null && span.pen && span.from > 0 && span.text.trim().isNotEmpty && span.x == ws[span.from - 1].box.right) {
           final s = line.words[span.style], wsz = _ownLook(line, s) ? s.size : line.size;
           final c1 = ((cut1.isFinite ? cut1 : ws[span.from - 1].box.right + em) - region.left) * scale;
           var gap = 1 << 30;
@@ -1940,7 +2135,7 @@ class PdfiumPage {
             var right = -1, left = -1;
             for (var x = 0; x < px.w; x++) {
               final i = y * px.w + x;
-              if (x < c1 && alpha[i] >= .5) right = x;
+              if (x < c1 && alpha[i] >= .3) right = x; // a faint foot or serif counts (round 21: "AL." → "ALI.")
               if (left < 0 && fresh[i * 4 + 3] >= 128) left = x;
             }
             if (right >= 0 && left >= 0) gap = math.min(gap, left - right - 1);
@@ -1954,8 +2149,11 @@ class PdfiumPage {
         }
         // The rest of the line moves only for a real change of length: narrower by under 0.3 em (often only the
         // substitute face's metrics), the gap just grows a little; wider by over a tenth of an em, it makes room.
+        // Glyphs copied in or letters taken out are measured on the scan itself: the rest follows exactly. (A letter
+        // swapped for a copy of about its width still lets the gap take the difference.)
         var move = shift + grow;
-        if ((move < 0 ? -move < .3 * em : move < .1 * em) || (move * scale).abs() < 1.5) move = 0;
+        final measured = (clone != null && span.from == span.to) || span.text.isEmpty;
+        if ((!measured && (move < 0 ? -move < .3 * em : move < .1 * em)) || (move * scale).abs() < 1.5) move = 0;
         final sx = (move * scale).round() + nudge;
         // The search layer word by word: the kept words where they are, the moved ones where they went, the new ones
         // where their letters were drawn (as typeset, carried onto the drawn ink's extent); one word may be all three.
@@ -1982,7 +2180,7 @@ class PdfiumPage {
         final kept =Float32List(alpha.length), gone = Float32List(alpha.length), moved = Float32List(alpha.length);
         for (var i = 0; i < alpha.length; i++) {
           if (alpha[i] == 0) continue;
-          final xv = region.left + (i % px.w + .5) / scale;
+          final xv = glyphX(i) ?? region.left + (i % px.w + .5) / scale;
           (xv < cut1 || (xv >= cut2 && sx == 0) ? kept : (xv < cut2 ? gone : moved))[i] = alpha[i];
         }
         final movedLayer = glyphLayer(moved, line.argb | 0xFF000000, src: before);
@@ -2042,6 +2240,47 @@ class PdfiumPage {
       out.add((m[0]!, box));
     }
     return out;
+  }
+
+  /// Each word of [line]: its glyphs as the scan shows them, the runs of columns with the line's ink (view x, left to
+  /// right) between the middles of the gaps to its neighbours ([glyphSplit]). [neg]: the line is light on dark (its
+  /// pixels are inverted first, as [patchRecognized] works).
+  List<List<(double, double)>> _glyphRuns(RecognizedLine line, ({Rect box, double kx, double ky})? g, double scale, double sy, bool neg) {
+    final em = line.size, viewW = rotation.isOdd ? height : width, viewH = rotation.isOdd ? width : height;
+    final region = _onScanGrid(Rect.fromLTRB(0, 0, viewW, viewH).intersect(line.box.inflate(math.max(4, em * .6))), g, scale, sy);
+    if (region.isEmpty) return const [];
+    final px = renderView(region, scale, scaleY: sy, exact: true);
+    if (neg) negate(px.bgra);
+    Rect toPx(Rect r) => Rect.fromLTRB((r.left - region.left) * scale, (r.top - region.top) * sy, (r.right - region.left) * scale, (r.bottom - region.top) * sy);
+    final alpha = inkAlpha(px.bgra, px.w, px.h, toPx(line.box), ink: line.argb, paper: line.paper, em: em * scale, others: [for (final o in line.neighbours) toPx(o)]);
+    // Glyphs ([inkGlyphs]); pieces of one letter stacked over each other (an i's dot, a colon) join. A glyph at the edge
+    // of the scan may be cut by it and is no glyph (a copy would be a sliver: the owner's form ends in a cut-off "v").
+    final edge = g?.box ?? region, margin = em * .3 * scale;
+    final glyphs = [
+      for (final s in inkGlyphs(alpha, px.w, px.h).reach)
+        if (s.$2 > s.$1 && region.left + s.$1 / scale - edge.left > margin / scale && edge.right - region.left - s.$2 / scale > margin / scale) s,
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    final merged = <(int, int)>[];
+    for (final g in glyphs) {
+      final last = merged.isEmpty ? null : merged.last;
+      if (last != null && math.min(last.$2, g.$2) - math.max(last.$1, g.$1) > .5 * math.min(last.$2 - last.$1, g.$2 - g.$1)) {
+        merged.last = (last.$1, math.max(last.$2, g.$2));
+      } else {
+        merged.add(g);
+      }
+    }
+    final ws = line.words;
+    return [
+      for (final (k, wd) in ws.indexed)
+        () {
+          final lo = k > 0 ? (ws[k - 1].box.right + wd.box.left) / 2 : double.negativeInfinity;
+          final hi = k < ws.length - 1 ? (wd.box.right + ws[k + 1].box.left) / 2 : double.infinity;
+          return [
+            for (final (a, b) in merged)
+              if (region.left + (a + b) / 2 / scale >= lo && region.left + (a + b) / 2 / scale < hi) (region.left + a / scale, region.left + b / scale),
+          ];
+        }(),
+    ];
   }
 
   /// [region] grown to whole pixels of the scan [g] (at [scale] × [sy] pixels per point), within it.

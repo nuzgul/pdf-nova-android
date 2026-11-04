@@ -260,7 +260,7 @@ void main() {
                   }
                   if (c.length < 40) continue;
                   final l = c.map((p) => p.$1).reduce(math.min), r = c.map((p) => p.$1).reduce(math.max);
-                  final ok = last ? r <= o.right * k + 2 : l >= o.right * k + 1;
+                  final ok = last ? r <= o.right * k + 2 : l >= o.right * k - 8; // round 21: the new "a" is a copy, a glyph gap after the old one
                   if (!ok || best != null && (last ? r <= best.map((p) => p.$1).reduce(math.max) : l >= best.map((p) => p.$1).reduce(math.min))) continue;
                   best = c;
                 }

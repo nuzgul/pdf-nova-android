@@ -14574,3 +14574,6 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   screen is the old mobilenweb AdMob (duplicate); hanoonlabs account in review; old account cannot be closed from the UI.
 - 2026-11-04: "testeurs gonna test latest version ?" + "Yes, build 11" → 1.0.0 (11) (Arabic Edit Text fix) on internal +
   alpha. "delete all testeurs mails and for now add only kamar.benarbia@gmail.com" → "PDF NOVA testers" = kamar only.
+- 2026-11-04: (USB-stick label photo, OCR then Edit Text) "any edit changes the form and style of the text … if i wanna
+  add another X will be added next to original X same line and same style, or if wanna add another E will do same …
+  fix it to be perfect" → round 21: OCR edits cut at the scanned glyphs; new letters copied from the scan.
