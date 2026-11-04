@@ -345,6 +345,16 @@ class RecognizedLine {
   RecognizedLine placed(LineAlign align, List<Rect> neighbours) =>
       RecognizedLine(text: text, box: box, baseline: baseline, size: size, argb: argb, paper: paper, bold: bold, serif: serif, italic: italic, inverted: inverted, rtl: rtl, align: align, order: order, neighbours: neighbours, words: words, turns: turns, angle: angle, upright: upright);
 
+  /// The [neighbours] whose boxes touch this line's, with the band its letters may stick out into: the lines whose
+  /// letters may reach into its box (the others only share its rows, round 21).
+  List<Rect> get touching {
+    final band = Rect.fromLTRB(box.left - size * .15, box.top - size * .3, box.right + size * .15, box.bottom + size * .3);
+    return [
+      for (final n in neighbours)
+        if (n.overlaps(band)) n,
+    ];
+  }
+
   /// Whether the view point [p] lies on this line (within [slack]): in its box, or for a tilted line in its upright box.
   bool covers(Offset p, {double slack = 0}) => angle == null || upright == null ? box.inflate(slack).contains(p) : upright!.inflate(slack).contains(uprightPoint(p, angle!));
 }
@@ -1871,6 +1881,7 @@ class PdfiumPage {
     // A word cut at its glyphs: new letters typeset take the look of the whole word, calibrated on all its letters.
     final whole = cut?.whole, part = whole != null && span != null && span.style >= whole.at && span.style < whole.at + whole.n;
     var shift = 0.0; // view points the words after the change move by
+    var back = 0.0; // view points the whole line moves left by, when it grows into a block beside it
     var ink = line.argb; // the new letters' colour
     // The words of the scanned letters the new ones stand for (their look is matched).
     pd.FPDF_PAGEOBJECT? newObj, refObj; // the new words and those scanned words, typeset alike on the scratch page
@@ -1960,6 +1971,19 @@ class PdfiumPage {
           final u = parts.reduce((a, b) => a.expandToInclude(b));
           final top = math.max(line.box.top, line.baseline - line.size * .85), bottom = math.min(line.box.bottom, line.baseline + line.size * .25);
           typeset = Rect.fromLTRB(u.left, math.min(top, drawn?.top ?? top), u.right, math.max(bottom, drawn?.bottom ?? bottom));
+          // Round 21 (owner: "XX5TECH" ran over the "XBL-LW02" beside it): a line that grows into a block on its rows
+          // moves left into the free space before it, as far as that goes (never past the block on its left or the
+          // scan's edge); what still doesn't fit is hidden under the block, never drawn over it (below).
+          bool row(Rect n) => math.min(n.bottom, line.box.bottom) - math.max(n.top, line.box.top) > .3 * math.min(n.height, line.box.height);
+          // (Only text stops it on the right: a sticker or a frame after the words is ground the new letters may take.)
+          final right = [for (final n in line.neighbours) if (row(n) && n.left >= line.box.right - 1) n.left - .15 * line.size].fold(viewW, (a, b) => math.min(a, b));
+          if (typeset.right > line.box.right && typeset.right > right) {
+            final free = _freeBeside(line, g, scale, sy, neg);
+            final left = [for (final n in line.neighbours) if (row(n) && n.right <= line.box.left + 1) n.right + .15 * line.size].fold(free.left + .15 * line.size, (a, b) => math.max(a, b));
+            back = math.min(typeset.right - right, math.max(0.0, typeset.left - left));
+            back = (back * scale).round() / scale;
+            typeset = typeset.shift(Offset(-back, 0));
+          }
         }
       } else if (retype) {
         // The new words, typeset alone on a scratch page the size of the displayed page, in black: their coverage is what
@@ -2013,7 +2037,7 @@ class PdfiumPage {
       if (neg) negate(px.bgra);
       Rect toPx(Rect r) => Rect.fromLTRB((r.left - region.left) * scale, (r.top - region.top) * sy, (r.right - region.left) * scale, (r.bottom - region.top) * sy);
       final keep = Uint8List(px.w * px.h);
-      final alpha = inkAlpha(px.bgra, px.w, px.h, toPx(line.box), ink: line.argb, paper: line.paper, em: em * scale, hRun: line.rtl ? 6 : 2.2, others: [for (final o in line.neighbours) toPx(o)], keepOut: keep);
+      final alpha = inkAlpha(px.bgra, px.w, px.h, toPx(line.box), ink: line.argb, paper: line.paper, em: em * scale, hRun: line.rtl ? 6 : 2.2, others: [for (final o in line.touching) toPx(o)], keepOut: keep);
       final before = Uint8List.fromList(px.bgra);
       final halo = math.max(2, (em * scale * .1).round());
       inpaint(px.bgra, px.w, px.h, alpha, paper: line.paper, halo: halo, keep: keep, em: em * scale);
@@ -2176,16 +2200,24 @@ class PdfiumPage {
         for (final (a, b, l, r) in newWords) {
           pieces.add((a, b, Rect.fromLTRB(onInk(l), typeset.top, onInk(r), typeset.bottom))); // down: the letters' band
         }
-        layer = _wordsOf(words, pieces);
-        final kept =Float32List(alpha.length), gone = Float32List(alpha.length), moved = Float32List(alpha.length);
+        // The whole line moved left ([back]): every piece of it, kept letters included.
+        final bx = (back * scale).round();
+        layer = [for (final (t, b) in _wordsOf(words, pieces)) (t, b.shift(Offset(-bx / scale, 0)))];
+        if (bx != 0) {
+          final f = Uint8List(fresh.length);
+          overLayer(f, px.w, fresh, dx: -bx);
+          fresh = f;
+        }
+        final kept = Float32List(alpha.length), gone = Float32List(alpha.length), moved = Float32List(alpha.length);
         for (var i = 0; i < alpha.length; i++) {
           if (alpha[i] == 0) continue;
           final xv = glyphX(i) ?? region.left + (i % px.w + .5) / scale;
           (xv < cut1 || (xv >= cut2 && sx == 0) ? kept : (xv < cut2 ? gone : moved))[i] = alpha[i];
         }
-        final movedLayer = glyphLayer(moved, line.argb | 0xFF000000, src: before);
-        letters = glyphLayer(kept, line.argb | 0xFF000000, src: before);
-        overLayer(letters, px.w, movedLayer, dx: sx);
+        final movedLayer = glyphLayer(moved, line.argb | 0xFF000000, src: before), keptLayer = glyphLayer(kept, line.argb | 0xFF000000, src: before);
+        letters = Uint8List(px.w * px.h * 4);
+        overLayer(letters, px.w, keptLayer, dx: -bx);
+        overLayer(letters, px.w, movedLayer, dx: sx - bx);
         overLayer(letters, px.w, fresh);
         // New letters past the line's own ground (a white sticker after white digits on blue) carry that ground along.
         final inkNow = line.argb | 0xFF000000;
@@ -2195,11 +2227,12 @@ class PdfiumPage {
           // moved along) — never the unchanged letters re-laid.
           final s = Uint8List.fromList(before), out = Float32List(alpha.length), stay = Uint8List.fromList(keep);
           for (var i = 0; i < alpha.length; i++) {
-            out[i] = gone[i] + moved[i];
-            if (kept[i] > .02) stay[i] = 1;
+            out[i] = gone[i] + moved[i] + (bx != 0 ? kept[i] : 0);
+            if (kept[i] > .02 && bx == 0) stay[i] = 1;
           }
           inpaint(s, px.w, px.h, out, paper: line.paper, halo: halo, keep: stay, em: em * scale);
-          blendLayer(s, px.w, px.h, movedLayer, dx: sx);
+          if (bx != 0) blendLayer(s, px.w, px.h, keptLayer, dx: -bx);
+          blendLayer(s, px.w, px.h, movedLayer, dx: sx - bx);
           groundUnder(s, px.w, px.h, fresh, paper: line.paper, ink: inkNow, halo: halo, own: alpha);
           blendLayer(s, px.w, px.h, fresh);
           still = s;
@@ -2211,6 +2244,32 @@ class PdfiumPage {
         groundUnder(px.bgra, px.w, px.h, letters, paper: line.paper, ink: ink, halo: halo, own: alpha);
       } else {
         letters = glyphLayer(alpha, line.argb | 0xFF000000, src: before);
+      }
+      if (retype) {
+        // Round 21: a changed line never draws over, or rubs out, a block beside it — outside its own box, the pixels of
+        // the other lines' boxes (and a pixel or two around: their letters' soft edges) stay as scanned; a block on its
+        // rows stops it at its edge from top to bottom (a line too long for the room is cut there, not run past).
+        bool row(Rect n) => math.min(n.bottom, line.box.bottom) - math.max(n.top, line.box.top) > .3 * math.min(n.height, line.box.height);
+        final own = toPx(line.box), others = [
+          for (final n in line.neighbours)
+            if (row(n) && n.left >= line.box.right - 1)
+              Rect.fromLTRB(toPx(n).left - 2, -1, px.w + 1.0, px.h + 1.0) // and all past it
+            else if (row(n) && n.right <= line.box.left + 1)
+              Rect.fromLTRB(-1, -1, toPx(n).right + 2, px.h + 1.0)
+            else
+              toPx(n).inflate(2),
+        ];
+        for (var y = 0; y < px.h; y++) {
+          for (var x = 0; x < px.w; x++) {
+            final c = Offset(x + .5, y + .5);
+            if (own.contains(c) || !others.any((o) => o.contains(c))) continue;
+            final i = y * px.w + x;
+            px.bgra.setRange(i * 4, i * 4 + 4, before, i * 4);
+            if (still != null) still.setRange(i * 4, i * 4 + 4, before, i * 4);
+            final sx0 = x - dx, sy0 = y - dy; // the letter pixel that lands here
+            if (sx0 >= 0 && sy0 >= 0 && sx0 < px.w && sy0 < px.h) letters[(sy0 * px.w + sx0) * 4 + 3] = 0;
+          }
+        }
       }
       if (neg) {
         negate(px.bgra);
@@ -2252,7 +2311,7 @@ class PdfiumPage {
     final px = renderView(region, scale, scaleY: sy, exact: true);
     if (neg) negate(px.bgra);
     Rect toPx(Rect r) => Rect.fromLTRB((r.left - region.left) * scale, (r.top - region.top) * sy, (r.right - region.left) * scale, (r.bottom - region.top) * sy);
-    final alpha = inkAlpha(px.bgra, px.w, px.h, toPx(line.box), ink: line.argb, paper: line.paper, em: em * scale, others: [for (final o in line.neighbours) toPx(o)]);
+    final alpha = inkAlpha(px.bgra, px.w, px.h, toPx(line.box), ink: line.argb, paper: line.paper, em: em * scale, others: [for (final o in line.touching) toPx(o)]);
     // Glyphs ([inkGlyphs]); pieces of one letter stacked over each other (an i's dot, a colon) join. A glyph at the edge
     // of the scan may be cut by it and is no glyph (a copy would be a sliver: the owner's form ends in a cut-off "v").
     final edge = g?.box ?? region, margin = em * .3 * scale;
@@ -2281,6 +2340,36 @@ class PdfiumPage {
           ];
         }(),
     ];
+  }
+
+  /// The free space on [line]'s rows (view x): from its box out to the first column, each way, holding anything but
+  /// its paper — another block's ink, a border, the edge of a label — or to the scan's edges (round 21: a line an edit
+  /// makes longer may move into it). [neg]: light on dark (the pixels are inverted first).
+  ({double left, double right}) _freeBeside(RecognizedLine line, ({Rect box, double kx, double ky})? g, double scale, double sy, bool neg) {
+    final viewW = rotation.isOdd ? height : width, viewH = rotation.isOdd ? width : height;
+    final b = line.box, inset = b.height * .1;
+    final strip = _onScanGrid(Rect.fromLTRB(0, 0, viewW, viewH).intersect(Rect.fromLTRB(g?.box.left ?? 0, b.top + inset, g?.box.right ?? viewW, b.bottom - inset)), g, scale, sy);
+    if (strip.isEmpty) return (left: b.left, right: b.right);
+    final px = renderView(strip, scale, scaleY: sy, exact: true);
+    if (neg) negate(px.bgra);
+    double l(int c) => .299 * ((c >> 16) & 255) + .587 * ((c >> 8) & 255) + .114 * (c & 255);
+    final paper = l(line.paper), need = .5 * (paper - l(line.argb)).abs();
+    bool clear(int x) {
+      for (var y = 0; y < px.h; y++) {
+        final o = (y * px.w + x) * 4;
+        if (((.299 * px.bgra[o + 2] + .587 * px.bgra[o + 1] + .114 * px.bgra[o]) - paper).abs() > need) return false;
+      }
+      return true;
+    }
+
+    var x0 = ((b.left - line.size * .1 - strip.left) * scale).floor().clamp(0, px.w - 1), x1 = ((b.right + line.size * .1 - strip.left) * scale).ceil().clamp(0, px.w - 1);
+    while (x0 > 0 && clear(x0 - 1)) {
+      x0--;
+    }
+    while (x1 < px.w - 1 && clear(x1 + 1)) {
+      x1++;
+    }
+    return (left: strip.left + x0 / scale, right: strip.left + (x1 + 1) / scale);
   }
 
   /// [region] grown to whole pixels of the scan [g] (at [scale] × [sy] pixels per point), within it.

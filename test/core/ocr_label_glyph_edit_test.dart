@@ -193,15 +193,19 @@ void main() {
 
   /// [before]'s glyph runs of [box] against [after]'s: one more, the copy right after run [at] - 1 alike to the
   /// original [src] run, the runs before kept in place and those after moved along by one and alike.
-  void copiedGlyph(img.Image before, img.Image after, Rect box, {required int at, required int src, required String name}) {
+  /// [left]: how far left the line may have moved to make room (view x), when a block on its right stops it growing.
+  void copiedGlyph(img.Image before, img.Image after, Rect box, {required int at, required int src, required String name, double? left, double? right}) {
     final rb = runsIn(before, box.inflate(2));
-    final ra = runsIn(after, box.inflate(2).copyWith(right: box.right + (rb[src].$2 - rb[src].$1 + 8) / k)); // room for the copy
+    final room = Rect.fromLTRB(left ?? box.left - 2, box.top - 2, right ?? box.right + (rb[src].$2 - rb[src].$1 + 8) / k, box.bottom + 2); // room for the copy
+    final ra = runsIn(after, room);
     // ignore: avoid_print
     print('LABEL $name runs before ${rb.length} $rb\nLABEL $name runs after  ${ra.length} $ra');
     expect(ra.length, rb.length + 1, reason: '$name: exactly one glyph added');
+    final lead = ra[0].$1 - rb[0].$1; // the line moved left to make room (0: the glyphs before stay where they are)
+    if (left == null) expect(lead, 0, reason: '$name: the glyphs before the change stay in place');
     for (var i = 0; i < at; i++) {
-      expect(ra[i], rb[i], reason: '$name: glyph $i keeps its place');
-      expect(glyphDiff(before, rb[i], after, ra[i], box), lessThan(2), reason: '$name: glyph $i keeps its pixels');
+      expect((ra[i].$1 - rb[i].$1 - lead).abs(), lessThanOrEqualTo(1), reason: '$name: glyph $i keeps its place in the line');
+      expect(glyphDiff(before, rb[i], after, (rb[i].$1 + lead, rb[i].$2 + lead), box), lessThan(lead == 0 ? 2 : 10), reason: '$name: glyph $i keeps its pixels');
     }
     expect(glyphDiff(before, rb[src], after, ra[at], box), lessThan(12), reason: '$name: the new glyph is a copy of the scanned one');
     expect((ra[at].$2 - ra[at].$1 - (rb[src].$2 - rb[src].$1)).abs(), lessThanOrEqualTo(2), reason: '$name: same width');
@@ -247,13 +251,24 @@ void main() {
     expect(clonePlan(s.line, editSpan(glyphSplit(logo, 'XQSTEE.', lr).line, 'XQSTEE.')!, s.glyphs, s.gap), isNull);
   });
 
-  test('logo "XSTEE." → "XXSTEE.": a copy of the scanned X next to it; 5TECH moved along unchanged; other lines untouched', () async {
+  test('logo "XSTEE." → "XXSTEE.": a copy of the scanned X; the longer logo moves left into free space and never touches "XBL-LW02"', () async {
     final (before, after, _) = await export('logo', {'XSTEE.': 'XXSTEE.'});
-    final logo = words['X5TECH']!;
-    copiedGlyph(before, after, logo, at: 1, src: 0, name: 'logo');
-    final runsA = runsIn(after, logo.inflate(2).copyWith(right: logo.right + 60));
-    final grown = Rect.fromLTRB(logo.left - 6, logo.top - 6, runsA.last.$2 / k + 6, logo.bottom + 6);
+    final logo = words['X5TECH']!, model = words['XBL-LW02']!;
+    copiedGlyph(before, after, logo, at: 1, src: 0, name: 'logo', left: 9.5, right: model.left - .5);
+    final (mean, big) = diffIn(before, after, model.inflate(2), k);
+    expect(big, 0, reason: 'the model number beside the logo is untouched (mean |Δ| ${mean.toStringAsFixed(2)})');
+    final runsA = runsIn(after, Rect.fromLTRB(9.5, logo.top - 2, model.left - .5, logo.bottom + 2));
+    expect(runsA.last.$2 / k, lessThan(model.left - 2), reason: 'the logo stops short of the model number');
+    final grown = Rect.fromLTRB(9, logo.top - 6, model.left - 2.5, logo.bottom + 6);
     expect(changedOutside(before, after, [grown]), 0, reason: 'only the logo changes');
+  });
+
+  test('a logo edit far too long for the room: hidden under the block beside it, never drawn over it', () async {
+    final (before, after, _) = await export('crowded', {'XSTEE.': 'XXXXXXSTEE.'});
+    final model = words['XBL-LW02']!;
+    final (mean, big) = diffIn(before, after, model.inflate(2), k);
+    expect(big, 0, reason: 'the model number is untouched (mean |Δ| ${mean.toStringAsFixed(2)})');
+    expect(changedOutside(before, after, [Rect.fromLTRB(9, words['X5TECH']!.top - 6, model.left - .5, words['X5TECH']!.bottom + 6)]), 0, reason: 'cut at the block, not run past it below');
   });
 
   test('"XBL-LW02" → "XBL-LW022" and "WIRELESSJSB" → "WWIRELESSJSB": copies; the misread words never retyped', () async {

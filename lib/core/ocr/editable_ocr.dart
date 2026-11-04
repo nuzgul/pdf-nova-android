@@ -383,7 +383,8 @@ RecognizedLine _styled(String text, Rect px, double pxToPt, Uint8List bgra, int 
 }
 
 /// Each line's alignment from its paragraph (see [recognizedLines]), and the boxes of the other lines its box (with the
-/// band around it where its letters may stick out) touches ([RecognizedLine.neighbours]).
+/// band around it where its letters may stick out) touches or that share its rows ([RecognizedLine.neighbours]; round
+/// 21: a line an edit makes longer must stop short of the block beside it — the owner's "XX5TECH" ran over "XBL-LW02").
 List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
   final paras = <List<RecognizedLine>>[];
   for (final l in lines) {
@@ -397,9 +398,10 @@ List<RecognizedLine> _aligned(List<RecognizedLine> lines, double pageW) {
     final a = l.angle, b = a == null ? l.box : l.upright!;
     Rect of(RecognizedLine o) => a == null ? o.box : (o.angle != null && (o.angle! - a).abs() < 1 ? o.upright! : uprightBox([o.box.topLeft, o.box.topRight, o.box.bottomRight, o.box.bottomLeft], a));
     final band = Rect.fromLTRB(b.left - l.size * .15, b.top - l.size * .3, b.right + l.size * .15, b.bottom + l.size * .3);
+    bool sameRows(Rect r) => math.min(r.bottom, b.bottom) - math.max(r.top, b.top) > .3 * math.min(r.height, b.height);
     return [
       for (final o in lines)
-        if (!identical(o, l) && of(o).overlaps(band)) of(o),
+        if (!identical(o, l) && (of(o).overlaps(band) || sameRows(of(o)))) of(o),
     ];
   }
 
