@@ -1,0 +1,9 @@
+{
+  "en-US": "Editing text on scanned photos is more faithful: only the letters you change are redrawn, a letter you add copies the look of the scanned one next to it, and an edited line never covers the text beside it. Stability improvements.",
+  "fr-FR": "La modification du texte sur les photos numérisées est plus fidèle : seules les lettres modifiées sont redessinées, une lettre ajoutée reprend l'aspect de la lettre numérisée voisine, et une ligne modifiée ne recouvre jamais le texte à côté. Améliorations de stabilité.",
+  "ar": "أصبح تعديل النص في الصور الممسوحة أكثر دقة: تُعاد كتابة الأحرف التي تغيّرها فقط، والحرف الذي تضيفه يأخذ شكل الحرف الممسوح المجاور له، ولا يغطي السطر المعدَّل النص المجاور أبدًا. تحسينات في الثبات.",
+  "de-DE": "Text auf gescannten Fotos bearbeiten ist jetzt originalgetreuer: Nur die geänderten Buchstaben werden neu gezeichnet, ein hinzugefügter Buchstabe übernimmt das Aussehen des gescannten Buchstabens daneben, und eine bearbeitete Zeile verdeckt nie den Text daneben. Stabilitätsverbesserungen.",
+  "es-ES": "Editar texto en fotos escaneadas es más fiel: solo se redibujan las letras que cambias, una letra añadida copia el aspecto de la letra escaneada de al lado y una línea editada nunca tapa el texto de al lado. Mejoras de estabilidad.",
+  "es-419": "Editar texto en fotos escaneadas es más fiel: solo se redibujan las letras que cambias, una letra agregada copia el aspecto de la letra escaneada de al lado y una línea editada nunca tapa el texto de al lado. Mejoras de estabilidad.",
+  "it-IT": "La modifica del testo sulle foto scansionate è più fedele: vengono ridisegnate solo le lettere che cambi, una lettera aggiunta copia l'aspetto di quella scansionata accanto e una riga modificata non copre mai il testo vicino. Miglioramenti di stabilità."
+}
