@@ -37,8 +37,13 @@ nearest the letter's share), so `editSpan` redraws only the changed letters; `cl
 already shows as COPIES of the scanned glyphs (a doubled letter copies its neighbour; same size, ink, slant, baseline,
 spacing of the gap it goes into); other letters are still typeset in the scan's style. Kept / removed / moved pixels
 are split per glyph, not per column (an oblique letter is never sliced). Test `test/core/ocr_label_glyph_edit_test.dart`
-(label fixture with the owner's misreads). Known limit: a longer line can run into a neighbouring line to its right.
-The editor's coloured outline around an edited OCR line is editor chrome only (never saved).
+(label fixture with the owner's misreads); OCR / Edit Text suites 86/86; `flutter analyze` clean. Emulator (QA x64 APK
+`dist/PDF-NOVA-1.0.0-qa-x64-glyphedit.apk`, worktree; on a temporary AVD because Paperly_API35 was in use by another
+project): real ML Kit OCR on the label scan, X / 2 / W added, saved PDF clean, misread "WIRELEsSUSB" did not leak —
+`docs/round21/label_before_after_emulator.png`. Known limits: a longer line can run into a neighbouring line to its
+right (in the editor the neighbour's patch then hides the overlap; Save draws it); the sheet still says "Substitute:
+Helvetica" for an edit that only copies glyphs. The editor's coloured outline around an edited OCR line is editor
+chrome only (never saved). Not yet tried on a phone.
 
 **App Check / Play Integrity (2026-10-30; roadmap step 2; merged in master; Worker DEPLOYED in monitor mode
 2026-10-30, version 82757e0b).** App: `firebase_app_check` 0.4.9, `lib/core/auth/app_check.dart`, activated in `FirebaseSetup.init`: the
