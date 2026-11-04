@@ -40,7 +40,7 @@ are split per glyph, not per column (an oblique letter is never sliced). Test `t
 (label fixture with the owner's misreads); OCR / Edit Text suites 86/86; `flutter analyze` clean. Emulator (QA x64 APK
 `dist/PDF-NOVA-1.0.0-qa-x64-glyphedit.apk`, worktree; on a temporary AVD because Paperly_API35 was in use by another
 project): real ML Kit OCR on the label scan, X / 2 / W added, saved PDF clean, misread "WIRELEsSUSB" did not leak —
-`docs/round21/label_before_after_emulator.png`. Overlap fix (owner: "XX5TECH" covered "XBL-LW02"; branch, not merged):
+`docs/round21/label_before_after_emulator.png`. Overlap fix (owner: "XX5TECH" covered "XBL-LW02"; merged to master and pushed 2026-11-04):
 recognised lines also list the blocks on their rows (`neighbours`; only `touching` ones feed the ink analysis); a
 line an edit makes run into a block on its right moves left into free paper (`_freeBeside`), what still doesn't fit is
 cut at the block; outside its own box a changed line never changes another block's pixels. Label test 6/6, suites
