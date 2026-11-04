@@ -384,13 +384,16 @@ class MainActivity : FlutterFragmentActivity() {
             out = File(dir, safeName(displayName(uri), extensionOf(intent.type ?: contentResolver.getType(uri))))
             contentResolver.openInputStream(uri)?.use { input ->
                 out.outputStream().use { copyCapped(input, it) }
-            } ?: return null
+            } ?: return IMPORT_FAILED
             out.absolutePath
         } catch (e: Exception) {
             out?.delete() // no half copy left in cache/incoming
-            null // Surfaced in Flutter as "could not open file"; never log the URI/path.
+            // Sent in place of the path: Flutter says why (incomingFailure). Never log the URI/path.
+            if (e is TooLargeException) IMPORT_TOO_LARGE else IMPORT_FAILED
         }
     }
+
+    private class TooLargeException : java.io.IOException("too large")
 
     /** Same cap as the Dart import (AppConfig.maxImportBytes): a stream past it is refused, not copied to the end. */
     private fun copyCapped(input: java.io.InputStream, output: java.io.OutputStream) {
@@ -400,7 +403,7 @@ class MainActivity : FlutterFragmentActivity() {
             val n = input.read(buf)
             if (n < 0) return
             total += n
-            if (total > MAX_IMPORT_BYTES) throw java.io.IOException("too large")
+            if (total > MAX_IMPORT_BYTES) throw TooLargeException()
             output.write(buf, 0, n)
         }
     }
@@ -489,5 +492,8 @@ class MainActivity : FlutterFragmentActivity() {
 
     private companion object {
         const val MAX_IMPORT_BYTES = 512L * 1024 * 1024
+        // A file that could not be copied, sent instead of its path (a path starts with "/").
+        const val IMPORT_TOO_LARGE = "!tooLarge"
+        const val IMPORT_FAILED = "!failed"
     }
 }

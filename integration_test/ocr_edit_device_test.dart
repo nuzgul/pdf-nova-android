@@ -114,10 +114,11 @@ void main() {
       report('${sample.lang.name}: written "${o.text}" at ${o.viewRect} font=${o.style.fontName} size=${o.style.size.toStringAsFixed(1)} colour=#${(o.style.color & 0xFFFFFF).toRadixString(16)}');
     }
     String canon(String s) => s.replaceAll(RegExp('[ىی]'), 'ي').replaceAll(RegExp(r'\s'), '');
-    expect(saved.$2, hasLength(1), reason: 'only the edited line becomes text');
-    expect(canon(saved.$2.single.text), canon(newText));
-    expect((saved.$2.single.viewRect.center - target.viewRect.center).distance, lessThan(target.viewRect.height), reason: 'written where the line was');
-    expect(saved.$3, hasLength(1), reason: 'the scan image stays underneath');
+    // Only the edited line becomes text, one object per word since round 18 (59a6807: a saved line reopens word by word).
+    final line = saved.$2.map((o) => o.viewRect).reduce((a, b) => a.expandToInclude(b));
+    expect(canon(saved.$2.map((o) => o.text).join()), canon(newText));
+    expect((line.center - target.viewRect.center).distance, lessThan(target.viewRect.height), reason: 'written where the line was');
+    expect(saved.$3, hasLength(2), reason: 'the scan stays underneath, the edited region patch over it (round 17, ScanPatch.composed)');
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 2));
   }

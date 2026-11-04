@@ -178,6 +178,7 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
   Future<void> _openIncoming(String path) async {
     final ctx = rootNavigatorKey.currentContext;
     try {
+      if (incomingFailure(path) case final f?) throw f;
       final repo = ref.read(documentRepositoryProvider);
       final name = p.basename(path);
       final doc = incomingConvertible.contains(p.extension(path).toLowerCase())

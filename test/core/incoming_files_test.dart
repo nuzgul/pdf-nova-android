@@ -43,6 +43,14 @@ void main() {
     await expectLater(incomingToPdf(f), throwsA(isA<PdfNovaFailure>().having((e) => e.kind, 'kind', FailureKind.noTextFound)));
   }, skip: skip);
 
+  test('a file the phone could not copy is explained, not ignored (build 5: a 520 MB PDF opened with no message)', () {
+    expect(incomingFailure('!tooLarge')?.kind, FailureKind.fileTooLarge);
+    expect(incomingFailure('!failed')?.kind, FailureKind.fileNotFound);
+    expect(incomingFailure('/data/user/0/com.pdfnova.android/cache/incoming/a.pdf'), isNull);
+    final kt = File('android/app/src/main/kotlin/com/pdfnova/app/MainActivity.kt').readAsStringSync();
+    expect(kt, allOf(contains('IMPORT_TOO_LARGE = "!tooLarge"'), contains('IMPORT_FAILED = "!failed"')));
+  });
+
   test('only the four converted types are routed to the converter', () {
     expect(incomingConvertible, {'.docx', '.xlsx', '.pptx', '.txt'});
   });

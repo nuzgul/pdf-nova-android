@@ -14,6 +14,12 @@ import '../conversion/simple_tools.dart' show textToPdf;
 /// type): converted on the phone to a PDF, which the library keeps and the viewer opens.
 const incomingConvertible = {'.docx', '.xlsx', '.pptx', '.txt'};
 
+/// Why the phone could not copy an opened / shared file, when MainActivity.importFrom sent a reason ("!tooLarge",
+/// "!failed") in place of its path (a path starts with "/"); null for a path.
+PdfNovaFailure? incomingFailure(String path) => !path.startsWith('!')
+    ? null
+    : PdfNovaFailure(path == '!tooLarge' ? FailureKind.fileTooLarge : FailureKind.fileNotFound);
+
 /// [file] (one of [incomingConvertible]) as a PDF, on the phone: Word / Excel / PowerPoint through the on-device Office
 /// engine (what the Office → PDF tool's layout conversion does), plain text as a text PDF.
 Future<Uint8List> incomingToPdf(File file) async {

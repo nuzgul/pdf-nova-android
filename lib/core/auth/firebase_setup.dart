@@ -2,7 +2,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
-/// Firebase (Authentication only) is configured purely from --dart-define values,
+import 'app_check.dart';
+
+/// Firebase (Authentication + App Check, app_check.dart) is configured purely from --dart-define values,
 /// so no google-services.json ships and nothing breaks when they are absent:
 /// the account UI then shows "Configuration required" and local tools are unaffected.
 abstract final class FirebaseSetup {
@@ -42,9 +44,12 @@ abstract final class FirebaseSetup {
           options: const FirebaseOptions(apiKey: apiKey, appId: appId, projectId: projectId, messagingSenderId: senderId, authDomain: '$projectId.firebaseapp.com'),
         );
       }
+      await AppCheck.activate();
       if (authEmulator.isNotEmpty && !kReleaseMode) {
         final i = authEmulator.lastIndexOf(':');
-        await FirebaseAuth.instance.useAuthEmulator(authEmulator.substring(0, i), int.parse(authEmulator.substring(i + 1)));
+        // The host as given: 10.0.2.2 on the Android emulator, 127.0.0.1 with `adb reverse` on a phone. FlutterFire's
+        // default mapping turned 127.0.0.1 into 10.0.2.2, which a real phone can't reach (sign-up timed out).
+        await FirebaseAuth.instance.useAuthEmulator(authEmulator.substring(0, i), int.parse(authEmulator.substring(i + 1)), automaticHostMapping: false);
       }
       _ready = true;
     } catch (e) {

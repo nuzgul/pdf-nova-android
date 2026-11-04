@@ -123,7 +123,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         databaseProvider.overrideWithValue(db),
-        initialSettingsProvider.overrideWithValue(const AppSettings(onboardingDone: true, themeMode: ThemeMode.light)),
+        initialSettingsProvider.overrideWithValue(const AppSettings(onboardingDone: true, localeCode: 'en', themeMode: ThemeMode.light)),
         isPremiumProvider.overrideWithValue(true), // no consent / ad SDK during the run
       ],
     );

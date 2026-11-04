@@ -1005,11 +1005,16 @@ _ObjectEdit _objectEditOf(TextObjectEdit e) => (
   pitch: e.style.linePitch == null || e.style.size <= 0 ? null : e.style.linePitch! * (e.overrides.size ?? e.style.size) / e.style.size,
 );
 
-/// The faces new text falls back to (Inter regular / bold, Noto Naskh), loaded once.
-Future<(Uint8List, Uint8List, Uint8List)>? _fallbackFontsLoaded;
-Future<(Uint8List, Uint8List, Uint8List)> _fallbackFonts() => _fallbackFontsLoaded ??= () async {
+/// The faces new text falls back to (Inter regular / bold, Noto Naskh) and the Arabic search layer's, loaded once.
+Future<(Uint8List, Uint8List, Uint8List, Uint8List)>? _fallbackFontsLoaded;
+Future<(Uint8List, Uint8List, Uint8List, Uint8List)> _fallbackFonts() => _fallbackFontsLoaded ??= () async {
   Future<Uint8List> load(String a) async => (await rootBundle.load(a)).buffer.asUint8List();
-  return (await load('assets/fonts/Inter-Regular.ttf'), await load('assets/fonts/Inter-Bold.ttf'), await load('assets/fonts/NotoNaskhArabic-Regular.ttf'));
+  return (
+    await load('assets/fonts/Inter-Regular.ttf'),
+    await load('assets/fonts/Inter-Bold.ttf'),
+    await load('assets/fonts/NotoNaskhArabic-Regular.ttf'),
+    await load('assets/fonts/ArabicTextLayer.ttf'),
+  );
 }();
 
 /// Existing true-text edits of one page ([applyEdits] step 1, and the editor's preview): move, then replace (new
@@ -1065,7 +1070,7 @@ List<TextEdit> _applyExistingEdits(PdfiumPage p, List<_ObjectEdit> edits) {
 Future<TextEditPreview?> renderTextEditPreview(String path, TextObjectEdit e, {String? password, double scale = 4}) async {
   if (e.ocr == null && (e.deleted || !e.changed)) return null;
   final fonts = await PdfFontPack.ready();
-  final (latin, latinBold, arabic) = await _fallbackFonts();
+  final (latin, latinBold, arabic, _) = await _fallbackFonts();
   final o = _objectEditOf(e), from = e.original.expandToInclude(e.original.shift(e.delta));
   final r = await pdfiumRead(path, password: password, fonts: fonts, (ed) {
     ed
@@ -1153,7 +1158,7 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
   final faces = {
     for (final t in items.whereType<TextItem>().where((t) => t.family != null)) t.id: await libraryFaceBytes(t),
   };
-  final (latin, latinBold, arabic) = await _fallbackFonts();
+  final (latin, latinBold, arabic, arabicLayer) = await _fallbackFonts();
   final objectEdits = [for (final e in items.whereType<TextObjectEdit>()) _objectEditOf(e)];
   final newItems = items.where((i) => i is! TextObjectEdit).toList();
   final pages = {...newItems.map((i) => i.page), ...objectEdits.map((e) => e.page), ...ocrLayer.keys};
@@ -1162,7 +1167,8 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
     e
       ..latinFontBytes = latin
       ..latinBoldFontBytes = latinBold
-      ..arabicFontBytes = arabic;
+      ..arabicFontBytes = arabic
+      ..arabicLayerFontBytes = arabicLayer;
     for (final pageIndex in pages) {
       e.withPage(pageIndex, (p) {
         // 0. A page Edit Text read (its lines in [ocrLayer]): its old invisible layer goes; the editor's reading — the
@@ -1379,23 +1385,38 @@ List<List<TextUnit>> paragraphsOf(List<TextUnit> units) {
 
 final _whitespace = RegExp(r'\s'), _rtlText = RegExp('[֐-ࣿיִ-﷿ﹰ-﻿]');
 
+/// One right-to-left glyph drawn as its own object: a letter or a lam-alef ligature (two letters, one glyph), with the
+/// marks (harakat, tanween) that ride on it.
+final _rtlGlyph = RegExp('^(.|\u0644[\u0627\u0623\u0625\u0622])[\u064b-\u065f\u0670]*\$');
+
+/// A glyph object's text in reading order. PDFium reads a glyph carrying an Arabic mark (Chrome draws "\u0645\u064b" so) mark
+/// first, and a lam-alef ligature glyph alef first ("\u0627\u0644"): the mark goes back after its letter, the lam before its alef.
+String _glyphReadingOrder(String s) => s
+    .replaceAllMapped(RegExp('^([\u064b-\u065f\u0670]+)(.)'), (m) => '${m[2]}${m[1]}')
+    .replaceAllMapped(RegExp('^([\u0627\u0623\u0625\u0622])\u0644(?=[\u064b-\u065f\u0670]*\\s*\$)'), (m) => '\u0644${m[1]}');
+
 /// Some PDFs (the pdf package, PDF NOVA's own letter-spaced rewrites …) draw a line one object per word or glyph, which
 /// made Edit Text one tiny box per word (#41). Objects that continue each other on one baseline in the same look (font,
 /// size, colour, weight, slant, render mode), at most 0.9 em apart, become one unit led by the leftmost; the others are
-/// its members. Native multi-word runs, right-to-left words and text not running left to right stay as they are.
+/// its members. Right-to-left text joins only glyph by glyph (Chrome / Skia "Save as PDF" draws Arabic so: one box per
+/// letter before, 2026-10-31); right-to-left word objects, native multi-word runs and text not running left to right
+/// stay as they are.
 // ponytail: lines only, a paragraph stays one unit per line; join lines when a clear structure signal is worth it.
 List<TextUnit> groupTextLines(List<TextObj> objs) {
-  bool joinable(TextObj o) => o.style.baseline != null && !_whitespace.hasMatch(o.text.trim()) && !_rtlText.hasMatch(o.text);
+  bool joinable(TextObj o) => o.style.baseline != null && !_whitespace.hasMatch(o.text.trim()) && (!_rtlText.hasMatch(o.text) || _rtlGlyph.hasMatch(o.text.trim()));
   bool continues(TextObj last, TextObj o) {
     final a = last.style, b = o.style, gap = o.viewRect.left - last.viewRect.right;
-    return a.fontName == b.fontName &&
+    // Arabic set glyph by glyph: digits and punctuation come from another (fallback) font, and the two halves of a
+    // lam-alef ligature are two objects drawn over each other.
+    final rtl = _rtlText.hasMatch(last.text) || _rtlText.hasMatch(o.text);
+    return (rtl || a.fontName == b.fontName) &&
         a.color == b.color &&
         a.bold == b.bold &&
         a.italic == b.italic &&
         a.source?.renderMode == b.source?.renderMode &&
         (a.size - b.size).abs() <= b.size * .02 &&
         (a.baseline!.dy - b.baseline!.dy).abs() <= b.size * .05 &&
-        gap >= -b.size * .3 &&
+        gap >= -b.size * (rtl ? .6 : .3) &&
         gap <= b.size * .9;
   }
 
@@ -1416,24 +1437,68 @@ List<TextUnit> groupTextLines(List<TextObj> objs) {
 }
 
 /// The text of a grouped line: a space where the gap is a word space. Letter-by-letter objects (a spaced heading) sit
-/// as far apart as their tracking, so there a space is a gap well beyond the usual (median) one.
+/// as far apart as their tracking, so there a space is a gap well beyond the usual (median) one. Arabic letters drawn
+/// one by one touch, except after the letters that never join the next (alef, dal, ra, waw …: up to ~0.2 em of ink
+/// gap), so there a word space is a gap of more than a quarter em.
 TextUnit _lineUnit(List<TextObj> l) {
   final size = l.first.style.size;
   final gaps = [for (var i = 1; i < l.length; i++) l[i].viewRect.left - l[i - 1].viewRect.right];
-  final base = l.length > 2 && l.every((o) => o.text.trim().runes.length == 1) ? ([...gaps]..sort())[gaps.length ~/ 2] : 0.0;
-  final text = StringBuffer(l.first.text.trim());
+  final rtl = l.any((o) => _rtlText.hasMatch(o.text));
+  final base = rtl ? size * .1 : (l.length > 2 && l.every((o) => o.text.trim().runes.length == 1) ? ([...gaps]..sort())[gaps.length ~/ 2] : 0.0);
+  final visual = [l.first.text.trim()];
   for (var i = 1; i < l.length; i++) {
-    if (gaps[i - 1] - base > size * .15) text.write(' ');
-    text.write(l[i].text.trim());
+    if (gaps[i - 1] - base > size * .15) visual.add(' ');
+    visual.add(l[i].text.trim());
   }
   return (
     index: l.first.index,
     members: [for (final o in l.skip(1)) o.index],
-    text: text.toString(),
+    text: logicalOrder(visual).join(),
     viewRect: l.map((o) => o.viewRect).reduce((a, b) => a.expandToInclude(b)),
     style: l.first.style,
   );
 }
+
+/// The pieces of a line in reading order from their left-to-right [visual] order (each piece already reads in its own
+/// order, as PDFium extracts it). A line with right-to-left letters is a right-to-left paragraph unless more of its
+/// pieces are Latin words (digits do not vote: "2,520.00 د.إ" is an Arabic amount); numbers and Latin keep their
+/// left-to-right order inside it. In a right-to-left line a
+/// neutral piece stays inside a left-to-right run only between Latin words, or as a number separator (, . : /) between
+/// digits — digits after Arabic letters are Arabic numbers (bidi rule W2), which a hyphen does not join: "2026-0147"
+/// shows as "0147-2026". In a left-to-right line a neutral between right-to-left pieces goes with them. The Unicode
+/// bidi algorithm's levels, simplified, then its rule L2 (reverse every run at or above each level, highest first).
+// ponytail: Arabic-script rules (AL); Hebrew numbers (EN) would also join over "-" and "+", not modelled.
+List<String> logicalOrder(List<String> visual) {
+  final rtl = visual.where(_rtlLetter.hasMatch).length, ltr = visual.where(_latinLetter.hasMatch).length;
+  if (rtl == 0) return visual;
+  final base = rtl >= ltr ? 1 : 0;
+  final strong = [for (final p in visual) _rtlLetter.hasMatch(p) ? 1 : (_ltrPiece.hasMatch(p) ? base + 1 & ~1 : null)];
+  int? before(int i) => strong.take(i).lastWhere((v) => v != null, orElse: () => null);
+  int? after(int i) => strong.skip(i + 1).firstWhere((v) => v != null, orElse: () => null);
+  int neutral(int i) {
+    if (base == 0) return before(i) == 1 && after(i) == 1 ? 1 : 0;
+    if (i == 0 || i == visual.length - 1 || strong[i - 1] != 2 || strong[i + 1] != 2) return 1;
+    final latin = _latinLetter.hasMatch(visual[i - 1]) && _latinLetter.hasMatch(visual[i + 1]);
+    return latin || _numberSeparator.hasMatch(visual[i]) ? 2 : 1;
+  }
+
+  final level = [for (var i = 0; i < visual.length; i++) strong[i] ?? neutral(i)];
+  final order = List.generate(visual.length, (i) => i);
+  for (var lv = level.reduce(math.max); lv >= 1; lv--) {
+    for (var i = 0; i < order.length;) {
+      var j = i;
+      while (j < order.length && level[order[j]] >= lv) {
+        j++;
+      }
+      if (j > i) order.setRange(i, j, order.sublist(i, j).reversed.toList());
+      i = j + 1;
+    }
+  }
+  return [for (final i in order) visual[i]];
+}
+
+final _rtlLetter = RegExp('[֐-ٟ٪-ۯۺ-ࣿיִ-﷿ﹰ-﻿]'), _ltrPiece = RegExp('[0-9A-Za-zÀ-ɏ٠-٩۰-۹]');
+final _latinLetter = RegExp('[A-Za-zÀ-ɏ]'), _numberSeparator = RegExp(r'^[,.:/]$');
 
 /// [readTextObjects]'s baseline origin: in view points when the text runs left to right across the displayed page.
 Offset? _viewBaseline(PdfiumPage p, PdfFontDescriptor s) {
@@ -1446,7 +1511,7 @@ List<TextObj> pageTextObjects(PdfiumPage p) => [
   for (final o in p.textObjects())
     (
       index: o.index,
-      text: o.text,
+      text: _glyphReadingOrder(o.text),
       viewRect: p.rectToView(o.bounds),
       style: SourceTextStyle(
         size: o.effectiveSize,

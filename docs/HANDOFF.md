@@ -1,10 +1,71 @@
 # PDF NOVA — handoff (current state; principal changes only)
 
-Updated: 2026-10-29. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
+Updated: 2026-10-31. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
 branch `master`; push after each merge). Rule (CLAUDE.md "Docs"): this file keeps architecture, features, status, blockers, exact external
 configuration and test/build status — no micro UI changes. History: `docs/HISTORY.md` (timeline), round folders
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
+
+**Play Store graphics redesigned (2026-10-31; logo unchanged by owner request).** New screenshot campaign + feature
+graphics for all six listing languages (EN/FR/ES/DE/IT: 8 screenshots, AR: 7) from REAL app captures taken on the
+Paperly_API35 emulator (QA build, fictional sample PDFs now in all six languages via `tool/play/sample_docs.py`).
+Generator rewritten: `python tool/play/make_graphics.py dist/play/raw dist/play-store-assets` (headless Chrome, 2x
+render, CSS phones, callouts cropped from the same captures). Output (git-ignored, main checkout):
+`dist/play-store-assets/{screenshots/<lang>,feature-graphic,previews,source,logo}`; old graphics + Xiaomi captures in
+`dist/play/_superseded_2026-10-23/`. Design system, specs and capture states: `docs/play/SCREENSHOTS.md`. All 53 files
+checked: 1080×1920 / 1024×500, 24-bit RGB, ≤ 1.2 MB. **UPLOADED + committed 2026-10-31** (owner OK) to all 7
+listings with `tool/play/upload_graphics.py` (the `play-publisher` service account got "Manage store presence" on PDF
+NOVA in Play Console, owner OK); read back: 8 screenshots (AR 7) + feature graphic each; Google reviews listing changes.
+**Arabic Edit Text fixed 2026-10-31 (code; ships with the next release):** Chrome / Skia "Save as PDF" draws Arabic one
+object per glyph in visual order, which the editor left as one box per letter (empty field / lone "ل", "2,520.00 د.إ"
+missing its unit, ghosted overlay). `groupTextLines` now joins right-to-left glyph objects (fallback fonts, overlapping
+lam-alef halves) and `logicalOrder` rebuilds reading order (simplified bidi, Arabic numbers); PDFium's mark-first /
+alef-first glyph text is put back in order; the Arabic writer accepts Arabic punctuation next to digits and two numbers
+a space apart (`_canon`, `visualOrder`). Host test `test/e2e/edit_text_arabic_glyphs_test.dart` (fixture: the Chrome-
+printed Arabic sample invoice) + `ocr_pipeline_test`; emulator: the sheet shows the whole line. After that release:
+retake `raw/ar/edit.png`, drop `SKIP` in `make_graphics.py`, regenerate + upload. Still open from capture: ES AI summary
+titles the quarterly report "Contrato"; truncations: es "Todas las he…", de "Alle Werkze…", "PDF zusammenfas…", it "Tutti gli
+stru…", "Scansione documento d'i…".
+
+**App Check / Play Integrity (2026-10-30; roadmap step 2; merged in master; Worker DEPLOYED in monitor mode
+2026-10-30, version 82757e0b).** App: `firebase_app_check` 0.4.9, `lib/core/auth/app_check.dart`, activated in `FirebaseSetup.init`: the
+prod release build attests with Play Integrity, QA and debug builds use the debug provider (optional fixed token
+`PDFNOVA_APPCHECK_DEBUG_TOKEN` in `config/firebase_qa.json`; without it the SDK prints a per-install token to logcat).
+Every Worker call (AI, convert, vault, account, rewards, events) goes through `WorkerClient`, which adds
+`X-Firebase-AppCheck` when a token exists; no token → the request still goes. Worker: `src/app_check.ts` checks RS256 +
+typ JWT + kid against `https://firebaseappcheck.googleapis.com/v1/jwks` (cached ≤ 6 h; one JWKS cache per URL, shared
+with the ID-token code), iss / aud = project number 736557463417, exp, sub (app id), on every `/v1/*` route except
+AdMob's `/v1/admob/ssv`. `wrangler.jsonc`: `FIREBASE_PROJECT_NUMBER` (turns it on) + `APP_CHECK_ENFORCE` "false" =
+MONITOR: the outcome is appended to the request log line (`appcheck=ok|missing|invalid:<reason>`), nothing is refused;
+"true" = 401 `{"error":"app_check"}` for missing / invalid tokens (a JWKS outage then fails closed). Tests: Worker
+74/74, `flutter analyze` clean, `test/core/app_check_test.dart` 3/3 + the callers' tests. **Console DONE 2026-10-30**
+(Claude in Chrome, after the owner unblocked the sites; owner accepted the Google API + Play Integrity API terms):
+1. DONE — Play Console (hanoonlabs `/console/u/2/`) → PDF NOVA → Protégé avec Play → API Play Integrity → Paramètres:
+   Cloud project PDF NOVA 736557463417 linked; daily limit 10,000; responses on: app licence, app integrity
+   (PLAY_RECOGNIZED…), device integrity (MEETS_DEVICE_INTEGRITY). ("App integrity" settings moved to "Protégé avec Play".)
+2. DONE — Firebase (hanoonlabs `/u/2/`) → App Check → Apps → `com.pdfnova.android` → Play Integrity, SHA-256 83:32:A9…
+   (app signing) + FD:92:B6… (upload), TTL 1 h, saved; Firebase shows all three Android apps (`com.pdfnova.app`,
+   `.android`, `.app.qa`) "Registered" with Play Integrity. APIs tab: Authentication "Non appliqué" — keep it so (the
+   SDK also sends App Check to Firebase Auth; enforcing there would lock out builds ≤ 9).
+3. DONE 2026-10-30 — debug token "QA builds (fixed)" generated in App Check → Apps → `com.pdfnova.app.qa` → ⋮ →
+   Manage debug tokens, saved as `PDFNOVA_APPCHECK_DEBUG_TOKEN` in `config/firebase_qa.json` (git-ignored; worktree +
+   main checkout); QA APKs built from now on carry it. Enforce mode tested on a local Worker (`wrangler dev --var
+   APP_CHECK_ENFORCE:true`) with a real App Check token minted from it (`exchangeDebugToken`): no token 401, fake
+   token 401, real token 200 `appcheck=ok`. Emulator (Paperly_API35, QA x86_64 APK with the token,
+   `dist/PDF-NOVA-1.0.0-qa-x64-appcheck.apk`): cloud AI from Ask PDF → live Worker `POST /v1/ai/ask 200 appcheck=ok`.
+   The emulator's old debug-signed QA app was replaced (signature mismatch).
+4. DONE 2026-10-30 (owner: "Yes, deploy it") — Worker deployed from master a27619a (the only Worker change since
+   e042134c was App Check): `npm test` 74/74; version 82757e0b lists `FIREBASE_PROJECT_NUMBER` 736557463417 and
+   `APP_CHECK_ENFORCE` "false". Live: /healthz 200, /v1/convert/capabilities 200; `wrangler tail` shows
+   `appcheck=missing` (no token) and `appcheck=invalid:malformed_token` (fake token), nothing refused (monitor).
+5. Shipped in 1.0.0 (10) (internal + alpha, 2026-10-30). For 1–2 weeks read Cloudflare →
+   Workers → pdf-nova-api → Logs, filter "appcheck=".
+   Enforce (`APP_CHECK_ENFORCE` "true" + deploy) only once builds ≤ 9 (no token) are rare and invalid ≈ 0.
+6. Before a wide rollout: Play Integrity's default quota is 10,000 requests/day per app (App Check asks about once
+   per TTL per active device) → Play Console → Protégé avec Play → API Play Integrity → request a higher tier.
+7. Data story (`docs/PRIVACY.md` "App Check"): add the suggested paragraph to https://pdf-nova.com/privacy (website
+   repo `C:\claude\pdf-nova`) and, in Play Data safety, "Fraud prevention, security, and compliance" as a purpose
+   of Device or other IDs — owner decision, both before the first build with App Check reaches users.
 
 Ads 2026-10-15: every user-started OCR (editor "make editable", OCR / Searchable PDF tools, scan export with OCR,
 receipt reader) shows a preloaded interstitial first (`MonetizationCoordinator.beforeOcr`, rules in `docs/ADS.md`).
@@ -95,6 +156,71 @@ device steps waiting for the phone:
    p1 @150 dpi 37 ms, merge 2×150 p 554 ms, peak RSS 313 MB. Still to measure: a cheap 2–4 GB phone (none available).
 Tests: analytics, billing, premium widget tests 21/21; Worker 70/70.
 
+**1.0.0 (10) UPLOADED 2026-10-30 (owner: "do all of that"): internal + alpha (closed) = versionCode 10** (production
+empty). Contents vs build 9: Firebase App Check / Play Integrity token on every Worker call (top of this file) + the
+free-AI ad gate keeps an earned unlock when the sheet closes during an ad (32b01c9). Built from afb6e10 (branch
+`claude/clever-moser-4c5256` = master fa8a42b + App Check + version bump); AAB `dist/PDF-NOVA-1.0.0-10-prod.aab` (80.8 MB),
+symbols `dist/symbols/10/`, notes `docs/play/release_notes/1.0.0-10.json`, same upload cert (SHA-1 56:50:E2…55:BF).
+Host suite before it (in the new worktree): 1103 passed / 62 skipped / 49 failed → 45 were git-ignored test data missing
+in the worktree (`test_assets/`, `test/fixtures/*.p12`; 159/163 pass once copied) + 4 known load-flakes
+(conversion_ui_stall ×2, my_designs, round2; each file passes alone); text_wrap_audit's teardown hung under full load
+(the run hit its 60-min limit), it passes in the re-run. Targeted after the merge: ai_ad_gate + rewards_flow + app_check
+32/32. Worker deployed in monitor mode the same day (82757e0b, step 4 above). Not yet checked on a phone.
+
+**1.0.0 (9) UPLOADED 2026-10-30 (owner: "Build 9 now"): internal + alpha (closed) = versionCode 9** (production
+empty). Contents vs build 8: AI citation quote found across lines (f4f55db) + OCR search-layer spaces (b3d19b3). AAB
+`dist/PDF-NOVA-1.0.0-9-prod.aab`, symbols `dist/symbols/9/`, notes `docs/play/release_notes/1.0.0-9.json`, same upload
+cert. Host suite before it: 1189 passed / 65 skipped / 1 flake (font_picker, passes alone). **Checked on the Honor from
+Play 2026-10-30 12:54:** citation highlight across lines PASS; layout Translate keeps table rows PASS (build 7 fix).
+The Honor's USB link drops often (adb freezes): use a steadier cable / port for device suites.
+
+**Build 8 checked on the Honor 2026-10-30 (owner: "Honor plugged in"):** Play update to versionCode 8; Files "Ajouter
+un document" fully above the dock on 3-button navigation and the tab lists end above it (PASS, screenshot to the owner);
+Settings compact ad panel (QA Free sample-ads build): appears after ~3 min, AdMob validator "No implementation issues",
+"Fermer" closes it (PASS); cloud Ask PDF with Worker e042134c now returns a quoted source, but the viewer search missed a
+quote spanning two lines → fixed on master (f4f55db), next build. Account device suite PASS on the phone after the
+emulator host-mapping fix (9e77d5c). Tool sweep and device-suite details: `docs/retest_2026-10-26/PROGRESS.md`.
+
+**1.0.0 (8) UPLOADED 2026-10-29 (owner: "Build 8 now"): internal + alpha (closed) = versionCode 8** (production
+empty). Contents vs build 7: Files "Add Document" and the tab lists' ends follow the dock's real height (hidden behind
+the dock on 3-button phones, owner on the Honor; 32f7b22); Arabic OCR edit search layer keeps و / م (9ce1a8a). Built
+from d81e40f; AAB `dist/PDF-NOVA-1.0.0-8-prod.aab`, symbols `dist/symbols/8/`, notes `docs/play/release_notes/1.0.0-8.json`,
+same upload cert (FD:92:B6:…:1D:16:04). Host suite before it: 1188 passed / 65 skipped / 1 load flake (round2_test, 10/10
+alone). **Worker DEPLOYED 2026-10-29** (owner: "run the cmd urself"): version e042134c, `npm test` 70/70, /healthz ok —
+cloud Ask PDF citations now carry a word-for-word quote. **On master after build 8 (next build):** OCR search layer:
+a left-to-right line's last word keeps its space ("withinthirty" on a phone; b3d19b3, host-tested 42/42 OCR tests).
+
+**1.0.0 (7) UPLOADED 2026-10-29 (owner: "Build 7 now"): internal + alpha (closed) = versionCode 7** (production
+empty). Contents vs build 6: layout Translate keeps table rows (daccec8). AAB `dist/PDF-NOVA-1.0.0-7-prod.aab`, symbols
+`dist/symbols/7/`, notes `docs/play/release_notes/1.0.0-7.json`, same upload cert. Host suite before it: 1183 passed / 65
+skipped / 2 flakes (pass alone). **On master after build 7 (need build 8):** (1) Files "Add Document" hidden behind the
+dock on 3-button phones (owner, Honor) + tab lists' ends follow the dock height (32f7b22); (2) Arabic OCR edit search
+layer keeps و / م (9ce1a8a, from the linked session, verified on the Honor: ocr_edit 3/3); (3) device-test fixes.
+**Server change waiting for a deploy:** cloud Ask PDF citations now require a word-for-word quote (4a6a562,
+`backend/prompts.json`) so the viewer can highlight it — this session's permission check blocked `npx wrangler deploy`;
+the owner runs it from `backend/worker` (`npm test` 70/70 first). License-tester Pro purchase done on the Honor (test
+card); CI: all 18 runs green (checked in Chrome). Tool sweep: 63/63 tools open, 0 crashes. Compress "Recommended" on a
+101-page text PDF: "already optimised" in 8 s. Device suites: large_pdf 2/2 (open 106 ms, peak RSS 443 MB),
+convert_acceptance PASS, round2 3/3, round9 5/5; stale tests listed in `docs/retest_2026-10-26/PROGRESS.md`; account
+suite: Firebase SDK → emulator "network" error, open.
+
+**1.0.0 (6) UPLOADED 2026-10-29 (owner: "go all remaining work"): internal + alpha (closed) = versionCode 6**
+(console_snapshot.py; production empty). Contents vs build 5: the 4 phone fixes below (purchase-sheet cancel, review
+prompt for Free users, layout Translate table headers, "Open with" a file > 512 MB now says why). AAB
+`dist/PDF-NOVA-1.0.0-6-prod.aab` (main checkout), symbols `dist/symbols/6/`, notes `docs/play/release_notes/1.0.0-6.json`;
+same upload certificate (CN=PDF NOVA, SHA-256 FD:92:B6:…:1D:16:04). Host suite before the build: 1183 passed / 65
+skipped / 1 timing flake (passes alone). Alpha commit needed 3 tries (transient SSL EOF from the Google API).
+Remaining-work round 2026-10-29 (Honor): magic eraser, business card → contact fields, Licences, no Facebook sign-in,
+PDF links (http asks, file:/intent: inert), cold-start Open with, "p. n" labels: PASS (table in
+`docs/retest_2026-10-26/PROGRESS.md`). Device suite `ui_screens_test` (QA flavor) PASS.
+**Build 6 checked from Play on the Honor (2026-10-29 afternoon): all 4 fixes PASS** (purchase sheet closed → "Achat
+annulé." and buy usable; Play review sheet after the 3rd save on Free; "too large" message for a 520 MB file; table
+header readable in layout Translate); the Play sheet shows the trial (license-tester cadence). **New bug, fixed on master
+(daccec8), not in build 6 → needs build 7:** layout Translate joined a table column ("North / South / East") into one
+"Nord-Sud-Est" on the first row. Device suites (QA flavor): round2 3/3, round9 5/5, ui_screens 1/1, OCR edit English PASS;
+round3 / scanner / OCR-edit assertions were stale (fixed or logged); **lead:** an edited Arabic OCR line's search layer
+reads back without و / م (search may miss it). round8 coverage runner not run (phone left USB at ~13:45).
+
 **Build 5 phone test 2026-10-29 (Honor BRP-NX1, installed from Play internal, Free account; log
 `docs/retest_2026-10-26/PROGRESS.md` "2026-10-29"):** PASS: Play install (versionCode 5), cold start 1.05 s, Yearly
 card "Essai gratuit de 7 jours / puis 19,99 $US / an", usage counts (`POST /v1/events` → 204 when the app goes to the
@@ -152,12 +278,16 @@ workflow added (first run not yet checked in GitHub Actions). Audit report `docs
 licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
-000000000. **2026-10-29 next:** (1) merge this branch's 3 phone fixes (purchase-cancel, review prompt, layout Translate)
-   to master, then build 6 when the owner asks; (2) on a phone no other session is using: magic eraser + Add to contacts
-   (scanner → "Carte de visite" → import a SAMPLE card image, never a gallery photo of a real person), Settings ad panel
-   (Free), Play review prompt after the 3rd save (needs build 6), retest steps 3–6 (`docs/retest_2026-10-26/PLAN.md`),
-   incl. Compress "Recommended" on a long text PDF; (3) owner OK → one license-tester purchase to test Pro (cloud Ask PDF
-   citation highlight, trial purchase flow). Test files pushed to the Honor: `Download/pdfnova_b5/`.
+0000000000. **2026-10-30 next (build 10 on Play; App Check Worker deployed, monitor):** check build 10 from Play on the Honor (AI, conversion, vault still work; Worker logs show `appcheck=ok`).
+000000000. **2026-10-30 (build 9 on Play, checked on the Honor):** (1) Stale device tests to finish when the
+   Honor is on a steady USB link (QA flavor only, never `--flavor prod` on the Play phone; one session per phone):
+   round8 ads flow and edit-OCR inspector step, round3 from the voice "Change" button on (fixes committed, not run: the
+   last runs died on Gradle / app start, not on the tests). (2) Owner: choose a default contacts storage once on the
+   Honor. (3) Production stays empty until the owner decides (12+ testers × 14 days on the closed test first).
+   Test files on the Honor: `Download/pdfnova_b5/`.
+   2026-10-30 afternoon: free AI unlock checked by hand on the Honor (2 ads → cloud summary PASS); fixed the gate
+   sheet being closable while an ad runs, which could throw away an earned unlock (now kept for the next AI action;
+   host tests added; not in a Play build yet, ships with build 10). Round 3 "Change" fix committed.
 00000000. **Full retest + bug hunt (owner 2026-10-26) — IN PROGRESS (steps 1–2 done 2026-10-28).** Follow
    `docs/retest_2026-10-26/PLAN.md` steps 3–6. Both phones were
    on USB (Xiaomi AB3S6R5527011586, S24 FE R5CX92TT0VB). Test as Pro first (owner: "make it pro to test pro options"), then one Free pass.
@@ -310,15 +440,16 @@ licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 - Project `C:\claude\app-pdf-nova` (SSD; renamed from `C:\claude\paperly` 2026-10-15, older docs still say paperly). `F:\claude\paperly` and `F:\dev\*` are old backups on a failing disk — never work
   there; deleting them (~59 GB) still needs the owner's OK. Package `pdf_nova`; app id `com.pdfnova.app`, QA flavor
   `com.pdfnova.app.qa` (Pro unlocked only there).
-- Toolchain: `export PATH="/c/dev/flutter/bin:/c/dev/android-sdk/platform-tools:$PATH"` (Git Bash); `dart format` width 200.
+- Toolchain: `export PATH="/c/flutter/bin:/c/dev/android-sdk/platform-tools:$PATH"` (Git Bash); `dart format` width 200.
 - Backend: Cloudflare Worker `pdf-nova-api` (`backend/worker`, D1 `pdfnova-vault`) at
   `https://pdf-nova-api.paperly-api-worker.workers.dev`. Deploy `cd backend/worker && npm test && npx wrangler deploy` —
   the owner approves every deploy. AI = Groq (`GROQ_API_KEY` set), Workers AI fallback; hourly AI caps in D1 (30 per
   user, 3000 global; deployed version e3477ce8). In PowerShell use `npx.cmd`; paste secrets with right-click or
   Ctrl+Shift+V (Ctrl+V stores an invisible character).
-- Firebase project `pdf-nova-24819` (number 736557463417) in **hanoonlabs@gmail.com** = Chrome profile **u/3** (since
-  2026-10-12; the old `pdf-nova-2e8ae` in mobilenweb.innova = u/1 is abandoned: that account can't pass Google's
-  mandatory 2-step verification; its users / data did not move). u/0 is another person's account: never use it.
+- Firebase project `pdf-nova-24819` (number 736557463417) in **hanoonlabs@gmail.com** = Chrome **`/u/2/`** since
+  2026-10-30 (was u/3; u/3 is now another person's account, mahdi bejaoui — never use it). The old `pdf-nova-2e8ae` in
+  mobilenweb.innova = u/1 is abandoned: that account can't pass Google's mandatory 2-step verification; its users /
+  data did not move. u/0 (kamar.benarbia) is another person's account: never use it.
   Providers Email/Password, Google, Microsoft. Build values in git-ignored `config/firebase_{qa,prod}.json` (old ones in
   `config/firebase_*.old-2e8ae.json`); re-read from Firebase > Project settings and Google Cloud > Credentials if lost.
 - Microsoft Entra app "PDF NOVA" (nazgoulmt@outlook.fr, Default Directory, no Azure subscription → nothing billable),
@@ -546,7 +677,8 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
    In the owner's Chrome: mobilenweb = `?authuser=1`, hanoonlabs = `?authuser=2`, u/0 = kamar.benarbia.
 5. Play Console products `pdf_nova_pro_monthly / _yearly / _lifetime`; Worker secrets `PLAY_SERVICE_ACCOUNT_JSON` + `PLAY_PACKAGE_NAME`.
 6. Rotate `GROQ_API_KEY` once (it was pasted in a chat); confirm 2-step verification on the Google account (Firebase).
-7. Cloudflare card (R2) + budget alerts (Cloudflare, Groq, Firebase) + a rate-limiting rule; enable App Check in Firebase.
+7. Cloudflare card (R2) + budget alerts (Cloudflare, Groq, Firebase) + a rate-limiting rule; App Check: Worker deploy
+   ("App Check / Play Integrity" at the top).
 8. 2–3 cheap low-memory Android phones (or Firebase Test Lab). Optional: Adobe PDF Services / Gotenberg; Kaspersky
    exclusions for the build folders.
 9. Play Console Data safety: declare Google's ML Kit document scanner (runs in Google Play services; may send usage
@@ -566,7 +698,8 @@ hand lists them): a false alarm of the tool check on this PC, the .aab is comple
 2. Launch readiness (code): DONE — AI caps in the Worker, Office zip-bomb guard, per-IP rate limits on account / vault
    routes (Cloudflare Rate Limiting bindings, 2026-10-15, Worker version 3aa4f4c2). Crashlytics deferred: Play Console
    Android vitals gives the crash-free rate for the staged rollout, and the privacy policy promises no crash SDK.
-   TODO: App Check / Play Integrity (app + Worker; needs the app on Play first); move the 41 library fonts to
+   App Check / Play Integrity: code + Worker monitor mode done 2026-10-30 (branch `claude/clever-moser-4c5256`);
+   console registration done 2026-10-30; Worker deploy, then enforce = owner steps (top of this file). TODO: move the 41 library fonts to
    Cloudflare R2; Vault Sync blobs D1 → R2 (both need the owner's R2 card); a MEASURED performance pass on a cheap low-memory phone (cold start, memory
    peaks when scanning / opening big PDFs; capture ≈ 2.2 s and export ≈ 3.3 s on the PC; 88 MB APK) — fix only what
    the measurements show.

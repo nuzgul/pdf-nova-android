@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../config/app_config.dart';
+import 'app_check.dart';
 import 'auth_service.dart';
 
 /// What the PDF NOVA backend knows about the signed-in account.
@@ -35,7 +36,7 @@ class AccountApiException implements Exception {
 /// Thin client for /v1/account/*. The ID token comes from [AuthService.idToken]; on a 401
 /// the token is force-refreshed once (it may have expired between calls).
 class AccountApi {
-  AccountApi(this._auth, {http.Client? client, String base = AppConfig.aiBaseUrl}) : _client = client ?? http.Client(), _base = base;
+  AccountApi(this._auth, {http.Client? client, String base = AppConfig.aiBaseUrl}) : _client = client ?? WorkerClient(), _base = base;
 
   final AuthService _auth;
   final http.Client _client;

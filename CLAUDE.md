@@ -27,7 +27,7 @@ Other docs (`docs/TOOL_STATUS.md`, `design_reference/v2/PROGRESS.md`, `docs/*_AR
 - Read `docs/HANDOFF.md` when resuming; update it only on meaningful state changes.
 
 ## Commands (Git Bash)
-- `export PATH="/c/dev/flutter/bin:/c/dev/android-sdk/platform-tools:$PATH"`
+- `export PATH="/c/flutter/bin:/c/dev/android-sdk/platform-tools:$PATH"` (Flutter SDK = `C:\flutter`, the only one since 2026-10-31)
 - Check: `flutter analyze` · `flutter test <path>` for the area you changed; full suite only before a release APK.
 - Keep output short: pipe build/test output through `tail -40` or filter for errors/failures.
 - QA APK: command in `docs/HANDOFF.md`; deliver with SendUserFile. Never build while `flutter test` runs.

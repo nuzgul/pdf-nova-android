@@ -169,11 +169,13 @@ Future<Uint8List> applyTextLayer(String path, List<PageOcr> pages, {String? pass
         Rect pt(Rect r) => Rect.fromLTRB(r.left * po.pxToPt, r.top * po.pxToPt, r.right * po.pxToPt, r.bottom * po.pxToPt);
         for (final l in po.ocr.lines) {
           for (final (i, w) in l.words.indexed) {
-            // Every word but the line's last carries its space. Readers that infer spaces from gaps (PDFium: Chrome,
-            // Android viewers) ran tightly boxed OCR words together on copy ("dellariunione", "presentidiciotto").
+            // Every word but a right-to-left line's last carries its space: readers that infer spaces from gaps
+            // (PDFium: Chrome, Android viewers) ran tightly boxed OCR words together on copy ("dellariunione",
+            // "presentidiciotto"), and OCR may cut one printed line into pieces whose ends touch ("withinthirty", build 6
+            // on a phone). In a right-to-left run the space falls before the word, where it split the line's last word.
             // The box is still the word's own: a text object's bounds end at its last glyph, so the letters fill
             // the word's box and the space falls just after it (before it, in a right-to-left run).
-            final text = searchableForm(w.text) + (i + 1 < l.words.length ? ' ' : '');
+            final text = searchableForm(w.text) + (i + 1 < l.words.length || !l.rtl ? ' ' : '');
             // Along the line: sideways, and tilted at its own angle too.
             page.addInvisibleTextTurned(text, pt(w.upright ?? w.box), arabic: isArabicText(w.text), turns: l.turns, angle: w.upright == null ? null : l.angle);
           }

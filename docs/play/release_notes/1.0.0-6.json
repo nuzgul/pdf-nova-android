@@ -1,0 +1,9 @@
+{
+  "en-US": "Fixes: the Premium screen no longer stays on \"Processing\" after you close Google Play's payment sheet; a file too large to open now shows a message; tables keep their header readable in layout-preserving translation. Stability improvements.",
+  "fr-FR": "Corrections : l'écran Premium ne reste plus sur « Traitement » après la fermeture de la fenêtre de paiement Google Play ; un fichier trop volumineux affiche désormais un message ; les tableaux gardent un en-tête lisible dans la traduction avec mise en page. Améliorations de stabilité.",
+  "ar": "إصلاحات: لم تعد شاشة Premium تبقى على «جارٍ المعالجة» بعد إغلاق نافذة الدفع في Google Play، ويظهر الآن تنبيه عند فتح ملف كبير جدًا، وتبقى رؤوس الجداول مقروءة في الترجمة مع الحفاظ على التنسيق. تحسينات في الثبات.",
+  "de-DE": "Korrekturen: Der Premium-Bildschirm bleibt nach dem Schließen des Google-Play-Zahlungsfensters nicht mehr auf „Wird verarbeitet“; eine zu große Datei zeigt jetzt eine Meldung; Tabellenköpfe bleiben bei der layouttreuen Übersetzung lesbar. Stabilitätsverbesserungen.",
+  "es-ES": "Correcciones: la pantalla Premium ya no se queda en «Procesando» al cerrar la ventana de pago de Google Play; un archivo demasiado grande ahora muestra un mensaje; las tablas mantienen el encabezado legible en la traducción con diseño. Mejoras de estabilidad.",
+  "es-419": "Correcciones: la pantalla Premium ya no se queda en «Procesando» al cerrar la ventana de pago de Google Play; un archivo demasiado grande ahora muestra un mensaje; las tablas mantienen el encabezado legible en la traducción con diseño. Mejoras de estabilidad.",
+  "it-IT": "Correzioni: la schermata Premium non resta più su «Elaborazione» dopo la chiusura della finestra di pagamento di Google Play; un file troppo grande ora mostra un messaggio; le tabelle mantengono l'intestazione leggibile nella traduzione con layout. Miglioramenti di stabilità."
+}

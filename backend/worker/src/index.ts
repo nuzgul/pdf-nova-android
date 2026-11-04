@@ -17,8 +17,9 @@ import { handleAccount, proOf, type AccountEnv } from "./account.ts";
 import { handleRewards, aiUnlockRequired, aiBudget, convertBudget, consumeAiUnlock, refundAiUnlock, purgeRewardRows, type RewardsEnv } from "./rewards.ts";
 import { allow, ipKey, routeLimit, type LimitsEnv } from "./limits.ts";
 import { handleEvents, type EventsEnv } from "./events.ts";
+import { appCheck, type AppCheckEnv } from "./app_check.ts";
 
-interface Env extends VaultEnv, AccountEnv, RewardsEnv, LimitsEnv, EventsEnv {
+interface Env extends VaultEnv, AccountEnv, RewardsEnv, LimitsEnv, EventsEnv, AppCheckEnv {
   AI: { run(model: string, input: unknown): Promise<unknown> };
   GROQ_API_KEY?: string;
   GROQ_MODEL?: string; // default openai/gpt-oss-120b
@@ -285,8 +286,15 @@ export default {
     const url = new URL(req.url);
     const started = Date.now();
     let status = 500;
+    let check = "";
     try {
       if (req.method === "GET" && url.pathname === "/healthz") return (status = 200), json(200, { ok: true, ai: env.GROQ_API_KEY ? "groq+workers-ai" : "workers-ai", convert: [gotenbergConfigured(env) && "libreoffice", adobeConfigured(env) && "adobe"].filter(Boolean).join("+") || "none" });
+      // Firebase App Check on every app route (src/app_check.ts); not on AdMob's own SSV callback. Monitor mode only logs.
+      if (url.pathname.startsWith("/v1/") && url.pathname !== "/v1/admob/ssv") {
+        const ac = await appCheck(req, env);
+        check = ac.outcome;
+        if (ac.refuse) return (status = 401), json(401, { error: "app_check" });
+      }
       // What this server converts, so the app only offers what works (nothing when Adobe isn't configured).
       if (req.method === "GET" && url.pathname === "/v1/convert/capabilities") {
         return (status = 200), json(200, { toPdf: toPdfFormats(env), fromPdf: fromPdfFormats(env), engine: [gotenbergConfigured(env) && "gotenberg-libreoffice", adobeConfigured(env) && "adobe-pdf-services"].filter(Boolean).join("+") });
@@ -364,7 +372,7 @@ export default {
       console.log(`[pdf-nova] ${url.pathname} failed: ${(e as Error).name}`); // never log bodies or document text
       return (status = 502), json(502, { error: "upstream failure" });
     } finally {
-      console.log(`[pdf-nova] ${req.method} ${url.pathname} ${status} ${Date.now() - started}ms`);
+      console.log(`[pdf-nova] ${req.method} ${url.pathname} ${status} ${Date.now() - started}ms${check && ` appcheck=${check}`}`);
     }
   },
 };

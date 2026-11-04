@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import '../auth/app_check.dart';
+
 /// An answer of the Vault Sync server that isn't a success.
 class VaultHttpError implements Exception {
   const VaultHttpError(this.status, [this.body = '']);
@@ -73,7 +75,7 @@ typedef AccountTokenSource = Future<String?> Function({bool force});
 /// token>`, from [accountToken]; refreshed once when the server refuses it) and this device's session token
 /// (`X-Vault-Token`). Without [accountToken] (tests of the sync engine) only the device token is sent.
 class VaultApi {
-  VaultApi(this.baseUrl, {http.Client? client, this.token, this.accountToken}) : _http = client ?? http.Client();
+  VaultApi(this.baseUrl, {http.Client? client, this.token, this.accountToken}) : _http = client ?? WorkerClient();
   final String baseUrl;
   final http.Client _http;
   final AccountTokenSource? accountToken;

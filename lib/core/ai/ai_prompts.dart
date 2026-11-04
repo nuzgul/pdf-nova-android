@@ -44,7 +44,8 @@ Schema: {"tasks": [{"task": string, "responsible": string|null, "deadline": stri
       '''
 You answer questions about a document using only the chunks provided (the most relevant parts of it).
 If the chunks don't contain the answer, say so plainly in "answer" and return no citations.
-Cite every chunk you used in "citations" with its id and, when useful, a short exact quote from that chunk.
+Cite every chunk you used in "citations" with its id and a short quote copied word for word from that chunk, in
+the chunk's own language (never translated or reworded): the app highlights it on the page.
 Earlier turns may be given in "history" for context.
 $_rules
 Schema: {"answer": string, "citations": [{"id": integer, "quote": string|null}]}''',
@@ -53,7 +54,8 @@ Schema: {"answer": string, "citations": [{"id": integer, "quote": string|null}]}
 You answer a question using passages from several documents ("documents" lists their ids and names; each chunk
 has a "doc" id). Compare or combine them as the question requires, name the document when it matters, and say
 when the documents disagree or when none of them answers the question.
-Cite every chunk you used in "citations" with its id and, when useful, a short exact quote.
+Cite every chunk you used in "citations" with its id and a short quote copied word for word from that chunk, in
+the chunk's own language (never translated or reworded): the app highlights it on the page.
 $_rules
 Schema: {"answer": string, "citations": [{"id": integer, "quote": string|null}]}''',
   'translate': '''

@@ -162,7 +162,7 @@ void main() {
     final pdf = pw.Document()..addPage(pw.Page(build: (_) => pw.Text('Local tool, no account')));
     final doc = (await t.runAsync(() async => repo.saveBytes(await pdf.save(), 'Local.pdf', sourceType: SourceType.imported)))!;
     final container = ProviderContainer(
-      overrides: [databaseProvider.overrideWithValue(db), initialSettingsProvider.overrideWithValue(const AppSettings(onboardingDone: true)), isPremiumProvider.overrideWithValue(false)],
+      overrides: [databaseProvider.overrideWithValue(db), initialSettingsProvider.overrideWithValue(const AppSettings(onboardingDone: true, localeCode: 'en')), isPremiumProvider.overrideWithValue(false)],
     );
     await t.pumpWidget(UncontrolledProviderScope(container: container, child: const PdfNovaApp()));
     await settle(t, 2500);
@@ -187,12 +187,15 @@ void main() {
     await t.tap(find.byKey(const Key('account-create')));
     await settle(t, 1200);
     expect(find.byType(AccountAuthScreen), findsOneWidget);
+    await t.tap(find.byKey(const Key('account-continue-email'))); // the e-mail form opens behind its button
+    await settle(t, 800);
     await t.enterText(find.byKey(const Key('account-name')), 'Ada Lovelace');
     await t.enterText(find.byKey(const Key('account-email')), email);
     await t.enterText(find.byKey(const Key('account-password')), password);
     await shot(t, '2_create_form');
     await t.tap(find.byKey(const Key('account-submit')));
     await until(t, () => state() is AuthSignedIn && find.byType(AccountAuthScreen).evaluate().isEmpty);
+    if (state() case AuthError(:final kind)) log('CREATE failed: $kind');
     expect(state(), isA<AuthSignedIn>());
     final created = (state() as AuthSignedIn).user;
     log('CREATED uid=${created.uid} email=${created.email} name=${created.displayName} providers=${created.providers}');
@@ -224,6 +227,8 @@ void main() {
     // 4. Sign in: wrong password first, then the right one.
     router.push('/account/sign-in');
     await settle(t, 1200);
+    await t.tap(find.byKey(const Key('account-continue-email'))); // the e-mail form opens behind its button
+    await settle(t, 800);
     await t.enterText(find.byKey(const Key('account-email')), email);
     await t.enterText(find.byKey(const Key('account-password')), 'wrong-password');
     await t.tap(find.byKey(const Key('account-submit')));
@@ -241,9 +246,17 @@ void main() {
     expect(resets, resetsBefore + 1);
     await shot(t, '5_reset_sent');
 
+    // The error and the reset note push the form down: scroll the lazily built list to the button first.
+    await t.scrollUntilVisible(find.byKey(const Key('account-submit')), 150, scrollable: find.byType(Scrollable).first, maxScrolls: 20);
     await t.enterText(find.byKey(const Key('account-password')), password);
+    await t.ensureVisible(find.byKey(const Key('account-submit')));
+    // The "reset e-mail sent" note sits over the bottom of the screen for a few seconds: let it go first.
+    for (var i = 0; i < 40 && find.byType(SnackBar).evaluate().isNotEmpty; i++) {
+      await settle(t, 250);
+    }
     await t.tap(find.byKey(const Key('account-submit')));
     await until(t, () => state() is AuthSignedIn && find.byType(AccountAuthScreen).evaluate().isEmpty);
+    if (state() case AuthError(:final kind)) log('SIGN-IN failed: $kind');
     expect(state(), isA<AuthSignedIn>());
     expect((state() as AuthSignedIn).user.uid, created.uid);
     log('SIGNED_IN again uid=${created.uid}');
@@ -420,7 +433,7 @@ void main() {
     expect(FirebaseSetup.usesEmulator, isTrue);
     final db = PdfNovaDatabase(NativeDatabase.memory());
     final container = ProviderContainer(
-      overrides: [databaseProvider.overrideWithValue(db), initialSettingsProvider.overrideWithValue(const AppSettings(onboardingDone: true)), isPremiumProvider.overrideWithValue(false)],
+      overrides: [databaseProvider.overrideWithValue(db), initialSettingsProvider.overrideWithValue(const AppSettings(onboardingDone: true, localeCode: 'en')), isPremiumProvider.overrideWithValue(false)],
     );
     await t.pumpWidget(UncontrolledProviderScope(container: container, child: const PdfNovaApp()));
     AuthState state() => container.read(authServiceProvider);

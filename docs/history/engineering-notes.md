@@ -77,6 +77,13 @@ Related: [[feedback-no-visual-changes]] does not apply here (different project).
   `renderView` at the scratch scan grid (`_scanUnder` of the scratch page, not `w / region.width`) to find the changed
   pixels, else every pixel looks changed. Text-layer quads: `FPDFPageObj_GetRotatedBounds`. Dart: a pattern
   (`final (a, b) = t`) can't share a `final` with other variables.
+- **Arabic search layer of an edited OCR line (2026-10-29):** the phone read "فاتورة رقم 7777" back as "فاترة رق 7777". Cause: every
+  invisible word (`_invisibleText`) used the editor's `arabicFontBytes` = full Noto Naskh (it is the visible Arabic
+  face in `applyEdits`), whose glyphs for و / م are shared with presentation forms, so PDFium's ToUnicode drops them
+  (the 2026-09-27 OCR-layer bug again). Fix: `PdfiumEditor.arabicLayerFontBytes` (assets/fonts/ArabicTextLayer.ttf,
+  set by `applyEdits`; null falls back to `arabicFontBytes`, which `applyTextLayer` already sets to that face) for
+  every invisible text object. Host test: editable_ocr_test "an edited Arabic line reads back whole". The layer face
+  has digits but no Latin (nor has Noto Naskh): a Latin word inside an Arabic line still goes to it (search untested).
 - **Round 16 (2026-10-12):** OCR-edit gotchas. (1) A picture drawn 1:1 over the scan can still be stretched by a
   row: PDFium rounds its device rectangle outwards and float noise (≈ 1e-6 px) pushed one edge past the whole pixel
   for some region heights — place the picture a fiftieth of a pixel inside the region. Check pixel-exactness with
@@ -109,3 +116,6 @@ Related: [[feedback-no-visual-changes]] does not apply here (different project).
 - Personal Microsoft accounts can't register apps outside a directory any more; a "Default Directory" (free, no
   subscription) is enough.
 - Firebase / Google Cloud consoles require 2-step verification on the Google account.
+- 2026-10-31 (Play graphics): headless Chrome `--screenshot` sometimes exits without writing the file when it shares
+  the default profile with a running Chrome — pass a temp `--user-data-dir` (done in `tool/play/make_graphics.py`).
+  Emulator Paperly_API35 system bars: status 0–136 px, gesture bar from 2337 px (`adb shell dumpsys window`).

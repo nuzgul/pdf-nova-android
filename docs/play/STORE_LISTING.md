@@ -1,8 +1,8 @@
 # Google Play store listing — PDF NOVA (EN, FR, ES, DE, IT, AR)
 
 Entered in Play Console 2026-10-23 for en-US (default), fr-FR, ar, de-DE, es-ES, es-419 (same text as es-ES), it-IT:
-text + feature graphic per language; phone screenshots exist for EN and FR only, the other languages show the English
-ones until localized screenshots are made. Release notes: the `notes:*` blocks, pasted into each release with
+text + feature graphic per language. Since 2026-10-31 every language has its own phone screenshots (AR: 7, no Edit
+slide, see `SCREENSHOTS.md`), uploaded to every listing 2026-10-31 with `tool/play/upload_graphics.py`. Release notes: the `notes:*` blocks, pasted into each release with
 `<lang>` tags. Limits: title 30, short description 80, full description 4000 characters
 (`python tool/play/check_listing.py` checks them).
 
@@ -13,12 +13,13 @@ change "or a one-time purchase" in both languages.
 Other listing fields: category **Productivity**; contact e-mail `support@pdf-nova.com`; website `https://pdf-nova.com`;
 privacy policy `https://pdf-nova.com/privacy`. App icon `assets/branding/icon_play.png`.
 
-Graphics (git-ignored, in the main checkout `C:\claude\app-pdf-nova\dist\play\`): `feature_graphic_en|fr.png`
-(1024×500) and `en|fr/01_home … 08_protect.png` (1080×1920, upload in this order), `preview_en|fr.png` = contact
-sheets only, `raw/` = the phone screenshots they are built from. To redo them: `python tool/play/sample_docs.py <dir>`
-(fictional contract / report / invoice PDFs, EN + FR) → push to the phone → capture each screen with
-`adb exec-out screencap -p` into `raw/<lang>/<key>.png` → `python tool/play/make_graphics.py <dist/play>`.
-Screens were taken on the Xiaomi with the QA build (shows the PRO badge, no ads).
+Graphics (redesigned 2026-10-31, git-ignored, main checkout `C:\claude\app-pdf-nova\dist\play-store-assets\`):
+`screenshots/<lang>/01_home … 08_tools.png` (1080×1920, upload in this order), `feature-graphic/feature_graphic_<lang>.png`
+(1024×500), `previews/` = contact sheets only. Built from the real captures in `dist/play/raw/<lang>/<key>.png`
+(all six languages: Paperly_API35 emulator, QA build, 2026-10-31) with
+`python tool/play/make_graphics.py dist/play/raw dist/play-store-assets`; design system, specs and how to retake
+captures: `docs/play/SCREENSHOTS.md`. Sample PDFs: `python tool/play/sample_docs.py <dir>` (fictional, all six languages).
+The pre-redesign graphics and the old Xiaomi captures are kept in `dist/play/_superseded_2026-10-23/`.
 
 ## English (en-US)
 

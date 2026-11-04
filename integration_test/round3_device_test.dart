@@ -98,7 +98,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         databaseProvider.overrideWithValue(db),
-        initialSettingsProvider.overrideWithValue(AppSettings(onboardingDone: true, themeMode: _dark ? ThemeMode.dark : ThemeMode.light)),
+        initialSettingsProvider.overrideWithValue(AppSettings(onboardingDone: true, localeCode: 'en', themeMode: _dark ? ThemeMode.dark : ThemeMode.light)),
         isPremiumProvider.overrideWithValue(false),
       ],
     );
@@ -132,7 +132,7 @@ void main() {
     expect(find.text('1 / 2'), findsOneWidget);
     expect(find.text(hint), findsOneWidget, reason: 'Edit teaches pinch the first time');
     await shot(t, 'editor');
-    await t.tap(find.byTooltip('Next page'));
+    await t.tap(find.byKey(const ValueKey('page-nav-next'))); // the shared page canvas's side arrow (DocumentCanvas)
     await settle(t, 1000);
     expect(find.text('2 / 2'), findsOneWidget);
     final editorPage = t.getRect(find.byType(PageEditCanvas));
@@ -220,11 +220,13 @@ void main() {
     expect(find.text('PAGE VIEW'), findsOneWidget);
     expect((t.widget(find.byKey(const Key('liveTextNudge'))) as dynamic).active, isTrue);
     await shot(t, 'read_aloud_page_view');
-    await t.ensureVisible(find.text('Live text view'));
-    await t.tap(find.text('Live text view'));
+    // Pressed directly: at the list's end it sits under the floating "more below" hint, which a tap would hit.
+    t.widget<ButtonStyleButton>(find.ancestor(of: find.text('Live text view'), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton)).first).onPressed!();
     await settle(t, 800);
     expect(find.text('LIVE TEXT VIEW', skipOffstage: false), findsOneWidget);
     expect(learned(), contains('liveText'));
+    final readList = find.ancestor(of: find.byKey(const Key('read-view')), matching: find.byType(Scrollable)).first; // Read Aloud's list
+    await t.scrollUntilVisible(find.text('Change').first, 200, scrollable: readList, maxScrolls: 30); // the list builds lazily; two "Change" buttons
     await t.ensureVisible(find.text('Change').first);
     await t.tap(find.text('Change').first);
     await settle(t, 1500);
@@ -233,6 +235,7 @@ void main() {
     await t.tapAt(const Offset(20, 60));
     await settle(t, 800);
 
+    await t.scrollUntilVisible(find.byKey(const Key('exportMp3')), 200, scrollable: readList, maxScrolls: 30);
     await t.ensureVisible(find.byKey(const Key('exportMp3')));
     await t.tap(find.byKey(const Key('exportMp3')));
     await settle(t, 1000);

@@ -200,7 +200,7 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
                   sliver: SliverToBoxAdapter(child: _SuggestCard()),
                 ),
               ],
-              const SliverToBoxAdapter(child: SizedBox(height: 120)),
+              SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).bottom + 28)), // above the dock, whatever its height
             ],
           ),
         ],

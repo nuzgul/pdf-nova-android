@@ -2,7 +2,7 @@ name: pdf_nova
 description: "PDF NOVA - PDF reader, scanner, editor and AI document assistant"
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 1.0.0+5
+version: 1.0.0+10
 
 environment:
   sdk: ^3.13.4
@@ -50,6 +50,8 @@ dependencies:
   barcode: ^2.2.9 # vault QR code; the exact pin had no recorded reason (pubspec.lock still holds 2.2.9)
   firebase_core: ^4.15.0
   firebase_auth: ^6.7.0
+  # App Check (Play Integrity) token on PDF NOVA Worker calls: lib/core/auth/app_check.dart.
+  firebase_app_check: ^0.4.9
   google_sign_in: ^7.2.0
   flutter_appauth: ^12.1.0
   flutter_secure_storage: ^11.2.0

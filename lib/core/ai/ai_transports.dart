@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../auth/app_check.dart';
 import '../config/app_config.dart';
 import '../errors/pdf_nova_failure.dart';
 import 'ai_prompts.dart';
@@ -45,7 +46,7 @@ Object? decodeModelJson(String text) {
 
 /// Production path: App → HTTPS → PDF NOVA backend (holds the provider key) → model. See docs/CLOUD_SETUP.md.
 class BackendTransport implements AiTransport {
-  BackendTransport(this.baseUrl, {http.Client? client, this.appVersion = '', this.retryDelay = const Duration(seconds: 1), this.proHeaders}) : _client = client ?? http.Client();
+  BackendTransport(this.baseUrl, {http.Client? client, this.appVersion = '', this.retryDelay = const Duration(seconds: 1), this.proHeaders}) : _client = client ?? WorkerClient();
   final String baseUrl;
   final String appVersion;
   final Duration retryDelay;

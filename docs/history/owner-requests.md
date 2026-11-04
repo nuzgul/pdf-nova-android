@@ -14514,3 +14514,59 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - 2026-10-29: "Phone plugged in" (to test build 5 from Play) → Honor tested from Play internal: trial card, usage counts,
   Round 20 Open-with / layout Translate / MP3 pass; 3 bugs fixed on the branch (purchase cancel, review prompt, layout
   Translate); stopped early: another session was driving the same phone (HANDOFF "Build 5 phone test 2026-10-29").
+- 2026-10-29: "REMAINING WORK / and for test use honor", "go all remaining work" → build 6 (4 fixes) uploaded to internal +
+  alpha; phone checks (magic eraser, card fields, licences, links, labels) pass; a 4th bug fixed (silent > 512 MB "Open
+  with"); device suites run on the Honor (stale tests fixed); phone left USB mid build-6 update (HANDOFF proceed item).
+- 2026-10-29: "Honor plugged in" → build 6 from Play: all 4 fixes pass; a 5th bug (layout Translate table column) fixed
+  for build 7; device suites re-run (round2 3/3, stale tests fixed); Arabic OCR-edit search-layer lead logged; phone
+  left USB again at ~13:45.
+- 2026-10-29: "Build 7 now" → 1.0.0 (7) on internal + alpha. "then do everything in section Not done / full permission /
+  gh is connected on chrome" → CI green, license-tester Pro purchase, Compress, 63-tool sweep, device suites (large PDF,
+  conversion, OCR edit pass), citation prompt fix (Worker deploy blocked here: owner). "add document button not visible
+  on the Honor … fix it" → fixed (button and tab ends follow the dock height), not in a build yet.
+- 2026-10-29: "Build 8 now" → 1.0.0 (8) on internal + alpha (Files button over the dock, Arabic OCR search text).
+  "dont forget … finish whats not done" / "run the cmd urself" → Worker deployed (e042134c, citation quotes); OCR
+  search-layer space fix (b3d19b3); round 3 / round 8 device checks updated; phone checks wait for the Honor.
+- 2026-10-30: "Honor plugged in" → build 8 from Play: Files button above the dock PASS (screenshot sent), ad panel PASS,
+  citation quote now returned but missed across lines → fixed (next build); account suite passes on the phone
+  (emulator host-mapping fix); stale round 3 / round 8 tests partly updated.
+- 2026-10-30: "Build 9 now" → 1.0.0 (9) on internal + alpha (citation highlight across lines, OCR search spaces);
+  "round 8 is already up 1h9min" → the Honor had dropped off USB and adb froze; run stopped, phone checks pending.
+- 2026-10-30: "Reconnected, check" → build 9 from Play on the Honor: citation highlight across lines PASS, layout
+  Translate table rows PASS (screenshots sent).
+- 2026-10-30 (side session, roadmap step 2): "Add Firebase App Check backed by Play Integrity … verify its tokens in
+  the Cloudflare Worker … start in MONITOR mode" → app + Worker done on `claude/clever-moser-4c5256` (not
+  deployed); console steps left to the owner (Chrome extension refused the consoles).
+- 2026-10-30: "do whatever u recommand and think is best option" (after App Check) → console retried in Chrome (still
+  blocked); monitor-mode Worker deploy refused by this session's permission check → exact PowerShell command in
+  HANDOFF "App Check / Play Integrity" step 4.
+- 2026-10-30: "retry" / "Yes, accept and finish" → App Check console done in Chrome: Play Integrity linked to Cloud
+  project 736557463417 in Play Console, Android apps registered with Play Integrity in Firebase App Check (terms accepted
+  on the owner's OK). Worker deploy still the owner's.
+- 2026-10-30: "do whatever u think is best" (after build 9 checked) → free AI unlock checked by hand on the Honor
+  (2 ads → cloud summary PASS); the gate sheet could close during an ad and lose an earned unlock → fixed (unlock
+  kept for the next AI action, no Back while an ad runs) + 2 host tests; Round 8 runner sends BACK only while the ad
+  is in front; Round 3 "Change" fix committed. "explain what u r doing and whats play integrity ?" → answered in chat.
+- 2026-10-30: "do all of that and tell me what else still open ?" → App Check merged to master + pushed; build
+  1.0.0 (10) (App Check + free-AI unlock fix) uploaded to internal + alpha; Worker deploy refused twice by the
+  session's permission check → owner runs it; open items listed in chat.
+- 2026-10-30: "Build 10 now" → the App Check session rebuilt build 10 with the free-AI unlock fix; 1.0.0 (10) on
+  internal + alpha (versionCode 10, checked in Play). "Yes, deploy it" → App Check Worker deployed in monitor mode
+  (82757e0b, 74/74 tests, live logs show `appcheck=` outcomes, nothing refused).
+- 2026-10-30: "do Switch to enforcing only once few people still use builds 9 or older … and test on emulator now" →
+  owner chose "prepare + test, enforce later": QA debug token registered (Firebase) + in config/firebase_qa.json;
+  enforce mode tested on a local Worker with a real App Check token (none 401, fake 401, real 200); emulator QA APK →
+  live Worker `appcheck=ok`. Production stays in monitor until the logs show few `appcheck=missing`.
+- 2026-10-31: "ANDROID APP — PREMIUM GOOGLE PLAY SCREENSHOTS & BRAND IDENTITY REDESIGN" (two reference store sets:
+  clean white/pastel floating phones + mint/turquoise gradient campaign; ≥ 8 real-UI screenshots 1080×1920, feature
+  graphic 1024×500, localized sets, reproducible pipeline, contact sheet, rationale; no Play publishing without OK)
+  + "no logo changing" + "use emulator if u need to not phone" → redesigned set for EN/FR/ES/DE/IT/AR from emulator
+  captures, logo untouched, nothing uploaded (`docs/play/SCREENSHOTS.md`).
+- 2026-10-31: "Yes, merge it" → Play graphics branch merged + pushed. Then "do it and close emulator if u dont need it" +
+  "also meant ploading the new graphics in Play Console (your call) and the Arabic text-editing fix" → Arabic Edit Text
+  fix for glyph-by-glyph Arabic; owner chose "Grant API permission" → service account got Manage store presence, new
+  graphics uploaded and committed to all 7 listings.
+- 2026-10-31: "there 2 fultters folders in my pc which i wanna keep only one folder c/fultter so remove C:\dev\flutter and
+  switch this app to c/fultter" + "do whatever takes i just wanna keep the c/flutter folder" + "delete it after u finish"
+  → project switched to C:\flutter (3.47.7; was C:\dev\flutter 3.47.5): local.properties of every checkout, CLAUDE.md,
+  BUILDING/HANDOFF/VISUAL_QA, tool scripts, two snapshot tests (font path from FLUTTER_ROOT); C:\dev\flutter deleted.

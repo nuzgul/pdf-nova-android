@@ -533,11 +533,15 @@ final _rtlChar = RegExp(r'[֐-ࣿיִ-﷿ﹰ-﻿]');
 
 /// [text] (reading order) in the visual order a PDF stores right-to-left script: the runs swap places and each
 /// right-to-left run is reversed; digits and Latin inside keep their left-to-right order (Unicode bidi, simplified
-/// to one level, which is what a single OCR word needs).
+/// to one level, which is what a single OCR word needs). After Arabic, a space ends a number: two numbers a space
+/// apart are two runs ("فهد 3 7" shows "7 3 …", as bidi has it; such a line could not be written before, 2026-10-31).
+/// A hyphen still joins ("2026-0147" stays one run): PDFium reads the bidi-exact "0147-2026" back as another text.
 String visualOrder(String text) {
   final runs = <(bool, String)>[];
   for (final ch in text.runes.map(String.fromCharCode)) {
-    final rtl = _rtlChar.hasMatch(ch) || (runs.isNotEmpty && runs.last.$1 && !RegExp(r'[0-9A-Za-z]').hasMatch(ch));
+    final alnum = RegExp(r'[0-9A-Za-z]').hasMatch(ch);
+    final endsNumber = ch.trim().isEmpty && runs.any((r) => r.$1) && RegExp(r'^[0-9,.:/]+$').hasMatch(runs.last.$2);
+    final rtl = _rtlChar.hasMatch(ch) || endsNumber || (runs.isNotEmpty && runs.last.$1 && !alnum);
     if (runs.isNotEmpty && runs.last.$1 == rtl) {
       runs.last = (rtl, runs.last.$2 + ch);
     } else {
@@ -1203,7 +1207,7 @@ class PdfiumPage {
     // PDF text is stored in visual order; readers (PDFium, Acrobat) turn right-to-left runs back into reading order
     // when extracting. Written in reading order, an Arabic word comes back reversed and can't be found by search.
     if (arabic) text = visualOrder(text);
-    final font = arabic ? _e._arabicFont : _e._helvetica;
+    final font = arabic ? _e._arabicLayerFont : _e._helvetica;
     if (font == ffi.nullptr) return null;
     final obj = lib.FPDFPageObj_CreateTextObj(_e.doc, font, 10);
     if (obj == ffi.nullptr) return null;
@@ -2368,8 +2372,12 @@ class PdfiumPage {
   /// Yeh, alef maksura and Farsi yeh are one letter here: Noto Naskh draws their joined forms with shared glyphs, and
   /// PDFium extracts the yeh of a shaped word as Farsi yeh (ی), so "يرجى" reads back as "یرجی".
   /// A lam-alef ligature comes back from PDFium decomposed, and bidi may hand the pair back either way round (round 11).
-  static String _canon(String s) =>
-      unshapeArabic(s).replaceAll(RegExp('[ىی]'), 'ي').replaceAllMapped(RegExp('ل([آأإا])|([آأإا])ل'), (m) => 'ﻻ${m[1] ?? m[2]}').replaceAll(RegExp(r'\s'), '');
+  /// Arabic punctuation next to a number comes back on its other side ("9،" reads "،9"): it is drawn, so it is left
+  /// out of the order check (2026-10-31: an Arabic address "فهد 3، الرياض" could not be retyped).
+  static String _canon(String s) => unshapeArabic(s)
+      .replaceAll(RegExp('[ىی]'), 'ي')
+      .replaceAllMapped(RegExp('ل([آأإا])|([آأإا])ل'), (m) => 'ﻻ${m[1] ?? m[2]}')
+      .replaceAll(RegExp('[\\s،؛؟]'), '');
 
   /// [got] is a subsequence of [want] holding at least 60 % of its characters (order kept).
   static bool _mostly(String got, String want) {
@@ -2654,13 +2662,16 @@ class PdfiumEditor {
   Uint8List? latinFontBytes;
   Uint8List? latinBoldFontBytes;
   Uint8List? arabicFontBytes;
+  /// The invisible text layers' Arabic face (assets/fonts/ArabicTextLayer.ttf); null: [arabicFontBytes]. The full Noto
+  /// Naskh shares glyphs between letters and their presentation forms, and PDFium then extracts no و or م from them.
+  Uint8List? arabicLayerFontBytes;
 
   /// Bundled faces for [PdfiumPage.editText]; null leaves the standard-14 faces and the bytes above.
   PdfFontPack? fonts;
   BundledFonts? _reg;
   BundledFonts? get _registry => fonts == null ? null : (_reg ??= fonts!.registry);
 
-  pd.FPDF_FONT? _latin, _latinBold, _arabicF, _helv;
+  pd.FPDF_FONT? _latin, _latinBold, _arabicF, _arabicLayer, _helv;
   final _std = <String, pd.FPDF_FONT>{};
   final _loaded = <String, pd.FPDF_FONT>{}; // pack asset → face loaded under its Nova PostScript name
   final _psNames = <int, String>{}; // loaded font handle → PostScript name written to the PDF
@@ -2953,13 +2964,14 @@ class PdfiumEditor {
   pd.FPDF_FONT get _latinFont => _latin ??= _loadTtf(fonts?.bytes[PdfFontPack.interRegular] ?? latinFontBytes);
   pd.FPDF_FONT get _latinBoldFont => _latinBold ??= _loadTtf(fonts?.bytes[PdfFontPack.interBold] ?? latinBoldFontBytes ?? latinFontBytes);
   pd.FPDF_FONT get _arabicFont => _arabicF ??= _loadTtf(arabicFontBytes ?? fonts?.bytes[PdfFontPack.notoNaskh]);
+  pd.FPDF_FONT get _arabicLayerFont => _arabicLayer ??= arabicLayerFontBytes == null ? _arabicFont : _loadTtf(arabicLayerFontBytes);
   pd.FPDF_FONT get _helvetica => _helv ??= _standard('Helvetica');
 
   void _closeFonts() {
     // A handle can sit in two caches (Helvetica is both _helv and _std['Helvetica']): close each one once, or PDFium
     // frees it twice and the process crashes.
     final seen = <int>{};
-    for (final f in [_latin, _latinBold, _arabicF, _helv, ..._std.values, ..._loaded.values]) {
+    for (final f in [_latin, _latinBold, _arabicF, _arabicLayer, _helv, ..._std.values, ..._loaded.values]) {
       if (f != null && f != ffi.nullptr && seen.add(f.address)) _lib.FPDFFont_Close(f);
     }
     for (final x in _templates) {

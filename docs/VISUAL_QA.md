@@ -42,7 +42,7 @@ Regenerate them with `python tool/conversion_qa/make_fixtures.py` (python-docx /
 
 **Run** (Windows with Word/Excel/PowerPoint 16, python 3 with Pillow + numpy, host PDFium under `build/native_assets/windows/`):
 ```bash
-export PATH="/c/dev/flutter/bin:$PATH"
+export PATH="/c/flutter/bin:$PATH"
 OFFICE_QA_DIR=build/office_qa flutter test test/core/conversion_visual_test.dart
 ```
 For each fixture the test runs two cases with the app's `LocalOfficeConversionProvider`:
