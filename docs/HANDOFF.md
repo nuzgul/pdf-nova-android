@@ -27,8 +27,8 @@ retake `raw/ar/edit.png`, drop `SKIP` in `make_graphics.py`, regenerate + upload
 titles the quarterly report "Contrato"; truncations: es "Todas las he…", de "Alle Werkze…", "PDF zusammenfas…", it "Tutti gli
 stru…", "Scansione documento d'i…".
 
-**OCR Edit Text cut at the scanned glyphs (2026-11-04, round 21; branch `claude/wonderful-murdock-08003d`, NOT merged,
-ships with the next release on the owner's OK).** Owner's USB-stick label photo: OCR read "X5TECH" as "XSTEE." and
+**OCR Edit Text cut at the scanned glyphs (2026-11-04, round 21; branch `claude/wonderful-murdock-08003d`, merged to
+master 2026-11-04 on the owner's OK; ships with the next release, build 12, on the owner's OK).** Owner's USB-stick label photo: OCR read "X5TECH" as "XSTEE." and
 "WIRELESS USB" as one word "WIRELESSJSB"; adding one letter redrew the whole OCR word from that text (misreads and all)
 in a substitute face. Root cause: round 17's minimal edit was word-granular. Now `patchRecognized` reads the line's
 glyphs from the scan (`inkGlyphs`: ink cores, soft edges grown to the nearest core), `glyphSplit` cuts the touched
