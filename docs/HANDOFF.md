@@ -178,6 +178,15 @@ device steps waiting for the phone:
    p1 @150 dpi 37 ms, merge 2×150 p 554 ms, peak RSS 313 MB. Still to measure: a cheap 2–4 GB phone (none available).
 Tests: analytics, billing, premium widget tests 21/21; Worker 70/70.
 
+**1.0.0 (12) UPLOADED 2026-11-04 (owner: "Yes, build 12"): internal + alpha (closed) = versionCode 12** (production
+empty; read back with `console_snapshot.py`; Google reviews the alpha release). Contents vs build 11: round 21 — OCR
+Edit Text cut at the scanned glyphs (letters the line shows are copied, the rest typeset on the whole word) and a
+growing line never covers a neighbouring block (top of this file). Built from master 02f8c26 + version bump 058c3d2;
+AAB `dist/PDF-NOVA-1.0.0-12-prod.aab` (main checkout, 77 MB), symbols `dist/symbols/12/`, notes
+`docs/play/release_notes/1.0.0-12.json`, upload cert SHA-1 56:50:E2…55:BF checked, versionCode 12 checked. Before it:
+`flutter analyze` clean; the 41 test files touching the edit code 270 passed / 2 skipped (full host suite not re-run:
+3 lib files changed since build 11). Not yet tried on a phone.
+
 **1.0.0 (11) UPLOADED 2026-11-04 (owner: "Yes, build 11"): internal + alpha (closed) = versionCode 11** (production
 empty; read back with `console_snapshot.py`; the console shows the alpha release "en cours d'examen" until Google's
 review ends). Contents vs build 10: Arabic Edit Text fix (9486e0d). Built from branch

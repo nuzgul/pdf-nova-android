@@ -14577,3 +14577,5 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - 2026-11-04: (USB-stick label photo, OCR then Edit Text) "any edit changes the form and style of the text … if i wanna
   add another X will be added next to original X same line and same style, or if wanna add another E will do same …
   fix it to be perfect" → round 21: OCR edits cut at the scanned glyphs; new letters copied from the scan.
+- 2026-11-04: "Yes, merge" / "proceed" → round 21 merged + pushed; "Yes, fix overlap" (via the AdMob session) → a growing
+  OCR line never covers a neighbouring block; "Yes, build 12" → 1.0.0 (12) on internal + alpha.
