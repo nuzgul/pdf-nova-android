@@ -156,6 +156,18 @@ device steps waiting for the phone:
    p1 @150 dpi 37 ms, merge 2×150 p 554 ms, peak RSS 313 MB. Still to measure: a cheap 2–4 GB phone (none available).
 Tests: analytics, billing, premium widget tests 21/21; Worker 70/70.
 
+**1.0.0 (11) UPLOADED 2026-11-04 (owner: "Yes, build 11"): internal + alpha (closed) = versionCode 11** (production
+empty; read back with `console_snapshot.py`; the console shows the alpha release "en cours d'examen" until Google's
+review ends). Contents vs build 10: Arabic Edit Text fix (9486e0d). Built from branch
+`claude/admob-account-approval-23ffc8` (= master 6de82d7 + docs + version bump); AAB `dist/PDF-NOVA-1.0.0-11-prod.aab`
+(77 MB), symbols `dist/symbols/11/`, notes `docs/play/release_notes/1.0.0-11.json`, upload cert SHA-1 56:50:E2…55:BF
+checked. Before it: `flutter analyze` clean; the 39 test files touching the edit-text / pdfium-edit code + snapshot
+tests 262 passed / 15 skipped (full host suite not re-run: 7-file diff since the fully tested build 10).
+**Testers cut to ONE 2026-11-04 (owner: "delete all testeurs mails and for now add only kamar.benarbia@gmail.com"):**
+e-mail list "PDF NOVA testers" (used by internal + closed tests and license testing) now holds only
+kamar.benarbia@gmail.com; the 10 others removed. Production access needs 12+ testers opted in for 14 days in a row:
+that count restarts when testers are added back.
+
 **1.0.0 (10) UPLOADED 2026-10-30 (owner: "do all of that"): internal + alpha (closed) = versionCode 10** (production
 empty). Contents vs build 9: Firebase App Check / Play Integrity token on every Worker call (top of this file) + the
 free-AI ad gate keeps an earned unlock when the sheet closes during an ad (32b01c9). Built from afb6e10 (branch

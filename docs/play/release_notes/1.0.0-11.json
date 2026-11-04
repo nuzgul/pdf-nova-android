@@ -1,0 +1,9 @@
+{
+  "en-US": "Edit Text now handles Arabic correctly: words and numbers in PDFs printed from a browser open as whole, editable lines in the right reading order. Stability improvements.",
+  "fr-FR": "Modifier le texte gère maintenant correctement l'arabe : les mots et les nombres des PDF imprimés depuis un navigateur s'ouvrent en lignes entières et modifiables, dans le bon sens de lecture. Améliorations de stabilité.",
+  "ar": "أصبح تعديل النص يدعم العربية بشكل صحيح: الكلمات والأرقام في ملفات PDF المطبوعة من المتصفح تُفتح الآن كسطور كاملة قابلة للتعديل وبترتيب القراءة الصحيح. تحسينات في الثبات.",
+  "de-DE": "Text bearbeiten unterstützt Arabisch jetzt richtig: Wörter und Zahlen in aus dem Browser gedruckten PDFs öffnen sich als ganze, bearbeitbare Zeilen in der richtigen Leserichtung. Stabilitätsverbesserungen.",
+  "es-ES": "Editar texto ahora gestiona bien el árabe: las palabras y los números de los PDF impresos desde un navegador se abren como líneas completas y editables, en el orden de lectura correcto. Mejoras de estabilidad.",
+  "es-419": "Editar texto ahora maneja bien el árabe: las palabras y los números de los PDF impresos desde un navegador se abren como líneas completas y editables, en el orden de lectura correcto. Mejoras de estabilidad.",
+  "it-IT": "Modifica testo ora gestisce correttamente l'arabo: parole e numeri nei PDF stampati da un browser si aprono come righe intere e modificabili, nel giusto ordine di lettura. Miglioramenti di stabilità."
+}
