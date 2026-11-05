@@ -6,6 +6,20 @@ configuration and test/build status — no micro UI changes. History: `docs/HIST
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
 
+**1.0.0 (13) UPLOADED 2026-11-05 (owner: "Yes, build 13"): internal + alpha (closed) = versionCode 13** (alpha in
+Google review; production empty). Contents vs 12: the audit fixes below (JSON-only AI/event posts, txt cap, per-import
+folders, paywall trial-charge line) + text → PDF bidi fix. AAB `dist/PDF-NOVA-1.0.0-13-prod.aab` (77 MB, arm64, upload
+cert 56:50:E2…55:BF, versionCode 13 checked), symbols `dist/symbols/13/`, notes `docs/play/release_notes/1.0.0-13.json`.
+Before it: analyze clean, full suite 1206 / 65 skipped / 1 load flake (round9 Sign test, 11/11 alone).
+**After build 13 (on master, NOT in a Play build yet → build 14), owner's "do 3, 4 and 5, full permission":**
+Google Drive now defaults to the `drive.file` scope (no restricted scope → no OAuth verification / CASA; the Drive
+browser lists PDF NOVA's own files and offers "Other files" = the phone's picker, where Drive is listed;
+`PDFNOVA_GOOGLE_DRIVE_SCOPE=readonly` restores whole-Drive browsing). Ads: an OCR within 30 s of another
+interstitial shows none, and no interstitial in the user's first session (onboarding shown at this launch); panel /
+rewarded unchanged (`docs/ADS.md`). Full suite 1208 / 65 / 0, analyze clean; not yet seen on a phone (QA is Pro: no
+ads; Drive needs a Google sign-in). Play Console Data safety row + trader status NOT done: Claude in Chrome loaded
+play.google.com blank 5× (extension / site permission?) — owner: allow it, or do both by hand.
+
 **Production audit 2026-11-05 (owner's generic "Android production audit" prompt; branch
 `claude/android-production-audit-release-6313df`, merged to master + pushed 2026-11-05; report `docs/PRODUCTION_AUDIT_AND_OPTIMIZATION.md`,
 request `docs/audit_2026-11-05/OWNER_REQUEST.md`).** Delta audit since 2026-10-26 (security, cleanup, billing / ads /
@@ -338,10 +352,12 @@ licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
 00000000000. **2026-11-05 audit (merged + pushed, Worker deployed):** (1)-(2) DONE; Worker logs now show
-   `appcheck=invalid:foreign_app` for QA builds (expected); (2b) owner: declare trader status in Play Console (by
-   Feb 2027) and add Data safety "Other user-generated content"; (3) DONE on the S24 FE (see the audit entry at the top);
+   `appcheck=invalid:foreign_app` for QA builds (expected); (2b) Play Console: declare trader status (by Feb 2027;
+   owner chooses trader / non-trader) and add Data safety → App activity → "Other user-generated content" (collected,
+   ephemeral, optional, App functionality, not shared) — Chrome was blank on 2026-11-05; (3) DONE on the S24 FE (see the audit entry at the top);
    paywall trial line still to see on the next Play build (license tester); (4) owner decisions in
-   `docs/PRODUCTION_AUDIT_AND_OPTIMIZATION.md` §10; (5) testers back to 12+ for the 14-day closed test.
+   `docs/PRODUCTION_AUDIT_AND_OPTIMIZATION.md` §10; (5) testers back to 12+ for the 14-day closed test;
+   (6) build 14 from master (Drive file scope + ad gap / first session) when the owner OKs; check both on the S24.
 0000000000. **2026-10-30 next (build 10 on Play; App Check Worker deployed, monitor):** check build 10 from Play on the Honor (AI, conversion, vault still work; Worker logs show `appcheck=ok`).
 000000000. **2026-10-30 (build 9 on Play, checked on the Honor):** (1) Stale device tests to finish when the
    Honor is on a steady USB link (QA flavor only, never `--flavor prod` on the Play phone; one session per phone):

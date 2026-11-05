@@ -127,9 +127,10 @@ action" as disruptive; suggested: at least the 30 s gap for OCR repeats and a fi
 | DONE | Text → PDF: Arabic inside a Latin line drawn at the line start (bidi) — fixed, checked on the S24 | — |
 | HIGH | AdMob account approval + link to the Play listing (needs the app public) — until then Free users see no ads | owner / Google |
 | HIGH | Data safety: AI user content row (above) | owner decision |
-| HIGH | Google Drive `drive.readonly` is a restricted scope → OAuth verification / CASA before public users, or switch to the `file` scope | owner |
+| DONE | Google Drive switched to the `drive.file` scope by default (no verification / CASA); ships in build 14 | — |
 | HIGH | Declare trader status in Play Console (deadline February 2027) | owner |
 | DONE | Worker deployed 2026-11-05 (SEC3-1 / SEC3-5; live 415 on text/plain); next: enforce App Check when `appcheck=ok` dominates | owner OK |
 | MEDIUM | Syncfusion Community licence (LIC-1), Dropbox "Apply for production", payout bank account | owner |
-| LOW | Ads cadence decisions (§8), measured cheap-phone performance pass | owner / later |
+| DONE | Ads: 30 s gap for OCR interstitials + no interstitial in the first session (owner OK 2026-11-05); ships in build 14 | — |
+| LOW | Measured cheap-phone performance pass | later |
 Engineering side: GO for the closed test — no known code blocker.
