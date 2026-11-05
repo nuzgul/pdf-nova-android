@@ -312,6 +312,10 @@ export default {
       const rr = await handleRewards(req, env, url);
       if (rr) return (status = rr.status), rr;
       if (req.method !== "POST") return (status = 405), json(405, { error: "method not allowed" });
+      // JSON only on the app's AI / counter routes: a web page can't send a cross-site "simple" (text/plain) POST that
+      // spends visitors' per-IP AI allowance or the shared hourly budget (application/json forces a CORS preflight, which
+      // this Worker never answers). Audit 2026-11-05 SEC3-5.
+      if ((url.pathname === "/v1/events" || url.pathname.startsWith("/v1/ai/")) && !(req.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) return (status = 415), json(415, { error: "json required" });
       if (env.PDFNOVA_APP_TOKEN && req.headers.get("x-pdfnova-app-token") !== env.PDFNOVA_APP_TOKEN) return (status = 401), json(401, { error: "unauthorized" });
       // Anonymous usage counters (src/events.ts): their own per-IP budget, so they never eat into AI calls.
       if (url.pathname === "/v1/events") {

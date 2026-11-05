@@ -10564,6 +10564,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String proIntroTrialCharge(String price) {
+    return '$price wird nach Ende des Testzeitraums berechnet, sofern du nicht vorher in Google Play kündigst.';
+  }
+
+  @override
   String get proSwitchYearly => 'Zu jährlich wechseln';
 
   @override

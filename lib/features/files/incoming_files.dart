@@ -14,6 +14,9 @@ import '../conversion/simple_tools.dart' show textToPdf;
 /// type): converted on the phone to a PDF, which the library keeps and the viewer opens.
 const incomingConvertible = {'.docx', '.xlsx', '.pptx', '.txt'};
 
+/// Largest plain-text file opened from another app (~5,000 pages of text).
+const maxIncomingTextBytes = 10 << 20;
+
 /// Why the phone could not copy an opened / shared file, when MainActivity.importFrom sent a reason ("!tooLarge",
 /// "!failed") in place of its path (a path starts with "/"); null for a path.
 PdfNovaFailure? incomingFailure(String path) => !path.startsWith('!')
@@ -25,6 +28,8 @@ PdfNovaFailure? incomingFailure(String path) => !path.startsWith('!')
 Future<Uint8List> incomingToPdf(File file) async {
   if (await file.length() > AppConfig.maxImportBytes) throw const PdfNovaFailure(FailureKind.fileTooLarge);
   if (p.extension(file.path).toLowerCase() == '.txt') {
+    // Read whole (and decoded) in memory: a huge "text" file from another app must not exhaust it (audit SEC3-2).
+    if (await file.length() > maxIncomingTextBytes) throw const PdfNovaFailure(FailureKind.fileTooLarge);
     final text = utf8.decode(await file.readAsBytes(), allowMalformed: true);
     if (text.trim().isEmpty) throw const PdfNovaFailure(FailureKind.noTextFound);
     return textToPdf(text, await Fonts.load());

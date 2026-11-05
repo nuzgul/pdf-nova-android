@@ -380,7 +380,9 @@ class MainActivity : FlutterFragmentActivity() {
         if (uri == null || uri.scheme != "content" || isOwnProvider(uri)) return null
         var out: File? = null
         return try {
-            val dir = File(cacheDir, "incoming").apply { mkdirs() }
+            // One folder per import: two files with the same name never overwrite (or delete) each other; the
+            // temp-file sweep removes the emptied folders (TemporaryFileManager.purge).
+            val dir = File(File(cacheDir, "incoming"), java.util.UUID.randomUUID().toString()).apply { mkdirs() }
             out = File(dir, safeName(displayName(uri), extensionOf(intent.type ?: contentResolver.getType(uri))))
             contentResolver.openInputStream(uri)?.use { input ->
                 out.outputStream().use { copyCapped(input, it) }

@@ -10529,6 +10529,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String proIntroTrialCharge(String price) {
+    return 'Charged $price when the trial ends unless you cancel before in Google Play.';
+  }
+
+  @override
   String get proSwitchYearly => 'Switch to Yearly';
 
   @override

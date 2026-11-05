@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { handleEvents } from '../src/events.ts';
 
-const post = (body: unknown) => new Request('https://api.test/v1/events', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) });
+const post = (body: unknown) => new Request('https://api.test/v1/events', { method: 'POST', headers: { 'content-type': 'application/json' }, body: typeof body === 'string' ? body : JSON.stringify(body) });
 
 test('records one data point per counter: event, tool, version, count', async () => {
   const points: unknown[] = [];
@@ -37,4 +37,14 @@ test('refuses anything that is not a short name -> small count map, and records 
 
 test('without the binding the call still succeeds (nothing kept)', async () => {
   assert.equal((await handleEvents(post({ v: '1.0', c: { appOpen: 1 } }), {})).status, 204);
+});
+
+test('the Worker takes AI / counter POSTs only as JSON (no cross-site text/plain form posts; audit SEC3-5)', async () => {
+  const worker = (await import('../src/index.ts')).default;
+  for (const path of ['/v1/events', '/v1/ai/summarize']) {
+    const res = await worker.fetch(new Request(`https://api.test${path}`, { method: 'POST', body: '{"chunks":["x"]}' }), {} as never);
+    assert.equal(res.status, 415, path);
+  }
+  const ok = await worker.fetch(new Request('https://api.test/v1/events', { method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify({ v: '1', c: { appOpen: 1 } }) }), {} as never);
+  assert.notEqual(ok.status, 415);
 });

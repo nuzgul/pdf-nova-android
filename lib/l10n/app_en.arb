@@ -5642,6 +5642,8 @@
  "@proIntroFirstYear": {"description": "Premium plan card: discounted first year (introductory offer).", "placeholders": {"price": {"type": "String"}}},
  "proIntroThen": "then {price}",
  "@proIntroThen": {"description": "Regular price after the introductory offer; price is e.g. '$19.99 / year'.", "placeholders": {"price": {"type": "String"}}},
+ "proIntroTrialCharge": "Charged {price} when the trial ends unless you cancel before in Google Play.",
+ "@proIntroTrialCharge": {"description": "Premium plan card, under a free trial: when the first payment happens. price is e.g. '$19.99 / year'.", "placeholders": {"price": {"type": "String"}}},
  "proSwitchYearly": "Switch to Yearly",
  "settingsUsageStats": "Share anonymous usage statistics",
  "settingsUsageStatsSub": "Counts of which features are used, to improve PDF NOVA. Never your documents, file names or any ID.",

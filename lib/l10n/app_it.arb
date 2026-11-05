@@ -3175,6 +3175,7 @@
   "proIntroTrial": "Prova gratuita di {days} giorni",
   "proIntroFirstYear": "{price} il primo anno",
   "proIntroThen": "poi {price}",
+  "proIntroTrialCharge": "Addebito di {price} alla fine della prova, a meno che tu non annulli prima su Google Play.",
   "proSwitchYearly": "Passa all’annuale",
   "settingsUsageStats": "Condividi statistiche di utilizzo anonime",
   "settingsUsageStatsSub": "Quante volte viene usata ogni funzione, per migliorare PDF NOVA. Mai i tuoi documenti, i nomi dei file o un identificativo.",

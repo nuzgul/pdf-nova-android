@@ -24,6 +24,8 @@
     // "false" = monitor (outcome in the request log, "appcheck=ok|missing|invalid:…"), "true" = refuse (401 app_check).
     "FIREBASE_PROJECT_NUMBER": "736557463417",
     "APP_CHECK_ENFORCE": "false",
+    // Only the Play app's tokens count (prod Firebase app id of com.pdfnova.android); QA builds log "invalid:foreign_app".
+    "APP_CHECK_APP_IDS": "1:736557463417:android:ee316b5f4acec16d3361a8",
     // Rewarded ads SSV (docs/ads/SSV_PROTOCOL.md, src/rewards.ts). Tables: rewards_schema.sql (same D1).
     // Secret (once): GUEST_TOKEN_SECRET (32 random bytes) via `npx wrangler secret put GUEST_TOKEN_SECRET`.
     // Numeric AdMob rewarded ad unit id (part after "/") -> reward kind; rewards must match the AdMob console.

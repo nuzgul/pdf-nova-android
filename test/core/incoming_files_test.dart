@@ -51,6 +51,13 @@ void main() {
     expect(kt, allOf(contains('IMPORT_TOO_LARGE = "!tooLarge"'), contains('IMPORT_FAILED = "!failed"')));
   });
 
+  test('a huge text file from another app is refused before it is read (audit SEC3-2)', () async {
+    final f = File('${tmp.path}/huge.txt');
+    final raf = f.openSync(mode: FileMode.write)..setPositionSync(maxIncomingTextBytes)..writeByteSync(65);
+    raf.closeSync();
+    await expectLater(incomingToPdf(f), throwsA(isA<PdfNovaFailure>().having((e) => e.kind, 'kind', FailureKind.fileTooLarge)));
+  });
+
   test('only the four converted types are routed to the converter', () {
     expect(incomingConvertible, {'.docx', '.xlsx', '.pptx', '.txt'});
   });

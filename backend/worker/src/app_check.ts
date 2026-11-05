@@ -4,7 +4,9 @@
 //   header: alg RS256, typ JWT, kid in the App Check JWKS (cached up to 6 h, as Firebase recommends)
 //   payload: iss = https://firebaseappcheck.googleapis.com/<project number>, aud contains projects/<project number>,
 //            exp in the future, sub (the Firebase app id) non-empty
-// Vars: FIREBASE_PROJECT_NUMBER turns the check on; APP_CHECK_ENFORCE "true" refuses missing / invalid tokens (401
+// Vars: FIREBASE_PROJECT_NUMBER turns the check on; APP_CHECK_APP_IDS (comma-separated Firebase app ids, optional)
+// limits accepted tokens to those apps ("invalid:foreign_app" otherwise: e.g. a QA build's fixed debug token can't
+// pass for the Play app, audit 2026-11-05 SEC3-1); APP_CHECK_ENFORCE "true" refuses missing / invalid tokens (401
 // app_check), anything else = monitor mode: the outcome only goes into the request log line ("appcheck=…").
 // Enforced, a JWKS outage refuses too (fail closed); the keys are cached for 6 h, so only a long one matters.
 import { TokenError, SKEW_S, b64urlBytes, b64urlJson, fetchJwks, keyFor, type JwksFetcher } from './firebase_auth.ts';
@@ -15,6 +17,7 @@ const MAX_CACHE_S = 6 * 3600;
 export interface AppCheckEnv {
   FIREBASE_PROJECT_NUMBER?: string;
   APP_CHECK_ENFORCE?: string;
+  APP_CHECK_APP_IDS?: string;
 }
 
 /** Verifies an App Check token; returns the Firebase app id it was issued to. Throws [TokenError]. */
@@ -51,7 +54,9 @@ export async function appCheck(req: Request, env: AppCheckEnv, opts: { fetcher?:
   const token = req.headers.get('x-firebase-appcheck');
   if (!token) return { outcome: 'missing', refuse: enforce };
   try {
-    await verifyAppCheckToken(token, env.FIREBASE_PROJECT_NUMBER, opts);
+    const app = await verifyAppCheckToken(token, env.FIREBASE_PROJECT_NUMBER, opts);
+    const allowed = (env.APP_CHECK_APP_IDS ?? '').split(',').map((a) => a.trim()).filter(Boolean);
+    if (allowed.length && !allowed.includes(app)) return { outcome: 'invalid:foreign_app', refuse: enforce };
     return { outcome: 'ok', refuse: false };
   } catch (e) {
     // TokenError messages are fixed short phrases (never token content); anything else is a JWKS fetch failure.

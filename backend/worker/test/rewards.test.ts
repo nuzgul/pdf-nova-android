@@ -311,7 +311,7 @@ test('AI: two verified AI claims -> one unlock; /v1/ai consumes it only when enf
   const AI = { run: async () => { aiCalls++; if (aiFails) throw new Error('down'); return { response: '{"summary":"ok"}' }; } };
   const play = { PLAY_SERVICE_ACCOUNT_JSON: '{}', PLAY_PACKAGE_NAME: 'com.pdfnova.app' };
   const ai = (auth: string, e: Record<string, unknown>) =>
-    worker.fetch(new Request(`${BASE}/v1/ai/summarize`, { method: 'POST', headers: { authorization: auth, 'cf-connecting-ip': '198.51.100.1' }, body: JSON.stringify({ chunks: ['x'] }) }), { ...env, AI, ...e } as never);
+    worker.fetch(new Request(`${BASE}/v1/ai/summarize`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: auth, 'cf-connecting-ip': '198.51.100.1' }, body: JSON.stringify({ chunks: ['x'] }) }), { ...env, AI, ...e } as never);
   const on = { REQUIRE_AI_UNLOCK: 'true', ...play };
 
   assert.equal((await ai(`Guest ${g.guest}`, { REQUIRE_AI_UNLOCK: 'true' })).status, 200, 'no Play credentials -> not enforced');
@@ -335,7 +335,7 @@ test('AI hourly caps: per user, then for the whole service; nothing is spent onc
   const AI = { run: async () => ({ response: '{"summary":"ok"}' }) };
   const caps = { AI_HOURLY_PER_USER: '2', AI_HOURLY_GLOBAL: '5' };
   const ai = (auth: string | null, ip: string) =>
-    worker.fetch(new Request(`${BASE}/v1/ai/summarize`, { method: 'POST', headers: { ...(auth ? { authorization: auth } : {}), 'cf-connecting-ip': ip }, body: JSON.stringify({ chunks: ['x'] }) }), { ...env, AI, ...caps } as never);
+    worker.fetch(new Request(`${BASE}/v1/ai/summarize`, { method: 'POST', headers: { 'content-type': 'application/json', ...(auth ? { authorization: auth } : {}), 'cf-connecting-ip': ip }, body: JSON.stringify({ chunks: ['x'] }) }), { ...env, AI, ...caps } as never);
   raw.prepare("DELETE FROM rate_limits WHERE key LIKE 'ai:%'").run();
   const a = `Guest ${await guest()}`;
   assert.equal((await ai(a, '203.0.113.1')).status, 200);
@@ -358,7 +358,7 @@ test('AI hourly caps: per user, then for the whole service; nothing is spent onc
 test('AI caps cannot be dodged: fresh guest tokens share one network cap, an unreadable token counts as anonymous (audit SEC-1, SEC-3)', async () => {
   const AI = { run: async () => ({ response: '{"summary":"ok"}' }) };
   const ai = (auth: string, ip: string, caps: Record<string, string>) =>
-    worker.fetch(new Request(`${BASE}/v1/ai/summarize`, { method: 'POST', headers: { authorization: auth, 'cf-connecting-ip': ip }, body: JSON.stringify({ chunks: ['x'] }) }), { ...env, AI, ...caps } as never);
+    worker.fetch(new Request(`${BASE}/v1/ai/summarize`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: auth, 'cf-connecting-ip': ip }, body: JSON.stringify({ chunks: ['x'] }) }), { ...env, AI, ...caps } as never);
   raw.prepare("DELETE FROM rate_limits WHERE key LIKE 'ai:%'").run();
   const perNet = { AI_HOURLY_PER_USER: '5', AI_HOURLY_PER_IP: '2', AI_HOURLY_GLOBAL: '100' };
   assert.equal((await ai(`Guest ${await guest()}`, '2001:db8:7:7::1', perNet)).status, 200);
@@ -398,7 +398,7 @@ test('daily purge drops finished intents, past rate-limit windows and spent unlo
 test('/v1/convert: oversize content-length is refused before parsing; per-subject hourly and global monthly caps (audit SEC2-3)', async () => {
   const adobe = { ...env, ADOBE_CLIENT_ID: 'id', ADOBE_CLIENT_SECRET: 's', MAX_CONVERT_BYTES: '1000' };
   const conv = (auth: string, e: Record<string, unknown>, headers: Record<string, string> = {}) =>
-    worker.fetch(new Request(`${BASE}/v1/convert?to=pdf`, { method: 'POST', headers: { authorization: auth, 'cf-connecting-ip': '203.0.113.50', ...headers }, body: 'not multipart' }), e as never);
+    worker.fetch(new Request(`${BASE}/v1/convert?to=pdf`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: auth, 'cf-connecting-ip': '203.0.113.50', ...headers }, body: 'not multipart' }), e as never);
   raw.prepare("DELETE FROM rate_limits WHERE key LIKE 'convert:%'").run();
   const a = `Guest ${await guest()}`;
   assert.equal((await conv(a, adobe, { 'content-length': '5000' })).status, 413, 'declared size over the max: no formData()');

@@ -3175,6 +3175,7 @@
   "proIntroTrial": "تجربة مجانية لمدة {days} يومًا",
   "proIntroFirstYear": "{price} للسنة الأولى",
   "proIntroThen": "ثم {price}",
+  "proIntroTrialCharge": "يُخصم {price} عند انتهاء الفترة التجريبية ما لم تُلغِ الاشتراك قبل ذلك في Google Play.",
   "proSwitchYearly": "التحويل إلى الاشتراك السنوي",
   "settingsUsageStats": "مشاركة إحصاءات استخدام مجهولة الهوية",
   "settingsUsageStatsSub": "عدد مرات استخدام كل ميزة، لتحسين PDF NOVA. لا تُرسل أبدًا مستنداتك أو أسماء ملفاتك أو أي معرّف.",

@@ -435,6 +435,10 @@ class _PlanCard extends StatelessWidget {
                 ],
                 Text(offer.intro == null ? price : l.proIntroThen(price), style: PType.titleMd.copyWith(color: yearly ? c.brand : c.textPrimary, fontSize: offer.intro == null ? 17 : 15)),
                 if (detail != null) ...[const SizedBox(height: 2), Text(detail, style: PType.labelMd.copyWith(color: c.textSecondary))],
+                if (offer.intro?.trialDays != null) ...[
+                  const SizedBox(height: 2),
+                  Text(l.proIntroTrialCharge(price), key: const Key('premium-trial-charge'), style: PType.labelMd.copyWith(color: c.textSecondary)),
+                ],
               ],
             ),
           ),

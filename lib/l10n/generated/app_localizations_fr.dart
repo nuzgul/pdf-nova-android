@@ -10574,6 +10574,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String proIntroTrialCharge(String price) {
+    return 'Facturé $price à la fin de l\'essai, sauf si vous résiliez avant dans Google Play.';
+  }
+
+  @override
   String get proSwitchYearly => 'Passer à l’annuel';
 
   @override

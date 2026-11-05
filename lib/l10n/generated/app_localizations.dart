@@ -19146,6 +19146,12 @@ abstract class AppLocalizations {
   /// **'then {price}'**
   String proIntroThen(String price);
 
+  /// Premium plan card, under a free trial: when the first payment happens. price is e.g. '$19.99 / year'.
+  ///
+  /// In en, this message translates to:
+  /// **'Charged {price} when the trial ends unless you cancel before in Google Play.'**
+  String proIntroTrialCharge(String price);
+
   /// No description provided for @proSwitchYearly.
   ///
   /// In en, this message translates to:

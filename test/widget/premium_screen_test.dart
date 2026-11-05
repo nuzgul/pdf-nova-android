@@ -238,6 +238,7 @@ void main() {
     await _pump(t, Entitlement.free, service: svc, products: products);
     expect(find.text('7-day free trial'), findsOneWidget);
     expect(find.text('then €19.99 / year'), findsOneWidget, reason: 'the regular price, never "Free / year"');
+    expect(find.text('Charged €19.99 / year when the trial ends unless you cancel before in Google Play.'), findsOneWidget, reason: 'when the first payment happens');
     await t.tap(find.text('Get PDF NOVA Pro'));
     await t.pump();
     expect((play.last!.productDetails as GooglePlayProductDetails).offerToken, 'trial');

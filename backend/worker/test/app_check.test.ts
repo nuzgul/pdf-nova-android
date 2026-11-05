@@ -80,6 +80,11 @@ test('monitor mode logs the outcome and never refuses; enforce refuses missing /
   assert.deepEqual(await appCheck(req(), enforce), { outcome: 'missing', refuse: true });
   assert.deepEqual(await appCheck(req(await sign({ exp: NOW - 120 })), enforce, { nowS: NOW }), { outcome: 'invalid:expired', refuse: true });
   assert.deepEqual(await appCheck(req(), {}), { outcome: '', refuse: false });
+  // App allowlist (SEC3-1): another app of the project (e.g. the QA build) is refused when enforced, logged otherwise.
+  const only = (ids: string, e: Record<string, string>) => ({ ...e, APP_CHECK_APP_IDS: ids });
+  assert.deepEqual(await appCheck(req(t), only(` 1:x:android:other , ${APP_ID}`, enforce), { nowS: NOW }), { outcome: 'ok', refuse: false });
+  assert.deepEqual(await appCheck(req(t), only('1:x:android:other', enforce), { nowS: NOW }), { outcome: 'invalid:foreign_app', refuse: true });
+  assert.deepEqual(await appCheck(req(t), only('1:x:android:other', monitor), { nowS: NOW }), { outcome: 'invalid:foreign_app', refuse: false });
 });
 
 test('the Worker gates every app route when enforced, but not /healthz or AdMob\'s SSV callback', async () => {

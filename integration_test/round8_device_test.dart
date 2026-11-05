@@ -1062,7 +1062,7 @@ void main() {
       final docs = (await t.runAsync(() => a.repo.watch().first))!;
       s.check(!docs.any((d) => d.displayName.toLowerCase().contains('r8_probe')), 'no r8_probe in the library (${docs.map((d) => d.displayName).toList()})');
       final incoming = Directory('${cache.path}/incoming');
-      s.check(!(incoming.existsSync() && incoming.listSync().any((f) => f.path.contains('r8_probe'))), 'not copied into cache/incoming');
+      s.check(!(incoming.existsSync() && incoming.listSync(recursive: true).any((f) => f.path.contains('r8_probe'))), 'not copied into cache/incoming');
     });
     await s.finish(t);
   }, timeout: const Timeout(Duration(minutes: 4)));

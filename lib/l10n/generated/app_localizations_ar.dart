@@ -10724,6 +10724,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String proIntroTrialCharge(String price) {
+    return 'يُخصم $price عند انتهاء الفترة التجريبية ما لم تُلغِ الاشتراك قبل ذلك في Google Play.';
+  }
+
+  @override
   String get proSwitchYearly => 'التحويل إلى الاشتراك السنوي';
 
   @override
