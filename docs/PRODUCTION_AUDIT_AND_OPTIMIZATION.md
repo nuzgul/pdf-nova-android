@@ -90,7 +90,8 @@ versionCode 12, production empty, alpha in 177 countries + rest of world; produc
 ACTIVE, grace 7 d / 14 d) and lifetime ACTIVE; contact support@pdf-nova.com, website pdf-nova.com. Release config:
 targetSdk 36 OK, Play Billing Library 8.0.0 (≥ 7 required), signing from `key.properties` (upload key SHA-1
 56:50:E2…55:BF), Play App Signing on, 64-bit only, 16 KB page size ready (§9). Android vitals not readable with the
-service account's scopes (console only).
+service account's scopes (console only). Console UI (policy status, pre-launch report, Data safety form) NOT read
+this pass: Claude in Chrome left play.google.com blank twice (site not allowed for the extension?).
 Data safety vs real behaviour — owner decision (legal declaration, not changed):
 - AI questions typed by the user (Ask PDF, chat, Study) go to the Worker → Groq / Workers AI: add App activity →
   "Other user-generated content" (collected, processed ephemerally, optional, App functionality).
