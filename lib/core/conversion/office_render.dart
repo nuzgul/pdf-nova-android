@@ -46,6 +46,39 @@ const _defaultTab = 36.0; // Word / PowerPoint default tab stop, pt
 // ------------------------------------------------------------------------------------------------ canvas
 
 /// A page with top-down coordinates (y grows downwards), an optional offset / scale (XLSX print scaling).
+/// An RTL word in visual order: shaped Arabic, with its leading / trailing punctuation moved to the other side
+/// (the full stop of "الاتجاه." ends up on the left, as in Word).
+String visualRtlWord(String word) {
+  final m = _edgePunct.firstMatch(word)!;
+  String rev(String t) => String.fromCharCodes(t.runes.toList().reversed);
+  return '${rev(m[3]!)}${arabic.convert(m[2]!)}${rev(m[1]!)}';
+}
+
+final _edgePunct = RegExp(r'^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$', unicode: true, dotAll: true);
+
+/// [line] for a left-to-right PDF paragraph (the pdf package shapes Arabic only in right-to-left ones): each run of
+/// Arabic words is shaped and laid out right-to-left where it stands; punctuation at the run's two ends stays outside
+/// it, as the Unicode bidi rules place it. ponytail: a run that wraps across two PDF lines keeps one visual order.
+String ltrLineWithRtlRuns(String line, RegExp rtl) {
+  final words = line.split(' ');
+  final out = <String>[];
+  for (var i = 0; i < words.length;) {
+    if (!rtl.hasMatch(words[i])) {
+      out.add(words[i++]);
+      continue;
+    }
+    final run = <String>[];
+    while (i < words.length && rtl.hasMatch(words[i])) {
+      run.add(words[i++]);
+    }
+    final lead = _edgePunct.firstMatch(run.first)![1]!, trail = _edgePunct.firstMatch(run.last)![3]!;
+    run[0] = run[0].substring(lead.length);
+    run[run.length - 1] = run.last.substring(0, run.last.length - trail.length);
+    out.add('$lead${run.reversed.map(visualRtlWord).join(' ')}$trail');
+  }
+  return out.join(' ');
+}
+
 class _Canvas {
   _Canvas(this.r, this.page) : g = page.getGraphics(), pageH = page.pageFormat.height;
   final _Renderer r;
@@ -164,7 +197,7 @@ class _Renderer {
         final rtl = rtlScript.hasMatch(word);
         final primary = fonts.fontFor(rtl ? officeArabicAsset : fonts.assetOf(r.font, bold: r.bold, italic: r.italic));
         var first = true;
-        for (final (piece, f) in fonts.pieces(rtl ? _visualRtl(word) : word, primary)) {
+        for (final (piece, f) in fonts.pieces(rtl ? visualRtlWord(word) : word, primary)) {
           final m = fonts.lineMetrics(r.font, f, bold: r.bold, italic: r.italic);
           final w = f.stringMetrics(piece, letterSpacing: r.spacing / size).advanceWidth * size;
           out.add(_Tok(piece, f, size, r, w, glue: !first, rtl: rtl, asc: m.ascent * size, desc: -m.descent * size, pitch: m.single * size, rise: rise));
@@ -173,14 +206,6 @@ class _Renderer {
         i = j;
       }
     }
-  }
-
-  /// An RTL word in visual order: shaped Arabic, with its leading / trailing punctuation moved to the other side
-  /// (the full stop of "الاتجاه." ends up on the left, as in Word).
-  static String _visualRtl(String word) {
-    final m = RegExp(r'^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$', unicode: true, dotAll: true).firstMatch(word)!;
-    String rev(String t) => String.fromCharCodes(t.runes.toList().reversed);
-    return '${rev(m[3]!)}${arabic.convert(m[2]!)}${rev(m[1]!)}';
   }
 
   /// Breaks [p] into lines of at most [width] pt (first line may be offset by indents / a list marker).

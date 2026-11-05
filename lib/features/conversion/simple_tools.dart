@@ -5,6 +5,7 @@ import 'dart:isolate';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show Bidi;
 import 'package:path/path.dart' as p;
 import 'package:pdf/pdf.dart' show PdfColor, PdfPageFormat;
 import 'package:pdf/widgets.dart' as pw;
@@ -12,6 +13,7 @@ import 'package:pdfrx/pdfrx.dart' show PdfDocument, PdfPageView;
 
 import '../page_organizer/page_grid.dart' show PdfDocLoader;
 import '../../core/design_system/design_system.dart';
+import '../../core/conversion/office_render.dart' show ltrLineWithRtlRuns;
 import '../../core/errors/pdf_nova_failure.dart';
 import '../../core/files/document_repository.dart';
 import '../../core/pdf/pdf_ops.dart';
@@ -708,6 +710,14 @@ class _TextToPdfScreenState extends ConsumerState<TextToPdfScreen> {
 
 final _arabicRe = RegExp('[؀-ۿ]');
 
+/// [t] and its direction for a pdf paragraph: the first strong letter decides (Unicode rule), so "Total: 12 ريال"
+/// stays left-to-right with its Arabic shaped in place instead of the whole line flipping to right-to-left.
+(String, pw.TextDirection) bidiPara(String t) => !_arabicRe.hasMatch(t)
+    ? (t, pw.TextDirection.ltr)
+    : Bidi.startsWithRtl(t)
+    ? (t, pw.TextDirection.rtl)
+    : (t.split('\n').map((l) => ltrLineWithRtlRuns(l, _arabicRe)).join('\n'), pw.TextDirection.ltr);
+
 /// Paginated text → PDF with Inter + Noto Naskh Arabic fallback and RTL paragraphs. Isolate-backed.
 /// Two-column bilingual PDF: each source paragraph faces its translation (landscape A4, column titles on top).
 Future<Uint8List> bilingualPdf(List<(String, String)> pairs, Fonts fonts, {required String leftTitle, required String rightTitle}) {
@@ -718,8 +728,8 @@ Future<Uint8List> bilingualPdf(List<(String, String)> pairs, Fonts fonts, {requi
     pw.Widget cell(String t, {bool head = false}) => pw.Padding(
       padding: const pw.EdgeInsets.all(6),
       child: pw.Text(
-        t,
-        textDirection: _arabicRe.hasMatch(t) ? pw.TextDirection.rtl : pw.TextDirection.ltr,
+        bidiPara(t).$1,
+        textDirection: bidiPara(t).$2,
         style: pw.TextStyle(fontSize: head ? 9 : 10.5, lineSpacing: 3, color: head ? const PdfColor.fromInt(0xFF3525CD) : null),
       ),
     );
@@ -775,8 +785,8 @@ Future<Uint8List> textToPdf(String text, Fonts fonts, {bool letter = false, doub
             pw.Padding(
               padding: pw.EdgeInsets.only(bottom: fontSize * .5),
               child: pw.Text(
-                para.isEmpty ? ' ' : para,
-                textDirection: _arabicRe.hasMatch(para) ? pw.TextDirection.rtl : pw.TextDirection.ltr,
+                para.isEmpty ? ' ' : bidiPara(para).$1,
+                textDirection: bidiPara(para).$2,
                 textAlign: [pw.TextAlign.left, pw.TextAlign.center, pw.TextAlign.right, pw.TextAlign.justify][align],
                 style: pw.TextStyle(fontSize: fontSize, lineSpacing: fontSize * .35),
               ),
