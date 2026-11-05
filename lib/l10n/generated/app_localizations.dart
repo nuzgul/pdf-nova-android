@@ -17778,6 +17778,18 @@ abstract class AppLocalizations {
   /// **'PDF, Office & images only'**
   String get cloudSupportedOnly;
 
+  /// Google Drive browser, under the filters: the app only sees its own files (drive.file scope).
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the files PDF NOVA saved to Drive. Other Drive files open from the phone\'s file picker.'**
+  String get cloudDriveFileScopeHint;
+
+  /// Button next to cloudDriveFileScopeHint: opens the phone's file picker (where Google Drive is listed).
+  ///
+  /// In en, this message translates to:
+  /// **'Other files'**
+  String get cloudDriveOtherFiles;
+
   /// No description provided for @cloudEmptyFolder.
   ///
   /// In en, this message translates to:

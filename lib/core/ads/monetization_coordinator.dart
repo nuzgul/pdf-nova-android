@@ -21,16 +21,20 @@ bool countRuleDue(int count, MonetizationConfig c) => count >= c.firstCountInter
 /// - Never for Premium users or when interstitials are disabled; never within
 ///   [MonetizationConfig.rewardedCooldown] of a rewarded ad or [MonetizationConfig.minimumGapBetweenInterstitials]
 ///   of another interstitial (a due ad waits for a later transition instead of being lost).
+/// - Never in the user's first session ([firstSession]: onboarding was shown at this launch): a new user sees the app
+///   before any full-screen ad (audit 2026-11-05, AdMob "disruptive ads" policy). Panel and rewarded ads unaffected.
 /// - Only at *safe transitions* (a finished tool's success screen being left, switching main tabs), never while
 ///   something is processing. Only preloaded ads are shown, so a transition never waits on the network.
 class MonetizationCoordinator {
-  MonetizationCoordinator({required this.ads, required this.config, required this.isPremium, DateTime Function()? now}) : _now = now ?? DateTime.now {
+  MonetizationCoordinator({required this.ads, required this.config, required this.isPremium, this.firstSession = false, DateTime Function()? now})
+    : _now = now ?? DateTime.now {
     _resumedAt = _now();
   }
 
   final AdProvider ads;
   final MonetizationConfig Function() config;
   final bool Function() isPremium;
+  final bool firstSession;
   final DateTime Function() _now;
 
   Duration _activeBefore = Duration.zero; // foreground time accumulated before the current resume
@@ -79,6 +83,7 @@ class MonetizationCoordinator {
     final now = _now();
     if (isPremium()) return 'premium';
     if (!c.interstitialEnabled) return 'disabled by config';
+    if (firstSession) return 'first session';
     if (_showing) return 'another ad is showing';
     if (!_countAdDue && !sessionAdDue) return 'nothing due (active ${activeTime.inSeconds}s)';
     if (_lastRewarded != null && now.difference(_lastRewarded!) < c.rewardedCooldown) return 'rewarded cooldown';
@@ -156,15 +161,21 @@ class MonetizationCoordinator {
     }
   }
 
-  /// The user started an OCR (owner 2026-10-15: every OCR run shows an interstitial first). No due / gap rules; only
-  /// Premium, the config switch, an ad already on screen or a rewarded ad just watched skip it. Never waits on the
-  /// network: no preloaded ad → the OCR starts at once. Counts as this session's interstitial.
+  /// The user started an OCR (owner 2026-10-15: an OCR run shows an interstitial first). No "due" rule; Premium, the
+  /// config switch, the first session, an ad already on screen, a rewarded ad just watched or another interstitial
+  /// within [MonetizationConfig.minimumGapBetweenInterstitials] skip it (audit 2026-11-05: no back-to-back ads on
+  /// repeated OCRs). Never waits on the network: no preloaded ad → the OCR starts at once. Counts as this session's
+  /// interstitial.
   Future<bool> beforeOcr(String where) async {
     final c = config();
     final String? blocked = isPremium()
         ? 'premium'
         : !c.interstitialEnabled
         ? 'disabled by config'
+        : firstSession
+        ? 'first session'
+        : _lastInterstitial != null && _now().difference(_lastInterstitial!) < c.minimumGapBetweenInterstitials
+        ? 'too soon after the last interstitial'
         : _showing
         ? 'another ad is showing'
         : _lastRewarded != null && _now().difference(_lastRewarded!) < c.rewardedCooldown

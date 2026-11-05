@@ -35,10 +35,11 @@ abstract final class CloudConfig {
   static const dropboxAppKey = String.fromEnvironment('PDFNOVA_DROPBOX_APP_KEY');
   static const microsoftClientId = String.fromEnvironment('PDFNOVA_MS_CLIENT_ID');
 
-  /// `readonly` (default): browse the whole Drive (restricted scope `drive.readonly` — fine for test users, needs
-  /// Google's verification for production) + `drive.file` to save. `file`: `drive.file` only (no verification, but
-  /// the browser only sees files PDF NOVA created).
-  static const googleDriveScope = String.fromEnvironment('PDFNOVA_GOOGLE_DRIVE_SCOPE', defaultValue: 'readonly');
+  /// `file` (default since 2026-11-05, owner's OK): `drive.file` only — no Google verification / CASA, but the
+  /// in-app browser only sees files PDF NOVA saved; any other Drive file opens through the phone's file picker, where
+  /// Google Drive is listed. `readonly`: browse the whole Drive (restricted scope `drive.readonly`, needs Google's
+  /// verification before public users) + `drive.file` to save.
+  static const googleDriveScope = String.fromEnvironment('PDFNOVA_GOOGLE_DRIVE_SCOPE', defaultValue: 'file');
 
   /// Registered in android/app/build.gradle.kts (appAuthRedirectScheme, one per flavor, so a QA login never lands in
   /// the store app) and with Dropbox + Microsoft: prod `com.pdfnova.app.oauth://callback`, QA

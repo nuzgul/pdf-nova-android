@@ -54,7 +54,12 @@ final monetizationConfigProvider = Provider((ref) => const MonetizationConfig())
 
 /// One coordinator for the whole app session (it keeps the session clock and what's due).
 final monetizationCoordinatorProvider = Provider(
-  (ref) => MonetizationCoordinator(ads: ref.watch(adProviderProvider), config: () => ref.read(monetizationConfigProvider), isPremium: () => ref.read(isPremiumProvider)),
+  (ref) => MonetizationCoordinator(
+    ads: ref.watch(adProviderProvider),
+    config: () => ref.read(monetizationConfigProvider),
+    isPremium: () => ref.read(isPremiumProvider),
+    firstSession: !ref.read(initialSettingsProvider).onboardingDone, // onboarding shown at this launch = first session
+  ),
 );
 
 /// Initial settings are loaded in bootstrap before the first frame and injected here.

@@ -21,6 +21,7 @@ import 'package:pdf_nova/core/design_system/design_system.dart';
 import 'package:pdf_nova/core/errors/pdf_nova_failure.dart';
 import 'package:pdf_nova/core/files/document_repository.dart';
 import 'package:pdf_nova/core/providers.dart';
+import 'package:pdf_nova/core/settings/app_settings.dart';
 import 'package:pdf_nova/features/tools/tool_scaffold.dart';
 import 'package:pdf_nova/l10n/generated/app_localizations.dart';
 
@@ -66,6 +67,7 @@ Future<_Harness> _pump(WidgetTester t, {required int credits, RewardOutcome? ad,
         databaseProvider.overrideWithValue(db),
         documentRepositoryProvider.overrideWithValue(DocumentRepository(db, rootOverride: dir)),
         adProviderProvider.overrideWithValue(h.ads),
+        initialSettingsProvider.overrideWithValue(const AppSettings(onboardingDone: true)), // not the first session: ads on
         consentServiceProvider.overrideWithValue(_Consent()),
         isPremiumProvider.overrideWithValue(premium),
         // A qa / production build: rewards go through the server (SSV), never the SDK callback alone.

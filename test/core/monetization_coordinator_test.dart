@@ -135,11 +135,14 @@ void main() {
     expect(await m.atSafeTransition('tab'), isTrue);
   });
 
-  test('every OCR shows an interstitial first, whatever is due; never for premium or right after a rewarded ad', () async {
+  test('an OCR shows an interstitial first, whatever is due; not within 30 s of another, for premium or after a rewarded ad', () async {
     final m = make();
     expect(await m.beforeOcr('ocr'), isTrue, reason: 'nothing due, still shown');
-    expect(await m.beforeOcr('ocr'), isTrue, reason: 'no minimum gap between OCR ads');
+    expect(await m.beforeOcr('ocr'), isFalse, reason: 'a second OCR right after: no back-to-back ads');
     expect(await m.atSafeTransition('tool_done'), isFalse, reason: 'no second ad when the OCR finishes');
+    wait(31);
+    expect(await m.beforeOcr('ocr'), isTrue, reason: 'after the 30 s gap the next OCR shows one again');
+    wait(31);
     ads.interstitialLoaded = false;
     expect(await m.beforeOcr('ocr'), isFalse, reason: 'not loaded: OCR is never held up');
     ads.interstitialLoaded = true;
@@ -150,6 +153,17 @@ void main() {
     expect(await m.beforeOcr('ocr'), isFalse);
     expect(ads.interstitialShows, 2);
     expect(ads.ocrInterstitialShows, 2, reason: 'OCR interstitials use their own unit, so AdMob reports them apart');
+  });
+
+  test('no interstitial in the first session (onboarding shown at this launch); the panel ad is unaffected', () async {
+    final m = MonetizationCoordinator(ads: ads, config: () => cfg, isPremium: () => premium, firstSession: true, now: () => now);
+    wait(60);
+    m.onModificationCommitted(3);
+    expect(await m.atSafeTransition('tab'), isFalse);
+    expect(await m.beforeOcr('ocr'), isFalse);
+    expect(ads.interstitialShows, 0);
+    wait(200);
+    expect(m.panelBlockedReason(calm: true), isNull);
   });
 
   group('compact panel ad (Free plan)', () {

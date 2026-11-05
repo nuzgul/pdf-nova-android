@@ -224,6 +224,13 @@ class _CloudBrowserScreenState extends ConsumerState<CloudBrowserScreen> {
     };
   }
 
+  /// With the `drive.file` scope the list only shows PDF NOVA's own files: any other Drive file comes through the
+  /// phone's picker (Google Drive is one of its locations).
+  Future<void> _openOtherDriveFile() async {
+    final docs = await importFromDevice(context, ref);
+    if (docs.length == 1 && mounted) openDocument(context, docs.first);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -356,6 +363,20 @@ class _CloudBrowserScreenState extends ConsumerState<CloudBrowserScreen> {
                   ],
                 ),
               ),
+              if (widget.drive == CloudDrive.googleDrive && CloudConfig.googleDriveScope == 'file' && !widget.pickFolder)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(PSpace.margin, 0, PSpace.margin, 4),
+                  child: Row(
+                    children: [
+                      Icon(Icons.info_outline_rounded, size: 16, color: c.textTertiary),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(l.cloudDriveFileScopeHint, style: PType.labelSm.copyWith(color: c.textTertiary)),
+                      ),
+                      TextButton(key: const Key('cloudDriveOtherFiles'), onPressed: _openOtherDriveFile, child: Text(l.cloudDriveOtherFiles)),
+                    ],
+                  ),
+                ),
               if (_loading && _entries.isNotEmpty) const LinearProgressIndicator(minHeight: 2),
               Expanded(
                 child: RefreshIndicator(onRefresh: () => _load(), child: body),

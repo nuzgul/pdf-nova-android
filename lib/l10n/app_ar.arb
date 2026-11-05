@@ -2947,6 +2947,8 @@
   "cloudNoDrives": "لم يُتصل بأي تخزين سحابي بعد.",
   "cloudSearchHint": "ابحث في {drive}",
   "cloudSupportedOnly": "PDF وOffice والصور فقط",
+  "cloudDriveFileScopeHint": "يعرض الملفات التي حفظها PDF NOVA في Drive. تُفتح ملفات Drive الأخرى من منتقي الملفات في الهاتف.",
+  "cloudDriveOtherFiles": "ملفات أخرى",
   "cloudEmptyFolder": "لا يوجد شيء هنا",
   "cloudEmptyFolderBody": "لا يحتوي هذا المجلد على ملفات يمكن لـ PDF NOVA فتحها.",
   "cloudDownloading": "جارٍ تنزيل {name}",

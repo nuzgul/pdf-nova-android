@@ -69,7 +69,7 @@ Typed errors: `authExpired, offline, rateLimited, notFound, insufficientScope, c
 | Dropbox **App key** | `--dart-define=PDFNOVA_DROPBOX_APP_KEY=<app key>` (the App **secret** is never used) |
 | Microsoft **Application (client) ID** | `--dart-define=PDFNOVA_MS_CLIENT_ID=<guid>` |
 | Redirect URI (Dropbox + Microsoft) | `com.pdfnova.app.oauth://callback` (prod) and `com.pdfnova.app.qa.oauth://callback` (QA) — scheme already in `android/app/build.gradle.kts` (`appAuthRedirectScheme`) |
-| Optional | `--dart-define=PDFNOVA_GOOGLE_DRIVE_SCOPE=file` to use `drive.file` only (see Google below) |
+| Optional | `--dart-define=PDFNOVA_GOOGLE_DRIVE_SCOPE=readonly` to browse the whole Drive (restricted scope, see Google below); default `file` |
 
 Missing value → that drive shows **Configuration required** and never pretends to connect.
 
@@ -88,14 +88,15 @@ Missing value → that drive shows **Configuration required** and never pretends
      release → App integrity).
 4. **Clients → Create client → Web application** (no redirect URI needed). Its client ID →
    `PDFNOVA_GOOGLE_SERVER_CLIENT_ID`. (With Firebase, use the "Web client (auto created by Google Service)".)
-5. **Scope choice — decided default `drive.readonly` + `drive.file`:**
+5. **Scope choice — default `drive.file` only since 2026-11-05 (owner's OK; was `drive.readonly` + `drive.file`):**
    - `drive.readonly` lets the browser list and import **any** file of the user's Drive. It is a **restricted** scope:
      fine for the test users of an app in Testing, but a production (public) release needs Google's OAuth verification
      **and** a restricted-scope security assessment (CASA), which takes weeks and costs money.
    - `drive.file` (always requested) is what uploads use: PDF NOVA can create files and replace files it created.
-   - Verification-free alternative: build with `PDFNOVA_GOOGLE_DRIVE_SCOPE=file` (drive.file only). Honest limitation:
-     the browser then only lists files PDF NOVA created/uploaded; it cannot browse the rest of the Drive (that would
-     need the Google Picker, which has no Android-native API).
+   - Default (`file`, no verification): the in-app browser only lists files PDF NOVA created / uploaded (it cannot
+     browse the rest of the Drive: that would need the Google Picker, which has no Android-native API). Its header says
+     so, with an "Other files" button opening the phone's file picker, where Google Drive is listed (any Drive file).
+     `PDFNOVA_GOOGLE_DRIVE_SCOPE=readonly` brings back whole-Drive browsing once verification + CASA are done.
    Replacing a file PDF NOVA didn't create answers 403 → "PDF NOVA doesn't have permission" (no fake success).
 
 ### 2. Dropbox (App Console)
@@ -139,7 +140,7 @@ flutter build apk --flavor prod --release \
   --dart-define=PDFNOVA_GOOGLE_SERVER_CLIENT_ID=XXXX.apps.googleusercontent.com \
   --dart-define=PDFNOVA_DROPBOX_APP_KEY=xxxxxxxxxxxxxxx \
   --dart-define=PDFNOVA_MS_CLIENT_ID=00000000-0000-0000-0000-000000000000
-# optional: --dart-define=PDFNOVA_GOOGLE_DRIVE_SCOPE=file
+# optional: --dart-define=PDFNOVA_GOOGLE_DRIVE_SCOPE=readonly
 ```
 (Add the AI/account dart-defines the other docs list. QA flavor: `--flavor qa` → app ID `com.pdfnova.app.qa`, Pro
 unlocked for testing, so the drives can be connected without a purchase.)

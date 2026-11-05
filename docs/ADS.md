@@ -24,13 +24,16 @@ watermark/page numbers/header-footer/stamps, sign, fill forms, edit/annotate, OC
 - leaving a finished tool's success screen ("Done" or Back);
 - switching between the four main tabs (not while the keyboard is up: the user is typing).
 
-Never during processing, never before the result is saved, never inside the camera, an editor or a sheet.
+Never during processing, never before the result is saved, never inside the camera, an editor or a sheet. No
+interstitial at all in the user's first session (onboarding shown at this launch, audit 2026-11-05); panel and
+rewarded ads are unaffected.
 
-**Before every OCR (owner 2026-10-15):** each OCR the user starts first shows an interstitial, outside the two rules
-above and the 30 s gap (`MonetizationCoordinator.beforeOcr`): Edit Text → "Make text editable with OCR" / re-run
+**Before an OCR (owner 2026-10-15; gap + first session added 2026-11-05 on the owner's OK):** an OCR the user starts
+first shows an interstitial, outside the two rules above (`MonetizationCoordinator.beforeOcr`), but not within the 30 s
+gap after another interstitial (no back-to-back ads on repeated OCRs): Edit Text → "Make text editable with OCR" / re-run
 OCR (`runOcrEdit`), the OCR and Searchable PDF tools (run and "Test page"), scan export with OCR on (just before
 recognition), and the receipt reader when the PDF has no text layer. Skipped for Premium, `interstitialEnabled`
-false, an ad already on screen, or within 90 s of a rewarded ad; only a preloaded ad is shown, so OCR never waits
+false, the first session, an ad already on screen, or within 90 s of a rewarded ad; only a preloaded ad is shown, so OCR never waits
 on the network. It counts as the session's interstitial, so the tool's "Done" transition shows no second one.
 Background OCR fallbacks (read aloud, conversions, text extraction) show no ad.
 

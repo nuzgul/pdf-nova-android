@@ -2947,6 +2947,8 @@
   "cloudNoDrives": "Aucun stockage cloud n’est encore connecté.",
   "cloudSearchHint": "Rechercher dans {drive}",
   "cloudSupportedOnly": "PDF, Office et images uniquement",
+  "cloudDriveFileScopeHint": "Affiche les fichiers enregistrés par PDF NOVA dans Drive. Les autres fichiers Drive s'ouvrent depuis le sélecteur de fichiers du téléphone.",
+  "cloudDriveOtherFiles": "Autres fichiers",
   "cloudEmptyFolder": "Rien ici",
   "cloudEmptyFolderBody": "Ce dossier ne contient aucun fichier que PDF NOVA peut ouvrir.",
   "cloudDownloading": "Téléchargement de {name}",

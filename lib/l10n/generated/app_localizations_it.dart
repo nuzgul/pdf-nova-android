@@ -9827,6 +9827,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get cloudSupportedOnly => 'Solo PDF, Office e immagini';
 
   @override
+  String get cloudDriveFileScopeHint => 'Mostra i file salvati da PDF NOVA su Drive. Gli altri file di Drive si aprono dal selettore file del telefono.';
+
+  @override
+  String get cloudDriveOtherFiles => 'Altri file';
+
+  @override
   String get cloudEmptyFolder => 'Qui non c’è niente';
 
   @override
