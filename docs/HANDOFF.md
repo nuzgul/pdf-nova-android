@@ -17,8 +17,9 @@ browser lists PDF NOVA's own files and offers "Other files" = the phone's picker
 `PDFNOVA_GOOGLE_DRIVE_SCOPE=readonly` restores whole-Drive browsing). Ads: an OCR within 30 s of another
 interstitial shows none, and no interstitial in the user's first session (onboarding shown at this launch); panel /
 rewarded unchanged (`docs/ADS.md`). Full suite 1208 / 65 / 0, analyze clean; not yet seen on a phone (QA is Pro: no
-ads; Drive needs a Google sign-in). Play Console Data safety row + trader status NOT done: Claude in Chrome loaded
-play.google.com blank 5× (extension / site permission?) — owner: allow it, or do both by hand.
+ads; Drive needs a Google sign-in). Play Console (after the owner allowed the site in Chrome): Data safety → App activity → "Other
+user-generated content" added (collected, not shared, ephemeral, optional, App functionality) and SENT FOR REVIEW
+2026-11-05. Trader status: dialog opened, not answered — the owner chooses trader / non-trader (deadline Feb 2027).
 
 **Production audit 2026-11-05 (owner's generic "Android production audit" prompt; branch
 `claude/android-production-audit-release-6313df`, merged to master + pushed 2026-11-05; report `docs/PRODUCTION_AUDIT_AND_OPTIMIZATION.md`,
@@ -352,9 +353,8 @@ licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
 00000000000. **2026-11-05 audit (merged + pushed, Worker deployed):** (1)-(2) DONE; Worker logs now show
-   `appcheck=invalid:foreign_app` for QA builds (expected); (2b) Play Console: declare trader status (by Feb 2027;
-   owner chooses trader / non-trader) and add Data safety → App activity → "Other user-generated content" (collected,
-   ephemeral, optional, App functionality, not shared) — Chrome was blank on 2026-11-05; (3) DONE on the S24 FE (see the audit entry at the top);
+   `appcheck=invalid:foreign_app` for QA builds (expected); (2b) Play Console: Data safety row DONE (in review); trader status
+   still open (owner chooses trader / non-trader, by Feb 2027: account → Developer details → Declare status); (3) DONE on the S24 FE (see the audit entry at the top);
    paywall trial line still to see on the next Play build (license tester); (4) owner decisions in
    `docs/PRODUCTION_AUDIT_AND_OPTIMIZATION.md` §10; (5) testers back to 12+ for the 14-day closed test;
    (6) build 14 from master (Drive file scope + ad gap / first session) when the owner OKs; check both on the S24.

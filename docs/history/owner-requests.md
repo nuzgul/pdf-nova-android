@@ -14586,4 +14586,5 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   pushed, Worker deployed, console pages read (Data safety gap confirmed, trader-status deadline found). "use S24 instead of honor" → QA APK on the S24 FE, phone pass (imports, size cap, OCR edit). "Yes, fix it" → text → PDF bidi fix (Arabic in Latin lines).
   "whats ur recommandation ?" → 6-point plan; "Yes, build 13" → 1.0.0 (13) on internal + alpha; "after finish build
   13, do 3, 4 and 5 points, u have full permission, use chrome" → Drive drive.file scope, OCR ad gap + first-session
-  rule (master); Data safety / trader status blocked (Chrome blank).
+  rule (master); Data safety / trader status blocked (Chrome blank). "Allowed, retry" → Data safety row added + sent
+  for review; trader status left for the owner's choice.
