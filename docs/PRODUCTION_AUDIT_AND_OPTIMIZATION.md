@@ -116,7 +116,7 @@ action" as disruptive; suggested: at least the 30 s gap for OCR repeats and a fi
   `.so` have LOAD alignment ≥ 16 KB (**16 KB page-size ready**). Merged permissions: INTERNET, ACCESS_NETWORK_STATE,
   CAMERA, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, USE_BIOMETRIC/FINGERPRINT, BILLING, WAKE_LOCK + ads SDK ids
   (AD_ID, ADSERVICES_*) — no storage, contacts, location, audio or foreground-service permission. Not uploaded.
-- Physical device: S24 FE (owner 2026-11-05: "use S24 instead of honor"; QA APK 1.0.0-qa (12) from master, `--user 0`): Open with .txt → PDF PASS, .docx → PDF PASS, 11.5 MB .txt refused with "too large" PASS, two imports of one name kept apart ("(2)", "(3)") PASS, OCR edit of a scanned PDF (recognise → edit a line → save as new PDF) PASS. Not checkable on QA (always Pro, package not on Play): paywall trial line → widget test only, check on the next Play build. Found: in .txt → PDF, an Arabic word inside a Latin line is drawn at the line start (bidi), minor.
+- Physical device: S24 FE (owner 2026-11-05: "use S24 instead of honor"; QA APK 1.0.0-qa (12) from master, `--user 0`): Open with .txt → PDF PASS, .docx → PDF PASS, 11.5 MB .txt refused with "too large" PASS, two imports of one name kept apart ("(2)", "(3)") PASS, OCR edit of a scanned PDF (recognise → edit a line → save as new PDF) PASS. Not checkable on QA (always Pro, package not on Play): paywall trial line → widget test only, check on the next Play build. Found + FIXED (branch `claude/txt-bidi-fix`, checked on the S24): text → PDF flipped every line holding Arabic to RTL, so an Arabic word in a Latin line was drawn at the line start; the first strong letter now decides and Arabic runs are shaped in place (all text → PDF exports).
 
 ## 10. Remaining blockers (GO / NO-GO)
 **NO-GO for production today**, for external reasons only:
@@ -124,7 +124,7 @@ action" as disruptive; suggested: at least the 30 s gap for OCR repeats and a fi
 |---|---|---|
 | BLOCKER | Closed test: 12+ testers opted in for 14 days in a row (list cut to 1 tester on 2026-11-04) | owner |
 | DONE | Physical-device pass on the S24 FE (imports, size cap, OCR edits); left: paywall trial line + ads flow on the next Play build | — |
-| LOW | `.txt` → PDF: Arabic inside a Latin line drawn at the line start (bidi) | engineering |
+| DONE | Text → PDF: Arabic inside a Latin line drawn at the line start (bidi) — fixed, checked on the S24 | — |
 | HIGH | AdMob account approval + link to the Play listing (needs the app public) — until then Free users see no ads | owner / Google |
 | HIGH | Data safety: AI user content row (above) | owner decision |
 | HIGH | Google Drive `drive.readonly` is a restricted scope → OAuth verification / CASA before public users, or switch to the `file` scope | owner |
