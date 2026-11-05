@@ -19,7 +19,7 @@ interstitial shows none, and no interstitial in the user's first session (onboar
 rewarded unchanged (`docs/ADS.md`). Full suite 1208 / 65 / 0, analyze clean; not yet seen on a phone (QA is Pro: no
 ads; Drive needs a Google sign-in). Play Console (after the owner allowed the site in Chrome): Data safety → App activity → "Other
 user-generated content" added (collected, not shared, ephemeral, optional, App functionality) and SENT FOR REVIEW
-2026-11-05. Trader status: owner chose TRADER (2026-11-05); the dialog then needs a phone number validated by SMS → owner finishes it (Developer details → Declare status). Public on Play afterwards: legal name + payment-profile address, developer email, phone. Then per app: App content → trader confirmation + terms-of-service link.
+2026-11-05. Trader status: DECLARED TRADER by the owner 2026-11-05 (Developer details shows "Professionnel"; phone validated by the owner). PDF NOVA App content → "trader status and terms at app level" filled, IN REVIEW (terms page https://pdf-nova.com/terms is live). Public on Play from 2027-03-01 for personal accounts: legal name, payment-profile address, developer email, phone.
 
 **Production audit 2026-11-05 (owner's generic "Android production audit" prompt; branch
 `claude/android-production-audit-release-6313df`, merged to master + pushed 2026-11-05; report `docs/PRODUCTION_AUDIT_AND_OPTIMIZATION.md`,
@@ -353,8 +353,7 @@ licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
 00000000000. **2026-11-05 audit (merged + pushed, Worker deployed):** (1)-(2) DONE; Worker logs now show
-   `appcheck=invalid:foreign_app` for QA builds (expected); (2b) Play Console: Data safety row DONE (in review); trader status
-   still open (owner chooses trader / non-trader, by Feb 2027: account → Developer details → Declare status); (3) DONE on the S24 FE (see the audit entry at the top);
+   `appcheck=invalid:foreign_app` for QA builds (expected); (2b) Play Console: Data safety row + trader status DONE (both in review); (3) DONE on the S24 FE (see the audit entry at the top);
    paywall trial line still to see on the next Play build (license tester); (4) owner decisions in
    `docs/PRODUCTION_AUDIT_AND_OPTIMIZATION.md` §10; (5) testers back to 12+ for the 14-day closed test;
    (6) build 14 from master (Drive file scope + ad gap / first session) when the owner OKs; check both on the S24.
