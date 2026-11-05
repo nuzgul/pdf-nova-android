@@ -19,7 +19,7 @@ interstitial shows none, and no interstitial in the user's first session (onboar
 rewarded unchanged (`docs/ADS.md`). Full suite 1208 / 65 / 0, analyze clean; not yet seen on a phone (QA is Pro: no
 ads; Drive needs a Google sign-in). Play Console (after the owner allowed the site in Chrome): Data safety → App activity → "Other
 user-generated content" added (collected, not shared, ephemeral, optional, App functionality) and SENT FOR REVIEW
-2026-11-05. Trader status: dialog opened, not answered — the owner chooses trader / non-trader (deadline Feb 2027).
+2026-11-05. Trader status: owner chose TRADER (2026-11-05); the dialog then needs a phone number validated by SMS → owner finishes it (Developer details → Declare status). Public on Play afterwards: legal name + payment-profile address, developer email, phone. Then per app: App content → trader confirmation + terms-of-service link.
 
 **Production audit 2026-11-05 (owner's generic "Android production audit" prompt; branch
 `claude/android-production-audit-release-6313df`, merged to master + pushed 2026-11-05; report `docs/PRODUCTION_AUDIT_AND_OPTIMIZATION.md`,
