@@ -7,14 +7,18 @@ configuration and test/build status — no micro UI changes. History: `docs/HIST
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
 
 **Production audit 2026-11-05 (owner's generic "Android production audit" prompt; branch
-`claude/android-production-audit-release-6313df`, NOT merged yet; report `docs/PRODUCTION_AUDIT_AND_OPTIMIZATION.md`,
+`claude/android-production-audit-release-6313df`, merged to master + pushed 2026-11-05; report `docs/PRODUCTION_AUDIT_AND_OPTIMIZATION.md`,
 request `docs/audit_2026-11-05/OWNER_REQUEST.md`).** Delta audit since 2026-10-26 (security, cleanup, billing / ads /
 Play policy): no Critical / High; codebase already clean. Fixed: Worker `APP_CHECK_APP_IDS` (only the Play app's
 tokens count once App Check is enforced; QA debug token refused), `/v1/ai/*` + `/v1/events` JSON-only (no cross-site
 text/plain posts), incoming `.txt` capped at 10 MiB, one cache folder per incoming file, paywall trial card says when
 the first charge happens (6 languages). Tests: analyze clean; full suite 1201 / 65 skipped / 3 load flakes (pass
-alone); Worker 75/75, npm audit 0; prod APK builds, 16 KB-aligned, upload-key signed. **Worker change NOT deployed**
-(owner OK needed). Strategy: add no feature before launch. Owner decisions listed in the report §8 / §10 (Data
+alone); Worker 75/75, npm audit 0; prod APK builds, 16 KB-aligned, upload-key signed. **Worker deployed 2026-11-05**
+(owner OK; version e42c1366; live check: text/plain POST to `/v1/events` and `/v1/ai/*` → 415, JSON → 400 as before).
+Play Console read in Chrome (hanoonlabs `/u/2/`): policy status "no issue", all App content declarations done, Data
+safety App activity = only "App interactions" (so "Other user-generated content" really missing), no pre-launch report
+(none generated), vitals "no data", 2 testers opted in; account banner: **declare trader status by February 2027**
+(else apps removed). Strategy: add no feature before launch. Owner decisions listed in the report §8 / §10 (Data
 safety "Other user-generated content" for AI questions, OCR-interstitial cadence, Drive scope).
 
 **Play Store graphics redesigned (2026-10-31; logo unchanged by owner request).** New screenshot campaign + feature
@@ -332,9 +336,9 @@ workflow added (first run not yet checked in GitHub Actions). Audit report `docs
 licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
-00000000000. **2026-11-05 audit branch** `claude/android-production-audit-release-6313df`: (1) owner OK → merge to
-   master + push; (2) owner OK → Worker deploy (`cd backend/worker && npm test && npx wrangler deploy`), then logs show
-   `appcheck=invalid:foreign_app` for QA builds (expected); (3) phone on USB → QA APK from master → check the paywall
+00000000000. **2026-11-05 audit (merged + pushed, Worker deployed):** (1)-(2) DONE; Worker logs now show
+   `appcheck=invalid:foreign_app` for QA builds (expected); (2b) owner: declare trader status in Play Console (by
+   Feb 2027) and add Data safety "Other user-generated content"; (3) phone on USB → QA APK from master → check the paywall
    trial line (license tester), Open with a .txt / .docx, OCR edits of build 12; (4) owner decisions in
    `docs/PRODUCTION_AUDIT_AND_OPTIMIZATION.md` §10; (5) testers back to 12+ for the 14-day closed test.
 0000000000. **2026-10-30 next (build 10 on Play; App Check Worker deployed, monitor):** check build 10 from Play on the Honor (AI, conversion, vault still work; Worker logs show `appcheck=ok`).

@@ -89,9 +89,11 @@ Verified via the Play API (read-only `tool/play/console_snapshot.py`, 2026-11-05
 versionCode 12, production empty, alpha in 177 countries + rest of world; products monthly / yearly (base plans
 ACTIVE, grace 7 d / 14 d) and lifetime ACTIVE; contact support@pdf-nova.com, website pdf-nova.com. Release config:
 targetSdk 36 OK, Play Billing Library 8.0.0 (≥ 7 required), signing from `key.properties` (upload key SHA-1
-56:50:E2…55:BF), Play App Signing on, 64-bit only, 16 KB page size ready (§9). Android vitals not readable with the
-service account's scopes (console only). Console UI (policy status, pre-launch report, Data safety form) NOT read
-this pass: Claude in Chrome left play.google.com blank twice (site not allowed for the extension?).
+56:50:E2…55:BF), Play App Signing on, 64-bit only, 16 KB page size ready (§9). Console UI (read in Chrome after the
+merge, hanoonlabs account): policy status "no issue detected"; App content: every declaration done; pre-launch report:
+none generated yet; Android vitals: "data not available" (too few users); 2 testers opted in to the closed test;
+account banner: declare trader status by February 2027 (Play removes the developer's apps otherwise). Data safety,
+App activity: only "App interactions" is declared.
 Data safety vs real behaviour — owner decision (legal declaration, not changed):
 - AI questions typed by the user (Ask PDF, chat, Study) go to the Worker → Groq / Workers AI: add App activity →
   "Other user-generated content" (collected, processed ephemerally, optional, App functionality).
@@ -125,7 +127,8 @@ action" as disruptive; suggested: at least the 30 s gap for OCR repeats and a fi
 | HIGH | AdMob account approval + link to the Play listing (needs the app public) — until then Free users see no ads | owner / Google |
 | HIGH | Data safety: AI user content row (above) | owner decision |
 | HIGH | Google Drive `drive.readonly` is a restricted scope → OAuth verification / CASA before public users, or switch to the `file` scope | owner |
-| MEDIUM | Deploy the Worker (SEC3-1 / SEC3-5) — owner approves every deploy; then enforce App Check when `appcheck=ok` dominates | owner OK |
+| HIGH | Declare trader status in Play Console (deadline February 2027) | owner |
+| DONE | Worker deployed 2026-11-05 (SEC3-1 / SEC3-5; live 415 on text/plain); next: enforce App Check when `appcheck=ok` dominates | owner OK |
 | MEDIUM | Syncfusion Community licence (LIC-1), Dropbox "Apply for production", payout bank account | owner |
 | LOW | Ads cadence decisions (§8), measured cheap-phone performance pass | owner / later |
 Engineering side: GO for the closed test — no known code blocker.
