@@ -18,7 +18,8 @@ alone); Worker 75/75, npm audit 0; prod APK builds, 16 KB-aligned, upload-key si
 Play Console read in Chrome (hanoonlabs `/u/2/`): policy status "no issue", all App content declarations done, Data
 safety App activity = only "App interactions" (so "Other user-generated content" really missing), no pre-launch report
 (none generated), vitals "no data", 2 testers opted in; account banner: **declare trader status by February 2027**
-(else apps removed). Strategy: add no feature before launch. Owner decisions listed in the report §8 / §10 (Data
+(else apps removed).
+Phone pass: S24 FE (owner 2026-11-05: "use S24 instead of honor"; QA APK 1.0.0-qa (12) from master, `--user 0`): Open with .txt → PDF PASS, .docx → PDF PASS, 11.5 MB .txt refused with "too large" PASS, two imports of one name kept apart ("(2)", "(3)") PASS, OCR edit of a scanned PDF (recognise → edit a line → save as new PDF) PASS. Not checkable on QA (always Pro, package not on Play): paywall trial line → widget test only, check on the next Play build. Found: in .txt → PDF, an Arabic word inside a Latin line is drawn at the line start (bidi), minor. Strategy: add no feature before launch. Owner decisions listed in the report §8 / §10 (Data
 safety "Other user-generated content" for AI questions, OCR-interstitial cadence, Drive scope).
 
 **Play Store graphics redesigned (2026-10-31; logo unchanged by owner request).** New screenshot campaign + feature
@@ -338,8 +339,8 @@ licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 ## ▶ When the owner says "proceed" (any chat)
 00000000000. **2026-11-05 audit (merged + pushed, Worker deployed):** (1)-(2) DONE; Worker logs now show
    `appcheck=invalid:foreign_app` for QA builds (expected); (2b) owner: declare trader status in Play Console (by
-   Feb 2027) and add Data safety "Other user-generated content"; (3) phone on USB → QA APK from master → check the paywall
-   trial line (license tester), Open with a .txt / .docx, OCR edits of build 12; (4) owner decisions in
+   Feb 2027) and add Data safety "Other user-generated content"; (3) DONE on the S24 FE (see the audit entry at the top);
+   paywall trial line still to see on the next Play build (license tester); (4) owner decisions in
    `docs/PRODUCTION_AUDIT_AND_OPTIMIZATION.md` §10; (5) testers back to 12+ for the 14-day closed test.
 0000000000. **2026-10-30 next (build 10 on Play; App Check Worker deployed, monitor):** check build 10 from Play on the Honor (AI, conversion, vault still work; Worker logs show `appcheck=ok`).
 000000000. **2026-10-30 (build 9 on Play, checked on the Honor):** (1) Stale device tests to finish when the
