@@ -6,7 +6,8 @@ configuration and test/build status — no micro UI changes. History: `docs/HIST
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
 
-**Round 22 — exact native text edits (2026-11-13; branch `claude/pdf-nova-android-editing-93433b`, NOT merged; device test
+**Round 22 — exact native text edits (2026-11-13; branch `claude/pdf-nova-android-editing-93433b`, merged to master +
+pushed 2026-11-13 on the owner's "Merge and push"; not in a Play build yet → build 14; device test
 PASS on the Redmi Note 13; request `docs/round22/OWNER_REQUEST.md`, report + numbers + pictures `docs/round22/REPORT.md`).** Owner's
 generic "ultimate Android PDF editing engine" prompt: "when I edit one letter, only that letter should visually
 change". Root cause found and measured: not the fonts but the save — `FPDFPage_GenerateContent` writes the whole
@@ -388,13 +389,14 @@ licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 000000000000. **Round 22 (exact text edits; branch `claude/pdf-nova-android-editing-93433b`, worktree
    `.claude/worktrees/pdf-nova-android-editing-93433b`):** (1) DONE 2026-11-13: device test and hands-on pass on the
    Redmi Note 13 (report §11; on HyperOS each USB install needs the "Installer" tap — ask the owner before tapping
-   it through adb). (2) Owner decides: merge to master (then it ships with build 14). (3) Next steps listed in the report §12
+   it through adb). (2) DONE 2026-11-13: merged to master + pushed (owner: "Merge and push"); it ships with build 14
+   (item below, when the owner OKs). (3) Next steps listed in the report §12
    (exact moves / deletions, Find & Replace and Translate on the exact engine, a second renderer in CI).
 00000000000. **2026-11-05 audit (merged + pushed, Worker deployed):** (1)-(2) DONE; Worker logs now show
    `appcheck=invalid:foreign_app` for QA builds (expected); (2b) Play Console: Data safety row + trader status DONE (both in review); (3) DONE on the S24 FE (see the audit entry at the top);
    paywall trial line still to see on the next Play build (license tester); (4) owner decisions in
    `docs/PRODUCTION_AUDIT_AND_OPTIMIZATION.md` §10; (5) testers back to 12+ for the 14-day closed test;
-   (6) build 14 from master (Drive file scope + ad gap / first session) when the owner OKs; check both on the S24.
+   (6) build 14 from master (Drive file scope + ad gap / first session + round 22 exact text edits) when the owner OKs; check them on the S24.
 0000000000. **2026-10-30 next (build 10 on Play; App Check Worker deployed, monitor):** check build 10 from Play on the Honor (AI, conversion, vault still work; Worker logs show `appcheck=ok`).
 000000000. **2026-10-30 (build 9 on Play, checked on the Honor):** (1) Stale device tests to finish when the
    Honor is on a steady USB link (QA flavor only, never `--flavor prod` on the Play phone; one session per phone):

@@ -196,7 +196,7 @@ already bundled `pdf` package (Apache-2.0). No cloud call: Save never leaves the
 - Left on the Redmi: the QA app with the two imported samples and `Documents/PDF NOVA/PDF/r22_word_styles
   edited.pdf`; the samples in `Download/pdfnova_r22/`.
 - Not measured: a low-memory (2–4 GB) phone; none available.
-- No Play build was made: this is on a branch, not on master.
+- Merged to master and pushed 2026-11-13 (owner: "Merge and push"). No Play build was made: it ships with build 14.
 
 ## 12. Next improvements worth doing
 
