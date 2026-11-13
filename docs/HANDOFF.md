@@ -6,8 +6,18 @@ configuration and test/build status — no micro UI changes. History: `docs/HIST
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
 
+**1.0.0 (14) UPLOADED 2026-11-13 (owner: "go ahead / do whatever u recommand"): internal + alpha (closed) = versionCode 14** (alpha in
+Google review; production empty). Contents vs 13: round 22 exact text edits in Edit Text (entry below), Google Drive
+`drive.file` scope by default, no back-to-back OCR ads and no full-screen ad in the first session. AAB
+`dist/PDF-NOVA-1.0.0-14-prod.aab` (77.2 MB, arm64, upload cert 56:50:E2…55:BF, versionCode 14 checked), symbols
+`dist/symbols/14/`, notes `docs/play/release_notes/1.0.0-14.json`. Before it: analyze clean; full suite 1356 passed /
+66 skipped / 3 load flakes (conversion_ui_stall, round2 Vault Sync, round8_gaps #46 — all pass alone); GitHub CI
+green on the round 22 push (run 46, read in Chrome). Round 22 was run on the Redmi Note 13 (device test + hands-on,
+QA build). **Not yet seen from Play on a phone**: when Play delivers it (~1.5–2 h), check on the S24 FE — Edit Text
+says "Exact edit: …" and saves; Drive sign-in asks for file access only; no interstitial in a first session (Free).
+
 **Round 22 — exact native text edits (2026-11-13; branch `claude/pdf-nova-android-editing-93433b`, merged to master +
-pushed 2026-11-13 on the owner's "Merge and push"; not in a Play build yet → build 14; device test
+pushed 2026-11-13 on the owner's "Merge and push"; shipped in 1.0.0 (14); device test
 PASS on the Redmi Note 13; request `docs/round22/OWNER_REQUEST.md`, report + numbers + pictures `docs/round22/REPORT.md`).** Owner's
 generic "ultimate Android PDF editing engine" prompt: "when I edit one letter, only that letter should visually
 change". Root cause found and measured: not the fonts but the save — `FPDFPage_GenerateContent` writes the whole
@@ -45,7 +55,7 @@ Google review; production empty). Contents vs 12: the audit fixes below (JSON-on
 folders, paywall trial-charge line) + text → PDF bidi fix. AAB `dist/PDF-NOVA-1.0.0-13-prod.aab` (77 MB, arm64, upload
 cert 56:50:E2…55:BF, versionCode 13 checked), symbols `dist/symbols/13/`, notes `docs/play/release_notes/1.0.0-13.json`.
 Before it: analyze clean, full suite 1206 / 65 skipped / 1 load flake (round9 Sign test, 11/11 alone).
-**After build 13 (on master, NOT in a Play build yet → build 14), owner's "do 3, 4 and 5, full permission":**
+**After build 13 (shipped in build 14, 2026-11-13), owner's "do 3, 4 and 5, full permission":**
 Google Drive now defaults to the `drive.file` scope (no restricted scope → no OAuth verification / CASA; the Drive
 browser lists PDF NOVA's own files and offers "Other files" = the phone's picker, where Drive is listed;
 `PDFNOVA_GOOGLE_DRIVE_SCOPE=readonly` restores whole-Drive browsing). Ads: an OCR within 30 s of another
@@ -389,14 +399,14 @@ licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 000000000000. **Round 22 (exact text edits; branch `claude/pdf-nova-android-editing-93433b`, worktree
    `.claude/worktrees/pdf-nova-android-editing-93433b`):** (1) DONE 2026-11-13: device test and hands-on pass on the
    Redmi Note 13 (report §11; on HyperOS each USB install needs the "Installer" tap — ask the owner before tapping
-   it through adb). (2) DONE 2026-11-13: merged to master + pushed (owner: "Merge and push"); it ships with build 14
-   (item below, when the owner OKs). (3) Next steps listed in the report §12
+   it through adb). (2) DONE 2026-11-13: merged to master + pushed (owner: "Merge and push"); shipped in build 14
+   (uploaded the same day; check it from Play on the S24 FE, see the build 14 entry at the top). (3) Next steps listed in the report §12
    (exact moves / deletions, Find & Replace and Translate on the exact engine, a second renderer in CI).
 00000000000. **2026-11-05 audit (merged + pushed, Worker deployed):** (1)-(2) DONE; Worker logs now show
    `appcheck=invalid:foreign_app` for QA builds (expected); (2b) Play Console: Data safety row + trader status DONE (both in review); (3) DONE on the S24 FE (see the audit entry at the top);
    paywall trial line still to see on the next Play build (license tester); (4) owner decisions in
    `docs/PRODUCTION_AUDIT_AND_OPTIMIZATION.md` §10; (5) testers back to 12+ for the 14-day closed test;
-   (6) build 14 from master (Drive file scope + ad gap / first session + round 22 exact text edits) when the owner OKs; check them on the S24.
+   (6) DONE 2026-11-13: build 14 (Drive file scope + ad gap / first session + round 22 exact text edits) uploaded to internal + alpha; check them from Play on the S24.
 0000000000. **2026-10-30 next (build 10 on Play; App Check Worker deployed, monitor):** check build 10 from Play on the Honor (AI, conversion, vault still work; Worker logs show `appcheck=ok`).
 000000000. **2026-10-30 (build 9 on Play, checked on the Honor):** (1) Stale device tests to finish when the
    Honor is on a steady USB link (QA flavor only, never `--flavor prod` on the Play phone; one session per phone):

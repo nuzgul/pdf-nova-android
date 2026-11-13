@@ -14594,4 +14594,5 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   pixel suite (branch `claude/pdf-nova-android-editing-93433b`). "I hit my usage limit while you were working, but it
   has reset now. Please continue from where you left off." → continued. "Phone is ready" / "on redmi" / "Yes, tap it" → device test run on
   the Redmi Note 13 (PASS), release QA APK installed there. "why nothing merged? and proceed with anything left to do" → hands-on
-  pass on the Redmi through the app's screens; "Merge and push" → round 22 merged to master + pushed.
+  pass on the Redmi through the app's screens; "Merge and push" → round 22 merged to master + pushed. "GitHub is connected on chrome and go ahead do whatever u
+  recommand" (twice) → CI read (green), full suite, 1.0.0 (14) built and uploaded to internal + alpha.
