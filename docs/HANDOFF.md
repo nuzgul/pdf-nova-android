@@ -32,9 +32,10 @@ QA APK builds: `dist/PDF-NOVA-1.0.0-qa-arm64-r22.apk` (89.5 MB, in this worktree
 `integration_test/exact_edit_device_test.dart`): six invoice edits pixel-checked on the phone's own PDFium (0 px
 outside the edited line), 23–24 ms per save once warm (213 ms the first), one digit on page 75 of 150 pages in
 817 ms, peak RSS 330 MB. HyperOS asks for a tap at every USB install: with the owner's OK ("Yes, tap it") the
-prompt's "Installer" button was tapped through adb. The release QA APK of this branch is installed on the Redmi
-with samples in `Download/pdfnova_r22/`; the inspector note and the signature bar have not been looked at by hand
-yet. Limits: `docs/round22/REPORT.md` §8–9 (a page that also
+prompt's "Installer" button was tapped through adb. Through the app's own screens on the Redmi (release QA APK of this branch, driven
+over adb): a letter added to a line of the Word sample → the sheet says "Modification exacte : …" → Save → the
+saved file pulled from the phone has 0 pixels changed outside the edited line (144 / 300 dpi) and is the original
++ 3,189 bytes; the signed sample shows the signature warning bar (`docs/round22/evidence/phone_*.png`). Limits: `docs/round22/REPORT.md` §8–9 (a page that also
 gets new content / a move in the same Save is still rewritten by PDFium; exact only up to 48 MB; no second renderer
 on this PC).
 
@@ -385,11 +386,9 @@ licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
 000000000000. **Round 22 (exact text edits; branch `claude/pdf-nova-android-editing-93433b`, worktree
-   `.claude/worktrees/pdf-nova-android-editing-93433b`):** (1) hands-on look, by the owner or on request: on the Redmi
-   (QA APK r22 installed) open `Download/pdfnova_r22/r22_word_styles.pdf` in Edit PDF → Edit Text, change a letter:
-   the sheet says "Modification exacte : …", Apply, Save, reopen; `r22_invoice_signed.pdf` shows the signature warning
-   bar. The device test itself PASSED 2026-11-13 (command and numbers: `docs/round22/REPORT.md` §11; on HyperOS each
-   USB install needs the "Installer" tap — ask the owner before tapping it through adb). (2) Owner decides: merge to master (then it ships with build 14). (3) Next steps listed in the report §12
+   `.claude/worktrees/pdf-nova-android-editing-93433b`):** (1) DONE 2026-11-13: device test and hands-on pass on the
+   Redmi Note 13 (report §11; on HyperOS each USB install needs the "Installer" tap — ask the owner before tapping
+   it through adb). (2) Owner decides: merge to master (then it ships with build 14). (3) Next steps listed in the report §12
    (exact moves / deletions, Find & Replace and Translate on the exact engine, a second renderer in CI).
 00000000000. **2026-11-05 audit (merged + pushed, Worker deployed):** (1)-(2) DONE; Worker logs now show
    `appcheck=invalid:foreign_app` for QA builds (expected); (2b) Play Console: Data safety row + trader status DONE (both in review); (3) DONE on the S24 FE (see the audit entry at the top);

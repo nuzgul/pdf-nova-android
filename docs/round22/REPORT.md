@@ -183,10 +183,18 @@ already bundled `pdf` package (Apache-2.0). No cloud call: Save never leaves the
   --target=integration_test/exact_edit_device_test.dart --dart-define-from-file=config/firebase_qa.json`.
 - HyperOS asks for a tap on the phone at every USB install ("Installer via USB"); with the owner's OK the prompt's
   "Installer" button was tapped through adb for these two installs.
-- The release QA APK (1.0.0-qa, versionCode 13, this branch) is installed on the Redmi; samples for a hands-on look
-  are in `Download/pdfnova_r22/`: `r22_invoice.pdf`, `r22_invoice_signed.pdf` (shows the signature warning) and
-  `r22_word_styles.pdf`. **Not yet looked at by hand**: the inspector note "Exact edit: …" (a widget test on the
-  host covers it) and the signature warning bar (only its `pdfIsSigned` check is tested) on a phone screen.
+- **Through the app's own screens on the Redmi: PASS** (release QA APK 1.0.0-qa of this branch, French UI, driven over
+  adb, 2026-11-13). Import `r22_word_styles.pdf` (the Word export) → Modifier le PDF → Modifier le texte → tap the
+  line "Third bullet" (detected: Cambria · Normal · 11 pt) → type "s": the sheet says "Modification exacte : le reste
+  de la ligne suit la nouvelle largeur, rien d'autre ne change." with Ajuster · Étendre · Retour à la ligne (Étendre
+  selected) → Appliquer (the page shows "Third bullets" in place) → Enregistrer comme nouveau PDF → "Enregistré dans
+  Documents/PDF NOVA/PDF". The saved file was pulled from the phone and compared with the original on the host:
+  **0 pixels changed outside the edited line at 144 and 300 dpi** (83 / 252 inside), page 2 untouched, 514,234 bytes
+  = the original 511,045 + 3,189 appended, 2,392 source bytes changed (the replaced stream, blanked); Syncfusion
+  reads "Third bullets". `r22_invoice_signed.pdf` opened in Edit Text shows the bar "Ce PDF est signé numériquement.
+  Enregistrer une modification invalide la signature." Screens and the diff: `evidence/phone_*.png`.
+- Left on the Redmi: the QA app with the two imported samples and `Documents/PDF NOVA/PDF/r22_word_styles
+  edited.pdf`; the samples in `Download/pdfnova_r22/`.
 - Not measured: a low-memory (2–4 GB) phone; none available.
 - No Play build was made: this is on a branch, not on master.
 
