@@ -15,6 +15,7 @@ is the measure). Every number below comes from a run on this checkout; the full 
 | Other pages | re-serialised (same pixels) | the same bytes |
 | File size after one edit | whole file rewritten | + 1.1 KB (median) |
 | Save time on the host, one edit | 95–139 ms | 21 ms median, 313 ms on 500 pages |
+| Save time on a Redmi Note 13, one edit | not measured | 23–24 ms once warm (213 ms the first time), 817 ms on page 75 of 150 pages; peak RSS 330 MB |
 
 149 measured scenarios: 144 written by the exact engine (99 locked, 45 flowed) — **0 pixels changed outside the
 allowed region at 144 and 300 dpi in all 144, 0 of 267 other pages changed**; 5 written by the PDFium engine on
@@ -170,16 +171,23 @@ already bundled `pdf` package (Apache-2.0). No cloud call: Save never leaves the
 
 - `flutter analyze`: clean. QA release APK (arm64, obfuscated) builds: `dist/PDF-NOVA-1.0.0-qa-arm64-r22.apk`, 89.5 MB
   (Gradle 711 s). The profile APK for the device test builds too (`app-qa-profile.apk`, 92.4 MB).
-- **Not yet run on a device.** `integration_test/exact_edit_device_test.dart` (six invoice edits pixel-checked on the
-  phone's own PDFium, one edit on page 75 of the 150-page fixture with a time budget and peak RSS) was started on the
-  Redmi Note 13 (adb `9dabaeae`): the phone refused the USB install three times (`INSTALL_FAILED_USER_RESTRICTED:
-  Install canceled by user` — HyperOS asks for a tap on the phone). The project emulator was not started: 2.4 GB of
-  RAM free while another project's emulator was running. Command, once a phone accepts the install:
-  `flutter drive --profile --flavor qa -d <serial> --driver=test_driver/integration_test.dart
-  --target=integration_test/exact_edit_device_test.dart --dart-define-from-file=config/firebase_qa.json`
-- So the on-device numbers (save time, memory) and the look of the inspector note / signature bar on a phone are
-  still to be seen; the engine itself is pure Dart and its result is read back through PDFium at run time on any
-  device (a mismatch falls back to the PDFium engine).
+- **On a phone: PASS** (2026-11-13, Xiaomi Redmi Note 13, Android 15 / HyperOS, 6 GB, arm64, profile build).
+  `integration_test/exact_edit_device_test.dart` saves six edits of the designed invoice through the editor's Save
+  and compares the phone's own PDFium renderings of original and result at 144 dpi: 0 pixels changed outside the
+  edited line in all six, page 2 untouched, the text reads back. Then one digit on page 75 of the 150-page fixture
+  (3.9 MB; text, photos, scans): locked, neighbouring pages unchanged. Printed by the test:
+  `invoice [2026-001→2026-002 locked 213ms · 1250.00→1280.00 locked 90ms · Complete→Complate locked 24ms ·
+  45.00→46.00 locked 24ms · Project→Projects flowed 23ms · Total→Totals flowed 23ms] · 150 pages (3871 KB) page 75
+  locked 817ms · peak RSS 330 MB` (the first save includes loading the font pack and starting the isolate).
+  Command: `flutter drive --profile --flavor qa -d <serial> --driver=test_driver/integration_test.dart
+  --target=integration_test/exact_edit_device_test.dart --dart-define-from-file=config/firebase_qa.json`.
+- HyperOS asks for a tap on the phone at every USB install ("Installer via USB"); with the owner's OK the prompt's
+  "Installer" button was tapped through adb for these two installs.
+- The release QA APK (1.0.0-qa, versionCode 13, this branch) is installed on the Redmi; samples for a hands-on look
+  are in `Download/pdfnova_r22/`: `r22_invoice.pdf`, `r22_invoice_signed.pdf` (shows the signature warning) and
+  `r22_word_styles.pdf`. **Not yet looked at by hand**: the inspector note "Exact edit: …" (a widget test on the
+  host covers it) and the signature warning bar (only its `pdfIsSigned` check is tested) on a phone screen.
+- Not measured: a low-memory (2–4 GB) phone; none available.
 - No Play build was made: this is on a branch, not on master.
 
 ## 12. Next improvements worth doing

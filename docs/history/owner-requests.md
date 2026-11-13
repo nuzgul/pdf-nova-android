@@ -14592,4 +14592,5 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   LETTER, ONLY THAT LETTER SHOULD VISUALLY CHANGE … The exported PDF — not merely the Android preview — is the ultimate
   measure of success"; condensed in `docs/round22/OWNER_REQUEST.md`) → round 22: exact text-edit engine + 149-scenario
   pixel suite (branch `claude/pdf-nova-android-editing-93433b`). "I hit my usage limit while you were working, but it
-  has reset now. Please continue from where you left off." → continued.
+  has reset now. Please continue from where you left off." → continued. "Phone is ready" / "on redmi" / "Yes, tap it" → device test run on
+  the Redmi Note 13 (PASS), release QA APK installed there.
