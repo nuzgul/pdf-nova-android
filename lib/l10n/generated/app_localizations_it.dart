@@ -9667,6 +9667,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get editFontOriginal => 'Carattere originale';
 
   @override
+  String get editExactLocked => 'Modifica esatta: vengono riscritte solo le lettere modificate.';
+
+  @override
+  String get editExactFlowed => 'Modifica esatta: il resto della riga si sposta con la nuova larghezza, nient\'altro cambia.';
+
+  @override
+  String get editSignedWarning => 'Questo PDF è firmato digitalmente. Salvare una modifica invalida la firma.';
+
+  @override
   String editFontMetric(String family) {
     return 'Compatibile nelle metriche: $family';
   }

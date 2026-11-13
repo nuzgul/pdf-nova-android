@@ -1,0 +1,3487 @@
+[
+ {
+  "name": "baseline_invoice",
+  "how": "regenerated",
+  "why": "switched off",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 4623,
+  "sourceBytesChanged": -1,
+  "saveMs": 139,
+  "dpi144": {
+   "outsideAny": 3809,
+   "outsideVisible": 3303,
+   "inside": 404,
+   "box": "Rect.fromLTRB(143.0, 267.0, 399.0, 1009.0)"
+  },
+  "dpi300": {
+   "outsideAny": 12892,
+   "outsideVisible": 11962,
+   "inside": 1362,
+   "box": "Rect.fromLTRB(300.0, 558.0, 830.0, 2101.0)"
+  }
+ },
+ {
+  "name": "baseline_word",
+  "how": "regenerated",
+  "why": "switched off",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 511045,
+  "sizeAfter": 517237,
+  "sourceBytesChanged": 508594,
+  "saveMs": 95,
+  "dpi144": {
+   "outsideAny": 4267,
+   "outsideVisible": 2456,
+   "inside": 1728,
+   "box": "Rect.fromLTRB(152.0, 588.0, 1041.0, 639.0)"
+  },
+  "dpi300": {
+   "outsideAny": 15328,
+   "outsideVisible": 8359,
+   "inside": 6058,
+   "box": "Rect.fromLTRB(407.0, 1225.0, 2184.0, 2186.0)"
+  }
+ },
+ {
+  "name": "inv_plain_number",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5922,
+  "sourceBytesChanged": 1116,
+  "saveMs": 93,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 404,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 1362,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_amount_cmyk",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5922,
+  "sourceBytesChanged": 1116,
+  "saveMs": 33,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 163,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 516,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_kerned_letter",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5919,
+  "sourceBytesChanged": 1116,
+  "saveMs": 44,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 131,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 378,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_spaced_tc_tw",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5922,
+  "sourceBytesChanged": 1116,
+  "saveMs": 52,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 147,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 393,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_bt_first_line",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5923,
+  "sourceBytesChanged": 1116,
+  "saveMs": 31,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 150,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 497,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_bt_second_line",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5923,
+  "sourceBytesChanged": 1116,
+  "saveMs": 32,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 111,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 325,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_bt_kerned_caps",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5920,
+  "sourceBytesChanged": 1116,
+  "saveMs": 25,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 158,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 513,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_table_cell",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5922,
+  "sourceBytesChanged": 1116,
+  "saveMs": 22,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 129,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 361,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_table_qty",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5921,
+  "sourceBytesChanged": 1116,
+  "saveMs": 30,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 137,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 429,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_table_total",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5922,
+  "sourceBytesChanged": 1116,
+  "saveMs": 36,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 136,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 353,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_rotated",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5922,
+  "sourceBytesChanged": 1116,
+  "saveMs": 31,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 149,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 417,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_condensed_tz",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5923,
+  "sourceBytesChanged": 1116,
+  "saveMs": 23,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 156,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 471,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_raised_ts",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5922,
+  "sourceBytesChanged": 1116,
+  "saveMs": 32,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 187,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 662,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_outlined_tr",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5922,
+  "sourceBytesChanged": 1116,
+  "saveMs": 29,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 368,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 1202,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_clipped",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5922,
+  "sourceBytesChanged": 1116,
+  "saveMs": 39,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 157,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 497,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_transparent",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5922,
+  "sourceBytesChanged": 1116,
+  "saveMs": 29,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 254,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 800,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_quote_operator",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5921,
+  "sourceBytesChanged": 1116,
+  "saveMs": 33,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 162,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 562,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_dquote_operator",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5924,
+  "sourceBytesChanged": 1116,
+  "saveMs": 31,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 109,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 377,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_width_within_tolerance",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5932,
+  "sourceBytesChanged": 1116,
+  "saveMs": 29,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 131,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 374,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_page_2",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5366,
+  "sourceBytesChanged": 136,
+  "saveMs": 22,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 141,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 492,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_page_3",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5368,
+  "sourceBytesChanged": 136,
+  "saveMs": 26,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 249,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 544,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_insert_letter",
+  "how": "flowed",
+  "growth": 5.56,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5923,
+  "sourceBytesChanged": 1116,
+  "saveMs": 26,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 112,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 381,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_delete_letter",
+  "how": "flowed",
+  "growth": -6.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5924,
+  "sourceBytesChanged": 1116,
+  "saveMs": 21,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 1262,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 3875,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_replace_word",
+  "how": "flowed",
+  "growth": 15.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5927,
+  "sourceBytesChanged": 1116,
+  "saveMs": 27,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 929,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 3225,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_narrow_to_wide",
+  "how": "flowed",
+  "growth": 5.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5923,
+  "sourceBytesChanged": 1116,
+  "saveMs": 31,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 3211,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 10892,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_grow_kerned_line",
+  "how": "flowed",
+  "growth": 5.5,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5920,
+  "sourceBytesChanged": 1116,
+  "saveMs": 26,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 2164,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 7183,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_plain_shorten_heading",
+  "how": "flowed",
+  "growth": -48.9,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5920,
+  "sourceBytesChanged": 1116,
+  "saveMs": 32,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 5867,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 19903,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_number",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4986,
+  "sourceBytesChanged": 699,
+  "saveMs": 30,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 404,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 1362,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_amount_cmyk",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4986,
+  "sourceBytesChanged": 699,
+  "saveMs": 21,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 163,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 516,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_kerned_letter",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4983,
+  "sourceBytesChanged": 699,
+  "saveMs": 29,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 131,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 378,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_spaced_tc_tw",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4986,
+  "sourceBytesChanged": 699,
+  "saveMs": 27,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 147,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 393,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_bt_first_line",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4987,
+  "sourceBytesChanged": 699,
+  "saveMs": 33,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 150,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 497,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_bt_second_line",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4987,
+  "sourceBytesChanged": 699,
+  "saveMs": 22,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 111,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 325,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_bt_kerned_caps",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4984,
+  "sourceBytesChanged": 699,
+  "saveMs": 20,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 158,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 513,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_table_cell",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4986,
+  "sourceBytesChanged": 699,
+  "saveMs": 26,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 129,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 361,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_table_qty",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4985,
+  "sourceBytesChanged": 699,
+  "saveMs": 20,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 137,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 429,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_table_total",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4986,
+  "sourceBytesChanged": 699,
+  "saveMs": 21,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 136,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 353,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_rotated",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4986,
+  "sourceBytesChanged": 699,
+  "saveMs": 15,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 149,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 417,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_condensed_tz",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4987,
+  "sourceBytesChanged": 699,
+  "saveMs": 22,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 156,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 471,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_raised_ts",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4986,
+  "sourceBytesChanged": 699,
+  "saveMs": 17,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 187,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 662,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_outlined_tr",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4986,
+  "sourceBytesChanged": 699,
+  "saveMs": 15,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 368,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 1202,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_clipped",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4986,
+  "sourceBytesChanged": 699,
+  "saveMs": 17,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 157,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 497,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_transparent",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4986,
+  "sourceBytesChanged": 699,
+  "saveMs": 24,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 254,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 800,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_quote_operator",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4985,
+  "sourceBytesChanged": 699,
+  "saveMs": 16,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 162,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 562,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_dquote_operator",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4988,
+  "sourceBytesChanged": 699,
+  "saveMs": 22,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 109,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 377,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_width_within_tolerance",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4996,
+  "sourceBytesChanged": 699,
+  "saveMs": 15,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 131,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 374,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_page_2",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4430,
+  "sourceBytesChanged": 145,
+  "saveMs": 12,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 141,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 492,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_page_3",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4432,
+  "sourceBytesChanged": 148,
+  "saveMs": 15,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 249,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 544,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_insert_letter",
+  "how": "flowed",
+  "growth": 5.56,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4987,
+  "sourceBytesChanged": 699,
+  "saveMs": 18,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 112,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 381,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_delete_letter",
+  "how": "flowed",
+  "growth": -6.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4988,
+  "sourceBytesChanged": 699,
+  "saveMs": 17,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 1262,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 3875,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_replace_word",
+  "how": "flowed",
+  "growth": 15.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4991,
+  "sourceBytesChanged": 699,
+  "saveMs": 17,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 929,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 3225,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_narrow_to_wide",
+  "how": "flowed",
+  "growth": 5.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4987,
+  "sourceBytesChanged": 699,
+  "saveMs": 15,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 3211,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 10892,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_grow_kerned_line",
+  "how": "flowed",
+  "growth": 5.5,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4984,
+  "sourceBytesChanged": 699,
+  "saveMs": 16,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 2164,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 7183,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_flate_shorten_heading",
+  "how": "flowed",
+  "growth": -48.9,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4984,
+  "sourceBytesChanged": 699,
+  "saveMs": 19,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 5867,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 19903,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_number",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4916,
+  "sourceBytesChanged": 286,
+  "saveMs": 18,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 404,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 1362,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_amount_cmyk",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4917,
+  "sourceBytesChanged": 286,
+  "saveMs": 16,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 163,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 516,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_kerned_letter",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4913,
+  "sourceBytesChanged": 286,
+  "saveMs": 16,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 131,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 378,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_spaced_tc_tw",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4916,
+  "sourceBytesChanged": 286,
+  "saveMs": 16,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 147,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 393,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_bt_first_line",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4917,
+  "sourceBytesChanged": 286,
+  "saveMs": 18,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 150,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 497,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_bt_second_line",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4917,
+  "sourceBytesChanged": 286,
+  "saveMs": 18,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 111,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 325,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_bt_kerned_caps",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4914,
+  "sourceBytesChanged": 286,
+  "saveMs": 17,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 158,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 513,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_table_cell",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4863,
+  "sourceBytesChanged": 235,
+  "saveMs": 18,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 129,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 361,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_table_qty",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4863,
+  "sourceBytesChanged": 235,
+  "saveMs": 14,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 137,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 429,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_table_total",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4863,
+  "sourceBytesChanged": 235,
+  "saveMs": 20,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 136,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 353,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_rotated",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4863,
+  "sourceBytesChanged": 235,
+  "saveMs": 21,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 149,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 417,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_condensed_tz",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4930,
+  "sourceBytesChanged": 302,
+  "saveMs": 19,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 156,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 471,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_raised_ts",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4930,
+  "sourceBytesChanged": 302,
+  "saveMs": 16,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 187,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 662,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_outlined_tr",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4930,
+  "sourceBytesChanged": 302,
+  "saveMs": 15,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 368,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 1202,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_clipped",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4930,
+  "sourceBytesChanged": 302,
+  "saveMs": 21,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 157,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 497,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_transparent",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4930,
+  "sourceBytesChanged": 302,
+  "saveMs": 25,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 254,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 800,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_quote_operator",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4930,
+  "sourceBytesChanged": 302,
+  "saveMs": 16,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 162,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 562,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_dquote_operator",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4932,
+  "sourceBytesChanged": 302,
+  "saveMs": 17,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 109,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 377,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_width_within_tolerance",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4879,
+  "sourceBytesChanged": 235,
+  "saveMs": 19,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 131,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 374,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_page_2",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4758,
+  "sourceBytesChanged": 145,
+  "saveMs": 22,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 141,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 492,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_page_3",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4760,
+  "sourceBytesChanged": 148,
+  "saveMs": 12,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 249,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 544,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_insert_letter",
+  "how": "flowed",
+  "growth": 5.56,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4865,
+  "sourceBytesChanged": 235,
+  "saveMs": 14,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 112,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 381,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_delete_letter",
+  "how": "flowed",
+  "growth": -6.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4916,
+  "sourceBytesChanged": 286,
+  "saveMs": 14,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 1262,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 3875,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_replace_word",
+  "how": "flowed",
+  "growth": 15.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4869,
+  "sourceBytesChanged": 235,
+  "saveMs": 16,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 929,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 3225,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_narrow_to_wide",
+  "how": "flowed",
+  "growth": 5.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4916,
+  "sourceBytesChanged": 286,
+  "saveMs": 23,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 3211,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 10892,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_grow_kerned_line",
+  "how": "flowed",
+  "growth": 5.5,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4914,
+  "sourceBytesChanged": 286,
+  "saveMs": 15,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 2164,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 7183,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_split_shorten_heading",
+  "how": "flowed",
+  "growth": -48.9,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4210,
+  "sizeAfter": 4913,
+  "sourceBytesChanged": 286,
+  "saveMs": 24,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 5867,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 19903,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_old_text_gone",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4986,
+  "sourceBytesChanged": 699,
+  "saveMs": 14,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 404,
+   "box": null
+  }
+ },
+ {
+  "name": "inv_operators_kept",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4818,
+  "sizeAfter": 5922,
+  "sourceBytesChanged": 1116,
+  "saveMs": 15,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 129,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_helvetica_letter",
+  "how": "flowed",
+  "growth": 4.676,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 1801,
+  "sizeAfter": 3295,
+  "sourceBytesChanged": 980,
+  "saveMs": 16,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 1682,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 5164,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_helvetica_digit",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 1801,
+  "sizeAfter": 3287,
+  "sourceBytesChanged": 980,
+  "saveMs": 16,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 173,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 568,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_helvetica_right_digit",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 1801,
+  "sizeAfter": 3284,
+  "sourceBytesChanged": 980,
+  "saveMs": 15,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 183,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 590,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_helvetica_right_grow",
+  "how": "flowed",
+  "growth": 6.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 1801,
+  "sizeAfter": 3292,
+  "sourceBytesChanged": 980,
+  "saveMs": 14,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 2874,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 9721,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_helvetica_center_grow",
+  "how": "flowed",
+  "growth": 8.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 1801,
+  "sizeAfter": 3290,
+  "sourceBytesChanged": 980,
+  "saveMs": 13,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 5702,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 17036,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_helvetica_paragraph_word",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 1801,
+  "sizeAfter": 3286,
+  "sourceBytesChanged": 980,
+  "saveMs": 12,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 111,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 310,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_helvetica_table_cell",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 1801,
+  "sizeAfter": 3284,
+  "sourceBytesChanged": 980,
+  "saveMs": 14,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 182,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 536,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_inter_subset_letter",
+  "how": "flowed",
+  "growth": 4.998,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 8085,
+  "sizeAfter": 9724,
+  "sourceBytesChanged": 1115,
+  "saveMs": 29,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 1830,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 5423,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_inter_subset_digit",
+  "how": "flowed",
+  "growth": 2.226,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 8085,
+  "sizeAfter": 9713,
+  "sourceBytesChanged": 1115,
+  "saveMs": 16,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 189,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 545,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_inter_subset_right_digit",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 8085,
+  "sizeAfter": 9718,
+  "sourceBytesChanged": 1115,
+  "saveMs": 14,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 176,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 589,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_inter_subset_right_grow",
+  "how": "flowed",
+  "growth": 6.324,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 8085,
+  "sizeAfter": 9718,
+  "sourceBytesChanged": 1115,
+  "saveMs": 15,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 3065,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 10190,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_inter_subset_center_grow",
+  "how": "flowed",
+  "growth": 8.432,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 8085,
+  "sizeAfter": 9720,
+  "sourceBytesChanged": 1115,
+  "saveMs": 13,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 5914,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 18530,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_inter_subset_paragraph_word",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 8085,
+  "sizeAfter": 9712,
+  "sourceBytesChanged": 1115,
+  "saveMs": 13,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 123,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 306,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_inter_subset_table_cell",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 8085,
+  "sizeAfter": 9711,
+  "sourceBytesChanged": 1115,
+  "saveMs": 12,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 195,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 563,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_inter_objstm_letter",
+  "how": "flowed",
+  "growth": 4.998,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 7973,
+  "sizeAfter": 9662,
+  "sourceBytesChanged": 1115,
+  "saveMs": 14,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 1830,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 5423,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_inter_objstm_digit",
+  "how": "flowed",
+  "growth": 2.226,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 7973,
+  "sizeAfter": 9651,
+  "sourceBytesChanged": 1115,
+  "saveMs": 11,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 189,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 545,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_inter_objstm_right_digit",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 7973,
+  "sizeAfter": 9656,
+  "sourceBytesChanged": 1115,
+  "saveMs": 13,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 176,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 589,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_inter_objstm_right_grow",
+  "how": "flowed",
+  "growth": 6.324,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 7973,
+  "sizeAfter": 9656,
+  "sourceBytesChanged": 1115,
+  "saveMs": 14,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 3065,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 10190,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_inter_objstm_center_grow",
+  "how": "flowed",
+  "growth": 8.432,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 7973,
+  "sizeAfter": 9658,
+  "sourceBytesChanged": 1115,
+  "saveMs": 12,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 5914,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 18530,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_inter_objstm_paragraph_word",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 7973,
+  "sizeAfter": 9650,
+  "sourceBytesChanged": 1115,
+  "saveMs": 14,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 123,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 306,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_inter_objstm_table_cell",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 7973,
+  "sizeAfter": 9649,
+  "sourceBytesChanged": 1115,
+  "saveMs": 17,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 195,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 563,
+   "box": null
+  }
+ },
+ {
+  "name": "lib_missing_glyph",
+  "how": "regenerated",
+  "why": "the font has no glyph for \"z\"",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 8085,
+  "sizeAfter": 228269,
+  "sourceBytesChanged": 7966,
+  "saveMs": 89,
+  "dpi144": {
+   "outsideAny": 127,
+   "outsideVisible": 103,
+   "inside": 3395,
+   "box": "Rect.fromLTRB(561.0, 120.0, 571.0, 141.0)"
+  }
+ },
+ {
+  "name": "lib_page12_of_40",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 39,
+  "sizeBefore": 62952,
+  "sizeAfter": 64585,
+  "sourceBytesChanged": 1113,
+  "saveMs": 47,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 204,
+   "box": null
+  }
+ },
+ {
+  "name": "office_docx_text_styles_letter",
+  "how": "flowed",
+  "growth": -1.292,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 511045,
+  "sizeAfter": 514235,
+  "sourceBytesChanged": 2392,
+  "saveMs": 59,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 862,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 3064,
+   "box": null
+  }
+ },
+ {
+  "name": "office_docx_text_styles_digit",
+  "how": "regenerated",
+  "why": "the font has no glyph for \"0\"",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 511045,
+  "sizeAfter": 539535,
+  "sourceBytesChanged": 508614,
+  "saveMs": 72,
+  "dpi144": {
+   "outsideAny": 4267,
+   "outsideVisible": 2456,
+   "inside": 1618,
+   "box": "Rect.fromLTRB(152.0, 588.0, 1041.0, 639.0)"
+  },
+  "dpi300": {
+   "outsideAny": 15328,
+   "outsideVisible": 8359,
+   "inside": 4505,
+   "box": "Rect.fromLTRB(407.0, 1225.0, 2184.0, 2186.0)"
+  }
+ },
+ {
+  "name": "office_docx_text_styles_insert",
+  "how": "flowed",
+  "growth": 4.869,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 511045,
+  "sizeAfter": 514236,
+  "sourceBytesChanged": 2392,
+  "saveMs": 63,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 851,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 2903,
+   "box": null
+  }
+ },
+ {
+  "name": "office_docx_table_image_letter",
+  "how": "flowed",
+  "growth": -2.905,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 237785,
+  "sizeAfter": 240076,
+  "sourceBytesChanged": 1652,
+  "saveMs": 30,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 109,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 329,
+   "box": null
+  }
+ },
+ {
+  "name": "office_docx_table_image_digit",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 237785,
+  "sizeAfter": 240074,
+  "sourceBytesChanged": 1652,
+  "saveMs": 27,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 153,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 505,
+   "box": null
+  }
+ },
+ {
+  "name": "office_docx_table_image_insert",
+  "how": "flowed",
+  "growth": 5.666,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 237785,
+  "sizeAfter": 240077,
+  "sourceBytesChanged": 1652,
+  "saveMs": 22,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 115,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 383,
+   "box": null
+  }
+ },
+ {
+  "name": "office_docx_columns_letter",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 77286,
+  "sizeAfter": 79019,
+  "sourceBytesChanged": 1152,
+  "saveMs": 29,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 284,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 799,
+   "box": null
+  }
+ },
+ {
+  "name": "office_docx_columns_digit",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 77286,
+  "sizeAfter": 79017,
+  "sourceBytesChanged": 1152,
+  "saveMs": 29,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 162,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 554,
+   "box": null
+  }
+ },
+ {
+  "name": "office_docx_columns_insert",
+  "how": "flowed",
+  "growth": 9.75,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 77286,
+  "sizeAfter": 79017,
+  "sourceBytesChanged": 1152,
+  "saveMs": 27,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 267,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 932,
+   "box": null
+  }
+ },
+ {
+  "name": "office_docx_charts_letter",
+  "how": "flowed",
+  "growth": 2.202,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 184074,
+  "sizeAfter": 186849,
+  "sourceBytesChanged": 2130,
+  "saveMs": 26,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 4458,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 16209,
+   "box": null
+  }
+ },
+ {
+  "name": "office_docx_charts_digit",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 184074,
+  "sizeAfter": 186847,
+  "sourceBytesChanged": 2130,
+  "saveMs": 32,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 119,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 376,
+   "box": null
+  }
+ },
+ {
+  "name": "office_docx_charts_insert",
+  "how": "flowed",
+  "growth": 8.571,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 184074,
+  "sizeAfter": 186851,
+  "sourceBytesChanged": 2130,
+  "saveMs": 23,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 4126,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 12230,
+   "box": null
+  }
+ },
+ {
+  "name": "office_xlsx_invoice_letter",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 216370,
+  "sizeAfter": 218205,
+  "sourceBytesChanged": 1218,
+  "saveMs": 23,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 136,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 374,
+   "box": null
+  }
+ },
+ {
+  "name": "office_xlsx_invoice_digit",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 216370,
+  "sizeAfter": 218197,
+  "sourceBytesChanged": 1218,
+  "saveMs": 26,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 126,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 439,
+   "box": null
+  }
+ },
+ {
+  "name": "office_xlsx_invoice_insert",
+  "how": "flowed",
+  "growth": 5.928,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 216370,
+  "sizeAfter": 218201,
+  "sourceBytesChanged": 1218,
+  "saveMs": 28,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 133,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 486,
+   "box": null
+  }
+ },
+ {
+  "name": "office_xlsx_grid_letter",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 226926,
+  "sizeAfter": 229912,
+  "sourceBytesChanged": 2377,
+  "saveMs": 34,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 85,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 235,
+   "box": null
+  }
+ },
+ {
+  "name": "office_xlsx_grid_digit",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 226926,
+  "sizeAfter": 229909,
+  "sourceBytesChanged": 2377,
+  "saveMs": 38,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 125,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 385,
+   "box": null
+  }
+ },
+ {
+  "name": "office_xlsx_grid_insert",
+  "how": "flowed",
+  "growth": 3.706,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 226926,
+  "sizeAfter": 229908,
+  "sourceBytesChanged": 2377,
+  "saveMs": 37,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 61,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 190,
+   "box": null
+  }
+ },
+ {
+  "name": "office_xlsx_print_letter",
+  "how": "flowed",
+  "growth": 1.179,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 205422,
+  "sizeAfter": 208069,
+  "sourceBytesChanged": 2063,
+  "saveMs": 34,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 65,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 215,
+   "box": null
+  }
+ },
+ {
+  "name": "office_xlsx_print_digit",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 205422,
+  "sizeAfter": 208080,
+  "sourceBytesChanged": 2063,
+  "saveMs": 27,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 64,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 193,
+   "box": null
+  }
+ },
+ {
+  "name": "office_xlsx_print_insert",
+  "how": "flowed",
+  "growth": 3.803,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 205422,
+  "sizeAfter": 208070,
+  "sourceBytesChanged": 2063,
+  "saveMs": 30,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 59,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 191,
+   "box": null
+  }
+ },
+ {
+  "name": "office_pptx_agenda_letter",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 140978,
+  "sizeAfter": 142190,
+  "sourceBytesChanged": 603,
+  "saveMs": 21,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 912,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 3413,
+   "box": null
+  }
+ },
+ {
+  "name": "office_pptx_agenda_insert",
+  "how": "flowed",
+  "growth": 18.396,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 140978,
+  "sizeAfter": 142188,
+  "sourceBytesChanged": 603,
+  "saveMs": 20,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 7255,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 27942,
+   "box": null
+  }
+ },
+ {
+  "name": "office_pptx_launch_letter",
+  "how": "flowed",
+  "growth": 4.915,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 173210,
+  "sizeAfter": 174266,
+  "sourceBytesChanged": 435,
+  "saveMs": 23,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 16351,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 65543,
+   "box": null
+  }
+ },
+ {
+  "name": "office_pptx_launch_digit",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 173210,
+  "sizeAfter": 174273,
+  "sourceBytesChanged": 435,
+  "saveMs": 22,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 1505,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 5877,
+   "box": null
+  }
+ },
+ {
+  "name": "office_pptx_launch_insert",
+  "how": "flowed",
+  "growth": 20.779,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 173210,
+  "sizeAfter": 174266,
+  "sourceBytesChanged": 435,
+  "saveMs": 21,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 17993,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 72817,
+   "box": null
+  }
+ },
+ {
+  "name": "office_pptx_charts_letter",
+  "how": "flowed",
+  "growth": 2.796,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 21913,
+  "sizeAfter": 23312,
+  "sourceBytesChanged": 825,
+  "saveMs": 16,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 6160,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 23461,
+   "box": null
+  }
+ },
+ {
+  "name": "office_pptx_charts_digit",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 21913,
+  "sizeAfter": 23317,
+  "sourceBytesChanged": 825,
+  "saveMs": 14,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 167,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 582,
+   "box": null
+  }
+ },
+ {
+  "name": "office_pptx_charts_insert",
+  "how": "flowed",
+  "growth": 15.434,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 21913,
+  "sizeAfter": 23313,
+  "sourceBytesChanged": 825,
+  "saveMs": 12,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 5099,
+   "box": null
+  },
+  "dpi300": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 18360,
+   "box": null
+  }
+ },
+ {
+  "name": "integrity_report",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 180581,
+  "sizeAfter": 182255,
+  "sourceBytesChanged": 1159,
+  "saveMs": 29,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 95,
+   "box": null
+  }
+ },
+ {
+  "name": "integrity_form",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 0,
+  "sizeBefore": 10898,
+  "sizeAfter": 11543,
+  "sourceBytesChanged": 228,
+  "saveMs": 14,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 239,
+   "box": null
+  }
+ },
+ {
+  "name": "integrity_signed",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 23273,
+  "sizeAfter": 24379,
+  "sourceBytesChanged": 0,
+  "saveMs": 18,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 129,
+   "box": null
+  }
+ },
+ {
+  "name": "integrity_encrypted",
+  "how": "regenerated",
+  "why": "encrypted",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 6014,
+  "sizeAfter": 5475,
+  "sourceBytesChanged": -1,
+  "saveMs": 49,
+  "dpi144": {
+   "outsideAny": 3809,
+   "outsideVisible": 3303,
+   "inside": 129,
+   "box": "Rect.fromLTRB(143.0, 267.0, 399.0, 1009.0)"
+  }
+ },
+ {
+  "name": "repeat_0",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 3882,
+  "sizeAfter": 4986,
+  "sourceBytesChanged": 699,
+  "saveMs": 16,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 404,
+   "box": null
+  }
+ },
+ {
+  "name": "repeat_1",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 4986,
+  "sizeAfter": 6090,
+  "sourceBytesChanged": 699,
+  "saveMs": 20,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 354,
+   "box": null
+  }
+ },
+ {
+  "name": "repeat_2",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 6090,
+  "sizeAfter": 7191,
+  "sourceBytesChanged": 696,
+  "saveMs": 16,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 131,
+   "box": null
+  }
+ },
+ {
+  "name": "repeat_undo_0",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 7191,
+  "sizeAfter": 8292,
+  "sourceBytesChanged": 698,
+  "saveMs": 37,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 131,
+   "box": null
+  }
+ },
+ {
+  "name": "repeat_undo_1",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 2,
+  "sizeBefore": 8292,
+  "sizeAfter": 9393,
+  "sourceBytesChanged": 697,
+  "saveMs": 22,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 424,
+   "box": null
+  }
+ },
+ {
+  "name": "readers",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 1,
+  "sizeBefore": 216370,
+  "sizeAfter": 218207,
+  "sourceBytesChanged": 1218,
+  "saveMs": 29,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 113,
+   "box": null
+  }
+ },
+ {
+  "name": "large_sample_100p",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 14,
+  "sizeBefore": 132064,
+  "sizeAfter": 133499,
+  "sourceBytesChanged": 849,
+  "saveMs": 73,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 385,
+   "box": null
+  }
+ },
+ {
+  "name": "large_sample_500p",
+  "how": "locked",
+  "growth": 0.0,
+  "textOk": true,
+  "otherPagesDiffer": 0,
+  "otherPagesChecked": 14,
+  "sizeBefore": 656533,
+  "sizeAfter": 657979,
+  "sourceBytesChanged": 857,
+  "saveMs": 313,
+  "dpi144": {
+   "outsideAny": 0,
+   "outsideVisible": 0,
+   "inside": 385,
+   "box": null
+  }
+ }
+]

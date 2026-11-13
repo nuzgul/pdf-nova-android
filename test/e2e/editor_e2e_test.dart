@@ -384,14 +384,17 @@ void main() {
       for (final o in after)
         if ((o.style.source!.baselineY - y).abs() < .5) o.text.trim(),
     ];
-    expect(on(760), unorderedEquals(['Total sum due', 'now']), reason: 'the new words once, the old ones gone');
+    // Round 22: the exact engine changes the word in the line's own word-by-word objects (it used to be re-set as one
+    // object); for the editor it is one line either way.
+    expect(on(760).join(' '), 'Total sum due now', reason: 'the new words once, the old ones gone');
     final page = (await texts(File(out).readAsBytesSync()))[0];
     expect(RegExp('Total sum due').allMatches(page), hasLength(1));
     expect(page, isNot(contains('amount')));
-    final neu = after.firstWhere((o) => o.text.trim() == 'Total sum due'), lead = objs.firstWhere((o) => o.index == total.index);
+    final neu = editableTextUnits(after).firstWhere((u) => u.text.trim() == 'Total sum due'), lead = objs.firstWhere((o) => o.index == total.index);
     expect([neu.style.fontName, neu.style.color], ['Helvetica', 0xFF1D4ED8]);
     expect(neu.style.size, closeTo(12, .05), reason: 'fitted to the whole line, not to its first word');
     expect(neu.style.source!.baselineY, closeTo(lead.style.source!.baselineY, .05), reason: 'same baseline');
+    expect(neu.members, hasLength(2), reason: 'still three words, where they were or moved by the change in width');
     expect(neu.viewRect.left, closeTo(lead.viewRect.left, .5), reason: 'starts where the line started');
     // The letter-by-letter heading keeps its 2 pt tracking, so it is written glyph by glyph again (#38): one line for
     // the editor, no old letter left.

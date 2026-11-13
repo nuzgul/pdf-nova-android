@@ -14588,3 +14588,8 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   13, do 3, 4 and 5 points, u have full permission, use chrome" → Drive drive.file scope, OCR ad gap + first-session
   rule (master); Data safety / trader status blocked (Chrome blank). "Allowed, retry" → Data safety row added + sent
   for review; trader status left for the owner's choice.
+- 2026-11-13: (pasted generic 21-section "FABLE 5.2 EXTRA — ULTIMATE ANDROID PDF EDITING ENGINE" prompt: "WHEN I EDIT ONE
+  LETTER, ONLY THAT LETTER SHOULD VISUALLY CHANGE … The exported PDF — not merely the Android preview — is the ultimate
+  measure of success"; condensed in `docs/round22/OWNER_REQUEST.md`) → round 22: exact text-edit engine + 149-scenario
+  pixel suite (branch `claude/pdf-nova-android-editing-93433b`). "I hit my usage limit while you were working, but it
+  has reset now. Please continue from where you left off." → continued.

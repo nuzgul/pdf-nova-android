@@ -1,10 +1,38 @@
 # PDF NOVA — handoff (current state; principal changes only)
 
-Updated: 2026-11-05. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
+Updated: 2026-11-13. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
 branch `master`; push after each merge). Rule (CLAUDE.md "Docs"): this file keeps architecture, features, status, blockers, exact external
 configuration and test/build status — no micro UI changes. History: `docs/HISTORY.md` (timeline), round folders
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
+
+**Round 22 — exact native text edits (2026-11-13; branch `claude/pdf-nova-android-editing-93433b`, NOT merged, not on a
+phone yet; request `docs/round22/OWNER_REQUEST.md`, report + numbers + pictures `docs/round22/REPORT.md`).** Owner's
+generic "ultimate Android PDF editing engine" prompt: "when I edit one letter, only that letter should visually
+change". Root cause found and measured: not the fonts but the save — `FPDFPage_GenerateContent` writes the whole
+page's content again (TJ kerning, clips, CMYK, form state lost: one digit changed moved 3,809 pixels elsewhere on the
+test invoice, 4,267 on a Word export). New: `lib/core/pdf/exact_text_edit.dart`, the app's own pure-Dart engine (no
+new dependency): reads the PDF (xref tables / streams, object streams), finds the Tj / TJ / ' / " operator of the
+line, re-encodes only the changed characters in the line's own font (only codes the document already draws, or a
+non-embedded / complete font — else refused, nothing substituted), and appends the new content stream as an
+incremental update (the replaced stream is blanked unless the file is signed). *locked* (same glyph count, widths
+within 0.06 em: nothing else moves) or *flowed* (the rest of that line moves; right / centre alignment kept). Save
+(`applyEditsReport` in `edit_items.dart`) runs it first for every plain retype, reads each result back through PDFium
+(mismatch → the PDFium engine takes the edit), then applies everything else (moves, deletions, style, Fit / Wrap,
+new content, OCR lines, Arabic, encrypted files) with the PDFium engine as before; `EditReport` says per edit how it
+was written. The live preview of a retype is the exact engine's bytes drawn by PDFium; the inspector says "Exact
+edit: …" before Apply; Edit Text warns on a digitally signed PDF (strings in 6 languages, `tool/l10n/*_r22.json`).
+Kill switch for tests: `exactEditsEnabled`. Tests: `test/e2e/exact_edit_fidelity_test.dart` — 149 scenarios through
+the editor's Save, original vs export rendered at 144 / 300 dpi, zero tolerance: 144 exact (99 locked, 45 flowed)
+with 0 pixels changed outside the edit and 0 of 267 other pages changed; 5 on the PDFium engine on purpose (2
+baselines, encrypted, 2 missing glyphs); results read by Syncfusion, poppler and pypdf. Save of one edit: 21 ms
+median on the host, 313 ms on 500 pages; file grows ~1 KB. Regression: the 46 test files that touch the edit code, 500 passed / 3 skipped / 0 failed; `flutter analyze` clean. Three
+older assertions updated (a retyped word-by-word line now keeps its word objects instead of becoming one object).
+QA APK builds: `dist/PDF-NOVA-1.0.0-qa-arm64-r22.apk` (89.5 MB, in this worktree). **Device: BLOCKED** — the Redmi
+Note 13 refused the USB install (HyperOS "Install via USB" needs a tap on the phone); the project emulator was not
+started (2.4 GB RAM free, another project's emulator running). Limits: `docs/round22/REPORT.md` §8–9 (a page that also
+gets new content / a move in the same Save is still rewritten by PDFium; exact only up to 48 MB; no second renderer
+on this PC).
 
 **1.0.0 (13) UPLOADED 2026-11-05 (owner: "Yes, build 13"): internal + alpha (closed) = versionCode 13** (alpha in
 Google review; production empty). Contents vs 12: the audit fixes below (JSON-only AI/event posts, txt cap, per-import
@@ -352,6 +380,15 @@ workflow added (first run not yet checked in GitHub Actions). Audit report `docs
 licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
+000000000000. **Round 22 (exact text edits; branch `claude/pdf-nova-android-editing-93433b`, worktree
+   `.claude/worktrees/pdf-nova-android-editing-93433b`):** (1) with a phone on USB that accepts installs (S24 FE: QA
+   flavor, `--user 0`; on the Redmi tap "Install" when HyperOS asks): `flutter drive --profile --flavor qa -d <serial>
+   --driver=test_driver/integration_test.dart --target=integration_test/exact_edit_device_test.dart
+   --dart-define-from-file=config/firebase_qa.json` (pixel check on the phone's PDFium + timings + peak RSS; add the
+   line it prints to `docs/round22/REPORT.md` §11); then install `dist/PDF-NOVA-1.0.0-qa-arm64-r22.apk` and try Edit
+   Text by hand on a Word-made PDF: the inspector note "Exact edit: …", Save, reopen; a signed PDF shows the warning
+   bar. (2) Owner decides: merge to master (then it ships with build 14). (3) Next steps listed in the report §12
+   (exact moves / deletions, Find & Replace and Translate on the exact engine, a second renderer in CI).
 00000000000. **2026-11-05 audit (merged + pushed, Worker deployed):** (1)-(2) DONE; Worker logs now show
    `appcheck=invalid:foreign_app` for QA builds (expected); (2b) Play Console: Data safety row + trader status DONE (both in review); (3) DONE on the S24 FE (see the audit entry at the top);
    paywall trial line still to see on the next Play build (license tester); (4) owner decisions in

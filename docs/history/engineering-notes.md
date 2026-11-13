@@ -119,3 +119,19 @@ Related: [[feedback-no-visual-changes]] does not apply here (different project).
 - 2026-10-31 (Play graphics): headless Chrome `--screenshot` sometimes exits without writing the file when it shares
   the default profile with a running Chrome — pass a temp `--user-data-dir` (done in `tool/play/make_graphics.py`).
   Emulator Paperly_API35 system bars: status 0–136 px, gesture bar from 2337 px (`adb shell dumpsys window`).
+
+## 2026-11-13 — round 22 (exact text edits)
+- `FPDFPage_GenerateContent` rewrites the WHOLE page stream and drops TJ kerning, clips, CMYK, inherited form state:
+  never the way to change a few letters. Plain retypes go through `exact_text_edit.dart`; keep PDFium for the rest.
+- Appending an incremental update: write the cross-reference in the file's own kind (a classic table after an xref
+  stream sends PDFium into its slow "rebuild" path); copy /Root /Info /ID, set /Prev to the old startxref.
+- A character may be written with an embedded subset only when the document already draws that code (ToUnicode
+  alone is no proof of an outline). The exact engine refuses otherwise; the PDFium engine names its substitute.
+- The standard-14 metrics step in 1/18 em (56 units): the lock tolerance is 60 so a → c in Helvetica stays locked.
+- PDFium invents spaces from TJ gaps and expands ligatures in an object's text: align its text to the codes, never
+  assume one character per code.
+- A class field named `num` hides the type `num` inside the class (analyzer: "The name 'num' isn't defined").
+- `flutter gen-l10n` / `flutter build` write `lib/l10n/generated` with LF (committed: CRLF): convert back before
+  committing (whole-file diffs otherwise). Bash heredocs drop backslashes and choke on quotes: write patch scripts
+  with the Write tool, then run them.
+- Xiaomi HyperOS: `adb install` answers `INSTALL_FAILED_USER_RESTRICTED` until someone taps "Install" on the phone.

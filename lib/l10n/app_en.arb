@@ -5142,6 +5142,9 @@
   }
  },
  "editFontOriginal": "Original font",
+ "editExactLocked": "Exact edit: only the changed letters are rewritten.",
+ "editExactFlowed": "Exact edit: the rest of this line moves with the new width, nothing else changes.",
+ "editSignedWarning": "This PDF is digitally signed. Saving a change invalidates the signature.",
  "editFontMetric": "Metric-compatible: {family}",
  "editFontSubstitute": "Substitute: {family} (closest match)",
  "editFontFailed": "No available font can write this text, so the original stays.",

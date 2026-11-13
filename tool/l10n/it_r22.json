@@ -1,0 +1,5 @@
+{
+  "editExactLocked": "Modifica esatta: vengono riscritte solo le lettere modificate.",
+  "editExactFlowed": "Modifica esatta: il resto della riga si sposta con la nuova larghezza, nient'altro cambia.",
+  "editSignedWarning": "Questo PDF è firmato digitalmente. Salvare una modifica invalida la firma."
+}

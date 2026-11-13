@@ -9678,6 +9678,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get editFontOriginal => 'Police d’origine';
 
   @override
+  String get editExactLocked => 'Modification exacte : seules les lettres modifiées sont réécrites.';
+
+  @override
+  String get editExactFlowed => 'Modification exacte : le reste de la ligne suit la nouvelle largeur, rien d\'autre ne change.';
+
+  @override
+  String get editSignedWarning => 'Ce PDF est signé numériquement. Enregistrer une modification invalide la signature.';
+
+  @override
   String editFontMetric(String family) {
     return 'Compatible en métrique : $family';
   }

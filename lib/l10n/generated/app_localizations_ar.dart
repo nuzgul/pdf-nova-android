@@ -9834,6 +9834,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editFontOriginal => 'الخط الأصلي';
 
   @override
+  String get editExactLocked => 'تعديل دقيق: تُعاد كتابة الأحرف المعدَّلة فقط.';
+
+  @override
+  String get editExactFlowed => 'تعديل دقيق: يتحرك باقي السطر مع العرض الجديد ولا يتغير أي شيء آخر.';
+
+  @override
+  String get editSignedWarning => 'هذا الملف موقَّع رقميًا. حفظ أي تعديل يُبطل التوقيع.';
+
+  @override
   String editFontMetric(String family) {
     return 'متوافق في المقاسات: $family';
   }

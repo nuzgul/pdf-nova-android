@@ -14,6 +14,7 @@ import '../../core/database/database.dart' show Document;
 import '../../core/design_system/design_system.dart';
 import '../../core/files/document_repository.dart';
 import '../../core/fonts/font_library.dart';
+import '../../core/pdf/exact_text_edit.dart' show ExactMode, ExactOutcome;
 import '../../core/pdf/pdf_fonts.dart' show FontMatch, FontNotice, FontResolution;
 import '../../core/ocr/editable_ocr.dart' show restoreRecognized;
 import '../../core/ocr/ocr_service.dart' show ocrLanguageFromSetting;
@@ -67,6 +68,9 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   final _existing = <int, List<ExistingText>>{};
   String? _docPath, _password; // the document the existing text was read from (for the inspector's measurements)
   bool _loadingExisting = false;
+
+  /// The document carries a digital signature (round 22): Edit Text says that saving invalidates it.
+  bool _signed = false;
   bool _flatten = false; // annotate: burn the annotations into the page on save
   bool _multiply = false; // annotate: marker strokes written with the Multiply blend mode
   bool _palm = true; // annotate: palm rejection, ON by default (owner, round 9 #17); see _palmActive
@@ -122,6 +126,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   @override
   void dispose() {
     _previewTimer?.cancel();
+    clearExactAttempt();
     _viewport.dispose();
     super.dispose();
   }
@@ -142,7 +147,15 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   }
 
   Future<void> _loadExisting(String path, String? password, double pageWidth) async {
-    if (_docPath != path) _textPreviews.clear();
+    if (_docPath != path) {
+      _textPreviews.clear();
+      _signed = false;
+      unawaited(
+        pdfIsSigned(path, password: password).then((v) {
+          if (v && mounted && _docPath == path) setState(() => _signed = true);
+        }, onError: (Object _) {}),
+      );
+    }
     _docPath = path;
     _password = password;
     if (_existing.containsKey(_page) || _loadingExisting) return;
@@ -256,6 +269,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
     var fit = cur.fit;
     var fitChosen = false; // the user picked Fit / Expand / Wrap by hand (else: exact size unless it would hit a neighbour)
     TextMeasure? m;
+    ExactOutcome? exact; // set when Save will write the change with the exact engine (round 22)
     String? family = cur.previewFamily;
     Timer? debounce;
     var seq = 0;
@@ -288,7 +302,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
             debounce?.cancel();
             final text = ctrl.text, ov = overrides();
             if (path == null || text.trim().isEmpty || (text == t.text && ov.isEmpty)) {
-              setSheet(() => m = null);
+              setSheet(() => m = exact = null);
               return;
             }
             debounce = Timer(const Duration(milliseconds: 250), () async {
@@ -298,13 +312,17 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                     ? await measureText(path, page, t.index, text, members: t.members, overrides: ov, password: password)
                     : await measureRecognized(path, page, ocr, text, overrides: ov, password: password);
                 final fam = await previewFamilyFor(res.resolution);
+                // Exact size by default (owner, round 11); only a line that would run into the next run on the same
+                // line is preselected to Fit — the choice stays visible either way.
+                final wanted = !fitChosen && cur.text == null ? (res.width > res.box.width + res.spaceRight - .5 && res.spaceRight < res.width ? TextFit.fit : TextFit.expand) : fit;
+                final probe = cur.copy(text: () => text, fit: wanted, overrides: ov);
+                final ex = ocr == null ? (await exactAttempt(path, probe, password: password)).report.exact[probe.id] : null;
                 if (n == seq && ctx.mounted) {
                   setSheet(() {
                     m = res;
+                    exact = ex;
                     family = fam;
-                    // Exact size by default (owner, round 11); only a line that would run into the next run on the same
-                    // line is preselected to Fit — the choice stays visible either way.
-                    if (!fitChosen && cur.text == null) fit = res.width > res.box.width + res.spaceRight - .5 && res.spaceRight < res.width ? TextFit.fit : TextFit.expand;
+                    fit = wanted;
                   });
                 }
               } catch (_) {} // the note is advisory; applying still verifies the face
@@ -313,6 +331,9 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
 
           final note = switch (m?.resolution) {
             null => null,
+            // The page's own content is patched: the line's own font, nothing else rewritten.
+            _ when exact?.mode == ExactMode.locked => l.editExactLocked,
+            _ when exact?.mode == ExactMode.flowed => l.editExactFlowed,
             FontResolution(notice: != FontNotice.failed, :final familyUsed) when ocr != null => l.editFontSubstitute(familyUsed),
             FontResolution(notice: FontNotice.none || FontNotice.reusedEmbedded) => l.editFontOriginal,
             FontResolution(notice: FontNotice.sameFamily, :final familyUsed) => l.editFontSameFamily(familyUsed),
@@ -1068,6 +1089,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                           _ToolTabs(mode: widget.mode, tool: _tool, onTool: _setTool, onImage: _addImage),
                           // Keyed by its words: a new message eases in and taps its hand again.
                           if (hint != null) _collapse(!folded, EditorInfoBar(key: ValueKey(hint), icon: Icons.touch_app_outlined, text: hint, hint: true)),
+                          if (_signed && _tool == CanvasTool.editText) EditorInfoBar(key: const Key('signedWarning'), icon: Icons.verified_user_outlined, text: l.editSignedWarning, warning: true),
                           if (_tool == CanvasTool.whiteout)
                             EditorInfoBar(
                               icon: Icons.warning_amber_rounded,

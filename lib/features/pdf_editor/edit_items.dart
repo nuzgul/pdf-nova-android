@@ -10,11 +10,13 @@ import 'package:flutter/painting.dart' as painting show TextPainter, TextSpan, T
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:image/image.dart' as img;
 import 'package:pdfium_dart/pdfium_dart.dart' as pd;
+import 'package:pdfrx/pdfrx.dart' show PdfDocument;
 import 'package:uuid/uuid.dart';
 
 import '../../core/fonts/bundled_fonts.dart';
 import '../../core/fonts/font_library.dart';
 import '../../core/pdf/arabic_shape.dart';
+import '../../core/pdf/exact_text_edit.dart';
 import '../../core/pdf/pdf_fonts.dart';
 import '../../core/pdf/pdfium_edit.dart';
 
@@ -1069,6 +1071,20 @@ List<TextEdit> _applyExistingEdits(PdfiumPage p, List<_ObjectEdit> edits) {
 // ponytail: renders this edit alone; another pending edit overlapping the same box shows its original under it.
 Future<TextEditPreview?> renderTextEditPreview(String path, TextObjectEdit e, {String? password, double scale = 4}) async {
   if (e.ocr == null && (e.deleted || !e.changed)) return null;
+  // Round 22: a plain retype is shown as the exact engine writes it — the very bytes Save produces, drawn by PDFium.
+  if (exactCandidate(e)) {
+    final x = await exactAttempt(path, e, password: password);
+    final outcome = x.report.exact[e.id], data = x.pdf;
+    if (outcome != null && data != null) {
+      final rect = e.original.inflate(outcome.growth.abs() + 2);
+      final px = await _renderRegion(data, e.page, rect, scale);
+      if (px != null) {
+        final done = Completer<Image>();
+        decodeImageFromPixels(px.bgra, px.w, px.h, PixelFormat.bgra8888, done.complete);
+        return TextEditPreview(e.previewKey, rect, await done.future, exact: outcome);
+      }
+    }
+  }
   final fonts = await PdfFontPack.ready();
   final (latin, latinBold, arabic, _) = await _fallbackFonts();
   final o = _objectEditOf(e), from = e.original.expandToInclude(e.original.shift(e.delta));
@@ -1122,7 +1138,10 @@ Future<TextEditPreview?> renderTextEditPreview(String path, TextObjectEdit e, {S
 /// [upright]: a recognised line's words afterwards at its original place ([ScanPatch.target] / [ScanPatch.uprightTarget]),
 /// so the outline fits the new words (round 19 phone test: "Lumia 6100" kept the box of "Lumia 610").
 class TextEditPreview {
-  const TextEditPreview(this.key, this.rect, this.image, {this.letters, this.still, this.target, this.upright});
+  const TextEditPreview(this.key, this.rect, this.image, {this.letters, this.still, this.target, this.upright, this.exact});
+
+  /// Set when the image is the exact engine's result (round 22): how Save will write this edit.
+  final ExactOutcome? exact;
   final String key;
   final Rect rect;
   final Image image;
@@ -1137,7 +1156,150 @@ class TextEditPreview {
 /// [ocrLayer]: per page Edit Text read, the recognised (OCR) lines the user did not change — written as the page's
 /// invisible text layer (replacing the one it had), one object per word along its line, so the saved PDF reopens
 /// searchable and editable without OCR (round 18, owner: "the new exported PDF should immediately remain editable").
-Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? password, bool multiplyMarkers = false, bool inkAsContent = false, Map<int, List<RecognizedLine>> ocrLayer = const {}}) async {
+Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? password, bool multiplyMarkers = false, bool inkAsContent = false, Map<int, List<RecognizedLine>> ocrLayer = const {}}) async =>
+    (await applyEditsReport(path, items, password: password, multiplyMarkers: multiplyMarkers, inkAsContent: inkAsContent, ocrLayer: ocrLayer)).pdf;
+
+/// How Save wrote the existing-text edits (round 22): [exact] — by [TextObjectEdit.id], the edits the exact engine
+/// wrote into the page's own content (only the changed letters; nothing else on the page or in the file rewritten);
+/// [declined] — why a plain retype could not be written that way (the PDFium engine wrote it); [regenerated] — the
+/// pages PDFium wrote again for the other edits and for new content (its known losses on such a page: TJ kerning,
+/// clips, CMYK colours); [signed] — the source carries a digital signature, which the change invalidates.
+class EditReport {
+  const EditReport({this.exact = const {}, this.declined = const {}, this.regenerated = const {}, this.signed = false});
+  final Map<String, ExactOutcome> exact;
+  final Map<String, String> declined;
+  final Set<int> regenerated;
+  final bool signed;
+}
+
+/// Whether [e] is a plain retype of a line — the only change the exact engine writes ([exactTextEdit]): no move,
+/// deletion, style override, Fit / Wrap, recognised (OCR) line or right-to-left text.
+bool exactCandidate(TextObjectEdit e) =>
+    e.ocr == null &&
+    e.index >= 0 &&
+    e.text != null &&
+    e.text != e.originalText &&
+    e.text!.trim().isNotEmpty &&
+    !e.deleted &&
+    e.delta == Offset.zero &&
+    e.overrides.isEmpty &&
+    e.fit == TextFit.expand &&
+    !_rtlText.hasMatch(e.originalText) &&
+    !_rtlText.hasMatch(e.text!);
+
+/// The exact engine on the file at [path], in its own isolate (the file is read there: no copy crosses over).
+Future<ExactResult> _runExact(String path, List<ExactEdit> edits) => Isolate.run(() => exactTextEdit(File(path).readAsBytesSync(), edits));
+
+/// Off: every existing-text edit is written by the PDFium engine, as before round 22 (the tests measure that
+/// baseline with it).
+bool exactEditsEnabled = true;
+
+/// View rect [rect] of [page] of the PDF in [data] as PDFium draws it (null on a rotated page, as the legacy preview).
+Future<({Uint8List bgra, int w, int h})?> _renderRegion(Uint8List data, int page, Rect rect, double scale) =>
+    pdfiumRead('', data: data, (ed) => ed.withPage(page, (p) => p.rotation != 0 ? null : p.renderView(rect, scale)));
+
+String? _attemptKey;
+Future<({Uint8List? pdf, EditReport report})>? _attempt;
+
+/// The exact engine's attempt at [e] alone, for the live preview and the inspector's note: one run per state of the
+/// edit, shared by both. Whether Save will write the edit exactly is `report.exact[e.id]`.
+// ponytail: previews only for files up to 16 MB (each attempt copies the file); Save has the engine's own limit.
+Future<({Uint8List? pdf, EditReport report})> exactAttempt(String path, TextObjectEdit e, {String? password}) {
+  final key = '$path|${e.id}|${e.originalText}|${e.previewKey}';
+  if (_attemptKey == key && _attempt != null) return _attempt!;
+  _attemptKey = key;
+  return _attempt = exactEdits(path, [e], password: password, maxBytes: 16 << 20);
+}
+
+/// Forgets the last [exactAttempt] (its result holds a copy of the file): the editor calls it when it closes.
+void clearExactAttempt() => _attemptKey = _attempt = null;
+
+Future<int> _signatureCount(String path, String? password) => pdfiumRead(path, password: password, (e) => e.signatureCount);
+
+/// Whether the PDF at [path] carries a digital signature (any saved change invalidates it).
+Future<bool> pdfIsSigned(String path, {String? password}) async => await _signatureCount(path, password) > 0;
+
+Future<List<TextObj>> _readObjectsOpen(PdfDocument doc, int page) => pdfiumReadOpen(doc, (e) => e.withPage(page, pageTextObjects));
+
+String _noSpace(String s) => s.replaceAll(RegExp(r'\s+'), '');
+
+/// Round 22: writes the [edits] the exact engine can make ([exactCandidate]) into a copy of [path] — each one checked
+/// by reading the result back through PDFium (the line must read as typed). [pdf] is null when none could be written;
+/// the edits not in [EditReport.exact] are left for the PDFium engine ([EditReport.declined] says why).
+Future<({Uint8List? pdf, EditReport report})> exactEdits(String path, List<TextObjectEdit> edits, {String? password, int maxBytes = exactEditMaxBytes}) async {
+  final wanted = edits.where(exactCandidate).toList();
+  final declined = <String, String>{};
+  ({Uint8List? pdf, EditReport report}) none(String why) => (pdf: null, report: EditReport(declined: {...declined, for (final e in wanted) e.id: declined[e.id] ?? why}));
+  if (wanted.isEmpty) return none('');
+  if (!exactEditsEnabled) return none('switched off');
+  if (password != null) return none('encrypted');
+  final file = File(path);
+  if (await file.length() > maxBytes) return none('file too large');
+  final byPage = <int, List<TextObj>>{};
+  final jobs = <(TextObjectEdit, ExactEdit)>[];
+  for (final e in wanted) {
+    final objs = byPage[e.page] ??= await readTextObjects(path, e.page);
+    final at = {for (final o in objs) o.index: o};
+    final line = [at[e.index], for (final i in e.members) at[i]];
+    if (line.any((o) => o?.style.source == null)) {
+      declined[e.id] = 'text object not found';
+      continue;
+    }
+    ExactObject obj(TextObj o) => (text: o.text, x: o.style.source!.e, y: o.style.source!.f);
+    final all = [for (final o in objs) (index: o.index, text: o.text, bounds: o.viewRect)];
+    final own = {e.index, ...e.members};
+    final twins = [
+      for (final o in line)
+        for (final i in textTwinsOf((index: o!.index, text: o.text, bounds: o.viewRect), all))
+          if (!own.contains(i)) obj(at[i]!),
+    ];
+    jobs.add((e, ExactEdit(page: e.page, objects: [for (final o in line) obj(o!)], oldText: e.originalText, newText: e.text!, align: e.style.align.index, twins: twins)));
+  }
+  if (jobs.isEmpty) return none('text object not found');
+  var todo = jobs;
+  for (var pass = 0; pass < 2; pass++) {
+    final ExactResult r;
+    try {
+      r = await _runExact(path, [for (final j in todo) j.$2]);
+    } catch (e) {
+      return none('engine error'); // never the reason a Save fails: the PDFium engine takes the edits
+    }
+    for (final (i, j) in todo.indexed) {
+      if (!r.outcomes[i].ok) declined[j.$1.id] = r.outcomes[i].reason ?? 'unsupported';
+    }
+    final pdf = r.pdf;
+    if (pdf == null) return none('unsupported');
+    final written = [for (final (i, j) in todo.indexed) if (r.outcomes[i].ok) (j, r.outcomes[i])];
+    // The proof: PDFium, the reader of the page view and of every other tool, reads each line as typed.
+    final good = <((TextObjectEdit, ExactEdit), ExactOutcome)>[];
+    final doc = await PdfDocument.openData(pdf);
+    try {
+      final units = <int, List<TextUnit>>{};
+      for (final w in written) {
+        final e = w.$1.$1;
+        final us = units[e.page] ??= editableTextUnits(await _readObjectsOpen(doc, e.page));
+        us.any((u) => u.index == e.index && _noSpace(u.text) == _noSpace(e.text!)) ? good.add(w) : declined[e.id] = 'the result did not read back as typed';
+      }
+    } finally {
+      await doc.dispose();
+    }
+    if (good.length == written.length) {
+      return (pdf: pdf, report: EditReport(exact: {for (final (j, o) in good) j.$1.id: o}, declined: declined, signed: r.signed));
+    }
+    if (good.isEmpty) break;
+    todo = [for (final g in good) g.$1]; // once more with only the edits that read back right
+  }
+  return none('the result did not read back as typed');
+}
+
+Future<({Uint8List pdf, EditReport report})> applyEditsReport(String path, List<EditItem> allItems, {String? password, bool multiplyMarkers = false, bool inkAsContent = false, Map<int, List<RecognizedLine>> ocrLayer = const {}}) async {
+  // Round 22: plain retypes of existing lines are written by the exact engine first; what is left (other edits, new
+  // content) goes through PDFium on top of that result.
+  final exact = await exactEdits(path, allItems.whereType<TextObjectEdit>().toList(), password: password);
+  final done = exact.report.exact;
+  final items = [for (final i in allItems) if (!done.containsKey(i.id)) i];
+  final data = exact.pdf;
+  if (data != null && ocrLayer.isEmpty && items.every((i) => i is TextObjectEdit && !i.changed)) return (pdf: data, report: exact.report);
   // Decode images up front (off the UI isolate); PDFium work then runs synchronously.
   final images = <String, ({Uint8List bgra, int w, int h})>{};
   for (final i in items.whereType<ImageItem>()) {
@@ -1162,8 +1324,15 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
   final objectEdits = [for (final e in items.whereType<TextObjectEdit>()) _objectEditOf(e)];
   final newItems = items.where((i) => i is! TextObjectEdit).toList();
   final pages = {...newItems.map((i) => i.page), ...objectEdits.map((e) => e.page), ...ocrLayer.keys};
+  // The pages PDFium writes again: those with new content or an existing-text edit the exact engine did not take.
+  final regenerated = {
+    ...newItems.map((i) => i.page),
+    for (final o in objectEdits)
+      if (o.text != null || o.delete || o.delta != Offset.zero || !o.ov.isEmpty || o.ocr != null) o.page,
+    ...ocrLayer.keys,
+  };
 
-  return pdfiumEdit(path, password: password, (e) {
+  final pdf = await pdfiumEdit(path, password: password, data: data, (e) {
     e
       ..latinFontBytes = latin
       ..latinBoldFontBytes = latinBold
@@ -1248,6 +1417,7 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
       });
     }
   });
+  return (pdf: pdf, report: EditReport(exact: done, declined: exact.report.declined, regenerated: regenerated, signed: exact.report.signed));
 }
 
 /// Approximate advance width of [line] at [size] (preview and export use the same estimate for alignment).

@@ -17502,6 +17502,24 @@ abstract class AppLocalizations {
   /// **'Original font'**
   String get editFontOriginal;
 
+  /// No description provided for @editExactLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact edit: only the changed letters are rewritten.'**
+  String get editExactLocked;
+
+  /// No description provided for @editExactFlowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact edit: the rest of this line moves with the new width, nothing else changes.'**
+  String get editExactFlowed;
+
+  /// No description provided for @editSignedWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF is digitally signed. Saving a change invalidates the signature.'**
+  String get editSignedWarning;
+
   /// No description provided for @editFontMetric.
   ///
   /// In en, this message translates to:

@@ -9640,6 +9640,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editFontOriginal => 'Original font';
 
   @override
+  String get editExactLocked => 'Exact edit: only the changed letters are rewritten.';
+
+  @override
+  String get editExactFlowed => 'Exact edit: the rest of this line moves with the new width, nothing else changes.';
+
+  @override
+  String get editSignedWarning => 'This PDF is digitally signed. Saving a change invalidates the signature.';
+
+  @override
   String editFontMetric(String family) {
     return 'Metric-compatible: $family';
   }

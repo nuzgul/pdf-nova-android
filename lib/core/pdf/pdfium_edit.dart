@@ -24,14 +24,15 @@ export '../fonts/font_resolver.dart' show standardFontFor;
 /// from any other isolate can hit those callbacks and abort the process. [edits] must therefore be a
 /// sendable closure that only captures plain data (strings, numbers, typed data, simple objects).
 /// [fonts]: bundled faces for re-setting existing text in a matching font (default: [PdfFontPack.ready], the shared pack).
-Future<Uint8List> pdfiumEdit(String path, void Function(PdfiumEditor e) edits, {String? password, bool removeSecurity = false, PdfFontPack? fonts}) async =>
-    (await pdfiumEditResult(path, edits, password: password, removeSecurity: removeSecurity, fonts: fonts)).pdf;
+/// [data]: the file's bytes to work on in place of [path] (round 22: the exact engine's output, never written to disk).
+Future<Uint8List> pdfiumEdit(String path, void Function(PdfiumEditor e) edits, {String? password, bool removeSecurity = false, PdfFontPack? fonts, Uint8List? data}) async =>
+    (await pdfiumEditResult(path, edits, password: password, removeSecurity: removeSecurity, fonts: fonts, data: data)).pdf;
 
 /// [pdfiumEdit] that also hands back what [edits] returns (sendable data only: the worker runs on another isolate,
 /// so nothing it captures is updated here), e.g. the [TextEdit] outcomes of [PdfiumPage.editText].
-Future<({Uint8List pdf, T result})> pdfiumEditResult<T>(String path, T Function(PdfiumEditor e) edits, {String? password, bool removeSecurity = false, PdfFontPack? fonts}) async {
+Future<({Uint8List pdf, T result})> pdfiumEditResult<T>(String path, T Function(PdfiumEditor e) edits, {String? password, bool removeSecurity = false, PdfFontPack? fonts, Uint8List? data}) async {
   fonts ??= await PdfFontPack.ready();
-  final doc = await openForProcessing(path, password: password);
+  final doc = data == null ? await openForProcessing(path, password: password) : await PdfDocument.openData(data);
   try {
     final handle = await doc.useNativeDocumentHandle((h) => h);
     final result = await PdfrxEntryFunctions.instance.compute(_runOnWorker<T>, (handle: handle, module: Pdfrx.pdfiumModulePath, edits: edits, fonts: fonts));
@@ -43,8 +44,8 @@ Future<({Uint8List pdf, T result})> pdfiumEditResult<T>(String path, T Function(
 }
 
 /// Read-only PDFium access on the worker (e.g. list existing text objects). [read] must return sendable data.
-Future<T> pdfiumRead<T>(String path, T Function(PdfiumEditor e) read, {String? password, PdfFontPack? fonts}) async {
-  final doc = await openForProcessing(path, password: password);
+Future<T> pdfiumRead<T>(String path, T Function(PdfiumEditor e) read, {String? password, PdfFontPack? fonts, Uint8List? data}) async {
+  final doc = data == null ? await openForProcessing(path, password: password) : await PdfDocument.openData(data);
   try {
     return await pdfiumReadOpen(doc, read, fonts: fonts);
   } finally {
@@ -3233,6 +3234,9 @@ class PdfiumEditor {
   }
 
   int get pageCount => _lib.FPDF_GetPageCount(doc);
+
+  /// Digital signatures in the document (round 22: any saved change invalidates them; the editor says so).
+  int get signatureCount => _lib.FPDF_GetSignatureCount(doc);
 
   pd.FPDF_WIDESTRING _wide(String s) {
     final units = s.codeUnits;

@@ -103,11 +103,12 @@ void main() {
     expect((swatch.decoration! as BoxDecoration).color, const Color(0xFFF44336));
     expect(find.byKey(const Key('fitChoice')), findsNothing, reason: 'nothing typed yet');
 
-    // A longer replacement: the note says the original font is kept, and Expand (exact size) is preselected.
+    // A longer replacement: the note says the edit is exact (round 22: only this line's letters are rewritten, in its
+    // own font), and Expand (exact size) is preselected.
     await t.enterText(find.byType(TextField), 'Invoices');
     await t.pump(const Duration(milliseconds: 300)); // debounce
     await waitFor(t, () => find.byKey(const Key('fontNote')).evaluate().isNotEmpty);
-    expect(find.text('Original font'), findsOneWidget);
+    expect(find.text('Exact edit: the rest of this line moves with the new width, nothing else changes.'), findsOneWidget);
     expect(find.byKey(const Key('fitChoice')), findsOneWidget);
     final seg = t.widget<SegmentedButton<TextFit>>(find.byKey(const Key('fitChoice')));
     expect(seg.selected, {TextFit.expand}, reason: 'exact size by default (owner, round 11)');
@@ -303,8 +304,9 @@ void main() {
         File(out).deleteSync();
       }
     }))!;
-    expect(after.where((o) => o.text.trim() == 'Due in sixty days'), hasLength(1));
-    expect(after.where((o) => const {'Due', 'in', 'thirty', 'days'}.contains(o.text.trim())), isEmpty, reason: 'every old word removed');
+    // Round 22: the word is changed in the line's own word-by-word objects; the editor reads it as one line again.
+    expect(editableTextUnits(after).where((u) => u.text.trim() == 'Due in sixty days'), hasLength(1));
+    expect(after.where((o) => o.text.trim() == 'thirty'), isEmpty, reason: 'the old word removed');
     await settle(t);
   });
 

@@ -1,0 +1,5 @@
+{
+  "editExactLocked": "Modification exacte : seules les lettres modifiées sont réécrites.",
+  "editExactFlowed": "Modification exacte : le reste de la ligne suit la nouvelle largeur, rien d'autre ne change.",
+  "editSignedWarning": "Ce PDF est signé numériquement. Enregistrer une modification invalide la signature."
+}
