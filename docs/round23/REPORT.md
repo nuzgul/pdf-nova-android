@@ -8,7 +8,7 @@ Phone: Redmi Note 13 (`9dabaeae`, HyperOS / Android 15, 6 GB), portrait, profile
 
 | Target / metric | Before | After | Target | Met? |
 |---|---|---|---|---|
-| Cold start, median of 10 (`am start -W`, release QA APK) | 899 ms (814–1,017) | **800 / 762 ms** (two sessions; 748–1,004) | < 700 ms | **no** — see §5 |
+| Cold start, median of 10 (`am start -W`, release QA APK) | 899 ms (814–1,017) | **800 / 762 / 940 ms** (three sessions; see §4) | < 700 ms | **no** — see §5 |
 | Dropped frames scrolling 500 pages (115 flings to the end) | 133 / 174 / 182 / 184 of ~5,000 | **30 / 54 / 80** of ~5,300 | 0 | **no** (−70 %) |
 | … build time p90 | 8.3–8.4 ms | 6.1–6.9 ms | | |
 | … raster time p90 | 9.1–9.9 ms | 6.2–6.8 ms | | |
@@ -71,11 +71,12 @@ or memory blow-up (> 300 MB), and the input file byte-for-byte unchanged.
 - **Gate result 2026-11-18 (host, `RUNS=3`): PASS** — analyze clean; full suite 3 runs in a row, each 1,406 passed /
   66 skipped (known quality goals) / **0 failed** (13–14 min each); fuzz corpus 4 / 4. (The first `RUNS=3` attempt had
   one load flake in run 2, fixed as above; that is why it was run again.)
-- **Gate with `DEVICE=9dabaeae` (phone part): FAIL as expected** — APK 89 MB (budget 95: pass), cold start median
-  762 ms (budget 700: fail); the phone-budget step could not install the profile test app: switching from the release
-  key to the debug key makes `flutter drive` reinstall, and HyperOS ignored the automatic taps on that fresh install
-  (an update is confirmed fine). Its numbers are the ones in §1 (`after_full`: 54 dropped frames, peak PSS > 250 MB →
-  it would fail on both). On HyperOS run the phone part with someone at the phone, or tick "remember my choice" once.
+- **Gate with `DEVICE=9dabaeae` (phone part): runs end to end and FAILS, as it must while the targets are unmet** —
+  APK 89 MB (budget 95: pass); cold start median 940 ms (budget 700: fail; this late session the phone had run
+  tests for ~10 h and the app had just been reinstalled: first launches 1.1–1.8 s); phone budgets: fail (that run also
+  scrolled slower than every earlier one: 315 pages in 160 flings, 121 dropped frames — a hot phone; the comparable
+  numbers are §1's). Two gate bugs found and fixed on the way: the suite's `RUNS` was read by the cold-start script
+  (0 launches), and plain `flutter drive` could not confirm HyperOS's install dialog (now `tool/perf/drive.sh`).
 - `tool/release_gate.sh`: analyze, full suite × RUNS (0 failures), fuzz corpus; with `DEVICE=<serial>` also a release
   APK (size budget), cold start (budget 700 ms) and the phone budgets (0 dropped frames, peak PSS < 250 MB) — it fails
   today on those three budgets, by design, until they are met. Helpers: `tool/perf/install_apk.sh` (HyperOS install

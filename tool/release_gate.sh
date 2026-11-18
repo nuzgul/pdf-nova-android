@@ -52,8 +52,10 @@ if [ -n "${DEVICE:-}" ]; then
     fail "release QA build (see $LOG/build.log)"
   fi
   step "5/5 phone budgets: 500-page scroll (0 dropped frames), 150-page open / save / OCR, peak memory"
-  if flutter drive --profile --flavor qa -d "$DEVICE" --driver=test_driver/integration_test.dart --target=integration_test/baseline_test.dart \
-      --dart-define-from-file=config/firebase_qa.json --dart-define=PDFNOVA_BUDGETS=true >"$LOG/device.log" 2>&1 && grep -q "All tests passed" "$LOG/device.log"; then
+  # drive.sh confirms HyperOS's install dialog while it has focus (as tool/perf/install_apk.sh does). After a signing-key
+  # switch (the release APK above) the first install is a fresh one, whose dialog sometimes ignores automatic taps.
+  if tool/perf/drive.sh "$DEVICE" "$LOG/device.log" integration_test/baseline_test.dart --dart-define=PDFNOVA_BUDGETS=true \
+      && grep -q "All tests passed" "$LOG/device.log"; then
     grep "BASELINE" "$LOG/device.log" | sed 's/.*BASELINE/BASELINE/' | cut -c1-220
   else
     grep "BASELINE\|Expected\|Actual\|Which\|reason" "$LOG/device.log" | cut -c1-220
