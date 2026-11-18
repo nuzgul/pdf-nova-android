@@ -14,8 +14,8 @@ gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/his
 counts, 35 % pull resistance (cloud browser), 350 ms ease-out card expands, floating capsule dock with one sliding
 indicator, Home search bar morphing into the search field. Reduced motion honoured. Tests: analyze clean;
 `test/widget/premium_motion_test.dart` 8/8; widget suite 484 / 33 skipped / 3 load flakes (pass alone). QA APK
-`dist/PDF-NOVA-1.0.0-qa-arm64-premium-motion.apk` (worktree). Device check on the Redmi BLOCKED: HyperOS refuses USB installs without an owner tap (steps in the report).
-**On "proceed":** owner installs the APK on the Redmi (tap "Installer"), next session captures before/after evidence into `docs/premium_ui/`; owner reviews → "merge" → merge to master + push.
+`dist/PDF-NOVA-1.0.0-qa-arm64-premium-motion.apk` (worktree). Emulator before/after check done (dock, search, press, drag lift, success mark: PASS; evidence `docs/premium_ui/evidence/`); real-phone timing check pending (Redmi busy with round 23).
+**On "proceed":** when the Redmi is free, install `dist/PDF-NOVA-1.0.0-qa-arm64-premium-motion.apk` and run the real-speed / 5x checks listed in the report; owner reviews → "merge" → merge to master + push.
 
 **1.0.0 (14) UPLOADED 2026-11-13 (owner: "go ahead / do whatever u recommand"): internal + alpha (closed) = versionCode 14** (alpha in
 Google review; production empty). Contents vs 13: round 22 exact text edits in Edit Text (entry below), Google Drive

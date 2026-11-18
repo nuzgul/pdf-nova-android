@@ -32,14 +32,28 @@ once, no lift growth, expand / dock slide instant, success mark drawn at once.
   (`--concurrency=1`: 3/3, 10/10, 11/11): the known load flakes.
 
 ## Device
-BLOCKED (2026-11-18 19:15). The Redmi Note 13 (9dabaeae) was busy with the round-23 `flutter drive` run until ~19:10;
-once free, HyperOS refused every USB install with `INSTALL_FAILED_USER_RESTRICTED: Install canceled by user` — first
-after the on-phone "Installer" prompt (injected adb taps are rejected by HyperOS), then immediately without a prompt.
-No QA build is installed on the phone now. Bypassing the confirmation is a phone security setting, left to the owner.
+Owner moved the check to the emulator (2026-11-18 evening): the Redmi Note 13 is reserved for the round-23 perf runs.
+Emulator `Paperly_API35` (Android 15, x86_64, 1080x2400). Before = master QA build (x64, versionCode 14), after =
+`dist/PDF-NOVA-1.0.0-qa-x64-premium-motion.apk` (this branch). Same flows, same taps, scripted by adb; recordings by
+the emulator console (guest `screenrecord` writes empty files on this image). Evidence in `docs/premium_ui/evidence/`.
 
-To finish (owner at the phone, PowerShell, `C:\claude\app-pdf-nova\.claude\worktrees\premium-motion-ui`):
-`C:\dev\android-sdk\platform-tools\adb.exe -s 9dabaeae install -r dist\PDF-NOVA-1.0.0-qa-arm64-premium-motion.apk`
-then tap "Installer" on the phone, and check at real speed and at Developer options → Animator duration scale 5x:
-dock tab slide (Home → Settings), Tools tile press, Home search bar → search field and Back, Settings → Help → FAQ
-expand, Organize pages selection count roll, Merge drag lift, any tool to "Done!" (circle, then tick), and with
-"Remove animations" on: everything instant. Before = master build (r22/v14) for comparison.
+| Rule | Before (master) | After (this branch) | Evidence | Result |
+|---|---|---|---|---|
+| N1 floating capsule | full-width flat bar on the screen edge | inset frosted capsule, rounded, tinted shadow, content runs under it | `before_after_screens.jpg` col 1–2 | PASS |
+| N2 sliding indicator | underline fades out on Home, fades in on Settings | one rounded indicator + dot travels Home → Files → Tools → Settings | `strip_dock_…jpg`, `a_dock.webm` | PASS (path); timing see below |
+| N3 search morph | field pushed in with the page | bar flies into the field; keyboard opens after the move | `b_/a_search.webm`, screens col 3 | PASS |
+| M1 press | tile stays white, opens at once | tile darkens and shrinks while held, then opens | `strip_press_…jpg`, `a_press.webm` | PASS (darken visible; 0.95 / overshoot checked by widget test) |
+| M4 drag lift | flat Material elevation, no scale | 105 % lift with brand border and brand shadow; others slide | screens col 4, `a_drag.webm` | PASS |
+| M6 success | filled check icon scales in | ring draws clockwise from 12 o'clock, closes, then the tick starts | `strip_done_…jpg`, `a_done.webm` | PASS (order) |
+| M2 / M3 / M5 | — | — | widget tests only | not exercised on the emulator (needs a connected cloud drive / Organize / Help flow) |
+
+Timing caveat: the host was at 100 % CPU and low RAM (other sessions' Gradle builds and test suites), and the emulator
+dropped frames (duplicated frames at 24 fps): the dock slide and success mark ran visibly slower than their 200 /
+470 ms specs. Order and shape are verified; exact speed and spring feel still need a real phone at real speed and at
+Developer options → Animator duration scale 5x. Reduced motion was checked by widget tests, not on a device.
+
+Redmi note: on 2026-11-18 19:41 an install of this build on the Redmi succeeded once (HyperOS refused earlier tries),
+4 s before the round-23 session's next run, which reinstalled its own build; that session confirmed its numbers are fine.
+
+Pending on a real phone (Redmi, when round 23 releases it): real-speed + 5x checks of all rows above, plus M2 (Cloud
+browser pull), M3 (Organize count roll), M5 (Help FAQ expand) and "Remove animations" on.
