@@ -37,8 +37,8 @@ once free, HyperOS refused every USB install with `INSTALL_FAILED_USER_RESTRICTE
 after the on-phone "Installer" prompt (injected adb taps are rejected by HyperOS), then immediately without a prompt.
 No QA build is installed on the phone now. Bypassing the confirmation is a phone security setting, left to the owner.
 
-To finish (owner at the phone, PowerShell, `C:\claudepp-pdf-nova\.claude\worktrees\premium-motion-ui`):
-`C:\devndroid-sdk\platform-toolsdb.exe -s 9dabaeae install -r dist\PDF-NOVA-1.0.0-qa-arm64-premium-motion.apk`
+To finish (owner at the phone, PowerShell, `C:\claude\app-pdf-nova\.claude\worktrees\premium-motion-ui`):
+`C:\dev\android-sdk\platform-tools\adb.exe -s 9dabaeae install -r dist\PDF-NOVA-1.0.0-qa-arm64-premium-motion.apk`
 then tap "Installer" on the phone, and check at real speed and at Developer options → Animator duration scale 5x:
 dock tab slide (Home → Settings), Tools tile press, Home search bar → search field and Back, Settings → Help → FAQ
 expand, Organize pages selection count roll, Merge drag lift, any tool to "Done!" (circle, then tick), and with
