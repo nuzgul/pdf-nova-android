@@ -5,6 +5,7 @@ export 'clamped_description.dart';
 export 'decor.dart';
 export 'feedback.dart';
 export 'fit_text.dart';
+export 'rolling_number.dart';
 export 'surfaces.dart';
 export 'stitch_ui.dart';
 export 'tool_ui.dart';

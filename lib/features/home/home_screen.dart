@@ -50,7 +50,7 @@ class HomeScreen extends ConsumerWidget {
                 sliver: SliverList.list(
                   children: [
                     // The top bar already says "PDF NOVA": Home opens straight on search and the quick actions.
-                    PdfNovaSearchField(hint: l.homeSearchHint, readOnly: true, onTap: () => context.push('/search')),
+                    PdfNovaSearchHero(child: PdfNovaSearchField(hint: l.homeSearchHint, readOnly: true, onTap: () => context.push('/search'))),
                     const SizedBox(height: PSpace.lg),
                     PdfNovaSectionHeader(title: l.homeQuickActions, caps: true, trailingText: l.homeOnDevice.toUpperCase()),
                     _QuickActions(

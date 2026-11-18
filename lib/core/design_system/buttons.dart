@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 
 import 'fit_text.dart';
 import 'tokens.dart';
 
-/// Scales to 0.98 while pressed (spec: "Under active press, scales down to 0.98").
+/// Premium press (M1): sinks to 95 % and darkens slightly while the finger is down, then springs back past 100 % once
+/// on release. With reduced motion only the darkening stays.
 class Pressable extends StatefulWidget {
   const Pressable({super.key, required this.child, this.onTap, this.onLongPress, this.borderRadius, this.semanticLabel});
   final Widget child;
@@ -17,8 +19,27 @@ class Pressable extends StatefulWidget {
   State<Pressable> createState() => _PressableState();
 }
 
-class _PressableState extends State<Pressable> {
+class _PressableState extends State<Pressable> with SingleTickerProviderStateMixin {
+  late final _scale = AnimationController.unbounded(vsync: this, value: 1);
   bool _down = false;
+
+  void _press(bool down) {
+    if (down == _down) return;
+    setState(() => _down = down);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _scale.value = 1;
+    } else if (down) {
+      _scale.animateTo(PMotion.pressScale, duration: PMotion.pressIn, curve: Curves.easeOut);
+    } else {
+      _scale.animateWith(SpringSimulation(PMotion.pressSpring, _scale.value, 1, 0));
+    }
+  }
+
+  @override
+  void dispose() {
+    _scale.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,9 +47,8 @@ class _PressableState extends State<Pressable> {
     return Semantics(
       button: enabled,
       label: widget.semanticLabel,
-      child: AnimatedScale(
-        scale: _down ? PMotion.pressScale : 1,
-        duration: PMotion.fast,
+      child: ScaleTransition(
+        scale: _scale,
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
@@ -40,8 +60,13 @@ class _PressableState extends State<Pressable> {
                     widget.onTap!();
                   },
             onLongPress: widget.onLongPress,
-            onHighlightChanged: (v) => setState(() => _down = v),
-            child: widget.child,
+            onHighlightChanged: _press,
+            // The fill darkens ~8 % while pressed (an opaque child hides the InkWell's own highlight).
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(color: _down ? const Color(0x14000000) : null, borderRadius: widget.borderRadius),
+              child: widget.child,
+            ),
           ),
         ),
       ),
@@ -245,6 +270,24 @@ class _SearchGlyphPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SearchGlyphPainter old) => old.color != color;
+}
+
+/// N3: Home's search bar morphs into the search screen's field (one shared element that moves and resizes to the top)
+/// instead of a plain page push, and back on return. The flight draws Home's read-only bar, so nothing types mid-air.
+class PdfNovaSearchHero extends StatelessWidget {
+  const PdfNovaSearchHero({super.key, required this.child});
+  final Widget child;
+  static const tag = 'pdfnova-search-field';
+
+  @override
+  Widget build(BuildContext context) => Hero(
+    tag: tag,
+    flightShuttleBuilder: (_, _, direction, from, to) => Material(
+      type: MaterialType.transparency,
+      child: IgnorePointer(child: ((direction == HeroFlightDirection.push ? from : to).widget as Hero).child),
+    ),
+    child: child,
+  );
 }
 
 class PdfNovaSearchField extends StatelessWidget {

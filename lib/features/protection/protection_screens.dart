@@ -806,7 +806,7 @@ class _MetadataScreenState extends ConsumerState<MetadataScreen> {
                             Expanded(
                               child: Text(l.metaFieldControls, style: PType.titleSm.copyWith(color: c.textPrimary)),
                             ),
-                            Text(l.metaSelectedOf(selected, found), style: PType.labelSm.copyWith(color: c.textSecondary)),
+                            PdfNovaRollingText(l.metaSelectedOf(selected, found), value: selected, style: PType.labelSm.copyWith(color: c.textSecondary)),
                           ],
                         ),
                         const SizedBox(height: 8),

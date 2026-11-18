@@ -406,7 +406,7 @@ class _InsertPagesScreenState extends ConsumerState<InsertPagesScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(l.insertSelectedOf(inserted, o.pageCount ?? inserted), style: PType.labelSm.copyWith(color: c.textSecondary)),
+                      child: PdfNovaRollingText(l.insertSelectedOf(inserted, o.pageCount ?? inserted), value: inserted, style: PType.labelSm.copyWith(color: c.textSecondary)),
                     ),
                     TextButton(onPressed: () => setState(_range.clear), child: Text(l.selectAll)),
                   ],
@@ -2940,7 +2940,7 @@ class _ExtractImagesScreenState extends ConsumerState<ExtractImagesScreen> {
                       ),
                       const SizedBox(width: 6),
                       Expanded(
-                        child: Text(l.extractImagesSelected(chosen.length, formatBytes(total)), style: PType.labelMd.copyWith(color: c.textPrimary)),
+                        child: PdfNovaRollingText(l.extractImagesSelected(chosen.length, formatBytes(total)), value: chosen.length, style: PType.labelMd.copyWith(color: c.textPrimary)),
                       ),
                       TextButton(onPressed: () => _zoom([for (final i in chosen) assets![i]], 0), child: Text(l.extractImagesPreviewAll)),
                     ],
@@ -3426,6 +3426,7 @@ class _TocScreenState extends ConsumerState<TocScreen> {
         ),
         if (rows.isEmpty) ToolInfoCard(Icons.toc_rounded, l.tocEmpty) else if (visible.isEmpty) Text(l.tocNoMatch, style: PType.bodyMd.copyWith(color: c.textSecondary)),
         ReorderableListView.builder(
+          proxyDecorator: pdfNovaLift(inset: const EdgeInsets.only(bottom: 8)),
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           buildDefaultDragHandles: false,

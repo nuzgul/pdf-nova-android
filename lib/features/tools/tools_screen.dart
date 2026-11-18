@@ -458,10 +458,8 @@ class _ToolTile extends ConsumerWidget {
         label: showPro ? '$title, PRO' : title,
         excludeSemantics: true,
         onTap: ready ? () => launchTool(context, ref, t) : null,
-        child: Material(
-          color: c.card,
-          borderRadius: BorderRadius.circular(PRadius.card),
-          child: InkWell(
+        // M1: the tile sinks and springs back like every PDF NOVA button.
+        child: Pressable(
             borderRadius: BorderRadius.circular(PRadius.card),
             onTap: ready ? () => launchTool(context, ref, t) : null,
             onLongPress: () => showToolInfo(context, ref, t),
@@ -509,7 +507,6 @@ class _ToolTile extends ConsumerWidget {
                 ],
               ),
             ),
-          ),
         ),
       ),
     );

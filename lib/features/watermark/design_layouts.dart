@@ -240,8 +240,9 @@ extension _DesignLayouts on _DesignScreenState {
       _card([
         _cardHead(
           l.designApplicationScope,
-          trailing: Text(
+          trailing: PdfNovaRollingText(
             l.translatePagesSelected(selected),
+            value: selected,
             style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
           ),
         ),

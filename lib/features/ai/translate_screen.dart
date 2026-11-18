@@ -788,8 +788,9 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
                   Icons.tune_rounded,
                   l.translateScope,
                   trailing: count > 0
-                      ? Text(
+                      ? PdfNovaRollingText(
                           l.translatePagesSelected(count),
+                          value: count,
                           style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
                         )
                       : null,

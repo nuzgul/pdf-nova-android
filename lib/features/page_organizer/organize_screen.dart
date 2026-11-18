@@ -366,8 +366,9 @@ class _OrganizeScreenState extends ConsumerState<OrganizeScreen> {
                         child: Text(l.organizeHint, style: PType.labelSm.copyWith(color: c.textSecondary)),
                       ),
                       const SizedBox(width: 8),
-                      Text(
+                      PdfNovaRollingText(
                         l.organizeSelectedOf(_selected.length, items.length),
+                        value: _selected.length,
                         style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
                       ),
                     ],

@@ -23,6 +23,7 @@ class HelpScreen extends StatelessWidget {
               child: PdfNovaCard(
                 padding: EdgeInsets.zero,
                 child: ExpansionTile(
+                  expansionAnimationStyle: AnimationStyle(duration: PMotion.of(context, PMotion.expand), curve: PMotion.expandCurve),
                   shape: const Border(),
                   collapsedShape: const Border(),
                   title: Text(q, style: PType.titleMd.copyWith(color: c.textPrimary)),

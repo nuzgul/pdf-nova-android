@@ -107,6 +107,7 @@ class _MergeScreenState extends ConsumerState<MergeScreen> {
             )
           else
             ReorderableListView.builder(
+              proxyDecorator: pdfNovaLift(inset: const EdgeInsets.only(bottom: PSpace.gutterSm)),
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               buildDefaultDragHandles: false,

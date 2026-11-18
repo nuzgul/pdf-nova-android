@@ -399,7 +399,27 @@ abstract final class PMotion {
   static const slow = Duration(milliseconds: 360);
   static const curve = Curves.easeOutCubic;
   static const spring = Curves.easeOutBack;
-  static const pressScale = 0.98;
+
+  // Premium motion standards (~/.claude/CLAUDE.md "Premium mobile UI standards", M1–M6 / N2).
+  /// M1: a pressed control sinks to 95 % in 100 ms, then springs back past 100 % once on release.
+  static const pressScale = 0.95;
+  static const pressIn = Duration(milliseconds: 100);
+  static const pressSpring = SpringDescription(mass: 1, stiffness: 400, damping: 16); // ratio 0.4: one ~1.3 % overshoot, rests in ~0.5 s
+  /// M3: the digits of a changing number start 100 ms apart; each rolls in 350 ms.
+  static const digitStagger = Duration(milliseconds: 100);
+  static const digitRoll = Duration(milliseconds: 350);
+  /// M4: a lifted row grows to 105 % (the others slide out of its way: Flutter's reorderable list).
+  static const liftScale = 1.05;
+  /// M5: a card that expands in place grows fast, then slows: ease-out in 350 ms.
+  static const expand = Duration(milliseconds: 350);
+  static const expandCurve = Curves.easeOutCubic;
+  /// M6: the success mark draws its circle, then its tick: 470 ms in all.
+  static const successDraw = Duration(milliseconds: 470);
+  /// N2: the active-tab indicator slides to the new tab.
+  static const tabSlide = Duration(milliseconds: 200);
+
+  /// Reduced motion (Android "Remove animations"): the animation becomes instant.
+  static Duration of(BuildContext context, Duration d) => MediaQuery.disableAnimationsOf(context) ? Duration.zero : d;
 }
 
 /// Type scale (Inter). Negative tracking ≥16px, positive on micro labels, per spec.

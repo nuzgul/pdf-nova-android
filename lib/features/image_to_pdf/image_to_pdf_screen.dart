@@ -130,6 +130,7 @@ class _ImageToPdfScreenState extends ConsumerState<ImageToPdfScreen> {
               height: 176,
               child: PdfNovaScrollCue(
                 child: ReorderableListView.builder(
+                  proxyDecorator: pdfNovaLift(inset: const EdgeInsetsDirectional.only(end: 10), radius: PRadius.sm),
                   scrollDirection: Axis.horizontal,
                   buildDefaultDragHandles: false,
                   itemCount: _images.length,

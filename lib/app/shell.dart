@@ -83,61 +83,98 @@ class _GlassDock extends StatelessWidget {
   final ValueChanged<int> onTap;
   final List<(IconData, IconData, String)> items;
 
+  /// Height of the floating capsule (N1); the dock adds [_margin] around it.
+  static const height = 70.0;
+  static const _margin = EdgeInsets.fromLTRB(12, 4, 12, 6);
+
   @override
   Widget build(BuildContext context) {
     final c = context.pc;
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
+    const shape = BorderRadius.all(Radius.circular(PRadius.pill));
+    // N1: a frosted capsule floating above the phone's own navigation area, inset from the edges, with a shadow tinted
+    // by the brand colour. N2: one translucent rounded square (with a dot under the label) slides to the active tab.
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: _margin,
+        child: DecoratedBox(
           decoration: BoxDecoration(
-            color: c.glass,
-            border: Border(top: BorderSide(color: c.border)),
+            borderRadius: shape,
+            boxShadow: [
+              BoxShadow(color: c.brand.withValues(alpha: .18), blurRadius: 24, offset: const Offset(0, 8), spreadRadius: -4),
+              BoxShadow(color: c.shadow.withValues(alpha: .08), blurRadius: 6, offset: const Offset(0, 2)),
+            ],
           ),
-          child: SafeArea(
-            top: false,
-            child: SizedBox(
-              height: 68,
-              child: Row(
-                children: [
-                  for (var i = 0; i < items.length; i++)
-                    Expanded(
-                      child: Semantics(
-                        selected: i == index,
-                        button: true,
-                        label: items[i].$3,
-                        excludeSemantics: true,
-                        onTap: () => onTap(i),
-                        child: InkResponse(
-                          onTap: () => onTap(i),
-                          radius: 40,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              AnimatedSwitcher(
-                                duration: PMotion.fast,
-                                child: Icon(i == index ? items[i].$2 : items[i].$1, key: ValueKey(i == index), color: i == index ? c.brand : c.textSecondary, size: 26),
+          child: ClipRRect(
+            borderRadius: shape,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+              child: Container(
+                height: height,
+                decoration: BoxDecoration(color: c.glass, borderRadius: shape, border: Border.all(color: c.border)),
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final slot = box.maxWidth / items.length;
+                    return Stack(
+                      children: [
+                        AnimatedPositionedDirectional(
+                          key: const Key('dockIndicator'),
+                          duration: PMotion.of(context, PMotion.tabSlide),
+                          curve: Curves.easeOutCubic,
+                          start: slot * index + 5,
+                          width: slot - 10,
+                          top: 5,
+                          bottom: 5,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(color: c.brand.withValues(alpha: .12), borderRadius: BorderRadius.circular(22)),
+                            child: Align(
+                              alignment: const Alignment(0, 1),
+                              child: Padding(
+                                padding: const EdgeInsets.only(bottom: 3),
+                                child: Container(width: 4, height: 4, decoration: BoxDecoration(color: c.brand, shape: BoxShape.circle)),
                               ),
-                              const SizedBox(height: 4),
-                              Text(
-                                items[i].$3,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: PType.labelMd.copyWith(fontSize: 13, color: i == index ? c.brand : c.textSecondary, fontWeight: i == index ? FontWeight.w600 : FontWeight.w500),
-                              ),
-                              const SizedBox(height: 3),
-                              AnimatedContainer(
-                                duration: PMotion.base,
-                                width: i == index ? 16 : 0,
-                                height: 3,
-                                decoration: BoxDecoration(color: c.brand, borderRadius: BorderRadius.circular(PRadius.pill)),
-                              ),
-                            ],
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                ],
+                        Row(
+                          children: [
+                            for (var i = 0; i < items.length; i++)
+                              Expanded(
+                                child: Semantics(
+                                  selected: i == index,
+                                  button: true,
+                                  label: items[i].$3,
+                                  excludeSemantics: true,
+                                  onTap: () => onTap(i),
+                                  child: InkResponse(
+                                    onTap: () => onTap(i),
+                                    radius: 40,
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        AnimatedSwitcher(
+                                          duration: PMotion.fast,
+                                          child: Icon(i == index ? items[i].$2 : items[i].$1, key: ValueKey(i == index), color: i == index ? c.brand : c.textSecondary, size: 26),
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          items[i].$3,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: PType.labelMd.copyWith(fontSize: 13, color: i == index ? c.brand : c.textSecondary, fontWeight: i == index ? FontWeight.w600 : FontWeight.w500),
+                                        ),
+                                        const SizedBox(height: 7),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),
