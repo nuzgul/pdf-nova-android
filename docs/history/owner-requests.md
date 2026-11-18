@@ -14596,3 +14596,7 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   the Redmi Note 13 (PASS), release QA APK installed there. "why nothing merged? and proceed with anything left to do" → hands-on
   pass on the Redmi through the app's screens; "Merge and push" → round 22 merged to master + pushed. "GitHub is connected on chrome and go ahead do whatever u
   recommand" (twice) → CI read (green), full suite, 1.0.0 (14) built and uploaded to internal + alpha.
+- 2026-11-18: "git clone https://github.com/robonuggets/be-ambitious .claude/skills/be-ambitious" / "add it" (vendored, committed).
+  "/be-ambitious review the app code and analyse its funcions and tell me what should be fix and optimise , plus i want this
+  app bug free" -> 4 parallel read-only audits, 9 confirmed bugs fixed with tests, backlog in `docs/audit_2026-11-18/REPORT.md`
+  (branch `claude/be-ambitious-repo-setup-a26ebf`).

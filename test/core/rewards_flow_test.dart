@@ -182,6 +182,16 @@ void main() {
       expect(f.aiStep, 0);
       expect(ads.lastKind, RewardKind.ai);
       expect((await credits.read()).credits, 0, reason: 'AI ads never touch document credits');
+      // The unlock is taken once; a failed AI call gives it back (the server refunds its own too), once.
+      expect(f.takeAiUnlock(), isTrue);
+      expect(f.takeAiUnlock(), isFalse);
+      f.returnAiUnlock();
+      expect(f.takeAiUnlock(), isTrue, reason: 'two watched ads are not lost to a network error');
+      f
+        ..returnAiUnlock()
+        ..returnAiUnlock();
+      expect(f.takeAiUnlock(), isTrue);
+      expect(f.takeAiUnlock(), isFalse, reason: 'returning twice never makes two unlocks');
     });
 
     test('offline / server unreachable: nothing granted, no ad shown, credits kept', () async {

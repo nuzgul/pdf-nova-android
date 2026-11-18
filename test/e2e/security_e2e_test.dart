@@ -125,6 +125,18 @@ void main() {
     expect(await inkShare(white, boxes[1]!.first.deflate(1), page: 1, color: 0xFFFFFF, tol: 30), greaterThan(.9));
   });
 
+  test('redact: a page rendered above the 8000 px cap keeps its boxes on the text (no squashed rendering)', () async {
+    final d = await PdfDocument.openFile(report);
+    final boxes = await findTermRects(d, 'MARKER2');
+    await d.dispose();
+    // A4 at 720 dpi is 5950 x 8420 px: only the height is over the cap. Clamping each side on its own squashed the
+    // page vertically while the boxes kept the full scale, so they landed below the text.
+    final out = await redactPdf(report, {1: boxes[1]!}, mustNotContain: const ['MARKER2'], dpi: 720);
+    expect(await inkShare(out, boxes[1]!.first.deflate(1), page: 1, color: 0x000000, tol: 30), greaterThan(.9));
+    final r = await pdfiumRead(save('redacted_big.pdf', out), (e) => e.withPage(1, (p) => (p.width, p.height)));
+    expect((r.$1 - 595.3).abs() < 1 && (r.$2 - 841.9).abs() < 1, isTrue, reason: 'the page keeps its A4 size: $r');
+  });
+
   test('redact: a searched term left on a page without boxes fails verification and nothing is returned', () async {
     await expectLater(
       redactPdf(

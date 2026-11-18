@@ -82,11 +82,24 @@ class DocumentRepository {
     final ext = p.extension(fileName).isEmpty ? '.pdf' : p.extension(fileName);
     var candidate = p.join(dir.path, '$base$ext');
     var i = 2;
-    while (await File(candidate).exists()) {
-      candidate = p.join(dir.path, '$base ($i)$ext');
-      i++;
+    // Reserve the name atomically (exclusive create): two concurrent imports / saves of the same name can
+    // never pick the same destination or share its `.part` file. Callers rename onto the empty placeholder
+    // and must delete it on every path that doesn't (dedupe hit, failure).
+    while (true) {
+      try {
+        await File(candidate).create(exclusive: true);
+        return candidate;
+      } on FileSystemException {
+        if (!await File(candidate).exists()) rethrow; // a real I/O error, not a name collision
+        candidate = p.join(dir.path, '$base ($i)$ext');
+        i++;
+      }
     }
-    return candidate;
+  }
+
+  static Future<void> _dropPlaceholder(String path) async {
+    final f = File(path);
+    if (await f.exists() && await f.length() == 0) await f.delete();
   }
 
   /// Copies [source] into the library and records metadata. Never modifies the source.
@@ -122,6 +135,7 @@ class DocumentRepository {
       }
     } catch (e) {
       if (await tmp.exists()) await tmp.delete();
+      await _dropPlaceholder(dest);
       throw asFailure(e, fallback: FailureKind.outOfStorage);
     }
     final hash = digest.value.toString();
@@ -129,6 +143,7 @@ class DocumentRepository {
     for (final d in existing) {
       if (await File(d.path).exists()) {
         await tmp.delete();
+        await _dropPlaceholder(dest);
         await markOpened(d.id);
         return (await byId(d.id))!;
       }
@@ -155,6 +170,7 @@ class DocumentRepository {
       await tmp.rename(dest); // atomic: a crash never leaves a half-written document in the library
     } on FileSystemException catch (e) {
       if (await tmp.exists()) await tmp.delete();
+      await _dropPlaceholder(dest);
       throw asFailure(e, fallback: FailureKind.outOfStorage);
     }
     try {
@@ -282,7 +298,12 @@ class DocumentRepository {
     var name = sanitizeFileName(newName.trim());
     if (p.extension(name).toLowerCase() != p.extension(doc.path).toLowerCase()) name = '$name${p.extension(doc.path)}';
     final dest = await _uniquePath(name);
-    await File(doc.path).rename(dest);
+    try {
+      await File(doc.path).rename(dest);
+    } catch (_) {
+      await _dropPlaceholder(dest);
+      rethrow;
+    }
     await (_db.update(_db.documents)..where((t) => t.id.equals(doc.id))).write(DocumentsCompanion(path: Value(dest), displayName: Value(p.basename(dest)), modifiedAt: Value(DateTime.now())));
     return (await byId(doc.id))!;
   }

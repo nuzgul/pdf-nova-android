@@ -213,7 +213,10 @@ Future<Uint8List> resavePdf(String path, {String? password, bool removeSecurity 
 
 /// Renders a page to raw BGRA at [dpi]. Caller disposes nothing; pixels are copied out.
 Future<({Uint8List bgra, int width, int height})> renderPageBgra(PdfPage page, double dpi) async {
-  final scale = dpi / 72;
+  // One scale for both axes, capped so the longest side is ≤ 8000 px: clamping each side on its own squashed big
+  // pages (A0 at 200 dpi) and put redaction boxes, which callers map with the page's scale, off the text.
+  final longest = page.width > page.height ? page.width : page.height;
+  final scale = longest * dpi / 72 > 8000 ? 8000 / longest : dpi / 72;
   final w = (page.width * scale).round().clamp(1, 8000);
   final h = (page.height * scale).round().clamp(1, 8000);
   final image = await page.render(fullWidth: w.toDouble(), fullHeight: h.toDouble(), backgroundColor: 0xffffffff, annotationRenderingMode: PdfAnnotationRenderingMode.annotationAndForms);

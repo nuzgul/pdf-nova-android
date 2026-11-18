@@ -96,11 +96,12 @@ Future<Uint8List> redactPdf(String path, RedactionMap boxes, {String? password, 
   final src = await openForProcessing(path, password: password);
   PdfDocument? raster;
   try {
-    final k = dpi / 72;
     final rasterPdf = await jpegPagesToPdf(pages.length, (n) async {
       final page = src.pages[pages[n]];
       final r = await renderPageBgra(page, dpi);
-      final black = [for (final b in boxes[pages[n]]!) (x: (b.left * k).floor(), y: (b.top * k).floor(), w: (b.width * k).ceil() + 1, h: (b.height * k).ceil() + 1)];
+      // Boxes follow the pixels actually rendered (a very large page is rendered below [dpi]).
+      final kx = r.width / page.width, ky = r.height / page.height;
+      final black = [for (final b in boxes[pages[n]]!) (x: (b.left * kx).floor(), y: (b.top * ky).floor(), w: (b.width * kx).ceil() + 1, h: (b.height * ky).ceil() + 1)];
       return (jpeg: await encodeBgra(r.bgra, r.width, r.height, quality: 90, blackBoxes: black, boxColor: color != null ? color & 0xFFFFFF : (white ? 0xFFFFFF : 0x000000)), widthPt: page.width, heightPt: page.height);
     }, onProgress: onProgress);
     raster = await PdfDocument.openData(rasterPdf);

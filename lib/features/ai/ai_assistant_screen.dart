@@ -229,6 +229,9 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
 
   /// Runs [work] for a new turn and stores its result (or error) on the turn.
   Future<void> _run(_Turn turn, Future<void> Function() work) async {
+    // The screen may be gone mid-way through a multi-document summary: send nothing more (each turn is a paid /
+    // rate-limited AI call) and don't touch a defunct State.
+    if (!mounted) return;
     setState(() => _turns.add(turn));
     _scrollDown();
     turn.work = work;

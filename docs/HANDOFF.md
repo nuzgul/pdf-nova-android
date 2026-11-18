@@ -1,10 +1,21 @@
 # PDF NOVA — handoff (current state; principal changes only)
 
-Updated: 2026-11-13. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
+Updated: 2026-11-18. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
 branch `master`; push after each merge). Rule (CLAUDE.md "Docs"): this file keeps architecture, features, status, blockers, exact external
 configuration and test/build status — no micro UI changes. History: `docs/HISTORY.md` (timeline), round folders
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
+
+**Code review 2026-11-18 (owner: "/be-ambitious review the app code … I want this app bug free"; branch
+`claude/be-ambitious-repo-setup-a26ebf`, NOT merged; report + backlog `docs/audit_2026-11-18/REPORT.md`).** Four
+parallel read-only audits; 9 confirmed bugs fixed, each with a test: concurrent same-name imports could delete each
+other's file (name now reserved atomically); Play acknowledgement failures were invisible (now checked + retried);
+redaction boxes missed the text on pages over 8000 px (one render scale, boxes mapped to the rendered size); AI
+assistant kept sending calls / setState after leaving; a failed cloud translation consumed the 2-ad unlock; truncated
+Tesseract data broke OCR for good; a font-facts cache leak on the PDFium worker; page text race in the editor; the
+certificate index could be wiped. Not shipped yet (no build). **When the owner says proceed:** fix the backlog top
+three (silent drop of an edit no font can write; Extract Images OOM; Vault sync stuck on one bad item), then the
+Medium list; the three "latent" AI-unlock items must be done before `REQUIRE_AI_UNLOCK` is turned on.
 
 **1.0.0 (14) UPLOADED 2026-11-13 (owner: "go ahead / do whatever u recommand"): internal + alpha (closed) = versionCode 14** (alpha in
 Google review; production empty). Contents vs 13: round 22 exact text edits in Edit Text (entry below), Google Drive

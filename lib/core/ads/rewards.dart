@@ -197,11 +197,23 @@ class RewardedFlow {
   DateTime? _aiUnlockAt;
   static const aiUnlockLifetime = Duration(minutes: 55);
 
+  DateTime? _aiUnlockTakenAt;
+
   /// True once per earned AI unlock.
   bool takeAiUnlock() {
     final at = _aiUnlockAt;
     _aiUnlockAt = null;
-    return at != null && _now().difference(at) < aiUnlockLifetime;
+    final ok = at != null && _now().difference(at) < aiUnlockLifetime;
+    if (ok) _aiUnlockTakenAt = at; // a gate that found none sends no AI call, so the last one taken stays returnable
+    return ok;
+  }
+
+  /// The AI call that used the last unlock failed (network, rate limit, server): the server refunds its unlock in
+  /// that case, so the app gives it back too instead of asking for two more ads. Same expiry as before.
+  void returnAiUnlock() {
+    if (_aiUnlockTakenAt == null) return;
+    _aiUnlockAt = _aiUnlockTakenAt;
+    _aiUnlockTakenAt = null;
   }
 
   Future<RewardResult> run(RewardKind kind) async {

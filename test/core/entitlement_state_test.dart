@@ -16,10 +16,16 @@ class _Play implements InAppPurchase {
   final addition = _Addition();
   bool available = true;
   final completed = <String>[];
+  /// What Play answers to each acknowledgement, in order (empty = OK).
+  final ackAnswers = <BillingResponse>[];
   @override
   Future<bool> isAvailable() async => available;
   @override
-  Future<void> completePurchase(PurchaseDetails p) async => completed.add(p.productID);
+  Future<void> completePurchase(PurchaseDetails p) {
+    completed.add(p.productID);
+    final code = ackAnswers.isEmpty ? BillingResponse.ok : ackAnswers.removeAt(0);
+    return Future<Object?>.value(BillingResultWrapper(responseCode: code));
+  }
   @override
   dynamic noSuchMethod(Invocation invocation) => invocation.memberName == #getPlatformAddition ? addition : super.noSuchMethod(invocation);
 }
@@ -146,6 +152,27 @@ void main() {
     final e = await svc.read();
     expect((e.isPremium, e.lapse, e.productId), (false, ProLapse.ended, _monthly));
     expect(svc.proofHeaders, isEmpty, reason: 'nothing for the server to verify any more');
+  });
+
+  test('a failed acknowledgement is retried until Play accepts it (else Play refunds after 3 days)', () async {
+    final saved = EntitlementService.ackRetryDelays;
+    EntitlementService.ackRetryDelays = const [Duration(milliseconds: 1), Duration(milliseconds: 1), Duration(milliseconds: 1)];
+    addTearDown(() => EntitlementService.ackRetryDelays = saved);
+    play.ackAnswers.addAll([BillingResponse.serviceUnavailable, BillingResponse.networkError]);
+    play.addition.answer = QueryPurchaseDetailsResponse(pastPurchases: [_owned(_yearly, acknowledged: false)]);
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    try {
+      await svc.refresh();
+      expect((await svc.read()).plan, ProPlan.yearly, reason: 'Pro is granted even while the acknowledgement is retried');
+      for (var i = 0; i < 20 && play.completed.length < 3; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+    expect(play.completed, [_yearly, _yearly, _yearly], reason: 'two failures, then the third attempt is accepted');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(play.completed.length, 3, reason: 'no further attempts once Play accepted it');
   });
 
   test('offline grace: Play unreachable keeps Pro 14 days from its last answer, then Free ("unconfirmed") until Play answers', () async {

@@ -34,6 +34,22 @@ void main() {
     expect(mimeFor('Sheet.xlsx'), contains('spreadsheetml'));
   });
 
+  test('concurrent imports of the same name never share a destination or delete each other', () async {
+    final results = await Future.wait([
+      for (var i = 0; i < 6; i++) repo.importStream(Stream.value('content $i'.codeUnits), 'invoice.txt', dedupe: false),
+    ]);
+    final paths = results.map((d) => d.path).toSet();
+    expect(paths.length, 6, reason: 'each import got its own file');
+    for (var i = 0; i < 6; i++) {
+      expect(File(results[i].path).readAsStringSync(), 'content $i', reason: 'no interleaved bytes');
+    }
+    final library = await repo.libraryDir();
+    expect(library.listSync().where((e) => e.path.endsWith('.part')), isEmpty);
+    // A dedupe hit drops its reserved placeholder instead of leaving an empty file behind.
+    await repo.importStream(Stream.value('content 0'.codeUnits), 'invoice.txt');
+    expect(library.listSync().length, 6);
+  });
+
   test('sanitizeFileName blocks traversal, control and reserved characters', () {
     expect(DocumentRepository.sanitizeFileName('../../etc/passwd'), 'passwd');
     expect(DocumentRepository.sanitizeFileName(r'..\..\evil.pdf'), 'evil.pdf');

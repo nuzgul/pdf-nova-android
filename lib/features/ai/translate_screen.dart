@@ -256,7 +256,13 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
     }
     final provider = await requireCloud(context, ref);
     if (provider == null) throw const _Cancelled();
-    final out = await provider.translate(locked.text, targetLanguage: _target, register: _register);
+    final String out;
+    try {
+      out = await provider.translate(locked.text, targetLanguage: _target, register: _register);
+    } catch (_) {
+      ref.read(rewardedFlowProvider).returnAiUnlock(); // a failed call keeps the two watched ads (no-op for Pro)
+      rethrow;
+    }
     return unlockTerms(out, locked.locked);
   }
 

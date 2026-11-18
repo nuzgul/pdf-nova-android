@@ -87,10 +87,22 @@ class CertificateStore {
     }
   }
 
+  /// Atomic (temp file + rename): a write cut short used to leave an unreadable index, which [list] reads as empty
+  /// and the next import then overwrote, losing every stored certificate.
   Future<void> _write(List<StoredCertificate> all) async {
     final f = await _index();
     await f.parent.create(recursive: true);
-    await f.writeAsString(jsonEncode([for (final c in all) c.toJson()]), flush: true);
+    final part = File('${f.path}.part');
+    await part.writeAsString(jsonEncode([for (final c in all) c.toJson()]), flush: true);
+    await part.rename(f.path);
+  }
+
+  /// [list] for a read-modify-write: an unreadable index throws instead of reading as empty (never overwrite it).
+  Future<List<StoredCertificate>> _listForWrite() async {
+    final f = await _index();
+    if (!await f.exists()) return const [];
+    final dir = (await _folder()).path;
+    return [for (final j in jsonDecode(await f.readAsString()) as List) StoredCertificate.fromJson(j as Map, dir)];
   }
 
   /// Checks [bytes] with [password] and keeps a copy. Throws [CertificateOpenError].
@@ -116,7 +128,7 @@ class CertificateStore {
     final path = p.join(dir.path, '$id.p12');
     await File(path).writeAsBytes(bytes, flush: true);
     final c = StoredCertificate(id: id, fileName: fileName, subject: cert.subjectName, issuer: cert.issuerName, validFrom: cert.validFrom, validTo: cert.validTo, path: path);
-    await _write([...await list(), c]);
+    await _write([...await _listForWrite(), c]);
     return c;
   }
 

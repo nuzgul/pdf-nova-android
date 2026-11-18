@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
-import 'package:in_app_purchase_android/billing_client_wrappers.dart' show ReplacementMode;
+import 'package:in_app_purchase_android/billing_client_wrappers.dart' show BillingResponse, BillingResultWrapper, ReplacementMode;
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
 import '../analytics/analytics.dart';
@@ -168,15 +168,68 @@ class EntitlementService {
     final r = await _iap.getPlatformAddition<InAppPurchaseAndroidPlatformAddition>().queryPastPurchases();
     if (r.error != null) return false;
     final owned = <String, String>{};
+    var ackFailed = false;
     for (final p in r.pastPurchases) {
       if (!productIds.contains(p.productID) || (p.status != PurchaseStatus.purchased && p.status != PurchaseStatus.restored)) continue;
       owned[p.productID] = p.verificationData.serverVerificationData;
-      if (p.pendingCompletePurchase) await _iap.completePurchase(p);
+      if (p.pendingCompletePurchase && !await _acknowledge(p)) ackFailed = true;
     }
     await applyOwnership(owned.keys.toSet());
     final best = bestProduct(owned.keys);
     _proof = best == null ? null : (productId: best, token: owned[best]!);
+    if (ackFailed) _retryAcknowledge();
     return true;
+  }
+
+  /// Acknowledges [p] and says whether Play accepted it. The plugin's facade drops Play's answer (it is typed
+  /// `Future<void>`), but on Android the value is a [BillingResultWrapper]: a network / service error there used to
+  /// go unnoticed until the next launch, and Play refunds a purchase still unacknowledged after 3 days.
+  Future<bool> _acknowledge(PurchaseDetails p) async {
+    try {
+      final Object? r = await (_iap.completePurchase(p) as Future<Object?>);
+      return r is! BillingResultWrapper || r.responseCode == BillingResponse.ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  bool _ackRetrying = false;
+
+  @visibleForTesting
+  static List<Duration> ackRetryDelays = const [Duration(seconds: 15), Duration(minutes: 1), Duration(minutes: 5), Duration(minutes: 20)];
+
+  /// Retries the acknowledgement in the background (one loop at a time); launch / resume refreshes remain the
+  /// fallback after the last attempt.
+  void _retryAcknowledge() {
+    if (_ackRetrying) return;
+    _ackRetrying = true;
+    unawaited(() async {
+      try {
+        for (final wait in ackRetryDelays) {
+          await Future<void>.delayed(wait);
+          if (await _acknowledgeOutstanding()) return;
+        }
+      } finally {
+        _ackRetrying = false;
+      }
+    }());
+  }
+
+  /// Acknowledges every settled purchase Play still reports unacknowledged; true when none is left.
+  Future<bool> _acknowledgeOutstanding() async {
+    try {
+      final r = await _iap.getPlatformAddition<InAppPurchaseAndroidPlatformAddition>().queryPastPurchases();
+      if (r.error != null) return false;
+      var ok = true;
+      for (final p in r.pastPurchases) {
+        if (!productIds.contains(p.productID) || !p.pendingCompletePurchase) continue;
+        if (p.status != PurchaseStatus.purchased && p.status != PurchaseStatus.restored) continue;
+        if (!await _acknowledge(p)) ok = false;
+      }
+      return ok;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Sets Pro from the products Google Play says are owned right now (the strongest wins; none = Free). Every
@@ -268,7 +321,9 @@ class EntitlementService {
           _flow.add(PurchaseFlowState.cancelled);
       }
       // A pending payment cannot be acknowledged yet: Play delivers it again once paid.
-      if (p.pendingCompletePurchase && p.status != PurchaseStatus.pending) await _iap.completePurchase(p);
+      if (p.pendingCompletePurchase && p.status != PurchaseStatus.pending && !await _acknowledge(p) && p.status != PurchaseStatus.canceled && p.status != PurchaseStatus.error) {
+        _retryAcknowledge();
+      }
     }
   }
 

@@ -399,9 +399,12 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
   }
 
   Future<void> _loadText() async {
+    final index = widget.pageIndex;
     try {
       final t = await _page.loadStructuredText();
-      if (mounted) setState(() => _text = t);
+      // A slower load for the page swiped away from must not replace the current page's text (highlights would
+      // take the other page's character boxes).
+      if (mounted && widget.pageIndex == index) setState(() => _text = t);
     } catch (_) {
       // no text layer
     }

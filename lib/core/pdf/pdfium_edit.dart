@@ -3268,14 +3268,25 @@ class PdfiumEditor {
     final f = _lib.FPDFText_LoadFont(doc, p, renamed.length, pd.FPDF_FONT_TRUETYPE, 1);
     if (f != ffi.nullptr) {
       _psNames[f.address] = readPsName(renamed) ?? '';
-      _loadedFacts[f.address] = _loadedFactsCache[bytes.length ^ bytes.hashCode] ??= SfntFacts.parse(bytes);
+      _loadedFacts[f.address] = _loadedFactsCache[_factsKey(bytes)] ??= SfntFacts.parse(bytes);
     }
     return f;
   }
 
   /// What a face loaded by [_loadTtf] maps (for [SfntFacts.reachableForms]); parsed once per program.
   final _loadedFacts = <int, SfntFacts?>{};
-  static final _loadedFactsCache = <int, SfntFacts?>{};
+  static final _loadedFactsCache = <String, SfntFacts?>{};
+
+  /// By content, not identity: the font bytes are copied into the worker isolate on every call, so the old
+  /// `hashCode` (identity) key never matched and the static cache grew with every measure / preview / save.
+  static String _factsKey(Uint8List b) {
+    var h = 0x811c9dc5; // FNV-1a over a sample: cheap for multi-MB fonts, distinct for different subsets
+    final step = b.length > 65536 ? b.length ~/ 65536 : 1;
+    for (var i = 0; i < b.length; i += step) {
+      h = ((h ^ b[i]) * 0x01000193) & 0xffffffff;
+    }
+    return '${b.length}:${readPsName(b)}:$h';
+  }
 
   /// Arabic [text] shaped for [font]: presentation forms, those sharing their glyph with a base letter as that letter.
   String shapedFor(pd.FPDF_FONT font, String text) {

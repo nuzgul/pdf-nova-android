@@ -147,18 +147,24 @@ class TesseractEngine implements OcrEngine {
   static Future<String>? _dataPath;
 
   /// Copies bundled traineddata to app storage once (Tesseract reads files, not assets).
+  /// Written to a `.part` file then renamed, and checked against the asset's size: a copy cut short (app killed
+  /// mid-write) used to stay forever and break OCR until the app's data was cleared. A failed copy is retried.
   static Future<String> _ensureData() => _dataPath ??= () async {
     final root = (await getApplicationSupportDirectory()).path;
     final dir = await Directory(p.join(root, 'tessdata')).create(recursive: true);
     for (final name in const ['ara.traineddata', 'eng.traineddata']) {
       final f = File(p.join(dir.path, name));
-      if (!await f.exists()) {
-        final data = await rootBundle.load('assets/tessdata/$name');
-        await f.writeAsBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), flush: true);
-      }
+      final data = await rootBundle.load('assets/tessdata/$name');
+      if (await f.exists() && await f.length() == data.lengthInBytes) continue;
+      final part = File('${f.path}.part');
+      await part.writeAsBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), flush: true);
+      await part.rename(f.path);
     }
     return root;
-  }();
+  }().catchError((Object e) {
+    _dataPath = null;
+    throw e;
+  });
 
   @override
   Future<OcrPage> recognize(String imagePath) async {
