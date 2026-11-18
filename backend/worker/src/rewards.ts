@@ -270,11 +270,12 @@ async function claim(db: D1Database, subject: string, nonce: string, env: Reward
     await db.prepare("UPDATE reward_intents SET status = 'expired' WHERE nonce = ? AND status = 'pending'").bind(nonce).run();
     return json({ status: 'rejected' });
   }
-  if (it.status === 'claimed') return json({ status: 'claimed' });
+  // Already claimed (by this subject: the SELECT is per subject): the app lost the answer, so replay the grant.
+  if (it.status === 'claimed') return replay(db, nonce, it.kind, env);
   if (it.status !== 'verified') return json({ status: 'rejected' });
   const u = await db.prepare("UPDATE reward_intents SET status = 'claimed' WHERE nonce = ? AND status = 'verified'").bind(nonce).run();
-  if (u.meta.changes !== 1) return json({ status: 'claimed' }); // a parallel claim won
-  if (it.kind === 'documents') return json({ status: 'granted', kind: 'documents', credits: config(env).rewards.documents?.amount ?? 3 });
+  if (u.meta.changes !== 1) return replay(db, nonce, it.kind, env); // a parallel claim won
+  if (it.kind === 'documents') return replay(db, nonce, it.kind, env);
 
   // AI: the 2nd claimed AI ad within 60 min of the first creates one unlock (1 use, 60 min).
   const pr = await db
@@ -291,11 +292,21 @@ async function claim(db: D1Database, subject: string, nonce: string, env: Reward
   if (step >= 2) {
     const take = await db.prepare('UPDATE ai_progress SET steps = 0 WHERE subject = ? AND steps >= 2').bind(subject).run();
     if (take.meta.changes === 1) {
-      await db.prepare('INSERT INTO ai_unlocks (id, subject, uses_left, expires_at) VALUES (?, ?, 1, ?)').bind(randomId(), subject, now + AI_UNLOCK_TTL).run();
+      // The unlock's id is the claimed nonce: replay() finds it (nonces are random and claimed once).
+      await db.prepare('INSERT INTO ai_unlocks (id, subject, uses_left, expires_at) VALUES (?, ?, 1, ?)').bind(nonce, subject, now + AI_UNLOCK_TTL).run();
       unlocked = true;
     }
   }
   return json({ status: 'granted', kind: 'ai', step: Math.min(step, 2), unlocked });
+}
+
+/** The grant of an already-claimed nonce, rebuilt without granting anything: documents are a fixed amount; an AI claim
+ *  was the unlocking 2nd ad when an unlock carries its nonce as id, else the 1st. */
+// ponytail: an AI claim that lost the unlock race (two parallel 2nd ads) replays as step 1; store the grant if that matters.
+async function replay(db: D1Database, nonce: string, kind: Kind, env: RewardsEnv): Promise<Response> {
+  if (kind === 'documents') return json({ status: 'granted', kind: 'documents', credits: config(env).rewards.documents?.amount ?? 3 });
+  const unlocked = !!(await db.prepare('SELECT 1 AS x FROM ai_unlocks WHERE id = ?').bind(nonce).first());
+  return json({ status: 'granted', kind: 'ai', step: unlocked ? 2 : 1, unlocked });
 }
 
 // --------------------------------------------------------------------------------------------- AI unlock (for /v1/ai)

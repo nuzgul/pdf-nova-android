@@ -32,6 +32,7 @@ class _Server {
   bool offline = false;
   int intentStatus = 200;
   int claimCalls = 0;
+  int dropClaims = 0; // the next claims are answered by the server, then the connection drops (answer lost)
   Future<void> Function()? onClaim; // runs before each claim answer (checks "nothing granted yet")
 
   late final client = MockClient((r) async {
@@ -49,6 +50,10 @@ class _Server {
         await onClaim?.call();
         final answer = claimCalls < claims.length ? claims[claimCalls] : claims.last;
         claimCalls++;
+        if (dropClaims > 0) {
+          dropClaims--;
+          throw http.ClientException('connection reset');
+        }
         return http.Response(jsonEncode(answer), 200);
     }
     return http.Response('{}', 404);
@@ -210,10 +215,27 @@ void main() {
       expect((await credits.read()).credits, 0);
     });
 
-    test('a duplicate claim gives nothing', () async {
-      server.claims.add({'status': 'claimed'});
-      expect((await flow().run(RewardKind.documents)).status, RewardStatus.duplicate);
+    test('a lost "granted" answer: the replayed grant of the retry is earned, once', () async {
+      server
+        ..claims.add({'status': 'granted', 'kind': 'documents', 'credits': 3})
+        ..dropClaims = 1; // the server granted, the answer never arrived
+      final f = flow();
+      expect((await f.run(RewardKind.documents)).status, RewardStatus.offline);
       expect((await credits.read()).credits, 0);
+      expect((await f.run(RewardKind.documents)).status, RewardStatus.granted, reason: 'the same ad, re-checked');
+      expect(ads.rewardedShows, 1, reason: 'no second ad');
+      expect((await credits.read()).credits, 3);
+      expect(await credits.grantReward(ads.lastSsv!.customData), isFalse, reason: 'granted once for this nonce');
+    });
+
+    test('"claimed" (what an older Worker answers that retry) still earns documents once; AI stays a duplicate', () async {
+      server.claims.add({'status': 'claimed'});
+      expect((await flow().run(RewardKind.documents)).status, RewardStatus.granted);
+      expect((await credits.read()).credits, 3);
+      expect((await flow().run(RewardKind.ai)).status, RewardStatus.duplicate, reason: 'no step / unlock to replay');
+    });
+
+    test('a repeated grant of one nonce gives nothing twice', () async {
       // The same nonce granted twice (a replayed answer) still grants once on this device.
       server.claims
         ..clear()

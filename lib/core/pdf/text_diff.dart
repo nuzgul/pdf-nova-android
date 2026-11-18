@@ -1,3 +1,6 @@
+import 'dart:isolate';
+import 'dart:typed_data';
+
 enum DiffOp { same, added, removed }
 
 typedef DiffPart = ({DiffOp op, String text});
@@ -13,10 +16,10 @@ List<DiffPart> diffWords(String a, String b, {int maxEdits = 4000}) {
   final max = n + m;
   if (max == 0) return const [];
   final v = List<int>.filled(2 * max + 2, 0);
-  final trace = <List<int>>[];
+  final trace = <Int32List>[];
   var found = false;
   for (var d = 0; d <= max && d <= maxEdits; d++) {
-    trace.add(List<int>.of(v));
+    trace.add(Int32List.fromList(v.sublist(_lo(max, d), max + d + 2)));
     for (var k = -d; k <= d; k += 2) {
       int px;
       if (k == -d || (k != d && v[max + k - 1] < v[max + k + 1])) {
@@ -44,15 +47,15 @@ List<DiffPart> diffWords(String a, String b, {int maxEdits = 4000}) {
   final ops = <(DiffOp, String)>[];
   var px = n, py = m;
   for (var d = trace.length - 1; d >= 0; d--) {
-    final vv = trace[d];
+    final vv = trace[d], lo = _lo(max, d);
     final k = px - py;
     int prevK;
-    if (k == -d || (k != d && vv[max + k - 1] < vv[max + k + 1])) {
+    if (k == -d || (k != d && vv[max + k - 1 - lo] < vv[max + k + 1 - lo])) {
       prevK = k + 1;
     } else {
       prevK = k - 1;
     }
-    final prevX = vv[max + prevK];
+    final prevX = vv[max + prevK - lo];
     final prevY = prevX - prevK;
     while (px > prevX && py > prevY) {
       ops.add((DiffOp.same, x[px - 1]));
@@ -79,6 +82,21 @@ List<DiffPart> diffWords(String a, String b, {int maxEdits = 4000}) {
   }
   return merged;
 }
+
+int _lo(int max, int d) => max - d - 1 < 0 ? 0 : max - d - 1;
+
+/// Diffs every page pair off the UI isolate (a big page must not freeze the screen).
+Future<List<List<DiffPart>>> diffPages(List<String> ta, List<String> tb, {required bool ignoreFormatting}) =>
+    Isolate.run(() {
+      final pages = ta.length > tb.length ? ta.length : tb.length;
+      return [
+        for (var i = 0; i < pages; i++)
+          diffWords(
+            normalizeForDiff(i < ta.length ? ta[i] : '', ignoreFormatting: ignoreFormatting),
+            normalizeForDiff(i < tb.length ? tb[i] : '', ignoreFormatting: ignoreFormatting),
+          ),
+      ];
+    });
 
 int changeCount(List<DiffPart> parts) => parts.where((p) => p.op != DiffOp.same).length;
 

@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:drift/drift.dart' show Value;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +13,7 @@ import '../../core/design_system/design_system.dart';
 import '../../core/files/document_repository.dart';
 import '../../core/files/smart_category.dart';
 import '../../core/providers.dart';
+import '../../core/services/platform_bridge.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../cloud/cloud_browser_screen.dart' show saveToCloudDrive;
 import '../tools/tool_registry.dart';
@@ -62,8 +61,7 @@ Future<void> shareFiles(BuildContext context, List<String> paths) async {
 Future<void> saveCopyToDevice(BuildContext context, String path, {String? mimeType}) async {
   final l = context.l10n;
   try {
-    final bytes = await File(path).readAsBytes();
-    final uri = await FilePicker.saveFile(fileName: p.basename(path), bytes: bytes, mimeType: mimeType ?? (path.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'application/octet-stream'));
+    final uri = await PlatformBridge.instance.saveAs(path, p.basename(path), mimeType ?? (path.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'application/octet-stream'));
     if (uri != null && context.mounted) showPdfNovaSnack(context, l.commonSavedToDevice);
   } catch (e) {
     if (context.mounted) showPdfNovaSnack(context, failureMessage(l, e));

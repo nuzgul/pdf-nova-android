@@ -55,6 +55,26 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
+    // System "Save as" (SAF create document): the copy streams from the file, never whole in memory (files up to 512 MiB).
+    private var pendingSave: Pair<MethodChannel.Result, File>? = null
+    private val createDoc = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        val (result, src) = pendingSave ?: return@registerForActivityResult
+        pendingSave = null
+        val uri = r.data?.data
+        if (r.resultCode != RESULT_OK || uri == null) return@registerForActivityResult result.success(null)
+        ocrExecutor.execute {
+            try {
+                (contentResolver.openOutputStream(uri, "w") ?: throw java.io.IOException("no stream")).use { out ->
+                    src.inputStream().use { it.copyTo(out, 1 shl 16) }
+                }
+                runOnUiThread { result.success(uri.toString()) }
+            } catch (e: Exception) {
+                try { android.provider.DocumentsContract.deleteDocument(contentResolver, uri) } catch (_: Exception) {} // no half-written copy
+                runOnUiThread { result.error("save", e.javaClass.simpleName, null) }
+            }
+        }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         NativeExtras.register(flutterEngine.dartExecutor.binaryMessenger) // keystore + audio (NativeExtras.kt)
@@ -223,6 +243,20 @@ class MainActivity : FlutterFragmentActivity() {
                             pickTree.launch(null)
                         } catch (e: Exception) {
                             pendingPick = null
+                            result.error("picker", e.javaClass.simpleName, null)
+                        }
+                    }
+                    "saveAs" -> {
+                        val path = call.argument<String>("path")
+                        val name = call.argument<String>("name")
+                        if (path == null || name == null) return@setMethodCallHandler result.error("args", "missing", null)
+                        if (pendingSave != null) return@setMethodCallHandler result.error("busy", "picker open", null)
+                        pendingSave = result to File(path)
+                        try {
+                            createDoc.launch(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                                .setType(call.argument<String>("mime") ?: "application/octet-stream").putExtra(Intent.EXTRA_TITLE, name))
+                        } catch (e: Exception) {
+                            pendingSave = null
                             result.error("picker", e.javaClass.simpleName, null)
                         }
                     }

@@ -17,7 +17,13 @@ certificate index could be wiped. Second pass ("Yes, fix top 3"): an edit no fon
 silently dropped (original never altered, Apply disabled); Extract Images encodes picture by picture (was ~3.5 GB on a
 100-page scan); Vault sync quarantines an item it can't apply instead of stopping for good, and the Vault screen shows
 how many are skipped (6 languages). Full suite after the second pass: analyze clean, 1358 passed / 66 skipped / 6 load
-flakes (all 5 files pass alone). Not shipped yet (no build). **When the owner says proceed:** the Medium list; the three "latent" AI-unlock items must be done before `REQUIRE_AI_UNLOCK` is turned on.
+flakes (all 5 files pass alone). Third pass ("Yes, fix Medium", F13-F20): Compare diff off the UI isolate in bounded
+memory; PDF→Image / Extract Images no longer hold + zip everything on the UI isolate; Find & Replace reports the real
+count; redaction now finds and verifies annotation / form text (privacy); exact text saves no longer forced onto
+PDFium by a viewed OCR page; Save to device streams through a new native `saveAs` (device test pending); a lost
+reward-claim answer is replayed by the Worker (**Worker deploy needed**, no migration); scanner camera init race.
+Not shipped yet (no build). **When the owner says proceed:** the double-interstitial item (needs OK to touch the
+monetization coordinator), the Low list; the three "latent" AI-unlock items must be done before `REQUIRE_AI_UNLOCK` is turned on.
 
 **1.0.0 (14) UPLOADED 2026-11-13 (owner: "go ahead / do whatever u recommand"): internal + alpha (closed) = versionCode 14** (alpha in
 Google review; production empty). Contents vs 13: round 22 exact text edits in Edit Text (entry below), Google Drive

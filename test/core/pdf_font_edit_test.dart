@@ -412,6 +412,17 @@ void main() {
     expect(after.where((o) => o.text.contains('heading')), isEmpty);
   });
 
+  test('Find & Replace reports the real count: a match split across two text runs is not replaced', () async {
+    final path = '${dir.path}/split_fr.pdf';
+    File(path).writeAsBytesSync(await stylesPdf());
+    expect((await tools.replaceTextCounted(path, 'heading', 'title')).count, 1);
+    final doc = pw.Document();
+    doc.addPage(pw.Page(build: (_) => pw.Row(children: [pw.Text('Hel'), pw.Text('lo')])));
+    final split = '${dir.path}/split_fr2.pdf';
+    File(split).writeAsBytesSync(await doc.save());
+    expect((await tools.replaceTextCounted(split, 'Hello', 'Bye')).count, 0);
+  });
+
   test('text no face can write: the original is untouched, and Save refuses instead of dropping the edit silently', () async {
     final path = '${dir.path}/nova_unwritable.pdf';
     File(path).writeAsBytesSync(await novaPdf());

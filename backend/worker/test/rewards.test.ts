@@ -128,7 +128,7 @@ test('DER -> P1363 conversion handles the leading-zero and short-integer forms',
   assert.equal(derToP1363(new Uint8Array(64)), null, 'raw r||s is not DER');
 });
 
-test('valid SSV -> verified; the claim grants 3 documents once, then "claimed"', async () => {
+test('valid SSV -> verified; the claim grants 3 documents once; a retry replays that grant', async () => {
   const g = { guest: await guest() };
   const it = await intent(g, 'documents');
   assert.match(it.nonce, /^[A-Za-z0-9_-]{22}$/);
@@ -140,7 +140,40 @@ test('valid SSV -> verified; the claim grants 3 documents once, then "claimed"',
   assert.equal(r.body.status, 'verified');
   assert.equal(txn(tidOf(url))!.status, 'verified');
   assert.deepEqual(await claim(g, it.nonce), { status: 'granted', kind: 'documents', credits: 3 });
-  assert.deepEqual(await claim(g, it.nonce), { status: 'claimed' });
+  assert.deepEqual(await claim(g, it.nonce), { status: 'granted', kind: 'documents', credits: 3 }, 'a retry replays the grant');
+});
+
+test('a lost claim answer is replayed to the same subject only, never granted twice', async () => {
+  const me = { uid: 'replayer' }, other = { uid: 'other-replayer' };
+  const docs = await intent(me, 'documents');
+  assert.equal((await callback(callbackUrl({ nonce: docs.nonce, userId: docs.userId }))).body.status, 'verified');
+  const first = await claim(me, docs.nonce);
+  assert.deepEqual(first, { status: 'granted', kind: 'documents', credits: 3 });
+  assert.deepEqual(await claim(me, docs.nonce), first, 'same subject: the original grant again');
+  assert.deepEqual(await claim(other, docs.nonce), { status: 'rejected' }, 'another subject gets nothing');
+  const st = (n: string) => (raw.prepare('SELECT status FROM reward_intents WHERE nonce = ?').get(n) as { status: string }).status;
+  assert.equal(st(docs.nonce), 'claimed');
+
+  const ai = async () => {
+    const it = await intent(me, 'ai');
+    assert.equal((await callback(callbackUrl({ nonce: it.nonce, userId: it.userId, unit: AI_UNIT, item: 'ai_step', amount: 1 }))).body.status, 'verified');
+    return it.nonce;
+  };
+  const progress = () => (raw.prepare("SELECT steps FROM ai_progress WHERE subject = 'u:replayer'").get() as { steps: number }).steps;
+  const unlocks = () => (raw.prepare("SELECT COUNT(*) AS n FROM ai_unlocks WHERE subject = 'u:replayer'").get() as { n: number }).n;
+  const a1 = await ai();
+  const g1 = await claim(me, a1);
+  assert.deepEqual(g1, { status: 'granted', kind: 'ai', step: 1, unlocked: false });
+  assert.deepEqual(await claim(me, a1), g1);
+  assert.equal(progress(), 1, 'a replay is not a second AI step');
+  const a2 = await ai();
+  const g2 = await claim(me, a2);
+  assert.deepEqual(g2, { status: 'granted', kind: 'ai', step: 2, unlocked: true });
+  assert.deepEqual(await claim(me, a2), g2);
+  assert.deepEqual(await claim(me, a1), g1, 'an older claim still replays its own grant');
+  assert.deepEqual(await claim(other, a2), { status: 'rejected' });
+  assert.equal(unlocks(), 1, 'one unlock, however often it is replayed');
+  assert.equal(progress(), 0);
 });
 
 test('signed-in users are their own subject; another user cannot claim their nonce', async () => {

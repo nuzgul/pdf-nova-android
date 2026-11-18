@@ -162,14 +162,11 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
     final ta = _la!.texts, tb = _lb!.texts;
     _noText = ta.every((t) => t.trim().isEmpty) || tb.every((t) => t.trim().isEmpty);
     final pages = ta.length > tb.length ? ta.length : tb.length;
-    final out = <_PageDiff>[];
-    for (var i = 0; i < pages; i++) {
-      final a = normalizeForDiff(i < ta.length ? ta[i] : '', ignoreFormatting: _ignoreFormatting);
-      final b = normalizeForDiff(i < tb.length ? tb[i] : '', ignoreFormatting: _ignoreFormatting);
-      final parts = diffWords(a, b);
-      out.add((page: i, parts: parts, segments: diffSegments(parts), onlyA: i >= tb.length, onlyB: i >= ta.length));
-      if (i % 10 == 9) await Future<void>.delayed(Duration.zero); // keep the UI responsive on long docs
-    }
+    final diffs = await diffPages(ta, tb, ignoreFormatting: _ignoreFormatting);
+    final out = <_PageDiff>[
+      for (var i = 0; i < pages; i++)
+        (page: i, parts: diffs[i], segments: diffSegments(diffs[i]), onlyA: i >= tb.length, onlyB: i >= ta.length),
+    ];
     if (!mounted) return;
     setState(() {
       _result = out;

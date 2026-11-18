@@ -60,6 +60,7 @@ String failureMessage(AppLocalizations l, Object error) {
       'no tables' => l.tablesNoneBody,
       'no images' => l.extractImagesNone,
       'all blank' => l.scanAllBlank,
+      'nothing replaced' => l.findNone,
       _ => l.errNoTextFound, // OCR found nothing
     },
   };

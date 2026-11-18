@@ -1,6 +1,7 @@
+import 'dart:io';
 import 'dart:isolate';
 
-import 'package:archive/archive.dart';
+import 'package:archive/archive_io.dart' show ZipFileEncoder;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -34,6 +35,18 @@ class PdfToImageScreen extends ConsumerStatefulWidget {
   @override
   ConsumerState<PdfToImageScreen> createState() => _PdfToImageScreenState();
 }
+
+/// Zips the (entry name, file path) pairs into [zipPath], streaming from disk (runs in an isolate).
+Future<void> _zipFiles(String zipPath, List<(String, String)> entries) => Isolate.run(() async {
+  final enc = ZipFileEncoder()..create(zipPath);
+  for (final (name, path) in entries) {
+    await enc.addFile(File(path), name);
+  }
+  await enc.close();
+  for (final (_, path) in entries) {
+    File(path).deleteSync();
+  }
+});
 
 /// [bgra] turned to gray in place (luminance), for "Grayscale".
 Uint8List _toGray(Uint8List bgra) {
@@ -226,23 +239,31 @@ class _PdfToImageScreenState extends ConsumerState<PdfToImageScreen> {
             run: (progress) async {
               final sel = pages!;
               final src = await openForProcessing(doc.path, password: password);
+              // Each encoded page goes straight to a temp file (only paths stay in memory); the zip is built off the UI isolate.
+              final dir = await Directory.systemTemp.createTemp('pdfnova_p2i_');
+              var keep = false;
               try {
                 final files = <ToolResultFile>[];
                 for (final (i, n) in sel.indexed) {
                   progress.report(i, sel.length);
-                  files.add(ToolResultFile(name: '$base p$n.${_png ? 'png' : 'jpg'}', sourceType: SourceType.converted, bytes: await _render(src, n)));
+                  final name = '$base p$n.${_png ? 'png' : 'jpg'}';
+                  final file = File(p.join(dir.path, '$i.${_png ? 'png' : 'jpg'}'));
+                  await file.writeAsBytes(await _render(src, n), flush: true);
+                  files.add(ToolResultFile(name: name, sourceType: SourceType.converted, path: file.path));
                 }
                 progress.report(sel.length, sel.length);
                 if (_zip && files.length > 1) {
-                  final archive = Archive();
-                  for (final f in files) {
-                    archive.add(ArchiveFile.bytes(f.name, f.bytes!));
-                  }
-                  return ToolOutput([ToolResultFile(name: '$base ${_png ? 'PNG' : 'JPG'}.zip', sourceType: SourceType.converted, bytes: Uint8List.fromList(ZipEncoder().encodeBytes(archive)))]);
+                  final zipPath = p.join(dir.path, 'images.zip');
+                  await _zipFiles(zipPath, [for (final f in files) (f.name, f.path!)]);
+                  keep = true;
+                  return ToolOutput([ToolResultFile(name: '$base ${_png ? 'PNG' : 'JPG'}.zip', sourceType: SourceType.converted, path: zipPath)]);
                 }
+                keep = true;
                 return ToolOutput(files);
               } finally {
                 await src.dispose();
+                // Kept files are moved into the library (and deleted) by the tool shell; on failure or cancel remove them all.
+                if (!keep) await dir.delete(recursive: true).catchError((_) => dir);
               }
             },
             body: ListView(

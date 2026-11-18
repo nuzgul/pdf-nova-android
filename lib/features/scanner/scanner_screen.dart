@@ -74,6 +74,7 @@ class ScannerDebugState {
 
 class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindingObserver {
   CameraController? _cam;
+  int _camGen = 0; // bumped by every _start, pause and dispose: a start whose number is stale disposes its own controller
   _CamState _state = _CamState.permission;
   late ScanMode _mode = widget.mode;
   late bool _auto = widget.autoCapture || widget.mode == ScanMode.batch;
@@ -148,6 +149,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     if (AndroidCameraCameraX.wantsFrame == _wantsFrame) AndroidCameraCameraX.wantsFrame = null;
+    _camGen++;
     _cam?.dispose();
     _analyzer?.close();
     _analyzerStarting?.then((a) => a.close()).ignore();
@@ -159,9 +161,10 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   void didChangeAppLifecycleState(AppLifecycleState s) {
     final c = _cam;
     if (s == AppLifecycleState.inactive) {
+      _camGen++; // a start still initialising must not install its controller while we are away
       _cam = null;
       c?.dispose();
-    } else if (s == AppLifecycleState.resumed && _state == _CamState.ready) {
+    } else if (s == AppLifecycleState.resumed && (_state == _CamState.ready || _state == _CamState.starting)) {
       _start();
     }
   }
@@ -178,20 +181,25 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   }
 
   Future<void> _start() async {
+    final gen = ++_camGen;
+    final old = _cam; // a start that overlaps a running camera replaces it
+    _cam = null;
+    old?.dispose();
     setState(() => _state = _CamState.starting);
+    CameraController? c;
     try {
       final cams = await availableCameras();
       final back = cams.where((c) => c.lensDirection == CameraLensDirection.back).firstOrNull ?? cams.firstOrNull;
       if (back == null) throw CameraException('none', 'no camera');
       // max: the photo uses the sensor's full resolution (veryHigh capped it at 1920×1080). CameraX keeps the
       // preview and the analysis stream at sizes the device supports alongside it.
-      final c = CameraController(back, ResolutionPreset.max, enableAudio: false, imageFormatGroup: ImageFormatGroup.yuv420);
+      c = CameraController(back, ResolutionPreset.max, enableAudio: false, imageFormatGroup: ImageFormatGroup.yuv420);
       await c.initialize();
       await c.lockCaptureOrientation(DeviceOrientation.portraitUp); // photos upright in the same frame as the preview
       await c.setFlashMode(_flash);
       await c.startImageStream(_onFrame);
-      if (!mounted) {
-        await c.dispose();
+      if (!mounted || gen != _camGen) {
+        await c.dispose(); // screen closed, app paused or a newer start took over while this one was initialising
         return;
       }
       setState(() {
@@ -199,7 +207,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
         _state = _CamState.ready;
       });
     } catch (_) {
-      if (mounted) setState(() => _state = _CamState.error);
+      c?.dispose().ignore(); // never leave a half-started controller behind
+      if (mounted && gen == _camGen) setState(() => _state = _CamState.error);
     }
   }
 

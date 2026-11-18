@@ -31,7 +31,9 @@ the server says the AdMob callback for that ad was verified.
    - documents: `{ status: "granted", kind: "documents", credits: 3 }` exactly once (`verified → claimed`, conditional UPDATE).
    - ai: `{ status: "granted", kind: "ai", step: 1 | 2, unlocked: bool }`; the 2nd claimed AI ad within 60 min creates
      one AI unlock (`ai_unlocks`, 1 use, 60 min). `rejected` / `expired` → `{ status: "rejected" }`.
-   - A repeated claim returns `{ status: "claimed" }` and grants nothing.
+   - A repeated claim by the same subject (the app lost the answer) replays the original `granted` answer and grants
+     nothing more (an AI unlock's id is the claimed nonce, so the replay knows step 2); another subject gets `rejected`.
+     Older Workers answered `{ status: "claimed" }`: the app still treats that as earned for documents.
 5. **AI use** — `/v1/ai/:task` for Free users consumes one unlock for the request's subject. Enforced only when var
    `REQUIRE_AI_UNLOCK = "true"` AND Play credentials exist (Pro must be provable server-side first, otherwise Pro users
    would be blocked).

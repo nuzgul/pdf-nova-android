@@ -32,18 +32,26 @@ code → every fixed item re-read in the code and covered by a test. Branch `cla
 F12 follow-up done: the Vault status card shows `vaultSkipped` ("N synced documents can't be opened on this device …",
 6 languages), checked in `round2_test.dart`.
 
+### Third pass (owner: "Yes, fix Medium")
+
+| # | Area | Bug | Fix |
+|---|---|---|---|
+| F13 | Compare | Word diff on the UI isolate, a full copy of the Myers `v` array per edit step (D × (N+M) memory). | Trace keeps only each step's diagonal slice (`Int32List`, O(D²), ≤ ~64 MB at the 4000-edit cap, same output); all pages diffed in one `Isolate.run` (`diffPages`). Tests in `compare_tables_test.dart`. |
+| F14 | PDF→Image / Extract Images | Every page image held in memory and zipped on the UI isolate. | PDF→Image writes each page to a temp file and zips from disk in an isolate (`ZipFileEncoder`); Extract Images zips in an isolate. |
+| F15 | Find & Replace | Reported "1 replaced" (or the match count) when a match split across two text runs replaced nothing. | `replaceTextCounted` returns the real count; 0 → "No matches found", no success, no credit. Test in `pdf_font_edit_test.dart`. |
+| F16 | Redaction (privacy) | Search and verification read the text layer only: a term in a comment, FreeText, stamp or form value (incl. inherited from a parent field) survived on unredacted pages and verification passed. | `annotationTexts` reads annotation strings + form values; a hit boxes the annotation (the page is redacted, annotations dropped); verification flattens a throwaway copy and checks annotation text too, failing closed. `redaction_annotations_e2e_test.dart`. Residual: a term drawn only by an appearance stream is not found by search (verification catches it on unredacted pages). |
+| F17 | Editor | Viewing a page with a restored OCR layer forced every later save off the exact text engine onto a full PDFium rewrite. | Only pages read with OCR in this session or with an edited recognised line write the OCR layer. A layer restored from the cache only (never saved in the file) is no longer added on an unrelated save. |
+| F18 | Save to device | Whole file (up to 512 MiB) read into memory and sent over the method channel (file_picker requires bytes). | New native `saveAs` (`ACTION_CREATE_DOCUMENT`, stream copy from the path on a worker thread, half-written copy deleted on failure). `save_to_device_test.dart`; **device test pending**. |
+| F19 | Rewarded ads (money) | A lost claim answer → the retry got `claimed` and the earned reward was lost. | Worker replays the original grant to the same subject (AI unlock id = the claimed nonce, so step 2 replays exactly); other subjects `rejected`; nothing granted twice. App treats an old Worker's `claimed` as earned for documents. Worker + app tests. **Needs a Worker deploy**, no migration. |
+| F20 | Scanner | Pause while the camera initialised, resume during `starting`, or an init that threw left a controller undisposed / installed while paused. | Generation counter: a stale start disposes its own controller; resume restarts from `starting`; the catch disposes. `scanner_camera_race_test.dart` (fails before). |
+
 ## Backlog (confirmed or plausible, not fixed yet), most important first
 
 Medium
-- Compare: `diffWords` on the UI isolate, O(edits × n) memory (up to ~256 MB per page pair) (`text_diff.dart`, `compare_screen.dart` 161-172) → `Isolate.run` + linear-space diff.
-- PDF→Image keeps every page in memory and zips on the UI isolate (`pdf_to_image_screen.dart` 226-241, `pdf_tools_screens.dart` 2960).
-- Find & Replace reports "1 replaced" when nothing was replaced (match spans two text objects) (`pdf_tools_screens.dart` 4511, `pdf_tools.dart` 751-761) → return the real count, fail on 0.
-- Redaction search / verification ignore annotations and form values (`redaction.dart` 13-25, 117-134) — plausible privacy gap.
-- Viewing a page with an OCR layer makes a later exact text save fall back to a full PDFium rewrite (`editor_workspace.dart` 1065-1072).
-- "Save to device" reads the whole file (up to 512 MiB) into memory (`document_actions.dart` 65-66).
-- OCR interstitial + "Done" interstitial for one action (contradicts `docs/ADS.md`) (`tool_scaffold.dart` 273/325).
-- A lost reward-claim response loses the earned reward (server answers `claimed`) (`rewards.ts` 273-276, `rewards.dart` 280-299) → return the original grant on a repeat claim by the same subject.
-- Camera lifecycle race can leave an undisposed controller (`scanner_screen.dart` 159-199) — plausible.
+- OCR interstitial + "Done" interstitial for one action when OCR takes > 30 s or the count ad is due (contradicts
+  `docs/ADS.md` line 37) (`tool_scaffold.dart` 273/325). Fix needs the coordinator to expose the last interstitial
+  time (`monetization_coordinator.dart`) and the scaffold to skip `tool_done` when one was shown during the run —
+  waiting for the owner's OK.
 
 Low
 - Vault pull: one DB write per field, no transaction → O(N²) watcher reloads on first sync (`vault_library.dart`).

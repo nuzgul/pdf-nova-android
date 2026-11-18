@@ -66,6 +66,9 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   final _group = <String>{}; // multi-select: objects selected together with _selected (long press)
   // Edit-existing-text state
   final _existing = <int, List<ExistingText>>{};
+  /// Pages read with OCR in this session: only these (and pages with an edited recognised line) write the OCR layer on save;
+  /// a page merely viewed (restored) must not turn an exact text save into a PDFium rewrite.
+  final _ocrRead = <int>{};
   String? _docPath, _password; // the document the existing text was read from (for the inspector's measurements)
   bool _loadingExisting = false;
 
@@ -242,6 +245,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
     setState(() {
       for (final MapEntry(key: page, value: lines) in found.entries) {
         _existing[page] = [for (final ln in lines) ExistingText(-(ln.order + 1), ln.text, ln.box, _recognizedStyle(ln), ocr: ln)];
+        _ocrRead.add(page);
       }
       if (!found.containsKey(_page)) {
         _page = found.keys.reduce(math.min);
@@ -1067,9 +1071,10 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
               final flatten = widget.mode == EditorMode.annotate && _flatten;
               // Recognised lines left as they were go into the saved file as its OCR layer (round 18: reopens editable).
               final edited = {for (final e in _history.items.whereType<TextObjectEdit>()) (e.page, e.index)};
+              final ocrEditedPages = {for (final e in _history.items.whereType<TextObjectEdit>()) if (e.ocr != null) e.page};
               final ocrLayer = {
                 for (final MapEntry(key: pg, value: list) in _existing.entries)
-                  if (list.any((t) => t.ocr != null))
+                  if (list.any((t) => t.ocr != null) && (_ocrRead.contains(pg) || ocrEditedPages.contains(pg)))
                     pg: [
                       for (final t in list)
                         if (t.ocr != null && !edited.contains((pg, t.index))) t.ocr!,

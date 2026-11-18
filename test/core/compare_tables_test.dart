@@ -31,6 +31,23 @@ void main() {
       final a = List.generate(50, (i) => 'a$i').join(' '), b = List.generate(50, (i) => 'b$i').join(' ');
       expect(diffWords(a, b, maxEdits: 10).map((p) => p.op), [DiffOp.removed, DiffOp.added]);
     });
+    test('big page with scattered edits stays exact (linear-ish memory)', () {
+      final a = List.generate(60000, (i) => 'w$i');
+      final b = [...a]..removeAt(100)..removeAt(40000);
+      b.insert(20000, 'new');
+      final d = diffWords(a.join(' '), b.join(' '));
+      expect(changeCount(d), 3);
+      String side(DiffOp skip) => d.where((p) => p.op != skip).map((p) => p.text).join(' ');
+      expect(side(DiffOp.added), a.join(' '));
+      expect(side(DiffOp.removed), b.join(' '));
+    });
+
+    test('diffPages runs off-isolate and matches diffWords', () async {
+      final r = await diffPages(['a b c', 'x'], ['a c'], ignoreFormatting: true);
+      expect(r.length, 2);
+      expect(r[0], diffWords('a b c', 'a c'));
+      expect(r[1], [(op: DiffOp.removed, text: 'x')]);
+    });
   });
 
   group('extractTables', () {

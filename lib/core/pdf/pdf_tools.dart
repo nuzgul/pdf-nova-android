@@ -727,13 +727,28 @@ Future<Uint8List> replaceText(
   Set<int>? pages,
   ({int page, Rect rect})? only,
   String? password,
+}) async => (await replaceTextCounted(path, find, replace, matchCase: matchCase, wholeWord: wholeWord, regex: regex, caseMode: caseMode, pages: pages, only: only, password: password)).pdf;
+
+/// [replaceText] plus the number of replacements actually made (a match split across two text runs is not replaced).
+Future<({Uint8List pdf, int count})> replaceTextCounted(
+  String path,
+  String find,
+  String replace, {
+  bool matchCase = true,
+  bool wholeWord = false,
+  bool regex = false,
+  ReplaceCase caseMode = ReplaceCase.asTyped,
+  Set<int>? pages,
+  ({int page, Rect rect})? only,
+  String? password,
 }) async {
   final pattern = findPattern(find, matchCase: matchCase, wholeWord: wholeWord, regex: regex).pattern, cs = matchCase, with0 = replace, mode = caseMode, onPages = pages, target = only;
   // Fallback fonts for runs whose own (subset) font lacks the new characters, as in the editor.
   final latin = (await rootBundle.load('assets/fonts/Inter-Regular.ttf')).buffer.asUint8List();
   final latinBold = (await rootBundle.load('assets/fonts/Inter-Bold.ttf')).buffer.asUint8List();
   final arabic = (await rootBundle.load('assets/fonts/NotoNaskhArabic-Regular.ttf')).buffer.asUint8List();
-  return pdfiumEdit(path, (e) {
+  final r0 = await pdfiumEditResult<int>(path, (e) {
+    var n = 0;
     e
       ..latinFontBytes = latin
       ..latinBoldFontBytes = latinBold
@@ -759,8 +774,10 @@ Future<Uint8List> replaceText(
             final m = ms.reduce((a, b) => ((a.start + a.end) / 2 / o.text.length - fx).abs() <= ((b.start + b.end) / 2 / o.text.length - fx).abs() ? a : b);
             text = o.text.replaceRange(m.start, m.end, adaptCase(m[0]!, with0, mode));
             done = true;
+            n++;
           } else {
             text = o.text.replaceAllMapped(r, (m) => adaptCase(m[0]!, with0, mode));
+            n += r.allMatches(o.text).length;
           }
           final was = page.objectBounds(o.index);
           final appended = page.replaceText(o.index, text);
@@ -775,7 +792,9 @@ Future<Uint8List> replaceText(
         }
       });
     }
+    return n;
   }, password: password);
+  return (pdf: r0.pdf, count: r0.result);
 }
 
 final _rtl = RegExp(r'[֐-ࣿיִ-﷿ﹰ-﻿]');

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -36,6 +37,15 @@ import '../tools/workspace_ui.dart' show PinchZoomArea, PreviewFirstLayout;
 import '../viewer/password_sheet.dart';
 
 String _base(Document d) => p.basenameWithoutExtension(d.displayName);
+
+/// The files zipped off the UI isolate (Extract Images: a whole document's pictures).
+Future<Uint8List> _zipBytes(List<({String name, Uint8List bytes})> files) => Isolate.run(() {
+      final archive = Archive();
+      for (final f in files) {
+        archive.add(ArchiveFile.bytes(f.name, f.bytes));
+      }
+      return Uint8List.fromList(ZipEncoder().encodeBytes(archive));
+    });
 
 Widget _subtitle(BuildContext context, Document d) => Text(
   d.displayName,
@@ -2953,11 +2963,7 @@ class _ExtractImagesScreenState extends ConsumerState<ExtractImagesScreen> {
               files.add((name: _name(doc, i), bytes: await _bytes(assets![i])));
             }
             if (_zip && files.length > 1) {
-              final archive = Archive();
-              for (final f in files) {
-                archive.add(ArchiveFile.bytes(f.name, f.bytes));
-              }
-              return ToolOutput([ToolResultFile(name: '${_base(doc)} images.zip', sourceType: SourceType.converted, bytes: Uint8List.fromList(ZipEncoder().encodeBytes(archive)))]);
+              return ToolOutput([ToolResultFile(name: '${_base(doc)} images.zip', sourceType: SourceType.converted, bytes: await _zipBytes(files))]);
             }
             return ToolOutput([for (final f in files) ToolResultFile(name: f.name, sourceType: SourceType.converted, bytes: f.bytes)]);
           },
@@ -4490,7 +4496,7 @@ class _FindReplaceScreenState extends ConsumerState<FindReplaceScreen> {
               progress.indeterminate(null);
               final hit = hits[_current];
               final onPages = _scope == _ReplaceScope.pages ? rangePages : null;
-              var bytes = await replaceText(
+              final res = await replaceTextCounted(
                 doc.path,
                 _find.text,
                 _replace.text,
@@ -4502,6 +4508,7 @@ class _FindReplaceScreenState extends ConsumerState<FindReplaceScreen> {
                 only: _scope == _ReplaceScope.current ? (page: hit.page, rect: hit.rect) : null,
                 password: password,
               );
+              var bytes = res.pdf;
               var commentsReplaced = 0;
               if (_comments && _scope != _ReplaceScope.current) {
                 final pattern = findPattern(_find.text, matchCase: _matchCase, wholeWord: _wholeWord, regex: _regex).pattern, with0 = _replace.text, mode = _case;
@@ -4509,11 +4516,9 @@ class _FindReplaceScreenState extends ConsumerState<FindReplaceScreen> {
                 if (r.bytes != null) bytes = r.bytes!;
                 commentsReplaced = r.count;
               }
-              final replaced = switch (_scope) {
-                _ReplaceScope.all => m!.replaceable,
-                _ReplaceScope.current => 1,
-                _ReplaceScope.pages => inRange,
-              };
+              // The real count: a match split across two text runs is not replaced.
+              final replaced = res.count;
+              if (replaced == 0 && commentsReplaced == 0) throw const PdfNovaFailure(FailureKind.noTextFound, detail: 'nothing replaced');
               return ToolOutput(
                 [ToolResultFile(name: '${_base(doc)} edited.pdf', sourceType: SourceType.edited, bytes: bytes)],
                 details: (context, _) => Padding(

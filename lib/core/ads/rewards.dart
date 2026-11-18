@@ -28,7 +28,8 @@ class RewardsApiError implements Exception {
   String toString() => 'RewardsApiError($status)';
 }
 
-/// A claim answer (docs/ads/SSV_PROTOCOL.md §4): pending | granted | rejected | claimed.
+/// A claim answer (docs/ads/SSV_PROTOCOL.md §4): pending | granted | rejected | claimed. A retry of a claim whose
+/// answer was lost gets the same "granted" again (the Worker replays it to the same subject).
 class RewardClaim {
   const RewardClaim(this.status, {this.credits = 0, this.step = 0, this.unlocked = false});
   final String status;
@@ -307,7 +308,10 @@ class RewardedFlow {
           Analytics.log(AnalyticsEvent.rewardSsvVerified);
           return _grant(kind, nonce, c);
         case 'claimed':
+          // An older Worker's answer to the retry of a lost "granted" (current ones replay the grant): this subject's
+          // ad was verified, and documents are idempotent per nonce here. AI has no step / unlock to replay.
           _pending.remove(kind);
+          if (kind == RewardKind.documents) return _grant(kind, nonce, c);
           return const RewardResult(RewardStatus.duplicate);
         default:
           _pending.remove(kind);

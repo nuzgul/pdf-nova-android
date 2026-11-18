@@ -195,6 +195,13 @@ class PlatformBridge {
     }
   }
 
+  /// System "Save as" for [path]: Android streams the copy from the file (never whole in memory). The new document's
+  /// uri, or null when the user cancelled; throws [PlatformException] when the copy failed. Off Android: unsupported.
+  Future<String?> saveAs(String path, String name, String mime) {
+    if (!_android) throw UnsupportedError('saveAs');
+    return _ch.invokeMethod<String>('saveAs', {'path': path, 'name': name, 'mime': mime});
+  }
+
   /// Whether a picked folder is still writable (the user can revoke it, or delete the folder).
   Future<bool> folderAccess(String tree) async {
     if (!_android) return false;
