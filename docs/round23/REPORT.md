@@ -8,11 +8,12 @@ Phone: Redmi Note 13 (`9dabaeae`, HyperOS / Android 15, 6 GB), portrait, profile
 
 | Target / metric | Before | After | Target | Met? |
 |---|---|---|---|---|
-| Cold start, median of 10 (`am start -W`, release QA APK) | 899 ms (814–1,017) | **800 ms** (765–1,004) | < 700 ms | **no** — see §5 |
+| Cold start, median of 10 (`am start -W`, release QA APK) | 899 ms (814–1,017) | **800 / 762 ms** (two sessions; 748–1,004) | < 700 ms | **no** — see §5 |
 | Dropped frames scrolling 500 pages (115 flings to the end) | 133 / 174 / 182 / 184 of ~5,000 | **30 / 54 / 80** of ~5,300 | 0 | **no** (−70 %) |
 | … build time p90 | 8.3–8.4 ms | 6.1–6.9 ms | | |
 | … raster time p90 | 9.1–9.9 ms | 6.2–6.8 ms | | |
 | Memory while scrolling 500 pages (`dumpsys meminfo` TOTAL PSS) | 543 MB | 555 MB | < 250 MB | **no** (unchanged) |
+| Memory during OCR "make searchable" (`dumpsys` TOTAL PSS, peak of 8 s samples) | 686 MB | 679 MB | | same |
 | Release app idle on the home screen (TOTAL PSS) | 200 MB | — | | |
 | OCR "make searchable", 150-page file (16 scanned pages) | 196–201 s | **46 s** | | 4.3× faster |
 | OCR of every page of the 150-page file | 1,831 s (30.5 min) | **297 s (4.9 min)** | | 6.2× faster |
@@ -64,10 +65,26 @@ or memory blow-up (> 300 MB), and the input file byte-for-byte unchanged.
 - The 3 load flakes (and 18 more files with the same pattern) waited a fixed number of short real-time rounds; under
   full-suite load real I/O needs longer → one shared `pumpUntil` (30 s real-time deadline) in `screen_harness.dart`.
   `conversion_ui_stall`: wall-clock gap measured on a loaded host → best of 3 runs (a code freeze is in every run).
+  The first gate run then caught one more of the same kind (round 2 "Saved successfully": a fixed 25-round wait
+  before expecting the result of a real save) → a deadline wait for the expected widget before every such
+  expectation (35 sites in 10 files; the original settle rounds kept after it).
+- **Gate result 2026-11-18 (host, `RUNS=3`): PASS** — analyze clean; full suite 3 runs in a row, each 1,406 passed /
+  66 skipped (known quality goals) / **0 failed** (13–14 min each); fuzz corpus 4 / 4. (The first `RUNS=3` attempt had
+  one load flake in run 2, fixed as above; that is why it was run again.)
+- **Gate with `DEVICE=9dabaeae` (phone part): FAIL as expected** — APK 89 MB (budget 95: pass), cold start median
+  762 ms (budget 700: fail); the phone-budget step could not install the profile test app: switching from the release
+  key to the debug key makes `flutter drive` reinstall, and HyperOS ignored the automatic taps on that fresh install
+  (an update is confirmed fine). Its numbers are the ones in §1 (`after_full`: 54 dropped frames, peak PSS > 250 MB →
+  it would fail on both). On HyperOS run the phone part with someone at the phone, or tick "remember my choice" once.
 - `tool/release_gate.sh`: analyze, full suite × RUNS (0 failures), fuzz corpus; with `DEVICE=<serial>` also a release
   APK (size budget), cold start (budget 700 ms) and the phone budgets (0 dropped frames, peak PSS < 250 MB) — it fails
   today on those three budgets, by design, until they are met. Helpers: `tool/perf/install_apk.sh` (HyperOS install
   dialog), `cold_start.sh`, `drive.sh`.
+
+Memory note: the in-process figure used during the round (`/proc/self/smaps_rollup`) leaves GPU memory out and
+disagreed with `dumpsys meminfo`; the table uses `dumpsys`. The native JPEG encoder first raised the OCR peak (Java heap
+10 → 103 MB: each page's 35 MB copy collected late) → a collection right after each page (Java peak 57 MB) brought it
+back to the baseline's level.
 
 ## 5. Targets not met — numbers and reasons
 
@@ -88,6 +105,9 @@ or memory blow-up (> 300 MB), and the input file byte-for-byte unchanged.
   GPU caches); not a quality-pass change.
 
 ## 6. Not done / owner decisions
+
+- The QA app on the Redmi was uninstalled once by `flutter drive` (signing-key switch) and reinstalled (current QA
+  build): its local test data is gone. The phone's rotation lock is back to auto.
 
 - Android vitals ≥ 99.9 % crash-free: needs the next release's users (today 0 crashes / 0 ANRs on ~3 devices).
 - No Play upload, dependency upgrade, ads or billing change was made (owner rule).

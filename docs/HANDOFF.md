@@ -21,7 +21,8 @@ last-page saves, tighter shadow → dropped frames over 500 pages ~170 → 30–
 awaited, screens mount under the intro). Not met (honest numbers + reasons in REPORT §5): cold start < 700, 0 dropped
 frames, peak memory < 250 MB (~555 MB PSS scrolling 500 pages, 200 MB idle). The 3 load flakes fixed for real (shared
 `pumpUntil` with a real-time deadline; best-of-3 stall test). Release gate: `tool/release_gate.sh` (analyze, suite ×
-RUNS, fuzz; `DEVICE=` adds APK size, cold start, phone budgets; helpers in `tool/perf/`). Next: owner review → merge.
+RUNS, fuzz; `DEVICE=` adds APK size, cold start, phone budgets; helpers in `tool/perf/`): host gate PASS 2026-11-18 —
+suite 3 runs in a row 1,406 passed / 66 skipped / 0 failed, fuzz 216/216, analyze clean. Next: owner review → merge.
 
 **1.0.0 (14) UPLOADED 2026-11-13 (owner: "go ahead / do whatever u recommand"): internal + alpha (closed) = versionCode 14** (alpha in
 Google review; production empty). Contents vs 13: round 22 exact text edits in Edit Text (entry below), Google Drive

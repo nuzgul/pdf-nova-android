@@ -25,9 +25,15 @@ restore at the end: `adb -s 9dabaeae shell settings put system accelerometer_rot
 5. Flaky tests: round-count waits → shared `pumpUntil` (real-time deadline) in 21 widget test files; conversion stall
    test → best of 3 runs.
 6. OCR speed: page JPEG encoded natively (`encodeJpegNative`, ScanImages.encodeJpeg) + one-pass enhance.
-7. Release gate `tool/release_gate.sh` (+ `tool/perf/install_apk.sh`, `cold_start.sh`, `timeline_top.py`).
+7. Release gate `tool/release_gate.sh` (+ `tool/perf/install_apk.sh`, `cold_start.sh`, `drive.sh`).
+
+## State (2026-11-18, late)
+All work committed on the branch (not merged). Report: `REPORT.md` (before/after, fuzz, QA, a11y, targets not met).
+Gate: host part `RUNS=3 tool/release_gate.sh` re-run after the last flake fix (results in REPORT §4 / HANDOFF);
+device part (`DEVICE=9dabaeae`) fails by design on cold start / dropped frames / memory budgets until those are met.
 
 ## Next (when the owner says "proceed")
-- Cold start + APK size of the baseline release APK (`C:\claude\r23-baseline`), then the same on this branch.
-- Scroll jank: traced run (`PDFNOVA_TRACE=true PDFNOVA_SCROLL_ONLY=true`) → `python tool/perf/timeline_top.py`.
-- Peak memory and the after numbers on the phone; full suite × 3; update HANDOFF; commit.
+- Owner reads `REPORT.md` §5–6 and decides: Firebase init after the first frame (needs an auth-readiness gate), the
+  Mobile Ads init provider (ads change), then merge + push and a QA / Play build (owner OK for any upload).
+- After the next Play release: Android vitals crash-free rate (target ≥ 99.9 %).
+- Clean up: `git worktree remove --force C:/claude/r23-baseline`.
