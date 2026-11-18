@@ -183,6 +183,9 @@ class MainActivity : FlutterFragmentActivity() {
                             try {
                                 val jpeg = ScanImages.encodeJpeg(bgra, width, height, quality)
                                 runOnUiThread { result.success(jpeg) }
+                                // The page's 35 MB copy is garbage now; ART collects such large arrays late, so OCR of
+                                // many pages stacked them (+90 MB Java heap, round 23): collect now (a few ms here).
+                                Runtime.getRuntime().gc()
                             } catch (e: Throwable) { // OutOfMemoryError included: Dart encodes it instead
                                 runOnUiThread { result.error("encode", e.javaClass.simpleName, null) }
                             }

@@ -1,10 +1,27 @@
 # PDF NOVA — handoff (current state; principal changes only)
 
-Updated: 2026-11-13. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
+Updated: 2026-11-18. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
 branch `master`; push after each merge). Rule (CLAUDE.md "Docs"): this file keeps architecture, features, status, blockers, exact external
 configuration and test/build status — no micro UI changes. History: `docs/HISTORY.md` (timeline), round folders
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
+
+**Round 23 — production quality pass (2026-11-18; branch `claude/pdf-nova-production-quality-07b85a`, NOT merged;
+request `docs/round23/OWNER_REQUEST.md`, numbers `docs/round23/BASELINE.md` + `REPORT.md`, resume `PROGRESS.md`).**
+Measured on the Redmi Note 13 against the release commit c7830cd (separate checkout `C:\claude\r23-baseline`). Fuzz
+corpus `test/fuzz/fuzz_inputs_test.dart` (216 hostile / damaged PDF, Office, image, text files): 26 findings → 0. Fixed
+in shared code, each with a regression test: Syncfusion jobs in a killable isolate (`sfJob` / `openSf`: looping page
+tree, self-referencing objects; signing off the UI thread), decompression bombs refused at import (`checkPdfStreams`,
+capped `ooxmlUnzip`, `decodeImageChecked` / `imageHeaderSize` for every Dart image decode), text → PDF in spanning
+parts joined by PDFium (long paragraphs threw; memory per page), truncated cloud downloads (Content-Length), `.part`
+leftovers after a kill. Accessibility: 48 dp targets (theme selector, list/grid toggles), contrast tokens (light
+`textTertiary` darker; `brandInk` = the accent as text, coral in dark). Speed: OCR page JPEG encoded natively
+(`encodeJpegNative`) → OCR 6.2× faster (150 pages 30.5 → 4.9 min); viewer previews at screen resolution, no rebuild on
+last-page saves, tighter shadow → dropped frames over 500 pages ~170 → 30–80; cold start 899 → 800 ms (PDFium not
+awaited, screens mount under the intro). Not met (honest numbers + reasons in REPORT §5): cold start < 700, 0 dropped
+frames, peak memory < 250 MB (~555 MB PSS scrolling 500 pages, 200 MB idle). The 3 load flakes fixed for real (shared
+`pumpUntil` with a real-time deadline; best-of-3 stall test). Release gate: `tool/release_gate.sh` (analyze, suite ×
+RUNS, fuzz; `DEVICE=` adds APK size, cold start, phone budgets; helpers in `tool/perf/`). Next: owner review → merge.
 
 **1.0.0 (14) UPLOADED 2026-11-13 (owner: "go ahead / do whatever u recommand"): internal + alpha (closed) = versionCode 14** (alpha in
 Google review; production empty). Contents vs 13: round 22 exact text edits in Edit Text (entry below), Google Drive
@@ -396,6 +413,12 @@ workflow added (first run not yet checked in GitHub Actions). Audit report `docs
 licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
+0000000000000. **Round 23 (production quality pass; branch `claude/pdf-nova-production-quality-07b85a`):** done + committed,
+   not merged. Before merging: the owner reads `docs/round23/REPORT.md`; decisions there (§5: Firebase init after the
+   first frame needs an auth-readiness gate; deferring the Mobile Ads init provider is an ads change → owner OK).
+   Then merge + push, build a QA APK, and after the next Play release read Android vitals (crash-free ≥ 99.9 %).
+   The Redmi was left portrait-locked during the runs (restored at the end: accelerometer_rotation 1). Remove the
+   measuring checkout when done: `git worktree remove --force C:/claude/r23-baseline`.
 000000000000. **Round 22 (exact text edits; branch `claude/pdf-nova-android-editing-93433b`, worktree
    `.claude/worktrees/pdf-nova-android-editing-93433b`):** (1) DONE 2026-11-13: device test and hands-on pass on the
    Redmi Note 13 (report §11; on HyperOS each USB install needs the "Installer" tap — ask the owner before tapping

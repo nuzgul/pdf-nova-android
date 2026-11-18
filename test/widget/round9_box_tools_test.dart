@@ -157,6 +157,7 @@ void main() {
     await _idle(t, rounds: 10);
     expect(_action, findsOneWidget, reason: 'a field was drawn');
     await t.tap(_next);
+    await pumpUntil(t, () => find.descendant(of: _pane, matching: find.text('2 / 2')).evaluate().isNotEmpty);
     await _idle(t, rounds: 8);
     expect(find.descendant(of: _pane, matching: find.text('2 / 2')), findsOneWidget);
     await _close(t);
@@ -171,6 +172,7 @@ void main() {
       expect(find.text('Run on-device OCR'), findsOneWidget, reason: 'OCR runs on the opened file: always available');
       expect(find.text('Test page 1'), findsOneWidget);
       await t.tap(_next);
+      await pumpUntil(t, () => find.descendant(of: _pane, matching: find.text('2 / 2')).evaluate().isNotEmpty);
       await _idle(t, rounds: 8);
       expect(find.descendant(of: _pane, matching: find.text('2 / 2')), findsOneWidget);
       expect(find.text('Test page 2'), findsOneWidget, reason: 'the canvas page is the page tested');
@@ -180,6 +182,7 @@ void main() {
       expect(find.byKey(const Key('doc-focus-exit')), findsOneWidget);
       expect(t.getRect(_pane).height, greaterThan(_size.height * .85));
       await t.tap(find.byKey(const Key('doc-focus-exit')));
+      await pumpUntil(t, () => find.byType(PdfNovaFlowHeader).evaluate().isNotEmpty);
       await _idle(t, rounds: 8);
       expect(find.byType(PdfNovaFlowHeader), findsOneWidget);
       await _close(t);
@@ -226,6 +229,7 @@ void main() {
       final viewer = find.ancestor(of: _next, matching: find.byType(Stack)).first;
       expect((t.getCenter(_next).dy - t.getRect(viewer).center.dy).abs(), lessThan(4));
       await t.tap(_next);
+      await pumpUntil(t, () => find.text('2 / 2').evaluate().isNotEmpty);
       await _idle(t, rounds: 8);
       expect(find.text('2 / 2'), findsOneWidget);
 
@@ -238,6 +242,7 @@ void main() {
       expect(find.byKey(const ValueKey('page-nav-prev')), findsOneWidget);
       expect(t.getRect(find.ancestor(of: _next, matching: find.byType(Stack)).first).height, greaterThan(_size.height * .6));
       await t.tap(find.byKey(const Key('doc-focus-exit')));
+      await pumpUntil(t, () => find.byType(PdfNovaFlowHeader).evaluate().isNotEmpty);
       await _idle(t, rounds: 8);
       expect(find.byType(PdfNovaFlowHeader), findsOneWidget);
       expect(find.text('v1.pdf'), findsOneWidget);

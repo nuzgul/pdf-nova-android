@@ -119,6 +119,7 @@ Future<void> _fullScreen(WidgetTester t, {bool undo = false}) async {
   expect(t.getRect(_canvas).height, greaterThan(_size.height * .8), reason: 'the page gets the screen');
   if (undo) expect(_inCanvas(find.byKey(const Key('focus-undo'))), findsOneWidget, reason: 'undo stays within reach');
   await t.tap(_inCanvas(find.byKey(const Key('doc-focus-exit'))));
+  await pumpUntil(t, () => find.byType(PdfNovaFlowHeader).evaluate().isNotEmpty);
   await _idle(t, rounds: 8);
   expect(find.byType(PdfNovaFlowHeader), findsOneWidget);
 }

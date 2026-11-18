@@ -110,6 +110,7 @@ void main() {
       expect(find.byType(PdfNovaPrimaryButton), findsNothing, reason: 'nothing to apply before a change');
 
       await t.tap(next);
+      await pumpUntil(t, () => find.descendant(of: pane, matching: find.text('2 / 2')).evaluate().isNotEmpty);
       await _idle(t, rounds: 8);
       expect(find.descendant(of: pane, matching: find.text('2 / 2')), findsOneWidget);
       expect(find.byType(PdfNovaPrimaryButton), findsNothing, reason: 'turning a page is not a change');

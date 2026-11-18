@@ -25,7 +25,7 @@ step "2/5 full host suite x$RUNS (fuzz corpus runs in step 3)"
 [ -f build/native_assets/windows/pdfium.dll ] || fail "host PDFium missing (build/native_assets/windows/pdfium.dll): PDF tests would be skipped"
 for i in $(seq 1 "$RUNS"); do
   if flutter test --exclude-tags fuzz -r compact >"$LOG/suite_$i.log" 2>&1; then
-    echo "run $i: $(grep -o '+[0-9]*[^:]*: All tests passed' "$LOG/suite_$i.log" | tail -1)"
+    echo "run $i: $(tr '\r' '\n' < "$LOG/suite_$i.log" | grep -oE '[0-9:]+ \+[0-9]+ ~[0-9]+: All (other )?tests passed' | tail -1)"
   else
     fail "suite run $i: $(grep -o '+[0-9]* ~[0-9]* -[0-9]*' "$LOG/suite_$i.log" | tail -1) (see $LOG/suite_$i.log)"
   fi

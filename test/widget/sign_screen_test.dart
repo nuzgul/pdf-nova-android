@@ -51,6 +51,7 @@ void main() {
     expect(find.textContaining('Apply'), findsNothing, reason: 'no signature placed yet');
 
     await t.tap(find.text('Draw'));
+    await pumpUntil(t, () => find.byKey(const Key('sign-save-vault')).evaluate().isNotEmpty);
     await _idle(t, rounds: 10);
     expect(find.byKey(const Key('sign-save-vault')), findsOneWidget);
     expect(find.byKey(const Key('sign-add-date')), findsOneWidget);
