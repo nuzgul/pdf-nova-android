@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'dart:ui' show Rect;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pdf_nova/core/errors/pdf_nova_failure.dart';
 import 'package:pdf_nova/core/fonts/bundled_fonts.dart';
 import 'package:pdf_nova/core/pdf/arabic_shape.dart';
 import 'package:pdf_nova/core/pdf/pdf_fonts.dart';
@@ -409,6 +410,25 @@ void main() {
     final o = find(after, 'title');
     expect([o.style.fontName, o.style.size, o.style.color], ['Helvetica-Bold', 14.0, 0xFFF44336]);
     expect(after.where((o) => o.text.contains('heading')), isEmpty);
+  });
+
+  test('text no face can write: the original is untouched, and Save refuses instead of dropping the edit silently', () async {
+    final path = '${dir.path}/nova_unwritable.pdf';
+    File(path).writeAsBytesSync(await novaPdf());
+    final inv = find(await readTextObjects(path, 0), 'Invoice');
+    const typed = 'Invoice \u{13000}'; // an Egyptian hieroglyph: in no bundled or library face
+    final (pdf: bytes, result: r) = await pdfiumEditResult(path, fonts: pack, (e) => e.withPage(0, (pg) {
+      final r = pg.editText(inv.index, typed);
+      return (ok: r.ok, dirty: pg.dirty);
+    }));
+    expect(r, (ok: false, dirty: false), reason: 'nothing written, the page is not regenerated');
+    final out = '${dir.path}/nova_unwritable_out.pdf';
+    File(out).writeAsBytesSync(bytes);
+    final after = find(await readTextObjects(out, 0), 'Invoice');
+    expect((after.text, after.style.fontName), (inv.text, inv.style.fontName), reason: 'the original object was never altered');
+
+    final edit = TextObjectEdit(page: 0, index: inv.index, original: inv.viewRect, originalText: inv.text, style: const SourceTextStyle(), text: typed);
+    await expectLater(applyEdits(path, [edit]), throwsA(isA<PdfNovaFailure>()), reason: 'no "saved" with the edit missing');
   });
 
   test('PDF NOVA-made PDF (Inter subset): new characters render in a renamed full Inter, not as garbage', () async {

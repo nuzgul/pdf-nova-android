@@ -494,7 +494,12 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                   ),
                 ],
                 const SizedBox(height: PSpace.sm),
-                PdfNovaPrimaryButton(label: l.commonApply, onPressed: () => Navigator.pop(ctx, (ctrl.text, fit, overrides()))),
+                // No face can write this text (and the exact engine can't either): applying it would only be dropped
+                // on Save. The sheet already says why (editFontFailed).
+                PdfNovaPrimaryButton(
+                  label: l.commonApply,
+                  onPressed: exact == null && m?.resolution.notice == FontNotice.failed ? null : () => Navigator.pop(ctx, (ctrl.text, fit, overrides())),
+                ),
               ],
             ),
           );

@@ -71,7 +71,7 @@ enum VaultPhase { off, idle, syncing, offline, error, removed, signedOut }
 
 @immutable
 class VaultStatus {
-  const VaultStatus(this.phase, {this.doneBytes = 0, this.totalBytes = 0, this.current, this.pending = 0, this.lastSync, this.error, this.conflicts = 0, this.synced = 0});
+  const VaultStatus(this.phase, {this.doneBytes = 0, this.totalBytes = 0, this.current, this.pending = 0, this.lastSync, this.error, this.conflicts = 0, this.synced = 0, this.skipped = 0});
   final VaultPhase phase;
   final int doneBytes, totalBytes; // transfer progress of the running sync
   final String? current; // document being transferred
@@ -80,6 +80,7 @@ class VaultStatus {
   final Object? error;
   final int conflicts; // kept-both copies made by the last sync
   final int synced; // documents in the vault after the last sync
+  final int skipped; // vault items this device can't apply (corrupt / unreadable), skipped until they change
 
   bool get enabled => phase != VaultPhase.off;
 }
@@ -192,7 +193,7 @@ class VaultSync {
       _api.token = utf8.decode(token);
       _state = s;
       _docs = {for (final e in ((s['docs'] as Map?) ?? const {}).entries) e.key as String: _Synced.fromJson(e.value as Map)};
-      status.value = VaultStatus(s['removed'] == true ? VaultPhase.removed : VaultPhase.idle, lastSync: _lastSync, synced: _docs.length);
+      status.value = VaultStatus(s['removed'] == true ? VaultPhase.removed : VaultPhase.idle, lastSync: _lastSync, synced: _docs.length, skipped: _skipped.length);
     } catch (e) {
       if (kDebugMode) debugPrint('[vault] state unreadable: ${e.runtimeType}');
       _keys = null;
@@ -205,7 +206,18 @@ class VaultSync {
     return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms.toInt());
   }
 
+  /// Lets a running sync finish (its errors are its own) before the keys / token / state change under it.
+  Future<void> _idle() async {
+    while (_running != null) {
+      try {
+        await _running;
+      } catch (_) {}
+    }
+    _timer?.cancel(); // the finished run may have scheduled the next one
+  }
+
   Future<void> _adopt(VaultKeys keys, String deviceId, String token, String deviceName) async {
+    await _idle();
     _dir ??= Directory(p.join((await getApplicationSupportDirectory()).path, 'vault'));
     _keys = keys;
     _api.token = token;
@@ -267,6 +279,7 @@ class VaultSync {
   }
 
   Future<void> _forget() async {
+    await _idle();
     _keys = null;
     _api.token = null;
     _state = null;
@@ -316,7 +329,7 @@ class VaultSync {
         _state!['lastSync'] = DateTime.now().millisecondsSinceEpoch;
         await _save();
         _failures = 0;
-        status.value = VaultStatus(VaultPhase.idle, lastSync: _lastSync, conflicts: _conflicts, synced: _docs.length);
+        status.value = VaultStatus(VaultPhase.idle, lastSync: _lastSync, conflicts: _conflicts, synced: _docs.length, skipped: _skipped.length);
         _timer?.cancel();
         _timer = Timer(const Duration(minutes: 10), () => sync().ignore()); // picks up other devices' changes
       } catch (e) {
@@ -332,11 +345,10 @@ class VaultSync {
         if (e is VaultHttpError && e.accountRequired) {
           // Signed out / session expired: wait for the next sign-in (the provider schedules a sync then).
           _timer?.cancel();
-          status.value = VaultStatus(VaultPhase.signedOut, lastSync: _lastSync, error: e, pending: pending, synced: _docs.length);
+          status.value = VaultStatus(VaultPhase.signedOut, lastSync: _lastSync, error: e, pending: pending, synced: _docs.length, skipped: _skipped.length);
           return;
         }
-        final offline = e is SocketException || e is TimeoutException || e is http.ClientException || e is HandshakeException;
-        status.value = VaultStatus(offline ? VaultPhase.offline : VaultPhase.error, lastSync: _lastSync, error: e, pending: pending, synced: _docs.length);
+        status.value = VaultStatus(_network(e) ? VaultPhase.offline : VaultPhase.error, lastSync: _lastSync, error: e, pending: pending, synced: _docs.length, skipped: _skipped.length);
         _failures++;
         final wait = Duration(seconds: (30 * (1 << (_failures - 1).clamp(0, 5))).clamp(30, 900));
         _timer?.cancel();
@@ -349,6 +361,14 @@ class VaultSync {
 
   int _conflicts = 0;
   int _done = 0, _total = 0;
+
+  /// Remote items that failed to apply for a reason of their own: item id → {v: version, why: error type}.
+  Map<String, Object?> get _skipped => (_state!['skipped'] ??= <String, Object?>{}) as Map<String, Object?>;
+
+  static bool _network(Object e) => e is SocketException || e is TimeoutException || e is http.ClientException || e is HandshakeException;
+
+  /// Errors that are not the item's fault: the run stops and retries later.
+  static bool _transient(Object e) => _network(e) || e is VaultHttpError || e is FileSystemException;
 
   void _progress(String? name) => status.value = VaultStatus(VaultPhase.syncing, doneBytes: _done, totalBytes: _total, current: name, lastSync: _lastSync, synced: _docs.length);
 
@@ -396,7 +416,19 @@ class VaultSync {
       _total = page.items.where((r) => !r.deleted).fold(0, (n, r) => n + r.size);
       _done = 0;
       for (final r in page.items) {
-        await _applyRemote(keys, r);
+        final q = _skipped[r.id] as Map?;
+        if (q == null || q['v'] != r.version) {
+          try {
+            await _applyRemote(keys, r);
+            _skipped.remove(r.id);
+          } catch (e) {
+            // Network / server / account / disk: the whole run fails and retries (cursor kept). Anything else is
+            // this item's own fault (checksum, decryption, corrupt PDF…): skipped until it changes, the rest syncs.
+            if (_transient(e)) rethrow;
+            _skipped[r.id] = {'v': r.version, 'why': e.runtimeType.toString()};
+            if (kDebugMode) debugPrint('[vault] item skipped (${e.runtimeType})');
+          }
+        }
         _state!['cursor'] = r.seq;
         await _save();
       }
@@ -528,6 +560,7 @@ class VaultSync {
     final work = <(LocalDoc, _Synced?, bool)>[]; // doc, record, content changed
     for (final d in docs) {
       final s = _docs[d.id];
+      if (s != null && _skipped.containsKey(s.item)) continue;
       if (s == null) {
         work.add((d, null, true));
       } else {
@@ -646,7 +679,7 @@ class VaultSync {
     final s = status.value;
     final n = await _pendingCount();
     if (status.value.phase == s.phase) {
-      status.value = VaultStatus(s.phase, lastSync: s.lastSync, error: s.error, pending: n, conflicts: s.conflicts, synced: _docs.length);
+      status.value = VaultStatus(s.phase, lastSync: s.lastSync, error: s.error, pending: n, conflicts: s.conflicts, synced: _docs.length, skipped: s.skipped);
     }
   }
 

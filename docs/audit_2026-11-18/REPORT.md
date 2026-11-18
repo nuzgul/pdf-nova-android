@@ -21,12 +21,18 @@ code → every fixed item re-read in the code and covered by a test. Branch `cla
 | F8 | Editor | Swiping pages: a slower text load of the previous page could replace the current page's text (highlights saved with the other page's boxes). | Result applied only if the page is unchanged. |
 | F9 | Certificates (data loss) | Index written in place; an unreadable index read as empty and the next import overwrote it, losing every stored certificate. | Atomic write; imports refuse to overwrite an unreadable index. |
 
-## Backlog (confirmed or plausible, not fixed yet), most important first
+### Second pass (owner: "Yes, fix top 3")
 
-High
-- **Edit text that can't be written is dropped silently on Save** (`pdfium_edit.dart` ~1632-1675, `edit_items.dart` 1160/1352): a retyped line with a character no bundled font has (Hebrew, CJK, ✓, emoji) → Save says success, line unchanged, and the original object may already be altered by the in-place try. Fix: try on a copy first, return failures through the report, disable Apply when the font failed.
-- **Extract Images decodes every image of the PDF at once** (`pdf_tools.dart` 545-553 → `pdfium_edit.dart` 1097-1140): a 100-page 300 dpi scan ≈ 3.5 GB → OOM. Fix: per page, encoded in the worker; hash full bytes for de-duplication.
-- **Vault sync stops for good on one bad remote item** (`vault_sync.dart` 312-314, 398-402): cursor never advances, local edits never upload. Fix: quarantine the item, advance, show it.
+| # | Area | Bug | Fix |
+|---|---|---|---|
+| F10 | Editor (silent loss) | A retyped line no face could write (e.g. a character in no bundled font) was dropped on Save, which reported success; the in-place try could leave the original altered and the page was regenerated anyway. | The own font is tried on a scratch copy before the original is touched; the page is marked changed only once something is written; Save collects failed edits and throws instead of "saving"; Apply is disabled when the sheet says no font can write it (and the exact engine can't). Test in `pdf_font_edit_test.dart` (hieroglyph). |
+| F11 | Extract Images (memory) | Raw BGRA of every picture in the PDF held at once (≈3.5 GB for a 100-page 300 dpi scan) and de-duplicated on a 4 KB pixel sample. | Each picture encoded on the PDFium worker as it is read, only the compressed file kept; duplicates by SHA-1 of the whole encoded file. Covered by `create_convert_e2e_test.dart`. |
+| F12 | Vault sync | One remote item that can't be applied (checksum, decryption, corrupt PDF) failed every run at the same place: cursor stuck, local edits never uploaded. | Per-item quarantine in `state.json` (`skipped`, keyed by item + version): the cursor advances and push runs; network / server / account / disk errors still abort and retry; the item is retried when a new version arrives; `VaultStatus.skipped` exposes the count. Turning off / joining now waits for a running sync. Test with an in-memory server in `vault_sync_test.dart`. |
+
+Follow-up for F12: `VaultStatus.skipped` is not shown yet; it needs one l10n string beside `vaultConflicts`
+(`vault_screen.dart` ~324).
+
+## Backlog (confirmed or plausible, not fixed yet), most important first
 
 Medium
 - Compare: `diffWords` on the UI isolate, O(edits × n) memory (up to ~256 MB per page pair) (`text_diff.dart`, `compare_screen.dart` 161-172) → `Isolate.run` + linear-space diff.
@@ -34,7 +40,6 @@ Medium
 - Find & Replace reports "1 replaced" when nothing was replaced (match spans two text objects) (`pdf_tools_screens.dart` 4511, `pdf_tools.dart` 751-761) → return the real count, fail on 0.
 - Redaction search / verification ignore annotations and form values (`redaction.dart` 13-25, 117-134) — plausible privacy gap.
 - Viewing a page with an OCR layer makes a later exact text save fall back to a full PDFium rewrite (`editor_workspace.dart` 1065-1072).
-- Vault turn-off / join while a sync runs can seal chunks with the old key (`vault_sync.dart` 208-279) — plausible.
 - "Save to device" reads the whole file (up to 512 MiB) into memory (`document_actions.dart` 65-66).
 - OCR interstitial + "Done" interstitial for one action (contradicts `docs/ADS.md`) (`tool_scaffold.dart` 273/325).
 - A lost reward-claim response loses the earned reward (server answers `claimed`) (`rewards.ts` 273-276, `rewards.dart` 280-299) → return the original grant on a repeat claim by the same subject.

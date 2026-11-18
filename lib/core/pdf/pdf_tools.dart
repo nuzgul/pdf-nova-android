@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' show Rect, Size;
 
+import 'package:crypto/crypto.dart' show sha1;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
@@ -541,35 +542,34 @@ Future<Uint8List> resizePages(
 
 /// Every picture in the PDF at its own resolution: PNG when it has transparency, else JPEG. Identical pictures
 /// (a logo on every page) are returned once.
-Future<List<({Uint8List bytes, bool png, int page, int w, int h})>> extractImages(String path, {String? password}) async {
-  final raw = await pdfiumRead(path, (e) {
-    final out = <({int page, Uint8List bgra, int w, int h})>[];
-    for (var i = 0; i < e.pageCount; i++) {
-      for (final im in e.withPage(i, (page) => page.images())) {
-        out.add((page: i, bgra: im.bgra, w: im.w, h: im.h));
-      }
-    }
-    return out;
-  }, password: password);
-  return Isolate.run(() {
-    final seen = <int>{};
-    final out = <({Uint8List bytes, bool png, int page, int w, int h})>[];
-    for (final r in raw) {
-      final step = math.max(1, r.bgra.length ~/ 4096);
-      final key = Object.hash(r.w, r.h, Object.hashAll([for (var i = 0; i < r.bgra.length; i += step) r.bgra[i]]));
-      if (!seen.add(key)) continue;
-      var alpha = false;
-      for (var i = 3; i < r.bgra.length; i += 4) {
-        if (r.bgra[i] < 255) {
-          alpha = true;
-          break;
+/// Each picture is encoded on the PDFium worker as soon as it is read and its raw pixels dropped: only the compressed
+/// files are kept (raw BGRA of every picture at once — ~35 MB each for a 300 dpi scan page — ran a 100-page scan out of
+/// memory). Duplicates are found by a hash of the whole encoded file, not a sample of the pixels.
+Future<List<({Uint8List bytes, bool png, int page, int w, int h})>> extractImages(String path, {String? password}) =>
+    pdfiumRead(path, (e) {
+      final seen = <String>{};
+      final out = <({Uint8List bytes, bool png, int page, int w, int h})>[];
+      for (var i = 0; i < e.pageCount; i++) {
+        for (final im in e.withPage(i, (page) => page.images())) {
+          final enc = _encodeExtracted(im.bgra, im.w, im.h);
+          if (!seen.add(sha1.convert(enc.bytes).toString())) continue;
+          out.add((bytes: enc.bytes, png: enc.png, page: i, w: im.w, h: im.h));
         }
       }
-      final im = img.Image.fromBytes(width: r.w, height: r.h, bytes: r.bgra.buffer, numChannels: 4, order: img.ChannelOrder.bgra);
-      out.add((bytes: alpha ? img.encodePng(im) : img.encodeJpg(im, quality: 92), png: alpha, page: r.page, w: r.w, h: r.h));
+      return out;
+    }, password: password);
+
+/// PNG when [bgra] has transparency, else JPEG.
+({Uint8List bytes, bool png}) _encodeExtracted(Uint8List bgra, int w, int h) {
+  var alpha = false;
+  for (var i = 3; i < bgra.length; i += 4) {
+    if (bgra[i] < 255) {
+      alpha = true;
+      break;
     }
-    return out;
-  });
+  }
+  final im = img.Image.fromBytes(width: w, height: h, bytes: bgra.buffer, numChannels: 4, order: img.ChannelOrder.bgra);
+  return (bytes: alpha ? img.encodePng(im) : img.encodeJpg(im, quality: 92), png: alpha);
 }
 
 /// Repair fallback: every page that PDFium can still render is redrawn as an image into a brand-new PDF (text is

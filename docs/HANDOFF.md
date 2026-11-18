@@ -13,8 +13,10 @@ other's file (name now reserved atomically); Play acknowledgement failures were 
 redaction boxes missed the text on pages over 8000 px (one render scale, boxes mapped to the rendered size); AI
 assistant kept sending calls / setState after leaving; a failed cloud translation consumed the 2-ad unlock; truncated
 Tesseract data broke OCR for good; a font-facts cache leak on the PDFium worker; page text race in the editor; the
-certificate index could be wiped. Not shipped yet (no build). **When the owner says proceed:** fix the backlog top
-three (silent drop of an edit no font can write; Extract Images OOM; Vault sync stuck on one bad item), then the
+certificate index could be wiped. Second pass ("Yes, fix top 3"): an edit no font can write is refused instead of
+silently dropped (original never altered, Apply disabled); Extract Images encodes picture by picture (was ~3.5 GB on a
+100-page scan); Vault sync quarantines an item it can't apply instead of stopping for good. Not shipped yet (no
+build). **When the owner says proceed:** show `VaultStatus.skipped` in the Vault screen (one l10n string), then the
 Medium list; the three "latent" AI-unlock items must be done before `REQUIRE_AI_UNLOCK` is turned on.
 
 **1.0.0 (14) UPLOADED 2026-11-13 (owner: "go ahead / do whatever u recommand"): internal + alpha (closed) = versionCode 14** (alpha in

@@ -1629,10 +1629,19 @@ class PdfiumPage {
     final box = members.fold(_e._bounds(obj), (Rect b, i) => b.expandToInclude(objectBounds(i)));
     final sx = math.sqrt(m0.a * m0.a + m0.b * m0.b), sy = math.sqrt(m0.c * m0.c + m0.d * m0.d);
     final pitch = linePitch ?? st.effectiveSize * k * 1.2; // a size override changes the pitch with it
-    dirty = true;
+    // [dirty] is set only once something is written: a line no face can write leaves the page untouched (it used to be
+    // regenerated anyway, and the original could come back altered by the in-place attempt below).
     for (final face in _e._candidates(st, newText, bold: bold, italic: italic, allowOwn: bold == st.bold && italic == st.italic, coverage: coverage)) {
       if (face.own && fit != TextFit.wrap && !st.hasSpacing && ownSpace) {
-        // One line in its own font: change the object itself (keeps its z-order).
+        // One line in its own font: change the object itself (keeps its z-order). Tried first on a scratch copy, so a
+        // font that can't write it never touches the original (restoring it through ToUnicode can lose ligatures and
+        // subset glyphs).
+        final probe = _textObj(face, st, newText, m0, st.fillArgb, obj);
+        lib.FPDFPage_InsertObject(handle, probe);
+        final writable = _verify([probe], newText, hide: obj, hideIndex: index);
+        _discard([probe]);
+        if (!writable) continue; // the same font cannot write it as a new object either
+        dirty = true;
         if (lib.FPDFText_SetText(obj, _e._wide(newText)) != 0 && _verify([obj], newText)) {
           var m = _scaled(m0, k);
           _e._setMatrix(obj, m);
@@ -1668,6 +1677,7 @@ class PdfiumPage {
       }
       _align(perLine, box, align);
       if (made.isNotEmpty && _verify(made, lines.join(), hide: obj, hideIndex: index, shaped: face.shape)) {
+        dirty = true;
         return TextEdit(true, face.resolution, made.map(_e._bounds).reduce((a, b) => a.expandToInclude(b)), lines: lines.length);
       }
       _discard(made);

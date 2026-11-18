@@ -13,6 +13,7 @@ import 'package:pdfium_dart/pdfium_dart.dart' as pd;
 import 'package:pdfrx/pdfrx.dart' show PdfDocument;
 import 'package:uuid/uuid.dart';
 
+import '../../core/errors/pdf_nova_failure.dart';
 import '../../core/fonts/bundled_fonts.dart';
 import '../../core/fonts/font_library.dart';
 import '../../core/pdf/arabic_shape.dart';
@@ -979,6 +980,7 @@ List<PathOp> imageFrameOps(ImageItem i) {
 
 /// An existing-text edit as plain data for the PDFium worker.
 typedef _ObjectEdit = ({
+  String id,
   int page,
   int index,
   List<int> members,
@@ -993,6 +995,7 @@ typedef _ObjectEdit = ({
 });
 
 _ObjectEdit _objectEditOf(TextObjectEdit e) => (
+  id: e.id,
   page: e.page,
   index: e.index,
   members: e.members,
@@ -1021,7 +1024,7 @@ Future<(Uint8List, Uint8List, Uint8List, Uint8List)> _fallbackFonts() => _fallba
 
 /// Existing true-text edits of one page ([applyEdits] step 1, and the editor's preview): move, then replace (new
 /// objects are appended so indices stay valid), removals last in descending order. Returns each replacement's outcome.
-List<TextEdit> _applyExistingEdits(PdfiumPage p, List<_ObjectEdit> edits) {
+List<(String, TextEdit)> _applyExistingEdits(PdfiumPage p, List<_ObjectEdit> edits) {
   // Twins (the same words drawn again in the same place: fake bold, shadow, a duplicated layer) follow the edit,
   // or the untouched copy stays visible under the new text (owner, round 8 #42).
   final all = edits.isEmpty ? const <TextTwinKey>[] : [for (final t in p.textObjects()) (index: t.index, text: t.text, bounds: t.bounds)];
@@ -1038,7 +1041,7 @@ List<TextEdit> _applyExistingEdits(PdfiumPage p, List<_ObjectEdit> edits) {
   final remove = <int>{
     for (final o in edits.where((o) => o.delete)) ...[o.index, ...others(o.index, o.members)],
   };
-  final results = <TextEdit>[];
+  final results = <(String, TextEdit)>[];
   for (final o in edits.where((o) => !o.delete)) {
     final rest = others(o.index, o.members);
     if (o.delta != Offset.zero) {
@@ -1051,7 +1054,7 @@ List<TextEdit> _applyExistingEdits(PdfiumPage p, List<_ObjectEdit> edits) {
     // The new words are written at the lead's place in its style; every other object of the line (and every
     // twin) goes, the lead too when the words were appended as new objects.
     final r = p.editText(o.index, o.text!, fit: o.fit, overrides: o.ov, members: o.members, align: o.align, linePitch: o.pitch);
-    results.add(r);
+    results.add((o.id, r));
     if (r.ok) remove.addAll([...rest, if (r.appended) o.index]);
   }
   for (final i in remove.toList()..sort((a, b) => b.compareTo(a))) {
@@ -1100,7 +1103,7 @@ Future<TextEditPreview?> renderTextEditPreview(String path, TextObjectEdit e, {S
       }
       if (p.rotation != 0) return null;
       var rect = from;
-      for (final t in _applyExistingEdits(p, [o])) {
+      for (final (_, t) in _applyExistingEdits(p, [o])) {
         if (t.ok) rect = rect.expandToInclude(p.rectToView(t.bounds));
       }
       rect = rect.inflate(2);
@@ -1332,7 +1335,8 @@ Future<({Uint8List pdf, EditReport report})> applyEditsReport(String path, List<
     ...ocrLayer.keys,
   };
 
-  final pdf = await pdfiumEdit(path, password: password, data: data, (e) {
+  final (:pdf, result: unwritten) = await pdfiumEditResult(path, password: password, data: data, (e) {
+    final failed = <String>[];
     e
       ..latinFontBytes = latin
       ..latinBoldFontBytes = latinBold
@@ -1349,7 +1353,9 @@ Future<({Uint8List pdf, EditReport report})> applyEditsReport(String path, List<
           }
         }
         // 1. Existing objects: move, then replace, removals last.
-        _applyExistingEdits(p, objectEdits.where((o) => o.page == pageIndex && o.ocr == null).toList());
+        for (final (id, r) in _applyExistingEdits(p, objectEdits.where((o) => o.page == pageIndex && o.ocr == null).toList())) {
+          if (!r.ok) failed.add(id);
+        }
         // 1b. Lines recognised by OCR on a scan: the scan's letters taken out / moved / replaced in its own style.
         for (final o in objectEdits.where((o) => o.page == pageIndex && o.ocr != null)) {
           p.applyRecognized(o.ocr!, text: o.text, delta: o.delta, delete: o.delete, fit: o.fit, overrides: o.ov);
@@ -1416,7 +1422,13 @@ Future<({Uint8List pdf, EditReport report})> applyEditsReport(String path, List<
         }
       });
     }
+    return failed;
   });
+  // A retyped line no face could write used to be dropped without a word while Save reported success: refuse instead
+  // (the editor's Apply is disabled for such text, so this is the backstop). Nothing is saved; the edits stay.
+  if (unwritten.isNotEmpty) {
+    throw PdfNovaFailure(FailureKind.processingFailed, detail: 'text edit could not be written: ${unwritten.length}');
+  }
   return (pdf: pdf, report: EditReport(exact: done, declined: exact.report.declined, regenerated: regenerated, signed: exact.report.signed));
 }
 

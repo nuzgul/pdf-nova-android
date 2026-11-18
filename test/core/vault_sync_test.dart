@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:pdf_nova/core/vault/vault_api.dart';
 import 'package:pdf_nova/core/vault/vault_crypto.dart';
 import 'package:pdf_nova/core/vault/vault_sync.dart';
@@ -113,6 +114,64 @@ void main() {
     final again = await VaultKeys.derive(a.vaultId, a.vaultKey);
     expect(await again.open(sealed, a.chunkAad('item', 'up', 0, 1)), data);
     expect(again.auth, a.auth);
+  });
+
+  test('an item that fails to apply (not a network error) is skipped, not retried; the rest syncs and local changes upload', () async {
+    final server = _FakeVaultServer();
+    final tmp = await Directory.systemTemp.createTemp('vault_skip');
+    final libA = MemoryLibrary(await Directory(p.join(tmp.path, 'a')).create());
+    final libB = MemoryLibrary(await Directory(p.join(tmp.path, 'b')).create());
+    VaultSync device(MemoryLibrary lib, String state) =>
+        VaultSync(dir: Directory(p.join(tmp.path, state)), library: lib, wrapper: XorWrapper(), baseUrl: 'https://vault.test', client: MockClient(server.handle));
+    final a = device(libA, 'sa');
+    var b = device(libB, 'sb');
+    try {
+      await libA.put('X.pdf', _bytes(3000, 1));
+      final y = await libA.put('Y.pdf', _bytes(3000, 2));
+      await libA.put('Z.pdf', _bytes(3000, 3));
+      final code = await a.create('A');
+      await a.sync();
+      expect(server.items.length, 3);
+      final yItem = server.items.values.firstWhere((i) => i.seq == 2);
+      yItem.chunks[0]![10] ^= 0xff; // corrupt on the server: decryption fails on B (SecretBoxAuthenticationError)
+
+      await libB.put('Local.pdf', _bytes(2000, 4)); // B's own change, made before its first sync
+      await b.join(code, 'B');
+      await b.sync();
+      expect(b.status.value.phase, VaultPhase.idle, reason: '${b.status.value.error}');
+      expect(b.status.value.skipped, 1);
+      expect(libB.docs.values.map((d) => d.name).toSet(), {'Local.pdf', 'X.pdf', 'Z.pdf'});
+      expect(server.items.length, 4, reason: 'the local document was uploaded in the same run');
+      final state = File(p.join(tmp.path, 'sb', 'state.json'));
+      var j = jsonDecode(await state.readAsString()) as Map;
+      expect(j['cursor'], 3, reason: 'cursor moved past the skipped item');
+      expect((j['skipped'] as Map).keys, [yItem.id]);
+
+      // Next run re-reads the whole feed (fresh process, cursor reset): the skipped item is not fetched again.
+      b.dispose();
+      j['cursor'] = 0;
+      await state.writeAsString(jsonEncode(j));
+      b = device(libB, 'sb');
+      await b.init();
+      expect(b.status.value.skipped, 1);
+      final gets = server.chunkGets[yItem.id];
+      await b.sync();
+      expect(b.status.value.phase, VaultPhase.idle);
+      expect(server.chunkGets[yItem.id], gets, reason: 'not retried');
+      expect(b.status.value.skipped, 1);
+      expect(libB.docs.length, 3);
+
+      // A new revision of the item is tried again.
+      await File(y.path).writeAsBytes(_bytes(3500, 5));
+      await a.sync();
+      await b.sync();
+      expect(b.status.value.skipped, 0);
+      expect(libB.docs.values.map((d) => d.name).toSet(), {'Local.pdf', 'X.pdf', 'Y.pdf', 'Z.pdf'});
+    } finally {
+      a.dispose();
+      b.dispose();
+      await tmp.delete(recursive: true);
+    }
   });
 
   // End-to-end test against a real Vault API. Vault Sync needs the PDF NOVA account, so the server must accept the
@@ -230,4 +289,62 @@ void main() {
     skip: base == null ? 'set PDFNOVA_VAULT_E2E to the API base URL (and PDFNOVA_AUTH_EMULATOR for the account)' : false,
     timeout: const Timeout(Duration(minutes: 5)),
   );
+}
+
+class _FakeItem {
+  _FakeItem(this.id);
+  final String id;
+  int version = 0, seq = 0, size = 0;
+  bool deleted = false;
+  String? meta;
+  Map<int, Uint8List> chunks = {};
+}
+
+/// In-memory Vault API (the subset VaultSync uses), for engine tests without the Worker.
+class _FakeVaultServer {
+  final items = <String, _FakeItem>{};
+  final uploads = <String, Map<int, Uint8List>>{};
+  final chunkGets = <String, int>{};
+  var _seq = 0, _devices = 0;
+
+  Future<http.Response> handle(http.Request req) async {
+    final seg = req.url.pathSegments.skip(2).toList(); // after v1/vault
+    Map body() => req.body.isEmpty ? const {} : jsonDecode(req.body) as Map;
+    http.Response ok(Object j) => http.Response(jsonEncode(j), 200);
+    if (seg.first == 'create' || seg.first == 'join') return ok({'device_id': 'dev${_devices++}', 'token': 't'});
+    if (seg.first == 'changes') {
+      final since = int.parse(req.url.queryParameters['since']!);
+      final list = items.values.where((i) => i.seq > since).toList()..sort((x, y) => x.seq.compareTo(y.seq));
+      return ok({
+        'items': [for (final i in list) {'id': i.id, 'version': i.version, 'seq': i.seq, 'deleted': i.deleted ? 1 : 0, 'meta': i.meta, 'size': i.size, 'chunks': i.chunks.length}],
+        'cursor': list.isEmpty ? since : list.last.seq,
+        'more': false,
+      });
+    }
+    final id = seg[1];
+    if (req.method == 'PUT') {
+      (uploads[seg[3]] ??= {})[int.parse(seg[5])] = req.bodyBytes;
+      return ok({});
+    }
+    if (req.method == 'GET') {
+      chunkGets[id] = (chunkGets[id] ?? 0) + 1;
+      return http.Response.bytes(items[id]!.chunks[int.parse(seg[3])]!, 200);
+    }
+    final item = items[id] ??= _FakeItem(id);
+    if ((body()['base_version'] as num).toInt() != item.version) return http.Response('{"error":"conflict"}', 409);
+    item
+      ..version += 1
+      ..seq = ++_seq;
+    if (seg[2] == 'delete') {
+      item.deleted = true;
+    } else {
+      item.meta = body()['meta'] as String;
+      final up = body()['upload_id'] as String?;
+      if (up != null) {
+        item.chunks = uploads.remove(up)!;
+        item.size = item.chunks.values.fold(0, (n, c) => n + c.length);
+      }
+    }
+    return ok({'version': item.version});
+  }
 }

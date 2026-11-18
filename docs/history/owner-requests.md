@@ -14599,4 +14599,5 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - 2026-11-18: "git clone https://github.com/robonuggets/be-ambitious .claude/skills/be-ambitious" / "add it" (vendored, committed).
   "/be-ambitious review the app code and analyse its funcions and tell me what should be fix and optimise , plus i want this
   app bug free" -> 4 parallel read-only audits, 9 confirmed bugs fixed with tests, backlog in `docs/audit_2026-11-18/REPORT.md`
-  (branch `claude/be-ambitious-repo-setup-a26ebf`).
+  (branch `claude/be-ambitious-repo-setup-a26ebf`). "Yes, fix top 3" -> F10 unwritable text edits refused on Save, F11 Extract
+  Images encoded per picture, F12 Vault sync per-item quarantine (same branch, not merged).
