@@ -15,9 +15,9 @@ assistant kept sending calls / setState after leaving; a failed cloud translatio
 Tesseract data broke OCR for good; a font-facts cache leak on the PDFium worker; page text race in the editor; the
 certificate index could be wiped. Second pass ("Yes, fix top 3"): an edit no font can write is refused instead of
 silently dropped (original never altered, Apply disabled); Extract Images encodes picture by picture (was ~3.5 GB on a
-100-page scan); Vault sync quarantines an item it can't apply instead of stopping for good. Not shipped yet (no
-build). **When the owner says proceed:** show `VaultStatus.skipped` in the Vault screen (one l10n string), then the
-Medium list; the three "latent" AI-unlock items must be done before `REQUIRE_AI_UNLOCK` is turned on.
+100-page scan); Vault sync quarantines an item it can't apply instead of stopping for good, and the Vault screen shows
+how many are skipped (6 languages). Full suite after the second pass: analyze clean, 1358 passed / 66 skipped / 6 load
+flakes (all 5 files pass alone). Not shipped yet (no build). **When the owner says proceed:** the Medium list; the three "latent" AI-unlock items must be done before `REQUIRE_AI_UNLOCK` is turned on.
 
 **1.0.0 (14) UPLOADED 2026-11-13 (owner: "go ahead / do whatever u recommand"): internal + alpha (closed) = versionCode 14** (alpha in
 Google review; production empty). Contents vs 13: round 22 exact text edits in Edit Text (entry below), Google Drive

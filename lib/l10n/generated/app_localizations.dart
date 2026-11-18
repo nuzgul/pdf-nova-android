@@ -16686,6 +16686,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 document was changed on two devices: both versions were kept} other{{count} documents were changed on two devices: both versions were kept}}'**
   String vaultConflicts(int count);
 
+  /// No description provided for @vaultSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 synced document can’t be opened on this device: it is skipped until it changes} other{{count} synced documents can’t be opened on this device: they are skipped until they change}}'**
+  String vaultSkipped(int count);
+
   /// No description provided for @vaultWhat1.
   ///
   /// In en, this message translates to:

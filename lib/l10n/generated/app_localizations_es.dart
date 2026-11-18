@@ -9205,6 +9205,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String vaultSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documentos sincronizados no se pueden abrir en este dispositivo: se omiten hasta que cambien',
+      one: '1 documento sincronizado no se puede abrir en este dispositivo: se omite hasta que cambie',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get vaultWhat1 => 'Mantiene iguales tus documentos, nombres, carpetas y etiquetas en todos tus teléfonos y tabletas.';
 
   @override

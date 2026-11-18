@@ -9384,6 +9384,17 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String vaultSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تعذّر فتح $count مستندات متزامنة على هذا الجهاز: ستُتخطّى حتى تتغيّر',
+      one: 'تعذّر فتح مستند متزامن واحد على هذا الجهاز: سيُتخطّى حتى يتغيّر',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get vaultWhat1 => 'يُبقي مستنداتك وأسماءها ومجلداتها ووسومها متطابقة على كل هواتفك وأجهزتك اللوحية.';
 
   @override

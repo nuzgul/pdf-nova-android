@@ -322,6 +322,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
       if (st.phase == VaultPhase.offline && _vault.paused) l.vaultPausedOffline,
       if (st.pending > 0 && st.phase != VaultPhase.syncing) l.vaultPending(st.pending),
       if (st.conflicts > 0) l.vaultConflicts(st.conflicts),
+      if (st.skipped > 0) l.vaultSkipped(st.skipped),
       if (st.phase == VaultPhase.error) _errorText(st.error),
       if (st.phase == VaultPhase.removed) l.vaultRemovedBody,
     ];

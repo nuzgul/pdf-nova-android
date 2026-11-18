@@ -1,0 +1,3 @@
+{
+ "vaultSkipped": "{count, plural, =1{1 documento sincronizzato non può essere aperto su questo dispositivo: viene saltato finché non cambia} other{{count} documenti sincronizzati non possono essere aperti su questo dispositivo: vengono saltati finché non cambiano}}"
+}

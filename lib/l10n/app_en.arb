@@ -4821,6 +4821,7 @@
  "vaultProgress": "{done} of {total}",
  "vaultPending": "{count, plural, =1{1 change waiting to upload} other{{count} changes waiting to upload}}",
  "vaultConflicts": "{count, plural, =1{1 document was changed on two devices: both versions were kept} other{{count} documents were changed on two devices: both versions were kept}}",
+ "vaultSkipped": "{count, plural, =1{1 synced document can’t be opened on this device: it is skipped until it changes} other{{count} synced documents can’t be opened on this device: they are skipped until they change}}",
  "vaultWhat1": "Keeps your documents, names, folders and tags the same on all your phones and tablets.",
  "vaultWhat2": "Everything is encrypted on this device (AES-256-GCM) before it is uploaded. The server only stores encrypted data.",
  "vaultWhat3": "Your vault code is the key: PDF NOVA can’t read your documents and can’t recover a lost code.",
@@ -4892,6 +4893,13 @@
   }
  },
  "@vaultConflicts": {
+  "placeholders": {
+   "count": {
+    "type": "int"
+   }
+  }
+ },
+ "@vaultSkipped": {
   "placeholders": {
    "count": {
     "type": "int"

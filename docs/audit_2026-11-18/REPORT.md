@@ -29,8 +29,8 @@ code → every fixed item re-read in the code and covered by a test. Branch `cla
 | F11 | Extract Images (memory) | Raw BGRA of every picture in the PDF held at once (≈3.5 GB for a 100-page 300 dpi scan) and de-duplicated on a 4 KB pixel sample. | Each picture encoded on the PDFium worker as it is read, only the compressed file kept; duplicates by SHA-1 of the whole encoded file. Covered by `create_convert_e2e_test.dart`. |
 | F12 | Vault sync | One remote item that can't be applied (checksum, decryption, corrupt PDF) failed every run at the same place: cursor stuck, local edits never uploaded. | Per-item quarantine in `state.json` (`skipped`, keyed by item + version): the cursor advances and push runs; network / server / account / disk errors still abort and retry; the item is retried when a new version arrives; `VaultStatus.skipped` exposes the count. Turning off / joining now waits for a running sync. Test with an in-memory server in `vault_sync_test.dart`. |
 
-Follow-up for F12: `VaultStatus.skipped` is not shown yet; it needs one l10n string beside `vaultConflicts`
-(`vault_screen.dart` ~324).
+F12 follow-up done: the Vault status card shows `vaultSkipped` ("N synced documents can't be opened on this device …",
+6 languages), checked in `round2_test.dart`.
 
 ## Backlog (confirmed or plausible, not fixed yet), most important first
 

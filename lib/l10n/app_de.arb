@@ -2765,6 +2765,7 @@
   "vaultProgress": "{done} von {total}",
   "vaultPending": "{count, plural, =1{1 Änderung wartet auf das Hochladen} other{{count} Änderungen warten auf das Hochladen}}",
   "vaultConflicts": "{count, plural, =1{1 Dokument wurde auf zwei Geräten geändert: beide Versionen bleiben erhalten} other{{count} Dokumente wurden auf zwei Geräten geändert: beide Versionen bleiben erhalten}}",
+  "vaultSkipped": "{count, plural, =1{1 synchronisiertes Dokument kann auf diesem Gerät nicht geöffnet werden: es wird übersprungen, bis es sich ändert} other{{count} synchronisierte Dokumente können auf diesem Gerät nicht geöffnet werden: sie werden übersprungen, bis sie sich ändern}}",
   "vaultWhat1": "Hält Ihre Dokumente, Namen, Ordner und Tags auf allen Ihren Smartphones und Tablets gleich.",
   "vaultWhat2": "Alles wird vor dem Hochladen auf diesem Gerät verschlüsselt (AES-256-GCM). Der Server speichert nur verschlüsselte Daten.",
   "vaultWhat3": "Ihr Tresorcode ist der Schlüssel: PDF NOVA kann Ihre Dokumente nicht lesen und einen verlorenen Code nicht wiederherstellen.",

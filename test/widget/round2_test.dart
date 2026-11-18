@@ -294,6 +294,9 @@ void main() {
     await t.pump();
     expect(find.text('Offline'), findsOneWidget);
     expect(find.text('2 changes waiting to upload'), findsOneWidget);
+    vault.status.value = VaultStatus(VaultPhase.idle, lastSync: DateTime.now(), skipped: 3);
+    await t.pump();
+    expect(find.text('3 synced documents can’t be opened on this device: they are skipped until they change'), findsOneWidget);
     await closeScreen(t);
     vault.dispose();
   });

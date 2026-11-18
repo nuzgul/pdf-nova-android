@@ -2765,6 +2765,7 @@
   "vaultProgress": "{done} de {total}",
   "vaultPending": "{count, plural, =1{1 cambio pendiente de subir} other{{count} cambios pendientes de subir}}",
   "vaultConflicts": "{count, plural, =1{1 documento cambió en dos dispositivos: se conservan ambas versiones} other{{count} documentos cambiaron en dos dispositivos: se conservan ambas versiones}}",
+  "vaultSkipped": "{count, plural, =1{1 documento sincronizado no se puede abrir en este dispositivo: se omite hasta que cambie} other{{count} documentos sincronizados no se pueden abrir en este dispositivo: se omiten hasta que cambien}}",
   "vaultWhat1": "Mantiene iguales tus documentos, nombres, carpetas y etiquetas en todos tus teléfonos y tabletas.",
   "vaultWhat2": "Todo se cifra en este dispositivo (AES-256-GCM) antes de subirse. El servidor solo guarda datos cifrados.",
   "vaultWhat3": "Tu código del almacén es la llave: PDF NOVA no puede leer tus documentos ni recuperar un código perdido.",

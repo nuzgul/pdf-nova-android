@@ -2765,6 +2765,7 @@
   "vaultProgress": "{done} sur {total}",
   "vaultPending": "{count, plural, =1{{count} modification en attente d’envoi} other{{count} modifications en attente d’envoi}}",
   "vaultConflicts": "{count, plural, =1{{count} document modifié sur deux appareils : les deux versions sont conservées} other{{count} documents modifiés sur deux appareils : les deux versions sont conservées}}",
+  "vaultSkipped": "{count, plural, =1{{count} document synchronisé ne peut pas être ouvert sur cet appareil : il est ignoré jusqu’à sa prochaine modification} other{{count} documents synchronisés ne peuvent pas être ouverts sur cet appareil : ils sont ignorés jusqu’à leur prochaine modification}}",
   "vaultWhat1": "Garde vos documents, noms, dossiers et étiquettes identiques sur tous vos téléphones et tablettes.",
   "vaultWhat2": "Tout est chiffré sur cet appareil (AES-256-GCM) avant l’envoi. Le serveur ne stocke que des données chiffrées.",
   "vaultWhat3": "Votre code de coffre est la clé : PDF NOVA ne peut ni lire vos documents ni récupérer un code perdu.",
