@@ -60,6 +60,23 @@ class DocumentRepository {
     return _library = await Directory(p.join(root.path, 'library')).create(recursive: true);
   }
 
+  /// Deletes the `<name>.part` files an import or save leaves in the library when the app is killed between writing
+  /// and renaming them (no write is in progress when the app starts); returns how many. Documents are never touched.
+  Future<int> removeInterruptedWrites() async {
+    var n = 0;
+    await for (final f in (await libraryDir()).list()) {
+      if (f is File && f.path.endsWith('.part')) {
+        try {
+          await f.delete();
+          n++;
+        } on FileSystemException {
+          // in use or already gone: next start
+        }
+      }
+    }
+    return n;
+  }
+
   /// Scratch space for in-progress work; see docs/TEMP_FILE_POLICY.md for when it is purged.
   Future<Directory> workDir() async {
     final root = _rootOverride ?? await getTemporaryDirectory();

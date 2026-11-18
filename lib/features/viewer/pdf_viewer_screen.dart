@@ -28,7 +28,11 @@ import 'password_sheet.dart';
 
 final _docProvider = StreamProvider.autoDispose.family<Document?, String>((ref, id) {
   final db = ref.watch(databaseProvider);
-  return (db.select(db.documents)..where((t) => t.id.equals(id))).watchSingleOrNull();
+  // Only what the screen shows: the row also changes for the last page read (saved while scrolling) and the open
+  // time, which rebuilt the whole viewer mid-scroll (round 23 scroll profile).
+  return (db.select(db.documents)..where((t) => t.id.equals(id))).watchSingleOrNull().distinct(
+    (a, b) => a?.id == b?.id && a?.path == b?.path && a?.displayName == b?.displayName && a?.encrypted == b?.encrypted && a?.pageCount == b?.pageCount,
+  );
 });
 
 class PdfViewerScreen extends ConsumerStatefulWidget {
@@ -544,7 +548,18 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
         layoutPages: _mode == ViewerMode.continuous ? _verticalLayout : _horizontalLayout,
         panAxis: PanAxis.free,
         sizeDelegateProvider: const PdfViewerSizeDelegateProviderLegacy(maxScale: 8),
-        pageDropShadow: BoxShadow(color: c.shadow.withValues(alpha: .10), blurRadius: 16, offset: const Offset(0, 4)),
+        // Page previews at the screen's own resolution for the fitted page (pdfrx's default is 200 dpi: an A4 page was
+        // rendered 1654 px wide for a 1015 px wide screen — 2.65× the pixels to render, upload and cache while
+        // scrolling; round 23 scroll profile). Zoomed in past the fit, pdfrx draws sharp real-size tiles on top.
+        getPageRenderingScale: (context, page, controller, estimated) {
+          final rect = controller.layout.pageLayouts[page.pageNumber - 1];
+          final fit = controller.minScale * MediaQuery.devicePixelRatioOf(context) * rect.width / page.width;
+          final cap = math.min(2000 / page.width, 2000 / page.height); // pdfrx's own limit for huge pages
+          return math.min(math.min(estimated, fit), cap);
+        },
+        maxImageBytesCachedOnMemory: 48 << 20, // ~12 screen-resolution pages (default 100 MB at 200 dpi)
+        // Re-blurred under every visible page on each scroll frame: a tight blur keeps the look at a fraction of the cost.
+        pageDropShadow: BoxShadow(color: c.shadow.withValues(alpha: .12), blurRadius: 6, offset: const Offset(0, 2)),
         pagePaintCallbacks: [(canvas, rect, page) => _searcher?.pageTextMatchPaintCallback(canvas, rect, page)],
         matchTextColor: const Color(0x66FDE047),
         activeMatchTextColor: const Color(0x99F59E0B),

@@ -23,6 +23,18 @@ import '../core/settings/app_settings.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'app.dart';
 
+/// `--dart-define=PDFNOVA_STARTUP_TRACE=true`: prints how long each start-up step took (round 23 cold-start work).
+const _startupTrace = bool.fromEnvironment('PDFNOVA_STARTUP_TRACE');
+final _startup = Stopwatch()..start();
+
+Future<T> _step<T>(String name, Future<T> f) async {
+  if (!_startupTrace) return f;
+  final t0 = _startup.elapsedMilliseconds;
+  final r = await f;
+  print('[startup] $name $t0→${_startup.elapsedMilliseconds} ms'); // ignore: avoid_print
+  return r;
+}
+
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
   final PdfNovaDatabase db;
@@ -35,19 +47,24 @@ Future<void> bootstrap() async {
 
     // Independent start-up work runs side by side (PDFium, the database isolate, Firebase), not one after the other.
     db = PdfNovaDatabase();
+    // PDFium starts now but the first frame does not wait for it (~170 ms on a mid-range phone, the longest step):
+    // pdfrx's engine initialises itself on first use too (every open awaits its synchronised init), and nothing on
+    // the first frame opens a PDF (round 23 cold start).
+    unawaited(_step('pdfium', pdfrxFlutterInitialize()).catchError((Object e) => print('[error] pdfium init ${e.runtimeType}'))); // ignore: avoid_print
     final started = await (
-      pdfrxFlutterInitialize(),
-      SettingsRepository(db).load(),
-      CreditRepository(db).ensureInitialized(),
-      FirebaseSetup.init(), // optional account; no-op (→ "Configuration required") without the PDFNOVA_FIREBASE_* defines
+      _step('settings', SettingsRepository(db).load()),
+      _step('credits', CreditRepository(db).ensureInitialized()),
+      _step('firebase', FirebaseSetup.init()), // optional account; no-op (→ "Configuration required") without the PDFNOVA_FIREBASE_* defines
     ).wait;
-    settings = started.$2;
+    settings = started.$1;
   } catch (e) {
     // Storage or the database unusable (e.g. a full disk): say so with a way out, instead of hanging on the splash.
     print('[error] start failed ${e.runtimeType}'); // ignore: avoid_print
     runApp(const _StartFailedApp());
     return;
   }
+  // A save or import cut short by a kill left a .part file in the library (round 23 QA).
+  unawaited(DocumentRepository(db).removeInterruptedWrites().catchError((_) => 0));
   if (settings.autoPurgeTemp) {
     unawaited(DocumentRepository(db).clearTemporaryFiles(olderThan: TemporaryFileManager.retention).catchError((_) => 0));
   }
@@ -101,6 +118,10 @@ Future<void> bootstrap() async {
   }
 
   runApp(ProviderScope(overrides: [databaseProvider.overrideWithValue(db), initialSettingsProvider.overrideWithValue(settings)], child: const PdfNovaApp()));
+  if (_startupTrace) {
+    print('[startup] runApp at ${_startup.elapsedMilliseconds} ms'); // ignore: avoid_print
+    WidgetsBinding.instance.addPostFrameCallback((_) => print('[startup] first frame at ${_startup.elapsedMilliseconds} ms')); // ignore: avoid_print
+  }
 }
 
 /// Start-up failed before the app could exist (no database, no settings): a plain localized page with Try again,

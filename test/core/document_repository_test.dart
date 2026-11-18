@@ -86,4 +86,16 @@ void main() {
     expect((await repo.watch(filter: DocFilter.favorites).first).map((d) => d.id), [a.id]);
     expect((await repo.watch(sort: DocSort.nameAz).first).map((d) => d.displayName), ['a.txt', 'b.txt']);
   });
+
+  test('an import or save cut short by the app being killed leaves a .part file: removed at the next start', () async {
+    // Round 23 QA: the write goes to "<name>.part" then is renamed; a kill in between left the .part in the library for
+    // ever (up to the import cap: 512 MB). Documents and their files are never touched.
+    final library = await repo.libraryDir();
+    final kept = await repo.saveBytes('fine'.codeUnits, 'notes.txt', sourceType: SourceType.converted);
+    File('${library.path}/report.pdf.part').writeAsBytesSync(List.filled(4096, 1));
+    File('${library.path}/scan.jpg.part').writeAsBytesSync(List.filled(10, 1));
+    expect(await repo.removeInterruptedWrites(), 2);
+    expect(library.listSync().map((f) => f.uri.pathSegments.last), ['notes.txt']);
+    expect(File(kept.path).readAsStringSync(), 'fine');
+  });
 }

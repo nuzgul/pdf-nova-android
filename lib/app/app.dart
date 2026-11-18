@@ -108,6 +108,7 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
     // The next cold start's system splash (and so the intro video's first frame) matches the chosen theme.
     ref.listenManual(settingsProvider.select((s) => s.themeMode), (_, m) => unawaited(PlatformBridge.instance.setSplashNightMode(m.index)), fireImmediately: true);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (mounted && !_firstFrame) setState(() => _firstFrame = true);
       final initial = await PlatformBridge.instance.consumeInitialFile();
       if (initial != null) await _openIncoming(initial);
       final quickAction = await PlatformBridge.instance.consumeQuickAction();
@@ -139,6 +140,10 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
 
   bool _adsStarted = false;
   bool _introDone = false;
+
+  /// The first frame shows only the intro (opaque, the splash colour); the screens mount in the next one, under it.
+  /// Building, laying out and rasterising the home screen nobody can see yet cost the cold start ~100 ms (round 23).
+  bool _firstFrame = false;
 
   /// UMP consent, then the Mobile Ads SDK, then preload (interstitial + rewarded) so a safe transition never
   /// waits on the network. Premium users never load the SDK.
@@ -280,7 +285,7 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
       // The intro video plays once per cold start (this State lives as long as the engine), over the first screen.
       builder: (context, child) => Stack(
         children: [
-          if (child != null) AppLockGate(child: child),
+          if (child != null && (_firstFrame || _introDone)) AppLockGate(child: child),
           if (!_introDone) PdfNovaVideoIntro(onDone: () => setState(() => _introDone = true)),
         ],
       ),

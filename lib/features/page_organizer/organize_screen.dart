@@ -465,7 +465,7 @@ class _ReorderGrid extends StatelessWidget {
                         child: blank
                             ? DecoratedBox(
                                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4)),
-                                child: Center(child: Icon(Icons.note_add_outlined, size: 26, color: c.brandInk)),
+                                child: Center(child: Icon(Icons.note_add_outlined, size: 26, color: c.brandStrong)),
                               )
                             : AnimatedRotation(
                                 turns: it.turns / 4,
