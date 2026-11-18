@@ -26,12 +26,7 @@ class _Auth extends AuthService {
   void set(AuthState s) => state = s;
 }
 
-Future<void> waitFor(WidgetTester t, bool Function() done, {int tries = 100}) async {
-  for (var i = 0; i < tries && !done(); i++) {
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-    await t.pump(const Duration(milliseconds: 50));
-  }
-}
+Future<void> waitFor(WidgetTester t, bool Function() done) => pumpUntil(t, done, step: const Duration(milliseconds: 50));
 
 void main() {
   test('Office → PDF on device: the note describes a PDF, not the PDF → Word output (Xiaomi QA 2026-10-19)', () {

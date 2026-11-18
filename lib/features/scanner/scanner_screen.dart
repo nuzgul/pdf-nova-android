@@ -1023,7 +1023,7 @@ class _GoogleSwitch extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(shape: BoxShape.circle, color: onCard ? c.card : Colors.black.withValues(alpha: .45), boxShadow: onCard ? PShadow.md(c) : null),
-                child: Icon(Icons.document_scanner_outlined, color: onCard ? c.brandStrong : Colors.white, size: 22),
+                child: Icon(Icons.document_scanner_outlined, color: onCard ? c.brandInk : Colors.white, size: 22),
               ),
               const SizedBox(height: 4),
               Text(

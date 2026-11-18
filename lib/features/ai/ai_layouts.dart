@@ -161,10 +161,10 @@ extension _AiLayouts on _AiAssistantScreenState {
               children: [
                 Text(
                   label,
-                  style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                  style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(width: 2),
-                Icon(Icons.north_east_rounded, size: 12, color: c.brandStrong),
+                Icon(Icons.north_east_rounded, size: 12, color: c.brandInk),
               ],
             ),
           ),
@@ -212,7 +212,7 @@ extension _AiLayouts on _AiAssistantScreenState {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 14, color: c.brandStrong),
+                Icon(icon, size: 14, color: c.brandInk),
                 const SizedBox(width: 6),
                 Text(label, maxLines: 1, style: PType.labelSm.copyWith(color: c.textSecondary)),
               ],
@@ -238,7 +238,7 @@ extension _AiLayouts on _AiAssistantScreenState {
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.sm)),
-                        child: Icon(Icons.library_books_outlined, size: 18, color: c.brandStrong),
+                        child: Icon(Icons.library_books_outlined, size: 18, color: c.brandInk),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -278,11 +278,11 @@ extension _AiLayouts on _AiAssistantScreenState {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.tune_rounded, size: 14, color: c.brandStrong),
+                                  Icon(Icons.tune_rounded, size: 14, color: c.brandInk),
                                   const SizedBox(width: 4),
                                   Text(
                                     l.aiAddPdf,
-                                    style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                                    style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                                   ),
                                 ],
                               ),
@@ -389,7 +389,7 @@ extension _AiLayouts on _AiAssistantScreenState {
                     const SizedBox(height: 16),
                     Row(
                       children: [
-                        Icon(Icons.lightbulb_outline_rounded, size: 15, color: c.brandStrong),
+                        Icon(Icons.lightbulb_outline_rounded, size: 15, color: c.brandInk),
                         const SizedBox(width: 6),
                         _caps(context, l.aiFollowUps),
                       ],
@@ -410,7 +410,7 @@ extension _AiLayouts on _AiAssistantScreenState {
                                 Expanded(
                                   child: Text(label, style: PType.bodySm.copyWith(color: c.textPrimary)),
                                 ),
-                                Icon(Icons.arrow_forward_rounded, size: 16, color: c.brandStrong),
+                                Icon(Icons.arrow_forward_rounded, size: 16, color: c.brandInk),
                               ],
                             ),
                           ),
@@ -573,7 +573,7 @@ extension _AiLayouts on _AiAssistantScreenState {
             width: 32,
             height: 32,
             decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.sm)),
-            child: Icon(Icons.auto_awesome, size: 18, color: c.brandStrong),
+            child: Icon(Icons.auto_awesome, size: 18, color: c.brandInk),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -599,7 +599,7 @@ extension _AiLayouts on _AiAssistantScreenState {
           IconButton(
             tooltip: pinned ? l.aiPinned : l.aiPin,
             visualDensity: VisualDensity.compact,
-            icon: Icon(pinned ? Icons.bookmark_rounded : Icons.bookmark_border_rounded, size: 18, color: pinned ? c.brandStrong : c.textSecondary),
+            icon: Icon(pinned ? Icons.bookmark_rounded : Icons.bookmark_border_rounded, size: 18, color: pinned ? c.brandInk : c.textSecondary),
             onPressed: () => _update(() => pinned ? _pinned.remove(t) : _pinned.add(t)),
           ),
         ],
@@ -800,7 +800,7 @@ extension _AiLayouts on _AiAssistantScreenState {
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
             child: Column(
               children: [
-                Icon(icon, size: 22, color: onTap == null ? c.textTertiary : c.brandStrong),
+                Icon(icon, size: 22, color: onTap == null ? c.textTertiary : c.brandInk),
                 const SizedBox(height: 4),
                 Text(
                   label,
@@ -850,7 +850,7 @@ extension _AiLayouts on _AiAssistantScreenState {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.sm)),
-                        child: Icon(Icons.picture_as_pdf_outlined, color: c.brandStrong),
+                        child: Icon(Icons.picture_as_pdf_outlined, color: c.brandInk),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -975,7 +975,7 @@ extension _AiLayouts on _AiAssistantScreenState {
       padding: const EdgeInsets.only(top: 14, bottom: 8),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: c.brandStrong),
+          Icon(icon, size: 20, color: c.brandInk),
           const SizedBox(width: 8),
           Expanded(
             child: Text(title, style: PType.titleSm.copyWith(color: c.textPrimary)),
@@ -988,7 +988,7 @@ extension _AiLayouts on _AiAssistantScreenState {
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.verified_outlined, size: 20, color: c.brandStrong),
+          Icon(Icons.verified_outlined, size: 20, color: c.brandInk),
           const SizedBox(width: 6),
           Expanded(
             child: Column(
@@ -1005,7 +1005,7 @@ extension _AiLayouts on _AiAssistantScreenState {
             decoration: BoxDecoration(color: c.containerHigh, borderRadius: BorderRadius.circular(6)),
             child: Text(
               [if (t.took != null) l.aiTookMs(t.took!.inMilliseconds), s.generated ? l.aiTagCloud : l.aiTagLocal].join(' • '),
-              style: PType.labelSm.copyWith(color: c.brandStrong, fontFamily: 'monospace'),
+              style: PType.labelSm.copyWith(color: c.brandInk, fontFamily: 'monospace'),
             ),
           ),
         ],
@@ -1069,7 +1069,7 @@ extension _AiLayouts on _AiAssistantScreenState {
             decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.card)),
             child: Row(
               children: [
-                Icon(Icons.event_outlined, size: 20, color: c.brandStrong),
+                Icon(Icons.event_outlined, size: 20, color: c.brandInk),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(aiFieldLabel(l, f.key), style: PType.titleSm.copyWith(color: c.textPrimary)),
@@ -1078,7 +1078,7 @@ extension _AiLayouts on _AiAssistantScreenState {
                   child: Text(
                     f.value!,
                     textAlign: TextAlign.end,
-                    style: PType.labelMd.copyWith(color: c.brandStrong, fontWeight: FontWeight.w700, fontFamily: 'monospace'),
+                    style: PType.labelMd.copyWith(color: c.brandInk, fontWeight: FontWeight.w700, fontFamily: 'monospace'),
                   ),
                 ),
                 if (f.source != null) ...[const SizedBox(width: 6), _ref(context, f.source!.doc, f.source!.page)],
@@ -1244,7 +1244,7 @@ extension _AiLayouts on _AiAssistantScreenState {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.sm)),
-                  child: Icon(icon, size: 20, color: onTap == null ? c.textTertiary : c.brandStrong),
+                  child: Icon(icon, size: 20, color: onTap == null ? c.textTertiary : c.brandInk),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1294,7 +1294,7 @@ extension _AiLayouts on _AiAssistantScreenState {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.sm)),
-                  child: Icon(Icons.description_outlined, color: c.brandStrong),
+                  child: Icon(Icons.description_outlined, color: c.brandInk),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1398,7 +1398,7 @@ extension _AiLayouts on _AiAssistantScreenState {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.hub_outlined, color: c.brandStrong),
+                        Icon(Icons.hub_outlined, color: c.brandInk),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(l.aiExportIntegrations, style: PType.titleMd.copyWith(color: c.textPrimary)),
@@ -1444,9 +1444,9 @@ extension _AiLayouts on _AiAssistantScreenState {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 16, color: onTap == null ? c.textTertiary : c.brandStrong),
+              Icon(icon, size: 16, color: onTap == null ? c.textTertiary : c.brandInk),
               const SizedBox(width: 6),
-              Text(label, style: PType.labelMd.copyWith(color: onTap == null ? c.textTertiary : c.brandStrong)),
+              Text(label, style: PType.labelMd.copyWith(color: onTap == null ? c.textTertiary : c.brandInk)),
             ],
           ),
         ),

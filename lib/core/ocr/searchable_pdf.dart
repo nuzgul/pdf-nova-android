@@ -5,7 +5,6 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 import 'package:pdfrx/pdfrx.dart';
 import 'package:uuid/uuid.dart';
@@ -260,10 +259,35 @@ Future<({Uint8List pdf, List<PageOcr> pages})> searchableLayer(String path, List
 bool _winAnsi(String s) => s.runes.every((r) => r < 0x80 || (r >= 0xA0 && r <= 0xFF) || '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ'.runes.contains(r));
 
 /// Grey, contrast-stretched JPEG for OCR ("contrast clean-up"): faint scans and coloured paper read better.
-Future<Uint8List> enhancedForOcr(Uint8List bgra, int width, int height) => Isolate.run(() {
-  final im = img.Image.fromBytes(width: width, height: height, bytes: bgra.buffer, order: img.ChannelOrder.bgra, numChannels: 4);
-  final g = img.grayscale(im.convert(numChannels: 3));
-  img.normalize(g, min: 0, max: 255);
-  img.adjustColor(g, contrast: 1.25);
-  return img.encodeJpg(g, quality: 92);
-});
+Future<Uint8List> enhancedForOcr(Uint8List bgra, int width, int height) async {
+  // Grey, stretched to the full range, contrast 1.25 around the middle — in one pass over the bytes (the image
+  // package's grayscale / normalize / adjustColor + Dart JPEG took 4.2 s a 300 dpi page on the host), then encoded by
+  // Android when it can ([encodeBgra]).
+  final grey = await Isolate.run(() {
+    final n = width * height;
+    final lum = Uint8List(n);
+    var lo = 255, hi = 0;
+    for (var i = 0, o = 0; o < n; i += 4, o++) {
+      final v = (bgra[i + 2] * 299 + bgra[i + 1] * 587 + bgra[i] * 114) ~/ 1000;
+      lum[o] = v;
+      if (v < lo) lo = v;
+      if (v > hi) hi = v;
+    }
+    final span = hi > lo ? hi - lo : 1;
+    final map = Uint8List(256);
+    for (var v = 0; v < 256; v++) {
+      final stretched = (v - lo) * 255 / span;
+      map[v] = ((stretched - 127.5) * 1.25 + 127.5).round().clamp(0, 255);
+    }
+    final out = Uint8List(n * 4);
+    for (var o = 0, i = 0; o < n; o++, i += 4) {
+      final g = map[lum[o]];
+      out[i] = g;
+      out[i + 1] = g;
+      out[i + 2] = g;
+      out[i + 3] = 255;
+    }
+    return out;
+  });
+  return encodeBgra(grey, width, height, quality: 92);
+}

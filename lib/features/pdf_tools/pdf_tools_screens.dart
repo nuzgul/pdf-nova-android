@@ -155,7 +155,7 @@ class _InsertPagesScreenState extends ConsumerState<InsertPagesScreen> {
         Container(width: 2, height: 22, color: c.brandStrong),
         Text(
           after == 0 ? l.insertAtStart : l.insertAfterN(after),
-          style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+          style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
         ),
       ],
     );
@@ -247,7 +247,7 @@ class _InsertPagesScreenState extends ConsumerState<InsertPagesScreen> {
                           width: 36,
                           height: 36,
                           decoration: BoxDecoration(color: on ? Colors.white.withValues(alpha: .18) : c.surfaceContainer.withValues(alpha: .6), borderRadius: BorderRadius.circular(PRadius.sm)),
-                          child: Icon(icon, size: 20, color: on ? Colors.white : c.brandStrong),
+                          child: Icon(icon, size: 20, color: on ? Colors.white : c.brandInk),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -295,12 +295,12 @@ class _InsertPagesScreenState extends ConsumerState<InsertPagesScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                       child: Row(
                         children: [
-                          Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 18, color: on ? c.brandStrong : c.textSecondary),
+                          Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 18, color: on ? c.brandInk : c.textSecondary),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               title,
-                              style: PType.labelMd.copyWith(color: on ? c.brandStrong : c.textPrimary, fontWeight: on ? FontWeight.w600 : FontWeight.w500),
+                              style: PType.labelMd.copyWith(color: on ? c.brandInk : c.textPrimary, fontWeight: on ? FontWeight.w600 : FontWeight.w500),
                             ),
                           ),
                           if (stepper)
@@ -322,7 +322,7 @@ class _InsertPagesScreenState extends ConsumerState<InsertPagesScreen> {
                                   ),
                                   Text(
                                     '${_pageNo.clamp(1, count)}',
-                                    style: PType.labelMd.copyWith(color: c.brandStrong, fontWeight: FontWeight.w700),
+                                    style: PType.labelMd.copyWith(color: c.brandInk, fontWeight: FontWeight.w700),
                                   ),
                                   IconButton(
                                     tooltip: l.editNextPage,
@@ -341,7 +341,7 @@ class _InsertPagesScreenState extends ConsumerState<InsertPagesScreen> {
                           else
                             Text(
                               trailing,
-                              style: PType.labelSm.copyWith(color: on ? c.brandStrong : c.textSecondary, fontWeight: FontWeight.w600),
+                              style: PType.labelSm.copyWith(color: on ? c.brandInk : c.textSecondary, fontWeight: FontWeight.w600),
                             ),
                         ],
                       ),
@@ -378,7 +378,7 @@ class _InsertPagesScreenState extends ConsumerState<InsertPagesScreen> {
             _InsertKind.pdf => card([
               Row(
                 children: [
-                  Icon(Icons.snippet_folder_outlined, size: 20, color: c.brandStrong),
+                  Icon(Icons.snippet_folder_outlined, size: 20, color: c.brandInk),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -505,7 +505,7 @@ class _InsertPagesScreenState extends ConsumerState<InsertPagesScreen> {
             _InsertKind.images => card([
               Row(
                 children: [
-                  Icon(Icons.photo_library_outlined, size: 20, color: c.brandStrong),
+                  Icon(Icons.photo_library_outlined, size: 20, color: c.brandInk),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Column(
@@ -631,7 +631,7 @@ class _InsertPagesScreenState extends ConsumerState<InsertPagesScreen> {
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.sm)),
-                        child: Icon(Icons.picture_as_pdf_outlined, size: 20, color: c.brandStrong),
+                        child: Icon(Icons.picture_as_pdf_outlined, size: 20, color: c.brandInk),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -928,7 +928,7 @@ class _RemoveBlankPagesScreenState extends ConsumerState<RemoveBlankPagesScreen>
                         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                         child: Text(
                           l.blankInspect,
-                          style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                          style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                         ),
                       ),
                     ),
@@ -989,7 +989,7 @@ class _RemoveBlankPagesScreenState extends ConsumerState<RemoveBlankPagesScreen>
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 18, color: on ? c.brandStrong : c.textSecondary),
+                        Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 18, color: on ? c.brandInk : c.textSecondary),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Column(
@@ -999,7 +999,7 @@ class _RemoveBlankPagesScreenState extends ConsumerState<RemoveBlankPagesScreen>
                                 spacing: 6,
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  Text(title, style: PType.titleSm.copyWith(color: on ? c.brandStrong : c.textPrimary)),
+                                  Text(title, style: PType.titleSm.copyWith(color: on ? c.brandInk : c.textPrimary)),
                                   if (badge != null)
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
@@ -1018,7 +1018,7 @@ class _RemoveBlankPagesScreenState extends ConsumerState<RemoveBlankPagesScreen>
                         const SizedBox(width: 6),
                         Text(
                           '< ${(s.maxInk * _tolerance / 15 * 100).toStringAsFixed(2)}%',
-                          style: PType.labelSm.copyWith(color: on ? c.brandStrong : c.textSecondary, fontWeight: FontWeight.w600),
+                          style: PType.labelSm.copyWith(color: on ? c.brandInk : c.textSecondary, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
@@ -1112,7 +1112,7 @@ class _RemoveBlankPagesScreenState extends ConsumerState<RemoveBlankPagesScreen>
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.card)),
-                      child: Icon(Icons.description_outlined, size: 26, color: c.brandStrong),
+                      child: Icon(Icons.description_outlined, size: 26, color: c.brandInk),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -1168,7 +1168,7 @@ class _RemoveBlankPagesScreenState extends ConsumerState<RemoveBlankPagesScreen>
                 card([
                   Row(
                     children: [
-                      Icon(Icons.auto_awesome_outlined, size: 20, color: c.brandStrong),
+                      Icon(Icons.auto_awesome_outlined, size: 20, color: c.brandInk),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(l.blankSensitivity, style: PType.titleSm.copyWith(color: c.textPrimary)),
@@ -1191,7 +1191,7 @@ class _RemoveBlankPagesScreenState extends ConsumerState<RemoveBlankPagesScreen>
                       ),
                       Text(
                         '${_tolerance.round()}%',
-                        style: PType.labelMd.copyWith(color: c.brandStrong, fontWeight: FontWeight.w700),
+                        style: PType.labelMd.copyWith(color: c.brandInk, fontWeight: FontWeight.w700),
                       ),
                     ],
                   ),
@@ -1291,7 +1291,7 @@ class _RemoveBlankPagesScreenState extends ConsumerState<RemoveBlankPagesScreen>
                 card([
                   Row(
                     children: [
-                      Icon(Icons.shield_outlined, size: 20, color: c.brandStrong),
+                      Icon(Icons.shield_outlined, size: 20, color: c.brandInk),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(l.blankSafety, style: PType.titleSm.copyWith(color: c.textPrimary)),
@@ -1423,7 +1423,7 @@ class _RecolorScreenState extends ConsumerState<RecolorScreen> {
                   ),
                   Text(
                     value,
-                    style: PType.labelMd.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                    style: PType.labelMd.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -1500,7 +1500,7 @@ class _RecolorScreenState extends ConsumerState<RecolorScreen> {
                   value,
                   maxLines: 2,
                   textAlign: TextAlign.center,
-                  style: PType.titleMd.copyWith(color: c.brandStrong),
+                  style: PType.titleMd.copyWith(color: c.brandInk),
                 ),
                 PdfNovaFitText(
                   sub,
@@ -1620,7 +1620,7 @@ class _RecolorScreenState extends ConsumerState<RecolorScreen> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.preview_outlined, size: 18, color: c.brandStrong),
+                        Icon(Icons.preview_outlined, size: 18, color: c.brandInk),
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(l.recolorProof, style: PType.titleSm.copyWith(color: c.textPrimary)),
@@ -1657,7 +1657,7 @@ class _RecolorScreenState extends ConsumerState<RecolorScreen> {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.sm)),
-                        child: Icon(Icons.picture_as_pdf_outlined, color: c.brandStrong),
+                        child: Icon(Icons.picture_as_pdf_outlined, color: c.brandInk),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -1747,7 +1747,7 @@ class _RecolorScreenState extends ConsumerState<RecolorScreen> {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(icon, size: 20, color: s.mode == m ? c.brandStrong : c.textPrimary),
+                              Icon(icon, size: 20, color: s.mode == m ? c.brandInk : c.textPrimary),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
@@ -1776,7 +1776,7 @@ class _RecolorScreenState extends ConsumerState<RecolorScreen> {
                 card([
                   Row(
                     children: [
-                      Icon(Icons.tune_rounded, size: 20, color: c.brandStrong),
+                      Icon(Icons.tune_rounded, size: 20, color: c.brandInk),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(l.recolorFineTune, style: PType.titleSm.copyWith(color: c.textPrimary)),
@@ -2079,7 +2079,7 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
             padding: const EdgeInsets.only(bottom: 10),
             child: Row(
               children: [
-                Icon(icon, size: 18, color: c.brandStrong),
+                Icon(icon, size: 18, color: c.brandInk),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(title, style: PType.titleSm.copyWith(color: c.textPrimary)),
@@ -2135,7 +2135,7 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
                             width: 40,
                             height: 40,
                             decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.sm)),
-                            child: Icon(icon, size: 22, color: on ? c.brandStrong : c.textSecondary),
+                            child: Icon(icon, size: 22, color: on ? c.brandInk : c.textSecondary),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -2146,7 +2146,7 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
                                   spacing: 6,
                                   crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
-                                    Text(title, style: PType.titleSm.copyWith(color: on ? c.brandStrong : c.textPrimary)),
+                                    Text(title, style: PType.titleSm.copyWith(color: on ? c.brandInk : c.textPrimary)),
                                     if (badge != null)
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
@@ -2163,7 +2163,7 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: on ? c.brandStrong : c.outlineVariant),
+                          Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: on ? c.brandInk : c.outlineVariant),
                         ],
                       ),
                     ),
@@ -2251,7 +2251,7 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.sm)),
-                        child: Icon(Icons.description_outlined, size: 20, color: c.brandStrong),
+                        child: Icon(Icons.description_outlined, size: 20, color: c.brandInk),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -2382,7 +2382,7 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
                                               _formatLabel(f),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
-                                              style: PType.titleSm.copyWith(color: _format == f ? c.brandStrong : c.textPrimary),
+                                              style: PType.titleSm.copyWith(color: _format == f ? c.brandInk : c.textPrimary),
                                             ),
                                           ),
                                           Icon(
@@ -2444,7 +2444,7 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
                             ),
                             Text(
                               '${(_zoom * 100).round()}%',
-                              style: PType.labelMd.copyWith(color: c.brandStrong, fontWeight: FontWeight.w700),
+                              style: PType.labelMd.copyWith(color: c.brandInk, fontWeight: FontWeight.w700),
                             ),
                           ],
                         ),
@@ -3390,7 +3390,7 @@ class _TocScreenState extends ConsumerState<TocScreen> {
                     tooltip: l.commonEdit,
                     visualDensity: VisualDensity.compact,
                     style: open ? IconButton.styleFrom(backgroundColor: c.surfaceContainer) : null,
-                    icon: Icon(Icons.more_vert_rounded, size: 18, color: open ? c.brandStrong : c.textSecondary),
+                    icon: Icon(Icons.more_vert_rounded, size: 18, color: open ? c.brandInk : c.textSecondary),
                     onPressed: () => setState(() => _open = open ? null : r.id),
                   ),
                 ],
@@ -3524,7 +3524,7 @@ class _TocScreenState extends ConsumerState<TocScreen> {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.sm)),
-                      child: Icon(Icons.description_outlined, size: 22, color: c.brandStrong),
+                      child: Icon(Icons.description_outlined, size: 22, color: c.brandInk),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -3544,7 +3544,7 @@ class _TocScreenState extends ConsumerState<TocScreen> {
                                 const TextSpan(text: '  •  '),
                                 TextSpan(
                                   text: l.tocChapters(rows.where((r) => r.e.level == 0).length),
-                                  style: TextStyle(color: c.brandStrong, fontWeight: FontWeight.w600),
+                                  style: TextStyle(color: c.brandInk, fontWeight: FontWeight.w600),
                                 ),
                               ],
                             ),
@@ -3564,9 +3564,9 @@ class _TocScreenState extends ConsumerState<TocScreen> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.add_rounded, size: 16, color: c.brandStrong),
+                              Icon(Icons.add_rounded, size: 16, color: c.brandInk),
                               const SizedBox(width: 2),
-                              Text(l.tocAddShort, style: PType.labelMd.copyWith(color: c.brandStrong)),
+                              Text(l.tocAddShort, style: PType.labelMd.copyWith(color: c.brandInk)),
                             ],
                           ),
                         ),
@@ -3782,7 +3782,7 @@ class _LetterheadScreenState extends ConsumerState<LetterheadScreen> {
                       borderRadius: BorderRadius.circular(PRadius.sm),
                       border: Border.all(color: c.border),
                     ),
-                    child: Icon(icon, size: 20, color: on ? c.brandStrong : c.textSecondary),
+                    child: Icon(icon, size: 20, color: on ? c.brandInk : c.textSecondary),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -3800,7 +3800,7 @@ class _LetterheadScreenState extends ConsumerState<LetterheadScreen> {
                       ],
                     ),
                   ),
-                  Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: on ? c.brandStrong : c.outlineVariant),
+                  Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: on ? c.brandInk : c.outlineVariant),
                 ],
               ),
             ),
@@ -3896,7 +3896,7 @@ class _LetterheadScreenState extends ConsumerState<LetterheadScreen> {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.palette_outlined, size: 18, color: c.brandStrong),
+                          Icon(Icons.palette_outlined, size: 18, color: c.brandInk),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(l.letterheadPreset, style: PType.titleSm.copyWith(color: c.textPrimary)),
@@ -3966,7 +3966,7 @@ class _LetterheadScreenState extends ConsumerState<LetterheadScreen> {
                         Icons.water_drop_outlined,
                         l.letterheadWatermark,
                         l.letterheadWatermarkSub,
-                        badge: Text(l.toolWatermark.toUpperCase(), style: PType.micro.copyWith(color: c.brandStrong)),
+                        badge: Text(l.toolWatermark.toUpperCase(), style: PType.micro.copyWith(color: c.brandInk)),
                         onTap: () => context.pushReplacement('/design?type=watermark&doc=${doc.id}'),
                       ),
                     ],
@@ -4400,7 +4400,7 @@ class _FindReplaceScreenState extends ConsumerState<FindReplaceScreen> {
                             ],
                           ),
                         ),
-                        Icon(icon, size: 20, color: on ? c.brandStrong : c.textSecondary),
+                        Icon(icon, size: 20, color: on ? c.brandInk : c.textSecondary),
                       ],
                     ),
                   ),
@@ -4554,7 +4554,7 @@ class _FindReplaceScreenState extends ConsumerState<FindReplaceScreen> {
                                         hits.isEmpty ? l.findNone : l.findCount(hits.length, byPage.length),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                                        style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                                       ),
                                     ),
                                   ],
@@ -4734,7 +4734,7 @@ class _FindReplaceScreenState extends ConsumerState<FindReplaceScreen> {
                         Expanded(
                           child: Text(l.replaceScope, style: PType.titleSm.copyWith(color: c.textPrimary)),
                         ),
-                        Text(l.replaceBatch, style: PType.labelSm.copyWith(color: c.brandStrong)),
+                        Text(l.replaceBatch, style: PType.labelSm.copyWith(color: c.brandInk)),
                       ],
                     ),
                     Column(
@@ -4761,7 +4761,7 @@ class _FindReplaceScreenState extends ConsumerState<FindReplaceScreen> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.check_box_rounded, size: 20, color: c.brandStrong),
+                          Icon(Icons.check_box_rounded, size: 20, color: c.brandInk),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Column(

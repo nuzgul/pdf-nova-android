@@ -155,7 +155,7 @@ Future<int?> pickPageSheet(BuildContext context, PdfDocument pdf, int current) {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text('${i + 1}', style: PType.labelSm.copyWith(color: i == current ? c.brandStrong : c.textSecondary)),
+                  Text('${i + 1}', style: PType.labelSm.copyWith(color: i == current ? c.brandInk : c.textSecondary)),
                 ],
               ),
             ),

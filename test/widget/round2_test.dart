@@ -59,7 +59,11 @@ class _Launcher extends StatelessWidget {
 
 /// Lets real I/O (files, the in-memory database) and frames progress together.
 Future<void> idle(WidgetTester t, [int rounds = 25, Finder? until]) async {
-  for (var i = 0; i < rounds && (until == null || until.evaluate().isEmpty); i++) {
+  if (until != null) {
+    await pumpUntil(t, () => until.evaluate().isNotEmpty);
+    return;
+  }
+  for (var i = 0; i < rounds; i++) {
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
     await t.pump(const Duration(milliseconds: 60));
   }

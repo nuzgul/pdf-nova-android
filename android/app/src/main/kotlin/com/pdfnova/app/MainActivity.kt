@@ -173,6 +173,21 @@ class MainActivity : FlutterFragmentActivity() {
                             }
                         }
                     }
+                    // Round 23: page pixels (B, G, R, A) as a JPEG, natively (ScanImages.encodeJpeg).
+                    "encodeJpeg" -> {
+                        val bgra = call.argument<ByteArray>("bgra") ?: return@setMethodCallHandler result.error("args", "missing", null)
+                        val width = call.argument<Int>("width") ?: 0
+                        val height = call.argument<Int>("height") ?: 0
+                        val quality = call.argument<Int>("quality") ?: 85
+                        scanExecutor.execute {
+                            try {
+                                val jpeg = ScanImages.encodeJpeg(bgra, width, height, quality)
+                                runOnUiThread { result.success(jpeg) }
+                            } catch (e: Throwable) { // OutOfMemoryError included: Dart encodes it instead
+                                runOnUiThread { result.error("encode", e.javaClass.simpleName, null) }
+                            }
+                        }
+                    }
                     "powerSave" -> result.success((getSystemService(POWER_SERVICE) as android.os.PowerManager).isPowerSaveMode)
                     // Round 14: Google's document scanner (ML Kit, a Play services module) is installed and ready. The
                     // scanner switches to it by itself only then; otherwise Play services fetches it in the background

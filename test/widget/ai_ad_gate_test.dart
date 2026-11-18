@@ -117,11 +117,8 @@ Future<void> _tap(WidgetTester t, String text) async {
 
 /// Real-clock rounds (PDFium reads the page on its worker) until [until] shows up, then lets a sheet or dialog
 /// finish sliding in so a tap lands on it.
-Future<void> _idle(WidgetTester t, Finder until, {int rounds = 150}) async {
-  for (var i = 0; i < rounds && until.evaluate().isEmpty; i++) {
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
-    await t.pump(const Duration(milliseconds: 60));
-  }
+Future<void> _idle(WidgetTester t, Finder until, {Duration timeout = const Duration(seconds: 30)}) async {
+  await pumpUntil(t, () => until.evaluate().isNotEmpty, timeout: timeout);
   await t.pump(const Duration(milliseconds: 600));
 }
 
@@ -269,7 +266,7 @@ void main() {
       await _idle(t, find.text('Ask PDF and AI Study are Pro'));
       expect(find.text('Ask PDF and AI Study are Pro'), findsOneWidget);
       await t.tap(find.text('Close'));
-      await _idle(t, find.text('nothing'), rounds: 5);
+      await _idle(t, find.text('nothing'), timeout: const Duration(milliseconds: 150));
       expect(find.text('Ask PDF and AI Study are Pro'), findsNothing);
       expect(ads.rewardedShows, 0);
       expect(cloud.calls, isEmpty);
@@ -285,7 +282,7 @@ void main() {
       await _idle(t, find.text('Ask PDF and AI Study are Pro'));
       expect(find.text('Ask PDF and AI Study are Pro'), findsOneWidget);
       await t.tap(find.text('Close'));
-      await _idle(t, find.text('nothing'), rounds: 5);
+      await _idle(t, find.text('nothing'), timeout: const Duration(milliseconds: 150));
       expect(find.text('Ask PDF and AI Study are Pro'), findsNothing);
       expect(ads.rewardedShows, 0);
       expect(cloud.calls, isEmpty);

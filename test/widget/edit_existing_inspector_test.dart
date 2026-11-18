@@ -21,12 +21,7 @@ import 'package:pdfrx/pdfrx.dart';
 import 'screen_harness.dart';
 
 /// Lets real async work (PDFium worker, font loading) finish while the fake clock advances.
-Future<void> waitFor(WidgetTester t, bool Function() done, {int tries = 60}) async {
-  for (var i = 0; i < tries && !done(); i++) {
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-    await t.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> waitFor(WidgetTester t, bool Function() done) => pumpUntil(t, done, step: const Duration(milliseconds: 100));
 
 void main() {
   late Uint8List bytes;
@@ -90,14 +85,14 @@ void main() {
 
     // Times-Italic: family, slant and size detected.
     await t.tapAt(onScreen(draft.viewRect.center));
-    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isNotEmpty, tries: 10);
+    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isNotEmpty);
     expect(find.text('Detected: Times · Italic · 12 pt · #000000'), findsOneWidget);
     await t.tapAt(const Offset(5, 5)); // dismiss
-    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isEmpty, tries: 10);
+    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isEmpty);
 
     // Helvetica-Bold: detected line with a red swatch.
     await t.tapAt(onScreen(invoice.viewRect.center));
-    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isNotEmpty, tries: 10);
+    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isNotEmpty);
     expect(find.text('Detected: Helvetica · Bold · 18 pt · #F44336'), findsOneWidget);
     final swatch = t.widget<Container>(find.descendant(of: find.byKey(const Key('detectedFont')), matching: find.byType(Container)).first);
     expect((swatch.decoration! as BoxDecoration).color, const Color(0xFFF44336));
@@ -116,7 +111,7 @@ void main() {
     expect(find.text('Expand'), findsOneWidget);
     expect(find.text('Wrap'), findsOneWidget);
     await t.tap(find.text('Apply'));
-    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isEmpty, tries: 10);
+    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isEmpty);
 
     final edit = canvas().history.items.whereType<TextObjectEdit>().single;
     expect([edit.text, edit.fit, edit.previewFamily], ['Invoices', TextFit.expand, 'Nova LiberationSans']);
@@ -167,7 +162,7 @@ void main() {
     final page = canvas().doc.pages[0];
     final w = math.min(box.width, box.height * page.width / page.height), k = w / page.width;
     await t.tapAt(box.topLeft + Offset((box.width - w) / 2, (box.height - w * page.height / page.width) / 2) + invoice.viewRect.center * k);
-    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isNotEmpty, tries: 10);
+    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isNotEmpty);
     await t.pump(const Duration(seconds: 1)); // let the sheet finish sliding in before tapping its controls
     return (canvas: canvas, path: path, invoice: invoice);
   }
@@ -203,7 +198,7 @@ void main() {
     await t.pump();
     await t.tap(find.byKey(const Key('italicToggle')));
     await t.pump(const Duration(milliseconds: 300)); // debounce
-    await waitFor(t, () => find.byKey(const Key('fontNote')).evaluate().isNotEmpty, tries: 200); // first use loads the font pack (slow when other tests share the machine)
+    await waitFor(t, () => find.byKey(const Key('fontNote')).evaluate().isNotEmpty); // first use loads the font pack (slow when other tests share the machine)
     expect(find.byKey(const Key('resetStyle')), findsOneWidget);
     // Helvetica is a standard-14 family: italic picks Helvetica-BoldOblique of the same family, which the note reports
     // as the original font (no substitution).
@@ -223,11 +218,11 @@ void main() {
     await t.pump();
     await t.tap(find.byKey(const Key('italicToggle')));
     await t.pump(const Duration(milliseconds: 300));
-    await waitFor(t, () => find.byKey(const Key('fontNote')).evaluate().isNotEmpty, tries: 200);
+    await waitFor(t, () => find.byKey(const Key('fontNote')).evaluate().isNotEmpty);
     final said = note(t);
 
     await t.tap(find.text('Apply'));
-    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isEmpty, tries: 10);
+    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isEmpty);
     final edit = canvas().history.items.whereType<TextObjectEdit>().single;
     expect(edit.text, 'Invoice', reason: 'style-only change rewrites the same text');
     expect([edit.overrides.size, edit.overrides.argb, edit.overrides.bold, edit.overrides.italic], [14, blue, null, true]);
@@ -284,14 +279,14 @@ void main() {
     final page = canvas().doc.pages[0];
     final w = math.min(box.width, box.height * page.width / page.height), k = w / page.width;
     await t.tapAt(box.topLeft + Offset((box.width - w) / 2, (box.height - w * page.height / page.width) / 2) + line.viewRect.center * k);
-    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isNotEmpty, tries: 10);
+    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isNotEmpty);
     expect(t.widget<TextField>(find.byType(TextField)).controller!.text, 'Due in thirty days');
     await t.enterText(find.byType(TextField), 'Due in sixty days');
     await t.pump(const Duration(milliseconds: 300)); // debounce
-    await waitFor(t, () => find.byKey(const Key('fontNote')).evaluate().isNotEmpty, tries: 200);
+    await waitFor(t, () => find.byKey(const Key('fontNote')).evaluate().isNotEmpty);
     expect(find.byKey(const Key('fitChoice')), findsNothing, reason: 'shorter than the line (it would not fit "Due" alone)');
     await t.tap(find.text('Apply'));
-    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isEmpty, tries: 10);
+    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isEmpty);
     final edit = canvas().history.items.whereType<TextObjectEdit>().single;
     expect([edit.index, edit.members, edit.text], [line.index, line.members, 'Due in sixty days']);
 
@@ -316,7 +311,7 @@ void main() {
     await t.tap(find.byKey(const Key('sizeUp')));
     await t.enterText(find.byType(TextField), 'Invoice total due now');
     await t.pump(const Duration(milliseconds: 300));
-    await waitFor(t, () => find.byKey(const Key('fitChoice')).evaluate().isNotEmpty, tries: 200);
+    await waitFor(t, () => find.byKey(const Key('fitChoice')).evaluate().isNotEmpty);
     for (final k in ['detectedFont', 'styleControls', 'sizeUp', 'italicToggle', 'resetStyle', 'fontNote', 'fitChoice']) {
       final r = t.getRect(find.byKey(Key(k)));
       expect(r.left, greaterThanOrEqualTo(0), reason: k);

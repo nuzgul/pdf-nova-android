@@ -23,8 +23,11 @@ const _size = Size(360, 780);
 const _bars = EdgeInsets.only(top: 24, bottom: 20); // status bar + gesture bar
 
 Future<void> _idle(WidgetTester t, {int rounds = 30, Finder? until}) async {
+  if (until != null) {
+    await pumpUntil(t, () => until.evaluate().isNotEmpty);
+    return;
+  }
   for (var i = 0; i < rounds; i++) {
-    if (until != null && until.evaluate().isNotEmpty) return;
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
     await t.pump(const Duration(milliseconds: 60));
   }

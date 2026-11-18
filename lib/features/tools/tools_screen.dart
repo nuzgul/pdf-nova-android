@@ -233,7 +233,7 @@ class _ViewSwitch extends StatelessWidget {
             onTap: () => onChanged(isGrid),
             radius: 22,
             child: SizedBox.square(
-              dimension: 44, // touch target; the visible button is 32
+              dimension: 48, // touch target (Android minimum); the visible button is 32
               child: Center(
                 child: AnimatedContainer(
                   duration: PMotion.fast,
@@ -413,7 +413,7 @@ class _SuggestCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.lightbulb_outline_rounded, color: c.brandStrong),
+          Icon(Icons.lightbulb_outline_rounded, color: c.brandInk),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

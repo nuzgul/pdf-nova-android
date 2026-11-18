@@ -909,7 +909,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                                   child: Row(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Icon(b.label.isEmpty ? Icons.bookmark_rounded : Icons.sticky_note_2_outlined, color: c.brandStrong),
+                                      Icon(b.label.isEmpty ? Icons.bookmark_rounded : Icons.sticky_note_2_outlined, color: c.brandInk),
                                       const SizedBox(width: 12),
                                       Expanded(
                                         child: Column(

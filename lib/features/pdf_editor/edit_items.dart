@@ -19,6 +19,7 @@ import '../../core/pdf/arabic_shape.dart';
 import '../../core/pdf/exact_text_edit.dart';
 import '../../core/pdf/pdf_fonts.dart';
 import '../../core/pdf/pdfium_edit.dart';
+import '../../core/pdf/image_pdf.dart' show decodeImageChecked;
 
 /// All geometry is in *view points* of a page: the page as displayed (rotation applied), top-left origin.
 /// Boxed items store their unrotated frame in [bounds] and turn about its centre by [rotation] degrees (clockwise).
@@ -888,7 +889,7 @@ List<PathOp> rectOutline(Rect r, Offset pivot, double degrees) => [
 Future<({Uint8List bgra, int w, int h})> _decodeBgra(String path, int maxEdge, {Rect crop = fullCrop}) async {
   final bytes = await File(path).readAsBytes();
   return Isolate.run(() {
-    var im = img.decodeImage(bytes)!;
+    var im = decodeImageChecked(bytes)!;
     im = img.bakeOrientation(im);
     if (crop != fullCrop) {
       final x = (crop.left * im.width).round(), y = (crop.top * im.height).round();

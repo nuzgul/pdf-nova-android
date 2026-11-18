@@ -86,6 +86,27 @@ class PdfNovaColors extends ThemeExtension<PdfNovaColors> {
   final Color outlineVariant;
   final Color tertiary;
 
+  /// The accent as a text / icon colour: [brandStrong] in light, [brand] in dark (the dark [brandStrong] is a fill for
+  /// white labels and read at 2.6–4:1 as text on the dark surfaces), its lightness moved just enough to reach 4.5:1 on
+  /// every surface of the palette (some optional accents did not: round 23 audit). Computed once per palette.
+  Color get brandInk => _ink[this] ??= _readable(card.computeLuminance() < .2 ? brand : brandStrong, [canvas, card, container, containerHigh, surfaceContainer, pageBackdrop]);
+
+  static final _ink = Expando<Color>();
+
+  static Color _readable(Color color, List<Color> surfaces) {
+    double ratio(Color a, Color b) {
+      final la = a.computeLuminance(), lb = b.computeLuminance();
+      return (math.max(la, lb) + .05) / (math.min(la, lb) + .05);
+    }
+
+    final lighter = surfaces.first.computeLuminance() < .2;
+    var hsl = HSLColor.fromColor(color);
+    while (surfaces.any((s) => ratio(hsl.toColor(), s) < 4.5) && hsl.lightness > .02 && hsl.lightness < .98) {
+      hsl = hsl.withLightness((hsl.lightness + (lighter ? .01 : -.01)).clamp(0, 1));
+    }
+    return hsl.toColor();
+  }
+
   static const light = PdfNovaColors(
     canvas: Color(0xFFFAF8FF),
     card: Color(0xFFFFFFFF),
@@ -95,7 +116,7 @@ class PdfNovaColors extends ThemeExtension<PdfNovaColors> {
     divider: Color(0xFFECECF3),
     textPrimary: Color(0xFF171B26),
     textSecondary: Color(0xFF464555),
-    textTertiary: Color(0xFF64748B),
+    textTertiary: Color(0xFF5A6679), // ≥ 4.77:1 on every light surface (was #64748B: 3.9:1 on containerHigh)
     disabled: Color(0xFFC7C4D8),
     brand: Color(0xFFC62839), // PDF NOVA crimson (white on it 5.6:1)
     brandStrong: Color(0xFFB3243A), // filled CTAs (white on it 6.5:1)

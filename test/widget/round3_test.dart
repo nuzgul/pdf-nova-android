@@ -24,8 +24,11 @@ import 'screen_harness.dart';
 
 /// Lets async work (PDF loading, settings writes) and frames run; stops early once [until] is found.
 Future<void> _idle(WidgetTester t, {int rounds = 12, Finder? until}) async {
+  if (until != null) {
+    await pumpUntil(t, () => until.evaluate().isNotEmpty);
+    return;
+  }
   for (var i = 0; i < rounds; i++) {
-    if (until != null && until.evaluate().isNotEmpty) return;
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
     await t.pump(const Duration(milliseconds: 60));
   }

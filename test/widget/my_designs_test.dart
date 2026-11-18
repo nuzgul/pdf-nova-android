@@ -14,10 +14,11 @@ import 'screen_harness.dart';
 
 /// Lets the store's real file I/O (and the list reloading after it) finish between frames, until [until] shows.
 Future<void> settleIo(WidgetTester t, [Finder? until]) async {
-  for (var i = 0; i < 40 && (i < 6 || (until != null && until.evaluate().isEmpty)); i++) {
+  for (var i = 0; i < 6; i++) {
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
     await t.pump(const Duration(milliseconds: 50));
   }
+  if (until != null) await pumpUntil(t, () => until.evaluate().isNotEmpty, step: const Duration(milliseconds: 50));
 }
 
 void main() {

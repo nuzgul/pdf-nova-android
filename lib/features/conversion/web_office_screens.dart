@@ -114,7 +114,7 @@ class _WebToPdfScreenState extends ConsumerState<WebToPdfScreen> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: c.brandStrong),
+          Icon(icon, size: 20, color: c.brandInk),
           const SizedBox(width: 8),
           Expanded(
             child: Text(title, style: PType.titleSm.copyWith(color: c.textPrimary)),
@@ -122,7 +122,7 @@ class _WebToPdfScreenState extends ConsumerState<WebToPdfScreen> {
           if (trailing != null)
             Text(
               trailing,
-              style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+              style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
             ),
         ],
       ),
@@ -239,7 +239,7 @@ class _WebToPdfScreenState extends ConsumerState<WebToPdfScreen> {
                   ),
                 ),
                 const SizedBox(width: 6),
-                Icon(Icons.cloud_done_outlined, size: 16, color: c.brandStrong),
+                Icon(Icons.cloud_done_outlined, size: 16, color: c.brandInk),
                 const SizedBox(width: 4),
                 Flexible(
                   flex: 2,
@@ -252,7 +252,7 @@ class _WebToPdfScreenState extends ConsumerState<WebToPdfScreen> {
           _card([
             Row(
               children: [
-                Icon(Icons.link_rounded, size: 20, color: c.brandStrong),
+                Icon(Icons.link_rounded, size: 20, color: c.brandInk),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(l.webAddress, style: PType.titleSm.copyWith(color: c.textPrimary)),
@@ -278,7 +278,7 @@ class _WebToPdfScreenState extends ConsumerState<WebToPdfScreen> {
                     autocorrect: false,
                     decoration: InputDecoration(
                       hintText: l.webHint,
-                      prefixIcon: Icon(Icons.lock_outline_rounded, size: 18, color: c.brandStrong),
+                      prefixIcon: Icon(Icons.lock_outline_rounded, size: 18, color: c.brandInk),
                       errorText: _url.text.isNotEmpty && uri == null ? l.webInvalidUrl : null,
                     ),
                     onChanged: (_) => setState(() {}),
@@ -358,7 +358,7 @@ class _WebToPdfScreenState extends ConsumerState<WebToPdfScreen> {
                             ),
                             Text(
                               l.commonPageOf(_page.clamp(0, n - 1) + 1, n),
-                              style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                              style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                             ),
                             IconButton(
                               tooltip: l.editNextPage,
@@ -468,7 +468,7 @@ class _WebToPdfScreenState extends ConsumerState<WebToPdfScreen> {
                                         ),
                                       ),
                                     ),
-                                    if (_marginMils == mils) Icon(Icons.check_rounded, size: 14, color: c.brandStrong),
+                                    if (_marginMils == mils) Icon(Icons.check_rounded, size: 14, color: c.brandInk),
                                   ],
                                 ),
                               ),
@@ -699,10 +699,10 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
                             Expanded(
                               child: Text(
                                 context.l10n.pageShort('${i + 1}'),
-                                style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w700),
+                                style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w700),
                               ),
                             ),
-                            Icon(on ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 14, color: on ? c.brandStrong : c.outlineVariant),
+                            Icon(on ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 14, color: on ? c.brandInk : c.outlineVariant),
                           ],
                         ),
                         const SizedBox(height: 4),
@@ -809,7 +809,7 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Icon(selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 22, color: selected ? c.brandStrong : c.outlineVariant),
+                Icon(selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 22, color: selected ? c.brandInk : c.outlineVariant),
               ],
             ),
           ),
@@ -838,10 +838,10 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.sm)),
-                      child: Icon(icon, size: 18, color: c.brandStrong),
+                      child: Icon(icon, size: 18, color: c.brandInk),
                     ),
                     const Spacer(),
-                    Icon(_handover == key ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: _handover == key ? c.brandStrong : c.outlineVariant),
+                    Icon(_handover == key ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: _handover == key ? c.brandInk : c.outlineVariant),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -864,7 +864,7 @@ class _OfficeConvertScreenState extends ConsumerState<OfficeConvertScreen> {
           Text(title.toUpperCase(), style: PType.sectionHeader.copyWith(color: c.textSecondary)),
           Text(
             trailing,
-            style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+            style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
           ),
         ],
       ),

@@ -78,7 +78,7 @@ Widget _certTile(BuildContext context, StoredCertificate c, {Widget? trailing, V
   final tag = Localizations.localeOf(context).toLanguageTag();
   return StitchRow(
     icon: Icons.verified_user_outlined,
-    iconColor: c.expired ? pc.error : pc.brandStrong,
+    iconColor: c.expired ? pc.error : pc.brandInk,
     title: c.name,
     badge: c.expired ? StitchBadge(l.certExpired, tone: StitchBadgeTone.error) : (selected ? const StitchBadge('✓', tone: StitchBadgeTone.brand) : null),
     subtitle: [l.certIssuedBy(StoredCertificate.commonName(c.issuer)), l.certValidRange(DateFormat.yMMMd(tag).format(c.validFrom), DateFormat.yMMMd(tag).format(c.validTo)), c.fileName].join('\n'),

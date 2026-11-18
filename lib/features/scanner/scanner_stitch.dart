@@ -114,7 +114,7 @@ extension _StitchScanner on _ScannerScreenState {
                         child: InkWell(
                           borderRadius: BorderRadius.circular(PRadius.card),
                           onTap: _importFromGallery,
-                          child: SizedBox.square(dimension: 52, child: Icon(Icons.photo_library_outlined, color: c.brandStrong)),
+                          child: SizedBox.square(dimension: 52, child: Icon(Icons.photo_library_outlined, color: c.brandInk)),
                         ),
                       ),
                     )
@@ -209,11 +209,11 @@ extension _StitchScanner on _ScannerScreenState {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.autorenew_rounded, size: 20, color: _auto ? c.brandStrong : c.textTertiary),
+                          Icon(Icons.autorenew_rounded, size: 20, color: _auto ? c.brandInk : c.textTertiary),
                           const SizedBox(width: 4),
                           Text(
                             l.scanAuto,
-                            style: PType.labelMd.copyWith(color: _auto ? c.brandStrong : c.textTertiary, fontWeight: FontWeight.w700),
+                            style: PType.labelMd.copyWith(color: _auto ? c.brandInk : c.textTertiary, fontWeight: FontWeight.w700),
                           ),
                         ],
                       ),
@@ -249,7 +249,7 @@ extension _StitchScanner on _ScannerScreenState {
             width: 36,
             height: 36,
             decoration: BoxDecoration(color: tile ?? c.brandTint, borderRadius: BorderRadius.circular(PRadius.sm)),
-            child: Icon(icon, size: 20, color: off ? c.textTertiary : c.brandStrong),
+            child: Icon(icon, size: 20, color: off ? c.textTertiary : c.brandInk),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -382,7 +382,7 @@ extension _StitchScanner on _ScannerScreenState {
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: Column(
                 children: [
-                  Icon(icon, size: 18, color: on ? c.brandStrong : Colors.white.withValues(alpha: onTap == null ? .35 : .8)),
+                  Icon(icon, size: 18, color: on ? c.brandInk : Colors.white.withValues(alpha: onTap == null ? .35 : .8)),
                   const SizedBox(height: 2),
                   Text(
                     label,
@@ -537,7 +537,7 @@ extension _StitchScanner on _ScannerScreenState {
           padding: const EdgeInsets.symmetric(horizontal: PSpace.margin),
           child: Row(
             children: [
-              Icon(Icons.tune_rounded, color: c.brandStrong),
+              Icon(Icons.tune_rounded, color: c.brandInk),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(l.scanOutputProcessing, style: PType.titleMd.copyWith(color: c.textPrimary)),
@@ -672,13 +672,13 @@ extension _StitchScanner on _ScannerScreenState {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.lightbulb_outline_rounded, color: c.brandStrong),
+              Icon(Icons.lightbulb_outline_rounded, color: c.brandInk),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l.scanTipTitle, style: PType.titleSm.copyWith(color: c.brandStrong)),
+                    Text(l.scanTipTitle, style: PType.titleSm.copyWith(color: c.brandInk)),
                     const SizedBox(height: 2),
                     Text(switch (_mode) {
                       ScanMode.book => l.scanTipBook,
@@ -765,7 +765,7 @@ extension _StitchScanner on _ScannerScreenState {
         ),
         Text(
           trailing,
-          style: PType.labelSm.copyWith(color: done ? c.tertiary : c.brandStrong, fontWeight: FontWeight.w600),
+          style: PType.labelSm.copyWith(color: done ? c.tertiary : c.brandInk, fontWeight: FontWeight.w600),
         ),
       ],
     );
@@ -779,7 +779,7 @@ extension _StitchScanner on _ScannerScreenState {
             Text(
               caps.toUpperCase(),
               textAlign: TextAlign.center,
-              style: PType.labelSm.copyWith(color: output ? c.brandStrong : c.textSecondary, letterSpacing: .4),
+              style: PType.labelSm.copyWith(color: output ? c.brandInk : c.textSecondary, letterSpacing: .4),
             ),
             const SizedBox(height: 4),
             Text(
@@ -787,12 +787,12 @@ extension _StitchScanner on _ScannerScreenState {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: PType.titleSm.copyWith(color: c.brandStrong),
+              style: PType.titleSm.copyWith(color: c.brandInk),
             ),
             if (count != null)
               Text(
                 count,
-                style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
               ),
           ],
         ),
@@ -824,7 +824,7 @@ extension _StitchScanner on _ScannerScreenState {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 22, color: on ? c.brandStrong : c.textTertiary),
+                  Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 22, color: on ? c.brandInk : c.textTertiary),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -865,7 +865,7 @@ extension _StitchScanner on _ScannerScreenState {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.card)),
-                child: Icon(Icons.layers_outlined, color: c.brandStrong),
+                child: Icon(Icons.layers_outlined, color: c.brandInk),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -905,7 +905,7 @@ extension _StitchScanner on _ScannerScreenState {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline_rounded, size: 20, color: c.brandStrong),
+                Icon(Icons.info_outline_rounded, size: 20, color: c.brandInk),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(l.duplexOrientationTip, style: PType.bodySm.copyWith(color: c.textPrimary)),
@@ -974,7 +974,7 @@ extension _StitchScanner on _ScannerScreenState {
               Expanded(
                 child: Text(l.duplexPipeline.toUpperCase(), style: PType.sectionHeader.copyWith(color: c.textSecondary)),
               ),
-              Text(session.duplexReverse ? l.duplexReverseOrder : l.duplexSameOrder, style: PType.labelSm.copyWith(color: c.brandStrong)),
+              Text(session.duplexReverse ? l.duplexReverseOrder : l.duplexSameOrder, style: PType.labelSm.copyWith(color: c.brandInk)),
             ],
           ),
           const SizedBox(height: 12),
@@ -983,7 +983,7 @@ extension _StitchScanner on _ScannerScreenState {
               box(l.duplexFronts, nums(odd), fronts == 0 ? null : '$fronts'),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Icon(Icons.add_rounded, color: c.brandStrong),
+                child: Icon(Icons.add_rounded, color: c.brandInk),
               ),
               box(l.duplexBacksCaps, nums(even), backs == 0 ? null : '$backs'),
               Padding(
@@ -1006,7 +1006,7 @@ extension _StitchScanner on _ScannerScreenState {
               ),
               Text(
                 l.duplexCollated(pct),
-                style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
               ),
             ],
           ),
@@ -1052,7 +1052,7 @@ extension _StitchScanner on _ScannerScreenState {
                             const SizedBox(height: 4),
                             Text(
                               context.l10n.pageShort('${i + 1}'),
-                              style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w700),
+                              style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w700),
                             ),
                           ],
                         ),
@@ -1127,7 +1127,7 @@ extension _StitchScanner on _ScannerScreenState {
               padding: const EdgeInsets.all(10),
               child: Row(
                 children: [
-                  Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, color: on ? c.brandStrong : c.textTertiary),
+                  Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, color: on ? c.brandInk : c.textTertiary),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -1173,7 +1173,7 @@ extension _StitchScanner on _ScannerScreenState {
                 children: [
                   Text(
                     l.batchHeader.toUpperCase(),
-                    style: PType.labelMd.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600, letterSpacing: .6),
+                    style: PType.labelMd.copyWith(color: c.brandInk, fontWeight: FontWeight.w600, letterSpacing: .6),
                   ),
                   StitchBadge(_auto ? l.batchBurstOn : l.batchBurstOff, tone: StitchBadgeTone.brand, pill: true),
                 ],
@@ -1181,7 +1181,7 @@ extension _StitchScanner on _ScannerScreenState {
               const SizedBox(height: 4),
               Row(
                 children: [
-                  Icon(Icons.collections_outlined, size: 18, color: c.brandStrong),
+                  Icon(Icons.collections_outlined, size: 18, color: c.brandInk),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(l.batchCached(pages.length), style: PType.bodyMd.copyWith(color: c.textPrimary)),
@@ -1331,7 +1331,7 @@ extension _StitchScanner on _ScannerScreenState {
         _card(context, [
           Row(
             children: [
-              Icon(Icons.tune_rounded, color: c.brandStrong),
+              Icon(Icons.tune_rounded, color: c.brandInk),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(l.batchTrigger, style: PType.titleMd.copyWith(color: c.textPrimary)),
@@ -1367,7 +1367,7 @@ extension _StitchScanner on _ScannerScreenState {
         _card(context, [
           Row(
             children: [
-              Icon(Icons.inventory_2_outlined, color: c.brandStrong),
+              Icon(Icons.inventory_2_outlined, color: c.brandInk),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(l.batchAssembly, style: PType.titleMd.copyWith(color: c.textPrimary)),

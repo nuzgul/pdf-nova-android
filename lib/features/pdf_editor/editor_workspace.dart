@@ -1470,7 +1470,7 @@ class EditorPageBar extends StatelessWidget {
       tooltip: tip,
       constraints: const BoxConstraints.tightFor(width: 48, height: 48),
       padding: EdgeInsets.zero,
-      icon: Icon(icon, size: 22, color: can ? c.brandStrong : c.textTertiary.withValues(alpha: .35)),
+      icon: Icon(icon, size: 22, color: can ? c.brandInk : c.textTertiary.withValues(alpha: .35)),
       onPressed: can ? () => onPage(to) : null,
     );
     // The chip is drawn 42 dp tall as before; its arrows are 48 dp targets that reach 3 dp past it (round 8 #69).
@@ -1812,7 +1812,7 @@ class _StylePanel extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.font_download_outlined, size: 16, color: c.brandStrong),
+                                Icon(Icons.font_download_outlined, size: 16, color: c.brandInk),
                                 const SizedBox(width: 6),
                                 Flexible(
                                   child: Text(

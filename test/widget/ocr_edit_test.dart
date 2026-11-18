@@ -22,12 +22,7 @@ import 'package:pdfrx/pdfrx.dart';
 import '../core/ocr_edit_fixture.dart';
 import 'screen_harness.dart';
 
-Future<void> waitFor(WidgetTester t, bool Function() done, {int tries = 150}) async {
-  for (var i = 0; i < tries && !done(); i++) {
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-    await t.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> waitFor(WidgetTester t, bool Function() done) => pumpUntil(t, done, step: const Duration(milliseconds: 100));
 
 void main() {
   late Uint8List text, scan1, scan3;
@@ -62,7 +57,7 @@ void main() {
       },
     );
     PageEditCanvas canvas() => t.widget<PageEditCanvas>(find.byType(PageEditCanvas));
-    await waitFor(t, () => find.byType(PageEditCanvas).evaluate().isNotEmpty && find.byKey(const Key('ocrEditCta')).evaluate().isNotEmpty, tries: 40);
+    await waitFor(t, () => find.byType(PageEditCanvas).evaluate().isNotEmpty && find.byKey(const Key('ocrEditCta')).evaluate().isNotEmpty);
     return (path: path, fake: fake, canvas: canvas);
   }
 
@@ -88,7 +83,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const Key('ocrEditCta')), findsNothing, reason: 'Add Text never offers OCR');
     await t.tap(find.byTooltip('Edit text'));
-    await waitFor(t, () => find.byKey(const Key('ocrEditCta')).evaluate().isNotEmpty, tries: 10);
+    await waitFor(t, () => find.byKey(const Key('ocrEditCta')).evaluate().isNotEmpty);
     expect(find.byKey(const Key('ocrEditCta')), findsOneWidget);
     await settle(t);
   });
@@ -102,7 +97,7 @@ void main() {
       ),
       seed: (db, repo) async => id = (await repo.saveBytes(text, 'text.pdf', sourceType: SourceType.imported)).id,
     );
-    await waitFor(t, () => find.byType(PageEditCanvas).evaluate().isNotEmpty && t.widget<PageEditCanvas>(find.byType(PageEditCanvas)).existingText.isNotEmpty, tries: 40);
+    await waitFor(t, () => find.byType(PageEditCanvas).evaluate().isNotEmpty && t.widget<PageEditCanvas>(find.byType(PageEditCanvas)).existingText.isNotEmpty);
     expect(find.byKey(const Key('ocrEditCta')), findsNothing);
     await settle(t);
   });
@@ -137,16 +132,16 @@ void main() {
     // Tap "The payment is due…": the inspector shows the estimated style, says it was recognised, and edits it.
     await t.pump(const Duration(seconds: 4)); // the "lines are now editable" snack goes away
     await t.tapAt(onScreen(t, canvas(), lines[1].viewRect.center));
-    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isNotEmpty, tries: 10);
+    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isNotEmpty);
     await t.pump(const Duration(seconds: 1));
     expect(find.textContaining('Detected: Helvetica · Regular ·'), findsOneWidget);
     expect(find.byKey(const Key('ocrDetected')), findsOneWidget);
     await t.enterText(find.byType(TextField), 'The payment is due within sixty days.');
     await t.pump(const Duration(milliseconds: 300));
-    await waitFor(t, () => find.byKey(const Key('fontNote')).evaluate().isNotEmpty, tries: 200); // first measure loads the font pack + library catalog (slow when other test files share the machine)
+    await waitFor(t, () => find.byKey(const Key('fontNote')).evaluate().isNotEmpty); // first measure loads the font pack + library catalog (slow when other test files share the machine)
     expect(find.text('Substitute: Helvetica (closest match)'), findsOneWidget);
     await t.tap(find.text('Apply'));
-    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isEmpty, tries: 10);
+    await waitFor(t, () => find.byKey(const Key('detectedFont')).evaluate().isEmpty);
     final edit = canvas().history.items.whereType<TextObjectEdit>().single;
     expect([edit.index, edit.text, edit.ocr?.text], [-2, 'The payment is due within sixty days.', 'The payment is due within thirty days.']);
     expect(File(path).readAsBytesSync(), before, reason: 'nothing written before Save');
@@ -188,13 +183,13 @@ void main() {
     await t.ensureVisible(find.byKey(const Key('ocrEditRun')));
     await t.tap(find.byKey(const Key('ocrEditRun')));
     await t.pump(const Duration(milliseconds: 300));
-    await waitFor(t, () => canvas().existingText.any((e) => e.ocr != null), tries: 250);
+    await waitFor(t, () => canvas().existingText.any((e) => e.ocr != null));
     expect(fake.calls, 2, reason: 'pages 2 and 3 only');
     expect(canvas().pageIndex, 1, reason: 'shows the first recognised page');
 
     // Back to page 1: still a scan, still offered.
     await t.tap(find.byKey(const ValueKey('page-nav-prev'))); // the side navigation on the page (round 9 #4)
-    await waitFor(t, () => find.byKey(const Key('ocrEditCta')).evaluate().isNotEmpty, tries: 20);
+    await waitFor(t, () => find.byKey(const Key('ocrEditCta')).evaluate().isNotEmpty);
     expect(find.byKey(const Key('ocrEditCta')), findsOneWidget);
 
     // Whole document, cancelled while page 1 is being read (pages 2–3 come from the session cache).
@@ -207,7 +202,7 @@ void main() {
     await t.ensureVisible(find.byKey(const Key('ocrEditRun')));
     await t.tap(find.byKey(const Key('ocrEditRun')));
     await t.pump(const Duration(milliseconds: 300));
-    await waitFor(t, () => fake.calls == 3, tries: 60);
+    await waitFor(t, () => fake.calls == 3);
     expect(find.text('Recognizing text · Page 1 / 3'), findsOneWidget);
     await t.tap(find.byKey(const Key('ocrEditCancel')));
     await t.pump();
@@ -218,7 +213,7 @@ void main() {
     expect(find.byKey(const Key('ocrEditCta')), findsOneWidget);
     expect(canvas().history.items, isEmpty);
     await t.pump(const Duration(seconds: 6)); // the cancelled page finishes and is dropped
-    await waitFor(t, () => false, tries: 5);
+    await pumpUntil(t, () => false, timeout: const Duration(milliseconds: 250));
     expect(canvas().existingText, isEmpty, reason: 'the late result is not applied');
     expect(fake.calls, 3, reason: 'pages 2 and 3 were served from the cache');
     await settle(t);

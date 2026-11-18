@@ -20,8 +20,11 @@ import 'package:pdfrx/pdfrx.dart';
 import 'screen_harness.dart';
 
 Future<void> idle(WidgetTester t, {int rounds = 30, bool Function()? until}) async {
+  if (until != null) {
+    await pumpUntil(t, until);
+    return;
+  }
   for (var i = 0; i < rounds; i++) {
-    if (until != null && until()) return;
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
     await t.pump(const Duration(milliseconds: 60));
   }

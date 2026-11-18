@@ -477,7 +477,7 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
                           PdfNovaFitText(
                             title,
                             maxLines: 2,
-                            style: PType.labelMd.copyWith(color: on ? c.brandStrong : (onTap == null ? c.textTertiary : c.textPrimary), fontWeight: FontWeight.w600),
+                            style: PType.labelMd.copyWith(color: on ? c.brandInk : (onTap == null ? c.textTertiary : c.textPrimary), fontWeight: FontWeight.w600),
                           ),
                           Text(
                             sub,
@@ -497,7 +497,7 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
 
         Widget head(IconData icon, String title, Widget? trailing) => Row(
           children: [
-            Icon(icon, size: 18, color: c.brandStrong),
+            Icon(icon, size: 18, color: c.brandInk),
             const SizedBox(width: 6),
             Expanded(
               child: Text(title, style: PType.titleSm.copyWith(color: c.textPrimary)),
@@ -511,7 +511,7 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
           decoration: BoxDecoration(color: c.surfaceContainer.withValues(alpha: .5), borderRadius: BorderRadius.circular(PRadius.card)),
           child: Row(
             children: [
-              Icon(icon, size: 20, color: c.brandStrong),
+              Icon(icon, size: 20, color: c.brandInk),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -696,7 +696,7 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.sm)),
-                      child: Icon(Icons.link_rounded, size: 20, color: c.brandStrong),
+                      child: Icon(Icons.link_rounded, size: 20, color: c.brandInk),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -780,7 +780,7 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
                         _ => TextInputType.url,
                       },
                       decoration: InputDecoration(
-                        prefixIcon: Icon(Icons.link_rounded, size: 18, color: c.brandStrong),
+                        prefixIcon: Icon(Icons.link_rounded, size: 18, color: c.brandInk),
                         hintText: switch (kind) {
                           _LinkKind.email => 'name@example.com',
                           _LinkKind.phone => '+1 555 0100',
@@ -844,13 +844,13 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
                                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                                 child: Column(
                                   children: [
-                                    Icon(icon, size: 18, color: _look == look ? c.brandStrong : c.textPrimary),
+                                    Icon(icon, size: 18, color: _look == look ? c.brandInk : c.textPrimary),
                                     const SizedBox(height: 4),
                                     PdfNovaFitText(
                                       label,
                                       maxLines: 2,
                                       textAlign: TextAlign.center,
-                                      style: PType.labelSm.copyWith(color: _look == look ? c.brandStrong : c.textPrimary, fontWeight: _look == look ? FontWeight.w600 : FontWeight.w500),
+                                      style: PType.labelSm.copyWith(color: _look == look ? c.brandInk : c.textPrimary, fontWeight: _look == look ? FontWeight.w600 : FontWeight.w500),
                                     ),
                                   ],
                                 ),
@@ -900,7 +900,7 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
                               },
                               borderRadius: BorderRadius.circular(PRadius.sm),
                             ),
-                            child: Icon(_icon(k.target), size: 20, color: _kindOf(k.target) == _LinkKind.email || _kindOf(k.target) == _LinkKind.phone ? c.tertiary : c.brandStrong),
+                            child: Icon(_icon(k.target), size: 20, color: _kindOf(k.target) == _LinkKind.email || _kindOf(k.target) == _LinkKind.phone ? c.tertiary : c.brandInk),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -977,11 +977,11 @@ class _AddLinksScreenState extends ConsumerState<AddLinksScreen> with _PageDoc {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.add_circle_outline_rounded, size: 20, color: c.brandStrong),
+                        Icon(Icons.add_circle_outline_rounded, size: 20, color: c.brandInk),
                         const SizedBox(width: 8),
                         Text(
                           l.linkDrawNew,
-                          style: PType.labelMd.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                          style: PType.labelMd.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),

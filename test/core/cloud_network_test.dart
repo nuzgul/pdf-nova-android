@@ -109,6 +109,22 @@ void main() {
       await dir.delete(recursive: true);
       await body.close();
     });
+
+    test('a download whose connection ends early (offline mid-way) → offline, never a truncated file', () async {
+      // Round 23: the stream ended "normally" after 1000 of 5000 bytes and the cut file was returned as the document.
+      final store = MemStore();
+      final auth = DropboxClient(store: store, appKey: 'K', client: FakeApi(dropboxAuth()).client, authorize: FakeAppAuth().call);
+      await auth.connect();
+      final c = DropboxClient(
+        store: store,
+        appKey: 'K',
+        client: MockClient.streaming((r, _) async => http.StreamedResponse(Stream.value(List.filled(1000, 1)), 200, contentLength: 5000)),
+      );
+      final dir = await tmp();
+      await expectLater(c.download(const CloudEntry(id: '/a.pdf', name: 'a.pdf'), dir), kind(CloudErrorKind.offline));
+      expect(dir.listSync(), isEmpty, reason: 'no partial file left behind');
+      await dir.delete(recursive: true);
+    });
   });
 
   group('OneDrive upload session (partial failures)', () {
