@@ -6,6 +6,17 @@ configuration and test/build status — no micro UI changes. History: `docs/HIST
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
 
+**Premium motion standards (2026-11-18; branch `claude/premium-motion-ui`, worktree
+`.claude/worktrees/premium-motion-ui`, NOT merged; report `docs/premium_ui/REPORT.md`).** The owner's new global rules
+("Premium mobile UI standards" in `~/.claude/CLAUDE.md`, M1–M6 / N1–N3, learned from two reels — analysis in
+`C:\claude\RANDOM\reports\premium-mobile-ui-reels\`) applied through the design system: press sink + spring
+(`Pressable`, now also the Tools tiles), drawn success mark, 105 % drag lift on all reorderable lists, rolling selection
+counts, 35 % pull resistance (cloud browser), 350 ms ease-out card expands, floating capsule dock with one sliding
+indicator, Home search bar morphing into the search field. Reduced motion honoured. Tests: analyze clean;
+`test/widget/premium_motion_test.dart` 8/8; widget suite 484 / 33 skipped / 3 load flakes (pass alone). QA APK
+`dist/PDF-NOVA-1.0.0-qa-arm64-premium-motion.apk` (worktree). Device check on the Redmi BLOCKED: HyperOS refuses USB installs without an owner tap (steps in the report).
+**On "proceed":** owner installs the APK on the Redmi (tap "Installer"), next session captures before/after evidence into `docs/premium_ui/`; owner reviews → "merge" → merge to master + push.
+
 **1.0.0 (14) UPLOADED 2026-11-13 (owner: "go ahead / do whatever u recommand"): internal + alpha (closed) = versionCode 14** (alpha in
 Google review; production empty). Contents vs 13: round 22 exact text edits in Edit Text (entry below), Google Drive
 `drive.file` scope by default, no back-to-back OCR ads and no full-screen ad in the first session. AAB
