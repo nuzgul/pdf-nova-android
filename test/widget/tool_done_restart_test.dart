@@ -16,6 +16,7 @@ import 'package:pdf_nova/core/design_system/design_system.dart';
 import 'package:pdf_nova/core/files/document_repository.dart';
 import 'package:pdf_nova/core/providers.dart';
 import 'package:pdf_nova/features/tools/tool_scaffold.dart';
+import 'screen_harness.dart';
 import 'package:pdf_nova/l10n/generated/app_localizations.dart';
 
 class _Consent extends ConsentService {
@@ -96,6 +97,7 @@ Future<ToolScaffoldState> _runToSuccess(WidgetTester t) async {
   await t.enterText(find.byKey(const Key('userInput')), 'first session');
   await t.tap(find.text('Export'));
   await _settle(t);
+  await pumpUntil(t, () => find.text('Done!').evaluate().isNotEmpty);
   expect(find.text('Done!'), findsOneWidget);
   return t.state<ToolScaffoldState>(find.byType(ToolScaffold));
 }
@@ -120,6 +122,7 @@ void main() {
     await _tapDone(t);
     expect(find.text('HOME'), findsNothing);
     expect(find.text('Done!'), findsNothing);
+    await pumpUntil(t, () => find.text('Export').evaluate().isNotEmpty);
     expect(find.text('Export'), findsOneWidget); // configure step again
     expect(t.state<ToolScaffoldState>(find.byType(ToolScaffold)), isNot(same(finished)));
     expect(t.widget<EditableText>(find.descendant(of: find.byKey(const Key('userInput')), matching: find.byType(EditableText))).controller.text, isEmpty);
@@ -129,6 +132,7 @@ void main() {
     // The finished screen was replaced, not stacked: one Back is Home.
     router.pop();
     await _settle(t);
+    await pumpUntil(t, () => find.text('HOME').evaluate().isNotEmpty);
     expect(find.text('HOME'), findsOneWidget);
     expect(find.byType(ToolScaffold), findsNothing);
     expect(router.canPop(), isFalse);
@@ -142,19 +146,23 @@ void main() {
           .into(db.documents)
           .insert(DocumentsCompanion.insert(id: 'second', path: '/nowhere/Second.pdf', displayName: 'Second.pdf', createdAt: DateTime(2026), modifiedAt: DateTime(2026), encrypted: const Value(true))),
     );
+    await pumpUntil(t, () => find.text('doc:first').evaluate().isNotEmpty);
     expect(find.text('doc:first'), findsOneWidget);
     await _runToSuccess(t);
 
     await _tapDone(t);
+    await pumpUntil(t, () => find.text('Choose a document').evaluate().isNotEmpty);
     expect(find.text('Choose a document'), findsOneWidget);
     await t.tap(find.text('Second.pdf'));
     await _settle(t);
+    await pumpUntil(t, () => find.text('doc:second').evaluate().isNotEmpty);
     expect(find.text('doc:second'), findsOneWidget);
     expect(find.text('Done!'), findsNothing);
     expect(find.text('first session'), findsNothing);
 
     router.pop();
     await _settle(t);
+    await pumpUntil(t, () => find.text('HOME').evaluate().isNotEmpty);
     expect(find.text('HOME'), findsOneWidget);
     expect(router.canPop(), isFalse);
     await _end(t, db);
@@ -165,9 +173,11 @@ void main() {
     await _runToSuccess(t);
 
     await _tapDone(t);
+    await pumpUntil(t, () => find.text('Choose a document').evaluate().isNotEmpty);
     expect(find.text('Choose a document'), findsOneWidget);
     await t.tapAt(const Offset(10, 10)); // outside the sheet
     await _settle(t);
+    await pumpUntil(t, () => find.text('HOME').evaluate().isNotEmpty);
     expect(find.text('HOME'), findsOneWidget);
     expect(find.byType(ToolScaffold), findsNothing);
     expect(router.canPop(), isFalse);

@@ -103,6 +103,7 @@ void main() {
     final c = ProviderScope.containerOf(t.element(find.byType(SizedBox).first));
     final vault = c.read(vaultSyncProvider);
     await idle(t);
+    await pumpUntil(t, () => vault.configured); // the state file loads with real I/O
     expect(vault.configured, isTrue);
 
     // Sign in: the vault provider reacts (schedules a run) — the run is paused by Offline mode.

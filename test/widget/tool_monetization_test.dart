@@ -25,6 +25,7 @@ import 'package:pdf_nova/core/files/document_repository.dart';
 import 'package:pdf_nova/core/providers.dart';
 import 'package:pdf_nova/core/settings/app_settings.dart';
 import 'package:pdf_nova/features/tools/tool_scaffold.dart';
+import 'screen_harness.dart';
 import 'package:pdf_nova/l10n/generated/app_localizations.dart';
 
 class _Consent extends ConsentService {
@@ -145,9 +146,12 @@ void main() {
     final h = await _pump(t, credits: 3);
     await t.tap(find.text('Export'));
     await _settle(t);
+    await pumpUntil(t, () => h.runs == 1);
     expect(h.runs, 1);
     expect(h.ads.rewardedShows, 0);
+    await pumpUntil(t, () => find.text('Done!').evaluate().isNotEmpty); // credit is used only after success
     expect(await _credits(t, h), 2);
+    await pumpUntil(t, () => find.text('Done!').evaluate().isNotEmpty);
     expect(find.text('Done!'), findsOneWidget);
     await _end(t, h);
   });
@@ -160,11 +164,15 @@ void main() {
     expect(h.runs, 0, reason: 'nothing runs before the unlock');
     await t.tap(find.textContaining('Watch ad'));
     await _settle(t);
+    await pumpUntil(t, () => h.ads.rewardedShows == 1);
     expect(h.ads.rewardedShows, 1);
+    await pumpUntil(t, () => find.text('3 document operations unlocked').evaluate().isNotEmpty);
     expect(find.text('3 document operations unlocked'), findsOneWidget);
     await t.tap(find.text('Continue'));
     await _settle(t);
+    await pumpUntil(t, () => h.runs == 1);
     expect(h.runs, 1);
+    await pumpUntil(t, () => find.text('Done!').evaluate().isNotEmpty); // credit is used only after success
     expect(await _credits(t, h), 2, reason: 'reset to 3 by the reward − 1 export (owner, round 8 #65)');
     await _end(t, h);
   });
@@ -176,11 +184,13 @@ void main() {
     await _settle(t);
     await t.tap(find.textContaining('Watch ad'));
     await _settle(t);
+    await pumpUntil(t, () => find.text('Ad closed early').evaluate().isNotEmpty);
     expect(find.text('Ad closed early'), findsOneWidget);
     await t.tap(find.text('Cancel'));
     await _settle(t);
     expect(h.runs, 0);
     expect(await _credits(t, h), 0);
+    await pumpUntil(t, () => find.text('my edits').evaluate().isNotEmpty);
     expect(find.text('my edits'), findsOneWidget, reason: 'the configure screen and user input survive');
     await _end(t, h);
   });
@@ -194,7 +204,9 @@ void main() {
     expect(find.text("Ad isn't available right now."), findsNothing);
     await t.tap(find.text('Continue'));
     await _settle(t);
+    await pumpUntil(t, () => h.runs == 1);
     expect(h.runs, 1);
+    await pumpUntil(t, () => find.text('Done!').evaluate().isNotEmpty); // credit is used only after success
     expect(await _credits(t, h), 2, reason: 'the pass grants like an ad (3), the export used one');
     await _end(t, h);
   });
@@ -209,9 +221,11 @@ void main() {
     final h = await _pump(t, credits: 0, rewardsApi: offline);
     await t.tap(find.text('Export'));
     await _settle(t);
+    await pumpUntil(t, () => find.text('Watch an ad to unlock 3 more document operations').evaluate().isNotEmpty);
     expect(find.text('Watch an ad to unlock 3 more document operations'), findsOneWidget);
     await t.tap(find.textContaining('Watch ad'));
     await _settle(t);
+    await pumpUntil(t, () => find.text('Internet connection is required to unlock this operation.').evaluate().isNotEmpty);
     expect(find.text('Internet connection is required to unlock this operation.'), findsOneWidget);
     expect(h.ads.rewardedShows, 0, reason: 'no intent, no ad');
     await t.tap(find.text('Cancel'));
@@ -225,8 +239,11 @@ void main() {
     final h = await _pump(t, credits: 2, failRun: true);
     await t.tap(find.text('Export'));
     await _settle(t);
+    await pumpUntil(t, () => h.runs == 1);
     expect(h.runs, 1);
+    await pumpUntil(t, () => find.text('Something went wrong').evaluate().isNotEmpty);
     expect(find.text('Something went wrong'), findsOneWidget);
+    await pumpUntil(t, () => find.text('Done!').evaluate().isNotEmpty); // credit is used only after success
     expect(await _credits(t, h), 2);
     await _end(t, h);
   });
@@ -235,12 +252,14 @@ void main() {
     final h = await _pump(t, credits: 1); // two exports already → this one is #3
     await t.tap(find.text('Export'));
     await _settle(t);
+    await pumpUntil(t, () => find.text('Done!').evaluate().isNotEmpty);
     expect(find.text('Done!'), findsOneWidget);
     expect(h.ads.interstitialShows, 0, reason: 'never during processing or saving');
     expect(Directory(p.join(h.dir.path, 'library')).listSync(), isNotEmpty, reason: 'saved before any ad');
     await t.ensureVisible(find.text('Done'));
     await t.tap(find.text('Done'));
     await _settle(t);
+    await pumpUntil(t, () => h.ads.interstitialShows == 1);
     expect(h.ads.interstitialShows, 1);
     await _end(t, h);
   });
@@ -261,6 +280,7 @@ void main() {
     final h = await _pump(t, credits: 1, failRun: true);
     await t.tap(find.text('Export'));
     await _settle(t);
+    await pumpUntil(t, () => find.text('Something went wrong').evaluate().isNotEmpty);
     expect(find.text('Something went wrong'), findsOneWidget);
     expect(h.ads.interstitialShows, 0);
     await _end(t, h);
@@ -270,6 +290,7 @@ void main() {
     final h = await _pump(t, credits: 0, premium: true);
     await t.tap(find.text('Export'));
     await _settle(t);
+    await pumpUntil(t, () => h.runs == 1);
     expect(h.runs, 1);
     expect(h.ads.rewardedShows, 0);
     expect(await _credits(t, h), 0);
