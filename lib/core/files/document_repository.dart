@@ -168,7 +168,7 @@ class DocumentRepository {
       }
     }
     try {
-      await tmp.rename(dest);
+      await _moveInto(tmp, dest);
       return await _register(File(dest), sourceType: sourceType, category: category, contentHash: hash, untrusted: true);
     } catch (e) {
       if (await tmp.exists()) await tmp.delete();
@@ -186,7 +186,7 @@ class DocumentRepository {
     final tmp = File('$dest.part');
     try {
       await tmp.writeAsBytes(bytes, flush: true);
-      await tmp.rename(dest); // atomic: a crash never leaves a half-written document in the library
+      await _moveInto(tmp, dest); // atomic: a crash never leaves a half-written document in the library
     } on FileSystemException catch (e) {
       if (await tmp.exists()) await tmp.delete();
       await _dropPlaceholder(dest);
@@ -434,4 +434,18 @@ class _DigestSink implements Sink<Digest> {
   void add(Digest data) => value = data;
   @override
   void close() {}
+}
+
+/// Atomic rename of a finished temp file onto its library name. On Windows (the host tests) a virus scan of the
+/// just-written file can refuse the rename for a moment ("access denied"): retried briefly there; Android never retries.
+Future<void> _moveInto(File tmp, String dest) async {
+  for (var i = 0; ; i++) {
+    try {
+      await tmp.rename(dest);
+      return;
+    } on FileSystemException {
+      if (!Platform.isWindows || i >= 20) rethrow;
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+  }
 }
