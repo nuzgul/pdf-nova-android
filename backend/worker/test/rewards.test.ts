@@ -357,10 +357,13 @@ test('AI: two verified AI claims -> one unlock; /v1/ai consumes it only when enf
   const calls = aiCalls;
   assert.equal((await ai(`Guest ${g.guest}`, on)).status, 200, 'unlock refunded after the failure, used now');
   assert.equal(aiCalls, calls + 1);
+  assert.equal((await ai(`Guest ${g.guest}`, on)).status, 200, 'the same action (chunks, regenerate) rides the unlock for 10 min');
+  assert.equal(raw.prepare('SELECT uses_left FROM ai_unlocks WHERE subject LIKE ?').get('g:%')!.uses_left, 0);
+  raw.prepare("UPDATE ai_unlocks SET expires_at = 1 WHERE subject LIKE 'g:%'").run(); // the action's window is over
   const r = await ai(`Guest ${g.guest}`, on);
-  assert.equal(r.status, 402, 'one use only');
+  assert.equal(r.status, 402, 'one action only');
   assert.equal(((await r.json()) as { error: string }).error, 'ai_unlock_required');
-  assert.equal(aiCalls, calls + 1, 'the AI is not called without an unlock');
+  assert.equal(aiCalls, calls + 2, 'the AI is not called without an unlock');
   assert.equal((await ai(`Guest ${await guest()}`, on)).status, 402, 'another guest has no unlock');
 });
 

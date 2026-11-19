@@ -64,12 +64,19 @@ F12 follow-up done: the Vault status card shows `vaultSkipped` ("N synced docume
 | F28 | Editor | Inserted photos decoded at full resolution (≈200 MB for 50 MP) before downscaling (export and preview). | `decodeBgra` decodes at the target size with the platform codec (EXIF turn applied by it); the preview uses `ResizeImage` 2048. `decode_bgra_test.dart`, `decode_bgra_exif_test.dart`. |
 | F29 | PDF engine | EXIF strip re-embedded the image without its /SMask (transparency lost); `renderView` had no pixel cap. | Strip re-embeds the masked bitmap (rotated pictures fall back to the old way); `renderView` refuses a view over 8000 px a side (callers map with their own scale, so it can't be shrunk). No SMask fixture test. |
 
-## Backlog (confirmed or plausible, not fixed yet)
+### Sixth pass (owner: "Yes, fix them", the latent AI-unlock items)
 
-Latent — must be fixed before `REQUIRE_AI_UNLOCK` is ever turned on in the Worker
-- Free AI calls carry no identity, so the server can't find the unlock (`account_sync.dart` 55, `ai_transports.dart` 63-67).
-- One unlock = one request, but one action sends many (map-reduce summary, translate chunks, regenerate).
-- Worker AI fetches have no timeout (`backend/worker/src/index.ts` 70, 122).
+| # | Area | Bug | Fix |
+|---|---|---|---|
+| F30 | AI unlock | Free AI calls carried no identity: with `REQUIRE_AI_UNLOCK` on, the server could never find the user's unlock. | `aiAuthHeaders`: Pro proof for Pro, else `RewardsApi.identityHeaders()` (the Firebase token or the stored guest token the ads were claimed under; no network call). `rewards_flow_test.dart`. |
+| F31 | AI unlock | One unlock = one request, but one action sends many (map-reduce summary, translate chunks, regenerate). | Taking an unlock opens a 10-min action window (`expires_at = now + 10 min`, `uses_left 0`): the subject's requests ride it; only the request that took it refunds on failure (a fresh hour). No schema change. Worker test. |
+| F32 | Worker | Groq / Workers AI calls had no timeout. | Groq 20 s (`AbortSignal.timeout`, then Workers AI), Workers AI 55 s (→ 502): worst case fits the app's 90 s. |
+
+All need a **Worker deploy** (no migration). `REQUIRE_AI_UNLOCK` stays off until Pro is provable server-side.
+
+## Backlog
+
+Empty: every confirmed finding of this review is fixed.
 
 ## Checked and found sound
 Vault crypto (random GCM nonces, AAD, HKDF, Keystore-wrapped keys); incoming-file copy and `sanitizeFileName`; no

@@ -89,6 +89,23 @@ class RewardsApi {
     return 'Guest $guest';
   }
 
+  /// The identity this device earns AI unlocks under, for /v1/ai (the server finds the unlock by it). No network call:
+  /// without a guest token nothing was earned as a guest, so nothing is sent.
+  Future<Map<String, String>> identityHeaders() async {
+    try {
+      final token = await idToken(forceRefresh: false);
+      if (token != null) return {'authorization': 'Bearer $token'};
+    } catch (_) {
+      // token refresh failed (offline): fall back to the guest token, if any
+    }
+    try {
+      final guest = await store.read(guestKey);
+      return guest == null ? const {} : {'authorization': 'Guest $guest'};
+    } catch (_) {
+      return const {}; // unreadable keystore: the AI call goes out anonymous rather than failing
+    }
+  }
+
   /// An authorised call; a 401 renews the token (Firebase) or the guest token once.
   Future<Map<String, dynamic>> _authed(String path, Object body) async {
     try {

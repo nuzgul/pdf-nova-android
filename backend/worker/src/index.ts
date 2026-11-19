@@ -82,6 +82,8 @@ async function groq(env: Env, task: string, system: string, user: string, strict
       temperature: 0.2,
       response_format: strict && schema ? { type: "json_schema", json_schema: { name: task, strict: true, schema } } : { type: "json_object" },
     }),
+    // A stalled provider must not hold the request: the app gives up after 90 s (groq + one 429 wait + Workers AI fit).
+    signal: AbortSignal.timeout(GROQ_TIMEOUT_MS),
   });
   if (r.status === 400 && strict) return groq(env, task, system, user, false); // schema not accepted → plain JSON mode
   if (!r.ok) {
@@ -118,16 +120,28 @@ function textFromWorkersAi(r: unknown): string {
   throw new Upstream(502);
 }
 
+const GROQ_TIMEOUT_MS = 20_000;
+const WORKERS_AI_TIMEOUT_MS = 55_000;
+
 async function workersAi(env: Env, system: string, user: string): Promise<string> {
-  const r = await env.AI.run(env.WORKERS_AI_MODEL || "@cf/openai/gpt-oss-120b", {
-    messages: [
-      { role: "system", content: system },
-      { role: "user", content: user },
-    ],
-    max_tokens: 4000,
-    temperature: 0.2,
-  });
-  return textFromWorkersAi(r);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => (timer = setTimeout(() => reject(new Upstream(504)), WORKERS_AI_TIMEOUT_MS)));
+  try {
+    const r = await Promise.race([
+      env.AI.run(env.WORKERS_AI_MODEL || "@cf/openai/gpt-oss-120b", {
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: user },
+        ],
+        max_tokens: 4000,
+        temperature: 0.2,
+      }),
+      late,
+    ]);
+    return textFromWorkersAi(r);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // --------------------------------------------------------------------------------------------- routing
@@ -353,11 +367,13 @@ export default {
         res.headers.set("retry-after", String(Math.ceil((3_600_000 - (Date.now() % 3_600_000)) / 1000)));
         return res;
       }
-      // Free users spend one AI unlock (2 verified rewarded ads) per request, once Pro is provable server-side.
+      // Free users spend one AI unlock (2 verified rewarded ads) per action (its requests within 10 min), once Pro is
+      // provable server-side.
       let unlock: string | null = null;
       if (aiUnlockRequired(env) && !(await proOf(req, env))) {
-        unlock = await consumeAiUnlock(req, env);
-        if (!unlock) return (status = 402), json(402, { error: "ai_unlock_required" });
+        const admitted = await consumeAiUnlock(req, env);
+        if (!admitted) return (status = 402), json(402, { error: "ai_unlock_required" });
+        unlock = admitted.refund;
       }
       let ran: { result: unknown; via: string };
       try {

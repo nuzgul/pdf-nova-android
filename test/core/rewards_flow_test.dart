@@ -146,6 +146,17 @@ void main() {
       expect(server.paths, ['/v1/rewards/intent']);
       expect(server.auths.single, 'Bearer firebase-jwt');
     });
+
+    test('AI calls carry the identity the unlock was earned under, without any network call', () async {
+      final store = _Store();
+      final a = RewardsApi(idToken: ({forceRefresh = false}) async => null, store: store, client: server.client, base: 'https://worker.test');
+      expect(await a.identityHeaders(), isEmpty, reason: 'no guest token: nothing earned as a guest');
+      await a.intent(RewardKind.ai);
+      final calls = server.paths.length;
+      expect(await a.identityHeaders(), {'authorization': 'Guest guest-1'});
+      expect(await api(firebase: 'firebase-jwt').identityHeaders(), {'authorization': 'Bearer firebase-jwt'});
+      expect(server.paths, hasLength(calls));
+    });
   });
 
   group('RewardedFlow (qa / production: server-side verification)', () {

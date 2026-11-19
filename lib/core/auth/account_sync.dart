@@ -59,3 +59,10 @@ Future<Map<String, String>> proProofHeaders(Ref ref) async {
   final token = await ref.read(authServiceProvider.notifier).idToken();
   return token == null ? const {} : {'authorization': 'Bearer $token'};
 }
+
+/// Headers for /v1/ai: Pro's proof, else (Free) the identity the rewarded ads were claimed under, so the server can
+/// find this user's AI unlock (audit 2026-11-18: Free calls carried no identity).
+Future<Map<String, String>> aiAuthHeaders(Ref ref) async {
+  if (ref.read(isPremiumProvider)) return proProofHeaders(ref);
+  return ref.read(rewardsApiProvider).identityHeaders();
+}

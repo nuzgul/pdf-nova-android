@@ -314,17 +314,26 @@ async function replay(db: D1Database, nonce: string, kind: Kind, env: RewardsEnv
 /** Enforced only with REQUIRE_AI_UNLOCK="true" AND Play credentials (Pro must be provable server-side first). */
 export const aiUnlockRequired = (env: RewardsEnv) => env.REQUIRE_AI_UNLOCK === 'true' && !!env.PLAY_SERVICE_ACCOUNT_JSON && !!env.PLAY_PACKAGE_NAME;
 
-/** Takes one use of the request subject's live unlock; its id (for refundAiUnlock) or null when there is none. */
-export async function consumeAiUnlock(req: Request, env: RewardsEnv): Promise<string | null> {
+/** One unlock pays for one user action, and an action sends many requests (map-reduce summary, translate chunks,
+ *  regenerate): a spent unlock (uses_left 0) admits the subject's requests until this long after it was taken. */
+const AI_ACTION_WINDOW = 10 * 60_000;
+
+/** Admits a Free AI request: inside the window of an unlock taken for this action, or by taking the subject's next live
+ *  unlock. `refund` = the unlock this request took (for refundAiUnlock), null when it rode an action's window; the
+ *  whole result is null when the subject has no unlock. */
+export async function consumeAiUnlock(req: Request, env: RewardsEnv): Promise<{ refund: string | null } | null> {
   const db = env.VAULT_DB;
   if (!db || !env.GUEST_TOKEN_SECRET || !req.headers.has('authorization')) return null;
   const subject = await subjectOf(req, env, env.GUEST_TOKEN_SECRET);
   if (subject instanceof Response) return null;
+  const now = Date.now();
+  const active = await db.prepare('SELECT id FROM ai_unlocks WHERE subject = ? AND uses_left = 0 AND expires_at > ? LIMIT 1').bind(subject, now).first();
+  if (active) return { refund: null };
   const row = await db
-    .prepare('UPDATE ai_unlocks SET uses_left = uses_left - 1 WHERE id = (SELECT id FROM ai_unlocks WHERE subject = ?1 AND uses_left > 0 AND expires_at > ?2 ORDER BY expires_at LIMIT 1) AND uses_left > 0 RETURNING id')
-    .bind(subject, Date.now())
+    .prepare('UPDATE ai_unlocks SET uses_left = uses_left - 1, expires_at = ?3 WHERE id = (SELECT id FROM ai_unlocks WHERE subject = ?1 AND uses_left > 0 AND expires_at > ?2 ORDER BY expires_at LIMIT 1) AND uses_left > 0 RETURNING id')
+    .bind(subject, now, now + AI_ACTION_WINDOW)
     .first<{ id: string }>();
-  return row?.id ?? null;
+  return row ? { refund: row.id } : null;
 }
 
 /** The caller's budget keys: its network (HMAC of IPv4 / IPv6 /64) and its subject (account / guest token, else the
@@ -393,9 +402,9 @@ export async function purgeRewardRows(db: D1Database, now = Date.now()): Promise
   ]);
 }
 
-/** Gives the use back when the AI request failed upstream. */
+/** Gives the use back when the AI request that took it failed upstream (a fresh hour, as a new unlock). */
 export async function refundAiUnlock(env: RewardsEnv, id: string): Promise<void> {
-  await env.VAULT_DB?.prepare('UPDATE ai_unlocks SET uses_left = uses_left + 1 WHERE id = ?').bind(id).run();
+  await env.VAULT_DB?.prepare('UPDATE ai_unlocks SET uses_left = uses_left + 1, expires_at = ? WHERE id = ?').bind(Date.now() + AI_UNLOCK_TTL, id).run();
 }
 
 // --------------------------------------------------------------------------------------------- routes

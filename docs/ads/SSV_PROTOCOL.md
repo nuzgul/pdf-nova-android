@@ -34,7 +34,10 @@ the server says the AdMob callback for that ad was verified.
    - A repeated claim by the same subject (the app lost the answer) replays the original `granted` answer and grants
      nothing more (an AI unlock's id is the claimed nonce, so the replay knows step 2); another subject gets `rejected`.
      Older Workers answered `{ status: "claimed" }`: the app still treats that as earned for documents.
-5. **AI use** — `/v1/ai/:task` for Free users consumes one unlock for the request's subject. Enforced only when var
+5. **AI use** — Free AI calls send the same identity as the claims (`Bearer` when signed in, else `Guest`). `/v1/ai/:task`
+   for Free users takes one unlock for the request's subject per action: taking it opens a 10-min window in which that
+   subject's further requests (summary chunks, translate chunks, regenerate) pass; only the request that took it gives
+   it back on an upstream failure. Enforced only when var
    `REQUIRE_AI_UNLOCK = "true"` AND Play credentials exist (Pro must be provable server-side first, otherwise Pro users
    would be blocked).
 
