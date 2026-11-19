@@ -793,7 +793,11 @@ class _RemoveBlankPagesScreenState extends ConsumerState<RemoveBlankPagesScreen>
 
   Future<void> _scan(Document doc, String? password) async {
     _pdf ??= await openForProcessing(doc.path, password: password);
-    final stats = await pageInkStats(doc.path, password: password, onProgress: (d, t) => mounted ? setState(() => _progress = (d, t)) : null);
+    final stats = await pageInkStats(doc.path, password: password, onProgress: (d, t) {
+      // Screen left: abort the page loop (pageInkStats disposes its document in `finally`); the caller ignores it.
+      if (!mounted) throw StateError('Remove Blank Pages scan cancelled');
+      setState(() => _progress = (d, t));
+    });
     if (mounted) {
       setState(() {
         _stats = stats;

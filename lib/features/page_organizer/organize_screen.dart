@@ -153,7 +153,14 @@ class _OrganizeScreenState extends ConsumerState<OrganizeScreen> {
         if (pw == null) continue;
       }
       final password = pw;
-      final pdf = await PdfDocument.openFile(d.path, passwordProvider: passwordOnce(password), firstAttemptByEmptyPassword: password == null);
+      final PdfDocument pdf;
+      try {
+        pdf = await PdfDocument.openFile(d.path, passwordProvider: passwordOnce(password), firstAttemptByEmptyPassword: password == null);
+      } catch (e) {
+        // A corrupt / wrong-password file is skipped; the rest of the pick is still added.
+        if (mounted) showPdfNovaSnack(context, failureMessage(context.l10n, e));
+        continue;
+      }
       if (!mounted) {
         await pdf.dispose();
         return;

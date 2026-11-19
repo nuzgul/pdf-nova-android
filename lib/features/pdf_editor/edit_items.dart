@@ -886,20 +886,50 @@ List<PathOp> rectOutline(Rect r, Offset pivot, double degrees) => [
 // ---------------------------------------------------------------------------------------------------------------
 // Export
 
-Future<({Uint8List bgra, int w, int h})> _decodeBgra(String path, int maxEdge, {Rect crop = fullCrop}) async {
+/// [path] decoded straight at the size it is needed (the codec downsamples while decoding, so a 50 MP photo never
+/// exists at full size in memory), EXIF turn applied, cropped by [crop] (fractions), longest side ≤ [maxEdge], as BGRA.
+Future<({Uint8List bgra, int w, int h})> decodeBgra(String path, int maxEdge, {Rect crop = fullCrop}) async {
   final bytes = await File(path).readAsBytes();
+  // A crop is taken from the decoded picture, so decode large enough that the cropped part still has [maxEdge] pixels.
+  final frac = crop == fullCrop ? 1.0 : math.max(.05, math.max(crop.width, crop.height));
+  final edge = math.min(8192, (maxEdge / frac).ceil());
+  final info = img.findDecoderForData(bytes)?.startDecode(bytes); // header only, no pixels
+  final big = info == null || info.width >= info.height;
+  final over = info == null || (big ? info.width : info.height) > edge;
+  final codec = await instantiateImageCodec(bytes, targetWidth: over && big ? edge : null, targetHeight: over && !big ? edge : null);
+  final image = (await codec.getNextFrame()).image;
+  codec.dispose();
+  final data = (await image.toByteData())!; // straight RGBA
+  final w = image.width, h = image.height;
+  image.dispose();
+  final rgba = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
   return Isolate.run(() {
-    var im = img.decodeImage(bytes)!;
-    im = img.bakeOrientation(im);
+    var cx = 0, cy = 0, cw = w, ch = h;
     if (crop != fullCrop) {
-      final x = (crop.left * im.width).round(), y = (crop.top * im.height).round();
-      im = img.copyCrop(im, x: x, y: y, width: math.max(1, (crop.width * im.width).round()), height: math.max(1, (crop.height * im.height).round()));
+      cx = (crop.left * w).round().clamp(0, w - 1);
+      cy = (crop.top * h).round().clamp(0, h - 1);
+      cw = math.max(1, math.min(w - cx, (crop.width * w).round()));
+      ch = math.max(1, math.min(h - cy, (crop.height * h).round()));
     }
-    if (im.width > maxEdge || im.height > maxEdge) {
-      im = im.width >= im.height ? img.copyResize(im, width: maxEdge) : img.copyResize(im, height: maxEdge);
+    var out = Uint8List(cw * ch * 4);
+    for (var y = 0; y < ch; y++) {
+      for (var x = 0; x < cw; x++) {
+        final si = ((cy + y) * w + cx + x) * 4, o = (y * cw + x) * 4;
+        out[o] = rgba[si + 2];
+        out[o + 1] = rgba[si + 1];
+        out[o + 2] = rgba[si];
+        out[o + 3] = rgba[si + 3];
+      }
     }
-    final rgba = im.convert(numChannels: 4);
-    return (bgra: Uint8List.fromList(rgba.getBytes(order: img.ChannelOrder.bgra)), w: rgba.width, h: rgba.height);
+    var ow = cw, oh = ch;
+    if (cw > maxEdge || ch > maxEdge) {
+      final im = img.Image.fromBytes(width: cw, height: ch, bytes: out.buffer, numChannels: 4, order: img.ChannelOrder.bgra);
+      final r = cw >= ch ? img.copyResize(im, width: maxEdge) : img.copyResize(im, height: maxEdge);
+      out = Uint8List.fromList(r.getBytes(order: img.ChannelOrder.bgra));
+      ow = r.width;
+      oh = r.height;
+    }
+    return (bgra: out, w: ow, h: oh);
   });
 }
 
@@ -1306,7 +1336,7 @@ Future<({Uint8List pdf, EditReport report})> applyEditsReport(String path, List<
   // Decode images up front (off the UI isolate); PDFium work then runs synchronously.
   final images = <String, ({Uint8List bgra, int w, int h})>{};
   for (final i in items.whereType<ImageItem>()) {
-    final im = await _decodeBgra(i.path, 2000, crop: i.crop);
+    final im = await decodeBgra(i.path, 2000, crop: i.crop);
     if (i.circle || i.radius > 0) maskPictureCorners(im.bgra, im.w, im.h, i.circle ? null : i.radius * im.w / math.max(1, i.box.width));
     if (i.opacity < 1) {
       final a = i.opacity.clamp(0.0, 1.0);

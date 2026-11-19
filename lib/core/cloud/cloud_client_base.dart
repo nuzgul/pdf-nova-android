@@ -8,6 +8,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
+import '../config/app_config.dart';
+import '../errors/pdf_nova_failure.dart';
 import '../files/document_repository.dart';
 import 'cloud_drives.dart';
 
@@ -339,6 +341,8 @@ abstract class CloudClientBase implements CloudDriveClient {
   /// Streams a download into `into/<name>` with progress; a cancel or error removes the partial file.
   Future<File> saveStream(http.StreamedResponse res, CloudEntry e, Directory into, {CloudProgress? onProgress, CloudCancel? cancel}) async {
     final total = res.contentLength ?? e.size;
+    // Same cap as the import check, applied before/while streaming so an oversized file never fills storage.
+    if ((total ?? 0) > AppConfig.maxImportBytes) throw const PdfNovaFailure(FailureKind.fileTooLarge);
     final out = File(p.join(into.path, DocumentRepository.sanitizeFileName(e.name)));
     final sink = out.openWrite();
     var got = 0;
@@ -346,8 +350,9 @@ abstract class CloudClientBase implements CloudDriveClient {
       // A stalled connection (no byte for idleTimeout) ends the download instead of spinning forever.
       await for (final chunk in res.stream.timeout(idle)) {
         cancel?.check();
-        sink.add(chunk);
         got += chunk.length;
+        if (got > AppConfig.maxImportBytes) throw const PdfNovaFailure(FailureKind.fileTooLarge);
+        sink.add(chunk);
         onProgress?.call(got, total);
       }
       await sink.close();
@@ -355,6 +360,7 @@ abstract class CloudClientBase implements CloudDriveClient {
     } catch (err) {
       await sink.close().catchError((_) {});
       if (await out.exists()) await out.delete();
+      if (err is PdfNovaFailure) rethrow;
       throw cloudNetworkError(err);
     }
   }

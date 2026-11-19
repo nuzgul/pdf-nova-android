@@ -208,7 +208,9 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
     final page = ScanPage(id: id, photoPath: dest, edit: state.rotateBacks && side == 'back' && state.mode == ScanMode.duplex ? base.copyWith(turns: 2) : base, side: side);
     final pages = [...state.pages];
     final i = pages.indexWhere((e) => e.id == id);
+    ScanPage? replaced;
     if (i >= 0) {
+      replaced = pages[i];
       pages[i] = page;
     } else if (state.mode == ScanMode.duplex && side == 'back') {
       pages.insert(duplexBackIndex(pages, reverse: state.duplexReverse), page);
@@ -216,6 +218,11 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
       pages.add(page);
     }
     state = state.copyWith(pages: pages);
+    // Retake: drop the old full-size photo unless another page (split spread) still uses it. No undo exists here.
+    if (replaced != null && !pages.any((e) => e.photoPath == replaced!.photoPath)) {
+      File(replaced.photoPath).delete().ignore();
+      if (replaced.workPath != null) File(replaced.workPath!).delete().ignore();
+    }
     if (!detect) return id;
     final detecting = _detect(id, dest, hint, hintAspect, hintConfidence);
     if (awaitDetection) await detecting;

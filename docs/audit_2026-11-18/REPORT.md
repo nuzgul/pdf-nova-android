@@ -51,17 +51,20 @@ F12 follow-up done: the Vault status card shows `vaultSkipped` ("N synced docume
 |---|---|---|---|
 | F21 | Ads | An OCR interstitial followed by a second one on "Done" for the same action when the OCR took > 30 s (count ad due) or a count ad was already due (contradicted `docs/ADS.md`). | `lastInterstitialAt` on the coordinator; the tool scaffold notes it on opening and, when an ad was shown while the tool was open, commits the modification as `adShownForIt` (no count ad for it); `beforeOcr` also satisfies a count ad already due. Unit + widget tests (the widget test fails before). |
 
-## Backlog (confirmed or plausible, not fixed yet), most important first
+### Fifth pass (owner: "Yes, fix Low")
 
-Low
-- Vault pull: one DB write per field, no transaction → O(N²) watcher reloads on first sync (`vault_library.dart`).
-- Storage "Clean" deletes temp files in use (vault `.part`, active scan photos) and has no try/finally (`settings_screen.dart` 1156).
-- Cloud download has no size cap before the 512 MiB import check (`cloud_client_base.dart` 340-360).
-- Missing DB indexes: `documents.content_hash`, `folder_id`, `bookmarks.document_id` (v3 migration).
-- Remove Blank keeps rendering after leaving the screen (`pdf_tools_screens.dart` 784-787); organizer `_addFiles` has no try/catch on a corrupt file.
-- Retaken scan pages leave the old full-resolution photo in temp (`scan_session.dart` 209-211).
-- Inserted photos decoded at full resolution before downscale (`edit_items.dart` 891, `page_edit_canvas.dart` 1275).
-- EXIF strip may drop an image's /SMask (`pdfium_edit.dart` 1087-1091); `renderView` has no pixel cap.
+| # | Area | Bug | Fix |
+|---|---|---|---|
+| F22 | Vault sync | Pull wrote one DB update per field: O(N²) watcher reloads on a first sync. | One `DocumentsCompanion` write per pulled item (`vault_library.dart`). Test in `low_fixes_test.dart`. |
+| F23 | Storage | "Clean" deleted temp files in use (vault `.part`, scan photos, tool temp dirs); no try/finally. | Only files untouched for 1 h (`storageCleanGrace`); busy state reset in `finally`. Residual: work idle > 1 h can still be cleaned. `low_cleanup_fixes_test.dart`. |
+| F24 | Cloud | Download had no size cap before the 512 MiB import check. | Rejected by declared size and cut while streaming at `AppConfig.maxImportBytes` (`fileTooLarge`), partial file deleted. `low_fixes_test.dart`. |
+| F25 | Database | No indexes on `documents.content_hash`, `folder_id`, `bookmarks.document_id`. | `CREATE INDEX IF NOT EXISTS` in `beforeOpen` (no schema bump, additive). `low_fixes_test.dart`. |
+| F26 | Remove Blank / Organizer | The blank scan kept rendering after leaving; a corrupt / wrong-password PDF added to the organizer threw unhandled. | Scan aborts when unmounted; organizer skips the file with the usual error snack, the rest of the pick is added. No test (picker sheet not faked). |
+| F27 | Scanner | A retaken page left the old full-resolution photo in temp. | Old photo + work copy deleted unless another page shares it. `low_cleanup_fixes_test.dart`. |
+| F28 | Editor | Inserted photos decoded at full resolution (≈200 MB for 50 MP) before downscaling (export and preview). | `decodeBgra` decodes at the target size with the platform codec (EXIF turn applied by it); the preview uses `ResizeImage` 2048. `decode_bgra_test.dart`, `decode_bgra_exif_test.dart`. |
+| F29 | PDF engine | EXIF strip re-embedded the image without its /SMask (transparency lost); `renderView` had no pixel cap. | Strip re-embeds the masked bitmap (rotated pictures fall back to the old way); `renderView` refuses a view over 8000 px a side (callers map with their own scale, so it can't be shrunk). No SMask fixture test. |
+
+## Backlog (confirmed or plausible, not fixed yet)
 
 Latent — must be fixed before `REQUIRE_AI_UNLOCK` is ever turned on in the Worker
 - Free AI calls carry no identity, so the server can't find the unlock (`account_sync.dart` 55, `ai_transports.dart` 63-67).

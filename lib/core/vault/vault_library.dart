@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,8 +15,9 @@ import 'vault_sync.dart';
 
 /// The app's library (DocumentRepository) as Vault Sync sees it. Folders are matched by name across devices.
 class RepositoryVaultLibrary implements VaultLibrary {
-  RepositoryVaultLibrary(this.repo);
+  RepositoryVaultLibrary(this.repo, this.db);
   final DocumentRepository repo;
+  final PdfNovaDatabase db;
 
   Future<Map<String, String>> _folderNames() async => {for (final f in await repo.watchFolders().first) f.id: f.name};
 
@@ -84,12 +86,20 @@ class RepositoryVaultLibrary implements VaultLibrary {
     if (d == null) return;
     final name = meta['n'] as String?;
     if (rename && name != null && name != d.displayName) d = await repo.rename(d, name);
-    if (meta['c'] != d.category) await repo.setCategory(id, meta['c'] as String?);
-    final tags = (meta['t'] as String? ?? '').split(',').map((t) => t.trim()).where((t) => t.isNotEmpty).toList();
-    if (tags.join(',') != d.tags) await repo.setTags(id, tags);
-    if ((meta['fav'] == true) != d.favorite) await repo.setFavorite(id, meta['fav'] == true);
+    final tags = (meta['t'] as String? ?? '').split(',').map((t) => t.trim().replaceAll(',', ' ')).where((t) => t.isNotEmpty).toSet().join(',');
     final folder = await _folderId(meta['f'] as String?);
-    if (folder != d.folderId) await repo.moveToFolder(id, folder);
+    final fav = meta['fav'] == true;
+    final cat = meta['c'] as String?;
+    // One write per document (not one per field) so library watchers reload once per pulled item.
+    final changed = DocumentsCompanion(
+      category: cat != d.category ? Value(cat) : const Value.absent(),
+      tags: tags != d.tags ? Value(tags) : const Value.absent(),
+      favorite: fav != d.favorite ? Value(fav) : const Value.absent(),
+      folderId: folder != d.folderId ? Value(folder) : const Value.absent(),
+    );
+    if (changed.category.present || changed.tags.present || changed.favorite.present || changed.folderId.present) {
+      await db.transaction(() => (db.update(db.documents)..where((t) => t.id.equals(id))).write(changed));
+    }
   }
 
   @override
@@ -124,7 +134,7 @@ final vaultSyncProvider = Provider<VaultSync>((ref) {
   final repo = ref.watch(documentRepositoryProvider);
   final auth = ref.read(authServiceProvider.notifier);
   final v = VaultSync(
-    library: RepositoryVaultLibrary(repo),
+    library: RepositoryVaultLibrary(repo, ref.watch(databaseProvider)),
     wrapper: AndroidKeystoreWrapper(),
     baseUrl: AppConfig.aiBaseUrl,
     accountToken: ({bool force = false}) async {

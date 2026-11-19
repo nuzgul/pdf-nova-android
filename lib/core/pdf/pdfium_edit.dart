@@ -852,6 +852,9 @@ class PdfiumPage {
     final lib = _e._lib;
     final sy = scaleY ?? scale;
     final w = math.max(1, (view.width * scale - 1e-3).ceil()), h = math.max(1, (view.height * sy - 1e-3).ceil());
+    // Callers map view points to pixels with their own [scale], so the view can't be shrunk or cropped: refuse instead
+    // of allocating an unbounded bitmap (8000 px a side, as renderPageBgra).
+    if (w > 8000 || h > 8000) throw StateError('renderView: ${w}x$h px is over the 8000 px limit');
     // A [turned] view: PDFium draws the page as displayed, this frame is that turned q quarter turns counter-clockwise
     // (frame x = fa·x + fc·y + fe, frame y = fb·x + fd·y + ff of the displayed point).
     final q = (pdfRotation - rotation) % 4;
@@ -1084,7 +1087,9 @@ class PdfiumPage {
       if (!jpegHasExif(buf.asTypedList(len))) continue;
       n++;
       if (!strip) continue;
-      final bmp = lib.FPDFImageObj_GetBitmap(obj);
+      // The rendered bitmap carries the /SMask or /Mask as alpha (GetBitmap alone drops it: transparency lost);
+      // a rotated picture can't be rendered that way and falls back to the colour data.
+      final bmp = _maskedBitmap(obj, 16000000, native: true) ?? lib.FPDFImageObj_GetBitmap(obj);
       if (bmp == ffi.nullptr) continue;
       final pages = _e._arenaAlloc<pd.FPDF_PAGE>(1)..value = handle;
       lib.FPDFImageObj_SetBitmap(pages, 1, obj, bmp);

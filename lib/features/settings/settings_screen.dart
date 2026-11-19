@@ -1120,6 +1120,9 @@ String backgroundName(AppLocalizations l, LightBackground b) => switch (b) {
   LightBackground.twilight => l.bgGradient,
 };
 
+/// Settings → Storage → Clean only removes temporary files untouched for this long (in-flight work is newer).
+const storageCleanGrace = Duration(hours: 1);
+
 /// Storage cleaner (Stitch row with "Clean 340 MB"): PDF NOVA's temporary files (scanner and OCR working images,
 /// conversion inputs, share/picker copies) plus the thumbnail cache. The library, exports, signatures and the
 /// database live elsewhere and are never touched.
@@ -1153,11 +1156,17 @@ class _StorageCleanerRowState extends ConsumerState<_StorageCleanerRow> {
     final l = context.l10n;
     setState(() => _busy = true);
     final before = _size ?? 0;
-    await ref.read(documentRepositoryProvider).clearTemporaryFiles();
-    await ThumbnailCache.instance.clear();
-    await _refresh();
+    try {
+      // Recent files may belong to a running task (vault sync .part, scan session, a tool's temp folder): keep them.
+      await ref.read(documentRepositoryProvider).clearTemporaryFiles(olderThan: storageCleanGrace);
+      await ThumbnailCache.instance.clear();
+      await _refresh();
+    } catch (_) {
+      // best effort: a locked file must not leave the button stuck
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
     if (!mounted) return;
-    setState(() => _busy = false);
     showPdfNovaSnack(context, l.settingsCleared(formatBytes((before - (_size ?? 0)).clamp(0, before))));
   }
 

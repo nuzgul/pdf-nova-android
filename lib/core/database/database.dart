@@ -117,6 +117,12 @@ class PdfNovaDatabase extends _$PdfNovaDatabase {
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.addColumn(documents, documents.contentHash);
     },
-    beforeOpen: (details) async => customStatement('PRAGMA foreign_keys = ON'),
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+      // Idempotent, additive: lookups by hash (dedupe), folder and bookmark owner stay O(log n).
+      await customStatement('CREATE INDEX IF NOT EXISTS idx_documents_content_hash ON documents (content_hash)');
+      await customStatement('CREATE INDEX IF NOT EXISTS idx_documents_folder_id ON documents (folder_id)');
+      await customStatement('CREATE INDEX IF NOT EXISTS idx_bookmarks_document_id ON bookmarks (document_id)');
+    },
   );
 }

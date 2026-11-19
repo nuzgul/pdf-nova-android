@@ -23,8 +23,12 @@ count; redaction now finds and verifies annotation / form text (privacy); exact 
 PDFium by a viewed OCR page; Save to device streams through a new native `saveAs` (device test pending); a lost
 reward-claim answer is replayed by the Worker (**Worker deploy needed**, no migration); scanner camera init race.
 F21 (owner OK 2026-11-19): one interstitial per tool action (an OCR ad is never followed by a "Done" ad).
-Not shipped yet (no build). **When the owner says proceed:** the Low list in `docs/audit_2026-11-18/REPORT.md`; the
-three "latent" AI-unlock items must be done before `REQUIRE_AI_UNLOCK` is turned on.
+Fifth pass ("Yes, fix Low", F22-F29): Vault pull one write per item; Storage Clean keeps files touched in the last
+hour; cloud downloads capped at 512 MiB; DB indexes added in `beforeOpen` (no schema bump); Remove Blank / organizer
+robustness; retaken scan photos deleted; inserted photos decoded at target size; EXIF strip keeps transparency;
+`renderView` pixel cap. Not shipped yet (no build). **When the owner says proceed:** the backlog has only the three
+"latent" AI-unlock items (must be done before `REQUIRE_AI_UNLOCK` is turned on); then merge the branch, deploy the
+Worker (F19), device-test Save to device (F18) and an EXIF-rotated photo insert (F28), full suite before a release.
 
 **1.0.0 (14) UPLOADED 2026-11-13 (owner: "go ahead / do whatever u recommand"): internal + alpha (closed) = versionCode 14** (alpha in
 Google review; production empty). Contents vs 13: round 22 exact text edits in Edit Text (entry below), Google Drive

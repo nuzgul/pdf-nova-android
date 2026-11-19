@@ -1275,7 +1275,7 @@ class _PictureViewState extends State<PictureView> {
   }
 
   void _resolve() {
-    final next = FileImage(File(widget.item.path)).resolve(createLocalImageConfiguration(context));
+    final next = ResizeImage(FileImage(File(widget.item.path)), width: 2048, height: 2048, policy: ResizeImagePolicy.fit).resolve(createLocalImageConfiguration(context));
     if (next.key == _stream?.key) return;
     _stream?.removeListener(_listener);
     _stream = next..addListener(_listener);
