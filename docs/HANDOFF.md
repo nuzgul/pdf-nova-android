@@ -30,9 +30,11 @@ robustness; retaken scan photos deleted; inserted photos decoded at target size;
 action (10-min window); Worker AI calls time out. The review backlog is empty. Merged with master (round 23 +
 premium motion; `decodeBgra` keeps round 23's dimension-bomb check) and fast-forwarded to master 2026-11-19, not
 pushed. Full suite on the merge: analyze clean, Worker 76/76, app suite 2 OCR load flakes only (`ocr_cache_test`,
-`ocr_visual_edit_round16_test`, both pass alone). Not shipped yet (no build).
-**When the owner says proceed:** deploy the Worker (F19, F31, F32; no migration), device-test Save to
-device (F18) and an EXIF-rotated photo insert (F28), push master when the owner asks.
+`ocr_visual_edit_round16_test`, both pass alone). **Worker DEPLOYED 2026-11-19** (owner OK): version 5cc6d3b0,
+/healthz ok. QA APK from master built (`dist/PDF-NOVA-1.0.0-qa-arm64-review.apk`, review worktree); phone tests
+skipped by the owner (the Redmi was unauthorized for adb). Not shipped to Play.
+**When the owner says proceed:** device-test Save to device (F18) and an EXIF-rotated photo insert (F28) on a QA build
+(a sideways test JPEG with EXIF orientation 6 must land upright), push master when the owner asks.
 
 **Round 23 — production quality pass (2026-11-18; branch `claude/pdf-nova-production-quality-07b85a`, merged to master + pushed 2026-11-19;
 request `docs/round23/OWNER_REQUEST.md`, numbers `docs/round23/BASELINE.md` + `REPORT.md`, resume `PROGRESS.md`).**

@@ -14613,4 +14613,4 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   Images encoded per picture, F12 Vault sync per-item quarantine (same branch, not merged). "Yes, add it" -> Vault screen shows the skipped count (6 languages). "Yes, fix Medium" -> F13-F20 (see REPORT.md); double interstitial waits for an OK.
 - 2026-11-19: "Yes, fix it" (OK to edit the ad coordinator) -> F21 one interstitial per tool action (an OCR ad is not followed by a "Done" ad).
   "Yes, fix Low" -> F22-F29, the 8 Low backlog items (see REPORT.md). "Yes, fix them" -> F30-F32, the latent AI-unlock items.
-  "Yes, full suite + merge" -> master merged into the branch (round 23 + premium motion), full suite, branch merged to master (not pushed).
+  "Yes, full suite + merge" -> master merged into the branch (round 23 + premium motion), full suite, branch merged to master (not pushed). "proceed" + "Yes, deploy it" -> Worker deployed (5cc6d3b0); "Skip phone tests".
